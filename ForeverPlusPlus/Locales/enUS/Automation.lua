@@ -305,33 +305,60 @@ L.FISHINGCAST_LOUDER_DESC = "While you fish, turn sound effects up and music dow
 -- FishingKey
 L.FISHINGKEY_TITLE = "Fishing Key"
 -- [quotes: KEY_BINDINGS]
-L.FISHINGKEY_DESC = "One key for fishing: its first press takes a fishing pole from your bags, "
-    .. "and then it casts Fishing and, while your bobber is out, loots it. A second key puts your "
-    .. "own weapons and gear back on. Choose both in Key Bindings, under Forever++."
-L.FISHINGKEY_BINDING = "Fish and Loot" -- in Blizzard's Key Bindings
-L.FISHINGKEY_BACK_BINDING = "Put Your Own Gear Back On" -- in Blizzard's Key Bindings
+L.FISHINGKEY_DESC = "A fishing mode you turn on and off with one key, set in Key Bindings under "
+    .. "Forever++. On, it puts a fishing pole from your bags in your hands, and the key picked here "
+    .. "casts Fishing and loots your bobber. Off, that key does what it did before, and your own "
+    .. "weapons and gear go back on."
+L.FISHINGKEY_BINDING = "Fishing Mode" -- in Blizzard's Key Bindings, and the button's tooltip
 L.FISHINGKEY_NO_KEY = "No key is bound yet" -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
-L.FISHINGKEY_NO_KEY_DESC = "Everything here works with keys you choose in Key Bindings, under Forever++."
+L.FISHINGKEY_NO_KEY_DESC = "Fishing mode turns on and off with a key you choose in Key Bindings, "
+    .. "under Forever++, or with the button Show Button puts on your screen."
 L.FISHINGKEY_BIND = "Key Bindings" -- [game: KEY_BINDINGS]
-L.FISHINGKEY_COMBAT = "Changes gear only out of combat"
-L.FISHINGKEY_COMBAT_DESC = "The game lets gear and what a key does change only out of combat. A "
-    .. "press in combat changes your gear once combat ends, and in combat the key keeps doing what "
-    .. "it did before."
+L.FISHINGKEY_SAME_KEY = "Fishing Mode is bound to the cast key" -- a gray row atop the module, with a button
+-- [quotes: KEY_BINDINGS]
+L.FISHINGKEY_SAME_KEY_DESC = "Fishing Mode's key in Key Bindings is the key picked here to cast and "
+    .. "loot, so fishing mode leaves it alone: it would take over the key that turns the mode off. "
+    .. "Pick another key here, or bind Fishing Mode to another."
+L.FISHINGKEY_COMBAT = "Changes gear and keys only out of combat"
+L.FISHINGKEY_COMBAT_DESC = "The game lets gear and keys change only out of combat. When a fight "
+    .. "starts in fishing mode, the cast key does what you bound it to until the fight is over, and "
+    .. "turning the mode on or off in a fight changes your gear once it's over."
+L.FISHINGKEY_KEY = "Cast and Loot Key"
+L.FISHINGKEY_KEY_DESC = "The key that casts Fishing and loots your bobber while fishing mode is on. "
+    .. "It's lent only then: when the mode ends, the key does what you bound it to again."
+L.FISHINGKEY_KEY_SPACE = "Spacebar" -- [game: KEY_SPACE]
+L.FISHINGKEY_KEY_BUTTON3 = "Middle Mouse" -- [game: KEY_BUTTON3]
+L.FISHINGKEY_KEY_BUTTON4 = "Mouse Button 4" -- [game: KEY_BUTTON4]
+L.FISHINGKEY_KEY_BUTTON5 = "Mouse Button 5" -- [game: KEY_BUTTON5]
 L.FISHINGKEY_INTERACT = "Turn On the Interact Key"
 -- [quotes: ENABLE_INTERACT_TEXT]
 L.FISHINGKEY_INTERACT_DESC = "The key loots your bobber through the game's interact key, which works "
     .. "only while the game's Enable Interact Key setting is on. If yours is off, turn it on (and let "
-    .. "it reach as far as your bobber) only while a fishing pole is in your hands, and put your own "
-    .. "setting back when the pole comes off. If yours is on, nothing is changed."
+    .. "it reach as far as your bobber) only while fishing mode is on, and put your own setting back "
+    .. "when the mode ends. If yours is on, nothing is changed."
 L.FISHINGKEY_GEAR = "Fishing Gear"
 L.FISHINGKEY_GEAR_DESC = "Put on the gear in your bags that's worn for its Fishing bonus, such as a "
     .. "fishing hat, along with the pole. Only gear already bound to you."
-L.FISHINGKEY_SHIFT = "Shift Puts Your Gear Back"
-L.FISHINGKEY_SHIFT_DESC = "Holding Shift as you press the key puts your own weapons and gear back "
-    .. "on, as the second key does."
-L.FISHINGKEY_CHAT_DESC = "Say in chat when there's no fishing pole to put on, or your own gear "
-    .. "couldn't be put back on."
+L.FISHINGKEY_MUSIC = "Lower Music Volume"
+-- [quotes: MUSIC_VOLUME]
+L.FISHINGKEY_MUSIC_DESC = "Turn the game's Music volume down while fishing mode is on, so the "
+    .. "bobber's splash is easy to hear, and put yours back when the mode ends. If yours is already "
+    .. "that low, nothing is changed."
+L.FISHINGKEY_MUSIC_VOLUME = "Music Volume While Fishing"
+L.FISHINGKEY_MUSIC_VOLUME_DESC = "How loud the music plays while fishing mode is on."
+L.FISHINGKEY_MUSIC_CONFLICT = "Fishing Cast's Louder Bobber turns the music down too, so your own "
+    .. "volume may not come back. Keep one of them on."
+L.FISHINGKEY_BUTTON = "Show Button"
+L.FISHINGKEY_BUTTON_DESC = "Show a button that turns fishing mode on and off, lit while it's on. "
+    .. "Move it in Edit Mode."
+L.FISHINGKEY_CHAT_DESC = "Say in chat when fishing mode turns on or off, when there's no fishing "
+    .. "pole to put on, or when your own gear couldn't be put back on."
+L.FISHINGKEY_TOOLTIP_KEY = "Cast and Loot:" -- on the button's tooltip, before the key's name
+L.FISHINGKEY_HINT_ON = "<Click to start fishing mode>"
+L.FISHINGKEY_HINT_OFF = "<Click to end fishing mode>"
+L.FISHINGKEY_ON = "Fishing mode is on: %s casts and loots." -- the key's name
+L.FISHINGKEY_OFF = "Fishing mode is off."
 L.FISHINGKEY_NO_POLE = "There's no fishing pole in your bags."
 L.FISHINGKEY_UNBOUND = "%s would bind to you, so put it on yourself the first time." -- an item link
 L.FISHINGKEY_BAGS_FULL = "Your bags are full, so %s stays on." -- an item link

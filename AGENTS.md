@@ -65,7 +65,7 @@ Load order is the TOC's: `Core.lua`, `Commands.lua`, `Locales/`, `Data/`, `Lib/`
 | Path | What it is |
 | --- | --- |
 | `ForeverPlusPlus.toc` | Metadata and load order. |
-| `Bindings.xml` | Keys in Blizzard's Key Bindings, under Forever++ (Target Markers' ring, Quest Item Button, Fishing Key's two). The game loads it by itself; it isn't in the TOC. |
+| `Bindings.xml` | Keys in Blizzard's Key Bindings, under Forever++ (Target Markers' ring, Quest Item Button, Fishing Key's Fishing Mode). The game loads it by itself; it isn't in the TOC. |
 | `Core.lua` | The shared `ns`: events, modules and parts, saved settings, hooks, timers, migrations, printing, and the locale table `ns.L`. |
 | `Commands.lua` | `/fpp` and its subcommands, `/fpp set` and `toggle`, and the Defaults popup's resets (`ns.ApplyPreset`, `ns.UsePreset`). |
 | `Locales/<language>/*.lua` | Player-facing text, a file per category. `enUS/` has every key and is the fallback, and its comments say whose words each string is. Another language (`ruRU/`, `zhCN/`, `zhTW/`, `deDE/`, `koKR/`) has every key outside enUS's `[english]` blocks, and `Places.lua` for place names. |

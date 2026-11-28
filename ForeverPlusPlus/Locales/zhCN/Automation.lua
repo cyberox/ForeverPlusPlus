@@ -234,25 +234,43 @@ L.FISHINGCAST_LOUDER_DESC = "钓鱼时调高音效、调低音乐，让水花声
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "钓鱼按键"
-L.FISHINGKEY_DESC = "一个用来钓鱼的按键：第一次按下时从背包中装备鱼竿，之后施放钓鱼，鱼漂在水上时则拾取它。"
-    .. "第二个按键会换回你自己的武器和装备。在“按键设置”中Forever++分类下选择这两个按键。"
-L.FISHINGKEY_BINDING = "钓鱼并拾取" -- in Blizzard's Key Bindings
-L.FISHINGKEY_BACK_BINDING = "换回自己的装备" -- in Blizzard's Key Bindings
+L.FISHINGKEY_DESC = "一个钓鱼模式，用你在“按键设置”中Forever++分类下设置的一个按键开启和关闭。"
+    .. "开启时，从背包中装备鱼竿，在这里选择的按键会施放钓鱼并拾取鱼漂。关闭时，该按键恢复原来的功能，"
+    .. "并换回你自己的武器和装备。"
+L.FISHINGKEY_BINDING = "钓鱼模式" -- in Blizzard's Key Bindings, and the button's tooltip
 L.FISHINGKEY_NO_KEY = "尚未绑定按键" -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
-L.FISHINGKEY_NO_KEY_DESC = "这一切都使用你在“按键设置”中Forever++分类下选择的按键。"
-L.FISHINGKEY_COMBAT = "只在非战斗状态下更换装备"
-L.FISHINGKEY_COMBAT_DESC = "游戏只允许在非战斗状态下更换装备和更改按键的功能。战斗中按下按键，会在战斗结束后更换装备；"
-    .. "战斗中按键保持原来的功能。"
+L.FISHINGKEY_NO_KEY_DESC = "钓鱼模式用你在“按键设置”中Forever++分类下选择的按键开启和关闭，"
+    .. "也可以用“显示按钮”放在屏幕上的按钮。"
+L.FISHINGKEY_SAME_KEY = "钓鱼模式绑定在抛竿按键上" -- a gray row atop the module, with a button
+L.FISHINGKEY_SAME_KEY_DESC = "“按键设置”中钓鱼模式的按键就是这里选择的抛竿和拾取按键，所以钓鱼模式不会占用它："
+    .. "否则它会占用关闭该模式的按键。请在这里选择其他按键，或为钓鱼模式绑定其他按键。"
+L.FISHINGKEY_COMBAT = "只在非战斗状态下更换装备和按键"
+L.FISHINGKEY_COMBAT_DESC = "游戏只允许在非战斗状态下更换装备和更改按键。钓鱼模式中进入战斗时，抛竿按键在战斗结束前"
+    .. "恢复你绑定的功能；在战斗中开启或关闭模式，会在战斗结束后更换装备。"
+L.FISHINGKEY_KEY = "抛竿和拾取按键"
+L.FISHINGKEY_KEY_DESC = "钓鱼模式开启时，用来施放钓鱼并拾取鱼漂的按键。只在这段时间借用它：模式结束后，"
+    .. "该按键恢复你绑定的功能。"
 L.FISHINGKEY_INTERACT = "开启交互键"
 L.FISHINGKEY_INTERACT_DESC = "按键通过游戏的交互键拾取鱼漂，而交互键只在游戏的“开启交互按键”设置开启时有效。"
-    .. "如果你关闭了它，只在你手持鱼竿时开启它（并让它能够到你的鱼漂），卸下鱼竿后恢复你自己的设置。"
+    .. "如果你关闭了它，只在钓鱼模式开启时开启它（并让它能够到你的鱼漂），模式结束后恢复你自己的设置。"
     .. "如果你已开启，则不做任何更改。"
 L.FISHINGKEY_GEAR = "钓鱼装备"
 L.FISHINGKEY_GEAR_DESC = "装备鱼竿时，也装备背包中为钓鱼加成而穿戴的装备，例如钓鱼帽。只限已与你绑定的装备。"
-L.FISHINGKEY_SHIFT = "Shift换回装备"
-L.FISHINGKEY_SHIFT_DESC = "按住Shift按下按键时，会像第二个按键一样换回你自己的武器和装备。"
-L.FISHINGKEY_CHAT_DESC = "没有可装备的鱼竿，或无法换回你自己的装备时，在聊天中说明。"
+L.FISHINGKEY_MUSIC = "降低音乐音量"
+L.FISHINGKEY_MUSIC_DESC = "钓鱼模式开启时调低游戏的“音乐”音量，让鱼漂的水声容易听见，模式结束后恢复你自己的音量。"
+    .. "如果你的音量已经这么低，则不做任何更改。"
+L.FISHINGKEY_MUSIC_VOLUME = "钓鱼时的音乐音量"
+L.FISHINGKEY_MUSIC_VOLUME_DESC = "钓鱼模式开启时音乐播放的音量。"
+L.FISHINGKEY_MUSIC_CONFLICT = "“双击右键抛竿”的“突出鱼漂水声”也会调低音乐，你自己的音量可能无法恢复。请只开启其中一个。"
+L.FISHINGKEY_BUTTON = "显示按钮"
+L.FISHINGKEY_BUTTON_DESC = "显示一个开启和关闭钓鱼模式的按钮，模式开启时按钮会发亮。可以在编辑模式中移动它。"
+L.FISHINGKEY_CHAT_DESC = "钓鱼模式开启或关闭、没有可装备的鱼竿，或无法换回你自己的装备时，在聊天中说明。"
+L.FISHINGKEY_TOOLTIP_KEY = "抛竿和拾取：" -- on the button's tooltip, before the key's name
+L.FISHINGKEY_HINT_ON = "<点击以开启钓鱼模式>"
+L.FISHINGKEY_HINT_OFF = "<点击以关闭钓鱼模式>"
+L.FISHINGKEY_ON = "钓鱼模式已开启：%s用来抛竿和拾取。" -- the key's name
+L.FISHINGKEY_OFF = "钓鱼模式已关闭。"
 L.FISHINGKEY_NO_POLE = "你的背包里没有鱼竿。"
 L.FISHINGKEY_UNBOUND = "%s装备后会与你绑定，第一次请自己装备它。" -- an item link
 L.FISHINGKEY_BAGS_FULL = "背包已满，%s仍然穿在身上。" -- an item link

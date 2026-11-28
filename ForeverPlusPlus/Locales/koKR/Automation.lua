@@ -258,26 +258,48 @@ L.FISHINGCAST_LOUDER_DESC = "낚시하는 동안 효과음을 키우고 배경�
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "낚시 키"
-L.FISHINGKEY_DESC = "낚시용 키 하나: 처음 누르면 가방에서 낚싯대를 꺼내 장착하고, 그다음부터는 낚시를 "
-    .. "시전하며, 찌가 물에 떠 있는 동안에는 찌를 줍습니다. 두 번째 키는 원래 무기와 장비를 다시 "
-    .. "착용합니다. 두 키 모두 단축키 설정의 Forever++ 항목에서 고릅니다."
-L.FISHINGKEY_BINDING = "낚시하고 줍기" -- in Blizzard's Key Bindings
-L.FISHINGKEY_BACK_BINDING = "원래 장비 다시 착용" -- in Blizzard's Key Bindings
+L.FISHINGKEY_DESC = "단축키 설정의 Forever++ 항목에서 정한 키 하나로 켜고 끄는 낚시 모드입니다. 켜면 "
+    .. "가방에서 낚싯대를 꺼내 장착하고, 여기서 고른 키가 낚시를 시전하고 찌를 줍습니다. 끄면 그 키는 "
+    .. "원래 하던 동작으로 돌아가고, 원래 무기와 장비를 다시 착용합니다."
+L.FISHINGKEY_BINDING = "낚시 모드" -- in Blizzard's Key Bindings, and the button's tooltip
 L.FISHINGKEY_NO_KEY = "아직 지정된 키가 없습니다" -- a gray row atop the module, with a button
-L.FISHINGKEY_NO_KEY_DESC = "모든 기능은 단축키 설정의 Forever++ 항목에서 고른 키로 작동합니다."
-L.FISHINGKEY_COMBAT = "장비는 전투 중이 아닐 때만 바꿈"
-L.FISHINGKEY_COMBAT_DESC = "게임은 전투 중이 아닐 때만 장비와 키의 동작을 바꿀 수 있게 합니다. 전투 중에 "
-    .. "누르면 전투가 끝난 뒤 장비를 바꾸며, 전투 중에는 키가 하던 동작을 그대로 합니다."
+L.FISHINGKEY_NO_KEY_DESC = "낚시 모드는 단축키 설정의 Forever++ 항목에서 고른 키로 켜고 끄며, 버튼 표시가 "
+    .. "화면에 띄우는 버튼으로도 켜고 끌 수 있습니다."
+L.FISHINGKEY_SAME_KEY = "낚시 모드가 던지기 키에 지정되어 있습니다" -- a gray row atop the module, with a button
+L.FISHINGKEY_SAME_KEY_DESC = "단축키 설정의 낚시 모드 키가 여기서 고른 던지기·줍기 키와 같아서, 낚시 모드는 "
+    .. "그 키를 건드리지 않습니다. 그러지 않으면 모드를 끄는 키를 차지하게 됩니다. 여기서 다른 키를 고르거나 "
+    .. "낚시 모드에 다른 키를 지정하세요."
+L.FISHINGKEY_COMBAT = "장비와 키는 전투 중이 아닐 때만 바꿈"
+L.FISHINGKEY_COMBAT_DESC = "게임은 전투 중이 아닐 때만 장비와 키를 바꿀 수 있게 합니다. 낚시 모드 중에 전투가 "
+    .. "시작되면 전투가 끝날 때까지 던지기 키는 원래 지정한 동작을 하며, 전투 중에 모드를 켜거나 끄면 전투가 "
+    .. "끝난 뒤 장비를 바꿉니다."
+L.FISHINGKEY_KEY = "던지기·줍기 키"
+L.FISHINGKEY_KEY_DESC = "낚시 모드가 켜져 있는 동안 낚시를 시전하고 찌를 줍는 키입니다. 그동안만 빌려 쓰며, "
+    .. "모드가 끝나면 키는 원래 지정한 동작으로 돌아갑니다."
 L.FISHINGKEY_INTERACT = "상호작용 키 켜기"
 L.FISHINGKEY_INTERACT_DESC = "키는 게임의 상호작용 키로 찌를 줍는데, 이 키는 게임의 상호작용 단축키 활성화 "
-    .. "설정이 켜져 있을 때만 작동합니다. 이 설정이 꺼져 있으면 낚싯대를 들고 있는 동안에만 켜고(찌까지 "
-    .. "닿게 하며), 낚싯대를 벗으면 원래 설정으로 되돌립니다. 이미 켜져 있으면 아무것도 바꾸지 않습니다."
+    .. "설정이 켜져 있을 때만 작동합니다. 이 설정이 꺼져 있으면 낚시 모드가 켜져 있는 동안에만 켜고(찌까지 "
+    .. "닿게 하며), 모드가 끝나면 원래 설정으로 되돌립니다. 이미 켜져 있으면 아무것도 바꾸지 않습니다."
 L.FISHINGKEY_GEAR = "낚시 장비"
 L.FISHINGKEY_GEAR_DESC = "낚싯대와 함께, 낚시 보너스 때문에 착용하는 가방 속 장비(낚시 모자 등)도 "
     .. "착용합니다. 이미 귀속된 장비만 착용합니다."
-L.FISHINGKEY_SHIFT = "Shift로 장비 되돌리기"
-L.FISHINGKEY_SHIFT_DESC = "Shift를 누른 채 키를 누르면 두 번째 키처럼 원래 무기와 장비를 다시 착용합니다."
-L.FISHINGKEY_CHAT_DESC = "착용할 낚싯대가 없거나 원래 장비를 다시 착용하지 못했을 때 대화창에 알립니다."
+L.FISHINGKEY_MUSIC = "음악 음량 낮추기"
+L.FISHINGKEY_MUSIC_DESC = "낚시 모드가 켜져 있는 동안 게임의 배경음악 음량을 낮춰 찌가 물에 빠지는 소리를 "
+    .. "잘 들리게 하고, 모드가 끝나면 원래 음량으로 되돌립니다. 이미 그만큼 낮으면 아무것도 바꾸지 않습니다."
+L.FISHINGKEY_MUSIC_VOLUME = "낚시 중 음악 음량"
+L.FISHINGKEY_MUSIC_VOLUME_DESC = "낚시 모드가 켜져 있는 동안 음악이 나오는 크기입니다."
+L.FISHINGKEY_MUSIC_CONFLICT = "낚시 시전의 찌 소리 키우기도 음악을 낮추므로 원래 음량이 돌아오지 않을 수 "
+    .. "있습니다. 둘 중 하나만 켜 두세요."
+L.FISHINGKEY_BUTTON = "버튼 표시"
+L.FISHINGKEY_BUTTON_DESC = "낚시 모드를 켜고 끄는 버튼을 표시하며, 모드가 켜져 있는 동안 버튼이 빛납니다. "
+    .. "편집 모드에서 옮길 수 있습니다."
+L.FISHINGKEY_CHAT_DESC = "낚시 모드가 켜지거나 꺼질 때, 착용할 낚싯대가 없을 때, 원래 장비를 다시 착용하지 "
+    .. "못했을 때 대화창에 알립니다."
+L.FISHINGKEY_TOOLTIP_KEY = "던지기·줍기:" -- on the button's tooltip, before the key's name
+L.FISHINGKEY_HINT_ON = "<낚시 모드를 켜려면 클릭>"
+L.FISHINGKEY_HINT_OFF = "<낚시 모드를 끄려면 클릭>"
+L.FISHINGKEY_ON = "낚시 모드가 켜졌습니다: %s 키로 던지고 줍습니다." -- the key's name
+L.FISHINGKEY_OFF = "낚시 모드가 꺼졌습니다."
 L.FISHINGKEY_NO_POLE = "가방에 낚싯대가 없습니다."
 L.FISHINGKEY_UNBOUND = "%s 아이템은 착용하면 귀속되므로 처음에는 직접 착용하세요." -- an item link
 L.FISHINGKEY_BAGS_FULL = "가방이 가득 차서 %s 아이템을 그대로 착용합니다." -- an item link

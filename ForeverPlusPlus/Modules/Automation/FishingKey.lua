@@ -1,25 +1,31 @@
--- Fishing Key: one key for fishing. Its first press takes a fishing pole from the bags (and, with
--- Fishing Gear, the hat and boots worn for their Fishing bonus); then the same key casts Fishing,
--- and while the bobber is out it loots the bobber. A second key, or Shift with the first, puts the
--- player's own weapons and gear back on. Both keys are in Blizzard's Key Bindings (Bindings.xml,
--- under Forever++): the left and right clicks of one secure button.
+-- Fishing Key: a fishing mode, turned on and off with one key in Blizzard's Key Bindings
+-- (Bindings.xml, under Forever++) or with a button on screen. Turning it on takes a fishing pole
+-- from the bags (and, with Fishing Gear, the hat and boots worn for their Fishing bonus) and makes
+-- a plain key chosen in our own settings (Space unless the player picks another) cast Fishing and,
+-- while the bobber is out, loot it. Turning it off gives that key its own binding back, puts the
+-- player's weapons and gear back on, and puts back any game setting it changed.
+--
+-- The key is an override binding (SetOverrideBindingClick on a frame of ours, priority), never a
+-- change to the player's saved bindings: clearing it gives the key back whatever it was bound to,
+-- and a reload or logout drops it by itself. Override bindings can change only out of combat, so
+-- they come off at PLAYER_REGEN_DISABLED, which fires before the lockdown begins: in a fight the key
+-- does what it normally does (Space jumps), and it fishes again once combat ends.
 --
 -- How the one key does both (Blizzard's source, `forever` branch): casting needs a secure action
 -- button, and nothing secure can interact with an object (there's no "interact" action in
 -- SecureTemplates.lua and no /interact). So the key clicks our button, whose `*type1` is the
--- Fishing spell while a pole is in hand. When the Fishing channel starts, the key's own keys get an
--- override binding to INTERACTTARGET, the game's Interact With Target, which interacts with the
--- soft interact target (`C_PlayerInteractionManager.InteractUnit("anyinteract")`): the bobber.
--- When the channel ends (looted, or the fish got away), the override comes off and the key casts
--- again. The button acts on the key going down (`useOnKeyDown`), so the release after a loot
--- doesn't cast. Attributes and override bindings can only change out of combat, so in combat the
--- key keeps what it did; a press then changes the gear once combat ends.
+-- Fishing spell while a pole is in hand. When the Fishing channel starts, the key is bound to
+-- INTERACTTARGET instead, the game's Interact With Target, which interacts with the soft interact
+-- target (`C_PlayerInteractionManager.InteractUnit("anyinteract")`): the bobber. When the channel
+-- ends (looted, or the fish got away), the key clicks the button again. The button acts on the key
+-- going down (`useOnKeyDown`), so the release after a loot doesn't cast. The mode's own key is the
+-- right click of the same button, which has no secure action: its PreClick turns the mode on or off.
 --
 -- The game only gives the bobber to Interact With Target while its Enable Interact Key setting is
--- on (the softTargetInteract CVar). With Interact Key, the module turns it on while a fishing pole
--- is in hand and puts the player's own value back when the pole comes off, through ns.CVars, which
--- keeps that value in `saved`, so a reload or logout with the pole still in hand puts it back too.
--- A player who has it on already has nothing changed.
+-- on (the softTargetInteract CVar). With Interact Key, the module turns it on while the mode is on,
+-- and Lower Music Volume turns the game's Music volume down then; both through ns.CVars, which keeps
+-- the player's own values in `saved` and puts them back when the mode ends, and at the next login
+-- if a reload or logout came first. A player who has the Interact Key on already has nothing changed.
 --
 -- The gear: each change is a swap of a bag slot with an inventory slot (Lib/Equipment.lua), and
 -- what it replaced is remembered for the character by item, enchant, gems, and suffix, so the
@@ -27,25 +33,37 @@
 -- into the bags first and back on after the main hand. A record is dropped when the slot no longer
 -- holds what we put there (the player changed it), and when the item to put back isn't in the
 -- bags any more, which it says in chat. Gear that isn't bound yet would ask first, so it's left.
+--
+-- The mode ends with a reload or logout: the key is free again at once, and at the next login
+-- (with the module on) the gear and settings go back. Turning the module off ends it too, and the
+-- gear still goes back, out of combat.
 local _, ns = ...
 
 local pairs, ipairs, type, tonumber, tostring, select, next, format, _G =
     pairs, ipairs, type, tonumber, tostring, select, next, string.format, _G
-local CreateFrame, InCombatLockdown, GetBindingKey = CreateFrame, InCombatLockdown, GetBindingKey
-local SetOverrideBinding, ClearOverrideBindings = SetOverrideBinding, ClearOverrideBindings
+local CreateFrame, InCombatLockdown, GetBindingKey, GetBindingText =
+    CreateFrame, InCombatLockdown, GetBindingKey, GetBindingText
+local SetOverrideBinding, SetOverrideBindingClick, ClearOverrideBindings =
+    SetOverrideBinding, SetOverrideBindingClick, ClearOverrideBindings
 local CursorHasItem, GetCursorInfo, IsInventoryItemLocked = CursorHasItem, GetCursorInfo, IsInventoryItemLocked
-local C_Spell, C_Item, C_CVar = C_Spell, C_Item, C_CVar
+local C_Spell, C_Item, C_CVar, GameTooltip = C_Spell, C_Item, C_CVar, GameTooltip
 
 local L = ns.L
 local Equipment = ns.Equipment
 
 local module = ns.NewModule("FishingKey", L.FISHINGKEY_DESC, {
     enabled = false,
-    interact = true, -- turn on the game's Enable Interact Key while a pole is in hand, if it's off
+    key = "SPACE", -- the plain key that casts and loots while the mode is on
     gear = true, -- fishing gear from the bags too, not only the pole
-    shiftBack = true, -- Shift with the key puts the player's gear back
+    interact = true, -- turn on the game's Enable Interact Key while the mode is on, if it's off
+    music = false, -- turn the game's Music volume down while the mode is on
+    musicVolume = 10, -- percent
+    button = false, -- a button on screen that turns the mode on and off
+    scale = 100, -- percent
+    x = 0, -- the button's offset from the center of the screen
+    y = -200,
     chat = true,
-    saved = {}, -- CVar -> the player's own value while Interact Key has changed it
+    saved = {}, -- CVar -> the player's own value while the mode has changed it
     -- What we put on, by inventory slot, for this character: { put = key of the item we put on
     -- (false for a slot we emptied), back = key of the item it replaced (false for an empty
     -- slot), link = that item's link }. Data, not a setting.
@@ -55,34 +73,83 @@ module.perCharacter = { worn = true }
 module.title = L.FISHINGKEY_TITLE
 module.category = "automation"
 module.added = "1.10.0"
--- A reload or logout with the pole in hand leaves the Interact Key on: put it back at login if the
--- module is off then (OnEnable does it when it's on and the pole is off).
+-- A reload or logout in fishing mode leaves the changed settings behind: put them back at login if
+-- the module is off then (OnEnable does it when it's on).
 ns.CVars.Track(module)
 
--- The button the keys click, named for its bindings in Bindings.xml.
+-- The secure button: its left click is the cast (through the override binding), its right click
+-- the mode's key in Bindings.xml.
 local BUTTON = "ForeverPlusPlusFishingButton"
-local FISH = "CLICK " .. BUTTON .. ":LeftButton"
-local BACK = "CLICK " .. BUTTON .. ":RightButton"
+local BINDING = "CLICK " .. BUTTON .. ":RightButton"
 
 -- Blizzard's Key Bindings read these names when it lists Bindings.xml's keys.
 BINDING_HEADER_FOREVERPLUSPLUS = ns.title
-for binding, name in pairs({ [FISH] = L.FISHINGKEY_BINDING, [BACK] = L.FISHINGKEY_BACK_BINDING }) do
-    _G["BINDING_NAME_" .. binding] = name
+_G["BINDING_NAME_" .. BINDING] = L.FISHINGKEY_BINDING
+
+-- The keys the mode can lend to fishing: ones nothing in the game needs while you stand at the
+-- water, as the game names them in Key Bindings.
+local KEYS = {
+    { "SPACE", L.FISHINGKEY_KEY_SPACE },
+    { "BUTTON3", L.FISHINGKEY_KEY_BUTTON3 },
+    { "BUTTON4", L.FISHINGKEY_KEY_BUTTON4 },
+    { "BUTTON5", L.FISHINGKEY_KEY_BUTTON5 },
+}
+
+local function keyName(key)
+    for _, choice in ipairs(KEYS) do
+        if choice[1] == key then
+            return choice[2]
+        end
+    end
+end
+
+-- Whether the mode's own key in Key Bindings is `key`: then lending it would take over the way to
+-- turn the mode off.
+local function isModeKey(key)
+    for _, bound in ipairs({ GetBindingKey(BINDING) }) do
+        if bound == key then
+            return true
+        end
+    end
+    return false
 end
 
 module.notice = {
     {
         text = L.FISHINGKEY_NO_KEY, description = L.FISHINGKEY_NO_KEY_DESC,
         button = L.FISHINGKEY_BIND, fn = ns.Keys.OpenBindings,
-        shown = function() return module.db.enabled and not GetBindingKey(FISH) end,
+        shown = function()
+            return module.db.enabled and not module.db.button and not GetBindingKey(BINDING)
+        end,
+    },
+    {
+        text = L.FISHINGKEY_SAME_KEY, description = L.FISHINGKEY_SAME_KEY_DESC,
+        button = L.FISHINGKEY_BIND, fn = ns.Keys.OpenBindings,
+        shown = function() return module.db.enabled and isModeKey(module.db.key) end,
     },
     { text = L.FISHINGKEY_COMBAT, description = L.FISHINGKEY_COMBAT_DESC },
 }
 
 module.options = {
-    { key = "interact", name = L.FISHINGKEY_INTERACT, description = L.FISHINGKEY_INTERACT_DESC },
+    { key = "key", name = L.FISHINGKEY_KEY, description = L.FISHINGKEY_KEY_DESC, choices = KEYS },
     { key = "gear", name = L.FISHINGKEY_GEAR, description = L.FISHINGKEY_GEAR_DESC },
-    { key = "shiftBack", name = L.FISHINGKEY_SHIFT, description = L.FISHINGKEY_SHIFT_DESC },
+    { key = "interact", name = L.FISHINGKEY_INTERACT, description = L.FISHINGKEY_INTERACT_DESC },
+    {
+        key = "music", name = L.FISHINGKEY_MUSIC, description = L.FISHINGKEY_MUSIC_DESC,
+        slider = "musicVolume",
+        -- Fishing Cast's Louder Bobber turns the music down too, each keeping the value it found.
+        conflicts = {
+            {
+                module = "FishingCast", key = "louderBobber", text = L.FISHINGKEY_MUSIC_CONFLICT,
+                when = function(db, other) return db.music and other.louderBobber end,
+            },
+        },
+    },
+    {
+        key = "musicVolume", name = L.FISHINGKEY_MUSIC_VOLUME, description = L.FISHINGKEY_MUSIC_VOLUME_DESC,
+        requires = "music", min = 0, max = 50, step = 5, format = "%d%%",
+    },
+    { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC },
     ns.ChatOption(L.FISHINGKEY_CHAT_DESC),
 }
 
@@ -101,17 +168,28 @@ local PAD, KBM, ANY = 1, 2, 3
 -- raised only when we turn the Interact Key on, and only ever raised. Unverified on Forever: a
 -- client without the CVar is left alone.
 local REACH, REACH_YARDS = "SoftTargetInteractRange", 30
+-- The Music slider in the game's Audio settings (Blizzard_SettingsDefinitions_Shared/Audio.lua),
+-- 0 to 1.
+local MUSIC = "Sound_MusicVolume"
 local RETRY = 0.5 -- seconds before looking again after a move or a locked item
 local MAX_TRIES = 12
+local LOGIN_DELAY = 2 -- seconds after the module turns on before leftover gear goes back
+local ICON_SIZE = 36
+local ICON = "Interface\\Icons\\Trade_Fishing"
 
 local button -- the secure button, made on first enable (a frame can't be removed)
 local owner -- the frame that owns the override bindings
+local toggle -- the button on screen, made the first time it's shown
+local mode = false -- fishing mode is on
 local fishing = false -- the player's Fishing channel is up: the bobber is out
+local fighting = false -- between PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED
 local want -- "fish" or "normal" while a change of gear is under way, else nil
 local tries = 0
 local waiting = false -- a change is waiting for combat to end
-local retry = ns.Frames.Timer(module)
-local step
+local editing = false -- Edit Mode is open
+-- Not the module's: putting the gear back goes on after the module turns off.
+local retry = ns.Frames.Timer()
+local step, setMode
 
 local function poleWorn()
     return Equipment.WeaponSubclass(MAINHAND) == Equipment.FISHING_POLE
@@ -129,7 +207,7 @@ local function isFishing(spellID)
     return name ~= nil and name == C_Spell.GetSpellName(FISHING)
 end
 
--- The Interact Key -------------------------------------------------------------------------------
+-- Game settings ----------------------------------------------------------------------------------
 
 -- Whether the game's Enable Interact Key is on for what the player plays with now. True on a client
 -- without the setting, where there's nothing to turn on.
@@ -141,11 +219,13 @@ local function interactOn()
     return value == ANY or value == (ns.Gamepad.On() and PAD or KBM)
 end
 
--- Holds the Interact Key on while a pole is in hand and the option is on; otherwise puts the
--- player's own values back.
-local function holdInteract()
-    local saved = module.db.saved
-    if module.enabled and module.db.interact and poleWorn() then
+-- Holds the Interact Key on, and the music down, while the mode is on and their options are;
+-- otherwise puts the player's own values back.
+local function holdSettings()
+    local db = module.db
+    local saved = db.saved
+    local on = module.enabled and mode
+    if on and db.interact then
         if not interactOn() then
             ns.CVars.Set(saved, INTERACT, INTERACT_ON)
             local reach = tonumber(C_CVar.GetCVar(REACH) or "")
@@ -153,33 +233,46 @@ local function holdInteract()
                 ns.CVars.Set(saved, REACH, tostring(REACH_YARDS))
             end
         end
-    elseif next(saved) ~= nil then
-        ns.CVars.RestoreAll(saved)
+    else
+        ns.CVars.Restore(saved, INTERACT)
+        ns.CVars.Restore(saved, REACH)
+    end
+    -- Only ever lower the music: a player who keeps it quieter keeps their value.
+    local own = tonumber(saved[MUSIC] or C_CVar.GetCVar(MUSIC) or "")
+    local quiet = db.musicVolume / 100
+    if on and db.music and own and own > quiet then
+        ns.CVars.Set(saved, MUSIC, tostring(quiet))
+    else
+        ns.CVars.Restore(saved, MUSIC)
     end
 end
 
 -- The key ----------------------------------------------------------------------------------------
 
--- What the key does: Interact With Target while the bobber is out, else the button. Out of combat
--- only; ns.AfterCombat waits, and the state is read when it runs.
+-- What the chosen key does: Interact With Target while the bobber is out, else the button's cast.
+-- Nothing of ours while the mode is off or in a fight. Out of combat only; ns.AfterCombat waits,
+-- and the state is read when it runs.
 local function updateKeys()
     ns.AfterCombat(function()
         if not owner then
             return
         end
         ClearOverrideBindings(owner)
-        if module.enabled and fishing then
-            for _, key in ipairs({ GetBindingKey(FISH) }) do
-                SetOverrideBinding(owner, true, key, "INTERACTTARGET")
-            end
+        local key = module.db.key
+        if not (module.enabled and mode) or fighting or not keyName(key) or isModeKey(key) then
+            return
+        end
+        if fishing then
+            SetOverrideBinding(owner, true, key, "INTERACTTARGET")
+        else
+            SetOverrideBindingClick(owner, true, key, BUTTON, "LeftButton")
         end
     end)
 end
 
--- Whether a press of the key casts: a pole in hand, and not Shift when Shift puts the gear back.
+-- Whether a press of the key casts: the mode is on and a pole is in hand.
 local function casts(mouseButton)
-    return module.enabled and mouseButton == "LeftButton" and poleWorn()
-        and not (module.db.shiftBack and ns.Keys.IsDown("shift"))
+    return module.enabled and mode and mouseButton == "LeftButton" and poleWorn()
 end
 
 local function updateButton()
@@ -198,7 +291,8 @@ local function start(kind)
 end
 
 -- Before the secure click: set what it does from how things are now (it can't change in combat,
--- when it keeps what it had), and on the press, start a change of gear the press asks for.
+-- when it keeps what it had). The right click is the mode's key; a cast with no pole in hand
+-- tries again to put it on.
 local function preClick(self, mouseButton, down)
     if not module.enabled then
         return
@@ -209,9 +303,9 @@ local function preClick(self, mouseButton, down)
     if not down then
         return
     end
-    if mouseButton == "RightButton" or (module.db.shiftBack and ns.Keys.IsDown("shift")) then
-        start("normal")
-    elseif mouseButton == "LeftButton" and not poleWorn() then
+    if mouseButton == "RightButton" then
+        setMode(not mode)
+    elseif mouseButton == "LeftButton" and mode and not poleWorn() then
         start("fish")
     end
 end
@@ -361,7 +455,7 @@ local function putBack(slot)
     elseif itemLocked then
         return true
     end
-    -- Refused, it stays remembered for the next press.
+    -- Refused, it stays remembered for the next time the mode ends.
     if Equipment.Swap(bag, bagSlot, slot) then
         db.worn[slot] = nil
     end
@@ -393,14 +487,25 @@ local function putAllBack()
     return (moved or next(db.worn)) and "wait" or "done"
 end
 
+-- A change of gear is over. Putting the pole on that ended without one in hand ends the mode, which
+-- puts back what it moved (an off-hand) and everything else.
 local function finish()
+    local was = want
     want = nil
     tries = 0
     retry:Cancel()
+    if was == "fish" and mode and not poleWorn() then
+        setMode(false)
+    end
 end
 
 step = function()
-    if not (module.enabled and want) then
+    if not want then
+        return
+    end
+    -- Putting gear on is for the mode; putting it back goes on with the module off.
+    if want == "fish" and not (module.enabled and mode) then
+        want = nil
         return
     end
     local busy = ns.Units.PlayerBusy()
@@ -435,11 +540,124 @@ step = function()
     end
 end
 
+-- The button on screen ---------------------------------------------------------------------------
+
+local function bindingText()
+    local key = GetBindingKey(BINDING)
+    if not key then
+        return ""
+    end
+    -- As on action buttons: the game's abbreviated text, or in short while Short Keybinds is on.
+    local short = ns.Providers.Get("shortKeybinds") and ns.Keys.Short(key)
+    return short or GetBindingText(key, nil, true)
+end
+
+local function drawToggle()
+    if not toggle then
+        return
+    end
+    toggle.icon:SetTexture(C_Spell.GetSpellTexture(FISHING) or ICON)
+    toggle:SetChecked(mode)
+    toggle.HotKey:SetText(bindingText())
+    toggle:SetShown(editing or (module.enabled and module.db.button))
+end
+
+local function onEnter(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText(L.FISHINGKEY_BINDING)
+    GameTooltip:AddDoubleLine(L.FISHINGKEY_TOOLTIP_KEY, keyName(module.db.key) or "", 1, 1, 1, 1, 1, 1)
+    local green = _G.GREEN_FONT_COLOR
+    GameTooltip:AddLine(mode and L.FISHINGKEY_HINT_OFF or L.FISHINGKEY_HINT_ON, green.r, green.g, green.b)
+    GameTooltip:Show()
+end
+
+local function onLeave()
+    GameTooltip:Hide()
+end
+
+local function place()
+    if not toggle then
+        return
+    end
+    toggle:SetScale(module.db.scale / 100)
+    ns.EditMode.Place(toggle, module.db.x, module.db.y)
+end
+
+-- A plain button, not a secure one: turning the mode on and off is nothing protected, so it shows,
+-- hides, and works in combat too. Blizzard's action button look, lit while the mode is on.
+local function buildToggle()
+    toggle = CreateFrame("CheckButton", nil, UIParent)
+    toggle:SetSize(ICON_SIZE, ICON_SIZE)
+    toggle:SetFrameStrata("MEDIUM")
+    toggle:RegisterForClicks("LeftButtonUp")
+    toggle.icon = toggle:CreateTexture(nil, "BORDER")
+    toggle.icon:SetAllPoints()
+    toggle:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    -- The lit edge Blizzard's action buttons show while their action is on.
+    local checked = toggle:CreateTexture(nil, "OVERLAY")
+    checked:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+    checked:SetBlendMode("ADD")
+    checked:SetAllPoints()
+    toggle:SetCheckedTexture(checked)
+    toggle.HotKey = toggle:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    toggle.HotKey:SetPoint("TOPRIGHT", -2, -3)
+    toggle.HotKey:SetSize(ICON_SIZE - 4, 10)
+    toggle.HotKey:SetJustifyH("RIGHT")
+    toggle.HotKey:SetWordWrap(false)
+    toggle:SetScript("OnClick", function(self)
+        setMode(not mode)
+        if self:IsMouseOver() then
+            onEnter(self)
+        end
+    end)
+    toggle:SetScript("OnEnter", onEnter)
+    toggle:SetScript("OnLeave", onLeave)
+    toggle:Hide()
+end
+
+local function onEditMode(active)
+    editing = active and true or false
+    drawToggle()
+end
+
+-- The button is in Edit Mode only while Show Button is on.
+local function updateToggle()
+    if module.enabled and module.db.button then
+        if not toggle then
+            buildToggle()
+        end
+        place()
+        ns.EditMode.RegisterModule(module, toggle, L.FISHINGKEY_BINDING, place, onEditMode)
+    elseif toggle then
+        ns.EditMode.Unregister(toggle)
+        editing = false
+    end
+    drawToggle()
+end
+
+-- The mode ---------------------------------------------------------------------------------------
+
+-- Turns fishing mode on or off: the key, the game settings, and the gear follow. `quiet` says
+-- nothing in chat (the module turning off).
+setMode = function(on, quiet)
+    if on == mode then
+        return
+    end
+    mode = on
+    updateKeys()
+    updateButton()
+    holdSettings()
+    drawToggle()
+    if not quiet then
+        module:Print(on and format(L.FISHINGKEY_ON, keyName(module.db.key) or "") or L.FISHINGKEY_OFF)
+    end
+    start(on and "fish" or "normal")
+end
+
 -- Events -----------------------------------------------------------------------------------------
 
 local function onEquipment(_, slot)
     if slot == MAINHAND then
-        holdInteract()
         updateButton()
     end
 end
@@ -458,6 +676,17 @@ local function onChannelStop(_, unit)
     end
 end
 
+-- Before the lockdown: the key's own binding comes back for the fight.
+local function onCombatStart()
+    fighting = true
+    updateKeys()
+end
+
+local function onCombatEnd()
+    fighting = false
+    updateKeys()
+end
+
 function module:OnEnable()
     if not button then
         button = CreateFrame("Button", BUTTON, UIParent, "SecureActionButtonTemplate")
@@ -466,33 +695,53 @@ function module:OnEnable()
         owner = CreateFrame("Frame")
         ns.AfterCombat(function()
             -- On the press, however the game's Cast on Key Down is set, so the release after a
-            -- loot (the override is gone by then) doesn't cast again.
+            -- loot (the binding is back on the button by then) doesn't cast again.
             button:SetAttribute("useOnKeyDown", true)
         end)
     end
-    fishing = false
+    mode, fishing, fighting = false, false, InCombatLockdown() and true or false
     self:On("PLAYER_EQUIPMENT_CHANGED", onEquipment)
     self:On("UNIT_SPELLCAST_CHANNEL_START", onChannelStart)
     self:On("UNIT_SPELLCAST_CHANNEL_STOP", onChannelStop)
-    holdInteract()
+    self:On("PLAYER_REGEN_DISABLED", onCombatStart)
+    self:On("PLAYER_REGEN_ENABLED", onCombatEnd)
+    self:On("UPDATE_BINDINGS", drawToggle)
+    -- Not in the mode, so anything still saved or worn is left from a reload or logout in it.
+    ns.CVars.RestoreAll(self.db.saved)
+    if next(self.db.worn) ~= nil then
+        want, tries = "normal", 0
+        retry:Start(LOGIN_DELAY, step)
+    end
     updateButton()
     updateKeys()
+    updateToggle()
 end
 
--- Turned off: the key does nothing and the Interact Key goes back. The fishing gear stays on, and
--- what it replaced stays remembered for the next time the module is on.
+-- Turned off: the mode ends, so the key is the player's again, the settings go back, and the gear
+-- goes back (after combat, if it's on).
 function module:OnDisable()
-    finish()
+    setMode(false, true)
     fishing = false
     updateKeys()
     updateButton()
-    holdInteract()
+    ns.CVars.RestoreAll(self.db.saved)
+    updateToggle()
 end
 
 function module:OnOptionChanged(key)
-    if key == "interact" then
-        holdInteract()
-    elseif key == "shiftBack" then
-        updateButton()
+    if key == "key" then
+        updateKeys()
+        drawToggle()
+    elseif key == "interact" or key == "music" or key == "musicVolume" then
+        holdSettings()
+    elseif key == "button" then
+        updateToggle()
     end
 end
+
+-- Short Keybinds turned on or off: the button's key label follows it.
+ns.Providers.OnChanged("shortKeybinds", function()
+    if module.enabled then
+        drawToggle()
+    end
+end)

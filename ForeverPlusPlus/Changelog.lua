@@ -189,15 +189,19 @@ ns.changelog = {
                     .. "the Quests header that switches the game's NPC Names setting between Quest "
                     .. "NPCs and All NPCs, so quest NPCs stand out from afar. It has a key in Key "
                     .. "Bindings too." },
-                { L.FISHINGKEY_TITLE, "A new module, off by default, for fishing with one key, set "
-                    .. "in Key Bindings under Forever++. Its first press puts on a fishing pole from "
-                    .. "your bags, and fishing gear such as a fishing hat; after that it casts "
-                    .. "Fishing, and while your bobber is out it loots it. A second key, or Shift with "
-                    .. "the first, puts your own weapons and gear back on, remembered through a "
-                    .. "reload or logout. It loots through the game's Interact Key: if your Enable "
-                    .. "Interact Key setting is off, it's turned on only while the pole is in your "
-                    .. "hands, and your own setting comes back after. Gear changes out of combat "
-                    .. "only." },
+                { L.FISHINGKEY_TITLE, "A new module, off by default, that adds a fishing mode you "
+                    .. "turn on and off with one key, set in Key Bindings under Forever++, or with "
+                    .. "a button you can show and move in Edit Mode. Turning it on puts on a "
+                    .. "fishing pole from your bags, and fishing gear such as a fishing hat, and "
+                    .. "makes a key you pick in its settings (Space unless you choose a mouse "
+                    .. "button) cast Fishing and, while your bobber is out, loot it. Turning it "
+                    .. "off gives that key back what you bound it to and puts your own weapons "
+                    .. "and gear back on, remembered through a reload or logout. It loots through "
+                    .. "the game's Interact Key: if your Enable Interact Key setting is off, it's "
+                    .. "turned on only while the mode is on. Lower Music Volume, off by default, "
+                    .. "turns the game's Music volume down while you fish. Your own settings come "
+                    .. "back when the mode ends. In a fight the key does what you bound it to, "
+                    .. "and gear changes wait until combat ends." },
                 { L.HIDEDAMAGEMETER_TITLE, "A new module, off by default, that hides the game's "
                     .. "Damage Meter until the mouse is over it, and fades it in and out. Show in "
                     .. "Combat (on by default) keeps it in sight all through a fight." },

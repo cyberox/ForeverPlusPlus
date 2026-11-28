@@ -5,9 +5,9 @@
     <!-- Quest Item Button's key (Modules/Quests/QuestItemButton.lua): it clicks a secure button
          that uses the closest quest's item. -->
     <Binding name="CLICK ForeverPlusPlusQuestItemButton:LeftButton" category="ADDONS"/>
-    <!-- Fishing Key's two keys (Modules/Automation/FishingKey.lua): the left click of its secure
-         button puts the fishing pole on, casts, and loots; the right click puts the gear back. -->
-    <Binding name="CLICK ForeverPlusPlusFishingButton:LeftButton" category="ADDONS"/>
+    <!-- Fishing Key's Fishing Mode (Modules/Automation/FishingKey.lua): the right click of its
+         secure button turns fishing mode on and off. The left click, the cast, is bound only
+         while the mode is on, to the key chosen in the module's settings (an override binding). -->
     <Binding name="CLICK ForeverPlusPlusFishingButton:RightButton" category="ADDONS"/>
     <!-- Quest Tracker's NPC Names button (Modules/Quests/QuestTracker/Header.lua): it switches the
          game's NPC Names setting between Quest NPCs and All NPCs while that option is on. -->
