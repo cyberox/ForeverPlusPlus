@@ -519,7 +519,65 @@ end
 -- takes a secret, and to the game's own percent and number helpers, under pcall in case this
 -- client's don't take one (as Druid Mana Bar does). Nothing here is compared or added up.
 local healthString -- made the first time the option is on
+local healthMeasure -- a hidden twin of healthString, for measuring plain text
 local healthUnit -- the unit GameTooltip shows, while it shows one
+local widened -- the minimum width we gave GameTooltip for the text, while it's ours
+
+-- The text is wider than a tooltip with a short name ("Bor'dorc", "Level 60"), and hung out past
+-- both its sides. So the tooltip is given a minimum width the text fits in (as Movable Windows'
+-- steady tooltips give one, and take it off the same way). The game lays out what's inside the tooltip at that width and puts its
+-- edges around it, and the bar spans those, so the bar comes out a little wider than the text.
+-- The text itself may be secret, so it's never measured: a plain sample the same shape is, the
+-- max in both places (the health under it is no wider) and 100%. A secret max is measured as
+-- "888,888", wider than anything below a million and about as wide as a raid boss's.
+local HEALTH_MARGIN = 4 -- px over the sample, for digits narrower or wider than the sample's
+local SECRET_SAMPLE = 888888
+
+local function healthSample(mode, unit)
+    if mode == "percent" then
+        return format("%.0f%%", 100)
+    end
+    local maxHealth = UnitHealthMax(unit)
+    local shown
+    if ns.IsNumber(maxHealth) then
+        local ok, short = false, nil
+        if AbbreviateLargeNumbers then
+            ok, short = pcall(AbbreviateLargeNumbers, maxHealth)
+        end
+        shown = ok and readable(short) and short or maxHealth
+    else
+        shown = ns.Text.Number(SECRET_SAMPLE)
+    end
+    if mode == "both" then
+        return format("%s / %s (%.0f%%)", shown, shown, 100)
+    end
+    return format("%s / %s", shown, shown)
+end
+
+local function unwiden()
+    if widened then
+        local minimum = GameTooltip:GetMinimumWidth()
+        if ns.IsNumber(minimum) and minimum == widened then
+            GameTooltip:SetMinimumWidth(0)
+        end
+        widened = nil
+    end
+end
+
+-- Runs in the unit tooltip's post call, before the game shows (and lays out) the tooltip.
+local function widenForHealth(mode, unit)
+    healthMeasure:SetText(healthSample(mode, unit))
+    local width = healthMeasure:GetStringWidth() -- no width set, so never cut short
+    local minimum = GameTooltip:GetMinimumWidth()
+    if not (ns.IsNumber(width) and ns.IsNumber(minimum)) then
+        return
+    end
+    local wanted = math.ceil(width) + HEALTH_MARGIN
+    if wanted > minimum then
+        GameTooltip:SetMinimumWidth(wanted)
+        widened = GameTooltip:GetMinimumWidth() -- as the game keeps it
+    end
+end
 
 local function setHealth(format, ...)
     local args = { ... }
@@ -565,16 +623,17 @@ local function updateHealthText()
         end
     end
     if mode == "percent" then
-        if percentOk then
-            healthString:SetFormattedText("%.0f%%", percent)
-        else
+        if not percentOk then
             healthString:SetText("")
+            return
         end
+        healthString:SetFormattedText("%.0f%%", percent)
     elseif mode == "both" and percentOk then
         setHealth("%s / %s (%.0f%%)", UnitHealth(unit), UnitHealthMax(unit), percent)
     else
         setHealth("%s / %s", UnitHealth(unit), UnitHealthMax(unit))
     end
+    return mode -- the text is on
 end
 
 local function healthTextFor(unit)
@@ -586,13 +645,21 @@ local function healthTextFor(unit)
         end
         healthString = bar:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
         healthString:SetPoint("CENTER", bar, "CENTER", 0, 0)
+        healthMeasure = bar:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
+        healthMeasure:Hide()
         module:HookScript(bar, "OnValueChanged", updateHealthText)
     end
-    updateHealthText()
+    local mode = updateHealthText()
+    -- A faded bar (Hide Health Bar) shows no text, so there's nothing to make room for.
+    if mode and not module.db.hideHealthBar then
+        widenForHealth(mode, unit)
+    end
 end
 
+-- On every OnTooltipCleared, before the next thing the tooltip shows, which may have no bar.
 local function clearHealthText()
     healthUnit = nil
+    unwiden()
     if healthString then
         healthString:SetText("")
     end
@@ -1478,9 +1545,15 @@ end
 function module:OnOptionChanged(key)
     if key == "hideHealthBar" and self.enabled then
         fadeHealthBar(self.db.hideHealthBar)
+        if self.db.hideHealthBar then
+            unwiden()
+        end
     elseif key == "scale" then
         applyScale()
     elseif key == "healthText" then
+        if self.db.healthText == "off" then
+            unwiden()
+        end
         updateHealthText()
     end
 end
