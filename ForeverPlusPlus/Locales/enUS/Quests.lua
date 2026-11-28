@@ -319,6 +319,11 @@ L.QUESTITEMBUTTON_NEAR_DESC = "Leave out a quest's item while you're further tha
     .. "place for counts as near, and so does every quest while you're in a dungeon."
 L.QUESTITEMBUTTON_NEAR_YARDS = "Distance"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "How far from where its quest takes you an item is still used."
+L.QUESTITEMBUTTON_NOWHERE = "Items With No Known Place"
+L.QUESTITEMBUTTON_NOWHERE_DESC = "Also use the item of a quest that neither the game nor QuestieDB "
+    .. "gives a place for, such as an item you can use anywhere or one for a quest new to Forever, "
+    .. "and a quest item matched to no quest. Off, those are left out unless it's the quest you "
+    .. "selected, so the button isn't up everywhere. In a dungeon or raid, they're always used."
 L.QUESTITEMBUTTON_FOR = "Quest:" -- on the button's tooltip, before the quest's name
 L.QUESTITEMBUTTON_HINT_HIDE = "<Shift right click to hide this item>"
 -- %s: the item's link
@@ -326,8 +331,11 @@ L.QUESTITEMBUTTON_HID = "Hidden from the Quest Item Button: %s. Show Hidden Item
     .. "brings it back."
 L.QUESTITEMBUTTON_RESET = "Hidden Items"
 L.QUESTITEMBUTTON_RESET_BUTTON = "Show Hidden Items"
-L.QUESTITEMBUTTON_RESET_DESC = "Bring back the items you hid from the button on this character with "
-    .. "Shift+right-click, as for an item you can use anywhere that you don't want up all the time."
+L.QUESTITEMBUTTON_RESET_DESC = "List the items you hid from the button on this character with "
+    .. "Shift+right-click, to bring back one of them or all."
+L.QUESTITEMBUTTON_SHOW_ALL = "Show All" -- the last entry of the hidden items' menu
+L.QUESTITEMBUTTON_ITEM = "Item %d" -- an item ID, for an item the game hasn't loaded yet
+L.QUESTITEMBUTTON_RESTORED_ONE = "Showing %s on the button again." -- item link
 L.QUESTITEMBUTTON_RESTORED = { -- count
     "Showing %d hidden quest item again.",
     "Showing %d hidden quest items again.",

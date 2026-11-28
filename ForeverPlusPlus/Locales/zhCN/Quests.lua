@@ -252,14 +252,20 @@ L.QUESTITEMBUTTON_NEAR_DESC = "当你离任务指引的地点超过此距离、�
     .. "所有任务也是如此。"
 L.QUESTITEMBUTTON_NEAR_YARDS = "距离"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "离任务指引的地点多远以内仍使用其物品。"
+L.QUESTITEMBUTTON_NOWHERE = "没有已知位置的物品"
+L.QUESTITEMBUTTON_NOWHERE_DESC = "也使用游戏和QuestieDB都没有给出位置的任务的物品，例如可在任何地方使用的物品，"
+    .. "或Forever新任务的物品，以及未匹配到任何任务的任务物品。关闭时，除非是你选中的任务，否则不使用这些物品，"
+    .. "这样按钮就不会到处出现。在地下城或团队副本中，它们总是会被使用。"
 L.QUESTITEMBUTTON_FOR = "任务：" -- on the button's tooltip, before the quest's name
 L.QUESTITEMBUTTON_HINT_HIDE = "<按住Shift右键点击以隐藏此物品>"
 -- %s: the item's link
 L.QUESTITEMBUTTON_HID = "已从任务物品按钮上隐藏：%s。设置中的“显示已隐藏的物品”可将其恢复。"
 L.QUESTITEMBUTTON_RESET = "已隐藏的物品"
 L.QUESTITEMBUTTON_RESET_BUTTON = "显示已隐藏的物品"
-L.QUESTITEMBUTTON_RESET_DESC = "恢复你在此角色上用Shift+右键点击从按钮上隐藏的物品，例如可在任何地方使用、"
-    .. "但你不想让它一直显示的物品。"
+L.QUESTITEMBUTTON_RESET_DESC = "列出你在此角色上用Shift+右键点击从按钮上隐藏的物品，可恢复其中一个或全部。"
+L.QUESTITEMBUTTON_SHOW_ALL = "全部显示" -- the last entry of the hidden items' menu
+L.QUESTITEMBUTTON_ITEM = "物品%d" -- an item ID, for an item the game hasn't loaded yet
+L.QUESTITEMBUTTON_RESTORED_ONE = "按钮上重新显示：%s。" -- item link
 L.QUESTITEMBUTTON_RESTORED = { -- count
     "重新显示%d个已隐藏的任务物品。",
 }

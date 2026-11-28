@@ -18,7 +18,9 @@
 -- than the slider's yards, on another continent by the game's word, with every place QuestieDB
 -- lists for it on another map than your zone's, or a dungeon or raid quest while you're outside
 -- an instance. A quest nothing gives a place for stays in, and so does every quest where your
--- own place can't be read, as in a dungeon.
+-- own place can't be read, as in a dungeon. Items With No Known Place off leaves those out as
+-- well (an item used anywhere, an item matched to no quest), but never the selected quest's, and
+-- never where your own place can't be read, where every item would have none.
 --
 -- An item the player hid (Shift right click on the button) is never a candidate, so the key and
 -- the button go to the next one. The game can't say that an item used anywhere (an Arcane
@@ -34,9 +36,10 @@
 -- PostClick that hides the item never meets one.
 local _, ns = ...
 
-local format, ipairs, pairs, select, wipe = string.format, ipairs, pairs, select, wipe
-local min, sqrt = math.min, math.sqrt
-local CreateFrame, GetBindingKey, GetBindingText = CreateFrame, GetBindingKey, GetBindingText
+local format, ipairs, pairs, next, select, wipe = string.format, ipairs, pairs, next, select, wipe
+local min, sqrt, sort = math.min, math.sqrt, table.sort
+local CreateFrame, UIParent = CreateFrame, UIParent
+local GetBindingKey, GetBindingText = GetBindingKey, GetBindingText
 local InCombatLockdown, IsShiftKeyDown, GameTooltip = InCombatLockdown, IsShiftKeyDown, GameTooltip
 local C_QuestLog, C_Item, C_Container = C_QuestLog, C_Item, C_Container
 
@@ -51,6 +54,7 @@ local module = ns.NewModule("QuestItemButton", L.QUESTITEMBUTTON_DESC, {
     bags = true, -- quest items in the bags, not only the quest log's
     near = true, -- leave out a quest known to be further than nearYards, or in another zone
     nearYards = 500,
+    nowhere = true, -- with near, still use an item whose quest has no known place
     scale = 100, -- percent
     x = 0, -- the button's offset from the center of the screen
     y = -150,
@@ -101,6 +105,10 @@ module.options = {
         key = "nearYards", name = L.QUESTITEMBUTTON_NEAR_YARDS,
         description = L.QUESTITEMBUTTON_NEAR_YARDS_DESC, requires = "near",
         min = 100, max = 2000, step = 100, format = ns.Text.Yards,
+    },
+    {
+        key = "nowhere", name = L.QUESTITEMBUTTON_NOWHERE, description = L.QUESTITEMBUTTON_NOWHERE_DESC,
+        requires = "near",
     },
 }
 
@@ -382,12 +390,16 @@ end
 -- The candidate to use: the selected quest's, then the nearest quest's, then one with no distance
 -- known, then an item with no quest, each in the order found. With Only Near Its Quest, never
 -- one whose quest is known to be far, nor a dungeon or raid quest's while you're outside one.
+-- With Items With No Known Place off as well, nor one nothing gives a place for (a quest's with
+-- no distance, or an item matched to no quest), unless it's the selected quest's: only while
+-- you're outside an instance and your own place can be read, as otherwise every item has none.
 local function choose()
     local selected = module.db.selected and ns.Quests.Selected()
     local limit = module.db.near and module.db.nearYards or nil
     local outside = limit and not ns.Instances.Here()
     local several = #candidates > 1
     local here = (several or limit) and whereAmI() or nil
+    local placeless = outside and here ~= nil and not module.db.nowhere
     local best, bestRank, bestYards
     for _, candidate in ipairs(candidates) do
         local questID = candidate.questID
@@ -402,7 +414,8 @@ local function choose()
             rank = questID == selected and 1 or (yards and 2 or 3)
         end
         local tooFar = limit and (far or (yards and yards > limit))
-        if not tooFar and (not best or rank < bestRank
+        local unplaced = placeless and not yards and not (questID ~= nil and questID == selected)
+        if not tooFar and not unplaced and (not best or rank < bestRank
             or (rank == bestRank and yards and bestYards and yards < bestYards)) then
             best, bestRank, bestYards = candidate, rank, yards
         end
@@ -589,6 +602,12 @@ local queue = ns.Frames.Coalesce(refresh, DELAY, module)
 
 -- Hidden items -----------------------------------------------------------------------------------
 
+-- An item's link for chat, or "Item 1234" while the game hasn't loaded it yet.
+local function itemText(itemID)
+    local link = select(2, C_Item.GetItemInfo(itemID))
+    return ns.IsText(link, true) and link or format(L.QUESTITEMBUTTON_ITEM, itemID)
+end
+
 -- Keeps an item off the button and the key for this character. In combat too: the button keeps
 -- its item until combat ends, as it does for any other change.
 hide = function(itemID)
@@ -597,9 +616,66 @@ hide = function(itemID)
     end
     module.db.hidden[itemID] = true
     GameTooltip:Hide()
-    local link = select(2, C_Item.GetItemInfo(itemID))
-    ns.Print(format(L.QUESTITEMBUTTON_HID, ns.IsText(link, true) and link or tostring(itemID)))
+    ns.Print(format(L.QUESTITEMBUTTON_HID, itemText(itemID)))
     refresh()
+end
+
+-- An item's name for the menu (its icon goes beside it), or "Item 1234".
+local function itemName(itemID)
+    local name = C_Item.GetItemNameByID(itemID)
+    return ns.IsText(name, true) and name or format(L.QUESTITEMBUTTON_ITEM, itemID)
+end
+
+local function changed()
+    if module.enabled then
+        refresh()
+    end
+end
+
+local function unhide(itemID)
+    if module.db.hidden[itemID] then
+        module.db.hidden[itemID] = nil
+        ns.Print(format(L.QUESTITEMBUTTON_RESTORED_ONE, itemText(itemID)))
+        changed()
+    end
+end
+
+local function unhideAll()
+    local count = 0
+    for _ in pairs(module.db.hidden) do
+        count = count + 1
+    end
+    module.db.hidden = {}
+    ns.Print(format(ns.Text.Plural(L.QUESTITEMBUTTON_RESTORED, count), count))
+    changed()
+end
+
+-- The hidden items, by name: one picked shows again, or all of them at once.
+local function hiddenMenu(_, root)
+    local ids = {}
+    for itemID in pairs(module.db.hidden) do
+        ids[#ids + 1] = itemID
+    end
+    local names = {}
+    for _, itemID in ipairs(ids) do
+        names[itemID] = itemName(itemID)
+    end
+    sort(ids, function(a, b)
+        return names[a] < names[b]
+    end)
+    root:CreateTitle(L.QUESTITEMBUTTON_RESET)
+    for _, itemID in ipairs(ids) do
+        local icon = C_Item.GetItemIconByID(itemID)
+        local label = icon and ("|T" .. icon .. ":0|t " .. names[itemID]) or names[itemID]
+        local entry = root:CreateButton(label, function()
+            unhide(itemID)
+        end)
+        entry:SetTooltip(function(tooltip)
+            tooltip:SetItemByID(itemID)
+        end)
+    end
+    root:CreateDivider()
+    root:CreateButton(L.QUESTITEMBUTTON_SHOW_ALL, unhideAll)
 end
 
 module.actions = {
@@ -608,19 +684,11 @@ module.actions = {
         button = L.QUESTITEMBUTTON_RESET_BUTTON,
         description = L.QUESTITEMBUTTON_RESET_DESC,
         fn = function()
-            local count = 0
-            for _ in pairs(module.db.hidden) do
-                count = count + 1
-            end
-            if count == 0 then
+            if next(module.db.hidden) == nil then
                 ns.Print(L.QUESTITEMBUTTON_NONE_HIDDEN)
                 return
             end
-            module.db.hidden = {}
-            ns.Print(format(ns.Text.Plural(L.QUESTITEMBUTTON_RESTORED, count), count))
-            if module.enabled then
-                refresh()
-            end
+            ns.Menus.Open(UIParent, hiddenMenu)
         end,
     },
 }
@@ -711,7 +779,7 @@ function module:OnOptionChanged(key)
     elseif key == "near" then
         wantQuestie()
         update()
-    elseif key == "selected" or key == "nearYards" then
+    elseif key == "selected" or key == "nearYards" or key == "nowhere" then
         update()
     else
         apply()

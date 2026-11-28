@@ -270,14 +270,22 @@ L.QUESTITEMBUTTON_NEAR_DESC = "퀘스트가 이끄는 곳에서 이 거리보다
     .. "위치를 알 수 없는 퀘스트는 가까운 것으로 치며, 던전 안에 있는 동안에는 모든 퀘스트가 그렇습니다."
 L.QUESTITEMBUTTON_NEAR_YARDS = "거리"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "퀘스트가 이끄는 곳에서 얼마나 떨어진 곳까지 그 아이템을 사용할지 정합니다."
+L.QUESTITEMBUTTON_NOWHERE = "위치를 모르는 아이템"
+L.QUESTITEMBUTTON_NOWHERE_DESC = "게임도 QuestieDB도 위치를 알려 주지 않는 퀘스트의 아이템도 사용합니다. "
+    .. "어디서나 쓸 수 있는 아이템이나 Forever의 새 퀘스트 아이템, 그리고 어떤 퀘스트와도 맞춰지지 않은 "
+    .. "퀘스트 아이템이 그렇습니다. 끄면 직접 선택한 퀘스트가 아닌 한 이런 아이템은 제외되어, 버튼이 "
+    .. "어디서나 뜨지 않습니다. 던전이나 공격대 안에서는 항상 사용합니다."
 L.QUESTITEMBUTTON_FOR = "퀘스트:" -- on the button's tooltip, before the quest's name
 L.QUESTITEMBUTTON_HINT_HIDE = "<이 아이템을 숨기려면 Shift 오른쪽 클릭>"
 -- %s: the item's link
 L.QUESTITEMBUTTON_HID = "퀘스트 아이템 버튼에서 숨김: %s. 설정의 '숨긴 아이템 표시'로 되돌릴 수 있습니다."
 L.QUESTITEMBUTTON_RESET = "숨긴 아이템"
 L.QUESTITEMBUTTON_RESET_BUTTON = "숨긴 아이템 표시"
-L.QUESTITEMBUTTON_RESET_DESC = "이 캐릭터에서 Shift+오른쪽 클릭으로 버튼에서 숨긴 아이템을 되돌립니다. "
-    .. "어디서나 쓸 수 있어 늘 버튼에 띄워 두고 싶지 않은 아이템 같은 것입니다."
+L.QUESTITEMBUTTON_RESET_DESC = "이 캐릭터에서 Shift+오른쪽 클릭으로 버튼에서 숨긴 아이템을 나열하여, "
+    .. "그중 하나나 전부를 되돌립니다."
+L.QUESTITEMBUTTON_SHOW_ALL = "모두 표시" -- the last entry of the hidden items' menu
+L.QUESTITEMBUTTON_ITEM = "아이템 %d" -- an item ID, for an item the game hasn't loaded yet
+L.QUESTITEMBUTTON_RESTORED_ONE = "버튼에 다시 표시: %s." -- item link
 L.QUESTITEMBUTTON_RESTORED = { -- count
     "숨긴 퀘스트 아이템 %d개를 다시 표시합니다.",
 }

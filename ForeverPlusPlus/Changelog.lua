@@ -143,8 +143,10 @@ ns.changelog = {
                     .. "bags are matched to their quests. Only Near Its Quest, on by default, "
                     .. "leaves out the item of a quest that is further away than the distance you "
                     .. "set, in another zone, or in a dungeon or raid while you're outside it. "
-                    .. "Shift right click the button to hide an item you don't want on it, and "
-                    .. "Show Hidden Items in its settings brings them back." },
+                    .. "Items With No Known Place, under it, can leave out an item nothing gives a "
+                    .. "place for, such as one you can use anywhere. Shift right click the button "
+                    .. "to hide an item you don't want on it, and Show Hidden Items in its "
+                    .. "settings lists them to bring back." },
                 { L.MOUNTGEAR_TITLE, "A new module, off by default, that puts on Carrot on a Stick, "
                     .. "gloves enchanted with Riding Skill, and boots with Mithril Spurs from your "
                     .. "bags when you mount up, and your own gear back on when you get off, once "

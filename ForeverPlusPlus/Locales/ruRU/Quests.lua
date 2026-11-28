@@ -299,6 +299,12 @@ L.QUESTITEMBUTTON_NEAR_DESC = "Не использовать предмет за
 L.QUESTITEMBUTTON_NEAR_YARDS = "Расстояние"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "На каком расстоянии от места, куда ведёт задание, его предмет ещё "
     .. "используется."
+L.QUESTITEMBUTTON_NOWHERE = "Предметы без известного места"
+L.QUESTITEMBUTTON_NOWHERE_DESC = "Также использовать предмет задания, для которого ни игра, ни QuestieDB "
+    .. "не указывают места, например предмет, который можно использовать где угодно, или предмет "
+    .. "для нового задания Forever, а также предмет задания, не сопоставленный ни с одним заданием. "
+    .. "Если выключено, такие предметы не используются, если это не выбранное вами задание, чтобы "
+    .. "кнопка не показывалась везде. В подземелье или рейде они используются всегда."
 L.QUESTITEMBUTTON_FOR = "Задание:" -- on the button's tooltip, before the quest's name
 L.QUESTITEMBUTTON_HINT_HIDE = "<Щелкните правой кнопкой мыши, удерживая Shift, чтобы скрыть этот предмет>"
 -- %s: the item's link
@@ -306,9 +312,11 @@ L.QUESTITEMBUTTON_HID = "Скрыто с кнопки предмета зада�
     .. "в настройках вернет его."
 L.QUESTITEMBUTTON_RESET = "Скрытые предметы"
 L.QUESTITEMBUTTON_RESET_BUTTON = "Показать скрытые предметы"
-L.QUESTITEMBUTTON_RESET_DESC = "Вернуть на кнопку предметы, скрытые на этом персонаже щелчком правой "
-    .. "кнопкой мыши с Shift, например предмет, который можно использовать где угодно и который не "
-    .. "нужен на кнопке все время."
+L.QUESTITEMBUTTON_RESET_DESC = "Показать список предметов, скрытых с кнопки на этом персонаже щелчком "
+    .. "правой кнопкой мыши с Shift, чтобы вернуть один из них или все."
+L.QUESTITEMBUTTON_SHOW_ALL = "Показать все" -- the last entry of the hidden items' menu
+L.QUESTITEMBUTTON_ITEM = "Предмет %d" -- an item ID, for an item the game hasn't loaded yet
+L.QUESTITEMBUTTON_RESTORED_ONE = "Снова на кнопке: %s." -- item link
 L.QUESTITEMBUTTON_RESTORED = { -- count
     "Снова показан %d скрытый предмет задания.",
     "Снова показано %d скрытых предмета задания.",

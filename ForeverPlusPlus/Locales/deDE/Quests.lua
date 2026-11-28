@@ -306,6 +306,12 @@ L.QUESTITEMBUTTON_NEAR_DESC = "Lässt den Gegenstand einer Quest weg, solange Ih
 L.QUESTITEMBUTTON_NEAR_YARDS = "Entfernung"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "Wie weit von dem Ort entfernt, an den seine Quest Euch führt, ein "
     .. "Gegenstand noch benutzt wird."
+L.QUESTITEMBUTTON_NOWHERE = "Gegenstände ohne bekannten Ort"
+L.QUESTITEMBUTTON_NOWHERE_DESC = "Benutzt auch den Gegenstand einer Quest, für die weder das Spiel noch "
+    .. "QuestieDB einen Ort kennt, etwa einen, den Ihr überall benutzen könnt, oder einen für eine "
+    .. "neue Quest von Forever, und einen Questgegenstand, der keiner Quest zugeordnet ist. Aus "
+    .. "bleiben diese weg, außer es ist die Quest, die Ihr ausgewählt habt, damit die Schaltfläche "
+    .. "nicht überall erscheint. In einem Dungeon oder Schlachtzug werden sie immer benutzt."
 L.QUESTITEMBUTTON_FOR = "Quest:" -- on the button's tooltip, before the quest's name
 L.QUESTITEMBUTTON_HINT_HIDE = "<Umschalt-Rechtsklick, um diesen Gegenstand auszublenden>"
 -- %s: the item's link
@@ -313,9 +319,11 @@ L.QUESTITEMBUTTON_HID = "Von der Questgegenstand-Schaltfläche ausgeblendet: %s.
     .. "Gegenstände zeigen“ in den Einstellungen holt ihn zurück."
 L.QUESTITEMBUTTON_RESET = "Ausgeblendete Gegenstände"
 L.QUESTITEMBUTTON_RESET_BUTTON = "Ausgeblendete Gegenstände zeigen"
-L.QUESTITEMBUTTON_RESET_DESC = "Holt die Gegenstände zurück auf die Schaltfläche, die Ihr auf diesem "
-    .. "Charakter mit Umschalt+Rechtsklick ausgeblendet habt, etwa einen, den Ihr überall benutzen "
-    .. "könnt und nicht ständig sehen wollt."
+L.QUESTITEMBUTTON_RESET_DESC = "Listet die Gegenstände auf, die Ihr auf diesem Charakter mit "
+    .. "Umschalt+Rechtsklick von der Schaltfläche ausgeblendet habt, um einen oder alle zurückzuholen."
+L.QUESTITEMBUTTON_SHOW_ALL = "Alle zeigen" -- the last entry of the hidden items' menu
+L.QUESTITEMBUTTON_ITEM = "Gegenstand %d" -- an item ID, for an item the game hasn't loaded yet
+L.QUESTITEMBUTTON_RESTORED_ONE = "Wieder auf der Schaltfläche: %s." -- item link
 L.QUESTITEMBUTTON_RESTORED = { -- count
     "%d ausgeblendeter Questgegenstand wird wieder gezeigt.",
     "%d ausgeblendete Questgegenstände werden wieder gezeigt.",
