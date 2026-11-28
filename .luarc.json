@@ -404,6 +404,7 @@
     "C_Secrets",
     "GetNumGroupMembers",
     "IsInRaid",
+    "GetPartyAssignment",
     "WOW_PROJECT_ID",
     "date",
     "time",

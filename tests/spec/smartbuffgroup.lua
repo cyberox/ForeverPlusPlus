@@ -111,3 +111,28 @@ local unknown = { entry = kings, ready = true }
 index, wide = plan({ unknown, { entry = kings, ready = true } }, 2, yes)
 eq(wide, false, "group: unknown class: single")
 eq(index, 1, "group: unknown class: the first")
+
+-- Tank Buffs: who a buff only worth casting on a tank (Thorns) goes on -------------------------
+
+local tankFor = internal.TankBuffFor
+-- Each case: rule, isSelf, isTank, anyTank, expected.
+local cases = {
+    -- The default: the tanks, or you when nobody is marked one (and when you're not in a group).
+    { "tanksOrYou", true, false, false, true, "you, with no tank" },
+    { "tanksOrYou", true, false, true, false, "you, with a tank" },
+    { "tanksOrYou", true, true, true, true, "you, marked a tank" },
+    { "tanksOrYou", false, true, true, true, "a tank" },
+    { "tanksOrYou", false, false, true, false, "a member who isn't a tank" },
+    { "tanksOrYou", false, false, false, false, "a member, with no tank" },
+    { nil, true, false, false, true, "unset reads as the default" },
+    { "tanksAndYou", true, false, true, true, "tanks and you: you, with a tank" },
+    { "tanksAndYou", false, true, true, true, "tanks and you: a tank" },
+    { "tanksAndYou", false, false, false, false, "tanks and you: a member, with no tank" },
+    { "you", true, false, true, true, "only you: you" },
+    { "you", false, true, true, false, "only you: a tank" },
+    { "everyone", false, false, false, true, "everyone: a member" },
+    { "everyone", true, false, true, true, "everyone: you" },
+}
+for _, case in ipairs(cases) do
+    eq(tankFor(case[1], case[2], case[3], case[4]), case[5], "tank buffs: " .. case[6])
+end

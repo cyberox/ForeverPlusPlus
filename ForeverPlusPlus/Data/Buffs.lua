@@ -17,6 +17,11 @@ ns.Data = ns.Data or {}
 --     Fortitude and Spirit and Gift of the Wild "all party and raid members", Arcane Brilliance
 --     "the target's party and raid", a Greater Blessing "all members of the raid or group that
 --     share the same class with the target".
+--   tanks: only worth casting on whoever is taking the hits, so when the macro buffs you or your
+--     group it goes on those Smart Buff's Tank Buffs setting says: by default those marked a tank,
+--     or you with none. A friendly target you chose gets it either way. Only Thorns, which
+--     does nothing unless its wearer is struck in melee. The other buffs here help everyone of
+--     their `who`.
 ns.Data.smartBuffs = {
     PALADIN = {
         -- Kings first: 10% of every stat beats Might or Wisdom once it's learned.
@@ -39,7 +44,7 @@ ns.Data.smartBuffs = {
     },
     DRUID = {
         { id = 1126, name = "Mark of the Wild", who = "any", stronger = { 21849 }, reach = "all" },
-        { id = 467, name = "Thorns", who = "physical" },
+        { id = 467, name = "Thorns", who = "physical", tanks = true },
         { id = 16864, name = "Omen of Clarity", who = "self" },
     },
     WARLOCK = {

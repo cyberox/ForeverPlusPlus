@@ -8,7 +8,10 @@
 -- whose stronger version they have (a Greater Blessing, Prayer of Fortitude, Arcane Brilliance,
 -- Gift of the Wild). A Blessing is skipped when they have one of yours already, since each
 -- Paladin's Blessings replace each other. When they can't get anything from you, it buffs you
--- instead; with nothing left for either, its buttons show a red X over your class's buff.
+-- instead; with nothing left for either, its buttons show a red X over your class's buff. When it
+-- buffs you or your group, a buff only worth casting on a tank (Thorns) goes only on whom Tank
+-- Buffs says, by default those marked a tank (their role, or a raid's main tank), or you when
+-- nobody is. A friendly target you chose gets it whatever that says.
 --
 -- The macro is rewritten out of combat whenever the target, an aura, a rank, or the talents
 -- change. In combat it can't be, and auras can't be read either: a new target there gets what the
@@ -21,11 +24,12 @@
 -- it. Range changes with no event, so the group is looked at again every few seconds out of combat.
 -- The Reminder Button shows what a press would cast now and on whom, and casts it when clicked: a
 -- secure button whose attributes change only out of combat, under a frame the game itself hides in
--- combat, so it never shows a stale buff there.
+-- combat, so it never shows a stale buff there. With Background on, it sits in the box Blizzard
+-- draws tooltips in.
 local _, ns = ...
 
 local ipairs, pairs, format, huge = ipairs, pairs, string.format, math.huge
-local sort, concat = table.sort, table.concat
+local sort, concat, unpack = table.sort, table.concat, unpack
 local tonumber, tostring, min, max = tonumber, tostring, math.min, math.max
 local UnitClass, UnitLevel, UnitExists, UnitCanAssist = UnitClass, UnitLevel, UnitExists, UnitCanAssist
 local UnitIsDeadOrGhost, UnitIsUnit, InCombatLockdown = UnitIsDeadOrGhost, UnitIsUnit, InCombatLockdown
@@ -35,6 +39,7 @@ local UnitPowerType, Enum = UnitPowerType, Enum
 local IsInGroup, IsInRaid, GetNumGroupMembers = IsInGroup, IsInRaid, GetNumGroupMembers
 local UnitIsConnected, UnitIsVisible = UnitIsConnected, UnitIsVisible
 local RegisterStateDriver, UIParent, GameTooltip = RegisterStateDriver, UIParent, GameTooltip
+local UnitGroupRolesAssigned, GetPartyAssignment = UnitGroupRolesAssigned, GetPartyAssignment
 
 local L = ns.L
 local Frames, Spellbook, Talents = ns.Frames, ns.Spellbook, ns.Talents
@@ -48,10 +53,12 @@ local module = macros:NewPart({
 }, {
     smartBuff = true,
     smartBuffRecast = 50, -- percent of a buff's full length left below which it counts as missing
+    smartBuffTanks = "tanksOrYou", -- who gets a buff only worth casting on a tank (Thorns)
     smartBuffGroup = false, -- the fallback buffs your party or raid too, not only you
     smartBuffWide = true, -- a buff's group version when enough in the group would get it
     smartBuffWideMin = 3, -- how many
     smartBuffReminder = false, -- a button showing what the macro casts next
+    smartBuffBackground = true, -- the button in a tooltip's box
     smartBuffX = 0, -- the Reminder Button's offset from the center of the screen
     smartBuffY = -180,
     smartBuffScale = 100, -- percent
@@ -61,12 +68,33 @@ local function playersText(value)
     return format(ns.Text.Plural(L.MACROS_SMARTBUFF_WIDE_MIN_FORMAT, value), value)
 end
 
+-- Whether your class has a buff only worth casting on a tank, so Tank Buffs means something.
+local function hasTankBuffs()
+    local _, class = UnitClass("player")
+    for _, entry in ipairs(readable(class) and ns.Data.smartBuffs[class] or {}) do
+        if entry.tanks then
+            return true
+        end
+    end
+    return false
+end
+
 module:AddOptions({
     {
         key = "smartBuffRecast", name = L.MACROS_SMARTBUFF_RECAST,
         description = L.MACROS_SMARTBUFF_RECAST_DESC,
         min = 0, max = 90, step = 5,
         format = function(value) return L.MACROS_SMARTBUFF_RECAST_FORMAT:format(value) end,
+    },
+    {
+        key = "smartBuffTanks", name = L.MACROS_SMARTBUFF_TANKS,
+        description = L.MACROS_SMARTBUFF_TANKS_DESC, shown = hasTankBuffs, added = "1.10.0",
+        choices = {
+            { "tanksOrYou", L.MACROS_SMARTBUFF_TANKS_OR_YOU },
+            { "tanksAndYou", L.MACROS_SMARTBUFF_TANKS_AND_YOU },
+            { "you", L.MACROS_SMARTBUFF_TANKS_YOU },
+            { "everyone", L.MACROS_SMARTBUFF_TANKS_EVERYONE },
+        },
     },
     {
         key = "smartBuffGroup", name = L.MACROS_SMARTBUFF_GROUP,
@@ -86,6 +114,11 @@ module:AddOptions({
         key = "smartBuffReminder", name = L.MACROS_SMARTBUFF_REMINDER,
         description = L.MACROS_SMARTBUFF_REMINDER_DESC, added = "1.10.0",
     },
+    {
+        key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
+        description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
+        added = "1.10.0",
+    },
 })
 
 local NAME = L.MACROS_SMARTBUFF_MACRO -- the macro's name, at most 16 letters
@@ -94,6 +127,8 @@ local DELAY = 0.1 -- seconds to wait for a burst of changes to settle
 local GROUP_DELAY = 0.5 -- the same for the group's auras, which a raid changes often
 local RANGE_RECHECK = 2 -- seconds between looks at who in the group is in range, out of combat
 local ICON_SIZE = 28
+local PAD = 7 -- between the Reminder Button's edge and its icon, inside the tooltip's border
+local GAP = 8 -- between the icon and the text
 local SAMPLE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 -- Each class's buffs, the one it prefers first, with `who` can get each, its `group`, and the
@@ -193,6 +228,75 @@ local function fits(entry, kind, isSelf)
         return isSelf
     end
     return entry.who == "any" or entry.who == kind
+end
+
+-- The group's unit tokens but yours, in the order the game lists them.
+local function groupUnits()
+    local list = {}
+    if IsInRaid() then
+        local count = GetNumGroupMembers()
+        count = readable(count) and tonumber(count) or 0
+        for i = 1, count do
+            list[#list + 1] = "raid" .. i
+        end
+    elseif IsInGroup() then
+        for i = 1, 4 do
+            list[#list + 1] = "party" .. i
+        end
+    end
+    local units = {}
+    for _, unit in ipairs(list) do
+        -- Identity can be secret; unknown counts as you, and is skipped.
+        if isTrue(UnitExists(unit)) and not ns.IsTrueOrSecret(UnitIsUnit(unit, "player")) then
+            units[#units + 1] = unit
+        end
+    end
+    return units
+end
+
+-- Whether the unit is marked a tank: the Tank role (Set Role in a group member's menu, or the
+-- group finder's), or a raid's Main Tank. Both are secret where unit identity is (an instance, in
+-- combat): unknown isn't a tank. Most groups mark nobody (docs/forever-api.md).
+local function isTank(unit)
+    local role = UnitGroupRolesAssigned and UnitGroupRolesAssigned(unit)
+    if readable(role) and role == "TANK" then
+        return true
+    end
+    return GetPartyAssignment and IsInRaid() and isTrue(GetPartyAssignment("MAINTANK", unit)) or false
+end
+
+-- Whether anyone in your group, you too, is marked a tank. Read once a frame (GetTime holds still
+-- within one), since a raid's refresh asks for every member.
+local tankStamp, tankAny
+local function anyTank()
+    local now = GetTime()
+    if tankStamp ~= now then
+        tankStamp, tankAny = now, false
+        if IsInGroup() then
+            tankAny = isTank("player")
+            if not tankAny then
+                for _, unit in ipairs(groupUnits()) do
+                    if isTank(unit) then
+                        tankAny = true
+                        break
+                    end
+                end
+            end
+        end
+    end
+    return tankAny
+end
+
+-- Whether the entry goes on the unit at all: a buff only worth casting on a tank goes on whom Tank
+-- Buffs says (SmartBuffGroup.lua's rule); any other, on anyone. Tank Buffs is for you and for the
+-- group the macro buffs by itself: a friendly target is the player's own choice, and gets it as it
+-- always has.
+local function forUnit(entry, unit, isSelf)
+    if not entry.tanks or unit == "target" then
+        return true
+    end
+    return internal.TankBuffFor(module.db.smartBuffTanks, isSelf, isTank(isSelf and "player" or unit),
+        anyTank())
 end
 
 -- The unit's buffs by name: { mine = cast by you, left = seconds left or huge, length = its full
@@ -328,15 +432,15 @@ local function pick(unit, isSelf, auras, trace)
     -- The buffs that suit them first. Nothing that suits them: a buff they may not use, but never
     -- one that would replace one of yours (a full group), and never a mana buff for someone
     -- without mana. A caster with Wisdom from another Paladin gets your Might; a Rogue never gets
-    -- Wisdom.
+    -- Wisdom. A buff only worth casting on a tank is never cast on anyone Tank Buffs leaves out.
     local mana = usesMana(unit, isSelf)
     local cast, blocked -- what to cast, or the first buff that suits them they already have
     local chosen -- the entry `cast` casts
     for pass = 1, 2 do
         for _, entry in ipairs(list) do
             local suits = fits(entry, kind, isSelf)
-            local wanted = pass == 1 and suits or pass == 2 and not suits and entry.who ~= "self"
-                and (entry.who ~= "mana" or mana)
+            local wanted = (pass == 1 and suits or pass == 2 and not suits and entry.who ~= "self"
+                and (entry.who ~= "mana" or mana)) and forUnit(entry, unit, isSelf)
             local name = wanted and spellName(entry)
             if name then
                 local _, matched = has(entry)
@@ -369,7 +473,8 @@ local function pick(unit, isSelf, auras, trace)
                 best, low = bestRank(name, unit)
             end
             trace[#trace + 1] = { name = name or tostring(entry.id), rank = best and best.rank,
-                low = low, matched = matched, mine = aura and aura.mine, suits = fits(entry, kind, isSelf) }
+                low = low, matched = matched, mine = aura and aura.mine, suits = fits(entry, kind, isSelf),
+                notFor = not forUnit(entry, unit, isSelf) }
         end
     end
     return cast, soonest, blocked, chosen
@@ -407,30 +512,6 @@ local function inRange(name, unit)
     end
     local result = C_Spell.IsSpellInRange(name, unit)
     return not (readable(result) and result == false)
-end
-
--- The group's unit tokens but yours, in the order the game lists them.
-local function groupUnits()
-    local list = {}
-    if IsInRaid() then
-        local count = GetNumGroupMembers()
-        count = readable(count) and tonumber(count) or 0
-        for i = 1, count do
-            list[#list + 1] = "raid" .. i
-        end
-    elseif IsInGroup() then
-        for i = 1, 4 do
-            list[#list + 1] = "party" .. i
-        end
-    end
-    local units = {}
-    for _, unit in ipairs(list) do
-        -- Identity can be secret; unknown counts as you, and is skipped.
-        if isTrue(UnitExists(unit)) and not ns.IsTrueOrSecret(UnitIsUnit(unit, "player")) then
-            units[#units + 1] = unit
-        end
-    end
-    return units
 end
 
 -- Whether the macro buffs the group: Buff Your Group on, in a group, as a class with buffs for others.
@@ -597,15 +678,19 @@ local function unitText(unit)
     return color and ns.Colors.Text(color, name) or name
 end
 
--- What the button shows: the spell's icon and name, and whom it's for. Plain textures and text.
+-- What the button shows: the spell's icon, whom it's for over the spell's name, and with
+-- Background on, the tooltip's box around them. It also sizes the secure button to the text, so
+-- it runs only out of combat, from syncReminder.
 local function drawReminder()
     local choice = shown
+    local face = reminder.face
     local icon = choice and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(choice.id)
-    reminder.icon:SetTexture(readable(icon) and icon or SAMPLE_ICON)
-    reminder.who:SetText(choice and unitText(choice.unit) or L.MACROS_SMARTBUFF_YOU)
-    reminder.spell:SetText(choice and nameOf(choice.id) or L.MACROS_SMARTBUFF)
-    local width = max(reminder.who:GetStringWidth(), reminder.spell:GetStringWidth())
-    reminder:SetWidth(ICON_SIZE + width + 26)
+    face.icon:SetTexture(readable(icon) and icon or SAMPLE_ICON)
+    face.who:SetText(choice and unitText(choice.unit) or L.MACROS_SMARTBUFF_YOU)
+    face.spell:SetText(choice and nameOf(choice.id) or L.MACROS_SMARTBUFF)
+    reminder.box:SetShown(module.db.smartBuffBackground and true or false)
+    local width = max(face.who:GetStringWidth(), face.spell:GetStringWidth())
+    reminder:SetWidth(PAD + ICON_SIZE + GAP + width + PAD + 2)
 end
 
 local function placeReminder()
@@ -617,6 +702,7 @@ local function placeReminder()
 end
 
 local function onReminderEnter(self)
+    self.face.highlight:Show()
     if not shown then
         return
     end
@@ -625,35 +711,43 @@ local function onReminderEnter(self)
     GameTooltip:Show()
 end
 
-local function onReminderLeave()
+local function onReminderLeave(self)
+    self.face.highlight:Hide()
     GameTooltip:Hide()
 end
 
+-- The secure button, with two plain frames on it that take no clicks: the box Blizzard draws
+-- tooltips in, at its own partly see-through background (TooltipBorderedFrameTemplate's), and
+-- above it the face with the icon and text, since a child frame draws over its parent's regions.
 local function buildReminder()
     holder = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
     RegisterStateDriver(holder, "visibility", "[combat] hide; show")
-    reminder = CreateFrame("Button", nil, holder, "SecureActionButtonTemplate, BackdropTemplate")
-    reminder:SetSize(160, ICON_SIZE + 12)
+    reminder = CreateFrame("Button", nil, holder, "SecureActionButtonTemplate")
+    reminder:SetSize(160, ICON_SIZE + 2 * PAD)
     reminder:SetFrameStrata("MEDIUM")
     -- Down and up, so it acts on whichever the player's "Cast action keybinds on key down" says.
     reminder:RegisterForClicks("AnyUp", "AnyDown")
-    -- The tooltip's own border and background, as Blizzard's small boxes have.
-    local backdrop = _G.BACKDROP_TOOLTIP_16_16_5555
-    if reminder.SetBackdrop and type(backdrop) == "table" then
-        reminder:SetBackdrop(backdrop)
-        reminder:SetBackdropColor(0, 0, 0, 0.8)
-    end
-    reminder.icon = reminder:CreateTexture(nil, "ARTWORK")
-    reminder.icon:SetSize(ICON_SIZE, ICON_SIZE)
-    reminder.icon:SetPoint("LEFT", 6, 0)
-    local highlight = reminder:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
-    highlight:SetBlendMode("ADD")
-    highlight:SetAllPoints(reminder.icon)
-    reminder.who = reminder:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    reminder.who:SetPoint("TOPLEFT", reminder.icon, "TOPRIGHT", 8, -1)
-    reminder.spell = reminder:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    reminder.spell:SetPoint("BOTTOMLEFT", reminder.icon, "BOTTOMRIGHT", 8, 2)
+    local box = Frames.TemplateBox(reminder, "TooltipBorderedFrameTemplate")
+    box:SetAllPoints(reminder)
+    reminder.box = box
+    local face = CreateFrame("Frame", nil, reminder)
+    face:SetAllPoints(reminder)
+    face:SetFrameLevel(box:GetFrameLevel() + 1)
+    reminder.face = face
+    face.icon = face:CreateTexture(nil, "ARTWORK")
+    face.icon:SetSize(ICON_SIZE, ICON_SIZE)
+    face.icon:SetPoint("LEFT", PAD, 0)
+    face.highlight = face:CreateTexture(nil, "OVERLAY")
+    face.highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+    face.highlight:SetBlendMode("ADD")
+    face.highlight:SetAllPoints(face.icon)
+    face.highlight:Hide()
+    -- Whom it's for in the game's gold (or their class color), and the spell under it in gray.
+    face.who = face:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    face.who:SetPoint("TOPLEFT", face.icon, "TOPRIGHT", GAP, -1)
+    face.spell = face:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    face.spell:SetPoint("BOTTOMLEFT", face.icon, "BOTTOMRIGHT", GAP, 2)
+    face.spell:SetTextColor(unpack(ns.Colors.GRAY))
     reminder:SetScript("OnEnter", onReminderEnter)
     reminder:SetScript("OnLeave", onReminderLeave)
     reminder:Hide()
@@ -834,9 +928,14 @@ local function onLoaded()
     end
 end
 
--- With Buff Your Group: the group's auras, members joining and leaving, and coming back online.
--- Slower to settle than your own, since a raid's auras change all the time.
+-- With Buff Your Group: the group's auras and members coming back online. Slower to settle than
+-- your own, since a raid's auras change all the time. Members joining and leaving, and who is
+-- marked a tank, are heard either way: Tank Buffs' "you with no tank" hangs on them.
 local queueGroup = Frames.Coalesce(refresh, GROUP_DELAY, module)
+
+local function onRoster()
+    queueGroup()
+end
 
 local function onGroupAura(_, unit)
     -- Unfiltered, so the unit token itself is checked: a party or raid member's, not yours.
@@ -847,7 +946,6 @@ end
 
 module:OnWhile("smartBuffGroup", {
     UNIT_AURA = onGroupAura,
-    GROUP_ROSTER_UPDATE = queueGroup,
     UNIT_CONNECTION = queueGroup,
 })
 
@@ -882,6 +980,11 @@ function module:OnEnable()
     if ns.HasEvent("TRAIT_CONFIG_UPDATED") then
         self:On("TRAIT_CONFIG_UPDATED", queue)
     end
+    -- A raid's Main Tank is set with a roster update; a role has its own event.
+    self:On("GROUP_ROSTER_UPDATE", onRoster)
+    if ns.HasEvent("PLAYER_ROLES_ASSIGNED") then
+        self:On("PLAYER_ROLES_ASSIGNED", onRoster)
+    end
     wantReminder()
     queue()
 end
@@ -896,8 +999,12 @@ function module:OnOptionChanged(key)
     if key == "smartBuffReminder" then
         wantReminder()
         queue()
+    elseif key == "smartBuffBackground" then
+        if reminder then
+            syncReminder()
+        end
     elseif key == "smartBuffRecast" or key == "smartBuffGroup" or key == "smartBuffWide"
-        or key == "smartBuffWideMin" then
+        or key == "smartBuffWideMin" or key == "smartBuffTanks" then
         queue()
     end
 end
@@ -924,6 +1031,7 @@ ns.AddCommand("buffs", "", L.MACROS_SMARTBUFF_COMMAND, function()
         local state = line.matched
             and format(line.mine and L.MACROS_SMARTBUFF_DIAG_HAS_MINE or L.MACROS_SMARTBUFF_DIAG_HAS,
                 line.matched)
+            or line.notFor and L.MACROS_SMARTBUFF_DIAG_NOT_FOR
             or L.MACROS_SMARTBUFF_DIAG_MISSING
         ns.Print(format(L.MACROS_SMARTBUFF_DIAG_BUFF, line.name,
             line.low and L.MACROS_SMARTBUFF_DIAG_TOO_LOW

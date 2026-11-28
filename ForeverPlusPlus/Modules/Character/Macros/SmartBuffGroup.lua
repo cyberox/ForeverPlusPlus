@@ -1,5 +1,6 @@
 -- Macros' Smart Buff with Buff Your Group on: whom in the group the macro buffs next, and whether
--- with a buff's group version (Prayer of Fortitude, Gift of the Wild, a Greater Blessing). Only the
+-- with a buff's group version (Prayer of Fortitude, Gift of the Wild, a Greater Blessing). And,
+-- with or without the group, who a buff only worth casting on a tank (Thorns) goes on. Only the
 -- rules, with no frames and no calls to the game, so the offline tests run them; SmartBuff.lua
 -- reads the group and hands them here.
 local _, ns = ...
@@ -7,6 +8,28 @@ local _, ns = ...
 local ipairs = ipairs
 
 local internal = ns.modules.Macros.internal
+
+---Whether a buff only worth casting on a tank (Data/Buffs.lua's `tanks`) goes on a unit, as Tank
+---Buffs says: "tanksOrYou" the tanks, or you when nobody in the group is marked one (and when
+---you're not in a group); "tanksAndYou" the tanks and you; "you" only you; "everyone" anyone, as
+---any other buff. A tank is someone marked one: their role, or a raid's main tank.
+---@param rule string|nil the Tank Buffs setting; nil reads as "tanksOrYou"
+---@param isSelf boolean the unit is you
+---@param isTank boolean the unit is marked a tank
+---@param anyTank boolean someone in your group, you too, is marked a tank
+---@return boolean
+function internal.TankBuffFor(rule, isSelf, isTank, anyTank)
+    if rule == "everyone" then
+        return true
+    elseif rule == "you" then
+        return isSelf
+    elseif isTank then
+        return true
+    elseif rule == "tanksAndYou" then
+        return isSelf
+    end
+    return isSelf and not anyTank
+end
 
 -- The members a group version of `entry` reaches from `member`: everyone, or those of their class.
 -- Nil when it can't be told (a class that couldn't be read).
