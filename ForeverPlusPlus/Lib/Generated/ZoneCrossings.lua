@@ -17,12 +17,12 @@ ns.TableData.zoneCrossings = {
     [1411] = { -- Durotar
         { 37.4, 43.1, 1413, 72 }, -- The Barrens, 0 degrees at most, on a road
         { 37.5, 30.9, 1413, 45 }, -- The Barrens, 29 degrees at most
-        { 46.8, 16.2, 1454, 37 }, -- Orgrimmar, 12 degrees at most
+        { 49.5, 21.5, 1454, 37 }, -- Orgrimmar, 12 degrees at most
     },
     [1412] = { -- Mulgore
         { 62.0, 65.1, 1413, 297 }, -- The Barrens, 0 degrees at most, on a road
         { 36.2, 18.4, 1442, 330 }, -- Stonetalon Mountains, 0 degrees at most, on a road
-        { 32.9, 25.5, 1443, 34, 1 }, -- Desolace, 47 degrees at most, rough
+        { 35.3, 30.9, 1443, 34, 1 }, -- Desolace, 47 degrees at most, rough
         { 40.2, 24.7, 1456, 180 }, -- Thunder Bluff, 17 degrees at most
         { 40.4, 46.6, 1456, 0 }, -- Thunder Bluff, 0 degrees at most, on a road
         { 36.8, 59.6, 2652, 90, 1 }, -- Shen'dralas, 47 degrees at most, rough
@@ -30,7 +30,7 @@ ns.TableData.zoneCrossings = {
     [1413] = { -- The Barrens
         { 60.0, 20.4, 1411, 300 }, -- Durotar, 0 degrees at most, on a road
         { 62.8, 8.8, 1411, 166 }, -- Durotar, 29 degrees at most
-        { 44.1, 58.6, 1412, 90 }, -- Mulgore, 0 degrees at most, on a road
+        { 48.0, 58.6, 1412, 90 }, -- Mulgore, 0 degrees at most, on a road
         { 48.5, 8.5, 1440, 350 }, -- Ashenvale, 0 degrees at most, on a road
         { 44.5, 88.2, 1441, 171 }, -- Thousand Needles, by The Great Lift, named for both zones
         { 37.3, 27.9, 1442, 76 }, -- Stonetalon Mountains, 8 degrees at most
@@ -39,7 +39,7 @@ ns.TableData.zoneCrossings = {
     },
     [1416] = { -- Alterac Mountains
         { 27.8, 4.7, 1420, 0 }, -- Tirisfal Glades, 24 degrees at most
-        { 12.1, 55.1, 1421, 90 }, -- Silverpine Forest, 18 degrees at most
+        { 15.0, 55.1, 1421, 90 }, -- Silverpine Forest, 18 degrees at most
         { 15.0, 77.5, 1421, 112 }, -- Silverpine Forest, 0 degrees at most, on a road
         { 80.2, 39.1, 1422, 354 }, -- Western Plaguelands, 0 degrees at most, on a road
         { 24.6, 84.6, 1424, 153 }, -- Hillsbrad Foothills, 0 degrees at most, on a road
@@ -56,12 +56,12 @@ ns.TableData.zoneCrossings = {
         { 54.6, 88.3, 2548, 180 }, -- Riverglades, 13 degrees at most
     },
     [1419] = { -- Blasted Lands
-        { 52.4, 9.5, 1435, 5 }, -- Swamp of Sorrows, 0 degrees at most, on a road
+        { 52.7, 16.2, 1435, 5 }, -- Swamp of Sorrows, 0 degrees at most, on a road
     },
     [1420] = { -- Tirisfal Glades
         { 67.0, 75.2, 1416, 180 }, -- Alterac Mountains, 24 degrees at most
         { 55.0, 71.6, 1421, 162 }, -- Silverpine Forest, 0 degrees at most, on a road
-        { 81.6, 71.9, 1422, 300 }, -- Western Plaguelands, 0 degrees at most, on a road
+        { 79.0, 71.4, 1422, 275 }, -- Western Plaguelands, 0 degrees at most, on a road
     },
     [1421] = { -- Silverpine Forest
         { 68.2, 57.9, 1416, 239 }, -- Alterac Mountains, 0 degrees at most, on a road
@@ -70,7 +70,7 @@ ns.TableData.zoneCrossings = {
         { 64.2, 76.6, 1424, 228 }, -- Hillsbrad Foothills, 0 degrees at most, on a road
     },
     [1422] = { -- Western Plaguelands
-        { 43.5, 82.4, 1416, 189 }, -- Alterac Mountains, 0 degrees at most, on a road
+        { 42.5, 80.7, 1416, 212 }, -- Alterac Mountains, 0 degrees at most, on a road
         { 31.5, 59.2, 1420, 63 }, -- Tirisfal Glades, 0 degrees at most, on a road
         { 67.0, 51.0, 1423, 284 }, -- Eastern Plaguelands, 0 degrees at most, on a road
     },
@@ -94,11 +94,11 @@ ns.TableData.zoneCrossings = {
         { 67.3, 12.2, 1437, 45 }, -- Wetlands, 0 degrees at most, on a road
     },
     [1427] = { -- Searing Gorge
-        { 34.6, 85.4, 1428, 185 }, -- Burning Steppes, through a tunnel
+        { 34.4, 80.4, 1428, 185 }, -- Burning Steppes, through a tunnel
         { 79.1, 16.5, 1432, 308 }, -- Loch Modan, through a tunnel
     },
     [1428] = { -- Burning Steppes
-        { 29.4, 38.3, 1427, 5 }, -- Searing Gorge, through a tunnel
+        { 29.7, 43.4, 1427, 5 }, -- Searing Gorge, through a tunnel
         { 78.1, 78.4, 1433, 219 }, -- Redridge Mountains, 0 degrees at most, on a road
         { 78.4, 77.2, 2548, 207 }, -- Riverglades, 0 degrees at most, on a road
     },
@@ -137,7 +137,7 @@ ns.TableData.zoneCrossings = {
         { 70.5, 22.7, 2548, 49 }, -- Riverglades, 0 degrees at most, on a road
     },
     [1434] = { -- Stranglethorn Vale
-        { 40.6, 7.7, 1431, 0 }, -- Duskwood, 12 degrees at most
+        { 40.6, 12.4, 1431, 0 }, -- Duskwood, 12 degrees at most
         { 26.1, 11.4, 1436, 70 }, -- Westfall, 0 degrees at most, on a road
     },
     [1435] = { -- Swamp of Sorrows
@@ -162,7 +162,7 @@ ns.TableData.zoneCrossings = {
     [1439] = { -- Darkshore
         { 28.6, 90.9, 1440, 180 }, -- Ashenvale, 24 degrees at most
         { 37.8, 94.4, 1440, 162 }, -- Ashenvale, 0 degrees at most, on a road
-        { 42.2, 91.3, 1440, 210 }, -- Ashenvale, 0 degrees at most, on a road
+        { 41.2, 89.0, 1440, 214 }, -- Ashenvale, 0 degrees at most, on a road
         { 68.9, 7.2, 1450, 252 }, -- Moonglade, 0 degrees at most, on a road
     },
     [1440] = { -- Ashenvale
@@ -175,7 +175,7 @@ ns.TableData.zoneCrossings = {
         { 55.9, 33.7, 1448, 5 }, -- Felwood, 0 degrees at most, on a road
     },
     [1441] = { -- Thousand Needles
-        { 32.3, 20.6, 1413, 153 }, -- The Barrens, by The Great Lift, named for both zones
+        { 32.7, 19.3, 1413, 153 }, -- The Barrens, by The Great Lift, named for both zones
         { 7.9, 10.7, 1444, 90 }, -- Feralas, 39 degrees at most, through water
         { 74.7, 93.0, 1446, 194 }, -- Tanaris, 33 degrees at most
     },
@@ -201,14 +201,14 @@ ns.TableData.zoneCrossings = {
         { 53.4, 15.1, 1413, 0 }, -- The Barrens, 6 degrees at most
     },
     [1446] = { -- Tanaris
-        { 52.0, 25.3, 1441, 14 }, -- Thousand Needles, 33 degrees at most
+        { 53.3, 33.5, 1441, 14 }, -- Thousand Needles, 33 degrees at most
         { 27.1, 55.9, 1449, 0 }, -- Un'Goro Crater, 48 degrees at most
     },
     [1447] = { -- Azshara
-        { 13.5, 77.0, 1440, 67 }, -- Ashenvale, 0 degrees at most, on a road
+        { 16.3, 75.3, 1440, 117 }, -- Ashenvale, 0 degrees at most, on a road
     },
     [1448] = { -- Felwood
-        { 54.0, 88.2, 1440, 198 }, -- Ashenvale, 0 degrees at most, on a road
+        { 53.6, 87.5, 1440, 203 }, -- Ashenvale, 0 degrees at most, on a road
         { 64.9, 12.3, 1450, 5 }, -- Moonglade, through a tunnel
         { 62.4, 15.3, 1452, 275 }, -- Winterspring, through a tunnel
     },

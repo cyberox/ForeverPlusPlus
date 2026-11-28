@@ -35,6 +35,17 @@ L.POI_FIND_ENTRANCE = "Entrance: %s, %s %.1f, %.1f" -- dungeon, zone, x, y
 L.POI_FIND_FINDER = "Known, but no entrance on the map: %s (%s)" -- dungeon, levels
 L.POI_FIND_ACTIVITY = "In the Group Finder: %s (%s, %d-%d, instance %d)" -- name, category, levels, ID
 L.POI_FIND_NONE = "Every dungeon and raid the game knows is on the map already."
+-- [english]
+-- Debug's button that prints a row for Data/ZoneCrossings.lua
+L.POI_CROSSING_ROW = "Zone Crossing Row"
+L.POI_CROSSING_ROW_BUTTON = "Print"
+L.POI_CROSSING_ROW_DESC = "Print where you stand and the way you face as a row for "
+    .. "Data/ZoneCrossings.lua. Stand where the arrow should be, face the way out, and open the "
+    .. "world map on the zone it leads into so the row names it."
+-- map ID, its name, x, y, the map it leads to (or ?), angle, that map's name (or ?)
+L.POI_CROSSING_ROW_LINE = "[%d] (%s): { %.1f, %.1f, %s, %d }, -- to %s"
+L.POI_CROSSING_ROW_NONE = "Can't tell where you stand or which way you face here."
+-- [/english]
 -- Smaller headers over its options in Settings
 L.POI_SECTION_INSTANCES = "Dungeons and Raids"
 L.POI_SECTION_TRAVEL = "Cities and Travel"

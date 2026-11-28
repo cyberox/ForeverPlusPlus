@@ -25,10 +25,15 @@
 -- 7. Each arrow sits a short way inside its zone, the same on every map, back along the road
 --    and pointing along it toward the border (roadArrow, groundArrow, twinArrow). Repeats go
 --    (withoutRepeats).
+-- 8. An arrow that would stand on another of the map's icons (M.Icons: the dungeons, flight
+--    masters, boats, zeppelins, tram, spirit healers, and capitals the addon places by hand in
+--    Data/PointsOfInterest.lua) is set further back along its road, up to twice as far, or
+--    straight back the way it points, until it's clear (onIcon, Find's add).
 --
 -- What it can't show: a way into a city that has no ground of its own (Ironforge, Undercity), a
--- city's lift, walls on open ground, and invisible walls. docs/forever-api.md has the in-game
--- checks.
+-- city's lift, a portal, walls on open ground, and invisible walls. Those, and an arrow of its
+-- own that's wrong, are mended by hand in the addon's Data/ZoneCrossings.lua, never here or in
+-- its output. docs/forever-api.md has the in-game checks.
 local CSV = require("csv")
 local Lua = require("luaout")
 local Terrain = require("terrain")
@@ -107,6 +112,10 @@ M.LIMITS = {
     follow = 24, stub = 6, join = 3,
     -- How far (cells) short of a border a road may stop and still lead to it (roadEnds).
     short = 16,
+    -- Keeping an arrow off the map's other icons (onIcon): the map window's width on screen at
+    -- its smaller size and an arrow's size, in pixels (Points of Interest draws it at 22), and
+    -- how many times `back` an arrow may be set to clear one.
+    screen = 700, arrow = 22, slide = 2,
     -- How much further back, as a share of `back`, each next arrow of one road stands when the
     -- road leads into more than one zone (a fork just over the border).
     row = 1.25,
@@ -1524,14 +1533,80 @@ local function withoutRepeats(list)
     return out
 end
 
+-- Whether an arrow (world yards) would be drawn over one of a map's other icons: `list` is
+-- { x, y, pixels } each, in percent of the map and the icon's size on screen at 100 percent.
+-- Icons keep their size whatever the map's, so it's reckoned on the map window at its smaller
+-- size, `screen` pixels across and two thirds of that down, where they crowd most.
+local function onIcon(zone, arrow, list)
+    local limits = M.LIMITS
+    local ax = (zone.maxY - arrow.y) / (zone.maxY - zone.minY)
+    local ay = (zone.maxX - arrow.x) / (zone.maxX - zone.minX)
+    for _, icon in ipairs(list) do
+        local dx = (ax - icon[1] / 100) * limits.screen
+        local dy = (ay - icon[2] / 100) * limits.screen * 2 / 3
+        local clear = (limits.arrow + icon[3]) / 2
+        if dx * dx + dy * dy < clear * clear then
+            return true
+        end
+    end
+    return false
+end
+
+-- The icons with each capital's added to its zone's: the city's own icon, in the middle of the
+-- city's map, and the city's dungeons, each where the city's map puts it on the zone's.
+-- `icons.cities` is by city map, { zone, pixels, rect, points }: `rect` is the city's place on
+-- the zone's map (left, right, top, bottom, 0 to 1) where the addon keeps one by hand, and
+-- `points` the city's icons that show on the zone's map too.
+local function withCities(icons, zones)
+    local out = {}
+    for mapID, list in pairs(icons) do
+        if mapID ~= "cities" then
+            out[mapID] = list
+        end
+    end
+    for cityMap, city in pairs(icons.cities or {}) do
+        local zone, own = zones[city.zone], zones[cityMap]
+        local rect = city.rect
+        if zone and own and not rect then
+            rect = {
+                (zone.maxY - own.maxY) / (zone.maxY - zone.minY),
+                (zone.maxY - own.minY) / (zone.maxY - zone.minY),
+                (zone.maxX - own.maxX) / (zone.maxX - zone.minX),
+                (zone.maxX - own.minX) / (zone.maxX - zone.minX),
+            }
+        end
+        if rect then
+            local list = {}
+            for i, icon in ipairs(out[city.zone] or {}) do
+                list[i] = icon
+            end
+            local function put(x, y, pixels)
+                list[#list + 1] = {
+                    (rect[1] + (rect[2] - rect[1]) * x / 100) * 100,
+                    (rect[3] + (rect[4] - rect[3]) * y / 100) * 100,
+                    pixels,
+                }
+            end
+            put(50, 50, city.pixels)
+            for _, point in ipairs(city.points or {}) do
+                put(point[1], point[2], point[3])
+            end
+            out[city.zone] = list
+        end
+    end
+    return out
+end
+
 -- Every crossing of every continent, by zone map: { x, y, to, angle, steep } each, x and y in
 -- percent of the map and steep the way's steepest step (rise over run, or the swim's cost).
 -- `log(text)` hears progress; `keep`, when given, gets each continent's cells and cores.
 -- `entry` fields beyond the arrow: steep, ford, climb, and `by`, the twin's name when the game's
--- own names placed it.
-function M.Find(t, files, log, keep)
+-- own names placed it. `icons`, when given, is each zone map's other icons, { x, y, pixels }
+-- each, which an arrow is kept off (onIcon).
+function M.Find(t, files, log, keep, icons)
     local limits = M.LIMITS
     local zones, zoneOfArea, twins = zonesOf(t)
+    icons = icons and withCities(icons, zones)
     local marked = {}
     for _, twin in ipairs(twins) do
         marked[twin[1]], marked[twin[2]] = true, true
@@ -1612,7 +1687,38 @@ function M.Find(t, files, log, keep)
         local found = 0
         -- `at` is the cell where the way leaves the zone: `exitX` and `exitY` are that spot on
         -- the map, for a tool that checks the arrows against the crossings themselves.
-        local function add(own, other, arrow, entry, at)
+        -- `arrowFor(back)` gives the arrow that far inside the zone. It's set further back, a
+        -- cell at a time up to `slide` times as far, while it would sit on one of the map's
+        -- other icons (`icons`: a dungeon's entrance at a tunnel's mouth, a flight master by a
+        -- gate). One that can't be (no road to walk back along, or icons all the way) is
+        -- drawn back the way it points instead, a cell at a time, still pointing the same
+        -- way. If it never clears, it stays where it started, and the addon draws it under.
+        local function add(own, other, back, arrowFor, entry, at)
+            local arrow = arrowFor(back)
+            local list = icons and icons[own.id]
+            if list and onIcon(own, arrow, list) then
+                local cleared
+                for further = back + 1, floor(back * limits.slide) do
+                    local moved = arrowFor(further)
+                    if not onIcon(own, moved, list) then
+                        cleared = moved
+                        break
+                    end
+                end
+                if not cleared then
+                    local heading = math.rad(arrow.angle)
+                    for cellsBack = 1, floor(back * limits.slide) do
+                        local moved = { angle = arrow.angle,
+                            x = arrow.x - cellsBack * Terrain.CELL * math.cos(heading),
+                            y = arrow.y - cellsBack * Terrain.CELL * math.sin(heading) }
+                        if not onIcon(own, moved, list) then
+                            cleared = moved
+                            break
+                        end
+                    end
+                end
+                arrow = cleared or arrow
+            end
             local x, y = onMap(own, arrow.x, arrow.y)
             if x then
                 local exitX, exitY = onMap(own, worldOf(at))
@@ -1633,9 +1739,10 @@ function M.Find(t, files, log, keep)
             local from, to = zones[crossing.from], zones[crossing.to]
             -- The arrows of a road that leads into two zones stand one behind the other.
             local back = floor(from.back * (1 + limits.row * crossing.nth) + 0.5)
-            add(from, to, roadArrow(cells, crossing.exit, crossing.beyond, back, 0),
-                { steep = 0, climb = 0, ford = false, road = true,
-                    path = { crossing.exit, crossing.beyond } }, crossing.exit)
+            add(from, to, back, function(far)
+                return roadArrow(cells, crossing.exit, crossing.beyond, far, 0)
+            end, { steep = 0, climb = 0, ford = false, road = true,
+                path = { crossing.exit, crossing.beyond } }, crossing.exit)
             if log then
                 local x, y = onMap(from, worldOf(crossing.exit))
                 log(("road: %s to %s at %s, %s"):format(from.name, to.name, tostring(x), tostring(y)))
@@ -1713,12 +1820,12 @@ function M.Find(t, files, log, keep)
                         and way.hump <= limits.hump
                     way.rough = way.climb > 0 and not led and not ramp
                     sure = sure or not way.rough
-                    add(zones[a], zones[b],
-                        groundArrow(cells, path, cross, way.steep, zones[a].back), way,
-                        path[cross - 1])
-                    add(zones[b], zones[a],
-                        groundArrow(cells, reversed, #path - cross + 2, way.steep, zones[b].back),
-                        way, path[cross])
+                    add(zones[a], zones[b], zones[a].back, function(far)
+                        return groundArrow(cells, path, cross, way.steep, far)
+                    end, way, path[cross - 1])
+                    add(zones[b], zones[a], zones[b].back, function(far)
+                        return groundArrow(cells, reversed, #path - cross + 2, way.steep, far)
+                    end, way, path[cross])
                 end
             end
             for _, crossing in ipairs(twinsHere) do
@@ -1732,12 +1839,12 @@ function M.Find(t, files, log, keep)
                         mouthUses[at] = nth + 1
                         return floor(zone.back * (1 + limits.row * nth) + 0.5)
                     end
-                    add(zones[a], zones[b],
-                        twinArrow(cells, crossing.at, crossing.to, back(zones[a], crossing.at)),
-                        entry, crossing.at)
-                    add(zones[b], zones[a],
-                        twinArrow(cells, crossing.to, crossing.at, back(zones[b], crossing.to)),
-                        entry, crossing.to)
+                    add(zones[a], zones[b], back(zones[a], crossing.at), function(far)
+                        return twinArrow(cells, crossing.at, crossing.to, far)
+                    end, entry, crossing.at)
+                    add(zones[b], zones[a], back(zones[b], crossing.to), function(far)
+                        return twinArrow(cells, crossing.to, crossing.at, far)
+                    end, entry, crossing.to)
                     sure = true
                 end
             end
@@ -1756,10 +1863,12 @@ function M.Find(t, files, log, keep)
                             end
                             local entry = { steep = 0, climb = 0, ford = false, road = true,
                                 path = { stop.exit, stop.beyond } }
-                            add(from, over, roadArrow(cells, stop.exit, stop.beyond, from.back, 0),
-                                entry, stop.exit)
-                            add(over, from, groundArrow(cells, { stop.beyond, stop.exit }, 2, 0,
-                                over.back), entry, stop.beyond)
+                            add(from, over, from.back, function(far)
+                                return roadArrow(cells, stop.exit, stop.beyond, far, 0)
+                            end, entry, stop.exit)
+                            add(over, from, over.back, function(far)
+                                return groundArrow(cells, { stop.beyond, stop.exit }, 2, 0, far)
+                            end, entry, stop.beyond)
                         end
                     end
                 end
@@ -1798,8 +1907,47 @@ function M.Find(t, files, log, keep)
     return byMap, zones
 end
 
-function M.Build(t, build, script, _, _, files)
-    local byMap, zones = M.Find(t, files)
+-- The icons Points of Interest draws on each zone map, from the hand-kept Data file it reads
+-- (a plain Lua table, loaded as the addon loads it, with stand-ins for what it reads of `ns`):
+-- { x, y, pixels } each, the size being its kind's in the module (its KINDS) at 100 percent.
+local ICON_PIXELS = { dungeon = 24, raid = 24, flight = 18, ship = 22, zeppelin = 24, tram = 22,
+    spirit = 22 }
+local CAPITAL_PIXELS = 28
+
+function M.Icons(root)
+    local chunk = loadfile(root .. "/ForeverPlusPlus/Data/PointsOfInterest.lua")
+    if not chunk then
+        return nil
+    end
+    local ns = { L = setmetatable({}, { __index = function(_, key) return key end }) }
+    chunk("ForeverPlusPlus", ns)
+    local icons = {}
+    for mapID, points in pairs(ns.Data.poiPoints or {}) do
+        local list = {}
+        for _, point in ipairs(points) do
+            if ICON_PIXELS[point[1]] then
+                list[#list + 1] = { point[2], point[3], ICON_PIXELS[point[1]] }
+            end
+        end
+        icons[mapID] = list
+    end
+    -- A capital's icon and its dungeons show on its zone's map too (M.Find's withCities).
+    icons.cities = {}
+    for cityMap, city in pairs(ns.Data.poiCities or {}) do
+        local points = {}
+        for _, point in ipairs(ns.Data.poiPoints[cityMap] or {}) do
+            if point[1] == "dungeon" or point[1] == "raid" then
+                points[#points + 1] = { point[2], point[3], ICON_PIXELS[point[1]] }
+            end
+        end
+        icons.cities[cityMap] = { zone = city.zone, rect = city.rect, pixels = CAPITAL_PIXELS,
+            points = points }
+    end
+    return icons
+end
+
+function M.Build(t, build, script, root, _, files)
+    local byMap, zones = M.Find(t, files, nil, nil, root and M.Icons(root))
     local maps = {}
     for id in pairs(byMap) do
         maps[#maps + 1] = id

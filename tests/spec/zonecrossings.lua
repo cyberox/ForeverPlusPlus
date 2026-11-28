@@ -356,6 +356,44 @@ do
     eq(east[4], 90, "crossings: East's points along the road, west")
 end
 
+-- The same road with a dungeon's icon (24 pixels) where West's arrow would stand, and a
+-- flight master's (18) where East's would: each arrow is set further back along the road
+-- until it's clear of the icon, on a map window 700 pixels across (the arrow is 22), and still
+-- lies on the road, pointing along it.
+do
+    local icons = { [101] = { { across(59), down(36), 24 } }, [102] = { { across(68), down(36), 18 } } }
+    local byMap = Crossings.Find(tables, world({ area = halves, ground = wall(24, 39),
+        road = function(row) return row == 36 end }), nil, nil, icons)
+    local west, east = byMap[101][1], byMap[102][1]
+    local function apart(arrow, icon)
+        return math.sqrt(((arrow[1] - icon[1]) / 100 * 700) ^ 2
+            + ((arrow[2] - icon[2]) / 100 * 700 * 2 / 3) ^ 2)
+    end
+    ok(apart(west, icons[101][1]) >= (22 + 24) / 2, "crossings: West's arrow clear of the dungeon icon")
+    ok(apart(east, icons[102][1]) >= (22 + 18) / 2, "crossings: East's clear of the flight master")
+    ok(west[1] < across(59), "crossings: West's moved further back, away from the border")
+    ok(east[1] > across(68), "crossings: East's moved further back too")
+    near(west[2], down(36), "crossings: West's still on the road", 0.1)
+    eq(west[4], 270, "crossings: and still pointing along it")
+    -- An icon nowhere near moves nothing.
+    local far = Crossings.Find(tables, world({ area = halves, ground = wall(24, 39),
+        road = function(row) return row == 36 end }), nil, nil, { [101] = { { 5, 5, 24 } } })
+    near(far[101][1][1], across(63 - 4), "crossings: an icon elsewhere leaves the arrow be", 1)
+    -- A capital's icon (28 pixels) is in the middle of the city's place on its zone's map, and
+    -- the city's dungeon where the city's map puts it on the zone's: an arrow keeps off both.
+    local x, y = across(59) / 100, down(36) / 100
+    local city = { zone = 101, pixels = 28, rect = { x - 0.02, x + 0.02, y - 0.02, y + 0.02 } }
+    local capital = Crossings.Find(tables, world({ area = halves, ground = wall(24, 39),
+        road = function(row) return row == 36 end }), nil, nil, { cities = { [999] = city } })
+    ok(apart(capital[101][1], { across(59), down(36) }) >= (22 + 28) / 2,
+        "crossings: West's arrow clear of a capital's icon")
+    city.rect, city.points = { x - 0.1, x + 0.1, y - 0.3, y + 0.1 }, { { 50, 75, 24 } }
+    local inCity = Crossings.Find(tables, world({ area = halves, ground = wall(24, 39),
+        road = function(row) return row == 36 end }), nil, nil, { cities = { [999] = city } })
+    ok(apart(inCity[101][1], { across(59), down(36) }) >= (22 + 24) / 2,
+        "crossings: and clear of a city's dungeon shown on the zone's map")
+end
+
 -- A road whose paint stops at the wall and starts again beyond it (a gate): it's joined up,
 -- and crosses there, though the wall is whole.
 do

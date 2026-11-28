@@ -506,9 +506,12 @@ function Layer:Add(map, x, y, info, fromMap, fromX, fromY)
     pin.mapID, pin.mapX, pin.mapY = fromMap or map:GetMapID(), fromX or x, fromY or y -- for `waypoint`
     MapPins.SetArt(pin, info)
     -- Where Blizzard's own dungeon entrance icons go: above the map art and areas, below quests.
+    -- A pin marked `below` goes one level under the rest of ours, so an icon it touches is drawn
+    -- over it and takes the mouse there: its tooltip and its click, not the lower pin's.
     local manager = map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
     if manager then
-        pin:SetFrameLevel(manager:GetValidFrameLevel("PIN_FRAME_LEVEL_DUNGEON_ENTRANCE"))
+        local level = manager:GetValidFrameLevel("PIN_FRAME_LEVEL_DUNGEON_ENTRANCE")
+        pin:SetFrameLevel(info.below and level > 1 and level - 1 or level)
         if pin.ringFrame then
             pin.ringFrame:SetFrameLevel(pin:GetFrameLevel() + 1)
         end
@@ -733,7 +736,8 @@ end
 ---`atlas`, `texture` (a file ID or path, such as an item icon) with `trim` to cut off an item
 ---icon's edge. Any pin can also have `round` (drawn round), `color` ({ r, g, b } it's tinted),
 ---`alpha`, `rotation` (radians counterclockwise, for art that points a way), `ring` (the
----minimap's gold ring around it), `hollow` (only the ring, its art hidden), and what a click on
+---minimap's gold ring around it), `hollow` (only the ring, its art hidden), `below` (drawn under
+---our other pins, which take the mouse where they touch it), and what a click on
 ---it does (see Clicks above): `waypoint = true` (Ctrl+click puts
 ---Blizzard's map pin on its spot) or `ctrlClick` (`fn(pin)` in its place), `shiftClick`
 ---(`fn(pin, button)` with Shift held), and `click` (`fn(pin, button)` on a plain left click,

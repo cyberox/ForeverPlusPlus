@@ -354,3 +354,53 @@ do
     eq(keys(1451), "aq20 aq40", "zone dungeons: Silithus")
     eq(keys(1429), "", "zone dungeons: Elwynn Forest has none")
 end
+
+-- Zone Crossings: the hand-kept rows (Data/ZoneCrossings.lua) laid over the generated arrows.
+do
+    local internal = ns.modules.WorldMap.internal.pointsOfInterest
+    local merge = internal.mergeCrossings
+    local generated = {
+        [1] = { { 10, 10, 2, 90 }, { 12, 11, 2, 90 }, { 50, 50, 3, 0 } },
+        [2] = { { 90, 10, 1, 270 } },
+    }
+    local merged, missed = merge(generated, {
+        drop = { [1] = { { 2, 12.4, 11.2 }, { 3, 80, 80 }, { 4, 50, 50 } } },
+        add = { [1] = { { 30, 30, 4, 180 } }, [3] = { { 5, 5, 1, 45 } } },
+    })
+    eq(#merged[1], 3, "crossings merge: one dropped, one added")
+    eq(merged[1][1][1], 10, "crossings merge: the arrow further from the row's spot stays")
+    eq(merged[1][2][3], 3, "crossings merge: a row too far from any arrow into its zone drops none")
+    eq(merged[1][3][3], 4, "crossings merge: the added row comes after the generated ones")
+    eq(#merged[3], 1, "crossings merge: a row adds to a map with no generated arrows")
+    eq(#merged[2], 1, "crossings merge: other maps are as generated")
+    eq(#missed, 2, "crossings merge: the rows that found nothing are told")
+    eq(#generated[1], 3, "crossings merge: the generated table is left as it was")
+
+    -- What ships: every drop row still finds its arrow in this build's generated list, and no
+    -- arrow stands on one of its map's own icons, each at its size at 100 percent on a map
+    -- 700 pixels across (a pixel's slack for the rounding to a tenth of a percent).
+    local _, lost = merge(ns.TableData.zoneCrossings, ns.Data.zoneCrossings)
+    local names = {}
+    for i, row in ipairs(lost) do
+        names[i] = ("map %d to %d"):format(row[1], row[2][1])
+    end
+    eq(table.concat(names, ", "), "", "crossings: every drop row finds a generated arrow")
+    local PIXELS = { dungeon = 24, raid = 24, flight = 18, ship = 22, zeppelin = 24, tram = 22,
+        spirit = 22 }
+    local on = {}
+    for mapID, list in pairs(internal.crossings) do
+        for _, crossing in ipairs(list) do
+            for _, point in ipairs(ns.Data.poiPoints[mapID] or {}) do
+                local pixels = PIXELS[point[1]]
+                if pixels then
+                    local dx = (crossing[1] - point[2]) * 7
+                    local dy = (crossing[2] - point[3]) * 7 * 2 / 3
+                    if math.sqrt(dx * dx + dy * dy) < (22 + pixels) / 2 - 1 then
+                        on[#on + 1] = ("%d %.1f %.1f"):format(mapID, crossing[1], crossing[2])
+                    end
+                end
+            end
+        end
+    end
+    eq(table.concat(on, ", "), "", "crossings: no arrow stands on another icon of its map")
+end

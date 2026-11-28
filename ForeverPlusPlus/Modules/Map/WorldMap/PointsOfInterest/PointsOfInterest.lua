@@ -12,7 +12,7 @@ local _, ns = ...
 
 local ipairs, pairs, format, rawget, unpack, abs = ipairs, pairs, string.format, rawget, unpack,
     math.abs
-local select, floor, rad = select, math.floor, math.rad
+local select, floor, rad, deg, tremove = select, math.floor, math.rad, math.deg, table.remove
 local C_Map, C_EncounterJournal = C_Map, C_EncounterJournal
 
 local L = ns.L
@@ -97,8 +97,53 @@ end
 ns.GameData.New("poiPoints", internal.points, { kind = "map", label = "Points of Interest maps" })
 ns.GameData.New("poiCities", internal.cities, { kind = "map", label = "Points of Interest cities" })
 
--- Zone Crossings' arrows by zone map, worked out from the ground by tools/datagen.
-internal.crossings = ns.TableData.zoneCrossings or {}
+-- How far (in percent of the map) a row that drops a generated arrow reaches for it.
+local DROP_REACH = 5
+
+-- The generated arrows with the hand-kept ones laid over them (Data/ZoneCrossings.lua): each
+-- `drop` row takes out the generated arrow into its zone nearest its spot, then the `add` rows
+-- go in. Also returns the drop rows that found nothing, { mapID, row } each, for the tests.
+function internal.mergeCrossings(generated, hand)
+    local out, missed = {}, {}
+    for mapID, list in pairs(generated) do
+        local copy = {}
+        for i, crossing in ipairs(list) do
+            copy[i] = crossing
+        end
+        out[mapID] = copy
+    end
+    for mapID, rows in pairs(hand.drop or {}) do
+        local list = out[mapID] or {}
+        for _, row in ipairs(rows) do
+            local best, bestAt = DROP_REACH * DROP_REACH, nil
+            for i, crossing in ipairs(list) do
+                local dx, dy = crossing[1] - row[2], crossing[2] - row[3]
+                local apart = dx * dx + dy * dy
+                if crossing[3] == row[1] and apart <= best then
+                    best, bestAt = apart, i
+                end
+            end
+            if bestAt then
+                tremove(list, bestAt)
+            else
+                missed[#missed + 1] = { mapID, row }
+            end
+        end
+    end
+    for mapID, rows in pairs(hand.add or {}) do
+        local list = out[mapID] or {}
+        out[mapID] = list
+        for _, row in ipairs(rows) do
+            list[#list + 1] = row
+        end
+    end
+    return out, missed
+end
+
+-- Zone Crossings' arrows by zone map, worked out from the ground by tools/datagen and mended
+-- by hand.
+internal.crossings = internal.mergeCrossings(ns.TableData.zoneCrossings or {},
+    ns.Data.zoneCrossings or {})
 ns.GameData.New("zoneCrossings", internal.crossings, { kind = "map", label = "Zone Crossings maps" })
 
 -- A checkbox for a kind with the slider for its size in the same row, and under it whether it
@@ -666,6 +711,7 @@ local function addCrossings(mapID, add)
                 size = size,
                 alpha = alpha,
                 rotation = rad(crossing[4]),
+                below = true, -- under a dungeon's or a flight master's icon it can't get clear of
                 title = zoneName(to),
                 lines = { rough and L.POI_CROSSING_ROUGH_KIND or L.POI_CROSSING },
                 click = function()
@@ -834,10 +880,34 @@ local function findDungeons()
     end
 end
 
+-- Debug: where the player stands and the way they face, as a row for Data/ZoneCrossings.lua's
+-- `add`. The map it leads to is the one the world map shows, when that isn't the player's own.
+local function crossingRow()
+    local mapID, x, y = ns.WorldMap.PlayerZonePosition()
+    local facing = GetPlayerFacing and GetPlayerFacing()
+    if not (mapID and ns.IsNumber(facing)) then
+        ns.Print(L.POI_CROSSING_ROW_NONE)
+        return
+    end
+    local map = ns.WorldMap.Get()
+    local shown = map and map:IsShown() and map:GetMapID()
+    local to = shown and ns.WorldMap.Zone(shown)
+    if to == mapID then
+        to = nil
+    end
+    ns.Print(format(L.POI_CROSSING_ROW_LINE, mapID, zoneName(mapID), x * 100, y * 100,
+        to and tostring(to) or "?", floor(deg(facing) + 0.5) % 360, to and zoneName(to) or "?"))
+end
+
 ns.modules.WorldMap.debugActions = {
     {
         name = L.POI_FIND, button = L.POI_FIND_BUTTON, description = L.POI_FIND_DESC,
         section = L.DEBUG_SECTION_TOOLS, whileOff = true, fn = findDungeons,
+    },
+    {
+        name = L.POI_CROSSING_ROW, button = L.POI_CROSSING_ROW_BUTTON,
+        description = L.POI_CROSSING_ROW_DESC, section = L.DEBUG_SECTION_TOOLS, whileOff = true,
+        fn = crossingRow,
     },
 }
 
