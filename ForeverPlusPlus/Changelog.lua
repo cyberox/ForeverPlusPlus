@@ -146,11 +146,20 @@ ns.changelog = {
                     .. "gloves enchanted with Riding Skill, and boots with Mithril Spurs from your "
                     .. "bags when you mount up, and your own gear back on when you get off, once "
                     .. "combat ends. Your own gear is remembered through a reload or logout." },
+                { L.QUICKPOST_TITLE, "A new module, off by default, that lists beside the auction "
+                    .. "house the items in your bags that sell there for more than a vendor pays, "
+                    .. "after the auction house's cut, each with a Post button that puts it up at "
+                    .. "the lowest price seen in the last day. Right click an item to keep it off "
+                    .. "the list. It needs Item Tooltips' Show Auction Prices, never undercuts, "
+                    .. "and posts nothing without your click." },
                 { L.WORLDMAP_TITLE, "Points of Interest can show Zone Crossings: arrows where a road, "
                     .. "a tunnel, or open ground leads into the next zone, set on the road and "
                     .. "pointing along it; a click shows that zone's map. Off by default; turn it "
                     .. "on under Cities and Travel or in the map's filter menu, with a choice of "
                     .. "arrow style, opacity, and whether to show rough paths." },
+                { L.WORLDMAP_TITLE, "Zone Crossings also mark the gates of Ironforge and the "
+                    .. "Undercity and the portal between Darnassus and Rut'theran Village, and "
+                    .. "their arrows keep clear of dungeon, flight master, and other icons." },
                 { L.WORLDMAP_TITLE, "With the OpenMap addon, Forever++'s icons show across its whole "
                     .. "map: quests, gathering nodes, townsfolk, and points of interest from the zones "
                     .. "beside the one in the middle of the view too, where only that zone's showed. "
@@ -270,6 +279,8 @@ ns.changelog = {
                 { L.MACROS_TITLE, "Smart Buff no longer buffs a friendly NPC or pet you target: it "
                     .. "buffs you or your group instead, unless the new Buff NPCs and Pets option "
                     .. "is on." },
+                { L.ITEMTOOLTIPS_TITLE, "On a Baganator button that groups several stacks of an "
+                    .. "item, Sell Price and Auction count all of them, not just one stack." },
             } },
         },
     },
