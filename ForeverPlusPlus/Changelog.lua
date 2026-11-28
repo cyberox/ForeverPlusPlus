@@ -115,7 +115,10 @@ ns.changelog = {
                     .. "destroys your gray stack worth least to a vendor, named with its value in the "
                     .. "button's tooltip, so there's room for the loot. It asks first unless you turn "
                     .. "Confirm Before Deleting off. Button moves it below the window as a wider "
-                    .. "button, where Item on the Button names the stack on it. Out of combat only." },
+                    .. "button, where Item on the Button names the stack on it. White Junk Too, off "
+                    .. "by default, lets the pick also be a white item the game files as junk, such "
+                    .. "as a fishing trophy or a ruined pelt, never gear, trade goods, food, "
+                    .. "reagents, or anything bound, usable, or for a quest. Out of combat only." },
                 { L.BULKBUY_TITLE, "A new module, on by default. Shift+click an item at a merchant for "
                     .. "a bigger buying popup in place of the game's: type how many, or press Stack for "
                     .. "one stack or Max for the most your money, bag space, and the merchant's stock "

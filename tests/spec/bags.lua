@@ -86,6 +86,72 @@ same({ junkBag, junkSlot, junkValue }, { 0, 1, 40 }, "bags: the first of equal s
 slots = { [0] = { gray(102, 1, { quality = 1 }) }, [2] = { gray(106, 1) }, [5] = { gray(107, 1) } }
 eq(Bags.CheapestJunk(price), nil, "bags: no junk in the ordinary bags, none outside them counted")
 
+-- White junk too. Items 200 to 211 are white: 200 Miscellaneous Junk worth 5c, the one that
+-- counts; 201 the same but bound, 202 openable, 203 readable, 204 with a use (the hearthstone's
+-- kind), 205 for a quest, 206 starting one, 207 worn (an equip slot), 208 a trade good, 209 a
+-- companion pet (Miscellaneous, subclass 2), 210 not loaded yet, 211 with no vendor price. Each
+-- is worth 1c but 200. Gray 100 is worth 10c, gray 101 3c.
+local white = {
+    [200] = { 15, 0 }, [201] = { 15, 0 }, [202] = { 15, 0 }, [203] = { 15, 0 }, [204] = { 15, 0 },
+    [205] = { 15, 0 }, [206] = { 15, 0 }, [207] = { 15, 0, "INVTYPE_NECK" }, [208] = { 7, 8 },
+    [209] = { 15, 2 }, [210] = { 15, 0 }, [211] = { 15, 0 },
+}
+local quest = { [205] = { isQuestItem = true }, [206] = { questID = 9 } }
+local hadItem = C_Item
+C_Item = {
+    GetItemInfoInstant = function(id)
+        local entry = white[id]
+        return id, "type", "subtype", entry[3] or "INVTYPE_NON_EQUIP_IGNORE", 1, entry[1], entry[2]
+    end,
+    GetItemSpell = function(id) if id == 204 then return "Hearthstone", 8690 end end,
+    IsItemDataCachedByID = function(id) return id ~= 210 end,
+}
+C_Container.GetContainerItemQuestInfo = function(bag, slot)
+    local info = slots[bag][slot]
+    return quest[info.itemID] or { isQuestItem = false, isActive = false }
+end
+T.load("Lib/Bags", ns)
+Bags = ns.Bags
+local function common(id, extra)
+    extra = extra or {}
+    extra.quality = 1
+    return gray(id, 1, extra)
+end
+slots = {
+    [0] = {
+        gray(100, 1), common(201, { isBound = true }), common(202, { hasLoot = true }),
+        common(203, { isReadable = true }), common(204), common(205), common(206), common(207),
+        common(208), common(209), common(210), common(211, { hasNoValue = true }), common(200),
+        gray(101, 1),
+    },
+}
+prices = { ["item:100"] = 10, ["item:101"] = 3, ["item:200"] = 5 }
+for id = 201, 211 do
+    prices["item:" .. id] = 1
+end
+junkBag, junkSlot, junkInfo, junkValue = Bags.CheapestJunk(price)
+same({ junkSlot, junkInfo and junkInfo.itemID, junkValue }, { 14, 101, 3 },
+    "bags: no white item without being asked for")
+junkBag, junkSlot, junkInfo, junkValue = Bags.CheapestJunk(price, true)
+same({ junkSlot, junkInfo and junkInfo.itemID, junkValue }, { 14, 101, 3 },
+    "bags: with white junk, only white Miscellaneous Junk that's unbound, unused, and not for a quest")
+prices["item:101"] = 8
+junkBag, junkSlot, junkInfo, junkValue = Bags.CheapestJunk(price, true)
+same({ junkSlot, junkInfo and junkInfo.itemID, junkValue }, { 13, 200, 5 },
+    "bags: and the cheapest across gray and white")
+eq(Bags.IsJunk(0, 13, slots[0][13]), false, "bags: a white item isn't junk unless asked")
+eq(Bags.IsJunk(0, 13, slots[0][13], true), true, "bags: and is when asked")
+eq(Bags.IsJunk(0, 1, slots[0][1]), true, "bags: a gray one always is")
+eq(Bags.IsJunk(0, 1, nil, true), false, "bags: an empty slot never is")
+C_Item.GetItemSpell = nil
+T.load("Lib/Bags", ns)
+Bags = ns.Bags
+eq(Bags.IsJunk(0, 13, slots[0][13], true), false, "bags: no white junk on a client that can't say an item has a use")
+C_Item = hadItem
+C_Container.GetContainerItemQuestInfo = nil
+T.load("Lib/Bags", ns)
+Bags = ns.Bags
+
 eq(Bags.REAGENT, 5, "bags: the reagent bag without Enum.BagIndex")
 
 -- Room for an item of 20 a stack: bag 0 holds 15 of item 10 and a locked 5 of it, bag 1 a full

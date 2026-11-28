@@ -1,6 +1,10 @@
 -- Junk Delete Button: while the loot window still holds an item the bags have no room for, a
 -- button on it destroys the gray stack worth least to a vendor (ns.Bags.CheapestJunk), so there's
--- room to take the loot. By default it's a small red button in the loot window's top left corner, the
+-- room to take the loot. White Junk Too lets the pick be a white item the game files as junk
+-- (ns.Bags.IsJunk says which), cheapest across gray and white. It asks nothing more than for a
+-- gray one: the rule is narrow, Confirm Before Deleting is on by default, and the stack's name is
+-- in its quality's color in the tooltip and the popup, so a white one shows as white before
+-- the click. By default it's a small red button in the loot window's top left corner, the
 -- mirror of its close button, in Blizzard's own delete button art. Or a panel button below the
 -- window: short, no wider than the loot window (Item on the Button writes the stack and its value
 -- on its face instead, as wide as they need). Either one's tooltip, above it, names the stack
@@ -24,6 +28,7 @@ local L = ns.L
 
 local module = ns.NewModule("JunkDelete", L.JUNKDELETE_DESC, {
     enabled = false,
+    common = false, -- white items the game files as junk too (ns.Bags.IsJunk)
     confirm = true,
     place = "corner", -- "corner" (the loot window's top left) or "below" it
     onButton = false,
@@ -40,6 +45,7 @@ module.notice = {
 }
 
 module.options = {
+    { key = "common", name = L.JUNKDELETE_COMMON, description = L.JUNKDELETE_COMMON_DESC },
     { key = "confirm", name = L.JUNKDELETE_CONFIRM, description = L.JUNKDELETE_CONFIRM_DESC },
     {
         key = "place", name = L.JUNKDELETE_PLACE, description = L.JUNKDELETE_PLACE_DESC,
@@ -72,10 +78,6 @@ local FIT, NUDGE_X, NUDGE_Y = 1.08, 3.6, 2.3
 local button -- ours, below the loot window, made the first time it's needed
 local corner -- ours, in the loot window's top left corner, made with it
 local target -- { bag, slot, link, count, itemID, value, name }: the stack the button names, or nil
-
-local function poor()
-    return Enum and Enum.ItemQuality and Enum.ItemQuality.Poor or 0
-end
 
 -- Whether the bags take the item in a loot slot: true or false, or nil when the game doesn't
 -- say what it is yet. By the item, not by a count of free slots: a stack of the same thing with
@@ -232,12 +234,12 @@ local function refresh()
     end
     target = nil
     if wanted() then
-        local bag, slot, info, value = ns.Bags.CheapestJunk(ns.Prices.Vendor)
+        local bag, slot, info, value = ns.Bags.CheapestJunk(ns.Prices.Vendor, module.db.common)
         if bag then
-            -- The name in gray, after its icon: the tooltip's title, and the button's face with
-            -- Item on the Button on.
+            -- The name in its quality's color (gray, or white for White Junk Too), after its
+            -- icon: the tooltip's title, and the button's face with Item on the Button on.
             local name = C_Item.GetItemNameByID(info.itemID) or info.hyperlink
-            local color = _G.ITEM_QUALITY_COLORS and _G.ITEM_QUALITY_COLORS[poor()]
+            local color = _G.ITEM_QUALITY_COLORS and _G.ITEM_QUALITY_COLORS[info.quality]
             if color and color.hex then
                 name = color.hex .. name .. "|r"
             end
@@ -287,7 +289,7 @@ local function destroy(want)
         return
     end
     local info = C_Container.GetContainerItemInfo(want.bag, want.slot)
-    if not info or info.isLocked or info.quality ~= poor() or info.hyperlink ~= want.link
+    if not ns.Bags.IsJunk(want.bag, want.slot, info, module.db.common) or info.hyperlink ~= want.link
         or info.stackCount ~= want.count then
         refresh()
         return

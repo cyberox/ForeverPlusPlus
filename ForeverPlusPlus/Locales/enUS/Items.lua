@@ -236,6 +236,10 @@ L.JUNKDELETE_BUTTON = "Delete: %s (%s)"
 L.JUNKDELETE_HINT = "<Click to destroy this stack>"
 -- the stack's item link, then what a vendor pays for it
 L.JUNKDELETE_DELETED = "Deleted to make room: %s (%s)."
+L.JUNKDELETE_COMMON = "White Junk Too"
+L.JUNKDELETE_COMMON_DESC = "Also count white items the game files as junk, such as fishing trophies "
+    .. "and ruined pelts, if they can't be worn, used, opened, or read and aren't bound or for a "
+    .. "quest. Never trade goods, food, or reagents."
 L.JUNKDELETE_CONFIRM = "Confirm Before Deleting"
 L.JUNKDELETE_CONFIRM_DESC = "Ask before the stack is destroyed. Turn it off to destroy it with one click."
 L.JUNKDELETE_CONFIRM_TEXT = "Destroy %s to make room?" -- %s: the item's link
