@@ -8,7 +8,7 @@ local L = ns.L
 local Units = ns.Units
 
 local module = ns.NewModule("NpcNameplates", L.NPCNAMEPLATES_DESC, ns.FriendlyPlates.Defaults({
-    nameColor = "green", -- "green" (as in the world), "white", or "reaction" (as its tooltip)
+    nameColor = "reaction", -- "reaction" (as its tooltip), "green" (as in the world), or "white"
     titles = "always", -- "always", "hidden" (only without the bar), or "off"
     titleColor = "name", -- "name" (the name's color), "gray", or "green"
     -- Players' summons left to Blizzard's plate, by kind (see Units.SummonKind)
