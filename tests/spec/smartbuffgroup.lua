@@ -136,3 +136,19 @@ local cases = {
 for _, case in ipairs(cases) do
     eq(tankFor(case[1], case[2], case[3], case[4]), case[5], "tank buffs: " .. case[6])
 end
+
+-- Buff NPCs and Pets: whether a friendly target the player chose is buffed ----------------------
+
+local buffsTarget = internal.BuffsTarget
+-- Each case: isPlayer, the option, expected.
+local targets = {
+    { true, false, true, "a player" },
+    { false, false, false, "an NPC or a pet, off" },
+    { false, nil, false, "an NPC or a pet, unset reads as off" },
+    { false, true, true, "an NPC or a pet, on" },
+    { nil, false, true, "unknown counts as a player" },
+    { true, true, true, "a player, on" },
+}
+for _, case in ipairs(targets) do
+    eq(buffsTarget(case[1], case[2]), case[3], "buffs target: " .. case[4])
+end

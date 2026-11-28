@@ -1,6 +1,7 @@
 -- Macros' Smart Buff with Buff Your Group on: whom in the group the macro buffs next, and whether
 -- with a buff's group version (Prayer of Fortitude, Gift of the Wild, a Greater Blessing). And,
--- with or without the group, who a buff only worth casting on a tank (Thorns) goes on. Only the
+-- with or without the group, who a buff only worth casting on a tank (Thorns) goes on, and whether
+-- a targeted NPC or pet is buffed at all. Only the
 -- rules, with no frames and no calls to the game, so the offline tests run them; SmartBuff.lua
 -- reads the group and hands them here.
 local _, ns = ...
@@ -29,6 +30,16 @@ function internal.TankBuffFor(rule, isSelf, isTank, anyTank)
         return isSelf
     end
     return isSelf and not anyTank
+end
+
+---Whether a friendly target the player chose is someone the macro buffs: a player, or with Buff
+---NPCs and Pets on, anyone. Unknown (secret, in an instance or combat) counts as a player: a
+---group member there is far likelier than an NPC, and the game refuses a cast that can't land.
+---@param isPlayer boolean|nil whether the target is a player; nil when it can't be told
+---@param npcs boolean|nil Buff NPCs and Pets
+---@return boolean
+function internal.BuffsTarget(isPlayer, npcs)
+    return npcs and true or isPlayer ~= false
 end
 
 -- The members a group version of `entry` reaches from `member`: everyone, or those of their class.

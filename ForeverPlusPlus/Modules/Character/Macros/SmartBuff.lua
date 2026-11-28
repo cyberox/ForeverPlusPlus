@@ -11,12 +11,14 @@
 -- instead; with nothing left for either, its buttons show a red X over your class's buff. When it
 -- buffs you or your group, a buff only worth casting on a tank (Thorns) goes only on whom Tank
 -- Buffs says, by default those marked a tank (their role, or a raid's main tank), or you when
--- nobody is. A friendly target you chose gets it whatever that says.
+-- nobody is. A friendly target you chose gets it whatever that says. A friendly target that isn't
+-- a player (an NPC, or anyone's pet) counts as no target, unless Buff NPCs and Pets is on.
 --
 -- The macro is rewritten out of combat whenever the target, an aura, a rank, or the talents
 -- change. In combat it can't be, and auras can't be read either: a new target there gets what the
 -- macro last held, and when that's the wrong buff for them, the buttons show a warning and the
--- game's red error text says so.
+-- game's red error text says so. The same for an NPC targeted there while the macro holds a buff
+-- for your last target: no macro condition tells a player from an NPC, so it gets that buff.
 --
 -- With Buff Your Group on, the macro's fallback isn't only you: it's whoever in your party or raid
 -- SmartBuffGroup.lua picks, you first, among those alive, in sight, and in range of the buff, whose
@@ -33,7 +35,7 @@ local sort, concat, unpack = table.sort, table.concat, unpack
 local tonumber, tostring, min, max = tonumber, tostring, math.min, math.max
 local UnitClass, UnitLevel, UnitExists, UnitCanAssist = UnitClass, UnitLevel, UnitExists, UnitCanAssist
 local UnitIsDeadOrGhost, UnitIsUnit, InCombatLockdown = UnitIsDeadOrGhost, UnitIsUnit, InCombatLockdown
-local UnitName, CreateFrame = UnitName, CreateFrame
+local UnitName, CreateFrame, UnitIsPlayer = UnitName, CreateFrame, UnitIsPlayer
 local GetTime, C_Spell = GetTime, C_Spell
 local UnitPowerType, Enum = UnitPowerType, Enum
 local IsInGroup, IsInRaid, GetNumGroupMembers = IsInGroup, IsInRaid, GetNumGroupMembers
@@ -53,6 +55,7 @@ local module = macros:NewPart({
 }, {
     smartBuff = true,
     smartBuffRecast = 50, -- percent of a buff's full length left below which it counts as missing
+    smartBuffNPCs = false, -- a targeted NPC or pet is buffed, not skipped
     smartBuffTanks = "tanksOrYou", -- who gets a buff only worth casting on a tank (Thorns)
     smartBuffGroup = false, -- the fallback buffs your party or raid too, not only you
     smartBuffWide = true, -- a buff's group version when enough in the group would get it
@@ -85,6 +88,10 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_RECAST_DESC,
         min = 0, max = 90, step = 5,
         format = function(value) return L.MACROS_SMARTBUFF_RECAST_FORMAT:format(value) end,
+    },
+    {
+        key = "smartBuffNPCs", name = L.MACROS_SMARTBUFF_NPCS,
+        description = L.MACROS_SMARTBUFF_NPCS_DESC, added = "1.10.0",
     },
     {
         key = "smartBuffTanks", name = L.MACROS_SMARTBUFF_TANKS,
@@ -179,6 +186,15 @@ local function classOf(unit)
     return readable(class) and class or nil
 end
 
+-- Whether the unit is a player: false for an NPC or a pet, nil when it's secret.
+local function isPlayer(unit)
+    local player = UnitIsPlayer(unit)
+    if not readable(player) then
+        return nil
+    end
+    return player and true or false
+end
+
 local function nameOf(id)
     local name = C_Spell.GetSpellName(id)
     return ns.IsText(name, true) and name or nil
@@ -246,8 +262,10 @@ local function groupUnits()
     end
     local units = {}
     for _, unit in ipairs(list) do
-        -- Identity can be secret; unknown counts as you, and is skipped.
-        if isTrue(UnitExists(unit)) and not ns.IsTrueOrSecret(UnitIsUnit(unit, "player")) then
+        -- Identity can be secret; unknown counts as you, and is skipped. Only players: an NPC
+        -- the game puts in the group (an escort) is never buffed by itself.
+        if isTrue(UnitExists(unit)) and not ns.IsTrueOrSecret(UnitIsUnit(unit, "player"))
+            and isPlayer(unit) ~= false then
             units[#units + 1] = unit
         end
     end
@@ -581,11 +599,18 @@ local function wideForTarget(entry, members, wideFor)
     return nil
 end
 
--- Whether the target is someone the macro buffs: a friendly unit other than you, alive.
-local function friendlyTarget()
+-- Whether the target is a friendly unit other than you, alive: one the macro's
+-- [@target,help,nodead] casts on.
+local function assistTarget()
     -- Unit identity can be secret; unknown counts as you, so the macro buffs you (its fallback).
     return UnitExists("target") and not ns.IsTrueOrSecret(UnitIsUnit("target", "player"))
         and isTrue(UnitCanAssist("player", "target")) and not isTrue(UnitIsDeadOrGhost("target"))
+end
+
+-- Whether the target is someone the macro buffs: that, and a player unless Buff NPCs and Pets is
+-- on. An NPC or a pet otherwise counts as no target, so the macro buffs you or your group.
+local function friendlyTarget()
+    return assistTarget() and internal.BuffsTarget(isPlayer("target"), module.db.smartBuffNPCs)
 end
 
 -- Your class's first buff you know, for the macro's icon when it has nothing to cast: the button
@@ -837,6 +862,11 @@ local function checkInCombat()
             state = "stale"
             Frames.ErrorMessage(L.MACROS_SMARTBUFF_STALE)
         end
+    elseif written.target and assistTarget() then
+        -- An NPC or a pet left out: the macro's [@target,help,nodead] still casts the last
+        -- target's buff on it, since no macro condition tells a player apart.
+        state = "stale"
+        Frames.ErrorMessage(L.MACROS_SMARTBUFF_STALE)
     end
     if not state and not written.target and not written.self then
         state = "none"
@@ -1004,7 +1034,7 @@ function module:OnOptionChanged(key)
             syncReminder()
         end
     elseif key == "smartBuffRecast" or key == "smartBuffGroup" or key == "smartBuffWide"
-        or key == "smartBuffWideMin" or key == "smartBuffTanks" then
+        or key == "smartBuffWideMin" or key == "smartBuffTanks" or key == "smartBuffNPCs" then
         queue()
     end
 end

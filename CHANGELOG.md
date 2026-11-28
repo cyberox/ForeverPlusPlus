@@ -64,6 +64,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Quest Tracker**: Sort Quests waits a moment after a quest is turned in, until the tracker has finished showing it leave. Reordering right then could make the game's tracker raise a "Cannot anchor to a region dependent on it" error (#54).
 - **Chat Levels**: A player's level is never a namesake's any more. Two characters with the same first name and different surnames were kept as one, so a guildmate could show another character's level (#56).
 - **Quest Nameplates**: Right of Bar shows the icon again, past the level beside the health bar.
+- **Macros**: Smart Buff no longer buffs a friendly NPC or pet you target: it buffs you or your group instead, unless the new Buff NPCs and Pets option is on.
 ## 1.9.1 (2026-11-25)
 
 ### Changed

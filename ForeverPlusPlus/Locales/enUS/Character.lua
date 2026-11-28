@@ -181,6 +181,10 @@ L.MACROS_SMARTBUFF_RECAST_DESC = "A buff with less than this much of its time le
     .. "missing, so the macro casts it again: at 50%, a 30 minute buff is recast in its last 15 "
     .. "minutes."
 L.MACROS_SMARTBUFF_RECAST_FORMAT = "%d%%"
+L.MACROS_SMARTBUFF_NPCS = "Buff NPCs and Pets"
+L.MACROS_SMARTBUFF_NPCS_DESC = "With a friendly NPC or anyone's pet targeted, the macro buffs them "
+    .. "as it would a player. Off, they count as no target, and it buffs you or your group instead. "
+    .. "It never picks an NPC or pet in your group by itself."
 L.MACROS_SMARTBUFF_TANKS = "Tank Buffs"
 -- [quotes: SET_ROLE, MAINTANK]
 L.MACROS_SMARTBUFF_TANKS_DESC = "Who gets a buff that only helps whoever is taking the hits, such "

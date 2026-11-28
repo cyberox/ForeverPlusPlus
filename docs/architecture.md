@@ -408,7 +408,7 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Spell Ranks**
 - **Train All**: a button of ours beside the trainer window's Train, buying one skill after each answer from the trainer.
 - **Buff Timers**
-- **Macros**: a folder: the module, which makes and deletes its macros and marks their buttons, and its Smart Buff macro as a part (`SmartBuff.lua`), with its Reminder Button. `SmartBuffGroup.lua` holds Smart Buff's rules for Buff Your Group, whom in the group to buff next and when with a group version (`internal.PlanGroup`), and who a buff only worth casting on a tank goes on (`internal.TankBuffFor`), with no frames or game calls, for the `smartbuffgroup` spec.
+- **Macros**: a folder: the module, which makes and deletes its macros and marks their buttons, and its Smart Buff macro as a part (`SmartBuff.lua`), with its Reminder Button. `SmartBuffGroup.lua` holds Smart Buff's rules for Buff Your Group, whom in the group to buff next and when with a group version (`internal.PlanGroup`), who a buff only worth casting on a tank goes on (`internal.TankBuffFor`), and whether a targeted NPC or pet is buffed (`internal.BuffsTarget`), with no frames or game calls, for the `smartbuffgroup` spec.
 - **Class Colors**
 - **World Map**: a folder: the module, its quick checkboxes in the world map's filter menu (`Filter.lua`), and a part each for Points of Interest (with its flight points, ley lines, and Blizzard icons in files of their own, and its zone crossing arrows from the generated `ZoneCrossings.lua`), Zone Info, Unexplored Areas, and Coordinates, with their map, zone, and map art data.
 - **Flight Timer**

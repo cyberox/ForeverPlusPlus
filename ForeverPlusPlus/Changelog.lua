@@ -265,6 +265,9 @@ ns.changelog = {
                     .. "one, so a guildmate could show another character's level (#56)." },
                 { L.QUESTNAMEPLATES_TITLE, "Right of Bar shows the icon again, past the level "
                     .. "beside the health bar." },
+                { L.MACROS_TITLE, "Smart Buff no longer buffs a friendly NPC or pet you target: it "
+                    .. "buffs you or your group instead, unless the new Buff NPCs and Pets option "
+                    .. "is on." },
             } },
         },
     },
