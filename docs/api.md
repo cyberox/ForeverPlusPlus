@@ -112,7 +112,7 @@ Forever++ saves the class, level, race, and guild of the other players it sees, 
 
 | Function | Returns |
 | --- | --- |
-| `GetPlayerInfo(name, guid)` | `{ class, className, level, race, guild, lastSeen }`. `class` is the token (`"MAGE"`), `className` and `race` are localized, and `lastSeen` is a `time()`. Any field can be `nil`. Returns `nil` for someone never seen. `name` may include a surname (`"Bob-Surname"`). `guid` is optional and tells apart players with the same name on different realms. |
+| `GetPlayerInfo(name, guid)` | `{ class, className, level, race, guild, lastSeen }`. `class` is the token (`"MAGE"`), `className` and `race` are localized, and `lastSeen` is a `time()`. Any field can be `nil`. Returns `nil` for someone never seen. `name` may include a surname (`"Bob-Surname"`). `guid` is optional and tells apart players with the same name on different realms. A surname or GUID that isn't the one last seen under that first name returns `nil`: it's another character. |
 | `GetPlayerClassColor(name, guid)` | Their class color, from the class last seen. |
 
 Levels are the last ones seen, so they can be behind. Check `lastSeen`.

@@ -21,8 +21,8 @@ module.title = L.CHATLEVELS_TITLE
 module.category = "chat"
 module.added = "1.0.0-beta.1"
 
--- Blizzard's name link: |Hplayer:Name-Surname:lineID:CHANNEL:target|h[Name]|h, the name often in
--- its class color.
+-- Blizzard's name link: |Hplayer:Name Surname:lineID:CHANNEL:target|h[Name]|h, the name often in
+-- its class color. The surname and the line's GUID keep a namesake's level off it (ns.Players).
 local LINK = "(|Hplayer:([^|]*)|h%[)"
 -- Our level in a link, to take it out again: a color code, digits, |r, and a colon.
 local TAGGED = "(|Hplayer:[^|]*|h%[)|c%x%x%x%x%x%x%x%x%d+|r:"

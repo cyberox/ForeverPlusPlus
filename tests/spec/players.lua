@@ -55,7 +55,7 @@ do
     eq(Players.Get("Player-1-BBBB", "bob") ~= nil, true, "players: found by GUID and lowercase name")
     eq(all.ClassicBetaPvE ~= nil, true, "players: kept under the realm's name")
     eq(Players.Get("Player-9-BBBB", "Bob"), nil, "players: another realm is someone else")
-    eq(Players.Get("Player-5-BBBB", nil) ~= nil, true, "players: another realm ID of the same realm is the same")
+    eq(Players.Get("Player-5-BBBB", nil), nil, "players: another GUID on the same realm is someone else")
     -- Counted, not looked up: a lookup by that GUID finds nothing whether or not it was kept.
     local function kept()
         local count = 0
@@ -106,4 +106,67 @@ do
     eq(next(all), nil, "players: an emptied realm is dropped")
     ns.playersDB = nil
     eq(Players.Get(nil, "Bob"), nil, "players: nothing to read before login")
+end
+
+-- Namesakes: on Forever a first name is shared by characters with different surnames, so the entry
+-- kept under it says who it is and is never read or merged as someone else's.
+do
+    local Players = ns.Players
+    ns.playersDB = {}
+    local all = ns.playersDB
+    game.clock = 1800000000
+
+    local packed = Players.Pack({ class = "PALADIN", level = 52, seen = game.clock, guid = "Player-1-EEEE",
+        surname = "oakendong" })
+    local entry = Players.Unpack(packed)
+    eq(entry.guid .. entry.surname .. entry.level, "Player-1-EEEEoakendong52", "players: who it is round trips")
+    local legacy = Players.Unpack("MAGE,60,1596888,Gnome,A, B")
+    eq(legacy and legacy.level .. legacy.guild, "60A, B", "players: an entry saved before 1.10.0 still reads")
+    eq(legacy.guid == nil and legacy.surname == nil, true, "players: an old entry has no GUID or surname")
+
+    Players.Learn("Player-1-EEEE", "Thorin-Oakendong", { class = "PALADIN", level = 52, guild = "Guild" })
+    game.clock = game.clock + 60
+    Players.Learn("Player-1-FFFF", "Thorin Ironfoot", { class = "WARRIOR", level = 22 })
+    eq(Players.Get("Player-1-EEEE", "Thorin Oakendong"), nil, "players: a namesake's level isn't another's")
+    eq(Players.Get(nil, "Thorin Oakendong"), nil, "players: nor found by surname")
+    local ironfoot = Players.Get("Player-1-FFFF", "Thorin Ironfoot")
+    eq(ironfoot and ironfoot.level, 22, "players: the namesake's own level")
+    eq(ironfoot and ironfoot.guild, nil, "players: nothing of the other one kept")
+    eq(Players.Get(nil, "Thorin") ~= nil, true, "players: a first name alone can't tell, so it's found")
+
+    -- Their chat line, which carries no level: the other one's level isn't taken over.
+    game.clock = game.clock + 60
+    Players.Learn("Player-1-EEEE", "Thorin-Oakendong", {})
+    entry = Players.Get("Player-1-EEEE", "Thorin Oakendong")
+    eq(entry and entry.level, nil, "players: a namesake's chat line takes none of the other's level")
+
+    -- A who result, with no GUID, matches by surname.
+    game.clock = game.clock + 60
+    Players.Learn(nil, "Thorin-Oakendong", { class = "PALADIN", level = 52 })
+    entry = Players.Get("Player-1-EEEE", "Thorin Oakendong")
+    eq(entry and entry.level, 52, "players: a who result updates the same character")
+    eq(entry and entry.guid, "Player-1-EEEE", "players: and keeps the GUID")
+    game.clock = game.clock + 60
+    Players.Learn(nil, "Thorin Ironfoot", { level = 23 })
+    eq(Players.Get(nil, "Thorin Oakendong"), nil, "players: a who result for a namesake replaces it")
+
+    -- A unit gives its surname apart: UnitName's second value.
+    UnitIsPlayer = function() return true end
+    UnitGUID = function() return "Player-1-1111" end
+    UnitName = function() return "Ann", "Brook" end
+    UnitLevel = function() return 30 end
+    T.load("Lib/Players")
+    Players = ns.Players
+    Players.LearnUnit("target")
+    entry = Players.Get(nil, "Ann-Brook")
+    eq(entry and entry.surname, "brook", "players: a unit's surname kept")
+    eq(Players.Get(nil, "Ann Other"), nil, "players: another surname is someone else")
+
+    -- An entry from before 1.10.0 is whoever asks, and learns who it is when seen.
+    all.ClassicBetaPvE.bob = "WARRIOR,40,1596888,Orc,"
+    eq(Players.Get("Player-1-BBBB", "Bob Stone").level, 40, "players: an old entry reads for anyone")
+    Players.Learn("Player-1-BBBB", "Bob Stone", { level = 41 })
+    entry = Players.Get(nil, "Bob Stone")
+    eq(entry.level .. entry.class .. entry.guid, "41WARRIORPlayer-1-BBBB", "players: an old entry learns its GUID")
+    ns.playersDB = nil
 end

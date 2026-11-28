@@ -221,6 +221,9 @@ ns.changelog = {
                     .. "until the tracker has finished showing it leave. Reordering right then "
                     .. "could make the game's tracker raise a \"Cannot anchor to a region dependent "
                     .. "on it\" error (#54)." },
+                { L.CHATLEVELS_TITLE, "A player's level is never a namesake's any more. Two "
+                    .. "characters with the same first name and different surnames were kept as "
+                    .. "one, so a guildmate could show another character's level (#56)." },
             } },
         },
     },

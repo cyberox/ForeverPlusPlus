@@ -13,7 +13,17 @@
 -- each split over several realm IDs in GUIDs, so the name, not the ID, says who's who. Entries not
 -- seen for MAX_AGE are dropped at login, and the oldest go once there are more than MAX_PLAYERS.
 --
---   ForeverPlusPlusPlayersDB = { [realm, no spaces] = { [first name, lowercased] = "CLASS,level,minutes,race,guild" } }
+-- A first name isn't one character: on Forever a name is unique with its surname, so "Thorin
+-- Oakendong" and "Thorin Ironfoot" are two players (Blizzard's NameUtil.IsPlayerMe compares both
+-- parts). So an entry also keeps who it is, their GUID and surname, when a source gave them. A
+-- different character under the same first name takes the entry over from scratch rather than
+-- mixing into it, and a lookup for someone else finds nothing, never another character's level.
+-- Entries saved before 1.10.0 have neither and are taken as whoever asks, until seen again.
+--
+--   ForeverPlusPlusPlayersDB = { [realm, no spaces] = { [first name, lowercased] =
+--       "guid;surname;CLASS,level,minutes,race,guild" } }
+-- the GUID without its "Player-", the surname lowercased, either empty when unknown. An entry saved
+-- before 1.10.0 is the part after the second ";", which a class token can't hold, so both read.
 local _, ns = ...
 
 local pairs, next, type, tonumber, time, floor = pairs, next, type, tonumber, time, math.floor
@@ -68,23 +78,30 @@ end
 -- Saved entries ---------------------------------------------------------------------------------
 -- One short string each, as auction prices are: thousands are saved.
 
+---@alias PlayerEntry { class: string?, level: number?, race: string?, guild: string?, seen: number, guid: string?, surname: string? }
+
 ---An entry as the string saved for it.
----@param entry { class: string?, level: number?, race: string?, guild: string?, seen: number }
+---@param entry PlayerEntry
 ---@return string
 function Players.Pack(entry)
-    return format("%s,%s,%d,%s,%s", entry.class or "", entry.level and floor(entry.level) or "",
+    return format("%s;%s;%s,%s,%d,%s,%s", entry.guid and (gsub(entry.guid, "^Player%-", "")) or "",
+        entry.surname or "", entry.class or "", entry.level and floor(entry.level) or "",
         floor((entry.seen - EPOCH) / 60), entry.race or "", entry.guild or "")
 end
 
 ---The entry a saved string holds, or nil for anything else. The guild comes last, so a comma in
----its name is kept.
+---its name is kept. One saved before 1.10.0 has no GUID or surname in front.
 ---@param saved any
----@return { class: string?, level: number?, race: string?, guild: string?, seen: number }?
+---@return PlayerEntry?
 function Players.Unpack(saved)
     if type(saved) ~= "string" then
         return nil
     end
-    local class, level, minutes, race, guild = match(saved, "^([^,]*),(%d*),(%-?%d+),([^,]*),(.*)$")
+    local guid, surname, rest = match(saved, "^([^;,]*);([^;,]*);(.*)$")
+    if not guid then
+        guid, surname, rest = "", "", saved
+    end
+    local class, level, minutes, race, guild = match(rest, "^([^,]*),(%d*),(%-?%d+),([^,]*),(.*)$")
     if not class then
         return nil
     end
@@ -94,6 +111,8 @@ function Players.Unpack(saved)
         race = race ~= "" and race or nil,
         guild = guild ~= "" and guild or nil,
         seen = EPOCH + tonumber(minutes) * 60,
+        guid = guid ~= "" and "Player-" .. guid or nil,
+        surname = surname ~= "" and surname or nil,
     }
 end
 
@@ -161,6 +180,27 @@ local function firstName(name)
     return lower(match(name, "^[^%-%s]+") or name)
 end
 
+-- A name's surname, lowercased: "stone" for "Bob-Stone" or "Bob Stone"; nil for a first name alone.
+local function surnameOf(name)
+    if not ns.IsText(name, true) then
+        return nil
+    end
+    local surname = match(name, "^[^%-%s]+[%-%s]+(.-)%s*$")
+    return surname and surname ~= "" and lower(surname) or nil
+end
+
+-- Whether a saved entry can be the character with this GUID and surname: the GUIDs say when both
+-- are known, else the surnames, and with neither there's nothing to tell them apart by.
+local function sameCharacter(entry, guid, surname)
+    if entry.guid and guid then
+        return entry.guid == guid
+    end
+    if entry.surname and surname then
+        return entry.surname == surname
+    end
+    return true
+end
+
 local function readText(value)
     if ns.IsText(value, true) then
         return value
@@ -187,14 +227,19 @@ local function homeRealm()
 end
 
 ---Where a player is kept: their realm's key and their own, or nil when there's no name to go by.
----A readable GUID names another realm, and the name too when none is given.
+---A readable GUID names another realm, and the name too when none is given. Then who they are: the
+---GUID when it's a player's, and their surname when the name carries one.
 ---@param guid string?
 ---@param name string?
 ---@return string? realm
 ---@return string? key
+---@return string? guid
+---@return string? surname
 local function where(guid, name)
     local realm
-    if isPlayerGUID(guid) and GetPlayerInfoByGUID then
+    if not isPlayerGUID(guid) then
+        guid = nil
+    elseif GetPlayerInfoByGUID then
         local _, _, _, _, _, guidName, guidRealm = GetPlayerInfoByGUID(guid)
         name = name or readText(guidName)
         realm = realmKey(readText(guidRealm))
@@ -203,24 +248,29 @@ local function where(guid, name)
     if not key then
         return nil
     end
-    return realm or homeRealm(), key
+    return realm or homeRealm(), key, guid, surnameOf(name)
 end
 
 -- Reading and learning --------------------------------------------------------------------------
 
 ---What's known of a player: their class token, level, localized race, guild name, and when they
 ---were last seen (time()). Nil for someone never seen. A guild left out may be no guild at all.
+---Nil too when what's kept under their first name is another character, by GUID or surname.
 ---@param guid string? their GUID, when the caller has it
 ---@param name string? their name, with or without a surname
----@return { class: string?, level: number?, race: string?, guild: string?, seen: number }?
+---@return PlayerEntry?
 function Players.Get(guid, name)
     local all = ns.playersDB
-    local realm, key = where(guid, name)
+    local realm, key, playerGUID, surname = where(guid, name)
     if not (all and realm) then
         return nil
     end
     local byName = all[realm]
-    return byName and Players.Unpack(byName[key]) or nil
+    local entry = type(byName) == "table" and Players.Unpack(byName[key]) or nil
+    if entry and sameCharacter(entry, playerGUID, surname) then
+        return entry
+    end
+    return nil
 end
 
 local function readLevel(value)
@@ -231,12 +281,13 @@ end
 
 ---Remembers what a source tells of a player; what it leaves out stays as last seen. `info.guild`
 ---false means they're in no guild, nil that the source doesn't say. Secret or empty values are
----skipped, so a caller can pass the game's values as they come.
+---skipped, so a caller can pass the game's values as they come. When what's kept under their first
+---name is another character (by GUID or surname), it's replaced, not added to.
 ---@param guid string?
----@param name string?
+---@param name string? with the surname when the source gives one
 ---@param info { class: string?, level: number?, race: string?, guild: string|false|nil }
 function Players.Learn(guid, name, info)
-    local realm, key = where(guid, name)
+    local realm, key, playerGUID, surname = where(guid, name)
     if not realm then
         return
     end
@@ -254,7 +305,11 @@ function Players.Learn(guid, name, info)
         byName = {}
         all[realm] = byName
     end
+    local isNew = byName[key] == nil
     local old = Players.Unpack(byName[key])
+    if old and not sameCharacter(old, playerGUID, surname) then
+        old = nil -- a namesake: nothing of theirs is this player's
+    end
     local guild = info.guild
     if guild == false then
         guild = nil
@@ -268,13 +323,16 @@ function Players.Learn(guid, name, info)
         race = race or old and old.race,
         guild = guild,
         seen = now,
+        guid = playerGUID or old and old.guid,
+        surname = surname or old and old.surname,
     }
     -- Nothing new and seen lately: leave it, since the guild roster tells of everyone in it often.
     if old and old.class == entry.class and old.level == entry.level and old.race == entry.race
-        and old.guild == entry.guild and now - old.seen < REFRESH then
+        and old.guild == entry.guild and old.guid == entry.guid and old.surname == entry.surname
+        and now - old.seen < REFRESH then
         return
     end
-    if not old then
+    if isNew then
         count = (count or countAll(all)) + 1
     end
     byName[key] = Players.Pack(entry)
@@ -290,9 +348,12 @@ function Players.LearnUnit(unit)
     if not (ns.IsTrue(UnitIsPlayer(unit))) then
         return
     end
-    local name = UnitName(unit)
+    local name, surname = UnitName(unit) -- Forever's second value is the surname, not a realm
     if not ns.IsText(name, true) then
         return
+    end
+    if ns.IsText(surname, true) then
+        name = name .. " " .. surname
     end
     local _, class = UnitClass(unit)
     local race = UnitRace and UnitRace(unit)
