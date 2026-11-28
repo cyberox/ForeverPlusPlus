@@ -45,6 +45,9 @@ local module = ns.modules.WorldMap:NewPart({
     crossingSize = 100,
     crossingIcon = "gold", -- the arrow's art: "gold", "green", or "large" (KINDS.crossing)
     crossingAlpha = 100,
+    -- Also the ways with no road that take a steep climb or a swim: some are real ramps and
+    -- fords, some only hillsides, and the map files can't say which.
+    crossingRough = false,
     travelClicks = true, -- a click on a boat, zeppelin, or the tram shows its next stop's map
     zeppelins = true,
     zeppelinSize = 80,
@@ -160,7 +163,10 @@ for _, rows in ipairs({
             { "green", L.POI_CROSSING_ICON_GREEN },
             { "large", L.POI_CROSSING_ICON_LARGE },
         },
-    }, ns.MapPins.OpacityOption("crossingAlpha", nil, { requires = "crossings", added = "1.10.0" }) },
+    }, ns.MapPins.OpacityOption("crossingAlpha", nil, { requires = "crossings", added = "1.10.0" }), {
+        key = "crossingRough", name = L.POI_CROSSING_ROUGH, description = L.POI_CROSSING_ROUGH_DESC,
+        requires = "crossings", added = "1.10.0",
+    } },
     -- As Dungeon Maps is for dungeons: the click can be turned off, for a map that stays put.
     { section = TRAVEL, {
         key = "travelClicks", name = L.POI_TRAVEL_CLICKS, description = L.POI_TRAVEL_CLICKS_DESC,
@@ -651,19 +657,23 @@ local function addCrossings(mapID, add)
     local atlas, size = atlasOf(look), look.pixels * db[kindInfo.size] / 100
     local alpha = db.crossingAlpha / 100
     for _, crossing in ipairs(internal.crossings[mapID] or {}) do
-        local to = crossing[3]
-        add(crossing[1] / 100, crossing[2] / 100, {
-            atlas = atlas,
-            size = size,
-            alpha = alpha,
-            rotation = rad(crossing[4]),
-            title = zoneName(to),
-            lines = { L.POI_CROSSING },
-            click = function()
-                ns.WorldMap.Show(to)
-            end,
-            clickHint = L.POI_CROSSING_HINT,
-        })
+        -- A fifth field (1) marks a rough path: shown only when asked for, and named as one.
+        local rough = crossing[5] == 1
+        if db.crossingRough or not rough then
+            local to = crossing[3]
+            add(crossing[1] / 100, crossing[2] / 100, {
+                atlas = atlas,
+                size = size,
+                alpha = alpha,
+                rotation = rad(crossing[4]),
+                title = zoneName(to),
+                lines = { rough and L.POI_CROSSING_ROUGH_KIND or L.POI_CROSSING },
+                click = function()
+                    ns.WorldMap.Show(to)
+                end,
+                clickHint = L.POI_CROSSING_HINT,
+            })
+        end
     end
 end
 

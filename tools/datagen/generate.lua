@@ -14,12 +14,12 @@
 -- nothing. The build the files came from is written to tools/datagen/BUILD. Output is sorted and
 -- formatted the same every time: the same build gives the same bytes.
 --
--- A generator with `terrain = true` reads the continents' map files, not tables: some 2,800
--- files (each tile's root ADT, and the tex0 of each tile near a border) fetched one at a time
--- from wago.tools, a couple of hours the first time, and wowdev's listfile for the textures'
--- names. So it runs only with --terrain, and otherwise its file is left as it is (its header
--- names the build it came from). What it reads of each map tile is cached as text under
--- cache/<build>/terrain/.
+-- A generator with `terrain = true` reads the continents' map files, not tables: some 3,900
+-- files (each tile's root ADT, and the tex0 and obj0 of each tile near a border) fetched one at
+-- a time from wago.tools, about four hours the first time, and wowdev's listfile for the
+-- textures' names. So it runs only with --terrain, and otherwise its file is left as it is
+-- (its header names the build it came from). What it reads of each map tile is cached as text
+-- under cache/<build>/terrain/.
 local dir = (arg and arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
 package.path = dir .. "/?.lua;" .. package.path
 
@@ -170,42 +170,49 @@ local function filesFor(build)
         end
         return bytes
     end
+    -- One of a tile's files as text, cached under `suffix`: fetched, read by `extract`, and
+    -- only the text kept.
     local fetched = 0
-    function files.Tile(map, y, x, id)
-        local path = ("%s/%d_%d_%d.txt"):format(folder, map, y, x)
+    local function tileText(map, y, x, id, suffix, what, extract)
+        local path = ("%s/%d_%d_%d%s.txt"):format(folder, map, y, x, suffix)
         local text = readFile(path)
         if text then
             return text
         end
         local part = path .. ".adt"
         fetch(id, part)
-        text = Terrain.Extract(readFile(part) or fail("map tile " .. id .. " is empty"))
+        text = extract(readFile(part) or fail(what .. " " .. id .. " is empty"))
         os.remove(part)
         writeFile(path, text)
         fetched = fetched + 1
         if fetched % 100 == 0 then
-            io.stderr:write("datagen: ", fetched, " map tiles read\n")
+            io.stderr:write("datagen: ", fetched, " map tile files read\n")
         end
         return text
     end
-    -- A tile's road shares (Terrain.Roads), from its tex0 file. `version` names the rule that
-    -- picked the road textures, so a change to it reads the tiles again.
-    function files.Roads(map, y, x, id, isRoad, big, version)
-        local path = ("%s/%d_%d_%d.roads%s.txt"):format(folder, map, y, x, version)
+    function files.Tile(map, y, x, id)
+        return tileText(map, y, x, id, "", "map tile", Terrain.Extract)
+    end
+    -- A tile's ground textures (Terrain.Textures), from its tex0 file.
+    function files.Ground(map, y, x, id, big)
+        return tileText(map, y, x, id, ".tex", "tex0", function(bytes)
+            return Terrain.Textures(bytes, big)
+        end)
+    end
+    -- Where a tile's textures lie in ribbons (Terrain.Ribbons), from Ground's text: a minute's
+    -- work for the lot, so cached too. A change to Terrain.RIBBON needs these files deleted.
+    function files.Ribbons(map, y, x, id, big)
+        local path = ("%s/%d_%d_%d.rib.txt"):format(folder, map, y, x)
         local text = readFile(path)
-        if text then
-            return text
-        end
-        local part = path .. ".adt"
-        fetch(id, part)
-        text = Terrain.Roads(readFile(part) or fail("tex0 " .. id .. " is empty"), isRoad, big)
-        os.remove(part)
-        writeFile(path, text)
-        fetched = fetched + 1
-        if fetched % 100 == 0 then
-            io.stderr:write("datagen: ", fetched, " map tiles read\n")
+        if not text then
+            text = Terrain.Ribbons(files.Ground(map, y, x, id, big))
+            writeFile(path, text)
         end
         return text
+    end
+    -- The buildings on a tile (Terrain.Objects), from its obj0 file.
+    function files.Objects(map, y, x, id)
+        return tileText(map, y, x, id, ".obj", "obj0", Terrain.Objects)
     end
     -- The ground textures' file names, "fileID;path" a line: the client's files carry no names,
     -- so they come from wowdev's verified listfile (names checked against the client's own

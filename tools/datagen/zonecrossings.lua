@@ -1,38 +1,34 @@
--- Lib/Generated/ZoneCrossings.lua: where a zone can be walked out of into the next one, worked out
--- from the ground itself (terrain.lua's cells, read from each continent's map files), for Points
--- of Interest's zone crossing arrows. Nothing in the client's tables says where the ways between
--- zones are (docs/forever-api.md), but the map files say which zone every 33-yard chunk is in and
--- how high the ground is everywhere, and where it's painted as a road, and that is enough to find
--- the way a road takes:
+-- Lib/Generated/ZoneCrossings.lua: where a zone can be walked out of into the next one, for
+-- Points of Interest's zone crossing arrows. Nothing in the client's tables says where the ways
+-- between zones are (docs/forever-api.md), but each continent's map files do, read by
+-- terrain.lua: which zone every 33-yard chunk is in, how high the ground is, where it's painted
+-- as road, where it's cut away, and where the buildings stand. From those, in this order:
 --
--- 1. A step from a cell (8.3 yards) to its neighbour is as steep as the steeper of the two cells
---    crossed that way (terrain.lua's gentlest line through each; their lines meet at the shared
---    edge). A hole (a building's floor stands there) has a set steepness. Water deeper than
---    wading is a swim, if it's near gentle dry ground (a river or a lake shore, not open sea).
--- 2. Roads: near the borders, the cells painted with a road texture (each tile's tex0 file, the
---    textures known by their file names). Where a road stops at water or a gate and starts again
---    in line beyond it, it crosses by a bridge or through the gate, and the cells between are road.
--- 3. A zone's core is its biggest stretch of ground joined by gentle steps: where it's played.
--- 4. For each two zones that share a border, the way between their cores, over their ground
---    only, that costs least: a steep step as much as 21 gentle ones, and a step off the road as
---    much as 3 along it. That is the road through if there is one, or the lowest pass, or a
---    ford. No step may be steeper than the game lets a character walk, and a way with more than
---    a few dozen yards of steep steps is a climb over the mountains, not a road: the border is
---    closed.
--- 5. Where it crosses the border is the crossing. Its arrow on each zone's map sits a little way
---    into the zone, along the road if it came in on one, pointing where the way leads on.
--- 6. The border is then closed around that crossing and the search done again, for a second way
---    with no steep step at all (two zones with a long open border), on a road if the first was.
--- 7. Ways the ground can't show (tunnels, lifts, a mountain's halls) the game names: an area it
---    files under both zones by one name, Dun Algaz in the Wetlands and in Loch Modan, is a way
---    between them, its arrow where the two halves come nearest (twinCrossing). Not one that runs
---    along the border instead (a river, a lake, a wall).
--- 8. Repeats go: two arrows on one map into the same zone too close to be two ways, and a climb
---    beside a gentle way into another zone (withoutRepeats).
+-- 1. Roads (readRoads, bridges). A cell is road where a texture named for a road is painted, or
+--    one that's laid down in long thin ribbons as only a road is. A road that stops at a
+--    riverbank, a gate, or a border and starts again in line beyond it is joined up.
+-- 2. Where a road crosses a border (roadCrossings) is a crossing, into the zone the road is in
+--    some way further on: at a corner where three zones meet, each road gets its own arrow to
+--    its own zone, and a road that only clips a zone's corner gets none into it.
+-- 3. Tunnels (tunnelsOf): a building with a hole cut in the ground under it in two zones joins
+--    them (Dun Algaz, the Talondeep Path, Timbermaw Hold).
+-- 4. Twins (zonesOf, twinCrossing): an area the game files under two zones by one name is a way
+--    between them (Thandol Span, the Great Lift), unless it runs along the border (a river).
+-- 5. Open ground (waysOf): for each two zones that share a border, the way between their cores
+--    that costs least, away from the roads already found: a steep step costs as much as 21
+--    gentle ones and a step off a road as much as 3 along it, and none may be steeper than a
+--    character can walk. A zone's core is its biggest stretch of ground joined by gentle steps.
+--    A way with a steep step or a swim is `rough` (the addon shows those only when asked),
+--    unless it's a ramp or a road leads up to it (Find).
+-- 6. A road that runs up to a border and stops (roadEnds), for two zones with nothing surer
+--    between them: a pass or a gate whose far side paints no road.
+-- 7. Each arrow sits a short way inside its zone, the same on every map, back along the road
+--    and pointing along it toward the border (roadArrow, groundArrow, twinArrow). Repeats go
+--    (withoutRepeats).
 --
--- What it can't show: a way that's neither ground nor road nor named in both zones (a tunnel only
--- one zone names, a city inside a mountain), walls and gates on open ground, and invisible walls.
--- docs/forever-api.md has the in-game checks.
+-- What it can't show: a way into a city that has no ground of its own (Ironforge, Undercity), a
+-- city's lift, walls on open ground, and invisible walls. docs/forever-api.md has the in-game
+-- checks.
 local CSV = require("csv")
 local Lua = require("luaout")
 local Terrain = require("terrain")
@@ -66,32 +62,54 @@ M.LIMITS = {
     climbs = 18,
     -- How many steep steps a second or third way between the same two zones may have.
     again = 0,
-    -- How much of a cell must be painted with a road texture to be road, and what a step off
-    -- the road costs against one along it.
-    -- A road's paint is often thin at its edges and where it fades into the ground beside it.
-    road = 0.3, offroad = 3,
-    -- The longest bridge or gate (cells) between two ends of a road in line.
-    bridge = 16,
+    -- A ramp: at most this many steep steps, and never more than `hump` yards above both its
+    -- ends (Find's `rough`).
+    ramp = 8, hump = 10,
+    -- How much of a cell must be painted with a road texture to be road (the paint is thin at a
+    -- road's edges), how little still counts when it's joined to such a cell, and what a step
+    -- off the road costs against one along it.
+    road = 0.3, faint = 0.1, offroad = 3,
+    -- What share of the cells a texture covers must lie in ribbons, and how many must, for the
+    -- texture to be a road's by its shape, and how long (cells) one of its ribbons must be
+    -- (readRoads). The textures named for roads score 0.6 and over; from 0.5 down they're a mix
+    -- of real roads with brush, rubble, and cracked rock (docs/forever-api.md).
+    ribbon = 0.6, ribbonCells = 150, ribbonLong = 24,
+    -- The longest bridge or gate (cells) between two ends of a road in line, and how near
+    -- (cells) water, a hole, or a border a road's end must be to be one.
+    bridge = 16, bank = 8,
     -- Deepest water (yards) walked through, not swum.
     wade = 1.5,
     -- How far (cells) water may be from gentle dry ground and still be swum: a river or a shore.
     shore = 4,
     -- Most ways between two zones.
     ways = 3,
-    -- How far apart (cells) a twin's two areas may be and still be one way (a tunnel's length),
-    -- and what share of an area's cells may be under water before it's a river, not a way.
-    -- How many cells of a twin's two halves may touch, against the smaller half's breadth (the
-    -- square root of its cells), before it runs along the border instead of across it.
+    -- How far apart (cells) a twin's two areas may be and still be one way (a tunnel's length);
+    -- what share of an area's cells may be under water before it's a river, not a way; and how
+    -- many cells of its two halves may touch, against the smaller half's breadth (the square
+    -- root of its cells), before it runs along the border instead of across it.
     twin = 72, twinWet = 0.5, twinAlong = 3,
+    -- How far apart (cells) a building's two holes in the ground must be to be a tunnel's two
+    -- mouths, not one mouth on the border.
+    mouths = 6,
     -- How far (cells) around a crossing the border is closed before looking for another, and
     -- how near two arrows into the same zone may be and still be two ways (withoutRepeats).
     apart = 48,
-    -- How near (cells) a climb may be to a gentle way into another zone and still be a way.
+    -- How near (cells) two things are the same thing: a climb and the gentle way beside it,
+    -- two crossings of one road, a tunnel's mouth and a road through it.
     merge = 20,
-    -- How far (cells) into its zone from the border the arrow sits (67 yards: off the border's
-    -- line, where the map shows it inside the zone), along the road if there is one, and how far
-    -- on into the next zone the way is followed to aim it.
-    back = 8, lead = 24,
+    -- How far into its zone from the border an arrow sits, as a share of the map's width (about
+    -- an arrow's own length on screen), along the road if there is one; how many cells nearer
+    -- the border the spot it points at is; and how near (cells) a road must come to a gate, a
+    -- bridge's end, or a named pass for the arrow to sit on it.
+    back = 0.03, aim = 4, reach = 24,
+    -- How far (cells) a road must run on either side of a border to be a crossing of it, and
+    -- how near (cells) two of a road's border cells are one crossing.
+    follow = 24, stub = 6, join = 3,
+    -- How far (cells) short of a border a road may stop and still lead to it (roadEnds).
+    short = 16,
+    -- How much further back, as a share of `back`, each next arrow of one road stands when the
+    -- road leads into more than one zone (a fork just over the border).
+    row = 1.25,
 }
 
 -- For summary.lua: a crossing's key (its map, the map it leads to, and where) and the line.
@@ -128,6 +146,10 @@ local function zonesOf(t)
                 minX = Number(row.Region_0), minY = Number(row.Region_1),
                 maxX = Number(row.Region_3), maxY = Number(row.Region_4),
             }
+            -- How far inside the zone its arrows sit, in cells: a share of its map's width, so
+            -- they stand the same short way in from the border on every map, a city's or the
+            -- Barrens'.
+            zone.back = max(3, floor(M.LIMITS.back * (zone.maxY - zone.minY) / Terrain.CELL + 0.5))
             zones[id] = zone
             if zone.area ~= 0 then
                 byArea[zone.area] = zone
@@ -211,9 +233,38 @@ local SIDE = 64 * 64
 local EAST, SOUTH = 1, SIDE
 local NEIGHBOURS = { -SIDE, SIDE, -1, 1 }
 
+-- A cell's world position (yards; x north, y west), from its index: tile 32 is the middle.
+local function worldOf(index)
+    local row, col = floor(index / SIDE), index % SIDE
+    return (32 * 64 - row - 0.5) * Terrain.CELL, (32 * 64 - col - 0.5) * Terrain.CELL
+end
+
+-- The middle of some cells in world yards.
+local function middleOf(indexes)
+    local sx, sy = 0, 0
+    for _, index in ipairs(indexes) do
+        local x, y = worldOf(index)
+        sx, sy = sx + x, sy + y
+    end
+    return sx / #indexes, sy / #indexes
+end
+
+-- The cell of some nearest a spot in world yards; of two as near, the first.
+local function nearestTo(indexes, x, y)
+    local best, found = math.huge, indexes[1]
+    for _, index in ipairs(indexes) do
+        local ix, iy = worldOf(index)
+        local d = (ix - x) ^ 2 + (iy - y) ^ 2
+        if d < best then
+            best, found = d, index
+        end
+    end
+    return found
+end
+
 local function readCells(continent, files, zoneOfArea, marked)
-    local cells = { zone = {}, height = {}, east = {}, south = {}, hole = {}, wet = {}, twin = {},
-        count = 0 }
+    local cells = { zone = {}, height = {}, east = {}, south = {}, hole = {}, wet = {}, water = {},
+        twin = {}, count = 0 }
     local wade = M.LIMITS.wade
     for _, tile in ipairs(Terrain.Tiles(files.Get(continent.wdt))) do
         local ty, tx = tile[1], tile[2]
@@ -229,6 +280,7 @@ local function readCells(continent, files, zoneOfArea, marked)
                     cells.east[index], cells.south[index] = cell[2], cell[3]
                     cells.hole[index] = cell[4] == 1 or nil
                     cells.wet[index] = cell[5] > wade or nil
+                    cells.water[index] = cell[5] > 0 or nil
                     cells.twin[index] = twin
                     cells.count = cells.count + 1
                 end
@@ -240,8 +292,7 @@ end
 
 -- Which ground textures are road, from their file names: each zone's road, cobblestone,
 -- brick, and path textures are named so (durotarroad, elwynncobblestonebase,
--- lochmodanbrickroadbase, dreamforestpath). ROADS names the rule for files.Roads' cache.
-M.ROADS = "1"
+-- lochmodanbrickroadbase, dreamforestpath).
 local ROAD_WORDS = { "road", "cobble", "brick", "street", "paved", "path" }
 
 local function roadTextures(text)
@@ -259,14 +310,9 @@ local function roadTextures(text)
 end
 M.roadTextures = roadTextures
 
--- The road cells near the borders: cells.road[index] is true where `road` or more of the cell
--- is painted with a road texture. Only the tiles a border runs through and those around them
--- are read (their tex0 files are fetched as the map tiles were). Without files.Roads, none.
-local function readRoads(cells, continent, files, isRoad)
-    cells.road = {}
-    if not (files.Roads and isRoad) then
-        return
-    end
+-- The tiles a border runs through and those around them, as a set of row * 64 + column: the
+-- only ones whose roads and buildings are read (each is a file more to fetch).
+local function borderTiles(cells)
     local zone = cells.zone
     local near = {}
     for index, z in pairs(zone) do
@@ -282,33 +328,270 @@ local function readRoads(cells, continent, files, isRoad)
             end
         end
     end
-    local tiles = Terrain.Tiles(files.Get(continent.wdt))
-    local limit = M.LIMITS.road
+    return near
+end
+
+-- The road cells near the borders: cells.road[index] is true where the cell is painted as
+-- road. Two things say so:
+-- * The texture's name (`isRoad`, roadTextures): a cell with `road` or more of such a texture.
+-- * The texture's shape: about one zone in four paints its roads with a texture named for
+--   something else (Dun Morogh's is "ironforgerock09browncracks", Winterspring's
+--   "winterspringdirt"). A texture that's laid down mostly as ribbons (`ribbon` or more of the
+--   cells it covers lie in one, of `ribbonCells` cells or more; Terrain.Ribbons) is a road
+--   texture too, but only where it is a ribbon: the same texture also fills a yard or a camp.
+-- A road's paint thins along stretches of it, to a tenth of a cell and less. So a cell with
+-- only `faint` of a texture that's road by its name is road too if a road cell is joined to it
+-- through such cells: the thin stretches of a road, but not a stray fleck. (Not of one that's
+-- road by its shape: its thin cells are as likely the edge of a riverbed.) Without
+-- files.Ground, none.
+local function readRoads(cells, continent, files, isRoad, near)
+    cells.road = {}
+    if not files.Ground then
+        return
+    end
+    isRoad = isRoad or {}
+    local limits = M.LIMITS
+    local tiles, wanted = Terrain.Tiles(files.Get(continent.wdt)), {}
     for _, tile in ipairs(tiles) do
+        if near[tile[1] * 64 + tile[2]] and tile[4] ~= 0 then
+            wanted[#wanted + 1] = tile
+        end
+    end
+    -- The textures that are road by their shape, and their ribbons' cells.
+    local total, inRibbon, ribbons = {}, {}, {}
+    for _, tile in ipairs(wanted) do
         local ty, tx = tile[1], tile[2]
-        if near[ty * 64 + tx] and tile[4] ~= 0 then
-            local text = files.Roads(continent.id, ty, tx, tile[4], function(id)
-                return isRoad[id]
-            end, tiles.big, M.ROADS)
-            for chunk, shares in pairs(Terrain.ReadRoads(text)) do
-                local iy, ix = floor(chunk / 16), chunk % 16
-                for i, share in ipairs(shares) do
-                    if share >= limit then
-                        local cy, cx = floor((i - 1) / 4), (i - 1) % 4
-                        cells.road[(ty * 64 + iy * 4 + cy) * SIDE + tx * 64 + ix * 4 + cx] = true
+        for _, entry in ipairs(Terrain.ReadRibbons(files.Ribbons(continent.id, ty, tx, tile[4], tiles.big))) do
+            local file = entry.file
+            total[file] = (total[file] or 0) + entry.cells
+            inRibbon[file] = (inRibbon[file] or 0) + #entry.ribbon
+            if not isRoad[file] and #entry.ribbon > 0 then
+                ribbons[file] = ribbons[file] or {}
+                for _, cell in ipairs(entry.ribbon) do
+                    table.insert(ribbons[file], (ty * 64 + floor(cell / 64)) * SIDE + tx * 64 + cell % 64)
+                end
+            end
+        end
+    end
+    local byShape = {}
+    for file, n in pairs(inRibbon) do
+        if not isRoad[file] and n >= limits.ribbonCells and n >= limits.ribbon * total[file] then
+            byShape[file] = true
+        end
+    end
+    cells.roadTextures = byShape
+    -- Of such a texture's ribbons, the long ones: a road runs on for hundreds of yards, where a
+    -- strip of brush or a crack in the rock is a few dozen. A ribbon is its cells that touch
+    -- (or nearly: a cell's gap is stepped over), and it's long when it spans `ribbonLong` cells
+    -- north to south or east to west. Never within two cells of water: a riverbed is a ribbon
+    -- too, and so is the edging of a bank or a shore, as long as any road. Those keep to the
+    -- water; a road only meets it at a ford or a bridge, which `bridges` joins up again.
+    local strong, weak = {}, {}
+    local files_ = {}
+    for file in pairs(byShape) do
+        files_[#files_ + 1] = file
+    end
+    table.sort(files_)
+    for _, file in ipairs(files_) do
+        local set = {}
+        for _, index in ipairs(ribbons[file]) do
+            local wet = false
+            for dr = -2, 2 do
+                for dc = -2, 2 do
+                    wet = wet or cells.water[index + dr * SIDE + dc] or false
+                end
+            end
+            if not wet then
+                set[index] = true
+            end
+        end
+        table.sort(ribbons[file])
+        for _, index in ipairs(ribbons[file]) do
+            if set[index] then
+                local members, head = { index }, 1
+                set[index] = nil
+                local r0, r1, c0, c1 = math.huge, -math.huge, math.huge, -math.huge
+                while head <= #members do
+                    local at = members[head]
+                    head = head + 1
+                    local row, col = floor(at / SIDE), at % SIDE
+                    r0, r1, c0, c1 = min(r0, row), max(r1, row), min(c0, col), max(c1, col)
+                    for dr = -2, 2 do
+                        for dc = -2, 2 do
+                            local to = at + dr * SIDE + dc
+                            if set[to] then
+                                set[to] = nil
+                                members[#members + 1] = to
+                            end
+                        end
                     end
+                end
+                if max(r1 - r0, c1 - c0) >= limits.ribbonLong then
+                    for _, member in ipairs(members) do
+                        strong[#strong + 1] = member
+                    end
+                end
+            end
+        end
+    end
+    local limit, faint = limits.road, limits.faint
+    for _, tile in ipairs(wanted) do
+        local ty, tx = tile[1], tile[2]
+        local text = files.Ground(continent.id, ty, tx, tile[4], tiles.big)
+        -- A cell's road share is the sum of its road textures'.
+        local share = {}
+        for _, entry in ipairs(Terrain.ReadTextures(text, function(file)
+            return isRoad[file]
+        end)) do
+            local iy, ix = floor(entry.chunk / 16), entry.chunk % 16
+            for i, s in ipairs(entry.shares) do
+                if s > 0 then
+                    local cy, cx = floor((i - 1) / 4), (i - 1) % 4
+                    local index = (ty * 64 + iy * 4 + cy) * SIDE + tx * 64 + ix * 4 + cx
+                    share[index] = (share[index] or 0) + s
+                end
+            end
+        end
+        for index, s in pairs(share) do
+            if s >= limit then
+                strong[#strong + 1] = index
+            elseif s >= faint then
+                weak[index] = true
+            end
+        end
+    end
+    table.sort(strong)
+    local road = cells.road
+    for _, index in ipairs(strong) do
+        road[index] = true
+    end
+    local head = 1
+    while head <= #strong do
+        local at = strong[head]
+        head = head + 1
+        for dr = -1, 1 do
+            for dc = -1, 1 do
+                local to = at + dr * SIDE + dc
+                if weak[to] and not road[to] then
+                    road[to] = true
+                    strong[#strong + 1] = to
                 end
             end
         end
     end
 end
 
--- Bridges and gates the road texture doesn't reach: where a road stops, and on in line within
--- `bridge` cells it starts again, east-west, north-south, or on either diagonal, with water or a
--- hole in the ground (a building stands there) between, it crosses there; the road's paint
--- often stops a few yards short of the bank. The cells between are made a flat dry
--- road, so a way takes the bridge, not a ford beside it. A diagonal's steps are joined by the
--- cell north of each, as a way walks only north, south, east, and west.
+-- The tunnels: a building (the tiles' obj0 files list each with the box it fills) is a tunnel
+-- between two zones when the ground under it is cut away in both. A hole is cut where a
+-- building's floor goes below the ground: a tunnel's mouth, a cave's, a cellar's. A cave or a
+-- mine under a border has its one mouth in one zone; a tunnel through the mountain between two
+-- has one in each (Dun Algaz, the Talondeep Path, Timbermaw Hold with three). A mouth is a
+-- patch of holes that touch, in the zone most of it lies in, under the smallest building whose
+-- box holds it, and the two must be `mouths` cells apart, as one mouth on the border itself is
+-- no tunnel. { a, b, at, to } each: the
+-- zones (a the lower map ID) and the cell of each one's mouth nearest its middle. Only the
+-- tiles near a border are read. Without files.Objects, none.
+local function tunnelsOf(cells, continent, files, near)
+    local found = {}
+    if not files.Objects then
+        return found
+    end
+    local hole, zone = cells.hole, cells.zone
+    local seen, buildings = {}, {}
+    for _, tile in ipairs(Terrain.Tiles(files.Get(continent.wdt))) do
+        local ty, tx = tile[1], tile[2]
+        if near[ty * 64 + tx] and tile[5] ~= 0 then
+            for _, object in ipairs(Terrain.ReadObjects(files.Objects(continent.id, ty, tx, tile[5]))) do
+                if not seen[object.id] then
+                    seen[object.id] = true
+                    buildings[#buildings + 1] = object
+                end
+            end
+        end
+    end
+    -- Smallest box first: a hole under two buildings' boxes (a den inside the box of the big
+    -- cave beside it) is the smaller one's.
+    local function area(o)
+        return (o.row1 - o.row0) * (o.col1 - o.col0)
+    end
+    table.sort(buildings, function(x, y)
+        local ax, ay = area(x), area(y)
+        return ax < ay or (ax == ay and x.id < y.id)
+    end)
+    local apart = M.LIMITS.mouths
+    local patchOf = {}
+    for _, building in ipairs(buildings) do
+        -- The patches of holes under it, each with the zone most of its cells are in.
+        local patches = {}
+        for row = floor(building.row0), floor(building.row1) do
+            for col = floor(building.col0), floor(building.col1) do
+                local index = row * SIDE + col
+                if hole[index] and zone[index] and not patchOf[index] then
+                    local members, head, count = { index }, 1, {}
+                    patchOf[index] = true
+                    while head <= #members do
+                        local at = members[head]
+                        head = head + 1
+                        count[zone[at]] = (count[zone[at]] or 0) + 1
+                        for dr = -1, 1 do
+                            for dc = -1, 1 do
+                                local to = at + dr * SIDE + dc
+                                if hole[to] and zone[to] and not patchOf[to] then
+                                    patchOf[to] = true
+                                    members[#members + 1] = to
+                                end
+                            end
+                        end
+                    end
+                    local own, most = nil, 0
+                    for z, n in pairs(count) do
+                        if n > most or (n == most and z < own) then
+                            own, most = z, n
+                        end
+                    end
+                    patches[#patches + 1] = { zone = own, at = nearestTo(members, middleOf(members)) }
+                end
+            end
+        end
+        -- For each two zones, their two nearest mouths.
+        local best = {}
+        for i = 1, #patches do
+            for j = i + 1, #patches do
+                local p, q = patches[i], patches[j]
+                if p.zone ~= q.zone then
+                    if p.zone > q.zone then
+                        p, q = q, p
+                    end
+                    local dr = floor(p.at / SIDE) - floor(q.at / SIDE)
+                    local dc = p.at % SIDE - q.at % SIDE
+                    local d = dr * dr + dc * dc
+                    local key = p.zone .. ">" .. q.zone
+                    if d >= apart * apart and (not best[key] or d < best[key].d) then
+                        best[key] = { a = p.zone, b = q.zone, at = p.at, to = q.at, d = d }
+                    end
+                end
+            end
+        end
+        local keys = {}
+        for key in pairs(best) do
+            keys[#keys + 1] = key
+        end
+        table.sort(keys)
+        for _, key in ipairs(keys) do
+            found[#found + 1] = best[key]
+        end
+    end
+    return found
+end
+
+-- Bridges and gates the road texture doesn't reach. The paint stops at a riverbank or a gate
+-- (often a few yards short of it) and starts again beyond, and at a border where one zone's
+-- road texture gives way to the next's. Where a road cell by water, a hole in the ground (a
+-- building stands there), or a border has another within `bridge` cells, straight on with no
+-- road between, over water or holes or from one zone into another, and each road runs on
+-- behind its end along the same line (so a road along one bank isn't joined to one along the
+-- other), the road crosses there. The cells between are made a flat dry road, so a way takes
+-- the bridge, not a ford beside it. Each end joins the nearest such end only.
 local function bridges(cells)
     local road, wet, hole, zone = cells.road, cells.wet, cells.hole, cells.zone
     local span = M.LIMITS.bridge
@@ -317,40 +600,96 @@ local function bridges(cells)
         list[#list + 1] = index
     end
     table.sort(list)
-    local function deck(index)
-        if zone[index] and not road[index] then
-            road[index], wet[index], hole[index] = true, nil, nil
-            cells.east[index], cells.south[index] = 0, 0
+    -- The road cells with water, a hole, or another zone within `bank` cells: where a bridge
+    -- or a gate can start (the paint often stops some yards short of the bank).
+    local ends, isEnd = {}, {}
+    local bank = M.LIMITS.bank
+    for _, index in ipairs(list) do
+        local by, own = false, zone[index]
+        for dr = -bank, bank do
+            for dc = -bank, bank do
+                local to = index + dr * SIDE + dc
+                by = by or wet[to] or hole[to] or (zone[to] and zone[to] ~= own) or false
+            end
+        end
+        if by then
+            ends[#ends + 1] = index
+            isEnd[index] = true
         end
     end
-    for _, index in ipairs(list) do
-        for _, d in ipairs({ EAST, SOUTH, SOUTH + EAST, SOUTH - EAST }) do
-            local diagonal = d ~= EAST and d ~= SOUTH
-            local at, gap, crosses = index + d, {}, false
-            while #gap < span and not road[at] and zone[at] do
-                crosses = crosses or wet[at] or hole[at] or false
-                gap[#gap + 1] = at
-                at = at + d
+    local function roadNear(row, col)
+        row, col = floor(row + 0.5), floor(col + 0.5)
+        for dr = -2, 2 do
+            for dc = -2, 2 do
+                if road[(row + dr) * SIDE + col + dc] then
+                    return true
+                end
             end
-            if crosses and road[at] then
-                for _, g in ipairs(gap) do
-                    deck(g)
-                    if diagonal then
-                        deck(g - SOUTH)
+        end
+        return false
+    end
+    -- The cells straight from one cell to another, not counting the two, or nil if one of them
+    -- is road or off the continent, or none is water or a hole.
+    local function straight(from, to)
+        local r0, c0 = floor(from / SIDE), from % SIDE
+        local dr, dc = floor(to / SIDE) - r0, to % SIDE - c0
+        local steps = max(math.abs(dr), math.abs(dc))
+        -- Between two zones the paint needs no water to stop for: one zone's road texture
+        -- ends at the border and the next zone's starts some yards on.
+        local line, crosses, last = {}, zone[from] ~= zone[to], from
+        for k = 1, steps - 1 do
+            local row, col = floor(r0 + dr * k / steps + 0.5), floor(c0 + dc * k / steps + 0.5)
+            local index = row * SIDE + col
+            if road[index] or not zone[index] then
+                return nil
+            end
+            crosses = crosses or wet[index] or hole[index] or false
+            -- A step that changes row and column takes the corner cell too, as a way walks
+            -- only north, south, east, and west.
+            if floor(last / SIDE) ~= row and last % SIDE ~= col then
+                line[#line + 1] = floor(last / SIDE) * SIDE + col
+            end
+            line[#line + 1] = index
+            last = index
+        end
+        if floor(last / SIDE) ~= floor(to / SIDE) and last % SIDE ~= to % SIDE then
+            line[#line + 1] = floor(last / SIDE) * SIDE + to % SIDE
+        end
+        return crosses and line or nil
+    end
+    local decks = {}
+    for _, from in ipairs(ends) do
+        local r0, c0 = floor(from / SIDE), from % SIDE
+        local best, found = math.huge, nil
+        for dr = -span, span do
+            for dc = -span, span do
+                local to = from + dr * SIDE + dc
+                local d = dr * dr + dc * dc
+                if isEnd[to] and d >= 9 and d <= span * span and (d < best or (d == best and to < found)) then
+                    -- Each road must run on behind its end: road four cells further back
+                    -- along the line.
+                    local length = math.sqrt(d)
+                    local ur, uc = dr / length, dc / length
+                    if roadNear(r0 - 4 * ur, c0 - 4 * uc)
+                        and roadNear(r0 + dr + 4 * ur, c0 + dc + 4 * uc) then
+                        local line = straight(from, to)
+                        if line then
+                            best, found = d, to
+                            decks[from] = line
+                        end
                     end
                 end
-                if diagonal then
-                    deck(at - SOUTH)
-                end
             end
         end
     end
-end
-
--- A cell's world position (yards; x north, y west), from its index: tile 32 is the middle.
-local function worldOf(index)
-    local row, col = floor(index / SIDE), index % SIDE
-    return (32 * 64 - row - 0.5) * Terrain.CELL, (32 * 64 - col - 0.5) * Terrain.CELL
+    for _, from in ipairs(ends) do
+        for _, index in ipairs(decks[from] or {}) do
+            if zone[index] and not road[index] then
+                road[index], wet[index], hole[index] = true, nil, nil
+                cells.east[index], cells.south[index] = 0, 0
+            end
+        end
+    end
 end
 
 -- The water that can be swum: within `shore` cells of gentle dry ground.
@@ -389,6 +728,11 @@ end
 local function cost(cells, a, b)
     if not cells.zone[b] then
         return nil
+    end
+    if cells.road[a] and cells.road[b] then
+        -- A painted road is walked, whatever the ground under it measures at this scale (a
+        -- switchback up a cliff, a ramp cut into a canyon's wall).
+        return 0
     end
     if cells.hole[a] or cells.hole[b] then
         -- Cut away for a building that stands there, whose floor is walked instead: a gate, a
@@ -477,10 +821,22 @@ local function bordersOf(cells)
     return list
 end
 
+-- Whether a cell is within `apart` cells, row and column, of any of the cells in `centres`.
+local function nearAny(index, centres)
+    local apart = M.LIMITS.apart
+    local row, col = floor(index / SIDE), index % SIDE
+    for _, centre in ipairs(centres) do
+        if math.abs(floor(centre / SIDE) - row) <= apart and math.abs(centre % SIDE - col) <= apart then
+            return true
+        end
+    end
+    return false
+end
+
 -- The way a road would take between zone a's core and zone b's, over their cells only and not
--- through `closed` ones: the path (cell indexes from a's core to b's) with the fewest steps
--- steeper than gentle, and of those the shortest. No step may be steeper than `walk`. Nil when
--- there's no way at all.
+-- within `apart` of the `closed` cells: the path (cell indexes from a's core to b's) with the
+-- fewest steps steeper than gentle, and of those the shortest. No step may be steeper than
+-- `walk`. Nil when there's no way at all.
 local function wayBetween(cells, cores, a, b, closed)
     local limits = M.LIMITS
     local zone = cells.zone
@@ -494,15 +850,37 @@ local function wayBetween(cells, cores, a, b, closed)
     local penalty = 1 + limits.climb
     local road, offroad = cells.road or {}, limits.offroad
     local dist, from, queues = {}, {}, { [0] = {} }
-    for _, index in ipairs(coreA.list) do
-        if not closed[index] then
-            dist[index], from[index] = 0, false
-            table.insert(queues[0], index)
+    -- Whether a cell is closed, worked out once for each cell it's asked of.
+    local shut = {}
+    local function isClosed(index)
+        local known = shut[index]
+        if known == nil then
+            known = nearAny(index, closed)
+            shut[index] = known
+        end
+        return known
+    end
+    if #closed == 0 then
+        isClosed = function()
+            return false
         end
     end
-    local d, reached = 0, nil
-    local last = 0
-    while d <= last and not reached do
+    -- Two cores often touch all along an open border, and then any step over it is as good as
+    -- another. So a way that starts off a road, or ends off one, costs `stray` more: where a
+    -- road comes within reach of the border on either side, the way runs from it or to it, and
+    -- the arrow can sit on it.
+    local stray = offroad * limits.reach
+    queues[stray] = {}
+    for _, index in ipairs(coreA.list) do
+        if not isClosed(index) then
+            local start = road[index] and 0 or stray
+            dist[index], from[index] = start, false
+            table.insert(queues[start], index)
+        end
+    end
+    local d, reached, best = 0, nil, math.huge
+    local last = stray
+    while d <= last and d < best do
         local queue = queues[d]
         if queue then
             local i = 1
@@ -510,14 +888,16 @@ local function wayBetween(cells, cores, a, b, closed)
                 local at = queue[i]
                 i = i + 1
                 if dist[at] == d then
-                    if coreB.set[at] and d > 0 then
-                        reached = at
-                        break
+                    if coreB.set[at] and from[at] ~= false then
+                        local whole = d + (road[at] and 0 or stray)
+                        if whole < best then
+                            best, reached = whole, at
+                        end
                     end
                     for _, step in ipairs(NEIGHBOURS) do
                         local to = at + step
                         local zt = zone[to]
-                        if (zt == a or zt == b) and not closed[to] then
+                        if (zt == a or zt == b) and not isClosed(to) then
                             local c = cost(cells, at, to)
                             if c and c <= limits.walk then
                                 local base = (road[at] and road[to]) and 1 or offroad
@@ -553,79 +933,126 @@ local function wayBetween(cells, cores, a, b, closed)
     return path
 end
 
--- The middle of some cells in world yards.
-local function middleOf(indexes)
-    local sx, sy = 0, 0
-    for _, index in ipairs(indexes) do
-        local x, y = worldOf(index)
-        sx, sy = sx + x, sy + y
+-- A walk along the road from a road cell: every road cell `allow(zone)` lets it onto, out to
+-- `limit` cells along the road, with how far along each is (`depth`) and the cell it was reached
+-- from (`parent`). The paint has gaps a cell or two wide (a gate's threshold, a worn stretch),
+-- so a step may skip up to two cells, and counts as many cells as it covers.
+local RING = {}
+for dr = -3, 3 do
+    for dc = -3, 3 do
+        if dr ~= 0 or dc ~= 0 then
+            RING[#RING + 1] = { dr * SIDE + dc, max(math.abs(dr), math.abs(dc)) }
+        end
     end
-    return sx / #indexes, sy / #indexes
 end
 
--- Where the ground leads from a cell into its zone: walking out from it `steps` steps at most as
--- steep as `steep`, the cells reached last. From a road, along the road while there's road to
--- walk. Down a pass that's along the road; onto open ground, straight on from the border.
-local function aheadOf(cells, start, steep, steps)
-    local zone = cells.zone
-    local z = zone[start]
-    local road = cells.road or {}
-    local onRoad = road[start]
-    local seen, frontier = { [start] = true }, { start }
-    local last = frontier
-    for _ = 1, steps do
-        local nextFrontier = {}
-        for _, at in ipairs(frontier) do
-            for _, d in ipairs(NEIGHBOURS) do
-                local to = at + d
-                if not seen[to] and zone[to] == z and (not onRoad or road[to]) then
-                    local c = cost(cells, at, to)
-                    if c and c <= steep then
-                        seen[to] = true
-                        nextFrontier[#nextFrontier + 1] = to
+local function roadWalk(cells, start, allow, limit)
+    local road, zone = cells.road, cells.zone
+    local depth, parent, layers = { [start] = 0 }, {}, { [0] = { start } }
+    local deepest = 0
+    for d = 0, limit do
+        local layer = layers[d]
+        if layer then
+            table.sort(layer)
+            for _, at in ipairs(layer) do
+                if depth[at] == d then
+                    deepest = d
+                    for _, offset in ipairs(RING) do
+                        local to, nd = at + offset[1], d + offset[2]
+                        if nd <= limit and road[to] and allow(zone[to])
+                            and (depth[to] == nil or nd < depth[to]) then
+                            depth[to], parent[to] = nd, at
+                            layers[nd] = layers[nd] or {}
+                            table.insert(layers[nd], to)
+                        end
                     end
                 end
             end
         end
-        if #nextFrontier == 0 then
-            break
-        end
-        frontier, last = nextFrontier, nextFrontier
     end
-    return last
+    return depth, parent, deepest
 end
 
--- The arrow for one side of a crossing: `path` runs from this zone's side through the border at
--- step `at` (the first cell over it). It sits `back` steps into this zone from the border, along
--- the road if the way comes in on one (where the ground leads back from the border, the cell of
--- it nearest its middle), and points from the border to where the ground leads on into the next
--- zone. { x, y, angle }: world yards, and degrees counterclockwise from north.
-local function nearestTo(indexes, x, y)
-    local best, found = math.huge, indexes[1]
-    for _, index in ipairs(indexes) do
-        local ix, iy = worldOf(index)
-        local d = (ix - x) ^ 2 + (iy - y) ^ 2
-        if d < best then
-            best, found = d, index
+-- The cell of a road walk that's `far` along the road (or as far as it goes), and of several
+-- that are (a fork, a wide road) the one furthest from the start as the crow flies: the road
+-- that runs straightest. Ties go to the lowest index, so the answer never changes.
+local function alongRoad(depth, start, far, deepest)
+    far = min(far, deepest)
+    local sx, sy = worldOf(start)
+    local best, found = -1, start
+    for index, d in pairs(depth) do
+        if d == far then
+            local x, y = worldOf(index)
+            local away = (x - sx) ^ 2 + (y - sy) ^ 2
+            if away > best or (away == best and index < found) then
+                best, found = away, index
+            end
         end
     end
     return found
 end
 
-local function arrowOf(cells, path, at, steep)
+-- An arrow at cell `from` pointing to cell `to`: { x, y, angle }, world yards, and degrees
+-- counterclockwise from north.
+local function arrowAt(from, to)
+    local x, y = worldOf(from)
+    local tx, ty = worldOf(to)
+    return { x = x, y = y, angle = math.deg(atan2(ty - y, tx - x)) % 360 }
+end
+
+-- The arrow for a way that leaves its zone along a road at road cell `exit`, `gone` cells of
+-- the way already behind the border (0 at the border itself) and `beyond` the next cell on.
+-- It sits `back` cells inside the zone, back along the road, and points along the road toward
+-- the exit: at the cell `aim` steps nearer the border than it stands.
+local function roadArrow(cells, exit, beyond, back, gone)
+    local own = cells.zone[exit]
+    local far = max(0, back - gone)
+    local depth, parent, deepest = roadWalk(cells, exit, function(z) return z == own end, far)
+    local here = alongRoad(depth, exit, far, deepest)
+    local toward = here
+    for _ = 1, M.LIMITS.aim do
+        toward = parent[toward] or toward
+    end
+    if toward == here then
+        toward = beyond
+    end
+    return arrowAt(here, toward)
+end
+
+-- The arrow for a way over open ground: `path` runs from this zone's side through the border at
+-- step `at` (the first cell over it). If the way came along a road that stops short of the
+-- border (a gate or a bridge's end the paint doesn't reach), it sits on the road, as roadArrow
+-- puts it. Else it points the way the path runs over the border (from `aim` steps before it to
+-- `aim` after, which evens out a path's stair steps), and sits `back` cells straight behind
+-- the border on that line, or as far back as the zone's own walkable ground goes.
+local function groundArrow(cells, path, at, steep, back)
     local limits = M.LIMITS
+    local border = path[at - 1]
+    for gone = 0, min(limits.reach, at - 2) do
+        local index = path[at - 1 - gone]
+        if cells.road[index] then
+            return roadArrow(cells, index, path[at - gone], back, gone)
+        end
+    end
+    local from, to = path[max(1, at - 1 - limits.aim)], path[min(#path, at + limits.aim)]
+    local dr, dc = floor(to / SIDE) - floor(from / SIDE), to % SIDE - from % SIDE
+    local length = math.sqrt(dr * dr + dc * dc)
+    dr, dc = dr / length, dc / length
+    local own = cells.zone[border]
+    local row, col = floor(border / SIDE), border % SIDE
+    local here = border
     steep = max(steep, limits.core)
-    local behind = aheadOf(cells, path[at - 1], steep, limits.back)
-    local here = nearestTo(behind, middleOf(behind))
-    local bx, by = worldOf(path[at - 1])
-    local ax, ay = middleOf(aheadOf(cells, path[at], steep, limits.lead))
-    local dx, dy = ax - bx, ay - by
-    if dx * dx + dy * dy < 1 then
-        local cx, cy = worldOf(path[at])
-        dx, dy = cx - bx, cy - by
+    for k = back, 1, -1 do
+        local index = floor(row - k * dr + 0.5) * SIDE + floor(col - k * dc + 0.5)
+        if cells.zone[index] == own and not cells.wet[index] and not cells.hole[index]
+            and min(cells.east[index], cells.south[index]) <= steep then
+            here = index
+            break
+        end
     end
     local x, y = worldOf(here)
-    return { x = x, y = y, angle = math.deg(atan2(dy, dx)) % 360 }
+    -- A row further on is a cell south and a column a cell east: north and west are negative.
+    return { x = x, y = y, angle = math.deg(atan2(-dc, -dr)) % 360 }
 end
 
 -- A world position on a zone's map, in percent, or nil when it's off the map.
@@ -642,27 +1069,31 @@ end
 -- the steepest step, how many steps are steeper than gentle, whether it goes through water, and
 -- `cross` the step of the path where it first goes from a's cells to b's. A way that climbs more
 -- than `climbs` steps is a climb over the mountains, not a road, and the border is closed there.
-local function waysOf(cells, cores, a, b)
+-- `roads` are the cells where roads cross this border: the border is closed around each, as
+-- open ground beside a road isn't a way of its own. With a road between the two zones, or
+-- after the first way found, another way must be as open as the cores themselves: no steep
+-- step and no swim. So must one near where a road crosses into a third zone (`others`): at a
+-- corner where three zones meet, a climb or a ford beside the road is the road's own bank, but
+-- level ground that leads on into the other zone is a way (a road whose paint has worn away).
+local function waysOf(cells, cores, a, b, roads, others)
     local limits = M.LIMITS
     local ways, closed = {}, {}
-    local road = cells.road or {}
-    -- Open ground beside a road isn't a second way: when the first way comes in on a road, a
-    -- second or third must too. One that doesn't is closed off like a way, and the search goes
-    -- on. When the first isn't on a road (a gate or a bridge the road texture doesn't reach),
-    -- neither need the others be.
-    local needRoad = false
-    for _ = 1, limits.ways * 3 do
-        local n = #ways + 1
-        if n > limits.ways then
+    for i, index in ipairs(roads) do
+        closed[i] = index
+    end
+    local hasRoad = #roads > 0
+    for _ = 1, limits.ways * 2 do
+        if #ways >= limits.ways then
             break
         end
         local path = wayBetween(cells, cores, a, b, closed)
         if not path then
             break
         end
-        local steep, climb, ford = 0, 0, false
+        local steep, climb, ford, top = 0, 0, false, -math.huge
         for i, index in ipairs(path) do
             ford = ford or cells.wet[index] == true
+            top = max(top, cells.height[index])
             if i > 1 then
                 local c = cost(cells, path[i - 1], index)
                 steep = max(steep, c)
@@ -671,8 +1102,10 @@ local function waysOf(cells, cores, a, b)
                 end
             end
         end
-        -- A second way only where the border is nearly as open as the cores themselves.
-        if climb > (n == 1 and limits.climbs or limits.again) then
+        -- How far (yards) the way rises above the higher of its two ends: nothing for a ramp
+        -- down into a crater or a pass that only climbs, a ridge's height for a way over one.
+        local hump = top - max(cells.height[path[1]], cells.height[path[#path]])
+        if climb > ((hasRoad or #ways > 0) and limits.again or limits.climbs) then
             break
         end
         local cross
@@ -685,23 +1118,256 @@ local function waysOf(cells, cores, a, b)
         if not cross then
             break
         end
-        local onRoad = (road[path[cross]] and road[path[cross - 1]]) == true
-        if n == 1 then
-            needRoad = onRoad
+        -- A way that steps over the border along a road goes where the road goes. If that
+        -- road only clips this zone's corner on its way into a third (it's out of the zone
+        -- again within `follow` cells), it isn't a way into this one; roadCrossings has marked
+        -- where it does lead. A road that just stops inside the zone (its paint worn away)
+        -- is a way like any other.
+        local clips = false
+        if cells.road[path[cross - 1]] and cells.road[path[cross]] then
+            local depth = roadWalk(cells, path[cross], function(z)
+                return z and z ~= a
+            end, limits.follow)
+            for index in pairs(depth) do
+                clips = clips or cells.zone[index] ~= b
+            end
         end
-        if onRoad or not needRoad then
+        if not clips and (climb <= limits.again or not nearAny(path[cross], others)) then
             ways[#ways + 1] = { steep = steep, path = path, cross = cross, ford = ford,
-                climb = climb, road = onRoad }
+                climb = climb, hump = hump }
         end
         -- Close the border around it, on both sides, and look again.
-        local row, col = floor(path[cross] / SIDE), path[cross] % SIDE
-        for r = row - limits.apart, row + limits.apart do
-            for c = col - limits.apart, col + limits.apart do
-                closed[r * SIDE + c] = true
+        closed[#closed + 1] = path[cross]
+    end
+    return ways
+end
+
+-- The crossings of the road that leaves zone `edge.from` at its road cell `exit` for zone
+-- `edge.over`: one for each zone the road runs on into, { from, to, exit, beyond, nth } (`nth`
+-- counts them from 0, nearest first). None if it isn't a road that crosses there.
+local function crossingsAt(cells, edge, exit)
+    local limits = M.LIMITS
+    local road, zone = cells.road, cells.zone
+    local found = {}
+    local ex, ey = worldOf(exit)
+    local beyond, nearest = nil, math.huge
+    for _, offset in ipairs(RING) do
+        local to = exit + offset[1]
+        if road[to] and zone[to] == edge.over then
+            local x, y = worldOf(to)
+            local d = (x - ex) ^ 2 + (y - ey) ^ 2
+            if d < nearest then
+                beyond, nearest = to, d
             end
         end
     end
-    return ways
+    -- A step that skips cells counts them, so a walk can stop two short of `follow`.
+    local far = limits.follow - 2
+    local _, _, back = roadWalk(cells, exit, function(z) return z == edge.from end, limits.follow)
+    -- The road must run on `follow` cells on one side of the border and at least `stub` on the
+    -- other: its paint often gives out some way into a zone that paints its roads differently,
+    -- but a road that only clips a zone's corner has a cell or two in it.
+    if not beyond or back < limits.stub then
+        return found
+    end
+    -- Every zone the road reaches within `follow` cells of the border, and where it enters
+    -- each: the zone over the border, and any it forks or runs on into.
+    local depth = roadWalk(cells, beyond, function(z) return z and z ~= edge.from end, limits.follow)
+    local entered, order = {}, {}
+    for at, d in pairs(depth) do
+        local z = zone[at]
+        local known = entered[z]
+        if not known then
+            entered[z] = { zone = z, at = at, depth = d }
+            order[#order + 1] = entered[z]
+        elseif d < known.depth or (d == known.depth and at < known.at) then
+            known.at, known.depth = at, d
+        end
+    end
+    table.sort(order, function(x, y)
+        return x.depth < y.depth or (x.depth == y.depth and x.zone < y.zone)
+    end)
+    for _, entry in ipairs(order) do
+        local _, _, on = roadWalk(cells, entry.at, function(z) return z == entry.zone end,
+            limits.follow)
+        if on >= limits.stub and (on >= far or back >= far) then
+            found[#found + 1] = { from = edge.from, to = entry.zone, exit = exit, beyond = beyond,
+                nth = #found }
+        end
+    end
+    return found
+end
+
+-- Where the roads cross the borders: { from, to, exit, beyond, nth } each, a road that leaves
+-- zone `from` at its road cell `exit` for `beyond`, and goes on into zone `to`. A road crosses
+-- where a road cell of one zone has a road cell of another within a step of a walk along it
+-- (roadWalk). It's a crossing if the road runs on both ways: back into its own zone, and on
+-- beyond the border without coming back. `to` is each zone it's in within `follow` cells: the
+-- zone beyond the border, and one it forks into just past it; or, when the road only clips
+-- the next zone's corner on its way into a third, the third alone. So at a corner where three
+-- zones meet, each road gets its own arrow to its own zone, and a road that dips over a border
+-- and back gets none.
+local function roadCrossings(cells)
+    local limits = M.LIMITS
+    local road, zone = cells.road, cells.zone
+    local list = {}
+    for index in pairs(road) do
+        if zone[index] then
+            list[#list + 1] = index
+        end
+    end
+    table.sort(list)
+    -- The road cells at a border, by "from>beyond zone".
+    local edges, keys = {}, {}
+    for _, index in ipairs(list) do
+        local own, seen = zone[index], nil
+        for _, offset in ipairs(RING) do
+            local other = zone[index + offset[1]]
+            if other and other ~= own and road[index + offset[1]] and not (seen and seen[other]) then
+                seen = seen or {}
+                seen[other] = true
+                local key = own .. ">" .. other
+                if not edges[key] then
+                    edges[key] = { from = own, over = other }
+                    keys[#keys + 1] = key
+                end
+                table.insert(edges[key], index)
+            end
+        end
+    end
+    table.sort(keys)
+    local crossings = {}
+    for _, key in ipairs(keys) do
+        local edge = edges[key]
+        -- Border cells that touch are one crossing: the cell nearest their middle stands for it.
+        local group, groups = {}, 0
+        for _, index in ipairs(edge) do
+            group[index] = false
+        end
+        for _, index in ipairs(edge) do
+            if group[index] == false then
+                groups = groups + 1
+                local members, head = { index }, 1
+                group[index] = groups
+                while head <= #members do
+                    local at = members[head]
+                    head = head + 1
+                    for dr = -limits.join, limits.join do
+                        for dc = -limits.join, limits.join do
+                            local to = at + dr * SIDE + dc
+                            if group[to] == false then
+                                group[to] = groups
+                                members[#members + 1] = to
+                            end
+                        end
+                    end
+                end
+                -- The cell nearest their middle stands for them, or the next nearest that the
+                -- road really crosses at: a patch of paint beside a gate can share its border
+                -- cells without being the road.
+                local mx, my = middleOf(members)
+                local function off(index)
+                    local x, y = worldOf(index)
+                    return (x - mx) ^ 2 + (y - my) ^ 2
+                end
+                table.sort(members, function(p, q)
+                    local dp, dq = off(p), off(q)
+                    return dp < dq or (dp == dq and p < q)
+                end)
+                for _, exit in ipairs(members) do
+                    local found = crossingsAt(cells, edge, exit)
+                    if #found > 0 then
+                        for _, crossing in ipairs(found) do
+                            crossings[#crossings + 1] = crossing
+                        end
+                        break
+                    end
+                end
+            end
+        end
+    end
+    return crossings
+end
+
+-- Where a road runs up to a border and stops: { from, over, exit, beyond } each, the road's
+-- last cell in zone `from` and the nearest cell of zone `over`. The next zone may paint no
+-- roads (a city whose streets are a building's floor, a pass through bare rock), and then the
+-- road's end is all there is to say a way goes on. Find takes these only for two zones it
+-- found no other way between. The road must run `follow` cells back from its end, and its
+-- end must point at the border: straight on the way its last cells run, the next zone begins
+-- within `short` cells with no more road before it. So a road that runs along a border, by a
+-- river's bank, isn't one, nor is a road that bends away before it.
+local function roadEnds(cells)
+    local limits = M.LIMITS
+    local road, zone = cells.road, cells.zone
+    local short = limits.short
+    local list = {}
+    for index in pairs(road) do
+        if zone[index] then
+            list[#list + 1] = index
+        end
+    end
+    table.sort(list)
+    local found = {}
+    for _, index in ipairs(list) do
+        -- Zones are laid out in chunks four cells across, so every fourth cell is enough to
+        -- tell whether another zone is near.
+        local own, near = zone[index], false
+        for dr = -short, short, 4 do
+            for dc = -short, short, 4 do
+                local other = zone[index + dr * SIDE + dc]
+                near = near or (other and other ~= own) or false
+            end
+        end
+        if near then
+            -- The way the road runs here: from the cell six back along it to this one.
+            local depth, _, deepest = roadWalk(cells, index, function(z) return z == own end, 6)
+            local behind = alongRoad(depth, index, 6, deepest)
+            local dr = floor(index / SIDE) - floor(behind / SIDE)
+            local dc = index % SIDE - behind % SIDE
+            local length = math.sqrt(dr * dr + dc * dc)
+            if deepest >= 4 and length >= 3 then
+                dr, dc = dr / length, dc / length
+                local row, col = floor(index / SIDE), index % SIDE
+                for k = 1, short do
+                    local at = floor(row + k * dr + 0.5) * SIDE + floor(col + k * dc + 0.5)
+                    local other = zone[at]
+                    if road[at] then
+                        break
+                    elseif other and other ~= own then
+                        found[#found + 1] = { from = own, over = other, exit = index, beyond = at,
+                            gap = k }
+                        break
+                    elseif not other then
+                        break
+                    end
+                end
+            end
+        end
+    end
+    -- Of a road's last few cells, the one nearest the border stands for it.
+    table.sort(found, function(x, y)
+        return x.gap < y.gap or (x.gap == y.gap and x.exit < y.exit)
+    end)
+    local ends, taken = {}, {}
+    for _, stop in ipairs(found) do
+        local key = stop.from .. ">" .. stop.over
+        taken[key] = taken[key] or {}
+        local again = false
+        for _, exit in ipairs(taken[key]) do
+            again = again or (math.abs(floor(exit / SIDE) - floor(stop.exit / SIDE)) <= limits.merge
+                and math.abs(exit % SIDE - stop.exit % SIDE) <= limits.merge)
+        end
+        if not again then
+            local _, _, back = roadWalk(cells, stop.exit, function(z) return z == stop.from end,
+                limits.follow)
+            if back >= limits.follow - 2 then
+                table.insert(taken[key], stop.exit)
+                ends[#ends + 1] = stop
+            end
+        end
+    end
+    return ends
 end
 
 -- Whether a twin runs along the border instead of across it. A river, lake, or wall named on
@@ -777,16 +1443,34 @@ local function twinCrossing(cells, cores, twin, byArea)
     return { at = at, to = to }
 end
 
--- An arrow at cell `from` pointing to cell `to`, as arrowOf gives.
-local function arrowAt(from, to)
-    local x, y = worldOf(from)
-    local tx, ty = worldOf(to)
-    return { x = x, y = y, angle = math.deg(atan2(ty - y, tx - x)) % 360 }
+-- The arrow for one side of a twin's crossing, from its cell `at` to the other side's `to`: on
+-- the road that leads to it, if one comes within `reach` cells, as roadArrow puts it; else at
+-- the cell itself, pointing across.
+local function twinArrow(cells, at, to, back)
+    local reach = M.LIMITS.reach
+    local own = cells.zone[at]
+    local row, col = floor(at / SIDE), at % SIDE
+    local best, found = math.huge, nil
+    for r = row - reach, row + reach do
+        for c = col - reach, col + reach do
+            local index = r * SIDE + c
+            if cells.road[index] and cells.zone[index] == own then
+                local d = (r - row) ^ 2 + (c - col) ^ 2
+                if d < best then
+                    best, found = d, index
+                end
+            end
+        end
+    end
+    if not found then
+        return arrowAt(at, to)
+    end
+    return roadArrow(cells, found, found ~= at and at or to, back, floor(math.sqrt(best) + 0.5))
 end
 
--- Whether two cells are within `apart` of each other, row and column.
-local function nearCell(i, j)
-    local apart = M.LIMITS.apart
+-- Whether two cells are within `apart` of each other (or `within`), row and column.
+local function nearCell(i, j, within)
+    local apart = within or M.LIMITS.apart
     return math.abs(floor(i / SIDE) - floor(j / SIDE)) <= apart
         and math.abs(i % SIDE - j % SIDE) <= apart
 end
@@ -794,14 +1478,14 @@ end
 -- How sure a crossing is, best first: named for both zones, on a road, gentle all through, then
 -- by how many steep steps it climbs.
 local function rank(c)
-    if c.by then
+    if c.by or c.tunnel then
         return 0
     elseif c.road then
         return 1
-    elseif c.climb == 0 then
-        return 2
+    elseif not c.rough then
+        return 2 + c.climb
     end
-    return 3 + c.climb
+    return 100 + c.climb
 end
 
 -- One zone map's arrows with the repeats taken out, the surer of two kept: a second arrow into
@@ -819,7 +1503,10 @@ local function withoutRepeats(list)
         local c, repeat_ = o.c, false
         for _, k in ipairs(kept) do
             local d = math.sqrt((c.wx - k.c.wx) ^ 2 + (c.wy - k.c.wy) ^ 2) / Terrain.CELL
-            if (k.c[3] == c[3] and d < limits.apart)
+            -- Two roads into one zone are two ways unless they're the same road over again (a
+            -- road that crosses a winding border twice).
+            local same = (c.road and k.c.road) and limits.merge or limits.apart
+            if (k.c[3] == c[3] and d < same)
                 or (k.c[3] ~= c[3] and d < limits.merge and c.climb > 0 and k.c.climb == 0) then
                 repeat_ = true
                 break
@@ -843,6 +1530,7 @@ end
 -- `entry` fields beyond the arrow: steep, ford, climb, and `by`, the twin's name when the game's
 -- own names placed it.
 function M.Find(t, files, log, keep)
+    local limits = M.LIMITS
     local zones, zoneOfArea, twins = zonesOf(t)
     local marked = {}
     for _, twin in ipairs(twins) do
@@ -850,9 +1538,22 @@ function M.Find(t, files, log, keep)
     end
     local byMap = {}
     local isRoad = files.Textures and roadTextures(files.Textures())
+    -- A continent's cells fill most of the memory a 32-bit Lua has, and each search throws
+    -- away tables nearly as big. Left alone, the collector waits for memory to double before
+    -- it runs, which is past the end: so it's told to keep close behind, and each continent
+    -- starts clean.
+    local pause, step = collectgarbage("setpause", 110), collectgarbage("setstepmul", 400)
     for _, continent in ipairs(continentsOf(t, zones)) do
+        collectgarbage()
         local cells = readCells(continent, files, zoneOfArea, marked)
-        readRoads(cells, continent, files, isRoad)
+        local near = borderTiles(cells)
+        readRoads(cells, continent, files, isRoad, near)
+        -- Only the roads needed to know of shallow water; a continent's cells fill most of
+        -- the memory a 32-bit Lua has.
+        cells.water = nil
+        collectgarbage()
+        -- Before the bridges, which make whole ground of the holes under them.
+        local tunnels = tunnelsOf(cells, continent, files, near)
         bridges(cells)
         swimmable(cells)
         local cores = coresOf(cells)
@@ -867,8 +1568,19 @@ function M.Find(t, files, log, keep)
         for _, list in pairs(byArea) do
             table.sort(list)
         end
-        -- The twins' crossings by zone pair, "a>b" with a the lower map ID.
+        -- The tunnels' and the twins' crossings by zone pair, "a>b" with a the lower map ID.
+        -- Tunnels first: of a tunnel and a twin at one place (Dun Algaz is both), the tunnel's
+        -- mouths are the surer spot.
         local named = {}
+        for _, tunnel in ipairs(tunnels) do
+            local key = tunnel.a .. ">" .. tunnel.b
+            named[key] = named[key] or {}
+            table.insert(named[key], { at = tunnel.at, to = tunnel.to, tunnel = true })
+            if log then
+                log(("%s: %s and %s by a tunnel"):format(continent.name, zones[tunnel.a].name,
+                    zones[tunnel.b].name))
+            end
+        end
         -- An area that runs along the border with any of its twins is a river or a wall, and
         -- none of its twins is a way (a river's halves that don't touch included).
         local along = {}
@@ -898,19 +1610,41 @@ function M.Find(t, files, log, keep)
             end
         end
         local found = 0
-        local function add(own, other, arrow, entry)
+        -- `at` is the cell where the way leaves the zone: `exitX` and `exitY` are that spot on
+        -- the map, for a tool that checks the arrows against the crossings themselves.
+        local function add(own, other, arrow, entry, at)
             local x, y = onMap(own, arrow.x, arrow.y)
             if x then
+                local exitX, exitY = onMap(own, worldOf(at))
                 byMap[own.id] = byMap[own.id] or {}
                 table.insert(byMap[own.id], { x, y, other.id, floor(arrow.angle + 0.5) % 360,
                     entry.steep, name = other.name, ford = entry.ford, climb = entry.climb,
-                    by = entry.by, road = entry.road, wx = arrow.x, wy = arrow.y })
+                    by = entry.by, tunnel = entry.tunnel, road = entry.road, wx = arrow.x,
+                    wy = arrow.y, exitX = exitX, exitY = exitY, rough = entry.rough,
+                    path = entry.path })
                 found = found + 1
+            end
+        end
+        -- The roads first: an arrow on its own zone's map for each crossing.
+        local roads = roadCrossings(cells)
+        local roadStops = roadEnds(cells)
+        local mouthUses = {}
+        for _, crossing in ipairs(roads) do
+            local from, to = zones[crossing.from], zones[crossing.to]
+            -- The arrows of a road that leads into two zones stand one behind the other.
+            local back = floor(from.back * (1 + limits.row * crossing.nth) + 0.5)
+            add(from, to, roadArrow(cells, crossing.exit, crossing.beyond, back, 0),
+                { steep = 0, climb = 0, ford = false, road = true,
+                    path = { crossing.exit, crossing.beyond } }, crossing.exit)
+            if log then
+                local x, y = onMap(from, worldOf(crossing.exit))
+                log(("road: %s to %s at %s, %s"):format(from.name, to.name, tostring(x), tostring(y)))
             end
         end
         for _, pair in ipairs(bordersOf(cells)) do
             local a, b = pair[1], pair[2]
-            local twinsHere = named[a .. ">" .. b] or {}
+            local key = a .. ">" .. b
+            local twinsHere = named[key] or {}
             local kept = {}
             for i, crossing in ipairs(twinsHere) do
                 kept[crossing] = true
@@ -920,13 +1654,34 @@ function M.Find(t, files, log, keep)
                     end
                 end
             end
-            for _, way in ipairs(waysOf(cells, cores, a, b)) do
+            -- The roads of either zone: the border is closed around them for the ways over
+            -- open ground, and a twin a road already crosses at isn't marked again.
+            local near, others = {}, {}
+            for _, crossing in ipairs(roads) do
+                if min(crossing.from, crossing.to) == a and max(crossing.from, crossing.to) == b then
+                    near[#near + 1] = crossing.exit
+                    for _, twin in ipairs(twinsHere) do
+                        if nearCell(crossing.exit, twin.at, limits.merge)
+                            or nearCell(crossing.exit, twin.to, limits.merge) then
+                            kept[twin] = nil
+                        end
+                    end
+                elseif crossing.from == a or crossing.from == b or crossing.to == a
+                    or crossing.to == b then
+                    others[#others + 1] = crossing.exit
+                end
+            end
+            -- Whether a way between the two has been found that's surely one.
+            local sure = #near > 0
+            for _, way in ipairs(waysOf(cells, cores, a, b, near, others)) do
                 -- Near a twin, the ground's way wins if it's gentle all through, else the
-                -- twin's: the game named the way there, and the ground missed its road.
+                -- twin's: the game named the way there, and the ground missed its road. A
+                -- tunnel's mouths are exact, so only a way right at one is the same way.
                 local show = true
                 for _, crossing in ipairs(twinsHere) do
                     local at = way.path[way.cross]
-                    if nearCell(at, crossing.at) or nearCell(at, crossing.to) then
+                    local within = crossing.tunnel and limits.merge or limits.apart
+                    if nearCell(at, crossing.at, within) or nearCell(at, crossing.to, within) then
                         if way.climb == 0 then
                             kept[crossing] = nil
                         else
@@ -941,15 +1696,72 @@ function M.Find(t, files, log, keep)
                     for i = #path, 1, -1 do
                         reversed[#reversed + 1] = path[i]
                     end
-                    add(zones[a], zones[b], arrowOf(cells, path, cross, way.steep), way)
-                    add(zones[b], zones[a], arrowOf(cells, reversed, #path - cross + 2, way.steep), way)
+                    -- A way with a steep step or a swim in it may be a real way or only a
+                    -- hillside the search got over. Two things say it's real. A road runs up
+                    -- to the border and stops there (roadEnds: a pass whose far side paints
+                    -- no road): it's where the road goes. Or it's a ramp: dry, with only a
+                    -- few steep steps (`ramp`), and never more than `hump` yards above both
+                    -- its ends (down into Un'Goro Crater, up a pass), where a way over a
+                    -- ridge climbs and comes down again. Any other is `rough`.
+                    local led = false
+                    for _, stop in ipairs(roadStops) do
+                        if (stop.from == a and stop.over == b) or (stop.from == b and stop.over == a) then
+                            led = led or nearCell(stop.exit, path[cross], limits.merge)
+                        end
+                    end
+                    local ramp = not way.ford and way.climb <= limits.ramp
+                        and way.hump <= limits.hump
+                    way.rough = way.climb > 0 and not led and not ramp
+                    sure = sure or not way.rough
+                    add(zones[a], zones[b],
+                        groundArrow(cells, path, cross, way.steep, zones[a].back), way,
+                        path[cross - 1])
+                    add(zones[b], zones[a],
+                        groundArrow(cells, reversed, #path - cross + 2, way.steep, zones[b].back),
+                        way, path[cross])
                 end
             end
             for _, crossing in ipairs(twinsHere) do
                 if kept[crossing] then
-                    local entry = { steep = 0, climb = 0, ford = false, by = crossing.name }
-                    add(zones[a], zones[b], arrowAt(crossing.at, crossing.to), entry)
-                    add(zones[b], zones[a], arrowAt(crossing.to, crossing.at), entry)
+                    local entry = { steep = 0, climb = 0, ford = false, by = crossing.name,
+                        tunnel = crossing.tunnel }
+                    -- A tunnel with three mouths leads two ways from each: the two arrows
+                    -- stand one behind the other, as a forking road's do.
+                    local function back(zone, at)
+                        local nth = mouthUses[at] or 0
+                        mouthUses[at] = nth + 1
+                        return floor(zone.back * (1 + limits.row * nth) + 0.5)
+                    end
+                    add(zones[a], zones[b],
+                        twinArrow(cells, crossing.at, crossing.to, back(zones[a], crossing.at)),
+                        entry, crossing.at)
+                    add(zones[b], zones[a],
+                        twinArrow(cells, crossing.to, crossing.at, back(zones[b], crossing.to)),
+                        entry, crossing.to)
+                    sure = true
+                end
+            end
+            -- With nothing surer between the two, a road that runs up to their border and
+            -- stops is the way: its arrow as a road's, and on the far side one where the
+            -- ground leads back to it.
+            if not sure then
+                local used = {}
+                for _, stop in ipairs(roadStops) do
+                    if (stop.from == a and stop.over == b) or (stop.from == b and stop.over == a) then
+                        if not nearAny(stop.exit, used) then
+                            used[#used + 1] = stop.exit
+                            local from, over = zones[stop.from], zones[stop.over]
+                            if log then
+                                log(("road's end: %s to %s"):format(from.name, over.name))
+                            end
+                            local entry = { steep = 0, climb = 0, ford = false, road = true,
+                                path = { stop.exit, stop.beyond } }
+                            add(from, over, roadArrow(cells, stop.exit, stop.beyond, from.back, 0),
+                                entry, stop.exit)
+                            add(over, from, groundArrow(cells, { stop.beyond, stop.exit }, 2, 0,
+                                over.back), entry, stop.beyond)
+                        end
+                    end
                 end
             end
         end
@@ -957,6 +1769,8 @@ function M.Find(t, files, log, keep)
             log(("%s: %d cells, %d arrows"):format(continent.name, cells.count, found))
         end
     end
+    collectgarbage("setpause", pause)
+    collectgarbage("setstepmul", step)
     local before, after = 0, 0
     for id, list in pairs(byMap) do
         byMap[id] = withoutRepeats(list)
@@ -964,6 +1778,22 @@ function M.Find(t, files, log, keep)
     end
     if log then
         log(("%d arrows, %d once repeats are taken out"):format(before, after))
+        -- A way has an arrow on each side's map. One without its other side within reach is
+        -- worth a look: a road that only one zone paints, or a repeat dropped on one side.
+        for id, list in pairs(byMap) do
+            for _, c in ipairs(list) do
+                local other = false
+                for _, o in ipairs(byMap[c[3]] or {}) do
+                    if o[3] == id and math.sqrt((c.wx - o.wx) ^ 2 + (c.wy - o.wy) ^ 2) / Terrain.CELL
+                        <= limits.apart + 2 * (zones[id].back + zones[c[3]].back) then
+                        other = true
+                    end
+                end
+                if not other then
+                    log(("one-sided: %s to %s at %.1f, %.1f"):format(zones[id].name, c.name, c[1], c[2]))
+                end
+            end
+        end
     end
     return byMap, zones
 end
@@ -977,12 +1807,14 @@ function M.Build(t, build, script, _, _, files)
     table.sort(maps)
     local out = {
         "-- Where each zone can be walked out of into the next: for each zone map, an arrow at each",
-        "-- crossing, { x, y, map it leads to, angle }, x and y in percent of the map and the angle",
-        "-- the way it points, in degrees counterclockwise from north (up on the map). Worked out",
-        "-- from the client's map files (which zone each spot is in, how steep it is, and where a",
-        "-- road is painted) and the areas the game names in two zones, not kept by hand:",
-        "-- tools/datagen/zonecrossings.lua says how. Each comment says how steep the way's steepest",
-        "-- step is, whether it comes in on a road or fords water, or the area it's named for.",
+        "-- crossing, { x, y, map it leads to, angle, rough }, x and y in percent of the map and the",
+        "-- angle the way it points, in degrees counterclockwise from north (up on the map). `rough`",
+        "-- is 1 for a way with no road that takes a steep step or a swim: a ramp or a ford, or",
+        "-- only a hillside. Worked out from the client's map files (which zone each spot is in, how",
+        "-- steep it is, where a road is painted, and where a tunnel stands) and the areas the game",
+        "-- names in two zones, not kept by hand: tools/datagen/zonecrossings.lua says how. Each",
+        "-- comment says what the way is: on a road, through a tunnel, by a named pass, or over",
+        "-- open ground with its steepest step.",
         "--",
         "-- Generated by " .. script .. " from the map files of build " .. build .. ".",
         "-- Don't edit it by hand: run the script again after a patch.",
@@ -1002,7 +1834,9 @@ function M.Build(t, build, script, _, _, files)
         out[#out + 1] = ("    [%d] = { -- %s"):format(id, Lua.Comment(zones[id].name))
         for _, c in ipairs(list) do
             local how = ("%d degrees at most"):format(floor(math.deg(math.atan(c[5])) + 0.5))
-            if c.by then
+            if c.tunnel then
+                how = "through a tunnel"
+            elseif c.by then
                 how = "by " .. Lua.Comment(c.by) .. ", named for both zones"
             else
                 if c.road then
@@ -1012,8 +1846,9 @@ function M.Build(t, build, script, _, _, files)
                     how = how .. ", through water"
                 end
             end
-            out[#out + 1] = ("        { %.1f, %.1f, %d, %d }, -- %s, %s"):format(c[1], c[2],
-                c[3], c[4], Lua.Comment(c.name), how)
+            out[#out + 1] = ("        { %.1f, %.1f, %d, %d%s }, -- %s, %s"):format(c[1], c[2],
+                c[3], c[4], c.rough and ", 1" or "", Lua.Comment(c.name),
+                how .. (c.rough and ", rough" or ""))
         end
         out[#out + 1] = "    },"
     end

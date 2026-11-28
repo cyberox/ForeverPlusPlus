@@ -65,10 +65,10 @@ local function chunks(s, from, to, fn)
 end
 M.chunks = chunks
 
--- A WDT's tiles: { y, x, fileID, tex0ID } for each the continent has, from its MAID chunk (of
--- the eight file IDs each tile has, the first is its root ADT and the fourth its tex0, the
--- ground's textures). y and x are the tile's row and column. Also whether the alpha maps are
--- 8-bit (MPHD flag 0x4 or 0x80).
+-- A WDT's tiles: { y, x, fileID, tex0ID, obj0ID } for each the continent has, from its MAID
+-- chunk (of the eight file IDs each tile has, the first is its root ADT, the second its obj0,
+-- the buildings on it, and the fourth its tex0, the ground's textures). y and x are the tile's
+-- row and column. Also whether the alpha maps are 8-bit (MPHD flag 0x4 or 0x80).
 function M.Tiles(wdt)
     local tiles, big
     chunks(wdt, 1, #wdt, function(magic, at)
@@ -80,7 +80,8 @@ function M.Tiles(wdt)
             for i = 0, 4095 do
                 local file = u32(wdt, at + i * 32)
                 if file ~= 0 then
-                    tiles[#tiles + 1] = { floor(i / 64), i % 64, file, u32(wdt, at + i * 32 + 12) }
+                    tiles[#tiles + 1] = { floor(i / 64), i % 64, file, u32(wdt, at + i * 32 + 12),
+                        u32(wdt, at + i * 32 + 4) }
                 end
             end
         end
@@ -267,12 +268,13 @@ local function readAlpha(s, at, compressed, big)
     return out
 end
 
--- How much of each cell is road, from a tile's tex0 ADT: its MDID chunk lists the ground
--- textures by file ID, each MCNK's MCLY its layers (texture, flags, alpha map offset) and MCAL
--- their alpha maps; a layer is painted over the ones below it. `isRoad(fileID)` says which
--- textures are road. As text: a line per chunk with any road, "index" (iy * 16 + ix) then 16
--- cells' road share in tenths. `big` is the WDT's 8-bit alpha flag.
-function M.Roads(tex0, isRoad, big)
+-- How much of each cell each ground texture covers, from a tile's tex0 ADT: its MDID chunk
+-- lists the ground textures by file ID, each MCNK's MCLY its layers (texture, flags, alpha map
+-- offset) and MCAL their alpha maps; a layer is painted over the ones below it, so what shows
+-- of one is its alpha times what the layers over it leave. As text: a line for each texture of
+-- each chunk that shows in it at all, "index fileID" (index iy * 16 + ix) then its share of
+-- each of the 16 cells in twentieths. `big` is the WDT's 8-bit alpha flag.
+function M.Textures(tex0, big)
     local textures, lines, index = {}, {}, 0
     chunks(tex0, 1, #tex0, function(magic, at, size)
         if magic == "MDID" then
@@ -285,49 +287,56 @@ function M.Roads(tex0, isRoad, big)
                 if sub == "MCLY" then
                     for l = 0, subSize / 16 - 1 do
                         local b = subAt + l * 16
-                        layers[#layers + 1] = { road = isRoad(textures[u32(tex0, b)]) == true,
+                        layers[#layers + 1] = { file = textures[u32(tex0, b)] or 0,
                             flags = u32(tex0, b + 4), offset = u32(tex0, b + 8) }
                     end
                 elseif sub == "MCAL" then
                     alphaAt = subAt
                 end
             end)
-            local any = false
-            for _, layer in ipairs(layers) do
-                any = any or layer.road
+            local alphas = {}
+            for l = 2, #layers do
+                local layer = layers[l]
+                if alphaAt and floor(layer.flags / 256) % 2 == 1 then
+                    alphas[l] = readAlpha(tex0, alphaAt + layer.offset,
+                        floor(layer.flags / 512) % 2 == 1, big)
+                end
             end
-            if any then
-                local alphas = {}
-                for l = 2, #layers do
-                    local layer = layers[l]
-                    if alphaAt and floor(layer.flags / 256) % 2 == 1 then
-                        alphas[l] = readAlpha(tex0, alphaAt + layer.offset,
-                            floor(layer.flags / 512) % 2 == 1, big)
-                    end
-                end
-                local shares = {}
-                for cy = 0, 3 do
-                    for cx = 0, 3 do
-                        -- Every other pixel of the cell's 16 by 16 is plenty.
-                        local road, n = 0, 0
-                        for py = cy * 16, cy * 16 + 15, 2 do
-                            for px = cx * 16, cx * 16 + 15, 2 do
-                                local p = py * 64 + px + 1
-                                local left, share = 1, 0
-                                for l = #layers, 1, -1 do
-                                    local a = l == 1 and 1 or (alphas[l] and alphas[l][p] or 0) / 255
-                                    if layers[l].road then
-                                        share = share + left * a
-                                    end
-                                    left = left * (1 - a)
-                                end
-                                road, n = road + share, n + 1
+            local shares = {}
+            for l = 1, #layers do
+                shares[l] = {}
+            end
+            for cy = 0, 3 do
+                for cx = 0, 3 do
+                    local cell = cy * 4 + cx + 1
+                    -- Every other pixel of the cell's 16 by 16 is plenty.
+                    local n = 0
+                    for py = cy * 16, cy * 16 + 15, 2 do
+                        for px = cx * 16, cx * 16 + 15, 2 do
+                            local p = py * 64 + px + 1
+                            local left = 1
+                            for l = #layers, 1, -1 do
+                                local a = l == 1 and 1 or (alphas[l] and alphas[l][p] or 0) / 255
+                                shares[l][cell] = (shares[l][cell] or 0) + left * a
+                                left = left * (1 - a)
                             end
+                            n = n + 1
                         end
-                        shares[#shares + 1] = floor(road / n * 10 + 0.5)
+                    end
+                    for l = 1, #layers do
+                        shares[l][cell] = floor(shares[l][cell] / n * 20 + 0.5)
                     end
                 end
-                lines[#lines + 1] = index .. " " .. table.concat(shares, " ")
+            end
+            for l = 1, #layers do
+                local any = false
+                for cell = 1, 16 do
+                    any = any or shares[l][cell] > 0
+                end
+                if any then
+                    lines[#lines + 1] = index .. " " .. layers[l].file .. " "
+                        .. table.concat(shares[l], " ")
+                end
             end
             index = index + 1
         end
@@ -335,21 +344,159 @@ function M.Roads(tex0, isRoad, big)
     return table.concat(lines, "\n") .. "\n"
 end
 
--- Roads' text back: road[chunk index][cell 1 to 16] as a share 0 to 1, for chunks with any.
-function M.ReadRoads(text)
-    local roads = {}
+-- Textures' text back: a list of { chunk, file, shares }, the chunk's index, the texture's file
+-- ID, and its share (0 to 1) of each of the chunk's 16 cells. With `want(file)`, only the
+-- textures it's true of.
+function M.ReadTextures(text, want)
+    local list = {}
+    for line in text:gmatch("[^\n]+") do
+        local chunk, file, rest = line:match("^(%d+) (%d+) (.*)$")
+        file = tonumber(file)
+        if not want or want(file) then
+            local shares = {}
+            for v in rest:gmatch("%S+") do
+                shares[#shares + 1] = tonumber(v) / 20
+            end
+            list[#list + 1] = { chunk = tonumber(chunk), file = file, shares = shares }
+        end
+    end
+    return list
+end
+
+-- Where a tile's textures are laid down as ribbons, from Textures' text: a road is painted as
+-- a strip a few cells wide and many long, whatever its texture is called, where grass, rock,
+-- and sand lie in patches. For each texture, the cells it covers `share` of or more (64 by 64
+-- to the tile); one is in a ribbon when the cells of the texture joined to it within `window`
+-- cells lie along a line: at least `least` of them, spread (variance) at most `wide` across
+-- the line and at least `long` times that along it. As text, a line per texture: "fileID
+-- cells ribbonCells" then each ribbon cell's index (row * 64 + column), in order.
+M.RIBBON = { share = 0.3, window = 5, least = 7, wide = 1.5, long = 4 }
+
+function M.Ribbons(text)
+    local rule = M.RIBBON
+    local grids, order = {}, {}
+    for _, entry in ipairs(M.ReadTextures(text)) do
+        local grid = grids[entry.file]
+        if not grid then
+            grid = {}
+            grids[entry.file] = grid
+            order[#order + 1] = entry.file
+        end
+        local iy, ix = floor(entry.chunk / 16), entry.chunk % 16
+        for i, share in ipairs(entry.shares) do
+            if share >= rule.share then
+                grid[(iy * 4 + floor((i - 1) / 4)) * 64 + ix * 4 + (i - 1) % 4] = true
+            end
+        end
+    end
+    table.sort(order)
+    local lines = {}
+    local window = rule.window
+    for _, file in ipairs(order) do
+        local grid = grids[file]
+        local cells = {}
+        for index in pairs(grid) do
+            cells[#cells + 1] = index
+        end
+        table.sort(cells)
+        local ribbon = {}
+        for _, index in ipairs(cells) do
+            local row, col = floor(index / 64), index % 64
+            -- The texture's cells joined to this one within the window, and the sums that
+            -- give how they're spread.
+            local seen, queue, head = { [index] = true }, { index }, 1
+            local sr, sc, srr, scc, src = 0, 0, 0, 0, 0
+            while head <= #queue do
+                local at = queue[head]
+                head = head + 1
+                local ar, ac = floor(at / 64), at % 64
+                sr, sc, srr, scc, src = sr + ar, sc + ac, srr + ar * ar, scc + ac * ac, src + ar * ac
+                for dr = -1, 1 do
+                    for dc = -1, 1 do
+                        local r, c = ar + dr, ac + dc
+                        if r >= 0 and r < 64 and c >= 0 and c < 64 and abs(r - row) <= window
+                            and abs(c - col) <= window then
+                            local to = r * 64 + c
+                            if grid[to] and not seen[to] then
+                                seen[to] = true
+                                queue[#queue + 1] = to
+                            end
+                        end
+                    end
+                end
+            end
+            local n = #queue
+            if n >= rule.least then
+                -- The spread along the line they lie on and across it: the two eigenvalues
+                -- of their covariance.
+                local vr, vc = srr / n - (sr / n) ^ 2, scc / n - (sc / n) ^ 2
+                local cv = src / n - (sr / n) * (sc / n)
+                local half = (vr + vc) / 2
+                local root = math.sqrt(max(0, half * half - (vr * vc - cv * cv)))
+                local along, across = half + root, half - root
+                if across <= rule.wide and along >= rule.long * max(across, 0.25) then
+                    ribbon[#ribbon + 1] = index
+                end
+            end
+        end
+        lines[#lines + 1] = file .. " " .. #cells .. " " .. #ribbon
+            .. (#ribbon > 0 and " " .. table.concat(ribbon, " ") or "")
+    end
+    return table.concat(lines, "\n") .. "\n"
+end
+
+-- Ribbons' text back: a list of { file, cells, ribbon }, the texture's file ID, how many cells
+-- it covers, and the indexes (row * 64 + column) of those in a ribbon.
+function M.ReadRibbons(text)
+    local list = {}
     for line in text:gmatch("[^\n]+") do
         local n = {}
         for v in line:gmatch("%S+") do
             n[#n + 1] = tonumber(v)
         end
-        local cells = {}
-        for i = 1, 16 do
-            cells[i] = n[i + 1] / 10
+        local ribbon = {}
+        for i = 4, #n do
+            ribbon[#ribbon + 1] = n[i]
         end
-        roads[n[1]] = cells
+        list[#list + 1] = { file = n[1], cells = n[2], ribbon = ribbon }
     end
-    return roads
+    return list
+end
+
+-- The buildings that stand on a tile, from its obj0 ADT's MODF chunk (64 bytes each: the
+-- model's file ID, a unique ID, where it stands, how it's turned, and the box it fills). As
+-- text, a line each: "fileID uniqueID row0 col0 row1 col1 low high", the box in cells of the
+-- continent (to a tenth; a placement's x runs east and its z south, from the continent's
+-- north-west corner, so a cell is just a division) and its floor and top in yards. A building
+-- that crosses a tile's edge is listed by each tile it touches, with the same unique ID.
+function M.Objects(obj0)
+    local lines = {}
+    chunks(obj0, 1, #obj0, function(magic, at, size)
+        if magic == "MODF" then
+            for i = 0, size / 64 - 1 do
+                local b = at + i * 64
+                local x0, y0, z0 = f32(obj0, b + 32), f32(obj0, b + 36), f32(obj0, b + 40)
+                local x1, y1, z1 = f32(obj0, b + 44), f32(obj0, b + 48), f32(obj0, b + 52)
+                lines[#lines + 1] = ("%d %d %.1f %.1f %.1f %.1f %.0f %.0f"):format(u32(obj0, b),
+                    u32(obj0, b + 4), z0 / M.CELL, x0 / M.CELL, z1 / M.CELL, x1 / M.CELL, y0, y1)
+            end
+        end
+    end)
+    return table.concat(lines, "\n") .. "\n"
+end
+
+-- Objects' text back: a list of { file, id, row0, col0, row1, col1, low, high }.
+function M.ReadObjects(text)
+    local list = {}
+    for line in text:gmatch("[^\n]+") do
+        local n = {}
+        for v in line:gmatch("%S+") do
+            n[#n + 1] = tonumber(v)
+        end
+        list[#list + 1] = { file = n[1], id = n[2], row0 = n[3], col0 = n[4], row1 = n[5],
+            col1 = n[6], low = n[7], high = n[8] }
+    end
+    return list
 end
 
 -- A tile's text back: a list of chunks { ix, iy, area, x, y, cells = { { h, east, south, hole,
