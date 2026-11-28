@@ -253,6 +253,17 @@ L.QUESTITEMBUTTON_NEAR_DESC = "当你离任务指引的地点超过此距离、�
 L.QUESTITEMBUTTON_NEAR_YARDS = "距离"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "离任务指引的地点多远以内仍使用其物品。"
 L.QUESTITEMBUTTON_FOR = "任务：" -- on the button's tooltip, before the quest's name
+L.QUESTITEMBUTTON_HINT_HIDE = "<按住Shift右键点击以隐藏此物品>"
+-- %s: the item's link
+L.QUESTITEMBUTTON_HID = "已从任务物品按钮上隐藏：%s。设置中的“显示已隐藏的物品”可将其恢复。"
+L.QUESTITEMBUTTON_RESET = "已隐藏的物品"
+L.QUESTITEMBUTTON_RESET_BUTTON = "显示已隐藏的物品"
+L.QUESTITEMBUTTON_RESET_DESC = "恢复你在此角色上用Shift+右键点击从按钮上隐藏的物品，例如可在任何地方使用、"
+    .. "但你不想让它一直显示的物品。"
+L.QUESTITEMBUTTON_RESTORED = { -- count
+    "重新显示%d个已隐藏的任务物品。",
+}
+L.QUESTITEMBUTTON_NONE_HIDDEN = "此角色没有已隐藏的任务物品。"
 
 -- QuestPins
 L.QUESTPINS_TITLE = "任务图钉"

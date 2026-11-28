@@ -320,6 +320,19 @@ L.QUESTITEMBUTTON_NEAR_DESC = "Leave out a quest's item while you're further tha
 L.QUESTITEMBUTTON_NEAR_YARDS = "Distance"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "How far from where its quest takes you an item is still used."
 L.QUESTITEMBUTTON_FOR = "Quest:" -- on the button's tooltip, before the quest's name
+L.QUESTITEMBUTTON_HINT_HIDE = "<Shift right click to hide this item>"
+-- %s: the item's link
+L.QUESTITEMBUTTON_HID = "Hidden from the Quest Item Button: %s. Show Hidden Items in Settings "
+    .. "brings it back."
+L.QUESTITEMBUTTON_RESET = "Hidden Items"
+L.QUESTITEMBUTTON_RESET_BUTTON = "Show Hidden Items"
+L.QUESTITEMBUTTON_RESET_DESC = "Bring back the items you hid from the button on this character with "
+    .. "Shift+right-click, as for an item you can use anywhere that you don't want up all the time."
+L.QUESTITEMBUTTON_RESTORED = { -- count
+    "Showing %d hidden quest item again.",
+    "Showing %d hidden quest items again.",
+}
+L.QUESTITEMBUTTON_NONE_HIDDEN = "No hidden quest items on this character."
 
 -- QuestPins
 L.QUESTPINS_TITLE = "Quest Pins"

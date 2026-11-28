@@ -20,17 +20,24 @@
 -- an instance. A quest nothing gives a place for stays in, and so does every quest where your
 -- own place can't be read, as in a dungeon.
 --
+-- An item the player hid (Shift right click on the button) is never a candidate, so the key and
+-- the button go to the next one. The game can't say that an item used anywhere (an Arcane
+-- Censer) isn't wanted up all the time, so the player says it. Hidden items are kept for each
+-- character, as Quest Pins' hidden pins are: they're that character's quests.
+--
 -- The key clicks a secure action button whose `item` is the item's ID. Its attributes can only be
 -- set out of combat, so in combat the key and the button keep the item they had; both pick again
 -- once combat ends. The button only shows and hides out of combat for the same reason: it's faded
 -- out instead while there's nothing to use or Show Button is off, and never hidden while the
--- module is on, so the key always has a button to click.
+-- module is on, so the key always has a button to click. A left click with any modifier (the key)
+-- and a plain right click use the item; a Shift right click has no secure action at all, so the
+-- PostClick that hides the item never meets one.
 local _, ns = ...
 
-local ipairs, pairs, select, wipe = ipairs, pairs, select, wipe
+local format, ipairs, pairs, select, wipe = string.format, ipairs, pairs, select, wipe
 local min, sqrt = math.min, math.sqrt
 local CreateFrame, GetBindingKey, GetBindingText = CreateFrame, GetBindingKey, GetBindingText
-local InCombatLockdown, GameTooltip = InCombatLockdown, GameTooltip
+local InCombatLockdown, IsShiftKeyDown, GameTooltip = InCombatLockdown, IsShiftKeyDown, GameTooltip
 local C_QuestLog, C_Item, C_Container = C_QuestLog, C_Item, C_Container
 
 local L = ns.L
@@ -47,7 +54,9 @@ local module = ns.NewModule("QuestItemButton", L.QUESTITEMBUTTON_DESC, {
     scale = 100, -- percent
     x = 0, -- the button's offset from the center of the screen
     y = -150,
+    hidden = {}, -- item ID -> true: items the player keeps off the button
 })
+module.perCharacter = { hidden = true }
 module.title = L.QUESTITEMBUTTON_TITLE
 module.category = "quests"
 module.added = "1.10.0"
@@ -188,15 +197,17 @@ local function relatedQuest(itemID, log)
     return nil
 end
 
-local function readBags(log, add, seen)
+-- Each item is looked at once, in its first stack; `add` leaves out what the log already gave.
+local function readBags(log, add)
     local given = questieItems(log)
     local questInfo = C_Container.GetContainerItemQuestInfo
+    local looked = {}
     ns.Bags.Each(function(bag, slot, info)
         local itemID = info and info.itemID
-        if not (isNumber(itemID) and not seen[itemID]) then
+        if not (isNumber(itemID) and not looked[itemID]) then
             return
         end
-        seen[itemID] = true
+        looked[itemID] = true
         if not usable(itemID) then
             return
         end
@@ -214,15 +225,16 @@ end
 local function collect()
     wipe(candidates)
     local seen = {}
+    local hidden = module.db.hidden
     local function add(itemID, questID)
-        if itemID and not seen[itemID] then
+        if itemID and not seen[itemID] and not hidden[itemID] then
             seen[itemID] = true
             candidates[#candidates + 1] = { itemID = itemID, questID = questID }
         end
     end
     local log = readLog(add)
     if module.db.bags then
-        readBags(log, add, seen)
+        readBags(log, add)
     end
     wipe(points)
 end
@@ -465,11 +477,23 @@ local function onEnter(self)
     if title then
         GameTooltip:AddDoubleLine(L.QUESTITEMBUTTON_FOR, title, 1, 1, 1, 1, 1, 1)
     end
+    local green = _G.GREEN_FONT_COLOR
+    GameTooltip:AddLine(L.QUESTITEMBUTTON_HINT_HIDE, green.r, green.g, green.b)
     GameTooltip:Show()
 end
 
 local function onLeave()
     GameTooltip:Hide()
+end
+
+local hide -- set below, once refresh is
+
+-- After the secure click: a Shift right click, which has no secure action, hides the item. On
+-- release only, as clicks come on press too.
+local function onPostClick(_, mouseButton, down)
+    if not down and mouseButton == "RightButton" and IsShiftKeyDown() and current then
+        hide(current)
+    end
 end
 
 local function place()
@@ -507,6 +531,7 @@ local function build()
     button.HotKey:SetWordWrap(false)
     button:SetScript("OnEnter", onEnter)
     button:SetScript("OnLeave", onLeave)
+    button:SetScript("PostClick", onPostClick)
     button:SetAlpha(0)
 end
 
@@ -525,7 +550,11 @@ local function apply()
         local on = module.enabled
         local itemID = on and wanted or nil
         if itemID ~= current then
-            button:SetAttribute("type", itemID and "item" or nil)
+            -- A left click with any modifier, and a plain right click; nothing for a Shift right
+            -- click, which hides the item instead (onPostClick).
+            local kind = itemID and "item" or nil
+            button:SetAttribute("*type1", kind)
+            button:SetAttribute("type2", kind)
             button:SetAttribute("item", itemID and ("item:" .. itemID) or nil)
         end
         current, currentQuest = itemID, on and wantedQuest or nil
@@ -557,6 +586,44 @@ local function refresh()
 end
 
 local queue = ns.Frames.Coalesce(refresh, DELAY, module)
+
+-- Hidden items -----------------------------------------------------------------------------------
+
+-- Keeps an item off the button and the key for this character. In combat too: the button keeps
+-- its item until combat ends, as it does for any other change.
+hide = function(itemID)
+    if not module.enabled or module.db.hidden[itemID] then
+        return
+    end
+    module.db.hidden[itemID] = true
+    GameTooltip:Hide()
+    local link = select(2, C_Item.GetItemInfo(itemID))
+    ns.Print(format(L.QUESTITEMBUTTON_HID, ns.IsText(link, true) and link or tostring(itemID)))
+    refresh()
+end
+
+module.actions = {
+    {
+        name = L.QUESTITEMBUTTON_RESET,
+        button = L.QUESTITEMBUTTON_RESET_BUTTON,
+        description = L.QUESTITEMBUTTON_RESET_DESC,
+        fn = function()
+            local count = 0
+            for _ in pairs(module.db.hidden) do
+                count = count + 1
+            end
+            if count == 0 then
+                ns.Print(L.QUESTITEMBUTTON_NONE_HIDDEN)
+                return
+            end
+            module.db.hidden = {}
+            ns.Print(format(ns.Text.Plural(L.QUESTITEMBUTTON_RESTORED, count), count))
+            if module.enabled then
+                refresh()
+            end
+        end,
+    },
+}
 
 local function onQuestieReady()
     if module.enabled then

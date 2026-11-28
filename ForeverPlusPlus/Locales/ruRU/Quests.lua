@@ -300,6 +300,21 @@ L.QUESTITEMBUTTON_NEAR_YARDS = "Расстояние"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "На каком расстоянии от места, куда ведёт задание, его предмет ещё "
     .. "используется."
 L.QUESTITEMBUTTON_FOR = "Задание:" -- on the button's tooltip, before the quest's name
+L.QUESTITEMBUTTON_HINT_HIDE = "<Щелкните правой кнопкой мыши, удерживая Shift, чтобы скрыть этот предмет>"
+-- %s: the item's link
+L.QUESTITEMBUTTON_HID = "Скрыто с кнопки предмета задания: %s. Кнопка «Показать скрытые предметы» "
+    .. "в настройках вернет его."
+L.QUESTITEMBUTTON_RESET = "Скрытые предметы"
+L.QUESTITEMBUTTON_RESET_BUTTON = "Показать скрытые предметы"
+L.QUESTITEMBUTTON_RESET_DESC = "Вернуть на кнопку предметы, скрытые на этом персонаже щелчком правой "
+    .. "кнопкой мыши с Shift, например предмет, который можно использовать где угодно и который не "
+    .. "нужен на кнопке все время."
+L.QUESTITEMBUTTON_RESTORED = { -- count
+    "Снова показан %d скрытый предмет задания.",
+    "Снова показано %d скрытых предмета задания.",
+    "Снова показано %d скрытых предметов задания.",
+}
+L.QUESTITEMBUTTON_NONE_HIDDEN = "На этом персонаже нет скрытых предметов задания."
 
 -- QuestPins
 L.QUESTPINS_TITLE = "Значки заданий на карте"

@@ -307,6 +307,20 @@ L.QUESTITEMBUTTON_NEAR_YARDS = "Entfernung"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "Wie weit von dem Ort entfernt, an den seine Quest Euch führt, ein "
     .. "Gegenstand noch benutzt wird."
 L.QUESTITEMBUTTON_FOR = "Quest:" -- on the button's tooltip, before the quest's name
+L.QUESTITEMBUTTON_HINT_HIDE = "<Umschalt-Rechtsklick, um diesen Gegenstand auszublenden>"
+-- %s: the item's link
+L.QUESTITEMBUTTON_HID = "Von der Questgegenstand-Schaltfläche ausgeblendet: %s. „Ausgeblendete "
+    .. "Gegenstände zeigen“ in den Einstellungen holt ihn zurück."
+L.QUESTITEMBUTTON_RESET = "Ausgeblendete Gegenstände"
+L.QUESTITEMBUTTON_RESET_BUTTON = "Ausgeblendete Gegenstände zeigen"
+L.QUESTITEMBUTTON_RESET_DESC = "Holt die Gegenstände zurück auf die Schaltfläche, die Ihr auf diesem "
+    .. "Charakter mit Umschalt+Rechtsklick ausgeblendet habt, etwa einen, den Ihr überall benutzen "
+    .. "könnt und nicht ständig sehen wollt."
+L.QUESTITEMBUTTON_RESTORED = { -- count
+    "%d ausgeblendeter Questgegenstand wird wieder gezeigt.",
+    "%d ausgeblendete Questgegenstände werden wieder gezeigt.",
+}
+L.QUESTITEMBUTTON_NONE_HIDDEN = "Keine ausgeblendeten Questgegenstände auf diesem Charakter."
 
 -- QuestPins
 L.QUESTPINS_TITLE = "Questnadeln"

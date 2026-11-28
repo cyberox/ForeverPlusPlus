@@ -271,6 +271,17 @@ L.QUESTITEMBUTTON_NEAR_DESC = "퀘스트가 이끄는 곳에서 이 거리보다
 L.QUESTITEMBUTTON_NEAR_YARDS = "거리"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "퀘스트가 이끄는 곳에서 얼마나 떨어진 곳까지 그 아이템을 사용할지 정합니다."
 L.QUESTITEMBUTTON_FOR = "퀘스트:" -- on the button's tooltip, before the quest's name
+L.QUESTITEMBUTTON_HINT_HIDE = "<이 아이템을 숨기려면 Shift 오른쪽 클릭>"
+-- %s: the item's link
+L.QUESTITEMBUTTON_HID = "퀘스트 아이템 버튼에서 숨김: %s. 설정의 '숨긴 아이템 표시'로 되돌릴 수 있습니다."
+L.QUESTITEMBUTTON_RESET = "숨긴 아이템"
+L.QUESTITEMBUTTON_RESET_BUTTON = "숨긴 아이템 표시"
+L.QUESTITEMBUTTON_RESET_DESC = "이 캐릭터에서 Shift+오른쪽 클릭으로 버튼에서 숨긴 아이템을 되돌립니다. "
+    .. "어디서나 쓸 수 있어 늘 버튼에 띄워 두고 싶지 않은 아이템 같은 것입니다."
+L.QUESTITEMBUTTON_RESTORED = { -- count
+    "숨긴 퀘스트 아이템 %d개를 다시 표시합니다.",
+}
+L.QUESTITEMBUTTON_NONE_HIDDEN = "이 캐릭터에는 숨긴 퀘스트 아이템이 없습니다."
 
 -- QuestPins
 L.QUESTPINS_TITLE = "퀘스트 핀"
