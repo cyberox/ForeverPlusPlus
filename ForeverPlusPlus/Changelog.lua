@@ -181,6 +181,10 @@ ns.changelog = {
                     .. "instead of gold, Outline draws a thin or thick outline around it, and "
                     .. "Distance from Bar sets how far the icon sits from the health bar. Each "
                     .. "keeps today's look by default." },
+                { L.QUESTTRACKER_TITLE, "NPC Names Button (off by default) puts a small button on "
+                    .. "the Quests header that switches the game's NPC Names setting between Quest "
+                    .. "NPCs and All NPCs, so quest NPCs stand out from afar. It has a key in Key "
+                    .. "Bindings too." },
                 { L.FISHINGKEY_TITLE, "A new module, off by default, for fishing with one key, set "
                     .. "in Key Bindings under Forever++. Its first press puts on a fishing pole from "
                     .. "your bags, and fishing gear such as a fishing hat; after that it casts "

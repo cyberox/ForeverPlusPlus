@@ -71,6 +71,26 @@ L.QUESTTRACKER_ZONES_NONE = "No quests"
 L.QUESTTRACKER_ZONES_ALL = "Track All" -- [game: QUEST_LOG_TRACK_ALL]
 L.QUESTTRACKER_ZONES_CLEAR = "Untrack All" -- [game: QUEST_LOG_UNTRACK_ALL]
 L.QUESTTRACKER_ZONES_FULL = "The tracker is full: it takes %d quests."
+-- [quotes: SHOW_NPC_NAMES]
+L.QUESTTRACKER_NPCNAMES = "NPC Names Button"
+-- [quotes: SHOW_NPC_NAMES, NPC_NAMES_DROPDOWN_TRACKED, NPC_NAMES_DROPDOWN_ALL, KEY_BINDINGS]
+L.QUESTTRACKER_NPCNAMES_DESC = "Put a button on the tracker's Quests header that switches the "
+    .. "game's NPC Names setting between Quest NPCs and All NPCs, so quest NPCs stand out from afar. "
+    .. "It's the same setting as in the game's Options. It can have a key in Key Bindings too. "
+    .. "Waits for combat to end."
+L.QUESTTRACKER_NPCNAMES_TITLE = "NPC Names" -- [game: SHOW_NPC_NAMES]
+L.QUESTTRACKER_NPCNAMES_QUEST = "Quest NPCs" -- [game: NPC_NAMES_DROPDOWN_TRACKED]
+L.QUESTTRACKER_NPCNAMES_HOSTILE = "Hostile and Quest NPCs" -- [game: NPC_NAMES_DROPDOWN_HOSTILE]
+L.QUESTTRACKER_NPCNAMES_INTERACTIVE = "Hostile, Quest, and Interactive NPCs" -- [game: NPC_NAMES_DROPDOWN_INTERACTIVE]
+L.QUESTTRACKER_NPCNAMES_ALL = "All NPCs" -- [game: NPC_NAMES_DROPDOWN_ALL]
+L.QUESTTRACKER_NPCNAMES_NONE = "None" -- [game: NPC_NAMES_DROPDOWN_NONE]
+-- [quotes: NPC_NAMES_DROPDOWN_ALL]
+L.QUESTTRACKER_NPCNAMES_TO_ALL = "<Click for All NPCs>"
+-- [quotes: NPC_NAMES_DROPDOWN_TRACKED]
+L.QUESTTRACKER_NPCNAMES_TO_QUEST = "<Click for Quest NPCs>"
+L.QUESTTRACKER_NPCNAMES_COMBAT = "Changes once combat ends"
+-- [quotes: SHOW_NPC_NAMES]
+L.QUESTTRACKER_NPCNAMES_BINDING = "Switch NPC Names" -- in Blizzard's Key Bindings
 L.QUESTTRACKER_DEFAULT = "Default"
 L.QUESTTRACKER_FONT = "Font"
 L.QUESTTRACKER_FONT_DESC = "The font of the quest names and objectives."

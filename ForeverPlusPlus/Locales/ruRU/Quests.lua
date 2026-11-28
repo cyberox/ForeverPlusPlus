@@ -68,6 +68,15 @@ L.QUESTTRACKER_ZONES_HINT = "<Щелкните, чтобы отслеживат�
 L.QUESTTRACKER_ZONES_ENTRY = "%s (%d)" -- zone, how many quests
 L.QUESTTRACKER_ZONES_NONE = "Нет заданий"
 L.QUESTTRACKER_ZONES_FULL = "Список заполнен: максимум заданий – %d."
+L.QUESTTRACKER_NPCNAMES = "Кнопка «Имена NPC»"
+L.QUESTTRACKER_NPCNAMES_DESC = "Кнопка на заголовке «Задания», которая переключает игровую настройку "
+    .. "«Имена NPC» между вариантами «NPC, необходимые для заданий» и «Все NPC», чтобы NPC для заданий "
+    .. "были заметны издалека. Это та же настройка, что и в параметрах игры. Ей также можно назначить "
+    .. "клавишу в меню «Назначение клавиш». Ждет окончания боя."
+L.QUESTTRACKER_NPCNAMES_TO_ALL = "<Щелкните, чтобы выбрать «Все NPC»>"
+L.QUESTTRACKER_NPCNAMES_TO_QUEST = "<Щелкните, чтобы выбрать «NPC, необходимые для заданий»>"
+L.QUESTTRACKER_NPCNAMES_COMBAT = "Изменится после боя"
+L.QUESTTRACKER_NPCNAMES_BINDING = "Переключить «Имена NPC»" -- in Blizzard's Key Bindings
 L.QUESTTRACKER_DEFAULT = "По умолчанию"
 L.QUESTTRACKER_FONT = "Шрифт"
 L.QUESTTRACKER_FONT_DESC = "Шрифт названий заданий и целей."

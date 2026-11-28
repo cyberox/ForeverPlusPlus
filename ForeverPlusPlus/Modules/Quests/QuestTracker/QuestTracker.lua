@@ -4,8 +4,8 @@
 -- tracker shows, can fade the tracker in combat, can sort tracked quests by level or zone, and can
 -- show only the tracked quests of the current zone, or leave out the completed ones. On a quest's
 -- lines it can dim the finished objectives and color the others by progress, and it can show the
--- quest's tooltip on its title. Header.lua adds the quest count and the zone menu to the Quests
--- header.
+-- quest's tooltip on its title. Header.lua adds the quest count, the zone menu, and the NPC Names
+-- button to the Quests header.
 -- It never calls the tracker's update or layout itself: that would run Blizzard's layout as
 -- addon code and could taint the quest item buttons. A font change the tracker has already laid
 -- out settles at its next update (any quest progress, or collapsing and expanding it).
@@ -45,6 +45,7 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     collapse = false, -- collapse the tracker once at login and after a reload
     count = false, -- the quest log's count on the Quests header (Header.lua)
     zones = false, -- a click on the Quests header opens a menu of the quest log's zones (Header.lua)
+    npcNames = false, -- a button on the Quests header that switches the game's NPC Names (Header.lua)
     hidden = {}, -- [questID] = true: quests Current Zone Only untracked on this character
     -- [questID] = true: quests Hide Completed Quests untracked on this character; false: one the
     -- player tracked again by hand, to leave alone
@@ -59,7 +60,8 @@ module.perCharacter = { hidden = true, done = true }
 module.internal = {} -- what this folder's files share
 local internal = module.internal
 
--- With the controller interface on, Collapse at Login and the Quests header's Zone Menu do nothing.
+-- With the controller interface on, Collapse at Login and the Quests header's Zone Menu do nothing,
+-- and the header's NPC Names button isn't shown (its key binding still works).
 module.notice = ns.Gamepad.LimitedNotice()
 
 -- 0.8.x saved every default as if the player chose it, so a 30% background from then is 0.8.4's
@@ -169,6 +171,13 @@ module.options = {
         description = L.QUESTTRACKER_ZONES_DESC,
         section = HEADER,
         added = "1.9.0",
+    },
+    {
+        key = "npcNames",
+        name = L.QUESTTRACKER_NPCNAMES,
+        description = L.QUESTTRACKER_NPCNAMES_DESC,
+        section = HEADER,
+        added = "1.10.0",
     },
     {
         key = "font",
@@ -1489,7 +1498,7 @@ function module:OnOptionChanged(key)
     if not self.enabled then
         return
     end
-    if key == "count" or key == "zones" then
+    if key == "count" or key == "zones" or key == "npcNames" then
         internal.updateHeader()
     elseif key == "tooltip" then
         setTooltip()

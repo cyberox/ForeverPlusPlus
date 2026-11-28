@@ -1,13 +1,13 @@
 -- Quest Tracker's additions to the header of the tracker's Quests section (QuestObjectiveTracker's
 -- Header, Blizzard's ObjectiveTrackerModuleHeaderTemplate): the quest count beside its collapse
--- button, and a menu of the quest log's zones on a click. Everything here is a region or frame of
--- our own on that header; nothing of Blizzard's is moved, resized, or written to. QuestTracker.lua
--- turns it on and off.
+-- button, a menu of the quest log's zones on a click, and a button that switches the game's NPC
+-- Names setting. Everything here is a region or frame of our own on that header; nothing of
+-- Blizzard's is moved, resized, or written to. QuestTracker.lua turns it on and off.
 local _, ns = ...
 
 local type, ipairs = type, ipairs
-local C_QuestLog, Constants = C_QuestLog, Constants
-local CreateFrame, GameTooltip = CreateFrame, GameTooltip
+local C_QuestLog, Constants, C_CVar = C_QuestLog, Constants, C_CVar
+local CreateFrame, GameTooltip, InCombatLockdown = CreateFrame, GameTooltip, InCombatLockdown
 
 local L = ns.L
 local module = ns.modules.QuestTracker
@@ -20,6 +20,178 @@ local function header()
     local frame = type(section) == "table" and section.Header
     return type(frame) == "table" and frame.CreateFontString and frame or nil
 end
+
+local namesButton, namesIcon -- the NPC Names button and its icon, below; made the first time it's needed
+
+---What the count and the zone button sit to the left of: the NPC Names button while it shows,
+---else the header's collapse button. Nil when the header has neither.
+---@param frame table the header
+---@return table?
+local function rightmost(frame)
+    if namesButton and namesButton:IsShown() then
+        return namesButton
+    end
+    return frame.MinimizeButton
+end
+
+-- NPC Names button --------------------------------------------------------------------------------
+-- A small button left of the collapse button that switches the game's own NPC Names setting
+-- (Options > Gameplay > Nameplates > Names) between Quest NPCs and All NPCs, so a quest NPC's
+-- name stands out from afar. It sets exactly what Blizzard's dropdown sets for those two choices
+-- (Blizzard_SettingsDefinitions_Frame/Nameplates.lua, "NPC Names", SetValue 1 and 4), so the
+-- Options page always shows one of its own choices. It reads the CVars for the current choice
+-- the way that dropdown's GetValue does, and saves nothing: only the player's click changes the
+-- setting, never turning the module or the option on or off. From a choice other than those two
+-- (Hostile and Quest NPCs, the one with Interactive NPCs, None), a click goes to Quest NPCs, the
+-- one this button is for. With the controller interface on it isn't shown (the header is one of
+-- the controller's stops), but its key binding still works.
+
+local NAMES_BUTTON = "ForeverPlusPlusNPCNamesButton" -- named for its key binding in Bindings.xml
+local NAMES_BINDING = "CLICK " .. NAMES_BUTTON .. ":LeftButton"
+local NAMES_SIZE = 16 -- the size of the header's collapse button (ObjectiveTrackerModuleMinimizeButtonTemplate)
+local NAMES_GAP = 2 -- pixels between it and the collapse button
+
+-- Blizzard's Key Bindings reads this name when it lists Bindings.xml's keys.
+BINDING_HEADER_FOREVERPLUSPLUS = ns.title
+_G["BINDING_NAME_" .. NAMES_BINDING] = L.QUESTTRACKER_NPCNAMES_BINDING
+
+-- The CVars the game's dropdown sets, and what it sets each to for the two choices this switches
+-- between (build 1.60.1.71139). "UnitNameHostleNPC" is the game's own spelling.
+local NAME_CVARS = {
+    "UnitNameFriendlySpecialNPCName", "UnitNameNPC", "UnitNameHostleNPC", "UnitNameInteractiveNPC",
+    "ShowQuestUnitCircles",
+}
+local QUEST_NPCS = { "1", "0", "0", "0", "0" }
+local ALL_NPCS = { "0", "1", "0", "0", "1" }
+
+-- The game's name of each choice of its dropdown.
+local CHOICE_TEXT = {
+    quest = L.QUESTTRACKER_NPCNAMES_QUEST,
+    hostile = L.QUESTTRACKER_NPCNAMES_HOSTILE,
+    interactive = L.QUESTTRACKER_NPCNAMES_INTERACTIVE,
+    all = L.QUESTTRACKER_NPCNAMES_ALL,
+    none = L.QUESTTRACKER_NPCNAMES_NONE,
+}
+
+-- Whether a CVar is on, as GetCVarBool reads it: anything but "0" or nothing.
+local function cvarOn(name)
+    local value = C_CVar.GetCVar(name)
+    return value ~= nil and value ~= "0"
+end
+
+---The game's NPC Names choice, read as its dropdown reads it.
+---@return string choice "quest", "hostile", "interactive", "all", or "none"
+local function namesChoice()
+    if cvarOn("UnitNameNPC") then
+        return "all"
+    end
+    local special, hostile = cvarOn("UnitNameFriendlySpecialNPCName"), cvarOn("UnitNameHostleNPC")
+    if special and hostile and cvarOn("UnitNameInteractiveNPC") then
+        return "interactive"
+    elseif special and hostile then
+        return "hostile"
+    elseif special then
+        return "quest"
+    end
+    return "none"
+end
+
+local function updateNamesLook()
+    if namesIcon then
+        -- In full color while only quest NPCs' names show, gray otherwise.
+        namesIcon:SetDesaturated(namesChoice() ~= "quest")
+    end
+end
+
+local function onNamesEnter(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip_SetTitle(GameTooltip, L.QUESTTRACKER_NPCNAMES_TITLE)
+    local choice = namesChoice()
+    GameTooltip:AddLine(CHOICE_TEXT[choice], HIGHLIGHT_FONT_COLOR:GetRGB())
+    local hint = choice == "quest" and L.QUESTTRACKER_NPCNAMES_TO_ALL or L.QUESTTRACKER_NPCNAMES_TO_QUEST
+    GameTooltip:AddLine(hint, GREEN_FONT_COLOR:GetRGB())
+    if InCombatLockdown() then
+        GameTooltip:AddLine(L.QUESTTRACKER_NPCNAMES_COMBAT, GRAY_FONT_COLOR:GetRGB())
+    end
+    GameTooltip:Show()
+end
+
+local function onNamesLeave()
+    GameTooltip:Hide()
+end
+
+-- Sets Blizzard's choice: All NPCs from Quest NPCs, else Quest NPCs. What it is now is read as it
+-- runs, so a click in combat switches from the choice there is once combat ends.
+local function switchNames()
+    local values = namesChoice() == "quest" and ALL_NPCS or QUEST_NPCS
+    for i, name in ipairs(NAME_CVARS) do
+        if C_CVar.GetCVar(name) ~= nil then
+            C_CVar.SetCVar(name, values[i])
+        end
+    end
+    updateNamesLook()
+end
+
+-- In combat a click waits, since these may be among the CVars the game keeps from changing then;
+-- a second click before it ends takes the first back.
+local waiting, queued = false, false
+
+local function onNamesClick(self)
+    if not (module.enabled and module.db.npcNames) then
+        return -- the key binding can still click it after the option turns off
+    end
+    if not InCombatLockdown() then
+        switchNames()
+    else
+        waiting = not waiting
+        if not queued then
+            queued = true
+            ns.AfterCombat(function()
+                queued = false
+                if waiting then
+                    waiting = false
+                    switchNames()
+                end
+            end)
+        end
+    end
+    if GameTooltip:IsOwned(self) then
+        onNamesEnter(self)
+    end
+end
+
+local function updateNamesButton()
+    local frame = header()
+    if not (module.enabled and module.db.npcNames and frame) then
+        if namesButton then
+            namesButton:Hide()
+        end
+        return
+    end
+    if not namesButton then -- made with the controller interface on too, for its key binding
+        namesButton = CreateFrame("Button", NAMES_BUTTON, frame)
+        namesButton:SetSize(NAMES_SIZE, NAMES_SIZE)
+        if frame.MinimizeButton then
+            namesButton:SetPoint("RIGHT", frame.MinimizeButton, "LEFT", -NAMES_GAP, 0)
+        else
+            namesButton:SetPoint("RIGHT", frame, "RIGHT", -NAMES_GAP, 0)
+        end
+        namesIcon = namesButton:CreateTexture(nil, "ARTWORK")
+        namesIcon:SetAtlas("questnormal")
+        namesIcon:SetAllPoints()
+        -- The header's buttons' own highlight.
+        namesButton:SetHighlightAtlas("ui-questtrackerbutton-yellow-highlight", "ADD")
+        namesButton:RegisterForClicks("LeftButtonUp")
+        namesButton:SetScript("OnClick", onNamesClick)
+        namesButton:SetScript("OnEnter", onNamesEnter)
+        namesButton:SetScript("OnLeave", onNamesLeave)
+    end
+    updateNamesLook()
+    namesButton:SetShown(not ns.Gamepad.On())
+end
+
+-- The setting can change in the game's Options, by a macro, or by this button's key.
+module:OnWhile("npcNames", { CVAR_UPDATE = updateNamesLook })
 
 -- Quest count -------------------------------------------------------------------------------------
 -- "12/25": the quests in the log against how many it holds, the numbers Forever's quest log shows
@@ -59,11 +231,14 @@ local function updateCount()
     if not count then
         count = frame:CreateFontString(nil, "ARTWORK", "ObjectiveTrackerHeaderFont")
         count:SetJustifyH("RIGHT")
-        if frame.MinimizeButton then
-            count:SetPoint("RIGHT", frame.MinimizeButton, "LEFT", -COUNT_GAP, 0)
-        else
-            count:SetPoint("RIGHT", frame, "RIGHT", -COUNT_GAP, 0)
-        end
+    end
+    -- Left of the NPC Names button while it shows, so it moves as that one comes and goes.
+    local beside = rightmost(frame)
+    count:ClearAllPoints()
+    if beside then
+        count:SetPoint("RIGHT", beside, "LEFT", -COUNT_GAP, 0)
+    else
+        count:SetPoint("RIGHT", frame, "RIGHT", -COUNT_GAP, 0)
     end
     count:SetFormattedText("%d/%d", quests, limit)
     if quests >= limit and RED_FONT_COLOR then
@@ -219,16 +394,19 @@ local function updateZoneButton()
     end
     if not zoneButton then
         zoneButton = CreateFrame("Button", nil, frame)
-        zoneButton:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-        if frame.MinimizeButton then
-            zoneButton:SetPoint("BOTTOMRIGHT", frame.MinimizeButton, "BOTTOMLEFT", 0, 0)
-        else
-            zoneButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-        end
         zoneButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         zoneButton:SetScript("OnClick", onZoneClick)
         zoneButton:SetScript("OnEnter", onZoneEnter)
         zoneButton:SetScript("OnLeave", onZoneLeave)
+    end
+    -- Up to the NPC Names button while it shows, so the two never overlap.
+    local beside = rightmost(frame)
+    zoneButton:ClearAllPoints()
+    zoneButton:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+    if beside then
+        zoneButton:SetPoint("BOTTOMRIGHT", beside, "BOTTOMLEFT", 0, 0)
+    else
+        zoneButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
     end
     zoneButton:Show()
 end
@@ -236,7 +414,9 @@ end
 -- For QuestTracker.lua -----------------------------------------------------------------------------
 
 ---Shows or hides what the header gets, as the module or one of these options turns on or off.
+---The NPC Names button first, since the count and the zone button sit beside it.
 function internal.updateHeader()
+    updateNamesButton()
     updateCount()
     updateZoneButton()
 end

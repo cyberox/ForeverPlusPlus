@@ -9,4 +9,7 @@
          button puts the fishing pole on, casts, and loots; the right click puts the gear back. -->
     <Binding name="CLICK ForeverPlusPlusFishingButton:LeftButton" category="ADDONS"/>
     <Binding name="CLICK ForeverPlusPlusFishingButton:RightButton" category="ADDONS"/>
+    <!-- Quest Tracker's NPC Names button (Modules/Quests/QuestTracker/Header.lua): it switches the
+         game's NPC Names setting between Quest NPCs and All NPCs while that option is on. -->
+    <Binding name="CLICK ForeverPlusPlusNPCNamesButton:LeftButton" category="ADDONS"/>
 </Bindings>
