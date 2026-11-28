@@ -138,6 +138,7 @@ Lib\MapTooltip.lua
 Lib\Generated\InstanceLevels.lua
 Lib\Instances.lua
 Lib\MapPins.lua
+Lib\Generated\ZoneCrossings.lua
 Lib\DungeonMaps.lua
 Lib\MinimapPins.lua
 Lib\Gathering.lua

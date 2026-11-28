@@ -1,6 +1,6 @@
 -- Points of Interest, a part of World Map: icons on the world map for dungeons, raids, capital
--- cities, flight masters, boats, zeppelins, the Deeprun Tram, spirit healers, and Skyborne ley
--- lines, each with a tooltip saying what and where it is. Every kind has its own checkbox (a
+-- cities, flight masters, boats, zeppelins, the Deeprun Tram, zone crossings, spirit healers, and
+-- Skyborne ley lines, each with a tooltip saying what and where it is. Every kind has its own checkbox (a
 -- dropdown for capital cities and ley lines), icon size, and whether it also shows on the
 -- continent and world maps, not just zone maps. Travel points of the other faction are off unless
 -- asked for. Where the points are is in Data/PointsOfInterest.lua, except ley lines, saved as
@@ -12,7 +12,7 @@ local _, ns = ...
 
 local ipairs, pairs, format, rawget, unpack, abs = ipairs, pairs, string.format, rawget, unpack,
     math.abs
-local select, floor = select, math.floor
+local select, floor, rad = select, math.floor, math.rad
 local C_Map, C_EncounterJournal = C_Map, C_EncounterJournal
 
 local L = ns.L
@@ -39,6 +39,10 @@ local module = ns.modules.WorldMap:NewPart({
     shipSize = 80,
     shipsWorld = false,
     trams = true, -- the Deeprun Tram's stations, at the boats' size
+    -- Arrows where a zone can be walked out of into the next. Off until checked in game: the
+    -- points are worked out from the ground (Lib/Generated/ZoneCrossings.lua), not seen.
+    crossings = false,
+    crossingSize = 100,
     travelClicks = true, -- a click on a boat, zeppelin, or the tram shows its next stop's map
     zeppelins = true,
     zeppelinSize = 80,
@@ -87,6 +91,10 @@ end
 -- So Self Test lists a map ID the client no longer has.
 ns.GameData.New("poiPoints", internal.points, { kind = "map", label = "Points of Interest maps" })
 ns.GameData.New("poiCities", internal.cities, { kind = "map", label = "Points of Interest cities" })
+
+-- Zone Crossings' arrows by zone map, worked out from the ground by tools/datagen.
+internal.crossings = ns.TableData.zoneCrossings or {}
+ns.GameData.New("zoneCrossings", internal.crossings, { kind = "map", label = "Zone Crossings maps" })
 
 -- A checkbox for a kind with the slider for its size in the same row, and under it whether it
 -- shows on continents.
@@ -137,6 +145,11 @@ for _, rows in ipairs({
     { section = TRAVEL, {
         key = "trams", name = L.POI_TRAMS, description = L.POI_TRAMS_DESC, added = "1.6.1",
     } },
+    -- Zone maps only: on a continent every zone's arrows at once would be clutter.
+    { section = TRAVEL, {
+        key = "crossings", name = L.POI_CROSSINGS, description = L.POI_CROSSINGS_DESC,
+        slider = "crossingSize", added = "1.10.0",
+    }, ns.MapPins.SizeOption("crossingSize", nil, { requires = "crossings", added = "1.10.0" }) },
     -- As Dungeon Maps is for dungeons: the click can be turned off, for a map that stays put.
     { section = TRAVEL, {
         key = "travelClicks", name = L.POI_TRAVEL_CLICKS, description = L.POI_TRAVEL_CLICKS_DESC,
@@ -193,6 +206,11 @@ local KINDS = {
             "Vehicle-TempleofKotmogu-CyanBall" } },
     zeppelin = { show = "zeppelins", size = "zeppelinSize", pixels = 24,
         atlases = { "Vehicle-Air-Horde", "Vehicle-TempleofKotmogu-CyanBall" } },
+    -- The gold arrow the minimap turns toward a quest at its edge, in the same atlas file as the
+    -- ley line icon (UiTextureAtlasMember, build 71139), pointing up before it's turned; the blue
+    -- one beside it if it's missing. Not `poi-traveldirections-arrow`, which curves up and left.
+    crossing = { show = "crossings", size = "crossingSize", pixels = 22,
+        atlases = { "minimap-questarrow", "minimap-vignettearrow" } },
     -- A glowing spirit, so it isn't mistaken for the corpse marker; the tombstone if it's missing.
     spirit = { show = "spiritHealers", size = "spiritSize", pixels = 22,
         atlases = { "poi-soulspiritghost", "poi-graveyard-neutral", "Vehicle-TempleofKotmogu-GreenBall" } },
@@ -213,6 +231,7 @@ for _, kindInfo in pairs(KINDS) do
     kindInfo.world = kindInfo.show .. "World" -- the kind's On Continent Maps checkbox
 end
 KINDS.tram.world = "shipsWorld" -- it has none of its own
+KINDS.crossing.world = nil -- zone maps only
 internal.KINDS = KINDS
 
 -- A flight master not learned yet (or not known to be): the flight point icon in its faction's
@@ -601,6 +620,30 @@ local function addCity(cityMap, mapID, world, add, listed)
     end
 end
 
+-- Zone Crossings: an arrow at each place the zone can be walked out of, turned toward where the
+-- way leads, named for the zone it leads into; a click shows that zone's map.
+local function addCrossings(mapID, add)
+    local db = module.db
+    if not db.crossings then
+        return
+    end
+    local kindInfo = KINDS.crossing
+    for _, crossing in ipairs(internal.crossings[mapID] or {}) do
+        local to = crossing[3]
+        add(crossing[1] / 100, crossing[2] / 100, {
+            atlas = atlasOf(kindInfo),
+            size = kindInfo.pixels * db[kindInfo.size] / 100,
+            rotation = rad(crossing[4]),
+            title = zoneName(to),
+            lines = { L.POI_CROSSING },
+            click = function()
+                ns.WorldMap.Show(to)
+            end,
+            clickHint = L.POI_CROSSING_HINT,
+        })
+    end
+end
+
 -- A zone map: its own points, and the capitals in it with their dungeons.
 local function fillZone(mapID, add)
     internal.readTaxiNodes(mapID)
@@ -621,6 +664,7 @@ local function fillZone(mapID, add)
     end
     gameEntrances(mapID, listed, add)
     internal.addSpots(mapID, false, add)
+    addCrossings(mapID, add)
 end
 
 -- A continent or world map: every kind whose On Continent Maps is on, from every zone and city

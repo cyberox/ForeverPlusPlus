@@ -82,6 +82,10 @@ L.POI_ZEPPELINS = "Zeppelins"
 L.POI_ZEPPELINS_DESC = "Zeppelin towers, with where the zeppelin goes."
 L.POI_TRAMS = "Deeprun Tram" -- [game: DUNGEON_FLOOR_DEEPRUNTRAM1]
 L.POI_TRAMS_DESC = "The Deeprun Tram's stations in Stormwind and Ironforge, at the boats' size."
+L.POI_CROSSINGS = "Zone Crossings"
+L.POI_CROSSINGS_DESC = "Arrows where a road or open ground leads out of a zone into the next one, "
+    .. "pointing the way. Click one to see that zone's map. Worked out from the lie of the land, "
+    .. "so a way through a tunnel or up a lift isn't marked."
 L.POI_TRAVEL_CLICKS = "Click for Next Stop"
 L.POI_TRAVEL_CLICKS_DESC = "Click a boat, zeppelin, or the tram to see the map of its next stop."
 L.POI_SPIRIT = "Spirit Healers"
@@ -125,6 +129,8 @@ L.POI_ZEPPELIN_TO = "Zeppelin to %s" -- a place
 L.POI_TRAM_TO = "Deeprun Tram to %s" -- a city
 L.POI_VIA = "Stops at %s first" -- a place, on a boat's way
 L.POI_TRAVEL_HINT = "<Click to see its next stop>"
+L.POI_CROSSING = "Zone Crossing"
+L.POI_CROSSING_HINT = "<Click to see the zone's map>"
 L.POI_SPIRIT_HEALER = "Spirit Healer"
 L.POI_LEYLINE = "Ley Line"
 L.POI_CONVERGENCE = "Elemental Convergence"

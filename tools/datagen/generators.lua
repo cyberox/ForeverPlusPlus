@@ -17,4 +17,5 @@ return {
     require("newitems"),
     require("gametext"),
     require("gamekeys"),
+    require("zonecrossings"),
 }

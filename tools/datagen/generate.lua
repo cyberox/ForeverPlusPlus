@@ -2,6 +2,8 @@
 -- publishes them for a build of Forever (product wowf). Lua 5.1 and curl, from the repo root:
 --
 --   lua5.1 tools/datagen/generate.lua [build]   every generated file, for build (default: latest)
+--   lua5.1 tools/datagen/generate.lua [build] --terrain   the same, and the files worked out from
+--                                               the continents' map files (Zone Crossings)
 --   lua5.1 tools/datagen/generate.lua --latest  print the latest wowf build
 --   lua5.1 tools/datagen/generate.lua --paths   print the files it writes
 --   lua5.1 tools/datagen/generate.lua --self-test  run the CSV reader's own checks
@@ -11,6 +13,11 @@
 -- Tables are saved under tools/datagen/cache/<build>/ (not committed), so a rerun downloads
 -- nothing. The build the files came from is written to tools/datagen/BUILD. Output is sorted and
 -- formatted the same every time: the same build gives the same bytes.
+--
+-- A generator with `terrain = true` reads the continents' map files, not tables: some 1,700
+-- files fetched one at a time from wago.tools, half an hour the first time. So it runs only with
+-- --terrain, and otherwise its file is left as it is (its header names the build it came from).
+-- What it reads of each map tile is cached as text under cache/<build>/terrain/.
 local dir = (arg and arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
 package.path = dir .. "/?.lua;" .. package.path
 
@@ -133,6 +140,62 @@ local function getTable(name, build, locale)
     return text
 end
 
+-- The client's files by file ID, through wago.tools' CASC API, for a `terrain` generator: Get
+-- gives a file's bytes (cached), Tile a map tile as terrain.lua's text (only the text cached).
+-- wago.tools turns away quick requests (429), which curl waits out and retries.
+local function filesFor(build)
+    local Terrain = require("terrain")
+    local folder = CACHE .. "/" .. build .. "/terrain"
+    makeDir(folder)
+    local function fetch(id, path)
+        local url = ("https://wago.tools/api/casc/%d?version=%s"):format(id, build)
+        local command = ('curl -fsSL --retry 20 --retry-delay 3 --max-time 120 -A "%s" -o "%s" "%s"')
+            :format(AGENT, path, url)
+        local status = os.execute(command)
+        if not (status == 0 or status == true) then
+            fail("couldn't download file " .. id .. " from " .. url)
+        end
+    end
+    local files = {}
+    function files.Get(id)
+        local path = folder .. "/" .. id .. ".bin"
+        local bytes = readFile(path)
+        if not bytes then
+            fetch(id, path .. ".part")
+            os.rename(path .. ".part", path)
+            bytes = readFile(path) or fail("file " .. id .. " is empty")
+        end
+        return bytes
+    end
+    local fetched = 0
+    function files.Tile(map, y, x, id)
+        local path = ("%s/%d_%d_%d.txt"):format(folder, map, y, x)
+        local text = readFile(path)
+        if text then
+            return text
+        end
+        local part = path .. ".adt"
+        fetch(id, part)
+        text = Terrain.Extract(readFile(part) or fail("map tile " .. id .. " is empty"))
+        os.remove(part)
+        writeFile(path, text)
+        fetched = fetched + 1
+        if fetched % 100 == 0 then
+            io.stderr:write("datagen: ", fetched, " map tiles read\n")
+        end
+        return text
+    end
+    return files
+end
+
+local withTerrain = false
+for i = #arg, 1, -1 do
+    if arg[i] == "--terrain" then
+        withTerrain = true
+        table.remove(arg, i)
+    end
+end
+
 local command = arg[1]
 if command == "--latest" then
     local build = latestBuild()
@@ -163,6 +226,16 @@ elseif not isBuild(build) then
 end
 
 local tables = { languages = languages() }
+local running = {}
+for _, generator in ipairs(GENERATORS) do
+    if generator.terrain and not withTerrain then
+        print("datagen: kept " .. generator.path .. " (it reads the map files: run with --terrain)")
+    else
+        running[#running + 1] = generator
+    end
+end
+GENERATORS = running
+local files = withTerrain and filesFor(build) or nil
 for _, generator in ipairs(GENERATORS) do
     for _, name in ipairs(generator.tables) do
         tables[name] = tables[name] or getTable(name, build)
@@ -181,7 +254,7 @@ end
 -- Every file is made before any is written, so a failure leaves the tree as it was.
 local texts = {}
 for i, generator in ipairs(GENERATORS) do
-    local ok, text = pcall(generator.Build, tables, build, SCRIPT, ROOT, CLASSIC_BUILD)
+    local ok, text = pcall(generator.Build, tables, build, SCRIPT, ROOT, CLASSIC_BUILD, files)
     if not ok then
         fail(generator.path .. ": " .. tostring(text))
     end

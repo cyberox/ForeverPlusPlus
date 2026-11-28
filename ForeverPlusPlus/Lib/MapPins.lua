@@ -455,6 +455,15 @@ function MapPins.SetArt(pin, info)
         end
         pin.round = round
     end
+    -- After the art. A pin is reused for any icon, so one that turned is set back upright, and
+    -- one that never turned is left alone (an item icon's trimmed edges included).
+    if info.rotation or pin.rotated then
+        texture:SetRotation(info.rotation or 0)
+        if highlight then
+            highlight:SetRotation(info.rotation or 0)
+        end
+        pin.rotated = info.rotation ~= nil
+    end
     local color = info.color
     texture:SetVertexColor(color and color[1] or 1, color and color[2] or 1, color and color[3] or 1)
     texture:SetDesaturated(info.desaturated or false)
@@ -723,8 +732,9 @@ end
 ---`fn(info)` giving them when the tooltip shows; desaturated to gray the icon). In place of
 ---`atlas`, `texture` (a file ID or path, such as an item icon) with `trim` to cut off an item
 ---icon's edge. Any pin can also have `round` (drawn round), `color` ({ r, g, b } it's tinted),
----`alpha`, `ring` (the minimap's gold ring around it), `hollow` (only the ring, its art
----hidden), and what a click on it does (see Clicks above): `waypoint = true` (Ctrl+click puts
+---`alpha`, `rotation` (radians counterclockwise, for art that points a way), `ring` (the
+---minimap's gold ring around it), `hollow` (only the ring, its art hidden), and what a click on
+---it does (see Clicks above): `waypoint = true` (Ctrl+click puts
 ---Blizzard's map pin on its spot) or `ctrlClick` (`fn(pin)` in its place), `shiftClick`
 ---(`fn(pin, button)` with Shift held), and `click` (`fn(pin, button)` on a plain left click,
 ---which then doesn't reach the map). `clickHint` and `shiftHint` are the words for what its own
