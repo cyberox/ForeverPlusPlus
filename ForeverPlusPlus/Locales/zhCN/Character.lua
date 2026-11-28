@@ -178,6 +178,9 @@ L.MACROS_SMARTBUFF_REMINDER_DESC = "有人缺少增益时，显示一个按钮�
     .. "它即可施放该增益。战斗中会隐藏，可在编辑模式中移动。"
 L.MACROS_SMARTBUFF_BACKGROUND = "背景"
 L.MACROS_SMARTBUFF_BACKGROUND_DESC = "将按钮绘制在类似鼠标提示的框中，带有细边框和半透明的深色背景。"
+L.MACROS_SMARTBUFF_KEY = "显示按键"
+L.MACROS_SMARTBUFF_KEY_DESC = "在按钮的图标上显示放有智能增益宏的动作按钮的按键，就像动作按钮显示自己的按键"
+    .. "一样。简短按键文字也会将它缩短。"
 L.MACROS_SMARTBUFF_YOU = "你"
 L.MACROS_SMARTBUFF_TARGET = "你的目标"
 L.MACROS_SMARTBUFF_HAS = "%s已经有%s" -- the target, then the buff

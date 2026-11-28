@@ -7,6 +7,7 @@ local _, ns = ...
 local _G, ipairs, pairs, setmetatable = _G, ipairs, pairs, setmetatable
 local CreateFrame, GetActionInfo, InCombatLockdown = CreateFrame, GetActionInfo, InCombatLockdown
 local C_ActionBar, GetActionText, EventRegistry = C_ActionBar, GetActionText, EventRegistry
+local GetBindingKey = GetBindingKey
 
 local ActionButtons = {}
 ns.ActionButtons = ActionButtons
@@ -135,6 +136,35 @@ function ActionButtons.MacroName(button)
     end
     local name = get(action)
     return ns.IsText(name, true) and name or nil
+end
+
+---The key bound to the button as the game stores it ("SHIFT-C"), or nil for none. Found as the
+---button's own key text is: its `bindingAction`, else a click binding on it
+---(ActionBarActionButtonMixin:UpdateHotkeys, Blizzard_ActionBar/Shared/ActionButton.lua on the
+---forever branch, read 2026-11-28).
+---@param button table
+---@return string?
+function ActionButtons.Key(button)
+    local command = button.bindingAction
+    local key = ns.IsText(command, true) and GetBindingKey(command) or nil
+    if not key then
+        local name = button.GetName and button:GetName()
+        key = name and GetBindingKey("CLICK " .. name .. ":LeftButton") or nil
+    end
+    return key
+end
+
+---The key of the first action button with a key that holds the macro named `name`, or nil.
+---@param name string
+---@return string?
+function ActionButtons.MacroKey(name)
+    local found
+    ActionButtons.Each(function(button)
+        if not found and ActionButtons.MacroName(button) == name then
+            found = ActionButtons.Key(button)
+        end
+    end)
+    return found
 end
 
 ---A set of marks: one frame of ours over each action button that needs one, made the first time

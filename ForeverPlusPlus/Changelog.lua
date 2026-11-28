@@ -193,7 +193,8 @@ ns.changelog = {
                     .. "At sets how many) and you have its reagent. Reminder Button shows a button "
                     .. "with the next buff and who gets it, out of combat, in a box like a "
                     .. "tooltip's that its Background checkbox turns off; click it to cast, and "
-                    .. "move it in Edit Mode. For Druids, Tank Buffs sets who gets Thorns when the "
+                    .. "move it in Edit Mode. Its icon shows the macro's key, which Show Key turns "
+                    .. "off. For Druids, Tank Buffs sets who gets Thorns when the "
                     .. "macro buffs you or your group: those marked Tank or a raid's Main Tank, or "
                     .. "you when nobody is, with Tanks and You, Only You, and Everyone to choose "
                     .. "instead. A friendly target you choose still always gets it." },

@@ -306,7 +306,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `ActionButtons.lua`
 
-- `ns.ActionButtons`: Blizzard's action buttons, what each slot holds, and our own marks over them. `EachBar` walks the usual bars' buttons whether in use or not, and `Each` walks the bars in use: the controller interface's own while it's on, the usual ones otherwise (`all` for both). `Watch(module, fn)` tells a module when a button's slot changes without an action bar event, as the controller bars' pages do.
+- `ns.ActionButtons`: Blizzard's action buttons, what each slot holds, and our own marks over them. `EachBar` walks the usual bars' buttons whether in use or not, and `Each` walks the bars in use: the controller interface's own while it's on, the usual ones otherwise (`all` for both). `Watch(module, fn)` tells a module when a button's slot changes without an action bar event, as the controller bars' pages do. `Key(button)` is the key bound to a button, found as the button's own key text is, and `MacroKey(name)` the key of the action button that holds a macro (Smart Buff's Reminder Button shows it).
 
 ### `Spellbook.lua`
 

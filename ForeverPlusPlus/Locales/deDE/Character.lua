@@ -218,6 +218,10 @@ L.MACROS_SMARTBUFF_REMINDER_DESC = "Zeigt einen Knopf mit dem Buff, den das Makr
 L.MACROS_SMARTBUFF_BACKGROUND = "Hintergrund"
 L.MACROS_SMARTBUFF_BACKGROUND_DESC = "Zeichnet den Knopf in einem Kasten wie dem eines Tooltips, mit "
     .. "dünnem Rahmen und einem dunklen, halb durchsichtigen Hintergrund."
+L.MACROS_SMARTBUFF_KEY = "Taste anzeigen"
+L.MACROS_SMARTBUFF_KEY_DESC = "Zeigt die Taste des Aktionsbuttons, auf dem das Makro Schlauer Buff liegt, "
+    .. "auf dem Symbol des Knopfes, so wie Aktionsbuttons ihre eigene zeigen. Kurze Tastenbelegung "
+    .. "kürzt auch sie."
 L.MACROS_SMARTBUFF_YOU = "Ihr"
 L.MACROS_SMARTBUFF_TARGET = "Euer Ziel"
 L.MACROS_SMARTBUFF_HAS = "%s hat schon: %s" -- the target, then the buff

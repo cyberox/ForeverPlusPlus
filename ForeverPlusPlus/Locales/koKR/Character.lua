@@ -191,6 +191,9 @@ L.MACROS_SMARTBUFF_REMINDER_DESC = "누군가에게 강화 효과가 없을 때,
 L.MACROS_SMARTBUFF_BACKGROUND = "배경"
 L.MACROS_SMARTBUFF_BACKGROUND_DESC = "버튼을 툴팁 같은 상자 안에 그립니다. 얇은 테두리와 반투명한 "
     .. "어두운 배경이 있습니다."
+L.MACROS_SMARTBUFF_KEY = "단축키 표시"
+L.MACROS_SMARTBUFF_KEY_DESC = "스마트 강화 효과 매크로가 놓인 행동 단축 버튼의 단축키를, 행동 단축 버튼이 "
+    .. "자기 단축키를 보여 주듯 버튼의 아이콘 위에 표시합니다. 짧은 단축키 표시를 켜면 이것도 짧아집니다."
 L.MACROS_SMARTBUFF_YOU = "나"
 L.MACROS_SMARTBUFF_TARGET = "대상"
 L.MACROS_SMARTBUFF_HAS = "%s: 이미 %s 효과가 있습니다" -- the target, then the buff

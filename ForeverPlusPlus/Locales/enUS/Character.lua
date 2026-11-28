@@ -214,6 +214,9 @@ L.MACROS_SMARTBUFF_REMINDER_DESC = "Shows a button with the buff the macro would
 L.MACROS_SMARTBUFF_BACKGROUND = "Background"
 L.MACROS_SMARTBUFF_BACKGROUND_DESC = "Draw the button in a box like a tooltip's, with a thin border "
     .. "and a dark background you can partly see through."
+L.MACROS_SMARTBUFF_KEY = "Show Key"
+L.MACROS_SMARTBUFF_KEY_DESC = "Show the key of the action button that holds the Smart Buff macro on "
+    .. "the button's icon, as action buttons show theirs. Short Keybinds shortens it too."
 L.MACROS_SMARTBUFF_YOU = "You"
 L.MACROS_SMARTBUFF_TARGET = "Your target"
 L.MACROS_SMARTBUFF_HAS = "%s already has %s" -- the target, then the buff

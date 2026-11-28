@@ -37,6 +37,7 @@ local UnitClass, UnitLevel, UnitExists, UnitCanAssist = UnitClass, UnitLevel, Un
 local UnitIsDeadOrGhost, UnitIsUnit, InCombatLockdown = UnitIsDeadOrGhost, UnitIsUnit, InCombatLockdown
 local UnitName, CreateFrame, UnitIsPlayer = UnitName, CreateFrame, UnitIsPlayer
 local GetTime, C_Spell = GetTime, C_Spell
+local GetBindingKey, GetBindingText = GetBindingKey, GetBindingText
 local UnitPowerType, Enum = UnitPowerType, Enum
 local IsInGroup, IsInRaid, GetNumGroupMembers = IsInGroup, IsInRaid, GetNumGroupMembers
 local UnitIsConnected, UnitIsVisible = UnitIsConnected, UnitIsVisible
@@ -62,6 +63,7 @@ local module = macros:NewPart({
     smartBuffWideMin = 3, -- how many
     smartBuffReminder = false, -- a button showing what the macro casts next
     smartBuffBackground = true, -- the button in a tooltip's box
+    smartBuffKey = true, -- the macro's key on the button's icon
     smartBuffX = 0, -- the Reminder Button's offset from the center of the screen
     smartBuffY = -180,
     smartBuffScale = 100, -- percent
@@ -124,6 +126,11 @@ module:AddOptions({
     {
         key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
         description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
+        added = "1.10.0",
+    },
+    {
+        key = "smartBuffKey", name = L.MACROS_SMARTBUFF_KEY,
+        description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
     },
 })
@@ -703,6 +710,21 @@ local function unitText(unit)
     return color and ns.Colors.Text(color, name) or name
 end
 
+-- The key that casts it, for the icon's corner: that of the action button holding the Smart Buff
+-- macro, else one bound to a click on the macro's own button. As on action buttons: the game's
+-- abbreviated text, or in short while Short Keybinds is on. Empty with none, or Show Key off.
+local function keyText()
+    if not module.db.smartBuffKey then
+        return ""
+    end
+    local key = ns.ActionButtons.MacroKey(NAME) or GetBindingKey("CLICK " .. BUTTON_NAME .. ":LeftButton")
+    if not key then
+        return ""
+    end
+    local short = ns.Providers.Get("shortKeybinds") and ns.Keys.Short(key)
+    return short or GetBindingText(key, nil, true)
+end
+
 -- What the button shows: the spell's icon, whom it's for over the spell's name, and with
 -- Background on, the tooltip's box around them. It also sizes the secure button to the text, so
 -- it runs only out of combat, from syncReminder.
@@ -713,6 +735,7 @@ local function drawReminder()
     face.icon:SetTexture(readable(icon) and icon or SAMPLE_ICON)
     face.who:SetText(choice and unitText(choice.unit) or L.MACROS_SMARTBUFF_YOU)
     face.spell:SetText(choice and nameOf(choice.id) or L.MACROS_SMARTBUFF)
+    face.key:SetText(keyText())
     reminder.box:SetShown(module.db.smartBuffBackground and true or false)
     local width = max(face.who:GetStringWidth(), face.spell:GetStringWidth())
     reminder:SetWidth(PAD + ICON_SIZE + GAP + width + PAD + 2)
@@ -767,6 +790,13 @@ local function buildReminder()
     face.highlight:SetBlendMode("ADD")
     face.highlight:SetAllPoints(face.icon)
     face.highlight:Hide()
+    -- The key, as an action button shows its own: small and gray in the icon's top right corner,
+    -- cut off at the icon's width.
+    face.key = face:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    face.key:SetPoint("TOPRIGHT", face.icon, "TOPRIGHT", -1, -2)
+    face.key:SetSize(ICON_SIZE - 2, 10)
+    face.key:SetJustifyH("RIGHT")
+    face.key:SetWordWrap(false)
     -- Whom it's for in the game's gold (or their class color), and the spell under it in gray.
     face.who = face:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     face.who:SetPoint("TOPLEFT", face.icon, "TOPRIGHT", GAP, -1)
@@ -925,6 +955,13 @@ end
 
 local queue = Frames.Coalesce(refresh, DELAY, module)
 
+-- Slots change in bursts (a stance, a drag), and only the button's key text cares.
+local keyChanged = Frames.Coalesce(function()
+    if reminder and module.db.smartBuffKey then
+        syncReminder()
+    end
+end, 0.2, module)
+
 -- Deleted or edited by hand: made again. Our own EditMacro fires this too, and needs nothing.
 local function onMacros()
     if not (lastBody and internal.Holds(NAME, lastBody)) then
@@ -1007,6 +1044,9 @@ function module:OnEnable()
     self:On("SPELL_DATA_LOAD_RESULT", onLoaded)
     self:On("PLAYER_REGEN_ENABLED", queue)
     self:On("UPDATE_MACROS", onMacros)
+    -- The key on the Reminder Button: rebound, or the macro moved to another action button.
+    self:On("UPDATE_BINDINGS", keyChanged)
+    self:On("ACTIONBAR_SLOT_CHANGED", keyChanged)
     if ns.HasEvent("TRAIT_CONFIG_UPDATED") then
         self:On("TRAIT_CONFIG_UPDATED", queue)
     end
@@ -1029,7 +1069,7 @@ function module:OnOptionChanged(key)
     if key == "smartBuffReminder" then
         wantReminder()
         queue()
-    elseif key == "smartBuffBackground" then
+    elseif key == "smartBuffBackground" or key == "smartBuffKey" then
         if reminder then
             syncReminder()
         end

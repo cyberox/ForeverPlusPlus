@@ -214,6 +214,10 @@ L.MACROS_SMARTBUFF_REMINDER_DESC = "Показывает кнопку с уси�
 L.MACROS_SMARTBUFF_BACKGROUND = "Фон"
 L.MACROS_SMARTBUFF_BACKGROUND_DESC = "Рисовать кнопку в рамке, как у подсказки: с тонкой каймой и "
     .. "темным полупрозрачным фоном."
+L.MACROS_SMARTBUFF_KEY = "Показывать клавишу"
+L.MACROS_SMARTBUFF_KEY_DESC = "Показывать на значке кнопки клавишу той кнопки действия, на которой "
+    .. "лежит макрос «Умное усиление», как кнопки действий показывают свою. «Короткие назначения "
+    .. "клавиш» сокращают и ее."
 L.MACROS_SMARTBUFF_YOU = "Вы"
 L.MACROS_SMARTBUFF_TARGET = "Ваша цель"
 L.MACROS_SMARTBUFF_HAS = "У цели %s уже есть %s" -- the target, then the buff
