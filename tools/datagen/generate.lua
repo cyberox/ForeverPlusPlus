@@ -14,10 +14,12 @@
 -- nothing. The build the files came from is written to tools/datagen/BUILD. Output is sorted and
 -- formatted the same every time: the same build gives the same bytes.
 --
--- A generator with `terrain = true` reads the continents' map files, not tables: some 1,700
--- files fetched one at a time from wago.tools, half an hour the first time. So it runs only with
--- --terrain, and otherwise its file is left as it is (its header names the build it came from).
--- What it reads of each map tile is cached as text under cache/<build>/terrain/.
+-- A generator with `terrain = true` reads the continents' map files, not tables: some 2,800
+-- files (each tile's root ADT, and the tex0 of each tile near a border) fetched one at a time
+-- from wago.tools, a couple of hours the first time, and wowdev's listfile for the textures'
+-- names. So it runs only with --terrain, and otherwise its file is left as it is (its header
+-- names the build it came from). What it reads of each map tile is cached as text under
+-- cache/<build>/terrain/.
 local dir = (arg and arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
 package.path = dir .. "/?.lua;" .. package.path
 
@@ -149,7 +151,8 @@ local function filesFor(build)
     makeDir(folder)
     local function fetch(id, path)
         local url = ("https://wago.tools/api/casc/%d?version=%s"):format(id, build)
-        local command = ('curl -fsSL --retry 20 --retry-delay 3 --max-time 120 -A "%s" -o "%s" "%s"')
+        -- --retry-all-errors: a long run meets the odd dropped connection too, not just 429s.
+        local command = ('curl -fsSL --retry 20 --retry-delay 3 --retry-all-errors --max-time 120 -A "%s" -o "%s" "%s"')
             :format(AGENT, path, url)
         local status = os.execute(command)
         if not (status == 0 or status == true) then
@@ -183,6 +186,56 @@ local function filesFor(build)
         if fetched % 100 == 0 then
             io.stderr:write("datagen: ", fetched, " map tiles read\n")
         end
+        return text
+    end
+    -- A tile's road shares (Terrain.Roads), from its tex0 file. `version` names the rule that
+    -- picked the road textures, so a change to it reads the tiles again.
+    function files.Roads(map, y, x, id, isRoad, big, version)
+        local path = ("%s/%d_%d_%d.roads%s.txt"):format(folder, map, y, x, version)
+        local text = readFile(path)
+        if text then
+            return text
+        end
+        local part = path .. ".adt"
+        fetch(id, part)
+        text = Terrain.Roads(readFile(part) or fail("tex0 " .. id .. " is empty"), isRoad, big)
+        os.remove(part)
+        writeFile(path, text)
+        fetched = fetched + 1
+        if fetched % 100 == 0 then
+            io.stderr:write("datagen: ", fetched, " map tiles read\n")
+        end
+        return text
+    end
+    -- The ground textures' file names, "fileID;path" a line: the client's files carry no names,
+    -- so they come from wowdev's verified listfile (names checked against the client's own
+    -- hashes). Only the tileset lines are kept, under cache/.
+    function files.Textures()
+        local path = CACHE .. "/tilesets.csv"
+        local text = readFile(path)
+        if text then
+            return text
+        end
+        local part = CACHE .. "/verified-listfile.csv.part"
+        local url = "https://github.com/wowdev/wow-listfile/releases/latest/download/verified-listfile.csv"
+        local status = os.execute(('curl -fsSL --retry 2 --max-time 900 -A "%s" -o "%s" "%s"')
+            :format(AGENT, part, url))
+        if not (status == 0 or status == true) then
+            os.remove(part)
+            fail("couldn't download " .. url)
+        end
+        local lines = {}
+        for line in io.lines(part) do
+            if line:find("^%d+;tileset/") then
+                lines[#lines + 1] = line
+            end
+        end
+        os.remove(part)
+        if #lines == 0 then
+            fail(url .. " had no ground textures")
+        end
+        text = table.concat(lines, "\n") .. "\n"
+        writeFile(path, text)
         return text
     end
     return files

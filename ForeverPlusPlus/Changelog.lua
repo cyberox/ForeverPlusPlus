@@ -144,9 +144,11 @@ ns.changelog = {
                     .. "bags when you mount up, and your own gear back on when you get off, once "
                     .. "combat ends. Your own gear is remembered through a reload or logout." },
                 { L.WORLDMAP_TITLE, "Points of Interest can show Zone Crossings: arrows where a road "
-                    .. "or open ground leads into the next zone, pointing the way, and a click "
-                    .. "shows that zone's map. Tunnels, bridges, and lifts aren't marked. Off by "
-                    .. "default; turn it on under Cities and Travel or in the map's filter menu." },
+                    .. "or open ground leads into the next zone, and through the passes the game "
+                    .. "names in both zones (Dun Algaz, Thandol Span, the Great Lift), pointing "
+                    .. "the way; a click shows that zone's map. Off by default; turn it on under "
+                    .. "Cities and Travel or in the map's filter menu, with a choice of arrow "
+                    .. "style and opacity." },
                 { L.WORLDMAP_TITLE, "With the OpenMap addon, Forever++'s icons show across its whole "
                     .. "map: quests, gathering nodes, townsfolk, and points of interest from the zones "
                     .. "beside the one in the middle of the view too, where only that zone's showed. "

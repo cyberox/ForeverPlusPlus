@@ -43,6 +43,8 @@ local module = ns.modules.WorldMap:NewPart({
     -- points are worked out from the ground (Lib/Generated/ZoneCrossings.lua), not seen.
     crossings = false,
     crossingSize = 100,
+    crossingIcon = "gold", -- the arrow's art: "gold", "green", or "large" (KINDS.crossing)
+    crossingAlpha = 100,
     travelClicks = true, -- a click on a boat, zeppelin, or the tram shows its next stop's map
     zeppelins = true,
     zeppelinSize = 80,
@@ -145,11 +147,20 @@ for _, rows in ipairs({
     { section = TRAVEL, {
         key = "trams", name = L.POI_TRAMS, description = L.POI_TRAMS_DESC, added = "1.6.1",
     } },
-    -- Zone maps only: on a continent every zone's arrows at once would be clutter.
+    -- Zone maps only: on a continent every zone's arrows at once would be clutter, two at each
+    -- crossing (one on each side of the border), so there's no On Continent Maps.
     { section = TRAVEL, {
         key = "crossings", name = L.POI_CROSSINGS, description = L.POI_CROSSINGS_DESC,
         slider = "crossingSize", added = "1.10.0",
-    }, ns.MapPins.SizeOption("crossingSize", nil, { requires = "crossings", added = "1.10.0" }) },
+    }, ns.MapPins.SizeOption("crossingSize", nil, { requires = "crossings", added = "1.10.0" }), {
+        key = "crossingIcon", name = L.POI_CROSSING_ICON, description = L.POI_CROSSING_ICON_DESC,
+        requires = "crossings", added = "1.10.0",
+        choices = {
+            { "gold", L.POI_CROSSING_ICON_GOLD },
+            { "green", L.POI_CROSSING_ICON_GREEN },
+            { "large", L.POI_CROSSING_ICON_LARGE },
+        },
+    }, ns.MapPins.OpacityOption("crossingAlpha", nil, { requires = "crossings", added = "1.10.0" }) },
     -- As Dungeon Maps is for dungeons: the click can be turned off, for a map that stays put.
     { section = TRAVEL, {
         key = "travelClicks", name = L.POI_TRAVEL_CLICKS, description = L.POI_TRAVEL_CLICKS_DESC,
@@ -209,8 +220,16 @@ local KINDS = {
     -- The gold arrow the minimap turns toward a quest at its edge, in the same atlas file as the
     -- ley line icon (UiTextureAtlasMember, build 71139), pointing up before it's turned; the blue
     -- one beside it if it's missing. Not `poi-traveldirections-arrow`, which curves up and left.
+    -- Arrow Style can pick instead the green arrow of a garrison follower's upgrade (33 by 39) or
+    -- the new player tutorial's big arrow (64 by 64, with room around it for its glow); both
+    -- point straight up, so they turn as the gold one does (UiTextureAtlasMember, build 71139).
+    -- How they look on Forever is Unverified.
     crossing = { show = "crossings", size = "crossingSize", pixels = 22,
-        atlases = { "minimap-questarrow", "minimap-vignettearrow" } },
+        atlases = { "minimap-questarrow", "minimap-vignettearrow" },
+        styles = {
+            green = { pixels = 20, atlases = { "Garr_LevelUpgradeArrow", "minimap-questarrow" } },
+            large = { pixels = 30, atlases = { "npe_arrowup", "minimap-questarrow" } },
+        } },
     -- A glowing spirit, so it isn't mistaken for the corpse marker; the tombstone if it's missing.
     spirit = { show = "spiritHealers", size = "spiritSize", pixels = 22,
         atlases = { "poi-soulspiritghost", "poi-graveyard-neutral", "Vehicle-TempleofKotmogu-GreenBall" } },
@@ -628,11 +647,15 @@ local function addCrossings(mapID, add)
         return
     end
     local kindInfo = KINDS.crossing
+    local look = kindInfo.styles[db.crossingIcon] or kindInfo
+    local atlas, size = atlasOf(look), look.pixels * db[kindInfo.size] / 100
+    local alpha = db.crossingAlpha / 100
     for _, crossing in ipairs(internal.crossings[mapID] or {}) do
         local to = crossing[3]
         add(crossing[1] / 100, crossing[2] / 100, {
-            atlas = atlasOf(kindInfo),
-            size = kindInfo.pixels * db[kindInfo.size] / 100,
+            atlas = atlas,
+            size = size,
+            alpha = alpha,
             rotation = rad(crossing[4]),
             title = zoneName(to),
             lines = { L.POI_CROSSING },

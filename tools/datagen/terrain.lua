@@ -65,21 +65,27 @@ local function chunks(s, from, to, fn)
 end
 M.chunks = chunks
 
--- A WDT's tiles: { y, x, fileID } for each the continent has, from its MAID chunk (the first of
--- the eight file IDs each tile has is its root ADT). y and x are the tile's row and column.
+-- A WDT's tiles: { y, x, fileID, tex0ID } for each the continent has, from its MAID chunk (of
+-- the eight file IDs each tile has, the first is its root ADT and the fourth its tex0, the
+-- ground's textures). y and x are the tile's row and column. Also whether the alpha maps are
+-- 8-bit (MPHD flag 0x4 or 0x80).
 function M.Tiles(wdt)
-    local tiles
+    local tiles, big
     chunks(wdt, 1, #wdt, function(magic, at)
-        if magic == "MAID" then
+        if magic == "MPHD" then
+            local flags = u32(wdt, at)
+            big = floor(flags / 4) % 2 == 1 or floor(flags / 128) % 2 == 1
+        elseif magic == "MAID" then
             tiles = {}
             for i = 0, 4095 do
                 local file = u32(wdt, at + i * 32)
                 if file ~= 0 then
-                    tiles[#tiles + 1] = { floor(i / 64), i % 64, file }
+                    tiles[#tiles + 1] = { floor(i / 64), i % 64, file, u32(wdt, at + i * 32 + 12) }
                 end
             end
         end
     end)
+    tiles.big = big or false
     if not tiles then
         error("WDT has no MAID chunk")
     end
@@ -218,6 +224,132 @@ function M.Extract(adt)
         end
     end)
     return table.concat(lines, "\n") .. "\n"
+end
+
+-- A layer's 64 by 64 alpha map from a tex0 ADT's MCAL, as 4096 values 0 to 255: compressed
+-- (MCLY flag 0x200: runs of a byte repeated or bytes copied), 8-bit (the WDT's MPHD flag 0x4 or
+-- 0x80, every wowf continent's), or 4-bit, two to a byte.
+local function readAlpha(s, at, compressed, big)
+    local out = {}
+    if compressed then
+        local n = 0
+        while n < 4096 do
+            local b = u8(s, at)
+            at = at + 1
+            local count = b % 128
+            if b >= 128 then
+                local v = u8(s, at)
+                at = at + 1
+                for _ = 1, count do
+                    n = n + 1
+                    out[n] = v
+                end
+            else
+                for k = 0, count - 1 do
+                    out[n + 1 + k] = u8(s, at + k)
+                end
+                n, at = n + count, at + count
+            end
+            if count == 0 then
+                break
+            end
+        end
+    elseif big then
+        for i = 1, 4096 do
+            out[i] = u8(s, at + i - 1)
+        end
+    else
+        for i = 0, 2047 do
+            local b = u8(s, at + i)
+            out[i * 2 + 1], out[i * 2 + 2] = (b % 16) * 17, floor(b / 16) * 17
+        end
+    end
+    return out
+end
+
+-- How much of each cell is road, from a tile's tex0 ADT: its MDID chunk lists the ground
+-- textures by file ID, each MCNK's MCLY its layers (texture, flags, alpha map offset) and MCAL
+-- their alpha maps; a layer is painted over the ones below it. `isRoad(fileID)` says which
+-- textures are road. As text: a line per chunk with any road, "index" (iy * 16 + ix) then 16
+-- cells' road share in tenths. `big` is the WDT's 8-bit alpha flag.
+function M.Roads(tex0, isRoad, big)
+    local textures, lines, index = {}, {}, 0
+    chunks(tex0, 1, #tex0, function(magic, at, size)
+        if magic == "MDID" then
+            for i = 0, size / 4 - 1 do
+                textures[i] = u32(tex0, at + i * 4)
+            end
+        elseif magic == "MCNK" then
+            local layers, alphaAt = {}, nil
+            chunks(tex0, at, at + size - 1, function(sub, subAt, subSize)
+                if sub == "MCLY" then
+                    for l = 0, subSize / 16 - 1 do
+                        local b = subAt + l * 16
+                        layers[#layers + 1] = { road = isRoad(textures[u32(tex0, b)]) == true,
+                            flags = u32(tex0, b + 4), offset = u32(tex0, b + 8) }
+                    end
+                elseif sub == "MCAL" then
+                    alphaAt = subAt
+                end
+            end)
+            local any = false
+            for _, layer in ipairs(layers) do
+                any = any or layer.road
+            end
+            if any then
+                local alphas = {}
+                for l = 2, #layers do
+                    local layer = layers[l]
+                    if alphaAt and floor(layer.flags / 256) % 2 == 1 then
+                        alphas[l] = readAlpha(tex0, alphaAt + layer.offset,
+                            floor(layer.flags / 512) % 2 == 1, big)
+                    end
+                end
+                local shares = {}
+                for cy = 0, 3 do
+                    for cx = 0, 3 do
+                        -- Every other pixel of the cell's 16 by 16 is plenty.
+                        local road, n = 0, 0
+                        for py = cy * 16, cy * 16 + 15, 2 do
+                            for px = cx * 16, cx * 16 + 15, 2 do
+                                local p = py * 64 + px + 1
+                                local left, share = 1, 0
+                                for l = #layers, 1, -1 do
+                                    local a = l == 1 and 1 or (alphas[l] and alphas[l][p] or 0) / 255
+                                    if layers[l].road then
+                                        share = share + left * a
+                                    end
+                                    left = left * (1 - a)
+                                end
+                                road, n = road + share, n + 1
+                            end
+                        end
+                        shares[#shares + 1] = floor(road / n * 10 + 0.5)
+                    end
+                end
+                lines[#lines + 1] = index .. " " .. table.concat(shares, " ")
+            end
+            index = index + 1
+        end
+    end)
+    return table.concat(lines, "\n") .. "\n"
+end
+
+-- Roads' text back: road[chunk index][cell 1 to 16] as a share 0 to 1, for chunks with any.
+function M.ReadRoads(text)
+    local roads = {}
+    for line in text:gmatch("[^\n]+") do
+        local n = {}
+        for v in line:gmatch("%S+") do
+            n[#n + 1] = tonumber(v)
+        end
+        local cells = {}
+        for i = 1, 16 do
+            cells[i] = n[i + 1] / 10
+        end
+        roads[n[1]] = cells
+    end
+    return roads
 end
 
 -- A tile's text back: a list of chunks { ix, iy, area, x, y, cells = { { h, east, south, hole,
