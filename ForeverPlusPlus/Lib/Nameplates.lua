@@ -235,8 +235,10 @@ function Nameplates.Parts(frame)
             or frame.ClassificationFrame and frame.ClassificationFrame.classificationIndicator,
         name = frame.name or frame.Name,
         container = frame.HealthBarsContainer or frame.healthBar,
-        level = frame.LevelFrame, -- Forever-only: the level badge at the bar's end
-        levelDiff = frame.PlayerLevelDiffFrame,
+        -- Forever-only: the level inside the bar's right end with the Classic health bar. Blizzard
+        -- clears its points on every layout and anchors it only then, so don't anchor to it.
+        level = frame.LevelFrame,
+        levelDiff = frame.PlayerLevelDiffFrame, -- the boxed level, 5 past the bar's right end
         castBar = frame.CastBarsContainer,
         -- The raid icon, at the bar's left end (Blizzard_NamePlateUnitFrame.lua, `forever` branch).
         raidTarget = frame.RaidTargetFrame,

@@ -172,10 +172,11 @@ ns.changelog = {
                     .. "Level Size sizes the level circle on the target frame, for every target or, "
                     .. "with Target Level Size on Players Only, just for players; the target frame "
                     .. "is left as it is until you set them." },
-                { L.QUESTNAMEPLATES_TITLE, "Three new options for how the icon and count look. "
+                { L.QUESTNAMEPLATES_TITLE, "Four new options for how the icon and count look. "
                     .. "Quest Icon can show the quest exclamation mark on every quest creature in "
                     .. "place of an icon for the kind of objective, Text Color makes the count white "
-                    .. "instead of gold, and Outline draws a thin or thick outline around it. Each "
+                    .. "instead of gold, Outline draws a thin or thick outline around it, and "
+                    .. "Distance from Bar sets how far the icon sits from the health bar. Each "
                     .. "keeps today's look by default." },
                 { L.FISHINGKEY_TITLE, "A new module, off by default, for fishing with one key, set "
                     .. "in Key Bindings under Forever++. Its first press puts on a fishing pole from "
@@ -224,6 +225,8 @@ ns.changelog = {
                 { L.CHATLEVELS_TITLE, "A player's level is never a namesake's any more. Two "
                     .. "characters with the same first name and different surnames were kept as "
                     .. "one, so a guildmate could show another character's level (#56)." },
+                { L.QUESTNAMEPLATES_TITLE, "Right of Bar shows the icon again, past the level "
+                    .. "beside the health bar." },
             } },
         },
     },

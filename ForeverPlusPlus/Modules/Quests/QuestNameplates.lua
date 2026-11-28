@@ -5,8 +5,8 @@
 -- lists members' progress, which the Party Progress option can add up or take the lowest of.
 local _, ns = ...
 
-local ipairs, pairs, setmetatable, tonumber, unpack, floor, max = ipairs, pairs, setmetatable, tonumber,
-    unpack, math.floor, math.max
+local ipairs, pairs, setmetatable, tonumber, unpack, floor, max, min = ipairs, pairs, setmetatable,
+    tonumber, unpack, math.floor, math.max, math.min
 local _G, tostring, type = _G, tostring, type
 local CreateFrame, C_TooltipInfo, C_QuestLog, UnitName = CreateFrame, C_TooltipInfo, C_QuestLog,
     UnitName
@@ -27,6 +27,7 @@ local module = ns.NewModule("QuestNameplates", L.QUESTNAMEPLATES_DESC, {
     icon = "type", -- "type" (an icon for the kind of objective) or "exclamation" (the quest mark)
     side = "left", -- which side of the bar: "left" or "right"
     size = 90, -- a percent, of ICON_SIZE; 90 since the icon grew with the nameplate size
+    spacing = 8, -- px between the column and the bar (or the level badge beside it)
     color = "gold", -- the count's color: "gold" or "white"; a finished objective's is green either way
     outline = "none", -- the count's outline: "none", "thin", or "thick"
     testIcons = false, -- debug: made-up progress on every creature's plate
@@ -135,6 +136,11 @@ module.options = {
         min = 50, max = 200, step = 10, format = "%d%%", changed = "1.2.0", -- 90% by default, not 100%
     },
     {
+        key = "spacing", name = L.QUESTNAMEPLATES_SPACING, description = L.QUESTNAMEPLATES_SPACING_DESC,
+        section = L.QUESTNAMEPLATES_SECTION_ICON,
+        min = 0, max = 10, step = 1, format = L.ICONMARK_PIXELS, added = "1.10.0",
+    },
+    {
         key = "color", name = L.QUESTNAMEPLATES_COLOR, description = L.QUESTNAMEPLATES_COLOR_DESC,
         section = L.QUESTNAMEPLATES_SECTION_TEXT, added = "1.10.0",
         choices = { { "gold", L.QUESTNAMEPLATES_COLOR_GOLD }, { "white", L.QUESTNAMEPLATES_COLOR_WHITE } },
@@ -156,8 +162,10 @@ local ICON_SIZE = 18 -- at 100%, on a plate at the game's default nameplate size
 local NAME_SIZE = 11.2
 local TEXT_SIZE = 12
 local GAP = 2 -- between the icon and the count
-local PAD = 8 -- between the column and the health bar
-local ELITE_PAD = 2 -- between the column and an elite's dragon
+-- The Spacing option is the gap between the column and the health bar. The column is as wide as
+-- the wider of the icon and its count, so a count wider than the icon puts the icon a little
+-- further out than that.
+local ELITE_PAD = 2 -- between the column and an elite's dragon, at most
 local LIFT = 2 -- the column sits a little above the bar's middle, which looks centered
 
 local indicators = setmetatable({}, { __mode = "k" }) -- Blizzard unit frame -> our indicator
@@ -447,11 +455,24 @@ local function create(frame)
     return box
 end
 
+-- A plate part while it shows, or nil.
+local function shownPart(part)
+    local shown = part and part:IsVisible()
+    return readable(shown) and shown and part or nil
+end
+
 -- The elite dragon at the bar's left end while it shows, or nil.
 local function eliteMark(frame)
-    local mark = Nameplates.Parts(frame).elite
-    local shown = mark and mark:IsVisible()
-    return readable(shown) and shown and mark or nil
+    return shownPart(Nameplates.Parts(frame).elite)
+end
+
+-- The boxed level beside the bar's right end while it shows, or nil. That's Forever's
+-- PlayerLevelDiffFrame, which Blizzard anchors 5 to the right of the health bar and shrinks the bar
+-- to make room for. Not LevelFrame: Blizzard clears its points on every layout and anchors it again
+-- only with the Classic health bar, inside the bar's end (Blizzard_NamePlateUnitFrame.lua,
+-- UpdateAnchors, the `forever` UI source), so anything anchored to it has nowhere to go.
+local function levelBadge(frame)
+    return shownPart(Nameplates.Parts(frame).levelDiff)
 end
 
 -- The size the game draws a plate's name at, against its default: Blizzard shrinks a long name's
@@ -480,15 +501,15 @@ local function place(box, frame, current, needed, kind, percent)
     -- The module's Size, on top of the game's nameplate size.
     local scale = db.size / 100 * plateScale(parts)
     local right = db.side == "right"
-    local pad = PAD
-    -- The level badge sits at the bar's right end and an elite's dragon at its left, so the box
+    local pad = db.spacing
+    -- The level badge sits past the bar's right end and an elite's dragon at its left, so the box
     -- goes past them. The dragon's art already has room around it.
-    if right and parts.level then
-        anchor = parts.level
-    elseif not right then
+    if right then
+        anchor = levelBadge(frame) or anchor
+    else
         local mark = eliteMark(frame)
         if mark then
-            anchor, pad = mark, ELITE_PAD
+            anchor, pad = mark, min(pad, ELITE_PAD)
         end
     end
     local size = floor(ICON_SIZE * scale + 0.5)
@@ -597,10 +618,11 @@ local function update(unit, frame)
     end
     -- Quest events come often and mostly change nothing on a given plate: lay it out again only
     -- when what it shows changed.
-    -- Plates are pooled, so whether this one has an elite's dragon is part of it too.
-    -- So is the plate's size, which follows the game's nameplate size.
+    -- Plates are pooled, so whether this one has an elite's dragon or a level badge is part of it
+    -- too. So is the plate's size, which follows the game's nameplate size.
     local shows = current .. "/" .. needed .. ":" .. tostring(kind) .. ":" .. tostring(percent)
-        .. (eliteMark(frame) and ":elite" or "") .. ":" .. plateScale(Nameplates.Parts(frame))
+        .. (eliteMark(frame) and ":elite" or "") .. (levelBadge(frame) and ":level" or "")
+        .. ":" .. plateScale(Nameplates.Parts(frame))
     if box.shows == shows then
         return
     end
