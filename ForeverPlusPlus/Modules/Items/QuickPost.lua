@@ -542,15 +542,22 @@ local function build()
     toggle:SetPoint("BOTTOM", 0, 4)
     parts.toggle = toggle
 
-    -- The panel's own close button leaves a button under the auction house's right corner, in
-    -- line with its tabs, to bring the panel back.
+    -- The panel's own close button leaves a button in the auction house's title bar, beside its
+    -- close button, to bring the panel back.
     reopen = ns.Frames.Button(frame, L.QUICKPOST_TITLE, 100, function()
         closed = false
         reopen:Hide()
         f:Show()
         refresh()
     end)
-    reopen:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -4, -2)
+    reopen:SetHeight(20)
+    local close = frame.CloseButton
+    if close then
+        reopen:SetPoint("RIGHT", close, "LEFT", -2, 0)
+        reopen:SetFrameLevel(close:GetFrameLevel()) -- over the title bar's border, as the close button is
+    else
+        reopen:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -28, -1)
+    end
     reopen:Hide()
     if f.CloseButton then
         f.CloseButton:HookScript("OnClick", function()
