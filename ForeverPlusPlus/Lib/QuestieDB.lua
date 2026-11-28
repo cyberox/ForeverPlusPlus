@@ -37,7 +37,7 @@ local FIELDS = {
         "objectives", "objectivesText", "preQuestGroup", "preQuestSingle", "nextQuestInChain",
         "exclusiveTo", "zoneOrSort", "requiredRaces", "requiredClasses", "sourceItemId",
         "requiredSourceItems", "requiredSkill", "breadcrumbForQuestId", "questFlags", "specialFlags",
-        "requiredMinRep", "requiredMaxRep", "childQuests", "parentQuest" },
+        "requiredMinRep", "requiredMaxRep", "childQuests", "parentQuest", "extraObjectives" },
     Npc = { "name", "subName", "minLevel", "maxLevel", "rank", "spawns", "zoneID", "questStarts",
         "questEnds", "friendlyToFaction", "npcFlags" },
     Item = { "name", "npcDrops", "objectDrops", "itemDrops", "vendors", "questRewards", "startQuest",
@@ -483,6 +483,35 @@ local function objectives(groups)
     return out
 end
 
+-- The kinds QuestieDB names an extra objective's creatures, objects, and items by.
+local REFERENCES = { monster = "npcs", object = "objects", item = "items" }
+
+-- Extra objectives: what a quest has you do that its objectives don't list, such as the creature
+-- its item is used on (`{ spawnList?, icon, text?, objectiveIndex, references? }`, a reference
+-- `{ "monster" | "object" | "item", id }`), as `{ text, spawns, instances, npcs, objects, items }`.
+local function extras(rows)
+    local out = {}
+    if type(rows) ~= "table" then
+        return out
+    end
+    for _, row in ipairs(rows) do
+        if type(row) == "table" then
+            local list, instances = spawns(row[1])
+            local extra = { text = str(row[3]), spawns = list, instances = instances, npcs = {},
+                objects = {}, items = {} }
+            for _, ref in ipairs(type(row[5]) == "table" and row[5] or {}) do
+                local into = type(ref) == "table" and REFERENCES[ref[1]]
+                if into and id(ref[2]) then
+                    local refs = extra[into]
+                    refs[#refs + 1] = ref[2]
+                end
+            end
+            out[#out + 1] = extra
+        end
+    end
+    return out
+end
+
 -- QuestieDB's Enum.questFlags bits we read (its docs: src/corrections/enum/quests.lua).
 local QUEST_RAID, QUEST_DAILY, QUEST_WEEKLY, QUEST_MONTHLY = 64, 4096, 32768, 65536
 
@@ -516,7 +545,9 @@ end
 ---IDs. `minRep` and `maxRep` are
 ---`{ id, value }`: a faction and the reputation with it the quest needs at least, or less than.
 ---`objectives` is a list of `{ kind, id, text }` (`kind` is `"npc"`, `"object"`, `"item"`,
----`"reputation"` with `value`, `"killCredit"` with `ids`, or `"spell"` with `itemID`). Every
+---`"reputation"` with `value`, `"killCredit"` with `ids`, or `"spell"` with `itemID`). `extras` are
+---what it has you do beyond those, such as the creature its item is used on: a list of `{ text,
+---spawns, instances, npcs, objects, items }`, spawns and instances as `QuestieDB.Npc`'s. Every
 ---prerequisite in `all` and one of `any` must be done. `areaID` (and its `uiMapID`) is the zone the
 ---quest is listed in; `sortID` is the quest log category of one listed under a category instead.
 ---`races` and `classes` are masks, nil for anyone. `flags` and `specialFlags` are QuestieDB's
@@ -549,6 +580,7 @@ function QuestieDB.Quest(questID)
         starters = { npcs = group(f.startedBy, 1), objects = group(f.startedBy, 2), items = group(f.startedBy, 3) },
         finishers = { npcs = group(f.finishedBy, 1), objects = group(f.finishedBy, 2) },
         objectives = objectives(f.objectives),
+        extras = extras(f.extraObjectives),
         objectivesText = strings(f.objectivesText),
         prerequisites = { all = prerequisites(f.preQuestGroup), any = prerequisites(f.preQuestSingle) },
         next = id(f.nextQuestInChain),

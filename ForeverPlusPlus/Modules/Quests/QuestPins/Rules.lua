@@ -26,16 +26,12 @@ local BATTLEGROUNDS = 25
 local PVP_AREAS = ns.GameData.New("questPinsPvpAreas", { [2597] = true, [3277] = true, [3358] = true },
     { label = "Quest Pins: battleground areas" })
 local PVP_TAG = 41
-
--- The client's quest tags for a dungeon or a raid (Classic's: Dungeon, Raid, Heroic, Raid 10 and
--- 25, Scenario).
-local INSTANCE_TAGS = { [81] = true, [62] = true, [85] = true, [88] = true, [89] = true, [98] = true }
 local tagOf = ns.Quests.Tag
 
 local function isInstance(id, info)
-    local tag = tagOf(id)
-    if tag ~= nil then
-        return INSTANCE_TAGS[tag] == true
+    local tagged = ns.Quests.IsInstance(id)
+    if tagged ~= nil then
+        return tagged
     end
     return info.raid
 end

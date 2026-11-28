@@ -276,9 +276,9 @@ L.QUESTITEMBUTTON_BAGS_DESC = "Also use quest items in your bags that the quest 
     .. "with no quest found is used only when there's nothing else."
 L.QUESTITEMBUTTON_NEAR = "Only Near Its Quest"
 L.QUESTITEMBUTTON_NEAR_DESC = "Leave out a quest's item while you're further than this from where "
-    .. "the quest takes you, or it's in another zone, so the button isn't up for a quest across the "
-    .. "world. A quest nothing gives a place for counts as near, and so does every quest while "
-    .. "you're in a dungeon."
+    .. "the quest takes you, it's in another zone, or it's a dungeon or raid quest and you're "
+    .. "outside, so the button isn't up for a quest across the world. A quest nothing gives a "
+    .. "place for counts as near, and so does every quest while you're in a dungeon."
 L.QUESTITEMBUTTON_NEAR_YARDS = "Distance"
 L.QUESTITEMBUTTON_NEAR_YARDS_DESC = "How far from where its quest takes you an item is still used."
 L.QUESTITEMBUTTON_FOR = "Quest:" -- on the button's tooltip, before the quest's name

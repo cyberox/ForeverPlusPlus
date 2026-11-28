@@ -134,7 +134,7 @@ ns.changelog = {
                     .. "The quest you selected comes first, and with QuestieDB, quest items in your "
                     .. "bags are matched to their quests. Only Near Its Quest, on by default, "
                     .. "leaves out the item of a quest that is further away than the distance you "
-                    .. "set, or in another zone." },
+                    .. "set, in another zone, or in a dungeon or raid while you're outside it." },
                 { L.MOUNTGEAR_TITLE, "A new module, off by default, that puts on Carrot on a Stick, "
                     .. "gloves enchanted with Riding Skill, and boots with Mithril Spurs from your "
                     .. "bags when you mount up, and your own gear back on when you get off, once "

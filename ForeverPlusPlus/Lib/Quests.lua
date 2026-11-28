@@ -108,6 +108,21 @@ function Quests.Tag(questID)
     return known
 end
 
+-- The client's quest tags for a dungeon or a raid (Classic's: Dungeon, Raid, Heroic, Raid 10 and
+-- 25, Scenario).
+local INSTANCE_TAGS = { [81] = true, [62] = true, [85] = true, [88] = true, [89] = true, [98] = true }
+
+---Whether the client tags a quest as a dungeon or raid quest, or nil while it hasn't said (`Tag`).
+---@param questID number?
+---@return boolean?
+function Quests.IsInstance(questID)
+    local tag = Quests.Tag(questID)
+    if tag == nil then
+        return nil
+    end
+    return INSTANCE_TAGS[tag] == true
+end
+
 ---A quest's level as the quest log writes it before a title: "[12]", or "[12+]" for an elite quest.
 ---@param questID number?
 ---@param level number

@@ -15,9 +15,10 @@
 -- seconds as you move while there's more than one.
 --
 -- With Only Near Its Quest, a quest known to be far is left out, the selected one too: further
--- than the slider's yards, on another continent by the game's word, or with every place QuestieDB
--- lists for it on another map than your zone's. A quest nothing gives a place for stays in, and
--- so does every quest where your own place can't be read, as in a dungeon.
+-- than the slider's yards, on another continent by the game's word, with every place QuestieDB
+-- lists for it on another map than your zone's, or a dungeon or raid quest while you're outside
+-- an instance. A quest nothing gives a place for stays in, and so does every quest where your
+-- own place can't be read, as in a dungeon.
 --
 -- The key clicks a secure action button whose `item` is the item's ID. Its attributes can only be
 -- set out of combat, so in combat the key and the button keep the item they had; both pick again
@@ -228,9 +229,10 @@ end
 
 -- Distance ---------------------------------------------------------------------------------------
 
--- What QuestieDB says the quest has you go to (its creatures and objects, and those that drop its
--- items), as spawns on `mapID`. And whether it's elsewhere: QuestieDB lists a place for it, on a
--- map or inside a dungeon, and none of them is on `mapID`.
+-- What QuestieDB says the quest has you go to (its creatures and objects, those that drop its
+-- items, and its extra objectives' places and creatures), as spawns on `mapID`. And whether it's
+-- elsewhere: QuestieDB lists a place for it, on a map or inside a dungeon, and none of them is on
+-- `mapID`.
 local function questieSpots(questID, mapID)
     local quest = questOf(questID)
     if not quest then
@@ -273,6 +275,17 @@ local function questieSpots(questID, mapID)
                     addSpawns(QuestieDB.Object(item.objectDrops[i]))
                 end
             end
+        end
+    end
+    -- What the quest's item is used on, which its objectives may not say: an item objective made
+    -- by using it on a creature (a Caged Worg Pup) is dropped by nothing.
+    for _, extra in ipairs(quest.extras) do
+        addSpawns(extra)
+        for i = 1, min(#extra.npcs, MAX_SOURCES) do
+            addSpawns(QuestieDB.Npc(extra.npcs[i]))
+        end
+        for i = 1, min(#extra.objects, MAX_SOURCES) do
+            addSpawns(QuestieDB.Object(extra.objects[i]))
         end
     end
     return #list > 0 and list or false, known and #list == 0
@@ -344,12 +357,23 @@ local function whereAmI()
     return { mapID = mapID, x = x, y = y, width = width, height = height }
 end
 
+-- Whether a quest is done in a dungeon or raid: the client's tag, else QuestieDB's raid flag.
+local function instanceQuest(questID)
+    local tagged = ns.Quests.IsInstance(questID)
+    if tagged ~= nil then
+        return tagged
+    end
+    local quest = questOf(questID)
+    return quest ~= nil and quest.raid == true
+end
+
 -- The candidate to use: the selected quest's, then the nearest quest's, then one with no distance
 -- known, then an item with no quest, each in the order found. With Only Near Its Quest, never
--- one whose quest is known to be far.
+-- one whose quest is known to be far, nor a dungeon or raid quest's while you're outside one.
 local function choose()
     local selected = module.db.selected and ns.Quests.Selected()
     local limit = module.db.near and module.db.nearYards or nil
+    local outside = limit and not ns.Instances.Here()
     local several = #candidates > 1
     local here = (several or limit) and whereAmI() or nil
     local best, bestRank, bestYards
@@ -357,8 +381,10 @@ local function choose()
         local questID = candidate.questID
         local rank, yards, far = 4, nil, nil
         if questID then
+            if outside and instanceQuest(questID) then
+                far = true
             -- The selected quest's distance only matters to the limit, and a lone quest's too.
-            if limit or (several and questID ~= selected) then
+            elseif limit or (several and questID ~= selected) then
                 yards, far = distance(questID, here)
             end
             rank = questID == selected and 1 or (yards and 2 or 3)

@@ -49,6 +49,9 @@ do
     C_QuestLog.GetQuestTagInfo = function(id) return id == 101 and { tagID = 81 } or nil end
     eq(Quests.Tag(101) == 81 and Quests.Tag(103) == 1, true, "quests: asked again until it answers, then kept")
     eq(Quests.Tag("103"), nil, "quests: a quest ID that isn't a number")
+    eq(Quests.IsInstance(101), true, "quests: a dungeon tag is an instance quest")
+    eq(Quests.IsInstance(103), false, "quests: a group tag isn't")
+    eq(Quests.IsInstance(104), nil, "quests: untagged, not known")
     QuestInfoFrame = { questLog = true }
     eq(Quests.DetailsID(), 102, "quests: details from the quest log")
     QuestInfoFrame.questLog = nil

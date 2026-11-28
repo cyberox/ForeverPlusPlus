@@ -84,6 +84,14 @@ local DATA = {
             questFlags = 64 + 4096, specialFlags = 0,
             requiredMinRep = { 55, 3000 }, requiredMaxRep = 0,
             childQuests = { 900002, 0 }, parentQuest = 0,
+            -- One with a creature (inside a dungeon), an object, and a kind we don't know; one with
+            -- a place of its own and no text; one not a row at all.
+            extraObjectives = {
+                { nil, 3, "Use the cage on it.", 0, { { "monster", 800001 }, { "object", 600001 },
+                    { "spell", 5 }, { "monster", 0 } } },
+                { { [10] = { { 20, 30 } }, [20] = { { -1, -1 } } }, 1, nil, 1 },
+                "junk",
+            },
         },
         [900002] = {
             name = "Sorted Errand", questLevel = 15, requiredLevel = 10, requiredMaxLevel = 20,
@@ -319,6 +327,12 @@ same(quest, {
         { kind = "killCredit", id = 800002, ids = { 800003, 800004 }, text = "Grumbler routed" },
         { kind = "spell", id = 12345, text = "Cast it" },
     },
+    extras = {
+        { text = "Use the cage on it.", spawns = {}, instances = {}, npcs = { 800001 },
+            objects = { 600001 }, items = {} },
+        { spawns = { { uiMapID = 1411, x = 0.2, y = 0.3, areaID = 10 } }, instances = { 20 },
+            npcs = {}, objects = {}, items = {} },
+    },
     objectivesText = { "Bring the bits." },
     prerequisites = { all = { 900000 }, any = {} },
     next = 900002, children = { 900002 }, exclusiveTo = {}, requiredSkill = { id = 186, value = 50 },
@@ -329,6 +343,7 @@ local sorted = Q.Quest(900002)
 eq(sorted.sortID == 61 and sorted.areaID == nil and sorted.maxLevel == 20, true, "questiedb: a quest under a category")
 same(sorted.prerequisites.any, { 900001 }, "questiedb: any one prerequisite, without 0")
 eq(sorted.parent == 900001 and #sorted.children == 0, true, "questiedb: a quest's parent, and no children")
+same(sorted.extras, {}, "questiedb: no extra objectives")
 eq(sorted.tag == 81 and quest.tag == nil, true, "questiedb: the client's tag, nil while it hasn't said")
 
 same(Q.QuestsUnlockedBy(900001), { 900002 }, "questiedb: the quests a quest unlocks, once though in both lists")
