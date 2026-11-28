@@ -27,8 +27,10 @@
 --    (withoutRepeats).
 -- 8. An arrow that would stand on another of the map's icons (M.Icons: the dungeons, flight
 --    masters, boats, zeppelins, tram, spirit healers, and capitals the addon places by hand in
---    Data/PointsOfInterest.lua) is set further back along its road, up to twice as far, or
---    straight back the way it points, until it's clear (onIcon, Find's add).
+--    Data/PointsOfInterest.lua) moves to the nearest spot clear of them, still in its zone and
+--    by its border: beside the icon along the border before deeper into the zone, and never
+--    more than an arrow and a half on screen. One with no such spot stays, and the addon draws
+--    it under the icon (onIcon, clearSpot).
 --
 -- What it can't show: a way into a city that has no ground of its own (Ironforge, Undercity), a
 -- city's lift, a portal, walls on open ground, and invisible walls. Those, and an arrow of its
@@ -112,10 +114,12 @@ M.LIMITS = {
     follow = 24, stub = 6, join = 3,
     -- How far (cells) short of a border a road may stop and still lead to it (roadEnds).
     short = 16,
-    -- Keeping an arrow off the map's other icons (onIcon): the map window's width on screen at
-    -- its smaller size and an arrow's size, in pixels (Points of Interest draws it at 22), and
-    -- how many times `back` an arrow may be set to clear one.
-    screen = 700, arrow = 22, slide = 2,
+    -- Keeping an arrow off the map's other icons (onIcon, clearSpot): the map window's width on
+    -- screen at its smaller size and an arrow's size, in pixels (Points of Interest draws it at
+    -- 22), and how far it may move to clear one, in arrows. Further than that it would stand
+    -- away from its crossing (2 sent Tanaris' arrow to Thousand Needles south of Gadgetzan,
+    -- three arrows from the border), so it stays and is drawn under the icon.
+    screen = 700, arrow = 22, slide = 1.5,
     -- How much further back, as a share of `back`, each next arrow of one road stands when the
     -- road leads into more than one zone (a fork just over the border).
     row = 1.25,
@@ -1552,6 +1556,63 @@ local function onIcon(zone, arrow, list)
     return false
 end
 
+-- How many directions clearSpot tries at each distance, and how far apart (pixels) its rings are.
+local SPOT_TURNS, SPOT_RING = 24, 2
+
+-- Where an arrow that would stand on one of `list`'s icons goes instead: the clear spot that
+-- moves it least, in pixels on the map window as onIcon reckons them, with each pixel further
+-- from `exit` (the world spot where its way crosses the border) counted twice, so a spot beside
+-- the icon along the border wins over one deeper in the zone. A spot must be in the arrow's own
+-- zone, and no nearer the border than half an arrow (or than it started), so the arrow doesn't
+-- stand on the border. Tried: `arrowFor(far)` for each `far` from `back` on (along its road,
+-- pointing along it), and rings around it, pointing the same way. Nil when none within `slide`
+-- arrows is clear.
+local function clearSpot(cells, own, start, back, arrowFor, list, exit)
+    local limits = M.LIMITS
+    local wide, tall = own.maxY - own.minY, own.maxX - own.minX
+    local across, down = limits.screen, limits.screen * 2 / 3
+    local function apart(a, b)
+        local dx, dy = (a.y - b.y) / wide * across, (a.x - b.x) / tall * down
+        return math.sqrt(dx * dx + dy * dy)
+    end
+    local reach = limits.arrow * limits.slide
+    local fromExit = apart(start, exit)
+    local nearest = min(limits.arrow / 2, fromExit)
+    local best, bestScore
+    local function try(spot)
+        local moved = apart(spot, start)
+        if moved > reach then
+            return
+        end
+        local out = apart(spot, exit)
+        if out < nearest - 0.5 then
+            return
+        end
+        local score = moved + max(0, out - fromExit)
+        if bestScore and score >= bestScore then
+            return
+        end
+        local row = floor(32 * 64 - spot.x / Terrain.CELL)
+        local col = floor(32 * 64 - spot.y / Terrain.CELL)
+        if cells.zone[row * SIDE + col] ~= own.id or onIcon(own, spot, list) then
+            return
+        end
+        best, bestScore = spot, score
+    end
+    for far = back + 1, back + max(1, floor(reach / across * wide / Terrain.CELL + 0.5)) do
+        try(arrowFor(far))
+    end
+    for ring = SPOT_RING, reach, SPOT_RING do
+        for turn = 0, SPOT_TURNS - 1 do
+            local a = 2 * math.pi * turn / SPOT_TURNS
+            try({ angle = start.angle,
+                x = start.x - ring * math.sin(a) / down * tall,
+                y = start.y - ring * math.cos(a) / across * wide })
+        end
+    end
+    return best
+end
+
 -- The icons with each capital's added to its zone's: the city's own icon, in the middle of the
 -- city's map, and the city's dungeons, each where the city's map puts it on the zone's.
 -- `icons.cities` is by city map, { zone, pixels, rect, points }: `rect` is the city's place on
@@ -1687,37 +1748,17 @@ function M.Find(t, files, log, keep, icons)
         local found = 0
         -- `at` is the cell where the way leaves the zone: `exitX` and `exitY` are that spot on
         -- the map, for a tool that checks the arrows against the crossings themselves.
-        -- `arrowFor(back)` gives the arrow that far inside the zone. It's set further back, a
-        -- cell at a time up to `slide` times as far, while it would sit on one of the map's
-        -- other icons (`icons`: a dungeon's entrance at a tunnel's mouth, a flight master by a
-        -- gate). One that can't be (no road to walk back along, or icons all the way) is
-        -- drawn back the way it points instead, a cell at a time, still pointing the same
-        -- way. If it never clears, it stays where it started, and the addon draws it under.
+        -- `arrowFor(back)` gives the arrow that far inside the zone. One that would sit on one
+        -- of the map's other icons (`icons`: a dungeon's entrance at a tunnel's mouth, a flight
+        -- master by a gate) moves to the nearest clear spot by its border (clearSpot). If
+        -- there's none, it stays where it is, and the addon draws it under the icon.
         local function add(own, other, back, arrowFor, entry, at)
             local arrow = arrowFor(back)
             local list = icons and icons[own.id]
             if list and onIcon(own, arrow, list) then
-                local cleared
-                for further = back + 1, floor(back * limits.slide) do
-                    local moved = arrowFor(further)
-                    if not onIcon(own, moved, list) then
-                        cleared = moved
-                        break
-                    end
-                end
-                if not cleared then
-                    local heading = math.rad(arrow.angle)
-                    for cellsBack = 1, floor(back * limits.slide) do
-                        local moved = { angle = arrow.angle,
-                            x = arrow.x - cellsBack * Terrain.CELL * math.cos(heading),
-                            y = arrow.y - cellsBack * Terrain.CELL * math.sin(heading) }
-                        if not onIcon(own, moved, list) then
-                            cleared = moved
-                            break
-                        end
-                    end
-                end
-                arrow = cleared or arrow
+                local ex, ey = worldOf(at)
+                arrow = clearSpot(cells, own, arrow, back, arrowFor, list, { x = ex, y = ey })
+                    or arrow
             end
             local x, y = onMap(own, arrow.x, arrow.y)
             if x then

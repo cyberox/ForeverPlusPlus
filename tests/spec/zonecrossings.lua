@@ -357,9 +357,10 @@ do
 end
 
 -- The same road with a dungeon's icon (24 pixels) where West's arrow would stand, and a
--- flight master's (18) where East's would: each arrow is set further back along the road
--- until it's clear of the icon, on a map window 700 pixels across (the arrow is 22), and still
--- lies on the road, pointing along it.
+-- flight master's (18) where East's would: each arrow moves to the nearest spot clear of the
+-- icon, on a map window 700 pixels across (the arrow is 22), no more than an arrow and a half
+-- away, still in its own zone, no nearer the border than half an arrow, and pointing the same
+-- way. It stays by the border: no further from where the road crosses than it moved.
 do
     local icons = { [101] = { { across(59), down(36), 24 } }, [102] = { { across(68), down(36), 18 } } }
     local byMap = Crossings.Find(tables, world({ area = halves, ground = wall(24, 39),
@@ -369,12 +370,31 @@ do
         return math.sqrt(((arrow[1] - icon[1]) / 100 * 700) ^ 2
             + ((arrow[2] - icon[2]) / 100 * 700 * 2 / 3) ^ 2)
     end
+    local westBorder, eastBorder = { across(63.5), down(36) }, { across(63.5), down(36) }
     ok(apart(west, icons[101][1]) >= (22 + 24) / 2, "crossings: West's arrow clear of the dungeon icon")
     ok(apart(east, icons[102][1]) >= (22 + 18) / 2, "crossings: East's clear of the flight master")
-    ok(west[1] < across(59), "crossings: West's moved further back, away from the border")
-    ok(east[1] > across(68), "crossings: East's moved further back too")
-    near(west[2], down(36), "crossings: West's still on the road", 0.1)
-    eq(west[4], 270, "crossings: and still pointing along it")
+    ok(apart(west, icons[101][1]) <= 22 * 1.5 + 1, "crossings: West's moved no more than an arrow and a half")
+    ok(apart(east, icons[102][1]) <= 22 * 1.5 + 1, "crossings: East's too")
+    ok(west[1] < across(63.5) and east[1] > across(63.5), "crossings: each still in its own zone")
+    ok(apart(west, westBorder) >= 11 - 1, "crossings: West's not on the border")
+    ok(apart(west, westBorder) <= apart({ across(59), down(36) }, westBorder)
+        + apart(west, icons[101][1]), "crossings: West's kept by the border, not sent deep into West")
+    ok(apart(east, eastBorder) <= apart({ across(68), down(36) }, eastBorder)
+        + apart(east, icons[102][1]), "crossings: East's too")
+    eq(west[4], 270, "crossings: West's still points east")
+    eq(east[4], 90, "crossings: East's still points west")
+    -- Icons all round the arrow, further than it may move: it stays where it was, and the
+    -- addon draws it under them.
+    local ring = {}
+    for i = 0, 15 do
+        local a = 2 * math.pi * i / 16
+        ring[#ring + 1] = { across(59) + math.cos(a) * 3.5, down(36) + math.sin(a) * 5.2, 24 }
+    end
+    ring[#ring + 1] = { across(59), down(36), 24 }
+    local stuck = Crossings.Find(tables, world({ area = halves, ground = wall(24, 39),
+        road = function(row) return row == 36 end }), nil, nil, { [101] = ring })
+    near(stuck[101][1][1], across(63 - 4), "crossings: an arrow with no clear spot near stays", 1)
+    near(stuck[101][1][2], down(36), "crossings: on its road", 0.1)
     -- An icon nowhere near moves nothing.
     local far = Crossings.Find(tables, world({ area = halves, ground = wall(24, 39),
         road = function(row) return row == 36 end }), nil, nil, { [101] = { { 5, 5, 24 } } })

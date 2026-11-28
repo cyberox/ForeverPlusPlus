@@ -64,13 +64,6 @@ ns.Data.zoneCrossings = {
             -- The other end of that pass. The same estimate.
             { 75.0, 56.3, 1418, 270 },
         },
-        [1413] = { -- The Barrens
-            -- The Great Lift, moved off Razorfen Kraul's icon (see `drop`). Its road runs
-            -- between that icon and a spirit healer's with no room for an arrow on it, so this
-            -- one stands just east of the road (which is at 44.5 here in the map files), clear
-            -- of both. An estimate.
-            { 45.8, 87.6, 1441, 160 },
-        },
     },
 
     -- Generated arrows to leave out: { map it leads to, x, y }, which takes out the generated
@@ -112,10 +105,6 @@ ns.Data.zoneCrossings = {
         },
         [1431] = { -- Duskwood
             { 1430, 89.0, 77.5 },
-        },
-        [1413] = { -- The Barrens
-            -- The Great Lift's arrow, which sat on Razorfen Kraul's icon. Moved, in `add`.
-            { 1441, 44.5, 88.2 },
         },
     },
 }
