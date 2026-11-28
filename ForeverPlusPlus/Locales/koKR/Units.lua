@@ -58,6 +58,19 @@ L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC = "블리자드 기본 크기에 대한 
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "대상 레벨 크기를 플레이어에게만"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC = "대상이 플레이어일 때만 대상 레벨 크기를 적용합니다. 생물의 레벨은 "
     .. "블리자드가 그리는 그대로 둡니다."
+-- PartyFrames
+L.PARTYFRAMES_TITLE = "파티 개체창"
+L.PARTYFRAMES_DESC = "블리자드 기본 파티 개체창(초상화가 있는 일반 개체창)의 옵션입니다: 생명력 막대와 "
+    .. "마나 막대의 텍스트 크기."
+L.PARTYFRAMES_TEXT_SIZE = "막대 텍스트 크기"
+L.PARTYFRAMES_TEXT_SIZE_DESC = "각 파티원의 생명력 막대와 마나 막대에 표시되는 숫자의 크기로, 블리자드가 "
+    .. "그리는 크기를 기준으로 합니다. 100%이면 블리자드가 그리는 그대로 둡니다."
+L.PARTYFRAMES_STATUS_TEXT_OFF = "'상태 숫자'가 꺼져 있습니다" -- a gray row atop the module, with a button
+L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "게임의 '상태 숫자' 설정이 꺼져 있어, 막대의 숫자는 마우스를 "
+    .. "올렸을 때만 표시됩니다."
+L.PARTYFRAMES_NOTICE = "변경 사항은 전투가 끝난 뒤 적용됩니다" -- a gray row atop the module, always shown
+L.PARTYFRAMES_NOTICE_DESC = "이 텍스트는 블리자드의 보호된 파티 개체창에 있으므로, 전투 중에 바꾼 내용은 "
+    .. "전투가 끝나면 표시됩니다. 공격대 스타일 파티 개체창은 바뀌지 않습니다."
 -- ClassColors
 L.CLASSCOLORS_DESC = "플레이어, 대상, 주시 대상, 파티, 대상의 대상 개체창에서 플레이어의 생명력 막대와 "
     .. "이름을 직업 색상으로, NPC의 막대를 적대 여부에 따라 표시하고, 친구 목록과 누구 목록의 이름도 "

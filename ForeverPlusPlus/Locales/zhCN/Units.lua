@@ -54,6 +54,17 @@ L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC = "目标框体上等级圆圈和数字�
     .. "暴雪的原样。"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "目标等级大小仅用于玩家"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC = "仅在你的目标是玩家时使用目标等级大小。生物的等级保持暴雪的原样。"
+-- PartyFrames
+L.PARTYFRAMES_TITLE = "小队框体"
+L.PARTYFRAMES_DESC = "暴雪自带的小队框体（带头像的普通框体）的选项：生命条和法力条上文字的大小。"
+L.PARTYFRAMES_TEXT_SIZE = "状态条文字大小"
+L.PARTYFRAMES_TEXT_SIZE_DESC = "每个小队成员的生命条和法力条上数字相对于暴雪默认大小的尺寸。为100%时保持暴雪"
+    .. "的原样。"
+L.PARTYFRAMES_STATUS_TEXT_OFF = "“状态文字”已关闭" -- a gray row atop the module, with a button
+L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "游戏的“状态文字”设置已关闭，因此状态条上的数字只在鼠标指向时显示。"
+L.PARTYFRAMES_NOTICE = "更改会等到战斗结束" -- a gray row atop the module, always shown
+L.PARTYFRAMES_NOTICE_DESC = "这些文字位于暴雪受保护的小队框体上，因此在战斗中做出的更改会在战斗结束后显示。"
+    .. "团队风格的小队框体不受影响。"
 
 -- ClassColors
 L.CLASSCOLORS_DESC = "在玩家、目标、焦点、小队和目标的目标框体上，以职业颜色显示玩家的生命条和名字，NPC的"

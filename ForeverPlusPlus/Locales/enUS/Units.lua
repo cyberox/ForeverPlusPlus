@@ -72,6 +72,21 @@ L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC = "How big the level circle and number o
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "Target Level Size on Players Only"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC = "Use Target Level Size only while your target is a "
     .. "player. A creature's level is left as Blizzard draws it."
+-- PartyFrames
+L.PARTYFRAMES_TITLE = "Party Frames"
+L.PARTYFRAMES_DESC = "Options for Blizzard's own party frames, the regular ones with portraits: "
+    .. "the size of the text on their health and mana bars."
+L.PARTYFRAMES_TEXT_SIZE = "Bar Text Size"
+L.PARTYFRAMES_TEXT_SIZE_DESC = "How big the numbers on each party member's health and mana bars "
+    .. "are, against the size Blizzard draws them. At 100% they're left as Blizzard draws them."
+-- [quotes: STATUS_TEXT]
+L.PARTYFRAMES_STATUS_TEXT_OFF = "Status Text is off" -- a gray row atop the module, with a button
+-- [quotes: STATUS_TEXT]
+L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "The game's Status Text setting is off, so the bars show "
+    .. "their numbers only under the mouse."
+L.PARTYFRAMES_NOTICE = "Changes wait for combat to end" -- a gray row atop the module, always shown
+L.PARTYFRAMES_NOTICE_DESC = "The text sits on Blizzard's secure party frames, so a change made in "
+    .. "combat shows once combat ends. Raid-style party frames aren't changed."
 -- ClassColors
 L.CLASSCOLORS_TITLE = "Class Colors" -- [game: CLASS_COLORS]
 L.CLASSCOLORS_DESC = "Show players' health bars and names in their class color on the player, "

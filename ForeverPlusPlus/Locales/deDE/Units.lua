@@ -70,6 +70,21 @@ L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC = "Wie groß Stufenkreis und Stufenzahl 
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "Stufengröße des Ziels nur bei Spielern"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC = "Wendet die Stufengröße des Ziels nur an, solange dein "
     .. "Ziel ein Spieler ist. Die Stufe einer Kreatur bleibt, wie Blizzard sie zeichnet."
+-- PartyFrames
+L.PARTYFRAMES_TITLE = "Gruppenfenster"
+L.PARTYFRAMES_DESC = "Optionen für Blizzards eigene Gruppenfenster, die normalen mit Porträts: "
+    .. "die Größe des Texts auf ihren Gesundheits- und Manaleisten."
+L.PARTYFRAMES_TEXT_SIZE = "Leistentextgröße"
+L.PARTYFRAMES_TEXT_SIZE_DESC = "Wie groß die Zahlen auf den Gesundheits- und Manaleisten jedes "
+    .. "Gruppenmitglieds sind, gemessen an der Größe, in der Blizzard sie zeichnet. Bei 100 % "
+    .. "bleiben sie, wie Blizzard sie zeichnet."
+L.PARTYFRAMES_STATUS_TEXT_OFF = "„Statustext“ ist aus" -- a gray row atop the module, with a button
+L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "Die Einstellung „Statustext“ des Spiels ist aus, daher "
+    .. "zeigen die Leisten ihre Zahlen nur unter der Maus."
+L.PARTYFRAMES_NOTICE = "Änderungen warten auf das Kampfende" -- a gray row atop the module, always shown
+L.PARTYFRAMES_NOTICE_DESC = "Der Text sitzt auf Blizzards geschützten Gruppenfenstern, daher "
+    .. "erscheint eine Änderung im Kampf erst, wenn er endet. Gruppenfenster im Schlachtzugsstil "
+    .. "werden nicht verändert."
 -- ClassColors
 L.CLASSCOLORS_DESC = "Zeigt die Gesundheitsleisten und Namen von Spielern in ihrer Klassenfarbe im "
     .. "Spieler-, Ziel-, Fokus-, Gruppen- und Ziel-des-Ziels-Fenster, die Leisten von NSCs nach ihrer "

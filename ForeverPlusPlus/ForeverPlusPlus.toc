@@ -313,6 +313,7 @@ Modules\Units\DruidManaBar.lua
 Modules\Units\DungeonNameplates.lua
 Modules\Units\NameplateColors.lua
 Modules\Units\NameplateComboPoints.lua
+Modules\Units\PartyFrames.lua
 Modules\Units\PlayerPortrait.lua
 Modules\Units\TargetMarkers.lua
 Modules\Map\WorldMap\WorldMap.lua

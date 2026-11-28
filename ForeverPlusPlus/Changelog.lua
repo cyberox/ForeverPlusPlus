@@ -193,6 +193,9 @@ ns.changelog = {
                     .. "instead of gold, Outline draws a thin or thick outline around it, and "
                     .. "Distance from Bar sets how far the icon sits from the health bar. Each "
                     .. "keeps today's look by default." },
+                { L.PARTYFRAMES_TITLE, "A new module, off by default, for Blizzard's own party "
+                    .. "frames, the regular ones with portraits. Bar Text Size sets the size of "
+                    .. "the text on their health and mana bars." },
                 { L.NPCNAMEPLATES_TITLE, "Name Color has a new choice, Reaction, now the default, "
                     .. "which colors an NPC's name as its tooltip does: orange for one whose "
                     .. "faction is unfriendly to you, yellow for neutral, and green for friendly. "

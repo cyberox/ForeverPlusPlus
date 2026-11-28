@@ -63,6 +63,21 @@ L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC = "Размер круга и числа
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "Размер уровня цели только для игроков"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC = "Применять размер уровня цели, только пока ваша цель "
     .. "является игроком. Уровень существа остаётся таким, как его рисует Blizzard."
+-- PartyFrames
+L.PARTYFRAMES_TITLE = "Рамки группы"
+L.PARTYFRAMES_DESC = "Настройки собственных рамок группы Blizzard, обычных, с портретами: "
+    .. "размер текста на их полосах здоровья и маны."
+L.PARTYFRAMES_TEXT_SIZE = "Размер текста на полосах"
+L.PARTYFRAMES_TEXT_SIZE_DESC = "Насколько крупными будут числа на полосах здоровья и маны каждого "
+    .. "участника группы по сравнению с тем, как их рисует Blizzard. При 100% они остаются такими, "
+    .. "как их рисует Blizzard."
+L.PARTYFRAMES_STATUS_TEXT_OFF = "«Текст статуса» выключен" -- a gray row atop the module, with a button
+L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "Настройка игры «Текст статуса» выключена, поэтому числа на "
+    .. "полосах видны только при наведении курсора."
+L.PARTYFRAMES_NOTICE = "Изменения ждут конца боя" -- a gray row atop the module, always shown
+L.PARTYFRAMES_NOTICE_DESC = "Текст находится на защищённых рамках группы Blizzard, поэтому "
+    .. "изменение, сделанное в бою, появится после его окончания. Рамки группы в стиле рейда не "
+    .. "меняются."
 -- ClassColors
 L.CLASSCOLORS_DESC = "Окрашивать полосы здоровья и имена игроков в цвет их класса на рамках игрока, "
     .. "цели, запомненной цели, группы и цели цели, полосы NPC – по их отношению к вам, а имена – в списках "

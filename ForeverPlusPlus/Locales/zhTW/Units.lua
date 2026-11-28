@@ -54,6 +54,17 @@ L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC = "目標框架上等級圓圈和數字�
     .. "暴雪的原樣。"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "目標等級大小僅用於玩家"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC = "僅在你的目標是玩家時使用目標等級大小。生物的等級保持暴雪的原樣。"
+-- PartyFrames
+L.PARTYFRAMES_TITLE = "隊伍框架"
+L.PARTYFRAMES_DESC = "暴雪內建隊伍框架（有頭像的一般框架）的選項：生命條和法力條上文字的大小。"
+L.PARTYFRAMES_TEXT_SIZE = "狀態條文字大小"
+L.PARTYFRAMES_TEXT_SIZE_DESC = "每位隊伍成員的生命條和法力條上數字相對於暴雪原本大小的比例。為100%時保持暴雪"
+    .. "的原樣。"
+L.PARTYFRAMES_STATUS_TEXT_OFF = "「狀態數值」已關閉" -- a gray row atop the module, with a button
+L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "遊戲的「狀態數值」設定已關閉，因此條上的數字只在滑鼠指向時顯示。"
+L.PARTYFRAMES_NOTICE = "變更會等到戰鬥結束" -- a gray row atop the module, always shown
+L.PARTYFRAMES_NOTICE_DESC = "這些文字位於暴雪受保護的隊伍框架上，因此在戰鬥中做的變更會在戰鬥結束後顯示。"
+    .. "團隊樣式的隊伍框架不受影響。"
 -- ClassColors
 L.CLASSCOLORS_DESC = "在玩家、目標、專注目標、隊伍和目標的目標框架上，以職業顏色顯示玩家的生命條和名字，"
     .. "NPC的生命條依態度著色，好友名單和查詢名單中的名字也以職業顏色顯示。"
