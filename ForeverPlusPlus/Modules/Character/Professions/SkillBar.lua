@@ -1,7 +1,8 @@
 -- Professions' Skill Bar: under the selected recipe's name, a bar of the skill levels the recipe
 -- turns yellow, green, and gray at, with the player's skill marked on it, so a player buying
 -- materials can see how long the recipe stays worth crafting (GitHub issue #9; the idea from
--- SkillUp Forever, none of its code).
+-- SkillUp Forever, none of its code). Show As puts only its numbers there instead, each in its
+-- color: the skill each color starts at, or the points left until each (a CurseForge request).
 --
 -- The game's recipe info gives only the gray level (maxTrivialLevel) and the color now
 -- (relativeDifficulty). The yellow level comes from its SkillLineAbility table (Data.lua, made by
@@ -11,6 +12,7 @@
 local _, ns = ...
 
 local _G, ipairs, pairs, type, format, tostring = _G, ipairs, pairs, type, string.format, tostring
+local concat = table.concat
 local CreateFrame = CreateFrame
 local C_TradeSkillUI = C_TradeSkillUI
 
@@ -23,11 +25,26 @@ local module = professions:NewPart({
     key = "skillBar", name = L.PROFESSIONS_BAR, description = L.PROFESSIONS_BAR_DESC,
     section = L.PROFESSIONS_BAR, added = "1.6.0",
 }, {
+    skillBarStyle = "bar", -- "bar", or only its numbers: "levels" (each color's start), "left" (points until each)
     skillBarLevels = true, -- the level each color starts at, on the bar
 })
 
 module:AddOptions({
-    { key = "skillBarLevels", name = L.PROFESSIONS_BAR_LEVELS, description = L.PROFESSIONS_BAR_LEVELS_DESC },
+    {
+        key = "skillBarStyle", name = L.PROFESSIONS_BAR_STYLE, description = L.PROFESSIONS_BAR_STYLE_DESC,
+        added = "1.10.0",
+        choices = {
+            { "bar", L.PROFESSIONS_BAR_STYLE_BAR },
+            { "levels", L.PROFESSIONS_BAR_STYLE_LEVELS },
+            { "left", L.PROFESSIONS_BAR_STYLE_LEFT },
+        },
+    },
+    {
+        key = "skillBarLevels", name = L.PROFESSIONS_BAR_LEVELS, description = L.PROFESSIONS_BAR_LEVELS_DESC,
+        shown = function(db)
+            return db.skillBarStyle == "bar"
+        end,
+    },
 })
 
 -- The levels are an estimate, said once on the Modules page while the part is on.
@@ -275,13 +292,52 @@ local function setOnForm(form, info, on)
     end
 end
 
-local function hide(form, info)
-    shown = nil
-    if bar then
-        bar:Hide()
-        onLeave(bar)
+-- The numbers ------------------------------------------------------------------------------------
+-- Show As's other choices: the bar's numbers alone, on the bar's place in the row, each in its
+-- color, with the bar's tooltip.
+
+local NUMBERS_GAP = "  " -- between two numbers
+local numbers -- our frame, made the first time numbers show
+local numbersText
+
+local function buildNumbers(form)
+    numbers = CreateFrame("Frame", nil, form)
+    numbers:EnableMouse(true)
+    numbers:SetScript("OnEnter", onEnter)
+    numbers:SetScript("OnLeave", onLeave)
+    -- The font of Skill-Ups Left's line, the row's other text.
+    local font = _G.GameFontHighlightSmall2 and "GameFontHighlightSmall2" or "GameFontHighlightSmall"
+    numbersText = numbers:CreateFontString(nil, "OVERLAY", font)
+    numbersText:SetPoint("LEFT")
+end
+
+local function renderNumbers(style)
+    local colors = internal.DifficultyColors()
+    local list = Professions.LevelNumbers(shown.levels, shown.skill, style == "left")
+    local text = {}
+    for i, number in ipairs(list) do
+        text[i] = colors[number[1]]:WrapTextInColorCode(tostring(number[2]))
+    end
+    numbersText:SetText(concat(text, NUMBERS_GAP))
+    numbers:SetSize(numbersText:GetStringWidth(), numbersText:GetStringHeight())
+end
+
+-- Takes whichever of the two shows off the row.
+local function takeOff(form)
+    for _, region in ipairs({ bar or false, numbers or false }) do
+        if region then
+            region:Hide()
+            onLeave(region)
+        end
+    end
+    if bar or numbers then
         internal.PlaceOnForm(form, BAR_ORDER, nil)
     end
+end
+
+local function hide(form, info)
+    shown = nil
+    takeOff(form)
     setOnForm(form, info, false)
 end
 
@@ -297,13 +353,31 @@ local function draw(form, info)
         hide(form, info)
         return
     end
-    if not bar then
-        build(form)
-    end
     shown = { levels = levels, skill = skill, layout = Professions.LevelBar(levels, skill) }
-    render()
-    bar:Show()
-    internal.PlaceOnForm(form, BAR_ORDER, bar, fit)
+    local style = module.db.skillBarStyle
+    if style == "levels" or style == "left" then
+        if bar then
+            bar:Hide()
+            onLeave(bar)
+        end
+        if not numbers then
+            buildNumbers(form)
+        end
+        renderNumbers(style)
+        numbers:Show()
+        internal.PlaceOnForm(form, BAR_ORDER, numbers)
+    else
+        if numbers then
+            numbers:Hide()
+            onLeave(numbers)
+        end
+        if not bar then
+            build(form)
+        end
+        render()
+        bar:Show()
+        internal.PlaceOnForm(form, BAR_ORDER, bar, fit)
+    end
     setOnForm(form, info, true)
 end
 

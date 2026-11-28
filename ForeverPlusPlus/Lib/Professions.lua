@@ -549,6 +549,38 @@ function Professions.LevelBar(levels, skill)
     return { from = from, to = to, segments = segments, marker = marker }
 end
 
+---Skill Bar's numbers in place of its bar: `{ difficulty, number }` for yellow, green, and gray
+---(no yellow or green for a recipe that skips them), each the skill that color starts at. With
+---`left`, the skill points left until each color still ahead of `skill` instead, and gray's 0
+---once the recipe is gray.
+---@param levels table Professions.RecipeLevels
+---@param skill number
+---@param left boolean?
+---@return table numbers
+function Professions.LevelNumbers(levels, skill, left)
+    local starts = {}
+    if levels.yellow < levels.green then
+        starts[#starts + 1] = { DIFFICULTY.MEDIUM, levels.yellow }
+    end
+    if levels.green < levels.gray then
+        starts[#starts + 1] = { DIFFICULTY.EASY, levels.green }
+    end
+    starts[#starts + 1] = { DIFFICULTY.TRIVIAL, levels.gray }
+    if not left then
+        return starts
+    end
+    local numbers = {}
+    for _, start in ipairs(starts) do
+        if start[2] > skill then
+            numbers[#numbers + 1] = { start[1], start[2] - skill }
+        end
+    end
+    if #numbers == 0 then
+        numbers[1] = { DIFFICULTY.TRIVIAL, 0 }
+    end
+    return numbers
+end
+
 -- Recipes the player doesn't know ---------------------------------------------------------------
 -- Professions' Data.lua has every recipe of the game's SkillLineAbility table as
 -- `{ yellow, gray, line, spell, item, learn }`, by its ability ID: the item that teaches it and

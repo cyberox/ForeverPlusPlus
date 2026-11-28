@@ -136,3 +136,21 @@ for _, numbers in ipairs({ { 45, 85 }, { 45, 80 }, { 1, 1 }, { 50, 51 }, { 50, 5
     near(each.segments[#each.segments][3], 1, what .. "ends at the bar's end")
     eq(colored, true, what .. "colors match the color at their level")
 end
+
+-- Skill Bar's numbers in place of the bar: the skill each color starts at, or the points left.
+local function numbers(list)
+    local out = {}
+    for _, n in ipairs(list) do
+        out[#out + 1] = n[1] .. ":" .. n[2]
+    end
+    return table.concat(out, " ")
+end
+eq(numbers(Professions.LevelNumbers(stone, 55)), "1:45 2:65 3:85", "numbers: each color's level")
+eq(numbers(Professions.LevelNumbers(stone, 55, true)), "2:10 3:30", "numbers: points left to those ahead")
+eq(numbers(Professions.LevelNumbers(stone, 40, true)), "1:5 2:25 3:45", "numbers: all ahead while orange")
+eq(numbers(Professions.LevelNumbers(stone, 65, true)), "3:20", "numbers: at green, only gray ahead")
+eq(numbers(Professions.LevelNumbers(stone, 85, true)), "3:0", "numbers: gray already, a gray 0")
+eq(numbers(Professions.LevelNumbers(stone, 300, true)), "3:0", "numbers: past gray, a gray 0")
+eq(numbers(Professions.LevelNumbers(flat, 99)), "3:100", "numbers: flat recipe only gray")
+eq(numbers(Professions.LevelNumbers(flat, 99, true)), "3:1", "numbers: flat recipe one left")
+eq(numbers(Professions.LevelNumbers(close, 49)), "2:50 3:51", "numbers: close recipe skips yellow, as the bar")

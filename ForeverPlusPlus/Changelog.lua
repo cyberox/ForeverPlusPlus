@@ -132,6 +132,9 @@ ns.changelog = {
                     .. "Total Cost, and shows that number on each row. Without Categories sorts "
                     .. "every recipe in one list instead. Pick both in Settings or at the bottom of "
                     .. "the window's Filter menu." },
+                { L.PROFESSIONS_TITLE, "Skill Bar's Show As can show only the bar's numbers, each "
+                    .. "in its color, in place of the bar: the skill each color starts at, or how "
+                    .. "many skill points are left until each. The bar stays the default." },
                 { L.QUESTITEMBUTTON_TITLE, "A new module, off by default, with a key that uses the "
                     .. "item of the quest you're closest to, set in Key Bindings under Forever++, "
                     .. "and a button showing which item that is, which you can move in Edit Mode. "
