@@ -3,7 +3,7 @@
 local _, ns = ...
 
 local type, ipairs, format, sort = type, ipairs, string.format, table.sort
-local C_QuestLog, GameTooltip = C_QuestLog, GameTooltip
+local GameTooltip = GameTooltip
 local GetQuestDifficultyColor, NORMAL_FONT_COLOR = GetQuestDifficultyColor, NORMAL_FONT_COLOR
 
 local QuestieDB = ns.QuestieDB
@@ -37,7 +37,7 @@ local function onUnit(tooltip, data)
     end
     for _, questID in ipairs(npc.questEnds) do
         if internal.InLog(questID) and not internal.Done(questID) and not db.hidden[questID]
-            and C_QuestLog.IsComplete(questID) then
+            and internal.IsReady(questID) then
             rows[#rows + 1] = row(questID, "?")
         end
     end

@@ -1,12 +1,13 @@
 -- Quest Pins: a ! on the world map where each quest you can still take starts, colored by kind
--- (normal, repeatable, dungeon and raid, class, profession), with the quests an NPC offers or waits
--- to hear back on its tooltip. Idea from ForeverQuestPins; the quests, their givers and where
+-- (normal, repeatable, dungeon and raid, class, profession), a ? where each quest in the log that's
+-- ready is handed in, with the quests an NPC offers or waits to hear back on its tooltip. Idea from ForeverQuestPins; the quests, their givers and where
 -- those stand come from the QuestieDB addon at run time (Lib/QuestieDB.lua), never copied here.
 -- Needs QuestieDB: without it the module is red and locked off in the list, saying to get it.
 --
 -- This file holds the module, its options, and what changes the pins. Index.lua reads QuestieDB
--- into a map-by-map list of givers, Rules.lua says which quests the player can take, Map.lua draws
--- the pins, and Tooltips.lua adds the NPC tooltip lines. They share module.internal.
+-- into a map-by-map list of givers, Rules.lua says which quests the player can take, TurnIns.lua
+-- which quests in the log are ready and where they go, Map.lua draws both kinds of pin, and
+-- Tooltips.lua adds the NPC tooltip lines. They share module.internal.
 local _, ns = ...
 
 local pairs, type, format, tonumber, tostring = pairs, type, string.format, tonumber, tostring
@@ -20,6 +21,8 @@ local module = ns.NewModule("QuestPins", L.QUESTPINS_DESC, {
     enabled = false,
     pins = true, -- the world map's filter menu switches this one
     worldMap = true, -- on world and continent maps too
+    turnIns = true, -- a ? where a quest in the log that's ready is handed in; the filter menu's too
+    turnInsWorldMap = true, -- the ? on continent maps too
     clusters = true, -- one pin for each group of nearby spawns of a giver
     clusterLimit = 6, -- the most pins one giver gets on a map
     size = 60, -- percent of PIN_PIXELS
@@ -68,6 +71,16 @@ local internal = module.internal
 -- Red and locked off without QuestieDB, red with a version we don't read, a notice saying which.
 QuestieDB.Require(module)
 
+-- Blizzard's own map marks the turn-in of a quest the game has map data for only while the
+-- questPOI CVar is on (Blizzard_SharedMapDataProviders/QuestDataProvider.lua:122); the ? pins step
+-- aside for those marks. A row with a button while Show Turn-In Pins is on and the CVar is off.
+local questPOI = ns.CVars.OffNotice(module, "questPOI", L.QUESTPINS_BLIZZARD_OFF, L.QUESTPINS_BLIZZARD_OFF_DESC)
+local questPOIShown = questPOI.shown
+questPOI.shown = function()
+    return module.db.turnIns and questPOIShown()
+end
+module.notice[#module.notice + 1] = questPOI
+
 local PINS, KINDS, LEVELS, TOOLTIPS = L.QUESTPINS_SECTION_PINS, L.QUESTPINS_SECTION_KINDS,
     L.QUESTPINS_SECTION_LEVELS, L.QUESTPINS_SECTION_TOOLTIPS
 
@@ -78,8 +91,6 @@ module.options = {
         requires = "pins", section = PINS },
     { key = "clusterLimit", name = L.QUESTPINS_CLUSTER_LIMIT, description = L.QUESTPINS_CLUSTER_LIMIT_DESC,
         requires = "clusters", section = PINS, min = 1, max = 12, step = 1, format = "%d" },
-    -- The shared names, with descriptions that call them pins as the rest of the module does.
-    ns.MapPins.SizeOption("size", PINS, { requires = "pins", description = L.QUESTPINS_SIZE_DESC }),
     {
         key = "color", name = L.QUESTPINS_COLOR, description = L.QUESTPINS_COLOR_DESC, requires = "pins",
         choices = {
@@ -89,9 +100,16 @@ module.options = {
         },
         section = PINS,
     },
-    ns.MapPins.OpacityOption("alpha", PINS, { requires = "pins", description = L.QUESTPINS_ALPHA_DESC }),
     { key = "explored", name = L.QUESTPINS_EXPLORED, description = L.QUESTPINS_EXPLORED_DESC,
         requires = "pins", section = PINS, added = "1.9.0" },
+    { key = "turnIns", name = L.QUESTPINS_TURN_INS, description = L.QUESTPINS_TURN_INS_DESC, section = PINS,
+        added = "1.10.0" },
+    ns.MapPins.ContinentOption("turnInsWorldMap", PINS, { requires = "turnIns", added = "1.10.0",
+        description = L.QUESTPINS_TURN_INS_CONTINENTS_DESC }),
+    -- The shared names, with descriptions that call them pins as the rest of the module does. Both
+    -- layers follow them, so they sit under neither checkbox.
+    ns.MapPins.SizeOption("size", PINS, { description = L.QUESTPINS_SIZE_DESC }),
+    ns.MapPins.OpacityOption("alpha", PINS, { description = L.QUESTPINS_ALPHA_DESC }),
 
     { key = "normal", name = L.QUESTPINS_NORMAL, description = L.QUESTPINS_NORMAL_DESC, requires = "pins",
         section = KINDS },
@@ -318,7 +336,10 @@ local function onChanged()
     changedSoon()
 end
 
-module:OnWhile("pins", {
+-- Heard while either layer is on: the ? pins follow the log's quests as they're finished.
+module:OnWhile(function(db)
+    return db.pins or db.turnIns
+end, {
     QUEST_ACCEPTED = onAccepted,
     QUEST_REMOVED = onRemoved,
     QUEST_TURNED_IN = onTurnedIn,

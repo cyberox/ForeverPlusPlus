@@ -4,6 +4,7 @@
 -- spot stack into one that lists every quest. Ctrl+click puts Blizzard's map pin on the pin's
 -- nearest spawn, Shift+right-click hides its quests for this character. Holding Shift over a pin
 -- adds each quest's details from QuestieDB: its objectives, who takes it back, and what it leads to.
+-- A second layer puts a ? where each quest in the log that's ready is handed in (TurnIns.lua).
 local _, ns = ...
 
 local type, pairs, ipairs, format, tostring = type, pairs, ipairs, string.format, tostring
@@ -314,65 +315,36 @@ end
 
 -- Drawing -----------------------------------------------------------------------------------------
 
-local function fill(mapID, add)
-    local db = module.db
-    if not (module.enabled and db.pins and internal.ready) then
-        return
-    end
-    local info = C_Map.GetMapInfo(mapID)
-    local types = Enum.UIMapType
-    -- The world and cosmic maps are too wide for pins; a continent only when asked.
-    if not info or info.mapType < types.Continent or (info.mapType == types.Continent and not db.worldMap) then
-        return
-    end
-    local _, px, py = WorldMap.PlayerPosition(mapID)
-    px, py = px or 0.5, py or 0.5
-    local width, height = canvasSize()
-    local size = PIN_PIXELS * db.size / 100
-    local checked = {}
-    local upcoming = {} -- quest ID -> "upcoming" (shown ahead of its level) or "low" (far under the player's)
-    local pins = {}
-    for _, zone in ipairs(mapsFor(mapID)) do
-        for _, source in ipairs(internal.byMap[zone] or {}) do
-            local quests = {}
-            if internal.FriendlyToPlayer(source.friendly) then
-                for _, id in ipairs(source.quests) do
-                    if checked[id] == nil then
-                        local ok, note = internal.Check(id)
-                        checked[id] = ok
-                        upcoming[id] = ok and note or nil
-                    end
-                    if checked[id] then
-                        quests[#quests + 1] = id
-                    end
-                end
-            end
-            if #quests > 0 then
-                local points = {}
-                for i = 1, #source.xs do
-                    local x, y = source.xs[i], source.ys[i]
-                    -- Asked of the spawn's own zone map, so a continent map hides the same ones.
-                    if db.explored and not WorldMap.Explored(zone, x, y) then
-                        x = nil
-                    elseif zone ~= mapID then
-                        x, y = MapPins.Translate(zone, mapID, x, y)
-                    end
-                    if x then
-                        points[#points + 1] = { x = x, y = y, sx = source.xs[i], sy = source.ys[i] }
-                    end
-                end
-                if #points > 0 then
-                    local groups = db.clusters and cluster(points, width, height, db.clusterLimit) or { points }
-                    for _, group in ipairs(groups) do
-                        local at = nearest(group, px, py)
-                        pins[#pins + 1] = { x = at.x, y = at.y, quests = quests, count = #group,
-                            map = zone, sx = at.sx, sy = at.sy, kind = source.kind, id = source.id }
-                    end
-                end
-            end
+-- Adds to `pins` a source's pins on the shown map: its spawns there (on a zone below it, moved
+-- onto it), in groups of nearby ones up to `limit` (nil for one pin), each at the spawn of its
+-- group nearest the player.
+local function addPins(pins, source, quests, zone, mapID, px, py, width, height, explored, limit)
+    local points = {}
+    for i = 1, #source.xs do
+        local x, y = source.xs[i], source.ys[i]
+        -- Asked of the spawn's own zone map, so a continent map hides the same ones.
+        if explored and not WorldMap.Explored(zone, x, y) then
+            x = nil
+        elseif zone ~= mapID then
+            x, y = MapPins.Translate(zone, mapID, x, y)
+        end
+        if x then
+            points[#points + 1] = { x = x, y = y, sx = source.xs[i], sy = source.ys[i] }
         end
     end
-    -- Pins on the same spot become one with all their quests.
+    if #points == 0 then
+        return
+    end
+    local groups = limit and cluster(points, width, height, limit) or { points }
+    for _, group in ipairs(groups) do
+        local at = nearest(group, px, py)
+        pins[#pins + 1] = { x = at.x, y = at.y, quests = quests, count = #group,
+            map = zone, sx = at.sx, sy = at.sy, kind = source.kind, id = source.id }
+    end
+end
+
+-- Pins on the same spot become one with all their quests.
+local function stack(pins)
     local stacked = {}
     for _, pin in ipairs(pins) do
         local into
@@ -398,7 +370,54 @@ local function fill(mapID, add)
             stacked[#stacked + 1] = pin
         end
     end
-    for _, pin in ipairs(stacked) do
+    return stacked
+end
+
+-- Whether a layer draws on a map: a zone's or below, and a continent's when `continents` is on.
+-- The world and cosmic maps are too wide for pins.
+local function drawsOn(mapID, continents)
+    local info = C_Map.GetMapInfo(mapID)
+    local types = Enum.UIMapType
+    return info ~= nil and info.mapType >= types.Continent and (info.mapType ~= types.Continent or continents)
+end
+
+local function fill(mapID, add)
+    local db = module.db
+    if not (module.enabled and db.pins and internal.ready) then
+        return
+    end
+    if not drawsOn(mapID, db.worldMap) then
+        return
+    end
+    local _, px, py = WorldMap.PlayerPosition(mapID)
+    px, py = px or 0.5, py or 0.5
+    local width, height = canvasSize()
+    local size = PIN_PIXELS * db.size / 100
+    local checked = {}
+    local upcoming = {} -- quest ID -> "upcoming" (shown ahead of its level) or "low" (far under the player's)
+    local pins = {}
+    for _, zone in ipairs(mapsFor(mapID)) do
+        for _, source in ipairs(internal.byMap[zone] or {}) do
+            local quests = {}
+            if internal.FriendlyToPlayer(source.friendly) then
+                for _, id in ipairs(source.quests) do
+                    if checked[id] == nil then
+                        local ok, note = internal.Check(id)
+                        checked[id] = ok
+                        upcoming[id] = ok and note or nil
+                    end
+                    if checked[id] then
+                        quests[#quests + 1] = id
+                    end
+                end
+            end
+            if #quests > 0 then
+                addPins(pins, source, quests, zone, mapID, px, py, width, height,
+                    db.explored, db.clusters and db.clusterLimit or nil)
+            end
+        end
+    end
+    for _, pin in ipairs(stack(pins)) do
         -- Quests worth taking now before upcoming and low-level ones, each by ID.
         sort(pin.quests, function(a, b)
             if (upcoming[a] or false) ~= (upcoming[b] or false) then
@@ -427,18 +446,105 @@ end
 
 local layer = MapPins.New(fill)
 
-local function apply()
-    if module.enabled and module.db.pins then
-        layer:Enable()
-        layer:Refresh()
-    else
-        layer:Disable()
+-- Turn-ins ----------------------------------------------------------------------------------------
+-- A ? where each quest in the log that's ready is handed in (TurnIns.lua), in Blizzard's own
+-- turn-in art, the quest-giver ! pins' size and opacity, and its own On Continent Maps choice.
+-- Unexplored areas and the kinds of quest don't hide them: the player has the quest already.
+
+-- Blizzard's yellow ? for a quest to hand in, beside the QuestNormal ! of the other layer.
+local TURN_IN_ATLAS = MapPins.Atlas("QuestTurnin", "UI-QuestIcon-TurnIn-Normal")
+local TURN_IN_GROUPS = 6 -- the most pins one finisher gets on a map, as Group Nearby Spawns' default
+
+local function turnInLines(info)
+    local db = module.db
+    local lines = {}
+    for i = 2, #info.quests do
+        if i > db.tooltipMax then
+            lines[#lines + 1] = MapTooltip.Note(format(L.QUESTPINS_MORE, #info.quests - db.tooltipMax))
+            break
+        end
+        lines[#lines + 1] = questLine(info.quests[i])
     end
+    local name = db.tooltipGiver and giverName(info)
+    if name then
+        lines[#lines + 1] = MapTooltip.Detail(name)
+    end
+    if info.count > 1 then
+        lines[#lines + 1] = MapTooltip.Note(format(L.QUESTPINS_SPAWNS, info.count))
+    end
+    if db.debug then
+        for _, id in ipairs(info.quests) do
+            lines[#lines + 1] = MapTooltip.Note(format("quest %d (turn in)", id))
+        end
+        lines[#lines + 1] = MapTooltip.Note(format("%s %s, map %s %.1f, %.1f", tostring(info.giverKind),
+            tostring(info.giverID), tostring(info.anchorMap), info.anchorX * 100, info.anchorY * 100))
+    end
+    return lines
+end
+
+local function fillTurnIns(mapID, add)
+    local db = module.db
+    if not (module.enabled and db.turnIns and internal.ready) or not drawsOn(mapID, db.turnInsWorldMap) then
+        return
+    end
+    local ready = internal.ReadyQuests()
+    if #ready == 0 then
+        return
+    end
+    local blizzard = internal.BlizzardMarks(mapID)
+    local byMap = internal.TurnInSources(ready)
+    local _, px, py = WorldMap.PlayerPosition(mapID)
+    px, py = px or 0.5, py or 0.5
+    local width, height = canvasSize()
+    local pins = {}
+    for _, zone in ipairs(mapsFor(mapID)) do
+        for _, source in ipairs(byMap[zone] or {}) do
+            local quests = {}
+            if internal.FriendlyToPlayer(source.friendly) then
+                for _, id in ipairs(source.quests) do
+                    if not blizzard[id] then
+                        quests[#quests + 1] = id
+                    end
+                end
+            end
+            if #quests > 0 then
+                addPins(pins, source, quests, zone, mapID, px, py, width, height, false, TURN_IN_GROUPS)
+            end
+        end
+    end
+    local size = PIN_PIXELS * db.size / 100
+    for _, pin in ipairs(stack(pins)) do
+        sort(pin.quests)
+        add(pin.x, pin.y, {
+            atlas = TURN_IN_ATLAS, size = size, alpha = db.alpha / 100,
+            title = questLine(pin.quests[1]), kind = L.QUESTPINS_KIND_TURN_IN,
+            lines = turnInLines, ctrlClick = ctrlClick, quests = pin.quests, count = pin.count,
+            anchorMap = pin.map, anchorX = pin.sx, anchorY = pin.sy,
+            giverKind = pin.kind, giverID = pin.id,
+        })
+    end
+end
+
+local turnInLayer = MapPins.New(fillTurnIns)
+
+local function applyLayer(which, on)
+    if on then
+        which:Enable()
+        which:Refresh()
+    else
+        which:Disable()
+    end
+end
+
+local function apply()
+    applyLayer(layer, module.enabled and module.db.pins)
+    applyLayer(turnInLayer, module.enabled and module.db.turnIns)
 end
 
 ---Takes the pins off the map, when the module turns off.
 function internal.MapOff()
     layer:Disable()
+    turnInLayer:Disable()
 end
 
 internal.OnChanged(apply)
@@ -476,4 +582,10 @@ end, function(root)
     end, function(on)
         ns.SetOption(module.name, "pins", on)
     end, MENU_KINDS)
+    -- The ? pins: a checkbox of their own, the same switch as Show Turn-In Pins.
+    WorldMap.FilterLayer(root, L.QUESTPINS_FILTER_TURN_INS, function()
+        return module.db.turnIns
+    end, function(on)
+        ns.SetOption(module.name, "turnIns", on)
+    end, {})
 end)

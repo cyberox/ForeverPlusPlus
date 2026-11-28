@@ -275,6 +275,7 @@ Modules\Quests\QuestItemButton.lua
 Modules\Quests\QuestPins\QuestPins.lua
 Modules\Quests\QuestPins\Index.lua
 Modules\Quests\QuestPins\Rules.lua
+Modules\Quests\QuestPins\TurnIns.lua
 Modules\Quests\QuestPins\Map.lua
 Modules\Quests\QuestPins\Tooltips.lua
 Modules\Character\TalentPlanner\TalentPlanner.lua

@@ -242,3 +242,80 @@ eq(internal.FriendlyToPlayer(nil), true, "giver: no side said")
 eq(internal.FriendlyToPlayer("H"), true, "giver: the player's side")
 eq(internal.FriendlyToPlayer("A"), false, "giver: the other side")
 eq(internal.FriendlyToPlayer("AH"), true, "giver: both sides")
+
+-- Turn-ins (TurnIns.lua): which quests in the log are ready, where each is handed in, and which
+-- Blizzard's own map already marks.
+Enum = Enum or {}
+Enum.UIMapType = { Cosmic = 0, World = 1, Continent = 2, Zone = 3, Dungeon = 4, Micro = 5, Orphan = 6 }
+local mapTypes = { [1414] = 2, [1411] = 3 }
+C_Map = { GetMapInfo = function(id) return mapTypes[id] and { mapType = mapTypes[id] } or nil end }
+local cvars = { questPOI = "1" }
+C_CVar = { GetCVar = function(name) return cvars[name] end }
+C_SuperTrack = { GetSuperTrackedQuestID = function() return 0 end }
+T.load("Modules/Quests/QuestPins/TurnIns", ns)
+
+local complete, objectives, failed = {}, {}, {}
+C_QuestLog.IsComplete = function(id) return complete[id] == true end
+C_QuestLog.ReadyForTurnIn = function(id) return id == 104 end
+C_QuestLog.IsFailed = function(id) return failed[id] == true end
+C_QuestLog.GetQuestObjectives = function(id) return objectives[id] or { { text = "x" } } end
+complete[101] = true
+objectives[102] = {} -- asks nothing: go and talk to someone
+objectives[103] = {}
+failed[103] = true
+logged[1] = { isHeader = true, questID = 0 }
+logged[2] = { questID = 101 }
+logged[3] = { questID = 102 }
+logged[4] = { questID = 103 }
+logged[5] = { questID = 104 }
+logged[6] = { questID = 105 } -- objectives left
+logged[7] = { questID = 106 }
+complete[106] = true
+db.hidden[106] = true
+same(internal.ReadyQuests(), { 101, 102, 104 }, "turn-ins: complete, asking nothing, or ready; not failed, unfinished, or hidden")
+db.hidden[106] = nil
+for i = #logged, 1, -1 do
+    logged[i] = nil
+end
+
+-- Finishers and their spawns, one source a map, each with every quest it takes.
+local Q = ns.QuestieDB
+Q.Quest = function(id)
+    local finishers = {
+        [101] = { npcs = { 7 }, objects = {} },
+        [102] = { npcs = { 7, 8 }, objects = { 9 } },
+    }
+    return finishers[id] and { finishers = finishers[id] } or nil
+end
+Q.Npc = function(id)
+    if id == 7 then
+        return { friendlyTo = "H", spawns = { { uiMapID = 1411, x = 0.5, y = 0.5 }, { uiMapID = 1411, x = 0.52, y = 0.5 },
+            { uiMapID = 1412, x = 0.1, y = 0.2 } } }
+    elseif id == 8 then
+        return { spawns = {} }
+    end
+end
+Q.Object = function(id)
+    return id == 9 and { spawns = { { uiMapID = 1411, x = 0.3, y = 0.4 } } } or nil
+end
+local byMap = internal.TurnInSources({ 101, 102, 999 })
+eq(#byMap[1411], 2, "turn-ins: an NPC and an object on the zone")
+same(byMap[1411][1].quests, { 101, 102 }, "turn-ins: an NPC's source lists each quest it takes once")
+same(byMap[1411][1].xs, { 0.5, 0.52 }, "turn-ins: every spawn on that map")
+eq(byMap[1411][1].friendly, "H", "turn-ins: the NPC's side")
+same(byMap[1412][1].quests, { 101, 102 }, "turn-ins: its other map gets the same quests")
+same(byMap[1411][2].quests, { 102 }, "turn-ins: an object finisher")
+eq(byMap[1411][2].kind, "object", "turn-ins: the object's kind")
+
+-- Blizzard's own marks: a zone's quests on its map, only while questPOI is on.
+C_QuestLog.GetQuestsOnMap = function() return { { questID = 101 }, { questID = 102, isMapIndicatorQuest = true } } end
+same(internal.BlizzardMarks(1411), { [101] = true }, "turn-ins: Blizzard marks a zone's quest")
+same(internal.BlizzardMarks(1414), {}, "turn-ins: Blizzard draws nothing on a continent")
+C_SuperTrack.GetSuperTrackedQuestID = function() return 101 end
+same(internal.BlizzardMarks(1414), { [101] = true }, "turn-ins: but the super-tracked quest on a continent")
+C_SuperTrack.GetSuperTrackedQuestID = function() return 0 end
+cvars.questPOI = "0"
+same(internal.BlizzardMarks(1411), {}, "turn-ins: nothing while questPOI is off")
+C_QuestLog.GetQuestsOnMap = nil
+cvars.questPOI = "1"
+same(internal.BlizzardMarks(1411), {}, "turn-ins: a client without GetQuestsOnMap")

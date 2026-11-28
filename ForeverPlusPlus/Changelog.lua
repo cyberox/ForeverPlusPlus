@@ -72,7 +72,11 @@ ns.changelog = {
                     .. "starts the game's pull countdown, the one /countdown starts (10 seconds with "
                     .. "no number, /pull 0 stops it). Both are on by default and left to another addon "
                     .. "that already has them, such as a boss mod's /pull." },
-                { L.QUESTPINS_TITLE, "Quest Details with Shift (on by default): hold Shift over a "
+                { L.QUESTPINS_TITLE, "A ? on the world map where each quest in your log that's "
+                    .. "ready is handed in. It has its own checkbox, Show Turn-In Pins (on by "
+                    .. "default), its own entry in the map's filter menu, and its own On Continent "
+                    .. "Maps choice, so a continent map can show only where to hand quests in." },
+                { L.QUESTPINS_TITLE, "Quest Details with Shift (on by default):hold Shift over a "
                     .. "pin to see what each of its quests asks, who it's turned in to, and the "
                     .. "quest it leads to with its level and difficulty color, from QuestieDB. "
                     .. "Under it: Without Holding Shift, a checkbox for each of the three, and how "
