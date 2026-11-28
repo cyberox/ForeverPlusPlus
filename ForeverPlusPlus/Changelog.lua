@@ -217,6 +217,10 @@ ns.changelog = {
                     .. "again, as the game does by itself, instead of being let go when Sort Quests "
                     .. "moves it. The same goes for the quest you follow when Hide Completed Quests "
                     .. "or the Zone Menu untracks it." },
+                { L.QUESTTRACKER_TITLE, "Sort Quests waits a moment after a quest is turned in, "
+                    .. "until the tracker has finished showing it leave. Reordering right then "
+                    .. "could make the game's tracker raise a \"Cannot anchor to a region dependent "
+                    .. "on it\" error (#54)." },
             } },
         },
     },

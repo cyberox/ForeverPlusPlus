@@ -827,8 +827,16 @@ end
 -- quest item buttons.
 -- On Forever, tracking a quest again puts it at the top of the list, not the end (seen when Lowest
 -- First came out highest first), so the first sort checks which end it goes to and learns.
+-- A sort waits while a section keeps a block whose quest was just turned in or untracked, for
+-- its turn-in animation (a cached block, ObjectiveTrackerModuleMixin:AddBlockToCache). Its next
+-- layout puts that block back where it last was, just before the block that followed it, and
+-- then lays out the quests in watch order. A turned-in quest can still be on the watch list then,
+-- and if the sort moved that next block above it, the tracker anchors the two blocks to each
+-- other: "Cannot anchor to a region dependent on it" in AnchorBlock (issue #54).
 
 local SORT_DELAY = 0.2 -- seconds; one sort after a burst of quest log events
+local LEAVING_WAIT = 3 -- seconds a sort waits at most for those blocks to go (their animation is under one)
+local leavingSince -- when a sort first found such a block, while it waits
 local sortAfterCombat = false
 local sortGaveUp = false -- the client kept neither order, so stop trying until turned on again
 local addsToTop = true -- AddQuestWatch puts the quest first rather than last
@@ -847,6 +855,20 @@ local function watchesMatch(ids)
     return true
 end
 
+-- Whether a quest section still keeps a block that's leaving (see above). Reads the count of
+-- Blizzard's own (Blizzard_ObjectiveTrackerModule.lua, numCachedBlocks), and says no when a client
+-- doesn't have it.
+local function blocksLeaving()
+    for _, name in ipairs(QUEST_TRACKERS) do
+        local section = _G[name]
+        local count = type(section) == "table" and section.numCachedBlocks
+        if type(count) == "number" and count > 0 then
+            return true
+        end
+    end
+    return false
+end
+
 local requestSort
 local questHeaders -- under Current zone, below
 
@@ -857,8 +879,18 @@ local function sortWatches()
     end
     if InCombatLockdown() then
         sortAfterCombat = true
+        leavingSince = nil
         return
     end
+    if blocksLeaving() then
+        local now = GetTime()
+        leavingSince = leavingSince or now
+        if now - leavingSince < LEAVING_WAIT then
+            requestSort()
+            return
+        end
+    end
+    leavingSince = nil
     -- Current Zone First: each quest's zone is its quest log header, as Current Zone Only reads
     -- it. The zone you're in is group 0, the rest follow in the quest log's order, and a quest
     -- under no header (or a collapsed one) goes last.

@@ -55,6 +55,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Movable Windows**: The Legacy window moves too.
 - **Movable Windows**: With the OpenMap addon, the world map is left to OpenMap, which moves it and keeps its place itself, so its own reset works again. A place you gave the map here comes back if you remove OpenMap.
 - **Quest Tracker**: A quest you accept is followed by the map and arrow again, as the game does by itself, instead of being let go when Sort Quests moves it. The same goes for the quest you follow when Hide Completed Quests or the Zone Menu untracks it.
+- **Quest Tracker**: Sort Quests waits a moment after a quest is turned in, until the tracker has finished showing it leave. Reordering right then could make the game's tracker raise a "Cannot anchor to a region dependent on it" error (#54).
 ## 1.9.1 (2026-11-25)
 
 ### Changed
