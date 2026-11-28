@@ -192,6 +192,8 @@ local panel
 local parts = {} -- the panel's summary, empty text, Hidden button, and list, once it's built
 local open = false -- the auction house is open
 local showingHidden = false -- the panel lists the hidden items
+local reopen -- the button under the auction house that brings a closed panel back
+local closed = false -- the player closed the panel; it stays closed until that button or a reload
 local busy = false -- a post is out, waiting for the game's answer
 local pending -- { commodity, args } of a post waiting on Blizzard's confirm popup
 local busyTimer = ns.Frames.Timer(module)
@@ -537,8 +539,26 @@ local function build()
         showingHidden = not showingHidden
         refresh()
     end)
-    toggle:SetPoint("BOTTOMLEFT", 4, 4)
+    toggle:SetPoint("BOTTOM", 0, 4)
     parts.toggle = toggle
+
+    -- The panel's own close button leaves a button under the auction house's right corner, in
+    -- line with its tabs, to bring the panel back.
+    reopen = ns.Frames.Button(frame, L.QUICKPOST_TITLE, 100, function()
+        closed = false
+        reopen:Hide()
+        f:Show()
+        refresh()
+    end)
+    reopen:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -4, -2)
+    reopen:Hide()
+    if f.CloseButton then
+        f.CloseButton:HookScript("OnClick", function()
+            closed = true
+            f:Hide()
+            reopen:Show()
+        end)
+    end
     panel = f
 end
 
@@ -565,7 +585,8 @@ local function onShow()
     for event, fn in pairs(OPEN_EVENTS) do
         module:On(event, fn)
     end
-    panel:Show()
+    panel:SetShown(not closed)
+    reopen:SetShown(closed)
     refresh()
 end
 
@@ -620,5 +641,6 @@ function module:OnDisable()
     onHide()
     if panel then
         panel:Hide()
+        reopen:Hide()
     end
 end
