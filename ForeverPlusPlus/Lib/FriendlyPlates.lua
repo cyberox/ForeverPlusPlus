@@ -503,8 +503,9 @@ function FriendlyPlates.New(module, spec)
         end
     end
     -- A unit turned hostile (a duel, a quest NPC) or friendly without its plate being added again:
-    -- give the plate back to Blizzard, or take it over. Unknown (secret) changes nothing.
-    self.onFaction = function(_, unit)
+    -- give the plate back to Blizzard, or take it over. Unknown (secret) changes nothing. One
+    -- that stays ours is laid out again, for a name colored by its reaction.
+    self.onFaction = function(event, unit)
         local frame = Nameplates.FrameFor(unit)
         local ours = frame and self:IsOurs(unit)
         if ours == nil then
@@ -514,6 +515,8 @@ function FriendlyPlates.New(module, spec)
             self:Add(unit, frame)
         elseif not ours and self.records[unit] then
             self:Remove(unit)
+        elseif ours and event == "UNIT_FACTION" then
+            self:Layout(unit)
         end
     end
     -- Group, friends, or guild changed: the icons and colors may need to change.

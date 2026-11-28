@@ -67,6 +67,13 @@ local function stub(env, player, game)
     env.time = function()
         return game.clock
     end
+    -- A unit's reaction to the player and whether it's dead (Colors.Reaction): unit -> value.
+    env.UnitReaction = function(unit)
+        return game.reactions[unit]
+    end
+    env.UnitIsDead = function(unit)
+        return game.dead[unit] or false
+    end
     -- Marks the number it's given, so tests can tell Text.Number went through it.
     env.BreakUpLargeNumbers = function(n)
         return "big:" .. n
@@ -155,6 +162,8 @@ function Env.New()
         dualWield = false,
         now = 0, -- GetTime
         clock = 0, -- time
+        reactions = {}, -- UnitReaction: unit -> 1 to 8
+        dead = {}, -- UnitIsDead: unit -> true
     }
     stub(env, player, game)
 

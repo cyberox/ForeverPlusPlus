@@ -71,7 +71,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Colors.lua`
 
-- `ns.Colors`: colors modules share, `Colors.Code` for color codes in text, `Colors.Class` for a unit's class color, `Colors.LevelRange` for a level range against the player's, `Colors.Difficulty` for one level's difficulty color (a skull level the hardest), `Colors.Faction` for Horde red and Alliance blue, `Colors.Quality` for an item quality's color, and `Colors.STATS`, a color for each stat.
+- `ns.Colors`: colors modules share, `Colors.Code` for color codes in text, `Colors.Class` for a unit's class color, `Colors.LevelRange` for a level range against the player's, `Colors.Difficulty` for one level's difficulty color (a skull level the hardest), `Colors.Faction` for Horde red and Alliance blue, `Colors.Reaction` for an NPC's reaction color as the game's tooltip gives it (`UnitReaction` into `FACTION_BAR_COLORS`, gray once dead, nil while secret), `Colors.Quality` for an item quality's color, and `Colors.STATS`, a color for each stat.
 
 ### `Secret.lua`
 

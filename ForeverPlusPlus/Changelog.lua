@@ -193,6 +193,9 @@ ns.changelog = {
                     .. "instead of gold, Outline draws a thin or thick outline around it, and "
                     .. "Distance from Bar sets how far the icon sits from the health bar. Each "
                     .. "keeps today's look by default." },
+                { L.NPCNAMEPLATES_TITLE, "Name Color has a new choice, Reaction, which colors an "
+                    .. "NPC's name as its tooltip does: orange for one whose faction is unfriendly "
+                    .. "to you, yellow for neutral, and green for friendly." },
                 { L.QUESTTRACKER_TITLE, "NPC Names Button (off by default) puts a small button on "
                     .. "the Quests header that switches the game's NPC Names setting between Quest "
                     .. "NPCs and All NPCs, so quest NPCs stand out from afar. It has a key in Key "

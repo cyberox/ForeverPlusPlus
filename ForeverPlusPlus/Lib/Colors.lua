@@ -8,6 +8,7 @@ local UnitLevel, GetQuestDifficultyColor, QuestDifficultyColors =
 local RECENT_ALLY_FONT_COLOR, UnitClass, C_ClassColor = RECENT_ALLY_FONT_COLOR, UnitClass, C_ClassColor
 local UnitIsPlayer, GetCreatureDifficultyColor = UnitIsPlayer, GetCreatureDifficultyColor
 local PLAYER_FACTION_COLORS = PLAYER_FACTION_COLORS
+local UnitReaction, UnitIsDead = UnitReaction, UnitIsDead
 
 local readable = ns.IsReadable
 
@@ -96,6 +97,27 @@ local FACTION_COLORS = {
 ---@return table color with r, g, b
 function Colors.Faction(side)
     return FACTION_COLORS[side or "N"] or FACTION_COLORS.N
+end
+
+local DEAD = { r = 0.5, g = 0.5, b = 0.5 }
+
+---The color of an NPC's reaction to the player, as the game's tooltip colors its name
+---(GameTooltip_UnitColor: UnitReaction into FACTION_BAR_COLORS): red hostile, orange unfriendly,
+---yellow neutral, green friendly. A dead one is gray, as Blizzard's nameplates gray its name.
+---Nil when the reaction can't be read (secret) or Blizzard's colors aren't there (probe: they're
+---FrameXML's). For an NPC: a player's name color in the tooltip follows other rules.
+---@param unit string
+---@return table? color with r, g, b
+function Colors.Reaction(unit)
+    local dead = UnitIsDead(unit)
+    if readable(dead) and dead then
+        return DEAD
+    end
+    local reaction = UnitReaction(unit, "player")
+    local colors = _G.FACTION_BAR_COLORS
+    if readable(reaction) and reaction and colors then
+        return colors[reaction]
+    end
 end
 
 ---The unit's class color (a ColorMixin), or nil when its class can't be read (secret, mostly in

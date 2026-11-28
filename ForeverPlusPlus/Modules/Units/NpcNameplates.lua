@@ -8,7 +8,7 @@ local L = ns.L
 local Units = ns.Units
 
 local module = ns.NewModule("NpcNameplates", L.NPCNAMEPLATES_DESC, ns.FriendlyPlates.Defaults({
-    nameColor = "green", -- "green" (as in the world) or "white"
+    nameColor = "green", -- "green" (as in the world), "white", or "reaction" (as its tooltip)
     titles = "always", -- "always", "hidden" (only without the bar), or "off"
     titleColor = "name", -- "name" (the name's color), "gray", or "green"
     -- Players' summons left to Blizzard's plate, by kind (see Units.SummonKind)
@@ -29,8 +29,12 @@ end)
 module.options = ns.FriendlyPlates.Options(L.NPCNAMEPLATES_HEALTH_BAR_DESC, {
     {
         key = "nameColor", name = L.PLATES_NAME_COLOR, description = L.NPCNAMEPLATES_NAME_COLOR_DESC,
-        choices = { { "green", L.PLATES_COLOR_GREEN }, { "white", L.PLATES_COLOR_WHITE } },
-        section = L.PLATES_SECTION_NAME,
+        choices = {
+            { "green", L.PLATES_COLOR_GREEN },
+            { "white", L.PLATES_COLOR_WHITE },
+            { "reaction", L.PLATES_COLOR_REACTION },
+        },
+        section = L.PLATES_SECTION_NAME, changed = "1.10.0",
     },
     ns.PlateLabel.NameSizeOption(L.PLATES_SECTION_NAME),
     {
@@ -71,17 +75,30 @@ local NAME_COLORS = {
     white = { 1, 1, 1 },
 }
 local TITLE_COLORS = ns.FriendlyPlates.SUBTITLE_COLORS
+local UnitSelectionColor = UnitSelectionColor
 
-local function nameColor()
-    return NAME_COLORS[module.db.nameColor] or NAME_COLORS.green
+-- r, g, b for the name. Reaction is the color the game's tooltip gives the NPC's name (orange for
+-- an unfriendly Timbermaw furbolg, not the green every friendly plate gets). While that reaction
+-- is secret, the game's own selection color, which the default nameplates' names use, goes to the
+-- font string as it is: the same hues, and a widget setter takes a secret.
+local function nameColor(unit)
+    local choice = module.db.nameColor
+    if choice == "reaction" and unit then
+        local color = ns.Colors.Reaction(unit)
+        if color then
+            return color.r, color.g, color.b
+        elseif UnitSelectionColor then
+            local r, g, b = UnitSelectionColor(unit)
+            return r, g, b
+        end
+    end
+    local color = NAME_COLORS[choice] or NAME_COLORS.green
+    return color[1], color[2], color[3]
 end
 
 local style = { icons = false }
 
-function style.NameColor()
-    local color = nameColor()
-    return color[1], color[2], color[3]
-end
+style.NameColor = nameColor
 
 function style.Subtitle(unit)
     local mode = module.db.titles
@@ -91,8 +108,8 @@ function style.Subtitle(unit)
     return Units.Title(unit), mode
 end
 
-function style.SubtitleColor()
-    return TITLE_COLORS[module.db.titleColor] or nameColor()
+function style.SubtitleColor(unit)
+    return TITLE_COLORS[module.db.titleColor] or { nameColor(unit) }
 end
 
 -- Blizzard's friendly NPC nameplates can be turned off after this module turns them on, and then
@@ -108,7 +125,7 @@ module.notice = {
     ns.CVars.OffNotice(module, SHOW_MINIONS, L.NPCNAMEPLATES_MINIONS_OFF, L.NPCNAMEPLATES_MINIONS_OFF_DESC),
 }
 
-ns.FriendlyPlates.New(module, {
+local plates = ns.FriendlyPlates.New(module, {
     players = false,
     cvars = {
         { names = SHOW_NPCS, value = "1" },
@@ -125,4 +142,11 @@ ns.FriendlyPlates.New(module, {
         return kind == "pet" and db.skipPets or kind == "totem" and db.skipTotems
             or kind == "companion" and db.skipCompanions or false
     end,
+})
+
+-- A reputation that crosses into another standing changes the reaction of every NPC of that
+-- faction on screen. A single unit's reaction changing (UNIT_FACTION) lays its plate out again in
+-- ns.FriendlyPlates.
+module:OnWhile(function(db) return db.nameColor == "reaction" end, {
+    UPDATE_FACTION = function() plates:Refresh() end,
 })

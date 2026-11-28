@@ -31,3 +31,21 @@ eq(ns.Colors.Quality(3).b, 0.87, "a quality gets Blizzard's color")
 eq(ns.Colors.Quality(9).r, 1, "a quality without a color: white")
 eq(ns.Colors.Quality(nil).g, 1, "no quality: white")
 ITEM_QUALITY_COLORS = nil
+
+-- An NPC's reaction color is Blizzard's FACTION_BAR_COLORS for UnitReaction, read at the call.
+local game = T.game
+game.reactions.npc = 3
+eq(ns.Colors.Reaction("npc"), nil, "no reaction colors yet: nil")
+FACTION_BAR_COLORS = { [3] = { r = 0.75, g = 0.27, b = 0 }, [5] = { r = 0, g = 0.6, b = 0.1 } }
+eq(ns.Colors.Reaction("npc").r, 0.75, "unfriendly is the game's orange")
+game.reactions.npc = 5
+eq(ns.Colors.Reaction("npc").g, 0.6, "friendly is the game's green")
+eq(ns.Colors.Reaction("nobody"), nil, "no reaction: nil")
+game.secret = "hidden"
+game.reactions.npc = "hidden"
+eq(ns.Colors.Reaction("npc"), nil, "a secret reaction: nil, never a lookup")
+game.secret = nil
+game.dead.npc = true
+eq(ns.Colors.Reaction("npc").r, 0.5, "a dead NPC is gray")
+game.dead.npc, game.reactions.npc = nil, nil
+FACTION_BAR_COLORS = nil
