@@ -389,8 +389,24 @@ function MapPins.OnAcquire(fn)
     WorldMap.WhenLoaded(hookAcquire)
 end
 
----Has the world map redraw everything on it, Blizzard's pins too, if it's open.
+local refreshWaiting = false
+
+---Has the world map redraw everything on it, Blizzard's pins too, if it's open. In combat it waits
+---for the fight to end: the redraw runs in our call, and each of Blizzard's pins sets its mouse
+---passthrough as it's put back (MapCanvasMixin:AcquirePin, CheckMouseButtonPassthrough), which
+---the game blocks there for an addon ("tried to call the protected function
+---SetPassThroughButtons"). Our own layers redraw by themselves either way.
 function MapPins.RefreshMap()
+    if InCombatLockdown() then
+        if not refreshWaiting then
+            refreshWaiting = true
+            ns.AfterCombat(function()
+                refreshWaiting = false
+                MapPins.RefreshMap()
+            end)
+        end
+        return
+    end
     local map = worldMap()
     if map and map:IsShown() and map.RefreshAllDataProviders then
         map:RefreshAllDataProviders()

@@ -2,6 +2,7 @@
 local _, ns = ...
 
 local pairs, type = pairs, type
+local InCombatLockdown = InCombatLockdown
 
 local internal = ns.modules.WorldMap.internal.pointsOfInterest
 local module = internal.module
@@ -65,7 +66,9 @@ function internal.onAcquire(map, template, poiInfo)
         return
     end
     for pin in map:EnumeratePinsByTemplate(template) do
-        if pin.poiInfo == poiInfo or pin.dungeonEntranceInfo == poiInfo or pin.name == poiInfo.name then
+        if (pin.poiInfo == poiInfo or pin.dungeonEntranceInfo == poiInfo or pin.name == poiInfo.name)
+            -- A pin the game protects can't be hidden in combat; it's left showing beside ours.
+            and not (InCombatLockdown() and pin:IsProtected()) then
             pin:Hide()
         end
     end
