@@ -76,8 +76,8 @@ L.QUESTTRACKER_NPCNAMES = "NPC Names Button"
 -- [quotes: SHOW_NPC_NAMES, NPC_NAMES_DROPDOWN_TRACKED, NPC_NAMES_DROPDOWN_ALL, KEY_BINDINGS]
 L.QUESTTRACKER_NPCNAMES_DESC = "Put a button on the tracker's Quests header that switches the "
     .. "game's NPC Names setting between Quest NPCs and All NPCs, so quest NPCs stand out from afar. "
-    .. "It's the same setting as in the game's Options. It can have a key in Key Bindings too. "
-    .. "Waits for combat to end."
+    .. "It's the same setting as in the game's Options. A key for it in Key Bindings works with or "
+    .. "without the button. Waits for combat to end."
 L.QUESTTRACKER_NPCNAMES_TITLE = "NPC Names" -- [game: SHOW_NPC_NAMES]
 L.QUESTTRACKER_NPCNAMES_QUEST = "Quest NPCs" -- [game: NPC_NAMES_DROPDOWN_TRACKED]
 L.QUESTTRACKER_NPCNAMES_HOSTILE = "Hostile and Quest NPCs" -- [game: NPC_NAMES_DROPDOWN_HOSTILE]
@@ -91,6 +91,24 @@ L.QUESTTRACKER_NPCNAMES_TO_QUEST = "<Click for Quest NPCs>"
 L.QUESTTRACKER_NPCNAMES_COMBAT = "Changes once combat ends"
 -- [quotes: SHOW_NPC_NAMES]
 L.QUESTTRACKER_NPCNAMES_BINDING = "Switch NPC Names" -- in Blizzard's Key Bindings
+-- A game setting and the choice its quick toggle in the Minimap Button's menu is checked for,
+-- "NPC Names: Quest NPCs"
+L.QUESTTRACKER_TOGGLE_LABEL = "%s: %s"
+-- A quick toggle's tooltip title and the key the player bound to it, "NPC Names (Alt-Q)"
+L.QUESTTRACKER_TOGGLE_TITLE_KEY = "%s (%s)"
+L.QUESTTRACKER_INTERACT = "Interact Key Button"
+-- [quotes: ENABLE_INTERACT_TEXT, KEY_BINDINGS]
+L.QUESTTRACKER_INTERACT_DESC = "Put a button on the tracker's Quests header that turns the game's "
+    .. "Enable Interact Key setting on and off, and with it the icons over what the key would interact "
+    .. "with. It's the same setting as in the game's Options. A key for it in Key Bindings works with "
+    .. "or without the button. Waits for combat to end."
+L.QUESTTRACKER_INTERACT_TITLE = "Enable Interact Key" -- [game: ENABLE_INTERACT_TEXT]
+L.QUESTTRACKER_INTERACT_ON = "On"
+L.QUESTTRACKER_INTERACT_OFF = "Off"
+L.QUESTTRACKER_INTERACT_TO_OFF = "<Click to turn it off>"
+L.QUESTTRACKER_INTERACT_TO_ON = "<Click to turn it on>"
+-- [quotes: ENABLE_INTERACT_TEXT]
+L.QUESTTRACKER_INTERACT_BINDING = "Switch Enable Interact Key" -- in Blizzard's Key Bindings
 L.QUESTTRACKER_DEFAULT = "Default"
 L.QUESTTRACKER_FONT = "Font"
 L.QUESTTRACKER_FONT_DESC = "The font of the quest names and objectives."

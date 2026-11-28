@@ -202,8 +202,14 @@ ns.changelog = {
                     .. "A color you picked stays." },
                 { L.QUESTTRACKER_TITLE, "NPC Names Button (off by default) puts a small button on "
                     .. "the Quests header that switches the game's NPC Names setting between Quest "
-                    .. "NPCs and All NPCs, so quest NPCs stand out from afar. It has a key in Key "
-                    .. "Bindings too." },
+                    .. "NPCs and All NPCs, so quest NPCs stand out from afar. Interact Key Button "
+                    .. "(off by default) puts one beside it that turns the game's Enable Interact "
+                    .. "Key on and off, and with it the icons over what you can interact with. "
+                    .. "Switch NPC Names and Switch Enable Interact Key in Key Bindings, under "
+                    .. "Forever++, work with or without the buttons." },
+                { L.MINIMAPBUTTON_TITLE, "The quick toggles have a Game Settings group with Enable "
+                    .. "Interact Key and NPC Names: Quest NPCs, which work without their tracker "
+                    .. "buttons. Customize can take either out." },
                 { L.FISHINGKEY_TITLE, "A new module, off by default, that adds a fishing mode you "
                     .. "turn on and off with one key, set in Key Bindings under Forever++, or with "
                     .. "a button you can show and move in Edit Mode. Turning it on puts on a "

@@ -5,7 +5,7 @@
 -- show only the tracked quests of the current zone, or leave out the completed ones. On a quest's
 -- lines it can dim the finished objectives and color the others by progress, and it can show the
 -- quest's tooltip on its title. Header.lua adds the quest count, the zone menu, and the NPC Names
--- button to the Quests header.
+-- and Interact Key buttons to the Quests header, and declares those two game settings' toggles.
 -- It never calls the tracker's update or layout itself: that would run Blizzard's layout as
 -- addon code and could taint the quest item buttons. A font change the tracker has already laid
 -- out settles at its next update (any quest progress, or collapsing and expanding it).
@@ -46,6 +46,7 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     count = false, -- the quest log's count on the Quests header (Header.lua)
     zones = false, -- a click on the Quests header opens a menu of the quest log's zones (Header.lua)
     npcNames = false, -- a button on the Quests header that switches the game's NPC Names (Header.lua)
+    interactKey = false, -- one that turns the game's Enable Interact Key on and off (Header.lua)
     hidden = {}, -- [questID] = true: quests Current Zone Only untracked on this character
     -- [questID] = true: quests Hide Completed Quests untracked on this character; false: one the
     -- player tracked again by hand, to leave alone
@@ -176,6 +177,13 @@ module.options = {
         key = "npcNames",
         name = L.QUESTTRACKER_NPCNAMES,
         description = L.QUESTTRACKER_NPCNAMES_DESC,
+        section = HEADER,
+        added = "1.10.0",
+    },
+    {
+        key = "interactKey",
+        name = L.QUESTTRACKER_INTERACT,
+        description = L.QUESTTRACKER_INTERACT_DESC,
         section = HEADER,
         added = "1.10.0",
     },
@@ -1498,7 +1506,7 @@ function module:OnOptionChanged(key)
     if not self.enabled then
         return
     end
-    if key == "count" or key == "zones" or key == "npcNames" then
+    if key == "count" or key == "zones" or key == "npcNames" or key == "interactKey" then
         internal.updateHeader()
     elseif key == "tooltip" then
         setTooltip()

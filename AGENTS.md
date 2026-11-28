@@ -103,7 +103,8 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Profiles.lua` | `Profiles` | Profiles: made, copied, based on a preset, renamed, deleted, and switched live. |
 | `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported. |
 | `GameData.lua` | `GameData` | Game data a patch can change: a seed the addon ships plus what play taught it, and single IDs Self Test checks. |
-| `CVars.lua` | `CVars` | Setting CVars and putting the player's values back, waiting out combat (`Set`, `Restore`, `Bind`, `Hold`, `OffNotice`). |
+| `CVars.lua` | `CVars` | Setting CVars and putting the player's values back, waiting out combat (`Set`, `Restore`, `Bind`, `Hold`, `OffNotice`), and the player's own value and choice while a module holds one (`Own`, `Choose`). |
+| `GameToggles.lua` | `GameToggles` | Quick toggles for the game's own settings that a module declares (`New`), listed for anything to offer (`List`, `Get`), each click waiting out combat (`Click`), and each one's key in Key Bindings, on a hidden button of the Lib's made at login (`Key`). |
 | `Providers.lua` | `Providers` | What a module offers outside itself while it's on, by name, for `API.lua`. |
 | `Plugins.lua` | `Plugins` | Modules another addon adds through the public API: a checked handle, never our module table. |
 | `Players.lua` | `Players` | The class, level, race, and guild of players seen, saved in `ForeverPlusPlusPlayersDB` while a module uses it. |
@@ -301,7 +302,7 @@ When unsure whether an API exists, check it in game (`/dump C_Foo`, `/api`) or f
 | `ForeverPlusPlusDB`, `ForeverPlusPlusPlayersDB`, `ForeverPlusPlusCharDB` | Saved variables. |
 | `ForeverPlusPlusAPI` | The public API, set only by `API.lua`. |
 | `SLASH_FOREVERPLUSPLUS*`, `SlashCmdList.FOREVERPLUSPLUS*` | `/fpp`, and commands a module adds only while its option is on (`/way`, `/rl`). |
-| `ForeverPlusPlusScreenshotButton`, `ForeverPlusPlusSmartBuffButton`, `ForeverPlusPlusMarkerButton`, `ForeverPlusPlusQuestItemButton`, `ForeverPlusPlusFishingButton`, `ForeverPlusPlusNPCNamesButton` | Buttons a key binding or `/click` needs by name. |
+| `ForeverPlusPlusScreenshotButton`, `ForeverPlusPlusSmartBuffButton`, `ForeverPlusPlusMarkerButton`, `ForeverPlusPlusQuestItemButton`, `ForeverPlusPlusFishingButton`, `ForeverPlusPlusNPCNamesButton`, `ForeverPlusPlusInteractKeyButton` | Buttons a key binding or `/click` needs by name. |
 | `BINDING_HEADER_FOREVERPLUSPLUS`, `BINDING_NAME_CLICK ...` | Blizzard's Key Bindings reads them. |
 | `ForeverPlusPlusErrorCatcher`, `ForeverPlusPlusChatCopy`, `ForeverPlusPlusWhisperWindow` | Windows Escape closes; `UISpecialFrames` holds names (`ns.Frames.CloseOnEscape`). |
 | `GetMinimapShape` | Set by Square Minimap only while it squares the minimap and no other addon defines it. |

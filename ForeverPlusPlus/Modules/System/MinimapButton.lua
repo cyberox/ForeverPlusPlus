@@ -1,5 +1,5 @@
 -- Minimap Button: Forever++'s button on the minimap, in the addon compartment, or both. A click
--- opens a menu of quick module toggles and a right-click Forever++ settings (the other way round
+-- opens a menu of quick module toggles (and the game setting toggles of ns.GameToggles) and a right-click Forever++ settings (the other way round
 -- with Swap Clicks off); while Error Catcher is on, a click with a key held shows its errors,
 -- clears this session's, or clears them all (each key is an option), and the button shows how
 -- many this session caught (through ns.Errors, never Error Catcher itself). After a fresh install
@@ -46,13 +46,16 @@ local module = ns.NewModule("MinimapButton", L.MINIMAPBUTTON_DESC, {
     },
     -- Module name -> true (the player added it to the quick toggles) or false (took it out).
     quickToggles = {},
+    -- Game setting toggle key (ns.GameToggles) -> false: the player took it out of the quick
+    -- toggles. Each is in them until then.
+    gameToggles = {},
 })
 module.title = L.MINIMAPBUTTON_TITLE
 module.category = "system"
 module.presets = { developer = { options = { menuSide = "left", menuCustomize = false, menuProfiles = false } } }
 module.added = "0.8.0"
 -- The quick toggles the player picked are a choice like a setting, so each profile keeps its own.
-module.perProfile = { quickToggles = true }
+module.perProfile = { quickToggles = true, gameToggles = true }
 
 -- Before 0.8.0 the button was Error Catcher's, with its Minimap Button checkbox, Clear Key, and the
 -- button's place. A player who had turned that button off keeps it off the minimap.
@@ -218,6 +221,40 @@ local function addKinds(root)
     end
 end
 
+-- Game Settings: the toggles of the game's own settings that modules declare (ns.GameToggles), such
+-- as NPC Names and Enable Interact Key, after the modules in every Menu Order. Each is offered
+-- until the player takes it out in Customize, and works whether or not the module that declares it
+-- is on: the setting is the game's. Each checkbox shows the setting as the game's control reads
+-- it, and a click is the same as that toggle's own button or key (waiting out combat). One that
+-- can't be used here (the controller interface holds Enable Interact Key) is grayed out.
+local function isGameQuick(toggle)
+    return module.db.gameToggles[toggle.key] ~= false
+end
+
+local function addGameToggles(root)
+    local shown = {}
+    for _, toggle in ipairs(ns.GameToggles.List()) do
+        if isGameQuick(toggle) then
+            shown[#shown + 1] = toggle
+        end
+    end
+    if #shown == 0 then
+        return
+    end
+    root:CreateTitle(GROUP_COLOR .. L.MINIMAPBUTTON_GROUP_GAME .. "|r")
+    for _, toggle in ipairs(shown) do
+        local box = root:CreateCheckbox(toggle.text,
+            function() return toggle.IsOn() end,
+            function() toggle:Click() end)
+        if box.SetEnabled then
+            box:SetEnabled(function() return toggle:Usable() end)
+        end
+        if box.SetTooltip and toggle.Tooltip then
+            box:SetTooltip(toggle.Tooltip)
+        end
+    end
+end
+
 -- A module's title and description, as the Modules page shows them, on its Customize checkbox.
 local function moduleTooltip(entry)
     local other = entry.module
@@ -265,13 +302,35 @@ local function customizeItems(_, root)
             end
         end
     end
+    local toggles = ns.GameToggles.List()
+    if #toggles > 0 then
+        local sub = root:CreateButton(L.MINIMAPBUTTON_GROUP_GAME)
+        for _, toggle in ipairs(toggles) do
+            local box = sub:CreateCheckbox(toggle.text,
+                function() return isGameQuick(toggle) end,
+                function()
+                    -- Saved only when taken out, so a toggle added later shows by itself.
+                    if isGameQuick(toggle) then
+                        module.db.gameToggles[toggle.key] = false
+                    else
+                        module.db.gameToggles[toggle.key] = nil
+                    end
+                end)
+            if box.SetTooltip and toggle.Tooltip then
+                box:SetTooltip(toggle.Tooltip)
+            end
+        end
+    end
     root:CreateDivider()
     local reset = root:CreateButton(L.MINIMAPBUTTON_CUSTOMIZE_RESET, function()
         wipe(module.db.quickToggles)
+        wipe(module.db.gameToggles)
         return MenuResponse and MenuResponse.Refresh
     end)
     if reset.SetEnabled then
-        reset:SetEnabled(function() return next(module.db.quickToggles) ~= nil end)
+        reset:SetEnabled(function()
+            return next(module.db.quickToggles) ~= nil or next(module.db.gameToggles) ~= nil
+        end)
     end
 end
 
@@ -337,6 +396,7 @@ local function quickMenuItems(_, root)
             end
         end
     end
+    addGameToggles(root)
     addProfiles(root)
     if not module.db.menuCustomize then
         return

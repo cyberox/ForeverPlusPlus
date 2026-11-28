@@ -220,7 +220,8 @@ local function interactOn()
 end
 
 -- Holds the Interact Key on, and the music down, while the mode is on and their options are;
--- otherwise puts the player's own values back.
+-- otherwise puts the player's own values back. The player turning the Interact Key on or off with
+-- a quick toggle meanwhile (ns.CVars.Choose) drops the value kept here, so the restore keeps theirs.
 local function holdSettings()
     local db = module.db
     local saved = db.saved

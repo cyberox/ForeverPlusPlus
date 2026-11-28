@@ -126,15 +126,18 @@ L.MINIMAPBUTTON_GROUP_NAMEPLATES = "姓名板"
 L.MINIMAPBUTTON_GROUP_GATHERING = "采集"
 L.MINIMAPBUTTON_GATHERING_SHOWS = "采集地图显示" -- over its kinds' checkboxes: Herbs, Ore...
 L.MINIMAPBUTTON_GROUP_OTHER = "其他"
+-- Over the game's own settings in the quick toggles (NPC Names, Enable Interact Key), and the
+-- Customize submenu of them
+L.MINIMAPBUTTON_GROUP_GAME = "游戏设置"
 -- The button in the module's settings that picks the quick toggles: a menu with a submenu per
 -- module category, with checkboxes; and the line at the bottom of the quick toggles that opens it.
 L.MINIMAPBUTTON_CUSTOMIZE_NAME = "快捷开关"
 L.MINIMAPBUTTON_CUSTOMIZE = "自定义"
-L.MINIMAPBUTTON_CUSTOMIZE_DESC = "按分类选择按钮的快捷开关中有哪些模块。"
+L.MINIMAPBUTTON_CUSTOMIZE_DESC = "按分类选择按钮的快捷开关中有哪些模块和游戏设置。"
 L.MINIMAPBUTTON_CUSTOMIZE_OPEN = "自定义……"
 -- The quick toggles' submenu of profiles, with more than one: the profile in use
 L.MINIMAPBUTTON_PROFILE = "配置：%s"
-L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "在“小地图按钮”的设置中选择此菜单中有哪些模块。"
+L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "在“小地图按钮”的设置中选择此菜单中有哪些模块和游戏设置。"
 L.MINIMAPBUTTON_CUSTOMIZE_RESET = "重置为默认"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE = "菜单中显示自定义"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "在快捷开关底部显示“自定义……”。关闭时，用下面的“自定义”按钮选择。"

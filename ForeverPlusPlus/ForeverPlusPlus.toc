@@ -109,6 +109,7 @@ Lib\Keys.lua
 Lib\Sounds.lua
 Lib\Confirm.lua
 Lib\CVars.lua
+Lib\GameToggles.lua
 Lib\Nameplates.lua
 Lib\Units.lua
 Lib\Players.lua

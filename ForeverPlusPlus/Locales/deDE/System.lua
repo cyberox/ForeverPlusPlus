@@ -139,16 +139,19 @@ L.MINIMAPBUTTON_GROUP_NAMEPLATES = "Namensplaketten"
 L.MINIMAPBUTTON_GROUP_GATHERING = "Sammeln"
 L.MINIMAPBUTTON_GATHERING_SHOWS = "Sammelkarte zeigt" -- over its kinds' checkboxes: Herbs, Ore...
 L.MINIMAPBUTTON_GROUP_OTHER = "Sonstiges"
+-- Over the game's own settings in the quick toggles (NPC Names, Enable Interact Key), and the
+-- Customize submenu of them
+L.MINIMAPBUTTON_GROUP_GAME = "Spieleinstellungen"
 -- The button in the module's settings that picks the quick toggles: a menu with a submenu per
 -- module category, with checkboxes; and the line at the bottom of the quick toggles that opens it.
 L.MINIMAPBUTTON_CUSTOMIZE_NAME = "Schnellschalter"
 L.MINIMAPBUTTON_CUSTOMIZE = "Anpassen"
-L.MINIMAPBUTTON_CUSTOMIZE_DESC = "Wählt nach Kategorie, welche Module die Schnellschalter des Knopfes "
+L.MINIMAPBUTTON_CUSTOMIZE_DESC = "Wählt nach Kategorie, welche Module und Spieleinstellungen die Schnellschalter des Knopfes "
     .. "bieten."
 L.MINIMAPBUTTON_CUSTOMIZE_OPEN = "Anpassen ..."
 -- The quick toggles' submenu of profiles, with more than one: the profile in use
 L.MINIMAPBUTTON_PROFILE = "Profil: %s"
-L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "Wählt in den Einstellungen des Minikartenknopfs, welche Module "
+L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "Wählt in den Einstellungen des Minikartenknopfs, welche Module und Spieleinstellungen "
     .. "dieses Menü bietet."
 L.MINIMAPBUTTON_CUSTOMIZE_RESET = "Standardeinstellungen wiederherstellen"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE = "Anpassen im Menü"

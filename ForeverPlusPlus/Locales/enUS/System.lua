@@ -147,16 +147,20 @@ L.MINIMAPBUTTON_GROUP_NAMEPLATES = "Nameplates"
 L.MINIMAPBUTTON_GROUP_GATHERING = "Gathering"
 L.MINIMAPBUTTON_GATHERING_SHOWS = "Gathering Map Shows" -- over its kinds' checkboxes: Herbs, Ore...
 L.MINIMAPBUTTON_GROUP_OTHER = "Other"
+-- Over the game's own settings in the quick toggles (NPC Names, Enable Interact Key), and the
+-- Customize submenu of them
+L.MINIMAPBUTTON_GROUP_GAME = "Game Settings"
 -- The button in the module's settings that picks the quick toggles: a menu with a submenu per
 -- module category, with checkboxes; and the line at the bottom of the quick toggles that opens it.
 L.MINIMAPBUTTON_CUSTOMIZE_NAME = "Quick Toggles"
 L.MINIMAPBUTTON_CUSTOMIZE = "Customize"
-L.MINIMAPBUTTON_CUSTOMIZE_DESC = "Pick which modules the button's quick toggles offer, by category."
+L.MINIMAPBUTTON_CUSTOMIZE_DESC = "Pick which modules and game settings the button's quick toggles "
+    .. "offer, by category."
 L.MINIMAPBUTTON_CUSTOMIZE_OPEN = "Customize..."
 -- The quick toggles' submenu of profiles, with more than one: the profile in use
 L.MINIMAPBUTTON_PROFILE = "Profile: %s"
-L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "Pick which modules this menu offers, in the Minimap Button's "
-    .. "settings."
+L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "Pick which modules and game settings this menu offers, in the "
+    .. "Minimap Button's settings."
 L.MINIMAPBUTTON_CUSTOMIZE_RESET = "Reset to Default"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE = "Customize in Menu"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "Show Customize... at the bottom of the quick toggles. Off, "

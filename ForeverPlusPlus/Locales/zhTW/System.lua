@@ -126,15 +126,18 @@ L.MINIMAPBUTTON_GROUP_NAMEPLATES = "名條"
 L.MINIMAPBUTTON_GROUP_GATHERING = "採集"
 L.MINIMAPBUTTON_GATHERING_SHOWS = "採集地圖顯示" -- over its kinds' checkboxes: Herbs, Ore...
 L.MINIMAPBUTTON_GROUP_OTHER = "其他"
+-- Over the game's own settings in the quick toggles (NPC Names, Enable Interact Key), and the
+-- Customize submenu of them
+L.MINIMAPBUTTON_GROUP_GAME = "遊戲設定"
 -- The button in the module's settings that picks the quick toggles: a menu with a submenu per
 -- module category, with checkboxes; and the line at the bottom of the quick toggles that opens it.
 L.MINIMAPBUTTON_CUSTOMIZE_NAME = "快速切換"
 L.MINIMAPBUTTON_CUSTOMIZE = "自訂"
-L.MINIMAPBUTTON_CUSTOMIZE_DESC = "依類別選擇按鈕的快速切換要提供哪些模組。"
+L.MINIMAPBUTTON_CUSTOMIZE_DESC = "依類別選擇按鈕的快速切換要提供哪些模組和遊戲設定。"
 L.MINIMAPBUTTON_CUSTOMIZE_OPEN = "自訂..."
 -- The quick toggles' submenu of profiles, with more than one: the profile in use
 L.MINIMAPBUTTON_PROFILE = "設定檔：%s"
-L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "在小地圖按鈕的設定中，選擇這個選單要提供哪些模組。"
+L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "在小地圖按鈕的設定中，選擇這個選單要提供哪些模組和遊戲設定。"
 L.MINIMAPBUTTON_CUSTOMIZE_RESET = "重置為預設"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE = "選單中顯示自訂"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "在快速切換的最下方顯示「自訂...」。關閉時，請用下方的「自訂」按鈕選擇。"

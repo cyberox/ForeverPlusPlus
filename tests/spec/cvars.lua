@@ -180,3 +180,33 @@ handlers.PLAYER_ENTERING_WORLD()
 eq(cvars.locked == "0" and next(leftover.db.saved) == nil, true, "leftovers: an off module's values go back")
 eq(cvars.coords, "1", "leftovers: a module that's on keeps its changes")
 eq(handlers.PLAYER_ENTERING_WORLD, nil, "leftovers: only once")
+
+-- Own and Choose: a quick toggle shows the player's own value while a module holds the CVar, and
+-- a click is the player's new choice, which the module's restore then leaves alone.
+local holder = { enabled = true, db = { saved = {} } }
+CVars.Track(holder)
+cvars.softTargetInteract = "1"
+CVars.Set(holder.db.saved, "softTargetInteract", "3")
+log()
+eq(cvars.softTargetInteract .. "|" .. CVars.Own("softTargetInteract"), "3|1",
+    "own: the player's value while a module holds it")
+cvars.free = "0"
+eq(CVars.Own("free"), "0", "own: the value now when nothing holds it")
+eq(CVars.Own("missing"), nil, "own: nil for a CVar the client lacks")
+CVars.Choose("softTargetInteract", "3")
+eq(holder.db.saved.softTargetInteract, nil, "choose: the holder forgets the value it kept")
+CVars.Restore(holder.db.saved, "softTargetInteract")
+eq(cvars.softTargetInteract, "3", "choose: the holder's restore leaves the player's choice")
+CVars.Set(holder.db.saved, "softTargetInteract", "3") -- the player's own now, so nothing to hold
+eq(holder.db.saved.softTargetInteract, nil, "choose: holding what the player chose keeps nothing")
+cvars.softTargetInteract = "1"
+CVars.Set(holder.db.saved, "softTargetInteract", "3")
+log()
+CVars.Choose("softTargetInteract", "1")
+eq(log() .. "|" .. tostring(holder.db.saved.softTargetInteract), "softTargetInteract=1|nil",
+    "choose: off while held sets it now and keeps nothing to put back")
+inCombat = true
+CVars.Choose("softTargetInteract", "3")
+eq(log(), "", "choose: waits for combat to end")
+leaveCombat()
+eq(log(), "softTargetInteract=3", "choose: and then sets it")

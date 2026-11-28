@@ -154,7 +154,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 ### Quests
 
 - **Best Quest Reward**: Puts a gold coin on the quest reward that sells to a vendor for the most. It never picks for you.
-- **Quest Tracker**: Restyles Blizzard's quest tracker without replacing it: font, a dark box behind it, fading in combat, sorting by level or zone, showing only the current zone's quests, and hiding completed ones. It can also color objectives by progress, show the quest count, track quests by zone from the Quests header, and put a button there that switches NPC names between quest NPCs and all NPCs.
+- **Quest Tracker**: Restyles Blizzard's quest tracker without replacing it: font, a dark box behind it, fading in combat, sorting by level or zone, showing only the current zone's quests, and hiding completed ones. It can also color objectives by progress, show the quest count, track quests by zone from the Quests header, and put buttons there that switch NPC names between quest NPCs and all NPCs and turn the game's Interact Key on and off.
 - **Forever Quest Icons**: Marks quests that are new to Forever with a Forever icon after their name, in the quest log, the tracker, quest givers' lists, and the quest's details and turn-in windows.
 - **Quest Levels**: Shows a quest's level before its name ([12], with a + for group quests) in a quest giver's list and the quest's details. Can color it by difficulty.
 - **Quest Reputation**: Shows the reputation a quest gives, and with which faction, in its Rewards in the quest log (or at the bottom of its description), where Blizzard shows only a major faction's. Off by default.
@@ -169,7 +169,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Keep Audio Synced**: When your computer's default sound device changes, as when you plug in headphones, restarts the game's sound so it follows. Works while the game's Output Device is the system default.
 - **AddOns List**: Shows the AddOns list without category headers, enabled addons first. Can search notes and save addon sets.
 - **Error Catcher**: Catches Lua errors, blocked actions, and warnings quietly instead of in Blizzard's popup. `/fpp errors` lists them, with a Copy Bug Report button. Leaves Lua errors to BugGrabber when it's installed.
-- **Minimap Button**: A Forever++ button on the minimap or in the addon compartment. Click it for a menu of quick toggles you can customize, or right-click for settings. It shows how many errors Error Catcher caught.
+- **Minimap Button**: A Forever++ button on the minimap or in the addon compartment. Click it for a menu of quick toggles you can customize, with game settings such as NPC Names and Enable Interact Key, or right-click for settings. It shows how many errors Error Catcher caught.
 - **Slash Commands**: Adds `/rl` to reload the UI, `/clear` to empty the chat window, `/kb` to open Quick Keybind Mode, and `/pull 10` to start the game's pull countdown, each with its own checkbox.
 - **Console Variables**: A Settings page to browse and change the game's console variables, with a Popular group, favorites, and a padlock that keeps one at its value. Off by default.
 - **Debug**: Every module's debug options and the testing tools, on a Debug page in Settings. Off by default.

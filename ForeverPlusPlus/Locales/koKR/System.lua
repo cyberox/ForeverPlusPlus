@@ -134,15 +134,18 @@ L.MINIMAPBUTTON_GROUP_NAMEPLATES = "이름표"
 L.MINIMAPBUTTON_GROUP_GATHERING = "채집"
 L.MINIMAPBUTTON_GATHERING_SHOWS = "채집 지도 표시 대상" -- over its kinds' checkboxes: Herbs, Ore...
 L.MINIMAPBUTTON_GROUP_OTHER = "기타"
+-- Over the game's own settings in the quick toggles (NPC Names, Enable Interact Key), and the
+-- Customize submenu of them
+L.MINIMAPBUTTON_GROUP_GAME = "게임 설정"
 -- The button in the module's settings that picks the quick toggles: a menu with a submenu per
 -- module category, with checkboxes; and the line at the bottom of the quick toggles that opens it.
 L.MINIMAPBUTTON_CUSTOMIZE_NAME = "빠른 전환"
 L.MINIMAPBUTTON_CUSTOMIZE = "항목 선택"
-L.MINIMAPBUTTON_CUSTOMIZE_DESC = "버튼의 빠른 전환에 넣을 모듈을 범주별로 고릅니다."
+L.MINIMAPBUTTON_CUSTOMIZE_DESC = "버튼의 빠른 전환에 넣을 모듈과 게임 설정을 범주별로 고릅니다."
 L.MINIMAPBUTTON_CUSTOMIZE_OPEN = "항목 선택..."
 -- The quick toggles' submenu of profiles, with more than one: the profile in use
 L.MINIMAPBUTTON_PROFILE = "프로필: %s"
-L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "미니맵 버튼 설정에서 이 메뉴에 넣을 모듈을 고릅니다."
+L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "미니맵 버튼 설정에서 이 메뉴에 넣을 모듈과 게임 설정을 고릅니다."
 L.MINIMAPBUTTON_CUSTOMIZE_RESET = "기본값 복원"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE = "메뉴에 항목 선택"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "빠른 전환 맨 아래에 '항목 선택...'을 표시합니다. 끄면 아래의 '항목 선택' "

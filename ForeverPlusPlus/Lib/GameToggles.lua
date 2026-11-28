@@ -1,0 +1,144 @@
+-- Quick toggles for the game's own settings (NPC Names, Enable Interact Key): a module declares one
+-- as its file loads, with how to read the setting the way the game's own control reads it and how
+-- to switch it the way that control sets it. Anything may then offer it (a button of the module's,
+-- its key binding, the Minimap Button's menu through List) without knowing whose it is, and every
+-- click goes through Click, so the combat wait lives here once. A toggle saves nothing: the setting
+-- is the game's, and only the player's click or key changes it.
+-- Keys: a toggle with a `button` name gets a key in Blizzard's Key Bindings (its line in
+-- Bindings.xml clicks that button by name). The button is ours, made here at login: hidden, with
+-- no art, and only ever a target for the key. So the key works whatever shows (no button on the
+-- tracker, the declaring module off), as the Minimap Button's menu does: the setting is the
+-- game's, and the player bound the key. We never bind one.
+local _, ns = ...
+
+local ipairs, setmetatable, InCombatLockdown = ipairs, setmetatable, InCombatLockdown
+local CreateFrame, GetBindingKey, GetBindingText = CreateFrame, GetBindingKey, GetBindingText
+
+local GameToggles = {}
+ns.GameToggles = GameToggles
+
+local list, byKey = {}, {}
+local loggedIn = false
+
+-- Blizzard's Key Bindings reads this name over Bindings.xml's keys.
+BINDING_HEADER_FOREVERPLUSPLUS = ns.title
+
+local Toggle = {}
+Toggle.__index = Toggle
+
+-- The named button a toggle's key clicks, made once. A plain Button, not a secure one, so it can
+-- be made at any time; hidden, since a binding's click doesn't need it shown.
+local function makeKeyButton(toggle)
+    if not toggle.button or _G[toggle.button] then
+        return
+    end
+    local button = CreateFrame("Button", toggle.button, UIParent)
+    button:Hide()
+    button:RegisterForClicks("LeftButtonUp") -- once a press, not on both the press and the release
+    button:SetScript("OnClick", function()
+        toggle:Click()
+    end)
+end
+
+---Declares a toggle. `def` holds:
+---  key: unique name. text: the menu's label, in the game's words.
+---  IsOn(): whether it's on, read as the game's control reads it.
+---  Switch(): turns it the other way; only ever called out of combat.
+---  Available()?: false while it can't be used here (the setting isn't on this client); true if nil.
+---  Tooltip(tooltip)?: adds the setting's state to a tooltip, under its title.
+---  button?: the global name of the button its key clicks (a line in Bindings.xml), and
+---  binding?: the key's name in Blizzard's Key Bindings.
+---@param def table
+---@return table toggle
+function GameToggles.New(def)
+    local toggle = setmetatable(def, Toggle)
+    toggle.waiting, toggle.queued = false, false
+    list[#list + 1] = toggle
+    byKey[def.key] = toggle
+    if def.button then
+        -- Blizzard's Key Bindings reads this name when it lists Bindings.xml's keys.
+        local BINDING = "CLICK " .. def.button .. ":LeftButton"
+        toggle.action = BINDING
+        _G["BINDING_NAME_" .. BINDING] = def.binding
+        if loggedIn then
+            makeKeyButton(toggle)
+        end
+    end
+    return toggle
+end
+
+-- The key buttons of the toggles declared as the addon loaded.
+local function onLogin()
+    ns.Off("PLAYER_LOGIN", onLogin)
+    loggedIn = true
+    for _, toggle in ipairs(list) do
+        makeKeyButton(toggle)
+    end
+end
+ns.On("PLAYER_LOGIN", onLogin)
+
+---The key the player bound to it, as the game writes it ("ALT-Q" as "Alt-Q"), or nil.
+---@return string|nil
+function Toggle:Key()
+    local key = self.action and GetBindingKey(self.action)
+    if not key then
+        return nil
+    end
+    return GetBindingText(key) or key
+end
+
+---The toggle declared under `key`, or nil.
+---@param key string
+---@return table|nil
+function GameToggles.Get(key)
+    return byKey[key]
+end
+
+---Every toggle, in the order they were declared.
+---@return table[]
+function GameToggles.List()
+    local copy = {}
+    for i, toggle in ipairs(list) do
+        copy[i] = toggle
+    end
+    return copy
+end
+
+---Whether it can be used now.
+---@return boolean
+function Toggle:Usable()
+    return self.Available == nil or self.Available() == true
+end
+
+---Whether a click made in combat is waiting for it to end.
+---@return boolean
+function Toggle:Waiting()
+    return self.waiting
+end
+
+---The player's click: switches it now, or once combat ends (the game keeps some settings from
+---changing then). A second click before combat ends takes the first back. What it is now is read
+---when the switch runs, so a click in combat switches from what it is once combat ends.
+function Toggle:Click()
+    if not self:Usable() then
+        return
+    end
+    if not InCombatLockdown() then
+        self.Switch()
+        return
+    end
+    self.waiting = not self.waiting
+    if self.queued then
+        return
+    end
+    self.queued = true
+    ns.AfterCombat(function()
+        self.queued = false
+        if self.waiting then
+            self.waiting = false
+            if self:Usable() then
+                self.Switch()
+            end
+        end
+    end)
+end

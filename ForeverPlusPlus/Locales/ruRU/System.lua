@@ -140,15 +140,19 @@ L.MINIMAPBUTTON_GROUP_NAMEPLATES = "Индикаторы здоровья"
 L.MINIMAPBUTTON_GROUP_GATHERING = "Сбор ресурсов"
 L.MINIMAPBUTTON_GATHERING_SHOWS = "Карта сбора показывает" -- over its kinds' checkboxes: Herbs, Ore...
 L.MINIMAPBUTTON_GROUP_OTHER = "Прочее"
+-- Over the game's own settings in the quick toggles (NPC Names, Enable Interact Key), and the
+-- Customize submenu of them
+L.MINIMAPBUTTON_GROUP_GAME = "Настройки игры"
 -- The button in the module's settings that picks the quick toggles: a menu with a submenu per
 -- module category, with checkboxes; and the line at the bottom of the quick toggles that opens it.
 L.MINIMAPBUTTON_CUSTOMIZE_NAME = "Быстрые переключатели"
 L.MINIMAPBUTTON_CUSTOMIZE = "Настроить"
-L.MINIMAPBUTTON_CUSTOMIZE_DESC = "Выбрать по категориям, какие модули есть в быстрых переключателях."
+L.MINIMAPBUTTON_CUSTOMIZE_DESC = "Выбрать по категориям, какие модули и настройки игры есть в быстрых "
+    .. "переключателях."
 L.MINIMAPBUTTON_CUSTOMIZE_OPEN = "Настроить..."
 -- The quick toggles' submenu of profiles, with more than one: the profile in use
 L.MINIMAPBUTTON_PROFILE = "Профиль: %s"
-L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "Выбрать, какие модули есть в этом меню, в настройках модуля "
+L.MINIMAPBUTTON_CUSTOMIZE_OPEN_DESC = "Выбрать, какие модули и настройки игры есть в этом меню, в настройках модуля "
     .. "«Кнопка у мини-карты»."
 L.MINIMAPBUTTON_CUSTOMIZE_RESET = "Восстановить значения по умолчанию"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE = "«Настроить» в меню"

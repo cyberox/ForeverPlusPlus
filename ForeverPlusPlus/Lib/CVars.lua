@@ -1,5 +1,6 @@
--- Changing game settings (CVars) from a module, putting the player's own values back, and keeping
--- one at a value the player chose (Hold).
+-- Changing game settings (CVars) from a module, putting the player's own values back, keeping
+-- one at a value the player chose (Hold), and the player's own choice while a module holds one
+-- (Own, Choose).
 -- Each module keeps the originals in its own saved table (usually a field of module.db), so they
 -- survive a reload and two modules don't lose each other's. Many CVars (nameplates among them)
 -- can't change in combat, so changes made then wait for it to end, in order (ns.AfterCombat).
@@ -210,6 +211,45 @@ local tracked = {} -- modules (or parts) whose `db.saved` holds the player's CVa
 ---@param module table a module or a part
 function CVars.Track(module)
     tracked[#tracked + 1] = module
+end
+
+-- The player's own choice while a module holds a CVar ---------------------------------------------
+-- A module that holds a CVar at a value of its own (Fishing Key's Interact Key while fishing) keeps
+-- the player's value in its `saved` to put back. A control of ours that shows or sets the player's
+-- choice (a quick toggle) reads that kept value, not the module's, and a click there is the
+-- player's new choice: every holder forgets the value it kept, so putting it back later can't undo
+-- the click. Only holders listed with Track (or Bind) are seen.
+
+---The player's own value of a CVar: the one a tracked module kept while it holds the CVar at a
+---value of its own, else the CVar's value now. Nil on a client without it.
+---@param name string
+---@return string|nil
+function CVars.Own(name)
+    for _, module in pairs(tracked) do
+        local saved = module.db and module.db.saved
+        if type(saved) == "table" and saved[name] ~= nil then
+            return saved[name]
+        end
+    end
+    return C_CVar.GetCVar(name)
+end
+
+---Sets a CVar to a value the player chose themselves, as Apply does (after combat, if the player
+---is in combat), and makes every tracked module that holds it forget the value it kept, so its
+---Restore leaves the player's choice alone.
+---@param name string
+---@param value string
+---@param done? fun(ok: boolean)
+function CVars.Choose(name, value, done)
+    ns.AfterCombat(function()
+        for _, module in pairs(tracked) do
+            local saved = module.db and module.db.saved
+            if type(saved) == "table" then
+                saved[name] = nil
+            end
+        end
+        CVars.Apply(name, value, done)
+    end)
 end
 
 local function restoreLeftovers()
