@@ -53,6 +53,8 @@ end
 --   listen(h, notify)   once: has `notify` called when it lays its items out again.
 --   hookButtons(h, hook) optional: calls hook(button) on buttons whose OnShow and OnHide tell us
 --                       it laid them out again, for an addon with nothing better to listen to.
+--   merged(h, button)   optional, for an addon that can show several stacks of one item as one
+--                       button: the item ID and the count that button stands for, or nil.
 
 local ADAPTERS = {}
 
@@ -64,6 +66,10 @@ local ADAPTERS = {}
 -- puts on its global for other addons (its own skins listen) but doesn't list in API/.
 -- It draws an item's level on its buttons itself, by default in the top left corner (its
 -- Core/Config.lua: icon_top_left_corner_array defaults to "junk", "item_level").
+-- Its category view can group identical items (category_item_grouping): one button for several
+-- stacks, the total drawn on it, while the button stays one of those slots, which a hover shows
+-- (CategoryViews/BagLayout.lua adds up itemCount; ItemViewCommon/ItemButton.lua, SetItemDetails,
+-- keeps it in the button's BGR, the details its API hands to corner widgets).
 ADAPTERS[#ADAPTERS + 1] = {
     name = "Baganator",
     itemLevels = true,
@@ -98,6 +104,12 @@ ADAPTERS[#ADAPTERS + 1] = {
         local registry = b.CallbackRegistry
         if type(registry) == "table" and type(registry.RegisterCallback) == "function" then
             registry:RegisterCallback("ViewComplete", notify, BagAddons)
+        end
+    end,
+    merged = function(_, button)
+        local details = rawget(button, "BGR")
+        if type(details) == "table" then
+            return details.itemID, details.itemCount
         end
     end,
 }
@@ -363,6 +375,37 @@ function BagAddons.EachButton(fn)
     if any then
         hookAll() -- a window made since we last looked (a bank's, on its first visit)
     end
+end
+
+---How many items a bag addon's button stands for when it shows several stacks of one item as one
+---button (Baganator's grouping), for a tooltip set from that button's slot; nil when it's one
+---slot's stack, not such a button, or when it can't tell. The button must still be the live one
+---for `bag` and `slot` and show `itemID`, so one laid out again since says nothing.
+---@param button table the hovered button (a tooltip's owner)
+---@param bag number the bag the tooltip's item is in
+---@param slot number its slot
+---@param itemID number? the item the tooltip shows
+---@return number?
+function BagAddons.MergedCount(button, bag, slot, itemID)
+    if itemID == nil or type(button) ~= "table" then
+        return nil
+    end
+    local onBag, onSlot = live(button)
+    if onBag ~= bag or onSlot ~= slot then
+        return nil
+    end
+    for _, adapter in ipairs(ADAPTERS) do
+        if adapter.merged then
+            local h = adapter.get()
+            if h then
+                local id, count = adapter.merged(h, button)
+                if id == itemID and type(count) == "number" and count > 1 then
+                    return count
+                end
+            end
+        end
+    end
+    return nil
 end
 
 ---Whether a bag addon's bank window is open at a banker: a right-click in the bags then stores

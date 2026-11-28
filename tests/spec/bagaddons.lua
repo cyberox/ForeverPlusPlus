@@ -85,6 +85,19 @@ bank.shown = true
 eq(BagAddons.BankShown(), true, "bagaddons: Baganator's bank open")
 bank.shown = false
 
+-- Grouped stacks: the total a button stands for, kept in its BGR.
+local grouped = button(0, 1)
+grouped.BGR = { itemID = 4304, itemCount = 89 }
+eq(BagAddons.MergedCount(grouped, 0, 1, 4304), 89, "bagaddons: Baganator's grouped stacks")
+eq(BagAddons.MergedCount(grouped, 0, 2, 4304), nil, "bagaddons: not for another slot")
+eq(BagAddons.MergedCount(grouped, 0, 1, 2589), nil, "bagaddons: not once it shows another item")
+eq(BagAddons.MergedCount(grouped, 0, 1, nil), nil, "bagaddons: not without the item")
+grouped.BGR.itemCount = 1
+eq(BagAddons.MergedCount(grouped, 0, 1, 4304), nil, "bagaddons: not for a single item")
+eq(BagAddons.MergedCount(button(0, 1), 0, 1, 4304), nil, "bagaddons: not without Baganator's details")
+eq(BagAddons.MergedCount(button(0, 1, { live = false }), 0, 1, 4304), nil, "bagaddons: not another character's")
+grouped.BGR.itemCount = 89
+
 -- Watching: the windows' scripts and ViewComplete, and the bag events through the module.
 local module = { enabled = true, events = {} }
 function module:On(event, fn)
@@ -113,6 +126,7 @@ eq(#callbacks, 1, "bagaddons: ViewComplete listened to once")
 -- GW2 UI ------------------------------------------------------------------------------------
 
 loadedAddOns.Baganator = nil
+eq(BagAddons.MergedCount(grouped, 0, 1, 4304), nil, "bagaddons: no grouped stacks without Baganator")
 local gwButtons = { button(0, 3), button(4, 1, { visible = false }) }
 GW2_ADDON = {
     ForEachOwnBagItemButton = function(fn)

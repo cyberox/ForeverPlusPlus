@@ -314,11 +314,25 @@ local function questItemCount(tooltip)
     return ns.IsNumber(count) and count > 0 and count or nil
 end
 
----How many items the hovered stack holds, how many a recipe takes of a reagent in the
----professions window, or how many a quest asks for or gives; 1 when it can't tell (links,
----merchants, buyback).
+-- A bag addon's button that shows several stacks of the item as one (Baganator's grouping): the
+-- total it stands for, when that's more than the one slot the tooltip was set from, or nil.
+local function mergedCount(tooltip, location, data, count)
+    local owner = tooltip and tooltip.GetOwner and tooltip:GetOwner()
+    local bagAddons = ns.BagAddons
+    if not bagAddons or type(owner) ~= "table"
+        or not (location.IsBagAndSlot and location:IsBagAndSlot()) then
+        return nil
+    end
+    local bag, slot = location:GetBagAndSlot()
+    local merged = bagAddons.MergedCount(owner, bag, slot, ItemTooltip.ItemID(data))
+    return merged and merged > count and merged or nil
+end
+
+---How many items the hovered stack holds (all of them on a bag addon's button that shows several
+---stacks as one), how many a recipe takes of a reagent in the professions window, or how many a
+---quest asks for or gives; 1 when it can't tell (links, merchants, buyback).
 ---@param data table tooltip data
----@param tooltip? table the tooltip, to find a reagent slot or quest item it belongs to
+---@param tooltip? table the tooltip, to find a reagent slot, quest item, or bag button it belongs to
 ---@return number
 function ItemTooltip.StackCount(data, tooltip)
     local reagent = reagentCount(tooltip) or questItemCount(tooltip)
@@ -328,7 +342,8 @@ function ItemTooltip.StackCount(data, tooltip)
     if data.guid and C_Item.GetItemLocation and C_Item.GetStackCount then
         local location = C_Item.GetItemLocation(data.guid)
         if inBagsOrWorn(location) then
-            return C_Item.GetStackCount(location) or 1
+            local count = C_Item.GetStackCount(location) or 1
+            return mergedCount(tooltip, location, data, count) or count
         end
     end
     return 1
