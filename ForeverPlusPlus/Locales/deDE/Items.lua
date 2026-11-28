@@ -404,6 +404,45 @@ L.AUCTIONTOTALS_DESC = "Zeigt auf der Seite „Auktionen“ des Auktionshauses n
 L.AUCTIONTOTALS_FORMAT = "Eingestellt: %s   Verkauft: %s"
 L.AUCTIONTOTALS_PARTIAL = "%s +"
 
+-- QuickPost
+L.QUICKPOST_TITLE = "Schnelles Einstellen"
+L.QUICKPOST_DESC = "Listet neben dem Auktionshaus die Gegenstände in Euren Taschen, die dort nach der "
+    .. "Auktionshausgebühr mehr einbringen, als ein Händler zahlt, jeweils mit einem Knopf, der sie zum "
+    .. "niedrigsten gesehenen Preis einstellt. Rechtsklick auf einen Gegenstand nimmt ihn aus der Liste."
+L.QUICKPOST_NO_PRICES = "Schnelles Einstellen hat keine Auktionspreise: „Auktionspreise anzeigen“ von "
+    .. "Gegenstands-Tooltips ist aus."
+L.QUICKPOST_NO_PRICES_DESC = "Ohne Auktionspreise kann Schnelles Einstellen nicht erkennen, was mehr "
+    .. "einbringt, als ein Händler zahlt, daher bleibt seine Liste leer."
+L.QUICKPOST_LIMITS = "Stellt zum niedrigsten Preis des letzten Tages ein, und nur auf Euren Klick."
+L.QUICKPOST_LIMITS_DESC = "Ein Gegenstand wird nur gelistet, wenn sein niedrigster Auktionspreis in den "
+    .. "letzten 24 Stunden gesehen wurde, beim Scan der Auktionspreise oder bei Eurer eigenen Suche. Der "
+    .. "Knopf stellt ein Ausrüstungsteil oder alles, was Ihr von einer Handelsware tragt, zu diesem Preis "
+    .. "ein, für die Dauer, die Ihr zuletzt unter „Verkaufen“ gewählt habt. Er unterbietet nie, und ohne "
+    .. "Euren Klick wird nichts eingestellt."
+L.QUICKPOST_POST = "Einstellen"
+L.QUICKPOST_UNHIDE = "Zeigen"
+L.QUICKPOST_SUMMARY = { "%d Gegenstand lohnt sich, insgesamt %s", "%d Gegenstände lohnen sich, insgesamt %s" }
+L.QUICKPOST_HIDDEN_SUMMARY = { "%d Gegenstand aus der Liste genommen", "%d Gegenstände aus der Liste genommen" }
+L.QUICKPOST_EMPTY = "Nichts in Euren Taschen bringt hier mehr ein, als ein Händler zahlt, zu den Preisen "
+    .. "des letzten Tages. Ein neuer Scan findet vielleicht mehr."
+L.QUICKPOST_EMPTY_NO_PRICES = "Noch keine Auktionspreise. Schaltet „Auktionspreise anzeigen“ von "
+    .. "Gegenstands-Tooltips ein, dann scannt es das Auktionshaus, wenn Ihr es öffnet."
+L.QUICKPOST_HIDDEN_EMPTY = "Keine Gegenstände aus der Liste genommen. Rechtsklick auf einen Gegenstand in "
+    .. "der Liste nimmt ihn heraus."
+L.QUICKPOST_HIDDEN = "Ausgeblendet (%d)"
+L.QUICKPOST_BACK = "Zurück"
+L.QUICKPOST_ROW_INFO = "x%d   je %s" -- how many in the bags, the price for one
+L.QUICKPOST_HIDDEN_INFO = "x%d in Euren Taschen"
+L.QUICKPOST_ITEM = "Gegenstand %d" -- an item ID, while its name loads
+L.QUICKPOST_HIDE_MENU = "Aus der Liste nehmen"
+L.QUICKPOST_UNHIDE_MENU = "Wieder in der Liste zeigen"
+L.QUICKPOST_HINT_HIDE = "<Rechtsklick, um ihn aus der Liste zu nehmen>"
+L.QUICKPOST_HINT_UNHIDE = "<Rechtsklick, um ihn wieder in der Liste zu zeigen>"
+L.QUICKPOST_BUSY = "Warte auf das Auktionshaus."
+L.QUICKPOST_SELL_TAB = "Unter „Verkaufen“ wartet eine Auktion, die Ihr nicht bestätigt habt. Stellt "
+    .. "einmal unter „Verkaufen“ etwas ein oder ladet neu, um sie zu löschen."
+L.QUICKPOST_SEEN = "Preis gesehen"
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "Taschenplatz-Zähler"
 L.BAGSLOTCOUNTER_DESC = "Zeigt auf den Taschenknöpfen, wie viele Taschenplätze frei sind, in Orange, "

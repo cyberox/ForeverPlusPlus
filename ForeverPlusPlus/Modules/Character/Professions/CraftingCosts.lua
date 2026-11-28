@@ -136,7 +136,7 @@ local function reagentCost(itemID)
     return vendor
 end
 
-local AUCTION_CUT = 0.05 -- the auction house's cut of a sale
+local AUCTION_CUT = ns.Prices.CUT -- the auction house's cut of a sale
 
 -- What one crafted item is worth where Sell At says it's sold: its auction price, or what a
 -- merchant pays (and true). An item with no auction price is a merchant's whatever was picked.

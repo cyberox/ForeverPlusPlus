@@ -369,6 +369,43 @@ L.AUCTIONTOTALS_DESC = "경매장의 경매 페이지에서 '경매 취소' 옆�
 L.AUCTIONTOTALS_FORMAT = "등록: %s   판매: %s"
 L.AUCTIONTOTALS_PARTIAL = "%s +"
 
+-- QuickPost
+L.QUICKPOST_TITLE = "빠른 등록"
+L.QUICKPOST_DESC = "경매장 옆에, 가방에 든 아이템 중 경매장 수수료를 빼고도 상인에게 파는 것보다 비싸게 "
+    .. "팔리는 것을 나열하고, 각각 본 최저가로 등록하는 버튼을 붙입니다. 아이템을 오른쪽 클릭하면 목록에서 "
+    .. "뺍니다."
+L.QUICKPOST_NO_PRICES = "'빠른 등록'에 쓸 경매 가격이 없습니다: '아이템 툴팁'의 '경매 가격 표시'가 꺼져 "
+    .. "있습니다."
+L.QUICKPOST_NO_PRICES_DESC = "경매 가격이 없으면 '빠른 등록'은 무엇이 상인에게 파는 것보다 비싸게 팔리는지 "
+    .. "알 수 없으므로 목록이 비어 있습니다."
+L.QUICKPOST_LIMITS = "지난 하루 동안 본 최저가로, 클릭할 때만 등록합니다."
+L.QUICKPOST_LIMITS_DESC = "최저 경매 가격을 지난 24시간 안에 '경매 가격'의 검색이나 직접 한 검색으로 "
+    .. "본 아이템만 나열됩니다. 버튼은 장비 하나, 또는 가진 거래 물품 전부를 그 가격으로, '판매' 탭에서 "
+    .. "마지막으로 고른 기간 동안 등록합니다. 값을 깎아 내리지 않으며, 클릭하지 않으면 아무것도 등록되지 "
+    .. "않습니다."
+L.QUICKPOST_POST = "등록"
+L.QUICKPOST_UNHIDE = "표시"
+L.QUICKPOST_SUMMARY = { "등록할 만한 아이템: %d개, 합계 %s" }
+L.QUICKPOST_HIDDEN_SUMMARY = { "목록에서 뺀 아이템: %d개" }
+L.QUICKPOST_EMPTY = "지난 하루 동안 본 가격으로는, 가방에 든 것 중 여기서 상인에게 파는 것보다 비싸게 "
+    .. "팔리는 것이 없습니다. 새로 검색하면 더 찾을 수도 있습니다."
+L.QUICKPOST_EMPTY_NO_PRICES = "아직 경매 가격이 없습니다. '아이템 툴팁'의 '경매 가격 표시'를 켜면 "
+    .. "경매장을 열 때 검색합니다."
+L.QUICKPOST_HIDDEN_EMPTY = "목록에서 뺀 아이템이 없습니다. 목록의 아이템을 오른쪽 클릭하면 뺍니다."
+L.QUICKPOST_HIDDEN = "숨김 (%d)"
+L.QUICKPOST_BACK = "뒤로"
+L.QUICKPOST_ROW_INFO = "x%d   개당 %s" -- how many in the bags, the price for one
+L.QUICKPOST_HIDDEN_INFO = "가방에 x%d"
+L.QUICKPOST_ITEM = "아이템 %d" -- an item ID, while its name loads
+L.QUICKPOST_HIDE_MENU = "목록에서 숨기기"
+L.QUICKPOST_UNHIDE_MENU = "목록에 다시 표시"
+L.QUICKPOST_HINT_HIDE = "<목록에서 숨기려면 오른쪽 클릭>"
+L.QUICKPOST_HINT_UNHIDE = "<목록에 다시 표시하려면 오른쪽 클릭>"
+L.QUICKPOST_BUSY = "경매장을 기다리는 중입니다."
+L.QUICKPOST_SELL_TAB = "'판매' 탭에 확인하지 않은 등록이 남아 있습니다. '판매' 탭에서 한 번 등록하거나 "
+    .. "UI를 다시 불러오면 지워집니다."
+L.QUICKPOST_SEEN = "가격을 본 때"
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "가방 칸 계산기"
 L.BAGSLOTCOUNTER_DESC = "가방 버튼에 빈 칸 수를 표시합니다. 얼마 남지 않으면 주황색, 하나도 없으면 "

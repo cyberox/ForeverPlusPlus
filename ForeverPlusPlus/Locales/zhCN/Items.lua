@@ -330,6 +330,36 @@ L.AUCTIONTOTALS_DESC = "在拍卖行的拍卖页面上，于“取消拍卖”�
 L.AUCTIONTOTALS_FORMAT = "标价：%s   已售：%s"
 L.AUCTIONTOTALS_PARTIAL = "%s +"
 
+-- QuickPost
+L.QUICKPOST_TITLE = "快速上架"
+L.QUICKPOST_DESC = "在拍卖行旁列出你背包中扣除拍卖行手续费后仍比卖给商人更值钱的物品，每件都有一个按钮，"
+    .. "以见到的最低价格上架。右键点击物品可将它排除在列表之外。"
+L.QUICKPOST_NO_PRICES = "“快速上架”没有拍卖价格：“物品提示信息”的“显示拍卖价格”已关闭。"
+L.QUICKPOST_NO_PRICES_DESC = "没有拍卖价格，“快速上架”无法判断哪些物品比卖给商人更值钱，因此列表为空。"
+L.QUICKPOST_LIMITS = "以最近一天见到的最低价格上架，且只在你点击时上架。"
+L.QUICKPOST_LIMITS_DESC = "只有最近24小时内（由“拍卖价格”的扫描或你自己的搜索）见到过最低拍卖价格的物品才会列出。"
+    .. "按钮以该价格上架一件装备，或你身上某种商品的全部，时限为你上次在“出售”页面选择的时限。"
+    .. "它从不压价，没有你的点击也不会上架任何东西。"
+L.QUICKPOST_POST = "上架"
+L.QUICKPOST_UNHIDE = "恢复"
+L.QUICKPOST_SUMMARY = { "%d件物品值得上架，共%s" }
+L.QUICKPOST_HIDDEN_SUMMARY = { "%d件物品已排除在列表之外" }
+L.QUICKPOST_EMPTY = "按最近一天见到的价格，你背包中没有在这里比卖给商人更值钱的物品。重新扫描也许能找到更多。"
+L.QUICKPOST_EMPTY_NO_PRICES = "还没有拍卖价格。打开“物品提示信息”的“显示拍卖价格”，它会在你打开拍卖行时扫描。"
+L.QUICKPOST_HIDDEN_EMPTY = "没有排除任何物品。在列表中右键点击物品即可将它排除。"
+L.QUICKPOST_HIDDEN = "已隐藏（%d）"
+L.QUICKPOST_BACK = "返回"
+L.QUICKPOST_ROW_INFO = "x%d   每个%s" -- how many in the bags, the price for one
+L.QUICKPOST_HIDDEN_INFO = "背包中x%d"
+L.QUICKPOST_ITEM = "物品%d" -- an item ID, while its name loads
+L.QUICKPOST_HIDE_MENU = "从列表中隐藏"
+L.QUICKPOST_UNHIDE_MENU = "在列表中显示"
+L.QUICKPOST_HINT_HIDE = "<右键点击以从列表中隐藏>"
+L.QUICKPOST_HINT_UNHIDE = "<右键点击以重新在列表中显示>"
+L.QUICKPOST_BUSY = "正在等待拍卖行。"
+L.QUICKPOST_SELL_TAB = "“出售”页面有一项你未确认的上架。从“出售”页面上架一次，或重新载入界面，即可清除。"
+L.QUICKPOST_SEEN = "价格见于"
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "背包空格计数"
 L.BAGSLOTCOUNTER_DESC = "在背包按钮上显示剩余的空格数，所剩不多时为橙色，没有空格时为红色。"

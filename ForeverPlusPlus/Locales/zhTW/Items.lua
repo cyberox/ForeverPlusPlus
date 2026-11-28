@@ -340,6 +340,36 @@ L.AUCTIONTOTALS_DESC = "在拍賣場的「拍賣」頁面中，於「取消拍�
 L.AUCTIONTOTALS_FORMAT = "上架：%s   已售出：%s"
 L.AUCTIONTOTALS_PARTIAL = "%s +"
 
+-- QuickPost
+L.QUICKPOST_TITLE = "快速上架"
+L.QUICKPOST_DESC = "在拍賣場旁列出你背包中扣除拍賣場手續費後仍比賣給商人更值錢的物品，每件都有一個按鈕，"
+    .. "以看到的最低價格上架。右鍵點擊物品可將它排除在清單之外。"
+L.QUICKPOST_NO_PRICES = "「快速上架」沒有拍賣價格：「物品提示資訊」的「顯示拍賣價格」已關閉。"
+L.QUICKPOST_NO_PRICES_DESC = "沒有拍賣價格時，「快速上架」無法判斷哪些物品比賣給商人更值錢，因此清單是空的。"
+L.QUICKPOST_LIMITS = "以最近一天看到的最低價格上架，且只在你點擊時上架。"
+L.QUICKPOST_LIMITS_DESC = "只有最近24小時內（由「拍賣價格」的掃描或你自己的搜尋）看到過最低拍賣價格的物品才會列出。"
+    .. "按鈕以該價格上架一件裝備，或你身上某種商品的全部，時限為你上次在「賣出」頁面選擇的時限。"
+    .. "它從不壓價，沒有你的點擊也不會上架任何東西。"
+L.QUICKPOST_POST = "上架"
+L.QUICKPOST_UNHIDE = "恢復"
+L.QUICKPOST_SUMMARY = { "%d件物品值得上架，共%s" }
+L.QUICKPOST_HIDDEN_SUMMARY = { "%d件物品已排除在清單之外" }
+L.QUICKPOST_EMPTY = "依最近一天看到的價格，你背包中沒有在這裡比賣給商人更值錢的物品。重新掃描也許能找到更多。"
+L.QUICKPOST_EMPTY_NO_PRICES = "還沒有拍賣價格。開啟「物品提示資訊」的「顯示拍賣價格」，它會在你打開拍賣場時掃描。"
+L.QUICKPOST_HIDDEN_EMPTY = "沒有排除任何物品。在清單中右鍵點擊物品即可將它排除。"
+L.QUICKPOST_HIDDEN = "已隱藏（%d）"
+L.QUICKPOST_BACK = "返回"
+L.QUICKPOST_ROW_INFO = "x%d   每個%s" -- how many in the bags, the price for one
+L.QUICKPOST_HIDDEN_INFO = "背包中x%d"
+L.QUICKPOST_ITEM = "物品%d" -- an item ID, while its name loads
+L.QUICKPOST_HIDE_MENU = "從清單中隱藏"
+L.QUICKPOST_UNHIDE_MENU = "在清單中顯示"
+L.QUICKPOST_HINT_HIDE = "<右鍵點擊以從清單中隱藏>"
+L.QUICKPOST_HINT_UNHIDE = "<右鍵點擊以重新在清單中顯示>"
+L.QUICKPOST_BUSY = "正在等待拍賣場。"
+L.QUICKPOST_SELL_TAB = "「賣出」頁面有一項你未確認的上架。從「賣出」頁面上架一次，或重新載入介面，即可清除。"
+L.QUICKPOST_SEEN = "價格看到於"
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "背包空格計數"
 L.BAGSLOTCOUNTER_DESC = "在背包按鈕上顯示剩餘的空格數，所剩不多時顯示橘色，沒有空格時顯示紅色。"

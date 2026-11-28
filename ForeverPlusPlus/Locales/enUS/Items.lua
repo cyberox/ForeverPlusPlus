@@ -381,6 +381,53 @@ L.AUCTIONTOTALS_DESC = "On the auction house's Auctions page, show next to Cance
 L.AUCTIONTOTALS_FORMAT = "Listed: %s   Sold: %s"
 L.AUCTIONTOTALS_PARTIAL = "%s +"
 
+-- QuickPost
+L.QUICKPOST_TITLE = "Quick Post"
+L.QUICKPOST_DESC = "Beside the auction house, list the items in your bags that sell there for more "
+    .. "than a vendor pays, after the auction house's cut, each with a Post button that puts it up at "
+    .. "the lowest price seen. Right click an item to keep it off the list."
+L.QUICKPOST_NO_PRICES = "Quick Post has no auction prices: Item Tooltips' Show Auction Prices is off."
+L.QUICKPOST_NO_PRICES_DESC = "Without auction prices, Quick Post can't tell what sells for more than "
+    .. "a vendor pays, so its list stays empty."
+L.QUICKPOST_LIMITS = "Posts at the lowest price seen in the last day, and only on your click."
+L.QUICKPOST_LIMITS_DESC = "An item is listed only when its lowest auction price was seen in the last "
+    .. "24 hours, by Auction Prices' scan or your own search. Post puts up one piece of gear, or all you "
+    .. "carry of a trade good, at that price, for the duration you last picked on the Sell tab. It never "
+    .. "undercuts, and nothing is posted without your click."
+L.QUICKPOST_POST = "Post"
+L.QUICKPOST_UNHIDE = "Show"
+L.QUICKPOST_SUMMARY = { "%d item worth posting, %s in all", "%d items worth posting, %s in all" }
+L.QUICKPOST_HIDDEN_SUMMARY = { "%d item kept off the list", "%d items kept off the list" }
+L.QUICKPOST_EMPTY = "Nothing in your bags sells here for more than a vendor pays, at the prices seen "
+    .. "in the last day. A new scan may find more."
+L.QUICKPOST_EMPTY_NO_PRICES = "No auction prices yet. Turn on Item Tooltips' Show Auction Prices, and "
+    .. "it scans the auction house when you open it."
+L.QUICKPOST_HIDDEN_EMPTY = "No items are kept off the list. Right click an item in it to keep it off."
+L.QUICKPOST_HIDDEN = "Hidden (%d)"
+L.QUICKPOST_BACK = "Back"
+L.QUICKPOST_ROW_INFO = "x%d   %s each" -- how many in the bags, the price for one
+L.QUICKPOST_HIDDEN_INFO = "x%d in your bags"
+L.QUICKPOST_ITEM = "Item %d" -- an item ID, while its name loads
+L.QUICKPOST_HIDE_MENU = "Hide From List"
+L.QUICKPOST_UNHIDE_MENU = "Show in List"
+L.QUICKPOST_HINT_HIDE = "<Right click to hide it from the list>"
+L.QUICKPOST_HINT_UNHIDE = "<Right click to show it in the list again>"
+L.QUICKPOST_BUSY = "Waiting for the auction house."
+L.QUICKPOST_SELL_TAB = "The Sell tab holds a post you didn't confirm. Post from the Sell tab once, or "
+    .. "reload, to clear it."
+L.QUICKPOST_SEEN = "Price Seen"
+L.QUICKPOST_QUANTITY = "Quantity" -- [game: AUCTION_HOUSE_QUANTITY_LABEL]
+L.QUICKPOST_UNIT_PRICE = "Unit Price" -- [game: AUCTION_HOUSE_UNIT_PRICE_LABEL]
+L.QUICKPOST_TOTAL_PRICE = "Total Price" -- [game: AUCTION_HOUSE_TOTAL_PRICE_LABEL]
+L.QUICKPOST_CUT = "Auction House Cut:" -- [game: AUCTION_HOUSE_CUT_COLON]
+L.QUICKPOST_SELL_PRICE = "Sell Price" -- [game: SELL_PRICE]
+L.QUICKPOST_DEPOSIT = "Deposit" -- [game: AUCTION_HOUSE_DEPOSIT_LABEL]
+L.QUICKPOST_DURATION = "Duration" -- [game: AUCTION_HOUSE_DURATION_LABEL]
+L.QUICKPOST_DURATION_1 = "2 Hours" -- [game: AUCTION_DURATION_ONE]
+L.QUICKPOST_DURATION_2 = "8 Hours" -- [game: AUCTION_DURATION_TWO]
+L.QUICKPOST_DURATION_3 = "24 Hours" -- [game: AUCTION_DURATION_THREE]
+L.QUICKPOST_NO_DEPOSIT = "You don't have enough money for the deposit" -- [game: AUCTION_HOUSE_SELL_FRAME_ERROR_DEPOSIT]
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "Bag Slot Counter"
 L.BAGSLOTCOUNTER_DESC = "Show how many bag slots are free on the bag buttons, in orange when few are "

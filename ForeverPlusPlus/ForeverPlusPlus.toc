@@ -211,6 +211,7 @@ Modules\Items\EasyDelete.lua
 Modules\Items\JunkDelete.lua
 Modules\Items\BulkBuy.lua
 Modules\Items\AuctionTotals.lua
+Modules\Items\QuickPost.lua
 Modules\System\HideBetaFeedback.lua
 Modules\System\KeepAudioSynced.lua
 Modules\Interface\Tooltips.lua

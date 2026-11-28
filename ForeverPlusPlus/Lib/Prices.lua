@@ -1,12 +1,14 @@
 -- Auction prices for any module: Item Tooltips' Auction Prices scans the auction house and gives
--- its prices here while it's on, and other modules (Waylaid Crates, Professions' Crafting Costs)
--- read them without reaching into it. With no source, there are no prices. With its Use
+-- its prices here while it's on, and other modules (Waylaid Crates, Professions' Crafting Costs,
+-- Quick Post) read them without reaching into it. The house's cut, and whether an item is worth
+-- posting at the price seen, are here too. With no source, there are no prices. With its Use
 -- Auctionator's Prices option on and Auctionator loaded, the prices come from Auctionator
 -- instead, so every module that reads them here switches together.
 local _, ns = ...
 
 local C_Item = C_Item
-local floor, format, tonumber, type, pairs, ipairs = math.floor, string.format, tonumber, type, pairs, ipairs
+local floor, ceil, format, tonumber, type, pairs, ipairs = math.floor, math.ceil, string.format, tonumber, type,
+    pairs, ipairs
 local pcall, time, select = pcall, time, select
 
 local Prices = {}
@@ -185,6 +187,51 @@ function Prices.Vendor(item)
     end
     local price = select(11, C_Item.GetItemInfo(item))
     return type(price) == "number" and price or nil
+end
+
+-- Selling at auction ------------------------------------------------------------------------------
+
+---The auction house's cut of a sale, as a share of the price. 5% is the faction houses' cut on
+---Retail and Classic; that every house on Forever takes the same (a neutral one too) is unverified.
+Prices.CUT = 0.05
+
+---How old an auction price may be, in seconds, and still be one to post at: a day. Older, the
+---market may have moved too far either way to post at it without looking.
+Prices.POST_AGE = 86400
+
+---What a sale for `copper` pays the seller once the auction house takes its cut.
+---@param copper number
+---@return number
+function Prices.AfterCut(copper)
+    return copper * (1 - Prices.CUT)
+end
+
+---The price to post one of an item at, or nil when it isn't worth posting: the lowest auction
+---price seen, when it was seen no longer than POST_AGE before `now` and pays more after the cut
+---than a vendor does. Rounded up to whole silver when the auction house takes no copper, so it's
+---never below the price seen. Nil too while the vendor price isn't known (the item isn't loaded).
+---@param auction number|nil copper, the lowest buyout seen for one
+---@param seenAt number|nil time() it was seen
+---@param vendor number|nil what a vendor pays for one
+---@param now number time()
+---@param copperAllowed boolean whether a price may hold copper (C_AuctionHouse.SupportsCopperValues)
+---@return number|nil copper
+function Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed)
+    if not (type(auction) == "number" and auction > 0 and type(seenAt) == "number"
+        and type(vendor) == "number") then
+        return nil
+    end
+    if now - seenAt > Prices.POST_AGE then
+        return nil
+    end
+    local price = floor(auction + 0.5)
+    if not copperAllowed then
+        price = ceil(price / 100) * 100
+    end
+    if Prices.AfterCut(price) <= vendor then
+        return nil
+    end
+    return price
 end
 
 ---An item's ID from its name: from the client's item cache, or else among the items with an
