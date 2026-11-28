@@ -6,7 +6,7 @@
 local _, ns = ...
 
 local ipairs, pairs, select, setmetatable, hooksecurefunc = ipairs, pairs, select, setmetatable, hooksecurefunc
-local CreateFrame = CreateFrame
+local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
 local C_Map, GameTooltip = C_Map, GameTooltip
 local CreateVector2D = CreateVector2D
 
@@ -239,11 +239,26 @@ local function takesClick(info)
     return info.shiftClick ~= nil and IsShiftKeyDown()
 end
 
+-- The mouse setters (EnableMouse, SetMouseClickEnabled, SetMouseMotionEnabled) are protected: on
+-- a frame the game counts as protected they're blocked in combat. Ours are plain frames, but a
+-- report of errors on opening the map in combat (2026-11-28, with the OpenMap addon, error text
+-- not seen) has them as the one suspect, so a call that would be blocked is left out, and with
+-- `later` made once combat ends.
+local function setMouse(frame, method, value, later)
+    if InCombatLockdown() and frame:IsProtected() then
+        if later then
+            ns.AfterCombat(function() frame[method](frame, value) end)
+        end
+        return
+    end
+    frame[method](frame, value)
+end
+
 -- While the mouse is on the pin: takes clicks or lets them through as the keys held say, and
 -- shows its tooltip again when Shift goes up or down, for lines shown only with Shift.
 local function watchKeys(pin)
     if pin.SetMouseClickEnabled then
-        pin:SetMouseClickEnabled(takesClick(pin.info))
+        setMouse(pin, "SetMouseClickEnabled", takesClick(pin.info))
     end
     local shift = IsShiftKeyDown() and true or false
     if shift ~= pin.shiftWas then
@@ -300,7 +315,7 @@ local function onLeave(pin)
     pin:SetScript("OnUpdate", nil)
     pin.shiftWas = nil
     if pin.SetMouseClickEnabled then
-        pin:SetMouseClickEnabled(false)
+        setMouse(pin, "SetMouseClickEnabled", false, true)
     end
 end
 
@@ -317,10 +332,10 @@ local function newPin(canvas)
     -- Hover for the tooltip; clicks go through to the map. Probe: without the split, the pin
     -- takes the mouse whole.
     if pin.SetMouseMotionEnabled and pin.SetMouseClickEnabled then
-        pin:SetMouseMotionEnabled(true)
-        pin:SetMouseClickEnabled(false)
+        setMouse(pin, "SetMouseMotionEnabled", true, true)
+        setMouse(pin, "SetMouseClickEnabled", false, true)
     else
-        pin:EnableMouse(true)
+        setMouse(pin, "EnableMouse", true, true)
     end
     pin:SetScript("OnEnter", onEnter)
     pin:SetScript("OnLeave", onLeave)
@@ -480,7 +495,7 @@ function MapPins.SetArt(pin, info)
             if pin.ringAbove then
                 holder = CreateFrame("Frame", nil, pin)
                 holder:SetAllPoints(pin)
-                holder:EnableMouse(false)
+                setMouse(holder, "EnableMouse", false, true)
                 holder:SetFrameLevel(pin:GetFrameLevel() + 1)
                 pin.ringFrame = holder
             end
