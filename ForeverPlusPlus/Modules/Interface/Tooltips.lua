@@ -26,6 +26,7 @@ local GetActionInfo, C_MountJournal, C_PetJournal = GetActionInfo, C_MountJourna
 local tostring, unpack, pcall, concat, floor = tostring, unpack, pcall, table.concat, math.floor
 local UnitGUID, UnitIsPlayer, GetAverageItemLevel = UnitGUID, UnitIsPlayer, GetAverageItemLevel
 local UnitHealth, UnitHealthMax, UnitHealthPercent = UnitHealth, UnitHealthMax, UnitHealthPercent
+local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local CurveConstants, AbbreviateLargeNumbers = CurveConstants, AbbreviateLargeNumbers
 
 local L = ns.L
@@ -548,6 +549,13 @@ local function updateHealthText()
     local exists = UnitExists(unit)
     if not (readable(exists) and exists) then
         return -- the mouse has left the unit: the bar and its text are on their way out
+    end
+    -- A corpse or a ghost gets no text: "0 / 3,351" on an empty bar says nothing. The bar's value
+    -- changes when the unit dies or comes back, which writes the text again. The game doesn't mark
+    -- this flag secret, but a secret one leaves the text on rather than guess.
+    if ns.IsTrue(UnitIsDeadOrGhost(unit)) then
+        healthString:SetText("")
+        return
     end
     local percentOk, percent = false, nil
     if mode ~= "value" then

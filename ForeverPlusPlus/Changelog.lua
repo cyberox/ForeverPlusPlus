@@ -43,7 +43,7 @@ ns.changelog = {
                     .. "Quality (on by default) colors the item level like an item of the quality "
                     .. "most of their gear is. Health Text "
                     .. "writes a unit's health on the tooltip's health bar, as a percentage, a "
-                    .. "number, or both." },
+                    .. "number, or both, and leaves it off a dead unit or a ghost." },
                 { L.ITEMTOOLTIPS_TITLE, "Pair Short Lines (on by default) puts two short lines that "
                     .. "follow each other on one row: how an item binds with \"Unique\", and a "
                     .. "shield's armor with its block. Scan Age has a new choice, Beside the Price, "
