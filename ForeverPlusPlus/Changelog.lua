@@ -274,7 +274,8 @@ ns.changelog = {
                     .. "on it\" error (#54)." },
                 { L.CHATLEVELS_TITLE, "A player's level is never a namesake's any more. Two "
                     .. "characters with the same first name and different surnames were kept as "
-                    .. "one, so a guildmate could show another character's level (#56)." },
+                    .. "one, so a guildmate could show another character's level (#56). Each "
+                    .. "now keeps a level of their own." },
                 { L.QUESTNAMEPLATES_TITLE, "Right of Bar shows the icon again, past the level "
                     .. "beside the health bar." },
                 { L.MACROS_TITLE, "Smart Buff no longer buffs a friendly NPC or pet you target: it "

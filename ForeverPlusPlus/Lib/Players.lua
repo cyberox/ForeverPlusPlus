@@ -16,18 +16,20 @@
 -- A first name isn't one character: on Forever a name is unique with its surname, so "Thorin
 -- Oakendong" and "Thorin Ironfoot" are two players (Blizzard's NameUtil.IsPlayerMe compares both
 -- parts). So an entry also keeps who it is, their GUID and surname, when a source gave them. A
--- different character under the same first name takes the entry over from scratch rather than
--- mixing into it, and a lookup for someone else finds nothing, never another character's level.
+-- different character under the same first name gets an entry of their own beside it, never mixed
+-- into it, and a lookup for someone not kept finds nothing, never another character's level.
 -- Entries saved before 1.10.0 have neither and are taken as whoever asks, until seen again.
 --
 --   ForeverPlusPlusPlayersDB = { [realm, no spaces] = { [first name, lowercased] =
 --       "guid;surname;CLASS,level,minutes,race,guild" } }
+-- with a namesake under "first name surname" (or "first name guid" when no surname is known),
 -- the GUID without its "Player-", the surname lowercased, either empty when unknown. An entry saved
 -- before 1.10.0 is the part after the second ";", which a class token can't hold, so both read.
 local _, ns = ...
 
 local pairs, next, type, tonumber, time, floor = pairs, next, type, tonumber, time, math.floor
 local format, lower, match, gsub, sort = string.format, string.lower, string.match, string.gsub, table.sort
+local sub = string.sub
 local UnitIsPlayer, UnitGUID, UnitName, UnitClass, UnitRace, UnitLevel = UnitIsPlayer, UnitGUID, UnitName,
     UnitClass, UnitRace, UnitLevel
 local GetRealmName = GetRealmName
@@ -201,6 +203,54 @@ local function sameCharacter(entry, guid, surname)
     return true
 end
 
+-- Namesakes each keep an entry: the first one seen has the first name's key, and another character
+-- under it goes under the first name, a space, and their surname (or their GUID when no surname is
+-- known). Otherwise two "Anicka"s in one guild roster would take the one entry from each other on
+-- every scan, and one of them would never show a level.
+
+local function otherKey(key, guid, surname)
+    local id = surname or guid and (gsub(guid, "^Player%-", ""))
+    return id and key .. " " .. id or nil
+end
+
+-- The key this character's entry is under and the entry, or nil when nothing kept is theirs.
+local function find(byName, key, guid, surname)
+    local saved = byName[key]
+    if saved == nil then
+        return nil
+    end
+    local entry = Players.Unpack(saved)
+    if entry and sameCharacter(entry, guid, surname) then
+        return key, entry
+    end
+    if not (guid or surname) then
+        return nil
+    end
+    local other = otherKey(key, nil, surname)
+    entry = other and Players.Unpack(byName[other])
+    if entry and sameCharacter(entry, guid, surname) then
+        return other, entry
+    end
+    other = otherKey(key, guid)
+    entry = other and Players.Unpack(byName[other])
+    if entry and sameCharacter(entry, guid, surname) then
+        return other, entry
+    end
+    -- Learned from a source that gave the other of the two: look through the namesakes. Only
+    -- reached for a first name two characters share.
+    local prefix = key .. " "
+    for name, value in pairs(byName) do
+        if type(name) == "string" and sub(name, 1, #prefix) == prefix then
+            entry = Players.Unpack(value)
+            if entry and ((guid and entry.guid == guid) or (not (guid and entry.guid) and surname
+                and entry.surname == surname)) then
+                return name, entry
+            end
+        end
+    end
+    return nil
+end
+
 local function readText(value)
     if ns.IsText(value, true) then
         return value
@@ -255,7 +305,7 @@ end
 
 ---What's known of a player: their class token, level, localized race, guild name, and when they
 ---were last seen (time()). Nil for someone never seen. A guild left out may be no guild at all.
----Nil too when what's kept under their first name is another character, by GUID or surname.
+---Nil too when all that's kept under their first name is other characters, by GUID or surname.
 ---@param guid string? their GUID, when the caller has it
 ---@param name string? their name, with or without a surname
 ---@return PlayerEntry?
@@ -266,11 +316,11 @@ function Players.Get(guid, name)
         return nil
     end
     local byName = all[realm]
-    local entry = type(byName) == "table" and Players.Unpack(byName[key]) or nil
-    if entry and sameCharacter(entry, playerGUID, surname) then
-        return entry
+    if type(byName) ~= "table" then
+        return nil
     end
-    return nil
+    local _, entry = find(byName, key, playerGUID, surname)
+    return entry
 end
 
 local function readLevel(value)
@@ -282,7 +332,7 @@ end
 ---Remembers what a source tells of a player; what it leaves out stays as last seen. `info.guild`
 ---false means they're in no guild, nil that the source doesn't say. Secret or empty values are
 ---skipped, so a caller can pass the game's values as they come. When what's kept under their first
----name is another character (by GUID or surname), it's replaced, not added to.
+---name is another character (by GUID or surname), this one gets an entry of their own beside it.
 ---@param guid string?
 ---@param name string? with the surname when the source gives one
 ---@param info { class: string?, level: number?, race: string?, guild: string|false|nil }
@@ -305,11 +355,16 @@ function Players.Learn(guid, name, info)
         byName = {}
         all[realm] = byName
     end
-    local isNew = byName[key] == nil
-    local old = Players.Unpack(byName[key])
-    if old and not sameCharacter(old, playerGUID, surname) then
-        old = nil -- a namesake: nothing of theirs is this player's
+    -- Their own entry; or, with the first name's key held by a namesake, a key of their own beside
+    -- it (nothing of the namesake's is this player's). With nothing to key them by, they take the
+    -- first name's.
+    local found, old = find(byName, key, playerGUID, surname)
+    if found then
+        key = found
+    elseif byName[key] ~= nil then
+        key = otherKey(key, playerGUID, surname) or key
     end
+    local isNew = byName[key] == nil
     local guild = info.guild
     if guild == false then
         guild = nil

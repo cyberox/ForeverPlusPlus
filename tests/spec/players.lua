@@ -127,18 +127,27 @@ do
     Players.Learn("Player-1-EEEE", "Thorin-Oakendong", { class = "PALADIN", level = 52, guild = "Guild" })
     game.clock = game.clock + 60
     Players.Learn("Player-1-FFFF", "Thorin Ironfoot", { class = "WARRIOR", level = 22 })
-    eq(Players.Get("Player-1-EEEE", "Thorin Oakendong"), nil, "players: a namesake's level isn't another's")
-    eq(Players.Get(nil, "Thorin Oakendong"), nil, "players: nor found by surname")
+    -- Each keeps an entry of their own, so two in one guild roster don't take it from each other.
+    local oakendong = Players.Get("Player-1-EEEE", "Thorin Oakendong")
+    eq(oakendong and oakendong.level, 52, "players: a namesake seen later leaves the first one's level")
+    oakendong = Players.Get(nil, "Thorin Oakendong")
+    eq(oakendong and oakendong.level, 52, "players: found by surname too")
+    oakendong = Players.Get("Player-1-EEEE", "Thorin")
+    eq(oakendong and oakendong.level, 52, "players: and by GUID with no surname")
+    eq(Players.Get("Player-1-9999", "Thorin Stonehelm"), nil, "players: a third namesake has nothing yet")
     local ironfoot = Players.Get("Player-1-FFFF", "Thorin Ironfoot")
     eq(ironfoot and ironfoot.level, 22, "players: the namesake's own level")
     eq(ironfoot and ironfoot.guild, nil, "players: nothing of the other one kept")
     eq(Players.Get(nil, "Thorin") ~= nil, true, "players: a first name alone can't tell, so it's found")
 
-    -- Their chat line, which carries no level: the other one's level isn't taken over.
+    -- Their chat line, which carries no level: each keeps their own, with no GUID given too.
     game.clock = game.clock + 60
+    Players.Learn("Player-1-FFFF", "Thorin", {})
     Players.Learn("Player-1-EEEE", "Thorin-Oakendong", {})
     entry = Players.Get("Player-1-EEEE", "Thorin Oakendong")
-    eq(entry and entry.level, nil, "players: a namesake's chat line takes none of the other's level")
+    eq(entry and entry.level, 52, "players: a namesake's chat line keeps their own level")
+    entry = Players.Get("Player-1-FFFF", "Thorin Ironfoot")
+    eq(entry and entry.level, 22, "players: and takes none of the other's")
 
     -- A who result, with no GUID, matches by surname.
     game.clock = game.clock + 60
@@ -148,7 +157,10 @@ do
     eq(entry and entry.guid, "Player-1-EEEE", "players: and keeps the GUID")
     game.clock = game.clock + 60
     Players.Learn(nil, "Thorin Ironfoot", { level = 23 })
-    eq(Players.Get(nil, "Thorin Oakendong"), nil, "players: a who result for a namesake replaces it")
+    entry = Players.Get(nil, "Thorin Ironfoot")
+    eq(entry and entry.level, 23, "players: a who result for a namesake updates the namesake")
+    entry = Players.Get(nil, "Thorin Oakendong")
+    eq(entry and entry.level, 52, "players: and leaves the other one")
 
     -- A unit gives its surname apart: UnitName's second value.
     UnitIsPlayer = function() return true end

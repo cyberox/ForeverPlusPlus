@@ -183,7 +183,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Players.lua`
 
-- `ns.Players`: the class, level, race, and guild of players seen in the group, guild roster, friends, who results, units, nameplates, and chat, saved for the account in a variable of its own (`ForeverPlusPlusPlayersDB`, as `ns.playersDB`) by realm name and first name while a module uses it (`Use`, `Release`), read with `Get(guid, name)`. Each entry also keeps the GUID and surname it was learned with (since 1.10.0), so a namesake with another surname or GUID replaces it instead of merging into it, and `Get` returns nil rather than another character's entry.
+- `ns.Players`: the class, level, race, and guild of players seen in the group, guild roster, friends, who results, units, nameplates, and chat, saved for the account in a variable of its own (`ForeverPlusPlusPlayersDB`, as `ns.playersDB`) by realm name and first name while a module uses it (`Use`, `Release`), read with `Get(guid, name)`. Each entry also keeps the GUID and surname it was learned with (since 1.10.0), so a namesake with another surname or GUID gets an entry of their own beside it (under the first name and their surname, or their GUID) instead of merging into it, and `Get` returns nil rather than another character's entry.
 
 ### `ItemTooltip.lua`
 

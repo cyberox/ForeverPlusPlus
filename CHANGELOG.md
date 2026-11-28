@@ -65,7 +65,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Movable Windows**: With the OpenMap addon, the world map is left to OpenMap, which moves it and keeps its place itself, so its own reset works again. A place you gave the map here comes back if you remove OpenMap.
 - **Quest Tracker**: A quest you accept is followed by the map and arrow again, as the game does by itself, instead of being let go when Sort Quests moves it. The same goes for the quest you follow when Hide Completed Quests or the Zone Menu untracks it.
 - **Quest Tracker**: Sort Quests waits a moment after a quest is turned in, until the tracker has finished showing it leave. Reordering right then could make the game's tracker raise a "Cannot anchor to a region dependent on it" error (#54).
-- **Chat Levels**: A player's level is never a namesake's any more. Two characters with the same first name and different surnames were kept as one, so a guildmate could show another character's level (#56).
+- **Chat Levels**: A player's level is never a namesake's any more. Two characters with the same first name and different surnames were kept as one, so a guildmate could show another character's level (#56). Each now keeps a level of their own.
 - **Quest Nameplates**: Right of Bar shows the icon again, past the level beside the health bar.
 - **Macros**: Smart Buff no longer buffs a friendly NPC or pet you target: it buffs you or your group instead, unless the new Buff NPCs and Pets option is on.
 - **Item Tooltips**: On a Baganator button that groups several stacks of an item, Sell Price and Auction count all of them, not just one stack.
