@@ -1,5 +1,5 @@
 -- Small frame helpers modules share: probing for Blizzard art and templates, the box tooltips are
--- drawn in, our portrait windows and Escape closing them, Blizzard's panel button, saving and
+-- drawn in and a box of it whose border and background a player sets, our portrait windows and Escape closing them, Blizzard's panel button, saving and
 -- putting back a frame's anchors, red text in the error frame, running something once after a
 -- burst of calls, a throttled OnUpdate, a timer that waits for one run at a time, and whether the
 -- player is in combat or moving.
@@ -8,6 +8,9 @@ local _, ns = ...
 local select, ipairs, tinsert, CreateFrame, C_Timer = select, ipairs, table.insert, CreateFrame, C_Timer
 local pcall, UIParent, format = pcall, UIParent, string.format
 local setmetatable, type, unpack, InCombatLockdown = setmetatable, type, unpack, InCombatLockdown
+local pairs = pairs
+
+local L = ns.L
 
 local Frames = {}
 ns.Frames = Frames
@@ -63,6 +66,77 @@ end
 ---@return table
 function Frames.TooltipBox(parent)
     return Frames.TemplateBox(parent, "TooltipBackdropTemplate")
+end
+
+-- A styled box's own colors as its template drew them, to put back: box -> { r, g, b, br, bg, bb }.
+local boxColors = setmetatable({}, { __mode = "k" })
+
+---A box whose look a player can change live (`Frames.StyleBox`): the thin tooltip border and dark,
+---partly see-through background of TooltipBorderedFrameTemplate. That template is
+---TooltipBackdropTemplate, the box regular tooltips are drawn in, with its background at 80%
+---instead of 100% (SharedTooltipTemplates.xml, forever branch): the same art, so one box covers
+---both looks. Its border and background are the NineSlice's own pieces, recolored, never replaced.
+---@param parent table
+---@return table
+function Frames.StyledBox(parent)
+    local box = Frames.TemplateBox(parent, "TooltipBorderedFrameTemplate")
+    local r, g, b, br, bg, bb = 0, 0, 0, 1, 1, 1
+    if box.GetBackdropColor then
+        r, g, b = box:GetBackdropColor()
+    end
+    if box.GetBackdropBorderColor then
+        br, bg, bb = box:GetBackdropBorderColor()
+    end
+    boxColors[box] = { r or 0, g or 0, b or 0, br or 1, bg or 1, bb or 1 }
+    return box
+end
+
+---Shows a styled box's border or not, and its background at an opacity, in its template's colors.
+---@param box table from Frames.StyledBox
+---@param border boolean
+---@param opacity number percent, 0 to 100
+function Frames.StyleBox(box, border, opacity)
+    local colors = boxColors[box]
+    if not colors then
+        return
+    end
+    if box.SetBackdropColor then
+        box:SetBackdropColor(colors[1], colors[2], colors[3], opacity / 100)
+    end
+    if box.SetBackdropBorderColor then
+        box:SetBackdropBorderColor(colors[4], colors[5], colors[6], border and 1 or 0)
+    end
+end
+
+local function withExtra(option, extra)
+    for key, value in pairs(extra or {}) do
+        option[key] = value
+    end
+    return option
+end
+
+---A styled box's Border checkbox: the thin tooltip border on or off. Default it to true.
+---@param key string the module's option key
+---@param section? string
+---@param extra? table
+---@return table option
+function Frames.BorderOption(key, section, extra)
+    return withExtra({
+        key = key, name = L.FRAMES_BORDER, description = L.FRAMES_BORDER_DESC, section = section,
+    }, extra)
+end
+
+---A styled box's Background Opacity slider: 0 to 100 percent, in steps of 5. Default it to 80,
+---TooltipBorderedFrameTemplate's own.
+---@param key string the module's option key
+---@param section? string
+---@param extra? table
+---@return table option
+function Frames.BackgroundOption(key, section, extra)
+    return withExtra({
+        key = key, name = L.FRAMES_BACKGROUND, description = L.FRAMES_BACKGROUND_DESC,
+        section = section, min = 0, max = 100, step = 5, format = "%d%%",
+    }, extra)
 end
 
 ---Lets Escape close one of our windows, the way Blizzard's own windows close: its name goes in

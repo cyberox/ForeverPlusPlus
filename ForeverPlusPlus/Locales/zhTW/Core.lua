@@ -28,6 +28,11 @@ L.FONT_MORPHEUS = "Morpheus"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
+-- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)
+L.FRAMES_BORDER = "邊框"
+L.FRAMES_BORDER_DESC = "在周圍繪製遊戲滑鼠提示的細邊框。"
+L.FRAMES_BACKGROUND = "背景不透明度"
+L.FRAMES_BACKGROUND_DESC = "後方的背景有多暗。數值越低，越能透過它看見遊戲畫面；為0%時沒有背景。"
 
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Shift"

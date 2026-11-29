@@ -23,6 +23,8 @@ local module = ns.NewModule("FlightTimer", L.FLIGHTTIMER_DESC, {
     landingSound = false,
     landingSoundKind = "readycheck", -- a key of ns.Sounds.CHOICES
     barColor = "gold", -- a key of BAR_COLORS, or "class" for the character's class color
+    barBorder = true, -- the thin tooltip border around the bar
+    barBackground = 80, -- percent: the box's background, TooltipBorderedFrameTemplate's own 80%
     scale = 100, -- percent
     x = 0, -- the bar's offset from the center of the screen
     y = 250,
@@ -73,6 +75,8 @@ module.options = {
             { "gray", L.FLIGHTTIMER_COLOR_GRAY },
         },
     },
+    ns.Frames.BorderOption("barBorder", nil, { editMode = true, added = "1.10.0" }),
+    ns.Frames.BackgroundOption("barBackground", nil, { editMode = true, added = "1.10.0" }),
 }
 
 -- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).
@@ -86,6 +90,9 @@ local BAR_COLORS = {
 }
 
 local WIDTH, HEIGHT = 208, 16 -- about Blizzard's cast bar
+-- The dark band behind the bar's empty part, at its darkest with no background at all, so the bar
+-- and its text still read over the world. It fades out as the background reaches its default.
+local BAND, BAND_GONE = 0.5, 80
 local MARK_DROP = -3 -- how far the "~" before an estimate sits below the line's middle
 local TOO_SHORT = 3 -- seconds; anything shorter wasn't a flight
 local WAIT = 10 -- seconds to wait for a flight to start after asking for it
@@ -185,8 +192,9 @@ local bar, watcher
 
 local function newBar()
     -- The box Smart Buff's Reminder Button is drawn in, with the fill inside it: Blizzard's
-    -- tooltip-style frame with the thin border and the dark, partly see-through background.
-    local frame = ns.Frames.TemplateBox(UIParent, "TooltipBorderedFrameTemplate")
+    -- tooltip-style frame with the thin border and the dark, partly see-through background, each
+    -- as Border and Background Opacity say (paint). The bar's size is the same with or without.
+    local frame = ns.Frames.StyledBox(UIParent)
     frame:SetSize(WIDTH, HEIGHT)
     -- No strata of its own: MEDIUM like Blizzard's cast bar, so windows draw over it.
     local fill = CreateFrame("StatusBar", nil, frame)
@@ -195,6 +203,8 @@ local function newBar()
     fill:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
     fill:SetMinMaxValues(0, 1)
     frame.fill = fill
+    frame.band = fill:CreateTexture(nil, "BACKGROUND")
+    frame.band:SetAllPoints(fill)
     frame.name = fill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.name:SetPoint("LEFT", 4, 0)
     frame.name:SetPoint("RIGHT", -44, 0)
@@ -220,6 +230,11 @@ local function paint()
     end
     color = color or BAR_COLORS.gold
     bar.fill:SetStatusBarColor(color[1], color[2], color[3])
+    local background = module.db.barBackground
+    ns.Frames.StyleBox(bar, module.db.barBorder, background)
+    local band = BAND * (1 - min(background, BAND_GONE) / BAND_GONE)
+    bar.band:SetColorTexture(0, 0, 0, band)
+    bar.band:SetShown(band > 0)
 end
 
 local function place()
@@ -593,7 +608,7 @@ function module:OnOptionChanged(option)
     if option == "landingSoundKind" then
         playLanding() -- hear the one picked
     end
-    if option == "barColor" and bar then
+    if (option == "barColor" or option == "barBorder" or option == "barBackground") and bar then
         paint()
     end
     if option == "bar" and bar and not ns.EditMode.IsActive() then

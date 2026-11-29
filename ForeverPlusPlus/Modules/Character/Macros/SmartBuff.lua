@@ -27,7 +27,8 @@
 -- The Reminder Button shows what a press would cast now and on whom, and casts it when clicked: a
 -- secure button whose attributes change only out of combat, under a frame the game itself hides in
 -- combat, so it never shows a stale buff there. With Background on, it sits in the box Blizzard
--- draws tooltips in. A right click on it hides the buff it shows, for everyone, for Dismiss For's
+-- draws tooltips in, its border and background as Border and Background Opacity say
+-- (Frames.StyledBox). A right click on it hides the buff it shows, for everyone, for Dismiss For's
 -- minutes: it shows the next buff the macro would cast that isn't hidden, while the macro itself
 -- still casts what it always would. Only the left button casts (its `*type2` is the no-op "").
 local _, ns = ...
@@ -66,6 +67,8 @@ local module = macros:NewPart({
     smartBuffWideMin = 3, -- how many
     smartBuffReminder = false, -- a button showing what the macro casts next
     smartBuffBackground = true, -- the button in a tooltip's box
+    smartBuffBorder = true, -- that box's thin border
+    smartBuffOpacity = 80, -- percent: that box's background, TooltipBorderedFrameTemplate's own 80%
     smartBuffKey = true, -- the macro's key on the button's icon
     smartBuffDismiss = 5, -- minutes a right click hides the button's buff for
     smartBuffX = 0, -- the Reminder Button's offset from the center of the screen
@@ -132,6 +135,10 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
     },
+    Frames.BorderOption("smartBuffBorder", nil,
+        { requires = "smartBuffBackground", added = "1.10.0" }),
+    Frames.BackgroundOption("smartBuffOpacity", nil,
+        { requires = "smartBuffBackground", added = "1.10.0" }),
     {
         key = "smartBuffKey", name = L.MACROS_SMARTBUFF_KEY,
         description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",
@@ -773,6 +780,7 @@ local function drawReminder()
     face.spell:SetText(choice and nameOf(choice.id) or L.MACROS_SMARTBUFF)
     face.key:SetText(keyText())
     reminder.box:SetShown(module.db.smartBuffBackground and true or false)
+    Frames.StyleBox(reminder.box, module.db.smartBuffBorder, module.db.smartBuffOpacity)
     local width = max(face.who:GetStringWidth(), face.spell:GetStringWidth())
     reminder:SetWidth(PAD + ICON_SIZE + GAP + width + PAD + 2)
 end
@@ -822,7 +830,7 @@ local function buildReminder()
     reminder:SetScript("PostClick", function(self, button, down)
         onReminderClick(self, button, down)
     end)
-    local box = Frames.TemplateBox(reminder, "TooltipBorderedFrameTemplate")
+    local box = Frames.StyledBox(reminder)
     box:SetAllPoints(reminder)
     reminder.box = box
     local face = CreateFrame("Frame", nil, reminder)
@@ -1176,7 +1184,8 @@ function module:OnOptionChanged(key)
         forgetHidden()
         wantReminder()
         queue()
-    elseif key == "smartBuffBackground" or key == "smartBuffKey" then
+    elseif key == "smartBuffBackground" or key == "smartBuffBorder" or key == "smartBuffOpacity"
+        or key == "smartBuffKey" then
         if reminder then
             syncReminder()
         end

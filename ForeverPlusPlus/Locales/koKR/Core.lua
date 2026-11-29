@@ -28,6 +28,12 @@ L.FONT_MORPHEUS = "Morpheus"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
+-- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)
+L.FRAMES_BORDER = "테두리"
+L.FRAMES_BORDER_DESC = "게임 툴팁의 얇은 테두리를 둘레에 그립니다."
+L.FRAMES_BACKGROUND = "배경 불투명도"
+L.FRAMES_BACKGROUND_DESC = "뒤쪽 배경이 얼마나 어두운지 정합니다. 낮을수록 게임 화면이 비쳐 보이며, "
+    .. "0%면 배경이 없습니다."
 
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Shift"

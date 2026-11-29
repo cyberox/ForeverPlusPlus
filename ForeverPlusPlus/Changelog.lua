@@ -205,7 +205,8 @@ ns.changelog = {
                     .. "missing it (Group Buffs "
                     .. "At sets how many) and you have its reagent. Reminder Button shows a button "
                     .. "with the next buff and who gets it, out of combat, in a box like a "
-                    .. "tooltip's that its Background checkbox turns off; click it to cast, and "
+                    .. "tooltip's that its Background checkbox turns off, with Border and "
+                    .. "Background Opacity under it for the box's look; click it to cast, and "
                     .. "move it in Edit Mode. Its icon shows the macro's key, which Show Key turns "
                     .. "off. Right click it to hide the buff it shows for 5 minutes, which "
                     .. "Dismiss For sets; the macro's key still casts that buff. For Druids, Tank "
@@ -284,7 +285,9 @@ ns.changelog = {
                     .. "says so on its own line, and keeps the stack of the game's code that was "
                     .. "refused, in one entry where there were two." },
                 { L.FLIGHTTIMER_TITLE, "The bar has the thin border and see-through background "
-                    .. "of Smart Buff's Reminder Button." },
+                    .. "of Smart Buff's Reminder Button. Border and Background Opacity in its Edit "
+                    .. "Mode settings take the border off and set how dark the background is, from "
+                    .. "none to the solid box of before." },
             } },
             { L.CHANGELOG_FIXED, {
                 "Forever++'s keys (Marker Ring, Use Closest Quest Item, Fishing Mode, and the NPC "

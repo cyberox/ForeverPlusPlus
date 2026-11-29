@@ -76,7 +76,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - Sliders use the same units and steps for the same kind of thing.
 - Pixels (`L.ICONMARK_PIXELS`, "%d px") for something on an icon or frame of a known size: a mark on an item or action button icon (`ItemButtons.SizeOption`, 8 to 32 in steps of 2, scaled to the icon it's on by `MarkSize`), padding (0 to 10 in steps of 1, `ItemButtons.PaddingOption`), and minimap icons.
 - A percent ("%d%%") for a size that follows something the game or the player sizes: nameplate parts (50 to 200 in steps of 10, on top of the game's nameplate size), Edit Mode scale (50 to 200 in steps of 10), a share of the text's size (Forever Quest Icons).
-- Opacity is a percent in steps of 5.
+- Opacity is a percent in steps of 5. A box of ours whose look the player sets (`Frames.StyledBox`) declares its Border checkbox and Background Opacity slider (0 to 100, default 80) with `Frames.BorderOption` and `Frames.BackgroundOption`, so every such box offers the same choices (Flight Timer's bar, Smart Buff's Reminder Button).
 - Times go through `ns.Text.Seconds`, `ns.Text.Minutes`, or `ns.Text.Hours`.
 
 ## Sections
