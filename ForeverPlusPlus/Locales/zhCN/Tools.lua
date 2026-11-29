@@ -211,3 +211,5 @@ L.PROFILER_DESC = "在设置中的一个页面上查看每个模块占用多少C
 -- Gear Probe
 L.GEARPROBE_TITLE = "装备探测"
 L.GEARPROBE_DESC = "读取此客户端关于你的装备、天赋页和属性的信息，用于开发“升级箭头”。"
+L.MEMORYTEST_TITLE = "内存测试"
+L.MEMORYTEST_DESC = "依次将每个模块关闭几秒钟，找出是哪个模块让Forever++的内存不断增长。"

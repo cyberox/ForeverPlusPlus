@@ -195,6 +195,7 @@ For developers, while Debug is on (each is also a button on the Debug page):
 |---|---|
 | `/fpp selftest` | Probes the client APIs Forever++ depends on and records events until `/reload`; the log is saved in `ForeverPlusPlusDB.selfTest`. |
 | `/fpp gearprobe` | Saves what the client says about your gear, talent tabs, and stats, for the Upgrade Arrows work (`ForeverPlusPlusDB.data.GearProbe` after `/reload`). Open your bags first. |
+| `/fpp memtest` | Finds which module makes Forever++'s memory climb: measures how fast it grows, then with each module off for about ten seconds in turn, and lists the ones it grows slower without. Nothing is saved; run it again to stop. |
 | `/fpp shots [scene \| wait seconds]` | Takes gallery screenshots of Forever++ in the game's own windows, one scene after another, or only the scene named. Saved as JPG in the game's `Screenshots` folder. |
 
 Settings are saved per account in `ForeverPlusPlusDB`, with every profile. Players seen (for Chat Levels, Whisper Window, and Class Colors' Offline Friends) are in `ForeverPlusPlusPlayersDB`, and what belongs to one character (its profile, talent plans, chat history, whisper conversations, learned flight points, and the nodes and quests it hides) in `ForeverPlusPlusCharDB`.

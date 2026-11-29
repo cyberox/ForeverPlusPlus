@@ -210,3 +210,5 @@ L.PROFILER_DESC = "在設定中的頁面查看每個模組占用多少CPU，以�
 -- Gear Probe
 L.GEARPROBE_TITLE = "裝備探測"
 L.GEARPROBE_DESC = "讀取這個用戶端對你的裝備、天賦分頁和屬性所提供的資訊，供開發「升級箭頭」使用。"
+L.MEMORYTEST_TITLE = "記憶體測試"
+L.MEMORYTEST_DESC = "依序將每個模組關閉幾秒鐘，找出是哪個模組讓Forever++的記憶體不斷增加。"

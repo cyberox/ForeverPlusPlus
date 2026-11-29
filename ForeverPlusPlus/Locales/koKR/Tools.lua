@@ -235,3 +235,5 @@ L.PROFILER_DESC = "설정의 한 페이지에서 각 모듈이 CPU를 얼마나 
 L.GEARPROBE_TITLE = "장비 조사"
 L.GEARPROBE_DESC = "'업그레이드 화살표' 작업을 위해, 이 클라이언트가 장비, 특성 탭, 능력치에 대해 알려 주는 내용을 "
     .. "읽습니다."
+L.MEMORYTEST_TITLE = "메모리 테스트"
+L.MEMORYTEST_DESC = "모듈을 하나씩 차례로 몇 초 동안 꺼 보면서, Forever++의 메모리를 늘리는 모듈을 찾습니다."

@@ -98,6 +98,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Auto Gossip**: Other NPCs picks an NPC's only option again where it used to leave it, since Forever marks nearly every NPC's text as one to read (#62). An option that costs gold still asks you first, and an inn is never made your home.
 
 - Forever++'s memory climbs far more slowly while the Waypoints arrow follows a quest, or while you move with Gathering Map's icons on the minimap (#62). Each of the many looks a second at where you stand made a new copy of the game's position object; the spot is now kept for a moment instead. Gathering Map also worked out which zone you're in every frame you moved, from map information the game hands over as a new copy each time; each map's zone is now worked out once.
+- **Memory Test**: a new button on the Debug page, and `/fpp memtest`, that finds which module makes Forever++'s memory climb by turning each off for a few seconds in turn.
 - **Buff Timers**: Sets its clocks ten times a second, instead of after each of Blizzard's updates to each buff, which come every frame: far less work with a few buffs up.
 - **Taint Watcher**: Makes far less memory to throw away. Each of its checks, twice a second, built a new list of every table it looked in.
 - **Quest Nameplates**: Players' nameplates are no longer read after every quest update, which made a lot of memory to throw away in a crowd (#62). They never show a quest.

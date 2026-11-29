@@ -268,3 +268,6 @@ L.PROFILER_DESC = "Zeigt auf einer Seite in den Einstellungen, wie viel CPU jede
 L.GEARPROBE_TITLE = "Ausrüstungsprüfung"
 L.GEARPROBE_DESC = "Liest, was dieser Client über Eure Ausrüstung, Talentreiter und Werte sagt, für die "
     .. "Arbeit an Verbesserungspfeile."
+L.MEMORYTEST_TITLE = "Speichertest"
+L.MEMORYTEST_DESC = "Findet das Modul, das den Speicher von Forever++ wachsen lässt, indem es jedes der "
+    .. "Reihe nach für ein paar Sekunden ausschaltet."

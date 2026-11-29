@@ -59,6 +59,21 @@ core.SetEnabled("Plain", true)
 eq(registered("PLAYER_MONEY"), true, "lifecycle: module back on: saved option listens")
 eq(registered("ZONE_CHANGED"), true, "lifecycle: module back on: OnWhile function listens")
 
+-- Suspend: off and back on for a moment, never saved; a module the player turned off stays off.
+core.Suspend("Plain", true)
+eq(plain.enabled, false, "suspend: off")
+eq(registered("PLAYER_LEVEL_UP"), false, "suspend: its events stopped")
+eq(plain.db.enabled, true, "suspend: still saved as on")
+core.Suspend("Plain", false)
+eq(plain.enabled, true, "suspend: back on")
+eq(registered("PLAYER_LEVEL_UP"), true, "suspend: its events back")
+core.SetEnabled("Plain", false)
+core.Suspend("Plain", false)
+eq(plain.enabled, false, "suspend: a module turned off isn't turned on")
+core.SetEnabled("Plain", true)
+core.Suspend("Locked", false)
+eq(locked.enabled and true or false, false, "suspend: a locked module stays off")
+
 -- A checkbox part: on with its checkbox, and its OnWhile follows its own option.
 eq(check.enabled, true, "lifecycle: checkbox part on")
 core.SetOption("Host", "loud2", true)

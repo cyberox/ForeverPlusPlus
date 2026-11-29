@@ -1234,6 +1234,24 @@ function ns.SetEnabled(name, on)
     end
 end
 
+---Turns a module that's on off for a moment, or back on, without saving it or telling anyone,
+---for Memory Test (Modules/Tools/MemoryTest.lua), which needs the addon without each module in
+---turn. A /reload meanwhile finds it on, as saved. Does nothing to a module that's off by the
+---player's choice, always on, or locked.
+---@param name string
+---@param off boolean
+function ns.Suspend(name, off)
+    local module = ns.modules[name]
+    if not module or module.alwaysOn or module.locked or not module.db.enabled then
+        return
+    end
+    if off then
+        disable(module)
+    else
+        enable(module)
+    end
+end
+
 ---Changes one of a module's options (from `module.options`) and tells the module. The value is
 ---saved even when it's the default, so it stays the player's choice until they reset it.
 ---@param name string

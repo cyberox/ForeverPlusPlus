@@ -448,6 +448,9 @@ ns.changelog = {
                     .. "also worked out which zone you're in every frame you moved, from map "
                     .. "information the game hands over as a new copy each time; each map's zone is "
                     .. "now worked out once.",
+                { L.MEMORYTEST_TITLE, "A new button on the Debug page, and /fpp memtest, that "
+                    .. "finds which module makes Forever++'s memory climb by turning each off for a "
+                    .. "few seconds in turn." },
                 { L.BUFFTIMERS_TITLE, "Sets its clocks ten times a second, instead of after each of "
                     .. "Blizzard's updates to each buff, which come every frame: far less work with a "
                     .. "few buffs up." },

@@ -182,6 +182,7 @@ Modules\Tools\ConsoleVariables\Locks.lua
 Modules\Tools\ConsoleVariables\Snapshot.lua
 Modules\Tools\SelfTest.lua
 Modules\Tools\GearProbe.lua
+Modules\Tools\MemoryTest.lua
 Modules\Tools\Profiler.lua
 Modules\Tools\ControllerMode.lua
 Modules\Tools\TaintWatcher.lua
