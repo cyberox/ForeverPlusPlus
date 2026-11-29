@@ -216,6 +216,26 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "Gildeneinladung abgelehnt von: %s" -- pla
 L.AUTODECLINE_DECLINED_CHARTER = "Gildensatzung abgelehnt von: %s" -- player name
 L.AUTODECLINE_SOMEONE = "Unbekannt"
 
+-- AutoAcceptInvites
+L.AUTOACCEPT_TITLE = "Einladungen automatisch annehmen"
+L.AUTOACCEPT_DESC = "Tritt der Gruppe bei, wenn Euch ein Freund oder ein Gildenmitglied einlädt, "
+    .. "damit das Einladungsfenster nicht auf einen Klick wartet. Sind bei „Automatisch ablehnen“ "
+    .. "auch Gruppeneinladungen an, werden die aller anderen abgelehnt."
+L.AUTOACCEPT_FRIENDS = "Freunde"
+L.AUTOACCEPT_FRIENDS_DESC = "Nimmt Einladungen von Eurer Freundesliste und Euren Battle.net-Freunden an."
+L.AUTOACCEPT_GUILD = "Gildenmitglieder"
+L.AUTOACCEPT_GUILD_DESC = "Nimmt Einladungen von Mitgliedern Eurer Gilde an."
+L.AUTOACCEPT_NOTICE = "Wartet das Kampfende ab"
+L.AUTOACCEPT_NOTICE_DESC = "Eine Einladung, die im Kampf kommt, wird angenommen, wenn der Kampf "
+    .. "endet. Eine, die Euch aus einer Warteschlange nehmen würde, etwa für einen Dungeon oder ein "
+    .. "Schlachtfeld, oder die nach Eurer Rolle fragt, bleibt Euch überlassen."
+L.AUTOACCEPT_CHAT_DESC = "Meldet im Chat, wessen Einladung angenommen oder wegen einer "
+    .. "Warteschlange Euch überlassen wurde."
+L.AUTOACCEPT_JOINED = "Gruppeneinladung angenommen von: %s" -- player name
+L.AUTOACCEPT_QUEUED = "Gruppeneinladung Euch überlassen, da sie Euch aus einer Warteschlange "
+    .. "nehmen würde: %s" -- player name
+L.AUTOACCEPT_SOMEONE = "Unbekannt"
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "Automatisch bestätigen"
 L.AUTOCONFIRM_DESC = "Antwortet mit Ja auf das Fenster, das nachfragt, bevor eine Verzauberung die "

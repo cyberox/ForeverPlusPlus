@@ -200,6 +200,22 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "길드 초대를 거절했습니다: %s" 
 L.AUTODECLINE_DECLINED_CHARTER = "길드 창단허가서 서명 요청을 거절했습니다: %s" -- player name
 L.AUTODECLINE_SOMEONE = "알 수 없음"
 
+-- AutoAcceptInvites
+L.AUTOACCEPT_TITLE = "초대 자동 수락"
+L.AUTOACCEPT_DESC = "친구나 길드원이 초대하면 파티에 들어가, 초대 팝업이 클릭을 기다리지 않게 합니다. "
+    .. "'자동 거절'의 파티 초대도 켜 두면 그 밖의 사람이 보낸 초대는 거절합니다."
+L.AUTOACCEPT_FRIENDS = "친구"
+L.AUTOACCEPT_FRIENDS_DESC = "친구 목록의 친구와 Battle.net 친구가 보낸 초대를 수락합니다."
+L.AUTOACCEPT_GUILD = "길드원"
+L.AUTOACCEPT_GUILD_DESC = "길드원이 보낸 초대를 수락합니다."
+L.AUTOACCEPT_NOTICE = "전투가 끝날 때까지 기다림"
+L.AUTOACCEPT_NOTICE_DESC = "전투 중에 온 초대는 전투가 끝나면 수락합니다. 던전이나 전장 대기열처럼 "
+    .. "대기열에서 빠지게 되는 초대나 역할을 묻는 초대는 직접 답하도록 남겨 둡니다."
+L.AUTOACCEPT_CHAT_DESC = "누구의 초대를 수락했는지, 또는 대기열 때문에 남겨 두었는지 대화창에 알립니다."
+L.AUTOACCEPT_JOINED = "파티 초대를 수락했습니다: %s" -- player name
+L.AUTOACCEPT_QUEUED = "수락하면 대기열에서 빠지므로 파티 초대를 남겨 두었습니다: %s" -- player name
+L.AUTOACCEPT_SOMEONE = "알 수 없음"
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "자동 확인"
 L.AUTOCONFIRM_DESC = "기존 마법부여 효과를 덮어쓸 때 확인 창에서 자동으로 '예'를 선택합니다. 마법부여 숙련도를 "

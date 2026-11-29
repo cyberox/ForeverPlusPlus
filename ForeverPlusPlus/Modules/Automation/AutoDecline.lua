@@ -41,22 +41,11 @@ local function who(name)
     return L.AUTODECLINE_SOMEONE
 end
 
--- By GUID when the event gives one (a party invite does), which needs no guild roster loaded;
--- otherwise (a duel) by name.
-local function isAllowed(name, guid)
-    if not module.db.allowFriends then
-        return false
-    end
-    if Units.IsFriendGUID(guid) or Units.IsGuildmateGUID(guid) then
-        return true
-    end
-    return ns.IsText(name)
-        and (Units.IsFriendName(name) or Units.IsGuildmateName(name))
-end
-
--- Blizzard shows the duel popup on the same event, before ours runs (it registered first).
+-- Blizzard shows the duel popup on the same event, before ours runs (it registered first). A duel
+-- gives only a name, so friends and guildmates are found by name.
 local function onDuel(_, name)
-    if isAllowed(name) then
+    if module.db.allowFriends and ns.IsText(name)
+        and (Units.IsFriendName(name) or Units.IsGuildmateName(name)) then
         return
     end
     CancelDuel()
@@ -64,19 +53,27 @@ local function onDuel(_, name)
     module:Print(format(L.AUTODECLINE_DECLINED, who(name)))
 end
 
--- Blizzard_Game shows the invite popup (a group finder invite: LFGInvitePopup) on the same event,
--- before ours runs, so a declined invite's popup is up for an instant and is closed here. An
--- allowed inviter keeps Blizzard's popup as it is. The seventh value is the inviter's GUID.
-local function onInvite(_, name, _, _, _, _, _, guid)
-    if isAllowed(name, guid) then
-        return
+-- Through ns.GroupInvites, which asks Auto Accept Invites first, so an invite it accepts or leaves
+-- to the player never gets here. Blizzard's popup is up for an instant and is closed here. An
+-- allowed inviter keeps Blizzard's popup as it is.
+local function onInvite(invite)
+    if module.db.allowFriends
+        and (ns.GroupInvites.FromFriend(invite) or ns.GroupInvites.FromGuildmate(invite)) then
+        return false
     end
     DeclineGroup()
-    ns.ClosePopup("PARTY_INVITE")
-    if LFGInvitePopup then
-        ns.ClosePopup(LFGInvitePopup)
+    ns.GroupInvites.Close()
+    module:Print(format(L.AUTODECLINE_DECLINED_INVITE, who(invite.name)))
+    return true
+end
+
+-- Party invites are answered only while their checkbox is on.
+local function syncInvites()
+    if module.db.partyInvites then
+        ns.GroupInvites.Add(module, ns.GroupInvites.DECLINE, onInvite)
+    else
+        ns.GroupInvites.Remove(module)
     end
-    module:Print(format(L.AUTODECLINE_DECLINED_INVITE, who(name)))
 end
 
 -- Friends and guildmates aren't let through: a guild invite from a friend is still a guild
@@ -117,21 +114,28 @@ local function onGuild()
 end
 
 -- Each kind of request is listened to only while its checkbox is on. Core turns these on and off
--- with the module and its options, so neither OnEnable nor OnOptionChanged has to.
+-- with the module and its options, so neither OnEnable nor OnOptionChanged has to. Party invites
+-- go through ns.GroupInvites instead (syncInvites).
 module:OnWhile("duels", { DUEL_REQUESTED = onDuel })
-module:OnWhile("partyInvites", { PARTY_INVITE_REQUEST = onInvite })
 module:OnWhile("guildInvites", { GUILD_INVITE_REQUEST = onGuildInvite })
 module:OnWhile("guildCharters", { PETITION_SHOW = onPetition })
 
 function module:OnEnable()
     self:On("PLAYER_GUILD_UPDATE", onGuild)
+    syncInvites()
     if self.db.allowFriends then
         Units.RequestGuildRoster()
     end
 end
 
+function module:OnDisable()
+    ns.GroupInvites.Remove(self)
+end
+
 function module:OnOptionChanged(key)
-    if key == "allowFriends" and self.db.allowFriends then
+    if key == "partyInvites" then
+        syncInvites()
+    elseif key == "allowFriends" and self.db.allowFriends then
         Units.RequestGuildRoster()
     end
 end

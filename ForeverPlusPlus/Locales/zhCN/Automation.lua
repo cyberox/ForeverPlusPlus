@@ -183,6 +183,22 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "已拒绝%s的公会邀请。" -- player 
 L.AUTODECLINE_DECLINED_CHARTER = "已拒绝%s的公会登记表。" -- player name
 L.AUTODECLINE_SOMEONE = "某人"
 
+-- AutoAcceptInvites
+L.AUTOACCEPT_TITLE = "自动接受邀请"
+L.AUTOACCEPT_DESC = "好友或公会成员邀请你时自动加入队伍，邀请窗口不必等你点击。同时开启“自动拒绝”的"
+    .. "组队邀请时，其他人的邀请都会被拒绝。"
+L.AUTOACCEPT_FRIENDS = "好友"
+L.AUTOACCEPT_FRIENDS_DESC = "接受好友名单中的好友和战网好友的邀请。"
+L.AUTOACCEPT_GUILD = "公会成员"
+L.AUTOACCEPT_GUILD_DESC = "接受你的公会成员的邀请。"
+L.AUTOACCEPT_NOTICE = "等待战斗结束"
+L.AUTOACCEPT_NOTICE_DESC = "战斗中收到的邀请会在战斗结束后接受。会让你退出队列（例如地下城或战场的队列）"
+    .. "的邀请，以及需要选择职责的邀请，会留给你自己回应。"
+L.AUTOACCEPT_CHAT_DESC = "在聊天中说明接受了谁的邀请，或因为排队而留给了你。"
+L.AUTOACCEPT_JOINED = "已接受%s的组队邀请。" -- player name
+L.AUTOACCEPT_QUEUED = "%s的组队邀请已留给你处理：接受它会让你退出队列。" -- player name
+L.AUTOACCEPT_SOMEONE = "某人"
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "自动确认"
 L.AUTOCONFIRM_DESC = "附魔要替换物品原有的附魔时，自动对弹出的确认窗口回答“是”，让练习附魔时每次附魔"

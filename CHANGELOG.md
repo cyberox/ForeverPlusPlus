@@ -53,6 +53,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Hide Damage Meter**: A new module, off by default, that hides the game's Damage Meter until the mouse is over it, and fades it in and out. Show in Combat (on by default) keeps it in sight all through a fight.
 - **Loot Rolls**: Roller Names (on by default) lists who in your group has picked Need, Greed, or Pass when you point at that button, each name in its class color and an off spec Need marked as the game's loot history marks it, and keeps the list up to date while you look.
 - **Quest Links**: Show Quest Levels, off by default, puts a quest's level before each quest link in chat, like [60+] for an elite quest, as the quest tracker shows it. Only you see it: the link itself is left as the game made it, so what you send or link again is the game's own.
+- **Auto Accept Invites**: A new module, off by default, that joins the party when a friend or, with Guildmates on, a guildmate invites you, closes the invite popup, and says in chat whose invite it was. An invite in a fight is accepted when the fight ends, and one that would take you out of a queue is left to you. With Auto Decline's Party Invites on too, everyone else's invites are turned down, so the popup never shows.
 
 ### Changed
 
@@ -78,6 +79,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Quest Nameplates**: Right of Bar shows the icon again, past the level beside the health bar.
 - **Macros**: Smart Buff no longer buffs a friendly NPC or pet you target: it buffs you or your group instead, unless the new Buff NPCs and Pets option is on.
 - **Item Tooltips**: On a Baganator button that groups several stacks of an item, Sell Price and Auction count all of them, not just one stack.
+- **Auto Decline**: Allow Friends and Guild really lets a guildmate's party invite through before your guild roster has loaded, as 0.9.0 meant it to: the sender was read from the wrong part of the invite, so only names were checked.
 ## 1.9.1 (2026-11-25)
 
 ### Changed

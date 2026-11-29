@@ -170,6 +170,11 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 - `ns.Units`: in my group, a friend, a recent ally, a guildmate. `NpcID(guid)` is a creature's NPC ID out of its GUID.
 - The player's own state, for a module that acts by itself (casts, sheathes, opens): `PlayerBusy` gives why now is a bad time ("combat", "dead", "taxi", "casting") or nil, and `PlayerCasting` whether a cast or channel is under way. An answer the game hides counts as busy, so a module waits instead of interrupting. Every module asks here, never the unit calls directly, so they all guard alike.
 
+### `GroupInvites.lua`
+
+- `ns.GroupInvites`: one `PARTY_INVITE_REQUEST` listener, there only while a module answers. `Add(owner, order, fn)` in OnEnable and `Remove(owner)` in OnDisable; answers are asked by `order` (`ACCEPT` before `DECLINE`), then in the order added, only while their owner is on, and the first `fn(invite)` that returns true ends the invite. So Auto Accept Invites and Auto Decline never fight over one, whichever turned on first, and neither reads the other. `invite` has `name` and `guid` (nil when secret or missing: the GUID is the event's eighth value), and `roles` and `questSession`, a hidden flag counting as set.
+- `FromFriend(invite)` and `FromGuildmate(invite)` go by GUID, then by name, through `ns.Units`. `WouldLeaveQueue()` asks Blizzard_LFGUtil's `WillAcceptInviteRemoveQueues` (read only; an error or a hidden answer counts as a queue, and a client without it has no queue to drop). `Close()` closes the `PARTY_INVITE` popup and `LFGInvitePopup` through `ns.ClosePopup`; the `PARTY_INVITE` popup declines as it hides unless its own Accept was clicked, so an accepted invite's is closed only once the player is in the group.
+
 ### `Bags.lua`
 
 - `ns.Bags`: what's in the player's bags.
@@ -408,7 +413,8 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Auto Gossip**
 - **Auto Quest**
 - **Tooltips**: Item Level and Specialization through `ns.Inspect` for another player, and Health Text as a font string of ours on `GameTooltip.StatusBar`, written from the game's health with `SetFormattedText` so a secret value only goes to the setter.
-- **Auto Decline**
+- **Auto Decline**: party invites through `ns.GroupInvites` as a decliner, the rest on their own events.
+- **Auto Accept Invites** (`AutoAcceptInvites`): an accepter of `ns.GroupInvites`. A friend's or guildmate's invite is taken (so no decliner sees it), then `AcceptGroup` runs through `ns.AfterCombat`; once `GROUP_ROSTER_UPDATE` finds the player in a group it closes the popups and says whose invite it was. `PARTY_INVITE_CANCEL` or 10 seconds without joining leave the popup to the player. An invite with roles, into a quest session, or that would drop a queue is taken but left to the player.
 - **Auto Confirm**: the enchant popups answered with the C_Item call their own Yes makes, then closed.
 - **Auto Release**
 - **Skip Cinematics**

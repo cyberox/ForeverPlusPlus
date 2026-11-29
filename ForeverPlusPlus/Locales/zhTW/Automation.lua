@@ -181,6 +181,22 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "已拒絕%s的公會邀請。" -- player 
 L.AUTODECLINE_DECLINED_CHARTER = "已拒絕%s的公會登記表。" -- player name
 L.AUTODECLINE_SOMEONE = "某人"
 
+-- AutoAcceptInvites
+L.AUTOACCEPT_TITLE = "自動接受邀請"
+L.AUTOACCEPT_DESC = "好友或公會成員邀請你時自動加入隊伍，邀請視窗不必等你點擊。同時開啟「自動拒絕」的"
+    .. "隊伍邀請時，其他人的邀請都會被拒絕。"
+L.AUTOACCEPT_FRIENDS = "好友"
+L.AUTOACCEPT_FRIENDS_DESC = "接受好友名單中的好友和Battle.net好友的邀請。"
+L.AUTOACCEPT_GUILD = "公會成員"
+L.AUTOACCEPT_GUILD_DESC = "接受你的公會成員的邀請。"
+L.AUTOACCEPT_NOTICE = "等待戰鬥結束"
+L.AUTOACCEPT_NOTICE_DESC = "戰鬥中收到的邀請會在戰鬥結束後接受。會讓你離開佇列（例如地城或戰場的佇列）"
+    .. "的邀請，以及需要選擇角色職責的邀請，會留給你自己回應。"
+L.AUTOACCEPT_CHAT_DESC = "在聊天中顯示接受了誰的邀請，或因為佇列而留給了你。"
+L.AUTOACCEPT_JOINED = "已接受%s的隊伍邀請。" -- player name
+L.AUTOACCEPT_QUEUED = "%s的隊伍邀請已留給你處理：接受它會讓你離開佇列。" -- player name
+L.AUTOACCEPT_SOMEONE = "某人"
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "自動確認"
 L.AUTOCONFIRM_DESC = "當附魔將取代物品原有的附魔時，自動在詢問視窗中回答「是」，"

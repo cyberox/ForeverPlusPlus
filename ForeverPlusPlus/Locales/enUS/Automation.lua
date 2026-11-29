@@ -240,6 +240,25 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "Declined a guild invite from %s." -- play
 L.AUTODECLINE_DECLINED_CHARTER = "Declined a guild charter from %s." -- player name
 L.AUTODECLINE_SOMEONE = "someone"
 
+-- AutoAcceptInvites
+L.AUTOACCEPT_TITLE = "Auto Accept Invites"
+L.AUTOACCEPT_DESC = "Join the party when a friend or a guildmate invites you, so the invite popup "
+    .. "never waits for a click. With Auto Decline's party invites on too, everyone else's are "
+    .. "turned down."
+L.AUTOACCEPT_FRIENDS = "Friends"
+L.AUTOACCEPT_FRIENDS_DESC = "Accept invites from your friends list and your Battle.net friends."
+L.AUTOACCEPT_GUILD = "Guildmates"
+L.AUTOACCEPT_GUILD_DESC = "Accept invites from members of your guild."
+L.AUTOACCEPT_NOTICE = "Waits for combat to end"
+L.AUTOACCEPT_NOTICE_DESC = "An invite that comes in a fight is accepted when the fight ends. One "
+    .. "that would take you out of a queue, such as for a dungeon or a battleground, or that asks "
+    .. "for your role, is left for you to answer."
+L.AUTOACCEPT_CHAT_DESC = "Say in chat whose invite was accepted, or left for you because of a queue."
+L.AUTOACCEPT_JOINED = "Accepted a party invite from %s." -- player name
+L.AUTOACCEPT_QUEUED = "Left a party invite from %s for you: accepting it would take you out of a "
+    .. "queue." -- player name
+L.AUTOACCEPT_SOMEONE = "someone"
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "Auto Confirm"
 L.AUTOCONFIRM_DESC = "Answer Yes to the popup that asks before an enchant replaces the one an "

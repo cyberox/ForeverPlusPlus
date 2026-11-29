@@ -277,6 +277,12 @@ ns.changelog = {
                     .. "before each quest link in chat, like [60+] for an elite quest, as the quest "
                     .. "tracker shows it. Only you see it: the link itself is left as the game made "
                     .. "it, so what you send or link again is the game's own." },
+                { L.AUTOACCEPT_TITLE, "A new module, off by default, that joins the party when a "
+                    .. "friend or, with Guildmates on, a guildmate invites you, closes the invite "
+                    .. "popup, and says in chat whose invite it was. An invite in a fight is "
+                    .. "accepted when the fight ends, and one that would take you out of a queue "
+                    .. "is left to you. With Auto Decline's Party Invites on too, everyone else's "
+                    .. "invites are turned down, so the popup never shows." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "
@@ -341,6 +347,10 @@ ns.changelog = {
                     .. "is on." },
                 { L.ITEMTOOLTIPS_TITLE, "On a Baganator button that groups several stacks of an "
                     .. "item, Sell Price and Auction count all of them, not just one stack." },
+                { L.AUTODECLINE_TITLE, "Allow Friends and Guild really lets a guildmate's party "
+                    .. "invite through before your guild roster has loaded, as 0.9.0 meant it to: "
+                    .. "the sender was read from the wrong part of the invite, so only names were "
+                    .. "checked." },
             } },
         },
     },

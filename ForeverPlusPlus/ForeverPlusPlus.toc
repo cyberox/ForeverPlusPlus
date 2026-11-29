@@ -113,6 +113,7 @@ Lib\CVars.lua
 Lib\GameToggles.lua
 Lib\Nameplates.lua
 Lib\Units.lua
+Lib\GroupInvites.lua
 Lib\Players.lua
 Lib\ItemTooltip.lua
 Lib\Bags.lua
@@ -224,6 +225,7 @@ Modules\Automation\AutoStow.lua
 Modules\Automation\AutoGossip.lua
 Modules\Quests\AutoQuest.lua
 Modules\Automation\AutoDecline.lua
+Modules\Automation\AutoAcceptInvites.lua
 Modules\Automation\AutoConfirm.lua
 Modules\Automation\AutoRelease.lua
 Modules\Automation\SkipCinematics.lua

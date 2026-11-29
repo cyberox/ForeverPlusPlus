@@ -280,6 +280,8 @@
     "UnitSex",
     "CancelDuel",
     "DeclineGroup",
+    "AcceptGroup",
+    "WillAcceptInviteRemoveQueues",
     "DeclineGuild",
     "GuildInviteFrame",
     "ClosePetition",
