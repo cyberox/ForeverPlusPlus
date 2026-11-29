@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs what CI checks (the offline tests and wowlua-ls) before a commit is made, so a failure
+# shows here and not after a push. Turned on once per clone, for every worktree of it:
+#   git config core.hooksPath .githooks
+exec bash "$(git rev-parse --show-toplevel)/tools/check.sh"
