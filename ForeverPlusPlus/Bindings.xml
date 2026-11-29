@@ -21,4 +21,7 @@
          tracker's buttons show and whether or not Quest Tracker is on. -->
     <Binding name="CLICK ForeverPlusPlusNPCNamesButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
     <Binding name="CLICK ForeverPlusPlusInteractKeyButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
+    <!-- NPC Nameplates' game setting toggle (Modules/Units/NpcNameplates.lua): Friendly NPC
+         Nameplates on and off, the one kind of nameplate the game's own keys don't switch. -->
+    <Binding name="CLICK ForeverPlusPlusNPCPlatesButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
 </Bindings>

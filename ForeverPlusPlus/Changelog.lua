@@ -234,6 +234,11 @@ ns.changelog = {
                 { L.MINIMAPBUTTON_TITLE, "The quick toggles have a Game Settings group with Enable "
                     .. "Interact Key and NPC Names: Quest NPCs, which work without their tracker "
                     .. "buttons. Customize can take either out." },
+                { L.NPCNAMEPLATES_TITLE, "Switch Friendly NPC Nameplates in Key Bindings, under "
+                    .. "Forever++, shows and hides the game's friendly NPC nameplates, the one kind "
+                    .. "the game's own nameplate keys leave out. It's also in the Minimap Button's "
+                    .. "Game Settings group, works with the module on or off, and waits for combat "
+                    .. "to end." },
                 { L.FISHINGKEY_TITLE, "A new module, off by default, that adds a fishing mode you "
                     .. "turn on and off with one key, set in Key Bindings under Forever++, or with "
                     .. "a button you can show and move in Edit Mode. Turning it on puts on a "

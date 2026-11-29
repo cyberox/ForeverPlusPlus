@@ -348,6 +348,17 @@ L.NPCNAMEPLATES_TITLES_DESC = "When to show an NPC's title, like <Innkeeper>, un
 L.NPCNAMEPLATES_TITLE_COLOR = "Title Color"
 L.NPCNAMEPLATES_TITLE_COLOR_DESC = "The color of an NPC's <Title> line."
 L.NPCNAMEPLATES_TITLE_COLOR_NAME = "Same as Name"
+-- The quick toggle of the game's Friendly NPC Nameplates checkbox, in the Minimap Button's menu
+L.NPCNAMEPLATES_SHOW = "Friendly NPC Nameplates" -- [game: UNIT_NAMEPLATES_SHOW_FRIENDLY_NPCS]
+L.NPCNAMEPLATES_SHOW_ON = "Shown"
+L.NPCNAMEPLATES_SHOW_OFF = "Hidden"
+L.NPCNAMEPLATES_SHOW_TO_OFF = "<Click to hide them>"
+L.NPCNAMEPLATES_SHOW_TO_ON = "<Click to show them>"
+L.NPCNAMEPLATES_SHOW_COMBAT = "Changes once combat ends"
+-- Its tooltip title and the key the player bound to it, "Friendly NPC Nameplates (Alt-N)"
+L.NPCNAMEPLATES_SHOW_TITLE_KEY = "%s (%s)"
+-- [quotes: UNIT_NAMEPLATES_SHOW_FRIENDLY_NPCS]
+L.NPCNAMEPLATES_SHOW_BINDING = "Switch Friendly NPC Nameplates" -- in Blizzard's Key Bindings
 
 -- NameplateColors
 L.NAMEPLATECOLORS_TITLE = "Mob Type Nameplate Colors"

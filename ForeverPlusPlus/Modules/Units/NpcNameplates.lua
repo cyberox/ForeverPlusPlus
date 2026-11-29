@@ -2,7 +2,10 @@
 -- beside it, and the health bar only shows while they're hurt or in combat. Players' pets,
 -- totems, and companions can keep Blizzard's plate instead, each kind with its own option.
 -- The plates themselves are ns.FriendlyPlates; this module picks the colors and the title line.
+-- It also declares the Friendly NPC Nameplates quick toggle and its key (at the end of the file).
 local _, ns = ...
+
+local ipairs, format, C_CVar, InCombatLockdown = ipairs, string.format, C_CVar, InCombatLockdown
 
 local L = ns.L
 local Units = ns.Units
@@ -150,3 +153,55 @@ local plates = ns.FriendlyPlates.New(module, {
 module:OnWhile(function(db) return db.nameColor == "reaction" end, {
     UPDATE_FACTION = function() plates:Refresh() end,
 })
+
+-- Friendly NPC Nameplates -------------------------------------------------------------------------
+-- A quick toggle (ns.GameToggles) for the game's own Friendly NPC Nameplates checkbox (Options >
+-- Gameplay > Nameplates, `nameplateShowFriendlyNpcs`, Blizzard_SettingsDefinitions_Frame's
+-- Nameplates.lua), with a key in Key Bindings: the game's own keys switch enemy plates
+-- (NAMEPLATES) and friendly players' (FRIENDNAMEPLATES), but none switches friendly NPCs'
+-- (Bindings_Camelot.xml). It works whether or not this module is on, as the setting is the game's.
+-- It reads the CVar as it is now, not the player's value this module keeps while it holds the CVar
+-- on: the key shows and hides the plates the player sees. A press is the player's own choice
+-- (ns.CVars.Choose), so this module, turned off later, doesn't put back the value it kept over it.
+
+---The name of the friendly NPC plates CVar this client has, or nil.
+---@return string|nil
+local function showNpcsName()
+    for _, name in ipairs(SHOW_NPCS) do
+        if C_CVar.GetCVar(name) ~= nil then
+            return name
+        end
+    end
+end
+
+local showNpcs = ns.GameToggles.New({
+    key = "friendlyNpcPlates",
+    text = L.NPCNAMEPLATES_SHOW,
+    IsOn = function()
+        return ns.CVars.IsOn(SHOW_NPCS)
+    end,
+    Switch = function()
+        local name = showNpcsName()
+        if name then
+            ns.CVars.Choose(name, ns.CVars.IsOn(SHOW_NPCS) and "0" or "1")
+        end
+    end,
+    Available = function()
+        return showNpcsName() ~= nil
+    end,
+    button = "ForeverPlusPlusNPCPlatesButton", -- its key, in Bindings.xml
+    binding = L.NPCNAMEPLATES_SHOW_BINDING,
+})
+function showNpcs.Tooltip(tooltip)
+    local title, key = L.NPCNAMEPLATES_SHOW, showNpcs:Key()
+    if key then
+        title = format(L.NPCNAMEPLATES_SHOW_TITLE_KEY, title, NORMAL_FONT_COLOR_CODE .. key .. FONT_COLOR_CODE_CLOSE)
+    end
+    GameTooltip_SetTitle(tooltip, title)
+    local on = showNpcs.IsOn()
+    tooltip:AddLine(on and L.NPCNAMEPLATES_SHOW_ON or L.NPCNAMEPLATES_SHOW_OFF, HIGHLIGHT_FONT_COLOR:GetRGB())
+    tooltip:AddLine(on and L.NPCNAMEPLATES_SHOW_TO_OFF or L.NPCNAMEPLATES_SHOW_TO_ON, GREEN_FONT_COLOR:GetRGB())
+    if InCombatLockdown() or showNpcs:Waiting() then
+        tooltip:AddLine(L.NPCNAMEPLATES_SHOW_COMBAT, GRAY_FONT_COLOR:GetRGB())
+    end
+end

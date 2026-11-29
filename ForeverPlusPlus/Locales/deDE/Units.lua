@@ -355,6 +355,14 @@ L.NPCNAMEPLATES_TITLES_DESC = "Wann der Titel eines NSCs, etwa <Gastwirt>, unter
 L.NPCNAMEPLATES_TITLE_COLOR = "Titelfarbe"
 L.NPCNAMEPLATES_TITLE_COLOR_DESC = "Die Farbe der Zeile <Titel> eines NSCs."
 L.NPCNAMEPLATES_TITLE_COLOR_NAME = "Wie der Name"
+L.NPCNAMEPLATES_SHOW = "Namensplaketten von freundlichen NPCs"
+L.NPCNAMEPLATES_SHOW_ON = "Angezeigt"
+L.NPCNAMEPLATES_SHOW_OFF = "Ausgeblendet"
+L.NPCNAMEPLATES_SHOW_TO_OFF = "<Klicken zum Ausblenden>"
+L.NPCNAMEPLATES_SHOW_TO_ON = "<Klicken zum Einblenden>"
+L.NPCNAMEPLATES_SHOW_COMBAT = "Ändert sich nach dem Kampf"
+L.NPCNAMEPLATES_SHOW_TITLE_KEY = "%s (%s)"
+L.NPCNAMEPLATES_SHOW_BINDING = "„Namensplaketten von freundlichen NPCs“ umschalten" -- in Blizzard's Key Bindings
 
 -- NameplateColors
 L.NAMEPLATECOLORS_TITLE = "Namensplakettenfarben nach Gegnertyp"

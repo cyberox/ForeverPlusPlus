@@ -341,6 +341,14 @@ L.NPCNAMEPLATES_TITLES_DESC = "Когда показывать звание NPC,
 L.NPCNAMEPLATES_TITLE_COLOR = "Цвет звания"
 L.NPCNAMEPLATES_TITLE_COLOR_DESC = "Цвет строки <Звание> NPC."
 L.NPCNAMEPLATES_TITLE_COLOR_NAME = "Как у имени"
+L.NPCNAMEPLATES_SHOW = "Индикаторы здоровья союзных NPC"
+L.NPCNAMEPLATES_SHOW_ON = "Показаны"
+L.NPCNAMEPLATES_SHOW_OFF = "Скрыты"
+L.NPCNAMEPLATES_SHOW_TO_OFF = "<Щелкните, чтобы скрыть>"
+L.NPCNAMEPLATES_SHOW_TO_ON = "<Щелкните, чтобы показать>"
+L.NPCNAMEPLATES_SHOW_COMBAT = "Изменится после боя"
+L.NPCNAMEPLATES_SHOW_TITLE_KEY = "%s (%s)"
+L.NPCNAMEPLATES_SHOW_BINDING = "Переключить «Индикаторы здоровья союзных NPC»" -- in Blizzard's Key Bindings
 
 -- NameplateColors
 L.NAMEPLATECOLORS_TITLE = "Цвета индикаторов по типу существ"
