@@ -444,7 +444,12 @@ ns.changelog = {
                 "Forever++'s memory climbs far more slowly while the Waypoints arrow follows a "
                     .. "quest, or while you move with Gathering Map's icons on the minimap (#62). Each "
                     .. "of the many looks a second at where you stand made a new copy of the game's "
-                    .. "position object; the spot is now kept for a moment instead.",
+                    .. "position object; the spot is now kept for a moment instead. Gathering Map "
+                    .. "also worked out which zone you're in every frame you moved, from map "
+                    .. "information the game hands over as a new copy each time; each map's zone is "
+                    .. "now worked out once.",
+                { L.TAINTWATCHER_TITLE, "Makes far less memory to throw away. Each of its checks, "
+                    .. "twice a second, built a new list of every table it looked in." },
                 { L.QUESTNAMEPLATES_TITLE, "Players' nameplates are no longer read after every quest "
                     .. "update, which made a lot of memory to throw away in a crowd (#62). They never "
                     .. "show a quest." },

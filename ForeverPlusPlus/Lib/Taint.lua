@@ -37,7 +37,11 @@ function Taint.New(roots, opts)
         only = opts and opts.only,
         notes = {}, -- { path, by, time, context }, in the order found
         noted = setmetatable({}, { __mode = "k" }), -- table -> the keys of it already noted
-        visited = {},
+        -- Table -> the pass that last looked in it. Kept from check to check and marked with each
+        -- new pass, not made anew: it holds thousands of tables, and a new one every half second
+        -- was Taint Watcher's ~30 KB a second (the Profiler, 2026-11-29). Weak, so it keeps none.
+        visited = setmetatable({}, { __mode = "k" }),
+        pass = 0,
         trail = {},
         asked = 0,
     }, Watcher)
@@ -77,10 +81,10 @@ local function note(self, tbl, key, by, depth)
 end
 
 local function scan(self, tbl, depth, deepest, secureOf)
-    if self.visited[tbl] then
+    if self.visited[tbl] == self.pass then
         return
     end
-    self.visited[tbl] = true
+    self.visited[tbl] = self.pass
     for key, value in pairs(tbl) do
         if self.asked >= MAX_KEYS then
             return
@@ -118,7 +122,7 @@ function Watcher:Check()
         return 0
     end
     local before = #self.notes
-    self.visited = {}
+    self.pass = self.pass + 1 -- a table marked with an older pass is looked in again
     self.asked = 0
     self.since = self.since or time()
     for _, root in ipairs(self.roots) do
@@ -134,7 +138,6 @@ function Watcher:Check()
             scanRoot(self, root[1], _G[root[1]], depth, secureOf)
         end
     end
-    self.visited = {}
     return #self.notes - before
 end
 

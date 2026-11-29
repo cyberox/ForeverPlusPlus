@@ -175,15 +175,36 @@ end
 
 ---The zone `mapID` is in: the map itself when it's a zone, else the first zone above it (for a
 ---cave or a city's district), or nil above zones.
+-- Each map's zone, or false for none, once a walk up the tree has said for sure: the tree doesn't
+-- change, and the walk makes garbage (a new C_Map.GetMapInfo table each step, and the iterator),
+-- which Gathering Map's minimap icons, asking every frame the player moves, made at ~120 KB a
+-- second (the Profiler, 2026-11-29). A walk that met a map without info isn't kept.
+---@type table<number, number|false>
+local zoneOf = {}
+
 ---@param mapID number?
 ---@return number?
 function WorldMap.Zone(mapID)
+    local key = ns.IsNumber(mapID) and mapID or nil
+    local known = key and zoneOf[key]
+    if known ~= nil then
+        return known or nil
+    end
     local zone = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
+    local found, sure = nil, true
     for id, info in WorldMap.Up(mapID) do
-        if info and info.mapType == zone then
-            return id
+        if not info then
+            sure = false
+            break
+        elseif info.mapType == zone then
+            found = id
+            break
         end
     end
+    if key and sure then
+        zoneOf[key] = found or false
+    end
+    return found
 end
 
 ---The top map above `mapID` (the world, or Azeroth), under which every zone is.

@@ -97,6 +97,24 @@ eq(WorldMap.Zone(9001), 1411, "Zone above a cave")
 eq(WorldMap.Zone(1411), 1411, "Zone of a zone")
 eq(WorldMap.Zone(12), nil, "Zone of a continent")
 
+-- Each map's zone is kept once the walk is sure, since the walk makes garbage; a walk that met a
+-- map without info is asked again.
+do
+    local infos = 0
+    local info = C_Map.GetMapInfo
+    C_Map.GetMapInfo = function(...)
+        infos = infos + 1
+        return info(...)
+    end
+    eq(WorldMap.Zone(9001), 1411, "Zone: kept, the same answer")
+    eq(WorldMap.Zone(12), nil, "Zone: none above zones, kept too")
+    eq(infos, 0, "Zone: a kept map isn't walked again")
+    eq(WorldMap.Zone(424242), nil, "Zone: a map the game doesn't know")
+    WorldMap.Zone(424242)
+    eq(infos, 2, "Zone: a walk that met a map without info isn't kept")
+    C_Map.GetMapInfo = info
+end
+
 -- A map's size in yards, asked once per map.
 local asked = 0
 C_Map.GetMapWorldSize = function(id)
