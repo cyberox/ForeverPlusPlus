@@ -1244,6 +1244,17 @@ local function newListRow(name)
     text:SetWordWrap(false)
     text:SetText(module.title or name)
     local mark = newMark(row, text, LIST_WIDTH - 26, name, module)
+    -- The whole title in a tooltip when the list cuts it short (a longer translation), as the
+    -- description does. The list keeps its width, so the options beside it keep theirs. Probe:
+    -- IsTruncated is Mainline's.
+    if text.IsTruncated then
+        row:HookScript("OnEnter", function()
+            if text:IsTruncated() then
+                showTooltip(row, module.title or name)
+            end
+        end)
+        row:HookScript("OnLeave", Kit.HideTooltip)
+    end
     bind(name, function()
         local font = module.db.enabled and not module.locked and GameFontHighlight or GameFontDisable
         text:SetFontObject(font)

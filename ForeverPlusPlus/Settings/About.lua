@@ -6,7 +6,7 @@
 -- commands of the modules that are on are drawn again each time.
 local _, ns = ...
 
-local ipairs, format, floor, concat = ipairs, string.format, math.floor, table.concat
+local ipairs, format, concat = ipairs, string.format, table.concat
 local max = math.max
 local CreateFrame, GetBuildInfo, GetLocale, ReloadUI = CreateFrame, GetBuildInfo, GetLocale, ReloadUI
 local L = ns.L
@@ -21,6 +21,7 @@ local COLUMNS_TOP = -152
 local HEADING = 30 -- a heading, the line under it, and the space before what it heads
 local SECTION = 14 -- the space after a section, before the next heading
 local LINK_WIDTH, LINK_GAP = 108, 6 -- two link buttons fill the left column
+local LINK_PADDING = 24 -- room for the button's end caps around a link's text
 local LANGUAGE_WIDTH = 170 -- the Language dropdown, under the game's build
 local LANGUAGE_LABEL = 80 -- and the room its label takes, left of it
 
@@ -180,14 +181,46 @@ local function buildLeft(frame)
     local y = COLUMNS_TOP
     addHeading(frame, LEFT, y, L.HOME_LINKS, LEFT_WIDTH)
     y = y - HEADING
+    local buttons = {}
     for i, link in ipairs(LINKS) do
-        local column, row = (i - 1) % 2, floor((i - 1) / 2)
-        local button = ns.SettingsKit.NewButton(frame, link[1], LINK_WIDTH, function()
+        buttons[i] = ns.SettingsKit.NewButton(frame, link[1], LINK_WIDTH, function()
             ns.Prompt("ABOUT_LINK", L.HOME_COPY, link[2])
         end)
-        button:SetPoint("TOPLEFT", LEFT + column * (LINK_WIDTH + LINK_GAP), y - row * 26)
     end
-    y = y - floor((#LINKS + 1) / 2) * 26 - 2
+    -- Two to a row, LINK_WIDTH each, the row filling the column. When one's text needs more, it
+    -- gets that and the other the rest. A pair whose text won't fit side by side (a longer
+    -- translation) takes a row each, the column's width.
+    local function need(button)
+        return button:GetTextWidth() + LINK_PADDING
+    end
+    local rows = 0
+    for i = 1, #buttons, 2 do
+        local first, second = buttons[i], buttons[i + 1]
+        if not second then
+            first:SetWidth(max(LINK_WIDTH, need(first)))
+            first:SetPoint("TOPLEFT", LEFT, y - rows * 26)
+            rows = rows + 1
+        elseif need(first) + LINK_GAP + need(second) <= LEFT_WIDTH then
+            local width = LINK_WIDTH
+            if need(first) > LINK_WIDTH and need(first) >= need(second) then
+                width = need(first)
+            elseif need(second) > LINK_WIDTH then
+                width = LEFT_WIDTH - LINK_GAP - need(second)
+            end
+            first:SetWidth(width)
+            second:SetWidth(LEFT_WIDTH - LINK_GAP - width)
+            first:SetPoint("TOPLEFT", LEFT, y - rows * 26)
+            second:SetPoint("TOPLEFT", LEFT + width + LINK_GAP, y - rows * 26)
+            rows = rows + 1
+        else
+            for _, button in ipairs({ first, second }) do
+                button:SetWidth(LEFT_WIDTH)
+                button:SetPoint("TOPLEFT", LEFT, y - rows * 26)
+                rows = rows + 1
+            end
+        end
+    end
+    y = y - rows * 26 - 2
     local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("TOPLEFT", LEFT, y)
     hint:SetText(L.HOME_LINK_HINT)

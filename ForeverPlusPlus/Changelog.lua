@@ -14,8 +14,9 @@ ns.changelog = {
         sections = {
             { L.CHANGELOG_ADDED, {
                 "Russian, Simplified Chinese, Traditional Chinese, German, and Korean translations, "
-                    .. "each shown on a game client in that language. None has been proofread by a native speaker "
-                    .. "yet, and anything one doesn't cover shows in English. A Language dropdown on "
+                    .. "each shown on a game client in that language. Only part of the Russian one has "
+                    .. "been proofread by a native speaker yet, and anything one doesn't cover shows "
+                    .. "in English. A Language dropdown on "
                     .. "the About page picks another one, or English, whatever the client's language is.",
                 { L.NAMEPLATECOLORS_TITLE, "A new module, off by default, that colors an enemy NPC's "
                     .. "nameplate health bar by what it is: a boss, a rare, an elite, or a caster, "
@@ -370,6 +371,10 @@ ns.changelog = {
                     .. "the game's own marker meanwhile." },
             } },
             { L.CHANGELOG_CHANGED, {
+                "Russian reads more naturally: justggman, a native speaker, proofread its general, "
+                    .. "Automation, and Character text, and the rest now uses the same words they "
+                    .. "chose for an addon, a trainer, and the default settings, which no longer "
+                    .. "read like the name of the Default profile.",
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "
                     .. "it's on after this update." },
                 { L.CHATHISTORY_TITLE, "The \"Earlier chat\" line between old and new chat is on "
@@ -406,6 +411,9 @@ ns.changelog = {
                     .. "Names and Enable Interact Key switches) have a Forever++ section of their "
                     .. "own in Key Bindings, instead of sitting in AddOns with no heading. "
                     .. "Keys you bound stay bound.",
+                { L.CHANGELOG_SETTINGS, "the About page's link buttons widen to fit a longer "
+                    .. "translation, a row each when two can't share one, and a module's name the "
+                    .. "Modules list cuts short shows in full in a tooltip." },
                 { L.BUFFTIMERS_TITLE, "Sort Buffs and Hide Tracking Buffs no longer raise a \"Cannot "
                     .. "anchor to itself\" error with an interface addon that lays the buffs out "
                     .. "itself, such as ShestakUI, and now sort and close up the buffs in that "
