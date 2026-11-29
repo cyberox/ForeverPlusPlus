@@ -28,6 +28,7 @@ local UnitGUID, UnitIsPlayer, GetAverageItemLevel = UnitGUID, UnitIsPlayer, GetA
 local UnitHealth, UnitHealthMax, UnitHealthPercent = UnitHealth, UnitHealthMax, UnitHealthPercent
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local CurveConstants, AbbreviateLargeNumbers = CurveConstants, AbbreviateLargeNumbers
+local AbbreviateNumbers = AbbreviateNumbers
 
 local L = ns.L
 local readable = ns.IsReadable
@@ -53,6 +54,7 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     spec = true, -- a player's talent tree with the most points
     talentPoints = true, -- with the specialization, the points in each tree
     healthText = "both", -- on the health bar: "off", "percent", "value", "both"
+    healthFit = "shorten", -- when the text is wider than the bar: "shorten" it, or "widen" the tooltip
     hideInCombat = false, -- hide unit tooltips while in combat
     anchorCursor = false, -- tooltips at the mouse instead of the bottom right
     hideFishing = false, -- hide the bobber's tooltip while fishing
@@ -148,6 +150,14 @@ module.options = {
         conflicts = {
             { key = "hideHealthBar", text = L.TOOLTIPS_HEALTH_TEXT_CONFLICT,
                 when = function(db) return db.healthText ~= "off" and db.hideHealthBar end },
+        },
+    },
+    {
+        key = "healthFit", name = L.TOOLTIPS_HEALTH_FIT, description = L.TOOLTIPS_HEALTH_FIT_DESC,
+        section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.10.0", requires = "healthText",
+        choices = {
+            { "shorten", L.TOOLTIPS_HEALTH_FIT_SHORTEN },
+            { "widen", L.TOOLTIPS_HEALTH_FIT_WIDEN },
         },
     },
     { key = "hideHealthBar", name = L.TOOLTIPS_HIDE_HEALTH_BAR,
@@ -530,28 +540,70 @@ local widened -- the minimum width we gave GameTooltip for the text, while it's 
 -- The text itself may be secret, so it's never measured: a plain sample the same shape is, the
 -- max in both places (the health under it is no wider) and 100%. A secret max is measured as
 -- "888,888", wider than anything below a million and about as wide as a raid boss's.
-local HEALTH_MARGIN = 4 -- px over the sample, for digits narrower or wider than the sample's
-local SECRET_SAMPLE = 888888
+--
+-- If the Text Doesn't Fit says which: Shorten Text (the default) leaves the tooltip its size and
+-- writes the text shorter, a step at a time until the sample fits the bar: the numbers in short
+-- ("4.4K / 4.4K (100%)"), then the health without its max ("4.4K (100%)"), then the least there
+-- is. Widen Tooltip gives the minimum width first, kept modest, and then shortens only if the
+-- text still doesn't fit.
+local HEALTH_MARGIN = 2 -- px each side between the text and the bar's ends
+local SECRET_SAMPLE = 88888 -- a secret max is measured as this: wide enough for most of the game
+local TOOLTIP_PADDING = 12 -- px the tooltip's edges add around its minimum width, less the bar's inset
 
-local function healthSample(mode, unit)
-    if mode == "percent" then
-        return format("%.0f%%", 100)
+-- The steps of each Health Text choice, longest first: the format, whether its numbers are in
+-- short, and how many of health and max it writes before the percent.
+local HEALTH_STEPS = {
+    both = {
+        { "%s / %s (%.0f%%)", false, 2 },
+        { "%s / %s (%.0f%%)", true, 2 },
+        { "%s (%.0f%%)", true, 1 },
+        { "%.0f%%", true, 0 },
+    },
+    value = {
+        { "%s / %s", false, 2 },
+        { "%s / %s", true, 2 },
+        { "%s", true, 1 },
+    },
+    percent = {
+        { "%.0f%%", true, 0 },
+    },
+}
+local healthStep = 1 -- the step the tooltip's unit is written at
+
+-- A number as a step writes it: in short ("4.4K") or as the game's bars do ("4,365"). Under
+-- pcall, since the value may be secret and this client's helper may not take one; nil then.
+---@return boolean ok
+---@return any text never tested here: it may be secret
+local function healthNumber(value, short)
+    local fn = short and AbbreviateNumbers or AbbreviateLargeNumbers
+    if not fn then
+        return false
     end
+    return pcall(fn, value)
+end
+
+-- A plain text the shape and width of a step's, for measuring.
+local function healthSample(step, unit)
     local maxHealth = UnitHealthMax(unit)
-    local shown
-    if ns.IsNumber(maxHealth) then
-        local ok, short = false, nil
-        if AbbreviateLargeNumbers then
-            ok, short = pcall(AbbreviateLargeNumbers, maxHealth)
-        end
-        shown = ok and readable(short) and short or maxHealth
-    else
-        shown = ns.Text.Number(SECRET_SAMPLE)
+    if not ns.IsNumber(maxHealth) then
+        maxHealth = SECRET_SAMPLE
     end
-    if mode == "both" then
-        return format("%s / %s (%.0f%%)", shown, shown, 100)
+    local ok, shown = healthNumber(maxHealth, step[2])
+    if not (ok and ns.IsText(shown, true)) then
+        shown = ns.Text.Number(maxHealth)
     end
-    return format("%s / %s", shown, shown)
+    if step[3] == 2 then
+        return format(step[1], shown, shown, 100)
+    elseif step[3] == 1 then
+        return format(step[1], shown, 100)
+    end
+    return format(step[1], 100)
+end
+
+local function sampleWidth(step, unit)
+    healthMeasure:SetText(healthSample(step, unit))
+    local width = healthMeasure:GetStringWidth() -- no width set, so never cut short
+    return ns.IsNumber(width) and math.ceil(width) or nil
 end
 
 local function unwiden()
@@ -566,31 +618,39 @@ end
 
 -- Runs in the unit tooltip's post call, before the game shows (and lays out) the tooltip.
 local function widenForHealth(mode, unit)
-    healthMeasure:SetText(healthSample(mode, unit))
-    local width = healthMeasure:GetStringWidth() -- no width set, so never cut short
+    local width = sampleWidth(HEALTH_STEPS[mode][1], unit)
     local minimum = GameTooltip:GetMinimumWidth()
-    if not (ns.IsNumber(width) and ns.IsNumber(minimum)) then
+    if not (width and ns.IsNumber(minimum)) then
         return
     end
-    local wanted = math.ceil(width) + HEALTH_MARGIN
+    local wanted = width + 2 * HEALTH_MARGIN - TOOLTIP_PADDING
     if wanted > minimum then
         GameTooltip:SetMinimumWidth(wanted)
         widened = GameTooltip:GetMinimumWidth() -- as the game keeps it
     end
 end
 
-local function setHealth(format, ...)
-    local args = { ... }
-    local short = AbbreviateLargeNumbers
-    local done = short and pcall(function()
-        local shown = {}
-        for i, value in ipairs(args) do
-            shown[i] = i <= 2 and short(value) or value
-        end
-        healthString:SetFormattedText(format, unpack(shown, 1, #args))
-    end)
-    if not done then
-        healthString:SetFormattedText(format, unpack(args, 1, #args))
+-- Writes the health at the step chosen. The values may be secret: they only go to the game's
+-- number helpers and SetFormattedText.
+local function setHealth(mode, health, maxHealth, percent)
+    local steps = HEALTH_STEPS[mode]
+    local step = steps[healthStep] or steps[#steps]
+    if step[3] == 0 then
+        healthString:SetFormattedText(step[1], percent)
+        return
+    end
+    local okHealth, shownHealth = healthNumber(health, step[2])
+    local okMax, shownMax = healthNumber(maxHealth, step[2])
+    if not okHealth then
+        shownHealth = health
+    end
+    if not okMax then
+        shownMax = maxHealth
+    end
+    if step[3] == 2 then
+        healthString:SetFormattedText(step[1], shownHealth, shownMax, percent)
+    else
+        healthString:SetFormattedText(step[1], shownHealth, percent)
     end
 end
 
@@ -629,11 +689,40 @@ local function updateHealthText()
         end
         healthString:SetFormattedText("%.0f%%", percent)
     elseif mode == "both" and percentOk then
-        setHealth("%s / %s (%.0f%%)", UnitHealth(unit), UnitHealthMax(unit), percent)
+        setHealth("both", UnitHealth(unit), UnitHealthMax(unit), percent)
     else
-        setHealth("%s / %s", UnitHealth(unit), UnitHealthMax(unit))
+        mode = "value" -- Both with no percent to be had is written as the numbers alone
+        setHealth("value", UnitHealth(unit), UnitHealthMax(unit))
     end
-    return mode -- the text is on
+    return mode -- the text is on, written as this choice
+end
+
+-- Picks the longest step whose sample fits the bar as it is now, and writes the text at it. The
+-- bar's width is the tooltip's, known only once the game has laid the tooltip out, so this runs
+-- again whenever the bar changes size.
+local function fitHealthText()
+    local unit = healthUnit
+    if not (healthString and unit) then
+        return
+    end
+    local mode = updateHealthText()
+    local steps = mode and HEALTH_STEPS[mode]
+    local width = GameTooltip.StatusBar:GetWidth()
+    if not (steps and ns.IsNumber(width) and width > 0) then
+        return
+    end
+    local step = #steps
+    for i = 1, #steps do
+        local needs = sampleWidth(steps[i], unit)
+        if not needs or needs + 2 * HEALTH_MARGIN <= width then
+            step = i
+            break
+        end
+    end
+    if step ~= healthStep then
+        healthStep = step
+        updateHealthText()
+    end
 end
 
 local function healthTextFor(unit)
@@ -648,11 +737,18 @@ local function healthTextFor(unit)
         healthMeasure = bar:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
         healthMeasure:Hide()
         module:HookScript(bar, "OnValueChanged", updateHealthText)
+        module:HookScript(bar, "OnSizeChanged", fitHealthText)
     end
+    healthStep = 1
     local mode = updateHealthText()
     -- A faded bar (Hide Health Bar) shows no text, so there's nothing to make room for.
     if mode and not module.db.hideHealthBar then
-        widenForHealth(mode, unit)
+        if module.db.healthFit == "widen" then
+            widenForHealth(mode, unit)
+        end
+        -- At the bar's width from the last tooltip, until the game lays this one out and the
+        -- bar's size change fits it again; a tooltip the same width as the last gets no change.
+        fitHealthText()
     end
 end
 
@@ -1550,10 +1646,12 @@ function module:OnOptionChanged(key)
         end
     elseif key == "scale" then
         applyScale()
-    elseif key == "healthText" then
-        if self.db.healthText == "off" then
+    elseif key == "healthText" or key == "healthFit" then
+        if self.db.healthText == "off" or self.db.healthFit ~= "widen" then
             unwiden()
         end
+        healthStep = 1
+        fitHealthText()
         updateHealthText()
     end
 end

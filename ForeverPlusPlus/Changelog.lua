@@ -43,8 +43,9 @@ ns.changelog = {
                     .. "Quality (on by default) colors the item level like an item of the quality "
                     .. "most of their gear is. Health Text "
                     .. "writes a unit's health on the tooltip's health bar, as a percentage, a "
-                    .. "number, or both, and leaves it off a dead unit or a ghost. A narrow tooltip "
-                    .. "widens so the text fits on the bar." },
+                    .. "number, or both, and leaves it off a dead unit or a ghost. On a narrow "
+                    .. "tooltip the text is written shorter so it fits on the bar, or with If the "
+                    .. "Text Doesn't Fit set to Widen Tooltip, the tooltip widens." },
                 { L.ITEMTOOLTIPS_TITLE, "Pair Short Lines (on by default) puts two short lines that "
                     .. "follow each other on one row: how an item binds with \"Unique\", and a "
                     .. "shield's armor with its block. Scan Age has a new choice, Beside the Price, "

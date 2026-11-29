@@ -109,6 +109,12 @@ L.TOOLTIPS_HEALTH_TEXT_PERCENT = "Percentage" -- [game: STATUS_TEXT_PERCENT]
 L.TOOLTIPS_HEALTH_TEXT_VALUE = "Numeric Value" -- [game: STATUS_TEXT_VALUE]
 L.TOOLTIPS_HEALTH_TEXT_BOTH = "Both" -- [game: STATUS_TEXT_BOTH]
 L.TOOLTIPS_HEALTH_TEXT_CONFLICT = "Hide Health Bar hides the health text with the bar."
+L.TOOLTIPS_HEALTH_FIT = "If the Text Doesn't Fit"
+L.TOOLTIPS_HEALTH_FIT_DESC = "What to do when the health text is wider than a small tooltip's bar. "
+    .. "Shorten Text writes it shorter, such as 4.4K for 4,365, then leaves out the maximum, down to "
+    .. "the percentage alone. Widen Tooltip makes the tooltip wide enough for the text."
+L.TOOLTIPS_HEALTH_FIT_SHORTEN = "Shorten Text"
+L.TOOLTIPS_HEALTH_FIT_WIDEN = "Widen Tooltip"
 L.TOOLTIPS_HIDE_HEALTH_BAR = "Hide Health Bar"
 L.TOOLTIPS_HIDE_HEALTH_BAR_DESC = "Hide the green health bar under player and NPC tooltips."
 L.TOOLTIPS_QUEST_LINES = "Quest Lines"
