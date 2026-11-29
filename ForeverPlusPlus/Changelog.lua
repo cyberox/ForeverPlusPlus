@@ -393,6 +393,10 @@ ns.changelog = {
                     .. "show a quest." },
                 { L.XPBARTEXT_TITLE, "Counting your quests' XP after each quest update makes far less "
                     .. "memory to throw away (#62)." },
+                { L.APPEARANCEICONS_TITLE, "What it found out about items, and the stats read for "
+                    .. "Item Tooltips' stat colors and Upgrade Arrows, are kept for up to a thousand "
+                    .. "items at a time, instead of every item met in a session, such as a long look "
+                    .. "through the auction house (#62)." },
             } },
         },
     },

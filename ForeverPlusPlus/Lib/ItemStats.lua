@@ -221,6 +221,11 @@ end
 -- Reading items ---------------------------------------------------------------------------------
 
 local cache, cacheLevel = {}, nil -- link -> info, and the level it was read at (ratings change)
+-- Links kept before the cache starts over: every link carries its suffix and enchant, so a long
+-- look through the auction house would otherwise keep each one met for the session (issue #62).
+local MAX_CACHED = 1000
+local cached = 0
+ItemStats.MAX_CACHED = MAX_CACHED
 
 ---What an item link is: `{ id, slot (INVTYPE_*, or ""), classID, subclassID, level, minLevel,
 ---stats }`, kept per link (which carries suffix and enchant). Nil while the game hasn't cached
@@ -235,7 +240,7 @@ function ItemStats.Get(link)
     end
     local level = UnitLevel and UnitLevel("player")
     if level ~= cacheLevel then
-        cache, cacheLevel = {}, level
+        cache, cacheLevel, cached = {}, level, 0
     end
     local info = cache[link]
     if info then
@@ -265,7 +270,11 @@ function ItemStats.Get(link)
         minLevel = ns.IsNumber(minLevel) and minLevel or 0,
         stats = ItemStats.Normalize(ns.IsReadable(raw) and raw or nil),
     }
+    if cached >= MAX_CACHED then
+        cache, cached = {}, 0
+    end
     cache[link] = info
+    cached = cached + 1
     return info
 end
 

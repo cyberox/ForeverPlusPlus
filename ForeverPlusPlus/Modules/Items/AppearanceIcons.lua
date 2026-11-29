@@ -126,6 +126,10 @@ end
 
 local results = {} -- link -> true (not collected) or false
 local checkedAt = {} -- link -> GetTime() its answer was looked up
+-- Links answered before the answers start over: each link carries its suffix and enchant, so the
+-- auction house's would otherwise all be kept for the session (issue #62).
+local MAX_ANSWERS = 1000
+local answers = 0
 local waiting = {} -- itemID -> true while the game has no tooltip for it yet
 -- The lookups' own row on the Profiler page: reading an item's tooltip is the costly part.
 local Profiler = ns.Profiler
@@ -151,6 +155,14 @@ local function uncollected(link)
         waiting[itemID] = true -- not loaded yet: look again when its data arrives
         return false
     end
+    if results[link] == nil then
+        if answers >= MAX_ANSWERS then
+            wipe(results)
+            wipe(checkedAt)
+            answers = 0
+        end
+        answers = answers + 1
+    end
     results[link], checkedAt[link] = result, now
     return result
 end
@@ -158,6 +170,7 @@ end
 local function forget()
     wipe(results)
     wipe(checkedAt)
+    answers = 0
 end
 
 -- Marks -----------------------------------------------------------------------------------------

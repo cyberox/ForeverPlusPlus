@@ -400,3 +400,33 @@ do
     ns.ItemStats = ItemStats
 end
 eq(Talents.Tabs(), nil, "talents: nothing without the trait API")
+
+-- ItemStats.Get keeps what it read per link, up to MAX_CACHED links, then starts over: a long look
+-- through the auction house mustn't keep every link met for the session.
+do
+    local reads = 0
+    local savedInstant, savedInfo, savedStats = C_Item.GetItemInfoInstant, C_Item.GetItemInfo, C_Item.GetItemStats
+    C_Item.GetItemInfoInstant = function()
+        return 7, nil, nil, "INVTYPE_HEAD", nil, 4, 2
+    end
+    C_Item.GetItemInfo = function()
+        reads = reads + 1
+        return "Hat", nil, nil, 20, 15
+    end
+    C_Item.GetItemStats = function()
+        return {}
+    end
+    local first = ItemStats.Get("item:7:1")
+    eq(first and first.level, 20, "stats cache: an item read")
+    ItemStats.Get("item:7:1")
+    eq(reads, 1, "stats cache: a link is read once")
+    for i = 2, ItemStats.MAX_CACHED do
+        ItemStats.Get("item:7:" .. i)
+    end
+    ItemStats.Get("item:7:1")
+    eq(reads, ItemStats.MAX_CACHED, "stats cache: still kept up to the limit")
+    ItemStats.Get("item:7:new")
+    ItemStats.Get("item:7:1")
+    eq(reads, ItemStats.MAX_CACHED + 2, "stats cache: past the limit it starts over")
+    C_Item.GetItemInfoInstant, C_Item.GetItemInfo, C_Item.GetItemStats = savedInstant, savedInfo, savedStats
+end
