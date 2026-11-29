@@ -266,7 +266,8 @@ ns.changelog = {
                     .. "Combat (on by default) keeps it in sight all through a fight." },
                 { L.LOOTROLLS_TITLE, "Roller Names (on by default) lists who in your group has "
                     .. "picked Need, Greed, or Pass when you point at that button, each name in its "
-                    .. "class color, and keeps the list up to date while you look." },
+                    .. "class color and an off spec Need marked as the game's loot history marks "
+                    .. "it, and keeps the list up to date while you look." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "

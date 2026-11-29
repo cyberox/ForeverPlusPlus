@@ -163,6 +163,7 @@
     "C_UnitAuras",
     "TooltipDataProcessor",
     "GRAY_FONT_COLOR",
+    "LOOT_HISTORY_OFF_SPEC_FMT",
     "Professions",
     "ProfessionsFrame",
     "ProfessionsRecipeListRecipeMixin",

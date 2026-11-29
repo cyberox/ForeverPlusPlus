@@ -263,11 +263,17 @@ local function addNames(button)
         return
     end
     local shown, more = 0, 0
+    local offSpec = Enum and Enum.EncounterLootDropRollState and Enum.EncounterLootDropRollState.NeedOffSpec
     for _, roll in ipairs(list) do
         local name = roll.playerName
         if shown < MAX_NAMES and ns.IsText(name, true) then
             local class = roll.playerClass
             local color = ns.IsText(class, true) and ns.Colors.ClassToken(class)
+            -- An off spec Need is marked as the game's own loot history marks it, in the
+            -- player's language: "Name (Off-Spec)", the mark gray (LOOT_HISTORY_OFF_SPEC_FMT).
+            if roll.state == (offSpec or 1) and ns.IsText(LOOT_HISTORY_OFF_SPEC_FMT, true) then
+                name = format(LOOT_HISTORY_OFF_SPEC_FMT, name)
+            end
             if color then
                 GameTooltip:AddLine(name, color.r, color.g, color.b)
             else
@@ -356,22 +362,37 @@ local function eachRoll(fn)
     ItemButtons.EachPadRoll(fn)
 end
 
--- The roll showing this item, matched by its link.
+-- The roll showing this item, matched by which item it is (ns.Equipment.ItemKey: the item, its
+-- enchant, gems, and suffix), not the whole link, whose level field needn't agree between the
+-- roll and the loot history.
 local function rollFor(link)
+    local key = ns.Equipment.ItemKey(link)
+    if not key then
+        return nil
+    end
     local found
     eachRoll(function(frame)
         local rollID = frame.rollID
         local own = not found and rollID and GetLootRollItemLink and GetLootRollItemLink(rollID)
-        if readable(own) and own == link then
+        if ns.IsText(own, true) and ns.Equipment.ItemKey(own) == key then
             found = frame
         end
     end)
     return found
 end
 
+-- Whether a drop's roll is over: won, or passed by all. The history keeps those, and the same item
+-- can drop again, so an old drop's rollers mustn't show on a new roll of it.
+local function finished(drop)
+    local winner, allPassed = drop.winner, drop.allPassed
+    return (readable(winner) and winner ~= nil) or (readable(allPassed) and allPassed == true)
+end
+
 local function countDrop(drop)
-    local link = drop and drop.itemHyperlink
-    local frame = readable(link) and link and rollFor(link)
+    if not drop or finished(drop) then
+        return
+    end
+    local frame = rollFor(drop.itemHyperlink)
     if frame then
         setPicks(frame, sortRolls(drop))
     end
@@ -394,7 +415,7 @@ local function countFromHistory(frame)
     end
     for _, encounter in ipairs(C_LootHistory.GetAllEncounterInfos() or {}) do
         for _, drop in ipairs(C_LootHistory.GetSortedDropsForEncounter(encounter.encounterID) or {}) do
-            if rollFor(drop.itemHyperlink) == frame then
+            if not finished(drop) and rollFor(drop.itemHyperlink) == frame then
                 setPicks(frame, sortRolls(drop))
                 return
             end
