@@ -2,12 +2,15 @@
 -- window of loot alone, that fade out one at a time. It reads the game's own loot lines in chat
 -- (CHAT_MSG_LOOT, CHAT_MSG_CURRENCY, CHAT_MSG_MONEY, through ns.Loot), so it shows the same loot
 -- the chat window does, however it was taken: with Fast Loot, by hand, or from a quest. Hide Loot
--- in Chat then takes those lines out of the chat windows. The log is click-through, so it never
--- catches a click meant for the world behind it; that's also why its lines have no tooltips.
+-- in Chat then takes those lines out of the chat windows. By default the log is click-through, so
+-- it never catches a click meant for the world behind it. Tooltips makes its lines, and only its
+-- lines, take the mouse: pointing at one shows its item's or currency's tooltip and holds it up
+-- until the mouse leaves, and a Shift click links it in chat.
 local _, ns = ...
 
 local ipairs, format, tremove, GetTime = ipairs, string.format, table.remove, GetTime
 local CreateFrame, UIParent, C_Item, C_CurrencyInfo = CreateFrame, UIParent, C_Item, C_CurrencyInfo
+local GameTooltip, IsModifiedClick = GameTooltip, IsModifiedClick
 
 local L = ns.L
 
@@ -21,6 +24,7 @@ local module = ns.NewModule("LootLog", L.LOOTLOG_DESC, {
     fade = true,
     duration = 10, -- seconds a line shows before it fades
     lines = 8,
+    mouse = false, -- the lines take the mouse, for tooltips and Shift click
     hideInChat = false,
     -- Seen through, like a chat window: no border and no background, unlike the 80% other styled
     -- boxes start at, since the log sits over the world.
@@ -64,6 +68,8 @@ module.options = {
     },
     { key = "lines", name = L.LOOTLOG_LINES, description = L.LOOTLOG_LINES_DESC,
         min = 3, max = 20, step = 1, format = "%d", section = L.LOOTLOG_SECTION_LINES },
+    { key = "mouse", name = L.LOOTLOG_MOUSE, description = L.LOOTLOG_MOUSE_DESC,
+        section = L.LOOTLOG_SECTION_LINES },
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
         section = L.LOOTLOG_SECTION_CHAT },
     ns.Frames.BorderOption("border", nil, { editMode = true }),
@@ -109,6 +115,7 @@ end
 local frame
 local shown = {} -- the lines up, oldest first
 local pool = {}
+local hovered -- the line under the mouse, with Tooltips on: held up, unfaded, until it leaves
 
 local function layout()
     for i, line in ipairs(shown) do
@@ -121,8 +128,20 @@ local function size()
     frame:SetSize(WIDTH, module.db.lines * LINE_HEIGHT + PAD * 2)
 end
 
+-- The mouse is off a line, or the line is going: our tooltip on it goes too.
+local function unhover(line)
+    if hovered == line then
+        hovered = nil
+    end
+    if GameTooltip:GetOwner() == line then
+        GameTooltip:Hide()
+    end
+end
+
 local function release(line)
     line.fade:Stop()
+    unhover(line)
+    line:EnableMouse(false)
     line:Hide()
     for i, other in ipairs(shown) do
         if other == line then
@@ -139,8 +158,69 @@ local function clear()
     end
 end
 
+-- Starts a line's fade again from the top, or holds it up when Fade Out is off or the mouse is on
+-- it.
+local function restart(line)
+    line.fade:Stop()
+    line:SetAlpha(1)
+    if module.db.fade and not line.sample and hovered ~= line then
+        line.alpha:SetStartDelay(module.db.duration)
+        line.fade:Play()
+    end
+end
+
+-- Tooltips: only a line of real loot takes the mouse, never the box around the lines, so the
+-- world behind gets every click it can. A sample line in Edit Mode takes none, leaving the box's
+-- own selection the drag.
+local function setMouse(line)
+    line:EnableMouse(module.db.mouse and not line.sample or false)
+end
+
+-- The link a line's tooltip and Shift click use, between |H and |h; nil for money.
+local function lineLink(line)
+    local link = line.entry.kind ~= "money" and line.entry.link
+    return ns.IsText(link, true) and link:match("|H(.-)|h") or nil
+end
+
+-- Pointing at a line holds it up, its fade stopped, and shows its tooltip to the right of the
+-- line, as the loot window's items show theirs.
+local function onEnter(line)
+    hovered = line
+    restart(line)
+    local link = lineLink(line)
+    if link and ns.Chat.HasTooltip(link) then
+        GameTooltip:SetOwner(line, "ANCHOR_RIGHT")
+        GameTooltip:SetHyperlink(link)
+    end
+end
+
+local function onLeave(line)
+    unhover(line)
+    restart(line)
+end
+
+-- A Shift click links the item or currency in the chat box being typed in, the part of
+-- HandleModifiedItemClick that links (ItemButtonTemplate.lua, wow-ui-source's `forever` branch):
+-- ChatFrameUtil.InsertLink, which does nothing without a box open. Ctrl click's dressing room is
+-- left out, as nothing here is worn.
+local function onMouseUp(line, button)
+    if button ~= "LeftButton" or not IsModifiedClick("CHATLINK") then
+        return
+    end
+    local link = line.entry.kind ~= "money" and line.entry.link
+    local util = _G.ChatFrameUtil
+    local insert = util and util.InsertLink or _G.ChatEdit_InsertLink
+    if ns.IsText(link, true) and insert then
+        insert(link)
+    end
+end
+
 local function newLine()
     local line = CreateFrame("Frame", nil, frame)
+    line:SetScript("OnEnter", onEnter)
+    line:SetScript("OnLeave", onLeave)
+    line:SetScript("OnMouseUp", onMouseUp)
+    line:EnableMouse(false) -- until setMouse, with Tooltips on
     line:SetSize(WIDTH - PAD * 2, LINE_HEIGHT)
     line.icon = line:CreateTexture(nil, "ARTWORK")
     line.icon:SetSize(ICON, ICON)
@@ -164,16 +244,6 @@ local function newLine()
     end)
     line.fade, line.alpha = group, alpha
     return line
-end
-
--- Starts a line's fade again from the top, or holds it up when Fade Out is off.
-local function restart(line)
-    line.fade:Stop()
-    line:SetAlpha(1)
-    if module.db.fade and not line.sample then
-        line.alpha:SetStartDelay(module.db.duration)
-        line.fade:Play()
-    end
 end
 
 local function paint(line)
@@ -251,6 +321,7 @@ local function add(entry, sample)
     end
     paint(line)
     line:Show()
+    setMouse(line)
     restart(line)
     layout()
 end
@@ -281,7 +352,8 @@ end
 -- The look ----------------------------------------------------------------------------------------
 
 local function newFrame()
-    -- The box Flight Timer's bar is drawn in. It takes no mouse: the world behind it gets the click.
+    -- The box Flight Timer's bar is drawn in. It takes no mouse, even with Tooltips on, when only
+    -- the lines do: the world behind it gets the click.
     local f = ns.Frames.StyledBox(UIParent)
     f:EnableMouse(false)
     f:Hide()
@@ -370,6 +442,16 @@ end
 function module:OnOptionChanged(option)
     if option == "hideInChat" then
         setChatFilter(self.db.hideInChat)
+    elseif option == "mouse" then
+        for _, line in ipairs(shown) do
+            setMouse(line)
+        end
+        -- Turned off under the mouse: the line it held lets go and fades as the others do.
+        local held = hovered
+        if held and not self.db.mouse then
+            unhover(held)
+            restart(held)
+        end
     elseif option == "fade" or option == "duration" then
         for _, line in ipairs(shown) do
             restart(line)

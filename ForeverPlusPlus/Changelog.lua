@@ -334,7 +334,9 @@ ns.changelog = {
                     .. "it, and Group Loot (off by default) shows your group's items too, after their "
                     .. "names. Move it in Edit Mode, where it has no border or background unless you "
                     .. "give it one, and Hide Loot in Chat (off by default) takes the lines it shows "
-                    .. "out of the chat windows." },
+                    .. "out of the chat windows. The log lets clicks through to the world behind it, "
+                    .. "unless you turn on Tooltips: then pointing at a line shows its item's or "
+                    .. "currency's tooltip and holds the line up, and Shift+click links it in chat." },
                 { L.WAYPOINTS_TITLE, "Show As can put a marker in the world over the spot itself, "
                     .. "where the game draws its own waypoint marker, in place of the arrow on "
                     .. "screen, with the same distance, time to arrive, and /way note under it. It "
