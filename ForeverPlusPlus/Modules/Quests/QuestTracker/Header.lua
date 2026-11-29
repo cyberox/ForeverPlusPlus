@@ -170,10 +170,10 @@ end
 local BUTTON_SIZE = 16 -- the size of the header's collapse button (ObjectiveTrackerModuleMinimizeButtonTemplate)
 local BUTTON_GAP = 2 -- pixels between two of them
 
--- Waypoints' arrow or marker in the world is declared by Waypoints, which loads after this file,
--- so it's found by its key (ns.GameToggles.Get) when its button is first made. Its icon is the
--- art of whichever is in use, and it grays only while it can't be used (Waypoints or its arrow
--- off).
+-- Waypoints' Show As (arrow, marker in the world, or both, a click taking the next) is declared by
+-- Waypoints, which loads after this file, so it's found by its key (ns.GameToggles.Get) when its
+-- button is first made. Its icon is the art of whichever is in use, and it grays only while it
+-- can't be used (Waypoints or its arrow off).
 local BUTTONS = {
     { option = "npcNames", toggle = names, atlas = "questnormal" },
     { option = "interactKey", toggle = interact, atlas = "cursor_interact_32" },

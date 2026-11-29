@@ -4,9 +4,11 @@
 -- its key binding, the Minimap Button's menu through List) without knowing whose it is, and every
 -- click goes through Click, so the combat wait lives here once. A toggle saves nothing: the setting
 -- is the game's, and only the player's click or key changes it.
--- A module's own choice the player flips often (Waypoints' arrow or marker in the world) can be
--- one too, declared with `game = false`: its Switch sets the module's option as the player's
--- choice (ns.SetOption), and the Minimap Button's Game Settings leave it out.
+-- A module's own choice the player flips often (Waypoints' Show As) can be one too, declared with
+-- `game = false`: its Switch sets the module's option as the player's choice (ns.SetOption), and
+-- the Minimap Button's Game Settings leave it out. A choice of more than two goes the same way:
+-- Switch takes the next one, Icon shows the one in use, and IsOn is only whether it's off the
+-- first.
 -- Keys: a toggle with a `button` name gets a key in Blizzard's Key Bindings (its line in
 -- Bindings.xml clicks that button by name). The button is ours, made here at login: hidden, with
 -- no art, and only ever a target for the key. So the key works whatever shows (no button on the
