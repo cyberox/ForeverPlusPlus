@@ -412,9 +412,11 @@ if TRACKING.Content then ICONS[TRACKING.Content] = "Waypoint-MapPin-Tracked" end
 if TRACKING.Corpse then ICONS[TRACKING.Corpse] = "Navigation-Tombstone-Icon" end
 local DEFAULT_ICON = "Navigation-Tracked-Icon"
 
--- How strongly it shows in each navigation state: SuperTrackedFrame's navStateToTargetAlpha.
+-- How strongly it shows in each navigation state: SuperTrackedFrame's navStateToTargetAlpha, but
+-- for Invalid. Forever reports Invalid for a tracked map pin in plain sight, with a valid screen
+-- position and its distance (docs/forever-api.md), so Blizzard's marker never shows there; ours
+-- goes by the screen position instead, and shows in full in that state.
 local STATE_ALPHA = {}
-if NAV_STATE.Invalid then STATE_ALPHA[NAV_STATE.Invalid] = 0 end
 if NAV_STATE.Occluded then STATE_ALPHA[NAV_STATE.Occluded] = 0.6 end
 if NAV_STATE.InRange then STATE_ALPHA[NAV_STATE.InRange] = 1 end
 if NAV_STATE.Disabled then STATE_ALPHA[NAV_STATE.Disabled] = 0 end
@@ -525,7 +527,7 @@ local function updateMarker()
     if not nav or not ns.IsNumber(yards) then
         return false
     end
-    -- Invalid and Disabled are states Blizzard's draws nothing in (alpha 0); an unknown one shows.
+    -- Disabled is a state Blizzard's draws nothing in (alpha 0); Invalid and an unknown one show.
     local state = C_Navigation.GetTargetState and C_Navigation.GetTargetState()
     local target = ns.IsNumber(state) and STATE_ALPHA[state] or 1
     if target <= 0 or not ns.IsTrue(C_Navigation.HasValidScreenPosition()) then
