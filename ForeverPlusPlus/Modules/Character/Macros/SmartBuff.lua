@@ -1246,15 +1246,13 @@ ns.AddCommand("buffs", "", L.MACROS_SMARTBUFF_COMMAND, function()
         or L.MACROS_SMARTBUFF_DIAG_NOTHING))
 end, "Macros")
 
-macros.actions = {
-    {
-        name = L.MACROS_SMARTBUFF_PICKUP, button = L.MACROS_PICKUP_BUTTON,
-        description = L.MACROS_SMARTBUFF_PICKUP_DESC,
-        fn = function()
-            internal.Pickup(NAME, function()
-                ranks = nil
-                refresh()
-            end)
-        end,
-    },
+macros.actions[#macros.actions + 1] = {
+    name = L.MACROS_SMARTBUFF_PICKUP, button = L.MACROS_PICKUP_BUTTON,
+    description = L.MACROS_SMARTBUFF_PICKUP_DESC,
+    fn = function()
+        internal.Pickup(NAME, function()
+            ranks = nil
+            refresh()
+        end)
+    end,
 }

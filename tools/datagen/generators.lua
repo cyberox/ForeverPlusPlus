@@ -14,6 +14,7 @@ return {
     require("lockboxes"),
     require("scrolls"),
     require("weaponbuffs"),
+    require("restores"),
     require("newitems"),
     require("gametext"),
     require("gamekeys"),

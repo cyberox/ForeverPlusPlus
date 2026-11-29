@@ -267,6 +267,36 @@ L.MACROS_SMARTBUFF_DIAG_NO_AURAS = "Their buffs can't be read now (in combat, mo
 L.MACROS_SMARTBUFF_STALE ="Smart Buff can't change in combat"
 L.MACROS_SMARTBUFF_PICKUP = "Smart Buff Macro"
 L.MACROS_SMARTBUFF_PICKUP_DESC = "Put the Smart Buff macro on your cursor, to drop on an action bar."
+-- Health and Mana
+L.MACROS_RESTORE = "Health and Mana"
+-- [quotes: COOLDOWN_VIEWER_TOOLTIP_POTION_HEALTHSTONE_TITLE]
+L.MACROS_RESTORE_DESC = "Two macros, Health and Mana, that use the best item in your bags: in combat "
+    .. "a Healthstone or mana gem, then a potion, and out of combat a Mage's conjured food or water, "
+    .. "then plain food or drink, never food that also gives a buff. Each picks the strongest your "
+    .. "level can use."
+-- The macros' names, at most 16 letters. The same in every language: the module finds its macros
+-- by these names, so another name would make a second one.
+-- [english]
+L.MACROS_RESTORE_HEALTH_MACRO = "Health - F++"
+L.MACROS_RESTORE_MANA_MACRO = "Mana - F++"
+-- [/english]
+L.MACROS_RESTORE_HEALTH = "Health Macro"
+-- [quotes: COOLDOWN_VIEWER_TOOLTIP_POTION_HEALTHSTONE_TITLE]
+L.MACROS_RESTORE_HEALTH_DESC = "Keep the Health macro: a Healthstone, then a healing potion in "
+    .. "combat, and food out of combat."
+L.MACROS_RESTORE_MANA = "Mana Macro"
+L.MACROS_RESTORE_MANA_DESC = "Keep the Mana macro: a mana gem, then a mana potion in combat, and "
+    .. "drink out of combat. On a character without mana it uses nothing."
+L.MACROS_RESTORE_STONES = "Healthstones and Mana Gems First"
+-- [quotes: COOLDOWN_VIEWER_TOOLTIP_POTION_HEALTHSTONE_TITLE]
+L.MACROS_RESTORE_STONES_DESC = "In combat, use a Healthstone or mana gem before a potion. They have "
+    .. "cooldowns of their own, so the potion is used once the stone is gone or cooling down. Off, "
+    .. "only potions are used."
+L.MACROS_RESTORE_CONJURED = "Conjured Food First"
+L.MACROS_RESTORE_CONJURED_DESC = "Out of combat, use a Mage's conjured food or water before food or "
+    .. "drink you bought or cooked. Off, whichever gives back the most."
+L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "Put the Health macro on your cursor, to drop on an action bar."
+L.MACROS_RESTORE_MANA_PICKUP_DESC = "Put the Mana macro on your cursor, to drop on an action bar."
 
 -- Professions
 L.PROFESSIONS_TITLE = "Professions" -- [game: TRADE_SKILLS]

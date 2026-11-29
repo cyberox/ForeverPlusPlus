@@ -160,6 +160,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Durability.lua` | `Durability` | How whole each equipped item is, and when a drop should warn. |
 | `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value. |
 | `NewItems.lua` | `NewItems` | Which items Classic never had (`Has`). |
+| `Consumables.lua` | `Consumables` | The items that only give back health or mana (potions, healthstones and mana gems, plain and conjured food and drink), what each gives (`Info`), those in the bags (`InBags`), the strongest a level can use (`Best`), and what a health or mana macro uses in and out of combat (`Plan`). |
 | `AuctionSearch.lua` | `AuctionSearch` | Searches of the auction house for one item, one out at a time across modules, under the throttle and never while Blizzard's own list of one item's auctions shows (`Queue`, `Hold`, `Stop`, `ListingsShown`), and what a search's results hold (`Available`, `Cost`, `Cheapest`). A row's click searching Blizzard's Buy tab for an item, or with Shift linking it in a chat box being typed in (`Browse`, `Click`). |
 
 **Character**
@@ -197,13 +198,13 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Quests.lua` | `Quests` | Which quest Blizzard's quest windows show, a quest's level and tag, whether it's a group quest or a dungeon or raid one (`IsInstance`), and quest text with its tokens filled in (`Text`). |
 | `QuestieDB.lua` | `QuestieDB` | The one place we read the separate QuestieDB addon, at run time (`Require` for a module that needs it), with the quests an item is for (`ItemQuests`) and a quest's race and class masks (`HasRace`, `HasClass`). |
 
-**Generated**, in `Lib/Generated/` (never edit by hand): `InstanceLevels.lua`, `DisenchantBrackets.lua`, `LockboxSkills.lua`, `ComprehendScrolls.lua`, `WeaponBuffs.lua`, `TaxiRoutes.lua`, `NewItems.lua`, `ExplorableMaps.lua`, `ZoneCrossings.lua`.
+**Generated**, in `Lib/Generated/` (never edit by hand): `InstanceLevels.lua`, `DisenchantBrackets.lua`, `LockboxSkills.lua`, `ComprehendScrolls.lua`, `WeaponBuffs.lua`, `Restores.lua`, `TaxiRoutes.lua`, `NewItems.lua`, `ExplorableMaps.lua`, `ZoneCrossings.lua`.
 
 ### Modules
 
 - The module list, and what each does for players, is the table in `README.md`. What each is in the code's terms is in [docs/architecture.md](docs/architecture.md).
 - A module is in `Modules/<Category>/`: `Automation`, `Character`, `Chat`, `Interface`, `Items`, `Map`, `Quests`, `System`, `Units`, or `Tools`. A small module is one file. A bigger one gets a folder of files that share `module.internal`.
-- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Macros) has a file per part in its folder.
+- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Macros: Smart Buff, and Health and Mana) has a file per part in its folder.
 - A few module names differ from their titles: `AutoOpen` (Auto Open Containers), `DungeonNameplates` (Simplified Dungeon Nameplates), `HideErrors` (Hide Error Messages), `ProfessionTooltips` (Gathering Skill Tooltips), `PersistentChat` (Keep Chat Visible), `Commands` (Slash Commands), `Profiler` (CPU Profiler).
 - Self Test, Gear Probe, and Screenshots have no toggle: each is a button on the Debug page and a `/fpp` command while Debug is on. A module adds its own screenshot scene with `module.screenshot`.
 
@@ -225,7 +226,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 ### Generated data
 
-`lua5.1 tools/datagen/generate.lua [build]` downloads the tables a `wowf` build needs from wago.tools and writes every generated file: Unexplored Areas' and Professions' `Data.lua`, the eight files in `Lib/Generated/` made from tables (with `--terrain`, also `ZoneCrossings.lua`, worked out from the continents' map files), `tests/data/GameText.lua` (the client's own text in each language we ship, for the locales spec), `Locales/Game.lua` (the keys read from the game at run time), and `Reference.txt` (what the tables say about data kept by hand, so a new build's diff shows what to check). [docs/architecture.md](docs/architecture.md#generated-data-toolsdatagen) has what each comes from, `summary.lua` and `survey.lua`, and the `table-data.yml` workflow that regenerates for a new build and opens a pull request.
+`lua5.1 tools/datagen/generate.lua [build]` downloads the tables a `wowf` build needs from wago.tools and writes every generated file: Unexplored Areas' and Professions' `Data.lua`, the nine files in `Lib/Generated/` made from tables (with `--terrain`, also `ZoneCrossings.lua`, worked out from the continents' map files), `tests/data/GameText.lua` (the client's own text in each language we ship, for the locales spec), `Locales/Game.lua` (the keys read from the game at run time), and `Reference.txt` (what the tables say about data kept by hand, so a new build's diff shows what to check). [docs/architecture.md](docs/architecture.md#generated-data-toolsdatagen) has what each comes from, `summary.lua` and `survey.lua`, and the `table-data.yml` workflow that regenerates for a new build and opens a pull request.
 
 - **Never edit a generated file by hand.** Change the generator (one module per file, listed in `generators.lua`) and run it again.
 - `BUILD` is the build they came from. Output is sorted, so the same build gives the same bytes.

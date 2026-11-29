@@ -1,0 +1,110 @@
+-- Consumables: the items that only give back health or mana, generated from the client's tables,
+-- and which of the bags' a Health or Mana macro uses in and out of combat.
+local T = ...
+local ns, eq, same = T.ns, T.eq, T.same
+
+-- Two stacks of Major Healing Potion, a healthstone, a mana gem, food, a Mage's water, Well Fed
+-- food, and a sword.
+local slots = {
+    [0] = { { itemID = 13446, stackCount = 3 }, { itemID = 13446, stackCount = 2 }, false,
+        { itemID = 19013, stackCount = 1 }, { itemID = 8008, stackCount = 1 } },
+    [1] = { { itemID = 8950, stackCount = 20 }, { itemID = 8079, stackCount = 15 },
+        { itemID = 20452, stackCount = 5 }, { itemID = 2488 } },
+}
+C_Container = {
+    GetContainerNumSlots = function(bag) return slots[bag] and #slots[bag] or 0 end,
+    GetContainerItemInfo = function(bag, slot) return slots[bag][slot] or nil end,
+}
+T.load("Lib/Generated/Restores")
+T.load("Lib/Bags", ns)
+T.load("Lib/Consumables", ns)
+local C = ns.Consumables
+
+-- The generated list ---------------------------------------------------------------------------
+
+local function info(id)
+    return { C.Info(id) }
+end
+same(info(13446), { "potion", 1400, 0, 45 }, "restores: Major Healing Potion")
+same(info(13444), { "potion", 0, 1800, 49 }, "restores: Major Mana Potion")
+same(info(18253), { "potion", 1600, 1600, 50 }, "restores: Major Rejuvenation Potion gives both")
+same(info(19013), { "stone", 1440, 0, 48 }, "restores: a Major Healthstone is a stone")
+same(info(8008), { "stone", 0, 1100, 58 }, "restores: Mana Ruby is a stone")
+same(info(268883), { "potion", 320, 0, 12 }, "restores: a conjured potion is still a potion")
+same(info(8076), { "conjured", 358, 0, 45 }, "restores: Conjured Sweet Roll")
+same(info(8079), { "conjured", 0, 700, 55 }, "restores: Conjured Crystal Water")
+same(info(8950), { "food", 358, 0, 45 }, "restores: Homemade Cherry Pie")
+same(info(8766), { "food", 0, 489, 45 }, "restores: Morning Glory Dew")
+eq(C.Info(20452), nil, "restores: Well Fed food left out (Smoked Desert Dumplings)")
+eq(C.Info(21023), nil, "restores: Well Fed food left out (Dirge's Chimaerok Chops)")
+eq(C.Info(247240), nil, "restores: a potion with a cost left out (Discolored)")
+eq(C.Info(1401), nil, "restores: a mix of at once and over time left out (Green Tea Leaf)")
+eq(C.Info(20007), nil, "restores: an elixir left out (Mageblood)")
+eq(C.Info(12662), nil, "restores: a rune is a reagent, left out (Demonic Rune)")
+eq(C.Info(211953), nil, "restores: an over-time scroll isn't a drink")
+eq(C.Info(761), nil, "restores: deprecated items left out")
+eq(C.Info(2488), nil, "restores: a sword")
+
+-- The bags ---------------------------------------------------------------------------------------
+
+local bags = C.InBags()
+local counts = {}
+for _, entry in ipairs(bags) do
+    counts[#counts + 1] = entry.id .. "x" .. entry.count
+end
+same(counts, { "8008x1", "8079x15", "8950x20", "13446x5", "19013x1" },
+    "bags: one entry per item, stacks added up, others left out")
+
+-- Best -------------------------------------------------------------------------------------------
+
+local function item(id, kind, health, mana, level, count)
+    return { id = id, kind = kind, health = health, mana = mana, level = level, count = count or 1 }
+end
+local potions = { potion = true }
+local list = {
+    item(1, "potion", 800, 0, 35, 4),
+    item(2, "potion", 1400, 0, 45, 4),
+    item(3, "potion", 1400, 0, 45, 2),
+    item(4, "potion", 0, 1800, 49),
+}
+eq(C.Best(list, "health", potions, 60).id, 3, "best: the most, then the smaller stack")
+eq(C.Best(list, "health", potions, 40).id, 1, "best: too high a level left out")
+eq(C.Best(list, "health", potions, 30), nil, "best: nothing usable")
+eq(C.Best(list, "mana", potions, 60).id, 4, "best: mana")
+eq(C.Best(list, "health", { stone = true }, 60), nil, "best: only the kinds asked for")
+eq(C.Best({ item(9, "potion", 100, 0, 1), item(8, "potion", 100, 0, 1) }, "health", potions, 60).id, 8,
+    "best: a full tie goes to the lower ID")
+
+-- Plan -------------------------------------------------------------------------------------------
+
+local function ids(...)
+    local out = {}
+    for i = 1, 3 do
+        local entry = select(i, ...)
+        out[i] = entry and entry.id or false
+    end
+    return out
+end
+local all = { stones = true, conjured = true }
+local bag = {
+    item(10, "stone", 1440, 0, 48),
+    item(11, "potion", 1400, 0, 45),
+    item(12, "food", 358, 0, 45),
+    item(13, "conjured", 232, 0, 35),
+    item(14, "stone", 0, 1100, 58),
+    item(15, "potion", 0, 1800, 49),
+    item(16, "food", 0, 489, 45),
+    item(17, "conjured", 0, 700, 55),
+}
+same(ids(C.Plan(bag, "health", 60, all)), { 10, 11, 13 },
+    "plan: health: stone, then potion; conjured food out of combat though plain is bigger")
+same(ids(C.Plan(bag, "health", 60, { stones = false, conjured = false })), { 11, false, 12 },
+    "plan: health without stones or conjured first: the potion alone, the biggest food")
+same(ids(C.Plan(bag, "mana", 60, all)), { 14, 15, 17 }, "plan: mana: gem, potion, conjured water")
+same(ids(C.Plan(bag, "mana", 50, all)), { 15, false, 16 },
+    "plan: mana at 50: the gem and the conjured water above your level left out")
+same(ids(C.Plan({ item(10, "stone", 1440, 0, 48) }, "health", 60, all)), { 10, false, false },
+    "plan: only a stone")
+same(ids(C.Plan({ item(12, "food", 358, 0, 45) }, "health", 60, all)), { false, false, 12 },
+    "plan: no conjured food: plain food")
+same(ids(C.Plan({}, "health", 60, all)), { false, false, false }, "plan: empty bags")

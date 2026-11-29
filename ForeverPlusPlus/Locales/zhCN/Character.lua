@@ -203,6 +203,26 @@ L.MACROS_SMARTBUFF_COMMAND = "显示“智能增益”如何判断你的友方�
 L.MACROS_SMARTBUFF_STALE = "战斗中“智能增益”无法更改"
 L.MACROS_SMARTBUFF_PICKUP = "智能增益宏"
 L.MACROS_SMARTBUFF_PICKUP_DESC = "把“智能增益”宏放到你的光标上，以便拖到动作条上。"
+-- Health and Mana
+L.MACROS_RESTORE = "生命与法力"
+L.MACROS_RESTORE_DESC = "两个宏，“生命”和“法力”，使用你背包里最好的物品：战斗中先用“治疗石”或法力宝石，"
+    .. "再用药水；战斗外先用法师制造的食物或水，再用普通食物或饮料，绝不使用同时提供增益的食物。"
+    .. "每个都选择你的等级能用的最强物品。"
+-- MACROS_RESTORE_HEALTH_MACRO and MACROS_RESTORE_MANA_MACRO, the macros' own names, are left to
+-- enUS (at most 16 letters).
+L.MACROS_RESTORE_HEALTH = "生命宏"
+L.MACROS_RESTORE_HEALTH_DESC = "保留“生命”宏：战斗中先用“治疗石”，再用治疗药水；战斗外用食物。"
+L.MACROS_RESTORE_MANA = "法力宏"
+L.MACROS_RESTORE_MANA_DESC = "保留“法力”宏：战斗中先用法力宝石，再用法力药水；战斗外用饮料。"
+    .. "没有法力的角色不会使用任何物品。"
+L.MACROS_RESTORE_STONES = "优先治疗石和法力宝石"
+L.MACROS_RESTORE_STONES_DESC = "战斗中先用“治疗石”或法力宝石，再用药水。两者的冷却时间各自独立，"
+    .. "所以宝石用完或冷却中时就用药水。关闭时只用药水。"
+L.MACROS_RESTORE_CONJURED = "优先魔法制造的食物"
+L.MACROS_RESTORE_CONJURED_DESC = "战斗外先用法师制造的食物或水，再用购买或烹饪的食物和饮料。"
+    .. "关闭时使用恢复最多的。"
+L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "把“生命”宏放到你的光标上，以便拖到动作条上。"
+L.MACROS_RESTORE_MANA_PICKUP_DESC = "把“法力”宏放到你的光标上，以便拖到动作条上。"
 
 -- Professions
 L.PROFESSIONS_DESC = "在专业窗口中添加：按技能提升几率着色的配方、每个配方剩余的技能提升次数、显示配方变色"

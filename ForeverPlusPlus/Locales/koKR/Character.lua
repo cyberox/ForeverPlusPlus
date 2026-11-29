@@ -217,6 +217,28 @@ L.MACROS_SMARTBUFF_COMMAND = "스마트 강화 효과가 아군 대상(또는 �
 L.MACROS_SMARTBUFF_STALE = "전투 중에는 스마트 강화 효과가 바뀌지 않습니다"
 L.MACROS_SMARTBUFF_PICKUP = "스마트 강화 효과 매크로"
 L.MACROS_SMARTBUFF_PICKUP_DESC = "스마트 강화 효과 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
+-- Health and Mana
+L.MACROS_RESTORE = "생명력과 마나"
+L.MACROS_RESTORE_DESC = "가방에서 가장 좋은 아이템을 사용하는 두 매크로, 생명력과 마나입니다. 전투 중에는 "
+    .. "'생명석'이나 마나석, 그다음 물약을 쓰고, 전투 밖에서는 마법사가 창조한 음식이나 물, 그다음 "
+    .. "일반 음식이나 음료를 쓰며, 강화 효과도 주는 음식은 쓰지 않습니다. 각각 레벨에 맞는 가장 강한 "
+    .. "것을 고릅니다."
+-- MACROS_RESTORE_HEALTH_MACRO and MACROS_RESTORE_MANA_MACRO, the macros' own names, are left to
+-- enUS (at most 16 letters).
+L.MACROS_RESTORE_HEALTH = "생명력 매크로"
+L.MACROS_RESTORE_HEALTH_DESC = "생명력 매크로를 유지합니다. 전투 중에는 '생명석', 그다음 치유 물약을 "
+    .. "쓰고, 전투 밖에서는 음식을 씁니다."
+L.MACROS_RESTORE_MANA = "마나 매크로"
+L.MACROS_RESTORE_MANA_DESC = "마나 매크로를 유지합니다. 전투 중에는 마나석, 그다음 마나 물약을 쓰고, "
+    .. "전투 밖에서는 음료를 씁니다. 마나가 없는 캐릭터에서는 아무것도 쓰지 않습니다."
+L.MACROS_RESTORE_STONES = "생명석과 마나석 먼저"
+L.MACROS_RESTORE_STONES_DESC = "전투 중에 물약보다 '생명석'이나 마나석을 먼저 씁니다. 재사용 대기시간이 "
+    .. "따로라서, 돌이 없거나 대기 중이면 물약을 씁니다. 끄면 물약만 씁니다."
+L.MACROS_RESTORE_CONJURED = "창조된 음식 먼저"
+L.MACROS_RESTORE_CONJURED_DESC = "전투 밖에서 마법사가 창조한 음식이나 물을 사거나 요리한 것보다 먼저 "
+    .. "씁니다. 끄면 가장 많이 회복하는 것을 씁니다."
+L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "생명력 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
+L.MACROS_RESTORE_MANA_PICKUP_DESC = "마나 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
 
 -- Professions
 L.PROFESSIONS_DESC = "전문 기술 창에 숙련도 상승 확률에 따른 제조법 색상, 남은 숙련도 상승 횟수, 제조법의 색이 바뀌는 "

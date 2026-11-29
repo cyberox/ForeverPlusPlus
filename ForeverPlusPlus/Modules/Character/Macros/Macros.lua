@@ -1,4 +1,5 @@
--- Macros: macros Forever++ writes and keeps up to date, one part each (SmartBuff.lua for now). A
+-- Macros: macros Forever++ writes and keeps up to date, one part each (SmartBuff.lua, and
+-- Restore.lua's Health and Mana macros). A
 -- part's macro is a general macro shared by your characters: made when its checkbox turns on, and
 -- deleted for all of them when it turns off. Each character rewrites it for its own class when it
 -- logs in or anything changes. The game doesn't let addons make or change macros in combat, so a
@@ -23,6 +24,7 @@ module.category = "character"
 module.presets = { developer = { enabled = true } }
 module.added = "1.0.0-beta.1"
 module.options = {} -- each part adds its section
+module.actions = {} -- and its Pick Up button
 -- The game's rule, not ours, so say it where the player turns macros on; a notice with no button,
 -- always shown.
 module.notice = {

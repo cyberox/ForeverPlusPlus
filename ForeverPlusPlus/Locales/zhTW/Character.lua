@@ -204,6 +204,26 @@ L.MACROS_SMARTBUFF_COMMAND = "顯示智慧增益如何判斷你的友方目標�
 L.MACROS_SMARTBUFF_STALE = "智慧增益無法在戰鬥中變更"
 L.MACROS_SMARTBUFF_PICKUP = "智慧增益巨集"
 L.MACROS_SMARTBUFF_PICKUP_DESC = "將智慧增益巨集放到游標上，以便拖放到快捷列。"
+-- Health and Mana
+L.MACROS_RESTORE = "生命力與法力"
+L.MACROS_RESTORE_DESC = "兩個巨集「生命力」和「法力」，使用你背包裡最好的物品：戰鬥中先用「治療石」或法力"
+    .. "寶石，再用藥水；戰鬥外先用法師製造的食物或水，再用一般食物或飲料，絕不使用同時提供增益的"
+    .. "食物。每個都挑選你的等級能用的最強物品。"
+-- MACROS_RESTORE_HEALTH_MACRO and MACROS_RESTORE_MANA_MACRO, the macros' own names, are left to
+-- enUS (at most 16 letters).
+L.MACROS_RESTORE_HEALTH = "生命力巨集"
+L.MACROS_RESTORE_HEALTH_DESC = "保留「生命力」巨集：戰鬥中先用「治療石」，再用治療藥水；戰鬥外用食物。"
+L.MACROS_RESTORE_MANA = "法力巨集"
+L.MACROS_RESTORE_MANA_DESC = "保留「法力」巨集：戰鬥中先用法力寶石，再用法力藥水；戰鬥外用飲料。"
+    .. "沒有法力的角色不會使用任何物品。"
+L.MACROS_RESTORE_STONES = "優先治療石和法力寶石"
+L.MACROS_RESTORE_STONES_DESC = "戰鬥中先用「治療石」或法力寶石，再用藥水。兩者的冷卻時間各自獨立，"
+    .. "所以寶石用完或冷卻中時就用藥水。關閉時只用藥水。"
+L.MACROS_RESTORE_CONJURED = "優先魔法製造的食物"
+L.MACROS_RESTORE_CONJURED_DESC = "戰鬥外先用法師製造的食物或水，再用購買或烹飪的食物和飲料。"
+    .. "關閉時使用恢復最多的。"
+L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "將生命力巨集放到游標上，以便拖放到快捷列。"
+L.MACROS_RESTORE_MANA_PICKUP_DESC = "將法力巨集放到游標上，以便拖放到快捷列。"
 
 -- Professions
 L.PROFESSIONS_DESC = "在專業視窗中加入：依技能提升機率著色的配方、每個配方還能提升幾次技能、"

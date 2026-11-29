@@ -216,6 +216,13 @@ ns.changelog = {
                     .. "macro buffs you or your group: those marked Tank or a raid's Main Tank, or "
                     .. "you when nobody is, with Tanks and You, Only You, and Everyone to choose "
                     .. "instead. A friendly target you choose still always gets it." },
+                { L.MACROS_TITLE, "Health and Mana, off by default: two macros that use the best "
+                    .. "item in your bags for your level. In combat, a Healthstone or mana gem, "
+                    .. "then a potion once it's gone or cooling down; out of combat, a Mage's "
+                    .. "conjured food or water, then plain food or drink, never food that also gives "
+                    .. "a buff. Each macro has its own checkbox, and Healthstones and Mana Gems "
+                    .. "First and Conjured Food First can each be turned off. The macros update "
+                    .. "when your bags change, once combat ends." },
                 { L.PLAYERPORTRAIT_TITLE, "A new module, off by default, that puts the dragon the "
                     .. "target frame shows around an elite or rare enemy around your own portrait, "
                     .. "the elite's gold one unless you pick the rare's or the rare elite's, and draws "
