@@ -149,6 +149,11 @@ L.CHATFILTERS_ONLINE = "Friends Online and Offline"
 L.CHATFILTERS_ONLINE_DESC = "Hide the lines saying a friend or guildmate came online or went offline."
 L.CHATFILTERS_AWAY = "Away and Busy"
 L.CHATFILTERS_AWAY_DESC = "Hide the lines saying you're now away or busy, or no longer are."
+L.CHATFILTERS_SECTION_ADDON = "This Addon"
+L.CHATFILTERS_ADDON = "Forever++ Messages"
+L.CHATFILTERS_ADDON_DESC = "Hide everything Forever++'s modules say in chat by themselves, all at "
+    .. "once. Each module's own Chat Messages checkbox stays as you set it, for when this is off. "
+    .. "Replies to /fpp commands still show."
 
 -- ChatFont
 L.CHATFONT_TITLE = "Chat Font"

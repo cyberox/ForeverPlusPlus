@@ -131,6 +131,10 @@ L.CHATFILTERS_ONLINE = "好友上線和下線"
 L.CHATFILTERS_ONLINE_DESC = "隱藏好友或公會成員上線或下線的訊息。"
 L.CHATFILTERS_AWAY = "離開和忙碌"
 L.CHATFILTERS_AWAY_DESC = "隱藏你進入或解除離開、忙碌狀態的訊息。"
+L.CHATFILTERS_SECTION_ADDON = "本插件"
+L.CHATFILTERS_ADDON = "Forever++ 訊息"
+L.CHATFILTERS_ADDON_DESC = "一次隱藏 Forever++ 各模組自行發到聊天中的所有內容。每個模組自己的「聊天訊息」"
+    .. "核取方塊維持你的設定，供關閉此項時使用。/fpp 指令的回覆仍會顯示。"
 
 -- ChatFont
 L.CHATFONT_TITLE = "聊天字型"

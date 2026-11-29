@@ -8,6 +8,9 @@
 -- wow-ui-source's `forever` branch, read 2026-11-29). So a notice's filter only marks the window,
 -- and the line is taken out again as soon as that window adds it.
 --
+-- Forever++ Messages quiets every module's own lines through Core (ns.QuietModules), leaving each
+-- module's Chat Messages checkbox as the player set it.
+--
 -- "Auction created." isn't here: the auction house writes it straight into chat
 -- (ChatFrameUtil.AddSystemMessage, Blizzard_AuctionHouseFrame.lua) with no event a filter sees.
 local _, ns = ...
@@ -25,6 +28,7 @@ local module = ns.NewModule("ChatFilters", L.CHATFILTERS_DESC, {
     drunk = true,
     online = false,
     away = false,
+    addon = false,
 })
 module.title = L.CHATFILTERS_TITLE
 module.category = "chat"
@@ -64,6 +68,13 @@ for _, key in ipairs({ "learned", "duels", "channels", "drunk", "online", "away"
         description = L["CHATFILTERS_" .. upper .. "_DESC"],
     }
 end
+-- Every module's own lines (module:Print), through Core, so no module's Chat Messages changes.
+module.options[#module.options + 1] = {
+    key = "addon",
+    name = L.CHATFILTERS_ADDON,
+    description = L.CHATFILTERS_ADDON_DESC,
+    section = L.CHATFILTERS_SECTION_ADDON,
+}
 
 -- Built when the module turns on, since the strings are the client's.
 local patterns = {} -- a kind's key -> its line patterns
@@ -151,11 +162,19 @@ function module:OnEnable()
     noticePatterns = Chat.LinePatterns(names)
     setFilters(true)
     Chat.OnMessage(self, onLine)
+    ns.QuietModules(self.db.addon)
 end
 
 function module:OnDisable()
     setFilters(false)
     for frame in pairs(pending) do
         pending[frame] = nil
+    end
+    ns.QuietModules(false)
+end
+
+function module:OnOptionChanged(key)
+    if key == "addon" and self.enabled then
+        ns.QuietModules(self.db.addon)
     end
 end

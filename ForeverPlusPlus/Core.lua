@@ -718,12 +718,23 @@ function Module:TooltipLinePreCall(kind, fn)
     end)
 end
 
+local quietModules = false
+
+---Keeps every module's own chat lines (`module:Print`) out of chat while `on`, whatever each
+---module's Chat Messages checkbox says, and lets them through again with false. It saves nothing
+---and changes no module's setting; replies to commands (`ns.Print`) still show. Chat Filters'
+---Forever++ Messages option holds it.
+---@param on boolean
+function ns.QuietModules(on)
+    quietModules = on and true or false
+end
+
 ---Prints a line in chat that the module shows by itself (not in reply to a command), unless the
----player turned its chat messages off. A module that prints these puts `chat = true` in its
----defaults and `ns.ChatOption(...)` in its options.
+---player turned its chat messages off, or all of them (`ns.QuietModules`). A module that prints
+---these puts `chat = true` in its defaults and `ns.ChatOption(...)` in its options.
 ---@param message string
 function Module:Print(message)
-    if self.db.chat ~= false then
+    if self.db.chat ~= false and not quietModules then
         ns.Print(message)
     end
 end

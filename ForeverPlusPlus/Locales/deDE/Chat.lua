@@ -156,6 +156,11 @@ L.CHATFILTERS_ONLINE_DESC = "Blendet die Zeilen aus, dass ein Freund oder Gilden
 L.CHATFILTERS_AWAY = "Abwesend und beschäftigt"
 L.CHATFILTERS_AWAY_DESC = "Blendet die Zeilen aus, dass Ihr jetzt abwesend oder beschäftigt seid "
     .. "oder es nicht mehr seid."
+L.CHATFILTERS_SECTION_ADDON = "Dieses Addon"
+L.CHATFILTERS_ADDON = "Nachrichten von Forever++"
+L.CHATFILTERS_ADDON_DESC = "Blendet alles auf einmal aus, was die Module von Forever++ von sich aus "
+    .. "in den Chat schreiben. Das Kästchen „Chatnachrichten“ jedes Moduls bleibt, wie Ihr es "
+    .. "eingestellt habt, für die Zeit, in der dies aus ist. Antworten auf /fpp-Befehle erscheinen weiterhin."
 
 -- ChatFont
 L.CHATFONT_TITLE = "Chatschrift"

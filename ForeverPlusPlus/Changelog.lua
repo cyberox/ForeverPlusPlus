@@ -61,7 +61,9 @@ ns.changelog = {
                     .. "nearby, channel notices such as General and Trade as you change zones, and "
                     .. "other players getting drunk, all on, and friends coming online or going "
                     .. "offline, and you going away or busy, off. Lines are found in your game's "
-                    .. "language." },
+                    .. "language. Forever++ Messages, off by default, quiets everything Forever++'s "
+                    .. "own modules say in chat at once, and leaves each module's Chat Messages "
+                    .. "checkbox as you set it; replies to /fpp commands still show." },
                 { L.UNDIMMEDEDITBOX_TITLE, "A new module, off by default, that keeps the box you "
                     .. "type chat in at full strength while you aren't typing. It needs the game's "
                     .. "Chat Style set to IM Style, which is what keeps the box on screen." },

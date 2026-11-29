@@ -142,6 +142,11 @@ L.CHATFILTERS_ONLINE = "친구 접속과 종료"
 L.CHATFILTERS_ONLINE_DESC = "친구나 길드원이 접속했거나 게임을 종료했다는 메시지를 감춥니다."
 L.CHATFILTERS_AWAY = "자리 비움과 다른 용무 중"
 L.CHATFILTERS_AWAY_DESC = "자리 비움이나 다른 용무 중 상태가 되었거나 풀렸다는 메시지를 감춥니다."
+L.CHATFILTERS_SECTION_ADDON = "이 애드온"
+L.CHATFILTERS_ADDON = "Forever++ 메시지"
+L.CHATFILTERS_ADDON_DESC = "Forever++ 모듈이 스스로 대화창에 쓰는 모든 메시지를 한꺼번에 감춥니다. 각 "
+    .. "모듈의 '대화창 메시지' 확인란은 정해 둔 그대로 남아, 이 옵션을 끄면 다시 따릅니다. /fpp 명령에 "
+    .. "대한 응답은 그대로 표시됩니다."
 
 -- ChatFont
 L.CHATFONT_TITLE = "대화 글꼴"

@@ -90,7 +90,7 @@ What `Core.lua` gives every file through `ns`:
 - **Timers:** `ns.Frames.Timer(module)` and `ns.Frames.Coalesce(fn, delay, module)` are cancelled when their module turns off.
 - **Settings:** `module.db`, `ns.SetOption`, `ns.ResetOption`, `ns.BaseValue`, `ns.Migrate`, `ns.MigrateCharacter`, `ns.MoveSettings`, `ns.ChangeProfile`.
 - **Combat:** `ns.AfterCombat(fn)` runs it now or once combat ends.
-- **Chat:** `ns.Print`, `module:Print` with `ns.ChatOption`.
+- **Chat:** `ns.Print`, `module:Print` with `ns.ChatOption`, and `ns.QuietModules` (Chat Filters' switch that quiets every `module:Print` at once).
 
 ### Lib
 

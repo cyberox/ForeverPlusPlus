@@ -129,6 +129,10 @@ L.CHATFILTERS_ONLINE = "好友上线和下线"
 L.CHATFILTERS_ONLINE_DESC = "隐藏好友或公会成员上线或下线的信息。"
 L.CHATFILTERS_AWAY = "离开和忙碌"
 L.CHATFILTERS_AWAY_DESC = "隐藏你进入或解除离开、忙碌状态的信息。"
+L.CHATFILTERS_SECTION_ADDON = "本插件"
+L.CHATFILTERS_ADDON = "Forever++ 信息"
+L.CHATFILTERS_ADDON_DESC = "一次隐藏 Forever++ 各模块自行发到聊天中的所有内容。每个模块自己的“聊天信息”"
+    .. "复选框保持你的设置，供关闭此项时使用。/fpp 命令的回复仍会显示。"
 
 -- ChatFont
 L.CHATFONT_TITLE = "聊天字体"
