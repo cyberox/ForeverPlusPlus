@@ -156,7 +156,9 @@ ns.changelog = {
                     .. "after the auction house's cut, each with a Post button that puts it up at "
                     .. "the lowest price seen in the last day. Right click an item to keep it off "
                     .. "the list. It needs Item Tooltips' Show Auction Prices, never undercuts, "
-                    .. "and posts nothing without your click." },
+                    .. "and posts nothing without your click. Its Post Price dropdown can make it "
+                    .. "check the price first: one click looks up the lowest price now, the next "
+                    .. "posts at it. Rescan at the top checks every price on the list." },
                 { L.WORLDMAP_TITLE, "Points of Interest can show Zone Crossings: arrows where a road, "
                     .. "a tunnel, or open ground leads into the next zone, set on the road and "
                     .. "pointing along it; a click shows that zone's map. Off by default; turn it "

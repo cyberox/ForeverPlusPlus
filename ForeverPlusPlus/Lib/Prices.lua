@@ -138,8 +138,8 @@ end
 
 ---Sets where auction prices come from, or nil when there are none (Auction Prices is off).
 ---`price` gives copper and the time() it was seen; `auctionator` whether the player chose
----Auctionator's prices.
----@param new table|nil { price = fun(itemID): number?, number?, itemByName = fun(name): number?, inline = fun(): boolean, auctionator = fun(): boolean, ageColor = fun(seconds: number): string|table }
+---Auctionator's prices; `learn` keeps a price seen now (Prices.Learn).
+---@param new table|nil { price = fun(itemID): number?, number?, itemByName = fun(name): number?, inline = fun(): boolean, auctionator = fun(): boolean, ageColor = fun(seconds: number): string|table, learn = fun(itemID: number, copper: number)? }
 function Prices.SetSource(new)
     if source == new then
         return
@@ -177,6 +177,34 @@ function Prices.Auction(itemID)
     return source.price(itemID)
 end
 
+---Keeps the lowest price for one of an item that a search for just that item found now (Quick
+---Post's price check), as the item's auction price, the way a browse of the house keeps one.
+---Nothing without a source, or one that keeps no prices of its own.
+---@param itemID number
+---@param copper number
+function Prices.Learn(itemID, copper)
+    if source and source.learn and type(copper) == "number" and copper > 0 then
+        source.learn(itemID, copper)
+        Prices.Changed()
+    end
+end
+
+---The lowest price for one in the results of a search for one item: a commodity listing's
+---`unitPrice`, or an item auction's `buyoutAmount`, which is for one (Blizzard's Sell tab reads it
+---that way). An auction with no buyout is skipped. Nil when none has a price.
+---@param results table[] CommoditySearchResultInfo or ItemSearchResultInfo
+---@return number|nil copper
+function Prices.LowestListing(results)
+    local lowest
+    for _, result in ipairs(results) do
+        local price = type(result) == "table" and (result.unitPrice or result.buyoutAmount)
+        if type(price) == "number" and price > 0 and (not lowest or price < lowest) then
+            lowest = price
+        end
+    end
+    return lowest
+end
+
 ---What a vendor pays for one of an item, in copper: 0 for an item with no sell price, and nil
 ---while the game hasn't loaded the item yet (ask again after GET_ITEM_INFO_RECEIVED).
 ---@param item number|string an item ID or link
@@ -207,21 +235,23 @@ function Prices.AfterCut(copper)
 end
 
 ---The price to post one of an item at, or nil when it isn't worth posting: the lowest auction
----price seen, when it was seen no longer than POST_AGE before `now` and pays more after the cut
----than a vendor does. Rounded up to whole silver when the auction house takes no copper, so it's
----never below the price seen. Nil too while the vendor price isn't known (the item isn't loaded).
+---price seen, when it was seen no longer than `maxAge` (POST_AGE when not given) before `now` and
+---pays more after the cut than a vendor does. Rounded up to whole silver when the auction house
+---takes no copper, so it's never below the price seen. Nil too while the vendor price isn't known
+---(the item isn't loaded).
 ---@param auction number|nil copper, the lowest buyout seen for one
 ---@param seenAt number|nil time() it was seen
 ---@param vendor number|nil what a vendor pays for one
 ---@param now number time()
 ---@param copperAllowed boolean whether a price may hold copper (C_AuctionHouse.SupportsCopperValues)
+---@param maxAge number|nil seconds; math.huge for a price of any age
 ---@return number|nil copper
-function Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed)
+function Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed, maxAge)
     if not (type(auction) == "number" and auction > 0 and type(seenAt) == "number"
         and type(vendor) == "number") then
         return nil
     end
-    if now - seenAt > Prices.POST_AGE then
+    if now - seenAt > (maxAge or Prices.POST_AGE) then
         return nil
     end
     local price = floor(auction + 0.5)

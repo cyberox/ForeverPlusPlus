@@ -171,3 +171,45 @@ eq(Prices.PostPrice(120, NOW - Prices.POST_AGE - 1, 13, NOW, true), nil, "post: 
 eq(Prices.PostPrice(120, NOW, 13, NOW, false), 200, "post: up to whole silver where copper can't be posted")
 eq(Prices.PostPrice(300, NOW, 13, NOW, false), 300, "post: whole silver stays")
 eq(Prices.PostPrice(150, NOW, 200, NOW, false), nil, "post: whole silver is still judged against a vendor")
+eq(Prices.PostPrice(120, NOW - 121, 13, NOW, true, 120), nil, "post: a shorter age limit, when given")
+eq(Prices.PostPrice(120, NOW - 120, 13, NOW, true, 120), 120, "post: a price just inside it")
+eq(Prices.PostPrice(120, NOW - 9 * Prices.POST_AGE, 13, NOW, true, math.huge), 120, "post: any age with no limit")
+
+-- The lowest price in one item's search results.
+eq(Prices.LowestListing({}), nil, "listing: none in no results")
+eq(Prices.LowestListing({ { unitPrice = 90 }, { unitPrice = 70 }, { unitPrice = 80 } }), 70,
+    "listing: a commodity's lowest unit price")
+eq(Prices.LowestListing({ { buyoutAmount = 500, quantity = 1 }, { bidAmount = 100, quantity = 1 },
+    { buyoutAmount = 450, quantity = 1 } }), 450, "listing: an item's lowest buyout, skipping bid-only auctions")
+eq(Prices.LowestListing({ { bidAmount = 100 } }), nil, "listing: none when nothing has a buyout")
+eq(Prices.LowestListing({ { unitPrice = 0 }, { unitPrice = 5 } }), 5, "listing: nothing free counts")
+
+-- Learning a price from a search for one item, into a source that keeps prices.
+local learned = {}
+local changes = 0
+Prices.OnChanged(function()
+    changes = changes + 1
+end)
+Prices.Learn(4305, 99) -- no source: nothing happens
+eq(changes, 0, "learn: nothing without a source")
+Prices.SetSource({
+    price = function(itemID) return learned[itemID] end,
+    itemByName = function() return nil end,
+    inline = function() return false end,
+    learn = function(itemID, copper) learned[itemID] = copper end,
+})
+changes = 0
+Prices.Learn(4305, 99)
+eq(learned[4305], 99, "learn: the source keeps it")
+eq(changes, 1, "learn: listeners hear of it")
+Prices.Learn(4305, 0)
+eq(learned[4305], 99, "learn: not a price of nothing")
+Prices.SetSource({
+    price = function() return nil end,
+    itemByName = function() return nil end,
+    inline = function() return false end,
+})
+changes = 0
+Prices.Learn(4305, 99)
+eq(changes, 0, "learn: nothing from a source that keeps no prices")
+Prices.SetSource(nil)

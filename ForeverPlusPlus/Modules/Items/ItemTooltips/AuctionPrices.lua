@@ -239,6 +239,14 @@ local priceSource = {
         return module.db.auctionator
     end,
     ageColor = ageColor,
+    -- A price a search for one item found (Quick Post's check), kept as a browse would keep it.
+    learn = function(itemID, copper)
+        local items = house().items
+        if not items[itemID] then
+            auction.NameSoon()
+        end
+        items[itemID] = ns.Prices.Pack(copper, time())
+    end,
 }
 
 local auctionPrice = ns.Prices.Auction
