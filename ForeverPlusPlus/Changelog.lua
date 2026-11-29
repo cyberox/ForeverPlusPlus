@@ -448,6 +448,9 @@ ns.changelog = {
                     .. "also worked out which zone you're in every frame you moved, from map "
                     .. "information the game hands over as a new copy each time; each map's zone is "
                     .. "now worked out once.",
+                { L.BUFFTIMERS_TITLE, "Sets its clocks ten times a second, instead of after each of "
+                    .. "Blizzard's updates to each buff, which come every frame: far less work with a "
+                    .. "few buffs up." },
                 { L.TAINTWATCHER_TITLE, "Makes far less memory to throw away. Each of its checks, "
                     .. "twice a second, built a new list of every table it looked in." },
                 { L.QUESTNAMEPLATES_TITLE, "Players' nameplates are no longer read after every quest "

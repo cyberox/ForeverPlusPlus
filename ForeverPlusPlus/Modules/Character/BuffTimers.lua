@@ -72,7 +72,7 @@ local WARNING = 31 -- Blizzard's BUFF_DURATION_WARNING_TIME, if it's missing
 local weak = { __mode = "k" }
 local texts = setmetatable({}, weak) -- aura button -> our FontString
 -- Aura button -> what its clock shows (the rounded seconds and the color, as one number), or nil
--- while Blizzard's text shows. The clock changes once a second; this runs every frame.
+-- while Blizzard's text shows. The clock changes once a second; it's looked at ten times a second.
 local showing = setmetatable({}, weak)
 
 -- Blizzard's own text is on: read at turning on and when the CVar changes, not every frame.
@@ -91,8 +91,8 @@ local function restore(button)
     showing[button] = nil
 end
 
--- After Blizzard's AuraButtonMixin:UpdateDuration, which runs every frame while the aura counts
--- down. It shows its Duration text only with the "buffDurations" CVar on, so we do too.
+-- Sets a button's clock from the time left Blizzard keeps on it. Blizzard shows its Duration text
+-- only with the "buffDurations" CVar on, so we do too.
 local function update(button, timeLeft)
     local limit = LIMITS[module.db.limit]
     if not (readable(timeLeft) and timeLeft and durationsOn and (not limit or timeLeft < limit)) then
@@ -151,6 +151,25 @@ local function buttons()
         list[#list + 1] = DeadlyDebuffFrame.Debuff
     end
     return list
+end
+
+-- The clocks are set a few times a second, not after each of Blizzard's own updates: each button
+-- counting down runs AuraButtonMixin:OnUpdate every frame, writing `button.timeLeft` (nil for an
+-- aura with no end) and calling UpdateDuration (Blizzard_BuffFrame/BuffFrame.lua, `forever`
+-- branch), so a hook on UpdateDuration ran ~360 times a second with a few buffs up (the Profiler,
+-- 2026-11-29). The clock shows whole seconds, so a tenth of a second late is never seen.
+local TICK = 0.1
+local auraButtons = {} -- the buttons whose clocks we set, read at turning on
+local ticker
+
+local function tick()
+    for _, button in ipairs(auraButtons) do
+        if button:IsShown() then
+            update(button, button.timeLeft)
+        elseif showing[button] then
+            restore(button)
+        end
+    end
 end
 
 -- Edit Mode's example auras, and buttons left without an aura, don't count down through
@@ -455,12 +474,15 @@ end
 function module:OnEnable()
     readCVar()
     self:On("CVAR_UPDATE", onCVarUpdate)
+    auraButtons = {}
     for _, button in ipairs(buttons()) do
         if type(button.UpdateDuration) == "function" and button.Duration then
-            self:Hook(button, "UpdateDuration", update)
+            auraButtons[#auraButtons + 1] = button
             self:Hook(button, "UpdateExpirationTime", expiration)
         end
     end
+    ticker = ticker or Frames.Watcher(self, TICK, tick)
+    ticker:Show()
     self:Hook(BuffFrame, "UpdateAuraButtons", afterAuraButtons)
     self:Hook(DebuffFrame, "UpdateAuraButtons", afterAuraButtons)
     if BuffFrame and BuffFrame.auraFrames and BuffFrame.AuraContainer then
@@ -482,6 +504,9 @@ function module:OnOptionChanged(key)
 end
 
 function module:OnDisable()
+    if ticker then
+        ticker:Hide()
+    end
     for button in pairs(texts) do
         restore(button)
     end
