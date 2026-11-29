@@ -38,7 +38,7 @@ local DURATION_CVAR = "auctionHouseDurationDropdown" -- the duration last picked
 local WIDTH = 280
 local ROW_HEIGHT = 38
 local BUTTON_WIDTH = 72 -- the rows' buttons and Rescan, one column: wide enough for each language's words
-local TOP = 24 -- the title bar's height: the top row starts under it
+local TOP = 28 -- the title bar's height and a little air: the top row starts under it
 local SUMMARY_LEFT = 18 -- the top row's text, set in from the border as Blizzard's panels set theirs
 local SUMMARY_MIDDLE = -TOP - ROW_HEIGHT / 2 -- the top row's middle, from the panel's top
 local SUMMARY_GAP = 4 -- between the top row's two lines
@@ -715,7 +715,8 @@ local function buildRow(row)
     ns.Frames.RowTexture(row, "HIGHLIGHT", "Options_List_Hover", 1, 1, 1, 0.08)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(ROW_HEIGHT - 8, ROW_HEIGHT - 8)
-    row.icon:SetPoint("LEFT", 4, 0)
+    -- Set in from the list's edge, under the top row's text (SUMMARY_LEFT, less the inset's 7).
+    row.icon:SetPoint("LEFT", SUMMARY_LEFT - 7, 0)
     row.post = ns.Frames.Button(row, L.QUICKPOST_POST, BUTTON_WIDTH)
     row.post:SetPoint("RIGHT", -4, 0)
     row.post:SetMotionScriptsWhileDisabled(true) -- a greyed-out button still says why
@@ -978,7 +979,7 @@ local function build()
 
     local inset = f.Inset or ns.Frames.Inset(f)
     inset:ClearAllPoints()
-    inset:SetPoint("TOPLEFT", 4, -24 - ROW_HEIGHT - 2)
+    inset:SetPoint("TOPLEFT", 4, -TOP - ROW_HEIGHT - 2)
     inset:SetPoint("BOTTOMRIGHT", -6, 34)
 
     local scrollBox = CreateFrame("Frame", nil, inset, "WowScrollBoxList")
