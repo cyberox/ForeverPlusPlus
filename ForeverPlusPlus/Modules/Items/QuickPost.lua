@@ -929,14 +929,16 @@ local function build()
 
     -- The top row: the summary, or a rescan's progress, beside the Rescan button.
     local rescanButton = ns.Frames.Button(f, L.QUICKPOST_RESCAN, 72, toggleRescan)
-    rescanButton:SetPoint("TOPRIGHT", -8, -27)
+    -- Its right edge on the rows' Post buttons', so the two read as one column, and the summary's
+    -- left edge on the rows' icons'.
+    rescanButton:SetPoint("TOPRIGHT", -28, -27)
     rescanButton:SetMotionScriptsWhileDisabled(true)
     rescanButton:SetScript("OnEnter", showRescanTooltip)
     rescanButton:SetScript("OnLeave", GameTooltip_Hide)
     parts.rescan = rescanButton
 
     local summary = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    summary:SetPoint("TOPLEFT", 12, -25)
+    summary:SetPoint("TOPLEFT", 11, -25)
     summary:SetPoint("BOTTOMRIGHT", rescanButton, "BOTTOMLEFT", -6, -2)
     summary:SetJustifyH("LEFT")
     summary:SetJustifyV("MIDDLE")
@@ -972,7 +974,7 @@ local function build()
         showingHidden = not showingHidden
         refresh()
     end)
-    toggle:SetPoint("BOTTOMLEFT", 12, 7)
+    toggle:SetPoint("BOTTOMLEFT", 11, 7)
     parts.toggle = toggle
 
     local price = newPriceDropdown(f)
