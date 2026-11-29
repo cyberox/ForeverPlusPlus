@@ -370,6 +370,14 @@ L.WAYPOINTS_STYLE_TO_BOTH = "<点击切换为“箭头和标记”>"
 L.WAYPOINTS_STYLE_UNUSABLE = "在“路径点”中开启“路径点箭头”后才能使用。"
 L.WAYPOINTS_MARKER_SIZE = "标记大小"
 L.WAYPOINTS_MARKER_SIZE_DESC = "世界标记的大小。"
+L.WAYPOINTS_HIDE = "隐藏路径点" -- what the Waypoint Style Button's right click switches
+L.WAYPOINTS_HIDE_BINDING = "隐藏或显示路径点" -- in Blizzard's Key Bindings
+L.WAYPOINTS_HIDDEN = "箭头和标记已隐藏" -- on the Waypoint Style Button's tooltip
+L.WAYPOINTS_HINT_HIDE = "<右键点击以隐藏箭头和标记>"
+L.WAYPOINTS_HINT_SHOW = "<右键点击以重新显示箭头和标记>"
+L.WAYPOINTS_HIDE_GAME = "同时隐藏游戏的标记"
+L.WAYPOINTS_HIDE_GAME_DESC = "当箭头和标记被隐藏时（右键点击“任务追踪”的“路径点样式”按钮、按下“按键设置”中“隐藏或显示路径点”的按键，或使用“右键点击隐藏”），"
+    .. "游戏自己的路径点标记也一并隐藏，这样在其他插件为你带路时不会有别的东西指路。"
 L.WAYPOINTS_MARKER_MISSING = "此处没有标记，因此显示箭头"
 L.WAYPOINTS_MARKER_MISSING_DESC = "游戏目前没有为你跟随的目标给出世界中的位置，因此在给出之前，屏幕箭头会代替标记"
     .. "显示。游戏无法为其导航的任务、游戏没有追踪的地图标记（在世界地图上点击该标记即可追踪），以及其导航"
