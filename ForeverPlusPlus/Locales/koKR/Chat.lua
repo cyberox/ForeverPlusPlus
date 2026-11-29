@@ -86,6 +86,11 @@ L.SHORTCHANNELNAMES_INSTANCE_LEADER = "인장"
 L.QUESTLINKS_TITLE = "퀘스트 링크"
 L.QUESTLINKS_DESC = "Questie를 쓰는 플레이어가 대화에 [[34] 끔찍한 임무 (304)]처럼 링크한 퀘스트를, 퀘스트 목록에서 "
     .. "링크한 것처럼 클릭해서 볼 수 있는 퀘스트 링크로 바꿉니다."
+L.QUESTLINKS_LEVELS = "퀘스트 레벨 표시"
+L.QUESTLINKS_LEVELS_DESC = "대화의 각 퀘스트 링크 앞에 퀘스트 레벨을 [60+]처럼 표시하며, 정예 퀘스트에는 +가 "
+    .. "붙습니다. 퀘스트 추적기에 표시되는 것과 같습니다. 레벨은 나에게만 보입니다. 링크 자체는 게임의 것 "
+    .. "그대로라 다른 사람은 평소처럼 받습니다. 게임이 아직 모르는 퀘스트는 게임이 불러온 뒤에, 또는 "
+    .. "QuestieDB가 있으면 거기서 레벨을 가져옵니다."
 
 -- ChatHistory
 L.CHATHISTORY_TITLE = "대화 기록"

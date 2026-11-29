@@ -81,6 +81,10 @@ L.SHORTCHANNELNAMES_INSTANCE_LEADER = "副长"
 L.QUESTLINKS_TITLE = "任务链接"
 L.QUESTLINKS_DESC = "把使用Questie的玩家在聊天中链接的任务（例如[[34] 严峻的任务 (304)]）变成可点击查看的任务链接，"
     .. "就像他们是从任务日志中链接的一样。"
+L.QUESTLINKS_LEVELS = "显示任务等级"
+L.QUESTLINKS_LEVELS_DESC = "在聊天中每个任务链接前显示任务等级，例如[60+]，精英任务带+，与任务追踪中的显示方式相同。"
+    .. "只有你能看到：链接本身仍是游戏原本的链接，与其他人收到的一样。游戏尚未见过的任务会在游戏载入后显示等级，"
+    .. "若装有QuestieDB也会从中读取。"
 
 -- ChatHistory
 L.CHATHISTORY_TITLE = "聊天记录"

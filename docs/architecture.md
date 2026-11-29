@@ -469,7 +469,7 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Short Channel Names**
 - **Chat Levels**
 - **Chat Sounds**: a sound from `ns.Sounds` on `CHAT_MSG_GUILD`, `_OFFICER`, `_PARTY`, and `_RAID` lines that aren't the player's own, each kind heard only while its checkbox is on, one sound to a burst.
-- **Quest Links**: Questie's plain-text quests in chat made Blizzard quest links.
+- **Quest Links**: Questie's plain-text quests in chat made Blizzard quest links, and with Show Quest Levels, the quest's tag (`ns.Quests.LevelTag`, the level from `ns.Quests.DifficultyLevel`, then QuestieDB, else asked for with `C_QuestLog.RequestLoadQuestByID` and tagged on `QUEST_DATA_LOAD_RESULT`) put before each of the game's quest links, inside its color but outside the hyperlink, so a Shift click links the game's own link again. The tags it wrote are remembered by quest and tag, to take off again.
 - **Chat Font**
 - **Chat Border**: a backdrop frame of ours in each chat window, around the window's `Background` texture, its alpha following Blizzard's fade of the window through `ns.Chat.OnFade`. With Include Edit Box, a second one as a child of the window's edit box and a dark texture of ours in it, Blizzard's six art textures there made see-through while it's on, and the border colored after the edit box's own focus calls (`SetFocusRegionsShown`, `SetFocusRegionVertexColors`).
 - **Undimmed Edit Box**: `UndimmedEditBox`: each window's edit box set to alpha 1 again after Blizzard's `Deactivate` dims it to 0.35 (IM Style keeps it on screen), the idle ones dimmed again when off, and a notice with a button while Chat Style (`chatStyle`) isn't `im`.

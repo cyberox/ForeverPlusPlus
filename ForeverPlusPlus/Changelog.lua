@@ -273,6 +273,10 @@ ns.changelog = {
                     .. "picked Need, Greed, or Pass when you point at that button, each name in its "
                     .. "class color and an off spec Need marked as the game's loot history marks "
                     .. "it, and keeps the list up to date while you look." },
+                { L.QUESTLINKS_TITLE, "Show Quest Levels, off by default, puts a quest's level "
+                    .. "before each quest link in chat, like [60+] for an elite quest, as the quest "
+                    .. "tracker shows it. Only you see it: the link itself is left as the game made "
+                    .. "it, so what you send or link again is the game's own." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "

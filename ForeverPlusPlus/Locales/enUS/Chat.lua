@@ -90,6 +90,11 @@ L.SHORTCHANNELNAMES_INSTANCE_LEADER = "IL"
 L.QUESTLINKS_TITLE = "Quest Links"
 L.QUESTLINKS_DESC = "Make the quests players with Questie link in chat, like [[34] A Grim Task (304)], "
     .. "into quest links you can click to see the quest, as if they'd linked it from their quest log."
+L.QUESTLINKS_LEVELS = "Show Quest Levels"
+L.QUESTLINKS_LEVELS_DESC = "Show a quest's level before each quest link in chat, like [60+], with a + "
+    .. "for an elite quest, as the quest tracker shows it. Only you see it: the link itself stays the "
+    .. "game's, as others get it. A quest your game hasn't seen yet gets its level once the game "
+    .. "loads it, or from QuestieDB if you have it."
 
 -- ChatHistory
 L.CHATHISTORY_TITLE = "Chat History"

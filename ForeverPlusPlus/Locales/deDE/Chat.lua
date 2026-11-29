@@ -92,6 +92,11 @@ L.QUESTLINKS_TITLE = "Questlinks"
 L.QUESTLINKS_DESC = "Macht die Quests, die Spieler mit Questie im Chat verlinken, etwa [[34] Eine "
     .. "grimmige Aufgabe (304)], zu Questlinks, die Ihr anklicken könnt, um die Quest zu sehen, als "
     .. "hätten sie sie aus ihrem Questlog verlinkt."
+L.QUESTLINKS_LEVELS = "Queststufen anzeigen"
+L.QUESTLINKS_LEVELS_DESC = "Zeigt vor jedem Questlink im Chat die Stufe der Quest, etwa [60+], mit + "
+    .. "für eine Elitequest, wie die Questverfolgung sie zeigt. Nur Ihr seht sie: Der Link selbst "
+    .. "bleibt der des Spiels, so wie andere ihn erhalten. Eine Quest, die Euer Spiel noch nicht kennt, "
+    .. "erhält ihre Stufe, sobald das Spiel sie lädt, oder aus QuestieDB, falls Ihr es habt."
 
 -- ChatHistory
 L.CHATHISTORY_TITLE = "Chatverlauf"

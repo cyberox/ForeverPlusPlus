@@ -82,6 +82,10 @@ L.SHORTCHANNELNAMES_INSTANCE_LEADER = "副長"
 L.QUESTLINKS_TITLE = "任務連結"
 L.QUESTLINKS_DESC = "將使用Questie的玩家在聊天中連結的任務（例如[[34] A Grim Task (304)]），"
     .. "變成可以點擊查看任務的任務連結，就像他們從任務日誌連結的一樣。"
+L.QUESTLINKS_LEVELS = "顯示任務等級"
+L.QUESTLINKS_LEVELS_DESC = "在聊天中每個任務連結前顯示任務等級，例如[60+]，精英任務帶+，與任務追蹤器中的顯示方式相同。"
+    .. "只有你看得到：連結本身仍是遊戲原本的連結，與其他人收到的一樣。遊戲尚未見過的任務會在遊戲載入後顯示等級，"
+    .. "若裝有QuestieDB也會從中讀取。"
 
 -- ChatHistory
 L.CHATHISTORY_TITLE = "聊天記錄"
