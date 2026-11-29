@@ -663,7 +663,7 @@ L.UPGRADEARROWS_DESC = "Ставить зеленую стрелку Blizzard н
     .. "весам характеристик для вашего класса и ветки талантов – в сумках, у торговцев, в добыче, "
     .. "в наградах за задания и на аукционе."
 L.UPGRADEARROWS_NOTICE = "Это быстрая подсказка, а не симуляция: настройте веса под свой стиль игры." -- a gray row atop the module
-L.UPGRADEARROWS_NOTICE_DESC = "Стандартные веса – отправная точка по значениям характеристик "
+L.UPGRADEARROWS_NOTICE_DESC = "Веса по умолчанию – отправная точка по значениям характеристик "
     .. "Classic. Изменить их можно на странице «Веса характеристик» (/fpp weights)."
 L.UPGRADEARROWS_PART_SCORE = "оценка предметов" -- its row on the Profiler page
 L.UPGRADEARROWS_SECTION_GENERAL = "Общие"
@@ -756,7 +756,7 @@ L.UPGRADEARROWS_PAGE_USED_GUESS = "Сейчас снаряжение оцени�
 L.UPGRADEARROWS_PAGE_NOTE = "Вес – это ценность одного очка характеристики или 1% для характеристик-"
     .. "вероятностей. Оценка предмета – его характеристики, умноженные на эти веса, а стрелка "
     .. "означает, что оценка выше, чем у надетого."
-L.UPGRADEARROWS_PAGE_GUIDE = "Стрелки – быстрая подсказка, а не симуляция: стандартные веса – "
+L.UPGRADEARROWS_PAGE_GUIDE = "Стрелки – быстрая подсказка, а не симуляция: веса по умолчанию – "
     .. "отправная точка по значениям характеристик Classic, так что настройте их под свой стиль игры."
 L.UPGRADEARROWS_PAGE_CLASS = "Класс"
 L.UPGRADEARROWS_PAGE_CLASS_DESC = "Чьи веса показывать. Веса другого класса сохраняются до того "
@@ -821,8 +821,8 @@ L.UPGRADEARROWS_PAGE_SHOW_ALL = "Показать все"
 L.UPGRADEARROWS_PAGE_SHOW_ALL_DESC = "Перечислять все характеристики, а не только те, что учитывает "
     .. "этот профиль."
 L.UPGRADEARROWS_PAGE_RESET = "По умолчанию"
-L.UPGRADEARROWS_PAGE_RESET_DESC = "Вернуть все веса показанного профиля к стандартным."
-L.UPGRADEARROWS_PAGE_RESET_CONFIRM = "Вернуть все веса профиля «%s» к стандартным?" -- the profile's name
+L.UPGRADEARROWS_PAGE_RESET_DESC = "Вернуть все веса показанного профиля к значениям по умолчанию."
+L.UPGRADEARROWS_PAGE_RESET_CONFIRM = "Вернуть все веса профиля «%s» к значениям по умолчанию?" -- the profile's name
 L.UPGRADEARROWS_PER_PERCENT = "за 1%"
 L.UPGRADEARROWS_GROUP_ATTRIBUTES = "Характеристики"
 L.UPGRADEARROWS_GROUP_MELEE = "Ближний бой"
