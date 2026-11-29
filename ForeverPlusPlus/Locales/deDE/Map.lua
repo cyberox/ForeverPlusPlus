@@ -435,20 +435,20 @@ L.WAYPOINTS_STYLE_DESC = "„Pfeil auf dem Bildschirm“ ist der Pfeil, den Ihr 
 L.WAYPOINTS_STYLE_ARROW = "Pfeil auf dem Bildschirm"
 L.WAYPOINTS_STYLE_WORLD = "Markierung in der Welt"
 L.WAYPOINTS_STYLE_BOTH = "Pfeil und Markierung"
-L.WAYPOINTS_STYLE_TO_ARROW = "<Klicken für „Pfeil auf dem Bildschirm“>"
-L.WAYPOINTS_STYLE_TO_WORLD = "<Klicken für „Markierung in der Welt“>"
-L.WAYPOINTS_STYLE_TO_BOTH = "<Klicken für „Pfeil und Markierung“>"
+L.WAYPOINTS_STYLE_TO_ARROW = "<Rechtsklick für „Pfeil auf dem Bildschirm“>"
+L.WAYPOINTS_STYLE_TO_WORLD = "<Rechtsklick für „Markierung in der Welt“>"
+L.WAYPOINTS_STYLE_TO_BOTH = "<Rechtsklick für „Pfeil und Markierung“>"
 L.WAYPOINTS_STYLE_UNUSABLE = "Schaltet unter „Wegpunkte“ den „Wegpunktpfeil“ ein, um dies zu nutzen."
 L.WAYPOINTS_MARKER_SIZE = "Größe der Markierung"
 L.WAYPOINTS_MARKER_SIZE_DESC = "Wie groß die Markierung in der Welt ist."
-L.WAYPOINTS_HIDE = "Wegpunkte ausblenden" -- what the Waypoint Style Button's right click switches
+L.WAYPOINTS_HIDE = "Wegpunkte ausblenden" -- what the Waypoint Style Button's click switches
 L.WAYPOINTS_HIDE_BINDING = "Wegpunkte aus- oder einblenden" -- in Blizzard's Key Bindings
 L.WAYPOINTS_HIDDEN = "Pfeil und Markierung ausgeblendet" -- on the Waypoint Style Button's tooltip
-L.WAYPOINTS_HINT_HIDE = "<Rechtsklick, um Pfeil und Markierung auszublenden>"
-L.WAYPOINTS_HINT_SHOW = "<Rechtsklick, um Pfeil und Markierung wieder zu zeigen>"
+L.WAYPOINTS_HINT_HIDE = "<Klicken, um Pfeil und Markierung auszublenden>"
+L.WAYPOINTS_HINT_SHOW = "<Klicken, um Pfeil und Markierung wieder zu zeigen>"
 L.WAYPOINTS_HIDE_GAME = "Auch die Markierung des Spiels ausblenden"
 L.WAYPOINTS_HIDE_GAME_DESC = "Solange Pfeil und Markierung ausgeblendet sind, ob durch einen "
-    .. "Rechtsklick auf die Schaltfläche „Wegpunktanzeige“ der „Questverfolgung“, die Taste "
+    .. "Klick auf die Schaltfläche „Wegpunktanzeige“ der „Questverfolgung“, die Taste "
     .. "„Wegpunkte aus- oder einblenden“ in der „Tastaturbelegung“ oder „Rechtsklick zum "
     .. "Ausblenden“, wird auch die eigene Wegpunktmarkierung des Spiels ausgeblendet, sodass nichts "
     .. "den Weg weist, während Euch ein anderes Addon führt."

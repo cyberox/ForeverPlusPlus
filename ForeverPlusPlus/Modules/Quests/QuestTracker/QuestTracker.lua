@@ -47,7 +47,7 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     zones = false, -- a click on the Quests header opens a menu of the quest log's zones (Header.lua)
     npcNames = false, -- a button on the Quests header that switches the game's NPC Names (Header.lua)
     interactKey = false, -- one that turns the game's Enable Interact Key on and off (Header.lua)
-    waypointStyle = false, -- one that switches Waypoints between its arrow and its marker (Header.lua)
+    waypointStyle = false, -- one that hides Waypoints' arrow and marker, or switches between them (Header.lua)
     hidden = {}, -- [questID] = true: quests Current Zone Only untracked on this character
     -- [questID] = true: quests Hide Completed Quests untracked on this character; false: one the
     -- player tracked again by hand, to leave alone
@@ -197,7 +197,7 @@ module.options = {
         added = "1.10.0",
         -- Waypoints declares the toggle, and it works while Waypoints and its arrow are on.
         available = function()
-            local toggle = ns.GameToggles.Get("waypointStyle")
+            local toggle = ns.GameToggles.Get("waypoints")
             return toggle ~= nil and toggle:Usable()
         end,
         needs = L.SETTINGS_NEEDS_MODULE:format(L.WAYPOINTS_TITLE),

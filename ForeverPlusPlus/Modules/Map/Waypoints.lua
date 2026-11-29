@@ -17,7 +17,7 @@
 -- with it, for Dismiss For's minutes, as a right click on Smart Buff's button hides its buff: never
 -- saved, and a new map pin brings them back at once, since that's where the player means to go
 -- now. Its tooltip, which says so, has a checkbox of its own. Off, the arrow takes no mouse.
--- Hide Waypoints, a right click on Quest Tracker's Waypoint Style Button or its own key, hides the
+-- Hide Waypoints, a click on Quest Tracker's Waypoint Style Button or its own key, hides the
 -- arrow and the marker until it's clicked again, for while another addon leads the way (a
 -- leveling guide's arrow): saved per character, as Quick Post's hidden items are, so it lasts
 -- through a reload, and nothing but that click or key ends it. It wins over the dismissal, and
@@ -90,7 +90,7 @@ local function markerStyle()
     return worldStyle() or bothStyle()
 end
 
--- Whether Hide Waypoints (the Waypoint Style Button's right click) hides the arrow and the
+-- Whether Hide Waypoints (the Waypoint Style Button's click) hides the arrow and the
 -- marker. False until the settings load at login, since Quest Tracker's button may ask first.
 local function isHidden()
     local hidden = module.db and module.db.hidden
@@ -995,14 +995,14 @@ local function syncArrow()
 end
 
 -- The quick toggles -----------------------------------------------------------------------------
--- Show As, for a button on Quest Tracker's header (ns.GameToggles): each click takes the next of
--- Arrow on Screen, Marker in the World, and Arrow and Marker. It's "on" for either with the marker,
--- though its button shows the art of the one in use (Icon) and never reads that. Not one of the
--- game's settings, so the Minimap Button's Game Settings leave it out (game = false), and it
--- switches in combat too: it shows and hides only frames of our own.
+-- Two, for a button on Quest Tracker's header (ns.GameToggles): Show Waypoints is its click, as
+-- the header's other buttons turn their setting on and off, and Show As is its right click (the
+-- first's `right`), each taking the next of Arrow on Screen, Marker in the World, and Arrow and
+-- Marker. Neither is one of the game's settings, so the Minimap Button's Game Settings leave them
+-- out (game = false), and both switch in combat too: they show and hide only frames of our own.
 
--- Each Show As: its name, the click's hint to it, and the game's own art for it (its marker's
--- diamond, the arrow, or the tracked map pin for the two together).
+-- Each Show As: its name, the right click's hint to it, and the game's own art for it (its
+-- marker's diamond, the arrow, or the tracked map pin for the two together).
 local STYLE_LOOK = {
     arrow = { L.WAYPOINTS_STYLE_ARROW, L.WAYPOINTS_STYLE_TO_ARROW, ARROW_ATLAS },
     world = { L.WAYPOINTS_STYLE_WORLD, L.WAYPOINTS_STYLE_TO_WORLD, "Navigation-Tracked-Icon" },
@@ -1025,6 +1025,35 @@ local function nextStyle()
     return STYLES[1]
 end
 
+-- Show Waypoints: on while the arrow and the marker show, off while hidden (Hide Waypoints), so
+-- the button is gray while they're hidden, as the header's other buttons are while off. Its icon
+-- is the art of the Show As in use. It has a key of its own in Key Bindings, so it works without
+-- Quest Tracker's button too. It changes no option: hidden is data kept per character, so
+-- Defaults never brings them back either.
+local setHidden -- below
+local showToggle = ns.GameToggles.New({
+    key = "waypoints",
+    text = L.WAYPOINTS_HIDE,
+    game = false,
+    inCombat = true, -- only frames of our own, and the game's marker's alpha
+    IsOn = function()
+        return not isHidden()
+    end,
+    Switch = function()
+        setHidden(not isHidden())
+    end,
+    Available = function()
+        return module.enabled and module.db.arrow or false
+    end,
+    Icon = function()
+        return STYLE_LOOK[currentStyle()][3]
+    end,
+    button = "ForeverPlusPlusWaypointsButton", -- its key, in Bindings.xml
+    binding = L.WAYPOINTS_HIDE_BINDING,
+})
+
+-- Show As, the button's right click. It's "on" for either with the marker, though nothing reads
+-- that.
 local styleToggle = ns.GameToggles.New({
     key = "waypointStyle",
     text = L.WAYPOINTS_STYLE,
@@ -1039,32 +1068,8 @@ local styleToggle = ns.GameToggles.New({
     Available = function()
         return module.enabled and module.db.arrow and canMarker() or false
     end,
-    Icon = function()
-        return STYLE_LOOK[currentStyle()][3]
-    end,
 })
-
--- Hide Waypoints, the Show As button's right click (its `right`, ns.GameToggles) and a key of its
--- own in Key Bindings, so it works without Quest Tracker's button too. On while hidden, and the
--- button shows gray then, as the header's other buttons do while off. It changes no option: it's
--- data kept per character, so Defaults never brings them back either.
-local setHidden -- below
-local hideToggle = ns.GameToggles.New({
-    key = "waypointsHidden",
-    text = L.WAYPOINTS_HIDE,
-    game = false,
-    inCombat = true, -- only frames of our own, and the game's marker's alpha
-    IsOn = isHidden,
-    Switch = function()
-        setHidden(not isHidden())
-    end,
-    Available = function()
-        return module.enabled and module.db.arrow or false
-    end,
-    button = "ForeverPlusPlusWaypointsButton", -- its key, in Bindings.xml
-    binding = L.WAYPOINTS_HIDE_BINDING,
-})
-styleToggle.right = hideToggle
+showToggle.right = styleToggle
 
 ---Hides the arrow and the marker, or shows them again, and tells whatever shows the toggle.
 ---Showing them ends a dismissal too, so the arrow is back at once.
@@ -1079,26 +1084,26 @@ function setHidden(hidden)
         forgetDismissed()
     end
     refresh()
-    hideToggle:Changed()
+    showToggle:Changed()
 end
 
-function styleToggle.Tooltip(tooltip)
+-- The button's tooltip: the Show As in use, whether they're hidden, then the click's hint and the
+-- right click's.
+function showToggle.Tooltip(tooltip)
     GameTooltip_SetTitle(tooltip, L.WAYPOINTS_TITLE)
-    if not hideToggle:Usable() then
+    if not showToggle:Usable() then
         tooltip:AddLine(L.WAYPOINTS_STYLE_UNUSABLE, GRAY_FONT_COLOR:GetRGB())
         return
     end
-    if styleToggle:Usable() then
-        tooltip:AddLine(STYLE_LOOK[currentStyle()][1], HIGHLIGHT_FONT_COLOR:GetRGB())
-    end
+    tooltip:AddLine(STYLE_LOOK[currentStyle()][1], HIGHLIGHT_FONT_COLOR:GetRGB())
     if isHidden() then
         tooltip:AddLine(L.WAYPOINTS_HIDDEN, GRAY_FONT_COLOR:GetRGB())
     end
+    tooltip:AddLine(isHidden() and L.WAYPOINTS_HINT_SHOW or L.WAYPOINTS_HINT_HIDE,
+        GREEN_FONT_COLOR:GetRGB())
     if styleToggle:Usable() then
         tooltip:AddLine(STYLE_LOOK[nextStyle()][2], GREEN_FONT_COLOR:GetRGB())
     end
-    tooltip:AddLine(isHidden() and L.WAYPOINTS_HINT_SHOW or L.WAYPOINTS_HINT_HIDE,
-        GREEN_FONT_COLOR:GetRGB())
 end
 
 -- What the public API (API.lua) reads while the module is on: where the arrow points, while it's

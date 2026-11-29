@@ -427,19 +427,19 @@ L.WAYPOINTS_STYLE_DESC = "«Стрелка на экране» – стрелк�
 L.WAYPOINTS_STYLE_ARROW = "Стрелка на экране"
 L.WAYPOINTS_STYLE_WORLD = "Метка в мире"
 L.WAYPOINTS_STYLE_BOTH = "Стрелка и метка"
-L.WAYPOINTS_STYLE_TO_ARROW = "<Щелкните, чтобы выбрать «Стрелка на экране»>"
-L.WAYPOINTS_STYLE_TO_WORLD = "<Щелкните, чтобы выбрать «Метка в мире»>"
-L.WAYPOINTS_STYLE_TO_BOTH = "<Щелкните, чтобы выбрать «Стрелка и метка»>"
+L.WAYPOINTS_STYLE_TO_ARROW = "<Щелкните правой кнопкой мыши, чтобы выбрать «Стрелка на экране»>"
+L.WAYPOINTS_STYLE_TO_WORLD = "<Щелкните правой кнопкой мыши, чтобы выбрать «Метка в мире»>"
+L.WAYPOINTS_STYLE_TO_BOTH = "<Щелкните правой кнопкой мыши, чтобы выбрать «Стрелка и метка»>"
 L.WAYPOINTS_STYLE_UNUSABLE = "Чтобы этим пользоваться, включите «Стрелка путевой точки» в «Путевых точках»."
 L.WAYPOINTS_MARKER_SIZE = "Размер метки"
 L.WAYPOINTS_MARKER_SIZE_DESC = "Насколько велика метка в мире."
-L.WAYPOINTS_HIDE = "Скрыть путевые точки" -- what the Waypoint Style Button's right click switches
+L.WAYPOINTS_HIDE = "Скрыть путевые точки" -- what the Waypoint Style Button's click switches
 L.WAYPOINTS_HIDE_BINDING = "Скрыть или показать путевые точки" -- in Blizzard's Key Bindings
 L.WAYPOINTS_HIDDEN = "Стрелка и метка скрыты" -- on the Waypoint Style Button's tooltip
-L.WAYPOINTS_HINT_HIDE = "<Щелкните правой кнопкой мыши, чтобы скрыть стрелку и метку>"
-L.WAYPOINTS_HINT_SHOW = "<Щелкните правой кнопкой мыши, чтобы снова показать стрелку и метку>"
+L.WAYPOINTS_HINT_HIDE = "<Щелкните, чтобы скрыть стрелку и метку>"
+L.WAYPOINTS_HINT_SHOW = "<Щелкните, чтобы снова показать стрелку и метку>"
 L.WAYPOINTS_HIDE_GAME = "Скрывать и метку игры"
-L.WAYPOINTS_HIDE_GAME_DESC = "Пока стрелка и метка скрыты (правым щелчком по «Кнопке вида путевой "
+L.WAYPOINTS_HIDE_GAME_DESC = "Пока стрелка и метка скрыты (щелчком по «Кнопке вида путевой "
     .. "точки» «Списка заданий», клавишей «Скрыть или показать путевые точки» из меню «Назначение "
     .. "клавиш» или «Скрывать правым щелчком»), скрывается и собственная метка путевой точки игры, "
     .. "чтобы ничто не указывало путь, пока вас ведет другая модификация."

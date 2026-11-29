@@ -170,15 +170,16 @@ end
 local BUTTON_SIZE = 16 -- the size of the header's collapse button (ObjectiveTrackerModuleMinimizeButtonTemplate)
 local BUTTON_GAP = 2 -- pixels between two of them
 
--- Waypoints' Show As (arrow, marker in the world, or both, a click taking the next) is declared by
--- Waypoints, which loads after this file, so it's found by its key (ns.GameToggles.Get) when its
--- button is first made. Its icon is the art of whichever is in use, and it grays while it can't
--- be used (Waypoints or its arrow off). A toggle's `right` (Waypoints' Hide Waypoints) is the
--- button's right click, and the button grays while that one is on too.
+-- Waypoints' button: a click shows or hides its arrow and marker, as the others turn their setting
+-- on and off, and a right click takes the next Show As (arrow, marker in the world, or both), the
+-- toggle's `right`. Both are declared by Waypoints, which loads after this file, so its toggle is
+-- found by its key (ns.GameToggles.Get) when its button is first made. Its icon is the art of the
+-- Show As in use (the toggle's Icon), gray while they're hidden or it can't be used (Waypoints or
+-- its arrow off).
 local BUTTONS = {
     { option = "npcNames", toggle = names, atlas = "questnormal" },
     { option = "interactKey", toggle = interact, atlas = "cursor_interact_32" },
-    { option = "waypointStyle", key = "waypointStyle" },
+    { option = "waypointStyle", key = "waypoints" },
 }
 
 ---An entry's toggle, looked up by key the first time for one declared elsewhere.
@@ -207,8 +208,7 @@ local function updateLook(entry)
     end
     if toggle.Icon then
         entry.icon:SetAtlas(toggle.Icon())
-        local right = toggle.right
-        entry.icon:SetDesaturated(not toggle:Usable() or (right ~= nil and right.IsOn()))
+        entry.icon:SetDesaturated(not toggle:Usable() or not toggle.IsOn())
     else
         entry.icon:SetDesaturated(not toggle.IsOn())
     end
@@ -305,7 +305,7 @@ ns.OnModuleChanged(function()
         updateLooks()
     end
 end)
--- Hide Waypoints changes by its key too, and by a new map pin, none of them an option.
+-- Whether Waypoints' are hidden changes by its key too, which is no option.
 ns.GameToggles.OnChanged(function()
     if module.enabled and module.db.waypointStyle then
         updateLooks()

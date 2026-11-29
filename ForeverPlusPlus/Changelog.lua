@@ -360,15 +360,15 @@ ns.changelog = {
                     .. "by default), and Show Tooltip (on) says so when you point at the arrow. "
                     .. "Your map pin stays, and a new one shows them again at once." },
                 { L.QUESTTRACKER_TITLE, "Waypoint Style Button (off by default) puts a button on "
-                    .. "the Quests header that switches Waypoints between its arrow, its marker in "
-                    .. "the world, and the two together, its icon the arrow, the game's waypoint "
-                    .. "diamond, or its map pin. A right click on it hides Waypoints' arrow and "
-                    .. "marker, for while another addon such as a leveling guide leads the way, and "
-                    .. "grays the button until you right click it again; nothing else brings them "
-                    .. "back, and they stay hidden through a reload, on that character. Waypoints' "
-                    .. "Hide or Show Waypoints key in Key Bindings does the same, with or without "
-                    .. "the button, and Waypoints' Hide the Game's Marker Too (on by default) hides "
-                    .. "the game's own marker meanwhile." },
+                    .. "the Quests header that hides Waypoints' arrow and marker, for while another "
+                    .. "addon such as a leveling guide leads the way, and grays until you click it "
+                    .. "again, as the header's other buttons turn their setting off; nothing else "
+                    .. "brings them back, and they stay hidden through a reload, on that character. "
+                    .. "A right click switches Waypoints between its arrow, its marker in the world, "
+                    .. "and the two together, its icon the arrow, the game's waypoint diamond, or "
+                    .. "its map pin. Waypoints' Hide or Show Waypoints key in Key Bindings hides and "
+                    .. "shows them too, with or without the button, and Waypoints' Hide the Game's "
+                    .. "Marker Too (on by default) hides the game's own marker meanwhile." },
             } },
             { L.CHANGELOG_CHANGED, {
                 "Russian reads more naturally: justggman, a native speaker, proofread its general, "

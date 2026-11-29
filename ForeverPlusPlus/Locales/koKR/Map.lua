@@ -403,19 +403,19 @@ L.WAYPOINTS_STYLE_DESC = "화면 화살표는 편집 모드에서 배치하는 �
 L.WAYPOINTS_STYLE_ARROW = "화면 화살표"
 L.WAYPOINTS_STYLE_WORLD = "월드 표시"
 L.WAYPOINTS_STYLE_BOTH = "화살표와 표시"
-L.WAYPOINTS_STYLE_TO_ARROW = "<화면 화살표로 바꾸려면 클릭>"
-L.WAYPOINTS_STYLE_TO_WORLD = "<월드 표시로 바꾸려면 클릭>"
-L.WAYPOINTS_STYLE_TO_BOTH = "<화살표와 표시로 바꾸려면 클릭>"
+L.WAYPOINTS_STYLE_TO_ARROW = "<화면 화살표로 바꾸려면 오른쪽 클릭>"
+L.WAYPOINTS_STYLE_TO_WORLD = "<월드 표시로 바꾸려면 오른쪽 클릭>"
+L.WAYPOINTS_STYLE_TO_BOTH = "<화살표와 표시로 바꾸려면 오른쪽 클릭>"
 L.WAYPOINTS_STYLE_UNUSABLE = "웨이포인트에서 웨이포인트 화살표를 켜야 사용할 수 있습니다."
 L.WAYPOINTS_MARKER_SIZE = "표시 크기"
 L.WAYPOINTS_MARKER_SIZE_DESC = "월드 표시의 크기입니다."
-L.WAYPOINTS_HIDE = "웨이포인트 숨기기" -- what the Waypoint Style Button's right click switches
+L.WAYPOINTS_HIDE = "웨이포인트 숨기기" -- what the Waypoint Style Button's click switches
 L.WAYPOINTS_HIDE_BINDING = "웨이포인트 숨기기 또는 표시" -- in Blizzard's Key Bindings
 L.WAYPOINTS_HIDDEN = "화살표와 표시 숨김" -- on the Waypoint Style Button's tooltip
-L.WAYPOINTS_HINT_HIDE = "<화살표와 표시를 숨기려면 오른쪽 클릭>"
-L.WAYPOINTS_HINT_SHOW = "<화살표와 표시를 다시 보이려면 오른쪽 클릭>"
+L.WAYPOINTS_HINT_HIDE = "<화살표와 표시를 숨기려면 클릭>"
+L.WAYPOINTS_HINT_SHOW = "<화살표와 표시를 다시 보이려면 클릭>"
 L.WAYPOINTS_HIDE_GAME = "게임 표시도 숨기기"
-L.WAYPOINTS_HIDE_GAME_DESC = "퀘스트 추적기의 웨이포인트 방식 버튼 오른쪽 클릭, 단축키 설정의 웨이포인트 "
+L.WAYPOINTS_HIDE_GAME_DESC = "퀘스트 추적기의 웨이포인트 방식 버튼 클릭, 단축키 설정의 웨이포인트 "
     .. "숨기기 또는 표시 키, 또는 오른쪽 클릭으로 숨기기로 화살표와 표시를 숨기는 동안, 게임 자체의 "
     .. "웨이포인트 표시도 숨겨 다른 애드온이 길을 안내하는 동안 길을 가리키는 것이 없게 합니다."
 L.WAYPOINTS_MARKER_MISSING = "여기에는 표시가 없어 화살표가 보입니다"
