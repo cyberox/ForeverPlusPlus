@@ -10,7 +10,7 @@ L.TEXT_MINUTES = { "%d минута", "%d минуты", "%d минут" }
 L.TEXT_HOURS = { "%d час", "%d часа", "%d часов" }
 L.TEXT_AGO_NOW = "только что"
 L.TEXT_AGO_MINUTES = "%d мин. назад" -- minutes
-L.TEXT_AGO_HOURS = "%d ч назад" -- hours
+L.TEXT_AGO_HOURS = "%d ч. назад" -- hours
 L.TEXT_AGO_DAYS = "%d дн. назад" -- days
 L.TEXT_AGO_TODAY = "сегодня"
 L.TEXT_YARDS = "%s м" -- a distance; the game's own words are used when it has them
@@ -110,12 +110,12 @@ L.SLASH_MODULES = "модули (/fpp toggle <name>, /fpp list):"
 L.SLASH_OPEN = "открыть настройки"
 L.SLASH_LIST = "вывести список модулей и их состояние"
 L.SLASH_TOGGLE = "включить или выключить модуль или один из его флажков"
-L.SLASH_RESET = "вернуть все настройки к стандартным (с перезагрузкой)"
-L.RESET_CONFIRM = "Вернуть все настройки Forever++ к стандартным и стереть все, что сохранено, "
-    .. "например цены аукциона и время полетов? Интерфейс будет перезагружен."
+L.SLASH_RESET = "вернуть все настройки к значениям по умолчанию (с перезагрузкой)"
+L.RESET_CONFIRM = "Вернуть все настройки Forever++ к значениям по умолчанию и стереть все, что "
+    .. "сохранено, например цены аукциона и время полетов? Интерфейс будет перезагружен."
 L.SLASH_OPTIONS = "вывести параметры модуля и их значения"
 L.SLASH_SET = "изменить параметр (on/off, вариант или число)"
-L.SLASH_TAKEN = "Команда %s уже занята другой модификацией, поэтому Forever++ оставляет ее ей."
+L.SLASH_TAKEN = "Команда %s уже занята другой модификацией, поэтому Forever++ ее не трогает."
 
 -- Core: /fpp options and /fpp set. The values typed (on, off, choice keys) stay as they are.
 L.OPTIONS_HEADER = "%s: %s. Параметры (/fpp set %s <option> <value>):" -- module, on/off, module
@@ -129,10 +129,10 @@ L.OPTION_STATE_ALLOWED = "%s, %s: |cffffd100%s|r (%s)." -- module, option, value
 L.CHAT_MESSAGES = "Сообщения в чате" -- a module's checkbox for what it says in chat by itself
 
 -- Lib/Profiles.lua: profiles, and /fpp profiles
-L.PROFILES_DEFAULT = "Основной" -- the profile everyone starts with, which is always there
+L.PROFILES_DEFAULT = "Стандартный" -- the profile everyone starts with, which is always there
 L.PROFILES_NAME_EMPTY = "Профилю нужно название."
 L.PROFILES_NAME_TAKEN = "Профиль с названием «%s» уже есть." -- name
-L.PROFILES_DEFAULT_ALWAYS = "Профиль «Основной» есть всегда, его нельзя переименовать или удалить."
+L.PROFILES_DEFAULT_ALWAYS = "Профиль «Стандартный» есть всегда, его нельзя переименовать или удалить."
 L.SLASH_PROFILE = "список профилей или переключение этого персонажа на один из них"
 L.PROFILES_HEADER = "профили (/fpp profiles <name>, чтобы переключиться):"
 L.PROFILES_CHARACTERS = { "%d персонаж", "%d персонажа", "%d персонажей" } -- how many use a profile
@@ -155,7 +155,7 @@ L.CATEGORY_OTHER = "Прочее"
 L.DEBUG = "Отладка"
 L.SETTINGS_AFTER_COMBAT = "Настройки откроются после боя."
 L.MODULES = "Модули" -- the page with every module's checkbox, the top Forever++ entry
-L.ABOUT = "Об аддоне" -- the page with the version, links, credits, and commands
+L.ABOUT = "О модификации" -- the page with the version, links, credits, and commands
 -- The selected module on the Modules page
 L.SETTINGS_ENABLED = "Включено" -- the module's own on/off checkbox, under its description
 -- What a greyed-out option needs (`needs`), in red in its tooltip: an addon's or module's name
@@ -190,12 +190,12 @@ L.ICONMARK_CORNER_BOTTOMLEFT = "Нижний левый"
 L.ICONMARK_CORNER_BOTTOMRIGHT = "Нижний правый"
 L.ICONMARK_PIXELS = "%d пикс." -- a size or padding slider's value
 L.ICONMARK_PADDING = "Отступ"
-L.ICONMARK_PADDING_DESC = "Насколько метка отстоит от своего угла: при значении 2 метка в левом "
+L.ICONMARK_PADDING_DESC = "На каком расстоянии от своего угла стоит метка: при значении 2 метка в левом "
     .. "верхнем углу сдвигается на 2 пикселя вправо и на 2 вниз."
 -- Under a mark's Corner option while Upgrade Arrows has an arrow in the same corner
-L.ICONMARK_CONFLICT_ARROW = "Модуль «Стрелки улучшений» тоже ставит стрелку в этот угол, и они "
+L.ICONMARK_CONFLICT_ARROW = "Модуль «Стрелки улучшений» ставит стрелку в тот же угол, и они "
     .. "перекрываются. Выберите другой угол для одной из них."
-L.ICONMARK_CONFLICT_DOWN = "Модуль «Стрелки улучшений» тоже ставит в этот угол стрелку ухудшения, "
+L.ICONMARK_CONFLICT_DOWN = "Модуль «Стрелки улучшений» ставит стрелку ухудшения в тот же угол, "
     .. "и они перекрываются. Выберите другой угол для одной из них."
 L.ICONMARK_SECTION_SHOW = "Где показывать" -- the header over the places a module marks items in
 L.ICONMARK_PLACE_BAGS = "Сумки"
@@ -204,7 +204,7 @@ L.ICONMARK_PLACE_AUCTION = "Аукцион"
 L.ICONMARK_PLACE_LOOT = "Добыча"
 L.ICONMARK_PLACE_QUESTS = "Награды за задания"
 L.SETTINGS_PAGE_NOTE = "Пока модуль включен, его страница «%s» есть на боковой панели в разделе "
-    .. "Forever++. Страница появляется или пропадает, когда вы выберете другую страницу."
+    .. "Forever++. Страница появится или пропадет, когда вы выберете другую страницу."
 L.SETTINGS_TURN_ON = "Включить" -- the button on a "Blizzard's ... is off" row
 L.SETTINGS_RESET = "Восстановить значение по умолчанию"
 L.SETTINGS_RESET_TO = "По умолчанию: %s"
@@ -225,9 +225,9 @@ L.PROFILES_USES_DESC = "Профиль персонажа %s. Все, что в�
 L.PROFILES_NEW_CHARACTERS = "Для новых персонажей"
 L.PROFILES_NEW_CHARACTERS_DESC = "Профиль, с которым персонаж начинает при первом входе в игру."
 L.PROFILES_NEW = "Новый профиль"
-L.PROFILES_NEW_DESC = "Создать профиль: копию выбранного, из стандартных настроек или из набора «%s»." -- a preset's name, or PRESETS_A_PRESET
-L.PROFILES_NEW_ASK = "Введите название нового профиля."
-L.PROFILES_NEW_FROM = "Создать «%s» как копию «%s», из стандартных настроек или из набора «%s»?" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
+L.PROFILES_NEW_DESC = "Создать профиль: копию выбранного, из настроек по умолчанию или из набора «%s»." -- a preset's name, or PRESETS_A_PRESET
+L.PROFILES_NEW_ASK = "Название нового профиля:"
+L.PROFILES_NEW_FROM = "Создать «%s» как копию «%s», из настроек по умолчанию или из набора «%s»?" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
 L.PROFILES_PRESET = "Основан на" -- beside the dropdown of the preset a profile follows
 L.PROFILES_PRESET_NONE = "Нет" -- a profile based on no preset
 L.PROFILES_PRESET_DESC = "Набор, которому следует профиль «%s»: все, что вы не задали сами, берется "
@@ -238,10 +238,10 @@ L.PROFILES_PRESET_AFTER_COMBAT = "Основа профиля «%s» смени�
 L.PRESETS_A_PRESET = "набор" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, with more than one
 L.PRESETS_MORE = "Наборы..." -- a popup button that opens a menu of every preset
 L.PRESETS_NO_SUCH = "Набор не найден: %s."
-L.PRESETS_DEVELOPER_DESC = "Стандартные настройки плюс модули и параметры, которыми пользуется "
+L.PRESETS_DEVELOPER_DESC = "Настройки по умолчанию плюс модули и параметры, которыми пользуется "
     .. "разработчик."
 L.PROFILES_COPY_OF = "Копия: %s" -- a profile
-L.PROFILES_FROM_DEFAULTS = "По умолчанию"
+L.PROFILES_FROM_DEFAULTS = "Настройки по умолчанию"
 L.PROFILES_IN_USE = "Используется этим персонажем"
 L.PROFILES_SUMMARY = "Включено модулей: %d, изменено настроек: %d."
 L.PROFILES_USED_BY = "Используют: %s." -- character names
@@ -250,18 +250,18 @@ L.PROFILES_USE = "Выбрать для этого персонажа"
 L.PROFILES_USE_DESC = "Сразу переключает персонажа %s на профиль «%s», без перезагрузки." -- character, profile
 L.PROFILES_RENAME = "Переименовать"
 L.PROFILES_RENAME_DESC = "Дать профилю «%s» другое название." -- profile
-L.PROFILES_RENAME_ASK = "Новое название для «%s»:" -- profile
+L.PROFILES_RENAME_ASK = "Переименовать «%s» в:" -- profile
 L.PROFILES_DELETE = "Удалить"
-L.PROFILES_DELETE_DESC = "Удалить «%s». Персонажи с этим профилем вернутся на «Основной»." -- profile
-L.PROFILES_DELETE_ASK = "Удалить «%s»? Персонажи с этим профилем вернутся на «Основной»." -- profile
+L.PROFILES_DELETE_DESC = "Удалить «%s». Персонажи с этим профилем вернутся на «Стандартный»." -- profile
+L.PROFILES_DELETE_ASK = "Удалить «%s»? Персонажи с этим профилем вернутся на «Стандартный»." -- profile
 L.PROFILES_CHARACTERS_HEADER = "Персонажи"
 L.PROFILES_CHARACTER_LINE = "%2$s %1$d-го уровня" -- level, class
 L.PROFILES_THIS_CHARACTER = "этот персонаж"
 L.PROFILES_USES_OTHER = "профиль: %s" -- the profile another character uses
 L.PROFILES_CHECK_DESC = "Установите флажок, чтобы персонаж %s использовал профиль «%s»." -- character, profile
-L.PROFILES_UNCHECK_DESC = "Снимите флажок, чтобы вернуть персонажа %s на «Основной»." -- character
+L.PROFILES_UNCHECK_DESC = "Снимите флажок, чтобы вернуть персонажа %s на «Стандартный»." -- character
 L.PROFILES_ON_DEFAULT_DESC = "Каждый персонаж использует какой-то профиль. Чтобы снять персонажа %s "
-    .. "с «Основного», отметьте его в другом профиле." -- character
+    .. "с профиля «Стандартный», отметьте его в другом профиле." -- character
 L.PROFILES_FORGET_HINT = "Щелкните правой кнопкой мыши, чтобы забыть этого персонажа."
 L.PROFILES_FORGET_ASK = "Забыть персонажа %s? Он пропадет из списка до следующего входа в игру." -- character
 L.PROFILES_NOTE = "Профиль – это то, какие модули включены, их настройки, расположение рамок "
@@ -283,13 +283,13 @@ L.PROFILES_IMPORT_NEW = "Импортировать как новый"
 L.PROFILES_IMPORT_REPLACE = "Заменить «%s»" -- the selected profile
 L.PROFILES_IMPORT_BAD = "Это не профиль Forever++. Скопируйте строку целиком и вставьте еще раз."
 L.PROFILES_IMPORT_CANT = "Этот клиент не может прочитать сжатые профили."
-L.PROFILES_IMPORT_NEWER = "Профиль создан в более новой версии Forever++. Обновите аддон, чтобы "
+L.PROFILES_IMPORT_NEWER = "Профиль создан в более новой версии Forever++. Обновите модификацию, чтобы "
     .. "импортировать его."
 L.PROFILES_IMPORTED = "Импортированный профиль" -- the name of an import whose own name is empty
 L.PROFILES_IMPORT_DONE = "Импортирован профиль «%s»." -- profile
 L.PROFILES_MODULES_NOTE = "Профиль: %s" -- beside the Modules page's title, with more than one
-L.DEFAULTS_ASK_PROFILE = "Вернуть настройки Forever++ в профиле «%s» к стандартным? Это затронет "
-    .. "всех персонажей с этим профилем. Остальные настройки игры не изменятся." -- profile
+L.DEFAULTS_ASK_PROFILE = "Вернуть настройки Forever++ в профиле «%s» к значениям по умолчанию? "
+    .. "Это затронет всех персонажей с этим профилем. Остальные настройки игры не изменятся." -- profile
 
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "Список изменений"
@@ -312,8 +312,8 @@ L.CHANGELOG_COMMANDS = "Команды"
 L.HOME_TAGLINE = "Небольшие дополнения и изменения стандартного интерфейса для WoW Forever."
 L.HOME_DEFAULTS = "По умолчанию"
 -- The popup of the Defaults button at the top right of the Modules, Changelog, and About pages
-L.DEFAULTS_ASK = "Вернуть все настройки Forever++ к стандартным? Текущие настройки Forever++ будут "
-    .. "заменены. Остальные настройки игры не изменятся."
+L.DEFAULTS_ASK = "Вернуть все настройки Forever++ к значениям по умолчанию? Текущие настройки "
+    .. "Forever++ будут заменены. Остальные настройки игры не изменятся."
 L.DEFAULTS_DEVELOPER = "Настройки разработчика"
 L.DEFAULTS_RECOMMENDED = "Рекомендуемые настройки"
 L.HOME_MODULES_ON = "Включено модулей: %d из %d" -- on, total
