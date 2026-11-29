@@ -52,7 +52,8 @@ L.QUESTTRACKER_COUNT_DESC = "在追蹤器的「任務」標題上顯示任務日
     .. "例如「12/25」。日誌已滿時會變成紅色。"
 L.QUESTTRACKER_ZONES = "區域選單"
 L.QUESTTRACKER_ZONES_DESC = "點擊追蹤器的「任務」標題，開啟任務日誌中各區域的選單。勾選區域可追蹤其所有任務，"
-    .. "取消勾選則停止追蹤，也可以一次全部追蹤或全部停止追蹤。會等到戰鬥結束。"
+    .. "取消勾選則停止追蹤，也可以一次全部追蹤或全部停止追蹤。選單頂端還有「僅限目前區域」和「隱藏已完成的任務」。"
+    .. "會等到戰鬥結束。"
 L.QUESTTRACKER_ZONES_TITLE = "依區域追蹤"
 L.QUESTTRACKER_ZONES_HINT = "<點擊以依區域追蹤任務>"
 L.QUESTTRACKER_ZONES_ENTRY = "%s（%d）" -- zone, how many quests

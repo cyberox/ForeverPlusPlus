@@ -290,6 +290,8 @@ ns.changelog = {
                     .. "of Smart Buff's Reminder Button. Border and Background Opacity in its Edit "
                     .. "Mode settings take the border off and set how dark the background is, from "
                     .. "none to the solid box of before." },
+                { L.QUESTTRACKER_TITLE, "The Zone Menu has Current Zone Only and Hide Completed "
+                    .. "Quests at its top, as checkboxes, so they're a click away from the tracker." },
             } },
             { L.CHANGELOG_FIXED, {
                 "Forever++'s keys (Marker Ring, Use Closest Quest Item, Fishing Mode, and the NPC "

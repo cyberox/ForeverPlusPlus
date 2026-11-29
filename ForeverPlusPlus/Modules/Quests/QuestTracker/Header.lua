@@ -327,7 +327,8 @@ module:OnWhile("count", { QUEST_LOG_UPDATE = requestCount })
 -- Zone menu ---------------------------------------------------------------------------------------
 -- Zone Menu makes the header a dropdown: a click on it opens a menu of the zones in the quest log
 -- (its headers), each a checkbox that tracks or untracks every quest of that zone, with Track All
--- and Untrack All under them. Real zone headers inside the list aren't possible without laying
+-- and Untrack All under them. Above them, Current Zone Only and Hide Completed Quests are checkboxes
+-- for the module's own options, so they're a click away. Real zone headers inside the list aren't possible without laying
 -- the tracker out ourselves: a block's place is the sum of the heights before it
 -- (ObjectiveTrackerModuleMixin:InternalAddBlock), so room for a header means writing Blizzard's
 -- layout fields, which the quest item buttons' layout then reads as ours. This only changes what
@@ -414,7 +415,23 @@ local function setTracked(quests, track)
     end)
 end
 
+-- A checkbox for one of the module's own options, at the top of the zone menu: set through Core,
+-- as Settings sets it, so OnOptionChanged acts on it and Settings shows the new value. Only while
+-- the module is on, which the menu itself only opens for.
+local function optionCheckbox(root, key, text)
+    root:CreateCheckbox(text, function()
+        return module.db[key] and true or false
+    end, function()
+        if module.enabled then
+            ns.SetOption(module.name, key, not module.db[key])
+        end
+    end)
+end
+
 local function zoneMenu(_, root)
+    optionCheckbox(root, "zone", L.QUESTTRACKER_ZONE)
+    optionCheckbox(root, "completed", L.QUESTTRACKER_COMPLETED)
+    root:CreateDivider()
     root:CreateTitle(L.QUESTTRACKER_ZONES_TITLE)
     local zones = logZones()
     local all = {}

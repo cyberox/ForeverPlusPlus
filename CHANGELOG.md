@@ -61,6 +61,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Edit Box on Top**: The main chat window can sit at the bottom edge of the screen in Edit Mode, now the edit box no longer needs the room under it.
 - **Error Catcher**: A blocked action that the game blames on another addon says so on its own line, and keeps the stack of the game's code that was refused, in one entry where there were two.
 - **Flight Timer**: The bar has the thin border and see-through background of Smart Buff's Reminder Button. Border and Background Opacity in its Edit Mode settings take the border off and set how dark the background is, from none to the solid box of before.
+- **Quest Tracker**: The Zone Menu has Current Zone Only and Hide Completed Quests at its top, as checkboxes, so they're a click away from the tracker.
 
 ### Fixed
 

@@ -63,7 +63,8 @@ L.QUESTTRACKER_COUNT_DESC = "Zeigt auf der Überschrift „Quests“ der Verfolg
 L.QUESTTRACKER_ZONES = "Zonenmenü"
 L.QUESTTRACKER_ZONES_DESC = "Klickt auf die Überschrift „Quests“ der Verfolgung für ein Menü der Zonen "
     .. "in Eurem Questlog. Hakt eine Zone an, um alle ihre Quests zu verfolgen, hakt sie ab, um die "
-    .. "Verfolgung zu beenden, oder verfolgt alles auf einmal oder nichts. Wartet das Kampfende ab."
+    .. "Verfolgung zu beenden, oder verfolgt alles auf einmal oder nichts. Oben im Menü stehen auch "
+    .. "„Nur aktuelle Zone“ und „Abgeschlossene Quests ausblenden“. Wartet das Kampfende ab."
 L.QUESTTRACKER_ZONES_TITLE = "Nach Zone verfolgen"
 L.QUESTTRACKER_ZONES_HINT = "<Klicken, um Quests nach Zone zu verfolgen>"
 L.QUESTTRACKER_ZONES_ENTRY = "%s (%d)" -- zone, how many quests

@@ -63,7 +63,8 @@ L.QUESTTRACKER_COUNT_DESC = "Show how many quests are in your quest log, and how
 L.QUESTTRACKER_ZONES = "Zone Menu"
 L.QUESTTRACKER_ZONES_DESC = "Click the tracker's Quests header for a menu of the zones in your "
     .. "quest log. Tick a zone to track all of its quests, untick it to untrack them, or track or "
-    .. "untrack everything at once. Waits for combat to end."
+    .. "untrack everything at once. Current Zone Only and Hide Completed Quests are at its top. "
+    .. "Waits for combat to end."
 L.QUESTTRACKER_ZONES_TITLE = "Track by Zone"
 L.QUESTTRACKER_ZONES_HINT = "<Click to track quests by zone>"
 L.QUESTTRACKER_ZONES_ENTRY = "%s (%d)" -- zone, how many quests

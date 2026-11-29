@@ -172,6 +172,7 @@ module.options = {
         description = L.QUESTTRACKER_ZONES_DESC,
         section = HEADER,
         added = "1.9.0",
+        changed = "1.10.0",
     },
     {
         key = "npcNames",

@@ -58,7 +58,8 @@ L.QUESTTRACKER_COUNT_DESC = "추적기의 퀘스트 제목줄에 퀘스트 목�
 L.QUESTTRACKER_ZONES = "지역 메뉴"
 L.QUESTTRACKER_ZONES_DESC = "추적기의 퀘스트 제목줄을 클릭하면 퀘스트 목록에 있는 지역의 메뉴가 열립니다. 지역을 "
     .. "선택하면 그 지역의 퀘스트를 모두 추적하고, 해제하면 추적을 해제하며, 모두 한꺼번에 추적하거나 해제할 "
-    .. "수도 있습니다. 전투가 끝날 때까지 기다립니다."
+    .. "수도 있습니다. 메뉴 맨 위에는 '현재 지역만'과 '완료한 퀘스트 숨기기'도 있습니다. 전투가 끝날 때까지 "
+    .. "기다립니다."
 L.QUESTTRACKER_ZONES_TITLE = "지역별 추적"
 L.QUESTTRACKER_ZONES_HINT = "<지역별로 퀘스트를 추적하려면 클릭>"
 L.QUESTTRACKER_ZONES_ENTRY = "%s (%d)" -- zone, how many quests

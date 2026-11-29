@@ -52,7 +52,8 @@ L.QUESTTRACKER_COUNT_DESC = "在追踪栏的“任务”标题栏上显示任务
     .. "时变为红色。"
 L.QUESTTRACKER_ZONES = "区域菜单"
 L.QUESTTRACKER_ZONES_DESC = "点击追踪栏的“任务”标题栏，打开任务日志中各区域的菜单。勾选一个区域可追踪其所有任务，"
-    .. "取消勾选则取消追踪，也可以一次追踪或取消追踪所有任务。会等待战斗结束。"
+    .. "取消勾选则取消追踪，也可以一次追踪或取消追踪所有任务。菜单顶部还有“仅当前区域”和“隐藏已完成的任务”。"
+    .. "会等待战斗结束。"
 L.QUESTTRACKER_ZONES_TITLE = "按区域追踪"
 L.QUESTTRACKER_ZONES_HINT = "<点击以按区域追踪任务>"
 L.QUESTTRACKER_ZONES_ENTRY = "%s（%d）" -- zone, how many quests
