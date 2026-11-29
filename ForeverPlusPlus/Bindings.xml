@@ -24,4 +24,7 @@
     <!-- NPC Nameplates' game setting toggle (Modules/Units/NpcNameplates.lua): Friendly NPC
          Nameplates on and off, the one kind of nameplate the game's own keys don't switch. -->
     <Binding name="CLICK ForeverPlusPlusNPCPlatesButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
+    <!-- Waypoints' Hide Waypoints (Modules/Map/Waypoints.lua): hides its arrow and marker, and
+         shows them again, the same as a right click on Quest Tracker's Waypoint Style Button. -->
+    <Binding name="CLICK ForeverPlusPlusWaypointsButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
 </Bindings>

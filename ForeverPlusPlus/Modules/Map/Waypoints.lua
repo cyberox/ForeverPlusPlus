@@ -13,6 +13,10 @@
 -- it; it follows what the game tracks, and the game's own marker is made see-through meanwhile.
 -- Show As Arrow and Marker shows the two together: the arrow as it always shows, with the lines,
 -- and the marker over the spot while it's on what the arrow points to.
+-- Hide Waypoints, a right click on Quest Tracker's Waypoint Style Button or its own key, hides the
+-- arrow and the marker until it's clicked again, for a while another addon leads the way (a
+-- leveling guide's arrow): saved per character, as Quick Post's hidden items are, so it lasts
+-- through a reload. The map pin, /way, and tracking a new pin go on as before.
 local _, ns = ...
 
 local tonumber, format, floor, min = tonumber, string.format, math.floor, math.min
@@ -39,7 +43,11 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
     scale = 100, -- percent
     x = 0, -- the arrow's offset from the center of the screen
     y = 296, -- near the top, under the Compass Bar's spot
+    hideGame = true, -- while hidden, the game's own marker too
+    showOnPin = false, -- a new map pin shows them again
+    hidden = {}, -- `on` while Hide Waypoints hides the arrow and the marker
 })
+module.perCharacter = { hidden = true }
 module.title = L.WAYPOINTS_TITLE
 module.presets = { developer = { options = { eta = true } } } -- Show Time to Arrive
 module.category = "map"
@@ -75,6 +83,18 @@ local function markerStyle()
     return worldStyle() or bothStyle()
 end
 
+-- Whether Hide Waypoints hides the arrow and the marker. False until the settings load at login,
+-- since Quest Tracker's button may ask first.
+local function isHidden()
+    local hidden = module.db and module.db.hidden
+    return type(hidden) == "table" and hidden.on == true
+end
+
+-- Whether the game's own marker is kept see-through too, while ours are hidden.
+local function hidesGame()
+    return module.enabled and module.db.arrow and module.db.hideGame and isHidden() or false
+end
+
 -- Show As in order, for the quick toggle's click to go through them.
 local STYLES = { "arrow", "world", "both" }
 
@@ -103,6 +123,10 @@ module.options = {
         changed = "1.1.0" }, -- on by default
     { key = "eta", name = L.WAYPOINTS_ETA, description = L.WAYPOINTS_ETA_DESC,
         requires = "arrow", added = "1.9.0" },
+    { key = "hideGame", name = L.WAYPOINTS_HIDE_GAME, description = L.WAYPOINTS_HIDE_GAME_DESC,
+        requires = "arrow", added = "1.10.0", section = L.WAYPOINTS_HIDE },
+    { key = "showOnPin", name = L.WAYPOINTS_SHOW_ON_PIN, description = L.WAYPOINTS_SHOW_ON_PIN_DESC,
+        requires = "arrow", added = "1.10.0", section = L.WAYPOINTS_HIDE },
 }
 
 -- Whether the arrow is showing in the marker's place now, because the game gives no spot in the
@@ -722,7 +746,10 @@ local function arrowWanted()
     return false
 end
 
--- Runs the watcher only while there is a corpse, a waypoint, or a selected quest to point at.
+-- Runs the watcher only while there is a corpse, a waypoint, or a selected quest to point at, and
+-- never while Hide Waypoints hides them: then nothing of ours shows or turns, and the game's marker
+-- is see-through too with Hide the Game's Marker Too. The events stay, so the caches are fresh
+-- the moment they show again.
 local function refresh()
     if not frame then
         return
@@ -741,13 +768,13 @@ local function refresh()
     else
         hideMarker()
     end
-    if arrowWanted() then
+    if arrowWanted() and not isHidden() then
         watcher:Show()
         update()
     else
         watcher:Hide()
         hideMarker()
-        hideBlizzardMarker(false)
+        hideBlizzardMarker(hidesGame())
         setMissing(false)
         if not ns.EditMode.IsActive() then
             frame:Hide()
@@ -783,13 +810,15 @@ local knownPin -- pinKey() of the pin last seen, set as the arrow turns on and t
 local LOADING = 5 -- seconds after the world loads in which a pin is the one kept, never new
 local enteredAt = -LOADING
 
+---Tracks a new pin for the marker. Returns whether the pin is a new one.
+---@return boolean
 local function trackNewPin()
     local key = pinKey()
     local new = key ~= nil and key ~= knownPin and GetTime() - enteredAt >= LOADING
     knownPin = key
     if not (new and markerStyle() and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint
         and C_Map.HasUserWaypoint) then
-        return
+        return new
     end
     C_Timer.After(0, function()
         if not (module.enabled and markerStyle() and ns.IsTrue(C_Map.HasUserWaypoint()))
@@ -803,12 +832,19 @@ local function trackNewPin()
             C_SuperTrack.SetSuperTrackedQuestID(0)
         end
     end)
+    return new
 end
 
--- A new pin, or none: the player hasn't headed to it yet.
+local setHidden -- defined with the toggle below
+
+-- A new pin, or none: the player hasn't headed to it yet. With Show Again for a New Pin, a new
+-- pin shows the arrow and the marker again, since it's where the player means to go now.
 local function waypointChanged()
     headedToPin = false
-    trackNewPin()
+    if trackNewPin() and module.db.showOnPin and isHidden() then
+        setHidden(false) -- refreshes
+        return
+    end
     refresh()
 end
 
@@ -875,7 +911,7 @@ local function syncArrow()
     refresh()
 end
 
--- The quick toggle ------------------------------------------------------------------------------
+-- The quick toggles -----------------------------------------------------------------------------
 -- Show As, for a button on Quest Tracker's header (ns.GameToggles): each click takes the next of
 -- Arrow on Screen, Marker in the World, and Arrow and Marker. It's "on" for either with the marker,
 -- though its button shows the art of the one in use (Icon) and never reads that. Not one of the
@@ -924,14 +960,59 @@ local styleToggle = ns.GameToggles.New({
         return STYLE_LOOK[currentStyle()][3]
     end,
 })
+
+-- Hide Waypoints, the Show As button's right click (its `right`, ns.GameToggles) and a key of its
+-- own in Key Bindings, so it works without Quest Tracker's button too. On while hidden, and the
+-- button shows gray then, as the header's other buttons do while off. Like Smart Buff's right
+-- click on its button, it hides what we show and changes no option; unlike that one, it lasts
+-- until it's clicked again (the player follows another addon's arrow for hours), so it's data
+-- kept per character, as Quick Post's hidden items are, and Defaults never brings them back.
+local hideToggle = ns.GameToggles.New({
+    key = "waypointsHidden",
+    text = L.WAYPOINTS_HIDE,
+    game = false,
+    inCombat = true, -- only frames of our own, and the game's marker's alpha
+    IsOn = isHidden,
+    Switch = function()
+        setHidden(not isHidden())
+    end,
+    Available = function()
+        return module.enabled and module.db.arrow or false
+    end,
+    button = "ForeverPlusPlusWaypointsButton", -- its key, in Bindings.xml
+    binding = L.WAYPOINTS_HIDE_BINDING,
+})
+styleToggle.right = hideToggle
+
+---Hides the arrow and the marker, or shows them again, and tells whatever shows the toggle.
+---@param hidden boolean
+function setHidden(hidden)
+    local saved = module.db and module.db.hidden
+    if type(saved) ~= "table" or hidden == isHidden() then
+        return
+    end
+    saved.on = hidden or nil
+    refresh()
+    hideToggle:Changed()
+end
+
 function styleToggle.Tooltip(tooltip)
     GameTooltip_SetTitle(tooltip, L.WAYPOINTS_TITLE)
-    if not styleToggle:Usable() then
+    if not styleToggle:Usable() and not hideToggle:Usable() then
         tooltip:AddLine(L.WAYPOINTS_STYLE_UNUSABLE, GRAY_FONT_COLOR:GetRGB())
         return
     end
-    tooltip:AddLine(STYLE_LOOK[currentStyle()][1], HIGHLIGHT_FONT_COLOR:GetRGB())
-    tooltip:AddLine(STYLE_LOOK[nextStyle()][2], GREEN_FONT_COLOR:GetRGB())
+    if styleToggle:Usable() then
+        tooltip:AddLine(STYLE_LOOK[currentStyle()][1], HIGHLIGHT_FONT_COLOR:GetRGB())
+    end
+    if isHidden() then
+        tooltip:AddLine(L.WAYPOINTS_HIDDEN, GRAY_FONT_COLOR:GetRGB())
+    end
+    if styleToggle:Usable() then
+        tooltip:AddLine(STYLE_LOOK[nextStyle()][2], GREEN_FONT_COLOR:GetRGB())
+    end
+    tooltip:AddLine(isHidden() and L.WAYPOINTS_HINT_SHOW or L.WAYPOINTS_HINT_HIDE,
+        GREEN_FONT_COLOR:GetRGB())
 end
 
 -- What the public API (API.lua) reads while the module is on: where the arrow points, while it's
@@ -970,6 +1051,8 @@ function module:OnOptionChanged(option)
     elseif option == "arrow" or option == "quest" or option == "corpse" or option == "style"
         or option == "markerScale" then
         syncArrow()
+    elseif option == "hideGame" then
+        refresh() -- the game's marker, while ours are hidden
     elseif option == "eta" and frame then
         if ns.EditMode.IsActive() then
             sample(true) -- the sample shows the time, or stops showing it

@@ -8,7 +8,10 @@
 -- `game = false`: its Switch sets the module's option as the player's choice (ns.SetOption), and
 -- the Minimap Button's Game Settings leave it out. A choice of more than two goes the same way:
 -- Switch takes the next one, Icon shows the one in use, and IsOn is only whether it's off the
--- first.
+-- first. One whose button does a second thing on a right click names that toggle as its `right`
+-- (Waypoints' Show As, and Hide Waypoints), and the button shows gray while that one is on. A
+-- toggle whose state changes by something that isn't a game event or an option (Hide Waypoints'
+-- saved data) calls `Changed`, and whatever shows it hears that through `OnChanged`.
 -- Keys: a toggle with a `button` name gets a key in Blizzard's Key Bindings (its line in
 -- Bindings.xml clicks that button by name). The button is ours, made here at login: hidden, with
 -- no art, and only ever a target for the key. So the key works whatever shows (no button on the
@@ -58,6 +61,8 @@ end
 ---  inCombat?: true when Switch may run in combat (it changes nothing the game protects).
 ---  Icon()?: the atlas a button shows for it now, for one whose look follows its state rather
 ---  than graying while off.
+---  right?: another toggle its button's right click clicks; the button grays while that one is
+---  on, and this one's Tooltip says what both clicks do. Set after both are declared.
 ---@param def table
 ---@return table toggle
 function GameToggles.New(def)
@@ -112,6 +117,22 @@ function GameToggles.List()
         copy[i] = toggle
     end
     return copy
+end
+
+local listeners = {}
+
+---Calls `fn(toggle)` whenever a toggle says it changed (`toggle:Changed()`), for a button that
+---shows it to draw it again.
+---@param fn fun(toggle: table)
+function GameToggles.OnChanged(fn)
+    listeners[#listeners + 1] = fn
+end
+
+---Says it changed, for one whose state no game event or option change tells of.
+function Toggle:Changed()
+    for _, fn in ipairs(listeners) do
+        fn(self)
+    end
 end
 
 ---Whether it can be used now.
