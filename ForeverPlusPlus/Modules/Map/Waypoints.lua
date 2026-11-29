@@ -89,31 +89,19 @@ module.options = {
         requires = "arrow", added = "1.9.0" },
 }
 
--- The marker goes where the game's in-world navigation would draw its own, which the game's In
--- Game Navigation setting turns on and off. Forever's Options don't list that setting
--- (InterfaceOverrides.AdjustInGameNavigationSettings is empty in Camelot/InterfaceOverrides.lua,
--- forever branch), so this notice is the one way to it short of /console. Never set for the
--- player: only their click on Turn On.
-local NAVIGATION_CVAR = "showInGameNavigation"
-local navigationNotice = ns.CVars.OffNotice(module, NAVIGATION_CVAR, L.WAYPOINTS_NAVIGATION_OFF,
-    L.WAYPOINTS_NAVIGATION_OFF_DESC)
-local navigationOff = navigationNotice.shown
-navigationNotice.shown = function()
-    return worldStyle() and navigationOff()
-end
-
 -- Whether the arrow is showing in the marker's place now, because the game gives no spot in the
 -- world for what's followed (set by update below). Said in Settings, so a marker that doesn't
--- show isn't a mystery: the setting being off has its own notice above.
+-- show isn't a mystery. Mainline's In Game Navigation setting (showInGameNavigation) would turn
+-- the game's navigation off, but Forever has no such CVar (docs/forever-api.md), so there's no
+-- setting to point the player to.
 local markerMissing = false
-local missingNotice = {
+module.notice = {
     text = L.WAYPOINTS_MARKER_MISSING,
     description = L.WAYPOINTS_MARKER_MISSING_DESC,
     shown = function()
-        return markerMissing and module.enabled and worldStyle() and not navigationOff()
+        return markerMissing and module.enabled and worldStyle()
     end,
 }
-module.notice = { navigationNotice, missingNotice }
 
 -- /way ----------------------------------------------------------------------------------------
 

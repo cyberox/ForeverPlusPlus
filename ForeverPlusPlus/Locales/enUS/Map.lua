@@ -434,12 +434,6 @@ L.WAYPOINTS_STYLE_TO_WORLD = "<Click for Marker in the World>"
 L.WAYPOINTS_STYLE_UNUSABLE = "Turn on Waypoint Arrow in Waypoints to use this."
 L.WAYPOINTS_MARKER_SIZE = "Marker Size"
 L.WAYPOINTS_MARKER_SIZE_DESC = "How big the marker in the world is."
--- [quotes: SHOW_IN_GAME_NAVIGATION]
-L.WAYPOINTS_NAVIGATION_OFF = "In Game Navigation is off"
--- [quotes: SHOW_IN_GAME_NAVIGATION]
-L.WAYPOINTS_NAVIGATION_OFF_DESC = "Marker in the World goes where the game's In Game Navigation "
-    .. "puts its marker, so while that setting is off the arrow shows in its place. The game's "
-    .. "Options don't list it on Forever."
 L.WAYPOINTS_MARKER_MISSING = "No marker here, so the arrow shows"
 L.WAYPOINTS_MARKER_MISSING_DESC = "The game gives no spot in the world for what you follow right "
     .. "now, so the arrow on screen shows in the marker's place until it does. That happens for a "
