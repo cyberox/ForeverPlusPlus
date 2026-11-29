@@ -306,6 +306,16 @@ ns.changelog = {
                     .. "value it's put back to." },
                 { L.CONSOLEVARIABLES_TITLE, "A Nameplates group beside Graphics, Network, Game, and "
                     .. "the rest, with every nameplate console variable this client has." },
+                { L.LOOTLOG_TITLE, "A new module, off by default, that shows what you loot in a few "
+                    .. "lines on screen, like a small chat window of loot alone, so you can see what "
+                    .. "Fast Loot just took: each item with its icon and count, money with its coins, "
+                    .. "and currencies, the same loot again within a few seconds added to its line. "
+                    .. "Each line fades out on its own after Show For (10 seconds by default), or "
+                    .. "stays until newer ones push it out. Lowest Quality leaves out what's below "
+                    .. "it, and Group Loot (off by default) shows your group's items too, after their "
+                    .. "names. Move it in Edit Mode, where it has no border or background unless you "
+                    .. "give it one, and Hide Loot in Chat (off by default) takes the lines it shows "
+                    .. "out of the chat windows." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "

@@ -855,3 +855,37 @@ L.UPGRADEARROWS_UNKNOWN_DESC = "Print the stats met on items that Upgrade Arrows
     .. "they can be added."
 L.UPGRADEARROWS_UNKNOWN_NONE = "Every stat met so far has a weight."
 L.UPGRADEARROWS_UNKNOWN_LIST = "Stats without a weight: %s"
+
+-- LootLog
+L.LOOTLOG_TITLE = "Loot Log"
+L.LOOTLOG_DESC = "Show what you loot in a few lines on screen, each with its icon, that fade out one "
+    .. "at a time, like a small chat window of loot alone. Move it in Edit Mode."
+L.LOOTLOG_SECTION_SHOW = "What to Show"
+L.LOOTLOG_SECTION_LINES = "Lines"
+L.LOOTLOG_SECTION_CHAT = "Chat"
+L.LOOTLOG_ITEMS = "Items"
+L.LOOTLOG_ITEMS_DESC = "Show the items you loot, and the ones you're given, buy, or make."
+L.LOOTLOG_QUALITY = "Lowest Quality"
+L.LOOTLOG_QUALITY_DESC = "Leave out items below this quality."
+L.LOOTLOG_QUALITY_POOR = "Poor" -- [game: ITEM_QUALITY0_DESC]
+L.LOOTLOG_QUALITY_COMMON = "Common" -- [game: ITEM_QUALITY1_DESC]
+L.LOOTLOG_QUALITY_UNCOMMON = "Uncommon" -- [game: ITEM_QUALITY2_DESC]
+L.LOOTLOG_QUALITY_RARE = "Rare" -- [game: ITEM_QUALITY3_DESC]
+L.LOOTLOG_QUALITY_EPIC = "Epic" -- [game: ITEM_QUALITY4_DESC]
+L.LOOTLOG_GROUP = "Group Loot"
+L.LOOTLOG_GROUP_DESC = "Show the items your party or raid members loot too, after their names."
+L.LOOTLOG_CURRENCY = "Currencies"
+L.LOOTLOG_CURRENCY_DESC = "Show the currencies you receive."
+L.LOOTLOG_MONEY = "Money"
+L.LOOTLOG_MONEY_DESC = "Show the gold, silver, and copper you loot, and your share of a group's."
+L.LOOTLOG_FADE = "Fade Out"
+L.LOOTLOG_FADE_DESC = "Fade each line out on its own after this long. When off, lines stay until "
+    .. "newer ones push them out."
+L.LOOTLOG_DURATION = "Show For"
+L.LOOTLOG_LINES = "Lines Shown"
+L.LOOTLOG_LINES_DESC = "The most lines the log shows at once."
+L.LOOTLOG_HIDE_CHAT = "Hide Loot in Chat"
+L.LOOTLOG_HIDE_CHAT_DESC = "Take the lines the log shows out of the chat windows. Loot the log "
+    .. "leaves out still shows there."
+L.LOOTLOG_COUNT = "%s x%d" -- an item and how many, such as "[Linen Cloth] x4"
+L.LOOTLOG_WHO = "%s: %s" -- a group member's name, then the item they looted

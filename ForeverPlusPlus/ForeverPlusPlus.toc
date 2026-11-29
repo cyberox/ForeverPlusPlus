@@ -152,6 +152,7 @@ Lib\MinimapPins.lua
 Lib\Gathering.lua
 Lib\EditMode.lua
 Lib\Chat.lua
+Lib\Loot.lua
 Lib\TalentPlan.lua
 Lib\Slash.lua
 Lib\SettingsKit.lua
@@ -220,6 +221,7 @@ Modules\Items\BulkBuy.lua
 Modules\Items\AuctionTotals.lua
 Modules\Items\QuickPost.lua
 Modules\Items\RecipeShopping.lua
+Modules\Items\LootLog.lua
 Modules\System\HideBetaFeedback.lua
 Modules\System\KeepAudioSynced.lua
 Modules\Interface\Tooltips.lua

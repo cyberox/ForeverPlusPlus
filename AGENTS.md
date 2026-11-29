@@ -160,6 +160,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Durability.lua` | `Durability` | How whole each equipped item is, and when a drop should warn. |
 | `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value. |
 | `NewItems.lua` | `NewItems` | Which items Classic never had (`Has`). |
+| `Loot.lua` | `Loot` | Chat's loot, currency, and money lines read back into the item link, count, and whose it is, or the copper (`Parse`, `Copper`), with the client's own format strings in any language. |
 | `Consumables.lua` | `Consumables` | The items that only give back health or mana (potions, healthstones and mana gems, plain and conjured food and drink), what each gives (`Info`), those in the bags (`InBags`), the strongest a level can use (`Best`), and what a health or mana macro uses in and out of combat (`Plan`). |
 | `AuctionSearch.lua` | `AuctionSearch` | Searches of the auction house for one item, one out at a time across modules, under the throttle and never while Blizzard's own list of one item's auctions shows (`Queue`, `Hold`, `Stop`, `ListingsShown`), and what a search's results hold (`Available`, `Cost`, `Cheapest`). A row's click searching Blizzard's Buy tab for an item, or with Shift linking it in a chat box being typed in (`Browse`, `Click`). |
 
