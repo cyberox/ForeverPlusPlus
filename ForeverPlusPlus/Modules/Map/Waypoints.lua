@@ -701,9 +701,38 @@ local function refresh()
     end
 end
 
+-- Whether the game tracks nothing at all, so tracking the pin takes nothing from the player.
+local function trackingNothing()
+    local tracking = C_SuperTrack and C_SuperTrack.IsSuperTrackingAnything
+        and C_SuperTrack.IsSuperTrackingAnything()
+    return tracking == false
+end
+
+-- The marker needs the game to track the pin, and Blizzard's Ctrl+click on the map sets a pin
+-- untracked (WaypointLocationDataProviderMixin:HandleClick calls SetSuperTrackedUserWaypoint(false)
+-- right after SetUserWaypoint, forever branch), leaving it to a click on the pin. So in marker
+-- mode a new pin is tracked, as /way's is, but only while nothing else is: a followed quest or
+-- the corpse stays as it is. After a frame, so it comes after Blizzard's own false. Only for a
+-- new pin, so a player who clicks the pin to stop tracking it isn't overruled.
+local function trackNewPin()
+    -- What's tracked is read only after the frame: while the pin is being set, the old pin may
+    -- still be tracked, and Blizzard's false comes after.
+    if not (worldStyle() and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint
+        and C_Map.HasUserWaypoint) then
+        return
+    end
+    C_Timer.After(0, function()
+        if module.enabled and worldStyle() and ns.IsTrue(C_Map.HasUserWaypoint())
+            and trackingNothing() then
+            C_SuperTrack.SetSuperTrackedUserWaypoint(true) -- SUPER_TRACKING_CHANGED refreshes
+        end
+    end)
+end
+
 -- A new pin, or none: the player hasn't headed to it yet.
 local function waypointChanged()
     headedToPin = false
+    trackNewPin()
     refresh()
 end
 
