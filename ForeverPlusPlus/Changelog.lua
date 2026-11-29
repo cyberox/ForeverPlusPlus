@@ -342,8 +342,9 @@ ns.changelog = {
                     .. "screen, with the same distance, time to arrive, and /way note under it. It "
                     .. "follows what the game tracks, sits at the screen's edge with an arrow when "
                     .. "the spot is off screen, goes away when you arrive, and Marker Size sets how "
-                    .. "big it is. A pin you Ctrl+click on the map is tracked for the marker at "
-                    .. "once, as /way's is, unless the game already follows a quest or your corpse. "
+                    .. "big it is. A new pin you Ctrl+click on the map is tracked for the marker at "
+                    .. "once, as /way's is, taking over from a selected quest, though not from your "
+                    .. "corpse while you're a ghost. "
                     .. "Where the game gives no spot for what you follow, the arrow "
                     .. "shows instead, and Waypoints' settings say so." },
                 { L.QUESTTRACKER_TITLE, "Waypoint Style Button (off by default) puts a button on "

@@ -701,30 +701,46 @@ local function refresh()
     end
 end
 
--- Whether the game tracks nothing at all, so tracking the pin takes nothing from the player.
-local function trackingNothing()
-    local tracking = C_SuperTrack and C_SuperTrack.IsSuperTrackingAnything
-        and C_SuperTrack.IsSuperTrackingAnything()
-    return tracking == false
-end
-
 -- The marker needs the game to track the pin, and Blizzard's Ctrl+click on the map sets a pin
 -- untracked (WaypointLocationDataProviderMixin:HandleClick calls SetSuperTrackedUserWaypoint(false)
 -- right after SetUserWaypoint, forever branch), leaving it to a click on the pin. So in marker
--- mode a new pin is tracked, as /way's is, but only while nothing else is: a followed quest or
--- the corpse stays as it is. After a frame, so it comes after Blizzard's own false. Only for a
--- new pin, so a player who clicks the pin to stop tracking it isn't overruled.
+-- mode a new pin is tracked, as /way's is: the pin the player just placed is what they want to
+-- go to, so it takes over from a selected quest, as a click on the pin does. If the quest still
+-- comes first after that, it's unselected (SetSuperTrackedQuestID(0)), since Forever's priority
+-- between the two is unknown. The corpse is left first while the player is a ghost. After a
+-- frame, so it comes after Blizzard's own false. Only for a new pin, so a player who clicks the
+-- pin to stop tracking it isn't overruled.
+-- The pin as text, to tell a new one from the one already there (the event may also come at
+-- login, or when the world loads, for a pin kept from before), or nil for none.
+local function pinKey()
+    local pin = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
+    local at = pin and pin.position
+    if not (at and ns.IsNumber(pin.uiMapID) and ns.IsNumber(at.x) and ns.IsNumber(at.y)) then
+        return nil
+    end
+    return format("%d:%.4f:%.4f", pin.uiMapID, at.x, at.y)
+end
+local knownPin -- pinKey() of the pin last seen, set as the arrow turns on and the world loads
+local LOADING = 5 -- seconds after the world loads in which a pin is the one kept, never new
+local enteredAt = -LOADING
+
 local function trackNewPin()
-    -- What's tracked is read only after the frame: while the pin is being set, the old pin may
-    -- still be tracked, and Blizzard's false comes after.
-    if not (worldStyle() and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint
+    local key = pinKey()
+    local new = key ~= nil and key ~= knownPin and GetTime() - enteredAt >= LOADING
+    knownPin = key
+    if not (new and worldStyle() and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint
         and C_Map.HasUserWaypoint) then
         return
     end
     C_Timer.After(0, function()
-        if module.enabled and worldStyle() and ns.IsTrue(C_Map.HasUserWaypoint())
-            and trackingNothing() then
-            C_SuperTrack.SetSuperTrackedUserWaypoint(true) -- SUPER_TRACKING_CHANGED refreshes
+        if not (module.enabled and worldStyle() and ns.IsTrue(C_Map.HasUserWaypoint()))
+            or UnitIsGhost("player") then
+            return
+        end
+        C_SuperTrack.SetSuperTrackedUserWaypoint(true) -- SUPER_TRACKING_CHANGED refreshes
+        if TRACKING.Quest ~= nil and trackedKind() == TRACKING.Quest
+            and C_SuperTrack.SetSuperTrackedQuestID then
+            C_SuperTrack.SetSuperTrackedQuestID(0)
         end
     end)
 end
@@ -758,7 +774,10 @@ end
 -- life from one is PLAYER_UNGHOST.
 module:OnWhile("arrow", {
     USER_WAYPOINT_UPDATED = waypointChanged,
-    PLAYER_ENTERING_WORLD = refresh,
+    PLAYER_ENTERING_WORLD = function()
+        knownPin, enteredAt = pinKey(), GetTime() -- the pin kept from before isn't a new one
+        refresh()
+    end,
 })
 -- The marker follows whatever the game tracks, so it hears every change of that.
 module:OnWhile(function(db)
@@ -778,6 +797,7 @@ local function syncArrow()
             marker = marker or newMarker()
             marker:SetScale(module.db.markerScale / 100)
         end
+        knownPin = pinKey() -- a pin already there when the arrow turns on isn't a new one
         -- The arrow is in Edit Mode either way: it stands in for the marker where there's no spot.
         place()
         ns.EditMode.RegisterModule(module, frame, L.WAYPOINTS_ARROW, place, sample)
