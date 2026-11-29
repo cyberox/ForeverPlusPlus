@@ -130,6 +130,26 @@ L.CHATBUTTONSEVERYTAB_DESC = "Keep the buttons beside the chat window whichever 
     .. "the game's chat menu and channels buttons, and the ones Forever++ adds. The game only shows "
     .. "them on the first tab."
 
+-- ChatFilters
+L.CHATFILTERS_TITLE = "Chat Filters"
+L.CHATFILTERS_DESC = "Keep kinds of the game's own chat noise out of your chat windows, each with "
+    .. "its own checkbox. Lines are found in your game's language."
+L.CHATFILTERS_LEARNED = "Learned Spells"
+L.CHATFILTERS_LEARNED_DESC = "Hide the lines about spells, abilities, and new ranks you or your pet "
+    .. "learned or unlearned, such as after visiting a trainer. Recipes still show."
+L.CHATFILTERS_DUELS = "Other Players' Duels"
+L.CHATFILTERS_DUELS_DESC = "Hide who won the duels nearby. Your own duels still show."
+L.CHATFILTERS_CHANNELS = "Channel Notices"
+L.CHATFILTERS_CHANNELS_DESC = "Hide the lines about joining, leaving, and changing channels, "
+    .. "such as General and Trade as you move between zones."
+L.CHATFILTERS_DRUNK = "Other Players Drinking"
+L.CHATFILTERS_DRUNK_DESC = "Hide the lines saying someone nearby looks tipsy, drunk, or sober "
+    .. "again. Your own still show."
+L.CHATFILTERS_ONLINE = "Friends Online and Offline"
+L.CHATFILTERS_ONLINE_DESC = "Hide the lines saying a friend or guildmate came online or went offline."
+L.CHATFILTERS_AWAY = "Away and Busy"
+L.CHATFILTERS_AWAY_DESC = "Hide the lines saying you're now away or busy, or no longer are."
+
 -- ChatFont
 L.CHATFONT_TITLE = "Chat Font"
 L.CHATFONT_DESC = "Draw the chat windows in another of the game's fonts. The size stays as you "

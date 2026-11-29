@@ -55,6 +55,13 @@ ns.changelog = {
                     .. "quest items you can throw away stand out. Lines sets how many are named, and "
                     .. "each kind of quest (in your log, not done yet, done) has its own checkbox; "
                     .. "not done yet is off by default." },
+                { L.CHATFILTERS_TITLE, "A new module, off by default, that keeps the game's own "
+                    .. "chat noise out of your chat windows, each kind with its own checkbox: "
+                    .. "spells and abilities you or your pet learned or unlearned, who won the duels "
+                    .. "nearby, channel notices such as General and Trade as you change zones, and "
+                    .. "other players getting drunk, all on, and friends coming online or going "
+                    .. "offline, and you going away or busy, off. Lines are found in your game's "
+                    .. "language." },
                 { L.UNDIMMEDEDITBOX_TITLE, "A new module, off by default, that keeps the box you "
                     .. "type chat in at full strength while you aren't typing. It needs the game's "
                     .. "Chat Style set to IM Style, which is what keeps the box on screen." },

@@ -305,6 +305,7 @@ Modules\Chat\ChatCopy.lua
 Modules\Chat\ShortChannelNames.lua
 Modules\Chat\ChatLevels.lua
 Modules\Chat\ChatSounds.lua
+Modules\Chat\ChatFilters.lua
 Modules\Chat\QuestLinks.lua
 Modules\Chat\ChatFont.lua
 Modules\Chat\ChatBorder.lua

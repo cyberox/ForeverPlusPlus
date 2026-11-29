@@ -153,3 +153,39 @@ do
     hook("Something else")
     eq(#lines, 2, "quiet: another system message is left alone")
 end
+
+-- Chat.LinePatterns and Chat.MatchLine: the client's own lines by its format strings
+do
+    ERR_LEARN_SPELL_S = "You have learned a new spell: %s."
+    DUEL_WINNER_RETREAT = "%2$s has fled from %1$s in a duel"
+    CHAT_YOU_JOINED_NOTICE = "Joined Channel: |Hchannel:%d|h[%s]|h"
+    MARKED_AFK = "You are now Away."
+    local patterns = Chat.LinePatterns({ "ERR_LEARN_SPELL_S", "NOT_A_STRING_HERE", "DUEL_WINNER_RETREAT" })
+    eq(#patterns, 2, "line patterns: a name the client lacks is left out")
+    local link = "|cff71d5ff|Hspell:133:0|h[Fireball (Rank 2)]|h|r"
+    local found = Chat.MatchLine("You have learned a new spell: " .. link .. ".", patterns)
+    eq(found and found[1], link, "match line: a learned spell, its link captured")
+    eq(Chat.MatchLine("You have learned a new spell: Fireball. Extra", patterns), nil,
+        "match line: the whole line, not its start")
+    eq(Chat.MatchLine("Bob says: You have learned a new spell: x.", patterns), nil,
+        "match line: the whole line, not its end")
+    found = Chat.MatchLine("Ann has fled from Bob in a duel", patterns)
+    eq(found and found[1] .. "," .. found[2], "Ann,Bob", "match line: reordered arguments captured in order")
+    local notice = Chat.LinePatterns({ "CHAT_YOU_JOINED_NOTICE" })
+    found = Chat.MatchLine("Joined Channel: |Hchannel:2|h[2. Trade - City]|h", notice)
+    eq(found and found[2], "2. Trade - City", "match line: a channel notice and its link")
+    local plain = Chat.LinePatterns({ "MARKED_AFK" })
+    found = Chat.MatchLine("You are now Away.", plain)
+    eq(found and found[1], "You are now Away.", "match line: no captures gives the line")
+    eq(Chat.MatchLine("You are now Awayx", plain), nil, "match line: a dot is a dot")
+    eq(Chat.MatchLine(nil, plain), nil, "match line: nothing")
+    eq(Chat.MatchLine("", plain), nil, "match line: empty")
+    T.game.secret = "You are now Away."
+    eq(Chat.MatchLine(T.game.secret, plain), nil, "match line: a secret line is left alone")
+    T.game.secret = nil
+    ChatFrameUtil = { GetTimestampFormat = function() return "[%H:%M] " end }
+    found = Chat.MatchLine("[12:34] You are now Away.", plain)
+    eq(found and found[1], "You are now Away.", "match line: a timestamp in front is skipped")
+    ChatFrameUtil = nil
+    ERR_LEARN_SPELL_S, DUEL_WINNER_RETREAT, CHAT_YOU_JOINED_NOTICE, MARKED_AFK = nil, nil, nil, nil
+end

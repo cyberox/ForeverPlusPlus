@@ -116,6 +116,22 @@ L.CHATBUTTONSEVERYTAB_TITLE = "每個分頁都顯示聊天按鈕"
 L.CHATBUTTONSEVERYTAB_DESC = "無論目前是哪個聊天分頁，都讓聊天視窗旁的按鈕留在原處：遊戲內建的聊天選單和頻道按鈕，"
     .. "以及 Forever++ 加入的按鈕。遊戲只在第一個分頁顯示它們。"
 
+-- ChatFilters
+L.CHATFILTERS_TITLE = "聊天過濾"
+L.CHATFILTERS_DESC = "把遊戲本身的各類聊天雜訊擋在聊天視窗之外，每類各有一個核取方塊。依你的遊戲語言辨識這些訊息。"
+L.CHATFILTERS_LEARNED = "學會的法術"
+L.CHATFILTERS_LEARNED_DESC = "隱藏你或你的寵物學會或遺忘法術、技能和新等級的訊息，例如拜訪訓練師之後。配方仍會顯示。"
+L.CHATFILTERS_DUELS = "其他玩家的決鬥"
+L.CHATFILTERS_DUELS_DESC = "隱藏附近決鬥的勝負訊息。你自己的決鬥仍會顯示。"
+L.CHATFILTERS_CHANNELS = "頻道通知"
+L.CHATFILTERS_CHANNELS_DESC = "隱藏加入、離開和更換頻道的訊息，例如在區域之間移動時的綜合和交易頻道。"
+L.CHATFILTERS_DRUNK = "其他玩家喝酒"
+L.CHATFILTERS_DRUNK_DESC = "隱藏附近有人微醺、喝醉或清醒過來的訊息。你自己的仍會顯示。"
+L.CHATFILTERS_ONLINE = "好友上線和下線"
+L.CHATFILTERS_ONLINE_DESC = "隱藏好友或公會成員上線或下線的訊息。"
+L.CHATFILTERS_AWAY = "離開和忙碌"
+L.CHATFILTERS_AWAY_DESC = "隱藏你進入或解除離開、忙碌狀態的訊息。"
+
 -- ChatFont
 L.CHATFONT_TITLE = "聊天字型"
 L.CHATFONT_DESC = "以遊戲的另一種字型顯示聊天視窗。大小維持你的設定，關閉後會恢復暴雪的字型。"

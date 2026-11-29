@@ -554,6 +554,55 @@ function Chat.RemoveFilter(event, fn)
     end
 end
 
+-- Lines by the client's own text ------------------------------------------------------------------
+-- The game's own chat lines ("You have learned a new spell: %s.") are its format strings filled
+-- in, so a line is found by the format string's name and matches in any language.
+
+local stampPatterns = {} -- a timestamp format -> its Chat.TimestampPattern
+
+---Patterns for the client's own chat lines, from the names of its format strings
+---(ERR_LEARN_SPELL_S), in the player's language. Each matches a whole line and captures what each
+---%s and %d stands for. A name this client doesn't have is left out.
+---@param names string[]
+---@return string[]
+function Chat.LinePatterns(names)
+    local patterns = {}
+    for _, name in ipairs(names) do
+        local text = _G[name]
+        if type(text) == "string" and text ~= "" then
+            patterns[#patterns + 1] = "^" .. ns.Text.FormatPattern(text, true) .. "$"
+        end
+    end
+    return patterns
+end
+
+---What a chat line's first matching pattern captured (the line itself for a pattern with no
+---captures), or nil when it matches none. A chat timestamp in front of the line is skipped. Nil for
+---a line that can't be read (secret).
+---@param text any
+---@param patterns string[] from Chat.LinePatterns
+---@return table? captures the strings captured, in order
+function Chat.MatchLine(text, patterns)
+    if not ns.IsText(text, true) then
+        return nil
+    end
+    local stampFormat = Chat.TimestampFormat()
+    if stampFormat then
+        local stamp = stampPatterns[stampFormat]
+        if not stamp then
+            stamp = Chat.TimestampPattern(stampFormat)
+            stampPatterns[stampFormat] = stamp
+        end
+        text = gsub(text, stamp, "", 1)
+    end
+    for _, pattern in ipairs(patterns) do
+        local found = { match(text, pattern) }
+        if found[1] then
+            return found
+        end
+    end
+end
+
 -- The main window's margins ---------------------------------------------------------------------
 -- Edit Mode keeps the main chat window clear of every screen edge by as much as its selection box
 -- reaches past it (EditModeSystemMixin's UpdateClampOffsets, and the box's anchors in

@@ -114,6 +114,22 @@ L.CHATBUTTONSEVERYTAB_TITLE = "每个标签都显示聊天按钮"
 L.CHATBUTTONSEVERYTAB_DESC = "无论当前是哪个聊天标签，都让聊天窗口旁的按钮留在原处：游戏自带的聊天菜单和频道按钮，"
     .. "以及 Forever++ 添加的按钮。游戏只在第一个标签显示它们。"
 
+-- ChatFilters
+L.CHATFILTERS_TITLE = "聊天过滤"
+L.CHATFILTERS_DESC = "把游戏自身的各类聊天杂讯挡在聊天窗口之外，每类各有一个复选框。按你的游戏语言识别这些信息。"
+L.CHATFILTERS_LEARNED = "学会的法术"
+L.CHATFILTERS_LEARNED_DESC = "隐藏你或你的宠物学会或遗忘法术、技能和新等级的信息，例如拜访训练师之后。配方仍会显示。"
+L.CHATFILTERS_DUELS = "其他玩家的决斗"
+L.CHATFILTERS_DUELS_DESC = "隐藏附近决斗的胜负信息。你自己的决斗仍会显示。"
+L.CHATFILTERS_CHANNELS = "频道通知"
+L.CHATFILTERS_CHANNELS_DESC = "隐藏加入、离开和更换频道的信息，例如在区域之间移动时的综合和交易频道。"
+L.CHATFILTERS_DRUNK = "其他玩家喝酒"
+L.CHATFILTERS_DRUNK_DESC = "隐藏附近有人微醺、喝醉或清醒过来的信息。你自己的仍会显示。"
+L.CHATFILTERS_ONLINE = "好友上线和下线"
+L.CHATFILTERS_ONLINE_DESC = "隐藏好友或公会成员上线或下线的信息。"
+L.CHATFILTERS_AWAY = "离开和忙碌"
+L.CHATFILTERS_AWAY_DESC = "隐藏你进入或解除离开、忙碌状态的信息。"
+
 -- ChatFont
 L.CHATFONT_TITLE = "聊天字体"
 L.CHATFONT_DESC = "用游戏的另一种字体显示聊天窗口。字号保持你的设置，关闭后恢复暴雪的字体。"
