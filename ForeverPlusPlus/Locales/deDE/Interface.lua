@@ -380,3 +380,8 @@ L.LOOTROLLS_TIMER_TEXT = "%d s" -- seconds left to roll
 L.LOOTROLLS_COUNTS = "Wurfzähler"
 L.LOOTROLLS_COUNTS_DESC = "Zeigt auf jedem Knopf, wie viele in Eurer Gruppe Bedarf, Gier oder Passen "
     .. "gewählt haben, aus dem Beuteverlauf des Spiels."
+L.LOOTROLLS_NAMES = "Namen der Würfelnden"
+L.LOOTROLLS_NAMES_DESC = "Zeigt beim Zeigen auf Bedarf, Gier oder Passen eines Wurfs, wer in Eurer "
+    .. "Gruppe es gewählt hat, aus dem Beuteverlauf des Spiels."
+-- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
+L.LOOTROLLS_NAMES_MORE = { "und %d weiterer", "und %d weitere" }

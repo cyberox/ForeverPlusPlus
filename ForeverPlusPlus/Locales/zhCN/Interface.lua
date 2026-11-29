@@ -303,3 +303,7 @@ L.LOOTROLLS_TIMER_DESC = "在每个掷骰框的计时条上方显示剩余的掷
 L.LOOTROLLS_TIMER_TEXT = "%d秒" -- seconds left to roll
 L.LOOTROLLS_COUNTS = "掷骰人数"
 L.LOOTROLLS_COUNTS_DESC = "根据游戏的拾取记录，在每个按钮上显示你的队伍中选择需求、贪婪和放弃的人数。"
+L.LOOTROLLS_NAMES = "掷骰者名字"
+L.LOOTROLLS_NAMES_DESC = "根据游戏的拾取记录，指向掷骰框的需求、贪婪或放弃按钮时，显示你的队伍中有谁选择了它。"
+-- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
+L.LOOTROLLS_NAMES_MORE = { "以及另外%d人" }

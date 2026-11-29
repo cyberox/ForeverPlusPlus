@@ -353,3 +353,8 @@ L.LOOTROLLS_TIMER_TEXT = "%d с" -- seconds left to roll
 L.LOOTROLLS_COUNTS = "Число выборов"
 L.LOOTROLLS_COUNTS_DESC = "Показывать на каждой кнопке, сколько участников группы выбрали «Мне это "
     .. "нужно», «Не откажусь» и «Отказаться», по истории добычи игры."
+L.LOOTROLLS_NAMES = "Имена выбравших"
+L.LOOTROLLS_NAMES_DESC = "При наведении на кнопку «Мне это нужно», «Не откажусь» или «Отказаться» "
+    .. "показывать, кто из группы её выбрал, по истории добычи игры."
+-- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
+L.LOOTROLLS_NAMES_MORE = { "и ещё %d", "и ещё %d", "и ещё %d" }

@@ -1,6 +1,6 @@
 -- Loot Rolls: the group loot rolls (Need, Greed, Pass) where the player puts them in Edit Mode,
 -- stacking up, down, left, or right with the gap they pick, and showing the seconds left to roll
--- and how many in the group picked each roll.
+-- and how many in the group picked each roll, and who, on each button's tooltip.
 --
 -- Blizzard stacks the roll frames (GroupLootFrame1 to 4) up from GroupLootContainer's bottom, 100
 -- apart (GroupLootContainer_Update, Blizzard_UIPanels_Game/Mainline/GroupLootFrame.lua, `forever`
@@ -29,6 +29,7 @@ local module = ns.NewModule("LootRolls", L.LOOTROLLS_DESC, {
     preview = 1, -- example rolls shown in Edit Mode
     timer = true,
     counts = true,
+    names = true,
 })
 module.title = L.LOOTROLLS_TITLE
 module.category = "interface"
@@ -55,6 +56,7 @@ module.options = {
     },
     { key = "timer", name = L.LOOTROLLS_TIMER, description = L.LOOTROLLS_TIMER_DESC },
     { key = "counts", name = L.LOOTROLLS_COUNTS, description = L.LOOTROLLS_COUNTS_DESC },
+    { key = "names", name = L.LOOTROLLS_NAMES, description = L.LOOTROLLS_NAMES_DESC, added = "1.10.0" },
 }
 
 local ROLLS = _G.NUM_GROUP_LOOT_FRAMES or 4
@@ -159,13 +161,23 @@ local function onRollUpdate(frame)
     showSeconds(bar, readable(left) and left and floor(left / 1000 + 0.5) or nil)
 end
 
--- Roll counts ----------------------------------------------------------------------------------------
+-- Roll counts and names ------------------------------------------------------------------------------
 
 local tallies = setmetatable({}, weak) -- a roll's buttons' holder -> { need, greed, pass } texts
+local picks = setmetatable({}, weak) -- a roll frame -> its drop's rollers by choice (sortRolls)
+local rollOf = setmetatable({}, weak) -- a roll button -> the roll frame it's on
+local choiceOf = setmetatable({}, weak) -- a roll button -> 1 (Need), 2 (Greed, Transmog), 3 (Pass)
+
+local MAX_NAMES = 10 -- names on one button's tooltip before "and N more"
 
 local function buttonsOf(frame)
     local holder = frame.LootButtonContainer or frame
     return holder, holder.NeedButton, holder.GreedButton, holder.PassButton
+end
+
+-- Whether anything on the rolls reads the loot history.
+local function wantsHistory(db)
+    return db.counts or db.names
 end
 
 -- Each count at its button's corner, on the buttons' holder: a cosmetic roll shows Transmog where
@@ -197,25 +209,139 @@ local function showCounts(frame, need, greed, pass)
     end
 end
 
--- How many picked each, from a drop in the loot history: Need (main or off spec), Greed (or
--- Transmog), and Pass (EncounterLootDropRollState, LootHistoryDocumentation.lua).
-local function tally(drop)
+-- Who picked each, from a drop in the loot history, in its order: { need, greed, pass }, each a
+-- list of its rollers (EncounterLootDropRollInfo). Need is main or off spec, Greed is Greed or
+-- Transmog, and a roller still deciding (NoRoll) is in none (EncounterLootDropRollState,
+-- LootHistoryDocumentation.lua). Nil when the states can't be read.
+local function sortRolls(drop)
     local states = Enum and Enum.EncounterLootDropRollState or {}
-    local need, greed, pass = 0, 0, 0
-    for _, roll in ipairs(drop.rollInfos or {}) do
+    local rolls = drop.rollInfos
+    if not readable(rolls) or type(rolls) ~= "table" then
+        return nil
+    end
+    local lists = { {}, {}, {} }
+    for _, roll in ipairs(rolls) do
         local state = roll.state
         if not readable(state) then
             return nil
         end
+        local i
         if state == (states.NeedMainSpec or 0) or state == (states.NeedOffSpec or 1) then
-            need = need + 1
+            i = 1
         elseif state == (states.Greed or 3) or state == (states.Transmog or 2) then
-            greed = greed + 1
+            i = 2
         elseif state == (states.Pass or 5) then
-            pass = pass + 1
+            i = 3
+        end
+        if i then
+            local list = lists[i]
+            list[#list + 1] = roll
         end
     end
-    return need, greed, pass
+    return lists
+end
+
+local function countsOf(lists)
+    if lists then
+        return #lists[1], #lists[2], #lists[3]
+    end
+end
+
+-- Roller names --------------------------------------------------------------------------------------
+
+-- The rollers who picked a button's choice, under the button's own tooltip: one name to a line in
+-- its class color, in the loot history's order, at most MAX_NAMES and then "and N more". A name
+-- that may be secret (in an instance, in combat) is left out and counted in "and N more".
+local function addNames(button)
+    if not (module.enabled and module.db.names) then
+        return
+    end
+    local frame = rollOf[button]
+    local lists = frame and picks[frame]
+    local list = lists and lists[choiceOf[button]]
+    if not list then
+        return
+    end
+    local shown, more = 0, 0
+    for _, roll in ipairs(list) do
+        local name = roll.playerName
+        if shown < MAX_NAMES and ns.IsText(name, true) then
+            local class = roll.playerClass
+            local color = ns.IsText(class, true) and ns.Colors.ClassToken(class)
+            if color then
+                GameTooltip:AddLine(name, color.r, color.g, color.b)
+            else
+                GameTooltip:AddLine(name, 1, 1, 1)
+            end
+            shown = shown + 1
+        else
+            more = more + 1
+        end
+    end
+    if shown == 0 then
+        return -- nobody, or no name that can be read: the count on the button says how many
+    end
+    if more > 0 then
+        local gray = GRAY_FONT_COLOR
+        GameTooltip:AddLine(format(ns.Text.Plural(L.LOOTROLLS_NAMES_MORE, more), more),
+            gray and gray.r or 0.5, gray and gray.g or 0.5, gray and gray.b or 0.5)
+    end
+    GameTooltip:Show()
+end
+
+-- After a button's own OnEnter, which made its tooltip: the names under it.
+local function onButtonEnter(button)
+    if GameTooltip:IsOwned(button) then
+        addNames(button)
+    end
+end
+
+-- A roll's choices changed while the mouse is on one of its buttons: that tooltip again, made as
+-- the button's own OnEnter makes it (LootRollButtonTemplate, GroupLootFrame.xml), with the names
+-- as they are now. Ours to make, so Blizzard's script isn't called from our code.
+local function refreshTooltip(frame)
+    if not GameTooltip:IsVisible() then
+        return
+    end
+    local _, need, greed, pass = buttonsOf(frame)
+    local transmog = (frame.LootButtonContainer or frame).TransmogButton
+    for _, button in ipairs({ need or false, greed or false, transmog or false, pass or false }) do
+        if button and GameTooltip:IsOwned(button) then
+            local title = button.tooltipText
+            GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+            local white = HIGHLIGHT_FONT_COLOR
+            GameTooltip:SetText(ns.IsText(title) and title or "",
+                white and white.r or 1, white and white.g or 1, white and white.b or 1, 1, true)
+            local reason = button.reason
+            if not button:IsEnabled() and ns.IsText(reason) then
+                local red = RED_FONT_COLOR
+                GameTooltip:AddLine(reason, red and red.r or 1, red and red.g or 0.1, red and red.b or 0.1, true)
+            end
+            GameTooltip:Show()
+            addNames(button)
+            return
+        end
+    end
+end
+
+-- Each of a roll's buttons, its tooltip given the names: Blizzard's four rolls, and the controller
+-- interface's roll cards, which use the same button template.
+local function hookButtons(frame)
+    local holder, need, greed, pass = buttonsOf(frame)
+    for choice, button in pairs({ [1] = need, [2] = greed, [3] = pass, [4] = holder.TransmogButton }) do
+        if not rollOf[button] then
+            rollOf[button] = frame
+            choiceOf[button] = choice == 4 and 2 or choice
+            module:HookScript(button, "OnEnter", onButtonEnter)
+        end
+    end
+end
+
+-- A roll's rollers, now: its counts and an open tooltip of its buttons.
+local function setPicks(frame, lists)
+    picks[frame] = lists
+    showCounts(frame, countsOf(lists))
+    refreshTooltip(frame)
 end
 
 -- Calls `fn(frame)` for each roll showing: Blizzard's four, and with the controller interface on,
@@ -247,27 +373,29 @@ local function countDrop(drop)
     local link = drop and drop.itemHyperlink
     local frame = readable(link) and link and rollFor(link)
     if frame then
-        showCounts(frame, tally(drop))
+        setPicks(frame, sortRolls(drop))
     end
 end
 
+-- Someone picked: the loot history's drop again, for the counts and the names alike.
 local function onDrop(_, encounterID, lootListKey)
     if C_LootHistory and C_LootHistory.GetSortedInfoForDrop then
         countDrop(C_LootHistory.GetSortedInfoForDrop(encounterID, lootListKey))
     end
 end
-module:OnWhile("counts", { LOOT_HISTORY_UPDATE_DROP = onDrop })
+module:OnWhile(wantsHistory, { LOOT_HISTORY_UPDATE_DROP = onDrop })
 
--- A roll that just showed: what the loot history already knows of its item.
+-- A roll that just showed, or a frame reused for another item: what the loot history already
+-- knows of its item, in one pass for the counts and the names.
 local function countFromHistory(frame)
-    showCounts(frame, 0, 0, 0)
-    if not (module.enabled and module.db.counts and C_LootHistory and C_LootHistory.GetAllEncounterInfos) then
+    setPicks(frame, nil)
+    if not (module.enabled and wantsHistory(module.db) and C_LootHistory and C_LootHistory.GetAllEncounterInfos) then
         return
     end
     for _, encounter in ipairs(C_LootHistory.GetAllEncounterInfos() or {}) do
         for _, drop in ipairs(C_LootHistory.GetSortedDropsForEncounter(encounter.encounterID) or {}) do
             if rollFor(drop.itemHyperlink) == frame then
-                showCounts(frame, tally(drop))
+                setPicks(frame, sortRolls(drop))
                 return
             end
         end
@@ -275,6 +403,7 @@ local function countFromHistory(frame)
 end
 
 local function onRollShow(frame)
+    hookButtons(frame)
     countFromHistory(frame)
 end
 

@@ -362,3 +362,8 @@ L.LOOTROLLS_TIMER_TEXT = "%ds" -- seconds left to roll
 L.LOOTROLLS_COUNTS = "Roll Counts"
 L.LOOTROLLS_COUNTS_DESC = "Show how many in your group have picked Need, Greed, and Pass on each "
     .. "button, from the game's loot history."
+L.LOOTROLLS_NAMES = "Roller Names"
+L.LOOTROLLS_NAMES_DESC = "Point at a roll's Need, Greed, or Pass button to see who in your group has "
+    .. "picked it, from the game's loot history."
+-- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
+L.LOOTROLLS_NAMES_MORE = { "and %d more", "and %d more" }

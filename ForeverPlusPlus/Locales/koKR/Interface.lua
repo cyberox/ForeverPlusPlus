@@ -332,3 +332,8 @@ L.LOOTROLLS_TIMER_TEXT = "%d초" -- seconds left to roll
 L.LOOTROLLS_COUNTS = "선택 인원"
 L.LOOTROLLS_COUNTS_DESC = "게임의 전리품 기록을 바탕으로, 파티에서 입찰, 차비, 포기를 고른 인원수를 각 버튼에 "
     .. "표시합니다."
+L.LOOTROLLS_NAMES = "선택한 사람"
+L.LOOTROLLS_NAMES_DESC = "게임의 전리품 기록을 바탕으로, 입찰, 차비, 포기 버튼을 가리키면 파티에서 그것을 고른 "
+    .. "사람을 표시합니다."
+-- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
+L.LOOTROLLS_NAMES_MORE = { "외 %d명" }
