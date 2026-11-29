@@ -87,6 +87,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Item Tooltips**: On a Baganator button that groups several stacks of an item, Sell Price and Auction count all of them, not just one stack.
 - **Auto Decline**: Allow Friends and Guild really lets a guildmate's party invite through before your guild roster has loaded, as 0.9.0 meant it to: the sender was read from the wrong part of the invite, so only names were checked.
 - **Auto Gossip**: Other NPCs picks an NPC's only option again where it used to leave it, since Forever marks nearly every NPC's text as one to read (#62). An option that costs gold still asks you first, and an inn is never made your home.
+
 ## 1.9.1 (2026-11-25)
 
 ### Changed
