@@ -152,7 +152,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `BagClicks.lua` | `BagClicks` | Secure overlays on bag items whose right-click uses an item or casts on it, in Blizzard's bags and a bag addon's. |
 | `BagAddons.lua` | `BagAddons` | The item buttons of the bag addons that replace Blizzard's bags (Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, ArkInventory), one adapter each, and when they redraw (`EachButton`, `Watch`), and the total a button stands for when it shows several stacks as one (`MergedCount`, Baganator's grouping). |
 | `ItemStats.lua` | `ItemStats` | An item's stats in short keys, and a stat weight score. |
-| `Equipment.lua` | `Equipment` | A piece of gear's level (`ItemLevel`), slots, what's worn, which item a link is (`ItemKey`), putting gear on from the bags and taking it off (`Swap`, `Unequip`), whether the character can use an item, and what an item would replace. |
+| `Equipment.lua` | `Equipment` | A piece of gear's level (`ItemLevel`), slots, what's worn, which item a link is (`ItemKey`), putting gear on from the bags and taking it off (`Swap`, `Unequip`), whether the character can use an item, whether it has a Use: effect (`HasUse`), and what an item would replace. |
 | `Durability.lua` | `Durability` | How whole each equipped item is, and when a drop should warn. |
 | `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value. |
 | `NewItems.lua` | `NewItems` | Which items Classic never had (`Has`). |

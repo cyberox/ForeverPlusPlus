@@ -220,6 +220,31 @@ tooltips["item:5"] = tooltip({ leftText = "Chest", leftColor = WHITE, rightText 
 eq(Equipment.CanUse("item:5", 31, 5), false, "can use: ahead, but the armor type on the right is red")
 tooltips["item:5"] = tooltip({ leftText = "Requires Level 40", leftColor = RED })
 eq(Equipment.CanUse("item:5", 31, 5), false, "can use: a red level line for another level counts")
+
+-- Use: effects -----------------------------------------------------------------------------------
+ITEM_SPELL_TRIGGER_ONUSE = "Use:"
+local itemSpells = {} -- C_Item.GetItemSpell: link -> spell name
+C_Item.GetItemSpell = function(link)
+    return itemSpells[link]
+end
+local function trinket(...)
+    return { lines = { { leftText = "Trinket" }, ... } }
+end
+tooltips["item:20"] = trinket({ leftText = "Use: Increases your attack power by 260 for 20 sec." })
+eq(Equipment.HasUse("item:20"), true, "has use: a Use: line")
+tooltips["item:21"] = trinket({ leftText = "Equip: Increases mount speed by 3%." })
+itemSpells["item:21"] = "Increased Mount Speed"
+eq(Equipment.HasUse("item:21"), false, "has use: an Equip: spell alone is no Use:")
+tooltips["item:22"] = trinket({ leftText = "Equip: Chance on hit to gain an extra attack." }, { leftText = "" })
+eq(Equipment.HasUse("item:22"), false, "has use: nor a chance on hit")
+eq(Equipment.HasUse("item:23"), nil, "has use: no tooltip and no spell can't say")
+itemSpells["item:23"] = "Gnome Fire"
+eq(Equipment.HasUse("item:23"), true, "has use: no tooltip yet, but a spell")
+game.secret = SECRET
+tooltips["item:24"] = trinket({ leftText = SECRET })
+eq(Equipment.HasUse("item:24"), false, "has use: a secret line isn't read")
+game.secret = nil
+eq(Equipment.HasUse(nil), false, "has use: no item")
 tooltips["item:5"] = { lines = { { leftText = "Mail Chest", leftColor = RED }, level31 } }
 eq(Equipment.CanUse("item:5", 31, 5), true, "can use: the name's own color isn't a reason")
 tooltips["item:5"] = { lines = {} }

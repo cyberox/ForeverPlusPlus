@@ -151,7 +151,9 @@ ns.changelog = {
                 { L.MOUNTGEAR_TITLE, "A new module, off by default, that puts on Carrot on a Stick, "
                     .. "gloves enchanted with Riding Skill, and boots with Mithril Spurs from your "
                     .. "bags when you mount up, and your own gear back on when you get off, once "
-                    .. "combat ends. Your own gear is remembered through a reload or logout." },
+                    .. "combat ends. Your own gear is remembered through a reload or logout. "
+                    .. "Carrot on a Stick takes the place of a trinket you can't use before one "
+                    .. "you can, so that one doesn't come back on cooldown." },
                 { L.QUICKPOST_TITLE, "A new module, off by default, that lists beside the auction "
                     .. "house the items in your bags that sell there for more than a vendor pays, "
                     .. "after the auction house's cut, each with a Post button that puts it up at "

@@ -1,7 +1,7 @@
 -- What the player wears, and what a piece of gear would replace: a piece of gear's level, the
 -- inventory slots an item's type goes in, the worn item in each, which item a link is (ItemKey),
 -- putting gear on from the bags and taking it off (Swap, Unequip), whether the character can use
--- an item, and the worn items
+-- an item, whether an item has a Use: effect (HasUse), and the worn items
 -- an item competes with (rings and trinkets against the weaker, a two-hander against both hands,
 -- a one-hander against either hand when dual wielding), asked of the client's own item
 -- comparison first (C_TooltipComparison, the "Equipped" tooltips' source; it answers addon code
@@ -296,6 +296,35 @@ function Equipment.CanUse(link, minLevel, ahead)
         end
     end
     return true
+end
+
+---Whether an item has a "Use:" effect, the kind a click sets off and that starts a cooldown when
+---it's put on. Its tooltip says it: a line starting with ITEM_SPELL_TRIGGER_ONUSE ("Use:"), which
+---an "Equip:" or chance on hit line never does. Without a tooltip yet (not cached), the item's
+---spell says yes (C_Item.GetItemSpell, which may also name an Equip: spell, so it's never trusted
+---for that alone once the tooltip is there), and nil means the client can't say yet.
+---@param link string
+---@return boolean?
+function Equipment.HasUse(link)
+    if not ns.IsText(link, true) then
+        return false
+    end
+    local use = _G.ITEM_SPELL_TRIGGER_ONUSE
+    local lines = use and ns.ItemButtons.TooltipLines(link)
+    if lines then
+        for i = 2, #lines do -- line 1 is the name
+            local line = lines[i]
+            local text = ns.IsReadable(line) and line.leftText
+            if ns.IsText(text) and text:sub(1, #use) == use then
+                return true
+            end
+        end
+        return false
+    end
+    if C_Item and C_Item.GetItemSpell and C_Item.GetItemSpell(link) ~= nil then
+        return true
+    end
+    return nil
 end
 
 -- Rivals ------------------------------------------------------------------------------------------

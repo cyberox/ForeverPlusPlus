@@ -10,6 +10,10 @@
 -- slot no longer holds what we put there (the player or an equipment set changed it), and when the
 -- item to put back isn't in the bags any more (sold or banked), which it says in chat.
 --
+-- Carrot on a Stick goes in an empty trinket slot first, then over a trinket with no Use: effect
+-- (Equipment.HasUse), since a trinket put back on starts its cooldown; Trinket Slot decides when
+-- both cost the same, or always with that option off.
+--
 -- Gear can't change in combat, so a change waits for combat to end (ns.AfterCombat). Nothing
 -- changes while dead, on a flight, or casting; the events below bring it back. A druid's Travel
 -- Form isn't a mount (IsMounted says no), so it changes nothing. Only gear already bound to the
@@ -27,6 +31,7 @@ local module = ns.NewModule("MountGear", L.MOUNTGEAR_DESC, {
     enabled = false,
     trinket = true,
     trinketSlot = "14", -- the inventory slot Carrot on a Stick goes in: "13" upper, "14" lower
+    trinketNoUse = true, -- an empty slot, or a trinket with no Use: effect, before trinketSlot
     gloves = true,
     boots = true,
     instances = false,
@@ -52,6 +57,10 @@ module.options = {
             { "13", L.MOUNTGEAR_TRINKET_UPPER },
             { "14", L.MOUNTGEAR_TRINKET_LOWER },
         },
+    },
+    {
+        key = "trinketNoUse", name = L.MOUNTGEAR_TRINKET_NO_USE, description = L.MOUNTGEAR_TRINKET_NO_USE_DESC,
+        requires = "trinket",
     },
     { key = "gloves", name = L.MOUNTGEAR_GLOVES, description = L.MOUNTGEAR_GLOVES_DESC },
     { key = "boots", name = L.MOUNTGEAR_BOOTS, description = L.MOUNTGEAR_BOOTS_DESC },
@@ -207,11 +216,48 @@ local function mounted()
     return module.db.instances or not ns.Instances.Here()
 end
 
+-- The player's own trinket in a slot: what's worn, or what we replaced while ours is still on
+-- there, so the choice below reads the same before the swap and after it. Nil for an empty slot.
+local function ownTrinket(db, slot)
+    local worn = ns.Equipment.Worn(slot)
+    local record = db.worn[slot]
+    if type(record) == "table" and worn and itemKey(worn) == record.put then
+        return record.back ~= false and record.link or nil
+    end
+    return worn
+end
+
+-- What putting Carrot on a Stick in a slot costs: 0 for an empty slot, 1 for a trinket with no
+-- Use: effect, 2 for one with a Use: effect or one the client can't tell about yet, which would
+-- come back on its 30 second cooldown.
+local function trinketCost(link)
+    if not link then
+        return 0
+    end
+    return ns.Equipment.HasUse(link) == false and 1 or 2
+end
+
+-- The trinket slot Carrot on a Stick goes in. With trinketNoUse, the one that costs less, and
+-- Trinket Slot's choice when they cost the same. Worked out from the player's own trinkets, so a
+-- setting changed while mounted moves it, and the record of what it replaced (by slot) still puts
+-- that back where it came from.
+local function trinketSlot(db)
+    local chosen = tonumber(db.trinketSlot) == TRINKET1 and TRINKET1 or TRINKET2
+    if not db.trinketNoUse then
+        return chosen
+    end
+    local other = chosen == TRINKET1 and TRINKET2 or TRINKET1
+    if trinketCost(ownTrinket(db, other)) < trinketCost(ownTrinket(db, chosen)) then
+        return other
+    end
+    return chosen
+end
+
 -- The slots mount speed gear goes in with the options as set: slot -> true.
 local function slots(db)
     local out = {}
     if db.trinket then
-        out[tonumber(db.trinketSlot) == TRINKET1 and TRINKET1 or TRINKET2] = true
+        out[trinketSlot(db)] = true
     end
     if db.gloves then
         out[HANDS] = true
