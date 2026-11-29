@@ -319,6 +319,7 @@ Modules\Chat\WhisperWindow\Window.lua
 Modules\Units\ClassColors.lua
 Modules\Units\DruidManaBar.lua
 Modules\Units\DungeonNameplates.lua
+Modules\Units\HideUnitFrames.lua
 Modules\Units\NameplateColors.lua
 Modules\Units\NameplateComboPoints.lua
 Modules\Units\PartyFrames.lua

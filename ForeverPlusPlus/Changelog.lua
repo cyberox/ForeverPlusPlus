@@ -269,6 +269,12 @@ ns.changelog = {
                 { L.HIDEDAMAGEMETER_TITLE, "A new module, off by default, that hides the game's "
                     .. "Damage Meter until the mouse is over it, and fades it in and out. Show in "
                     .. "Combat (on by default) keeps it in sight all through a fight." },
+                { L.HIDEUNITFRAMES_TITLE, "A new module, off by default, that hides the game's "
+                    .. "player and target frames until the mouse is over them, and fades them in and "
+                    .. "out, for playing by the personal resource display and nameplates. A hidden "
+                    .. "frame can still be clicked. Show in Combat and Show When Hurt (both on by "
+                    .. "default) bring them back for a fight, and the player frame while your health "
+                    .. "or mana isn't full. Hidden Opacity leaves some of a hidden frame in sight." },
                 { L.LOOTROLLS_TITLE, "Roller Names (on by default) lists who in your group has "
                     .. "picked Need, Greed, or Pass when you point at that button, each name in its "
                     .. "class color and an off spec Need marked as the game's loot history marks "

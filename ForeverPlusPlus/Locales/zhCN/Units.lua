@@ -66,6 +66,21 @@ L.PARTYFRAMES_NOTICE = "更改会等到战斗结束" -- a gray row atop the modu
 L.PARTYFRAMES_NOTICE_DESC = "这些文字位于暴雪受保护的小队框体上，因此在战斗中做出的更改会在战斗结束后显示。"
     .. "团队风格的小队框体不受影响。"
 
+-- HideUnitFrames
+L.HIDEUNITFRAMES_TITLE = "隐藏玩家和目标框体"
+L.HIDEUNITFRAMES_DESC = "隐藏暴雪的玩家框体和目标框体，直到鼠标指向它们，并让它们淡入淡出。隐藏的框体仍可点击，"
+    .. "并且两者在编辑模式中都会显示。"
+L.HIDEUNITFRAMES_PLAYER = "玩家框体"
+L.HIDEUNITFRAMES_PLAYER_DESC = "隐藏玩家框体，宠物框体也随之隐藏。"
+L.HIDEUNITFRAMES_TARGET = "目标框体"
+L.HIDEUNITFRAMES_TARGET_DESC = "隐藏目标框体，连同它的增益和减益效果以及目标的目标。"
+L.HIDEUNITFRAMES_COMBAT = "战斗中显示"
+L.HIDEUNITFRAMES_COMBAT_DESC = "整场战斗中都显示这些框体，战斗结束片刻后再次隐藏。"
+L.HIDEUNITFRAMES_HURT = "受伤时显示"
+L.HIDEUNITFRAMES_HURT_DESC = "在你的生命值或法力值未满时显示玩家框体。战斗中游戏可能不让插件读取它们，"
+    .. "所以那时由“战斗中显示”决定。"
+L.HIDEUNITFRAMES_ALPHA = "隐藏时的不透明度"
+L.HIDEUNITFRAMES_ALPHA_DESC = "隐藏的框体仍显示多少。为0%时，在鼠标指向它之前完全看不见。"
 -- ClassColors
 L.CLASSCOLORS_DESC = "在玩家、目标、焦点、小队和目标的目标框体上，以职业颜色显示玩家的生命条和名字，NPC的"
     .. "生命条按其态度着色；好友名单和查询列表中的名字也使用职业颜色。"

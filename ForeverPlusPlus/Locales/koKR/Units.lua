@@ -71,6 +71,22 @@ L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "게임의 '상태 숫자' 설정이 꺼져
 L.PARTYFRAMES_NOTICE = "변경 사항은 전투가 끝난 뒤 적용됩니다" -- a gray row atop the module, always shown
 L.PARTYFRAMES_NOTICE_DESC = "이 텍스트는 블리자드의 보호된 파티 개체창에 있으므로, 전투 중에 바꾼 내용은 "
     .. "전투가 끝나면 표시됩니다. 공격대 스타일 파티 개체창은 바뀌지 않습니다."
+-- HideUnitFrames
+L.HIDEUNITFRAMES_TITLE = "플레이어 및 대상 창 숨기기"
+L.HIDEUNITFRAMES_DESC = "마우스를 올리기 전까지 블리자드의 플레이어 개체창과 대상 창을 숨기고, 서서히 "
+    .. "나타나고 사라지게 합니다. 숨겨진 창도 클릭할 수 있으며, 편집 모드에서는 둘 다 표시됩니다."
+L.HIDEUNITFRAMES_PLAYER = "플레이어 개체창"
+L.HIDEUNITFRAMES_PLAYER_DESC = "플레이어 개체창을 숨기고, 소환수 창도 함께 숨깁니다."
+L.HIDEUNITFRAMES_TARGET = "대상 창"
+L.HIDEUNITFRAMES_TARGET_DESC = "대상 창을 숨기고, 그 강화 및 약화 효과와 대상의 대상도 함께 숨깁니다."
+L.HIDEUNITFRAMES_COMBAT = "전투 중 표시"
+L.HIDEUNITFRAMES_COMBAT_DESC = "전투 내내 창을 표시하고, 전투가 끝나고 잠시 뒤 다시 숨깁니다."
+L.HIDEUNITFRAMES_HURT = "부상 시 표시"
+L.HIDEUNITFRAMES_HURT_DESC = "생명력이나 마나가 가득 차지 않은 동안 플레이어 개체창을 표시합니다. 전투 중에는 "
+    .. "게임이 애드온에 이를 숨길 수 있으므로, 그때는 '전투 중 표시'가 정합니다."
+L.HIDEUNITFRAMES_ALPHA = "숨겨진 창 불투명도"
+L.HIDEUNITFRAMES_ALPHA_DESC = "숨겨진 창이 얼마나 보이는지입니다. 0%이면 마우스를 올리기 전까지 보이지 "
+    .. "않습니다."
 -- ClassColors
 L.CLASSCOLORS_DESC = "플레이어, 대상, 주시 대상, 파티, 대상의 대상 개체창에서 플레이어의 생명력 막대와 "
     .. "이름을 직업 색상으로, NPC의 막대를 적대 여부에 따라 표시하고, 친구 목록과 누구 목록의 이름도 "

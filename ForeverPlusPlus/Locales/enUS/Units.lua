@@ -87,6 +87,26 @@ L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "The game's Status Text setting is off, so 
 L.PARTYFRAMES_NOTICE = "Changes wait for combat to end" -- a gray row atop the module, always shown
 L.PARTYFRAMES_NOTICE_DESC = "The text sits on Blizzard's secure party frames, so a change made in "
     .. "combat shows once combat ends. Raid-style party frames aren't changed."
+-- HideUnitFrames
+L.HIDEUNITFRAMES_TITLE = "Hide Player and Target Frames"
+L.HIDEUNITFRAMES_DESC = "Hide Blizzard's player and target frames until the mouse is over them, "
+    .. "and fade them in and out. A hidden frame can still be clicked, and both show in Edit Mode."
+-- The two checkboxes use the client's own names for the frames (HUD_EDIT_MODE_PLAYER_FRAME_LABEL,
+-- HUD_EDIT_MODE_TARGET_FRAME_LABEL), as each translation does.
+L.HIDEUNITFRAMES_PLAYER = "Player Frame"
+L.HIDEUNITFRAMES_PLAYER_DESC = "Hide the player frame, and your pet's frame with it."
+L.HIDEUNITFRAMES_TARGET = "Target Frame"
+L.HIDEUNITFRAMES_TARGET_DESC = "Hide the target frame, with its buffs and debuffs and your "
+    .. "target's target."
+L.HIDEUNITFRAMES_COMBAT = "Show in Combat"
+L.HIDEUNITFRAMES_COMBAT_DESC = "Show the frames all through a fight, and hide them again a moment "
+    .. "after the fight ends."
+L.HIDEUNITFRAMES_HURT = "Show When Hurt"
+L.HIDEUNITFRAMES_HURT_DESC = "Show the player frame while your health or mana isn't full. In a "
+    .. "fight the game can keep them from addons, so there it goes by Show in Combat."
+L.HIDEUNITFRAMES_ALPHA = "Hidden Opacity"
+L.HIDEUNITFRAMES_ALPHA_DESC = "How much of a hidden frame still shows. At 0% it's out of sight "
+    .. "until the mouse is over it."
 -- ClassColors
 L.CLASSCOLORS_TITLE = "Class Colors" -- [game: CLASS_COLORS]
 L.CLASSCOLORS_DESC = "Show players' health bars and names in their class color on the player, "

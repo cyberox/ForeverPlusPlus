@@ -65,6 +65,21 @@ L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "遊戲的「狀態數值」設定已關閉
 L.PARTYFRAMES_NOTICE = "變更會等到戰鬥結束" -- a gray row atop the module, always shown
 L.PARTYFRAMES_NOTICE_DESC = "這些文字位於暴雪受保護的隊伍框架上，因此在戰鬥中做的變更會在戰鬥結束後顯示。"
     .. "團隊樣式的隊伍框架不受影響。"
+-- HideUnitFrames
+L.HIDEUNITFRAMES_TITLE = "隱藏玩家和目標框架"
+L.HIDEUNITFRAMES_DESC = "隱藏暴雪的玩家框架和目標框架，直到滑鼠指向它們，並讓它們淡入淡出。隱藏的框架仍可點擊，"
+    .. "而且兩者在編輯模式中都會顯示。"
+L.HIDEUNITFRAMES_PLAYER = "玩家框架"
+L.HIDEUNITFRAMES_PLAYER_DESC = "隱藏玩家框架，寵物框架也隨之隱藏。"
+L.HIDEUNITFRAMES_TARGET = "目標框架"
+L.HIDEUNITFRAMES_TARGET_DESC = "隱藏目標框架，連同它的增益和減益效果以及目標的目標。"
+L.HIDEUNITFRAMES_COMBAT = "戰鬥中顯示"
+L.HIDEUNITFRAMES_COMBAT_DESC = "整場戰鬥都顯示這些框架，戰鬥結束片刻後再次隱藏。"
+L.HIDEUNITFRAMES_HURT = "受傷時顯示"
+L.HIDEUNITFRAMES_HURT_DESC = "在你的生命值或法力值未滿時顯示玩家框架。戰鬥中遊戲可能不讓插件讀取它們，"
+    .. "所以那時由「戰鬥中顯示」決定。"
+L.HIDEUNITFRAMES_ALPHA = "隱藏時的不透明度"
+L.HIDEUNITFRAMES_ALPHA_DESC = "隱藏的框架仍顯示多少。為0%時，在滑鼠指向它之前完全看不見。"
 -- ClassColors
 L.CLASSCOLORS_DESC = "在玩家、目標、專注目標、隊伍和目標的目標框架上，以職業顏色顯示玩家的生命條和名字，"
     .. "NPC的生命條依態度著色，好友名單和查詢名單中的名字也以職業顏色顯示。"
