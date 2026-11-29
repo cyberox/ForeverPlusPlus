@@ -286,6 +286,17 @@ function Frames.Button(parent, text, width, onClick)
     return button
 end
 
+---Yellow text in the middle of the screen, the way the game says "Enemy Nameplates Turned Off"
+---after its own key (Blizzard_FrameXML's Bindings: UIErrorsFrame:AddMessage in YELLOW_FONT_COLOR).
+---@param text string?
+function Frames.InfoMessage(text)
+    if not (text and UIErrorsFrame) then
+        return
+    end
+    local color = YELLOW_FONT_COLOR
+    UIErrorsFrame:AddMessage(text, color.r, color.g, color.b)
+end
+
 ---Red text in the middle of the screen, the way the game says "Not enough rage".
 ---@param text string?
 function Frames.ErrorMessage(text)

@@ -183,7 +183,10 @@ local showNpcs = ns.GameToggles.New({
     Switch = function()
         local name = showNpcsName()
         if name then
-            ns.CVars.Choose(name, ns.CVars.IsOn(SHOW_NPCS) and "0" or "1")
+            local on = not ns.CVars.IsOn(SHOW_NPCS)
+            ns.CVars.Choose(name, on and "1" or "0")
+            -- Said on screen, as the game says it after its own nameplate keys.
+            ns.Frames.InfoMessage(on and L.NPCNAMEPLATES_SHOW_MESSAGE_ON or L.NPCNAMEPLATES_SHOW_MESSAGE_OFF)
         end
     end,
     Available = function()

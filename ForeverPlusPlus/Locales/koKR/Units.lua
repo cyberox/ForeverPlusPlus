@@ -331,6 +331,8 @@ L.NPCNAMEPLATES_SHOW_TO_ON = "<표시하려면 클릭>"
 L.NPCNAMEPLATES_SHOW_COMBAT = "전투가 끝나면 바뀝니다"
 L.NPCNAMEPLATES_SHOW_TITLE_KEY = "%s (%s)"
 L.NPCNAMEPLATES_SHOW_BINDING = "아군 NPC 이름표 전환" -- in Blizzard's Key Bindings
+L.NPCNAMEPLATES_SHOW_MESSAGE_ON = "아군 NPC 이름표 켜짐"
+L.NPCNAMEPLATES_SHOW_MESSAGE_OFF = "아군 NPC 이름표 꺼짐"
 
 -- NameplateColors
 L.NAMEPLATECOLORS_TITLE = "몬스터 유형별 이름표 색상"

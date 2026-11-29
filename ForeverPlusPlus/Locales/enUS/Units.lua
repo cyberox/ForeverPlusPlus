@@ -359,6 +359,12 @@ L.NPCNAMEPLATES_SHOW_COMBAT = "Changes once combat ends"
 L.NPCNAMEPLATES_SHOW_TITLE_KEY = "%s (%s)"
 -- [quotes: UNIT_NAMEPLATES_SHOW_FRIENDLY_NPCS]
 L.NPCNAMEPLATES_SHOW_BINDING = "Switch Friendly NPC Nameplates" -- in Blizzard's Key Bindings
+-- The yellow line in the middle of the screen after a switch, worded as the game's own for its
+-- nameplate keys ("Enemy Nameplates Turned Off", NAMEPLATES_MESSAGE_ENEMY_OFF).
+-- [quotes: UNIT_NAMEPLATES_SHOW_FRIENDLY_NPCS]
+L.NPCNAMEPLATES_SHOW_MESSAGE_ON = "Friendly NPC Nameplates Turned On"
+-- [quotes: UNIT_NAMEPLATES_SHOW_FRIENDLY_NPCS]
+L.NPCNAMEPLATES_SHOW_MESSAGE_OFF = "Friendly NPC Nameplates Turned Off"
 
 -- NameplateColors
 L.NAMEPLATECOLORS_TITLE = "Mob Type Nameplate Colors"

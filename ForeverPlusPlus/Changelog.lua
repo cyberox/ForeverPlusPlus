@@ -238,7 +238,8 @@ ns.changelog = {
                     .. "Forever++, shows and hides the game's friendly NPC nameplates, the one kind "
                     .. "the game's own nameplate keys leave out. It's also in the Minimap Button's "
                     .. "Game Settings group, works with the module on or off, and waits for combat "
-                    .. "to end." },
+                    .. "to end. Each switch says so on screen, as the game's own nameplate keys "
+                    .. "do." },
                 { L.FISHINGKEY_TITLE, "A new module, off by default, that adds a fishing mode you "
                     .. "turn on and off with one key, set in Key Bindings under Forever++, or with "
                     .. "a button you can show and move in Edit Mode. Turning it on puts on a "

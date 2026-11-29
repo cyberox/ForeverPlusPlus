@@ -349,6 +349,8 @@ L.NPCNAMEPLATES_SHOW_TO_ON = "<Щелкните, чтобы показать>"
 L.NPCNAMEPLATES_SHOW_COMBAT = "Изменится после боя"
 L.NPCNAMEPLATES_SHOW_TITLE_KEY = "%s (%s)"
 L.NPCNAMEPLATES_SHOW_BINDING = "Переключить «Индикаторы здоровья союзных NPC»" -- in Blizzard's Key Bindings
+L.NPCNAMEPLATES_SHOW_MESSAGE_ON = "Индикаторы здоровья союзных NPC включены."
+L.NPCNAMEPLATES_SHOW_MESSAGE_OFF = "Индикаторы здоровья союзных NPC выключены."
 
 -- NameplateColors
 L.NAMEPLATECOLORS_TITLE = "Цвета индикаторов по типу существ"

@@ -363,6 +363,8 @@ L.NPCNAMEPLATES_SHOW_TO_ON = "<Klicken zum Einblenden>"
 L.NPCNAMEPLATES_SHOW_COMBAT = "Ändert sich nach dem Kampf"
 L.NPCNAMEPLATES_SHOW_TITLE_KEY = "%s (%s)"
 L.NPCNAMEPLATES_SHOW_BINDING = "„Namensplaketten von freundlichen NPCs“ umschalten" -- in Blizzard's Key Bindings
+L.NPCNAMEPLATES_SHOW_MESSAGE_ON = "Namensplaketten von freundlichen NPCs anzeigen"
+L.NPCNAMEPLATES_SHOW_MESSAGE_OFF = "Namensplaketten von freundlichen NPCs ausblenden"
 
 -- NameplateColors
 L.NAMEPLATECOLORS_TITLE = "Namensplakettenfarben nach Gegnertyp"
