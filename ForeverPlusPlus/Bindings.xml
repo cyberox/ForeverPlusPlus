@@ -1,18 +1,24 @@
 <Bindings>
-    <!-- Target Markers' key (Modules/Units/TargetMarkers.lua), listed in Blizzard's Key Bindings
-         under Forever++. It clicks a secure button the module makes while it's on. -->
-    <Binding name="CLICK ForeverPlusPlusMarkerButton:LeftButton" header="FOREVERPLUSPLUS" category="ADDONS"/>
+    <!-- Every key here is in its own Forever++ section of Blizzard's Key Bindings: the client makes
+         a section per `category` and titles it _G[category] (Lib/GameToggles.lua sets
+         BINDING_HEADER_FOREVERPLUSPLUS), as Blizzard's own Bindings.xml files name theirs. Not a
+         `header` under category="ADDONS": on this client a header only draws an empty gap, never
+         its title (Blizzard_SettingsDefinitions_Frame/Keybindings.lua). A binding's `name` is what
+         the saved bindings keep, so never rename one. -->
+    <!-- Target Markers' key (Modules/Units/TargetMarkers.lua). It clicks a secure button the module
+         makes while it's on. -->
+    <Binding name="CLICK ForeverPlusPlusMarkerButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
     <!-- Quest Item Button's key (Modules/Quests/QuestItemButton.lua): it clicks a secure button
          that uses the closest quest's item. -->
-    <Binding name="CLICK ForeverPlusPlusQuestItemButton:LeftButton" category="ADDONS"/>
+    <Binding name="CLICK ForeverPlusPlusQuestItemButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
     <!-- Fishing Key's Fishing Mode (Modules/Automation/FishingKey.lua): the right click of its
          secure button turns fishing mode on and off. The left click, the cast, is bound only
          while the mode is on, to the key chosen in the module's settings (an override binding). -->
-    <Binding name="CLICK ForeverPlusPlusFishingButton:RightButton" category="ADDONS"/>
+    <Binding name="CLICK ForeverPlusPlusFishingButton:RightButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
     <!-- The game setting toggles Quest Tracker declares (Modules/Quests/QuestTracker/Header.lua):
          NPC Names between Quest NPCs and All NPCs, and Enable Interact Key on and off. Each clicks
          a hidden button Lib/GameToggles.lua makes at login, so it works whether or not the
          tracker's buttons show and whether or not Quest Tracker is on. -->
-    <Binding name="CLICK ForeverPlusPlusNPCNamesButton:LeftButton" category="ADDONS"/>
-    <Binding name="CLICK ForeverPlusPlusInteractKeyButton:LeftButton" category="ADDONS"/>
+    <Binding name="CLICK ForeverPlusPlusNPCNamesButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
+    <Binding name="CLICK ForeverPlusPlusInteractKeyButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
 </Bindings>

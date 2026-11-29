@@ -263,6 +263,10 @@ ns.changelog = {
                     .. "refused, in one entry where there were two." },
             } },
             { L.CHANGELOG_FIXED, {
+                "Forever++'s keys (Marker Ring, Use Closest Quest Item, Fishing Mode, and the NPC "
+                    .. "Names and Enable Interact Key switches) have a Forever++ section of their "
+                    .. "own in Key Bindings, instead of sitting in AddOns with no heading. "
+                    .. "Keys you bound stay bound.",
                 { L.BUFFTIMERS_TITLE, "Sort Buffs and Hide Tracking Buffs no longer raise a \"Cannot "
                     .. "anchor to itself\" error with an interface addon that lays the buffs out "
                     .. "itself, such as ShestakUI, and now sort and close up the buffs in that "

@@ -20,7 +20,8 @@ ns.GameToggles = GameToggles
 local list, byKey = {}, {}
 local loggedIn = false
 
--- Blizzard's Key Bindings reads this name over Bindings.xml's keys.
+-- The title of our section in Blizzard's Key Bindings: every key in Bindings.xml has this global's
+-- name as its category, and the client titles a category with _G[category].
 BINDING_HEADER_FOREVERPLUSPLUS = ns.title
 
 local Toggle = {}
