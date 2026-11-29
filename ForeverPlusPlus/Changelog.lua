@@ -30,11 +30,15 @@ ns.changelog = {
                     .. "button with your free bag slots while the controller interface is on, "
                     .. "since it hides the bag buttons. Move it in Edit Mode, and point at it for "
                     .. "each bag's free slots." },
-                { L.TOOLTIPS_TITLE, "Three small tidy options. Icon by Name shows an item's or spell's "
+                { L.TOOLTIPS_TITLE, "Five small tidy options. Icon by Name shows an item's or spell's "
                     .. "icon before its name, and Class and Side on One Row puts a player's class "
                     .. "and Alliance or Horde on one row; both are on by default. Objective Counts at "
                     .. "the Right, off by default, writes \"Tough Wolf Meat\" and \"6 / 8\" in place "
-                    .. "of \"6/8 Tough Wolf Meat\"." },
+                    .. "of \"6/8 Tough Wolf Meat\". Level Line can leave \"(Player)\" off a player's "
+                    .. "level line, or also put their class in it, \"Level 52 Gnome Mage\", in place "
+                    .. "of the line with the class alone. Side Icon by Name shows a player's Alliance "
+                    .. "or Horde emblem after their name, the one by your portrait while PvP is on, "
+                    .. "in place of the line that names their side. Both are off by default." },
                 { L.TOOLTIPS_TITLE, "Three new options: Specialization and Health Text on by "
                     .. "default, Item Level off. Item Level and "
                     .. "Specialization add a player's average item level and the talent tree they've "

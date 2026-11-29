@@ -1,12 +1,14 @@
 -- Small text helpers modules share: measuring a font string, lines of a tooltip, numbers with
 -- thousands separators, how long as words ("3 Seconds", "12m ago"), comparing version strings,
--- text without its escape codes, the client's format strings as patterns, and a long chat message
+-- text without its escape codes, the client's format strings as patterns, filled in, and read
+-- back from a line they filled, and a long chat message
 -- cut into ones the game will send.
 local _, ns = ...
 
 local format, floor, max, type, _G = string.format, math.floor, math.max, type, _G
 local gmatch, gsub, tonumber = string.gmatch, string.gsub, tonumber
 local find, sub, match, ipairs = string.find, string.sub, string.match, ipairs
+local pairs, tostring, concat = pairs, tostring, table.concat
 local BreakUpLargeNumbers = BreakUpLargeNumbers
 
 -- Probe: WoW's strtrim, or the same in plain Lua (for tests/run.lua).
@@ -253,6 +255,94 @@ function Text.FormatPattern(formatString, capture)
     local pattern = gsub(formatString, "%%%d+%$", "%%")
     pattern = gsub(pattern, "[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0")
     return (gsub(pattern, "%%([sd])", capture and CAPTURES or MATCHES))
+end
+
+-- A format string's pieces: plain text, and each %s or %d with the number of the argument it
+-- stands for, by its "%2$s" or else by its place. Only %s, %d, and %% are known.
+local function formatPieces(formatString)
+    local pieces, n, i = {}, 0, 1
+    while i <= #formatString do
+        local first, last, number, spec = find(formatString, "%%(%d*)%$?([sd%%])", i)
+        if not first then
+            pieces[#pieces + 1] = sub(formatString, i)
+            break
+        end
+        if first > i then
+            pieces[#pieces + 1] = sub(formatString, i, first - 1)
+        end
+        if spec == "%" then
+            pieces[#pieces + 1] = "%"
+        else
+            if number ~= "" then
+                number = tonumber(number)
+            else
+                n = n + 1
+                number = n
+            end
+            pieces[#pieces + 1] = { number = number, spec = spec }
+        end
+        i = last + 1
+    end
+    return pieces
+end
+
+---One of the client's format strings filled in, its "%2$s" reordering kept, as the game's own
+---string.format does (plain Lua's doesn't). Only %s and %d.
+---@param formatString string
+---@param args any[] by argument number
+---@return string
+function Text.Fill(formatString, args)
+    local out = {}
+    for _, piece in ipairs(formatPieces(formatString)) do
+        if type(piece) == "table" then
+            out[#out + 1] = tostring(args[piece.number] or "")
+        else
+            out[#out + 1] = piece
+        end
+    end
+    return concat(out)
+end
+
+---What each argument of one of the client's format strings was in `text`, a line it filled, by
+---argument number, or nil when `text` isn't that format string filled in. An argument given in
+---`known` must be that text, or match its `pattern` when it's a table ({ pattern = "%d+" }); the
+---others are found from what's around them.
+---@param formatString string
+---@param text string
+---@param known? table argument number -> its text, or { pattern = "..." }
+---@return table?
+function Text.FormatArgs(formatString, text, known)
+    known = known or {}
+    local pattern, order = { "^" }, {}
+    for _, piece in ipairs(formatPieces(formatString)) do
+        if type(piece) == "table" then
+            local given = known[piece.number]
+            if type(given) == "string" then
+                pattern[#pattern + 1] = (gsub(given, "[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
+            else
+                pattern[#pattern + 1] = "(" .. (type(given) == "table" and given.pattern
+                    or piece.spec == "d" and "%d+" or ".-") .. ")"
+                order[#order + 1] = piece.number
+            end
+        else
+            pattern[#pattern + 1] = (gsub(piece, "[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
+        end
+    end
+    pattern[#pattern + 1] = "$"
+    local found = { match(text, concat(pattern)) } -- the whole text when nothing's captured
+    if found[1] == nil then
+        return nil
+    end
+    local args = {}
+    for number, value in pairs(known) do
+        if type(value) == "string" then
+            args[number] = value
+        end
+    end
+    for i, number in ipairs(order) do
+        args[number] = found[i]
+    end
+    return args
 end
 
 -- Where the links are in a chat message: { start, finish } byte ranges a cut mustn't fall inside,

@@ -90,6 +90,39 @@ eq(matches("Collected (%d/%d)", "Collected (1/3)") ~= nil, true, "format pattern
 eq(matches("Collected (%d/%d)", "Collected (a/3)"), nil, "format pattern %d needs digits")
 eq(matches("Press %s to submit", "Press [F1] to submit") ~= nil, true, "format pattern escapes")
 
+-- Fill and FormatArgs, with the client's own level line strings (build 1.60.1.71139).
+do
+    local Fill, Args = ns.Text.Fill, ns.Text.FormatArgs
+    local LEVEL = { pattern = "[%d%?]+" }
+    eq(Fill("Level %s %s", { "52", "Gnome" }), "Level 52 Gnome", "Fill in order")
+    eq(Fill("%2$s %1$s-го уровня", { "52", "Гном" }), "Гном 52-го уровня", "Fill reordered")
+    eq(Fill("100%% of %d", { 7 }), "100% of 7", "Fill keeps a percent sign")
+    eq(Fill("Level %s |c%s%s %s|r", { "52", "ffffffff", "Gnome", "Mage" }),
+        "Level 52 |cffffffffGnome Mage|r", "Fill PLAYER_LEVEL")
+
+    local args = Args("Level %s %s (%s)", "Level 52 Night Elf (Player)", { [1] = LEVEL, [3] = "Player" })
+    eq(args and args[1], "52", "FormatArgs: the level")
+    eq(args and args[2], "Night Elf", "FormatArgs: a race of two words")
+    eq(args and args[3], "Player", "FormatArgs: a known argument comes back")
+    args = Args("Level %s %s (%s)", "Level ?? Orc (Player)", { [1] = LEVEL, [3] = "Player" })
+    eq(args and args[1], "??", "FormatArgs: a level far above")
+    eq(Args("Level %s %s (%s)", "Level 52 Beast (Elite)", { [1] = LEVEL, [3] = "Player" }), nil,
+        "FormatArgs: a line not filled with the known text")
+    eq(Args("Level %s %s (%s)", "Level 52 Gnome", { [1] = LEVEL, [3] = "Player" }), nil,
+        "FormatArgs: a line of another format")
+    args = Args("%2$s %1$s-го уровня (%3$s)", "Ночной эльф 52-го уровня (игрок)", { [1] = LEVEL, [3] = "игрок" })
+    eq(args and args[1], "52", "FormatArgs reordered: the level")
+    eq(args and args[2], "Ночной эльф", "FormatArgs reordered: the race")
+    args = Args("等级 %s %s（%s）", "等级 52 侏儒（玩家）", { [1] = LEVEL, [3] = "玩家" })
+    eq(args and args[2], "侏儒", "FormatArgs with full-width brackets")
+    eq(Args("Collected (%d/%d)", "Collected (1/3)")[2], "3", "FormatArgs %d")
+
+    -- Level Line's two rewrites, from what the game's line held.
+    eq(Fill("%2$s %1$s-го уровня", { "52", "Гном" }), "Гном 52-го уровня", "without (Player), ruRU")
+    eq(ns.Text.Plain(Fill("|c%2$s%4$s (%3$s)|r %1$s-го уровня", { "52", "ffffffff", "Гном", "Маг" })),
+        "Маг (Гном) 52-го уровня", "with the class, ruRU")
+end
+
 local split = ns.Text.Split("short one", 20)
 eq(#split, 1, "split leaves a short message whole")
 eq(split[1], "short one", "split short text")

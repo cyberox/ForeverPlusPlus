@@ -6,8 +6,8 @@
 -- health text on the health bar.
 --
 -- Every change is made after Blizzard builds the tooltip (TooltipDataProcessor post calls), on
--- Blizzard's own lines, except Quest Lines, which leaves the quest lines out as it's built (line
--- pre calls). Unit data can be secret, mostly in combat and instances: text we'd have to read is
+-- Blizzard's own lines, except those that leave a line out as it's built (line pre calls): Quest
+-- Lines, and a player's class line (Level Line) and side line (Side Icon by Name). Unit data can be secret, mostly in combat and instances: text we'd have to read is
 -- left alone then, and colors that come back secret go straight to the setters.
 local _, ns = ...
 
@@ -65,6 +65,8 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     dropChance = true, -- a quest item's drop chance after its objective line; needs QuestieDB
     nameIcon = true, -- an item's or spell's icon before its name
     classSide = true, -- a player's class and side on one row
+    levelLine = "game", -- a player's level line: "game", "race" (no "(Player)"), "class" (and the class)
+    sideIcon = false, -- a player's side as an emblem after the name, in place of its line
     questCounts = false, -- a quest objective's count at the right edge
     scale = 100, -- percent
 })
@@ -121,6 +123,26 @@ module.options = {
         needs = format(L.SETTINGS_NEEDS_ADDON, "QuestieDB") },
     { key = "nameIcon", name = L.TOOLTIPS_NAME_ICON, description = L.TOOLTIPS_NAME_ICON_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
+    {
+        key = "levelLine", name = L.TOOLTIPS_LEVEL_LINE, description = L.TOOLTIPS_LEVEL_LINE_DESC,
+        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0",
+        choices = {
+            { "game", L.TOOLTIPS_LEVEL_LINE_GAME },
+            { "race", L.TOOLTIPS_LEVEL_LINE_RACE },
+            { "class", L.TOOLTIPS_LEVEL_LINE_CLASS },
+        },
+        conflicts = {
+            { key = "classSide", text = L.TOOLTIPS_CLASS_SIDE_CONFLICT,
+                when = function(db) return db.levelLine == "class" and db.classSide end },
+        },
+    },
+    { key = "sideIcon", name = L.TOOLTIPS_SIDE_ICON, description = L.TOOLTIPS_SIDE_ICON_DESC,
+        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0",
+        conflicts = {
+            { key = "classSide", text = L.TOOLTIPS_CLASS_SIDE_CONFLICT,
+                when = function(db) return db.sideIcon and db.classSide end },
+        },
+    },
     { key = "classSide", name = L.TOOLTIPS_CLASS_SIDE, description = L.TOOLTIPS_CLASS_SIDE_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
     { key = "questCounts", name = L.TOOLTIPS_QUEST_COUNTS, description = L.TOOLTIPS_QUEST_COUNTS_DESC,
@@ -326,7 +348,8 @@ local function tooltipUnit(tooltip)
     end
 end
 
--- Puts the title in the name when Blizzard's line is only the name.
+-- Puts the title in the name when Blizzard's line is only the name. Returns the name line's text
+-- as it now is, or nil when it can't be read.
 local function addTitle(tooltip, data, unit)
     local shown, name = lineText(data, 1), UnitName(unit)
     local full = UnitPVPName and UnitPVPName(unit)
@@ -334,8 +357,10 @@ local function addTitle(tooltip, data, unit)
         local line = leftLine(tooltip, 1)
         if line then
             line:SetText(full)
+            return full
         end
     end
+    return shown
 end
 
 -- Colors the <Guild> line and returns its number, so the level search skips it.
@@ -363,8 +388,15 @@ local function colorGuild(tooltip, data, unit)
 end
 
 -- Colors the level by difficulty and the class name by class, on the level line (and the line
--- after it, where Mainline puts a player's specialization and class).
-local function colorLevelLine(tooltip, data, unit, guildLine)
+-- after it, where Mainline puts a player's specialization and class). `rewrite` is Level Line's
+-- { index, text } for the level line, written whatever else can be read.
+local function colorLevelLine(tooltip, data, unit, guildLine, rewrite)
+    if rewrite then
+        local line = dataLine(tooltip, data, rewrite.index)
+        if line then
+            line:SetText(rewrite.text)
+        end
+    end
     local db = module.db
     local level = UnitLevel(unit)
     if not (ns.IsNumber(level)) then
@@ -375,7 +407,8 @@ local function colorLevelLine(tooltip, data, unit, guildLine)
     local class = classColor(unit)
     local classWord = readable(className) and className ~= "" and class and className
     for i = 2, #data.lines do
-        local text = i ~= guildLine and lineText(data, i)
+        local ours = rewrite and i == rewrite.index
+        local text = i ~= guildLine and (ours and rewrite.text or lineText(data, i))
         if text and find(text, levelPattern) then
             local changed, found = false, nil
             if db.levelColor then
@@ -417,6 +450,101 @@ local function colorFaction(tooltip, data)
             line:SetTextColor(color.r, color.g, color.b)
             return
         end
+    end
+end
+
+-- A player's lines by the client's own text ---------------------------------------------------
+-- On this client a player's tooltip has "Level 52 Gnome (Player)" (TOOLTIP_UNIT_LEVEL_RACE_TYPE,
+-- filled with PLAYER), then the class alone ("Mage"), then the side ("Alliance"), each a line of
+-- the tooltip's data. Level Line and Side Icon by Name find them there by those format strings and
+-- names in the player's language, never by a line's number, both as the game adds each line (to
+-- leave the class or side line out) and after (to write the level line or the name), from the same
+-- data, so a line is only left out when what takes its place can be written. When the lines are
+-- secret, in combat or an instance, nothing matches and the tooltip stays as the game made it.
+local CLASS_TOKENS -- a class's name as the client writes it -> its token, made when first asked
+
+local function classToken(text)
+    if not CLASS_TOKENS then
+        CLASS_TOKENS = {}
+        for _, names in ipairs({ _G.LOCALIZED_CLASS_NAMES_MALE or {}, _G.LOCALIZED_CLASS_NAMES_FEMALE or {} }) do
+            for token, name in pairs(names) do
+                CLASS_TOKENS[name] = token
+            end
+        end
+    end
+    return CLASS_TOKENS[text]
+end
+
+-- The player's side emblem, the art the player frame's PvP icon uses on this client
+-- (Blizzard_UnitFrame/Camelot/UnitFramePvPIndicatorStyle.lua, Gethe `forever` branch, 2026-11-29).
+local SIDE_ATLAS = {
+    A = "UI-HUD-UnitFrame-SmallCircle-Alliance",
+    H = "UI-HUD-UnitFrame-SmallCircle-Horde",
+}
+local LEVEL_ARG = { pattern = "[%d%?]+" } -- a level, or "??" far above the player
+
+local layouts = setmetatable({}, { __mode = "k" }) -- unit tooltip data -> its player layout, or NO_LAYOUT
+local NO_LAYOUT = {}
+
+-- Where a player's level, class, and side lines are in the tooltip's data, with the level and race
+-- as the level line says them, or nil when it isn't a player's or can't be read.
+local function playerLayout(data)
+    local found = layouts[data]
+    if found then
+        return found ~= NO_LAYOUT and found or nil
+    end
+    found = NO_LAYOUT
+    local levelFormat, player = _G.TOOLTIP_UNIT_LEVEL_RACE_TYPE, _G.PLAYER
+    local lines = readable(data.lines) and type(data.lines) == "table" and data.lines or {}
+    if type(levelFormat) == "string" and type(player) == "string" then
+        for i = 2, #lines do
+            local text = lineText(data, i)
+            local args = text and ns.Text.FormatArgs(levelFormat, text, { [1] = LEVEL_ARG, [3] = player })
+            if args and args[2] and args[2] ~= "" then
+                found = { level = i, levelText = args[1], race = args[2] }
+                local classText = lineText(data, i + 1)
+                if classText and classToken(classText) then
+                    found.class, found.classText = i + 1, classText
+                end
+                for j = i + 1, math.min(i + 2, #lines) do
+                    local side = lineText(data, j)
+                    side = side and (side == FACTION_ALLIANCE and "A" or side == FACTION_HORDE and "H")
+                    if side then
+                        found.side, found.sideToken = j, side
+                        break
+                    end
+                end
+                break
+            end
+        end
+    end
+    layouts[data] = found
+    return found ~= NO_LAYOUT and found or nil
+end
+
+-- Whether Level Line puts the class in the level line, so the class line is left out.
+local function foldsClass(layout)
+    return module.db.levelLine == "class" and layout.class and type(_G.PLAYER_LEVEL) == "string"
+end
+
+-- The level line as Level Line writes it, or nil to leave the game's.
+local function levelLineText(layout)
+    if foldsClass(layout) then
+        -- The game's own "Level 52 Gnome Mage", from the character window (PLAYER_LEVEL), in the
+        -- word order of the player's language. There the race and class take the class color;
+        -- here Class Color colors the class as on the game's own line.
+        return ns.Text.Plain(ns.Text.Fill(_G.PLAYER_LEVEL,
+            { layout.levelText, "ffffffff", layout.race, layout.classText }))
+    elseif module.db.levelLine ~= "game" and type(_G.TOOLTIP_UNIT_LEVEL_RACE) == "string" then
+        return ns.Text.Fill(_G.TOOLTIP_UNIT_LEVEL_RACE, { layout.levelText, layout.race })
+    end
+end
+
+-- Side Icon by Name's atlas for the player, or nil to leave the side line.
+local function sideIcon(layout)
+    local atlas = module.db.sideIcon and layout.sideToken and SIDE_ATLAS[layout.sideToken]
+    if atlas and ns.Frames.HasAtlas(atlas) then
+        return atlas
     end
 end
 
@@ -857,8 +985,16 @@ local function onUnit(tooltip, data)
     end
     local db = module.db
     local lines = readable(data.lines) and type(data.lines) == "table"
+    local nameText = lines and lineText(data, 1)
     if lines and db.title then
-        addTitle(tooltip, data, unit)
+        nameText = addTitle(tooltip, data, unit)
+    end
+    local layout = lines and playerLayout(data)
+    -- Side Icon by Name: the side's emblem after the name, its line left out as it was added.
+    local atlas = layout and sideIcon(layout)
+    local nameLine = atlas and nameText and leftLine(tooltip, 1)
+    if nameLine then
+        nameLine:SetText(nameText .. " |A:" .. atlas .. ":0:0|a")
     end
     if db.nameColor ~= "off" then
         local ok, r, g, b = unitColor(unit, db.nameColor)
@@ -874,7 +1010,9 @@ local function onUnit(tooltip, data)
         end
     end
     if lines then
-        colorLevelLine(tooltip, data, unit, colorGuild(tooltip, data, unit))
+        local text = layout and levelLineText(layout)
+        colorLevelLine(tooltip, data, unit, colorGuild(tooltip, data, unit),
+            text and { index = layout.level, text = text } or nil)
         if db.factionColor then
             colorFaction(tooltip, data)
         end
@@ -1299,20 +1437,6 @@ end
 -- row, class at the left and side at the right. Told from the tooltip's data as the game adds each
 -- line, by the client's own class and side names, so it needs no unit; in combat, when the lines
 -- can't be read, they stay as two.
-local CLASS_TOKENS -- a class's name as the client writes it -> its token, made when first asked
-
-local function classToken(text)
-    if not CLASS_TOKENS then
-        CLASS_TOKENS = {}
-        for _, names in ipairs({ _G.LOCALIZED_CLASS_NAMES_MALE or {}, _G.LOCALIZED_CLASS_NAMES_FEMALE or {} }) do
-            for token, name in pairs(names) do
-                CLASS_TOKENS[name] = token
-            end
-        end
-    end
-    return CLASS_TOKENS[text]
-end
-
 local classPairs = setmetatable({}, { __mode = "k" }) -- unit tooltip data -> { class line, side line, token, side }
 local NO_PAIR = {}
 local sideDrawn = setmetatable({}, { __mode = "k" }) -- tooltip -> the side line just drawn at the right
@@ -1342,7 +1466,8 @@ local function onAnyLine(tooltip, line)
         sideDrawn[tooltip] = nil
         return true -- it's at the right of the class line
     end
-    if not (module.db.classSide and tooltip.GetProcessingTooltipInfo) then
+    local db = module.db
+    if not ((db.classSide or db.levelLine == "class" or db.sideIcon) and tooltip.GetProcessingTooltipInfo) then
         return
     end
     local info = tooltip:GetProcessingTooltipInfo()
@@ -1351,11 +1476,23 @@ local function onAnyLine(tooltip, line)
     if not (readable(kind) and kind == Enum.TooltipDataType.Unit) then
         return
     end
+    -- Level Line's class, now in the level line, and Side Icon by Name's side, now an icon.
+    local layout = (db.levelLine == "class" or db.sideIcon) and playerLayout(data)
+    if layout then
+        local lines = data.lines
+        if (layout.class and lines[layout.class] == line and foldsClass(layout))
+            or (layout.side and lines[layout.side] == line and sideIcon(layout)) then
+            return true
+        end
+    end
+    -- With the side an icon by the name, the class keeps its row alone.
+    if not db.classSide or (layout and layout.side and sideIcon(layout)) then
+        return
+    end
     local pair = classPair(data)
     if not (pair and pair[1] == line) then
         return
     end
-    local db = module.db
     local r, g, b = 1, 1, 1
     local class = db.classColor and ns.Colors.ClassToken(pair[3])
     if class then
