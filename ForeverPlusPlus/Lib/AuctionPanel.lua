@@ -33,8 +33,8 @@ local SUMMARY_GAP = 4 -- between the top row's two lines
 -- The padding and least width the auction house's own tabs are sized with
 -- (Blizzard_AuctionHouseTab.lua, `forever` branch). Not their -15 px gap: PanelTabButtonTemplate's
 -- art reaches 8 px past a tab's right edge and 3 px before its left, so at -15 the second tab drew
--- over the first (seen in game). 8 leaves only the end caps' slanted, mostly clear corners touching.
-local TAB_GAP = 8
+-- over the first (seen in game). At 4 only the end caps' slanted, mostly clear corners touch.
+local TAB_GAP = 4
 local TAB_PADDING = 20
 local TAB_MIN_WIDTH = 70
 
