@@ -197,9 +197,17 @@ local function indexObjectives()
         and C_QuestLog.GetQuestObjectives) then
         return
     end
+    -- The ID alone where the client gives it (nil for a header): GetInfo makes a table per entry.
+    local idFor = C_QuestLog.GetQuestIDForLogIndex
     for index = 1, (C_QuestLog.GetNumQuestLogEntries()) do
-        local info = C_QuestLog.GetInfo(index)
-        local objectives = info and not info.isHeader and C_QuestLog.GetQuestObjectives(info.questID)
+        local questID
+        if idFor then
+            questID = idFor(index)
+        else
+            local info = C_QuestLog.GetInfo(index)
+            questID = info and not info.isHeader and info.questID
+        end
+        local objectives = ns.IsNumber(questID) and questID > 0 and C_QuestLog.GetQuestObjectives(questID)
         for _, objective in ipairs(objectives or {}) do
             local text, kind = objective.text, objective.type
             if ns.IsText(text) and ns.IsText(kind) then
@@ -431,8 +439,14 @@ local function scanDrops(unit)
 end
 
 -- What a plate shows: the tooltip's objective, or with Item Drops on, a quest item the creature
--- drops when the tooltip has nothing left to do.
+-- drops when the tooltip has nothing left to do. A player's plate shows nothing, and isn't read:
+-- every plate is scanned again after each quest event, and a tooltip's data is a new table of
+-- tables each time, so in a crowd of players those scans were garbage for nothing (issue #62).
 local function scan(unit)
+    local player = UnitIsPlayer(unit)
+    if readable(player) and player then
+        return false
+    end
     local current, needed, kind, percent = scanTooltip(unit)
     if current == nil or not module.db.drops or (current and kind ~= "done") then
         return current, needed, kind, percent

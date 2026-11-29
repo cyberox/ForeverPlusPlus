@@ -388,6 +388,11 @@ ns.changelog = {
                     .. "quest, or while you move with Gathering Map's icons on the minimap (#62). Each "
                     .. "of the many looks a second at where you stand made a new copy of the game's "
                     .. "position object; the spot is now kept for a moment instead.",
+                { L.QUESTNAMEPLATES_TITLE, "Players' nameplates are no longer read after every quest "
+                    .. "update, which made a lot of memory to throw away in a crowd (#62). They never "
+                    .. "show a quest." },
+                { L.XPBARTEXT_TITLE, "Counting your quests' XP after each quest update makes far less "
+                    .. "memory to throw away (#62)." },
             } },
         },
     },

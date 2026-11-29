@@ -126,10 +126,18 @@ local function countQuestXP()
         return
     end
     local isComplete = C_QuestLog.ReadyForTurnIn or C_QuestLog.IsComplete
+    -- The ID alone where the client gives it (nil for a header, per the `forever` branch's API
+    -- docs): GetInfo makes a table for each entry, every quest event (issue #62).
+    local idFor = C_QuestLog.GetQuestIDForLogIndex
     for index = 1, (C_QuestLog.GetNumQuestLogEntries()) do
-        local info = C_QuestLog.GetInfo(index)
-        local id = info and not info.isHeader and info.questID
-        if id then
+        local id
+        if idFor then
+            id = idFor(index)
+        else
+            local info = C_QuestLog.GetInfo(index)
+            id = info and not info.isHeader and info.questID
+        end
+        if ns.IsNumber(id) and id > 0 then
             local xp = GetQuestLogRewardXP(id)
             if ns.IsNumber(xp) then
                 allXP = allXP + xp

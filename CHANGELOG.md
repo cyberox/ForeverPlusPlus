@@ -90,6 +90,8 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Auto Gossip**: Other NPCs picks an NPC's only option again where it used to leave it, since Forever marks nearly every NPC's text as one to read (#62). An option that costs gold still asks you first, and an inn is never made your home.
 
 - Forever++'s memory climbs far more slowly while the Waypoints arrow follows a quest, or while you move with Gathering Map's icons on the minimap (#62). Each of the many looks a second at where you stand made a new copy of the game's position object; the spot is now kept for a moment instead.
+- **Quest Nameplates**: Players' nameplates are no longer read after every quest update, which made a lot of memory to throw away in a crowd (#62). They never show a quest.
+- **XP Bar Text**: Counting your quests' XP after each quest update makes far less memory to throw away (#62).
 ## 1.9.1 (2026-11-25)
 
 ### Changed
