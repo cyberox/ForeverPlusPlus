@@ -413,8 +413,10 @@ ns.changelog = {
                 { L.CHATLEVELS_TITLE, "Levels are kept for many more players, so someone seen "
                     .. "yesterday still has one. Only the last 5000 players seen were kept, and a "
                     .. "busy city fills that in an evening, so most names lost their level by the "
-                    .. "next day (#56). Guildmates' levels are asked for again as guild chat comes "
-                    .. "in, so a level they gain shows too. And the game now tells the level of "
+                    .. "next day (#56). Friends, guildmates, and players you've grouped with are now "
+                    .. "kept apart from the strangers seen on nameplates, each with room of their own, "
+                    .. "so a crowd never pushes them out. Guildmates' levels are asked for again "
+                    .. "as guild chat comes in, so a level they gain shows too. And the game now tells the level of "
                     .. "whoever wrote a chat line, so most names in Trade and General show one too, "
                     .. "even players Forever++ has never seen." },
                 { L.QUESTNAMEPLATES_TITLE, "Right of Bar shows the icon again, past the level "

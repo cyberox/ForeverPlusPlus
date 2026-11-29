@@ -99,10 +99,10 @@ do
     eq(all.ClassicBetaPvE.old, nil, "players: unseen too long is dropped")
     eq(all.Junk, nil, "players: junk and empty realms are dropped")
     eq(Players.Get(nil, "Bob") ~= nil, true, "players: recent ones stay")
-    Players.Prune(all, 1)
+    Players.Prune(all, { other = 1 })
     eq(Players.Get(nil, "Bob") == nil and Players.Get("Player-2-DDDD", nil) ~= nil, true,
         "players: past the limit, only the newest stay")
-    Players.Prune(all, 0)
+    Players.Prune(all, { other = 0 })
     eq(next(all), nil, "players: an emptied realm is dropped")
     ns.playersDB = nil
     eq(Players.Get(nil, "Bob"), nil, "players: nothing to read before login")
@@ -183,8 +183,9 @@ do
     ns.playersDB = nil
 end
 
--- The limit: a city's nameplates teach thousands of players an evening, and at 5000 one account's
--- list held only the last 12 hours, so anyone seen the day before had lost their level (#56).
+-- The limits: a city's nameplates teach thousands of players an evening, and at 5000 one account's
+-- list held only the last 12 hours, so a guildmate seen the day before had lost their level (#56).
+-- Each kind has a limit of its own, so strangers never push out a friend, guildmate, or group mate.
 do
     UnitIsPlayer = function() return false end
     T.load("Lib/Players")
@@ -192,23 +193,20 @@ do
     ns.playersDB = {}
     local all = ns.playersDB
     game.clock = 1800000000
-    eq(Players.MAX_PLAYERS >= 20000, true, "players: a day of a busy city fits")
+    local LIMITS, SLACK = Players.LIMITS, Players.SLACK
+    eq(LIMITS.guild >= 1000 and LIMITS.friend >= 200 and LIMITS.group >= 200, true,
+        "players: a whole guild roster, friends list, and many groups fit")
 
     Players.Learn("Player-1-0001", "Early Bird", { class = "MAGE", level = 33 })
+    Players.Learn("Player-1-0002", "Old Friend", { class = "PRIEST", level = 44, kind = "friend" })
+    Players.Learn("Player-1-0003", "Guild Mate", { class = "ROGUE", level = 55, guild = "Red", kind = "guild" })
+    Players.Learn("Player-1-0004", "Party Pal", { class = "DRUID", level = 22, kind = "group" })
     local function crowd(from, to)
         for i = from, to do
             game.clock = game.clock + 1
             Players.Learn(string.format("Player-1-%X", 0x10000 + i), "P" .. i .. " Crowd", { level = 10 })
         end
     end
-    crowd(1, 6000)
-    local early = Players.Get("Player-1-0001", "Early Bird")
-    eq(early and early.level, 33, "players: seen before 6000 others, still kept")
-    Players.Prune(all)
-    early = Players.Get("Player-1-0001", "Early Bird")
-    eq(early and early.level, 33, "players: and kept through the prune at login")
-
-    -- In play the list grows past the limit by the slack before a prune takes it back to the limit.
     local function kept()
         local count = 0
         for _ in pairs(all.ClassicBetaPvE) do
@@ -216,11 +214,167 @@ do
         end
         return count
     end
-    crowd(6001, Players.MAX_PLAYERS + Players.PRUNE_SLACK - 1)
-    eq(kept(), Players.MAX_PLAYERS + Players.PRUNE_SLACK, "players: no prune within the slack")
-    crowd(Players.MAX_PLAYERS + Players.PRUNE_SLACK, Players.MAX_PLAYERS + Players.PRUNE_SLACK)
-    eq(kept(), Players.MAX_PLAYERS, "players: past the slack, back to the limit")
-    eq(Players.Get("Player-1-0001", "Early Bird"), nil, "players: the oldest went first")
+    local function level(guid, name)
+        local entry = Players.Get(guid, name)
+        return entry and entry.level
+    end
+    -- In play the strangers grow past their limit by the slack before a prune takes them back.
+    local full = LIMITS.other + SLACK.other
+    crowd(1, full - 1)
+    eq(kept(), full + 3, "players: no prune within the slack")
+    crowd(full, full)
+    eq(kept(), LIMITS.other + 3, "players: past the slack, strangers back to their limit")
+    eq(Players.Get("Player-1-0001", "Early Bird"), nil, "players: the oldest stranger went first")
+    eq(level("Player-1-0002", "Old Friend"), 44, "players: a flood of strangers leaves a friend")
+    eq(level("Player-1-0003", "Guild Mate"), 55, "players: and a guildmate")
+    eq(level("Player-1-0004", "Party Pal"), 22, "players: and someone grouped with")
+    crowd(full + 1, full + LIMITS.other)
+    Players.Prune(all)
+    eq(level("Player-1-0002", "Old Friend"), 44, "players: a friend stays through another day and the login prune")
+    eq(level("Player-1-0003", "Guild Mate"), 55, "players: a guildmate too")
+    eq(Players.Get("Player-1-0003", "Guild Mate").kind, "guild", "players: still a guildmate")
+
+    -- Each kind to its own limit, oldest first. A guildmate, friend, or group mate past it is
+    -- anyone else, with their level kept, until anyone else's limit takes them.
+    ns.playersDB = {}
+    all = ns.playersDB
+    for i = 1, 3 do
+        game.clock = game.clock + 60
+        Players.Learn("Player-1-G00" .. i, "Mate" .. i .. " Guild", { level = i, guild = "Red", kind = "guild" })
+        Players.Learn("Player-1-F00" .. i, "Pal" .. i .. " Friend", { level = 10 + i, kind = "friend" })
+    end
+    game.clock = game.clock + 60
+    Players.Learn("Player-1-5555", "Some Stranger", { level = 9 })
+    Players.Prune(all, { guild = 2, friend = 1 })
+    local mate1 = Players.Get("Player-1-G001", "Mate1 Guild")
+    eq(mate1 and mate1.kind .. mate1.level, "other1", "players: the oldest guildmate past the limit is anyone else")
+    eq(Players.Get("Player-1-G002", "Mate2 Guild").kind .. Players.Get("Player-1-G003", "Mate3 Guild").kind,
+        "guildguild", "players: the newest guildmates stay")
+    eq(Players.Get("Player-1-F001", "Pal1 Friend").kind .. Players.Get("Player-1-F002", "Pal2 Friend").kind
+        .. Players.Get("Player-1-F003", "Pal3 Friend").kind, "otherotherfriend", "players: friends to their own limit")
+    Players.Prune(all, { guild = 2, friend = 1, other = 2 })
+    eq(Players.Get("Player-1-G001", "Mate1 Guild"), nil, "players: then the oldest of anyone else goes")
+    eq(Players.Get("Player-1-F001", "Pal1 Friend"), nil, "players: oldest first")
+    eq(level("Player-1-5555", "Some Stranger"), 9, "players: and the newest stranger stays")
+    eq(level("Player-1-G003", "Mate3 Guild"), 3, "players: a guildmate within the limit is untouched")
+    ns.playersDB = nil
+end
+
+-- A kind goes up with a better sighting, and back down once its source stops vouching for it.
+do
+    UnitIsPlayer = function() return false end
+    T.load("Lib/Players")
+    local Players = ns.Players
+    ns.playersDB = {}
+    local all = ns.playersDB
+    game.clock = 1800000000
+    local function kind(guid, name)
+        local entry = Players.Get(guid, name)
+        return entry and entry.kind
+    end
+    Players.Learn("Player-1-A001", "Ann Brook", { level = 20 })
+    eq(kind("Player-1-A001", "Ann Brook"), "other", "players: a nameplate's player is anyone else")
+    game.clock = game.clock + 60
+    Players.Learn("Player-1-A001", "Ann Brook", { level = 21, kind = "group" })
+    eq(kind("Player-1-A001", "Ann Brook"), "group", "players: grouped with, raised")
+    Players.Learn("Player-1-A001", "Ann Brook", { guild = "Red", kind = "guild" })
+    eq(kind("Player-1-A001", "Ann Brook"), "guild", "players: in the roster, raised again")
+    Players.Learn("Player-1-A001", "Ann Brook", { kind = "group" })
+    Players.Learn("Player-1-A001", "Ann Brook", {})
+    eq(kind("Player-1-A001", "Ann Brook"), "guild", "players: a lesser sighting leaves the kind")
+    Players.Learn("Player-1-A001", "Ann Brook", { kind = "friend" })
+    eq(kind("Player-1-A001", "Ann Brook"), "friend", "players: a friend is the best")
+    eq(Players.Get("Player-1-A001", "Ann Brook").level, 21, "players: and the level stays through it all")
+
+    -- A guildmate seen up close with another guild, or none, has left it.
+    Players.Learn("Player-1-B001", "Bob Stone", { level = 30, guild = "Red", kind = "guild" })
+    game.clock = game.clock + 60
+    Players.Learn("Player-1-B001", "Bob Stone", {})
+    eq(kind("Player-1-B001", "Bob Stone"), "guild", "players: seen far away, still a guildmate")
+    Players.Learn("Player-1-B001", "Bob Stone", { guild = "Red" })
+    eq(kind("Player-1-B001", "Bob Stone"), "guild", "players: seen in the same guild, still one")
+    Players.Learn("Player-1-B001", "Bob Stone", { guild = "Blue" })
+    local bob = Players.Get("Player-1-B001", "Bob Stone")
+    eq(bob.kind .. bob.level .. bob.guild, "other30Blue", "players: seen in another guild, anyone else")
+    Players.Learn("Player-1-C001", "Cid Hale", { level = 31, guild = "Red", kind = "guild" })
+    Players.Learn("Player-1-C001", "Cid Hale", { guild = false })
+    eq(kind("Player-1-C001", "Cid Hale"), "other", "players: seen with no guild, anyone else")
+
+    -- Not vouched for in KIND_AGE (left the guild unseen, or the alt who knows them isn't played).
+    Players.Learn("Player-1-D001", "Dee Moss", { level = 40, guild = "Red", kind = "guild" })
+    Players.Learn("Player-1-E001", "Eve Fern", { level = 41, guild = "Red", kind = "guild" })
+    Players.Learn("Player-1-F001", "Fay Reed", { level = 42, kind = "friend" })
+    game.clock = game.clock + Players.KIND_AGE + 60
+    Players.Learn("Player-1-E001", "Eve Fern", {})
+    eq(kind("Player-1-E001", "Eve Fern"), "other", "players: a guildmate unconfirmed too long is anyone else")
+    Players.Learn("Player-1-F001", "Fay Reed", { kind = "friend" })
+    Players.Prune(all)
+    local dee = Players.Get("Player-1-D001", "Dee Moss")
+    eq(dee and dee.kind .. dee.level, "other40", "players: and the login prune says so, keeping the level")
+    eq(kind("Player-1-F001", "Fay Reed"), "friend", "players: a friend vouched for again stays one")
+    ns.playersDB = nil
+end
+
+-- Entries saved before the kinds (1.9.1's, with no GUID or surname, and ones with them from before
+-- 1.10.0 shipped) read as they are, kept by age alone, and take a kind when seen again.
+do
+    UnitIsPlayer = function() return false end
+    T.load("Lib/Players")
+    local Players = ns.Players
+    ns.playersDB = {}
+    local all = ns.playersDB
+    game.clock = 1799999960 -- 1666666 minutes after the saved times' epoch
+    all.ClassicBetaPvE = {
+        gus = "WARRIOR,40,1666666,Orc,Red",
+        hal = "1-AAAB;hale;MAGE,50,1666666,Gnome,",
+        ivy = "PRIEST,12,1500000,Human,", -- 115 days before
+    }
+    local gus = Players.Get(nil, "Gus")
+    eq(gus and gus.level .. gus.guild, "40Red", "players: a 1.9.1 entry reads")
+    eq(gus.kind, nil, "players: with no kind")
+    local hal = Players.Get("Player-1-AAAB", "Hal Hale")
+    eq(hal and hal.level .. hal.surname, "50hale", "players: an entry with a GUID and surname but no kind reads")
+    Players.Prune(all, { other = 0 })
+    eq(Players.Get(nil, "Gus") ~= nil and Players.Get(nil, "Hal Hale") ~= nil, true,
+        "players: old entries aren't strangers to a prune")
+    eq(all.ClassicBetaPvE.ivy, nil, "players: but go when unseen too long")
+    game.clock = game.clock + 60
+    Players.Learn("Player-1-AAAA", "Gus", { level = 41, guild = "Red", kind = "guild" })
+    gus = Players.Get(nil, "Gus")
+    eq(gus.kind .. gus.level .. gus.class, "guild41WARRIOR", "players: seen in the roster, an old entry is a guildmate")
+    eq(select(2, string.gsub(all.ClassicBetaPvE.gus, ";", "")), 3, "players: and saved with its kind")
+    Players.Learn("Player-1-AAAB", "Hal Hale", {})
+    eq(Players.Get(nil, "Hal Hale").kind, "other", "players: seen on a nameplate, anyone else")
+    ns.playersDB = nil
+end
+
+-- Namesakes in different kinds each keep their own entry, and a prune of one leaves the other found.
+do
+    UnitIsPlayer = function() return false end
+    T.load("Lib/Players")
+    local Players = ns.Players
+    ns.playersDB = {}
+    local all = ns.playersDB
+    game.clock = 1800000000
+    Players.Learn("Player-1-FFFF", "Thorin Ironfoot", { level = 22 })
+    game.clock = game.clock + 60
+    Players.Learn("Player-1-EEEE", "Thorin-Oakendong", { level = 52, guild = "Guild", kind = "guild" })
+    eq(all.ClassicBetaPvE["thorin oakendong"] ~= nil, true, "players: the guildmate beside the stranger")
+    local entry = Players.Get(nil, "Thorin Ironfoot")
+    eq(entry and entry.kind .. entry.level, "other22", "players: the stranger's own")
+    entry = Players.Get("Player-1-EEEE", "Thorin")
+    eq(entry and entry.kind .. entry.level, "guild52", "players: the guildmate's own, by GUID")
+    Players.Prune(all, { other = 0 })
+    eq(all.ClassicBetaPvE.thorin, nil, "players: the stranger under the first name pruned")
+    entry = Players.Get(nil, "Thorin Oakendong")
+    eq(entry and entry.level, 52, "players: the guildmate still found by surname")
+    entry = Players.Get("Player-1-EEEE", "Thorin-Oakendong")
+    eq(entry and entry.level, 52, "players: and by GUID and surname")
+    eq(Players.Get("Player-1-FFFF", "Thorin Ironfoot"), nil, "players: never as the pruned one")
+    game.clock = game.clock + 7200
+    Players.Learn("Player-1-EEEE", "Thorin Oakendong", { level = 53, kind = "guild" })
+    eq(Players.Get(nil, "Thorin Oakendong").level, 53, "players: learned again in their own entry")
+    eq(all.ClassicBetaPvE.thorin, nil, "players: not a second one under the first name")
     ns.playersDB = nil
 end
 
@@ -338,5 +492,56 @@ do
     eq(gunnar ~= nil, true, "players: the speaker is kept from the line")
     Players.Release(owner)
     eq(handlers.CHAT_MSG_GUILD, nil, "players: nothing heard once released")
+    ns.playersDB = nil
+end
+
+-- The friends list: an online friend is learned as a friend, an offline one (no level sent) is
+-- vouched for without being seen, and a Battle.net friend counts only in this game.
+do
+    local friends = {
+        { connected = true, name = "Kai", guid = "Player-1-0A01", level = 33, className = "Warrior" },
+        { connected = false, name = "Lou", guid = "Player-1-0A02" },
+    }
+    C_FriendList = {
+        GetNumFriends = function() return #friends end,
+        GetFriendInfoByIndex = function(i) return friends[i] end,
+    }
+    WOW_PROJECT_ID = 18
+    LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior", PRIEST = "Priest" }
+    LOCALIZED_CLASS_NAMES_FEMALE = LOCALIZED_CLASS_NAMES_MALE
+    local accounts = {
+        { gameAccountInfo = { isOnline = true, wowProjectID = 18, playerGuid = "Player-1-0B01",
+            characterName = "Mo", characterLevel = 47, className = "Priest", raceName = "Dwarf" } },
+        { gameAccountInfo = { isOnline = true, wowProjectID = 1, playerGuid = "Player-3-0B02",
+            characterName = "Ned", characterLevel = 80, className = "Priest" } },
+    }
+    BNGetNumFriends = function() return #accounts end
+    C_BattleNet = { GetFriendAccountInfo = function(i) return accounts[i] end }
+    IsInGuild = function() return false end
+    UnitIsPlayer = function() return false end
+    ns.On, ns.Off, ns.HasEvent = function() end, function() end, function() return true end
+    ns.Frames = { Coalesce = function(fn) return fn end }
+    T.load("Lib/Players")
+    local Players = ns.Players
+    ns.playersDB = {}
+    local all = ns.playersDB
+    game.clock = 1799999960 -- on a whole minute of the saved times
+    Players.Learn("Player-1-0A02", "Lou", { level = 25 })
+    local seen = game.clock
+    game.clock = game.clock + Players.KIND_AGE - 3600
+    local owner = {}
+    Players.Use(owner)
+    local kai = Players.Get("Player-1-0A01", "Kai")
+    eq(kai and kai.kind .. kai.level .. kai.class, "friend33WARRIOR", "players: an online friend learned as one")
+    local lou = Players.Get("Player-1-0A02", "Lou")
+    eq(lou and lou.kind .. lou.level, "friend25", "players: an offline friend kept is vouched for")
+    eq(lou.seen, seen, "players: without being seen")
+    local mo = Players.Get("Player-1-0B01", "Mo")
+    eq(mo and mo.kind .. mo.level .. mo.race, "friend47Dwarf", "players: a Battle.net friend in this game")
+    eq(Players.Get("Player-3-0B02", "Ned"), nil, "players: one in another game isn't kept")
+    Players.Release(owner)
+    game.clock = game.clock + 7200
+    Players.Prune(all)
+    eq(Players.Get("Player-1-0A02", "Lou").kind, "friend", "players: so they stay a friend past KIND_AGE")
     ns.playersDB = nil
 end

@@ -22,6 +22,7 @@ local ONLY = {
     -- Never to detect Forever (an earlier build had Mainline's); probe for the API instead.
     WOW_PROJECT_ID = {
         ["ForeverPlusPlus/Modules/Interface/Tooltips.lua"] = "a friend's game against ours",
+        ["ForeverPlusPlus/Lib/Players.lua"] = "a Battle.net friend's game against ours",
         ["ForeverPlusPlus/Modules/Tools/SelfTest.lua"] = "reports it",
     },
     -- Chat goes through ns.Print and module:Print.
