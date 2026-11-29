@@ -38,6 +38,10 @@ local DURATION_CVAR = "auctionHouseDurationDropdown" -- the duration last picked
 local WIDTH = 280
 local ROW_HEIGHT = 38
 local BUTTON_WIDTH = 72 -- the rows' buttons and Rescan, one column: wide enough for each language's words
+local TOP = 24 -- the title bar's height: the top row starts under it
+local SUMMARY_LEFT = 18 -- the top row's text, set in from the border as Blizzard's panels set theirs
+local SUMMARY_MIDDLE = -TOP - ROW_HEIGHT / 2 -- the top row's middle, from the panel's top
+local SUMMARY_GAP = 4 -- between the top row's two lines
 local POST_WAIT = 10 -- seconds to wait for the game's answer to a post before taking clicks again
 -- Seconds a checked price stays good to post at: long enough to post several stacks of one item
 -- after one check (each post waits for its answer, about a second), short enough that the market
@@ -794,6 +798,23 @@ end
 
 local expiryTimer = ns.Frames.Timer(module)
 
+-- The top row's text, centered on the row: one line in white, or two as a row reads, the first in
+-- the game's gold and the second (the total) in white under it. Two font strings, not one with
+-- line spacing: the game draws an inline texture in a spaced multi-line string too high, which put
+-- the total's coins above its digits.
+local function setSummary(first, second)
+    local summary, info = parts.summary, parts.summaryInfo
+    summary:SetTextColor((second and _G.NORMAL_FONT_COLOR or _G.HIGHLIGHT_FONT_COLOR):GetRGB())
+    summary:SetText(first or "")
+    info:SetText(second or "")
+    -- Our own strings' heights, so a first line that wraps keeps the block centered.
+    local height = summary:GetStringHeight()
+    if second then
+        height = height + SUMMARY_GAP + info:GetStringHeight()
+    end
+    summary:SetPoint("TOPLEFT", panel, "TOPLEFT", SUMMARY_LEFT, SUMMARY_MIDDLE + height / 2)
+end
+
 local function refresh()
     if not (panel and open and panel:IsShown()) then
         return
@@ -806,7 +827,7 @@ local function refresh()
     end
     local toggleText
     if showingHidden then
-        parts.summary:SetText(format(ns.Text.Plural(L.QUICKPOST_HIDDEN_SUMMARY, #list), #list))
+        setSummary(format(ns.Text.Plural(L.QUICKPOST_HIDDEN_SUMMARY, #list), #list))
         parts.empty:SetText(#list == 0 and L.QUICKPOST_HIDDEN_EMPTY or "")
         toggleText = L.QUICKPOST_BACK
     else
@@ -825,17 +846,13 @@ local function refresh()
             expiryTimer:Start(max(soonest, 0) + 0.5, queueRefresh)
         end
         if rescan then
-            parts.summary:SetText(format(L.QUICKPOST_RESCANNING, rescan.done, rescan.total))
+            setSummary(format(L.QUICKPOST_RESCANNING, rescan.done, rescan.total))
         elseif #list > 0 then
-            -- As a row reads: its first line in the game's gold, the second in white under it.
             local text = format(ns.Text.Plural(L.QUICKPOST_SUMMARY, #list), #list, ns.Money(total))
             local first, rest = text:match("^([^\n]*)\n(.*)$")
-            if first then
-                text = ns.Colors.Text(_G.NORMAL_FONT_COLOR, first) .. "\n" .. rest
-            end
-            parts.summary:SetText(text)
+            setSummary(first or text, rest)
         else
-            parts.summary:SetText("")
+            setSummary()
         end
         if #list > 0 then
             parts.empty:SetText("")
@@ -935,24 +952,29 @@ local function build()
     end
 
     -- The top row: the summary, or a rescan's progress, beside the Rescan button.
-    -- Laid out as one of the list's rows: as tall, the Rescan button as wide as the rows' buttons
-    -- and in their column, and the summary's left edge on the rows' icons'.
+    -- Laid out as one of the list's rows: as tall, and the Rescan button as wide as the rows'
+    -- buttons and in their column. The text is placed by setSummary.
     local rescanButton = ns.Frames.Button(f, L.QUICKPOST_RESCAN, BUTTON_WIDTH, toggleRescan)
-    rescanButton:SetPoint("TOPRIGHT", -28, -24 - (ROW_HEIGHT - 22) / 2)
+    rescanButton:SetPoint("TOPRIGHT", -28, -TOP - (ROW_HEIGHT - 22) / 2)
     rescanButton:SetMotionScriptsWhileDisabled(true)
     rescanButton:SetScript("OnEnter", showRescanTooltip)
     rescanButton:SetScript("OnLeave", GameTooltip_Hide)
     parts.rescan = rescanButton
 
+    -- The first line (setSummary colors it); a long one wraps once.
     local summary = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    summary:SetPoint("TOPLEFT", 11, -24)
+    summary:SetPoint("TOPLEFT", SUMMARY_LEFT, SUMMARY_MIDDLE)
     summary:SetPoint("RIGHT", rescanButton, "LEFT", -6, 0)
-    summary:SetHeight(ROW_HEIGHT)
     summary:SetJustifyH("LEFT")
-    summary:SetJustifyV("MIDDLE")
-    summary:SetSpacing(4)
     summary:SetMaxLines(2)
     parts.summary = summary
+    -- The second line in white, as a row's info.
+    local summaryInfo = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    summaryInfo:SetPoint("TOPLEFT", summary, "BOTTOMLEFT", 0, -SUMMARY_GAP)
+    summaryInfo:SetPoint("RIGHT", rescanButton, "LEFT", -6, 0)
+    summaryInfo:SetJustifyH("LEFT")
+    summaryInfo:SetWordWrap(false)
+    parts.summaryInfo = summaryInfo
 
     local inset = f.Inset or ns.Frames.Inset(f)
     inset:ClearAllPoints()
