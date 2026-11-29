@@ -313,6 +313,17 @@ function WorldMap.SetWaypoint(mapID, x, y, text)
     C_Map.SetUserWaypoint(point)
     if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
         C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+        -- On Forever the pin /way set wasn't tracked a moment later, though the same call made by
+        -- hand then took (docs/forever-api.md): asked again on the next frame if it didn't stick.
+        local isTracked = C_SuperTrack.IsSuperTrackingUserWaypoint
+        if isTracked and C_Timer and C_Timer.After then
+            C_Timer.After(0, function()
+                if C_Map.HasUserWaypoint and ns.IsTrue(C_Map.HasUserWaypoint())
+                    and not ns.IsTrueOrSecret(isTracked()) then
+                    C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+                end
+            end)
+        end
     end
     return true
 end
