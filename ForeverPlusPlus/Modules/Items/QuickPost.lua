@@ -715,8 +715,8 @@ local function buildRow(row)
     ns.Frames.RowTexture(row, "HIGHLIGHT", "Options_List_Hover", 1, 1, 1, 0.08)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(ROW_HEIGHT - 8, ROW_HEIGHT - 8)
-    -- Set in from the list's edge, under the top row's text (SUMMARY_LEFT, less the inset's 7).
-    row.icon:SetPoint("LEFT", SUMMARY_LEFT - 7, 0)
+    -- Set in a little from the list's edge.
+    row.icon:SetPoint("LEFT", 7, 0)
     row.post = ns.Frames.Button(row, L.QUICKPOST_POST, BUTTON_WIDTH)
     row.post:SetPoint("RIGHT", -4, 0)
     row.post:SetMotionScriptsWhileDisabled(true) -- a greyed-out button still says why
