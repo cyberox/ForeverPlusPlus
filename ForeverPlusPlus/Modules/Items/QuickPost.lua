@@ -37,6 +37,7 @@ local POPUP = "AUCTION_HOUSE_POST_WARNING" -- Blizzard's popup for a post the ga
 local DURATION_CVAR = "auctionHouseDurationDropdown" -- the duration last picked on the Sell tab
 local WIDTH = 280
 local ROW_HEIGHT = 38
+local BUTTON_WIDTH = 72 -- the rows' buttons and Rescan, one column: wide enough for each language's words
 local POST_WAIT = 10 -- seconds to wait for the game's answer to a post before taking clicks again
 -- Seconds a checked price stays good to post at: long enough to post several stacks of one item
 -- after one check (each post waits for its answer, about a second), short enough that the market
@@ -711,7 +712,7 @@ local function buildRow(row)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(ROW_HEIGHT - 8, ROW_HEIGHT - 8)
     row.icon:SetPoint("LEFT", 4, 0)
-    row.post = ns.Frames.Button(row, L.QUICKPOST_POST, 64)
+    row.post = ns.Frames.Button(row, L.QUICKPOST_POST, BUTTON_WIDTH)
     row.post:SetPoint("RIGHT", -4, 0)
     row.post:SetMotionScriptsWhileDisabled(true) -- a greyed-out button still says why
     row.post:SetScript("OnClick", onPostClick)
@@ -826,7 +827,13 @@ local function refresh()
         if rescan then
             parts.summary:SetText(format(L.QUICKPOST_RESCANNING, rescan.done, rescan.total))
         elseif #list > 0 then
-            parts.summary:SetText(format(ns.Text.Plural(L.QUICKPOST_SUMMARY, #list), #list, ns.Money(total)))
+            -- As a row reads: its first line in the game's gold, the second in white under it.
+            local text = format(ns.Text.Plural(L.QUICKPOST_SUMMARY, #list), #list, ns.Money(total))
+            local first, rest = text:match("^([^\n]*)\n(.*)$")
+            if first then
+                text = ns.Colors.Text(_G.NORMAL_FONT_COLOR, first) .. "\n" .. rest
+            end
+            parts.summary:SetText(text)
         else
             parts.summary:SetText("")
         end
@@ -928,26 +935,28 @@ local function build()
     end
 
     -- The top row: the summary, or a rescan's progress, beside the Rescan button.
-    local rescanButton = ns.Frames.Button(f, L.QUICKPOST_RESCAN, 72, toggleRescan)
-    -- Its right edge on the rows' Post buttons', so the two read as one column, and the summary's
-    -- left edge on the rows' icons'.
-    rescanButton:SetPoint("TOPRIGHT", -28, -27)
+    -- Laid out as one of the list's rows: as tall, the Rescan button as wide as the rows' buttons
+    -- and in their column, and the summary's left edge on the rows' icons'.
+    local rescanButton = ns.Frames.Button(f, L.QUICKPOST_RESCAN, BUTTON_WIDTH, toggleRescan)
+    rescanButton:SetPoint("TOPRIGHT", -28, -24 - (ROW_HEIGHT - 22) / 2)
     rescanButton:SetMotionScriptsWhileDisabled(true)
     rescanButton:SetScript("OnEnter", showRescanTooltip)
     rescanButton:SetScript("OnLeave", GameTooltip_Hide)
     parts.rescan = rescanButton
 
     local summary = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    summary:SetPoint("TOPLEFT", 11, -25)
-    summary:SetPoint("BOTTOMRIGHT", rescanButton, "BOTTOMLEFT", -6, -2)
+    summary:SetPoint("TOPLEFT", 11, -24)
+    summary:SetPoint("RIGHT", rescanButton, "LEFT", -6, 0)
+    summary:SetHeight(ROW_HEIGHT)
     summary:SetJustifyH("LEFT")
     summary:SetJustifyV("MIDDLE")
+    summary:SetSpacing(4)
     summary:SetMaxLines(2)
     parts.summary = summary
 
     local inset = f.Inset or ns.Frames.Inset(f)
     inset:ClearAllPoints()
-    inset:SetPoint("TOPLEFT", 4, -53)
+    inset:SetPoint("TOPLEFT", 4, -24 - ROW_HEIGHT - 2)
     inset:SetPoint("BOTTOMRIGHT", -6, 34)
 
     local scrollBox = CreateFrame("Frame", nil, inset, "WowScrollBoxList")
