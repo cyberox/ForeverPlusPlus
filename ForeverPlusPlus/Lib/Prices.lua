@@ -98,8 +98,9 @@ function Prices.AuctionatorLoaded()
     return auctionatorAPI() ~= nil
 end
 
--- Auctionator's price for one of an item and when it was seen. It gives the age in whole days,
--- so seenAt is that many days ago; nil when its version has no age call or doesn't know it.
+-- Auctionator's price for one of an item and when it was seen. It gives the age in whole days
+-- (0 for seen today), so seenAt is that many days ago, and an age read from it is only good to the
+-- day: show it with Prices.AgeText. Nil when its version has no age call or doesn't know it.
 local function auctionatorPrice(itemID)
     local api = auctionatorAPI()
     local ok, copper = pcall(api.GetAuctionPriceByItemID, CALLER, itemID)
@@ -281,6 +282,14 @@ end
 ---@return boolean
 function Prices.Inline()
     return source and source.inline() or false
+end
+
+---How old a price `seconds` old is, as words: "12m ago", or "today" for one of Auctionator's,
+---whose age is only known in whole days, so one seen this morning isn't "just now" tonight.
+---@param seconds number
+---@return string
+function Prices.AgeText(seconds)
+    return ns.Text.Ago(seconds, Prices.UsingAuctionator())
 end
 
 ---The color for a price `seconds` old, as the player set Auction Prices' Scan Age Color: { r, g,

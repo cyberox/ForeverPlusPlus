@@ -426,6 +426,10 @@ ns.changelog = {
                     .. "is on." },
                 { L.ITEMTOOLTIPS_TITLE, "On a Baganator button that groups several stacks of an "
                     .. "item, Sell Price and Auction count all of them, not just one stack." },
+                { L.ITEMTOOLTIPS_TITLE, "With Use Auctionator's Prices on, a price Auctionator saw "
+                    .. "today reads \"today\" instead of \"just now\" hours later. Auctionator only says "
+                    .. "how many days old a price is, so the age shown is now to the day. Crafting "
+                    .. "Costs, Quick Post, and Recipe Shopping read the same." },
                 { L.AUTODECLINE_TITLE, "Allow Friends and Guild really lets a guildmate's party "
                     .. "invite through before your guild roster has loaded, as 0.9.0 meant it to: "
                     .. "the sender was read from the wrong part of the invite, so only names were "

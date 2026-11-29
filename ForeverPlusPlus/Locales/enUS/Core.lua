@@ -46,6 +46,7 @@ L.TEXT_AGO_NOW = "just now"
 L.TEXT_AGO_MINUTES = "%dm ago" -- minutes
 L.TEXT_AGO_HOURS = "%dh ago" -- hours
 L.TEXT_AGO_DAYS = "%dd ago" -- days
+L.TEXT_AGO_TODAY = "today" -- seen today, for a time known only to the day (Auctionator's prices)
 L.TEXT_YARDS = "%s yds" -- a distance; the game's own words are used when it has them
 L.SLIDER_YARDS = "%d yds" -- a slider's value in yards, worded like TEXT_YARDS
 

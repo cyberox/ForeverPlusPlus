@@ -12,6 +12,7 @@ L.TEXT_AGO_NOW = "только что"
 L.TEXT_AGO_MINUTES = "%d мин. назад" -- minutes
 L.TEXT_AGO_HOURS = "%d ч назад" -- hours
 L.TEXT_AGO_DAYS = "%d дн. назад" -- days
+L.TEXT_AGO_TODAY = "сегодня"
 L.TEXT_YARDS = "%s м" -- a distance; the game's own words are used when it has them
 L.SLIDER_YARDS = "%d м" -- a slider's value in yards, worded like TEXT_YARDS
 

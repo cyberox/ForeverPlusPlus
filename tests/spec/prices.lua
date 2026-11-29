@@ -91,12 +91,23 @@ eq(theirSeen, 8 * 86400, "auctionator: seen its age in days ago")
 theirPrice, theirSeen = Prices.Auction(10940)
 eq(theirPrice, 50, "auctionator: a price without an age")
 eq(theirSeen, nil, "auctionator: and no age for it")
+-- Its age is whole days, 0 for seen today: that reads "today", not "just now" hours later.
+Auctionator.API.v1.GetAuctionAgeByItemID = function(_, itemID)
+    return itemID == 4305 and 0 or nil
+end
+theirPrice, theirSeen = Prices.Auction(4305)
+eq(theirSeen, time(), "auctionator: seen today is now, to the day")
+eq(Prices.AgeText(time() - theirSeen), "today", "auctionator: seen today reads today")
+eq(Prices.AgeText(3 * 3600), "today", "auctionator: hours later it's still today")
+eq(Prices.AgeText(2 * 86400), "2d ago", "auctionator: days old reads in days")
 -- Disenchant prices its materials through Prices.Auction: 0.8 x 1.5 x 50 + 0.2 x 1.5 x 200.
 local deValue, deMissing = ns.Disenchant.Value(ns.Disenchant.Outcomes(2, 5, false), Prices.Auction)
 near(deValue, 120, "auctionator: disenchant value from its prices")
 eq(deMissing, 0, "auctionator: every disenchant outcome priced")
 chooseAuctionator = false
 eq(Prices.Auction(4305), 120, "auctionator: back to ours when it's turned off")
+eq(Prices.AgeText(30), "just now", "prices: our own price's age is to the minute")
+eq(Prices.AgeText(3 * 3600), "3h ago", "prices: our own price's age in hours")
 chooseAuctionator = true
 Prices.SetSource(nil)
 eq(Prices.UsingAuctionator(), false, "auctionator: not in use without a source")

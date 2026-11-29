@@ -12,6 +12,7 @@ L.TEXT_AGO_NOW = "刚刚"
 L.TEXT_AGO_MINUTES = "%d分钟前" -- minutes
 L.TEXT_AGO_HOURS = "%d小时前" -- hours
 L.TEXT_AGO_DAYS = "%d天前" -- days
+L.TEXT_AGO_TODAY = "今天"
 L.TEXT_YARDS = "%s码" -- a distance; the game's own words are used when it has them
 L.SLIDER_YARDS = "%d码" -- a slider's value in yards, worded like TEXT_YARDS
 

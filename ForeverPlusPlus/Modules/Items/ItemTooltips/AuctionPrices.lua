@@ -276,7 +276,7 @@ local function addAuctionPrice(tooltip, data)
     local note
     if db.scanAge == "price" and seenAt then
         local age = time() - seenAt
-        note = ItemTooltip.ColorText(ns.Text.Ago(age), ageColor(age))
+        note = ItemTooltip.ColorText(ns.Prices.AgeText(age), ageColor(age))
     end
     ItemTooltip.AddPrice(tooltip, data, L.AUCTIONPRICES_LINE, price, db.mode, db.align, db.auctionColor, note)
 end
@@ -293,7 +293,7 @@ local function addScanAge(tooltip, data)
     local db = module.db
     if price and (db.scanAge == "right" or db.scanAge == "inline") and seenAt then
         local age = time() - seenAt
-        ItemTooltip.AddInfo(tooltip, L.AUCTIONPRICES_SCAN_AGE_LINE, ns.Text.Ago(age), db.scanAge, ageColor(age))
+        ItemTooltip.AddInfo(tooltip, L.AUCTIONPRICES_SCAN_AGE_LINE, ns.Prices.AgeText(age), db.scanAge, ageColor(age))
     end
 end
 

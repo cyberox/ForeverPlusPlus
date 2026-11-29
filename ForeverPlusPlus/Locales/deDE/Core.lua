@@ -12,6 +12,7 @@ L.TEXT_AGO_NOW = "gerade eben"
 L.TEXT_AGO_MINUTES = "vor %d Min." -- minutes
 L.TEXT_AGO_HOURS = "vor %d Std." -- hours
 L.TEXT_AGO_DAYS = "vor %d T." -- days
+L.TEXT_AGO_TODAY = "heute"
 L.TEXT_YARDS = "%s m" -- a distance; the game's own words are used when it has them
 L.SLIDER_YARDS = "%d m" -- a slider's value in yards, worded like TEXT_YARDS
 

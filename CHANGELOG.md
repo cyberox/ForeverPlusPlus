@@ -93,6 +93,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Quest Nameplates**: Right of Bar shows the icon again, past the level beside the health bar.
 - **Macros**: Smart Buff no longer buffs a friendly NPC or pet you target: it buffs you or your group instead, unless the new Buff NPCs and Pets option is on.
 - **Item Tooltips**: On a Baganator button that groups several stacks of an item, Sell Price and Auction count all of them, not just one stack.
+- **Item Tooltips**: With Use Auctionator's Prices on, a price Auctionator saw today reads "today" instead of "just now" hours later. Auctionator only says how many days old a price is, so the age shown is now to the day. Crafting Costs, Quick Post, and Recipe Shopping read the same.
 - **Auto Decline**: Allow Friends and Guild really lets a guildmate's party invite through before your guild roster has loaded, as 0.9.0 meant it to: the sender was read from the wrong part of the invite, so only names were checked.
 - **Auto Gossip**: Other NPCs picks an NPC's only option again where it used to leave it, since Forever marks nearly every NPC's text as one to read (#62). An option that costs gold still asks you first, and an inn is never made your home.
 

@@ -163,10 +163,15 @@ function Text.Clock(seconds)
 end
 
 ---How long ago something was, as short as a price line: "just now", "12m ago", "3h ago", "2d ago".
+---With `wholeDays`, the time is only known to the day (Auctionator's prices), so under a day is
+---"today", never "just now".
 ---@param seconds number
+---@param wholeDays boolean|nil
 ---@return string
-function Text.Ago(seconds)
-    if seconds < 60 then
+function Text.Ago(seconds, wholeDays)
+    if wholeDays and seconds < 86400 then
+        return L.TEXT_AGO_TODAY
+    elseif seconds < 60 then
         return L.TEXT_AGO_NOW
     elseif seconds < 3600 then
         return format(L.TEXT_AGO_MINUTES, floor(seconds / 60))

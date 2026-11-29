@@ -486,7 +486,7 @@ local function refreshCrafting(recipeInfo)
     -- Auction Prices' Scan Age Color has it), for how much to trust them.
     if sums.oldest then
         local age = time() - sums.oldest
-        local text = ns.ItemTooltip.ColorText(ns.Text.Ago(age), ns.Prices.AgeColor(age))
+        local text = ns.ItemTooltip.ColorText(ns.Prices.AgeText(age), ns.Prices.AgeColor(age))
         i = i + 1
         setRow(i, y, L.PROFESSIONS_CRAFT_AGE, text)
         y = y - ROW_HEIGHT

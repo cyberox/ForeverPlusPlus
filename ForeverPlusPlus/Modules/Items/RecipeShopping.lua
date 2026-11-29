@@ -658,7 +658,7 @@ local function showBuyTooltip(button)
         addLine(format(L.PRICE_INFO_LINE, L.RECIPESHOPPING_LISTED), check.available)
         addLine(format(L.PRICE_INFO_LINE, L.RECIPESHOPPING_CHECKED), ns.Text.Ago(now - check.at))
     elseif entry.seenAt then
-        addLine(format(L.PRICE_INFO_LINE, L.RECIPESHOPPING_SEEN), ns.Text.Ago(now - entry.seenAt))
+        addLine(format(L.PRICE_INFO_LINE, L.RECIPESHOPPING_SEEN), Prices.AgeText(now - entry.seenAt))
     end
     if entry.recipes and #entry.recipes > 0 then
         GameTooltip:AddLine(format(L.RECIPESHOPPING_FOR, concat(entry.recipes, ", ")), 1, 1, 1, true)

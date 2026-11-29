@@ -111,7 +111,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Providers.lua` | `Providers` | What a module offers outside itself while it's on, by name, for `API.lua`. |
 | `Plugins.lua` | `Plugins` | Modules another addon adds through the public API: a checked handle, never our module table. |
 | `Players.lua` | `Players` | The class, level, race, and guild of players seen, saved in `ForeverPlusPlusPlayersDB` while a module uses it, each kept by kind (friend, guild, group, other) to a limit of its own so strangers never push out friends or guildmates, a player's level from their GUID or as last seen (`Level`), and what a who result printed in chat says (`ParseWho`). |
-| `Prices.lua` | `Prices` | Auction prices and items by name, from Item Tooltips' Auction Prices, what a vendor pays (`Vendor`), the auction house's cut (`CUT`), the price an item is worth posting at (`PostPrice`), the lowest price in one item's search results (`LowestListing`), and keeping a price such a search found (`Learn`). |
+| `Prices.lua` | `Prices` | Auction prices and items by name, from Item Tooltips' Auction Prices, what a vendor pays (`Vendor`), the auction house's cut (`CUT`), the price an item is worth posting at (`PostPrice`), the lowest price in one item's search results (`LowestListing`), and keeping a price such a search found (`Learn`), and a price's age as words, to the day for Auctionator's (`AgeText`). |
 
 **Values and text**
 

@@ -518,7 +518,7 @@ local function showPostTooltip(button)
         addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_CHECKED), ns.Text.Ago(now - check.at))
     end
     if entry.seenAt and not (check and check.price) then
-        addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_SEEN), ns.Text.Ago(now - entry.seenAt))
+        addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_SEEN), Prices.AgeText(now - entry.seenAt))
     end
     if check and not check.price then
         GameTooltip:AddLine(L.QUICKPOST_NO_LISTINGS, 1, 1, 1, true)

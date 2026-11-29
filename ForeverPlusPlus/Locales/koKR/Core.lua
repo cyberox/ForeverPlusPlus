@@ -12,6 +12,7 @@ L.TEXT_AGO_NOW = "방금"
 L.TEXT_AGO_MINUTES = "%d분 전" -- minutes
 L.TEXT_AGO_HOURS = "%d시간 전" -- hours
 L.TEXT_AGO_DAYS = "%d일 전" -- days
+L.TEXT_AGO_TODAY = "오늘"
 L.TEXT_YARDS = "%s미터" -- a distance; the game's own words are used when it has them
 L.SLIDER_YARDS = "%d미터" -- a slider's value in yards, worded like TEXT_YARDS
 
