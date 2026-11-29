@@ -12,7 +12,23 @@ eq(host.defaults.extra, true, "lifecycle: a checkbox part defaults to on")
 eq(host.defaults.where, "bottom", "lifecycle: a dropdown part keeps its default")
 eq(host.defaults.side, nil, "lifecycle: a dropdown part isn't defaulted to true")
 
+-- A module's OnEnable at login can read the settings of one made after it, on or off (Quest
+-- Tracker's header asks Waypoints' quick toggle for its icon).
+local early = core.NewModule("Early", "test", { enabled = true })
+core.NewModule("LateOn", "test", { enabled = true, style = "world" })
+core.NewModule("LateOff", "test", { enabled = false, style = "both" })
+local readAtLogin = {}
+function early:OnEnable()
+    for _, name in ipairs({ "LateOn", "LateOff" }) do
+        local late = core.modules[name]
+        readAtLogin[name] = late.db and late.db.style or "no db"
+    end
+end
+
 c.Login()
+
+eq(readAtLogin.LateOn, "world", "lifecycle: at login, a later module's settings are read before it turns on")
+eq(readAtLogin.LateOff, "both", "lifecycle: at login, an off module's settings are read too")
 
 eq(locked.enabled and true or false, false, "lifecycle: a locked module stays off at login")
 core.SetEnabled("Locked", true)

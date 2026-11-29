@@ -288,7 +288,10 @@ module:OnWhile(function(db)
 end, { CVAR_UPDATE = updateLooks })
 
 -- Waypoints' choice changes in its settings, by this button, or with Waypoints turning on or off.
--- Any module's change redraws the looks, which costs three icons.
+-- Any module's change redraws the looks, which costs three icons. Modules turning on at login
+-- aren't changes, and Waypoints turns on after this module, so the looks are drawn again once
+-- the player is in the world.
+module:OnWhile("waypointStyle", { PLAYER_ENTERING_WORLD = updateLooks })
 ns.OnModuleChanged(function()
     if module.enabled and module.db.waypointStyle then
         updateLooks()

@@ -890,9 +890,10 @@ local STYLE_LOOK = {
     both = { L.WAYPOINTS_STYLE_BOTH, L.WAYPOINTS_STYLE_TO_BOTH, "Waypoint-MapPin-Tracked" },
 }
 
--- Show As now, read as one of STYLES, and the one a click takes.
+-- Show As now, read as one of STYLES, and the one a click takes. The arrow until the settings
+-- load at login, since another module's button may ask first.
 local function currentStyle()
-    local style = module.db.style
+    local style = module.db and module.db.style
     return STYLE_LOOK[style] and style or "arrow"
 end
 local function nextStyle()

@@ -1150,6 +1150,12 @@ function ns.Start()
         -- Through `call`: one that errors is reported and counts as not available, and the
         -- modules after it still start.
         module.unavailable = module.IsAvailable and not call(module.IsAvailable, module) or nil
+    end
+    -- Every module has its settings before any turns on: a module's OnEnable may ask another for
+    -- something that reads its settings (Quest Tracker's header asks Waypoints' quick toggle for
+    -- its icon), whichever comes first in the TOC, and whether or not that one is on.
+    for _, name in ipairs(ns.order) do
+        local module = ns.modules[name]
         -- A locked module (`module.locked`, one the game broke) stays off, whatever was saved.
         if module.db.enabled and not module.unavailable and not module.locked then
             enable(module)
