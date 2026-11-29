@@ -184,6 +184,9 @@ L.AUTOQUEST_SHARED_DESC = "Nimmt auch Quests an, die andere Spieler mit Euch tei
 L.AUTOQUEST_TURN_IN = "Quests abgeben"
 L.AUTOQUEST_TURN_IN_DESC = "Gibt erledigte Quests ab. Stehen mehrere Belohnungen zur Wahl, bleibt die "
     .. "Wahl Euch überlassen."
+L.AUTOQUEST_PAID = "Bezahlte Abgaben überlassen"
+L.AUTOQUEST_PAID_DESC = "Gibt keine Quest ab, die Euch Gold oder eine Währung wie Marken oder "
+    .. "Abzeichen abnimmt: Sie bleibt Euch zur Abgabe überlassen."
 L.AUTOQUEST_KEY_DESC = "Haltet diese Taste, während Ihr mit einem Questgeber sprecht, um Quests selbst "
     .. "anzunehmen und abzugeben."
 

@@ -170,6 +170,9 @@ L.AUTOQUEST_SHARED = "공유된 퀘스트"
 L.AUTOQUEST_SHARED_DESC = "다른 플레이어가 공유한 퀘스트도 수락합니다."
 L.AUTOQUEST_TURN_IN = "퀘스트 보고"
 L.AUTOQUEST_TURN_IN_DESC = "완료한 퀘스트를 보고합니다. 고를 수 있는 보상이 둘 이상이면 선택은 직접 합니다."
+L.AUTOQUEST_PAID = "비용 드는 보고 남기기"
+L.AUTOQUEST_PAID_DESC = "골드나 화폐(징표, 휘장 등)를 내야 하는 퀘스트는 보고하지 않고 직접 "
+    .. "내도록 남겨 둡니다."
 L.AUTOQUEST_KEY_DESC = "퀘스트 NPC와 대화할 때 이 키를 누르고 있으면 퀘스트를 직접 수락하고 보고합니다."
 
 -- BestQuestReward

@@ -16,6 +16,9 @@ local module = ns.NewModule("AutoQuest", L.AUTOQUEST_DESC, {
     trivial = false,
     shared = false,
     turnIn = true,
+    -- Leave a turn-in that takes gold or a currency to the player. On by default: gold was always
+    -- left before this was an option.
+    leavePaid = true,
     pauseKey = "shift", -- "shift", "ctrl", "alt", or "none"
 })
 module.title = L.AUTOQUEST_TITLE
@@ -36,6 +39,10 @@ module.options = {
     },
     { key = "shared", name = L.AUTOQUEST_SHARED, description = L.AUTOQUEST_SHARED_DESC, requires = "accept" },
     { key = "turnIn", name = L.AUTOQUEST_TURN_IN, description = L.AUTOQUEST_TURN_IN_DESC },
+    {
+        key = "leavePaid", name = L.AUTOQUEST_PAID, description = L.AUTOQUEST_PAID_DESC,
+        requires = "turnIn", added = "1.10.0",
+    },
     ns.Keys.Option("pauseKey", L.SKIP_KEY, L.AUTOQUEST_KEY_DESC),
 }
 
@@ -128,12 +135,22 @@ local function onQuestDetail()
     end
 end
 
+-- Whether the quest being turned in takes gold or a currency from the player: what the progress
+-- window lists as required money and currencies (QuestFrameProgressItems_Update in Blizzard's
+-- Mainline QuestFrame.lua, `forever` branch, reads the same two).
+local function takesPayment()
+    if GetQuestMoneyToGet and (GetQuestMoneyToGet() or 0) > 0 then
+        return true
+    end
+    return GetNumQuestCurrencies ~= nil and (GetNumQuestCurrencies() or 0) > 0
+end
+
 local function onQuestProgress()
     if not module.db.turnIn or paused() or not IsQuestCompletable() then
         return
     end
-    -- A quest that takes gold asks first; leave giving money away to the player.
-    if GetQuestMoneyToGet and GetQuestMoneyToGet() > 0 then
+    -- Giving gold or a currency away is left to the player, unless they turned that off.
+    if module.db.leavePaid and takesPayment() then
         return
     end
     CompleteQuest()

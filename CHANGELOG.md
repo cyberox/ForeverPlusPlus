@@ -69,6 +69,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Quest Tracker**: The Zone Menu has Current Zone Only and Hide Completed Quests at its top, as checkboxes, so they're a click away from the tracker.
 - **Fishing Cast**: Louder Bobber has a Music Volume While Fishing slider, and Fishing Key has the same Louder Bobber. With both modules on, the volumes change once and your own come back only when neither is fishing.
 - **Skip Cinematics**: Skip Without Asking, off by default, skips the cinematic or movie playing as soon as you press Escape (or Space in a movie), without the game asking if you're sure.
+- **Auto Quest**: Leave Paid Turn-Ins (on by default) leaves a quest that takes a currency from you, such as tokens or marks, for you to hand in, as it always did for one that takes gold. Turn it off to have both turned in too.
 
 ### Fixed
 

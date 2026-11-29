@@ -158,6 +158,8 @@ L.AUTOQUEST_SHARED = "共享的任务"
 L.AUTOQUEST_SHARED_DESC = "也接受其他玩家与你共享的任务。"
 L.AUTOQUEST_TURN_IN = "交付任务"
 L.AUTOQUEST_TURN_IN_DESC = "交付已完成的任务。有多个奖励可选时，由你自己选择。"
+L.AUTOQUEST_PAID = "保留需付费的交付"
+L.AUTOQUEST_PAID_DESC = "不自动交付会收取你金币或货币（例如代币或徽记）的任务，留给你自己交付。"
 L.AUTOQUEST_KEY_DESC = "与任务NPC交谈时按住此键，可自己接受和交付任务。"
 
 -- BestQuestReward

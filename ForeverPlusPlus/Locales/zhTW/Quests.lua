@@ -159,6 +159,8 @@ L.AUTOQUEST_SHARED = "分享的任務"
 L.AUTOQUEST_SHARED_DESC = "也接受其他玩家分享給你的任務。"
 L.AUTOQUEST_TURN_IN = "回報任務"
 L.AUTOQUEST_TURN_IN_DESC = "回報已完成的任務。有多個獎勵可以選擇時，由你自己決定。"
+L.AUTOQUEST_PAID = "保留需付費的回報"
+L.AUTOQUEST_PAID_DESC = "不自動回報會收取你金幣或貨幣（例如代幣或徽章）的任務，留給你自己回報。"
 L.AUTOQUEST_KEY_DESC = "與任務給予者交談時按住此鍵，就由你自己接受和回報任務。"
 
 -- BestQuestReward

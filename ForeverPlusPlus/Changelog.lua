@@ -324,6 +324,10 @@ ns.changelog = {
                 { L.SKIPCINEMATICS_TITLE, "Skip Without Asking, off by default, skips the "
                     .. "cinematic or movie playing as soon as you press Escape (or Space in a "
                     .. "movie), without the game asking if you're sure." },
+                { L.AUTOQUEST_TITLE, "Leave Paid Turn-Ins (on by default) leaves a quest that "
+                    .. "takes a currency from you, such as tokens or marks, for you to hand in, as "
+                    .. "it always did for one that takes gold. Turn it off to have both turned in "
+                    .. "too." },
             } },
             { L.CHANGELOG_FIXED, {
                 "Forever++'s keys (Marker Ring, Use Closest Quest Item, Fishing Mode, and the NPC "

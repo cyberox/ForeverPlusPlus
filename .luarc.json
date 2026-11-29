@@ -475,6 +475,7 @@
     "AcceptQuest",
     "IsQuestCompletable",
     "GetQuestMoneyToGet",
+    "GetNumQuestCurrencies",
     "CompleteQuest",
     "GetNumQuestChoices",
     "GetQuestReward",

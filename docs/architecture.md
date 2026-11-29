@@ -417,7 +417,7 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Auto Stow**
 - **Bag Slot Counter**: font strings on frames of ours over Blizzard's bag bar buttons. With the controller interface on (which hides `BagsBar`), Bag Button on Screen shows a frame of its own instead: the backpack's icon, mask, and border art with the total, in Edit Mode through `ns.EditMode.RegisterModule`, and a tooltip of each bag. It takes no clicks.
 - **Auto Gossip**: ignores `ForceGossip()`, which Forever sets at most NPCs, except to tell when Blizzard's gossip window picks a `selectOptionWhenOnlyOption` option itself; never picks the binder icon.
-- **Auto Quest**
+- **Auto Quest**: at `QUEST_PROGRESS`, Leave Paid Turn-Ins (`leavePaid`) stops before `CompleteQuest` when `GetQuestMoneyToGet()` or `GetNumQuestCurrencies()` is above 0, the required money and currencies Blizzard's progress window lists.
 - **Tooltips**: Item Level and Specialization through `ns.Inspect` for another player, and Health Text as a font string of ours on `GameTooltip.StatusBar`, written from the game's health with `SetFormattedText` so a secret value only goes to the setter.
 - **Auto Decline**: party invites through `ns.GroupInvites` as a decliner, the rest on their own events.
 - **Auto Accept Invites** (`AutoAcceptInvites`): an accepter of `ns.GroupInvites`. A friend's or guildmate's invite is taken (so no decliner sees it), then `AcceptGroup` runs through `ns.AfterCombat`; once `GROUP_ROSTER_UPDATE` finds the player in a group it closes the popups and says whose invite it was. `PARTY_INVITE_CANCEL` or 10 seconds without joining leave the popup to the player. An invite with roles, into a quest session, or that would drop a queue is taken but left to the player.
