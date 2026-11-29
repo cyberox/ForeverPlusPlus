@@ -321,6 +321,9 @@ ns.changelog = {
                 { L.FISHINGCAST_TITLE, "Louder Bobber has a Music Volume While Fishing slider, "
                     .. "and Fishing Key has the same Louder Bobber. With both modules on, the "
                     .. "volumes change once and your own come back only when neither is fishing." },
+                { L.SKIPCINEMATICS_TITLE, "Skip Without Asking, off by default, skips the "
+                    .. "cinematic or movie playing as soon as you press Escape (or Space in a "
+                    .. "movie), without the game asking if you're sure." },
             } },
             { L.CHANGELOG_FIXED, {
                 "Forever++'s keys (Marker Ring, Use Closest Quest Item, Fishing Mode, and the NPC "

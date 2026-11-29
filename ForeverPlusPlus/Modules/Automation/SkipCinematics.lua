@@ -1,6 +1,7 @@
 -- Skip Cinematics: skips the game's in-world cinematics (CinematicFrame) and movies (MovieFrame),
 -- either every one or only ones already seen on any character of the account. Hold the Watch Key
--- (Shift by default) as one starts to watch it anyway.
+-- (Shift by default) as one starts to watch it anyway. Skip Without Asking skips the one playing as
+-- soon as the player asks to, without the game's "are you sure" dialog.
 local _, ns = ...
 
 local format, tostring, select = string.format, tostring, select
@@ -13,6 +14,7 @@ local module = ns.NewModule("SkipCinematics", L.SKIPCINEMATICS_DESC, {
     enabled = false,
     skip = "seen", -- "seen" or "all"
     watchKey = "shift",
+    noAsk = false, -- the key that asks to skip skips at once
     chat = true,
     printKeys = false,
     -- What has played before, for the whole account: movies by movie ID, cinematics by where they
@@ -41,6 +43,7 @@ module.options = {
         },
     },
     ns.Keys.Option("watchKey", L.SKIPCINEMATICS_KEY, L.SKIPCINEMATICS_KEY_DESC, nil, "0.9.0"),
+    { key = "noAsk", name = L.SKIPCINEMATICS_NOASK, description = L.SKIPCINEMATICS_NOASK_DESC, added = "1.10.0" },
     ns.ChatOption(L.SKIPCINEMATICS_CHAT_DESC),
     {
         key = "printKeys",
@@ -93,11 +96,14 @@ local function shouldSkip(list, key)
     return skip
 end
 
+local movieFrame -- MovieFrame, once a movie has started with the module on
+
 -- After MovieFrame:PlayMovie. movieID is only set when the movie really started.
 local function onPlayMovie(frame, movieID)
     if not movieID or frame.movieID ~= movieID then
         return
     end
+    movieFrame = frame
     if shouldSkip(module.db.seen.movies, movieID) then
         -- What the skip dialog's confirm button does.
         frame:FinishMovie()
@@ -108,8 +114,16 @@ end
 -- After CinematicFrame's own OnEvent has shown the frame. Only cinematics the game lets you
 -- cancel: the others are vehicle rides and scenes, where skipping would drop you off a vehicle.
 local stopTimer = ns.Frames.Timer(module)
+local cancellable = false -- the cinematic on screen is one the game lets you cancel
 local function onCinematicEvent(_, event, canBeCancelled)
-    if event ~= "CINEMATIC_START" or not canBeCancelled then
+    if event == "CINEMATIC_STOP" then
+        cancellable = false
+    end
+    if event ~= "CINEMATIC_START" then
+        return
+    end
+    cancellable = canBeCancelled and true or false
+    if not canBeCancelled then
         return
     end
     if shouldSkip(module.db.seen.cinematics, cinematicKey()) then
@@ -119,8 +133,46 @@ local function onCinematicEvent(_, event, canBeCancelled)
     end
 end
 
+-- Skip Without Asking ----------------------------------------------------------------------------
+-- Blizzard's FrameXML (`forever` branch): Escape in a cinematic shows CinematicFrame.closeDialog,
+-- whose Yes button calls CinematicFrame_CancelCinematic (StopCinematic for a cinematic the game
+-- lets you cancel); Escape, Space, or Enter in a movie shows MovieFrame.CloseDialog, whose Yes
+-- button calls MovieFrame:FinishMovie. So when a dialog shows, do what its Yes button does, a
+-- frame later, once the key press that showed it is over. Only a cinematic the game lets you
+-- cancel: for a vehicle ride or a scene, Yes leaves the vehicle or the scene, so the dialog stays.
+local askTimer = ns.Frames.Timer(module)
+
+local function onCinematicDialog()
+    if not (module.db.noAsk and cancellable) then
+        return
+    end
+    askTimer:Start(0, function()
+        if cancellable then
+            StopCinematic()
+        end
+    end)
+end
+
+local function onMovieDialog()
+    if not module.db.noAsk then
+        return
+    end
+    askTimer:Start(0, function()
+        -- Gone once the movie has ended or been finished another way (the controller's skip).
+        if movieFrame and movieFrame.movieID then
+            movieFrame:FinishMovie()
+        end
+    end)
+end
+
 -- Both frames are part of the always-loaded FrameXML.
 function module:OnEnable()
     self:Hook(MovieFrame, "PlayMovie", onPlayMovie)
     self:HookScript(CinematicFrame, "OnEvent", onCinematicEvent)
+    self:HookScript(CinematicFrame.closeDialog, "OnShow", onCinematicDialog)
+    self:HookScript(MovieFrame.CloseDialog, "OnShow", onMovieDialog)
+end
+
+function module:OnDisable()
+    cancellable = false
 end
