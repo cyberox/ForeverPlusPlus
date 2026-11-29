@@ -6,7 +6,7 @@ local _, ns = ...
 local ipairs, pairs, tonumber, setmetatable = ipairs, pairs, tonumber, setmetatable
 local sqrt, atan2, pi = math.sqrt, math.atan2, math.pi
 local UnitFactionGroup, CreateFromMixins = UnitFactionGroup, CreateFromMixins
-local InCombatLockdown = InCombatLockdown
+local InCombatLockdown, GetTime = InCombatLockdown, GetTime
 local FACTION_ALLIANCE, FACTION_HORDE = FACTION_ALLIANCE, FACTION_HORDE
 
 local WorldMap = {}
@@ -326,8 +326,25 @@ function WorldMap.MapName(mapID, fallback)
     return info and info.name or fallback
 end
 
+-- C_Map.GetPlayerMapPosition makes a new Vector2D each call, with Vector2DMixin's sixteen methods
+-- copied into it (CreateVector2D, Blizzard_SharedXML/Vector2D.lua on the `forever` branch): about
+-- 1.3 KB of garbage a call. The Waypoints arrow asks 33 times a second and Gathering Map's minimap
+-- icons every frame while the player moves, which came to around 100 KB a second (issue #62). So
+-- a spot read is kept for each map and given again for MOVING_EVERY seconds while the player
+-- moves, which is less than a pixel on the minimap even when riding, and for STILL_EVERY while they
+-- stand still (looked at again now and then all the same: on a boat the speed reads 0).
+local MOVING_EVERY = 0.05
+local STILL_EVERY = 0.5
+local spots = {} -- mapID -> { x, y, at = GetTime() it was read }, one table per map, reused
+
+local function moving()
+    local speed = GetUnitSpeed and GetUnitSpeed("player")
+    return not (ns.IsNumber(speed) and speed == 0)
+end
+
 ---Where the player stands on `mapID` (the map they're on, by default): the map and x, y from 0
----to 1. Nil when it can't be read, as in an instance or while it's secret.
+---to 1. Nil when it can't be read, as in an instance or while it's secret. It can be up to a
+---twentieth of a second old while the player moves, and half a second while they stand still.
 ---@param mapID? number
 ---@return number? mapID
 ---@return number? x
@@ -340,11 +357,24 @@ function WorldMap.PlayerPosition(mapID)
     if not (ns.IsReadable(mapID) and mapID) then
         return nil
     end
+    local now = GetTime()
+    local spot = spots[mapID]
+    if spot and now - spot.at < (moving() and MOVING_EVERY or STILL_EVERY) and now >= spot.at then
+        return mapID, spot[1], spot[2]
+    end
     local position = C_Map.GetPlayerMapPosition(mapID, "player")
     local x, y = position and position.x, position and position.y
     if not (ns.IsReadable(x) and ns.IsReadable(y) and x and y) then
+        if spot then
+            spot.at = -1 -- not on this map now, or secret: read it again next time
+        end
         return nil
     end
+    if not spot then
+        spot = {}
+        spots[mapID] = spot
+    end
+    spot[1], spot[2], spot.at = x, y, now
     return mapID, x, y
 end
 

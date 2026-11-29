@@ -53,9 +53,45 @@ eq(WorldMap.MapName(5, "?"), "?", "MapName fallback")
 local id, x, y = WorldMap.PlayerPosition()
 eq(id == 1411 and x == 0.25 and y == 0.75, true, "PlayerPosition on the player's map")
 eq(WorldMap.PlayerPosition(12), nil, "PlayerPosition off the map")
+game.now = game.now + 1
 game.secret = 0.25
 eq(WorldMap.PlayerPosition(), nil, "PlayerPosition while secret")
 game.secret = nil
+
+-- Each read makes about 1.3 KB of garbage, so a spot is kept a moment: a twentieth of a second
+-- while moving, half a second standing still.
+do
+    local reads = 0
+    local read = C_Map.GetPlayerMapPosition
+    C_Map.GetPlayerMapPosition = function(...)
+        reads = reads + 1
+        return read(...)
+    end
+    game.now = game.now + 1
+    WorldMap.PlayerPosition()
+    here.x = 0.3
+    local _, kept = WorldMap.PlayerPosition()
+    eq(reads == 1 and kept == 0.25, true, "PlayerPosition: kept while moving, within the moment")
+    game.now = game.now + 0.06
+    local _, moved = WorldMap.PlayerPosition()
+    eq(reads == 2 and moved == 0.3, true, "PlayerPosition: read again once moving's moment is past")
+    GetUnitSpeed = function()
+        return 0
+    end
+    here.x = 0.35
+    game.now = game.now + 0.3
+    _, kept = WorldMap.PlayerPosition()
+    eq(reads == 2 and kept == 0.3, true, "PlayerPosition: kept longer standing still")
+    game.now = game.now + 0.3
+    _, moved = WorldMap.PlayerPosition()
+    eq(reads == 3 and moved == 0.35, true, "PlayerPosition: looked at again standing still (a boat)")
+    eq(WorldMap.PlayerPosition(12), nil, "PlayerPosition: each map kept apart")
+    eq(reads, 4, "PlayerPosition: another map is read")
+    GetUnitSpeed = nil
+    C_Map.GetPlayerMapPosition = read
+    here.x = 0.25
+    game.now = game.now + 1
+end
 
 eq(WorldMap.Zone(9001), 1411, "Zone above a cave")
 eq(WorldMap.Zone(1411), 1411, "Zone of a zone")
