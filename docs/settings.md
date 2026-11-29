@@ -49,7 +49,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - A checkbox with `cvar = "name"` is one of Blizzard's own settings shown among the module's: it reads and sets that CVar, saves nothing of ours, takes the client's default, and Defaults leaves it alone (Coordinates' Player Coordinates).
 - Set in combat, it reads the player's choice until combat ends, when the CVar changes and the module hears of it.
 - Say so in its description, and prefer it to a notice when the setting is a plain on/off the module's options would naturally include.
-- An option with `conflicts = { { key, when = fn(db), text } }` gets a gray row under it while `when(db)` is true, saying it and the option `key` can't both work as set (Movable Windows' Reset Key and Reset Click matching the drag), with a button that scrolls to that option and lights it up (no button when that option is the row right above or below).
+- An option with `conflicts = { { key, when = fn(db), text } }` gets a gray row under it while `when(db)` is true, saying it and the option `key` can't both work as set (Movable Windows' Reset Key and Reset Click matching the drag), with a button that scrolls to that option and lights it up (no button when that option is within two rows above or below, where it's already in sight).
 - Put it on the newer or rarer of the two, not both.
 - With `module = "Name"`, `key` is another module's option and `when(db, otherDB)` gets that module's settings too (Appearance Icons' Corner against Upgrade Arrows' and Already Known's marks): the row shows only while both are on, and its button opens that module at the option.
 - Settings reads the other module, so the module itself still doesn't.

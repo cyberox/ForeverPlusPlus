@@ -40,7 +40,7 @@ local _, ns = ...
 
 local ipairs, pairs, next, format, type, sort = ipairs, pairs, next, string.format, type, table.sort
 local strlower, concat = string.lower, table.concat
-local min, max, pcall, tostring = math.min, math.max, pcall, tostring
+local min, max, abs, pcall, tostring = math.min, math.max, math.abs, pcall, tostring
 local InCombatLockdown, CreateFrame = InCombatLockdown, CreateFrame
 local wipe = wipe
 local C_Timer = C_Timer
@@ -873,9 +873,9 @@ end
 
 -- Under an option, a gray row for each of its `conflicts` ({ key, when = fn(db), text }) while
 -- `when` is true: it and the option `key` can't both work as set. A button goes to that one,
--- unless it's the row just above or below (`options` in the order they're drawn, with this one at
--- `index`), where the line alone is enough. With `module` (another module's name), `key` is that
--- module's option, `when(db, otherDB)` gets its settings too, the row shows only while that
+-- unless it's within two rows above or below (`options` in the order they're drawn, with this one
+-- at `index`), where it's in sight and the line alone is enough. With `module` (another module's
+-- name), `key` is that module's option, `when(db, otherDB)` gets its settings too, the row shows only while that
 -- module is on, and the button opens it there.
 local function addConflictRows(view, module, options, index)
     local option = options[index]
@@ -885,7 +885,7 @@ local function addConflictRows(view, module, options, index)
         local otherModule = conflict.module and ns.modules[conflict.module]
         for i, each in ipairs(otherModule and otherModule.options or options) do
             if each.key == conflict.key then
-                other, beside = each, not otherModule and (i == index - 1 or i == index + 1)
+                other, beside = each, not otherModule and i ~= index and abs(i - index) <= 2
             end
         end
         if other and otherModule then
