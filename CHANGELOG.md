@@ -55,6 +55,8 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Loot Rolls**: Roller Names (on by default) lists who in your group has picked Need, Greed, or Pass when you point at that button, each name in its class color and an off spec Need marked as the game's loot history marks it, and keeps the list up to date while you look.
 - **Quest Links**: Show Quest Levels, off by default, puts a quest's level before each quest link in chat, like [60+] for an elite quest, as the quest tracker shows it. Only you see it: the link itself is left as the game made it, so what you send or link again is the game's own.
 - **Auto Accept Invites**: A new module, off by default, that joins the party when a friend or, with Guildmates on, a guildmate invites you, closes the invite popup, and says in chat whose invite it was. An invite in a fight is accepted when the fight ends, and one that would take you out of a queue is left to you. With Auto Decline's Party Invites on too, everyone else's invites are turned down, so the popup never shows.
+- **Console Variables**: Save and Restore, under the groups. Save keeps every console variable's value for this character, and Restore shows what changed since (a Since Saved group lists it too) and puts it back after you say yes, after combat if you're in a fight. Handy for trying an addon and rolling back whatever it changed. A setting a Forever++ module holds goes back to your saved value when the module lets it go, and a locked one stays locked at the value it's put back to.
+- **Console Variables**: A Nameplates group beside Graphics, Network, Game, and the rest, with every nameplate console variable this client has.
 
 ### Changed
 

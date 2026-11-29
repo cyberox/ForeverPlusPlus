@@ -13,7 +13,8 @@ L.DEBUG_NOTICE = "디버그를 끄면 모든 디버그 옵션이 기본값으로
 L.DEBUG_NOTICE_DESC = "여기서 설정한 것이 보이지 않는 곳에서 계속 작동하지 않도록 하기 위해서입니다."
 -- ConsoleVariables
 L.CONSOLEVARIABLES_DESC = "설정에서 게임의 콘솔 변수(CVar)를 확인하고 변경합니다. 원하는 값을 잠그면 접속할 때 "
-    .. "게임이 초기화하는 변수도 설정한 값으로 유지됩니다."
+    .. "게임이 초기화하는 변수도 설정한 값으로 유지됩니다. 모든 값을 저장해 두었다가 나중에 되돌릴 수도 "
+    .. "있습니다."
 L.CONSOLEVARIABLES_CHAT_DESC = "잠근 콘솔 변수를 그 값으로 유지할 수 없으면 대화창에 알립니다."
 -- A gray row atop the module while it's off with console variables locked
 L.CONSOLEVARIABLES_LOCKS_OFF = "이 모듈이 꺼져 있는 동안에는 잠근 콘솔 변수가 유지되지 않습니다."
@@ -28,6 +29,7 @@ L.CONSOLEVARIABLES_POPULAR = "인기" -- the group of CVars players most often l
 L.CONSOLEVARIABLES_FAVORITES = "즐겨찾기" -- the group of CVars the player starred
 L.CONSOLEVARIABLES_LOCKED = "잠김" -- the group of CVars the player locked at a value
 L.CONSOLEVARIABLES_CHANGED = "변경됨" -- the group of CVars not at their default
+L.CONSOLEVARIABLES_SINCE_SAVED = "저장 후 변경" -- the group of CVars changed since the player saved them
 L.CONSOLEVARIABLES_ALL = "전체"
 -- The client's own CVar categories (Enum.ConsoleCategory). Default, Gm, Reveal, and None read badly
 -- to players, so they get plainer names.
@@ -65,6 +67,29 @@ L.CONSOLEVARIABLES_LOCK_FAILED = "%s 변수를 잠근 값(%s)으로 되돌리지
     .. "다시 접속할 때까지 잠금을 멈춥니다." -- CVar name, the locked value, its value now
 L.CONSOLEVARIABLES_LOCK_FIGHT = "%s 변수를 다른 무언가가 계속 바꾸고 있습니다. UI를 재시작하거나 다시 접속할 "
     .. "때까지 잠금을 멈춥니다." -- CVar name
+-- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
+L.CONSOLEVARIABLES_SAVE = "저장"
+L.CONSOLEVARIABLES_SAVE_DESC = "이 캐릭터의 모든 콘솔 변수 값을 지금 그대로 기억해 두어, 애드온이나 테스트가 "
+    .. "바꾼 뒤에 복원으로 되돌릴 수 있게 합니다."
+L.CONSOLEVARIABLES_SAVE_REPLACE = "전에 저장한 콘솔 변수를 덮어쓸까요?"
+L.CONSOLEVARIABLES_SAVE_DONE = "모든 콘솔 변수 값을 저장했습니다. 복원하면 되돌립니다."
+L.CONSOLEVARIABLES_RESTORE = "복원"
+L.CONSOLEVARIABLES_RESTORE_DESC = "저장한 뒤 바뀐 콘솔 변수를 먼저 보여 주고 모두 되돌립니다. 저장 후 변경 "
+    .. "그룹에 목록이 있습니다."
+L.CONSOLEVARIABLES_SAVED_AGO = "저장: %s" -- how long ago, such as "12m ago"
+L.CONSOLEVARIABLES_NOT_SAVED = "아직 저장하지 않음"
+L.CONSOLEVARIABLES_SAVED_VALUE = "저장된 값: %s" -- in a CVar's tooltip: the value Restore puts back
+L.CONSOLEVARIABLES_NONE_SINCE_SAVED = "저장한 뒤 바뀐 것이 없습니다."
+L.CONSOLEVARIABLES_RESTORE_NOTHING = "모든 콘솔 변수가 저장한 그대로입니다."
+L.CONSOLEVARIABLES_RESTORE_CONFIRM = { "저장한 뒤 바뀐 콘솔 변수 %d개를 되돌릴까요?" } -- count
+L.CONSOLEVARIABLES_RESTORE_LINE = "%s: %s → %s" -- CVar name, its value now, the saved one
+L.CONSOLEVARIABLES_RESTORE_MORE = { "외 %d개" } -- the changes not listed
+L.CONSOLEVARIABLES_RESTORE_AFTER_COMBAT = "콘솔 변수는 전투가 끝난 뒤 되돌립니다."
+L.CONSOLEVARIABLES_RESTORED = { "콘솔 변수 %d개를 되돌렸습니다." }
+L.CONSOLEVARIABLES_RESTORE_HELD = { -- count
+    "%d개는 Forever++ 모듈이 유지하고 있어, 모듈이 놓아 주면 저장한 값으로 돌아갑니다.",
+}
+L.CONSOLEVARIABLES_RESTORE_FAILED = { "%d개를 설정할 수 없습니다: %s" } -- count, the CVars' names
 -- Popular: the section headers, then each CVar's plain name and what it does.
 L.CONSOLEVARIABLES_POP_CAMERA = "시점"
 L.CONSOLEVARIABLES_POP_EFFECTS = "화면 효과"

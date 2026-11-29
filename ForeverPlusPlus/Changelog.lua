@@ -289,6 +289,15 @@ ns.changelog = {
                     .. "accepted when the fight ends, and one that would take you out of a queue "
                     .. "is left to you. With Auto Decline's Party Invites on too, everyone else's "
                     .. "invites are turned down, so the popup never shows." },
+                { L.CONSOLEVARIABLES_TITLE, "Save and Restore, under the groups. Save keeps every "
+                    .. "console variable's value for this character, and Restore shows what changed "
+                    .. "since (a Since Saved group lists it too) and puts it back after you say yes, "
+                    .. "after combat if you're in a fight. Handy for trying an addon and rolling back "
+                    .. "whatever it changed. A setting a Forever++ module holds goes back to your "
+                    .. "saved value when the module lets it go, and a locked one stays locked at the "
+                    .. "value it's put back to." },
+                { L.CONSOLEVARIABLES_TITLE, "A Nameplates group beside Graphics, Network, Game, and "
+                    .. "the rest, with every nameplate console variable this client has." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "

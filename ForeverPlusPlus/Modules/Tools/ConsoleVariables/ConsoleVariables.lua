@@ -1,7 +1,8 @@
 -- Console Variables: a page under Forever++ in Settings that lists the game's console variables
 -- (CVars) the player can change, laid out like the Modules page: a list of groups on the left
--- (Popular, Favorites, Locked, Changed, All, and the client's own categories), each with how many
--- match the search box at the top right, and the selected group's CVars beside it. Each shows a
+-- (Popular, Favorites, Locked, Changed, Since Saved, All, and the client's own categories with our
+-- Nameplates among them), each with how many match the search box at the top right, and under
+-- them Save and Restore (Snapshot.lua), and the selected group's CVars beside it. Each shows a
 -- star for Favorites, a padlock that keeps its value (Locks.lua), its name (gold while changed)
 -- over its help text, a box for its value, and a Default button. A Popular one (Popular.lua: ones
 -- players look for, with a plain name and help of our own) shows that name with the CVar's own in
@@ -28,7 +29,10 @@ local module = ns.NewModule("ConsoleVariables", L.CONSOLEVARIABLES_DESC, {
     favorites = {},
     -- Data: the locked CVars, by lowercase name, for the account: { name, value } (Locks.lua).
     locks = {},
+    -- Data: Save's snapshot, for this character: { time, values } (Snapshot.lua).
+    snapshot = {},
 })
+module.perCharacter = { snapshot = true }
 module.title = L.CONSOLEVARIABLES_TITLE
 module.category = "system" -- off, its page and command are gone; it costs nothing until opened
 module.internal = {}
@@ -121,8 +125,24 @@ local function isChanged(name)
     return default ~= nil and value ~= default
 end
 
--- Popular, Favorites, Locked, Changed, All, then a group for each of the client's categories that
--- has a CVar, by name.
+internal.Read = read
+---Every CVar the page lists, once it has been built (Snapshot.lua's Save and Restore are on it).
+---@return table[]
+function internal.Entries()
+    return all or {}
+end
+
+-- Every CVar with this in its lowercase name is in the Nameplates group: the client's command
+-- list names them all this way (nameplate*, NamePlate*, ShowClassColorInNameplate), and a name
+-- match keeps up with whatever a patch adds or drops.
+local NAMEPLATE_WORD = "nameplate"
+
+local function isNameplate(entry)
+    return strfind(entry.key, NAMEPLATE_WORD, 1, true) ~= nil
+end
+
+-- Popular, Favorites, Locked, Changed, Since Saved, All, then a group for each of the client's
+-- categories that has a CVar, and Nameplates when this client has any, by name.
 local function loadGroups(present)
     local keys = {}
     for key, value in pairs(Enum.ConsoleCategory or {}) do
@@ -137,6 +157,16 @@ local function loadGroups(present)
             label = label,
             has = function(entry) return entry.category == value end,
         }
+    end
+    for _, entry in ipairs(all) do
+        if isNameplate(entry) then
+            categories[#categories + 1] = {
+                key = "nameplates",
+                label = L.CONSOLEVARIABLES_CATEGORY_NAMEPLATES,
+                has = isNameplate,
+            }
+            break
+        end
     end
     sort(categories, function(a, b) return a.label < b.label end)
     groups = {}
@@ -156,7 +186,14 @@ local function loadGroups(present)
             label = L.CONSOLEVARIABLES_CHANGED,
             has = function(_, changed) return changed end,
         },
-        { key = "all", label = L.CONSOLEVARIABLES_ALL, has = function() return true end },
+        -- Listed only while there's a snapshot (BuildPage).
+        {
+            key = "since",
+            label = L.CONSOLEVARIABLES_SINCE_SAVED,
+            has = function(entry) return internal.ChangedSinceSaved(entry.name) end,
+            shown = function() return internal.HasSnapshot() end,
+        },
+        { key = "all",label = L.CONSOLEVARIABLES_ALL, has = function() return true end },
     }
     for _, group in ipairs(fixed) do
         groups[#groups + 1] = group
@@ -318,12 +355,28 @@ local function refresh(top)
             empty = L.CONSOLEVARIABLES_NO_FAVORITES
         elseif group.key == "locked" then
             empty = L.CONSOLEVARIABLES_NO_LOCKS
+        elseif group.key == "since" then
+            empty = L.CONSOLEVARIABLES_NONE_SINCE_SAVED
         else
             empty = L.CONSOLEVARIABLES_NONE_CHANGED
         end
     end
     ui.empty:SetText(empty or "")
     ui.empty:SetShown(empty ~= nil)
+    -- When Save was pressed, under its buttons.
+    local age = internal.SnapshotAge()
+    ui.savedText:SetText(age and format(L.CONSOLEVARIABLES_SAVED_AGO, ns.Text.Ago(age))
+        or L.CONSOLEVARIABLES_NOT_SAVED)
+    ui.restore:SetEnabled(age ~= nil)
+end
+
+---Redraws the page after a Save or Restore, if it's built: Since Saved shows once there's a
+---snapshot.
+function internal.Refresh()
+    if ui and ui.list then
+        ns.SettingsKit.Layout(ui.list)
+        refresh()
+    end
 end
 
 local flashUntil = {} -- lowercase name -> when its box stops flashing red
@@ -407,6 +460,10 @@ local function showTooltip(row, onLock)
     GameTooltip:AddLine(format(L.CONSOLEVARIABLES_VALUE_IS, tostring(value)), unpack(ns.Colors.GRAY))
     if default ~= nil then
         GameTooltip:AddLine(format(L.CONSOLEVARIABLES_DEFAULT_IS, default), unpack(ns.Colors.GRAY))
+    end
+    if internal.ChangedSinceSaved(entry.name) then
+        GameTooltip:AddLine(format(L.CONSOLEVARIABLES_SAVED_VALUE, tostring(internal.SavedValue(entry.name))),
+            unpack(ns.Colors.GRAY))
     end
     -- The client doesn't say which CVars are on/off (no type in the command list or
     -- GetCVarInfo), and any takes any value, so a box for all and this hint where it may help.
@@ -663,6 +720,33 @@ local function initRow(row, entry)
     row.reset:SetEnabled(changed and not flags.readOnly)
 end
 
+-- Save and Restore -----------------------------------------------------------------------------
+
+local SNAPSHOT_GAP = 14 -- above the buttons, apart from the groups
+local BUTTON_GAP = 4 -- between Save and Restore
+
+-- Save over Restore under the groups, the list's width (a language's longer words still fit), and
+-- when Save was pressed in gray under them.
+local function buildSnapshot(list)
+    local width = list:GetWidth()
+    local box = CreateFrame("Frame", nil, list)
+    box:SetSize(width, 22 + BUTTON_GAP + 22 + 20)
+    local saveButton = ns.Frames.Button(box, L.CONSOLEVARIABLES_SAVE, width, internal.Save)
+    saveButton:SetPoint("TOPLEFT", 0, 0)
+    ns.SettingsKit.AddTooltip(saveButton, L.CONSOLEVARIABLES_SAVE, L.CONSOLEVARIABLES_SAVE_DESC)
+    ui.restore = ns.Frames.Button(box, L.CONSOLEVARIABLES_RESTORE, width, internal.Restore)
+    ui.restore:SetPoint("TOPLEFT", saveButton, "BOTTOMLEFT", 0, -BUTTON_GAP)
+    -- Its tooltip still says what it does while there's nothing saved to put back.
+    ui.restore:SetMotionScriptsWhileDisabled(true)
+    ns.SettingsKit.AddTooltip(ui.restore, L.CONSOLEVARIABLES_RESTORE, L.CONSOLEVARIABLES_RESTORE_DESC)
+    ui.savedText = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    ui.savedText:SetPoint("TOPLEFT", ui.restore, "BOTTOMLEFT", 2, -6)
+    ui.savedText:SetPoint("RIGHT", -2, 0)
+    ui.savedText:SetJustifyH("LEFT")
+    ui.savedText:SetWordWrap(false)
+    ns.SettingsKit.AddEntry(list, box, nil, SNAPSHOT_GAP)
+end
+
 -- Page -----------------------------------------------------------------------------------------
 
 -- CVAR_UPDATE comes in bursts (the game's Settings can change dozens at once), and each refresh
@@ -710,8 +794,10 @@ function module:BuildPage(frame)
     for _, group in ipairs(groups) do
         local row = newGroupRow(split.list, group)
         ui.groupRows[#ui.groupRows + 1] = row
-        ns.SettingsKit.AddEntry(split.list, row)
+        ns.SettingsKit.AddEntry(split.list, row, group.shown)
     end
+    ui.list = split.list
+    buildSnapshot(split.list)
     ns.SettingsKit.Layout(split.list)
 
     local scrollBox = split.pane

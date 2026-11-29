@@ -1,12 +1,13 @@
 -- Changing game settings (CVars) from a module, putting the player's own values back, keeping
--- one at a value the player chose (Hold), and the player's own choice while a module holds one
--- (Own, Choose).
+-- one at a value the player chose (Hold), the player's own choice while a module holds one
+-- (Own, Choose, SetOwn), and snapshots of many CVars to put back later (Snapshot, Changes).
 -- Each module keeps the originals in its own saved table (usually a field of module.db), so they
 -- survive a reload and two modules don't lose each other's. Many CVars (nameplates among them)
 -- can't change in combat, so changes made then wait for it to end, in order (ns.AfterCombat).
 local _, ns = ...
 
-local type, pairs, next, tonumber, C_CVar = type, pairs, next, tonumber, C_CVar
+local type, pairs, ipairs, next, tonumber, C_CVar = type, pairs, ipairs, next, tonumber, C_CVar
+local strlower, sort = string.lower, table.sort
 
 local CVars = {}
 ns.CVars = CVars
@@ -220,6 +221,23 @@ end
 -- player's new choice: every holder forgets the value it kept, so putting it back later can't undo
 -- the click. Only holders listed with Track (or Bind) are seen.
 
+-- The key a holder's `saved` keeps a CVar under, or nil. CVar names don't care about case, and the
+-- client's command list can spell one otherwise than the module that holds it.
+local function heldKey(saved, name)
+    if type(saved) ~= "table" then
+        return nil
+    end
+    if saved[name] ~= nil then
+        return name
+    end
+    local wanted = strlower(name)
+    for key in pairs(saved) do
+        if type(key) == "string" and strlower(key) == wanted then
+            return key
+        end
+    end
+end
+
 ---The player's own value of a CVar: the one a tracked module kept while it holds the CVar at a
 ---value of its own, else the CVar's value now. Nil on a client without it.
 ---@param name string
@@ -227,11 +245,31 @@ end
 function CVars.Own(name)
     for _, module in pairs(tracked) do
         local saved = module.db and module.db.saved
-        if type(saved) == "table" and saved[name] ~= nil then
-            return saved[name]
+        local key = heldKey(saved, name)
+        if key then
+            return saved[key]
         end
     end
     return C_CVar.GetCVar(name)
+end
+
+---Makes `value` the player's own value of a CVar that tracked modules hold at a value of their
+---own, so each puts that back when it lets go, and leaves the CVar as they hold it. False when
+---no module holds it, and then the caller sets the CVar itself.
+---@param name string
+---@param value string
+---@return boolean held
+function CVars.SetOwn(name, value)
+    local held = false
+    for _, module in pairs(tracked) do
+        local saved = module.db and module.db.saved
+        local key = heldKey(saved, name)
+        if key then
+            saved[key] = value
+            held = true
+        end
+    end
+    return held
 end
 
 ---Sets a CVar to a value the player chose themselves, as Apply does (after combat, if the player
@@ -244,12 +282,65 @@ function CVars.Choose(name, value, done)
     ns.AfterCombat(function()
         for _, module in pairs(tracked) do
             local saved = module.db and module.db.saved
-            if type(saved) == "table" then
-                saved[name] = nil
+            local key = heldKey(saved, name)
+            if key then
+                saved[key] = nil
             end
         end
         CVars.Apply(name, value, done)
     end)
+end
+
+-- Snapshots ----------------------------------------------------------------------------------------
+-- A set of CVar values to put back later (Console Variables' Save and Restore). It keeps only the
+-- values not at their default, by lowercase name, so a snapshot of the client's few thousand CVars
+-- is a few hundred lines. One it doesn't have was at its default then, or didn't exist yet; either
+-- way its default is what puts it back.
+
+---A snapshot of `list`: lowercase name -> value, for each CVar not at its default (and each one
+---with no default to compare with).
+---@param list table[] { name, value, default } each
+---@return table<string, string> values
+function CVars.Snapshot(list)
+    local values = {}
+    for _, cvar in ipairs(list) do
+        if cvar.value ~= nil and not CVars.Same(cvar.value, cvar.default) then
+            values[strlower(cvar.name)] = cvar.value
+        end
+    end
+    return values
+end
+
+---The value a snapshot holds for a CVar: its own, or its default when it was at it. Nil when it
+---has neither.
+---@param values table<string, string> from Snapshot
+---@param name string
+---@param default string|nil
+---@return string|nil
+function CVars.SavedValue(values, name, default)
+    local value = values[strlower(name)]
+    if value == nil then
+        return default
+    end
+    return value
+end
+
+---What differs from a snapshot: { name, now, saved } for each CVar of `list` whose value isn't the
+---one saved, sorted by name. One with nothing to put back (no saved value and no default) is left
+---out, and so is one the snapshot has but `list` doesn't (a patch dropped it).
+---@param values table<string, string> from Snapshot
+---@param list table[] { name, value, default } each
+---@return table[] changes
+function CVars.Changes(values, list)
+    local changes = {}
+    for _, cvar in ipairs(list) do
+        local saved = CVars.SavedValue(values, cvar.name, cvar.default)
+        if saved ~= nil and cvar.value ~= nil and not CVars.Same(cvar.value, saved) then
+            changes[#changes + 1] = { name = cvar.name, now = cvar.value, saved = saved }
+        end
+    end
+    sort(changes, function(a, b) return strlower(a.name) < strlower(b.name) end)
+    return changes
 end
 
 local function restoreLeftovers()

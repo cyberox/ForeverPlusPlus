@@ -17,7 +17,8 @@ L.DEBUG_NOTICE = "При выключении отладки все отладо
 L.DEBUG_NOTICE_DESC = "Чтобы ничего из заданного здесь не продолжало работать незаметно."
 -- ConsoleVariables
 L.CONSOLEVARIABLES_DESC = "Просматривать консольные переменные игры (CVar) на странице в настройках, "
-    .. "менять их и закреплять нужные, даже те, которые игра сбрасывает при каждом входе."
+    .. "менять их, закреплять нужные, даже те, которые игра сбрасывает при каждом входе, и сохранять "
+    .. "их все, чтобы потом вернуть."
 L.CONSOLEVARIABLES_CHAT_DESC = "Сообщать в чате, если закрепленную консольную переменную не удается "
     .. "удержать на ее значении."
 -- A gray row atop the module while it's off with console variables locked
@@ -34,6 +35,7 @@ L.CONSOLEVARIABLES_POPULAR = "Популярные" -- the group of CVars player
 L.CONSOLEVARIABLES_FAVORITES = "Избранное" -- the group of CVars the player starred
 L.CONSOLEVARIABLES_LOCKED = "Закрепленные" -- the group of CVars the player locked at a value
 L.CONSOLEVARIABLES_CHANGED = "Измененные" -- the group of CVars not at their default
+L.CONSOLEVARIABLES_SINCE_SAVED = "После сохранения" -- the group of CVars changed since the player saved them
 L.CONSOLEVARIABLES_ALL = "Все"
 -- The client's own CVar categories (Enum.ConsoleCategory). Default, Gm, Reveal, and None read badly
 -- to players, so they get plainer names.
@@ -75,6 +77,43 @@ L.CONSOLEVARIABLES_LOCK_FAILED = "Не удалось вернуть %s к за�
     .. "Закрепление ждет перезагрузки или следующего входа." -- CVar name, the locked value, its value now
 L.CONSOLEVARIABLES_LOCK_FIGHT = "%s постоянно меняет что-то другое. Закрепление ждет перезагрузки или "
     .. "следующего входа." -- CVar name
+-- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
+L.CONSOLEVARIABLES_SAVE = "Сохранить"
+L.CONSOLEVARIABLES_SAVE_DESC = "Запомнить текущие значения всех консольных переменных для этого "
+    .. "персонажа, чтобы «Восстановить» вернула их после того, как их изменит аддон или тест."
+L.CONSOLEVARIABLES_SAVE_REPLACE = "Заменить ранее сохраненные консольные переменные?"
+L.CONSOLEVARIABLES_SAVE_DONE = "Значения всех консольных переменных сохранены. «Восстановить» вернет их."
+L.CONSOLEVARIABLES_RESTORE = "Восстановить"
+L.CONSOLEVARIABLES_RESTORE_DESC = "Вернуть все консольные переменные, измененные после сохранения, "
+    .. "сначала показав, какие именно. Они перечислены в группе «После сохранения»."
+L.CONSOLEVARIABLES_SAVED_AGO = "Сохранено: %s" -- how long ago, such as "12m ago"
+L.CONSOLEVARIABLES_NOT_SAVED = "Еще не сохранено"
+L.CONSOLEVARIABLES_SAVED_VALUE = "Сохранено: %s" -- in a CVar's tooltip: the value Restore puts back
+L.CONSOLEVARIABLES_NONE_SINCE_SAVED = "После сохранения ничего не изменилось."
+L.CONSOLEVARIABLES_RESTORE_NOTHING = "Все консольные переменные такие, какими вы их сохранили."
+L.CONSOLEVARIABLES_RESTORE_CONFIRM = { -- count
+    "Вернуть %d консольную переменную, измененную после сохранения?",
+    "Вернуть %d консольные переменные, измененные после сохранения?",
+    "Вернуть %d консольных переменных, измененных после сохранения?",
+}
+L.CONSOLEVARIABLES_RESTORE_LINE = "%s: с %s на %s" -- CVar name, its value now, the saved one
+L.CONSOLEVARIABLES_RESTORE_MORE = { "и еще %d", "и еще %d", "и еще %d" } -- the changes not listed
+L.CONSOLEVARIABLES_RESTORE_AFTER_COMBAT = "Консольные переменные вернутся после боя."
+L.CONSOLEVARIABLES_RESTORED = {
+    "Возвращена %d консольная переменная.",
+    "Возвращены %d консольные переменные.",
+    "Возвращено %d консольных переменных.",
+}
+L.CONSOLEVARIABLES_RESTORE_HELD = { -- count
+    "%d удерживается модулем Forever++ и вернется к сохраненному значению, когда модуль ее отпустит.",
+    "%d удерживаются модулями Forever++ и вернутся к сохраненным значениям, когда модули их отпустят.",
+    "%d удерживаются модулями Forever++ и вернутся к сохраненным значениям, когда модули их отпустят.",
+}
+L.CONSOLEVARIABLES_RESTORE_FAILED = { -- count, the CVars' names
+    "Не удалось задать %d: %s",
+    "Не удалось задать %d: %s",
+    "Не удалось задать %d: %s",
+}
 -- Popular: the section headers, then each CVar's plain name and what it does.
 L.CONSOLEVARIABLES_POP_CAMERA = "Камера"
 L.CONSOLEVARIABLES_POP_EFFECTS = "Эффекты экрана"

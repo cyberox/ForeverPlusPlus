@@ -13,7 +13,7 @@ L.DEBUG_NOTICE = "關閉「偵錯」會將所有偵錯選項恢復為預設值�
 L.DEBUG_NOTICE_DESC = "這樣在這裡設定的東西就不會在你看不到的地方繼續運作。"
 -- ConsoleVariables
 L.CONSOLEVARIABLES_DESC = "在設定中的頁面瀏覽遊戲的主控台變數（CVar）並加以變更，"
-    .. "還能鎖定你想保留的變數，即使是遊戲每次登入都會改回的變數也一樣。"
+    .. "還能鎖定你想保留的變數，即使是遊戲每次登入都會改回的變數也一樣，並可全部儲存，以便之後還原。"
 L.CONSOLEVARIABLES_CHAT_DESC = "已鎖定的主控台變數無法維持其數值時，在聊天中通知你。"
 -- A gray row atop the module while it's off with console variables locked
 L.CONSOLEVARIABLES_LOCKS_OFF = "這個模組關閉時，已鎖定的主控台變數不會被保留。"
@@ -28,6 +28,7 @@ L.CONSOLEVARIABLES_POPULAR = "常用" -- the group of CVars players most often l
 L.CONSOLEVARIABLES_FAVORITES = "最愛" -- the group of CVars the player starred
 L.CONSOLEVARIABLES_LOCKED = "已鎖定" -- the group of CVars the player locked at a value
 L.CONSOLEVARIABLES_CHANGED = "已變更" -- the group of CVars not at their default
+L.CONSOLEVARIABLES_SINCE_SAVED = "儲存後變更" -- the group of CVars changed since the player saved them
 L.CONSOLEVARIABLES_ALL = "全部"
 -- The client's own CVar categories (Enum.ConsoleCategory). Default, Gm, Reveal, and None read badly
 -- to players, so they get plainer names.
@@ -62,6 +63,25 @@ L.CONSOLEVARIABLES_UNLOCK_HINT = "<點擊鎖以停止保留>" -- tooltip of a cl
 L.CONSOLEVARIABLES_LOCK_STOPPED = "無法維持鎖定值，已暫停鎖定，直到重新載入介面或再次登入。"
 L.CONSOLEVARIABLES_LOCK_FAILED = "%s無法恢復為鎖定的%s（目前為%s）。它的鎖會等到你重新載入或再次登入。" -- CVar name, the locked value, its value now
 L.CONSOLEVARIABLES_LOCK_FIGHT = "%s一直被其他東西變更。它的鎖會等到你重新載入或再次登入。" -- CVar name
+-- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
+L.CONSOLEVARIABLES_SAVE = "儲存"
+L.CONSOLEVARIABLES_SAVE_DESC = "為此角色記下每個主控台變數目前的數值，以便插件或測試變更它們後，用「還原」改回來。"
+L.CONSOLEVARIABLES_SAVE_REPLACE = "要取代之前儲存的主控台變數嗎？"
+L.CONSOLEVARIABLES_SAVE_DONE = "已儲存每個主控台變數的數值。「還原」會把它們改回來。"
+L.CONSOLEVARIABLES_RESTORE = "還原"
+L.CONSOLEVARIABLES_RESTORE_DESC = "先列出儲存後變更過的主控台變數，再全部改回來。「儲存後變更」會列出它們。"
+L.CONSOLEVARIABLES_SAVED_AGO = "已儲存：%s" -- how long ago, such as "12m ago"
+L.CONSOLEVARIABLES_NOT_SAVED = "尚未儲存"
+L.CONSOLEVARIABLES_SAVED_VALUE = "儲存的數值：%s" -- in a CVar's tooltip: the value Restore puts back
+L.CONSOLEVARIABLES_NONE_SINCE_SAVED = "儲存後沒有任何變更。"
+L.CONSOLEVARIABLES_RESTORE_NOTHING = "每個主控台變數都和儲存時一樣。"
+L.CONSOLEVARIABLES_RESTORE_CONFIRM = { "要改回儲存後變更過的%d個主控台變數嗎？" } -- count
+L.CONSOLEVARIABLES_RESTORE_LINE = "%s：%s 改為 %s" -- CVar name, its value now, the saved one
+L.CONSOLEVARIABLES_RESTORE_MORE = { "還有%d個" } -- the changes not listed
+L.CONSOLEVARIABLES_RESTORE_AFTER_COMBAT = "主控台變數會在戰鬥結束後改回。"
+L.CONSOLEVARIABLES_RESTORED = { "已改回%d個主控台變數。" }
+L.CONSOLEVARIABLES_RESTORE_HELD = { "%d個由Forever++模組維持著，模組放開時會回到你儲存的數值。" } -- count
+L.CONSOLEVARIABLES_RESTORE_FAILED = { "%d個無法設定：%s" } -- count, the CVars' names
 -- Popular: the section headers, then each CVar's plain name and what it does.
 L.CONSOLEVARIABLES_POP_CAMERA = "鏡頭"
 L.CONSOLEVARIABLES_POP_EFFECTS = "畫面效果"

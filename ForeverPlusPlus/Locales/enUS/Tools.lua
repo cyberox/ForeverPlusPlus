@@ -15,7 +15,8 @@ L.DEBUG_NOTICE = "Turning Debug off puts every debug option back to its default.
 L.DEBUG_NOTICE_DESC = "So nothing set here goes on working out of sight."
 -- ConsoleVariables
 L.CONSOLEVARIABLES_DESC ="Browse the game's console variables (CVars) on a page in Settings, "
-    .. "change them, and lock the ones you want kept, even those the game puts back at every login."
+    .. "change them, lock the ones you want kept, even those the game puts back at every login, and "
+    .. "save them all to put back later."
 L.CONSOLEVARIABLES_CHAT_DESC = "Say in chat when a locked console variable can't be kept at its value."
 -- A gray row atop the module while it's off with console variables locked
 L.CONSOLEVARIABLES_LOCKS_OFF = "Locked console variables aren't kept while this is off."
@@ -30,6 +31,7 @@ L.CONSOLEVARIABLES_POPULAR = "Popular" -- the group of CVars players most often 
 L.CONSOLEVARIABLES_FAVORITES = "Favorites" -- the group of CVars the player starred
 L.CONSOLEVARIABLES_LOCKED = "Locked" -- the group of CVars the player locked at a value
 L.CONSOLEVARIABLES_CHANGED = "Changed" -- the group of CVars not at their default
+L.CONSOLEVARIABLES_SINCE_SAVED = "Since Saved" -- the group of CVars changed since the player saved them
 L.CONSOLEVARIABLES_ALL = "All"
 -- The client's own CVar categories (Enum.ConsoleCategory). Default, Gm, Reveal, and None read badly
 -- to players, so they get plainer names.
@@ -46,6 +48,8 @@ L.CONSOLEVARIABLES_CATEGORY_SOUND = "Sound"
 L.CONSOLEVARIABLES_CATEGORY_GM = "Game Master" -- Gm
 L.CONSOLEVARIABLES_CATEGORY_REVEAL = "Revealed" -- Reveal
 L.CONSOLEVARIABLES_CATEGORY_NONE = "Other" -- None
+-- A group of our own beside the client's categories: every CVar with "nameplate" in its name.
+L.CONSOLEVARIABLES_CATEGORY_NAMEPLATES = "Nameplates" -- [game: NAMEPLATES_LABEL]
 L.CONSOLEVARIABLES_NO_MATCH = "No console variables match \"%s\"." -- the search text
 L.CONSOLEVARIABLES_NONE_CHANGED = "Every console variable is at its default."
 L.CONSOLEVARIABLES_NO_FAVORITES = "Click the star on a console variable to keep it here."
@@ -73,6 +77,36 @@ L.CONSOLEVARIABLES_LOCK_FAILED = "%s couldn't be put back to its locked %s (it's
     .. "until you reload or log in again." -- CVar name, the locked value, its value now
 L.CONSOLEVARIABLES_LOCK_FIGHT = "%s keeps being changed by something else. Its lock waits until you "
     .. "reload or log in again." -- CVar name
+-- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
+L.CONSOLEVARIABLES_SAVE = "Save"
+L.CONSOLEVARIABLES_SAVE_DESC = "Keep every console variable's value as it is now, for this character, "
+    .. "so Restore can put them back after an addon or a test changes them."
+L.CONSOLEVARIABLES_SAVE_REPLACE = "Replace the console variables you saved before?"
+L.CONSOLEVARIABLES_SAVE_DONE = "Saved every console variable's value. Restore puts them back."
+L.CONSOLEVARIABLES_RESTORE = "Restore"
+L.CONSOLEVARIABLES_RESTORE_DESC = "Put back every console variable changed since you saved, after "
+    .. "showing which. Since Saved lists them."
+L.CONSOLEVARIABLES_SAVED_AGO = "Saved: %s" -- how long ago, such as "12m ago"
+L.CONSOLEVARIABLES_NOT_SAVED = "Not saved yet"
+L.CONSOLEVARIABLES_SAVED_VALUE = "Saved: %s" -- in a CVar's tooltip: the value Restore puts back
+L.CONSOLEVARIABLES_NONE_SINCE_SAVED = "Nothing has changed since you saved."
+L.CONSOLEVARIABLES_RESTORE_NOTHING = "Every console variable is as you saved it."
+L.CONSOLEVARIABLES_RESTORE_CONFIRM = { -- count
+    "Put back %d console variable changed since you saved?",
+    "Put back %d console variables changed since you saved?",
+}
+L.CONSOLEVARIABLES_RESTORE_LINE = "%s: %s to %s" -- CVar name, its value now, the saved one
+L.CONSOLEVARIABLES_RESTORE_MORE = { "and %d more", "and %d more" } -- the changes not listed
+L.CONSOLEVARIABLES_RESTORE_AFTER_COMBAT = "Console variables are put back after combat."
+L.CONSOLEVARIABLES_RESTORED = { "Put back %d console variable.", "Put back %d console variables." }
+L.CONSOLEVARIABLES_RESTORE_HELD = { -- count
+    "%d is held by a Forever++ module, and goes back to your saved value when the module lets it go.",
+    "%d are held by Forever++ modules, and go back to your saved values when the modules let them go.",
+}
+L.CONSOLEVARIABLES_RESTORE_FAILED = { -- count, the CVars' names
+    "%d couldn't be set: %s",
+    "%d couldn't be set: %s",
+}
 -- Popular: the section headers, then each CVar's plain name and what it does.
 L.CONSOLEVARIABLES_POP_CAMERA = "Camera"
 L.CONSOLEVARIABLES_POP_EFFECTS = "Screen Effects"

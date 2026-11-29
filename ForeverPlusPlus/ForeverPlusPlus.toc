@@ -175,6 +175,7 @@ Modules\Tools\Debug.lua
 Modules\Tools\ConsoleVariables\ConsoleVariables.lua
 Modules\Tools\ConsoleVariables\Popular.lua
 Modules\Tools\ConsoleVariables\Locks.lua
+Modules\Tools\ConsoleVariables\Snapshot.lua
 Modules\Tools\SelfTest.lua
 Modules\Tools\GearProbe.lua
 Modules\Tools\Profiler.lua

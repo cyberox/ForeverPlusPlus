@@ -210,3 +210,46 @@ CVars.Choose("softTargetInteract", "3")
 eq(log(), "", "choose: waits for combat to end")
 leaveCombat()
 eq(log(), "softTargetInteract=3", "choose: and then sets it")
+
+-- SetOwn: a restore of a CVar a module holds becomes the player's own value, which the module
+-- puts back when it lets go, and the CVar stays as the module holds it. Case doesn't matter.
+cvars.softTargetInteract = "1"
+CVars.Set(holder.db.saved, "softTargetInteract", "3")
+log()
+eq(CVars.SetOwn("SoftTargetInteract", "2"), true, "setown: true while a module holds it")
+eq(log() .. "|" .. holder.db.saved.softTargetInteract .. "|" .. CVars.Own("softtargetinteract"), "|2|2",
+    "setown: the kept value changes and the CVar doesn't")
+CVars.Restore(holder.db.saved, "softTargetInteract")
+eq(cvars.softTargetInteract, "2", "setown: the module puts the new value back")
+eq(CVars.SetOwn("free", "1") or cvars.free ~= "0", false, "setown: false, and nothing set, when nothing holds it")
+
+-- Snapshots: only values off their default are kept, by lowercase name, and the changes since are
+-- what isn't the saved value, or the default for one that was at it.
+local snap = CVars.Snapshot({
+    { name = "farClip", value = "1000", default = "1000" },
+    { name = "Gamma", value = "1.2", default = "1.0" },
+    { name = "zoom", value = "2.000000", default = "2" }, -- the same number
+    { name = "noDefault", value = "x" },
+    { name = "gone" },
+})
+local keys = {}
+for key, value in pairs(snap) do
+    keys[#keys + 1] = key .. "=" .. value
+end
+table.sort(keys)
+eq(table.concat(keys, ","), "gamma=1.2,nodefault=x", "snapshot: only values off their default, by lowercase name")
+eq(CVars.SavedValue(snap, "GAMMA", "1.0") .. "|" .. CVars.SavedValue(snap, "farClip", "1000"), "1.2|1000",
+    "snapshot: its value, or the default for one at it")
+local changes = CVars.Changes(snap, {
+    { name = "gamma", value = "1.20", default = "1.0" }, -- the same number as saved
+    { name = "farClip", value = "500", default = "1000" }, -- back to its default
+    { name = "Alpha", value = "1", default = "0" }, -- new since, or at its default then
+    { name = "noDefault", value = "y" },
+    { name = "unknown", value = "1" }, -- no default and not saved: nothing to put back
+})
+local lines = {}
+for _, change in ipairs(changes) do
+    lines[#lines + 1] = change.name .. ":" .. change.now .. ">" .. change.saved
+end
+eq(table.concat(lines, ","), "Alpha:1>0,farClip:500>1000,noDefault:y>x", "changes: what differs, sorted by name")
+eq(#CVars.Changes(snap, {}), 0, "changes: one the client dropped is left out")

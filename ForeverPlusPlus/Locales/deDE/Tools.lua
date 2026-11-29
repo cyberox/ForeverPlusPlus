@@ -14,8 +14,8 @@ L.DEBUG_NOTICE = "Das Ausschalten von Debug setzt jede Debug-Option auf Standard
 L.DEBUG_NOTICE_DESC = "Damit nichts, was hier eingestellt ist, unbemerkt weiterwirkt."
 -- ConsoleVariables
 L.CONSOLEVARIABLES_DESC = "Durchsucht die Konsolenvariablen (CVars) des Spiels auf einer Seite in den "
-    .. "Einstellungen, ändert sie und sperrt die, die Ihr behalten wollt, auch solche, die das Spiel "
-    .. "bei jedem Einloggen zurücksetzt."
+    .. "Einstellungen, ändert sie, sperrt die, die Ihr behalten wollt, auch solche, die das Spiel "
+    .. "bei jedem Einloggen zurücksetzt, und speichert sie alle, um sie später wiederherzustellen."
 L.CONSOLEVARIABLES_CHAT_DESC = "Meldet im Chat, wenn eine gesperrte Konsolenvariable ihren Wert nicht "
     .. "halten kann."
 -- A gray row atop the module while it's off with console variables locked
@@ -32,6 +32,7 @@ L.CONSOLEVARIABLES_POPULAR = "Beliebt" -- the group of CVars players most often 
 L.CONSOLEVARIABLES_FAVORITES = "Favoriten" -- the group of CVars the player starred
 L.CONSOLEVARIABLES_LOCKED = "Gesperrt" -- the group of CVars the player locked at a value
 L.CONSOLEVARIABLES_CHANGED = "Geändert" -- the group of CVars not at their default
+L.CONSOLEVARIABLES_SINCE_SAVED = "Seit dem Speichern" -- the group of CVars changed since the player saved them
 L.CONSOLEVARIABLES_ALL = "Alle"
 -- The client's own CVar categories (Enum.ConsoleCategory). Default, Gm, Reveal, and None read badly
 -- to players, so they get plainer names.
@@ -73,6 +74,39 @@ L.CONSOLEVARIABLES_LOCK_FAILED = "%s konnte nicht auf den gesperrten Wert %s zur
     .. "ist %s). Die Sperre wartet bis zum Neuladen oder nächsten Einloggen." -- CVar name, the locked value, its value now
 L.CONSOLEVARIABLES_LOCK_FIGHT = "%s wird ständig von etwas anderem geändert. Die Sperre wartet bis zum "
     .. "Neuladen oder nächsten Einloggen." -- CVar name
+-- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
+L.CONSOLEVARIABLES_SAVE = "Speichern"
+L.CONSOLEVARIABLES_SAVE_DESC = "Merkt sich den jetzigen Wert jeder Konsolenvariable für diesen Charakter, "
+    .. "damit Wiederherstellen sie zurücksetzen kann, nachdem ein Addon oder ein Test sie geändert hat."
+L.CONSOLEVARIABLES_SAVE_REPLACE = "Die zuvor gespeicherten Konsolenvariablen ersetzen?"
+L.CONSOLEVARIABLES_SAVE_DONE = "Der Wert jeder Konsolenvariable ist gespeichert. Wiederherstellen setzt "
+    .. "sie zurück."
+L.CONSOLEVARIABLES_RESTORE = "Wiederherstellen"
+L.CONSOLEVARIABLES_RESTORE_DESC = "Setzt jede seit dem Speichern geänderte Konsolenvariable zurück, "
+    .. "nachdem gezeigt wurde, welche. Seit dem Speichern listet sie auf."
+L.CONSOLEVARIABLES_SAVED_AGO = "Gespeichert: %s" -- how long ago, such as "12m ago"
+L.CONSOLEVARIABLES_NOT_SAVED = "Noch nicht gespeichert"
+L.CONSOLEVARIABLES_SAVED_VALUE = "Gespeichert: %s" -- in a CVar's tooltip: the value Restore puts back
+L.CONSOLEVARIABLES_NONE_SINCE_SAVED = "Seit dem Speichern hat sich nichts geändert."
+L.CONSOLEVARIABLES_RESTORE_NOTHING = "Jede Konsolenvariable steht so, wie Ihr sie gespeichert habt."
+L.CONSOLEVARIABLES_RESTORE_CONFIRM = { -- count
+    "%d seit dem Speichern geänderte Konsolenvariable zurücksetzen?",
+    "%d seit dem Speichern geänderte Konsolenvariablen zurücksetzen?",
+}
+L.CONSOLEVARIABLES_RESTORE_LINE = "%s: von %s auf %s" -- CVar name, its value now, the saved one
+L.CONSOLEVARIABLES_RESTORE_MORE = { "und %d weitere", "und %d weitere" } -- the changes not listed
+L.CONSOLEVARIABLES_RESTORE_AFTER_COMBAT = "Die Konsolenvariablen werden nach dem Kampf zurückgesetzt."
+L.CONSOLEVARIABLES_RESTORED = { "%d Konsolenvariable zurückgesetzt.", "%d Konsolenvariablen zurückgesetzt." }
+L.CONSOLEVARIABLES_RESTORE_HELD = { -- count
+    "%d wird von einem Forever++-Modul gehalten und kehrt zu Eurem gespeicherten Wert zurück, wenn das "
+        .. "Modul sie freigibt.",
+    "%d werden von Forever++-Modulen gehalten und kehren zu Euren gespeicherten Werten zurück, wenn die "
+        .. "Module sie freigeben.",
+}
+L.CONSOLEVARIABLES_RESTORE_FAILED = { -- count, the CVars' names
+    "%d konnte nicht gesetzt werden: %s",
+    "%d konnten nicht gesetzt werden: %s",
+}
 -- Popular: the section headers, then each CVar's plain name and what it does.
 L.CONSOLEVARIABLES_POP_CAMERA = "Kamera"
 L.CONSOLEVARIABLES_POP_EFFECTS = "Bildschirmeffekte"
