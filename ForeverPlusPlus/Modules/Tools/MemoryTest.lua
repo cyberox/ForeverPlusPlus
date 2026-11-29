@@ -25,7 +25,7 @@ local WINDOW = 8 -- seconds measured each time
 local SETTLE = 2 -- seconds after a module turns off before measuring: its turning off makes memory too
 local BASE_EVERY = 8 -- modules between measurements with every module on
 local SHOWN = 8 -- modules listed at the end at most
-local CLEAR = 0.1 -- a module listed makes at least this share of the base's growth
+local CLEAR = 0.25 -- a module listed makes at least this share of the base's growth
 
 -- Modules left on: the tools, and Debug, which this runs under.
 local SKIP = { Debug = true }
@@ -99,18 +99,25 @@ function measure(wait, done)
     end)
 end
 
+-- A module is listed only when the addon grew slower without it by more than the measurements
+-- with every module on differ among themselves: the collector freeing memory inside a sample makes
+-- any one measurement noisy, most of all while little is happening (an AFK run listed modules
+-- "making" five times the whole addon's growth between them, in game 2026-11-29).
 local function report()
     local bases = run.bases
-    local base = 0
+    local base, low, high = 0, nil, nil
     for _, rate in ipairs(bases) do
         base = base + rate
+        low = (not low or rate < low) and rate or low
+        high = (not high or rate > high) and rate or high
     end
     base = base / #bases
-    ns.Print(format(L.MEMORYTEST_BASE, base))
+    local spread = (high or 0) - (low or 0)
+    ns.Print(format(L.MEMORYTEST_BASE, base, low or 0, high or 0))
     local found = {}
     for name, rate in pairs(run.rates) do
         local less = base - rate
-        if less > base * CLEAR and less > 0 then
+        if less > base * CLEAR and less > spread then
             found[#found + 1] = { name = name, less = less }
         end
     end

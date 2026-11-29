@@ -401,17 +401,20 @@ L.MEMORYTEST_COMMAND = "find which module makes memory climb, or stop the test r
 L.MEMORYTEST_BUTTON = "Run"
 L.MEMORYTEST_BUTTON_DESC = "Measure how fast Forever++'s memory grows, then turn each module that's "
     .. "on off for about ten seconds in turn, measure again, and say which modules it grows slower "
-    .. "without. Keep doing the same thing meanwhile (riding about, or standing in a city) so the "
-    .. "numbers compare. Nothing is saved: a /reload in the middle finds every module as it was. "
+    .. "without. Keep doing what makes memory climb meanwhile (riding about, or standing in a busy "
+    .. "city), the same the whole time, so the numbers compare: standing idle, there's too little to "
+    .. "measure. Nothing is saved: a /reload in the middle finds every module as it was. "
     .. "Press it again to stop."
 -- the modules to try; the time it takes, such as 6:40
 L.MEMORYTEST_START = { "Memory test: %d module to try, about %s. Keep doing the same thing until "
     .. "it's done; /fpp memtest stops it.", "Memory test: %d modules to try, about %s. Keep doing "
     .. "the same thing until it's done; /fpp memtest stops it." }
 L.MEMORYTEST_PROGRESS = "Memory test: %d of %d tried." -- tried so far, of how many
-L.MEMORYTEST_BASE = "Memory test: Forever++ grows %.1f KB a second with every module on." -- KB
+-- KB on average, the lowest and highest of the measurements
+L.MEMORYTEST_BASE = "Memory test: Forever++ grows %.1f KB a second with every module on (%.1f to %.1f)."
 L.MEMORYTEST_LINE = "  %s: %.1f KB a second less without it" -- module title, KB
-L.MEMORYTEST_NONE = "Memory test: no one module makes a clear difference."
+L.MEMORYTEST_NONE = "Memory test: no one module makes a difference beyond how much the measurements "
+    .. "vary. Run it again while doing what makes memory climb."
 L.MEMORYTEST_STOPPED = "Memory test stopped. Every module is as it was."
 L.MEMORYTEST_COMBAT = "Memory test: not in combat, where turning modules off and on can't finish."
 L.MEMORYTEST_UNAVAILABLE = "Memory test: this client can't say how much memory an addon uses."
