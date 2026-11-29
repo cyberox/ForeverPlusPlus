@@ -174,8 +174,20 @@ local MUSIC = "Sound_MusicVolume"
 local RETRY = 0.5 -- seconds before looking again after a move or a locked item
 local MAX_TRIES = 12
 local LOGIN_DELAY = 2 -- seconds after the module turns on before leftover gear goes back
-local ICON_SIZE = 36
 local ICON = "Interface\\Icons\\Trade_Fishing"
+-- The button on screen, drawn as Blizzard's ActionButtonTemplate draws a button on an action bar
+-- (Blizzard_ActionBar's Mainline/ActionButtonTemplate.xml and ActionButtonOverrides.lua
+-- UpdateButtonArt, Gethe's `forever` branch, read 2026-11-28): 45 square, the icon under a
+-- rounded mask the size of the mask's atlas, centered, and the frame, pressed frame, and glow at
+-- 46x45 from the top left. The key label is 8 narrower than the button, 4 in and 5 down from the
+-- top right. Every atlas is in this client's UiTextureAtlasMember (1.60.1.71139).
+local BUTTON_SIZE = 45
+local ART_SIZE_X, ART_SIZE_Y = 46, 45
+local MASK_SIZE = 64
+local ART_MASK = "UI-HUD-ActionBar-IconFrame-Mask"
+local ART_FRAME = "UI-HUD-ActionBar-IconFrame"
+local ART_DOWN = "UI-HUD-ActionBar-IconFrame-Down"
+local ART_GLOW = "UI-HUD-ActionBar-IconFrame-Mouseover"
 
 local button -- the secure button, made on first enable (a frame can't be removed)
 local owner -- the frame that owns the override bindings
@@ -586,23 +598,68 @@ end
 
 -- A plain button, not a secure one: turning the mode on and off is nothing protected, so it shows,
 -- hides, and works in combat too. Blizzard's action button look, lit while the mode is on.
-local function buildToggle()
-    toggle = CreateFrame("CheckButton", nil, UIParent)
-    toggle:SetSize(ICON_SIZE, ICON_SIZE)
-    toggle:SetFrameStrata("MEDIUM")
-    toggle:RegisterForClicks("LeftButtonUp")
-    toggle.icon = toggle:CreateTexture(nil, "BORDER")
-    toggle.icon:SetAllPoints()
+
+-- One of the frame's art textures, laid over the icon as the template lays it.
+local function placeArt(texture)
+    texture:ClearAllPoints()
+    texture:SetPoint("TOPLEFT")
+    texture:SetSize(ART_SIZE_X, ART_SIZE_Y)
+    texture:SetDrawLayer("OVERLAY")
+end
+
+-- The action button's art: the rounded icon, its frame, the frame pressed, and the glow on
+-- mouseover and while the mode is on (the template's CheckedTexture is that glow, added).
+local function drawActionArt()
+    local mask = toggle:CreateMaskTexture()
+    mask:SetAtlas(ART_MASK)
+    mask:SetSize(MASK_SIZE, MASK_SIZE)
+    mask:SetPoint("CENTER", toggle.icon)
+    toggle.icon:AddMaskTexture(mask)
+    toggle:SetNormalAtlas(ART_FRAME)
+    placeArt(toggle:GetNormalTexture())
+    if ns.Frames.HasAtlas(ART_DOWN) then
+        toggle:SetPushedAtlas(ART_DOWN)
+        placeArt(toggle:GetPushedTexture())
+    end
+    toggle:SetHighlightAtlas(ART_GLOW, "ADD")
+    placeArt(toggle:GetHighlightTexture())
+    local checked = toggle:CreateTexture(nil, "OVERLAY")
+    checked:SetAtlas(ART_GLOW)
+    checked:SetBlendMode("ADD")
+    toggle:SetCheckedTexture(checked)
+    placeArt(checked)
+end
+
+-- A client without that art: the square icon, with the older square highlight and lit edge.
+local function drawSquareArt()
     toggle:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    -- The lit edge Blizzard's action buttons show while their action is on.
     local checked = toggle:CreateTexture(nil, "OVERLAY")
     checked:SetTexture("Interface\\Buttons\\CheckButtonHilight")
     checked:SetBlendMode("ADD")
     checked:SetAllPoints()
     toggle:SetCheckedTexture(checked)
-    toggle.HotKey = toggle:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
-    toggle.HotKey:SetPoint("TOPRIGHT", -2, -3)
-    toggle.HotKey:SetSize(ICON_SIZE - 4, 10)
+end
+
+local function buildToggle()
+    toggle = CreateFrame("CheckButton", nil, UIParent)
+    toggle:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+    toggle:SetFrameStrata("MEDIUM")
+    toggle:RegisterForClicks("LeftButtonUp")
+    toggle.icon = toggle:CreateTexture(nil, "BACKGROUND")
+    toggle.icon:SetAllPoints()
+    local has = ns.Frames.HasAtlas
+    if has(ART_MASK) and has(ART_FRAME) and has(ART_GLOW) then
+        drawActionArt()
+    else
+        drawSquareArt()
+    end
+    -- The key label on a frame of its own over the button's art, as the template's
+    -- TextOverlayContainer holds it, so the frame's edge never draws over the text.
+    local text = CreateFrame("Frame", nil, toggle)
+    text:SetAllPoints()
+    toggle.HotKey = text:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    toggle.HotKey:SetPoint("TOPRIGHT", -4, -5)
+    toggle.HotKey:SetSize(BUTTON_SIZE - 8, 10)
     toggle.HotKey:SetJustifyH("RIGHT")
     toggle.HotKey:SetWordWrap(false)
     toggle:SetScript("OnClick", function(self)
