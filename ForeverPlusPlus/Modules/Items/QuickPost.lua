@@ -1,7 +1,9 @@
 -- Quick Post: a narrow panel at the auction house's right edge listing the items in the bags that
 -- sell there for more than a vendor pays, after the house's cut, each with a Post button that puts
--- it up at the lowest price seen. A right click keeps an item off the list (for this character),
--- and the Hidden button at the bottom lists those to bring one back.
+-- it up at the lowest price seen. A click or Shift click on a row searches Blizzard's Buy tab for
+-- the item, to see every listing (a Shift click links it in a chat box being typed in instead:
+-- AuctionSearch.Click, as Recipe Shopping's rows). A right click keeps an item off the list (for
+-- this character), and the Hidden button at the bottom lists those to bring one back.
 --
 -- Posting goes straight through C_AuctionHouse.PostItem / PostCommodity from our own button's
 -- click. Both are restricted to a hardware event, and the click is one, so one click posts one
@@ -551,6 +553,7 @@ local function onRowEnter(row)
         GameTooltip:SetItemByID(entry.itemID)
     else
         GameTooltip:SetBagItem(entry.bag, entry.slot)
+        GameTooltip:AddLine(L.QUICKPOST_HINT_SEARCH, GREEN_FONT_COLOR:GetRGB())
     end
     GameTooltip:AddLine(entry.hidden and L.QUICKPOST_HINT_UNHIDE or L.QUICKPOST_HINT_HIDE, GREEN_FONT_COLOR:GetRGB())
     GameTooltip:Show()
@@ -558,11 +561,24 @@ end
 
 local function onRowClick(row, button)
     local entry = row.entry
-    if button ~= "RightButton" or not entry then
+    if not entry then
+        return
+    end
+    if button ~= "RightButton" then
+        if open and not entry.hidden then
+            AuctionSearch.Click(entry.itemID, entry.link)
+        end
         return
     end
     ns.Menus.Open(row, function(_, root)
         root:CreateTitle(entry.name)
+        if not entry.hidden then
+            root:CreateButton(L.QUICKPOST_SEARCH_MENU, function()
+                if open then
+                    AuctionSearch.Browse(entry.itemID)
+                end
+            end)
+        end
         root:CreateButton(entry.hidden and L.QUICKPOST_UNHIDE_MENU or L.QUICKPOST_HIDE_MENU, function()
             toggleHidden(entry)
         end)
@@ -584,7 +600,7 @@ local function onPostClick(button)
 end
 
 local function buildRow(row)
-    row:RegisterForClicks("RightButtonUp")
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row:SetScript("OnClick", onRowClick)
     row:SetScript("OnEnter", onRowEnter)
     row:SetScript("OnLeave", GameTooltip_Hide)
@@ -629,8 +645,12 @@ local function initRow(row, entry)
         row.info:SetText(format(L.QUICKPOST_HIDDEN_INFO, entry.count or 0))
     else
         local text = format(L.QUICKPOST_ROW_INFO, entry.count, ns.Money(entry.price))
+        local short = format(L.QUICKPOST_ROW_INFO, entry.count, ns.MoneyShort(entry.price))
         local mark = entry.check and checkMark()
-        row.info:SetText(mark and text .. " " .. mark or text)
+        if mark then
+            text, short = text .. " " .. mark, short .. " " .. mark
+        end
+        AuctionPanel.SetInfo(row, text, short)
     end
     updatePostButton(row)
 end

@@ -2,7 +2,8 @@
 -- window's Track Recipe box) still need, added up across recipes, less what you have as Blizzard's
 -- recipe tracker counts it (Lib/Professions.lua). Each row says how many are still needed and the
 -- lowest price known, and has a Buy button; a click on the row searches Blizzard's Buy tab for it
--- by name, as typing it in the search box would, and a right click keeps it off the list.
+-- by name, as typing it in the search box would (a Shift click links it in a chat box being typed
+-- in instead: AuctionSearch.Click, as Quick Post's rows), and a right click keeps it off the list.
 --
 -- Buying takes two clicks, and nothing is bought without the second, on a box that shows the
 -- real total first:
@@ -18,8 +19,9 @@
 -- Blizzard's own buy dialog and popups are never opened or called: the box is our own frame in
 -- the dialog's border, a child of our panel, so it goes when the panel or the house does.
 --
--- Materials a vendor sells (QuestieDB's item data, when it's installed) say so on their row, and
--- an option leaves them out.
+-- Materials a vendor sells (QuestieDB's item data, when it's installed) have Blizzard's vendor bag
+-- on their icon's corner, out of the way of the name, price, and button, and a line saying so in
+-- their tooltips; an option leaves them out.
 local _, ns = ...
 
 local L = ns.L
@@ -37,6 +39,12 @@ local WIDTH = AuctionPanel.WIDTH
 local ANSWER_WAIT = 10 -- seconds to wait for the game's answer to a quote or a purchase
 local CHECK_AGE = 120 -- seconds a checked price and amount listed stay good
 local CHECK_ATLAS = "common-icon-checkmark" -- Blizzard's check mark, beside a checked price
+-- Blizzard's vendor bag, the icon the gossip window shows beside "Let me browse your goods"
+-- (Interface\GossipFrame\VendorGossipIcon, a file ID Auto Gossip reads off gossip options on this
+-- client). Build 1.60.1.71139's atlas table (UiTextureAtlasMember, wago.tools) has no vendor or
+-- merchant atlas; its "banker" money bag would read as the bank.
+local VENDOR_ICON = 132060
+local VENDOR_SIZE = 16
 
 local module = ns.NewModule("RecipeShopping", L.RECIPESHOPPING_DESC, {
     enabled = false,
@@ -244,38 +252,6 @@ local function toggleRescan()
         rescan = nil
     end
     queueRefresh()
-end
-
--- Searching Blizzard's Buy tab -----------------------------------------------------------------
--- What Blizzard's own code does to search for an item from outside the window (Shift+click on a
--- link with the house open, and the professions window's reagent search with a controller:
--- ChatFrameUtilOverrides.lua and Blizzard_ProfessionsFrame.lua, `forever` branch): the name in the
--- search box, then the search box's own search. From the Sell or Auctions tab the Buy tab comes
--- first, and a category picked in the list is cleared so it doesn't hide the item, as Waylaid
--- Crates does. Nothing here is protected, and the house has no combat lockdown.
-
-local function searchHouse(entry)
-    local frame = _G.AuctionHouseFrame
-    local name = C_Item.GetItemNameByID(entry.itemID)
-    local bar = frame and frame.SearchBar
-    if not (open and name and frame.SetSearchText and bar and bar.StartSearch) then
-        return
-    end
-    if not frame:SetSearchText(name) then
-        local modes = _G.AuctionHouseFrameDisplayMode
-        if not (modes and modes.Buy and frame.SetDisplayMode) then
-            return
-        end
-        frame:SetDisplayMode(modes.Buy)
-        if not frame:SetSearchText(name) then
-            return
-        end
-    end
-    local categories = frame.CategoriesList
-    if categories and categories.SetSelectedCategory then
-        categories:SetSelectedCategory(nil)
-    end
-    bar:StartSearch()
 end
 
 -- Buying ---------------------------------------------------------------------------------------
@@ -711,6 +687,9 @@ local function onRowEnter(row)
     end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:SetItemByID(entry.itemID)
+    if entry.vendor and not entry.hidden then
+        GameTooltip:AddLine(L.RECIPESHOPPING_VENDOR_NOTE, 1, 1, 1, true)
+    end
     if not entry.hidden then
         GameTooltip:AddLine(L.RECIPESHOPPING_HINT_SEARCH, GREEN_FONT_COLOR:GetRGB())
     end
@@ -725,8 +704,8 @@ local function onRowClick(row, button)
         return
     end
     if button ~= "RightButton" then
-        if not entry.hidden then
-            searchHouse(entry)
+        if open and not entry.hidden then
+            AuctionSearch.Click(entry.itemID)
         end
         return
     end
@@ -734,7 +713,9 @@ local function onRowClick(row, button)
         root:CreateTitle(entry.name)
         if not entry.hidden then
             root:CreateButton(L.RECIPESHOPPING_SEARCH_MENU, function()
-                searchHouse(entry)
+                if open then
+                    AuctionSearch.Browse(entry.itemID)
+                end
             end)
         end
         root:CreateButton(entry.hidden and L.RECIPESHOPPING_UNHIDE_MENU or L.RECIPESHOPPING_HIDE_MENU, function()
@@ -761,6 +742,13 @@ local function buildRow(row)
     row:SetScript("OnEnter", onRowEnter)
     row:SetScript("OnLeave", GameTooltip_Hide)
     AuctionPanel.BuildRow(row, L.RECIPESHOPPING_BUY)
+    -- On the icon's bottom right corner, where Blizzard's item buttons put a mark: nothing in the
+    -- row's text can push it out of sight.
+    row.vendor = row:CreateTexture(nil, "OVERLAY")
+    row.vendor:SetSize(VENDOR_SIZE, VENDOR_SIZE)
+    row.vendor:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 3, -3)
+    row.vendor:SetTexture(VENDOR_ICON)
+    row.vendor:Hide()
     row.button:SetScript("OnClick", onBuyClick)
     row.button:SetScript("OnEnter", showBuyTooltip)
     row.button:SetScript("OnLeave", GameTooltip_Hide)
@@ -792,26 +780,25 @@ local function initRow(row, entry)
     row.name:SetText(entry.name)
     local color = ns.Colors.Quality(entry.quality)
     row.name:SetTextColor(color.r, color.g, color.b)
+    row.vendor:SetShown(entry.vendor and not entry.hidden or false)
     if entry.hidden then
         row.info:SetText(L.RECIPESHOPPING_HIDDEN_INFO)
     else
-        local text
+        local text, short
         if entry.check and entry.check.available == 0 then
             text = format(L.RECIPESHOPPING_ROW_NONE, entry.need)
         elseif entry.price then
             text = format(L.RECIPESHOPPING_ROW_INFO, entry.need, ns.Money(entry.price))
+            short = format(L.RECIPESHOPPING_ROW_INFO, entry.need, ns.MoneyShort(entry.price))
         else
             text = format(L.RECIPESHOPPING_ROW_NO_PRICE, entry.need)
         end
         local mark = entry.check and checkMark()
         if mark then
             text = text .. " " .. mark
+            short = short and short .. " " .. mark
         end
-        if entry.vendor then
-            local gray = ns.Colors.GRAY
-            text = text .. "  " .. ns.Colors.Code(gray[1], gray[2], gray[3]) .. L.RECIPESHOPPING_VENDOR_MARK .. "|r"
-        end
-        row.info:SetText(text)
+        AuctionPanel.SetInfo(row, text, short)
     end
     updateBuyButton(row)
 end

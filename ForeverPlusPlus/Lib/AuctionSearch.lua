@@ -14,10 +14,15 @@
 --
 -- The answer's own event says what the item is: a commodity's search answers with
 -- COMMODITY_SEARCH_RESULTS_*, anything else's with ITEM_SEARCH_RESULTS_UPDATED.
+--
+-- A row's click in our panel searches Blizzard's Buy tab instead (`Browse`), for the player to see
+-- every listing: the name in its search box and its own search, as a Shift click on an item link
+-- does with the house open. It waits for the throttle too, and a Shift click with a chat box being
+-- typed in links the item there, as Blizzard's does (`Click`).
 local _, ns = ...
 
-local ipairs, pairs, type, sort, tinsert, tremove, wipe = ipairs, pairs, type, table.sort, table.insert,
-    table.remove, wipe
+local ipairs, pairs, type, sort, tinsert, tremove, wipe, select = ipairs, pairs, type, table.sort, table.insert,
+    table.remove, wipe, select
 
 local AuctionSearch = {}
 ns.AuctionSearch = AuctionSearch
@@ -30,8 +35,10 @@ local current -- the request whose search is out
 local holds = {} -- [owner] = fn: true while that owner wants no search sent
 local waitTimer -- the answer's time limit (a C_Timer handle)
 local retryTimer -- the next look while held back
+local browsing -- the item ID a Buy tab search waits for the throttle with
 local listening = false
 local sendNext
+local browseNow
 
 -- Pure logic -----------------------------------------------------------------------------------
 
@@ -242,7 +249,17 @@ EVENTS = {
     COMMODITY_SEARCH_RESULTS_UPDATED = onCommodityResults,
     COMMODITY_SEARCH_RESULTS_RECEIVED = onCommodityReceived,
     ITEM_SEARCH_RESULTS_UPDATED = onItemResults,
+    -- The player's Buy tab search goes before our next check; that one waits for the next READY.
     AUCTION_HOUSE_THROTTLED_SYSTEM_READY = function()
+        if browsing then
+            local itemID = browsing
+            browsing = nil
+            browseNow(itemID)
+            if #queue == 0 and not current then
+                listen(false)
+            end
+            return
+        end
         sendNext()
     end,
     AUCTION_HOUSE_CLOSED = onClosed,
@@ -287,12 +304,12 @@ function sendNext()
     end
     local request = queue[1]
     if not request or not houseOpen() then
-        if not request then
+        if not (request or browsing) then
             listen(false)
         end
         return
     end
-    if held() or AuctionSearch.ListingsShown() or not _G.C_AuctionHouse.IsThrottledMessageSystemReady() then
+    if browsing or held() or AuctionSearch.ListingsShown() or not _G.C_AuctionHouse.IsThrottledMessageSystemReady() then
         retryTimer = _G.C_Timer.NewTimer(RETRY, sendNext)
         return
     end
@@ -356,7 +373,7 @@ end
 function AuctionSearch.Stop(owner)
     if not owner then
         wipe(queue)
-        current = nil
+        current, browsing = nil, nil
         cancelTimers()
         listen(false)
         return
@@ -392,4 +409,74 @@ function AuctionSearch.Poke()
     if #queue > 0 and not current then
         sendNext()
     end
+end
+
+-- Searching Blizzard's Buy tab -----------------------------------------------------------------
+-- What Blizzard's own code does to search for an item from outside the window (Shift click on a
+-- link with the house open, and the professions window's reagent search with a controller:
+-- ChatFrameUtilOverrides.lua and Blizzard_ProfessionsFrame.lua, `forever` branch): the name in the
+-- search box, then the search box's own search. From the Sell or Auctions tab the Buy tab comes
+-- first, and a category picked in the list is cleared so it doesn't hide the item, as Waylaid
+-- Crates does. Nothing here is protected, and the house has no combat lockdown.
+
+function browseNow(itemID)
+    local frame = _G.AuctionHouseFrame
+    local name = _G.C_Item.GetItemNameByID(itemID)
+    local bar = frame and frame.SearchBar
+    if not (houseOpen() and name and frame.SetSearchText and bar and bar.StartSearch) then
+        return
+    end
+    if not frame:SetSearchText(name) then
+        local modes = _G.AuctionHouseFrameDisplayMode
+        if not (modes and modes.Buy and frame.SetDisplayMode) then
+            return
+        end
+        frame:SetDisplayMode(modes.Buy)
+        if not frame:SetSearchText(name) then
+            return
+        end
+    end
+    local categories = frame.CategoriesList
+    if categories and categories.SetSelectedCategory then
+        categories:SetSelectedCategory(nil)
+    end
+    bar:StartSearch()
+end
+
+---Searches Blizzard's Buy tab for the item by name, as typing it in the search box would, so the
+---player sees every listing. While the throttle isn't ready it waits for it, ahead of any check;
+---a later call takes the place of one waiting.
+---@param itemID number
+function AuctionSearch.Browse(itemID)
+    if not houseOpen() then
+        return
+    end
+    if _G.C_AuctionHouse.IsThrottledMessageSystemReady() then
+        browsing = nil
+        browseNow(itemID)
+        return
+    end
+    browsing = itemID
+    listen(true)
+end
+
+---A list row's click on an item, as Blizzard's Shift click on an item link goes with the house
+---open: a Shift click while a chat box (or the macro text) is being typed in links the item
+---there, and anything else searches the Buy tab for it (`Browse`).
+---@param itemID number
+---@param link? string the item's link, for the chat box; looked up when nil
+function AuctionSearch.Click(itemID, link)
+    local util = _G.ChatFrameUtil
+    if _G.IsModifiedClick("CHATLINK") and util and util.InsertLink then
+        local typing = util.GetActiveWindow and util.GetActiveWindow()
+        local macro = _G.MacroFrameText
+        if typing or (macro and macro:HasFocus()) then
+            link = link or select(2, _G.C_Item.GetItemInfo(itemID))
+            if link then
+                util.InsertLink(link)
+            end
+            return
+        end
+    end
+    AuctionSearch.Browse(itemID)
 end

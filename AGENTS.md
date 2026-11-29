@@ -143,7 +143,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Chat.lua` | `Chat` | The chat windows, whether a link in them has a tooltip (`HasTooltip`), rewriting and filtering their lines, following Blizzard's fade of a window as the mouse comes and goes (`OnFade`, `FadeAmount`), and the column of buttons beside them (`NewButton`, `SetBadge`), the docked tab in front (`FrontTab`), and the margin Edit Mode keeps between the main window and a screen edge (`SetMargin`). |
 | `ActionButtons.lua` | `ActionButtons` | Blizzard's action buttons, what each slot holds, and our marks over them. |
 | `StatusBars.lua` | `StatusBars` | Blizzard's experience and reputation bars: the Solid Bar option that takes the divider lines off one, and a font string of ours over each bar of a kind for a module's own bar text (`Texts`). |
-| `AuctionPanel.lua` | `AuctionPanel` | The one panel beside the auction house that modules share, a view each with a tab under it when more than one is on (`Add`, `Remove`, `Shows`), its reopen button, and the layout the views share (`TopRow`, `List`, `BuildRow`). |
+| `AuctionPanel.lua` | `AuctionPanel` | The one panel beside the auction house that modules share, a view each with a tab under it when more than one is on (`Add`, `Remove`, `Shows`), its reopen button, and the layout the views share (`TopRow`, `List`, `BuildRow`, `SetInfo`). |
 
 **Items**
 
@@ -159,7 +159,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Durability.lua` | `Durability` | How whole each equipped item is, and when a drop should warn. |
 | `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value. |
 | `NewItems.lua` | `NewItems` | Which items Classic never had (`Has`). |
-| `AuctionSearch.lua` | `AuctionSearch` | Searches of the auction house for one item, one out at a time across modules, under the throttle and never while Blizzard's own list of one item's auctions shows (`Queue`, `Hold`, `Stop`, `ListingsShown`), and what a search's results hold (`Available`, `Cost`, `Cheapest`). |
+| `AuctionSearch.lua` | `AuctionSearch` | Searches of the auction house for one item, one out at a time across modules, under the throttle and never while Blizzard's own list of one item's auctions shows (`Queue`, `Hold`, `Stop`, `ListingsShown`), and what a search's results hold (`Available`, `Cost`, `Cheapest`). A row's click searching Blizzard's Buy tab for an item, or with Shift linking it in a chat box being typed in (`Browse`, `Click`). |
 
 **Character**
 
