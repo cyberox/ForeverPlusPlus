@@ -318,6 +318,13 @@ ns.changelog = {
                     .. "characters with the same first name and different surnames were kept as "
                     .. "one, so a guildmate could show another character's level (#56). Each "
                     .. "now keeps a level of their own." },
+                { L.CHATLEVELS_TITLE, "Levels are kept for many more players, so someone seen "
+                    .. "yesterday still has one. Only the last 5000 players seen were kept, and a "
+                    .. "busy city fills that in an evening, so most names lost their level by the "
+                    .. "next day (#56). Guildmates' levels are asked for again as guild chat comes "
+                    .. "in, so a level they gain shows too. A player Forever++ has never seen with "
+                    .. "a level (in your group, guild, friends, a /who, or targeted, pointed at, or "
+                    .. "nearby) still shows none: a chat line doesn't carry one." },
                 { L.QUESTNAMEPLATES_TITLE, "Right of Bar shows the icon again, past the level "
                     .. "beside the health bar." },
                 { L.MACROS_TITLE, "Smart Buff no longer buffs a friendly NPC or pet you target: it "

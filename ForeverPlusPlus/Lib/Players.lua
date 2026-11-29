@@ -12,6 +12,8 @@
 -- out (someone on the player's own realm). Forever's realms are its rulesets ("Classic Beta PvE"),
 -- each split over several realm IDs in GUIDs, so the name, not the ID, says who's who. Entries not
 -- seen for MAX_AGE are dropped at login, and the oldest go once there are more than MAX_PLAYERS.
+-- The guild roster is asked for when a module starts using the list, when the player's guild
+-- comes in, and on guild chat lines (once a minute at most), so guildmates' levels stay current.
 --
 -- A first name isn't one character: on Forever a name is unique with its surname, so "Thorin
 -- Oakendong" and "Thorin Ironfoot" are two players (Blizzard's NameUtil.IsPlayerMe compares both
@@ -42,10 +44,22 @@ ns.Players = Players
 
 local EPOCH = 1700000000 -- as Lib/Prices.lua: saved times are minutes since then
 local MAX_AGE = 60 * 24 * 60 * 60 -- seconds; someone unseen for 60 days is dropped at login
-local MAX_PLAYERS = 5000 -- the oldest go past this, so a busy city can't grow the file for ever
+-- The oldest go past this, so a busy city can't grow the file for ever. Nameplates in a city teach
+-- thousands of players an evening: at 5000, one account's list held only the last 12 hours, so
+-- a guildmate or anyone seen the day before had lost their level (issue #56). An entry is about
+-- 70 bytes saved.
+local MAX_PLAYERS = 20000
+-- How far past MAX_PLAYERS the list may grow before it's pruned in play: a prune reads every
+-- entry, so it runs once per this many new players, not on every new one past the limit.
+local PRUNE_SLACK = 2000
 local REFRESH = 60 * 60 -- seconds before an unchanged entry gets its seen time written again
+-- Seconds between guild roster requests a guild chat line makes. The server sends the roster
+-- only when asked (or someone logs on or off), so a level gained since login stays old otherwise.
+local ROSTER_EVERY = 60
 
 Players.MAX_AGE = MAX_AGE
+Players.MAX_PLAYERS = MAX_PLAYERS
+Players.PRUNE_SLACK = PRUNE_SLACK
 
 -- Class tokens and names ------------------------------------------------------------------------
 
@@ -391,7 +405,7 @@ function Players.Learn(guid, name, info)
         count = (count or countAll(all)) + 1
     end
     byName[key] = Players.Pack(entry)
-    if count and count > MAX_PLAYERS + 100 then
+    if count and count > MAX_PLAYERS + PRUNE_SLACK then
         Players.Prune(all)
     end
 end
@@ -478,10 +492,29 @@ local function learnWho()
     end
 end
 
--- A chat line's speaker and GUID: the class and race come from the GUID.
-local function learnChat(_, _, sender, _, _, _, _, _, _, _, _, _, guid)
+local rosterAsked -- time() the guild roster was last asked for
+
+-- Asks for the guild roster, at most once per ROSTER_EVERY; GUILD_ROSTER_UPDATE brings it. Not in
+-- a guild (or not yet, at login), nothing is asked and the next ask goes out.
+local function askRoster()
+    local now = time()
+    if not (IsInGuild and IsInGuild()) or rosterAsked and now - rosterAsked < ROSTER_EVERY then
+        return
+    end
+    rosterAsked = now
+    ns.Units.RequestGuildRoster()
+end
+
+local GUILD_CHAT = { CHAT_MSG_GUILD = true, CHAT_MSG_OFFICER = true }
+
+-- A chat line's speaker and GUID: the class and race come from the GUID. A guildmate's line asks
+-- for the roster, which has every member's level, so a level they gained since shows on the next.
+local function learnChat(event, _, sender, _, _, _, _, _, _, _, _, _, guid)
     if isPlayerGUID(guid) then
         Players.Learn(guid, ns.IsText(sender, true) and sender or nil, {})
+    end
+    if GUILD_CHAT[event] then
+        askRoster()
     end
 end
 
@@ -525,7 +558,12 @@ local EVENTS = {
     UPDATE_MOUSEOVER_UNIT = function() Players.LearnUnit("mouseover") end,
     NAME_PLATE_UNIT_ADDED = onUnit,
     UNIT_LEVEL = onUnit,
-    PLAYER_GUILD_UPDATE = function() Players.LearnUnit("player") end,
+    -- At login the player may not be in their guild yet when start() asks for the roster, so ask
+    -- again when they are (or join one).
+    PLAYER_GUILD_UPDATE = function()
+        Players.LearnUnit("player")
+        askRoster()
+    end,
 }
 for _, event in pairs(CHAT_EVENTS) do
     EVENTS[event] = learnChat
@@ -543,7 +581,7 @@ local function start()
     learnFriends()
     learnGuild()
     -- The roster the client has may be old or not there yet; GUILD_ROSTER_UPDATE follows.
-    ns.Units.RequestGuildRoster()
+    askRoster()
 end
 
 local function stop()

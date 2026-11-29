@@ -182,3 +182,90 @@ do
     eq(entry.level .. entry.class .. entry.guid, "41WARRIORPlayer-1-BBBB", "players: an old entry learns its GUID")
     ns.playersDB = nil
 end
+
+-- The limit: a city's nameplates teach thousands of players an evening, and at 5000 one account's
+-- list held only the last 12 hours, so anyone seen the day before had lost their level (#56).
+do
+    UnitIsPlayer = function() return false end
+    T.load("Lib/Players")
+    local Players = ns.Players
+    ns.playersDB = {}
+    local all = ns.playersDB
+    game.clock = 1800000000
+    eq(Players.MAX_PLAYERS >= 20000, true, "players: a day of a busy city fits")
+
+    Players.Learn("Player-1-0001", "Early Bird", { class = "MAGE", level = 33 })
+    local function crowd(from, to)
+        for i = from, to do
+            game.clock = game.clock + 1
+            Players.Learn(string.format("Player-1-%X", 0x10000 + i), "P" .. i .. " Crowd", { level = 10 })
+        end
+    end
+    crowd(1, 6000)
+    local early = Players.Get("Player-1-0001", "Early Bird")
+    eq(early and early.level, 33, "players: seen before 6000 others, still kept")
+    Players.Prune(all)
+    early = Players.Get("Player-1-0001", "Early Bird")
+    eq(early and early.level, 33, "players: and kept through the prune at login")
+
+    -- In play the list grows past the limit by the slack before a prune takes it back to the limit.
+    local function kept()
+        local count = 0
+        for _ in pairs(all.ClassicBetaPvE) do
+            count = count + 1
+        end
+        return count
+    end
+    crowd(6001, Players.MAX_PLAYERS + Players.PRUNE_SLACK - 1)
+    eq(kept(), Players.MAX_PLAYERS + Players.PRUNE_SLACK, "players: no prune within the slack")
+    crowd(Players.MAX_PLAYERS + Players.PRUNE_SLACK, Players.MAX_PLAYERS + Players.PRUNE_SLACK)
+    eq(kept(), Players.MAX_PLAYERS, "players: past the slack, back to the limit")
+    eq(Players.Get("Player-1-0001", "Early Bird"), nil, "players: the oldest went first")
+    ns.playersDB = nil
+end
+
+-- The guild roster has every member's level, but the server sends it only when asked: when the
+-- list starts, when the player's guild comes in after login, and on a guild chat line, once a
+-- minute at most.
+do
+    local inGuild, asked = false, 0
+    IsInGuild = function() return inGuild end
+    GetNumGuildMembers = function() return 0 end
+    GetGuildRosterInfo = function() end
+    UnitIsPlayer = function() return false end
+    local handlers = {}
+    ns.On = function(event, fn) handlers[event] = fn end
+    ns.Off = function(event) handlers[event] = nil end
+    ns.HasEvent = function() return true end
+    ns.Units = { RequestGuildRoster = function() asked = asked + 1 end }
+    ns.Frames = { Coalesce = function(fn) return fn end }
+    T.load("Lib/Players")
+    local Players = ns.Players
+    ns.playersDB = {}
+    game.clock = 1800000000
+    local owner = {}
+    Players.Use(owner)
+    eq(asked, 0, "players: not in a guild yet at login, no roster asked for")
+    inGuild = true
+    handlers.PLAYER_GUILD_UPDATE("PLAYER_GUILD_UPDATE", "player")
+    eq(asked, 1, "players: the guild coming in asks for the roster")
+    local function line(event)
+        handlers[event](event, "hi", "Gunnar Flintbeard", "", "", "", "", 0, 0, "", 0, 7, "Player-1-ABCD")
+    end
+    game.clock = game.clock + 10
+    line("CHAT_MSG_GUILD")
+    eq(asked, 1, "players: a guild line right after asks for nothing")
+    game.clock = game.clock + 60
+    line("CHAT_MSG_SAY")
+    eq(asked, 1, "players: a line in say asks for nothing")
+    line("CHAT_MSG_OFFICER")
+    eq(asked, 2, "players: an officer line a minute later asks again")
+    game.clock = game.clock + 60
+    line("CHAT_MSG_GUILD")
+    eq(asked, 3, "players: and a guild line")
+    local gunnar = Players.Get("Player-1-ABCD", "Gunnar Flintbeard")
+    eq(gunnar ~= nil, true, "players: the speaker is kept from the line")
+    Players.Release(owner)
+    eq(handlers.CHAT_MSG_GUILD, nil, "players: nothing heard once released")
+    ns.playersDB = nil
+end

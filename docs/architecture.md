@@ -183,7 +183,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Players.lua`
 
-- `ns.Players`: the class, level, race, and guild of players seen in the group, guild roster, friends, who results, units, nameplates, and chat, saved for the account in a variable of its own (`ForeverPlusPlusPlayersDB`, as `ns.playersDB`) by realm name and first name while a module uses it (`Use`, `Release`), read with `Get(guid, name)`. Each entry also keeps the GUID and surname it was learned with (since 1.10.0), so a namesake with another surname or GUID gets an entry of their own beside it (under the first name and their surname, or their GUID) instead of merging into it, and `Get` returns nil rather than another character's entry.
+- `ns.Players`: the class, level, race, and guild of players seen in the group, guild roster, friends, who results, units, nameplates, and chat, saved for the account in a variable of its own (`ForeverPlusPlusPlayersDB`, as `ns.playersDB`) by realm name and first name while a module uses it (`Use`, `Release`), read with `Get(guid, name)`. Each entry also keeps the GUID and surname it was learned with (since 1.10.0), so a namesake with another surname or GUID gets an entry of their own beside it (under the first name and their surname, or their GUID) instead of merging into it, and `Get` returns nil rather than another character's entry. It keeps up to `MAX_PLAYERS` (20000), pruned to the newest in play only once `PRUNE_SLACK` more have come, and asks for the guild roster when it starts, when `PLAYER_GUILD_UPDATE` says the player's guild has come in, and on a guild or officer chat line, once a minute at most.
 
 ### `ItemTooltip.lua`
 
