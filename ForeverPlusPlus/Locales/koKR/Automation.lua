@@ -273,9 +273,14 @@ L.FISHINGCAST_MS = "%dms" -- milliseconds
 L.FISHINGCAST_COMBAT = "전투 경고"
 L.FISHINGCAST_COMBAT_DESC = "낚싯대를 장착한 채 전투가 시작되면 한 번 경고합니다."
 L.FISHINGCAST_COMBAT_TEXT = "낚싯대를 장착하고 있습니다."
-L.FISHINGCAST_LOUDER = "찌 소리 키우기"
-L.FISHINGCAST_LOUDER_DESC = "낚시하는 동안 효과음을 키우고 배경음악을 줄여 물 튀는 소리를 잘 들리게 합니다. "
+
+-- FishingSound (Lib/FishingSound.lua): the sound options Fishing Cast and Fishing Key share
+L.FISHINGSOUND_LOUDER = "찌 소리 키우기"
+L.FISHINGSOUND_LOUDER_DESC = "낚시하는 동안 효과음을 키우고 배경음악을 줄여 물 튀는 소리를 잘 들리게 합니다. "
     .. "낚시를 멈추면 원래 음량으로 돌아갑니다."
+L.FISHINGSOUND_MUSIC = "낚시 중 음악 음량"
+L.FISHINGSOUND_MUSIC_DESC = "낚시하는 동안 음악이 나오는 크기입니다. 원래 음량이 이미 그만큼 낮으면 "
+    .. "그대로 둡니다."
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "낚시 키"
@@ -304,13 +309,6 @@ L.FISHINGKEY_INTERACT_DESC = "키는 게임의 상호작용 키로 찌를 줍는
 L.FISHINGKEY_GEAR = "낚시 장비"
 L.FISHINGKEY_GEAR_DESC = "낚싯대와 함께, 낚시 보너스 때문에 착용하는 가방 속 장비(낚시 모자 등)도 "
     .. "착용합니다. 이미 귀속된 장비만 착용합니다."
-L.FISHINGKEY_MUSIC = "음악 음량 낮추기"
-L.FISHINGKEY_MUSIC_DESC = "낚시 모드가 켜져 있는 동안 게임의 배경음악 음량을 낮춰 찌가 물에 빠지는 소리를 "
-    .. "잘 들리게 하고, 모드가 끝나면 원래 음량으로 되돌립니다. 이미 그만큼 낮으면 아무것도 바꾸지 않습니다."
-L.FISHINGKEY_MUSIC_VOLUME = "낚시 중 음악 음량"
-L.FISHINGKEY_MUSIC_VOLUME_DESC = "낚시 모드가 켜져 있는 동안 음악이 나오는 크기입니다."
-L.FISHINGKEY_MUSIC_CONFLICT = "낚시 시전의 찌 소리 키우기도 음악을 낮추므로 원래 음량이 돌아오지 않을 수 "
-    .. "있습니다. 둘 중 하나만 켜 두세요."
 L.FISHINGKEY_BUTTON = "버튼 표시"
 L.FISHINGKEY_BUTTON_DESC = "낚시 모드를 켜고 끄는 버튼을 표시하며, 모드가 켜져 있는 동안 버튼이 빛납니다. "
     .. "편집 모드에서 옮길 수 있습니다."

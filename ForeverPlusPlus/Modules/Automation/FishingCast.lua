@@ -3,7 +3,8 @@
 -- temporary override binding for the right mouse button on our own secure button, which casts the
 -- spell when the click goes through. That can't be changed in combat, so nothing is armed then,
 -- and the binding comes off again on the next click so a right-click on the bobber still loots.
--- Louder Bobber turns sound effects up and music down while any Fishing cast channels.
+-- Louder Bobber (Lib/FishingSound.lua, shared with Fishing Key) turns sound effects up and music
+-- down while any Fishing cast channels.
 local _, ns = ...
 
 local GetTime, InCombatLockdown, CreateFrame = GetTime, InCombatLockdown, CreateFrame
@@ -11,15 +12,17 @@ local SetOverrideBindingSpell, ClearOverrideBindings = SetOverrideBindingSpell, 
 local UnitExists, GetUnitSpeed = UnitExists, GetUnitSpeed
 local C_Spell, WorldFrame = C_Spell, WorldFrame
 local GetMouseFoci, UnitChannelInfo = GetMouseFoci, UnitChannelInfo
-local C_CVar, tonumber, tostring, next, select = C_CVar, tonumber, tostring, next, select
+local select = select
 
 local L = ns.L
+local FishingSound = ns.FishingSound
 
 local module = ns.NewModule("FishingCast", L.FISHINGCAST_DESC, {
     enabled = false,
     speed = 400, -- milliseconds allowed between the two clicks
     combatWarning = true,
-    louderBobber = false,
+    louderBobber = FishingSound.LOUDER,
+    musicVolume = FishingSound.MUSIC_VOLUME,
     saved = {}, -- CVar -> the player's own value while Louder Bobber has changed it
 })
 module.title = L.FISHINGCAST_TITLE
@@ -31,6 +34,8 @@ module.presets = { developer = { enabled = true } }
 -- login if the module is off then (OnEnable does it when it's on).
 ns.CVars.Track(module)
 
+local louderOption, volumeOption = FishingSound.Options("1.10.0")
+
 module.options = {
     {
         key = "speed",
@@ -39,8 +44,8 @@ module.options = {
         min = 200, max = 600, step = 50, format = function(ms) return L.FISHINGCAST_MS:format(ms) end,
     },
     { key = "combatWarning", name = L.FISHINGCAST_COMBAT, description = L.FISHINGCAST_COMBAT_DESC },
-    { key = "louderBobber", name = L.FISHINGCAST_LOUDER, description = L.FISHINGCAST_LOUDER_DESC,
-        added = "0.9.0" },
+    louderOption,
+    volumeOption,
 }
 
 local MAINHAND = 16
@@ -134,12 +139,10 @@ end
 -- The player's own values come back a moment after the cast ends, so a quick recast doesn't make
 -- the music swell and fade between casts.
 
-local SFX_ON, SFX_VOLUME = "Sound_EnableSFX", "Sound_SFXVolume"
-local MUSIC_VOLUME = "Sound_MusicVolume"
-local QUIET_MUSIC = 0.1
 local RESTORE_DELAY = 5 -- seconds after a cast ends before the volumes go back
 
 local restoreTimer = ns.Frames.Timer(module)
+local holding = false -- Louder Bobber is on for the cast now
 
 local function isFishing(spellID)
     if not spellID or not ns.IsReadable(spellID) then
@@ -149,25 +152,16 @@ local function isFishing(spellID)
     return name ~= nil and name == C_Spell.GetSpellName(FISHING)
 end
 
-local function cancelRestore()
-    restoreTimer:Cancel()
-end
-
 local function restoreSound()
-    cancelRestore()
-    ns.CVars.RestoreAll(module.db.saved)
+    restoreTimer:Cancel()
+    holding = false
+    FishingSound.Hold(module, false)
 end
 
 local function louder()
-    cancelRestore()
-    local saved = module.db.saved
-    ns.CVars.Set(saved, SFX_ON, "1")
-    ns.CVars.Set(saved, SFX_VOLUME, "1")
-    -- Only ever lower the music: a player who keeps it quieter keeps their value.
-    local music = tonumber(C_CVar.GetCVar(MUSIC_VOLUME) or "")
-    if music and music > QUIET_MUSIC then
-        ns.CVars.Set(saved, MUSIC_VOLUME, tostring(QUIET_MUSIC))
-    end
+    restoreTimer:Cancel()
+    holding = true
+    FishingSound.Hold(module, true)
 end
 
 local function onChannelStart(_, unit, _, spellID)
@@ -177,7 +171,7 @@ local function onChannelStart(_, unit, _, spellID)
 end
 
 local function onChannelStop(_, unit)
-    if unit == "player" and next(module.db.saved) ~= nil then
+    if unit == "player" and holding then
         restoreTimer:Start(RESTORE_DELAY, restoreSound)
     end
 end
@@ -189,12 +183,15 @@ function module:OnOptionChanged(key)
         elseif not self.db.louderBobber then
             restoreSound()
         end
+    elseif key == "musicVolume" and holding then
+        FishingSound.Hold(module, true)
     end
 end
 
 function module:OnEnable()
     -- Not fishing now, so anything still saved is left from a reload or disconnect mid-cast.
     restoreSound()
+    ns.CVars.RestoreAll(self.db.saved)
     self:On("UNIT_SPELLCAST_CHANNEL_START", onChannelStart)
     self:On("UNIT_SPELLCAST_CHANNEL_STOP", onChannelStop)
     if not button then

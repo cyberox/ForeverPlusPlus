@@ -110,6 +110,7 @@ Lib\Keys.lua
 Lib\Sounds.lua
 Lib\Confirm.lua
 Lib\CVars.lua
+Lib\FishingSound.lua
 Lib\GameToggles.lua
 Lib\Nameplates.lua
 Lib\Units.lua

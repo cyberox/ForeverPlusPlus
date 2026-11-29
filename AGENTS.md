@@ -106,6 +106,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported. |
 | `GameData.lua` | `GameData` | Game data a patch can change: a seed the addon ships plus what play taught it, and single IDs Self Test checks. |
 | `CVars.lua` | `CVars` | Setting CVars and putting the player's values back, waiting out combat (`Set`, `Restore`, `Bind`, `Hold`, `OffNotice`), the player's own value and choice while a module holds one (`Own`, `Choose`, `SetOwn`), and snapshots of many to put back (`Snapshot`, `Changes`). |
+| `FishingSound.lua` | `FishingSound` | Louder Bobber, the sound options Fishing Cast and Fishing Key share (`Options`), and the volumes held while any of them fishes, put back once none does (`Hold`). |
 | `GameToggles.lua` | `GameToggles` | Quick toggles for the game's own settings that a module declares (`New`), listed for anything to offer (`List`, `Get`), each click waiting out combat (`Click`), and each one's key in Key Bindings, on a hidden button of the Lib's made at login (`Key`). |
 | `Providers.lua` | `Providers` | What a module offers outside itself while it's on, by name, for `API.lua`. |
 | `Plugins.lua` | `Plugins` | Modules another addon adds through the public API: a checked handle, never our module table. |

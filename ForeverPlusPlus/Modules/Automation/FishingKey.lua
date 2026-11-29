@@ -23,9 +23,10 @@
 --
 -- The game only gives the bobber to Interact With Target while its Enable Interact Key setting is
 -- on (the softTargetInteract CVar). With Interact Key, the module turns it on while the mode is on,
--- and Lower Music Volume turns the game's Music volume down then; both through ns.CVars, which keeps
--- the player's own values in `saved` and puts them back when the mode ends, and at the next login
--- if a reload or logout came first. A player who has the Interact Key on already has nothing changed.
+-- and Louder Bobber (Lib/FishingSound.lua, shared with Fishing Cast) turns sound effects up and the
+-- music down then; both keep the player's own values in `saved` and put them back when the mode
+-- ends, and at the next login if a reload or logout came first. A player who has the Interact Key
+-- on already has nothing changed.
 --
 -- The gear: each change is a swap of a bag slot with an inventory slot (Lib/Equipment.lua), and
 -- what it replaced is remembered for the character by item, enchant, gems, and suffix, so the
@@ -56,8 +57,8 @@ local module = ns.NewModule("FishingKey", L.FISHINGKEY_DESC, {
     key = "SPACE", -- the plain key that casts and loots while the mode is on
     gear = true, -- fishing gear from the bags too, not only the pole
     interact = true, -- turn on the game's Enable Interact Key while the mode is on, if it's off
-    music = false, -- turn the game's Music volume down while the mode is on
-    musicVolume = 10, -- percent
+    louderBobber = ns.FishingSound.LOUDER, -- sound effects up and music down while the mode is on
+    musicVolume = ns.FishingSound.MUSIC_VOLUME,
     button = false, -- a button on screen that turns the mode on and off
     scale = 100, -- percent
     x = 0, -- the button's offset from the center of the screen
@@ -130,25 +131,14 @@ module.notice = {
     { text = L.FISHINGKEY_COMBAT, description = L.FISHINGKEY_COMBAT_DESC },
 }
 
+local louderOption, volumeOption = ns.FishingSound.Options()
+
 module.options = {
     { key = "key", name = L.FISHINGKEY_KEY, description = L.FISHINGKEY_KEY_DESC, choices = KEYS },
     { key = "gear", name = L.FISHINGKEY_GEAR, description = L.FISHINGKEY_GEAR_DESC },
     { key = "interact", name = L.FISHINGKEY_INTERACT, description = L.FISHINGKEY_INTERACT_DESC },
-    {
-        key = "music", name = L.FISHINGKEY_MUSIC, description = L.FISHINGKEY_MUSIC_DESC,
-        slider = "musicVolume",
-        -- Fishing Cast's Louder Bobber turns the music down too, each keeping the value it found.
-        conflicts = {
-            {
-                module = "FishingCast", key = "louderBobber", text = L.FISHINGKEY_MUSIC_CONFLICT,
-                when = function(db, other) return db.music and other.louderBobber end,
-            },
-        },
-    },
-    {
-        key = "musicVolume", name = L.FISHINGKEY_MUSIC_VOLUME, description = L.FISHINGKEY_MUSIC_VOLUME_DESC,
-        requires = "music", min = 0, max = 50, step = 5, format = "%d%%",
-    },
+    louderOption,
+    volumeOption,
     { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC },
     ns.ChatOption(L.FISHINGKEY_CHAT_DESC),
 }
@@ -168,9 +158,6 @@ local PAD, KBM, ANY = 1, 2, 3
 -- raised only when we turn the Interact Key on, and only ever raised. Unverified on Forever: a
 -- client without the CVar is left alone.
 local REACH, REACH_YARDS = "SoftTargetInteractRange", 30
--- The Music slider in the game's Audio settings (Blizzard_SettingsDefinitions_Shared/Audio.lua),
--- 0 to 1.
-local MUSIC = "Sound_MusicVolume"
 local RETRY = 0.5 -- seconds before looking again after a move or a locked item
 local MAX_TRIES = 12
 local LOGIN_DELAY = 2 -- seconds after the module turns on before leftover gear goes back
@@ -231,7 +218,7 @@ local function interactOn()
     return value == ANY or value == (ns.Gamepad.On() and PAD or KBM)
 end
 
--- Holds the Interact Key on, and the music down, while the mode is on and their options are;
+-- Holds the Interact Key on, and the bobber louder, while the mode is on and their options are;
 -- otherwise puts the player's own values back. The player turning the Interact Key on or off with
 -- a quick toggle meanwhile (ns.CVars.Choose) drops the value kept here, so the restore keeps theirs.
 local function holdSettings()
@@ -250,14 +237,7 @@ local function holdSettings()
         ns.CVars.Restore(saved, INTERACT)
         ns.CVars.Restore(saved, REACH)
     end
-    -- Only ever lower the music: a player who keeps it quieter keeps their value.
-    local own = tonumber(saved[MUSIC] or C_CVar.GetCVar(MUSIC) or "")
-    local quiet = db.musicVolume / 100
-    if on and db.music and own and own > quiet then
-        ns.CVars.Set(saved, MUSIC, tostring(quiet))
-    else
-        ns.CVars.Restore(saved, MUSIC)
-    end
+    ns.FishingSound.Hold(module, on and db.louderBobber)
 end
 
 -- The key ----------------------------------------------------------------------------------------
@@ -790,7 +770,7 @@ function module:OnOptionChanged(key)
     if key == "key" then
         updateKeys()
         drawToggle()
-    elseif key == "interact" or key == "music" or key == "musicVolume" then
+    elseif key == "interact" or key == "louderBobber" or key == "musicVolume" then
         holdSettings()
     elseif key == "button" then
         updateToggle()

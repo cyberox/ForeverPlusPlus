@@ -248,8 +248,12 @@ L.FISHINGCAST_MS = "%d毫秒" -- milliseconds
 L.FISHINGCAST_COMBAT = "戰鬥警告"
 L.FISHINGCAST_COMBAT_DESC = "裝備著釣魚竿進入戰鬥時，警告一次。"
 L.FISHINGCAST_COMBAT_TEXT = "你裝備著釣魚竿。"
-L.FISHINGCAST_LOUDER = "加大浮標音量"
-L.FISHINGCAST_LOUDER_DESC = "釣魚時調高音效、調低音樂，讓水花聲更容易聽見。停止釣魚後會恢復你原本的音量。"
+
+-- FishingSound (Lib/FishingSound.lua): the sound options Fishing Cast and Fishing Key share
+L.FISHINGSOUND_LOUDER = "加大浮標音量"
+L.FISHINGSOUND_LOUDER_DESC = "釣魚時調高音效、調低音樂，讓水花聲更容易聽見。停止釣魚後會恢復你原本的音量。"
+L.FISHINGSOUND_MUSIC = "釣魚時的音樂音量"
+L.FISHINGSOUND_MUSIC_DESC = "釣魚時音樂播放的音量。如果你的音量已經這麼低，則保持不變。"
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "釣魚按鍵"
@@ -276,12 +280,6 @@ L.FISHINGKEY_INTERACT_DESC = "按鍵透過遊戲的互動鍵拾取浮標，而�
     .. "如果你已開啟，則不做任何變更。"
 L.FISHINGKEY_GEAR = "釣魚裝備"
 L.FISHINGKEY_GEAR_DESC = "裝備釣魚竿時，也裝備背包中為了釣魚加成而穿戴的裝備，例如釣魚帽。只限已與你綁定的裝備。"
-L.FISHINGKEY_MUSIC = "降低音樂音量"
-L.FISHINGKEY_MUSIC_DESC = "釣魚模式開啟時調低遊戲的「音樂」音量，讓浮標的水聲容易聽見，模式結束後恢復你原本的音量。"
-    .. "如果你的音量已經這麼低，則不做任何變更。"
-L.FISHINGKEY_MUSIC_VOLUME = "釣魚時的音樂音量"
-L.FISHINGKEY_MUSIC_VOLUME_DESC = "釣魚模式開啟時音樂播放的音量。"
-L.FISHINGKEY_MUSIC_CONFLICT = "「雙擊右鍵拋竿」的「加大浮標音量」也會調低音樂，你原本的音量可能無法恢復。請只開啟其中一個。"
 L.FISHINGKEY_BUTTON = "顯示按鈕"
 L.FISHINGKEY_BUTTON_DESC = "顯示一個開啟和關閉釣魚模式的按鈕，模式開啟時按鈕會發亮。可以在編輯模式中移動它。"
 L.FISHINGKEY_CHAT_DESC = "釣魚模式開啟或關閉、沒有可裝備的釣魚竿，或無法換回你原本的裝備時，在聊天中顯示。"

@@ -262,8 +262,9 @@ ns.changelog = {
                     .. "off gives that key back what you bound it to and puts your own weapons "
                     .. "and gear back on, remembered through a reload or logout. It loots through "
                     .. "the game's Interact Key: if your Enable Interact Key setting is off, it's "
-                    .. "turned on only while the mode is on. Lower Music Volume, off by default, "
-                    .. "turns the game's Music volume down while you fish. Your own settings come "
+                    .. "turned on only while the mode is on. Louder Bobber, off by default and the "
+                    .. "same as Fishing Cast's, turns sound effects up and the music down while the "
+                    .. "mode is on. Your own settings come "
                     .. "back when the mode ends. In a fight the key does what you bound it to, "
                     .. "and gear changes wait until combat ends." },
                 { L.HIDEDAMAGEMETER_TITLE, "A new module, off by default, that hides the game's "
@@ -317,6 +318,9 @@ ns.changelog = {
                     .. "none to the solid box of before." },
                 { L.QUESTTRACKER_TITLE, "The Zone Menu has Current Zone Only and Hide Completed "
                     .. "Quests at its top, as checkboxes, so they're a click away from the tracker." },
+                { L.FISHINGCAST_TITLE, "Louder Bobber has a Music Volume While Fishing slider, "
+                    .. "and Fishing Key has the same Louder Bobber. With both modules on, the "
+                    .. "volumes change once and your own come back only when neither is fishing." },
             } },
             { L.CHANGELOG_FIXED, {
                 "Forever++'s keys (Marker Ring, Use Closest Quest Item, Fishing Mode, and the NPC "

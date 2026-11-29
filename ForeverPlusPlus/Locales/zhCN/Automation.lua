@@ -249,8 +249,12 @@ L.FISHINGCAST_MS = "%d毫秒" -- milliseconds
 L.FISHINGCAST_COMBAT = "战斗警告"
 L.FISHINGCAST_COMBAT_DESC = "装备鱼竿时进入战斗，提醒一次。"
 L.FISHINGCAST_COMBAT_TEXT = "你装备着鱼竿。"
-L.FISHINGCAST_LOUDER = "突出鱼漂水声"
-L.FISHINGCAST_LOUDER_DESC = "钓鱼时调高音效、调低音乐，让水花声更容易听到。停止钓鱼后恢复你自己的音量。"
+
+-- FishingSound (Lib/FishingSound.lua): the sound options Fishing Cast and Fishing Key share
+L.FISHINGSOUND_LOUDER = "突出鱼漂水声"
+L.FISHINGSOUND_LOUDER_DESC = "钓鱼时调高音效、调低音乐，让水花声更容易听到。停止钓鱼后恢复你自己的音量。"
+L.FISHINGSOUND_MUSIC = "钓鱼时的音乐音量"
+L.FISHINGSOUND_MUSIC_DESC = "钓鱼时音乐播放的音量。如果你的音量已经这么低，则保持不变。"
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "钓鱼按键"
@@ -277,12 +281,6 @@ L.FISHINGKEY_INTERACT_DESC = "按键通过游戏的交互键拾取鱼漂，而�
     .. "如果你已开启，则不做任何更改。"
 L.FISHINGKEY_GEAR = "钓鱼装备"
 L.FISHINGKEY_GEAR_DESC = "装备鱼竿时，也装备背包中为钓鱼加成而穿戴的装备，例如钓鱼帽。只限已与你绑定的装备。"
-L.FISHINGKEY_MUSIC = "降低音乐音量"
-L.FISHINGKEY_MUSIC_DESC = "钓鱼模式开启时调低游戏的“音乐”音量，让鱼漂的水声容易听见，模式结束后恢复你自己的音量。"
-    .. "如果你的音量已经这么低，则不做任何更改。"
-L.FISHINGKEY_MUSIC_VOLUME = "钓鱼时的音乐音量"
-L.FISHINGKEY_MUSIC_VOLUME_DESC = "钓鱼模式开启时音乐播放的音量。"
-L.FISHINGKEY_MUSIC_CONFLICT = "“双击右键抛竿”的“突出鱼漂水声”也会调低音乐，你自己的音量可能无法恢复。请只开启其中一个。"
 L.FISHINGKEY_BUTTON = "显示按钮"
 L.FISHINGKEY_BUTTON_DESC = "显示一个开启和关闭钓鱼模式的按钮，模式开启时按钮会发亮。可以在编辑模式中移动它。"
 L.FISHINGKEY_CHAT_DESC = "钓鱼模式开启或关闭、没有可装备的鱼竿，或无法换回你自己的装备时，在聊天中说明。"

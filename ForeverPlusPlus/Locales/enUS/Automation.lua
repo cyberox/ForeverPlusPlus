@@ -322,8 +322,13 @@ L.FISHINGCAST_MS = "%d ms" -- milliseconds
 L.FISHINGCAST_COMBAT = "Combat Warning"
 L.FISHINGCAST_COMBAT_DESC = "Warn once when combat starts while a fishing pole is equipped."
 L.FISHINGCAST_COMBAT_TEXT = "You have a fishing pole equipped."
-L.FISHINGCAST_LOUDER = "Louder Bobber"
-L.FISHINGCAST_LOUDER_DESC = "While you fish, turn sound effects up and music down so the splash is easy to hear. Your own volumes come back after you stop."
+
+-- FishingSound (Lib/FishingSound.lua): the sound options Fishing Cast and Fishing Key share
+L.FISHINGSOUND_LOUDER = "Louder Bobber"
+L.FISHINGSOUND_LOUDER_DESC = "While you fish, turn sound effects up and music down so the splash is easy to hear. Your own volumes come back after you stop."
+L.FISHINGSOUND_MUSIC = "Music Volume While Fishing"
+L.FISHINGSOUND_MUSIC_DESC = "How loud the music plays while you fish. If yours is already that low, "
+    .. "it's left as it is."
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "Fishing Key"
@@ -363,15 +368,6 @@ L.FISHINGKEY_INTERACT_DESC = "The key loots your bobber through the game's inter
 L.FISHINGKEY_GEAR = "Fishing Gear"
 L.FISHINGKEY_GEAR_DESC = "Put on the gear in your bags that's worn for its Fishing bonus, such as a "
     .. "fishing hat, along with the pole. Only gear already bound to you."
-L.FISHINGKEY_MUSIC = "Lower Music Volume"
--- [quotes: MUSIC_VOLUME]
-L.FISHINGKEY_MUSIC_DESC = "Turn the game's Music volume down while fishing mode is on, so the "
-    .. "bobber's splash is easy to hear, and put yours back when the mode ends. If yours is already "
-    .. "that low, nothing is changed."
-L.FISHINGKEY_MUSIC_VOLUME = "Music Volume While Fishing"
-L.FISHINGKEY_MUSIC_VOLUME_DESC = "How loud the music plays while fishing mode is on."
-L.FISHINGKEY_MUSIC_CONFLICT = "Fishing Cast's Louder Bobber turns the music down too, so your own "
-    .. "volume may not come back. Keep one of them on."
 L.FISHINGKEY_BUTTON = "Show Button"
 L.FISHINGKEY_BUTTON_DESC = "Show a button that turns fishing mode on and off, lit while it's on. "
     .. "Move it in Edit Mode."
