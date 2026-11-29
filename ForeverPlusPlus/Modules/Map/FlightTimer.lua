@@ -23,7 +23,6 @@ local module = ns.NewModule("FlightTimer", L.FLIGHTTIMER_DESC, {
     landingSound = false,
     landingSoundKind = "readycheck", -- a key of ns.Sounds.CHOICES
     barColor = "gold", -- a key of BAR_COLORS, or "class" for the character's class color
-    background = true, -- the bar in a tooltip's box
     scale = 100, -- percent
     x = 0, -- the bar's offset from the center of the screen
     y = 250,
@@ -74,10 +73,6 @@ module.options = {
             { "gray", L.FLIGHTTIMER_COLOR_GRAY },
         },
     },
-    {
-        key = "background", name = L.FLIGHTTIMER_BACKGROUND, description = L.FLIGHTTIMER_BACKGROUND_DESC,
-        editMode = true, added = "1.10.0",
-    },
 }
 
 -- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).
@@ -90,9 +85,7 @@ local BAR_COLORS = {
     gray = { 0.6, 0.6, 0.6 },
 }
 
--- The bar itself. With Background on, its box is 208 wide, about Blizzard's cast bar.
-local FILL_WIDTH, FILL_HEIGHT = 194, 12
-local PAD = 7 -- between the box's edge and the bar, as Smart Buff's Reminder Button pads its icon
+local WIDTH, HEIGHT = 208, 16 -- about Blizzard's cast bar
 local MARK_DROP = -3 -- how far the "~" before an estimate sits below the line's middle
 local TOO_SHORT = 3 -- seconds; anything shorter wasn't a flight
 local WAIT = 10 -- seconds to wait for a flight to start after asking for it
@@ -190,27 +183,18 @@ local lastFlight -- { from, to, seconds } of the flight that last landed, for th
 
 local bar, watcher
 
--- A frame the size of what shows, with two frames on it: Background's box, the one Smart Buff's
--- Reminder Button sits in (TooltipBorderedFrameTemplate: a tooltip's thin border and a dark
--- background you can partly see through), and above it the bar, since a child frame draws over
--- its parent's regions.
 local function newBar()
-    local frame = CreateFrame("Frame", nil, UIParent)
+    -- The box Smart Buff's Reminder Button is drawn in, with the fill inside it: Blizzard's
+    -- tooltip-style frame with the thin border and the dark, partly see-through background.
+    local frame = ns.Frames.TemplateBox(UIParent, "TooltipBorderedFrameTemplate")
+    frame:SetSize(WIDTH, HEIGHT)
     -- No strata of its own: MEDIUM like Blizzard's cast bar, so windows draw over it.
-    local box = ns.Frames.TemplateBox(frame, "TooltipBorderedFrameTemplate")
-    box:SetAllPoints(frame)
-    frame.box = box
     local fill = CreateFrame("StatusBar", nil, frame)
-    fill:SetSize(FILL_WIDTH, FILL_HEIGHT)
-    fill:SetPoint("CENTER")
-    fill:SetFrameLevel(box:GetFrameLevel() + 1)
+    fill:SetPoint("TOPLEFT", 4, -4)
+    fill:SetPoint("BOTTOMRIGHT", -4, 4)
     fill:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
     fill:SetMinMaxValues(0, 1)
     frame.fill = fill
-    -- Without the box, a dark band behind the bar shows how much of the flight is left.
-    frame.track = fill:CreateTexture(nil, "BACKGROUND")
-    frame.track:SetAllPoints(fill)
-    frame.track:SetColorTexture(0, 0, 0, 0.5)
     frame.name = fill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.name:SetPoint("LEFT", 4, 0)
     frame.name:SetPoint("RIGHT", -44, 0)
@@ -238,19 +222,8 @@ local function paint()
     bar.fill:SetStatusBarColor(color[1], color[2], color[3])
 end
 
--- The frame hugs what shows: the box around the bar with Background on, the bar alone without.
--- The name is cut off at the bar's width, so a long one never widens it.
-local function fit()
-    local boxed = module.db.background and true or false
-    local pad = boxed and PAD or 0
-    bar.box:SetShown(boxed)
-    bar.track:SetShown(not boxed)
-    bar:SetSize(FILL_WIDTH + 2 * pad, FILL_HEIGHT + 2 * pad)
-end
-
 local function place()
     bar:SetScale(module.db.scale / 100)
-    fit() -- before placing, which keeps the frame's size on screen
     ns.EditMode.Place(bar, module.db.x, module.db.y)
     paint()
 end
@@ -622,9 +595,6 @@ function module:OnOptionChanged(option)
     end
     if option == "barColor" and bar then
         paint()
-    end
-    if option == "background" and bar then
-        place() -- a new size, kept centered where it was
     end
     if option == "bar" and bar and not ns.EditMode.IsActive() then
         -- Turned on mid-flight, the bar shows for the rest of it.
