@@ -386,7 +386,7 @@ L.QUICKPOST_LIMITS_DESC = "최저 경매 가격을 지난 24시간 안에 '경�
     .. "기다립니다. 확인할 때마다 그 목록이 다시 그려지기 때문입니다."
 L.QUICKPOST_POST = "등록"
 L.QUICKPOST_UNHIDE = "표시"
-L.QUICKPOST_SUMMARY = { "등록할 만한 아이템: %d개, 합계 %s" }
+L.QUICKPOST_SUMMARY = { "등록할 만한 아이템: %d개\n합계 %s" }
 L.QUICKPOST_HIDDEN_SUMMARY = { "목록에서 뺀 아이템: %d개" }
 L.QUICKPOST_EMPTY = "지난 하루 동안 본 가격으로는, 가방에 든 것 중 여기서 상인에게 파는 것보다 비싸게 "
     .. "팔리는 것이 없습니다. 새로 검색하면 더 찾을 수도 있습니다."

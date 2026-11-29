@@ -424,7 +424,7 @@ L.QUICKPOST_LIMITS_DESC = "Ein Gegenstand wird nur gelistet, wenn sein niedrigst
     .. "Auktionen eines Gegenstands zeigt, da jede Antwort sie neu zeichnen würde."
 L.QUICKPOST_POST = "Einstellen"
 L.QUICKPOST_UNHIDE = "Zeigen"
-L.QUICKPOST_SUMMARY = { "%d Gegenstand lohnt sich, insgesamt %s", "%d Gegenstände lohnen sich, insgesamt %s" }
+L.QUICKPOST_SUMMARY = { "%d Gegenstand lohnt sich\ninsgesamt %s", "%d Gegenstände lohnen sich\ninsgesamt %s" }
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d Gegenstand aus der Liste genommen", "%d Gegenstände aus der Liste genommen" }
 L.QUICKPOST_EMPTY = "Nichts in Euren Taschen bringt hier mehr ein, als ein Händler zahlt, zu den Preisen "
     .. "des letzten Tages. Ein neuer Scan findet vielleicht mehr."

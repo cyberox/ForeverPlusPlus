@@ -353,7 +353,7 @@ L.QUICKPOST_LIMITS_DESC = "只有最近24小時內（由「拍賣價格」的掃
     .. "因為每次查詢的結果都會讓它們重新顯示。"
 L.QUICKPOST_POST = "上架"
 L.QUICKPOST_UNHIDE = "恢復"
-L.QUICKPOST_SUMMARY = { "%d件物品值得上架，共%s" }
+L.QUICKPOST_SUMMARY = { "%d件物品值得上架\n共%s" }
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d件物品已排除在清單之外" }
 L.QUICKPOST_EMPTY = "依最近一天看到的價格，你背包中沒有在這裡比賣給商人更值錢的物品。重新掃描也許能找到更多。"
 L.QUICKPOST_EMPTY_NO_PRICES = "還沒有拍賣價格。開啟「物品提示資訊」的「顯示拍賣價格」，它會在你打開拍賣場時掃描。"

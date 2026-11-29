@@ -946,7 +946,7 @@ local function build()
     local inset = f.Inset or ns.Frames.Inset(f)
     inset:ClearAllPoints()
     inset:SetPoint("TOPLEFT", 4, -53)
-    inset:SetPoint("BOTTOMRIGHT", -6, 30)
+    inset:SetPoint("BOTTOMRIGHT", -6, 34)
 
     local scrollBox = CreateFrame("Frame", nil, inset, "WowScrollBoxList")
     scrollBox:SetPoint("TOPLEFT", 3, -3)
@@ -966,16 +966,18 @@ local function build()
     empty:SetJustifyH("CENTER")
     parts.empty = empty
 
-    -- The bottom row: the Hidden button at the left, and the Post Price dropdown in the rest.
+    -- The bottom row: the Hidden button at the left, and the Post Price dropdown in the rest. In
+    -- line with the top row's text and Rescan button, clear of the window's border and the list.
     local toggle = ns.Frames.Button(f, nil, 80, function()
         showingHidden = not showingHidden
         refresh()
     end)
-    toggle:SetPoint("BOTTOMLEFT", 8, 4)
+    toggle:SetPoint("BOTTOMLEFT", 12, 7)
     parts.toggle = toggle
 
     local price = newPriceDropdown(f)
     price:SetPoint("LEFT", toggle, "RIGHT", 8, 0)
+    price:SetPoint("RIGHT", f, "RIGHT", -8, 0)
     price:update()
     parts.price = price
 

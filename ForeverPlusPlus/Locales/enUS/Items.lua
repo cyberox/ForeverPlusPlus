@@ -398,7 +398,8 @@ L.QUICKPOST_LIMITS_DESC = "An item is listed only when its lowest auction price 
     .. "shows one item's auctions, since every check's answer would redraw them."
 L.QUICKPOST_POST = "Post"
 L.QUICKPOST_UNHIDE = "Show"
-L.QUICKPOST_SUMMARY = { "%d item worth posting, %s in all", "%d items worth posting, %s in all" }
+-- Two lines beside the Rescan button: how many, then what they're worth.
+L.QUICKPOST_SUMMARY = { "%d item worth posting\n%s in all", "%d items worth posting\n%s in all" }
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d item kept off the list", "%d items kept off the list" }
 L.QUICKPOST_EMPTY = "Nothing in your bags sells here for more than a vendor pays, at the prices seen "
     .. "in the last day. A new scan may find more."
