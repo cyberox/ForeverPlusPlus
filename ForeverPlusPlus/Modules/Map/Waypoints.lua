@@ -63,11 +63,6 @@ local function worldStyle()
     return module.db.arrow and module.db.style == "world" and canMarker()
 end
 
--- The arrow's own options: the marker follows what the game tracks, which these don't change.
-local function arrowStyle(db)
-    return db.style ~= "world"
-end
-
 module.options = {
     { key = "way", name = L.WAYPOINTS_WAY, description = L.WAYPOINTS_WAY_DESC },
     { key = "arrow", name = L.WAYPOINTS_ARROW, description = L.WAYPOINTS_ARROW_DESC },
@@ -79,13 +74,14 @@ module.options = {
         } },
     { key = "markerScale", name = L.WAYPOINTS_MARKER_SIZE, description = L.WAYPOINTS_MARKER_SIZE_DESC,
         requires = "arrow", added = "1.10.0", min = 50, max = 200, step = 10, format = "%d%%",
-        shown = function(db) return not arrowStyle(db) end },
+        shown = function(db) return db.style == "world" end },
+    -- These steer the arrow, which also shows in the marker's place where the game gives no spot.
     { key = "quest", name = L.WAYPOINTS_QUEST, description = L.WAYPOINTS_QUEST_DESC,
-        requires = "arrow", added = "0.9.0", shown = arrowStyle },
+        requires = "arrow", added = "0.9.0" },
     { key = "questName", name = L.WAYPOINTS_QUEST_NAME, description = L.WAYPOINTS_QUEST_NAME_DESC,
-        requires = "quest", added = "0.9.0", shown = arrowStyle },
+        requires = "quest", added = "0.9.0" },
     { key = "corpse", name = L.WAYPOINTS_CORPSE, description = L.WAYPOINTS_CORPSE_DESC,
-        requires = "arrow", added = "0.9.0", shown = arrowStyle },
+        requires = "arrow", added = "0.9.0" },
     { key = "clearOnArrival", name = L.WAYPOINTS_CLEAR_ON_ARRIVAL,
         description = L.WAYPOINTS_CLEAR_ON_ARRIVAL_DESC, requires = "arrow", added = "0.9.0",
         changed = "1.1.0" }, -- on by default
@@ -105,7 +101,19 @@ local navigationOff = navigationNotice.shown
 navigationNotice.shown = function()
     return worldStyle() and navigationOff()
 end
-module.notice = navigationNotice
+
+-- Whether the arrow is showing in the marker's place now, because the game gives no spot in the
+-- world for what's followed (set by update below). Said in Settings, so a marker that doesn't
+-- show isn't a mystery: the setting being off has its own notice above.
+local markerMissing = false
+local missingNotice = {
+    text = L.WAYPOINTS_MARKER_MISSING,
+    description = L.WAYPOINTS_MARKER_MISSING_DESC,
+    shown = function()
+        return markerMissing and module.enabled and worldStyle() and not navigationOff()
+    end,
+}
+module.notice = { navigationNotice, missingNotice }
 
 -- /way ----------------------------------------------------------------------------------------
 
@@ -376,10 +384,16 @@ end
 -- (Blizzard_QuestNavigation, forever branch) draws its marker there. Ours goes to the same spot and
 -- works the same way: centered on that region while it's on screen; at the edge, on the ellipse
 -- Blizzard's uses, with an arrow pointing out, while it's clamped; faded while the spot is out of
--- sight and gone where the game has no spot. On top of that, it's sized by Marker Size and has
--- the arrow's lines under it. It never moves or sizes the game's region or Blizzard's frame:
--- scaling Blizzard's would put its edge arrow wrong (it mixes its own scaled center with the
--- screen's), so Blizzard's art is made see-through instead while ours shows, and put back after.
+-- sight. On top of that, it's sized by Marker Size and has the arrow's lines under it. It never
+-- moves or sizes the game's region or Blizzard's frame: scaling Blizzard's would put its edge
+-- arrow wrong (it mixes its own scaled center with the screen's), so Blizzard's art is made
+-- see-through instead, only while ours shows, and put back the moment it doesn't, so a marker
+-- of ours that fails never leaves the player with neither.
+-- Where the game has no spot (no region, a state it draws nothing in, no screen position: the
+-- In Game Navigation setting off, a quest it can't lead to, a map pin it isn't tracking, places
+-- its navigation doesn't reach), the arrow on screen shows in the marker's place, following what
+-- it always follows, so Show As never shows less than the arrow would. It never sets the map pin
+-- or what the game tracks to make a spot: tracking a pin would drop the quest the player follows.
 
 local MARKER_SIZE = 100 -- SuperTrackedFrame's size
 local ELLIPSE_X, ELLIPSE_Y = 500, 200 -- SuperTrackedFrame:SetEllipticalRadii, in UI units
@@ -503,21 +517,27 @@ local function placeClamped(nav)
     return true
 end
 
--- Shows the marker where the game's region is, or takes it down where there's nothing to show.
+-- Shows the marker where the game's region is, or takes it down once the player has arrived.
+-- False when the game gives no spot to put it at, for the arrow to show in its place.
 local function updateMarker()
     local nav = C_Navigation.GetFrame()
     local yards = C_Navigation.GetDistance()
     if not nav or not ns.IsNumber(yards) then
-        hideMarker()
-        return
+        return false
+    end
+    -- Invalid and Disabled are states Blizzard's draws nothing in (alpha 0); an unknown one shows.
+    local state = C_Navigation.GetTargetState and C_Navigation.GetTargetState()
+    local target = ns.IsNumber(state) and STATE_ALPHA[state] or 1
+    if target <= 0 or not ns.IsTrue(C_Navigation.HasValidScreenPosition()) then
+        return false
     end
     local kind = trackedKind()
     if kind ~= nil and kind == TRACKING.UserWaypoint then
         checkArrival(yards)
     end
-    if yards < ARRIVED or not ns.IsTrue(C_Navigation.HasValidScreenPosition()) then
+    if yards < ARRIVED then
         hideMarker()
-        return
+        return true -- arrived: nothing shows, as the arrow shows nothing there
     end
     if kind ~= marker.kind then
         marker.kind = kind
@@ -526,8 +546,7 @@ local function updateMarker()
     local clamped = ns.IsTrue(C_Navigation.WasClampedToScreen())
     if clamped then
         if not placeClamped(nav) then
-            hideMarker()
-            return
+            return false
         end
     elseif marker.nav ~= nav or marker.clamped ~= false then
         -- Kept on the game's region, which the game moves with the camera every frame.
@@ -558,9 +577,7 @@ local function updateMarker()
         end
     end
     -- How strongly: by the game's navigation state, at full while clamped, eased toward it.
-    local state = C_Navigation.GetTargetState and C_Navigation.GetTargetState()
-    local target = ns.IsNumber(state) and STATE_ALPHA[state] or 1
-    if clamped and target > 0 then
+    if clamped then
         target = 1
     end
     local now = GetTime()
@@ -572,6 +589,8 @@ local function updateMarker()
     fadedAt = now
     marker:SetAlpha(markerAlpha)
     marker:Show()
+    hideBlizzardMarker(true)
+    return true
 end
 
 -- Turning the arrow -------------------------------------------------------------------------------
@@ -614,13 +633,32 @@ local function updateArrow()
     frame:Show()
 end
 
--- Whichever the arrow is shown as.
+-- Notes whether the arrow is standing in for the marker, for the notice in Settings. The two
+-- share the lines' cache, so a switch between them sets their text again.
+local function setMissing(missing)
+    if missing == markerMissing then
+        return
+    end
+    markerMissing = missing
+    shownYards, shownSeconds, shownTitle = nil, nil, nil
+    ns.RefreshSetting(module.name)
+end
+
+-- Whichever the arrow is shown as: the marker where the game gives a spot, the arrow otherwise.
 local function update()
     if marker and worldStyle() then
-        updateMarker()
-    else
-        updateArrow()
+        if updateMarker() then
+            setMissing(false)
+            if not ns.EditMode.IsActive() then
+                frame:Hide()
+            end
+            return
+        end
+        hideMarker()
+        hideBlizzardMarker(false) -- it has no spot either, but never leave the player with neither
+        setMissing(true)
     end
+    updateArrow()
 end
 
 local function arrowWanted()
@@ -628,13 +666,16 @@ local function arrowWanted()
         return false
     end
     local pin = C_Map.HasUserWaypoint and C_Map.HasUserWaypoint()
+    if followCorpse() or selectedQuest() ~= nil or pin then
+        return true
+    end
     if worldStyle() then
         -- Whatever the game tracks: its corpse and quests whatever Follow Selected Quest says.
         local tracking = C_SuperTrack and C_SuperTrack.IsSuperTrackingAnything
             and ns.IsTrueOrSecret(C_SuperTrack.IsSuperTrackingAnything())
-        return tracking or pin or UnitIsGhost("player") or false
+        return tracking or UnitIsGhost("player") or false
     end
-    return followCorpse() or selectedQuest() ~= nil or pin or false
+    return false
 end
 
 -- Runs the watcher only while there is a corpse, a waypoint, or a selected quest to point at.
@@ -649,7 +690,6 @@ local function refresh()
     arrival:Reset() -- what it points at may be somewhere else now
     local world = marker and worldStyle()
     if world then
-        frame:Hide() -- the marker takes its place, and isn't in Edit Mode
         -- Gone for a moment, as Blizzard's goes, so it doesn't flash at the old spot.
         hiddenUntil = GetTime() + CHANGE_HIDE
         markerAlpha = 0
@@ -663,7 +703,9 @@ local function refresh()
     else
         watcher:Hide()
         hideMarker()
-        if not world and not ns.EditMode.IsActive() then
+        hideBlizzardMarker(false)
+        setMissing(false)
+        if not ns.EditMode.IsActive() then
             frame:Hide()
         end
     end
@@ -708,25 +750,26 @@ module:OnWhile(function(db)
 end, { PLAYER_ALIVE = refresh, PLAYER_UNGHOST = refresh })
 
 local function syncArrow()
-    local world = false
     if module.enabled and module.db.arrow then
         if not frame then
             frame = newFrame()
             watcher = ns.Frames.Watcher(module, INTERVAL, update)
         end
-        world = worldStyle()
-        if world then
+        if worldStyle() then
             marker = marker or newMarker()
             marker:SetScale(module.db.markerScale / 100)
-            ns.EditMode.Unregister(frame) -- nothing to place: it's where the spot is
-        else
-            place()
-            ns.EditMode.RegisterModule(module, frame, L.WAYPOINTS_ARROW, place, sample)
         end
+        -- The arrow is in Edit Mode either way: it stands in for the marker where there's no spot.
+        place()
+        ns.EditMode.RegisterModule(module, frame, L.WAYPOINTS_ARROW, place, sample)
     elseif frame then
         ns.EditMode.Unregister(frame)
     end
-    hideBlizzardMarker(world)
+    if not worldStyle() or not (module.enabled and module.db.arrow) then
+        hideMarker()
+        hideBlizzardMarker(false) -- update makes it see-through again once ours shows
+        setMissing(false)
+    end
     refresh()
 end
 

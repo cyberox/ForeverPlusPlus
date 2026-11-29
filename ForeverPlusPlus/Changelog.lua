@@ -342,8 +342,10 @@ ns.changelog = {
                     .. "screen, with the same distance, time to arrive, and /way note under it. It "
                     .. "follows what the game tracks, sits at the screen's edge with an arrow when "
                     .. "the spot is off screen, goes away when you arrive, and Marker Size sets how "
-                    .. "big it is. It needs the game's In Game Navigation setting, which Forever's "
-                    .. "Options don't show: a Turn On button in Waypoints' settings turns it on." },
+                    .. "big it is. Where the game gives no spot for what you follow, the arrow "
+                    .. "shows instead, and Waypoints' settings say so. The marker needs the game's "
+                    .. "In Game Navigation setting, which Forever's Options don't show: a Turn On "
+                    .. "button in Waypoints' settings turns it on." },
                 { L.QUESTTRACKER_TITLE, "Waypoint Style Button (off by default) puts a button on "
                     .. "the Quests header that switches Waypoints between its arrow and its marker "
                     .. "in the world, its icon the arrow or the game's waypoint diamond." },
