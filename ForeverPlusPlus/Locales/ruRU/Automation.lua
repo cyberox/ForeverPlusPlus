@@ -191,8 +191,9 @@ L.AUTOGOSSIP_TAXI_DESC = "Открывать карту полетов."
 L.AUTOGOSSIP_STABLE = "Смотрители стойл"
 L.AUTOGOSSIP_STABLE_DESC = "Открывать стойло."
 L.AUTOGOSSIP_OTHER = "Другие NPC"
-L.AUTOGOSSIP_OTHER_DESC = "Выбирать единственный вариант у любого другого NPC, если только игра не "
-    .. "просит сначала прочитать его текст."
+L.AUTOGOSSIP_OTHER_DESC = "Выбирать единственный вариант у любого другого NPC, даже если его текст "
+    .. "вы, возможно, хотели бы прочитать. Вариант, который стоит золота, все равно сначала "
+    .. "спросит вас, а таверна никогда не становится вашим домом."
 L.AUTOGOSSIP_KEY_DESC = "Удерживайте эту клавишу при разговоре с NPC, чтобы выбирать варианты самому."
 -- AUTOGOSSIP_TITLE_STABLE is left to enUS: it's matched against the client's own text.
 

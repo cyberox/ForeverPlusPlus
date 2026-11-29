@@ -157,7 +157,7 @@ L.AUTOGOSSIP_TAXI_DESC = "開啟飛行地圖。"
 L.AUTOGOSSIP_STABLE = "獸欄管理員"
 L.AUTOGOSSIP_STABLE_DESC = "開啟獸欄。"
 L.AUTOGOSSIP_OTHER = "其他NPC"
-L.AUTOGOSSIP_OTHER_DESC = "選擇其他任何NPC唯一的選項，除非遊戲要求你先閱讀它的文字。"
+L.AUTOGOSSIP_OTHER_DESC = "選擇其他任何NPC唯一的選項，即使你可能想閱讀它的文字。需要花費金幣的選項仍會先詢問你，也絕不會把旅店設為你的家。"
 L.AUTOGOSSIP_KEY_DESC = "與NPC交談時按住此鍵，就由你自己選擇選項。"
 
 -- AutoDecline

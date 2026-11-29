@@ -373,6 +373,10 @@ ns.changelog = {
                     .. "invite through before your guild roster has loaded, as 0.9.0 meant it to: "
                     .. "the sender was read from the wrong part of the invite, so only names were "
                     .. "checked." },
+                { L.AUTOGOSSIP_TITLE, "Other NPCs picks an NPC's only option again where it "
+                    .. "used to leave it, since Forever marks nearly every NPC's text as one to "
+                    .. "read (#62). An option that costs gold still asks you first, and an inn is "
+                    .. "never made your home." },
             } },
         },
     },

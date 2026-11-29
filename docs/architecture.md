@@ -416,7 +416,7 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Gathering Skill Tooltips**: `ProfessionTooltips`.
 - **Auto Stow**
 - **Bag Slot Counter**: font strings on frames of ours over Blizzard's bag bar buttons. With the controller interface on (which hides `BagsBar`), Bag Button on Screen shows a frame of its own instead: the backpack's icon, mask, and border art with the total, in Edit Mode through `ns.EditMode.RegisterModule`, and a tooltip of each bag. It takes no clicks.
-- **Auto Gossip**
+- **Auto Gossip**: ignores `ForceGossip()`, which Forever sets at most NPCs, except to tell when Blizzard's gossip window picks a `selectOptionWhenOnlyOption` option itself; never picks the binder icon.
 - **Auto Quest**
 - **Tooltips**: Item Level and Specialization through `ns.Inspect` for another player, and Health Text as a font string of ours on `GameTooltip.StatusBar`, written from the game's health with `SetFormattedText` so a secret value only goes to the setter.
 - **Auto Decline**: party invites through `ns.GroupInvites` as a decliner, the rest on their own events.

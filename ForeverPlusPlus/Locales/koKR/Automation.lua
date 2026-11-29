@@ -172,8 +172,8 @@ L.AUTOGOSSIP_TAXI_DESC = "비행 지도를 엽니다."
 L.AUTOGOSSIP_STABLE = "야수 관리인"
 L.AUTOGOSSIP_STABLE_DESC = "야수 우리를 엽니다."
 L.AUTOGOSSIP_OTHER = "그 밖의 NPC"
-L.AUTOGOSSIP_OTHER_DESC = "다른 NPC의 유일한 선택지를 고릅니다. 게임이 먼저 내용을 읽으라고 하는 경우는 "
-    .. "제외합니다."
+L.AUTOGOSSIP_OTHER_DESC = "다른 NPC의 유일한 선택지를 고릅니다. 읽고 싶을 수도 있는 내용이 있어도 "
+    .. "고릅니다. 골드가 드는 선택지는 여전히 먼저 묻고, 여관을 귀환 장소로 정하지는 않습니다."
 L.AUTOGOSSIP_KEY_DESC = "NPC와 대화할 때 이 키를 누르고 있으면 선택지를 직접 고릅니다."
 
 -- AutoDecline

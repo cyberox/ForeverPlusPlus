@@ -197,15 +197,17 @@ L.AUTOGOSSIP_TAXI_DESC = "Open the flight map."
 L.AUTOGOSSIP_STABLE = "Stable Masters"
 L.AUTOGOSSIP_STABLE_DESC = "Open the stable."
 L.AUTOGOSSIP_OTHER = "Other NPCs"
-L.AUTOGOSSIP_OTHER_DESC = "Pick the only option of any other NPC, unless the game asks you to "
-    .. "read its text first."
+L.AUTOGOSSIP_OTHER_DESC = "Pick the only option of any other NPC, even one whose text you might "
+    .. "want to read. One that costs gold still asks you first, and an inn is never made your home."
 L.AUTOGOSSIP_KEY_DESC = "Hold this key as you talk to an NPC to pick its options yourself."
 -- [english]
 L.AUTOGOSSIP_PRINT = "Print Gossip Options"
 L.AUTOGOSSIP_PRINT_DESC = "Print every gossip option in chat with its icon and status, to check "
     .. "which kind of NPC it counts as."
 L.AUTOGOSSIP_PRINT_HEADER = "Gossip options (title: %s):" -- NPC's title under the name
-L.AUTOGOSSIP_PRINT_LINE = "  %s  icon=%s status=%s flags=%s  %s" -- id, icon, status, flags, name
+-- id, icon, status, flags, spell ID, selectOptionWhenOnlyOption, name
+L.AUTOGOSSIP_PRINT_LINE = "  %s  icon=%s status=%s flags=%s spell=%s onlyOption=%s  %s"
+L.AUTOGOSSIP_PRINT_FORCE = "  ForceGossip=%s"
 L.AUTOGOSSIP_PRINT_RESULT = "  -> %s" -- the kind picked, or why not (debug codes)
 L.AUTOGOSSIP_PRINT_LEARNED = "Gossip icon %s learned as %s." -- icon file ID, kind (false: ambiguous)
 -- [/english]

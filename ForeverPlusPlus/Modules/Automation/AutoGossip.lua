@@ -69,6 +69,11 @@ local ICONS = ns.GameData.New("gossipIcons", SEED, { label = "Gossip icons" })
 -- The plain speech-bubble icon (GossipGossipIcon) goes on all sorts of options, so it's never
 -- learned as a service. Forever uses Classic's file ID (an innkeeper's dungeon option).
 local CHAT_ICON = 132053
+-- Never picked, whatever the checkboxes say: an innkeeper's "Make this inn your home"
+-- (BinderGossipIcon, seen on Forever 2026-09-27) moves the player's hearthstone.
+local NEVER = {
+    [132052] = true,
+}
 
 -- Stable masters have no icon of their own, so they go by the title under the NPC's name.
 -- (Auctioneers on Forever open the auction house without any gossip.)
@@ -86,8 +91,9 @@ local function kindOf(option)
 end
 
 -- An option that is safe to pick without asking: available, and with no cost, reward, or spell
--- attached. Options that cost gold also ask first (GOSSIP_CONFIRM); that popup stays for the
--- player, since this only picks the option, never confirms.
+-- attached, and not one that binds the hearthstone. Options that cost gold also ask first
+-- (GOSSIP_CONFIRM); that popup stays for the player, since this only picks the option, never
+-- confirms.
 local AVAILABLE = Enum.GossipOptionStatus and Enum.GossipOptionStatus.Available or 0
 
 local function isSafe(option)
@@ -97,8 +103,19 @@ local function isSafe(option)
     if option.spellID or (option.rewards and #option.rewards > 0) or not option.gossipOptionID then
         return false
     end
-    -- Blizzard picks these itself; picking again would select twice.
-    return not option.selectOptionWhenOnlyOption
+    return not NEVER[option.icon]
+end
+
+local function forceGossip()
+    return C_GossipInfo.ForceGossip and C_GossipInfo.ForceGossip() and true or false
+end
+
+-- Whether Blizzard's gossip window picks this option itself (GossipFrameSharedMixin:HandleShow,
+-- `forever` branch): the only option, no quests, selectOptionWhenOnlyOption, and ForceGossip
+-- false. Picking it too would select twice. ForceGossip is true at most NPCs on Forever (see
+-- docs/forever-api.md "Gossip"), and then Blizzard leaves it on screen, so it's ours to pick.
+local function blizzardPicks(options, option)
+    return #options == 1 and option.selectOptionWhenOnlyOption and not forceGossip()
 end
 
 local function printOptions(options)
@@ -106,8 +123,10 @@ local function printOptions(options)
     for _, option in ipairs(options) do
         ns.Print(format(L.AUTOGOSSIP_PRINT_LINE, tostring(option.gossipOptionID),
             tostring(option.icon), tostring(option.status), tostring(option.flags),
+            tostring(option.spellID), tostring(option.selectOptionWhenOnlyOption),
             tostring(option.name)))
     end
+    ns.Print(format(L.AUTOGOSSIP_PRINT_FORCE, tostring(forceGossip())))
 end
 
 -- A page that shows right after a pick is the next page of the same conversation (story text),
@@ -155,16 +174,16 @@ local function skipReason(options)
         return "quests"
     elseif not isSafe(option) then
         return "not safe"
+    elseif blizzardPicks(options, option) then
+        return "Blizzard picks it"
     end
     local kind = kindOf(option)
     if not module.db[kind] then
         return kind .. " off"
     end
-    -- ForceGossip asks for the text to be read. Forever sets it on flight masters too, so it only
-    -- holds back NPCs that aren't a known service.
-    if kind == "other" and C_GossipInfo.ForceGossip and C_GossipInfo.ForceGossip() then
-        return "ForceGossip"
-    end
+    -- No hold-back on ForceGossip: Forever sets it on plain service NPCs and on most others too,
+    -- so it kept Other NPCs from ever picking. A conversation's next page is still left to read
+    -- (REPICK_DELAY).
     return nil, option
 end
 

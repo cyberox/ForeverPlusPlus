@@ -155,7 +155,7 @@ L.AUTOGOSSIP_TAXI_DESC = "打开飞行地图。"
 L.AUTOGOSSIP_STABLE = "兽栏管理员"
 L.AUTOGOSSIP_STABLE_DESC = "打开兽栏。"
 L.AUTOGOSSIP_OTHER = "其他NPC"
-L.AUTOGOSSIP_OTHER_DESC = "为其他任何NPC选择其唯一的选项，除非游戏要求你先阅读其文字。"
+L.AUTOGOSSIP_OTHER_DESC = "为其他任何NPC选择其唯一的选项，即使你可能想阅读它的文字。需要花费金币的选项仍会先询问你，也绝不会把旅店设为你的家。"
 L.AUTOGOSSIP_KEY_DESC = "与NPC交谈时按住此键，可自己选择选项。"
 -- The title under a stable master's name, exactly as the game shows it: it's matched against the
 -- game's text, and no table of the client's has it (it comes from the server). English until
