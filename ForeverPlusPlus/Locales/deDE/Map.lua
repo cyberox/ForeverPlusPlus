@@ -412,6 +412,11 @@ L.WAYPOINTS_ETA_DESC = "Zeigt hinter der Entfernung, wie lange Ihr bis dorthin b
     .. "0:45“. Es richtet sich danach, wie schnell Ihr näher kommt, stimmt also auch auf einem "
     .. "Reittier oder einem kurvigen Weg und zeigt nichts, solange Ihr nicht näher kommt."
 L.WAYPOINTS_ETA_FORMAT = "%s, %s" -- the distance, the time left: "120 yds, 0:45"
+L.WAYPOINTS_DISMISS = "Ausblenden für"
+L.WAYPOINTS_DISMISS_DESC = "Wie lange ein Rechtsklick auf den Pfeil ihn ausblendet, und mit ihm die "
+    .. "Markierung. Eure Kartenmarkierung bleibt, und eine neue zeigt beide sofort wieder."
+L.WAYPOINTS_DISMISS_HINT = { "<Rechtsklick, um ihn %d Minute auszublenden>",
+    "<Rechtsklick, um ihn %d Minuten auszublenden>" } -- on the arrow's tooltip
 L.WAYPOINTS_STYLE = "Anzeigen als"
 L.WAYPOINTS_STYLE_DESC = "„Pfeil auf dem Bildschirm“ ist der Pfeil, den Ihr im Bearbeitungsmodus platziert. "
     .. "„Markierung in der Welt“ setzt eine Markierung direkt über die Stelle, dorthin, wo die "
@@ -430,20 +435,6 @@ L.WAYPOINTS_STYLE_TO_BOTH = "<Klicken für „Pfeil und Markierung“>"
 L.WAYPOINTS_STYLE_UNUSABLE = "Schaltet unter „Wegpunkte“ den „Wegpunktpfeil“ ein, um dies zu nutzen."
 L.WAYPOINTS_MARKER_SIZE = "Größe der Markierung"
 L.WAYPOINTS_MARKER_SIZE_DESC = "Wie groß die Markierung in der Welt ist."
-L.WAYPOINTS_HIDE = "Wegpunkte ausblenden" -- the options' section, and what the right click switches
-L.WAYPOINTS_HIDE_BINDING = "Wegpunkte aus- oder einblenden" -- in Blizzard's Key Bindings
-L.WAYPOINTS_HIDDEN = "Pfeil und Markierung ausgeblendet" -- on the Waypoint Style Button's tooltip
-L.WAYPOINTS_HINT_HIDE = "<Rechtsklick, um Pfeil und Markierung auszublenden>"
-L.WAYPOINTS_HINT_SHOW = "<Rechtsklick, um Pfeil und Markierung wieder zu zeigen>"
-L.WAYPOINTS_HIDE_GAME = "Auch die Markierung des Spiels ausblenden"
-L.WAYPOINTS_HIDE_GAME_DESC = "Solange ein Rechtsklick auf die Schaltfläche „Wegpunktanzeige“ der "
-    .. "„Questverfolgung“ oder die Taste „Wegpunkte aus- oder einblenden“ in der "
-    .. "„Tastaturbelegung“ Pfeil und Markierung ausblendet, wird auch die eigene "
-    .. "Wegpunktmarkierung des Spiels ausgeblendet, sodass nichts den Weg weist, während Euch ein "
-    .. "anderes Addon führt."
-L.WAYPOINTS_SHOW_ON_PIN = "Bei neuer Markierung wieder zeigen"
-L.WAYPOINTS_SHOW_ON_PIN_DESC = "Solange Pfeil und Markierung ausgeblendet sind, zeigt eine neue "
-    .. "Kartenmarkierung, ob von /way oder einem Klick auf die Karte, sie wieder."
 L.WAYPOINTS_MARKER_MISSING = "Hier keine Markierung, daher der Pfeil"
 L.WAYPOINTS_MARKER_MISSING_DESC = "Das Spiel gibt für das, dem Ihr gerade folgt, keine Stelle in der "
     .. "Welt an, daher erscheint an der Stelle der Markierung der Pfeil auf dem Bildschirm, bis es "

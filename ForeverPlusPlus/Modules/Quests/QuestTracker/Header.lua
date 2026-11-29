@@ -172,9 +172,8 @@ local BUTTON_GAP = 2 -- pixels between two of them
 
 -- Waypoints' Show As (arrow, marker in the world, or both, a click taking the next) is declared by
 -- Waypoints, which loads after this file, so it's found by its key (ns.GameToggles.Get) when its
--- button is first made. Its icon is the art of whichever is in use, and it grays while it can't
--- be used (Waypoints or its arrow off). A toggle's `right` (Waypoints' Hide Waypoints) is the
--- button's right click, and the button grays while that one is on too.
+-- button is first made. Its icon is the art of whichever is in use, and it grays only while it
+-- can't be used (Waypoints or its arrow off).
 local BUTTONS = {
     { option = "npcNames", toggle = names, atlas = "questnormal" },
     { option = "interactKey", toggle = interact, atlas = "cursor_interact_32" },
@@ -207,8 +206,7 @@ local function updateLook(entry)
     end
     if toggle.Icon then
         entry.icon:SetAtlas(toggle.Icon())
-        local right = toggle.right
-        entry.icon:SetDesaturated(not toggle:Usable() or (right ~= nil and right.IsOn()))
+        entry.icon:SetDesaturated(not toggle:Usable())
     else
         entry.icon:SetDesaturated(not toggle.IsOn())
     end
@@ -230,14 +228,8 @@ local function onLeave()
     GameTooltip:Hide()
 end
 
-local function onClick(self, entry, mouseButton)
-    local toggle = entry.toggle
-    if mouseButton == "RightButton" then
-        toggle = toggle.right
-    end
-    if toggle then
-        toggle:Click()
-    end
+local function onClick(self, entry)
+    entry.toggle:Click()
     updateLook(entry)
     if GameTooltip:IsOwned(self) then
         onEnter(self, entry)
@@ -254,8 +246,8 @@ local function makeButton(entry, frame)
     icon:SetAllPoints()
     -- The header's buttons' own highlight.
     button:SetHighlightAtlas("ui-questtrackerbutton-yellow-highlight", "ADD")
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    button:SetScript("OnClick", function(self, mouseButton) onClick(self, entry, mouseButton) end)
+    button:RegisterForClicks("LeftButtonUp")
+    button:SetScript("OnClick", function(self) onClick(self, entry) end)
     button:SetScript("OnEnter", function(self) onEnter(self, entry) end)
     button:SetScript("OnLeave", onLeave)
     entry.button, entry.icon = button, icon
@@ -301,12 +293,6 @@ end, { CVAR_UPDATE = updateLooks })
 -- the player is in the world.
 module:OnWhile("waypointStyle", { PLAYER_ENTERING_WORLD = updateLooks })
 ns.OnModuleChanged(function()
-    if module.enabled and module.db.waypointStyle then
-        updateLooks()
-    end
-end)
--- Hide Waypoints changes by its key too, and by a new map pin, none of them an option.
-ns.GameToggles.OnChanged(function()
     if module.enabled and module.db.waypointStyle then
         updateLooks()
     end

@@ -122,10 +122,3 @@ eq(toggle:Key(), nil, "keys: nothing bound reads nil")
 bound["CLICK TestToggleButton:LeftButton"] = "ALT-Q"
 eq(toggle:Key(), "Alt-Q", "keys: the bound key as the game writes it")
 eq(other:Key(), nil, "keys: a toggle without a key has none")
-
--- Changed: every listener hears which toggle said it changed.
-local heard = {}
-G.OnChanged(function(t) heard[#heard + 1] = t.key end)
-G.OnChanged(function(t) heard[#heard + 1] = t.key .. "!" end)
-other:Changed()
-eq(table.concat(heard, " "), "other other!", "changed: each listener hears the toggle")

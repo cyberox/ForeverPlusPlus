@@ -421,6 +421,11 @@ L.WAYPOINTS_ETA_DESC = "Show how long until you get there after the distance, li
     .. "0:45\". It goes by how fast you're closing in, so it's right on a mount or a winding "
     .. "road, and shows nothing while you aren't getting closer."
 L.WAYPOINTS_ETA_FORMAT = "%s, %s" -- the distance, the time left: "120 yds, 0:45"
+L.WAYPOINTS_DISMISS = "Dismiss For"
+L.WAYPOINTS_DISMISS_DESC = "How long a right click on the arrow hides it, and the marker with it. "
+    .. "Your map pin stays, and a new one shows them again at once."
+L.WAYPOINTS_DISMISS_HINT = { "<Right click to hide it for %d minute>",
+    "<Right click to hide it for %d minutes>" } -- on the arrow's tooltip
 L.WAYPOINTS_STYLE = "Show As"
 L.WAYPOINTS_STYLE_DESC = "Arrow on Screen is the arrow you place in Edit Mode. Marker in the World "
     .. "puts a marker over the spot itself, where the game's own waypoint marker goes, with the "
@@ -437,19 +442,6 @@ L.WAYPOINTS_STYLE_TO_BOTH = "<Click for Arrow and Marker>"
 L.WAYPOINTS_STYLE_UNUSABLE = "Turn on Waypoint Arrow in Waypoints to use this."
 L.WAYPOINTS_MARKER_SIZE = "Marker Size"
 L.WAYPOINTS_MARKER_SIZE_DESC = "How big the marker in the world is."
-L.WAYPOINTS_HIDE = "Hide Waypoints" -- the options' section, and what the right click switches
-L.WAYPOINTS_HIDE_BINDING = "Hide or Show Waypoints" -- in Blizzard's Key Bindings
-L.WAYPOINTS_HIDDEN = "Arrow and marker hidden" -- on the Waypoint Style Button's tooltip
-L.WAYPOINTS_HINT_HIDE = "<Right click to hide the arrow and marker>"
-L.WAYPOINTS_HINT_SHOW = "<Right click to show the arrow and marker again>"
-L.WAYPOINTS_HIDE_GAME = "Hide the Game's Marker Too"
--- [quotes: KEY_BINDINGS]
-L.WAYPOINTS_HIDE_GAME_DESC = "While a right click on Quest Tracker's Waypoint Style Button, or the "
-    .. "Hide or Show Waypoints key in Key Bindings, hides the arrow and the marker, the game's own "
-    .. "waypoint marker is hidden too, so nothing points the way while another addon leads you."
-L.WAYPOINTS_SHOW_ON_PIN = "Show Again for a New Pin"
-L.WAYPOINTS_SHOW_ON_PIN_DESC = "While the arrow and the marker are hidden, a new map pin, from /way "
-    .. "or a click on the map, shows them again."
 L.WAYPOINTS_MARKER_MISSING = "No marker here, so the arrow shows"
 L.WAYPOINTS_MARKER_MISSING_DESC = "The game gives no spot in the world for what you follow right "
     .. "now, so the arrow on screen shows in the marker's place until it does. That happens for a "
