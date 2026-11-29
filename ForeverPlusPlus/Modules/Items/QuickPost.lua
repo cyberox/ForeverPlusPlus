@@ -438,6 +438,7 @@ end
 
 -- The check that's out got its answer: `price` is the lowest found, false for nobody else
 -- selling, or nil for no answer.
+---@param price number|false|nil
 local function finishCheck(price)
     local entry = current
     current = nil

@@ -554,18 +554,18 @@ local TOOLTIP_PADDING = 12 -- px the tooltip's edges add around its minimum widt
 -- short, and how many of health and max it writes before the percent.
 local HEALTH_STEPS = {
     both = {
-        { "%s / %s (%.0f%%)", false, 2 },
-        { "%s / %s (%.0f%%)", true, 2 },
-        { "%s (%.0f%%)", true, 1 },
-        { "%.0f%%", true, 0 },
+        { text = "%s / %s (%.0f%%)", short = false, count = 2 },
+        { text = "%s / %s (%.0f%%)", short = true, count = 2 },
+        { text = "%s (%.0f%%)", short = true, count = 1 },
+        { text = "%.0f%%", short = true, count = 0 },
     },
     value = {
-        { "%s / %s", false, 2 },
-        { "%s / %s", true, 2 },
-        { "%s", true, 1 },
+        { text = "%s / %s", short = false, count = 2 },
+        { text = "%s / %s", short = true, count = 2 },
+        { text = "%s", short = true, count = 1 },
     },
     percent = {
-        { "%.0f%%", true, 0 },
+        { text = "%.0f%%", short = true, count = 0 },
     },
 }
 local healthStep = 1 -- the step the tooltip's unit is written at
@@ -577,7 +577,7 @@ local healthStep = 1 -- the step the tooltip's unit is written at
 local function healthNumber(value, short)
     local fn = short and AbbreviateNumbers or AbbreviateLargeNumbers
     if not fn then
-        return false
+        return false, nil
     end
     return pcall(fn, value)
 end
@@ -588,16 +588,16 @@ local function healthSample(step, unit)
     if not ns.IsNumber(maxHealth) then
         maxHealth = SECRET_SAMPLE
     end
-    local ok, shown = healthNumber(maxHealth, step[2])
+    local ok, shown = healthNumber(maxHealth, step.short)
     if not (ok and ns.IsText(shown, true)) then
         shown = ns.Text.Number(maxHealth)
     end
-    if step[3] == 2 then
-        return format(step[1], shown, shown, 100)
-    elseif step[3] == 1 then
-        return format(step[1], shown, 100)
+    if step.count == 2 then
+        return format(step.text, shown, shown, 100)
+    elseif step.count == 1 then
+        return format(step.text, shown, 100)
     end
-    return format(step[1], 100)
+    return format(step.text, 100)
 end
 
 local function sampleWidth(step, unit)
@@ -635,22 +635,22 @@ end
 local function setHealth(mode, health, maxHealth, percent)
     local steps = HEALTH_STEPS[mode]
     local step = steps[healthStep] or steps[#steps]
-    if step[3] == 0 then
-        healthString:SetFormattedText(step[1], percent)
+    if step.count == 0 then
+        healthString:SetFormattedText(step.text, percent)
         return
     end
-    local okHealth, shownHealth = healthNumber(health, step[2])
-    local okMax, shownMax = healthNumber(maxHealth, step[2])
+    local okHealth, shownHealth = healthNumber(health, step.short)
+    local okMax, shownMax = healthNumber(maxHealth, step.short)
     if not okHealth then
         shownHealth = health
     end
     if not okMax then
         shownMax = maxHealth
     end
-    if step[3] == 2 then
-        healthString:SetFormattedText(step[1], shownHealth, shownMax, percent)
+    if step.count == 2 then
+        healthString:SetFormattedText(step.text, shownHealth, shownMax, percent)
     else
-        healthString:SetFormattedText(step[1], shownHealth, percent)
+        healthString:SetFormattedText(step.text, shownHealth, percent)
     end
 end
 
