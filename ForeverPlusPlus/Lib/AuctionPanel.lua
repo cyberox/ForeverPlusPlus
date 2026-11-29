@@ -30,7 +30,12 @@ AuctionPanel.TOP = 28 -- the title bar's height and a little air: the top row st
 local SUMMARY_LEFT = 18 -- the top row's text, set in from the border as Blizzard's panels set theirs
 local SUMMARY_MIDDLE = -AuctionPanel.TOP - AuctionPanel.ROW_HEIGHT / 2 -- the top row's middle
 local SUMMARY_GAP = 4 -- between the top row's two lines
-local TAB_GAP = -15 -- between tabs, as the auction house's own
+-- The auction house's own tabs: their gap, and the padding and least width they're sized with
+-- (Blizzard_AuctionHouseFrame.xml, Blizzard_AuctionHouseTab.lua, `forever` branch). The gap is
+-- negative because the tab art reaches past each tab's edges.
+local TAB_GAP = -15
+local TAB_PADDING = 20
+local TAB_MIN_WIDTH = 70
 
 local views = {} -- the views added, in order
 local panel -- the shell, once built
@@ -114,10 +119,11 @@ local function setTabSelected(tab, on)
             _G.PanelTemplates_DeselectTab(tab)
         end
         if _G.PanelTemplates_TabResize then
-            _G.PanelTemplates_TabResize(tab, 0)
+            _G.PanelTemplates_TabResize(tab, TAB_PADDING, nil, TAB_MIN_WIDTH)
         end
     else
         tab:SetEnabled(not on)
+        AuctionPanel.FitButton(tab, tab:GetText() or "", TAB_MIN_WIDTH)
     end
 end
 
@@ -153,7 +159,7 @@ function layout()
             view.tab:Hide()
         end
     end
-    AuctionPanel.FitButton(reopen, selected.title, 100)
+    AuctionPanel.FitButton(reopen, ns.title, 100) -- the addon's name: it opens whichever view was showing
     panel:SetShown(open and not closed)
     reopen:SetShown(open and closed)
     if AuctionPanel.Shows(selected) and selected.refresh then
@@ -177,6 +183,8 @@ local function build()
         f.Inset:Hide() -- each view has its own
     end
     f:EnableMouse(true)
+    -- Our own frame: PanelTabButtonTemplate's OnShow sizes its tabs from these.
+    f.tabPadding, f.minTabWidth = TAB_PADDING, TAB_MIN_WIDTH
     f:SetWidth(AuctionPanel.WIDTH)
     f:SetPoint("TOPLEFT", house, "TOPRIGHT", 0, 0)
     f:SetPoint("BOTTOMLEFT", house, "BOTTOMRIGHT", 0, 0)
