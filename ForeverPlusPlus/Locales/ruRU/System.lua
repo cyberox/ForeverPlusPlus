@@ -28,6 +28,7 @@ L.ERRORCATCHER_OTHER_HANDLER = "Ошибки Lua перехватывает др
 L.ERRORCATCHER_OTHER_HANDLER_DESC = "Ошибки Lua уходят в ту модификацию, например в окно BugSack. "
     .. "Окно ошибок Blizzard и его сообщение о заблокированном действии тоже остаются за ней."
 L.ERRORCATCHER_BLOCKED = "%s: модификация %s попыталась вызвать защищенную функцию %s." -- event, addon, function
+L.ERRORCATCHER_BLOCKED_OTHER = "Модификация, которую винит игра: %s (не Forever++)"
 -- Where: the first few of Blizzard's functions on the stack, such as "SmartNavigation.lua:84 < Menu.lua:2143"
 L.ERRORCATCHER_BLOCKED_SILENT = "Игра сообщила, что действие интерфейса заблокировано из-за "
     .. "модификации, не назвав ее, в %s."

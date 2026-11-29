@@ -29,6 +29,7 @@ L.ERRORCATCHER_OTHER_HANDLER_DESC = "Lua-Fehler gehen stattdessen an jenes Addon
     .. "von BugSack. Blizzards Fehlerfenster und sein Fenster für blockierte Aktionen bleiben ihm "
     .. "ebenfalls überlassen."
 L.ERRORCATCHER_BLOCKED = "%s: %s versuchte, die geschützte Funktion %s aufzurufen." -- event, addon, function
+L.ERRORCATCHER_BLOCKED_OTHER = "Addon, das das Spiel verantwortlich macht: %s (nicht Forever++)"
 -- Where: the first few of Blizzard's functions on the stack, such as "SmartNavigation.lua:84 < Menu.lua:2143"
 L.ERRORCATCHER_BLOCKED_SILENT = "Das Spiel meldete „Interface-Aktion auf Grund eines Addons "
     .. "fehlgeschlagen“, ohne eines zu nennen, bei %s."

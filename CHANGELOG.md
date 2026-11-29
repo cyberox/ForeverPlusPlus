@@ -56,6 +56,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Chat History**: The "Earlier chat" line between old and new chat is on by default now.
 - **Hide Chat Buttons**: The main chat window can sit at the left edge of the screen in Edit Mode, without the strip kept for the buttons.
 - **Edit Box on Top**: The main chat window can sit at the bottom edge of the screen in Edit Mode, now the edit box no longer needs the room under it.
+- **Error Catcher**: A blocked action that the game blames on another addon says so on its own line, and keeps the stack of the game's code that was refused, in one entry where there were two.
 
 ### Fixed
 

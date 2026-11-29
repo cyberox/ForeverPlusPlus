@@ -380,18 +380,72 @@ end
 -- ADDON_ACTION_BLOCKED and ADDON_ACTION_FORBIDDEN: an addon called something only Blizzard's
 -- code may. The stack here would only be this handler's, so there's none; what was going on
 -- stands in for it.
+--
+-- The game's own handler of the event writes "Interface action failed because of an AddOn" to
+-- chat from inside the call that was refused, so its stack is the one the event lacks. Whichever
+-- of the two comes first in a frame, the stack goes on the entry that names the addon
+-- (`heldStack`, `lastNamed`), rather than into a second entry that names none.
+local heldStack, heldAt -- the stack of the game's message this frame, waiting for its event
+local lastNamed, namedAt -- the message of the event's entry this frame, waiting for its stack
+
+-- Gives a saved entry the stack it came without.
+local function attachStack(message, stack)
+    local data = saved()
+    local errors = data and data.errors
+    for i = errors and #errors or 0, 1, -1 do
+        local old = errors[i]
+        if old.message == message then
+            if not old.stack or old.stack == "" then
+                old.stack = stack
+                changed()
+            end
+            return
+        end
+    end
+end
+
 local function onBlocked(event, addon, fn)
     if not allowed() then
         return
     end
     local ok, context = pcall(blockedContext)
+    local name = readable(addon, nil)
+    if ok and name and name ~= ns.name then
+        -- Said outright: this window is ours, and the addon the game blames often isn't.
+        context = format(L.ERRORCATCHER_BLOCKED_OTHER, name) .. "\n" .. context
+    end
+    local message = format(L.ERRORCATCHER_BLOCKED, event, name or L.ERRORCATCHER_UNKNOWN,
+        readable(fn, L.ERRORCATCHER_UNKNOWN))
+    local now = GetTime()
+    local stack = heldAt == now and heldStack or nil
+    heldStack, heldAt = nil, nil
+    lastNamed, namedAt = message, now
     catch({
         kind = "blocked",
-        message = format(L.ERRORCATCHER_BLOCKED, event, readable(addon, L.ERRORCATCHER_UNKNOWN),
-            readable(fn, L.ERRORCATCHER_UNKNOWN)),
+        message = message,
+        stack = stack,
         context = ok and context or nil,
         time = time(),
     })
+    if stack then
+        attachStack(message, stack) -- counted before with none
+    end
+end
+
+-- A stack without this handler's own frames at its top (ours, Core's hook that called it, and the
+-- C frames between them), so it starts at the game's code and doesn't read as an error of ours.
+local function withoutOurFrames(stack)
+    local lines, last = {}, 0
+    for line in stack:gmatch("[^\n]+") do
+        lines[#lines + 1] = line
+        if #lines <= 6 and line:find("ForeverPlusPlus", 1, true) then
+            last = #lines
+        end
+    end
+    if last == 0 then
+        return stack
+    end
+    return concat(lines, "\n", last + 1)
 end
 
 -- Blizzard's own code also shows "Interface action failed because of an AddOn" by itself, with no
@@ -424,6 +478,30 @@ local function onBlockedMessage()
     -- "secure only for now"; from the Minimap Button's menu, build 70888, 2026-11-13). With the
     -- controller interface on it's worth knowing, so it's still caught.
     if ns.Chat.HarmlessRefusal(stack) then
+        busy = false
+        return
+    end
+    stack = stack and withoutOurFrames(stack)
+    -- The game's answer to a block event, which names the addon: the stack belongs on that entry.
+    if stack and stack:find("HandleActionBlocked", 1, true) then
+        local now = GetTime()
+        if namedAt == now and lastNamed then
+            pcall(attachStack, lastNamed, stack)
+        else
+            heldStack, heldAt = stack, now
+            -- No event followed after all: kept as an entry of its own, as before.
+            C_Timer.After(0, function()
+                if heldStack == stack then
+                    heldStack, heldAt = nil, nil
+                    pcall(catch, {
+                        kind = "blocked",
+                        message = format(L.ERRORCATCHER_BLOCKED_SILENT, L.ERRORCATCHER_UNKNOWN),
+                        stack = stack,
+                        time = time(),
+                    })
+                end
+            end)
+        end
         busy = false
         return
     end

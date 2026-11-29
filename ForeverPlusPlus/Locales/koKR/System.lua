@@ -26,6 +26,7 @@ L.ERRORCATCHER_OTHER_HANDLER = "BugGrabber 같은 다른 애드온이 Lua 오류
 L.ERRORCATCHER_OTHER_HANDLER_DESC = "Lua 오류는 대신 그 애드온, 예를 들어 BugSack의 창으로 갑니다. 블리자드 "
     .. "오류 창과 차단된 동작 팝업도 그 애드온에 맡깁니다."
 L.ERRORCATCHER_BLOCKED = "%s: %s 애드온이 보호된 함수 %s 호출을 시도했습니다." -- event, addon, function
+L.ERRORCATCHER_BLOCKED_OTHER = "게임이 원인으로 지목한 애드온: %s (Forever++ 아님)"
 -- Where: the first few of Blizzard's functions on the stack, such as "SmartNavigation.lua:84 < Menu.lua:2143"
 L.ERRORCATCHER_BLOCKED_SILENT = "게임이 애드온을 밝히지 않고 \"애드온으로 인해 인터페이스 작동이 "
     .. "실패했습니다.\"라고 알렸습니다. 위치: %s"

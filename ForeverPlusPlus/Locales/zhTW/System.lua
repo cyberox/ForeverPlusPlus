@@ -25,6 +25,7 @@ L.ERRORCATCHER_OTHER_HANDLER = "另一個插件（例如BugGrabber）正在捕�
 L.ERRORCATCHER_OTHER_HANDLER_DESC = "Lua錯誤會改交給該插件處理，例如顯示在BugSack的視窗中。"
     .. "暴雪的錯誤視窗和被阻擋動作的彈出視窗也交由它處理。"
 L.ERRORCATCHER_BLOCKED = "%s：%s嘗試呼叫受保護的函式%s。" -- event, addon, function
+L.ERRORCATCHER_BLOCKED_OTHER = "遊戲認定的插件：%s（不是Forever++）"
 -- Where: the first few of Blizzard's functions on the stack, such as "SmartNavigation.lua:84 < Menu.lua:2143"
 L.ERRORCATCHER_BLOCKED_SILENT = "遊戲顯示「介面功能因插件而失效」，但沒有指出是哪一個插件，位置：%s。"
 L.ERRORCATCHER_SECRET = "（遊戲隱藏了這個錯誤的文字。）"
