@@ -278,6 +278,10 @@ ns.changelog = {
                     .. "screen in Edit Mode, without the strip kept for the buttons." },
                 { L.EDITBOXONTOP_TITLE, "The main chat window can sit at the bottom edge of the "
                     .. "screen in Edit Mode, now the edit box no longer needs the room under it." },
+                { L.FLIGHTTIMER_TITLE, "The timer bar sits in the same box as Smart Buff's "
+                    .. "Reminder Button: a tooltip's thin border with a dark background you can "
+                    .. "partly see through. Background, in the bar's Edit Mode settings, turns the "
+                    .. "box off." },
                 { L.ERRORCATCHER_TITLE, "A blocked action that the game blames on another addon "
                     .. "says so on its own line, and keeps the stack of the game's code that was "
                     .. "refused, in one entry where there were two." },
