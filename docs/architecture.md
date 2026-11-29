@@ -67,7 +67,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Profiler.lua`
 
-- `ns.Profiler`: while the Profiler page records, times calls into each module's code and charges them to it.
+- `ns.Profiler`: while the Profiler page records, times calls into each module's code and charges them to it, with the memory each call made (the Lua heap before and after it, `collectgarbage("count")`; a call the collector ran during counts as none) as `kbPerSecond`, for finding the module whose garbage makes the addon's memory climb.
 - Core's events and hooks, Nameplates' and ItemTooltip's callbacks, and timers go through it with what ran (`CallFrom`, so a module's time splits by source), a module wraps its own OnUpdate with `Profiler.Wrap` (inside its throttle, so only real runs count), and the worst frames are kept as spikes.
 
 ### `Colors.lua`

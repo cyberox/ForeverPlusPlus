@@ -9,9 +9,14 @@
 -- with the call that took the most of it.
 -- Off (the default) nothing is timed: each of those paths checks `recording` and calls straight
 -- through, and no frame runs. A hook's source name is made once, when it's hooked, not per call.
+-- The memory each call makes is counted the same way, from the Lua heap before and after it
+-- (collectgarbage("count")), to find the module whose garbage makes Forever++'s memory climb. The
+-- game's collector can run during a call and free more than the call made; that call then counts
+-- as making none, so the numbers are a floor.
 local _, ns = ...
 
-local pairs, ipairs, type, sort, wipe = pairs, ipairs, type, table.sort, wipe
+local pairs, ipairs, type, sort, wipe, pcall = pairs, ipairs, type, table.sort, wipe, pcall
+local collectgarbage = collectgarbage
 local debugprofilestop, GetTime, CreateFrame = debugprofilestop, GetTime, CreateFrame
 local InCombatLockdown = InCombatLockdown
 local L = ns.L
@@ -47,12 +52,20 @@ local started, stopped -- GetTime() when recording started and stopped (nil whil
 local startMemory -- KB when recording started
 local depth = 0 -- timed calls under way, one inside another
 local inner = {} -- depth -> ms spent in timed calls inside the one at that depth
+local innerKB = {} -- depth -> KB made by timed calls inside the one at that depth
 local frame -- closes each frame's sums while recording
+
+-- KB on the Lua heap now, or 0 where the client won't say (probe: the game may limit
+-- collectgarbage; "count" only reads).
+local function heapKB()
+    local ok, kb = pcall(collectgarbage, "count")
+    return ok and type(kb) == "number" and kb or 0
+end
 
 local function entry(list, key)
     local s = list[key]
     if not s then
-        s = { total = 0, calls = 0, frame = 0, peak = 0 }
+        s = { total = 0, calls = 0, frame = 0, peak = 0, kb = 0 }
         list[key] = s
     end
     return s
@@ -104,23 +117,35 @@ local function timed(key, source, fn, ...)
     end
     depth = depth + 1
     local level = depth
-    inner[level] = 0
+    inner[level], innerKB[level] = 0, 0
+    local startKB = heapKB()
     local start = debugprofilestop()
     local result = fn(...)
     local spent = debugprofilestop() - start
+    local made = heapKB() - startKB
+    if made < 0 then
+        made = 0 -- the collector ran during the call and freed more than it made
+    end
     depth = level - 1
     if level > 1 then
         inner[level - 1] = (inner[level - 1] or 0) + spent
+        innerKB[level - 1] = (innerKB[level - 1] or 0) + made
     end
     local own = spent - inner[level]
+    local ownKB = made - innerKB[level]
+    if ownKB < 0 then
+        ownKB = 0
+    end
     key = key or SHARED
     local s = entry(stats, key)
     s.total = s.total + own
     s.frame = s.frame + own
     s.calls = s.calls + 1
+    s.kb = s.kb + ownKB
     local g = entry(groups, key.parent or key.module or key)
     g.total = g.total + own
     g.frame = g.frame + own
+    g.kb = g.kb + ownKB
     if source then
         local bySource = sources[key]
         if not bySource then
@@ -131,6 +156,7 @@ local function timed(key, source, fn, ...)
         src.total = src.total + own
         src.frame = src.frame + own
         src.calls = src.calls + 1
+        src.kb = src.kb + ownKB
     end
     frameTotal = frameTotal + own
     if own > topMs then
@@ -258,6 +284,7 @@ local function row(key, s, seconds, calls)
         key = key, total = s.total, peak = s.frame > s.peak and s.frame or s.peak,
         perSecond = seconds > 0 and s.total / seconds or 0,
         callsPerSecond = seconds > 0 and calls / seconds or 0,
+        kbPerSecond = seconds > 0 and s.kb / seconds or 0,
         counted = s.counted, -- only counted (Profiler.Count): it has calls but no time
     }
 end
@@ -271,11 +298,12 @@ local function sourceRows(keys, seconds)
             merged = merged or {}
             local m = merged[source]
             if not m then
-                m = { total = 0, calls = 0, frame = 0, peak = 0 }
+                m = { total = 0, calls = 0, frame = 0, peak = 0, kb = 0 }
                 merged[source] = m
             end
             m.total = m.total + s.total
             m.calls = m.calls + s.calls
+            m.kb = m.kb + s.kb
             local peak = s.frame > s.peak and s.frame or s.peak
             if peak > m.peak then
                 m.peak = peak
@@ -297,7 +325,7 @@ end
 ---with its parts' time added in, and the parts in `parts`, heaviest first, with the module's own
 ---time beside them as `own` (nil without parts), and in `sources` what its time (and its parts')
 ---went to by source, heaviest first. A row is { key, total, peak, perSecond, callsPerSecond,
----counted }, times in ms; a part's or a source's key has `label`.
+---kbPerSecond, counted }, times in ms and memory made in KB; a part's or a source's key has `label`.
 ---@return table[]
 function Profiler.Results()
     local seconds = Profiler.Elapsed() or 0

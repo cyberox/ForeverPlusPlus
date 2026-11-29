@@ -348,6 +348,7 @@ L.PROFILER_MODULE = "Module"
 L.PROFILER_PER_SECOND = "ms a second"
 L.PROFILER_PEAK = "Worst frame (ms)"
 L.PROFILER_CALLS = "Calls a second"
+L.PROFILER_KB_PER_SECOND = "KB a second" -- memory a module's calls made a second
 L.PROFILER_SHARED = "Shared code" -- time in Forever++'s libraries not traced to one module
 L.PROFILER_OWN = "everything else" -- under a module's parts: its time outside them
 L.PROFILER_EMPTY = "Nothing recorded yet."
@@ -371,8 +372,8 @@ L.PROFILER_COPY_PROMPT = "Press Ctrl+C to copy the results."
 L.PROFILER_COPY_LINE = "Forever++ %s profile, %s recorded" -- version, time
 L.PROFILER_COUNTED = "Counted, not timed: a stopwatch around each of thousands a second would cost "
     .. "more than the call." -- a part's tooltip on the Profiler page
-L.PROFILER_NOTE = "Only Forever++'s own code is timed, and timing it adds a little cost of its own "
-    .. "while recording. Memory can only be read for the whole addon, not for each module."
+L.PROFILER_NOTE = "Only Forever++'s own code is timed, which adds a little cost while recording. "
+    .. "KB a second is the memory each module's calls made, kept until the game collects it."
 -- [/english]
 
 -- Gear Probe

@@ -27,8 +27,14 @@ end
 local memory = 1000
 UpdateAddOnMemoryUsage = function() end
 GetAddOnMemoryUsage = function() return memory end
+-- The Lua heap in KB, which a fake call grows (or the collector shrinks) by moving it.
+local heap = 0
+collectgarbage = function(what)
+    assert(what == "count", "profiler: only reads the heap")
+    return heap
+end
 T.load("Locales/enUS/Tools")
-T.load("Lib/Profiler") -- it caches debugprofilestop, CreateFrame, InCombatLockdown, and wipe
+T.load("Lib/Profiler") -- it caches debugprofilestop, CreateFrame, InCombatLockdown, wipe, and collectgarbage
 local Profiler = ns.Profiler
 
 local function takes(spent)
@@ -125,6 +131,29 @@ near(Profiler.MemoryGrowth(memory), 500 / 12, "profiler: memory growth in KB a s
 
 Profiler.Reset()
 eq(#Profiler.Spikes() + #Profiler.Results(), 0, "profiler: Clear forgets it all")
+
+-- Memory each call made, charged like time: a call inside another counts for the inner one, and
+-- a call the collector ran during (the heap shrank) counts as making none.
+local function grows(kb)
+    return function()
+        heap = heap + kb
+    end
+end
+Profiler.CallFrom(A, "BAG_UPDATE", grows(30))
+Profiler.CallFrom(B, "GameTooltip:Show", function()
+    heap = heap + 10
+    Profiler.CallFrom(A, "BAG_UPDATE", grows(5))
+end)
+Profiler.CallFrom(B, "GameTooltip:Show", grows(-100))
+game.now = game.now + 10
+local made = {}
+for _, result in ipairs(Profiler.Results()) do
+    made[result.key] = result
+end
+near(made[A] and made[A].kbPerSecond, 3.5, "profiler: memory made a second, its own calls")
+near(made[B] and made[B].kbPerSecond, 1, "profiler: a call inside another's memory is the inner one's")
+near(made[A] and made[A].sources and made[A].sources[1].kbPerSecond, 3.5, "profiler: memory by source")
+Profiler.Reset()
 Profiler.Stop()
 ms = 0
 eq(Profiler.CallFrom(A, "BAG_UPDATE", takes(5), 7), 7, "profiler: stopped, calls go straight through again")

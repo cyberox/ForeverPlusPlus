@@ -328,6 +328,9 @@ ns.changelog = {
                     .. "takes a currency from you, such as tokens or marks, for you to hand in, as "
                     .. "it always did for one that takes gold. Turn it off to have both turned in "
                     .. "too." },
+                { L.PROFILER_TITLE, "A KB a Second column shows how much memory each module's code "
+                    .. "makes while recording, so the module behind a climbing memory figure can be "
+                    .. "found (#62). Copy includes it." },
             } },
             { L.CHANGELOG_FIXED, {
                 "Forever++'s keys (Marker Ring, Use Closest Quest Item, Fishing Mode, and the NPC "

@@ -131,7 +131,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Console Variables | A Settings page to browse and change the game's console variables, with a Popular group, favorites, a padlock that keeps one at its value, and Save and Restore to roll them all back. Off by default. |
 | Debug | Every module's debug options and the testing tools, on a Debug page in Settings. Off by default. |
 | Controller Mode | A Settings page that keeps a setup for the controller interface and one for keyboard and mouse: a Forever++ profile, an Edit Mode layout, and a set of addons each. Logging in on the other interface switches to its profile and layout, and asks to reload only when the addons loaded aren't its set. Off by default. |
-| CPU Profiler | A Settings page that records how much CPU each module takes, with the worst frames listed as spikes. Nothing is timed until you press Record. Off by default. |
+| CPU Profiler | A Settings page that records how much CPU and memory each module takes, with the worst frames listed as spikes. Nothing is timed until you press Record. Off by default. |
 | Taint Watcher | Watches the quest tracker, quest log, world map, and the game's list of windows for values an addon wrote into them, which is what later makes the game block an action. `/fpp taint` lists what it found, and Error Catcher keeps each one. Off by default. |
 | **Units** | |
 | Class Colors | Colors players' health bars, and optionally names, by class on the unit frames, NPCs' bars by reaction, and names in the friends and who lists by class. |

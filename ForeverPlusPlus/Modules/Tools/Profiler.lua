@@ -7,8 +7,10 @@
 -- starts open, once. A faint bar behind each module shows its share against the heaviest. Under
 -- the list, the worst frames Forever++ took too long in (spikes) say when, how long, and whose
 -- call it was.
--- Copy gives it all as one line for a bug report. Memory can only be read for the whole addon,
--- with how fast it grew while recording. Nothing is timed until Record, and nothing is built
+-- A fourth column has the memory each module's calls made a second: the garbage that makes the
+-- addon's memory climb until the game collects it. The game's own memory figure for the whole
+-- addon, with how fast it grew while recording, is above the list.
+-- Copy gives it all as one line for a bug report. Nothing is timed until Record, and nothing is built
 -- until the page is first shown; `/fpp profiler` opens it. While the module is off its page and
 -- command are gone and nothing is timed.
 local _, ns = ...
@@ -26,9 +28,9 @@ local ROW_HEIGHT = 22 -- a module's row
 local PART_HEIGHT = 18 -- a part's row under it
 local INDENT = 20 -- a part's name sits this far in from its module's
 local TOGGLE = 14 -- the +/- button's size
--- Right edges of the three number columns, in from the list's right edge.
-local COLUMNS = { -200, -100, -4 }
-local NAME_RIGHT = -290 -- where a name stops, clear of the first column
+-- Right edges of the four number columns, in from the list's right edge.
+local COLUMNS = { -270, -180, -90, -4 }
+local NAME_RIGHT = -350 -- where a name stops, clear of the first column
 local REFRESH = 1 -- seconds between updates while the page is open
 local SPIKE_LINES = 5 -- spikes listed under the list, worst first
 local SPIKES_HEIGHT = 20 + SPIKE_LINES * 14 -- their header and lines
@@ -196,6 +198,7 @@ local function initRow(row, entry)
         numbers[2]:SetText(format("%.2f", result.peak))
     end
     numbers[3]:SetText(format("%.1f", result.callsPerSecond))
+    numbers[4]:SetText(result.counted and "" or format("%.1f", result.kbPerSecond))
     local color = isModule and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR
     for _, text in ipairs(numbers) do
         text:SetFontObject(isModule and "GameFontHighlight" or "GameFontHighlightSmall")
@@ -254,8 +257,8 @@ local function copyText()
     local parts = { format(L.PROFILER_COPY_LINE, ns.version or "?", ns.Text.Clock(Profiler.Elapsed() or 0)) }
     for i = 1, min(#results, COPY_MODULES) do
         local result = results[i]
-        local text = format("%s %.3f ms/s (worst %.1f, %.0f/s)", nameOf(result.key), result.perSecond,
-            result.peak, result.callsPerSecond)
+        local text = format("%s %.3f ms/s (worst %.1f, %.0f/s, %.1f KB/s)", nameOf(result.key),
+            result.perSecond, result.peak, result.callsPerSecond, result.kbPerSecond)
         if i <= COPY_SOURCES and result.sources then
             local named = {}
             for j = 1, min(#result.sources, COPY_SOURCES) do
@@ -398,7 +401,7 @@ function module:BuildPage(frame)
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
     ui.scrollBox = scrollBox
 
-    local titles = { L.PROFILER_PER_SECOND, L.PROFILER_PEAK, L.PROFILER_CALLS }
+    local titles = { L.PROFILER_PER_SECOND, L.PROFILER_PEAK, L.PROFILER_CALLS, L.PROFILER_KB_PER_SECOND }
     local moduleTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     moduleTitle:SetPoint("BOTTOMLEFT", scrollBox, "TOPLEFT", TOGGLE + 8, 4)
     moduleTitle:SetText(L.PROFILER_MODULE)
