@@ -30,10 +30,11 @@ AuctionPanel.TOP = 28 -- the title bar's height and a little air: the top row st
 local SUMMARY_LEFT = 18 -- the top row's text, set in from the border as Blizzard's panels set theirs
 local SUMMARY_MIDDLE = -AuctionPanel.TOP - AuctionPanel.ROW_HEIGHT / 2 -- the top row's middle
 local SUMMARY_GAP = 4 -- between the top row's two lines
--- The auction house's own tabs: their gap, and the padding and least width they're sized with
--- (Blizzard_AuctionHouseFrame.xml, Blizzard_AuctionHouseTab.lua, `forever` branch). The gap is
--- negative because the tab art reaches past each tab's edges.
-local TAB_GAP = -15
+-- The padding and least width the auction house's own tabs are sized with
+-- (Blizzard_AuctionHouseTab.lua, `forever` branch). Not their -15 px gap: PanelTabButtonTemplate's
+-- art reaches 8 px past a tab's right edge and 3 px before its left, so at -15 the second tab drew
+-- over the first (seen in game). 8 leaves only the end caps' slanted, mostly clear corners touching.
+local TAB_GAP = 8
 local TAB_PADDING = 20
 local TAB_MIN_WIDTH = 70
 
