@@ -1,7 +1,8 @@
 -- Players we've seen: class, level, race, and guild of each other player the game has shown us,
 -- remembered for the account, so a module can show them for someone who isn't near now (a name in
 -- chat, a whisper). It listens only while a module uses it (Players.Use), and learns from the
--- group, the guild roster, the friends list, who results the player asked for, units they target,
+-- group, the guild roster, the friends list, who results the player asked for (in the who list or
+-- printed in chat), units they target,
 -- mouse over, or see a nameplate of, and chat lines, which carry the speaker's GUID. What it learns
 -- last wins, so a level goes up as they do. Anything the game makes secret is skipped, never kept.
 --
@@ -29,9 +30,9 @@
 -- before 1.10.0 is the part after the second ";", which a class token can't hold, so both read.
 local _, ns = ...
 
-local pairs, next, type, tonumber, time, floor = pairs, next, type, tonumber, time, math.floor
+local pairs, ipairs, next, type, tonumber, time, floor = pairs, ipairs, next, type, tonumber, time, math.floor
 local format, lower, match, gsub, sort = string.format, string.lower, string.match, string.gsub, table.sort
-local sub = string.sub
+local sub, strfind, concat = string.sub, string.find, table.concat
 local UnitIsPlayer, UnitGUID, UnitName, UnitClass, UnitRace, UnitLevel = UnitIsPlayer, UnitGUID, UnitName,
     UnitClass, UnitRace, UnitLevel
 local GetRealmName = GetRealmName
@@ -492,6 +493,112 @@ local function learnWho()
     end
 end
 
+-- Who results printed in chat ------------------------------------------------------------------
+-- A /who with few results (a Shift+click on a name, or Chat Levels' Look Up Level) prints each
+-- one in chat as a system line, WHO_LIST_FORMAT filled in: "[Name Surname]: Level 52 Dwarf Paladin
+-- - Ironforge", with WHO_LIST_GUILD_FORMAT's "<Guild>" before the zone. Whether WHO_LIST_UPDATE
+-- also fires for those isn't known, so the line itself is read. Each format becomes a pattern,
+-- with one capture per value; a value the client declines for grammar (ruRU's "|3-6(%4$s)") is
+-- captured but not used, so there only the name and level are taken.
+
+-- The pattern for a format and, for each capture, which value it is (negative when declined).
+local function whoPattern(fmt)
+    local out, order, i, auto = {}, {}, 1, 0
+    while i <= #fmt do
+        local s, e, index, kind = strfind(fmt, "^|3%-%d+%(%%(%d*)%$?([sd])%)", i)
+        local declined = s ~= nil
+        if not s then
+            s, e, index, kind = strfind(fmt, "^%%(%d*)%$?([sd])", i)
+        end
+        if s then
+            auto = auto + 1
+            local n = tonumber(index) or auto
+            order[#order + 1] = declined and -n or n
+            out[#out + 1] = kind == "d" and "(%d+)" or "(.-)"
+            i = e + 1
+        else
+            local char = sub(fmt, i, i)
+            out[#out + 1] = strfind(char, "^[%^%$%(%)%%%.%[%]%*%+%-%?]") and "%" .. char or char
+            i = i + 1
+        end
+    end
+    return "^" .. concat(out) .. "$", order
+end
+
+local whoFormats -- { pattern, order, guild } for each format, made on first use
+
+-- A localized "race class" split at the class name it ends with: Night Elf and High Order Skyborne
+-- are more than one word.
+local function raceAndClass(race, class)
+    local both = race .. " " .. class
+    for _, names in pairs({ LOCALIZED_CLASS_NAMES_MALE or {}, LOCALIZED_CLASS_NAMES_FEMALE or {} }) do
+        for token, name in pairs(names) do
+            if #both > #name + 1 and sub(both, -#name - 1) == " " .. name then
+                return sub(both, 1, -#name - 2), token
+            end
+        end
+    end
+end
+
+---What a who result printed in chat says: the name in its link, the level, the localized race
+---and class token when they can be read, and the guild (false for none). Nil for any other line.
+---@param text any
+---@return string? name
+---@return number? level
+---@return string? race
+---@return string? class
+---@return string|false|nil guild
+function Players.ParseWho(text)
+    if not (ns.IsText(text, true) and strfind(text, "|Hplayer:", 1, true)) then
+        return nil
+    end
+    if not whoFormats then
+        whoFormats = {}
+        -- The guild's first: without, "(.-)" would take "<Guild>" into the class.
+        for _, each in ipairs({ { WHO_LIST_GUILD_FORMAT, true }, { WHO_LIST_FORMAT, false } }) do
+            if type(each[1]) == "string" then
+                local pattern, order = whoPattern(each[1])
+                whoFormats[#whoFormats + 1] = { pattern, order, each[2] }
+            end
+        end
+    end
+    for _, each in ipairs(whoFormats) do
+        local found = { match(text, each[1]) }
+        if found[1] then
+            -- Values in the order the game passes them: link, name, level, race, class, guild, zone.
+            local values = {}
+            for i, n in ipairs(each[2]) do
+                if n > 0 then
+                    values[n] = found[i]
+                end
+            end
+            local name, level = values[1], tonumber(values[3])
+            if not (name and name ~= "" and level) then
+                return nil
+            end
+            local race, class
+            if values[4] and values[5] then
+                race, class = raceAndClass(values[4], values[5])
+            end
+            local guild = false
+            if each[3] then
+                guild = values[6]
+                if not (guild and guild ~= "") then
+                    guild = nil
+                end
+            end
+            return name, level, race, class, guild
+        end
+    end
+end
+
+local function learnWhoLine(_, text)
+    local name, level, race, class, guild = Players.ParseWho(text)
+    if name then
+        Players.Learn(nil, name, { level = level, race = race, class = class, guild = guild })
+    end
+end
+
 local rosterAsked -- time() the guild roster was last asked for
 
 -- Asks for the guild roster, at most once per ROSTER_EVERY; GUILD_ROSTER_UPDATE brings it. Not in
@@ -553,6 +660,7 @@ local EVENTS = {
     GUILD_ROSTER_UPDATE = soon(learnGuild, 2),
     FRIENDLIST_UPDATE = soon(learnFriends, 1),
     WHO_LIST_UPDATE = learnWho,
+    CHAT_MSG_SYSTEM = learnWhoLine,
     PLAYER_TARGET_CHANGED = function() Players.LearnUnit("target") end,
     PLAYER_FOCUS_CHANGED = function() Players.LearnUnit("focus") end,
     UPDATE_MOUSEOVER_UNIT = function() Players.LearnUnit("mouseover") end,

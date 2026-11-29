@@ -1,6 +1,6 @@
 -- Players: players seen, packed for the saved variables, learned from units, and pruned.
 local T = ...
-local ns, eq, game = T.ns, T.eq, T.game
+local ns, eq, same, game = T.ns, T.eq, T.same, T.game
 
 do
     game.secret = "<secret>"
@@ -221,6 +221,51 @@ do
     crowd(Players.MAX_PLAYERS + Players.PRUNE_SLACK, Players.MAX_PLAYERS + Players.PRUNE_SLACK)
     eq(kept(), Players.MAX_PLAYERS, "players: past the slack, back to the limit")
     eq(Players.Get("Player-1-0001", "Early Bird"), nil, "players: the oldest went first")
+    ns.playersDB = nil
+end
+
+-- A who result printed in chat (a Shift+click on a name, or Look Up Level), read with the client's
+-- own format strings (GlobalStrings, build 71139).
+do
+    WHO_LIST_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s - %s"
+    WHO_LIST_GUILD_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s <%s> - %s"
+    LOCALIZED_CLASS_NAMES_MALE = { PALADIN = "Paladin", HUNTER = "Hunter" }
+    LOCALIZED_CLASS_NAMES_FEMALE = { PALADIN = "Paladin", HUNTER = "Hunter" }
+    UnitIsPlayer = function() return false end
+    T.load("Lib/Players")
+    local Players = ns.Players
+    local function who(fmt, ...)
+        return { Players.ParseWho(string.format(fmt, ...)) }
+    end
+    same(who(WHO_LIST_GUILD_FORMAT, "Thorin Oakendong", "Thorin Oakendong", 52, "Dwarf", "Paladin",
+        "Iron [Fist] - 1%", "Ironforge"), { "Thorin Oakendong", 52, "Dwarf", "PALADIN", "Iron [Fist] - 1%" },
+        "players: a who line with a guild")
+    same(who(WHO_LIST_FORMAT, "Ann Brook", "Ann Brook", 7, "High Order Skyborne", "Hunter", "Teldrassil"),
+        { "Ann Brook", 7, "High Order Skyborne", "HUNTER", false }, "players: a race of several words, no guild")
+    same(who(WHO_LIST_FORMAT, "Ann Brook", "Ann Brook", 7, "Gnome", "Bard", "Dun Morogh"),
+        { "Ann Brook", 7, nil, nil, false }, "players: a class it can't read leaves race and class out")
+    eq(Players.ParseWho("|Hplayer:Bob Stone:12:GUILD|h[Bob Stone]|h: Level 52 anyone?"), nil,
+        "players: a chat line isn't a who result")
+    eq(Players.ParseWho(nil), nil, "players: nothing is no who result")
+
+    ns.playersDB = {}
+    game.clock = 1800000000
+    local name, level, race, class, guild = Players.ParseWho(string.format(WHO_LIST_FORMAT, "Ann Brook",
+        "Ann Brook", 8, "Gnome", "Hunter", "Dun Morogh"))
+    Players.Learn(nil, name, { level = level, race = race, class = class, guild = guild })
+    local ann = Players.Get(nil, "Ann Brook")
+    eq(ann and ann.level, 8, "players: a who line's level kept")
+
+    -- ruRU's shape: positional values, race and class declined (|3-6), the level after them. Its
+    -- Russian words are written in Latin letters here, since this file is ASCII.
+    WHO_LIST_FORMAT = "|Hplayer:%1$s|h[%2$s]|h:  |3-6(%4$s), |3-6(%5$s) %3$d-go urovnya - %6$s"
+    WHO_LIST_GUILD_FORMAT = "|Hplayer:%1$s|h[%2$s]|h: |3-6(%4$s), |3-6(%5$s) %3$d-go urovnya <%6$s> - %7$s"
+    T.load("Lib/Players")
+    Players = ns.Players
+    same({ Players.ParseWho("|Hplayer:Torin Dub|h[Torin Dub]|h:  dvorfa, paladina 52-go urovnya - Stalgorn") },
+        { "Torin Dub", 52, nil, nil, false }, "players: a declined who line gives the name and level")
+    same({ Players.ParseWho("|Hplayer:Torin Dub|h[Torin Dub]|h: dvorfa, paladina 52-go urovnya <Gildiya> - Stalgorn") },
+        { "Torin Dub", 52, nil, nil, "Gildiya" }, "players: and the guild")
     ns.playersDB = nil
 end
 

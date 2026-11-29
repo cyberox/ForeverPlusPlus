@@ -73,6 +73,10 @@ ns.changelog = {
                 { L.UNDIMMEDEDITBOX_TITLE, "A new module, off by default, that keeps the box you "
                     .. "type chat in at full strength while you aren't typing. It needs the game's "
                     .. "Chat Style set to IM Style, which is what keeps the box on screen." },
+                { L.CHATLEVELS_TITLE, "Look Up Level (on) in the menu a right click on a name in "
+                    .. "chat opens sends a /who for that player, and their level shows on their "
+                    .. "lines once the answer comes. A /who you send yourself, or a Shift+click on a "
+                    .. "name, teaches Forever++ the level too, and lines already in chat get it." },
                 { L.CHATLINKTOOLTIPS_TITLE, "A new module, on by default, that shows the tooltip of "
                     .. "an item, spell, quest, or other link in chat while the mouse is over it, "
                     .. "without clicking it. Position puts it at the cursor (the default) or in the "

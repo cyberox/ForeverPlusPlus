@@ -9,6 +9,7 @@ local _, ns = ...
 
 local ipairs, pairs, tonumber, gsub, find, match = ipairs, pairs, tonumber, string.gsub, string.find, string.match
 local C_ChatInfo, GetQuestDifficultyColor = C_ChatInfo, GetQuestDifficultyColor
+local C_FriendList, C_NameUtil, Enum, Menu = C_FriendList, C_NameUtil, Enum, Menu
 local _G, format = _G, string.format
 
 local L = ns.L
@@ -16,10 +17,15 @@ local Chat = ns.Chat
 
 local module = ns.NewModule("ChatLevels", L.CHATLEVELS_DESC, {
     enabled = false,
+    lookup = true,
 })
 module.title = L.CHATLEVELS_TITLE
 module.category = "chat"
 module.added = "1.0.0-beta.1"
+
+module.options = {
+    { key = "lookup", name = L.CHATLEVELS_LOOKUP, description = L.CHATLEVELS_LOOKUP_DESC, added = "1.10.0" },
+}
 
 -- Blizzard's name link: |Hplayer:Name Surname:lineID:CHANNEL:target|h[Name]|h, the name often in
 -- its class color. The surname and the line's GUID keep a namesake's level off it (ns.Players).
@@ -75,6 +81,54 @@ end
 
 local tagSoon = ns.Frames.Coalesce(tagPending, nil, module)
 
+-- Lines already shown whose speaker's level has come since, once a who result has taught some:
+-- only player lines (with a line ID, so not the who result itself) that have no level yet.
+local function tagShown()
+    for _, frame in ipairs(Chat.Frames()) do
+        Chat.Transform(frame, function(message)
+            return match(message, "|Hplayer:[^:|]*:%d+") ~= nil and not tagged(message)
+                and rewrite(message) ~= message
+        end, rewrite)
+    end
+end
+
+local tagShownSoon = ns.Frames.Coalesce(tagShown, nil, module) -- after ns.Players has read the result
+
+-- Look Up Level: a /who for a name in chat, sent as Blizzard's own Shift+click on a name sends it
+-- (Mainline ItemRefHandlers.lua). SendWho needs a click, which the menu's is; its answer prints
+-- in chat, where ns.Players reads it.
+local function lookUp(name)
+    local friends = C_FriendList
+    if not (friends and friends.SendWho) then
+        return
+    end
+    local names = C_NameUtil
+    if names and names.ReplaceSurnameSeparatorWithLinkSeparator then
+        name = names.ReplaceSurnameSeparatorWithLinkSeparator(name)
+    end
+    local origin = Enum and Enum.SocialWhoOrigin
+    friends.SendWho((WHO_TAG_EXACT or "") .. name, origin and origin.Item)
+end
+
+-- The menu a right click on a name in chat opens (FriendsFrame_ShowDropdown's "FRIEND", which
+-- the friends list opens too, with friendsList set and no chat window). Added once at load, since
+-- Blizzard's menus can't take an addition back; it checks the module and option on each open.
+local function addLookUp(_, root, context)
+    if not (module.enabled and module.db.lookup and context and context.chatFrame
+        and not context.friendsList and ns.IsText(context.name, true)) then
+        return
+    end
+    local name = context.name
+    root:CreateDivider()
+    root:CreateButton(L.CHATLEVELS_LOOKUP, function()
+        lookUp(name)
+    end)
+end
+
+if Menu and Menu.ModifyMenu then
+    Menu.ModifyMenu("MENU_UNIT_FRIEND", addLookUp)
+end
+
 local function onMessage(frame, text)
     local id = match(text, "|Hplayer:[^:|]*:(%d+)")
     if not id then
@@ -129,6 +183,13 @@ end
 function module:OnEnable()
     ns.Players.Use(self)
     Chat.OnMessage(self, onMessage)
+    -- A who result, printed in chat or in the who list, can give a level to lines already shown.
+    self:On("CHAT_MSG_SYSTEM", function(_, text)
+        if ns.Players.ParseWho(text) then
+            tagShownSoon()
+        end
+    end)
+    self:On("WHO_LIST_UPDATE", tagShownSoon)
 end
 
 -- Lines already tagged lose their levels, so turning the module off undoes it.
