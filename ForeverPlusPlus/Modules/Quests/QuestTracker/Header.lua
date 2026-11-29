@@ -1,7 +1,7 @@
 -- Quest Tracker's additions to the header of the tracker's Quests section (QuestObjectiveTracker's
 -- Header, Blizzard's ObjectiveTrackerModuleHeaderTemplate): the quest count beside its collapse
 -- button, a menu of the quest log's zones on a click, and small buttons that switch game settings
--- (NPC Names, Enable Interact Key). Everything here is a region or frame of our own on that header;
+-- (NPC Names, Enable Interact Key) and Waypoints' arrow or marker. Everything here is a region or frame of our own on that header;
 -- nothing of Blizzard's is moved, resized, or written to. QuestTracker.lua turns it on and off.
 -- The two settings are declared as ns.GameToggles as this file loads, with their keys in Key
 -- Bindings, so the keys and the Minimap Button's menu work whether or not their buttons show here.
@@ -170,10 +170,24 @@ end
 local BUTTON_SIZE = 16 -- the size of the header's collapse button (ObjectiveTrackerModuleMinimizeButtonTemplate)
 local BUTTON_GAP = 2 -- pixels between two of them
 
+-- Waypoints' arrow or marker in the world is declared by Waypoints, which loads after this file,
+-- so it's found by its key (ns.GameToggles.Get) when its button is first made. Its icon is the
+-- art of whichever is in use, and it grays only while it can't be used (Waypoints or its arrow
+-- off).
 local BUTTONS = {
     { option = "npcNames", toggle = names, atlas = "questnormal" },
     { option = "interactKey", toggle = interact, atlas = "cursor_interact_32" },
+    { option = "waypointStyle", key = "waypointStyle" },
 }
+
+---An entry's toggle, looked up by key the first time for one declared elsewhere.
+---@return table?
+local function toggleOf(entry)
+    if not entry.toggle and entry.key then
+        entry.toggle = ns.GameToggles.Get(entry.key)
+    end
+    return entry.toggle
+end
 
 local leftmost -- the leftmost of the buttons that show, for the count and the zone button
 
@@ -186,8 +200,15 @@ local function rightmost(frame)
 end
 
 local function updateLook(entry)
-    if entry.icon then
-        entry.icon:SetDesaturated(not entry.toggle.IsOn())
+    local toggle = entry.icon and toggleOf(entry)
+    if not toggle then
+        return
+    end
+    if toggle.Icon then
+        entry.icon:SetAtlas(toggle.Icon())
+        entry.icon:SetDesaturated(not toggle:Usable())
+    else
+        entry.icon:SetDesaturated(not toggle.IsOn())
     end
 end
 
@@ -219,7 +240,9 @@ local function makeButton(entry, frame)
     local button = CreateFrame("Button", nil, frame)
     button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
     local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetAtlas(entry.atlas)
+    if entry.atlas then
+        icon:SetAtlas(entry.atlas)
+    end
     icon:SetAllPoints()
     -- The header's buttons' own highlight.
     button:SetHighlightAtlas("ui-questtrackerbutton-yellow-highlight", "ADD")
@@ -236,7 +259,7 @@ local function updateButtons()
     local anchor = frame and frame.MinimizeButton
     leftmost = nil
     for _, entry in ipairs(BUTTONS) do
-        if module.enabled and frame and module.db[entry.option] then
+        if module.enabled and frame and module.db[entry.option] and toggleOf(entry) then
             if not entry.button then
                 makeButton(entry, frame)
             end
@@ -263,6 +286,14 @@ end
 module:OnWhile(function(db)
     return db.npcNames or db.interactKey
 end, { CVAR_UPDATE = updateLooks })
+
+-- Waypoints' choice changes in its settings, by this button, or with Waypoints turning on or off.
+-- Any module's change redraws the looks, which costs three icons.
+ns.OnModuleChanged(function()
+    if module.enabled and module.db.waypointStyle then
+        updateLooks()
+    end
+end)
 
 -- Quest count -------------------------------------------------------------------------------------
 -- "12/25": the quests in the log against how many it holds, the numbers Forever's quest log shows

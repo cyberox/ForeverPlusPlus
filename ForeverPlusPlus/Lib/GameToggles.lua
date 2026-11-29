@@ -4,6 +4,9 @@
 -- its key binding, the Minimap Button's menu through List) without knowing whose it is, and every
 -- click goes through Click, so the combat wait lives here once. A toggle saves nothing: the setting
 -- is the game's, and only the player's click or key changes it.
+-- A module's own choice the player flips often (Waypoints' arrow or marker in the world) can be
+-- one too, declared with `game = false`: its Switch sets the module's option as the player's
+-- choice (ns.SetOption), and the Minimap Button's Game Settings leave it out.
 -- Keys: a toggle with a `button` name gets a key in Blizzard's Key Bindings (its line in
 -- Bindings.xml clicks that button by name). The button is ours, made here at login: hidden, with
 -- no art, and only ever a target for the key. So the key works whatever shows (no button on the
@@ -49,6 +52,10 @@ end
 ---  Tooltip(tooltip)?: adds the setting's state to a tooltip, under its title.
 ---  button?: the global name of the button its key clicks (a line in Bindings.xml), and
 ---  binding?: the key's name in Blizzard's Key Bindings.
+---  game?: false for a module's own option rather than a game setting.
+---  inCombat?: true when Switch may run in combat (it changes nothing the game protects).
+---  Icon()?: the atlas a button shows for it now, for one whose look follows its state rather
+---  than graying while off.
 ---@param def table
 ---@return table toggle
 function GameToggles.New(def)
@@ -124,7 +131,7 @@ function Toggle:Click()
     if not self:Usable() then
         return
     end
-    if not InCombatLockdown() then
+    if self.inCombat or not InCombatLockdown() then
         self.Switch()
         return
     end

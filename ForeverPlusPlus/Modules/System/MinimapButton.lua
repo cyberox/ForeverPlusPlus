@@ -231,9 +231,21 @@ local function isGameQuick(toggle)
     return module.db.gameToggles[toggle.key] ~= false
 end
 
+-- The toggles of the game's settings: not a module's own option (Waypoints' style), which its
+-- module's entry here already covers.
+local function gameSettingToggles()
+    local list = {}
+    for _, toggle in ipairs(ns.GameToggles.List()) do
+        if toggle.game ~= false then
+            list[#list + 1] = toggle
+        end
+    end
+    return list
+end
+
 local function addGameToggles(root)
     local shown = {}
-    for _, toggle in ipairs(ns.GameToggles.List()) do
+    for _, toggle in ipairs(gameSettingToggles()) do
         if isGameQuick(toggle) then
             shown[#shown + 1] = toggle
         end
@@ -302,7 +314,7 @@ local function customizeItems(_, root)
             end
         end
     end
-    local toggles = ns.GameToggles.List()
+    local toggles = gameSettingToggles()
     if #toggles > 0 then
         local sub = root:CreateButton(L.MINIMAPBUTTON_GROUP_GAME)
         for _, toggle in ipairs(toggles) do

@@ -499,6 +499,8 @@
     "YELLOW_FONT_COLOR",
     "DISABLED_FONT_COLOR",
     "C_SuperTrack",
+    "C_Navigation",
+    "SuperTrackedFrame",
     "UiMapPoint",
     "GetPlayerFacing",
     "AbbreviateNumbers",

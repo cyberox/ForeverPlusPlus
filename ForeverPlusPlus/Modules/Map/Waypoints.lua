@@ -8,13 +8,17 @@
 -- arrow says the player has reached it. Show Time to Arrive adds the time left after the distance,
 -- from how fast the distance is closing (Lib/Arrival). Text after /way's coordinates is the pin's
 -- note, shown under the arrow, and /way share puts the pin's link in the chat box.
+-- Show As Marker in the World swaps the arrow for a marker over the spot itself, where the game
+-- puts its own navigation marker (C_Navigation), sized by Marker Size, with the same lines under
+-- it; it follows what the game tracks, and the game's own marker is made see-through meanwhile.
 local _, ns = ...
 
-local tonumber, format, floor = tonumber, string.format, math.floor
+local tonumber, format, floor, min = tonumber, string.format, math.floor, math.min
+local sqrt, atan2, ipairs, type = math.sqrt, math.atan2, ipairs, type
 local tconcat = table.concat
-local CreateFrame, UIParent, C_Map, C_QuestLog = CreateFrame, UIParent, C_Map, C_QuestLog
+local CreateFrame, UIParent, WorldFrame, C_Map, C_QuestLog = CreateFrame, UIParent, WorldFrame, C_Map, C_QuestLog
 local GetPlayerFacing, GetTime, UnitIsGhost = GetPlayerFacing, GetTime, UnitIsGhost
-local C_Timer = C_Timer
+local C_Timer, C_Navigation, C_SuperTrack = C_Timer, C_Navigation, C_SuperTrack
 
 local L = ns.L
 local WorldMap = ns.WorldMap
@@ -28,6 +32,8 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
     corpse = true,
     clearOnArrival = true,
     eta = false,
+    style = "arrow", -- "arrow" on screen, or a marker "world" over the spot
+    markerScale = 100, -- percent, the marker in the world's
     scale = 100, -- percent
     x = 0, -- the arrow's offset from the center of the screen
     y = 296, -- near the top, under the Compass Bar's spot
@@ -46,21 +52,60 @@ ns.Migrate(1, function(db)
     end
 end)
 
+-- Whether this client has the game's navigation marker to put ours where it goes.
+local function canMarker()
+    return C_Navigation and C_Navigation.GetFrame and C_Navigation.GetDistance
+        and C_Navigation.WasClampedToScreen and C_Navigation.HasValidScreenPosition and true or false
+end
+
+-- Whether the arrow is on and shown as the marker in the world.
+local function worldStyle()
+    return module.db.arrow and module.db.style == "world" and canMarker()
+end
+
+-- The arrow's own options: the marker follows what the game tracks, which these don't change.
+local function arrowStyle(db)
+    return db.style ~= "world"
+end
+
 module.options = {
     { key = "way", name = L.WAYPOINTS_WAY, description = L.WAYPOINTS_WAY_DESC },
     { key = "arrow", name = L.WAYPOINTS_ARROW, description = L.WAYPOINTS_ARROW_DESC },
+    { key = "style", name = L.WAYPOINTS_STYLE, description = L.WAYPOINTS_STYLE_DESC,
+        requires = "arrow", added = "1.10.0", available = canMarker, needs = L.SETTINGS_NEEDS_CLIENT,
+        choices = {
+            { "arrow", L.WAYPOINTS_STYLE_ARROW },
+            { "world", L.WAYPOINTS_STYLE_WORLD },
+        } },
+    { key = "markerScale", name = L.WAYPOINTS_MARKER_SIZE, description = L.WAYPOINTS_MARKER_SIZE_DESC,
+        requires = "arrow", added = "1.10.0", min = 50, max = 200, step = 10, format = "%d%%",
+        shown = function(db) return not arrowStyle(db) end },
     { key = "quest", name = L.WAYPOINTS_QUEST, description = L.WAYPOINTS_QUEST_DESC,
-        requires = "arrow", added = "0.9.0" },
+        requires = "arrow", added = "0.9.0", shown = arrowStyle },
     { key = "questName", name = L.WAYPOINTS_QUEST_NAME, description = L.WAYPOINTS_QUEST_NAME_DESC,
-        requires = "quest", added = "0.9.0" },
+        requires = "quest", added = "0.9.0", shown = arrowStyle },
     { key = "corpse", name = L.WAYPOINTS_CORPSE, description = L.WAYPOINTS_CORPSE_DESC,
-        requires = "arrow", added = "0.9.0" },
+        requires = "arrow", added = "0.9.0", shown = arrowStyle },
     { key = "clearOnArrival", name = L.WAYPOINTS_CLEAR_ON_ARRIVAL,
         description = L.WAYPOINTS_CLEAR_ON_ARRIVAL_DESC, requires = "arrow", added = "0.9.0",
         changed = "1.1.0" }, -- on by default
     { key = "eta", name = L.WAYPOINTS_ETA, description = L.WAYPOINTS_ETA_DESC,
         requires = "arrow", added = "1.9.0" },
 }
+
+-- The marker goes where the game's in-world navigation would draw its own, which the game's In
+-- Game Navigation setting turns on and off. Forever's Options don't list that setting
+-- (InterfaceOverrides.AdjustInGameNavigationSettings is empty in Camelot/InterfaceOverrides.lua,
+-- forever branch), so this notice is the one way to it short of /console. Never set for the
+-- player: only their click on Turn On.
+local NAVIGATION_CVAR = "showInGameNavigation"
+local navigationNotice = ns.CVars.OffNotice(module, NAVIGATION_CVAR, L.WAYPOINTS_NAVIGATION_OFF,
+    L.WAYPOINTS_NAVIGATION_OFF_DESC)
+local navigationOff = navigationNotice.shown
+navigationNotice.shown = function()
+    return worldStyle() and navigationOff()
+end
+module.notice = navigationNotice
 
 -- /way ----------------------------------------------------------------------------------------
 
@@ -210,6 +255,16 @@ local cachedQuest, cachedPoint, cachedTitle, checkedAt = nil, nil, nil, 0
 local cachedCorpse, corpseCheckedAt = nil, nil
 local cachedWaypoint, cachedNote, waypointRead = nil, nil, false
 
+-- The map pin and its note, read once each time it changes.
+local function readPin()
+    if not waypointRead then
+        waypointRead = true
+        cachedWaypoint = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
+        cachedNote = WorldMap.WaypointNote(cachedWaypoint)
+    end
+    return cachedWaypoint, cachedNote
+end
+
 -- What the arrow points at: the corpse while following it, then the selected quest when it has a
 -- spot, otherwise the map pin. The second value is the line to show under the distance, if any
 -- (the quest's name, or the pin's note from /way), and the third whether it's the map pin.
@@ -242,12 +297,8 @@ local function destination()
             return cachedPoint, module.db.questName and cachedTitle or nil
         end
     end
-    if not waypointRead then
-        waypointRead = true
-        cachedWaypoint = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
-        cachedNote = WorldMap.WaypointNote(cachedWaypoint)
-    end
-    return cachedWaypoint, cachedNote, cachedWaypoint ~= nil
+    local pin, note = readPin()
+    return pin, note, pin ~= nil
 end
 
 -- How far `point` is from the player in yards and its direction counter-clockwise from north,
@@ -309,8 +360,224 @@ local shownYards, shownSeconds, shownTitle
 -- Clear Pin on Arrival doesn't take away a pin dropped where the player stands.
 local headedToPin = false
 
+-- Clear Pin on Arrival, from how far the map pin is when it's what's being followed.
+local function checkArrival(yards)
+    if yards >= ARRIVED then
+        headedToPin = true
+    elseif headedToPin and module.db.clearOnArrival then
+        headedToPin = false
+        C_Map.ClearUserWaypoint() -- USER_WAYPOINT_UPDATED refreshes the arrow
+    end
+end
+
+-- The marker in the world -----------------------------------------------------------------------
+-- The game keeps a region of its own (C_Navigation.GetFrame) where the thing it tracks is on
+-- screen, clamped to the screen's edge when it's off it, and Blizzard's SuperTrackedFrame
+-- (Blizzard_QuestNavigation, forever branch) draws its marker there. Ours goes to the same spot and
+-- works the same way: centered on that region while it's on screen; at the edge, on the ellipse
+-- Blizzard's uses, with an arrow pointing out, while it's clamped; faded while the spot is out of
+-- sight and gone where the game has no spot. On top of that, it's sized by Marker Size and has
+-- the arrow's lines under it. It never moves or sizes the game's region or Blizzard's frame:
+-- scaling Blizzard's would put its edge arrow wrong (it mixes its own scaled center with the
+-- screen's), so Blizzard's art is made see-through instead while ours shows, and put back after.
+
+local MARKER_SIZE = 100 -- SuperTrackedFrame's size
+local ELLIPSE_X, ELLIPSE_Y = 500, 200 -- SuperTrackedFrame:SetEllipticalRadii, in UI units
+local FADE_RATE = 10 -- how fast the alpha follows its target, per second
+local CHANGE_HIDE = 0.2 -- seconds hidden after the target changes, as Blizzard's (no jump)
+
+-- Enum.SuperTrackingType and Enum.NavigationState, from the forever API docs.
+local TRACKING = Enum and Enum.SuperTrackingType or {}
+local NAV_STATE = Enum and Enum.NavigationState or {}
+
+-- The icon for what's tracked: SuperTrackedFrame's iconLookup.
+local ICONS = {}
+if TRACKING.Quest then ICONS[TRACKING.Quest] = "Navigation-Tracked-Icon" end
+if TRACKING.UserWaypoint then ICONS[TRACKING.UserWaypoint] = "Waypoint-MapPin-Tracked" end
+if TRACKING.Content then ICONS[TRACKING.Content] = "Waypoint-MapPin-Tracked" end
+if TRACKING.Corpse then ICONS[TRACKING.Corpse] = "Navigation-Tombstone-Icon" end
+local DEFAULT_ICON = "Navigation-Tracked-Icon"
+
+-- How strongly it shows in each navigation state: SuperTrackedFrame's navStateToTargetAlpha.
+local STATE_ALPHA = {}
+if NAV_STATE.Invalid then STATE_ALPHA[NAV_STATE.Invalid] = 0 end
+if NAV_STATE.Occluded then STATE_ALPHA[NAV_STATE.Occluded] = 0.6 end
+if NAV_STATE.InRange then STATE_ALPHA[NAV_STATE.InRange] = 1 end
+if NAV_STATE.Disabled then STATE_ALPHA[NAV_STATE.Disabled] = 0 end
+
+-- Blizzard's marker's parts, made see-through while ours shows. Blizzard's code shows, hides,
+-- and fills them but never sets their alpha, so it stays as we leave it.
+local BLIZZARD_PARTS = { "Icon", "Arrow", "DistanceText", "IconBorder" }
+local blizzardHidden = false
+
+local marker
+local markerAlpha, fadedAt, hiddenUntil = 0, nil, 0
+
+local function newMarker()
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:SetFrameStrata("BACKGROUND") -- Blizzard's marker's: under every window, as a thing in the world
+    f:SetSize(MARKER_SIZE, MARKER_SIZE)
+    f.icon = f:CreateTexture(nil, "ARTWORK")
+    f.icon:SetPoint("CENTER")
+    f.arrow = f:CreateTexture(nil, "ARTWORK")
+    f.arrow:SetAtlas(ARROW_ATLAS, true)
+    f.arrow:Hide()
+    f.distance = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f.distance:SetPoint("TOP", f.icon, "BOTTOM", 0, -8)
+    f.note = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    f.note:SetPoint("TOP", f.distance, "BOTTOM", 0, -2)
+    f.kind = false -- the tracking kind its icon shows; none yet, so the first update sets it
+    f:SetAlpha(0)
+    f:Hide()
+    return f
+end
+
+---Makes Blizzard's own marker see-through, or puts it back.
+---@param hide boolean
+local function hideBlizzardMarker(hide)
+    if hide == blizzardHidden then
+        return
+    end
+    local blizzard = _G.SuperTrackedFrame
+    if type(blizzard) ~= "table" then
+        return
+    end
+    blizzardHidden = hide
+    for _, key in ipairs(BLIZZARD_PARTS) do
+        local region = blizzard[key]
+        if type(region) == "table" and region.SetAlpha then
+            region:SetAlpha(hide and 0 or 1)
+        end
+    end
+end
+
+local function hideMarker()
+    if marker then
+        marker:Hide()
+        marker.nav, marker.clamped = nil, nil
+    end
+    markerAlpha, fadedAt = 0, nil
+end
+
+-- What the game tracks first, the kind its marker shows.
+local function trackedKind()
+    local kind = C_SuperTrack and C_SuperTrack.GetHighestPrioritySuperTrackingType
+        and C_SuperTrack.GetHighestPrioritySuperTrackingType()
+    return ns.IsNumber(kind) and kind or nil
+end
+
+-- The middle of the game's view, in UI units (SuperTrackedFrame's GetCenterScreenPoint).
+local function screenCenter()
+    local x, y = WorldFrame:GetCenter()
+    local scale = UIParent:GetEffectiveScale()
+    if not (ns.IsNumber(x) and ns.IsNumber(y) and ns.IsNumber(scale) and scale > 0) then
+        return nil
+    end
+    return x / scale, y / scale
+end
+
+-- At the screen's edge: where the line from the middle to the game's region meets the ellipse,
+-- with the arrow on the icon's rim pointing that way. False when there's no spot to go by.
+local function placeClamped(nav)
+    local navX, navY = nav:GetCenter()
+    local centerX, centerY = screenCenter()
+    if not (centerX and ns.IsNumber(navX) and ns.IsNumber(navY)) then
+        return false
+    end
+    local dx, dy = navX - centerX, navY - centerY
+    local across = sqrt(ELLIPSE_X * ELLIPSE_X * dy * dy + ELLIPSE_Y * ELLIPSE_Y * dx * dx)
+    if across == 0 then
+        return false
+    end
+    local ratio = ELLIPSE_X * ELLIPSE_Y / across
+    local x, y = dx * ratio, dy * ratio
+    local scale = marker:GetScale()
+    marker:ClearAllPoints()
+    marker:SetPoint("CENTER", WorldFrame, "CENTER", x / scale, y / scale) -- offsets in our scale
+    local length = sqrt(x * x + y * y)
+    local width, height = marker.icon:GetSize()
+    local radius = (width > height and width or height)
+    marker.arrow:ClearAllPoints()
+    marker.arrow:SetPoint("CENTER", marker, "CENTER", x / length * radius, y / length * radius)
+    marker.arrow:SetRotation(atan2(-x, y)) -- the atlas points up; turned toward (x, y)
+    return true
+end
+
+-- Shows the marker where the game's region is, or takes it down where there's nothing to show.
+local function updateMarker()
+    local nav = C_Navigation.GetFrame()
+    local yards = C_Navigation.GetDistance()
+    if not nav or not ns.IsNumber(yards) then
+        hideMarker()
+        return
+    end
+    local kind = trackedKind()
+    if kind ~= nil and kind == TRACKING.UserWaypoint then
+        checkArrival(yards)
+    end
+    if yards < ARRIVED or not ns.IsTrue(C_Navigation.HasValidScreenPosition()) then
+        hideMarker()
+        return
+    end
+    if kind ~= marker.kind then
+        marker.kind = kind
+        marker.icon:SetAtlas(kind and ICONS[kind] or DEFAULT_ICON, true)
+    end
+    local clamped = ns.IsTrue(C_Navigation.WasClampedToScreen())
+    if clamped then
+        if not placeClamped(nav) then
+            hideMarker()
+            return
+        end
+    elseif marker.nav ~= nav or marker.clamped ~= false then
+        -- Kept on the game's region, which the game moves with the camera every frame.
+        marker:ClearAllPoints()
+        marker:SetPoint("CENTER", nav, "CENTER")
+    end
+    marker.nav, marker.clamped = nav, clamped
+    marker.arrow:SetShown(clamped)
+    -- At the edge it's only a pointer: the lines show once the spot is on screen.
+    marker.distance:SetShown(not clamped)
+    marker.note:SetShown(not clamped)
+    if not clamped then
+        local seconds
+        if module.db.eta then
+            arrival:Add(GetTime(), yards)
+            seconds = arrival:Countdown(GetTime())
+        end
+        local rounded = floor(yards + 0.5)
+        if rounded ~= shownYards or seconds ~= shownSeconds then
+            shownYards, shownSeconds = rounded, seconds
+            marker.distance:SetText(distanceLine(yards, seconds))
+        end
+        local _, note = readPin()
+        local title = kind == TRACKING.UserWaypoint and note or ""
+        if title ~= shownTitle then
+            shownTitle = title
+            marker.note:SetText(title)
+        end
+    end
+    -- How strongly: by the game's navigation state, at full while clamped, eased toward it.
+    local state = C_Navigation.GetTargetState and C_Navigation.GetTargetState()
+    local target = ns.IsNumber(state) and STATE_ALPHA[state] or 1
+    if clamped and target > 0 then
+        target = 1
+    end
+    local now = GetTime()
+    if now < hiddenUntil then
+        target = 0
+    end
+    local step = fadedAt and min(1, (now - fadedAt) * FADE_RATE) or 0 -- from nothing when it appears
+    markerAlpha = markerAlpha + (target - markerAlpha) * step
+    fadedAt = now
+    marker:SetAlpha(markerAlpha)
+    marker:Show()
+end
+
+-- Turning the arrow -------------------------------------------------------------------------------
+
 -- Turns the arrow toward the waypoint, or takes it down when there's no direction to give.
-local function update()
+local function updateArrow()
     if ns.EditMode.IsActive() then
         return -- the sample stays put while it's being placed
     end
@@ -318,12 +585,7 @@ local function update()
     local point, title, isPin = destination()
     local yards, angle = toward(point)
     if isPin and yards then
-        if yards >= ARRIVED then
-            headedToPin = true
-        elseif headedToPin and module.db.clearOnArrival then
-            headedToPin = false
-            C_Map.ClearUserWaypoint() -- USER_WAYPOINT_UPDATED refreshes the arrow
-        end
+        checkArrival(yards)
     end
     local facing = GetPlayerFacing and GetPlayerFacing()
     if not yards or yards < ARRIVED or not (facing and ns.IsReadable(facing)) then
@@ -352,12 +614,27 @@ local function update()
     frame:Show()
 end
 
+-- Whichever the arrow is shown as.
+local function update()
+    if marker and worldStyle() then
+        updateMarker()
+    else
+        updateArrow()
+    end
+end
+
 local function arrowWanted()
     if not (module.enabled and module.db.arrow) then
         return false
     end
-    return followCorpse() or selectedQuest() ~= nil
-        or (C_Map.HasUserWaypoint and C_Map.HasUserWaypoint()) or false
+    local pin = C_Map.HasUserWaypoint and C_Map.HasUserWaypoint()
+    if worldStyle() then
+        -- Whatever the game tracks: its corpse and quests whatever Follow Selected Quest says.
+        local tracking = C_SuperTrack and C_SuperTrack.IsSuperTrackingAnything
+            and ns.IsTrueOrSecret(C_SuperTrack.IsSuperTrackingAnything())
+        return tracking or pin or UnitIsGhost("player") or false
+    end
+    return followCorpse() or selectedQuest() ~= nil or pin or false
 end
 
 -- Runs the watcher only while there is a corpse, a waypoint, or a selected quest to point at.
@@ -370,12 +647,23 @@ local function refresh()
     waypointRead = false -- and the map pin
     shownYards, shownSeconds, shownTitle = nil, nil, nil
     arrival:Reset() -- what it points at may be somewhere else now
+    local world = marker and worldStyle()
+    if world then
+        frame:Hide() -- the marker takes its place, and isn't in Edit Mode
+        -- Gone for a moment, as Blizzard's goes, so it doesn't flash at the old spot.
+        hiddenUntil = GetTime() + CHANGE_HIDE
+        markerAlpha = 0
+        marker:SetAlpha(0)
+    else
+        hideMarker()
+    end
     if arrowWanted() then
         watcher:Show()
         update()
     else
         watcher:Hide()
-        if not ns.EditMode.IsActive() then
+        hideMarker()
+        if not world and not ns.EditMode.IsActive() then
             frame:Hide()
         end
     end
@@ -411,25 +699,71 @@ module:OnWhile("arrow", {
     USER_WAYPOINT_UPDATED = waypointChanged,
     PLAYER_ENTERING_WORLD = refresh,
 })
+-- The marker follows whatever the game tracks, so it hears every change of that.
 module:OnWhile(function(db)
-    return db.arrow and db.quest
+    return db.arrow and (db.quest or db.style == "world")
 end, { SUPER_TRACKING_CHANGED = refresh })
 module:OnWhile(function(db)
-    return db.arrow and db.corpse
+    return db.arrow and (db.corpse or db.style == "world")
 end, { PLAYER_ALIVE = refresh, PLAYER_UNGHOST = refresh })
 
 local function syncArrow()
+    local world = false
     if module.enabled and module.db.arrow then
         if not frame then
             frame = newFrame()
             watcher = ns.Frames.Watcher(module, INTERVAL, update)
         end
-        place()
-        ns.EditMode.RegisterModule(module, frame, L.WAYPOINTS_ARROW, place, sample)
+        world = worldStyle()
+        if world then
+            marker = marker or newMarker()
+            marker:SetScale(module.db.markerScale / 100)
+            ns.EditMode.Unregister(frame) -- nothing to place: it's where the spot is
+        else
+            place()
+            ns.EditMode.RegisterModule(module, frame, L.WAYPOINTS_ARROW, place, sample)
+        end
     elseif frame then
         ns.EditMode.Unregister(frame)
     end
+    hideBlizzardMarker(world)
     refresh()
+end
+
+-- The quick toggle ------------------------------------------------------------------------------
+-- Arrow on screen or marker in the world, for a button on Quest Tracker's header (ns.GameToggles).
+-- Not one of the game's settings, so the Minimap Button's Game Settings leave it out (game =
+-- false), and it switches in combat too: it shows and hides only frames of our own.
+
+local styleToggle = ns.GameToggles.New({
+    key = "waypointStyle",
+    text = L.WAYPOINTS_STYLE_WORLD,
+    game = false,
+    inCombat = true,
+    IsOn = function()
+        return module.db.style == "world"
+    end,
+    Switch = function()
+        ns.SetOption(module.name, "style", module.db.style == "world" and "arrow" or "world")
+    end,
+    Available = function()
+        return module.enabled and module.db.arrow and canMarker() or false
+    end,
+    -- The game's own art for each: its marker's diamond, or the arrow.
+    Icon = function()
+        return module.db.style == "world" and "Navigation-Tracked-Icon" or ARROW_ATLAS
+    end,
+})
+function styleToggle.Tooltip(tooltip)
+    GameTooltip_SetTitle(tooltip, L.WAYPOINTS_TITLE)
+    if not styleToggle:Usable() then
+        tooltip:AddLine(L.WAYPOINTS_STYLE_UNUSABLE, GRAY_FONT_COLOR:GetRGB())
+        return
+    end
+    local world = module.db.style == "world"
+    tooltip:AddLine(world and L.WAYPOINTS_STYLE_WORLD or L.WAYPOINTS_STYLE_ARROW, HIGHLIGHT_FONT_COLOR:GetRGB())
+    tooltip:AddLine(world and L.WAYPOINTS_STYLE_TO_ARROW or L.WAYPOINTS_STYLE_TO_WORLD,
+        GREEN_FONT_COLOR:GetRGB())
 end
 
 -- What the public API (API.lua) reads while the module is on: where the arrow points, while it's
@@ -466,7 +800,8 @@ end
 function module:OnOptionChanged(option)
     if option == "way" then
         syncWay()
-    elseif option == "arrow" or option == "quest" or option == "corpse" then
+    elseif option == "arrow" or option == "quest" or option == "corpse" or option == "style"
+        or option == "markerScale" then
         syncArrow()
     elseif option == "eta" and frame then
         if ns.EditMode.IsActive() then

@@ -316,6 +316,16 @@ ns.changelog = {
                     .. "names. Move it in Edit Mode, where it has no border or background unless you "
                     .. "give it one, and Hide Loot in Chat (off by default) takes the lines it shows "
                     .. "out of the chat windows." },
+                { L.WAYPOINTS_TITLE, "Show As can put a marker in the world over the spot itself, "
+                    .. "where the game draws its own waypoint marker, in place of the arrow on "
+                    .. "screen, with the same distance, time to arrive, and /way note under it. It "
+                    .. "follows what the game tracks, sits at the screen's edge with an arrow when "
+                    .. "the spot is off screen, goes away when you arrive, and Marker Size sets how "
+                    .. "big it is. It needs the game's In Game Navigation setting, which Forever's "
+                    .. "Options don't show: a Turn On button in Waypoints' settings turns it on." },
+                { L.QUESTTRACKER_TITLE, "Waypoint Style Button (off by default) puts a button on "
+                    .. "the Quests header that switches Waypoints between its arrow and its marker "
+                    .. "in the world, its icon the arrow or the game's waypoint diamond." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "

@@ -47,6 +47,7 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     zones = false, -- a click on the Quests header opens a menu of the quest log's zones (Header.lua)
     npcNames = false, -- a button on the Quests header that switches the game's NPC Names (Header.lua)
     interactKey = false, -- one that turns the game's Enable Interact Key on and off (Header.lua)
+    waypointStyle = false, -- one that switches Waypoints between its arrow and its marker (Header.lua)
     hidden = {}, -- [questID] = true: quests Current Zone Only untracked on this character
     -- [questID] = true: quests Hide Completed Quests untracked on this character; false: one the
     -- player tracked again by hand, to leave alone
@@ -187,6 +188,19 @@ module.options = {
         description = L.QUESTTRACKER_INTERACT_DESC,
         section = HEADER,
         added = "1.10.0",
+    },
+    {
+        key = "waypointStyle",
+        name = L.QUESTTRACKER_WAYPOINTS,
+        description = L.QUESTTRACKER_WAYPOINTS_DESC,
+        section = HEADER,
+        added = "1.10.0",
+        -- Waypoints declares the toggle, and it works while Waypoints and its arrow are on.
+        available = function()
+            local toggle = ns.GameToggles.Get("waypointStyle")
+            return toggle ~= nil and toggle:Usable()
+        end,
+        needs = L.SETTINGS_NEEDS_MODULE:format(L.WAYPOINTS_TITLE),
     },
     {
         key = "font",
@@ -1588,7 +1602,8 @@ function module:OnOptionChanged(key)
     if not self.enabled then
         return
     end
-    if key == "count" or key == "zones" or key == "npcNames" or key == "interactKey" then
+    if key == "count" or key == "zones" or key == "npcNames" or key == "interactKey"
+        or key == "waypointStyle" then
         internal.updateHeader()
     elseif key == "tooltip" then
         setTooltip()

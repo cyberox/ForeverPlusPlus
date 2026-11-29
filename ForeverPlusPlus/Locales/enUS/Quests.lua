@@ -110,6 +110,10 @@ L.QUESTTRACKER_INTERACT_TO_OFF = "<Click to turn it off>"
 L.QUESTTRACKER_INTERACT_TO_ON = "<Click to turn it on>"
 -- [quotes: ENABLE_INTERACT_TEXT]
 L.QUESTTRACKER_INTERACT_BINDING = "Switch Enable Interact Key" -- in Blizzard's Key Bindings
+L.QUESTTRACKER_WAYPOINTS = "Waypoint Style Button"
+L.QUESTTRACKER_WAYPOINTS_DESC = "Put a button on the tracker's Quests header that switches "
+    .. "Waypoints between its arrow on screen and its marker in the world. Its icon shows the one "
+    .. "in use."
 L.QUESTTRACKER_DEFAULT = "Default"
 L.QUESTTRACKER_FONT = "Font"
 L.QUESTTRACKER_FONT_DESC = "The font of the quest names and objectives."
