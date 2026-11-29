@@ -182,6 +182,10 @@ L.MACROS_SMARTBUFF_BACKGROUND_DESC = "將按鈕繪製在類似滑鼠提示的框
 L.MACROS_SMARTBUFF_KEY = "顯示按鍵"
 L.MACROS_SMARTBUFF_KEY_DESC = "在按鈕的圖示上顯示放有智慧增益巨集的快捷按鈕的按鍵，就像快捷按鈕顯示自己的按鍵"
     .. "一樣。簡短按鍵文字也會將它縮短。"
+L.MACROS_SMARTBUFF_DISMISS = "隱藏時長"
+L.MACROS_SMARTBUFF_DISMISS_DESC = "右鍵點擊按鈕時，按鈕所顯示的增益對所有人隱藏多長時間：按鈕會改為顯示下"
+    .. "一個增益，沒有剩餘的則隱藏。巨集的按鍵仍會施放該增益。"
+L.MACROS_SMARTBUFF_DISMISS_HINT = { "<右鍵點擊以隱藏此增益%d分鐘>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "你"
 L.MACROS_SMARTBUFF_TARGET = "你的目標"
 L.MACROS_SMARTBUFF_HAS = "%s已經有%s" -- the target, then the buff

@@ -27,7 +27,9 @@
 -- The Reminder Button shows what a press would cast now and on whom, and casts it when clicked: a
 -- secure button whose attributes change only out of combat, under a frame the game itself hides in
 -- combat, so it never shows a stale buff there. With Background on, it sits in the box Blizzard
--- draws tooltips in.
+-- draws tooltips in. A right click on it hides the buff it shows, for everyone, for Dismiss For's
+-- minutes: it shows the next buff the macro would cast that isn't hidden, while the macro itself
+-- still casts what it always would. Only the left button casts (its `*type2` is the no-op "").
 local _, ns = ...
 
 local ipairs, pairs, format, huge = ipairs, pairs, string.format, math.huge
@@ -43,6 +45,7 @@ local IsInGroup, IsInRaid, GetNumGroupMembers = IsInGroup, IsInRaid, GetNumGroup
 local UnitIsConnected, UnitIsVisible = UnitIsConnected, UnitIsVisible
 local RegisterStateDriver, UIParent, GameTooltip = RegisterStateDriver, UIParent, GameTooltip
 local UnitGroupRolesAssigned, GetPartyAssignment = UnitGroupRolesAssigned, GetPartyAssignment
+local GREEN_FONT_COLOR = GREEN_FONT_COLOR
 
 local L = ns.L
 local Frames, Spellbook, Talents = ns.Frames, ns.Spellbook, ns.Talents
@@ -64,6 +67,7 @@ local module = macros:NewPart({
     smartBuffReminder = false, -- a button showing what the macro casts next
     smartBuffBackground = true, -- the button in a tooltip's box
     smartBuffKey = true, -- the macro's key on the button's icon
+    smartBuffDismiss = 5, -- minutes a right click hides the button's buff for
     smartBuffX = 0, -- the Reminder Button's offset from the center of the screen
     smartBuffY = -180,
     smartBuffScale = 100, -- percent
@@ -133,6 +137,11 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
     },
+    {
+        key = "smartBuffDismiss", name = L.MACROS_SMARTBUFF_DISMISS,
+        description = L.MACROS_SMARTBUFF_DISMISS_DESC, requires = "smartBuffReminder",
+        min = 1, max = 30, step = 1, format = ns.Text.Minutes, added = "1.10.0",
+    },
 })
 
 local NAME = L.MACROS_SMARTBUFF_MACRO -- the macro's name, at most 16 letters
@@ -186,7 +195,9 @@ local lastBody -- the text refresh last wrote, so our own edit's UPDATE_MACROS i
 local checkTimer = Frames.Timer(module)
 local rangeTimer = Frames.Timer(module)
 local button -- ours, clicked by the macro (explain)
-local shown -- what a press casts now, for the Reminder Button: { cast, unit, id }, or nil
+-- What the Reminder Button shows and casts: what a press casts now, { cast, unit, id, buff }, or
+-- the next one that isn't hidden; nil with nothing to show.
+local shown
 
 local function classOf(unit)
     local _, class = UnitClass(unit)
@@ -398,8 +409,9 @@ end
 -- left to give. With `auras`, buffs they have are skipped; the second result is when the soonest
 -- of those runs low (seconds from now), to look again then, the third the name of the first buff
 -- that suits them they already have, and the fourth the buff's entry in Data/Buffs.lua. `trace`
--- (for /fpp buffs) is filled with how each was judged.
-local function pick(unit, isSelf, auras, trace)
+-- (for /fpp buffs) is filled with how each was judged. A buff in `skip` (its entry's id -> true,
+-- the Reminder Button's hidden ones) is passed over as one not wanted.
+local function pick(unit, isSelf, auras, trace, skip)
     local list = BUFFS[playerClass]
     if not list then
         return nil
@@ -466,6 +478,7 @@ local function pick(unit, isSelf, auras, trace)
             local suits = fits(entry, kind, isSelf)
             local wanted = (pass == 1 and suits or pass == 2 and not suits and entry.who ~= "self"
                 and (entry.who ~= "mana" or mana)) and forUnit(entry, unit, isSelf)
+                and not (skip and skip[entry.id])
             local name = wanted and spellName(entry)
             if name then
                 local _, matched = has(entry)
@@ -546,8 +559,9 @@ end
 
 -- With Buff Your Group: you and the group, each as SmartBuffGroup.lua wants them, with `cast` the
 -- single buff the macro would give them. A member whose auras can't be read gets nothing: better
--- to skip them than to buff them again. Also when the soonest of their buffs runs low.
-local function readGroup(ownCast, ownEntry)
+-- to skip them than to buff them again. Also when the soonest of their buffs runs low. `skip` as
+-- pick's.
+local function readGroup(ownCast, ownEntry, skip)
     local members = {
         { unit = "player", cast = ownCast, entry = ownEntry, class = playerClass, ready = ownEntry ~= nil },
     }
@@ -557,7 +571,7 @@ local function readGroup(ownCast, ownEntry)
         if isTrue(UnitIsConnected(unit)) and not ns.IsTrueOrSecret(UnitIsDeadOrGhost(unit)) then
             local auras = aurasOf(unit)
             if auras then
-                local cast, soon, _, entry = pick(unit, false, auras)
+                local cast, soon, _, entry = pick(unit, false, auras, nil, skip)
                 soonest = min(soonest, soon or huge)
                 member.cast, member.entry = cast, entry
                 member.ready = entry ~= nil and isTrue(UnitIsVisible(unit))
@@ -569,19 +583,20 @@ local function readGroup(ownCast, ownEntry)
     return members, soonest
 end
 
--- The group version of `entry` cast on `unit`, as { cast, unit, id }, when it's in range and they
--- can take a rank you know.
+-- The group version of `entry` cast on `unit`, as { cast, unit, id, buff }, when it's in range and
+-- they can take a rank you know. `id` is the spell cast, `buff` the entry's own id, the same for
+-- every rank and the group version, so the Reminder Button hides them as one.
 local function wideCast(entry, unit)
     local name, id = wideName(entry)
     local cast = name and inRange(name, unit) and castText(name, unit)
-    return cast and { cast = cast, unit = unit, id = id } or nil
+    return cast and { cast = cast, unit = unit, id = id, buff = entry.id } or nil
 end
 
--- With Buff Your Group: what the macro casts with no target to buff, as { cast, unit, id } or nil,
--- when the soonest buff in the group runs low, and the group with which of them are better buffed
--- with a group version, for the target.
-local function planGroup(ownCast, ownEntry)
-    local members, soonest = readGroup(ownCast, ownEntry)
+-- With Buff Your Group: what the macro casts with no target to buff, as { cast, unit, id, buff } or
+-- nil, when the soonest buff in the group runs low, and the group with which of them are better
+-- buffed with a group version, for the target. `skip` as pick's.
+local function planGroup(ownCast, ownEntry, skip)
+    local members, soonest = readGroup(ownCast, ownEntry, skip)
     local db = module.db
     local minimum = db.smartBuffWide and db.smartBuffWideMin or nil
     local index, wide, wideFor = internal.PlanGroup(members, minimum, canWide)
@@ -590,7 +605,8 @@ local function planGroup(ownCast, ownEntry)
         return nil, soonest, members, wideFor
     end
     local choice = wide and wideCast(member.entry, member.unit)
-    return choice or { cast = member.cast, unit = member.unit, id = member.entry.id }, soonest,
+    return choice or { cast = member.cast, unit = member.unit, id = member.entry.id,
+        buff = member.entry.id }, soonest,
         members, wideFor
 end
 
@@ -692,9 +708,29 @@ end
 local holder -- hidden by the game in combat, so the button never needs hiding there
 local reminder -- the secure button, made once
 local editing = false -- Edit Mode is open: the button shows, to be placed
+-- The buffs a right click hid: entry id -> the GetTime() it may show again. Never saved, and
+-- forgotten when Reminder Button or Smart Buff turns off.
+local dismissed = {}
+local dismissTimer = Frames.Timer(module)
 
 local function reminderOn()
     return module.enabled and module.db.smartBuffReminder
+end
+
+-- The buffs hidden now, as a set for pick's `skip` (nil with none), and the seconds until the first
+-- of them may show again. Those whose time is up are forgotten.
+local function hiddenBuffs()
+    local now, set, soonest = GetTime(), nil, huge
+    for id, back in pairs(dismissed) do
+        if back <= now then
+            dismissed[id] = nil
+        else
+            set = set or {}
+            set[id] = true
+            soonest = min(soonest, back - now)
+        end
+    end
+    return set, soonest
 end
 
 -- Who `unit` is, for the button: "You", or their name in their class's color.
@@ -756,6 +792,9 @@ local function onReminderEnter(self)
     end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetSpellByID(shown.id)
+    local minutes = module.db.smartBuffDismiss
+    GameTooltip:AddLine(format(ns.Text.Plural(L.MACROS_SMARTBUFF_DISMISS_HINT, minutes), minutes),
+        GREEN_FONT_COLOR:GetRGB())
     GameTooltip:Show()
 end
 
@@ -763,6 +802,8 @@ local function onReminderLeave(self)
     self.face.highlight:Hide()
     GameTooltip:Hide()
 end
+
+local onReminderClick -- after refresh, which it calls
 
 -- The secure button, with two plain frames on it that take no clicks: the box Blizzard draws
 -- tooltips in, at its own partly see-through background (TooltipBorderedFrameTemplate's), and
@@ -775,6 +816,12 @@ local function buildReminder()
     reminder:SetFrameStrata("MEDIUM")
     -- Down and up, so it acts on whichever the player's "Cast action keybinds on key down" says.
     reminder:RegisterForClicks("AnyUp", "AnyDown")
+    -- Only the left button casts: a right click, with any modifier, finds "*type2" before "type",
+    -- and "" (ATTRIBUTE_NOOP) there is no action (SecureTemplates.lua). PostClick, ours, sees it.
+    reminder:SetAttribute("*type2", "")
+    reminder:SetScript("PostClick", function(self, button, down)
+        onReminderClick(self, button, down)
+    end)
     local box = Frames.TemplateBox(reminder, "TooltipBorderedFrameTemplate")
     box:SetAllPoints(reminder)
     reminder.box = box
@@ -904,6 +951,29 @@ local function checkInCombat()
     internal.Mark(NAME, state)
 end
 
+-- What a press casts, as { cast, unit, id, buff }: the target's buff (or nil) and the fallback's
+-- (yours, or with Buff Your Group the group's), the target's single cast, and when the soonest buff
+-- runs low. `skip` as pick's, for the Reminder Button's hidden buffs.
+local function choose(skip)
+    local target, soonTarget, targetEntry = nil, huge, nil
+    if givesOthers() and friendlyTarget() then
+        local _
+        target, soonTarget, _, targetEntry = pick("target", false, aurasOf("target"), nil, skip)
+    end
+    local own, soonOwn, _, ownEntry = pick("player", true, aurasOf("player"), nil, skip)
+    local fallback = own and { cast = own, unit = "player", id = ownEntry.id, buff = ownEntry.id }
+        or nil
+    local targetChoice = target
+        and { cast = target, unit = "target", id = targetEntry.id, buff = targetEntry.id } or nil
+    local soonGroup = huge
+    if buffsGroup() then
+        local members, wideFor
+        fallback, soonGroup, members, wideFor = planGroup(own, ownEntry, skip)
+        targetChoice = target and wideForTarget(targetEntry, members, wideFor) or targetChoice
+    end
+    return targetChoice, fallback, target, min(soonTarget or huge, soonOwn or huge, soonGroup)
+end
+
 function refresh(targetChanged)
     if not module.enabled or not playerClass then
         return
@@ -922,19 +992,8 @@ function refresh(targetChanged)
         ranks, complete = Spellbook.Ranks()
         incomplete = not complete
     end
-    local target, soonTarget, targetEntry = nil, huge, nil
-    if givesOthers() and friendlyTarget() then
-        local _
-        target, soonTarget, _, targetEntry = pick("target", false, aurasOf("target"))
-    end
-    local own, soonOwn, _, ownEntry = pick("player", true, aurasOf("player"))
-    local fallback = own and { cast = own, unit = "player", id = ownEntry.id } or nil
-    local targetChoice = target and { cast = target, unit = "target", id = targetEntry.id } or nil
-    local soonGroup = huge
+    local targetChoice, fallback, target, soonest = choose(nil)
     if buffsGroup() then
-        local members, wideFor
-        fallback, soonGroup, members, wideFor = planGroup(own, ownEntry)
-        targetChoice = target and wideForTarget(targetEntry, members, wideFor) or targetChoice
         rangeTimer:Start(RANGE_RECHECK, function() refresh() end)
     else
         rangeTimer:Cancel()
@@ -946,11 +1005,57 @@ function refresh(targetChanged)
             selfUnit = fallback and fallback.unit }
         internal.Mark(NAME, not (target or fallback) and "none" or nil)
     end
+    -- The Reminder Button: the same, unless a right click hid that buff. Then the next one the
+    -- macro would cast with every hidden buff left out, which the button's own macro casts.
     shown = targetChoice or fallback
+    local hidden = reminder and shown and hiddenBuffs()
+    if hidden and hidden[shown.buff] then
+        local hiddenTarget, hiddenFallback, _, soonHidden = choose(hidden)
+        shown = hiddenTarget or hiddenFallback
+        soonest = min(soonest, soonHidden)
+    end
     if reminder then
         syncReminder()
     end
-    lookAgain(min(soonTarget or huge, soonOwn or huge, soonGroup))
+    lookAgain(soonest)
+end
+
+-- The buffs hidden for their time, the first of them shown again when it's up (once combat ends,
+-- in combat, by PLAYER_REGEN_ENABLED's refresh).
+local function watchHidden()
+    local set, soonest = hiddenBuffs()
+    if set then
+        dismissTimer:Start(soonest + 0.1, function()
+            watchHidden()
+            refresh()
+        end)
+    else
+        dismissTimer:Cancel()
+    end
+end
+
+-- A right click on the Reminder Button hides its buff, on the press's up only: it hears both.
+-- Never in combat, where the game hides it.
+function onReminderClick(self, button, down)
+    if button ~= "RightButton" or down or not shown or not reminderOn() or InCombatLockdown() then
+        return
+    end
+    dismissed[shown.buff] = GetTime() + module.db.smartBuffDismiss * 60
+    watchHidden()
+    refresh()
+    -- The tooltip follows: the next buff's, or none with nothing left to show.
+    if GameTooltip:IsOwned(self) then
+        if shown then
+            onReminderEnter(self)
+        else
+            GameTooltip:Hide()
+        end
+    end
+end
+
+local function forgetHidden()
+    dismissed = {}
+    dismissTimer:Cancel()
 end
 
 local queue = Frames.Coalesce(refresh, DELAY, module)
@@ -1061,12 +1166,14 @@ end
 
 function module:OnDisable()
     written, ranks, lastBody, shown = nil, nil, nil, nil
+    forgetHidden()
     internal.Delete(NAME)
     wantReminder()
 end
 
 function module:OnOptionChanged(key)
     if key == "smartBuffReminder" then
+        forgetHidden()
         wantReminder()
         queue()
     elseif key == "smartBuffBackground" or key == "smartBuffKey" then

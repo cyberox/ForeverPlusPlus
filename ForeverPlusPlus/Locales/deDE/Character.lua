@@ -222,6 +222,12 @@ L.MACROS_SMARTBUFF_KEY = "Taste anzeigen"
 L.MACROS_SMARTBUFF_KEY_DESC = "Zeigt die Taste des Aktionsbuttons, auf dem das Makro Schlauer Buff liegt, "
     .. "auf dem Symbol des Knopfes, so wie Aktionsbuttons ihre eigene zeigen. Kurze Tastenbelegung "
     .. "kürzt auch sie."
+L.MACROS_SMARTBUFF_DISMISS = "Ausblenden für"
+L.MACROS_SMARTBUFF_DISMISS_DESC = "Wie lange ein Rechtsklick auf den Knopf den Buff, den er zeigt, für "
+    .. "alle ausblendet: Der Knopf zeigt dann den nächsten Buff oder verschwindet, wenn keiner mehr "
+    .. "fehlt. Die Taste des Makros wirkt diesen Buff weiterhin."
+L.MACROS_SMARTBUFF_DISMISS_HINT = { "<Rechtsklick, um diesen Buff %d Minute auszublenden>",
+    "<Rechtsklick, um diesen Buff %d Minuten auszublenden>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "Ihr"
 L.MACROS_SMARTBUFF_TARGET = "Euer Ziel"
 L.MACROS_SMARTBUFF_HAS = "%s hat schon: %s" -- the target, then the buff

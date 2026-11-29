@@ -217,6 +217,12 @@ L.MACROS_SMARTBUFF_BACKGROUND_DESC = "Draw the button in a box like a tooltip's,
 L.MACROS_SMARTBUFF_KEY = "Show Key"
 L.MACROS_SMARTBUFF_KEY_DESC = "Show the key of the action button that holds the Smart Buff macro on "
     .. "the button's icon, as action buttons show theirs. Short Keybinds shortens it too."
+L.MACROS_SMARTBUFF_DISMISS = "Dismiss For"
+L.MACROS_SMARTBUFF_DISMISS_DESC = "How long a right click on the button hides the buff it shows, "
+    .. "for everyone: the button shows the next buff instead, or hides with none left. The macro's "
+    .. "key still casts that buff."
+L.MACROS_SMARTBUFF_DISMISS_HINT = { "<Right click to hide this buff for %d minute>",
+    "<Right click to hide this buff for %d minutes>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "You"
 L.MACROS_SMARTBUFF_TARGET = "Your target"
 L.MACROS_SMARTBUFF_HAS = "%s already has %s" -- the target, then the buff

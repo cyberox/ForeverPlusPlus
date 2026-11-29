@@ -194,6 +194,11 @@ L.MACROS_SMARTBUFF_BACKGROUND_DESC = "버튼을 툴팁 같은 상자 안에 그�
 L.MACROS_SMARTBUFF_KEY = "단축키 표시"
 L.MACROS_SMARTBUFF_KEY_DESC = "스마트 강화 효과 매크로가 놓인 행동 단축 버튼의 단축키를, 행동 단축 버튼이 "
     .. "자기 단축키를 보여 주듯 버튼의 아이콘 위에 표시합니다. 짧은 단축키 표시를 켜면 이것도 짧아집니다."
+L.MACROS_SMARTBUFF_DISMISS = "숨기는 시간"
+L.MACROS_SMARTBUFF_DISMISS_DESC = "버튼을 오른쪽 클릭했을 때 버튼이 보여 주는 강화 효과를 모두에게서 "
+    .. "숨기는 시간입니다. 그동안 버튼은 다음 강화 효과를 보여 주거나, 남은 것이 없으면 사라집니다. "
+    .. "매크로의 단축키로는 그 효과를 그대로 시전합니다."
+L.MACROS_SMARTBUFF_DISMISS_HINT = { "<이 강화 효과를 %d분 동안 숨기려면 오른쪽 클릭>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "나"
 L.MACROS_SMARTBUFF_TARGET = "대상"
 L.MACROS_SMARTBUFF_HAS = "%s: 이미 %s 효과가 있습니다" -- the target, then the buff
