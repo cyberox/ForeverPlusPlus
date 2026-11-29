@@ -165,7 +165,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Professions.lua` | `Professions` | Profession skills, gathering nodes by name, recipe levels and their bar, a sort order for the recipe list, and the professions window's recipe rows. |
+| `Professions.lua` | `Professions` | Profession skills, gathering nodes by name, recipe levels and their bar, a sort order for the recipe list, the professions window's recipe rows, and what the tracked recipes still need (`TrackedReagents`, `ReagentCount`, `Missing`). |
 | `Spellbook.lua` | `Spellbook` | The spells the player knows, with every rank. |
 | `Talents.lua` | `Talents` | The talent tabs and the points in each, the player's or the player last inspected (`INSPECT`). |
 | `Inspect.lua` | `Inspect` | Another player's item level and talents from an inspect: throttled, one at a time, kept by GUID (`Request`, `Get`, `Average`). |

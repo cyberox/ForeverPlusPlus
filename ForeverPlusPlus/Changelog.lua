@@ -162,6 +162,14 @@ ns.changelog = {
                     .. "and posts nothing without your click. Its Post Price dropdown can make it "
                     .. "check the price first: one click looks up the lowest price now, the next "
                     .. "posts at it. Rescan at the top checks every price on the list." },
+                { L.RECIPESHOPPING_TITLE, "A new module, off by default, that lists beside the "
+                    .. "auction house the materials the recipes you track in your professions window "
+                    .. "still need, less what you have, with the lowest price known. Buy asks the "
+                    .. "auction house for the price of what's missing and shows the total; nothing is "
+                    .. "bought until you click Buy Now. Click a material to search the auction house "
+                    .. "for it, and right click one to keep it off the list. With the QuestieDB addon, "
+                    .. "materials a vendor sells are marked, or left out. With Quick Post on too, the "
+                    .. "two share one panel, a tab each." },
                 { L.WORLDMAP_TITLE, "Points of Interest can show Zone Crossings: arrows where a road, "
                     .. "a tunnel, or open ground leads into the next zone, set on the road and "
                     .. "pointing along it; a click shows that zone's map. Off by default; turn it "

@@ -1223,3 +1223,94 @@ function Professions.NewRowColumn(order, width, gap)
     tinsert(columns, at, column)
     return column
 end
+
+-- Tracked recipes ------------------------------------------------------------------------------
+-- What the recipes tracked with the professions window's Track Recipe box still need, as
+-- Blizzard's tracker under the quest tracker reads them (Blizzard_ProfessionsRecipeTracker.lua,
+-- `forever` branch): every tracked recipe and recraft, each required basic reagent slot, and what
+-- the player has of any reagent the slot takes, counted as the tracker counts it
+-- (ItemUtil.GetCraftingReagentCount: the bank and reagent bank too while the game lets reagents
+-- come from the bank). A slot with variable quantities the tracker shows as a range; it's left out.
+
+local BASIC_REAGENT = 1 -- Enum.CraftingReagentType.Basic (ProfessionConstantsDocumentation)
+
+---Each required basic reagent slot of every tracked recipe: `{ itemIDs, quantity, recipe }`, with
+---`itemIDs` every item the slot takes (the first is the one to buy) and `recipe` its name.
+---@return table[] slots
+function Professions.TrackedReagents()
+    local tradeSkill = _G.C_TradeSkillUI
+    if not (tradeSkill and tradeSkill.GetRecipesTracked and tradeSkill.GetRecipeSchematic) then
+        return {}
+    end
+    local basic = _G.Enum and _G.Enum.CraftingReagentType and _G.Enum.CraftingReagentType.Basic or BASIC_REAGENT
+    local slots = {}
+    for _, isRecraft in ipairs({ false, true }) do
+        for _, recipeID in ipairs(tradeSkill.GetRecipesTracked(isRecraft) or {}) do
+            local schematic = tradeSkill.GetRecipeSchematic(recipeID, isRecraft)
+            for _, slot in ipairs(schematic and schematic.reagentSlotSchematics or {}) do
+                if slot.required and slot.reagentType == basic
+                    and not (slot.variableQuantities and #slot.variableQuantities > 0) then
+                    local itemIDs = {}
+                    for _, reagent in ipairs(slot.reagents or {}) do
+                        if reagent.itemID and reagent.itemID ~= 0 then
+                            itemIDs[#itemIDs + 1] = reagent.itemID
+                        end
+                    end
+                    if #itemIDs > 0 then
+                        slots[#slots + 1] = { itemIDs = itemIDs, quantity = slot.quantityRequired or 1,
+                            recipe = schematic.name }
+                    end
+                end
+            end
+        end
+    end
+    return slots
+end
+
+---How many of a reagent the player has, as Blizzard's recipe tracker counts it.
+---@param itemID number
+---@return number
+function Professions.ReagentCount(itemID)
+    local fromBank = _G.ReagentsFromBankAllowed and _G.ReagentsFromBankAllowed() or false
+    return _G.C_Item.GetItemCount(itemID, fromBank, false, fromBank, fromBank) or 0
+end
+
+---The shopping list of reagent slots: each item to buy (a slot's first), the slots that take it
+---added up, less what the player has of any item they take (`count(itemID)`, each item counted
+---once). Only items still short, in the order the slots first name them:
+---`{ itemID, required, have, need, recipes = { name, ... } }`.
+---@param slots table[] from TrackedReagents
+---@param count fun(itemID: number): number
+---@return table[]
+function Professions.Missing(slots, count)
+    local byItem, order = {}, {}
+    for _, slot in ipairs(slots) do
+        local itemID = slot.itemIDs[1]
+        local entry = byItem[itemID]
+        if not entry then
+            entry = { itemID = itemID, required = 0, takes = {}, recipes = {}, named = {} }
+            byItem[itemID] = entry
+            order[#order + 1] = entry
+        end
+        entry.required = entry.required + slot.quantity
+        for _, id in ipairs(slot.itemIDs) do
+            entry.takes[id] = true
+        end
+        if slot.recipe and not entry.named[slot.recipe] then
+            entry.named[slot.recipe] = true
+            entry.recipes[#entry.recipes + 1] = slot.recipe
+        end
+    end
+    local list = {}
+    for _, entry in ipairs(order) do
+        local have = 0
+        for id in pairs(entry.takes) do
+            have = have + count(id)
+        end
+        if have < entry.required then
+            list[#list + 1] = { itemID = entry.itemID, required = entry.required, have = have,
+                need = entry.required - have, recipes = entry.recipes }
+        end
+    end
+    return list
+end
