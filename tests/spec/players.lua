@@ -224,6 +224,32 @@ do
     ns.playersDB = nil
 end
 
+-- Since 12.1.5, and on Forever, GetPlayerInfoByGUID's eighth value is the level, so a chat line's
+-- GUID gives its speaker's level, a stranger's too.
+do
+    local guidLevel = 27
+    GetPlayerInfoByGUID = function(guid)
+        if guid == "Player-1-7777" then
+            return "Hunter", "HUNTER", "Gnome", "Gnome", 2, "Feliqs", "", guidLevel
+        end
+    end
+    UnitIsPlayer = function() return false end
+    T.load("Lib/Players")
+    local Players = ns.Players
+    ns.playersDB = {}
+    game.clock = 1800000000
+    eq(Players.Level("Player-1-7777", "Feliqs Svensk"), 27, "players: the level from the GUID")
+    Players.Learn("Player-1-7777", "Feliqs Svensk", {})
+    local feliqs = Players.Get(nil, "Feliqs Svensk")
+    eq(feliqs and feliqs.level, 27, "players: a chat line's GUID teaches the level")
+    guidLevel = game.secret
+    eq(Players.Level("Player-1-7777", "Feliqs Svensk"), 27, "players: a secret one reads the level last seen")
+    guidLevel = nil
+    eq(Players.Level("Player-1-7777", "Feliqs"), 27, "players: and so does none")
+    eq(Players.Level("Player-1-8888", "Nobody Known"), nil, "players: nothing for someone never seen")
+    ns.playersDB = nil
+end
+
 -- A who result printed in chat (a Shift+click on a name, or Look Up Level), read with the client's
 -- own format strings (GlobalStrings, build 71139).
 do

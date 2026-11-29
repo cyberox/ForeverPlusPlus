@@ -1,5 +1,6 @@
 -- Chat Levels: a player's level before their name in chat, [60:Name], in the color of that level
--- against yours, like a quest's. The level is the last one Forever++ saw (ns.Players): from your
+-- against yours, like a quest's. The level is the game's own for the line's GUID when it gives
+-- one (12.1.5 and Forever), else the last one Forever++ saw (ns.Players.Level): from your
 -- group, guild, friends, who results, and players you target, mouse over, or see nearby, so it
 -- shows for people far away too. Blizzard's chat already colors names by class from the GUID.
 -- Blizzard builds the name link itself, so the finished line is rewritten through the chat
@@ -41,8 +42,7 @@ local function levelOf(data)
     if lineID and C_ChatInfo and C_ChatInfo.GetChatLineSenderGUID then
         guid = C_ChatInfo.GetChatLineSenderGUID(lineID)
     end
-    local seen = ns.Players.Get(ns.IsText(guid, true) and guid or nil, name)
-    return seen and seen.level
+    return ns.Players.Level(ns.IsText(guid, true) and guid or nil, name)
 end
 
 local function tag(level)

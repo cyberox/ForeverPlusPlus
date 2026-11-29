@@ -412,9 +412,9 @@ ns.changelog = {
                     .. "yesterday still has one. Only the last 5000 players seen were kept, and a "
                     .. "busy city fills that in an evening, so most names lost their level by the "
                     .. "next day (#56). Guildmates' levels are asked for again as guild chat comes "
-                    .. "in, so a level they gain shows too. A player Forever++ has never seen with "
-                    .. "a level (in your group, guild, friends, a /who, or targeted, pointed at, or "
-                    .. "nearby) still shows none: a chat line doesn't carry one." },
+                    .. "in, so a level they gain shows too. And the game now tells the level of "
+                    .. "whoever wrote a chat line, so most names in Trade and General show one too, "
+                    .. "even players Forever++ has never seen." },
                 { L.QUESTNAMEPLATES_TITLE, "Right of Bar shows the icon again, past the level "
                     .. "beside the health bar." },
                 { L.MACROS_TITLE, "Smart Buff no longer buffs a friendly NPC or pet you target: it "

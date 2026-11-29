@@ -31,6 +31,7 @@
 local _, ns = ...
 
 local pairs, ipairs, next, type, tonumber, time, floor = pairs, ipairs, next, type, tonumber, time, math.floor
+local select = select
 local format, lower, match, gsub, sort = string.format, string.lower, string.match, string.gsub, table.sort
 local sub, strfind, concat = string.sub, string.find, table.concat
 local UnitIsPlayer, UnitGUID, UnitName, UnitClass, UnitRace, UnitLevel = UnitIsPlayer, UnitGUID, UnitName,
@@ -344,6 +345,24 @@ local function readLevel(value)
     end
 end
 
+---A player's level: the game's own for their GUID when it gives one (GetPlayerInfoByGUID's eighth
+---value, since 12.1.5 and on Forever, for a player the client knows, such as a chat line's
+---speaker), else the last one seen. Nil when neither is known, or the game's is secret and none
+---was seen.
+---@param guid string?
+---@param name string?
+---@return number?
+function Players.Level(guid, name)
+    if isPlayerGUID(guid) and GetPlayerInfoByGUID then
+        local level = readLevel((select(8, GetPlayerInfoByGUID(guid))))
+        if level then
+            return level
+        end
+    end
+    local seen = Players.Get(guid, name)
+    return seen and seen.level
+end
+
 ---Remembers what a source tells of a player; what it leaves out stays as last seen. `info.guild`
 ---false means they're in no guild, nil that the source doesn't say. Secret or empty values are
 ---skipped, so a caller can pass the game's values as they come. When what's kept under their first
@@ -357,9 +376,11 @@ function Players.Learn(guid, name, info)
         return
     end
     local class, race, level = readText(info.class), readText(info.race), readLevel(info.level)
-    if isPlayerGUID(guid) and GetPlayerInfoByGUID and not (class and race) then
-        local _, token, localizedRace = GetPlayerInfoByGUID(guid)
-        class, race = class or readText(token), race or readText(localizedRace)
+    if isPlayerGUID(guid) and GetPlayerInfoByGUID and not (class and race and level) then
+        -- The eighth value, the level, is new in 12.1.5 and on Forever, so a chat line teaches it.
+        local known = { GetPlayerInfoByGUID(guid) } -- in a table: wowlua-ls knows only 7 values
+        class, race = class or readText(known[2]), race or readText(known[3])
+        level = level or readLevel(known[8])
     end
     local all = ns.playersDB
     if not all then
