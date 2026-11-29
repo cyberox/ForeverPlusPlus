@@ -10,6 +10,28 @@ eq(ns.Colors.Faction("H").r > ns.Colors.Faction("H").b, true, "Horde is red")
 eq(ns.Colors.Faction("?"), ns.Colors.Faction(nil), "unknown side is neutral")
 eq(ns.Colors.ClassToken(nil), nil, "no class token, no color")
 
+-- Luminance, and lifting a dark color keeping its hue.
+local function near(a, b, what)
+    eq(math.abs(a - b) < 0.005, true, what .. " (" .. a .. " ~ " .. b .. ")")
+end
+near(ns.Colors.Luminance(1, 1, 1), 1, "white's luminance")
+near(ns.Colors.Luminance(0, 0, 0), 0, "black's luminance")
+near(ns.Colors.Luminance(1, 0, 0), 0.2126, "red's luminance")
+near(ns.Colors.Luminance(0.78, 0.61, 0.43), 0.369, "the warrior's tan is mid")
+local r, g, b = ns.Colors.Lift(0.78, 0.61, 0.43, 0.5)
+near(ns.Colors.Luminance(r, g, b), 0.5, "a dark color lifts to the target")
+near(r / b, 0.78 / 0.43, "lifting keeps the hue")
+near(r, 0.89, "the warrior's tan lifted")
+r, g, b = ns.Colors.Lift(0, 0.44, 0.87, 0.5)
+near(b, 1, "a lift stops at the brightest channel")
+near(g, 0.44 / 0.87, "and keeps the hue there")
+r, g, b = ns.Colors.Lift(0.67, 0.83, 0.45, 0.5)
+eq(r == 0.67 and g == 0.83 and b == 0.45, true, "a light color stays as it is")
+r, g, b = ns.Colors.Lift(1, 0, 0, 0.5)
+eq(r == 1 and g == 0 and b == 0, true, "a color at full strength stays")
+r, g, b = ns.Colors.Lift(0, 0, 0, 0.5)
+eq(r == 0 and g == 0 and b == 0, true, "black has no hue to lift")
+
 player.level = 10 -- below the range: colored by its low end
 eq(ns.Colors.LevelRange(20, 30).r, 20, "range above you uses low")
 player.level = 25 -- inside

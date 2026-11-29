@@ -188,6 +188,52 @@ Colors.STATS = {
     RES_ARCANE = { 1, 0.66, 1 },
 }
 
+-- A color channel as light, undoing sRGB's gamma, so luminance counts what the eye sees.
+local function linear(c)
+    if c <= 0.04045 then
+        return c / 12.92
+    end
+    return ((c + 0.055) / 1.055) ^ 2.4
+end
+
+---How bright a color looks: its relative luminance (WCAG's), 0 for black to 1 for white.
+---@param r number 0 to 1
+---@param g number
+---@param b number
+---@return number
+function Colors.Luminance(r, g, b)
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+end
+
+---A dark color made brighter until its luminance reaches `target`, keeping its hue and saturation:
+---every channel is scaled by the same amount, so it can go no further than its brightest channel
+---at 1. A color already that bright, or black, comes back as it is.
+---@param r number 0 to 1
+---@param g number
+---@param b number
+---@param target number the luminance to reach, 0 to 1
+---@return number r
+---@return number g
+---@return number b
+function Colors.Lift(r, g, b, target)
+    local top = max(r, g, b)
+    if top <= 0 or Colors.Luminance(r, g, b) >= target then
+        return r, g, b
+    end
+    local low, high = 1, 1 / top
+    if Colors.Luminance(r * high, g * high, b * high) > target then
+        for _ = 1, 20 do -- luminance only grows with the scale, so halve the gap to it
+            local middle = (low + high) / 2
+            if Colors.Luminance(r * middle, g * middle, b * middle) < target then
+                low = middle
+            else
+                high = middle
+            end
+        end
+    end
+    return r * high, g * high, b * high
+end
+
 ---Like `Colors.Class`, but nil for anything that isn't a player.
 ---@param unit string
 ---@return table?

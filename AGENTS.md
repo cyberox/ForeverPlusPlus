@@ -118,7 +118,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | File | `ns` | For |
 | --- | --- | --- |
 | `Secret.lua` | `IsReadable`, `IsText`, `IsNumber`, `IsTrue`, `IsTrueOrSecret`, `AurasReadable`, `EachAura`, `HealthStepCurve` | Guards for values that may be secret, and a curve that turns secret health into a widget value. |
-| `Colors.lua` | `Colors` | Shared colors: color codes, class, level range, a level's difficulty (`Difficulty`), faction, an NPC's reaction (`Reaction`), an item quality (`Quality`), and one per stat. |
+| `Colors.lua` | `Colors` | Shared colors: color codes, class, level range, a level's difficulty (`Difficulty`), faction, an NPC's reaction (`Reaction`), an item quality (`Quality`), one per stat, and how bright a color looks with a dark one brightened keeping its hue (`Luminance`, `Lift`). |
 | `Text.lua` | `Text` | Numbers, durations ("3 Seconds", "12m ago"), yards, version compare, stripping escape codes, and the client's format strings as patterns, filled in (`Fill`), and read back from a line (`FormatArgs`). |
 | `Money.lua` | `Money`, `MoneyShort` | Copper as coin text. |
 | `Fonts.lua` | `Fonts` | The game's fonts a font dropdown offers. |

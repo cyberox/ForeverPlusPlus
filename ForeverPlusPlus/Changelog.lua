@@ -454,6 +454,13 @@ ns.changelog = {
                     .. "used to leave it, since Forever marks nearly every NPC's text as one to "
                     .. "read (#62). An option that costs gold still asks you first, and an inn is "
                     .. "never made your home." },
+                { L.CLASSCOLORS_TITLE, "Health bars show their class and reaction colors far "
+                    .. "brighter, on Blizzard's plain bar art, so a Warrior's health no longer "
+                    .. "looks almost as dark as the empty part of the bar. The green art they were "
+                    .. "colored on drew every color about a tenth as bright at low health. Bright "
+                    .. "Fill (on by default) turns this off for the old look, and Brighten Dark "
+                    .. "Colors (off by default) lifts dark class colors such as the Warrior's, "
+                    .. "Shaman's, and Warlock's, keeping their hue." },
                 "Forever++'s memory climbs far more slowly while the Waypoints arrow follows a "
                     .. "quest, or while you move with Gathering Map's icons on the minimap (#62). Each "
                     .. "of the many looks a second at where you stand made a new copy of the game's "

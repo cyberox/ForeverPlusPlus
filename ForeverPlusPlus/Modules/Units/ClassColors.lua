@@ -11,10 +11,16 @@
 -- desaturated and tinted to show a class color. Every call Blizzard makes to a bar's color or
 -- desaturation is remembered and then painted over again, so turning a part off puts back
 -- exactly what Blizzard last set.
+--
+-- This client draws a desaturated green fill very dark: a Warrior's tan at low health came out
+-- about a tenth as bright, close to the empty bar behind it (a player's screenshot, measured).
+-- So with Bright Fill on, a colored bar's fill shows Blizzard's plain gray "-Status" art instead,
+-- the art Blizzard tints its own colored mana bars on, with no desaturation. The atlas Blizzard
+-- gave the fill is put back as the color is.
 local _, ns = ...
 
 local _G, setmetatable = _G, setmetatable
-local pairs, format, wipe = pairs, string.format, wipe
+local pairs, format, wipe, unpack = pairs, string.format, wipe, unpack
 local C_FriendList, GetPlayerInfoByGUID = C_FriendList, GetPlayerInfoByGUID
 local UnitIsPlayer, UnitIsConnected, UnitReaction = UnitIsPlayer, UnitIsConnected, UnitReaction
 local UnitIsTapDenied, UnitPlayerControlled, CreateColor = UnitIsTapDenied, UnitPlayerControlled, CreateColor
@@ -28,6 +34,8 @@ local module = ns.NewModule("ClassColors", L.CLASSCOLORS_DESC, {
     enabled = true,
     healthBars = true,
     npcBars = true,
+    brightFill = true,
+    liftColors = false,
     nameColor = "default",
     nameBackgrounds = true,
     socialNames = true,
@@ -46,6 +54,10 @@ local FRAMES = L.CLASSCOLORS_SECTION_FRAMES
 module.options = {
     { key = "healthBars", name = L.CLASSCOLORS_BARS, description = L.CLASSCOLORS_BARS_DESC, section = PARTS },
     { key = "npcBars", name = L.CLASSCOLORS_NPC_BARS, description = L.CLASSCOLORS_NPC_BARS_DESC, section = PARTS },
+    { key = "brightFill", name = L.CLASSCOLORS_BRIGHT_FILL, description = L.CLASSCOLORS_BRIGHT_FILL_DESC,
+        section = PARTS, added = "1.10.0" },
+    { key = "liftColors", name = L.CLASSCOLORS_LIFT, description = L.CLASSCOLORS_LIFT_DESC,
+        section = PARTS, requires = "healthBars", added = "1.10.0" },
     {
         key = "nameColor", name = L.CLASSCOLORS_NAMES, description = L.CLASSCOLORS_NAMES_DESC, section = PARTS,
         choices = {
@@ -100,6 +112,26 @@ local blizzardDesaturated = setmetatable({}, weak) -- StatusBar -> what Blizzard
 local nameColor = setmetatable({}, weak) -- FontString -> { r, g, b, a } before we colored it
 local backgroundFrame = setmetatable({}, weak) -- Texture -> the unit frame it's the background of
 local blizzardBackground = setmetatable({}, weak) -- Texture -> { r, g, b, a } Blizzard last set
+local blizzardFill = setmetatable({}, weak) -- fill Texture -> its atlas from Blizzard, while ours shows
+local fillBar = setmetatable({}, weak) -- fill Texture -> its StatusBar
+
+-- The plain fill for each frame, best first. Forever's own art sheet has one for the player and
+-- party bars; its target-of-target one is green by mistake and the target has none, so those
+-- borrow the one of the same size (the target's green art matches the player's). Mainline's are
+-- behind in case a patch drops Forever's. (wago.tools UiTextureAtlasMember and the sheets'
+-- pixels, build 1.60.1.71139.)
+local PLAIN_LARGE = { "ui-hud-unitframe-player-portraiton-bar-health-status-c60",
+    "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health-Status" }
+local PLAIN_SMALL = { "ui-hud-unitframe-party-portraiton-bar-health-status-c60",
+    "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health-Status" }
+local PLAIN_FILLS = { player = PLAIN_LARGE, target = PLAIN_LARGE, focus = PLAIN_LARGE,
+    targetOfTarget = PLAIN_SMALL, party = PLAIN_SMALL }
+local plainFill = {} -- part -> the atlas this client has, or false
+
+-- How bright Brighten Dark Colors lifts a class color: a luminance of 0.5 moves the Warrior's,
+-- Shaman's, Warlock's, and a little the Paladin's and Mage's; lighter ones stay Blizzard's.
+local LIFT = 0.5
+local REACTION = { [HOSTILE] = true, [NEUTRAL] = true, [TAPPED] = true }
 
 -- Which of the module's frame settings a Blizzard unit frame falls under, or nil.
 local function partOf(frame)
@@ -167,9 +199,70 @@ local function wanted(frame, unit, setting)
     return classColor(unit)
 end
 
+local paintBar -- below; a change to the fill's atlas paints the bar again
+
+-- The plain fill atlas for the frame `bar` is on, or nil when this client has none.
+local function plainFillOf(bar)
+    local part = partOf(bar.unitFrame)
+    local list = part and PLAIN_FILLS[part]
+    if not list then
+        return nil
+    end
+    if plainFill[part] == nil then
+        plainFill[part] = ns.Frames.FirstAtlas(unpack(list)) or false
+    end
+    return plainFill[part] or nil
+end
+
+-- Puts Blizzard's atlas back on a fill showing ours. Never its size (false): Blizzard's own
+-- SetAtlas sizes it, ours never changed it, and a size on a protected bar can't change in combat.
+local function restoreFill(texture)
+    local atlas = blizzardFill[texture]
+    if not atlas then
+        return
+    end
+    blizzardFill[texture] = nil
+    applying[texture] = true
+    texture:SetAtlas(atlas, false)
+    applying[texture] = nil
+end
+
+-- Shows the plain fill on a bar's fill texture, keeping Blizzard's atlas to put back. False when
+-- the fill has a file instead of an atlas, which there'd be no putting back.
+local function showPlainFill(texture, plain)
+    if not blizzardFill[texture] then
+        local atlas = texture:GetAtlas()
+        if not (readable(atlas) and atlas) then
+            return false
+        end
+        blizzardFill[texture] = atlas
+    end
+    applying[texture] = true
+    texture:SetAtlas(plain, false)
+    applying[texture] = nil
+    return true
+end
+
+-- Blizzard gave the fill its own art again (the target frame does on every new target), so
+-- that's the one to put back, and the bar is painted over again.
+local function onFillAtlas(texture)
+    if applying[texture] then
+        return
+    end
+    blizzardFill[texture] = nil
+    local bar = fillBar[texture]
+    if bar then
+        paintBar(bar)
+    end
+end
+
 local function restoreBar(bar)
     local color = blizzardColor[bar]
     local desaturated = blizzardDesaturated[bar]
+    local texture = bar:GetStatusBarTexture()
+    if texture then
+        restoreFill(texture)
+    end
     applying[bar] = true
     bar:SetStatusBarDesaturated(desaturated or false)
     if color then
@@ -196,7 +289,7 @@ local function keepBlizzardBar(bar)
     end
 end
 
-local function paintBar(bar)
+function paintBar(bar)
     local color = wanted(bar.unitFrame, bar.unit, "healthBars")
     if not color then
         if painted[bar] then
@@ -207,9 +300,25 @@ local function paintBar(bar)
     if not painted[bar] then
         keepBlizzardBar(bar)
     end
+    local r, g, b = color:GetRGB()
+    if module.db.liftColors and not REACTION[color] then
+        r, g, b = ns.Colors.Lift(r, g, b, LIFT)
+    end
+    -- On the plain fill the color shows as it is; on Blizzard's green it needs graying first.
+    local texture = bar:GetStatusBarTexture()
+    local plain = module.db.brightFill and texture and plainFillOf(bar)
+    if texture then
+        if plain then
+            fillBar[texture] = bar
+            module:Hook(texture, "SetAtlas", onFillAtlas)
+            plain = showPlainFill(texture, plain)
+        else
+            restoreFill(texture)
+        end
+    end
     applying[bar] = true
-    bar:SetStatusBarDesaturated(true)
-    bar:SetStatusBarColor(color:GetRGB())
+    bar:SetStatusBarDesaturated(not plain)
+    bar:SetStatusBarColor(r, g, b)
     applying[bar] = nil
     painted[bar] = true
 end
