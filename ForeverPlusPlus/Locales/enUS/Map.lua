@@ -421,9 +421,15 @@ L.WAYPOINTS_ETA_DESC = "Show how long until you get there after the distance, li
     .. "0:45\". It goes by how fast you're closing in, so it's right on a mount or a winding "
     .. "road, and shows nothing while you aren't getting closer."
 L.WAYPOINTS_ETA_FORMAT = "%s, %s" -- the distance, the time left: "120 yds, 0:45"
-L.WAYPOINTS_DISMISS = "Dismiss For"
-L.WAYPOINTS_DISMISS_DESC = "How long a right click on the arrow hides it, and the marker with it. "
-    .. "Your map pin stays, and a new one shows them again at once."
+L.WAYPOINTS_DISMISS = "Right Click to Dismiss"
+L.WAYPOINTS_DISMISS_DESC = "A right click on the arrow hides it, and the marker with it, for a "
+    .. "while, such as when another addon leads the way. Your map pin stays, and a new one shows "
+    .. "them again at once."
+L.WAYPOINTS_DISMISS_FOR = "Dismiss For"
+L.WAYPOINTS_DISMISS_FOR_DESC = "How long a right click on the arrow hides it."
+L.WAYPOINTS_DISMISS_TOOLTIP = "Show Tooltip"
+L.WAYPOINTS_DISMISS_TOOLTIP_DESC = "Pointing at the arrow shows a tooltip that says what a right "
+    .. "click does."
 L.WAYPOINTS_DISMISS_HINT = { "<Right click to hide it for %d minute>",
     "<Right click to hide it for %d minutes>" } -- on the arrow's tooltip
 L.WAYPOINTS_STYLE = "Show As"

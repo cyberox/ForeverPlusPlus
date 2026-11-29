@@ -13,9 +13,10 @@
 -- it; it follows what the game tracks, and the game's own marker is made see-through meanwhile.
 -- Show As Arrow and Marker shows the two together: the arrow as it always shows, with the lines,
 -- and the marker over the spot while it's on what the arrow points to.
--- A right click on the arrow dismisses it, and the marker with it, for Dismiss For's minutes, as
--- a right click on Smart Buff's button hides its buff: never saved, and a new map pin brings them
--- back at once, since that's where the player means to go now.
+-- Right Click to Dismiss (off by default): a right click on the arrow dismisses it, and the marker
+-- with it, for Dismiss For's minutes, as a right click on Smart Buff's button hides its buff: never
+-- saved, and a new map pin brings them back at once, since that's where the player means to go
+-- now. Its tooltip, which says so, has a checkbox of its own. Off, the arrow takes no mouse.
 local _, ns = ...
 
 local tonumber, format, floor, min = tonumber, string.format, math.floor, math.min
@@ -42,7 +43,9 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
     scale = 100, -- percent
     x = 0, -- the arrow's offset from the center of the screen
     y = 296, -- near the top, under the Compass Bar's spot
-    dismiss = 5, -- minutes a right click on the arrow hides it for
+    dismiss = false, -- a right click on the arrow hides it for a while
+    dismissFor = 5, -- minutes
+    dismissTooltip = true, -- pointing at the arrow says what a right click does
 })
 module.title = L.WAYPOINTS_TITLE
 module.presets = { developer = { options = { eta = true } } } -- Show Time to Arrive
@@ -108,8 +111,12 @@ module.options = {
     { key = "eta", name = L.WAYPOINTS_ETA, description = L.WAYPOINTS_ETA_DESC,
         requires = "arrow", added = "1.9.0" },
     { key = "dismiss", name = L.WAYPOINTS_DISMISS, description = L.WAYPOINTS_DISMISS_DESC,
-        requires = "arrow", added = "1.10.0", min = 1, max = 30, step = 1,
+        requires = "arrow", added = "1.10.0", slider = "dismissFor" },
+    { key = "dismissFor", name = L.WAYPOINTS_DISMISS_FOR, description = L.WAYPOINTS_DISMISS_FOR_DESC,
+        requires = "dismiss", added = "1.10.0", min = 1, max = 30, step = 1,
         format = ns.Text.Minutes },
+    { key = "dismissTooltip", name = L.WAYPOINTS_DISMISS_TOOLTIP,
+        description = L.WAYPOINTS_DISMISS_TOOLTIP_DESC, requires = "dismiss", added = "1.10.0" },
 }
 
 -- Whether the arrow is showing in the marker's place now, because the game gives no spot in the
@@ -352,15 +359,7 @@ local distanceText = ns.Text.Yards
 local function newFrame()
     local f = CreateFrame("Frame", nil, UIParent)
     f:SetSize(SIZE, SIZE)
-    -- A right click dismisses it; a left click goes through to the world behind it, so clicking
-    -- there still moves the camera. Passing a button through is blocked for an addon in combat
-    -- (Lib/MapPins), so the mouse waits for combat to end with it.
-    ns.AfterCombat(function()
-        f:EnableMouse(true)
-        if f.SetPassThroughButtons then
-            f:SetPassThroughButtons("LeftButton")
-        end
-    end)
+    -- Takes the mouse only with Right Click to Dismiss on (syncMouse).
     f:SetScript("OnMouseUp", function(self, button) onArrowClick(self, button) end)
     f:SetScript("OnEnter", function(self) onArrowEnter(self) end)
     f:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -846,11 +845,33 @@ local function forgetDismissed()
     dismissTimer:Cancel()
 end
 
-function onArrowEnter(self)
-    if ns.EditMode.IsActive() then
+-- Whether the arrow takes a right click now.
+local function dismissOn()
+    return module.enabled and module.db.arrow and module.db.dismiss or false
+end
+
+-- The arrow takes the mouse only while Right Click to Dismiss is on, and then passes a left click
+-- through to the world behind it, so clicking there still moves the camera. Passing a button
+-- through is blocked for an addon in combat (Lib/MapPins), so the mouse waits for combat to end,
+-- and what it should be is read then.
+local function syncMouse()
+    if not frame then
         return
     end
-    local minutes = module.db.dismiss
+    ns.AfterCombat(function()
+        local on = dismissOn()
+        frame:EnableMouse(on)
+        if on and frame.SetPassThroughButtons then
+            frame:SetPassThroughButtons("LeftButton")
+        end
+    end)
+end
+
+function onArrowEnter(self)
+    if ns.EditMode.IsActive() or not (dismissOn() and module.db.dismissTooltip) then
+        return
+    end
+    local minutes = module.db.dismissFor
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
     GameTooltip_SetTitle(GameTooltip, L.WAYPOINTS_TITLE)
     GameTooltip:AddLine(format(ns.Text.Plural(L.WAYPOINTS_DISMISS_HINT, minutes), minutes),
@@ -859,10 +880,10 @@ function onArrowEnter(self)
 end
 
 function onArrowClick(self, button)
-    if button ~= "RightButton" or ns.EditMode.IsActive() or not module.enabled then
+    if button ~= "RightButton" or ns.EditMode.IsActive() or not dismissOn() then
         return
     end
-    local seconds = module.db.dismiss * 60
+    local seconds = module.db.dismissFor * 60
     dismissedUntil = GetTime() + seconds
     dismissTimer:Start(seconds + 0.1, refresh)
     if GameTooltip:IsOwned(self) then
@@ -944,6 +965,7 @@ local function syncArrow()
     if not worldStyle() or not module.enabled then
         setMissing(false)
     end
+    syncMouse()
     refresh()
 end
 
@@ -1042,6 +1064,12 @@ function module:OnOptionChanged(option)
     elseif option == "arrow" or option == "quest" or option == "corpse" or option == "style"
         or option == "markerScale" then
         syncArrow()
+    elseif option == "dismiss" then
+        if not module.db.dismiss then
+            forgetDismissed() -- shows them again
+        end
+        syncMouse()
+        refresh()
     elseif option == "eta" and frame then
         if ns.EditMode.IsActive() then
             sample(true) -- the sample shows the time, or stops showing it

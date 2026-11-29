@@ -412,9 +412,15 @@ L.WAYPOINTS_ETA_DESC = "Zeigt hinter der Entfernung, wie lange Ihr bis dorthin b
     .. "0:45“. Es richtet sich danach, wie schnell Ihr näher kommt, stimmt also auch auf einem "
     .. "Reittier oder einem kurvigen Weg und zeigt nichts, solange Ihr nicht näher kommt."
 L.WAYPOINTS_ETA_FORMAT = "%s, %s" -- the distance, the time left: "120 yds, 0:45"
-L.WAYPOINTS_DISMISS = "Ausblenden für"
-L.WAYPOINTS_DISMISS_DESC = "Wie lange ein Rechtsklick auf den Pfeil ihn ausblendet, und mit ihm die "
-    .. "Markierung. Eure Kartenmarkierung bleibt, und eine neue zeigt beide sofort wieder."
+L.WAYPOINTS_DISMISS = "Rechtsklick zum Ausblenden"
+L.WAYPOINTS_DISMISS_DESC = "Ein Rechtsklick auf den Pfeil blendet ihn, und mit ihm die Markierung, "
+    .. "eine Weile aus, etwa wenn Euch ein anderes Addon führt. Eure Kartenmarkierung bleibt, und "
+    .. "eine neue zeigt beide sofort wieder."
+L.WAYPOINTS_DISMISS_FOR = "Ausblenden für"
+L.WAYPOINTS_DISMISS_FOR_DESC = "Wie lange ein Rechtsklick auf den Pfeil ihn ausblendet."
+L.WAYPOINTS_DISMISS_TOOLTIP = "Tooltip anzeigen"
+L.WAYPOINTS_DISMISS_TOOLTIP_DESC = "Zeigt beim Zeigen auf den Pfeil einen Tooltip, der sagt, was ein "
+    .. "Rechtsklick bewirkt."
 L.WAYPOINTS_DISMISS_HINT = { "<Rechtsklick, um ihn %d Minute auszublenden>",
     "<Rechtsklick, um ihn %d Minuten auszublenden>" } -- on the arrow's tooltip
 L.WAYPOINTS_STYLE = "Anzeigen als"

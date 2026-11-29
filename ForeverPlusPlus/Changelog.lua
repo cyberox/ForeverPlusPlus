@@ -353,10 +353,11 @@ ns.changelog = {
                     .. "shows instead, and Waypoints' settings say so. Arrow and Marker shows the "
                     .. "two together: the arrow with the distance under it, and the marker over the "
                     .. "spot while it's on what the arrow points to." },
-                { L.WAYPOINTS_TITLE, "Right click the arrow to hide it, and the marker with it, "
-                    .. "for a few minutes, while another addon leads the way. Dismiss For sets how "
-                    .. "long (5 minutes by default); your map pin stays, and a new one shows them "
-                    .. "again at once." },
+                { L.WAYPOINTS_TITLE, "Right Click to Dismiss (off by default) lets you right "
+                    .. "click the arrow to hide it, and the marker with it, for a few minutes, such "
+                    .. "as while another addon leads the way. Dismiss For sets how long (5 minutes "
+                    .. "by default), and Show Tooltip (on) says so when you point at the arrow. "
+                    .. "Your map pin stays, and a new one shows them again at once." },
                 { L.QUESTTRACKER_TITLE, "Waypoint Style Button (off by default) puts a button on "
                     .. "the Quests header that switches Waypoints between its arrow, its marker in "
                     .. "the world, and the two together, its icon the arrow, the game's waypoint "
