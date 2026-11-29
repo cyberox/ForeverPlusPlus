@@ -310,10 +310,11 @@ ns.changelog = {
                     .. "again, as the game does by itself, instead of being let go when Sort Quests "
                     .. "moves it. The same goes for the quest you follow when Hide Completed Quests "
                     .. "or the Zone Menu untracks it." },
-                { L.QUESTTRACKER_TITLE, "Sort Quests waits a moment after a quest is turned in, "
-                    .. "until the tracker has finished showing it leave. Reordering right then "
-                    .. "could make the game's tracker raise a \"Cannot anchor to a region dependent "
-                    .. "on it\" error (#54)." },
+                { L.QUESTTRACKER_TITLE, "Turning in a quest no longer leaves the tracker broken "
+                    .. "with a \"Cannot anchor to a region dependent on it\" error (#54, #63). A "
+                    .. "quest you turn in is untracked straight away, while the tracker still shows "
+                    .. "it leave, so reordering the tracked quests then (by Sort Quests or the game "
+                    .. "itself) can't tangle it any more, and Sort Quests waits until it's gone." },
                 { L.CHATLEVELS_TITLE, "A player's level is never a namesake's any more. Two "
                     .. "characters with the same first name and different surnames were kept as "
                     .. "one, so a guildmate could show another character's level (#56). Each "

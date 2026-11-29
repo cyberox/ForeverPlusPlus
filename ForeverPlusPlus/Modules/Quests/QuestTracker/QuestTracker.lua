@@ -15,7 +15,7 @@
 local _, ns = ...
 
 local pairs, ipairs, next, type, min, max = pairs, ipairs, next, type, math.min, math.max
-local setmetatable, sort, select, huge = setmetatable, table.sort, select, math.huge
+local setmetatable, sort, select, huge, wipe = setmetatable, table.sort, select, math.huge, wipe
 local InCombatLockdown, C_Timer, C_QuestLog, C_Map = InCombatLockdown, C_Timer, C_QuestLog, C_Map
 local C_CVar, GameTooltip, GetQuestLink, EventRegistry = C_CVar, GameTooltip, GetQuestLink, EventRegistry
 local GetRealZoneText, GetTime = GetRealZoneText, GetTime
@@ -844,12 +844,16 @@ end
 -- quest item buttons.
 -- On Forever, tracking a quest again puts it at the top of the list, not the end (seen when Lowest
 -- First came out highest first), so the first sort checks which end it goes to and learns.
--- A sort waits while a section keeps a block whose quest was just turned in or untracked, for
--- its turn-in animation (a cached block, ObjectiveTrackerModuleMixin:AddBlockToCache). Its next
--- layout puts that block back where it last was, just before the block that followed it, and
--- then lays out the quests in watch order. A turned-in quest can still be on the watch list then,
--- and if the sort moved that next block above it, the tracker anchors the two blocks to each
--- other: "Cannot anchor to a region dependent on it" in AnchorBlock (issue #54).
+-- A sort waits while a section keeps a block whose quest was just turned in, for its turn-in
+-- animation (a cached block, ObjectiveTrackerModuleMixin:AddBlockToCache), and that quest is
+-- still on the watch list. Its next layout puts that block back where it last was, just before
+-- the block that followed it, and then lays out the quests in watch order. If a reorder moved
+-- that next block above the turned-in quest, the tracker reaches the turned-in quest after it and
+-- anchors the two blocks to each other: "Cannot anchor to a region dependent on it" in
+-- AnchorBlock (issues #54 and #63), and every layout after fails the same way until the block
+-- goes. So a sort that still finds one after LEAVING_WAIT is skipped, never forced, and a
+-- turned-in quest still on the watch list is untracked (Turned-in quests, below), which leaves
+-- the block to the cache alone and makes any order safe, Blizzard's own SortQuestWatches too.
 
 local SORT_DELAY = 0.2 -- seconds; one sort after a burst of quest log events
 local LEAVING_WAIT = 3 -- seconds a sort waits at most for those blocks to go (their animation is under one)
@@ -872,15 +876,42 @@ local function watchesMatch(ids)
     return true
 end
 
--- Whether a quest section still keeps a block that's leaving (see above). Reads the count of
--- Blizzard's own (Blizzard_ObjectiveTrackerModule.lua, numCachedBlocks), and says no when a client
--- doesn't have it.
+-- The watch list as questID -> true.
+local function watchedQuests()
+    local watched = {}
+    for i = 1, C_QuestLog.GetNumQuestWatches() do
+        local questID = C_QuestLog.GetQuestIDForQuestWatchIndex(i)
+        if questID then
+            watched[questID] = true
+        end
+    end
+    return watched
+end
+internal.watchedQuests = watchedQuests
+
+-- Whether a quest section still keeps a leaving block whose quest is on the watch list (see
+-- above). Reads Blizzard's own count and flag (Blizzard_ObjectiveTrackerModule.lua,
+-- numCachedBlocks and a block's cached), counts any cached block when the blocks can't be walked,
+-- and says no when a client has neither.
 local function blocksLeaving()
+    local watched, found
+    local function check(block)
+        if block.cached and watched[block.id] then
+            found = true
+        end
+    end
     for _, name in ipairs(QUEST_TRACKERS) do
         local section = _G[name]
         local count = type(section) == "table" and section.numCachedBlocks
         if type(count) == "number" and count > 0 then
-            return true
+            if not section.EnumerateActiveBlocks then
+                return true
+            end
+            watched = watched or watchedQuests()
+            section:EnumerateActiveBlocks(check)
+            if found then
+                return true
+            end
         end
     end
     return false
@@ -904,8 +935,10 @@ local function sortWatches()
         leavingSince = leavingSince or now
         if now - leavingSince < LEAVING_WAIT then
             requestSort()
-            return
+        else
+            leavingSince = nil -- skipped; the next quest log or watch list change sorts again
         end
+        return
     end
     leavingSince = nil
     -- Current Zone First: each quest's zone is its quest log header, as Current Zone Only reads
@@ -1030,6 +1063,61 @@ local function setSorting(on)
     end
 end
 
+-- Turned-in quests --------------------------------------------------------------------------------
+-- On Forever a turned-in quest stays on the watch list for a while after QUEST_TURNED_IN: the
+-- tracker still asked for its block by quest ID while the block played its turn-in animation
+-- (issue #63's error). Then any reorder of the watch list while the block leaves anchors two
+-- blocks to each other (see Sorting above), whoever reorders: Sort Quests, or the game's own
+-- C_QuestLog.SortQuestWatches on a new zone or map. So the frame after a turn-in, a quest still
+-- on the watch list is untracked. Its block is cached by then (Blizzard's QUEST_TURNED_IN handler
+-- runs in the same event), so it still shows leaving, laid out from the cache alone, which no
+-- order can break; and if a layout already broke, the next one, which the untracking causes,
+-- works again. Untracking it changes nothing else: the quest is done, and the game has already
+-- stopped following it (SuperTrackEventMixin:OnQuestTurnedIn). Out of combat only, like the rest
+-- of the watch list's changes here; nothing of ours reorders in combat either.
+
+local TURNED_IN_HOLD = 10 -- seconds a turned-in quest is looked for on the watch list at most
+local turnedIn = {} -- questID -> when it was turned in, until it's off the watch list
+
+local function untrackTurnedIn()
+    if next(turnedIn) == nil or InCombatLockdown() then
+        return -- in combat, PLAYER_REGEN_ENABLED tries again
+    end
+    local now = GetTime()
+    local watched = watchedQuests()
+    for questID, at in pairs(turnedIn) do
+        if not watched[questID] or now - at > TURNED_IN_HOLD then
+            turnedIn[questID] = nil
+        else
+            C_QuestLog.RemoveQuestWatch(questID) -- kept, so the next change checks it went
+        end
+    end
+end
+
+local untrackTurnedInSoon = ns.Frames.Coalesce(untrackTurnedIn, nil, module)
+
+local function onTurnedIn(_, questID)
+    if type(questID) == "number" then
+        turnedIn[questID] = GetTime()
+        untrackTurnedInSoon()
+    end
+end
+
+-- A repeatable quest taken again right away is a new quest to track, not the one turned in.
+local function onAccepted(_, questID)
+    if type(questID) == "number" then
+        turnedIn[questID] = nil
+    end
+end
+
+-- A quest log or watch list change while a turned-in quest is still held looks again, in case it
+-- was still on the watch list after the first try.
+local function onTurnedInChange()
+    if next(turnedIn) ~= nil then
+        untrackTurnedInSoon()
+    end
+end
+
 -- Current zone ------------------------------------------------------------------------------------
 -- Current Zone Only works on the watch list too: it untracks the tracked quests of other zones and
 -- tracks them again once you're there, remembering which it untracked (per character, so a reload
@@ -1109,19 +1197,6 @@ function questHeaders()
     end
     return headers, order
 end
-
--- The watch list as questID -> true.
-local function watchedQuests()
-    local watched = {}
-    for i = 1, C_QuestLog.GetNumQuestWatches() do
-        local questID = C_QuestLog.GetQuestIDForQuestWatchIndex(i)
-        if questID then
-            watched[questID] = true
-        end
-    end
-    return watched
-end
-internal.watchedQuests = watchedQuests
 
 -- Whether a quest in the log is ready to turn in.
 local function questComplete(questID)
@@ -1477,6 +1552,11 @@ function module:OnEnable()
     self:On("PLAYER_REGEN_ENABLED", function() setFaded(false) end)
     self:On("SUPER_TRACKING_CHANGED", onSuperTrackingChanged)
     self:On("QUEST_TURNED_IN", onQuestTurnedIn)
+    self:On("QUEST_TURNED_IN", onTurnedIn)
+    self:On("QUEST_ACCEPTED", onAccepted)
+    self:On("QUEST_LOG_UPDATE", onTurnedInChange)
+    self:On("QUEST_WATCH_LIST_CHANGED", onTurnedInChange)
+    self:On("PLAYER_REGEN_ENABLED", onTurnedInChange)
     setFaded(InCombatLockdown())
     setSorting(self.db.sort ~= "off")
     setZoneFilter(self.db.zone)
@@ -1488,6 +1568,7 @@ end
 
 function module:OnDisable()
     internal.updateHeader()
+    wipe(turnedIn)
     restoreFonts()
     undim()
     uncolor()
