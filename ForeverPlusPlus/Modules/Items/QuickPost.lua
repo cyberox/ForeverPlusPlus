@@ -18,37 +18,31 @@
 -- one checked just now: the first click on a row searches for that item, and the next posts at
 -- what the search found. A search's answer comes later as an event, so one click can't do both.
 -- The Rescan button at the top checks every listed item, and items whose price is too old to be
--- listed, one search each. A checked price is used in either mode while it's fresh (CHECK_AGE).
+-- listed, one search each (Lib/AuctionSearch.lua). A checked price is used in either mode while
+-- it's fresh (CHECK_AGE). The panel is the one beside the auction house our modules share
+-- (Lib/AuctionPanel.lua), as one view of it.
 local _, ns = ...
 
 local L = ns.L
 
 local ipairs, pairs, sort, format, time, tonumber, unpack, min, max, select = ipairs, pairs, table.sort,
     string.format, time, tonumber, unpack, math.min, math.max, select
-local tinsert, tremove, wipe, huge = table.insert, table.remove, wipe, math.huge
+local huge = math.huge
 local C_AuctionHouse, C_Container, C_Item, C_CVar = C_AuctionHouse, C_Container, C_Item, C_CVar
 local CreateFrame, GetMoney, GameTooltip, pcall = CreateFrame, GetMoney, GameTooltip, pcall
 local Enum, GREEN_FONT_COLOR, RED_FONT_COLOR = Enum, GREEN_FONT_COLOR, RED_FONT_COLOR
 
-local Prices = ns.Prices
+local Prices, AuctionPanel, AuctionSearch = ns.Prices, ns.AuctionPanel, ns.AuctionSearch
 
 local ADDON = "Blizzard_AuctionHouseUI"
 local POPUP = "AUCTION_HOUSE_POST_WARNING" -- Blizzard's popup for a post the game wants confirmed
 local DURATION_CVAR = "auctionHouseDurationDropdown" -- the duration last picked on the Sell tab
-local WIDTH = 280
-local ROW_HEIGHT = 38
-local BUTTON_WIDTH = 72 -- the rows' buttons and Rescan, one column: wide enough for each language's words
-local TOP = 28 -- the title bar's height and a little air: the top row starts under it
-local SUMMARY_LEFT = 18 -- the top row's text, set in from the border as Blizzard's panels set theirs
-local SUMMARY_MIDDLE = -TOP - ROW_HEIGHT / 2 -- the top row's middle, from the panel's top
-local SUMMARY_GAP = 4 -- between the top row's two lines
+local WIDTH = AuctionPanel.WIDTH
 local POST_WAIT = 10 -- seconds to wait for the game's answer to a post before taking clicks again
 -- Seconds a checked price stays good to post at: long enough to post several stacks of one item
 -- after one check (each post waits for its answer, about a second), short enough that the market
 -- rarely moves in between.
 local CHECK_AGE = 120
-local CHECK_WAIT = 10 -- seconds to wait for a search's answer before giving up on it
-local CHECK_RETRY = 1 -- seconds between looks while checks are held back
 local CHECK_ATLAS = "common-icon-checkmark" -- Blizzard's check mark, beside a checked price
 
 local PRICE_CHOICES = {
@@ -261,12 +255,10 @@ end
 
 -- Posting --------------------------------------------------------------------------------------
 
-local panel
+local panel -- our view's content in the shared panel, once it's built
 local parts = {} -- the panel's summary, empty text, buttons, dropdown, and list, once it's built
 local open = false -- the auction house is open
 local showingHidden = false -- the panel lists the hidden items
-local reopen -- the button under the auction house that brings a closed panel back
-local closed = false -- the player closed the panel; it stays closed until that button or a reload
 local busy = false -- a post is out, waiting for the game's answer
 local pending -- { commodity, args } of a post waiting on Blizzard's confirm popup
 local busyTimer = ns.Frames.Timer(module)
@@ -375,136 +367,61 @@ local function onWarningHide()
 end
 
 -- Checking prices ------------------------------------------------------------------------------
--- A check is the search Blizzard's Sell tab sends for an item: by the item's key for a commodity
--- or anything not gear (SendSearchQuery), by its item ID across item levels for gear
--- (SendSellSearchQuery), sorted cheapest first. Searching isn't restricted, so the check needs no
--- click of its own; the answer comes as COMMODITY_ / ITEM_SEARCH_RESULTS_UPDATED. One check is out
--- at a time, sent only while the auction house's throttle is ready and no post is waiting.
---
--- Blizzard's own lists of an item's auctions (the Sell tab with an item in its box, an item picked
--- on the Buy or Auctions tab) redraw on every search answer, whoever asked, and the Sell tab picks
--- its price from it. So no check goes out while one of those shows: they wait, and say why. The
--- Browse list is a separate set of results that a search for one item doesn't touch.
+-- A check is one search for the item (Lib/AuctionSearch.lua), which waits while a post of ours is
+-- out and while Blizzard's own list of one item's auctions shows (the tooltips say why).
 
-local queue = {} -- entries waiting to be checked, in order
-local queued = {} -- [itemID] = true while its check waits or is out
-local current -- the entry whose check is out
 local failed = {} -- [itemID] = true when its last check got no answer
 local rescan -- { done, total, items = { [itemID] = true } } while a rescan runs
-local checkTimer = ns.Frames.Timer(module) -- the answer's time limit
-local retryTimer = ns.Frames.Timer(module) -- looks again while checks are held back
-local sendNext
 
--- Whether Blizzard's window shows one item's auctions, which a search's answer would redraw.
--- Probed: when the window's modes can't be read, nothing is taken to show.
-local function listingsShown()
-    local frame, modes = _G.AuctionHouseFrame, _G.AuctionHouseFrameDisplayMode
-    if not (frame and modes and frame.GetDisplayMode) then
-        return false
-    end
-    local mode = frame:GetDisplayMode()
-    if mode == modes.ItemBuy or mode == modes.CommoditiesBuy then
-        return true
-    end
-    if mode == modes.Auctions then
-        local auctions, auctionModes = frame.AuctionsFrame, _G.AuctionsFrameDisplayMode
-        local shown = auctions and auctionModes and auctions.GetDisplayMode and auctions:GetDisplayMode()
-        return shown ~= nil and (shown == auctionModes.Item or shown == auctionModes.Commodity)
-    end
-    local sellFrame = (mode == modes.ItemSell and frame.ItemSellFrame)
-        or (mode == modes.CommoditiesSell and frame.CommoditiesSellFrame)
-    return sellFrame and sellFrame.GetItem and sellFrame:GetItem() ~= nil or false
+local listingsShown = AuctionSearch.ListingsShown
+
+local function queued(itemID)
+    return AuctionSearch.IsQueued(module.name, itemID)
 end
 
-local function sendCheck(entry)
-    local sortOrder = Enum.AuctionHouseSortOrder
-    local info = C_Container.GetContainerItemInfo(entry.bag, entry.slot)
-    local key = info and info.itemID == entry.itemID
-        and C_AuctionHouse.GetItemKeyFromItem(newLocation(entry.bag, entry.slot))
-        or C_AuctionHouse.MakeItemKey(entry.itemID)
-    if entry.commodity then
-        C_AuctionHouse.SendSearchQuery(key, { { sortOrder = sortOrder.Price, reverseSort = false } }, false)
-        return
-    end
-    local sorts = { { sortOrder = sortOrder.Buyout, reverseSort = false } }
-    local keyInfo = C_AuctionHouse.GetItemKeyInfo(key)
-    if keyInfo and keyInfo.isEquipment then
-        -- Its doc: the key's item level and suffix cleared, for every one of the item.
-        C_AuctionHouse.SendSellSearchQuery(C_AuctionHouse.MakeItemKey(entry.itemID), sorts, false)
+-- A check's answer: `answer.price` is the lowest found, false for nobody else selling; no answer
+-- at all leaves the check failed.
+local function finishCheck(request, answer)
+    local itemID = request.itemID
+    if answer == nil then
+        failed[itemID] = true
     else
-        C_AuctionHouse.SendSearchQuery(key, sorts, false)
-    end
-end
-
--- The check that's out got its answer: `price` is the lowest found, false for nobody else
--- selling, or nil for no answer.
----@param price number|false|nil
-local function finishCheck(price)
-    local entry = current
-    current = nil
-    checkTimer:Cancel()
-    queued[entry.itemID] = nil
-    if price == nil then
-        failed[entry.itemID] = true
-    else
-        checked[entry.itemID] = { at = time(), price = price }
-        if price then
-            Prices.Learn(entry.itemID, price)
+        checked[itemID] = { at = time(), price = answer.price }
+        if answer.price then
+            Prices.Learn(itemID, answer.price)
         end
     end
-    if rescan and rescan.items[entry.itemID] then
+    if rescan and rescan.items[itemID] then
         rescan.done = rescan.done + 1
+        if rescan.done >= rescan.total then
+            rescan = nil
+        end
     end
     queueRefresh()
-    sendNext()
 end
 
--- Sends the next check, or waits: for the answer that's out, a post, the throttle
--- (AUCTION_HOUSE_THROTTLED_SYSTEM_READY calls this again), or Blizzard's listings to close, which
--- has no event of its own, so that looks again in a moment.
-function sendNext()
-    retryTimer:Cancel()
-    if current or not open then
-        return
-    end
-    local entry = queue[1]
-    if not entry then
-        if rescan then
-            rescan = nil
-            queueRefresh()
-        end
-        return
-    end
-    if busy or pending or listingsShown() or not C_AuctionHouse.IsThrottledMessageSystemReady() then
-        retryTimer:Start(CHECK_RETRY, sendNext)
-        return
-    end
-    tremove(queue, 1)
-    current = entry
-    failed[entry.itemID] = nil
-    checkTimer:Start(CHECK_WAIT, function()
-        if current == entry then
-            finishCheck(nil)
-        end
-    end)
-    sendCheck(entry)
+local function onCheckSent(request)
+    failed[request.itemID] = nil
     if refreshButtons then
         refreshButtons()
     end
 end
 
--- Puts an item's check in line: first for the player's click on its row, last for a rescan.
+-- Puts an item's check in line: first for the player's click on its row, last for a rescan. The
+-- key is read from the bag slot as the search goes, since the bags can change while it waits.
 function queueCheck(entry, first)
-    if queued[entry.itemID] then
-        return
-    end
-    queued[entry.itemID] = true
-    if first then
-        tinsert(queue, 1, entry)
-    else
-        queue[#queue + 1] = entry
-    end
-    sendNext()
+    AuctionSearch.Queue({
+        owner = module.name,
+        itemID = entry.itemID,
+        commodity = entry.commodity,
+        key = function()
+            local info = C_Container.GetContainerItemInfo(entry.bag, entry.slot)
+            return info and info.itemID == entry.itemID
+                and C_AuctionHouse.GetItemKeyFromItem(newLocation(entry.bag, entry.slot)) or nil
+        end,
+        done = finishCheck,
+        sent = onCheckSent,
+    }, first)
     if refreshButtons then
         refreshButtons()
     end
@@ -512,50 +429,8 @@ end
 
 -- Drops every check waiting or out; an answer still coming is ignored.
 local function stopChecks()
-    wipe(queue)
-    wipe(queued)
-    current, rescan = nil, nil
-    checkTimer:Cancel()
-    retryTimer:Cancel()
-end
-
--- The results of a search for one item: the first page, sorted cheapest first.
-local function commodityResults(itemID)
-    local results = {}
-    for i = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
-        results[#results + 1] = C_AuctionHouse.GetCommoditySearchResultInfo(itemID, i)
-    end
-    return results
-end
-
-local function itemResults(itemKey)
-    local results = {}
-    for i = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
-        results[#results + 1] = C_AuctionHouse.GetItemSearchResultInfo(itemKey, i)
-    end
-    return results
-end
-
--- UPDATED can come before the results are in; RECEIVED says they are, with no item, so it's
--- taken for ours only once the client has results for our item.
-local function onCommodityResults(_, itemID)
-    if current and current.commodity and itemID == current.itemID
-        and C_AuctionHouse.GetNumCommoditySearchResults(itemID) > 0 then
-        finishCheck(Prices.LowestListing(commodityResults(itemID)) or false)
-    end
-end
-
-local function onCommodityReceived()
-    if current and current.commodity
-        and C_AuctionHouse.HasSearchResults(C_AuctionHouse.MakeItemKey(current.itemID)) then
-        finishCheck(Prices.LowestListing(commodityResults(current.itemID)) or false)
-    end
-end
-
-local function onItemResults(_, itemKey)
-    if current and not current.commodity and itemKey and itemKey.itemID == current.itemID then
-        finishCheck(Prices.LowestListing(itemResults(itemKey)) or false)
-    end
+    AuctionSearch.Stop(module.name)
+    rescan = nil
 end
 
 -- Rescan: checks every item listed, then those whose price is too old to list them. Again to stop.
@@ -586,7 +461,7 @@ end
 local function onPostAnswered()
     setBusy(false)
     queueRefresh()
-    sendNext()
+    AuctionSearch.Poke()
 end
 
 -- The panel ------------------------------------------------------------------------------------
@@ -646,7 +521,7 @@ local function showPostTooltip(button)
     if check and not check.price then
         GameTooltip:AddLine(L.QUICKPOST_NO_LISTINGS, 1, 1, 1, true)
     end
-    if queued[entry.itemID] then
+    if queued(entry.itemID) then
         GameTooltip:AddLine(L.QUICKPOST_CHECKING, 1, 1, 1, true)
     elseif failed[entry.itemID] then
         GameTooltip:AddLine(L.QUICKPOST_NO_ANSWER, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b, true)
@@ -654,7 +529,7 @@ local function showPostTooltip(button)
     local reason
     if needsCheck(entry) then
         reason = listingsShown() and L.QUICKPOST_CHECK_LISTINGS
-        if not (reason or queued[entry.itemID]) then
+        if not (reason or queued(entry.itemID)) then
             GameTooltip:AddLine(L.QUICKPOST_HINT_CHECK, GREEN_FONT_COLOR:GetRGB())
         end
     else
@@ -713,27 +588,10 @@ local function buildRow(row)
     row:SetScript("OnClick", onRowClick)
     row:SetScript("OnEnter", onRowEnter)
     row:SetScript("OnLeave", GameTooltip_Hide)
-    ns.Frames.RowTexture(row, "HIGHLIGHT", "Options_List_Hover", 1, 1, 1, 0.08)
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(ROW_HEIGHT - 8, ROW_HEIGHT - 8)
-    -- Set in a little from the list's edge.
-    row.icon:SetPoint("LEFT", 7, 0)
-    row.post = ns.Frames.Button(row, L.QUICKPOST_POST, BUTTON_WIDTH)
-    row.post:SetPoint("RIGHT", -4, 0)
-    row.post:SetMotionScriptsWhileDisabled(true) -- a greyed-out button still says why
-    row.post:SetScript("OnClick", onPostClick)
-    row.post:SetScript("OnEnter", showPostTooltip)
-    row.post:SetScript("OnLeave", GameTooltip_Hide)
-    row.name = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 6, -1)
-    row.name:SetPoint("RIGHT", row.post, "LEFT", -6, 0)
-    row.name:SetJustifyH("LEFT")
-    row.name:SetWordWrap(false)
-    row.info = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    row.info:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 6, 1)
-    row.info:SetPoint("RIGHT", row.post, "LEFT", -6, 0)
-    row.info:SetJustifyH("LEFT")
-    row.info:SetWordWrap(false)
+    AuctionPanel.BuildRow(row, L.QUICKPOST_POST)
+    row.button:SetScript("OnClick", onPostClick)
+    row.button:SetScript("OnEnter", showPostTooltip)
+    row.button:SetScript("OnLeave", GameTooltip_Hide)
 end
 
 -- The button says what a click does: Show for a hidden item, Check while its price needs
@@ -744,17 +602,17 @@ local function updatePostButton(row)
         return
     end
     if entry.hidden then
-        row.post:SetText(L.QUICKPOST_UNHIDE)
-        row.post:SetEnabled(true)
+        row.button:SetText(L.QUICKPOST_UNHIDE)
+        row.button:SetEnabled(true)
     elseif needsCheck(entry) then
-        row.post:SetText(L.QUICKPOST_CHECK)
-        row.post:SetEnabled(not (queued[entry.itemID] or listingsShown()))
+        row.button:SetText(L.QUICKPOST_CHECK)
+        row.button:SetEnabled(not (queued(entry.itemID) or listingsShown()))
     else
-        row.post:SetText(L.QUICKPOST_POST)
-        row.post:SetEnabled(not blocked(entry))
+        row.button:SetText(L.QUICKPOST_POST)
+        row.button:SetEnabled(not blocked(entry))
     end
-    if GameTooltip:IsOwned(row.post) then
-        showPostTooltip(row.post)
+    if GameTooltip:IsOwned(row.button) then
+        showPostTooltip(row.button)
     end
 end
 
@@ -777,13 +635,7 @@ local function initRow(row, entry)
     updatePostButton(row)
 end
 
--- A button of ours as wide as its text, never under `least`.
-local function fitButton(button, text, least)
-    button:SetText(text)
-    local width = max(least, button:GetTextWidth() + 24)
-    button:SetWidth(width)
-    return width
-end
+local fitButton = AuctionPanel.FitButton
 
 local function updateRescan()
     local button = parts.rescan
@@ -800,25 +652,15 @@ end
 
 local expiryTimer = ns.Frames.Timer(module)
 
--- The top row's text, centered on the row: one line in white, or two as a row reads, the first in
--- the game's gold and the second (the total) in white under it. Two font strings, not one with
--- line spacing: the game draws an inline texture in a spaced multi-line string too high, which put
--- the total's coins above its digits.
+-- The top row's text (AuctionPanel.TopRow): one line, or two with the total under the first.
 local function setSummary(first, second)
-    local summary, info = parts.summary, parts.summaryInfo
-    summary:SetTextColor((second and _G.NORMAL_FONT_COLOR or _G.HIGHLIGHT_FONT_COLOR):GetRGB())
-    summary:SetText(first or "")
-    info:SetText(second or "")
-    -- Our own strings' heights, so a first line that wraps keeps the block centered.
-    local height = summary:GetStringHeight()
-    if second then
-        height = height + SUMMARY_GAP + info:GetStringHeight()
-    end
-    summary:SetPoint("TOPLEFT", panel, "TOPLEFT", SUMMARY_LEFT, SUMMARY_MIDDLE + height / 2)
+    parts.setSummary(first, second)
 end
 
+local view -- our view of the shared panel
+
 local function refresh()
-    if not (panel and open and panel:IsShown()) then
+    if not (panel and open and AuctionPanel.Shows(view)) then
         return
     end
     local list = showingHidden and hiddenItems() or worthPosting()
@@ -928,78 +770,16 @@ local function newPriceDropdown(parent)
     return dropdown
 end
 
-local function build()
-    local frame = _G.AuctionHouseFrame
-    if panel or not frame then
-        return
-    end
-    local ok, f = pcall(CreateFrame, "Frame", nil, frame, "ButtonFrameTemplate")
-    if not (ok and f) then
-        f = CreateFrame("Frame", nil, frame, "BasicFrameTemplateWithInset")
-    end
-    if _G.ButtonFrameTemplate_HidePortrait then
-        _G.ButtonFrameTemplate_HidePortrait(f)
-    end
-    f:EnableMouse(true)
-    f:SetWidth(WIDTH)
-    f:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, 0)
-    f:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", 0, 0)
-    local gray = ns.Colors.GRAY
-    local title = format(L.FRAMES_WINDOW_TITLE, ns.Colors.Code(gray[1], gray[2], gray[3]) .. ns.title .. "|r",
-        L.QUICKPOST_TITLE)
-    if f.SetTitle then
-        f:SetTitle(title)
-    elseif f.TitleText then
-        f.TitleText:SetText(title)
-    end
-
+-- Our view's content, once, in the shared panel (Lib/AuctionPanel.lua).
+local function build(f)
     -- The top row: the summary, or a rescan's progress, beside the Rescan button.
-    -- Laid out as one of the list's rows: as tall, and the Rescan button as wide as the rows'
-    -- buttons and in their column. The text is placed by setSummary.
-    local rescanButton = ns.Frames.Button(f, L.QUICKPOST_RESCAN, BUTTON_WIDTH, toggleRescan)
-    rescanButton:SetPoint("TOPRIGHT", -32, -TOP - (ROW_HEIGHT - 22) / 2)
-    rescanButton:SetMotionScriptsWhileDisabled(true)
+    local rescanButton, setTop = AuctionPanel.TopRow(f, L.QUICKPOST_RESCAN, toggleRescan)
     rescanButton:SetScript("OnEnter", showRescanTooltip)
     rescanButton:SetScript("OnLeave", GameTooltip_Hide)
     parts.rescan = rescanButton
+    parts.setSummary = setTop
 
-    -- The first line (setSummary colors it); a long one wraps once.
-    local summary = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    summary:SetPoint("TOPLEFT", SUMMARY_LEFT, SUMMARY_MIDDLE)
-    summary:SetPoint("RIGHT", rescanButton, "LEFT", -6, 0)
-    summary:SetJustifyH("LEFT")
-    summary:SetMaxLines(2)
-    parts.summary = summary
-    -- The second line in white, as a row's info.
-    local summaryInfo = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    summaryInfo:SetPoint("TOPLEFT", summary, "BOTTOMLEFT", 0, -SUMMARY_GAP)
-    summaryInfo:SetPoint("RIGHT", rescanButton, "LEFT", -6, 0)
-    summaryInfo:SetJustifyH("LEFT")
-    summaryInfo:SetWordWrap(false)
-    parts.summaryInfo = summaryInfo
-
-    local inset = f.Inset or ns.Frames.Inset(f)
-    inset:ClearAllPoints()
-    inset:SetPoint("TOPLEFT", 4, -TOP - ROW_HEIGHT - 2)
-    inset:SetPoint("BOTTOMRIGHT", -6, 34)
-
-    local scrollBox = CreateFrame("Frame", nil, inset, "WowScrollBoxList")
-    scrollBox:SetPoint("TOPLEFT", 3, -3)
-    scrollBox:SetPoint("BOTTOMRIGHT", -22, 3) -- room for the scroll bar inside the inset's border
-    local scrollBar = CreateFrame("EventFrame", nil, inset, "MinimalScrollBar")
-    scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 5, -4)
-    scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 5, 4)
-    local view = CreateScrollBoxListLinearView()
-    view:SetElementExtent(ROW_HEIGHT)
-    view:SetElementInitializer("Button", initRow)
-    ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
-    parts.scrollBox = scrollBox
-
-    local empty = inset:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-    empty:SetPoint("LEFT", 16, 0)
-    empty:SetPoint("RIGHT", -16, 0)
-    empty:SetJustifyH("CENTER")
-    parts.empty = empty
+    parts.scrollBox, parts.empty = AuctionPanel.List(f, initRow)
 
     -- The bottom row: the Hidden button at the left, and the Post Price dropdown in the rest. In
     -- line with the top row's text and Rescan button, clear of the window's border and the list.
@@ -1015,25 +795,6 @@ local function build()
     price:SetPoint("RIGHT", f, "RIGHT", -8, 0)
     price:update()
     parts.price = price
-
-    -- The panel's own close button leaves a button under the auction house's right corner, in
-    -- line with its tabs, to bring the panel back. Not inside the window: the Auctions tab's
-    -- Cancel Auction button has the bottom right corner.
-    reopen = ns.Frames.Button(frame, L.QUICKPOST_TITLE, 100, function()
-        closed = false
-        reopen:Hide()
-        f:Show()
-        refresh()
-    end)
-    reopen:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -4, -2)
-    reopen:Hide()
-    if f.CloseButton then
-        f.CloseButton:HookScript("OnClick", function()
-            closed = true
-            f:Hide()
-            reopen:Show()
-        end)
-    end
     panel = f
 end
 
@@ -1045,36 +806,31 @@ local OPEN_EVENTS = {
     ITEM_LOCK_CHANGED = function() queueRefresh() end, -- a failed post unlocks its slot
     GET_ITEM_INFO_RECEIVED = function() queueRefresh() end,
     PLAYER_MONEY = function() refreshButtons() end,
-    AUCTION_HOUSE_THROTTLED_SYSTEM_READY = function()
-        refreshButtons()
-        sendNext()
-    end,
+    AUCTION_HOUSE_THROTTLED_SYSTEM_READY = function() refreshButtons() end,
     AUCTION_HOUSE_THROTTLED_MESSAGE_SENT = function() refreshButtons() end,
     AUCTION_HOUSE_AUCTION_CREATED = onPostAnswered,
     AUCTION_HOUSE_SHOW_ERROR = onPostAnswered,
-    COMMODITY_SEARCH_RESULTS_UPDATED = onCommodityResults,
-    COMMODITY_SEARCH_RESULTS_RECEIVED = onCommodityReceived,
-    ITEM_SEARCH_RESULTS_UPDATED = onItemResults,
 }
 
-local function onShow()
-    if not panel then
-        return
-    end
+-- No search goes out while a post of ours waits for its answer.
+local function postOut()
+    return busy or pending ~= nil
+end
+
+local function onOpen()
     open = true
     showingHidden = false
     for event, fn in pairs(OPEN_EVENTS) do
         module:On(event, fn)
     end
-    panel:SetShown(not closed)
-    reopen:SetShown(closed)
-    refresh()
+    AuctionSearch.Hold(module.name, postOut)
 end
 
 -- Checks stop with the auction house; prices checked stay fresh for their two minutes.
-local function onHide()
+local function onClose()
     open, pending = false, nil
     stopChecks()
+    AuctionSearch.Hold(module.name, nil)
     expiryTimer:Cancel()
     setBusy(false)
     for event, fn in pairs(OPEN_EVENTS) do
@@ -1082,22 +838,29 @@ local function onHide()
     end
 end
 
+view = {
+    name = module.name,
+    title = L.QUICKPOST_TITLE,
+    order = 1,
+    build = build,
+    open = onOpen,
+    close = onClose,
+    refresh = refresh,
+}
+
 -- After Blizzard's call, not in it: the buttons follow, and a check held back may go.
 local onTabChanged = ns.Frames.Coalesce(function()
     if open then
         refreshButtons()
-        sendNext()
+        AuctionSearch.Poke()
     end
 end, 0.1, module)
 
 local function onLoaded()
-    build()
     local frame = _G.AuctionHouseFrame
-    if not (panel and frame) then
+    if not frame then
         return
     end
-    module:HookScript(frame, "OnShow", onShow)
-    module:HookScript(frame, "OnHide", onHide)
     -- Blizzard's listings showing or going (listingsShown) have no event: these are what change it.
     module:Hook(frame, "SetDisplayMode", onTabChanged)
     module:Hook(frame.AuctionsFrame, "SetDisplayMode", onTabChanged)
@@ -1106,9 +869,6 @@ local function onLoaded()
     local dialog = _G.StaticPopupDialogs and _G.StaticPopupDialogs[POPUP]
     module:Hook(dialog, "OnAccept", onWarningAccept)
     module:Hook(dialog, "OnHide", onWarningHide)
-    if frame:IsShown() then -- turned on with the auction house already open
-        onShow()
-    end
 end
 
 -- Prices change often while the house is browsed (coalesced); whether there are any at all
@@ -1131,15 +891,13 @@ end)
 function module:OnEnable()
     hadPrices = Prices.Available()
     ns.AddOns.WhenLoaded(ADDON, onLoaded)
+    AuctionPanel.Add(view)
 end
 
 function module:OnDisable()
     ns.AddOns.Cancel(ADDON, onLoaded)
-    onHide()
-    if panel then
-        panel:Hide()
-        reopen:Hide()
-    end
+    AuctionPanel.Remove(view) -- closes our view first when the house is open
+    onClose()
 end
 
 -- Post Price, from Settings or the panel's dropdown: the buttons and the dropdown follow.

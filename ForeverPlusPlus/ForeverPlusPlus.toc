@@ -120,6 +120,8 @@ Lib\BagAddons.lua
 Lib\ItemButtons.lua
 Lib\BagClicks.lua
 Lib\Prices.lua
+Lib\AuctionSearch.lua
+Lib\AuctionPanel.lua
 Lib\Providers.lua
 Lib\Generated\DisenchantBrackets.lua
 Lib\Disenchant.lua
