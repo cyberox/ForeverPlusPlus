@@ -956,7 +956,7 @@ local function build()
     -- Laid out as one of the list's rows: as tall, and the Rescan button as wide as the rows'
     -- buttons and in their column. The text is placed by setSummary.
     local rescanButton = ns.Frames.Button(f, L.QUICKPOST_RESCAN, BUTTON_WIDTH, toggleRescan)
-    rescanButton:SetPoint("TOPRIGHT", -28, -TOP - (ROW_HEIGHT - 22) / 2)
+    rescanButton:SetPoint("TOPRIGHT", -32, -TOP - (ROW_HEIGHT - 22) / 2)
     rescanButton:SetMotionScriptsWhileDisabled(true)
     rescanButton:SetScript("OnEnter", showRescanTooltip)
     rescanButton:SetScript("OnLeave", GameTooltip_Hide)
@@ -984,10 +984,10 @@ local function build()
 
     local scrollBox = CreateFrame("Frame", nil, inset, "WowScrollBoxList")
     scrollBox:SetPoint("TOPLEFT", 3, -3)
-    scrollBox:SetPoint("BOTTOMRIGHT", -18, 3)
+    scrollBox:SetPoint("BOTTOMRIGHT", -22, 3) -- room for the scroll bar inside the inset's border
     local scrollBar = CreateFrame("EventFrame", nil, inset, "MinimalScrollBar")
-    scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 6, -2)
-    scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 6, 2)
+    scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 5, -4)
+    scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 5, 4)
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtent(ROW_HEIGHT)
     view:SetElementInitializer("Button", initRow)
