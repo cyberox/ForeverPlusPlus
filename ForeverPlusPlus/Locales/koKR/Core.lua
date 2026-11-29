@@ -157,6 +157,7 @@ L.SETTINGS_ENABLED = "사용함" -- the module's own on/off checkbox, under its 
 L.SETTINGS_NEEDS_ADDON = "%s 애드온이 필요합니다."
 L.SETTINGS_NEEDS_MODULE = "%s 모듈을 켜야 합니다."
 L.SETTINGS_NEEDS_CLIENT = "이 버전의 게임에는 필요한 기능이 없습니다."
+L.SETTINGS_NEEDS_LANGUAGE = "게임 언어에서는 쓸 수 없습니다. 그 언어의 글자는 게임 자체 글꼴에만 모두 들어 있습니다."
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
 L.SETTINGS_CONTROLLER_HIDDEN = "게임패드 인터페이스에서는 효과 없음"
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "게임패드 인터페이스는 이 모듈이 바꾸는 부분을 숨기고 자체 화면을 대신 "

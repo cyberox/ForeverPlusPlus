@@ -164,13 +164,19 @@ L.CHATFILTERS_ADDON_DESC = "Blendet alles auf einmal aus, was die Module von For
 
 -- ChatFont
 L.CHATFONT_TITLE = "Chatschrift"
-L.CHATFONT_DESC = "Zeichnet die Chatfenster in einer anderen Schrift des Spiels. Die Größe bleibt, wie "
-    .. "Ihr sie eingestellt habt, und beim Ausschalten kehrt Blizzards Schrift zurück."
+L.CHATFONT_DESC = "Zeichnet die Chatfenster in einer anderen Schrift des Spiels und auf Wunsch den "
+    .. "Text aller Fenster in einer Größe. Beim Ausschalten kehrt Blizzards Schrift zurück."
 L.CHATFONT_FONT = "Schrift"
 L.CHATFONT_FONT_DESC = "Die Schrift der Chatfenster."
 L.CHATFONT_INPUT = "Chateingabe"
 L.CHATFONT_INPUT_DESC = "Nutzt die Schrift auch für den Text, den Ihr ins Chatfeld tippt. Seine Größe "
     .. "bleibt, wie sie ist."
+L.CHATFONT_SIZE = "Textgröße"
+L.CHATFONT_SIZE_DESC = "Setzt den Text aller Chatfenster auf einmal auf diese Größe, auch "
+    .. "Flüsterfenster und solche, die Ihr später öffnet, bis hinab auf 8, kleiner als die 12 des "
+    .. "Spiels. Solange dies an ist, kehrt eine im Menü eines Chatreiters gewählte Größe zu dieser "
+    .. "zurück. Das Spiel behält die Größe, daher bleibt beim Ausschalten jedes Fenster, wie es ist; "
+    .. "wählt eine andere im Menü seines Reiters."
 
 -- ChatBorder
 L.CHATBORDER_TITLE = "Chatrand"

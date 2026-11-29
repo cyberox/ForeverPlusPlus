@@ -232,6 +232,7 @@
     "C_TooltipInfo",
     "UnitExists",
     "UnitName",
+    "SetChatWindowSize",
     "UnitPVPName",
     "HasPetUI",
     "SetPortraitTexture",

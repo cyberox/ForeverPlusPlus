@@ -150,12 +150,17 @@ L.CHATFILTERS_ADDON_DESC = "Forever++ 모듈이 스스로 대화창에 쓰는 �
 
 -- ChatFont
 L.CHATFONT_TITLE = "대화 글꼴"
-L.CHATFONT_DESC = "대화창을 게임의 다른 글꼴로 표시합니다. 크기는 정해 둔 그대로이며, 끄면 블리자드 글꼴로 "
-    .. "돌아갑니다."
+L.CHATFONT_DESC = "대화창을 게임의 다른 글꼴로 표시하고, 원하면 모든 창의 글자를 한 크기로 맞춥니다. 끄면 "
+    .. "블리자드 글꼴로 돌아갑니다."
 L.CHATFONT_FONT = "글꼴"
 L.CHATFONT_FONT_DESC = "대화창에 쓸 글꼴입니다."
 L.CHATFONT_INPUT = "대화 입력"
 L.CHATFONT_INPUT_DESC = "대화 입력창에 입력하는 글자에도 이 글꼴을 씁니다. 크기는 그대로입니다."
+L.CHATFONT_SIZE = "글자 크기"
+L.CHATFONT_SIZE_DESC = "모든 대화창의 글자를 한꺼번에 이 크기로 맞춥니다. 귓속말 창과 나중에 여는 창도 "
+    .. "포함하며, 게임의 최소인 12보다 작은 8까지 됩니다. 켜져 있는 동안 대화 탭 메뉴에서 고른 크기는 "
+    .. "이 크기로 되돌아갑니다. 게임이 크기를 저장하므로, 끄면 각 창은 그대로 남습니다. 다른 크기는 그 "
+    .. "탭 메뉴에서 고르세요."
 
 -- ChatBorder
 L.CHATBORDER_TITLE = "대화창 테두리"

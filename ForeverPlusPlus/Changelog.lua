@@ -64,6 +64,12 @@ ns.changelog = {
                     .. "language. Forever++ Messages, off by default, quiets everything Forever++'s "
                     .. "own modules say in chat at once, and leaves each module's Chat Messages "
                     .. "checkbox as you set it; replies to /fpp commands still show." },
+                { L.CHATFONT_TITLE, "Text Size, off by default, sets the text of every chat "
+                    .. "window to one size at once, whisper windows and ones opened later too, from "
+                    .. "8 (smaller than the game's own 12) up to 27. The game keeps the size, so "
+                    .. "turning it off leaves each window as it is. Chat Font now shows on Korean, "
+                    .. "Chinese, and Russian clients too, for Text Size; its font options stay greyed "
+                    .. "out there." },
                 { L.UNDIMMEDEDITBOX_TITLE, "A new module, off by default, that keeps the box you "
                     .. "type chat in at full strength while you aren't typing. It needs the game's "
                     .. "Chat Style set to IM Style, which is what keeps the box on screen." },

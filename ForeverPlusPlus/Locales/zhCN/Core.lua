@@ -158,6 +158,7 @@ L.SETTINGS_ENABLED = "启用" -- the module's own on/off checkbox, under its des
 L.SETTINGS_NEEDS_ADDON = "需要%s插件。"
 L.SETTINGS_NEEDS_MODULE = "需要开启%s模块。"
 L.SETTINGS_NEEDS_CLIENT = "当前版本的游戏缺少它所需的功能。"
+L.SETTINGS_NEEDS_LANGUAGE = "不适用于你的游戏语言：只有游戏自己的字体包含它的全部文字。"
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
 L.SETTINGS_CONTROLLER_HIDDEN = "在手柄界面下无效"
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "手柄界面会隐藏此模块改动的内容，并以自己的界面代替，因此开启手柄界面时"

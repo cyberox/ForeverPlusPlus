@@ -157,12 +157,17 @@ L.CHATFILTERS_ADDON_DESC = "Hide everything Forever++'s modules say in chat by t
 
 -- ChatFont
 L.CHATFONT_TITLE = "Chat Font"
-L.CHATFONT_DESC = "Draw the chat windows in another of the game's fonts. The size stays as you "
-    .. "set it, and turning this off gives Blizzard's font back."
+L.CHATFONT_DESC = "Draw the chat windows in another of the game's fonts, and if you like, every "
+    .. "window's text at one size. Turning this off gives Blizzard's font back."
 L.CHATFONT_FONT = "Font"
 L.CHATFONT_FONT_DESC = "The font the chat windows use."
 L.CHATFONT_INPUT = "Chat Input"
 L.CHATFONT_INPUT_DESC = "Use the font for the text you type into the chat box too. Its size stays as it is."
+L.CHATFONT_SIZE = "Text Size"
+L.CHATFONT_SIZE_DESC = "Set the text of every chat window to this size at once, whisper windows "
+    .. "and ones you open later too, down to 8, smaller than the game's own 12. While it's on, a "
+    .. "size picked in a chat tab's menu goes back to this one. The game keeps the size, so turning "
+    .. "this off leaves each window as it is; pick another in its tab's menu."
 
 -- ChatBorder
 L.CHATBORDER_TITLE = "Chat Border"

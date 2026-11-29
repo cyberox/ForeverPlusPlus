@@ -136,11 +136,15 @@ L.CHATFILTERS_ADDON_DESC = "一次隐藏 Forever++ 各模块自行发到聊天�
 
 -- ChatFont
 L.CHATFONT_TITLE = "聊天字体"
-L.CHATFONT_DESC = "用游戏的另一种字体显示聊天窗口。字号保持你的设置，关闭后恢复暴雪的字体。"
+L.CHATFONT_DESC = "用游戏的另一种字体显示聊天窗口，也可以让所有窗口的文字使用同一字号。关闭后恢复暴雪的字体。"
 L.CHATFONT_FONT = "字体"
 L.CHATFONT_FONT_DESC = "聊天窗口使用的字体。"
 L.CHATFONT_INPUT = "聊天输入框"
 L.CHATFONT_INPUT_DESC = "你在聊天框中输入的文字也使用该字体。字号保持不变。"
+L.CHATFONT_SIZE = "文字大小"
+L.CHATFONT_SIZE_DESC = "一次把所有聊天窗口的文字设为这个字号，包括密语窗口和之后打开的窗口，最小可到 8，"
+    .. "比游戏自带的 12 更小。开启时，在聊天标签菜单中选的字号会变回这个。游戏会保存字号，"
+    .. "所以关闭后每个窗口保持原样；可在其标签菜单中另选。"
 
 -- ChatBorder
 L.CHATBORDER_TITLE = "聊天边框"
