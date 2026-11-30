@@ -129,10 +129,10 @@ L.OPTION_STATE_ALLOWED = "%s, %s: |cffffd100%s|r (%s)." -- module, option, value
 L.CHAT_MESSAGES = "Сообщения в чате" -- a module's checkbox for what it says in chat by itself
 
 -- Lib/Profiles.lua: profiles, and /fpp profiles
-L.PROFILES_DEFAULT = "Стандартный" -- the profile everyone starts with, which is always there
+L.PROFILES_DEFAULT = "По умолчанию" -- the profile everyone starts with, which is always there
 L.PROFILES_NAME_EMPTY = "Профилю нужно название."
 L.PROFILES_NAME_TAKEN = "Профиль с названием «%s» уже есть." -- name
-L.PROFILES_DEFAULT_ALWAYS = "Профиль «Стандартный» есть всегда, его нельзя переименовать или удалить."
+L.PROFILES_DEFAULT_ALWAYS = "Профиль «По умолчанию» есть всегда, его нельзя переименовать или удалить."
 L.SLASH_PROFILE = "список профилей или переключение этого персонажа на один из них"
 L.PROFILES_HEADER = "профили (/fpp profiles <name>, чтобы переключиться):"
 L.PROFILES_CHARACTERS = { "%d персонаж", "%d персонажа", "%d персонажей" } -- how many use a profile
@@ -252,16 +252,16 @@ L.PROFILES_RENAME = "Переименовать"
 L.PROFILES_RENAME_DESC = "Дать профилю «%s» другое название." -- profile
 L.PROFILES_RENAME_ASK = "Переименовать «%s» в:" -- profile
 L.PROFILES_DELETE = "Удалить"
-L.PROFILES_DELETE_DESC = "Удалить «%s». Персонажи с этим профилем вернутся на «Стандартный»." -- profile
-L.PROFILES_DELETE_ASK = "Удалить «%s»? Персонажи с этим профилем вернутся на «Стандартный»." -- profile
+L.PROFILES_DELETE_DESC = "Удалить «%s». Персонажи с этим профилем вернутся на профиль «По умолчанию»." -- profile
+L.PROFILES_DELETE_ASK = "Удалить «%s»? Персонажи с этим профилем вернутся на профиль «По умолчанию»." -- profile
 L.PROFILES_CHARACTERS_HEADER = "Персонажи"
 L.PROFILES_CHARACTER_LINE = "%2$s %1$d-го уровня" -- level, class
 L.PROFILES_THIS_CHARACTER = "этот персонаж"
 L.PROFILES_USES_OTHER = "профиль: %s" -- the profile another character uses
 L.PROFILES_CHECK_DESC = "Установите флажок, чтобы персонаж %s использовал профиль «%s»." -- character, profile
-L.PROFILES_UNCHECK_DESC = "Снимите флажок, чтобы вернуть персонажа %s на «Стандартный»." -- character
+L.PROFILES_UNCHECK_DESC = "Снимите флажок, чтобы вернуть персонажа %s на профиль «По умолчанию»." -- character
 L.PROFILES_ON_DEFAULT_DESC = "Каждый персонаж использует какой-то профиль. Чтобы снять персонажа %s "
-    .. "с профиля «Стандартный», отметьте его в другом профиле." -- character
+    .. "с профиля «По умолчанию», отметьте его в другом профиле." -- character
 L.PROFILES_FORGET_HINT = "Щелкните правой кнопкой мыши, чтобы забыть этого персонажа."
 L.PROFILES_FORGET_ASK = "Забыть персонажа %s? Он пропадет из списка до следующего входа в игру." -- character
 L.PROFILES_NOTE = "Профиль – это то, какие модули включены, их настройки, расположение рамок "
