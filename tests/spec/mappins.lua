@@ -31,3 +31,25 @@ eq(MapPins.ContinentOption("worldMap", { section = "Pins", requires = "pins" }).
     "mappins: the checkbox takes extra too")
 eq(MapPins.SizeOption("a").name ~= nil and MapPins.SizeOption("a") ~= MapPins.SizeOption("a"), true,
     "mappins: each call builds its own table")
+
+-- A layer's options: its checkbox, then Icon Size, Opacity, and On Continent Maps under it.
+local function keys(list)
+    local out = {}
+    for i, option in ipairs(list) do
+        out[i] = option.key .. (option.requires and ("<" .. option.requires) or "")
+    end
+    return table.concat(out, " ")
+end
+local layer = MapPins.LayerOptions({ key = "pins", name = "Pins", slider = "size" }, {
+    section = "Pins", added = "1.7.0",
+    continents = { key = "world", description = "Zones." }, opacity = "alpha", size = "size",
+})
+eq(keys(layer), "pins size<pins alpha<pins world<pins", "layer: the one order, nested under the checkbox")
+eq(layer[1].slider .. layer[1].section .. layer[2].section .. layer[4].added, "sizePinsPins1.7.0",
+    "layer: the shared fields on all, the checkbox's own kept")
+eq(layer[4].description .. "|" .. layer[3].name, "Zones.|" .. L.MAPPINS_OPACITY,
+    "layer: an option's own fields, and the shared names otherwise")
+eq(keys(MapPins.LayerOptions("capitals", { size = "capitalSize", continents = "capitalsWorld" })),
+    "capitalSize<capitals capitalsWorld<capitals", "layer: a checkbox listed elsewhere, and only what it has")
+eq(MapPins.LayerOptions({ key = "a", added = "1.0.0" }, { added = "2.0.0", size = "s" })[1].added, "1.0.0",
+    "layer: the checkbox's own field wins")

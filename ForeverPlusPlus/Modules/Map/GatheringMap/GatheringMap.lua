@@ -164,7 +164,7 @@ end
 local NODES = L.GATHERINGMAP_SECTION_NODES
 local chatOption = ns.ChatOption({ description = L.GATHERINGMAP_CHAT_DESC, section = NODES })
 
-module.options = {
+module.options = ns.Options({
     {
         key = "onlyMine", name = L.GATHERINGMAP_ONLY_MINE, description = L.GATHERINGMAP_ONLY_MINE_DESC,
         section = L.GATHERINGMAP_SECTION_GENERAL,
@@ -195,10 +195,7 @@ module.options = {
         key = "minimapSize", name = L.GATHERINGMAP_SIZE, description = L.GATHERINGMAP_MINIMAP_SIZE_DESC,
         section = MINIMAP, requires = "minimap", min = 8, max = 32, step = 2, format = L.ICONMARK_PIXELS,
     },
-    {
-        key = "minimapAlpha", name = L.GATHERINGMAP_ALPHA, description = L.GATHERINGMAP_ALPHA_DESC,
-        section = MINIMAP, requires = "minimap", min = 10, max = 100, step = 5, format = "%d%%",
-    },
+    ns.MapPins.OpacityOption("minimapAlpha", { section = MINIMAP, requires = "minimap" }),
     {
         key = "nearby", name = L.GATHERINGMAP_NEAR, description = L.GATHERINGMAP_NEAR_DESC,
         section = MINIMAP, requires = "minimap",
@@ -237,21 +234,19 @@ module.options = {
         key = "minimapEmptyTips", name = L.GATHERINGMAP_EMPTY_TIPS, description = L.GATHERINGMAP_EMPTY_TIPS_DESC,
         section = MINIMAP, requires = "minimapTooltips", added = "1.7.0",
     },
-    {
+    -- Its own words for the size (the minimap's icons have a size of their own, in pixels) and
+    -- for On Continent Maps (the icons are smaller on a continent).
+    ns.MapPins.LayerOptions({
         key = "worldMap", name = L.GATHERINGMAP_WORLDMAP, description = L.GATHERINGMAP_WORLDMAP_DESC,
-        section = WORLD, slider = "mapSize",
-    },
-    -- Its own words for the size: the minimap's icons have a size of their own, in pixels.
-    ns.MapPins.SizeOption("mapSize", {
-        section = WORLD, requires = "worldMap", description = L.GATHERINGMAP_MAP_SIZE_DESC,
+        slider = "mapSize",
+    }, {
+        section = WORLD,
+        size = { key = "mapSize", description = L.GATHERINGMAP_MAP_SIZE_DESC },
+        opacity = "mapAlpha",
+        continents = { key = "mapContinents", description = L.GATHERINGMAP_CONTINENTS_DESC },
     }),
-    ns.MapPins.OpacityOption("mapAlpha", { section = WORLD, requires = "worldMap" }),
     justOption("justWorld", WORLD, "worldMap"),
     justAlphaOption("justWorldAlpha", "justWorld", WORLD, "worldMap"),
-    -- Its own words here too: the icons are smaller on a continent.
-    ns.MapPins.ContinentOption("mapContinents", {
-        section = WORLD, requires = "worldMap", description = L.GATHERINGMAP_CONTINENTS_DESC,
-    }),
     (function()
         local option = tipOption("tipSkill", L.GATHERINGMAP_TIP_SKILL_NAME, L.GATHERINGMAP_TIP_SKILL_DESC)
         option.added = "1.6.0"
@@ -266,7 +261,7 @@ module.options = {
         key = "log", name = L.GATHERINGMAP_LOG, description = L.GATHERINGMAP_LOG_DESC,
         debug = true, debugSection = L.DEBUG_SECTION_LOGGING,
     },
-}
+})
 
 ---Forgets one node of the zone map `mapID`. Shift+right-click on its icon on either map.
 ---@param mapID number

@@ -147,11 +147,17 @@ internal.crossings = internal.mergeCrossings(ns.TableData.zoneCrossings or {},
 ns.GameData.New("zoneCrossings", internal.crossings, { kind = "map", label = "Zone Crossings maps" })
 
 -- A checkbox for a kind with the slider for its size in the same row, and under it whether it
--- shows on continents.
+-- shows on continents. Without a name, the kind's switch is a dropdown listed before it.
+---@param key string
+---@param sizeKey string
+---@param name? string
+---@param description? string
 local function kind(key, sizeKey, name, description)
-    return { key = key, name = name, description = description, slider = sizeKey },
-        ns.MapPins.SizeOption(sizeKey, { requires = key }),
-        ns.MapPins.ContinentOption(key .. "World", { requires = key })
+    local layer = { size = sizeKey, continents = key .. "World" }
+    if not name then
+        return ns.MapPins.LayerOptions(key, layer)
+    end
+    return ns.MapPins.LayerOptions({ key = key, name = name, description = description, slider = sizeKey }, layer)
 end
 
 -- Each row's options go under its `section`, a smaller header in the part's section in Settings.
@@ -187,7 +193,7 @@ for _, rows in ipairs({
             { "blizzard", L.POI_CAPITALS_BLIZZARD },
             { "off", L.POI_CAPITALS_OFF },
         },
-    }, select(2, kind("capitals", "capitalSize")) },
+    }, kind("capitals", "capitalSize") },
     { section = TRAVEL, kind("flightMasters", "flightSize", L.POI_FLIGHT, L.POI_FLIGHT_DESC) },
     { section = TRAVEL, kind("ships", "shipSize", L.POI_SHIPS, L.POI_SHIPS_DESC) },
     { section = TRAVEL, kind("zeppelins", "zeppelinSize", L.POI_ZEPPELINS, L.POI_ZEPPELINS_DESC) },
@@ -196,10 +202,10 @@ for _, rows in ipairs({
     } },
     -- Zone maps only: on a continent every zone's arrows at once would be clutter, two at each
     -- crossing (one on each side of the border), so there's no On Continent Maps.
-    { section = TRAVEL, {
+    { section = TRAVEL, ns.MapPins.LayerOptions({
         key = "crossings", name = L.POI_CROSSINGS, description = L.POI_CROSSINGS_DESC,
-        slider = "crossingSize", added = "1.10.0",
-    }, ns.MapPins.SizeOption("crossingSize", { requires = "crossings", added = "1.10.0" }), {
+        slider = "crossingSize",
+    }, { size = "crossingSize", opacity = "crossingAlpha", added = "1.10.0" }), {
         key = "crossingIcon", name = L.POI_CROSSING_ICON, description = L.POI_CROSSING_ICON_DESC,
         requires = "crossings", added = "1.10.0",
         choices = {
@@ -207,7 +213,7 @@ for _, rows in ipairs({
             { "green", L.POI_CROSSING_ICON_GREEN },
             { "large", L.POI_CROSSING_ICON_LARGE },
         },
-    }, ns.MapPins.OpacityOption("crossingAlpha", { requires = "crossings", added = "1.10.0" }), {
+    }, {
         key = "crossingRough", name = L.POI_CROSSING_ROUGH, description = L.POI_CROSSING_ROUGH_DESC,
         requires = "crossings", added = "1.10.0",
     } },
@@ -228,7 +234,7 @@ for _, rows in ipairs({
             { "everyone", L.POI_LEYLINES_EVERYONE },
             { "off", L.POI_LEYLINES_OFF },
         },
-    }, select(2, kind("leyLines", "leyLineSize")) },
+    }, kind("leyLines", "leyLineSize") },
     { section = OTHER, {
         key = "leyLineIcon", name = L.POI_LEYLINE_ICON, description = L.POI_LEYLINE_ICON_DESC,
         requires = "leyLines", added = "0.9.0",
@@ -240,7 +246,7 @@ for _, rows in ipairs({
     -- Said only when a ley line is saved, so under them.
     { section = OTHER, chat },
 }) do
-    for _, option in ipairs(rows) do
+    for _, option in ipairs(ns.Options(rows)) do
         option.section = rows.section
         options[#options + 1] = option
     end

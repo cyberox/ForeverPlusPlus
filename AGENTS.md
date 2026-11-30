@@ -193,7 +193,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | --- | --- | --- |
 | `WorldMap.lua` | `WorldMap` | The world map, the map tree, map names and sizes, Blizzard's map pin and its name, where the player, a quest, and the corpse are, and our one group in its filter menu (`AddFilter`). |
 | `MapTooltip.lua` | `MapTooltip` | How every tooltip over the world map looks. |
-| `MapPins.lua` | `MapPins` | Layers of our own icons on the world map, what a click on one does (Ctrl+click for the map pin, as the game's own), and the neighbouring zones' icons across the OpenMap addon's map. |
+| `MapPins.lua` | `MapPins` | Layers of our own icons on the world map, what a click on one does (Ctrl+click for the map pin, as the game's own), a layer's options as one group (`LayerOptions`: its checkbox, Icon Size, Opacity, On Continent Maps), and the neighbouring zones' icons across the OpenMap addon's map. |
 | `MinimapPins.lua` | `MinimapPins` | What the minimap shows, zone-map spots as minimap spots, its gold ring, its shape, and its tracking menu (`EachTracking`). |
 | `Instances.lua` | `Instances` | The dungeons and raids with their levels and names, and the kind of instance the player is in (`Here`). |
 | `DungeonMaps.lua` | `DungeonMaps` | A dungeon's map over the world map, drawn from the old map art the client still has, or opened in the DungeonJournal addon when it has none. |
@@ -455,7 +455,7 @@ Use the same units and steps for the same kind of thing.
 | A mark on an item or action button icon | px (`L.ICONMARK_PIXELS`), `ItemButtons.SizeOption` | 8 to 32, step 2 |
 | Padding | px, `ItemButtons.PaddingOption` | 0 to 10, step 1 |
 | Nameplate parts, Edit Mode scale, any size in percent | `%d%%`, `Frames.ScaleOption`, `EditMode.Scale`, `EditMode.ScaleOption` | 50 to 200, step 10 (`Frames.SCALE`) |
-| Icons on the world map | `MapPins.SizeOption`, `OpacityOption`, `ContinentOption` | 50 to 200, step 10; opacity 10 to 100 |
+| Icons on the world map | `MapPins.LayerOptions` (or `SizeOption`, `OpacityOption`, `ContinentOption` alone) | 50 to 200, step 10; opacity 10 to 100 |
 | Opacity | `%d%%`, `Frames.OpacityOption` | 10 to 100 unless the module stops it sooner, step 5 |
 | A box's border and background | `Frames.BorderOption`, `BackgroundOption` | 0 to 100, step 5, default 80 |
 | A box's border size | `%d%%`, `Frames.BorderSizeOption` | 50 to 200, step 10, default 100 |

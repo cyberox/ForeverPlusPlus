@@ -702,8 +702,6 @@ L.GATHERINGMAP_WORLDMAP_DESC = "Show remembered nodes on the world map's zone ma
 L.GATHERINGMAP_SIZE = "Icon Size"
 L.GATHERINGMAP_MINIMAP_SIZE_DESC = "How big each icon is on the minimap."
 L.GATHERINGMAP_MAP_SIZE_DESC = "How big each icon is on the world map, at any zoom."
-L.GATHERINGMAP_ALPHA = "Opacity"
-L.GATHERINGMAP_ALPHA_DESC = "How solid the icons are. Lower lets the map show through."
 L.GATHERINGMAP_CONTINENTS_DESC = "Also show every zone's nodes on its continent's map, smaller."
 -- [english]
 L.GATHERINGMAP_LOG = "Log Gathers"

@@ -5,7 +5,8 @@
 -- Nothing is made until a layer is enabled.
 local _, ns = ...
 
-local ipairs, select, setmetatable, hooksecurefunc = ipairs, select, setmetatable, hooksecurefunc
+local ipairs, pairs, select, type = ipairs, pairs, select, type
+local setmetatable, hooksecurefunc = setmetatable, hooksecurefunc
 local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
 local C_Map, GameTooltip = C_Map, GameTooltip
 local CreateVector2D = CreateVector2D
@@ -51,6 +52,46 @@ function MapPins.ContinentOption(key, extra)
     return withExtra({
         key = key, name = L.MAPPINS_CONTINENTS, description = L.MAPPINS_CONTINENTS_DESC,
     }, extra)
+end
+
+-- The fields of LayerOptions' `extra` that are for one of its options, not all.
+local LAYER_OWN = { size = true, opacity = true, continents = true }
+local LAYER_MAKERS = {
+    { "size", MapPins.SizeOption }, { "opacity", MapPins.OpacityOption },
+    { "continents", MapPins.ContinentOption },
+}
+
+---A layer of icons' options as one group for `ns.Options`, the same set and order in every module:
+---its show checkbox, then Icon Size, Opacity, and On Continent Maps, nested under it. `extra.size`,
+---`extra.opacity`, and `extra.continents` are each that option's key, or a table of its own fields
+---with its `key` (a `description` that says what the module's icons are); leave one out for a
+---layer without it. `extra`'s other fields go on all of them (`section`, `added`), the show
+---checkbox's own fields winning.
+---@param show string|table the show checkbox, listed first, or the key of one listed elsewhere (a dropdown)
+---@param extra table
+---@return table group
+function MapPins.LayerOptions(show, extra)
+    local all = {}
+    for field, value in pairs(extra) do
+        if not LAYER_OWN[field] then
+            all[field] = value
+        end
+    end
+    local group = {}
+    local showKey = show
+    if type(show) == "table" then
+        showKey = show.key
+        group[1] = withExtra(withExtra({}, all), show)
+    end
+    for _, maker in ipairs(LAYER_MAKERS) do
+        local own = extra[maker[1]]
+        if own then
+            local fields = type(own) == "table" and own or { key = own }
+            local option = withExtra(withExtra({ requires = showKey }, all), fields)
+            group[#group + 1] = maker[2](option.key, option)
+        end
+    end
+    return group
 end
 
 ---The first atlas in the list this client has, or the last one. For art that may not exist on

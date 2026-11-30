@@ -45,6 +45,14 @@ local size = Frames.ScaleOption("size", { name = "Size", description = "How big.
 eq(("%s %d %d %d %s %s"):format(size.key, size.min, size.max, size.step, size.format, size.section),
     "size 50 200 10 %d%% S", "scale: the shared range, step, and format, with the module's fields")
 
+-- Every opacity slider: a percent in steps of 5, 10 to 100 unless the module stops it sooner.
+local opacity = Frames.OpacityOption("alpha", { name = "Opacity", description = "How solid." })
+eq(("%s %d %d %d %s"):format(opacity.key, opacity.min, opacity.max, opacity.step, opacity.format),
+    "alpha 10 100 5 %d%%", "opacity: the shared range, step, and format")
+opacity = Frames.OpacityOption("fade", { name = "Fade", description = "How faded.", min = 0, max = 80 })
+eq(opacity.min .. " " .. opacity.max, "0 80", "opacity: a module's own range")
+eq(Frames.BackgroundOption("bg").min, 0, "opacity: a box's background goes down to clear")
+
 -- Owned timers stop with the module, and don't run while it's off.
 local ran = 0
 plainTimer:Start(1, function() ran = ran + 1 end)

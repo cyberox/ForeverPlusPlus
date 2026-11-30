@@ -20,6 +20,7 @@ local module = ns.NewModule("Townsfolk", L.TOWNSFOLK_DESC, {
     enabled = false,
     pins = true, -- the world map's filter menu switches this one
     size = 80, -- percent of PIXELS
+    alpha = 100, -- percent
     continents = false, -- on continent maps too; many icons at once
     innkeeper = true,
     mailbox = true,
@@ -83,11 +84,12 @@ local SECTION = {
     repair = VENDORS, food = VENDORS, reagent = VENDORS, poison = VENDORS, ammo = VENDORS,
 }
 
-local options = {
-    { key = "pins", name = L.TOWNSFOLK_PINS, description = L.TOWNSFOLK_PINS_DESC },
-    MapPins.SizeOption("size", { requires = "pins" }),
-    MapPins.ContinentOption("continents", { requires = "pins", description = L.TOWNSFOLK_CONTINENTS_DESC }),
-}
+local options = ns.Options({
+    MapPins.LayerOptions({ key = "pins", name = L.TOWNSFOLK_PINS, description = L.TOWNSFOLK_PINS_DESC }, {
+        size = "size", opacity = { key = "alpha", added = "1.11.0" },
+        continents = { key = "continents", description = L.TOWNSFOLK_CONTINENTS_DESC },
+    }),
+})
 for _, kind in ipairs(KINDS) do
     options[#options + 1] = { key = kind.key, name = kind.name, description = kind.desc,
         requires = "pins", section = SECTION[kind.key] }
@@ -157,7 +159,7 @@ end
 local function fill(mapID, add)
     local db = module.db
     local side = ns.WorldMap.PlayerSide()
-    local size = PIXELS * db.size / 100
+    local size, alpha = PIXELS * db.size / 100, db.alpha / 100
     for _, zone in ipairs(mapsFor(mapID, db)) do
         for _, spot in ipairs(internal.byMap[zone] or {}) do
             local entry = spot.entry
@@ -172,7 +174,7 @@ local function fill(mapID, add)
                 -- innkeeper's title is only "Innkeeper").
                 local name, title = entry.name or kind.name, entry.title
                 add(x, y, {
-                    atlas = atlasOf(kind), size = size, title = name,
+                    atlas = atlasOf(kind), size = size, alpha = alpha, title = name,
                     kind = name ~= kind.name and kind.name or nil,
                     lines = title and title ~= kind.name and { MapTooltip.Detail(title) } or nil,
                     waypoint = true,

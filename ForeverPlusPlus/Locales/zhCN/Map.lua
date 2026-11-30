@@ -580,8 +580,6 @@ L.GATHERINGMAP_WORLDMAP_DESC = "在世界地图的区域地图上显示记住的
 L.GATHERINGMAP_SIZE = "图标尺寸"
 L.GATHERINGMAP_MINIMAP_SIZE_DESC = "每个图标在小地图上的大小。"
 L.GATHERINGMAP_MAP_SIZE_DESC = "每个图标在世界地图上的大小，不随缩放改变。"
-L.GATHERINGMAP_ALPHA = "不透明度"
-L.GATHERINGMAP_ALPHA_DESC = "图标的不透明程度。数值越低，越能透过图标看到地图。"
 L.GATHERINGMAP_CONTINENTS_DESC = "也在大陆地图上以较小的尺寸显示每个区域的采集点。"
 L.GATHERINGMAP_LOCKPICKING = "开锁"
 -- A node's tooltip, for one seen but never gathered

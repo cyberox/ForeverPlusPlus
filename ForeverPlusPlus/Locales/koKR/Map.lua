@@ -633,8 +633,6 @@ L.GATHERINGMAP_WORLDMAP_DESC = "기억한 채집물을 세계 지도의 지역 �
 L.GATHERINGMAP_SIZE = "아이콘 크기"
 L.GATHERINGMAP_MINIMAP_SIZE_DESC = "미니맵에 표시되는 각 아이콘의 크기입니다."
 L.GATHERINGMAP_MAP_SIZE_DESC = "확대 정도와 관계없이 세계 지도에 표시되는 각 아이콘의 크기입니다."
-L.GATHERINGMAP_ALPHA = "투명도"
-L.GATHERINGMAP_ALPHA_DESC = "아이콘이 얼마나 불투명한지 정합니다. 낮을수록 지도가 비쳐 보입니다."
 L.GATHERINGMAP_CONTINENTS_DESC = "각 지역의 채집물을 대륙 지도에도 더 작게 표시합니다."
 L.GATHERINGMAP_LOCKPICKING = "자물쇠 따기"
 -- A node's tooltip, for one seen but never gathered
