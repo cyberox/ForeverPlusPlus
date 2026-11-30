@@ -61,6 +61,7 @@ local module = ns.NewModule("QuickPost", L.QUICKPOST_DESC, {
 })
 module.title = L.QUICKPOST_TITLE
 module.category = "items"
+module.presets = { developer = { enabled = true } }
 module.added = "1.10.0"
 module.perCharacter = { hidden = true }
 

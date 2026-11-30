@@ -29,6 +29,7 @@ local module = ns.NewModule("HideDamageMeter", L.HIDEDAMAGEMETER_DESC, {
 })
 module.title = L.HIDEDAMAGEMETER_TITLE
 module.category = "interface"
+module.presets = { developer = { enabled = true } }
 module.added = "1.10.0"
 module.notice = ns.Gamepad.LimitedNotice()
 

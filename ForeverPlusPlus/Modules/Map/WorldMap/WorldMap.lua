@@ -13,9 +13,11 @@ local module = ns.NewModule("WorldMap", L.WORLDMAP_DESC, {
 })
 module.title = L.WORLDMAP_TITLE
 module.category = "map"
--- Zone Info's dungeons and all four professions only while the detail key is held.
+-- Zone Info's dungeons and all four professions only while the detail key is held, and Points of
+-- Interest's zone crossings.
 module.presets = { developer = { options = {
     zoneDungeons = "key", fishing = "key", herbs = "key", ore = "key", skinning = "key",
+    crossings = true,
 } } }
 module.added = "0.8.0"
 

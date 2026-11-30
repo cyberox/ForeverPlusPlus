@@ -73,6 +73,7 @@ local module = ns.NewModule("FishingKey", L.FISHINGKEY_DESC, {
 module.perCharacter = { worn = true }
 module.title = L.FISHINGKEY_TITLE
 module.category = "automation"
+module.presets = { developer = { options = { button = true } } }
 module.added = "1.10.0"
 -- A reload or logout in fishing mode leaves the changed settings behind: put them back at login if
 -- the module is off then (OnEnable does it when it's on).

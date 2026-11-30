@@ -54,6 +54,7 @@ local module = ns.NewModule("RecipeShopping", L.RECIPESHOPPING_DESC, {
 })
 module.title = L.RECIPESHOPPING_TITLE
 module.category = "items"
+module.presets = { developer = { enabled = true } }
 module.added = "1.10.0"
 module.perCharacter = { hidden = true }
 
