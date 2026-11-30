@@ -17,7 +17,8 @@
 -- item per press, and only on a character who knows Disenchant.
 local _, ns = ...
 
-local C_Container, C_Item = C_Container, C_Item
+local C_Container, C_EquipmentSet, C_Item = C_Container, C_EquipmentSet, C_Item
+local ipairs, pairs = ipairs, pairs
 local CreateFrame, InCombatLockdown, UIParent = CreateFrame, InCombatLockdown, UIParent
 local GetBindingKey, wipe = GetBindingKey, wipe
 local _G = _G
@@ -101,10 +102,29 @@ local function disenchantable(itemID, link)
     return allows
 end
 
--- Probe: Mainline's; without it no item counts as in a set.
-local function inEquipmentSet(bag, slot)
+-- Whether the item is in an equipment set, erring on keeping it. Probe: the per-slot check is
+-- Mainline's. Without it, any copy of an item one of the sets holds counts; with sets the game has
+-- but can't list, every item does; with no sets at all, none.
+local function inEquipmentSet(itemID, bag, slot)
     local fn = C_Container.GetContainerItemEquipmentSetInfo
-    return fn and fn(bag, slot) and true or false
+    if fn then
+        return fn(bag, slot) and true or false
+    end
+    local sets = C_EquipmentSet
+    if not (sets and sets.GetNumEquipmentSets) or sets.GetNumEquipmentSets() == 0 then
+        return false
+    end
+    if not (sets.GetEquipmentSetIDs and sets.GetItemIDs) then
+        return true
+    end
+    for _, setID in ipairs(sets.GetEquipmentSetIDs() or {}) do
+        for _, id in pairs(sets.GetItemIDs(setID) or {}) do
+            if id == itemID then
+                return true
+            end
+        end
+    end
+    return false
 end
 
 -- The bags the player carries: never the bank, whose items the game won't disenchant.
@@ -124,7 +144,7 @@ local function match(itemID, bag, slot)
     if not (quality and quality <= (QUALITY[module.db.quality] or QUALITY.blue)) then
         return nil
     end
-    if inEquipmentSet(bag, slot) then
+    if inEquipmentSet(itemID, bag, slot) then
         return nil
     end
     return itemID
