@@ -425,6 +425,7 @@ L.SECTION_TEXT = "Text"
 L.SECTION_ICONS = "Symbole"
 L.SECTION_MINIMAP = "Minikarte"
 L.SECTION_CHAT = "Chat"
+L.SWAP_CLICKS = "Klick und Rechtsklick tauschen"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "Von einem anderen Addon hinzugefügt."

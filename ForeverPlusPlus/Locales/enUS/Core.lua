@@ -494,6 +494,9 @@ L.SECTION_ICONS = "Icons" -- the look of the module's icons
 L.SECTION_MINIMAP = "Minimap" -- what the module shows on the minimap
 L.SECTION_WORLDMAP = "World Map" -- [game: WORLDMAP_BUTTON]
 L.SECTION_CHAT = "Chat" -- what the module says in chat
+-- A checkbox that swaps what a click and a right click on a button of ours do (Quest Tracker's
+-- header buttons, the Minimap Button)
+L.SWAP_CLICKS = "Swap Click and Right Click"
 L.EDITMODE_CLICK_TO_EDIT = "Click To Edit" -- [game: HUD_EDIT_MODE_INSTRUCTIONS_CLICK_TO_EDIT]
 L.EDITMODE_RESET_POSITION = "Reset To Default Position" -- [game: HUD_EDIT_MODE_RESET_POSITION]
 

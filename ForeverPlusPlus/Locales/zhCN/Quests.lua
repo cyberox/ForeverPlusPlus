@@ -89,7 +89,6 @@ L.QUESTTRACKER_INTERACT_BINDING = "切换“开启交互按键”" -- in Blizzar
 L.QUESTTRACKER_WAYPOINTS = "“路径点样式”按钮"
 L.QUESTTRACKER_WAYPOINTS_DESC = "在追踪栏的“任务”标题栏上添加一个按钮，点击会隐藏“路径点”的箭头和标记并让按钮变灰，再次点击即可恢复。"
     .. "右键点击会在屏幕箭头、世界标记和两者同时显示之间切换，按钮图标显示当前使用的是哪一种。"
-L.QUESTTRACKER_SWAP_CLICKS = "交换点击与右键点击"
 L.QUESTTRACKER_SWAP_ONE_DESC = "改为右键点击按钮来切换，左键点击不再有作用。"
 L.QUESTTRACKER_SWAP_WAYPOINTS_DESC = "点击会在屏幕箭头、世界标记和两者同时显示之间切换，右键点击则隐藏或显示箭头和标记。"
 L.QUESTTRACKER_DEFAULT = "默认"

@@ -386,6 +386,7 @@ L.SECTION_TEXT = "文本"
 L.SECTION_ICONS = "图标"
 L.SECTION_MINIMAP = "小地图"
 L.SECTION_CHAT = "聊天"
+L.SWAP_CLICKS = "交换点击与右键点击"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "由另一个插件添加。"

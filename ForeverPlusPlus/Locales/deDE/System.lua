@@ -176,8 +176,7 @@ L.MINIMAPBUTTON_PLACE_RESET_DESC = "Setzt den Minikartenknopf an seinen Startpla
 L.MINIMAPBUTTON_LEFT_CLICK = "Klicken"
 L.MINIMAPBUTTON_RIGHT_CLICK = "Rechtsklick"
 L.MINIMAPBUTTON_KEY_LEFT_CLICK = "%s-Klick" -- a key, such as Shift
-L.MINIMAPBUTTON_KEY_RIGHT_CLICK = "%s-Rechtsklick" -- the same, with Click Opens Quick Toggles on
-L.MINIMAPBUTTON_SWAP = "Klick öffnet Schnellschalter"
+L.MINIMAPBUTTON_KEY_RIGHT_CLICK = "%s-Rechtsklick" -- the same, with Swap Click and Right Click on
 L.MINIMAPBUTTON_SWAP_DESC = "Ein Klick öffnet die Schnellschalter und ein Rechtsklick die "
     .. "Einstellungen. Aus ist es umgekehrt."
 L.MINIMAPBUTTON_KEYS_LEFT = "Fehlertasten beim Klick"

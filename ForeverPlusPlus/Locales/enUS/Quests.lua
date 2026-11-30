@@ -127,7 +127,6 @@ L.QUESTTRACKER_WAYPOINTS_DESC = "Put a button on the tracker's Quests header tha
     .. "Waypoints' arrow and marker, and grays, until you click it again. A right click switches "
     .. "between the arrow on screen, the marker in the world, and the two together, and its icon "
     .. "shows the one in use."
-L.QUESTTRACKER_SWAP_CLICKS = "Swap Click and Right Click" -- under each header button's option
 L.QUESTTRACKER_SWAP_ONE_DESC = "The button switches on a right click instead, and a click does nothing."
 L.QUESTTRACKER_SWAP_WAYPOINTS_DESC = "A click switches between the arrow on screen, the marker in "
     .. "the world, and the two together, and a right click hides and shows the arrow and marker."

@@ -227,7 +227,7 @@ module.options = ns.Options({
     },
     {
         key = "npcNamesSwap",
-        name = L.QUESTTRACKER_SWAP_CLICKS,
+        name = L.SWAP_CLICKS,
         description = L.QUESTTRACKER_SWAP_ONE_DESC,
         section = HEADER,
         requires = "npcNames",
@@ -242,7 +242,7 @@ module.options = ns.Options({
     },
     {
         key = "interactKeySwap",
-        name = L.QUESTTRACKER_SWAP_CLICKS,
+        name = L.SWAP_CLICKS,
         description = L.QUESTTRACKER_SWAP_ONE_DESC,
         section = HEADER,
         requires = "interactKey",
@@ -263,7 +263,7 @@ module.options = ns.Options({
     },
     {
         key = "waypointStyleSwap",
-        name = L.QUESTTRACKER_SWAP_CLICKS,
+        name = L.SWAP_CLICKS,
         description = L.QUESTTRACKER_SWAP_WAYPOINTS_DESC,
         section = HEADER,
         requires = "waypointStyle",

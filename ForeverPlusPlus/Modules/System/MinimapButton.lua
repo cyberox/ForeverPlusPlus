@@ -776,7 +776,7 @@ module.options = {
     },
     {
         key = "swapClicks",
-        name = L.MINIMAPBUTTON_SWAP,
+        name = L.SWAP_CLICKS,
         description = L.MINIMAPBUTTON_SWAP_DESC,
         added = "1.0.0-beta.1",
     },
@@ -847,7 +847,7 @@ module.actions = {
 -- errors. The error rows grey out while Error Catcher is off, since there's nothing to click to.
 local SECTIONS = {
     where = L.MINIMAPBUTTON_SECTION_BUTTON, swapClicks = L.MINIMAPBUTTON_SECTION_BUTTON,
-    -- Nested under Click Opens Quick Toggles, so it stays beside it.
+    -- Nested under Swap Click and Right Click, so it stays beside it.
     keysLeftClick = L.MINIMAPBUTTON_SECTION_BUTTON,
     menuSide = L.MINIMAPBUTTON_SECTION_TOGGLES, menuOrder = L.MINIMAPBUTTON_SECTION_TOGGLES,
     menuCustomize = L.MINIMAPBUTTON_SECTION_TOGGLES, menuProfiles = L.MINIMAPBUTTON_SECTION_TOGGLES,

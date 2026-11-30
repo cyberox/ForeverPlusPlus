@@ -89,7 +89,6 @@ L.QUESTTRACKER_INTERACT_BINDING = "切換「啟用互動鍵」" -- in Blizzard's
 L.QUESTTRACKER_WAYPOINTS = "「導航點樣式」按鈕"
 L.QUESTTRACKER_WAYPOINTS_DESC = "在追蹤器的「任務」標題上加一個按鈕，點擊會隱藏「導航點」的箭頭和標記並讓按鈕變灰，再次點擊即可恢復。"
     .. "右鍵點擊會在畫面箭頭、世界標記和兩者同時顯示之間切換，按鈕圖示會顯示目前使用的是哪一種。"
-L.QUESTTRACKER_SWAP_CLICKS = "交換點擊與右鍵點擊"
 L.QUESTTRACKER_SWAP_ONE_DESC = "改用右鍵點擊按鈕來切換，左鍵點擊不再有作用。"
 L.QUESTTRACKER_SWAP_WAYPOINTS_DESC = "點擊會在畫面箭頭、世界標記和兩者同時顯示之間切換，右鍵點擊則隱藏或顯示箭頭和標記。"
 L.QUESTTRACKER_DEFAULT = "預設"

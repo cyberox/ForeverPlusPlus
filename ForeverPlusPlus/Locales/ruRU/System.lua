@@ -176,8 +176,7 @@ L.MINIMAPBUTTON_PLACE_RESET_DESC = "Вернуть кнопку на край м
 L.MINIMAPBUTTON_LEFT_CLICK = "Щелчок"
 L.MINIMAPBUTTON_RIGHT_CLICK = "Правый щелчок"
 L.MINIMAPBUTTON_KEY_LEFT_CLICK = "Щелчок с %s" -- a key, such as Shift
-L.MINIMAPBUTTON_KEY_RIGHT_CLICK = "Правый щелчок с %s" -- the same, with Click Opens Quick Toggles on
-L.MINIMAPBUTTON_SWAP = "Щелчок – быстрые переключатели"
+L.MINIMAPBUTTON_KEY_RIGHT_CLICK = "Правый щелчок с %s" -- the same, with Swap Click and Right Click on
 L.MINIMAPBUTTON_SWAP_DESC = "Щелчок открывает быстрые переключатели, а правый щелчок – настройки. "
     .. "Если выключено, наоборот."
 L.MINIMAPBUTTON_KEYS_LEFT = "Клавиши ошибок на щелчке"

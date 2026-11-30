@@ -403,6 +403,7 @@ L.SECTION_TEXT = "텍스트"
 L.SECTION_ICONS = "아이콘"
 L.SECTION_MINIMAP = "미니맵"
 L.SECTION_CHAT = "대화"
+L.SWAP_CLICKS = "클릭과 오른쪽 클릭 바꾸기"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "다른 애드온이 추가한 모듈입니다."

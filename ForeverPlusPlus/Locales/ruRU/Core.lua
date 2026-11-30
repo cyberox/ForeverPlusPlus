@@ -411,6 +411,7 @@ L.SECTION_TEXT = "Текст"
 L.SECTION_ICONS = "Значки"
 L.SECTION_MINIMAP = "Мини-карта"
 L.SECTION_CHAT = "Чат"
+L.SWAP_CLICKS = "Поменять местами левый и правый щелчок"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "Добавлен другой модификацией."

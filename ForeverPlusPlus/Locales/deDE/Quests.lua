@@ -108,7 +108,6 @@ L.QUESTTRACKER_WAYPOINTS_DESC = "Fügt der Überschrift „Quests“ der Verfolg
     .. "die Pfeil und Markierung der „Wegpunkte“ ausblendet und grau wird, bis Ihr sie erneut "
     .. "anklickt. Ein Rechtsklick schaltet zwischen dem Pfeil auf dem Bildschirm, der Markierung in "
     .. "der Welt und beidem zusammen um, und ihr Symbol zeigt, was gerade genutzt wird."
-L.QUESTTRACKER_SWAP_CLICKS = "Klick und Rechtsklick tauschen"
 L.QUESTTRACKER_SWAP_ONE_DESC = "Die Schaltfläche schaltet stattdessen per Rechtsklick um, und ein "
     .. "Klick bewirkt nichts."
 L.QUESTTRACKER_SWAP_WAYPOINTS_DESC = "Ein Klick schaltet zwischen dem Pfeil auf dem Bildschirm, der "
