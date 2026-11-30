@@ -265,8 +265,11 @@ function ns.ConfirmChoice(key, text, first, onFirst, second, onSecond, third, on
         if third then
             -- A fourth button calls OnCancel unless callbacks go by the button's index, which
             -- then calls OnButton3 and OnButton4 in place of OnAlt (Blizzard_StaticPopup's
-            -- StaticPopup_OnClick, Gethe `forever` branch). Cancel and Escape still call nothing.
+            -- StaticPopup_OnClick, Gethe `forever` branch). By index the popup hides only after a
+            -- button's function ran, so Cancel needs one that does nothing: without it the click
+            -- left the popup up (a player's report, 2026-11-30). Escape hides it as before.
             dialog.selectCallbackByIndex = true
+            dialog.OnCancel = function() end
             dialog.OnButton3 = dialog.OnAlt
             dialog.OnButton4 = function()
                 choices[key][3]()
