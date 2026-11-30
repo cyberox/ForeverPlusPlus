@@ -1,13 +1,14 @@
 -- Already Known: marks items you can't learn again, such as recipes you know and mounts, pets,
 -- and toys you already have, with Blizzard's green ready-check mark on the item's icon (or a
--- green tint). It shows on merchants, the auction house, bags, the inbox, and the loot window
+-- tint, green or dark, under the check or alone). It shows on merchants, the auction house, bags, the inbox, and the loot window
 -- and loot rolls, each with its own checkbox.
 --
 -- "Known" is what the game's own item tooltip says: its "Already known" line, or the pet
 -- line's "Collected (1/3)". Forever has no caged battle pets (item 82800, the Pet Cage, isn't in
 -- its data), so auction rows are items only.
 -- Nothing is written onto Blizzard's frames: our own textures sit on the icons, a check mark and
--- a green tint that multiplies the icon, and the icon's own color is never touched.
+-- a tint that multiplies the icon, and the icon's own color is never touched. The check is
+-- drawn above the tint, so it stays bright on a darkened icon.
 local _, ns = ...
 
 local _G, type, strfind = _G, type, strfind
@@ -20,7 +21,8 @@ local ItemButtons = ns.ItemButtons
 
 local module = ns.NewModule("AlreadyKnown", L.ALREADYKNOWN_DESC, {
     enabled = true,
-    style = "check", -- "check" mark, "tint" the icon green, or "both"
+    style = "check", -- "check" mark, "tint" the icon, or "both"
+    tint = "green", -- the tint's color, a key of TINTS: "dark" darkens the icon
     corner = "BOTTOMLEFT", -- where the check sits, out of Upgrade Arrows' (top left) way
     size = 18, -- the check on a bag icon, like every mark's; other places scale from it
     padding = 1, -- how far the check sits in from its corner, in pixels
@@ -48,6 +50,20 @@ module.options = ns.Options({
             { "both", L.ALREADYKNOWN_STYLE_BOTH },
         },
     },
+    {
+        key = "tint", name = L.ALREADYKNOWN_TINT, description = L.ALREADYKNOWN_TINT_DESC,
+        section = L.ICONMARK_SECTION_MARK, added = "1.11.0",
+        choices = {
+            { "green", L.ALREADYKNOWN_TINT_GREEN },
+            { "dark", L.ALREADYKNOWN_TINT_DARK },
+            { "red", L.ALREADYKNOWN_TINT_RED },
+            { "gold", L.ALREADYKNOWN_TINT_GOLD },
+            { "blue", L.ALREADYKNOWN_TINT_BLUE },
+        },
+        shown = function(db)
+            return db.style ~= "check"
+        end,
+    },
     -- Its check lands on items Upgrade Arrows and Appearance Icons mark too, never on the gear
     -- Disenchant Icons and Item Levels mark.
     ItemButtons.MarkOptions(module, {
@@ -63,7 +79,15 @@ module.options = ns.Options({
     ItemButtons.PlaceOption("mail", { description = L.ALREADYKNOWN_MAIL_DESC }),
 })
 
-local TINT = { 0.45, 1, 0.45 }
+-- Each multiplies the icon (MOD blend), so every color also darkens it a little; "dark" only
+-- darkens, leaving the check above it the brightest thing on the icon.
+local TINTS = {
+    green = { 0.45, 1, 0.45 },
+    dark = { 0.3, 0.3, 0.3 },
+    red = { 1, 0.4, 0.4 },
+    gold = { 1, 0.82, 0.35 },
+    blue = { 0.45, 0.65, 1 },
+}
 local CHECK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready" -- Blizzard's ready check mark
 local RECHECK = 10 -- seconds an item that isn't known is believed before it's looked at again
 
@@ -163,8 +187,10 @@ end
 
 -- Our own textures over the icon, never its color: Blizzard colors icons itself (red for an item
 -- you can't use), and putting a color back would wipe Blizzard's.
+-- Each tint is colored as it shows (setMark), so a Tint Color change reaches the ones made. The
+-- check is on the OVERLAY layer's top sublevel, above the tint (the icon's layer, one up).
 local tints = ItemButtons.Overlays(function(icon)
-    return ItemButtons.Tint(icon, TINT)
+    return ItemButtons.Tint(icon, TINTS.green)
 end)
 local checks = ItemButtons.Overlays(function(icon)
     local check = icon:GetParent():CreateTexture(nil, "OVERLAY", nil, 7)
@@ -177,7 +203,11 @@ end)
 local function setMark(icon, on)
     local db = module.db
     local style = db.style
-    tints:Set(icon, on and style ~= "check")
+    local tint = tints:Set(icon, on and style ~= "check")
+    if tint then
+        local color = TINTS[db.tint] or TINTS.green
+        tint:SetColorTexture(color[1], color[2], color[3])
+    end
     local check = checks:Set(icon, on and style ~= "tint")
     if check then
         ItemButtons.PlaceMark(check, icon, db)

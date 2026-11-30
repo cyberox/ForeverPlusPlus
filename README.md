@@ -92,7 +92,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Text Style | One font, outline, and Smooth Text for the text Forever++ draws, set once instead of in each module. A module's own Font, Outline, or Smooth Text set to Global (its default) follows it. Off by default. |
 | Movable Framerate | Lets you move and resize the framerate text (Ctrl+R) in Edit Mode. Off by default. |
 | **Items** | |
-| Already Known | Marks recipes, mounts, pets, toys, and other items you already know with a green check on their icon, at merchants, the auction house, bags, mail, and loot. |
+| Already Known | Marks recipes, mounts, pets, toys, and other items you already know with a green check on their icon, a tint that can darken it, or both, at merchants, the auction house, bags, mail, and loot. |
 | Appearance Icons | Marks gear whose appearance you haven't collected with Blizzard's transmogrifier icon, in bags, the bank, merchants, the auction house, loot, and on recipes that make it. |
 | Auction Totals | On the auction house's Auctions page, shows next to Cancel Auction what your auctions are listed for in all, and how much has sold. |
 | Bag Slot Counter | Shows free bag slots on the backpack button, or each bag's own count, turning orange when few are left and red at 0. With the controller interface, which hides the bag buttons, a backpack button of its own shows the count, placed in Edit Mode. |
