@@ -106,33 +106,32 @@ export("IsReady", function()
 end)
 
 -- Old names ------------------------------------------------------------------------------------
--- A module that became a part of another keeps answering by its old name, with the new truth, so
--- an addon written against the old one doesn't break: on while the new module and its part are,
--- and its options read where they went. Options that moved out of a module that is still there
--- answer by their old module too. GetModules and the callbacks know only the new names.
+-- A module that went into another keeps answering by its old name, with the new truth, so an addon
+-- written against the old one doesn't break: on while the new module is and the part, option, or
+-- option's value it became is on (ns.Store.ModuleMoved says which), and its options read where
+-- they went. Options that moved out of a module that is still there answer by their old module too
+-- (ns.Store.OptionMoved). GetModules and the callbacks know only the new names. Each merge says
+-- where it went beside its Store.Move, in the module that took it in.
 
-local MOVED_MODULES = {
-    -- Recipe Colors, a module up to 1.4.0, is the Professions module's Recipe Colors part.
-    RecipeColors = { module = "Professions", part = "recipeColors", title = "PROFESSIONS_COLORS",
-        description = "PROFESSIONS_COLORS_DESC", options = { highlight = "highlight", gray = "gray" } },
-}
-local MOVED_OPTIONS = {
-    -- Crafting Costs, Item Tooltips' option up to 1.4.0, is the Professions module's part.
-    ItemTooltips = { crafting = { "Professions", "crafting" } },
-}
+-- Recipe Colors, a module up to 1.4.0, is the Professions module's Recipe Colors part.
+ns.Store.ModuleMoved("RecipeColors", { module = "Professions", part = "recipeColors",
+    title = "PROFESSIONS_COLORS", description = "PROFESSIONS_COLORS_DESC",
+    options = { highlight = "highlight", gray = "gray" } })
+-- Crafting Costs, Item Tooltips' option up to 1.4.0, is the Professions module's part.
+ns.Store.OptionMoved("ItemTooltips", "crafting", "Professions", "crafting")
 
--- The module a moved one went to, and its entry above, when this client gets that module.
+-- The module a moved one went to, and its entry, when this client gets that module.
 local function movedModule(name)
-    local moved = type(name) == "string" and MOVED_MODULES[name]
+    local moved = ns.Store.MovedModule(name)
     local module = moved and ns.modules[moved.module]
     if module and not module.unavailable then
         return module, moved
     end
 end
 
--- Whether a moved module counts as on: its new module and its part both are.
+-- Whether a moved module counts as on: its new module and what it became both are.
 local function movedEnabled(module, moved)
-    return module.enabled and ns.PartOn(module, moved.part) and true or false
+    return ns.Store.MovedOn(moved, module.enabled and true or false, module.db or {})
 end
 
 ---Whether a module is on, by its internal name ("ItemTooltips", "ClassColors"; see GetModules).
@@ -241,7 +240,7 @@ export("GetModuleInfo", function(name)
     if moved then
         -- Only the options it had, by their old keys, read where they are now.
         for _, option in ipairs(module.options or {}) do
-            for old, new in pairs(moved.options) do
+            for old, new in pairs(moved.options or {}) do
                 if option.key == new and not option.debug then
                     options[#options + 1] = optionInfo(module, option, old)
                 end
@@ -279,13 +278,13 @@ end)
 ---only: the player's settings are theirs to change.
 export("GetModuleOption", function(name, key)
     local module = findModule(name)
-    local moved = MOVED_OPTIONS[name] and MOVED_OPTIONS[name][key]
-    if moved then
-        module, key = findModule(moved[1]), moved[2]
+    local newModule, newKey = ns.Store.MovedOption(name, key)
+    if newModule then
+        module, key = findModule(newModule), newKey
     elseif not module then
         local into
         module, into = movedModule(name)
-        key = into and into.options[key]
+        key = into and into.options and into.options[key]
     end
     if not (module and module.db and key and findOption(module, key)) then
         return nil
@@ -303,7 +302,8 @@ export("OpenSettings", function(name)
         return false
     end
     if not findModule(name) then
-        name = movedModule(name) and MOVED_MODULES[name].module or nil -- an old name opens its new module
+        local _, moved = movedModule(name) -- an old name opens its new module
+        name = moved and moved.module or nil
     end
     return ns.OpenSettings(name) and true or false
 end)

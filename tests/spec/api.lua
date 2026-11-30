@@ -239,6 +239,33 @@ do
     professions.db.crafting = true
     eq(v1.GetModuleOption("ItemTooltips", "crafting"), true, "api: and follows it")
     eq(v1.OpenSettings("RecipeColors"), true, "api: an old name opens its new module")
+
+    -- Old names that became an option of another module (ns.Store.ModuleMoved): a checkbox, a
+    -- dropdown's value or values, or the whole module under a new name.
+    ns.Store.ModuleMoved("OldHighlight", { module = "Professions", option = "highlight",
+        options = { tint = "gray" } })
+    ns.Store.ModuleMoved("OldInline", { module = "ItemTooltips", option = "align", value = "inline" })
+    ns.Store.ModuleMoved("OldAligned", { module = "ItemTooltips", option = "align",
+        value = { "edge", "inline" } })
+    ns.Store.ModuleMoved("OldTooltips", { module = "ItemTooltips" })
+    eq(v1.IsModuleEnabled("OldHighlight"), false, "api: an old module that's a checkbox now is off with it")
+    professions.db.highlight = true
+    eq(v1.IsModuleEnabled("OldHighlight"), true, "api: and on with it")
+    professions.enabled = false
+    eq(v1.IsModuleEnabled("OldHighlight"), false, "api: and off while its new module is")
+    professions.enabled = true
+    professions.db.highlight = false
+    eq(v1.GetModuleOption("OldHighlight", "tint"), true, "api: its options read where they went")
+    eq(v1.IsModuleEnabled("OldInline"), false, "api: an old module that's a dropdown's value: off at another")
+    tooltips.db.align = "inline"
+    eq(v1.IsModuleEnabled("OldInline"), true, "api: on at its value")
+    tooltips.db.align = "edge"
+    eq(v1.IsModuleEnabled("OldAligned"), true, "api: on at any of its values")
+    eq(v1.IsModuleEnabled("OldTooltips"), true, "api: a renamed module answers as the new one")
+    local renamed = v1.GetModuleInfo("OldTooltips")
+    eq(renamed and renamed.title, "Item Tooltips", "api: with the new one's title when it gives none")
+    eq(renamed and #renamed.options, 0, "api: and no options it didn't name")
+    eq(v1.IsModuleEnabled("NeverWas"), nil, "api: a name never moved is still nil")
     local toggled, changed = {}, {}
     v1.RegisterCallback("MODULE_TOGGLED", function(_, name, on) toggled[#toggled + 1] = name .. ":" .. tostring(on) end)
     v1.RegisterCallback("OPTION_CHANGED", function(_, name, key, value)

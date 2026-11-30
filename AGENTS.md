@@ -103,10 +103,10 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | File | `ns` | For |
 | --- | --- | --- |
 | `Options.lua` | `OptionWith` | An option with a module's own fields laid over a helper's, which every option helper builds with: each takes the key (unless it's fixed), then `extra` (`section`, `requires`, `name`, `description`, ...). First of the Lib files. |
-| `Store.lua` | `Store` | The saved variables' layout and version, the steps that bring an old one up to date, and the `module.db` each module reads through the profile in use. |
+| `Store.lua` | `Store` | The saved variables' layout and version, the steps that bring an old one up to date, and the `module.db` each module reads through the profile in use. A merge's or rename's move, written once for login and imports (`Move`, `ApplyMoves`, `MoveModule`, `Rekey`, and `KeyedByModule` for tables by module name), and where a module or option went, for the API and `/fpp` (`ModuleMoved`, `MovedModule`, `MovedOn`, `OptionMoved`, `MovedOption`). |
 | `Presets.lua` | `Presets` | Named presets on top of the defaults (today All Modules Off, `off`, which turns every module off with none naming it, and Developer's Defaults, `developer`), each module's part declared in its own `module.presets`, and the Defaults popup's choices with a line each saying what it does (`Choices`). |
 | `Profiles.lua` | `Profiles` | Profiles: made, copied, based on a preset, renamed, deleted, and switched live. |
-| `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported. |
+| `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported, with the moves since its layout (`Store.ApplyMoves`). |
 | `GameData.lua` | `GameData` | Game data a patch can change: a seed the addon ships plus what play taught it, and single IDs Self Test checks. |
 | `CVars.lua` | `CVars` | Setting CVars and putting the player's values back, waiting out combat (`Set`, `Restore`, `Bind`, `Hold`, `OffNotice`), the player's own value and choice while a module holds one (`Own`, `Choose`, `SetOwn`), and snapshots of many to put back (`Snapshot`, `Changes`). |
 | `FishingSound.lua` | `FishingSound` | Louder Bobber, the sound options Fishing Cast and Fishing Key share (`Options`), and the volumes held while any of them fishes, put back once none does (`Hold`). |
@@ -296,6 +296,8 @@ When unsure whether an API exists, check it in game (`/dump C_Foo`, `/api`) or f
 - `ns.Migrate(version, fn)`, in the module that now owns it, moves the old saved values at login, before the core clears them.
 - The saved file has a layout version (`Lib/Store.lua`), so each step runs once: give a new step the next version and raise `Store.VERSION` to it.
 - Move values in every profile: `for _, root in ipairs(ns.Store.Roots(db))`, each with `root.settings` and `root.data` (`Store.Rename` already does). Data kept per character uses `ns.MigrateCharacter`.
+- A merge or rename of modules or options uses `ns.Store.Move(version, fn(root, db))` instead of `ns.Migrate`: written once, it runs on every profile at login and on a profile imported from text exported before that version, so an old export imports as the player had it. `Store.MoveModule` takes one module's settings and data into another's; `Store.Rekey` moves its entries in tables kept by module name (`Store.KeyedByModule`: the Minimap Button's quick toggles) and `seenModules`.
+- Beside the move, `ns.Store.ModuleMoved(old, to)` says where a module went (a part, a checkbox option, a dropdown's value, or a new name), so the public API and `/fpp` keep answering its old name, and `ns.Store.OptionMoved` the same for an option that left a module still there. [docs/architecture.md](docs/architecture.md#libstorelua-moves) has an example.
 - Only migrate from what a release shipped, not from unreleased work. A dropped setting needs nothing.
 - Keep every migration, so a player updating from any older release keeps their settings.
 - Dropping data that holds the player's own CVar values (a `saved` table) needs a step that puts them back first.

@@ -56,6 +56,8 @@ module.presets = { developer = { options = { menuSide = "left", menuCustomize = 
 module.added = "0.8.0"
 -- The quick toggles the player picked are a choice like a setting, so each profile keeps its own.
 module.perProfile = { quickToggles = true, gameToggles = true }
+-- Kept by module name, so a merge or rename takes a module's pick along (ns.Store.Rekey).
+ns.Store.KeyedByModule(module.name, "quickToggles")
 
 -- Before 0.8.0 the button was Error Catcher's, with its Minimap Button checkbox, Clear Key, and the
 -- button's place. A player who had turned that button off keeps it off the minimap.

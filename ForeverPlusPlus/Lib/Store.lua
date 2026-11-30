@@ -287,8 +287,58 @@ local function byModule(db, seen)
     return tables
 end
 
+-- Data tables a module keeps by other modules' names: "MinimapButton" -> { quickToggles = true }.
+local keyedByModule = {}
+
+---Says that a module's data `key` is a table by module name (the Minimap Button's quick toggles),
+---so renaming or merging a module re-keys its entry there too (Store.Rekey, Store.Rename). Call it
+---as the module's file loads.
+---@param name string the module that keeps the table
+---@param key string its data key
+function Store.KeyedByModule(name, key)
+    keyedByModule[name] = keyedByModule[name] or {}
+    keyedByModule[name][key] = true
+end
+
+-- Moves `t[old]` to `t[new]` where `new` has nothing yet, and drops `old`.
+local function rekey(t, old, new)
+    if type(t) ~= "table" then
+        return
+    end
+    if t[old] ~= nil and t[new] == nil then
+        t[new] = t[old]
+    end
+    t[old] = nil
+end
+
+---Re-keys a module's name inside one profile's data tables that are kept by module name (see
+---Store.KeyedByModule), and with `db`, in the version each module was last seen in
+---(`db.seenModules`). An entry `new` already has wins; `old`'s goes. For a merge's Store.Move,
+---which gets `db` at login and nil on an import.
+---@param root table a profile's root, with `data`
+---@param old string
+---@param new string
+---@param db? table ForeverPlusPlusDB
+function Store.Rekey(root, old, new, db)
+    local data = type(root) == "table" and root.data
+    if type(data) == "table" then
+        for name, keys in pairs(keyedByModule) do
+            local own = data[name]
+            if type(own) == "table" then
+                for key in pairs(keys) do
+                    rekey(own[key], old, new)
+                end
+            end
+        end
+    end
+    if type(db) == "table" then
+        rekey(db.seenModules, old, new)
+    end
+end
+
 ---Renames modules everywhere the account keeps them by name: every profile's settings and data,
----unclaimed data, and the version each was last seen in. `names` is { [old] = new }.
+---unclaimed data, the version each was last seen in, and the data tables kept by module name
+---(Store.KeyedByModule). `names` is { [old] = new }.
 ---@param db table
 ---@param names table<string, string>
 function Store.Rename(db, names)
@@ -300,6 +350,161 @@ function Store.Rename(db, names)
             byName[old] = nil
         end
     end
+    for _, root in ipairs(Store.Roots(db)) do
+        for old, new in pairs(names) do
+            Store.Rekey(root, old, new)
+        end
+    end
+end
+
+-- Moves ------------------------------------------------------------------------------------------
+-- A release that merges or renames modules or options moves the player's saved values with a
+-- Store.Move: one function over one profile's `settings` and `data`, written once, that runs at
+-- login on every profile (a step of its version) and on a profile pasted in from text exported
+-- before that version (Lib/ProfileShare.lua), so an old export imports as the player had it.
+
+local moves = {}
+
+---Adds a move: `fn(root, db)` gets one profile's root, its `settings` and `data` by module name
+---(both tables), and ForeverPlusPlusDB at login or nil on an import. It runs once per profile at
+---login, as a step of `version` (raise Store.VERSION to it), and on an imported profile whose text
+---came from an older layout. Keep it to `root`: an import has nothing else. Write it so it does
+---nothing when the old names aren't there, as an import may run it on a profile that never had
+---them. Store.MoveModule and Store.Rekey do the usual parts.
+---@param version integer above 11 (the layout before the first move)
+---@param fn fun(root: table, db: table?)
+function Store.Move(version, fn)
+    add(moves, version, fn)
+    add(steps, version, function(db)
+        for _, root in ipairs(Store.Roots(db)) do
+            child(root, "settings")
+            child(root, "data")
+            fn(root, db)
+        end
+    end)
+end
+
+---Runs the moves of every version above `from` on one profile's root ({ settings, data }), in
+---order: an import from text exported at layout `from` (0 when the text doesn't say).
+---@param root table
+---@param from? integer
+function Store.ApplyMoves(root, from)
+    child(root, "settings")
+    child(root, "data")
+    run(moves, type(from) == "number" and from or 0, root, nil)
+end
+
+---For a move: takes a module's saved settings and data into another's, in one profile. `keys` maps
+---the new module's keys to the old one's, as ns.MoveSettings does (a plain entry keeps its name,
+---`new = "old"` renames, `new = "enabled"` takes the old module's on/off). A value the new module
+---already has wins. The old module's settings and data are then dropped, with what `keys` doesn't
+---name, and its entries in tables kept by module name go to the new one (Store.Rekey).
+---@param root table
+---@param old string the module that's gone
+---@param new string the module that takes it in
+---@param keys table
+---@param db? table ForeverPlusPlusDB, for Store.Rekey's `seenModules`
+function Store.MoveModule(root, old, new, keys, db)
+    for _, kind in ipairs({ "settings", "data" }) do
+        local byName = root[kind]
+        local from = type(byName) == "table" and byName[old]
+        if type(from) == "table" then
+            local to = type(byName[new]) == "table" and byName[new] or {}
+            for newKey, oldKey in pairs(keys) do
+                if type(newKey) == "number" then
+                    newKey = oldKey
+                end
+                if from[oldKey] ~= nil and to[newKey] == nil then
+                    to[newKey] = from[oldKey]
+                end
+            end
+            if next(to) ~= nil then
+                byName[new] = to
+            end
+            byName[old] = nil
+        end
+    end
+    Store.Rekey(root, old, new, db)
+end
+
+-- Moved names ------------------------------------------------------------------------------------
+-- Where a module that's gone went, so the public API (API.lua) and /fpp keep answering its old
+-- name. The saved values move with a Store.Move; this is only the name.
+
+local movedModules, movedOptions = {}, {}
+
+---Says where a module that's gone went. `to.module` is the module that took it in, and then
+---one of: `part` (a part's key: on while that part is), `option` with `value` (a dropdown's value,
+---or a list of values, that means on; the first is what turning it on sets, and `off`, "off" by
+---default, what turning it off sets), `option` alone (a checkbox: on while it is), or none of them
+---(a module renamed: on while the new one is). Optionally `title` and `description` (ns.L keys the
+---API answers with) and `options` ({ oldKey = newKey }, its options that went along).
+---@param old string the module's old name
+---@param to table
+function Store.ModuleMoved(old, to)
+    movedModules[old] = to
+end
+
+---Where a module that's gone went (see Store.ModuleMoved), or nil.
+---@param old string
+---@return table?
+function Store.MovedModule(old)
+    return type(old) == "string" and movedModules[old] or nil
+end
+
+---Every module that's gone, as { [old] = to }. Don't change it.
+---@return table
+function Store.MovedModules()
+    return movedModules
+end
+
+---Says that an option of a module that's still there moved to another module.
+---@param module string
+---@param key string
+---@param newModule string
+---@param newKey string
+function Store.OptionMoved(module, key, newModule, newKey)
+    movedOptions[module] = movedOptions[module] or {}
+    movedOptions[module][key] = { newModule, newKey }
+end
+
+---Where an option that moved out of its module went: the module and key, or nil.
+---@param module string
+---@param key string
+---@return string? newModule
+---@return string? newKey
+function Store.MovedOption(module, key)
+    local moved = type(module) == "string" and movedOptions[module] and movedOptions[module][key]
+    if moved then
+        return moved[1], moved[2]
+    end
+end
+
+---Whether a moved module counts as on (see Store.ModuleMoved), from the module it went to:
+---`enabled` is that module's on/off, `db` its settings.
+---@param to table
+---@param enabled boolean
+---@param db table
+---@return boolean
+function Store.MovedOn(to, enabled, db)
+    if not enabled then
+        return false
+    end
+    local key = to.part or to.option
+    if not key then
+        return true
+    end
+    local value = db[key]
+    if to.option and to.value ~= nil then
+        local values = type(to.value) == "table" and to.value or { to.value }
+        for _, each in ipairs(values) do
+            if value == each then
+                return true
+            end
+        end
+        return false
+    end
+    return value ~= nil and value ~= false and value ~= "off"
 end
 
 ---For a character step: takes this character's part of `db.unclaimed[name][key]` (data version 1

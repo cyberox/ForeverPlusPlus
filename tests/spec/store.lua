@@ -314,3 +314,76 @@ do
     eq(db.preset .. "," .. db.profiles.p2.preset, "spec,spec", "store: tidying keeps the links")
     ns.modules, ns.order = nil, nil
 end
+
+-- Moves (a merge's Store.Move): written once, run on every profile at login and on an import from
+-- an older layout. A fake merge: HideTabs goes into Chat as its `hideTabs` option, keeping its
+-- delay, and its quick toggle and seen version follow.
+do
+    local saved = Store.VERSION
+    Store.VERSION = saved + 1
+    Store.KeyedByModule("Button", "toggles")
+    Store.Move(saved + 1, function(root, db)
+        local old = root.settings.HideTabs
+        if old and old.enabled ~= nil then
+            root.settings.Chat = root.settings.Chat or {}
+            if root.settings.Chat.hideTabs == nil then
+                root.settings.Chat.hideTabs = old.enabled
+            end
+        end
+        Store.MoveModule(root, "HideTabs", "Chat", { tabDelay = "delay" }, db)
+    end)
+    local db = {
+        version = saved,
+        seenModules = { HideTabs = "1.8.0" },
+        settings = { HideTabs = { enabled = true, delay = 3 }, Chat = { size = 12 },
+            Button = { where = "minimap" } },
+        data = { HideTabs = { history = { 1 } }, Button = { toggles = { HideTabs = true, Other = false } } },
+        profiles = { p1 = { name = "Raid", settings = { HideTabs = { enabled = false },
+            Chat = { hideTabs = true } }, data = {} } },
+    }
+    Store.Upgrade(db, {})
+    same(db.settings.Chat, { size = 12, hideTabs = true, tabDelay = 3 }, "store: a move takes the old module in")
+    eq(db.settings.HideTabs, nil, "store: and drops it")
+    eq(db.data.HideTabs, nil, "store: its data too")
+    same(db.data.Button.toggles, { Chat = true, Other = false }, "store: a table by module name is re-keyed")
+    same(db.seenModules, { Chat = "1.8.0" }, "store: and so is the version it was seen in")
+    eq(db.profiles.p1.settings.Chat.hideTabs, true, "store: a value the new module already has wins")
+    eq(db.profiles.p1.settings.HideTabs, nil, "store: every profile is moved")
+    eq(db.version, saved + 1, "store: the move is a step of its version")
+
+    -- An import: text from before the move gets it, text from after doesn't need it.
+    local root = { settings = { HideTabs = { enabled = true, delay = 5 } },
+        data = { Button = { toggles = { HideTabs = false } } } }
+    Store.ApplyMoves(root, saved)
+    same(root.settings, { Chat = { hideTabs = true, tabDelay = 5 } }, "store: an import from before is moved")
+    same(root.data.Button.toggles, { Chat = false }, "store: with its re-keyed data")
+    local newer = { settings = { HideTabs = { enabled = true } } }
+    Store.ApplyMoves(newer, saved + 1)
+    eq(newer.settings.HideTabs.enabled, true, "store: one from after it isn't")
+    local bare = { settings = "junk" }
+    Store.ApplyMoves(bare)
+    eq(type(bare.settings), "table", "store: pasted junk doesn't break a move")
+
+    -- Rename re-keys the tables kept by module name too.
+    local renamed = { settings = { Old = { enabled = true } }, data = { Button = { toggles = { Old = true } } } }
+    Store.Rename(renamed, { Old = "New" })
+    same(renamed.data.Button.toggles, { New = true }, "store: a rename re-keys a table by module name")
+    Store.VERSION = saved
+end
+
+-- Moved names: where a module that's gone went, for API.lua and /fpp.
+do
+    Store.ModuleMoved("Gone", { module = "Chat", option = "mode", value = { "a", "b" } })
+    eq(Store.MovedModule("Gone").module, "Chat", "store: a moved module's entry")
+    eq(Store.MovedModule("Here"), nil, "store: none for a name never moved")
+    eq(Store.MovedModules().Gone ~= nil, true, "store: listed")
+    eq(Store.MovedOn(Store.MovedModule("Gone"), true, { mode = "b" }), true, "store: on at one of its values")
+    eq(Store.MovedOn(Store.MovedModule("Gone"), true, { mode = "c" }), false, "store: off at another")
+    eq(Store.MovedOn(Store.MovedModule("Gone"), false, { mode = "a" }), false, "store: off with its module")
+    eq(Store.MovedOn({ module = "Chat", part = "p" }, true, { p = "off" }), false, "store: a part off")
+    eq(Store.MovedOn({ module = "Chat", option = "o" }, true, { o = true }), true, "store: a checkbox on")
+    eq(Store.MovedOn({ module = "Chat" }, true, {}), true, "store: a renamed module with its new one")
+    Store.OptionMoved("Chat", "font", "Fonts", "face")
+    eq(table.concat({ Store.MovedOption("Chat", "font") }, "."), "Fonts.face", "store: a moved option")
+    eq(Store.MovedOption("Chat", "size"), nil, "store: one that didn't move")
+end

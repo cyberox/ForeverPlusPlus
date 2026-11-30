@@ -35,3 +35,34 @@ eq(not ran and said ~= nil and said:find("/fpp ping", 1, true) ~= nil, true,
 core.SetEnabled("Plain", true)
 fpp("ping")
 eq(ran, true, "commands: and runs once it's on")
+
+-- Old module names (ns.Store.ModuleMoved) keep working after a merge: a part, a checkbox option, a
+-- dropdown's value, and a module renamed.
+local Store = core.Store
+Store.ModuleMoved("OldExtra", { module = "Host", part = "extra", options = { noisy = "loud2" } })
+Store.ModuleMoved("OldLoud", { module = "Plain", option = "loud" })
+Store.ModuleMoved("OldTop", { module = "Host", option = "where", value = { "top", "bottom" } })
+Store.ModuleMoved("OldPlain", { module = "Plain" })
+core.SetOption("Host", "extra", true)
+fpp("toggle OldExtra")
+eq(host.db.extra, false, "commands: /fpp toggle <old name> flips the part it became")
+fpp("set oldextra noisy on")
+eq(host.db.loud2, true, "commands: an old option key sets where it went, in any case")
+core.SetOption("Plain", "loud", false)
+core.SetEnabled("Plain", false)
+fpp("toggle OldLoud")
+eq(plain.db.loud == true and plain.enabled, true,
+    "commands: turning an old name on sets its option and turns its new module on")
+fpp("set OldLoud enabled off")
+eq(plain.db.loud == false and plain.enabled, true, "commands: turning it off only sets the option")
+core.SetOption("Host", "where", "off")
+fpp("toggle OldTop")
+eq(host.db.where, "top", "commands: an old name that's a dropdown's value sets the first one")
+fpp("toggle OldTop")
+eq(host.db.where, "off", "commands: and off sets it off")
+fpp("toggle OldPlain")
+eq(plain.enabled, false, "commands: a renamed module toggles the new one")
+fpp("toggle OldPlain")
+said = nil
+fpp("toggle NeverWas")
+eq(said ~= nil and said:find("NeverWas", 1, true) ~= nil, true, "commands: a name never moved is still unknown")

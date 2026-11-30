@@ -41,7 +41,16 @@ The API can read modules and options but can't change them: those are the player
 
 ### Old names
 
-A module that became part of another keeps answering by its old name, with what is true now, so code written against the old name doesn't break. `GetModules` and the callbacks (`MODULE_TOGGLED`, `OPTION_CHANGED`) use only the new names; use those in new code.
+A module that went into another keeps answering by its old name, with what is true now, so code written against the old name doesn't break. `GetModules` and the callbacks (`MODULE_TOGGLED`, `OPTION_CHANGED`) use only the new names; use those in new code.
+
+An old module name can have become any of these, and answers the same way for each:
+
+- **A part** of another module: on while that module and the part are.
+- **A checkbox option** of another module: on while that module is on and the option is checked.
+- **A value of a dropdown** (or one of several values): on while that module is on and the dropdown is set to it.
+- **The same module under a new name**: on while the new one is.
+
+In every case `GetModuleInfo(old)` keeps the old name, with its own title and description where it had one (else the new module's), its `enabled` as above, and only the options it had, by their old keys, read where they went; `GetModuleOption(old, key)` reads those too, and `OpenSettings(old)` opens the new module. A name never used gives `nil`, as before.
 
 | Old name | Now |
 | --- | --- |

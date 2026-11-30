@@ -55,6 +55,33 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 - `ns.Store`: the saved variables' layout and version, the steps that bring an older one up to date, and the `module.db` each module reads, through the profile in use: Default is the account's own `settings` and `data`, where they always were, and every other profile is a root of its own in `db.profiles[id]` with the same two tables (`Root`, `Roots` for all of them), and a root's `preset` the preset it's based on, which a setting the player hasn't set reads before its default (`Preset`, `SetPreset`, and `Base`, what a reset gives; a name this version lacks reads as none and stays saved).
 - Which one a character uses is `ForeverPlusPlusCharDB.profile`, and the account keeps `newCharacters` and `characters`, every character seen with its profile.
+- Tables a module keeps by other modules' names (`KeyedByModule(name, key)`: the Minimap Button's `quickToggles`) are re-keyed by `Rename` and `Rekey`.
+
+#### `Lib/Store.lua`: moves
+
+What a merge or rename of modules or options writes, once, so the player's values move at login and in an imported profile alike, and old names keep answering:
+
+- `Store.Move(version, fn)`: `fn(root, db)` gets one profile's root, `{ settings, data }` by module name (both tables), and ForeverPlusPlusDB at login or nil on an import. It runs once per profile at login, as a step of `version` (raise `Store.VERSION` to it; the first is 12), and on an imported profile whose text came from an older layout (an export says its layout as `l`; text without one, from 1.10.0 or older, gets every move). Keep it to `root`, and make it do nothing when the old names aren't there.
+- `Store.ApplyMoves(root, from)` runs the moves above `from` on a root: `ProfileShare.Validate` calls it before checking an import against the modules.
+- `Store.MoveModule(root, old, new, keys, db)`: one module's settings and data into another's. `keys` is `{ newKey = "oldKey" }` as `ns.MoveSettings` takes it (a plain entry keeps its name; `"enabled"` is the old module's on/off). A value the new module has wins. The old module's tables go, and its entries in tables kept by module name follow (`Rekey`).
+- `Store.Rekey(root, old, new, db)`: a module's entries in the root's tables kept by module name, and with `db`, in `db.seenModules`, go to the new name where it has none.
+- `Store.ModuleMoved(old, to)`: where a module that's gone went, for `API.lua` (`IsModuleEnabled`, `GetModuleInfo`, `GetModuleOption`, `OpenSettings`) and `/fpp set`, `toggle`, and `options` (Commands.lua). `to` is `{ module = "New" }` and one of `part = key`, `option = key` (a checkbox), `option = key, value = v` (a dropdown's value, or a list of them, the first set when turned on; `off`, "off" by default, set when turned off), or nothing (a rename); optionally `title` and `description` (`ns.L` keys) and `options = { oldKey = newKey }`. `MovedModule`, `MovedModules`, and `MovedOn(to, enabled, db)` read it. `Store.OptionMoved(module, key, newModule, newKey)` and `MovedOption` do the same for one option that left a module that's still there.
+
+A merge of a module `HideChatTabs` into `ChatTabs` as its `hideTabs` checkbox, in `ChatTabs`' file:
+
+```lua
+ns.Store.Move(12, function(root, db)
+    local old = root.settings.HideChatTabs
+    local own = root.settings.ChatTabs or {}
+    if old and old.enabled ~= nil and own.hideTabs == nil then
+        own.hideTabs = old.enabled -- the old module's on/off is the new checkbox
+        root.settings.ChatTabs = own
+    end
+    ns.Store.MoveModule(root, "HideChatTabs", "ChatTabs", { hideDelay = "delay" }, db)
+end)
+ns.Store.ModuleMoved("HideChatTabs", { module = "ChatTabs", option = "hideTabs",
+    options = { delay = "hideDelay" } })
+```
 
 ### `Presets.lua`
 
@@ -70,6 +97,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 - `ns.ProfileShare`: a profile as one line of text, compressed with `C_EncodingUtil` or plain, and pasted text checked against the modules' declared settings before it's imported.
 - A profile based on a preset exports the link and the values it gives, and imports based on it, without the values it still gives, only where this version has that preset.
+- An export says the layout it was made at (`l`, `Store.VERSION`); an import from an older one gets the moves since (`Store.ApplyMoves`) before it's checked, so a module merged since imports as the player had it.
 
 ### `Profiler.lua`
 

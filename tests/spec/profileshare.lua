@@ -123,3 +123,32 @@ for _, bad in ipairs({ 5, { "spec" }, "Spec", "spec|cff", ("s"):rep(41), "spec "
     eq(Share.Validate({ v = 1, p = bad, s = { Win = { size = 15 } } }).preset, nil,
         "share: a preset name that isn't a plain key is refused: " .. tostring(bad))
 end
+
+-- A release merged a module (Store.Move): text exported before it imports as the player had it,
+-- text exported after it as it is. A fake move: Loud, a module of its own, became Win's `loud`.
+do
+    local Store = ns.Store
+    local saved = Store.VERSION
+    Store.VERSION = saved + 1
+    Store.Move(saved + 1, function(root)
+        local old = root.settings.Loud
+        if type(old) == "table" and type(old.enabled) == "boolean" then
+            root.settings.Win = type(root.settings.Win) == "table" and root.settings.Win or {}
+            if root.settings.Win.loud == nil then
+                root.settings.Win.loud = old.enabled
+            end
+        end
+        root.settings.Loud = nil
+    end)
+    eq(Share.Decode(Share.Encode("Now", {}, {})).l, saved + 1, "share: an export says its layout")
+    local before = Share.Validate({ v = 1, name = "Old", s = { Loud = { enabled = true } } })
+    same(before.settings, { Win = { loud = true } }, "share: text from before a merge gets its move")
+    local older = Share.Validate({ v = 1, name = "Old", l = saved, s = { Loud = { enabled = true } } })
+    same(older.settings, { Win = { loud = true } }, "share: so does text from the layout before it")
+    local after = Share.Validate({ v = 1, name = "New", l = saved + 1,
+        s = { Loud = { enabled = true }, Win = { size = 12 } } })
+    same(after.settings, { Win = { size = 12 } }, "share: text from after it isn't moved")
+    eq(Share.Validate({ v = 1, name = "Bad", l = "x", s = { Loud = "x" } }).settings.Win, nil,
+        "share: a bad layout or shape moves nothing")
+    Store.VERSION = saved
+end

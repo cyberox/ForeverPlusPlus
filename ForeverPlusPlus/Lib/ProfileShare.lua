@@ -179,8 +179,9 @@ end
 ---@param preset? string the preset it's based on; `settings` holds what it gives too
 ---@return string
 function Share.Encode(name, settings, data, preset)
+    -- `l`, the saved layout (Store.VERSION), says which of the moves an import still needs.
     local body = Share.Serialize({ v = Share.VERSION, name = name, addon = ns.version,
-        s = settings or {}, d = data or {}, p = preset })
+        l = ns.Store.VERSION, s = settings or {}, d = data or {}, p = preset })
     local util = codec()
     if util then
         local ok, packed = pcall(util.CompressString, body, deflate())
@@ -198,7 +199,7 @@ end
 ---The raw contents of exported text, or nil and why not. Not checked against the modules yet:
 ---see Share.Validate.
 ---@param text string
----@return table? raw { v, name, addon, s, d, p }
+---@return table? raw { v, name, addon, l, s, d, p }
 ---@return string? reason
 function Share.Decode(text)
     if type(text) ~= "string" then
@@ -292,17 +293,25 @@ end
 
 ---What of an import this addon can take: its name cleaned, the settings of known modules that fit
 ---their options or defaults, their profile data, and the preset it's based on, with the counts the
----Import popup shows. An export holds the values its preset gave beside the link, so it looks the
----same here without that preset: when this version has it, the import stays based on it and drops
----the values the preset gives now (they go on following it); when not, it keeps the values and is
----based on none.
----@param raw table from Share.Decode
+---Import popup shows. Text exported before a release that merged or renamed modules first gets that
+---release's moves (Store.Move), so it imports as the player had it: text that doesn't say its
+---layout (exported by 1.10.0 or older) gets them all. An export holds the values its preset gave beside the link,
+---so it looks the same here without that preset: when this version has it, the import stays based
+---on it and drops the values the preset gives now (they go on following it); when not, it keeps the
+---values and is based on none.
+---@param raw table from Share.Decode; its settings and data are moved in place
 ---@param modules? table name -> module, ns.modules by default
 ---@return table profile { name, addon, settings, data, preset, modulesOn, changed }
 function Share.Validate(raw, modules)
     modules = modules or ns.modules
+    local root = { settings = type(raw.s) == "table" and raw.s or {}, data = type(raw.d) == "table" and raw.d or {} }
+    local layout = type(raw.l) == "number" and raw.l or 0
+    if layout < ns.Store.VERSION then
+        ns.Store.ApplyMoves(root, layout)
+    end
+    raw.s, raw.d = root.settings, root.data
     local settings, data = {}, {}
-    for name, saved in pairs(type(raw.s) == "table" and raw.s or {}) do
+    for name, saved in pairs(raw.s) do
         local module = type(name) == "string" and modules[name]
         if module and type(saved) == "table" then
             local byKey = {}
@@ -332,7 +341,7 @@ function Share.Validate(raw, modules)
         end
     end
     local budget = { left = MAX_NODES }
-    for name, saved in pairs(type(raw.d) == "table" and raw.d or {}) do
+    for name, saved in pairs(raw.d) do
         local module = type(name) == "string" and modules[name]
         if module and type(saved) == "table" then
             for key, value in pairs(saved) do

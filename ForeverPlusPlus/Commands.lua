@@ -3,7 +3,7 @@
 -- Lib (Lib/Presets.lua and Lib/Store.lua, read once the addon has loaded).
 local _, ns = ...
 
-local ipairs, type, format, tostring = ipairs, type, string.format, tostring
+local ipairs, pairs, type, format, tostring = ipairs, pairs, type, string.format, tostring
 local concat, strsplit, strtrim = table.concat, strsplit, strtrim
 
 local L = ns.L
@@ -139,6 +139,30 @@ local function findModule(query)
     end
 end
 
+-- A module that's gone by its old name (ns.Store.ModuleMoved), so `/fpp toggle HideChatTabs` keeps
+-- working after a merge: the module it went to, and its entry.
+local function findMoved(query)
+    query = query:lower()
+    for old, to in pairs(ns.Store.MovedModules()) do
+        if old:lower() == query then
+            local module = findModule(to.module)
+            if module then
+                return module, to
+            end
+        end
+    end
+end
+
+-- The new module's key for one of a moved module's old option keys, or the key as typed.
+local function movedKey(to, key)
+    for old, new in pairs(to.options or {}) do
+        if old:lower() == key:lower() then
+            return new
+        end
+    end
+    return key
+end
+
 local function list()
     ns.Print(L.SLASH_MODULES)
     for _, name in ipairs(ns.order) do
@@ -156,6 +180,41 @@ end
 
 local booleans = { on = true, off = false, ["true"] = true, ["false"] = false, yes = true,
     no = false, ["1"] = true, ["0"] = false }
+
+-- Whether a moved module counts as on, read from the module it went to.
+local function movedOn(module, to)
+    return ns.Store.MovedOn(to, module.enabled and true or false, module.db)
+end
+
+-- /fpp set or toggle on a moved module's own on/off: what it became (a part, a checkbox option, or
+-- a dropdown's value) is set, and turning it on turns its new module on too, so it works as the
+-- old module did. False for a renamed module (none of those), whose on/off is the new module's.
+-- `name` is the old name as typed, which the reply uses.
+local function setMoved(module, to, value, flip, name)
+    local key = to.part or to.option
+    if not key then
+        return false
+    end
+    local on = booleans[value or ""]
+    if on == nil and flip and not value then
+        on = not movedOn(module, to)
+    end
+    if on == nil then
+        ns.Print(format(L.MODULE_STATE_ALLOWED, name, movedOn(module, to) and L.ON or L.OFF))
+        return true
+    end
+    local new = on
+    if to.option and to.value ~= nil then
+        local values = type(to.value) == "table" and to.value or { to.value }
+        new = on and values[1] or to.off or "off"
+    end
+    if on and not module.enabled then
+        ns.SetEnabled(module.name, true)
+    end
+    ns.SetOption(module.name, key, new)
+    ns.Print(format(L.MODULE_STATE, name, movedOn(module, to) and L.ON or L.OFF))
+    return true
+end
 
 local function findOption(module, query)
     query = query:lower()
@@ -200,6 +259,10 @@ end
 local function set(rest, flip)
     local moduleName, key, value = strsplit(" ", rest or "", 3)
     local module = moduleName and moduleName ~= "" and findModule(moduleName)
+    local moved
+    if not module and moduleName and moduleName ~= "" then
+        module, moved = findMoved(moduleName) -- an old name works on where it went
+    end
     if not module then
         ns.Print(moduleName and moduleName ~= "" and format(L.NO_MODULE, moduleName)
             or L.SET_USAGE)
@@ -210,6 +273,11 @@ local function set(rest, flip)
         return
     end
     value = value and strtrim(value):lower()
+    if moved and key:lower() == "enabled" and setMoved(module, moved, value, flip, moduleName) then
+        return
+    elseif moved then
+        key = movedKey(moved, key)
+    end
     if key:lower() == "enabled" then
         if module.alwaysOn then
             ns.Print(format(L.MODULE_ALWAYS_ON, module.title or module.name))
@@ -278,7 +346,7 @@ SlashCmdList.FOREVERPLUSPLUS = function(message)
     elseif command == "set" then
         set(rest)
     elseif command == "options" and rest then
-        local module = findModule(rest)
+        local module = findModule(rest) or findMoved(rest)
         if module then
             listOptions(module)
         else
