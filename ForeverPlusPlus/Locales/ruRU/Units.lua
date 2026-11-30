@@ -207,8 +207,8 @@ L.PLATES_COLOR_PURPLE = "Фиолетовый"
 L.PLATES_COLOR_PINK = "Розовый"
 -- Both modules' options sit together under Layout on the Debug page, so their names say which
 -- plates.
-L.PLATES_CENTER_LINE_NPC = "Центр индикаторов NPC"
-L.PLATES_CENTER_LINE_PLAYER = "Центр индикаторов игроков"
+L.PLATES_CENTER_LINE_NPC = "Центральная линия индикаторов NPC"
+L.PLATES_CENTER_LINE_PLAYER = "Центральная линия индикаторов игроков"
 L.PLATES_CENTER_LINE_DESC = "Провести тонкую красную линию через середину каждого индикатора, "
     .. "чтобы проверить, что имя стоит ровно над юнитом."
 

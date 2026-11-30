@@ -216,8 +216,8 @@ L.PLATES_COLOR_PURPLE = "Purple"
 L.PLATES_COLOR_PINK = "Pink"
 -- Both modules' options sit together under Layout on the Debug page, so their names say which
 -- plates.
-L.PLATES_CENTER_LINE_NPC = "Show NPC Plate Center"
-L.PLATES_CENTER_LINE_PLAYER = "Show Player Plate Center"
+L.PLATES_CENTER_LINE_NPC = "NPC Plate Center Line"
+L.PLATES_CENTER_LINE_PLAYER = "Player Plate Center Line"
 L.PLATES_CENTER_LINE_DESC = "Draw a thin red line through the middle of each nameplate, to check "
     .. "the name sits centered over the unit."
 

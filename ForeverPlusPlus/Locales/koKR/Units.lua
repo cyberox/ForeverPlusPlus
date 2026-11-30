@@ -193,8 +193,8 @@ L.PLATES_COLOR_PURPLE = "보라색"
 L.PLATES_COLOR_PINK = "분홍색"
 -- Both modules' options sit together under Layout on the Debug page, so their names say which
 -- plates.
-L.PLATES_CENTER_LINE_NPC = "NPC 이름표 중심선 표시"
-L.PLATES_CENTER_LINE_PLAYER = "플레이어 이름표 중심선 표시"
+L.PLATES_CENTER_LINE_NPC = "NPC 이름표 중심선"
+L.PLATES_CENTER_LINE_PLAYER = "플레이어 이름표 중심선"
 L.PLATES_CENTER_LINE_DESC = "각 이름표 가운데에 가는 붉은 선을 그려, 이름이 개체 위 가운데에 있는지 "
     .. "확인합니다."
 

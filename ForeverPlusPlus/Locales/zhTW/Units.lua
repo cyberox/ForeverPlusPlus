@@ -175,8 +175,8 @@ L.PLATES_COLOR_PURPLE = "紫色"
 L.PLATES_COLOR_PINK = "粉紅色"
 -- Both modules' options sit together under Layout on the Debug page, so their names say which
 -- plates.
-L.PLATES_CENTER_LINE_NPC = "顯示NPC名條中心"
-L.PLATES_CENTER_LINE_PLAYER = "顯示玩家名條中心"
+L.PLATES_CENTER_LINE_NPC = "NPC名條中心線"
+L.PLATES_CENTER_LINE_PLAYER = "玩家名條中心線"
 L.PLATES_CENTER_LINE_DESC = "在每個名條中央畫一條紅色細線，用來檢查名字是否位於單位正上方的中央。"
 
 -- PlayerNameplates

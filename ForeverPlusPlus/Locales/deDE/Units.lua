@@ -217,8 +217,8 @@ L.PLATES_COLOR_PURPLE = "Lila"
 L.PLATES_COLOR_PINK = "Rosa"
 -- Both modules' options sit together under Layout on the Debug page, so their names say which
 -- plates.
-L.PLATES_CENTER_LINE_NPC = "Mitte der NSC-Plaketten zeigen"
-L.PLATES_CENTER_LINE_PLAYER = "Mitte der Spielerplaketten zeigen"
+L.PLATES_CENTER_LINE_NPC = "Mittellinie der NSC-Plaketten"
+L.PLATES_CENTER_LINE_PLAYER = "Mittellinie der Spielerplaketten"
 L.PLATES_CENTER_LINE_DESC = "Zeichnet eine dünne rote Linie durch die Mitte jeder Namensplakette, um "
     .. "zu prüfen, ob der Name mittig über der Einheit sitzt."
 

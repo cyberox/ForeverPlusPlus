@@ -72,3 +72,28 @@ Pieces that were written out by hand in several modules, now one helper or strin
 Left for later: "Tooltip" and "Icon" singular headers (Appearance Icons', Upgrade Arrows', Disenchant Icons', Quest Nameplates') read differently from the shared plural ones, so they wait for the naming step; and a Name Colors header has no module that uses one yet.
 
 What to check in game: each converted module's Settings rows show as before (same names, order, nesting, greyed out under the same checkboxes, NEW marks); Currency Bar's, Loot Log's, and Flight Timer's box options under Frame in Settings (since the reversal above); Compass Bar's box options still only with its Frame background; Loot Log's lines taking Outline and Smooth Text, and Text Style's Global, live; and every Edit Mode frame's scale slider and right-click menu.
+
+### Names and order: Map, Quests, System, Units, Tools (refactor/settings-map-quests, steps 3 and 4)
+
+Names, descriptions, order, sections, one category, and Debug placement. No option's key or default changed, so no migration.
+
+Naming rules applied: a checkbox that shows a thing is named for the thing ("Show on X" only says where); inside a Hide module no "Hide" prefix; "Tooltip" gives our frame a tooltip, "Tooltip Line" adds a line to one; "Icon" picks which art, "Icon Shape" is Player Nameplates' Square/Round/Ring, "Icon Style" only `ns.IconStyle`'s; debug logging starts "Print", a preview "Preview"; a module's description starts with a verb.
+
+Renamed:
+
+- Units: Mob Type Nameplate Colors → Nameplate Colors; Show All Mobs As → Preview All Mobs As. Combo Points' Dot → Icon, Size → Point Size. Player Nameplates' Titles → Earned Titles, Icon Style → Icon Shape, Test Group and Friend Icons → Preview Group and Friend Icons, Show NPC/Player Plate Center → NPC/Player Plate Center Line. Druid Mana Bar's Show Text → Mana Text. Class Colors' Color header → Bars and Names. Party Frames' description.
+- Quests: Quest Pins' Show Quest Pins → Quest Pins, Show Turn-In Pins → Turn-In Pins, Without Holding Shift → Details Without Shift, NPC Tooltips → NPC Tooltip Lines. Quest Nameplates' Show Completed → Completed Objectives, Show Count on Completed → Final Count, Size → Icon Size, Test Quest Icons → Preview Quest Icons, its Icon header → the shared Icons. Quest Item Button's Show Button → Button on Screen (the same name as Bag Slot Counter's Bag Button on Screen). Quest Item Button's and Gray Quest Icons' descriptions.
+- Map: Zone Info's On Continent Maps → Zone Under the Cursor, Size → Panel Size. Waypoints' Show Quest Name → Quest Name, Show Time to Arrive → Time to Arrive, Show Tooltip → Arrow Tooltip. Flight Timer's Flight Map Tooltip → Flight Map Tooltip Line, Tooltip Line → Line Style, Test Flight → Preview Flight. Gathering Map's Icon Style → Icon, Log Gathers → Print Gathers. Compass Bar's and Townsfolk's descriptions.
+- System: Hide Beta Feedback's Hide Tooltip Reminder → Tooltip Line, Hide Bug Report Button → Bug Report Button, Hide Quest Feedback → Quest Feedback Buttons. Minimap Button's and Keep Audio Synced's descriptions.
+
+Moved:
+
+- Player Nameplates' Name section split into Name (size, outline, titles, dimming, Total RP 3 names) and Name Colors (`L.SECTION_NAMECOLORS`, shared): Name Color first, then group, friends, recent allies, enemies, and Total RP 3 colors.
+- Quest Pins: Icon Size and Opacity, which both layers use, first and nested under neither checkbox; each layer keeps its own On Continent Maps (`worldMap` is only the ! pins', `turnInsWorldMap` the ? pins'), so that one stays under Quest Pins. Check Reputation under Show Quests.
+- Waypoints: Show As and Marker Size under a new Marker header. Compass Bar: Distance Text under Distance. Flight Timer: Outline and Smooth Text under Frame, after its Scale.
+- Quest Nameplates' category: `units`, with the other nameplate modules.
+- Debug page: Error Catcher's Taint Log (a `cvar` checkbox, under Diagnostics; its hint in the error window points there), and Taint Watcher's Other AddOns, Chat Messages, and List button, under its own title. Taint Watcher itself stays on the Modules page: unlike Self Test or Memory Test it keeps watching while on, so it needs its Enabled checkbox.
+
+Looked at and left: Controller Mode's `gamepad` and `mkb` are headers on its own page, not options. Player Nameplates' Guild header is about the <Guild> line, not guildmates. Quest Tracker, Minimap Button, Square Minimap, and the World Map parts already follow the order rules.
+
+What to check in game: Player Nameplates' Name and Name Colors headers, with Lighter Rogue Yellow and Total RP 3 Name Colors still showing only when they should; Quest Pins' Icon Size and Opacity above both layer checkboxes, greyed out only while the module is off, and still sizing both the ! and ? pins; Quest Nameplates under Units on the Modules page and in the Minimap Button's Customize menu; Waypoints' Marker header; Flight Timer's Outline and Smooth Text under Frame, greyed out while Timer Bar is off; and on the Debug page, Taint Log under Diagnostics following the CVar (set it, `/reload`, see it stay), and Taint Watcher's rows under its title, greyed out while it's off.

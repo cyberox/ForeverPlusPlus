@@ -381,7 +381,7 @@ local function createLabel(frame)
     -- Empty frames to center on: the bar's row (see placeRow), and the cast bar's (placeSubtitle).
     label.row = CreateFrame("Frame", nil, label)
     label.castRow = CreateFrame("Frame", nil, label)
-    -- Debug (Show Player or NPC Plate Center): a thin line down the middle of the row, on a frame
+    -- Debug (Player or NPC Plate Center Line): a thin line down the middle of the row, on a frame
     -- of its own so it shows with or without the bar.
     label.debugFrame = CreateFrame("Frame", nil, frame)
     label.debugFrame:SetAllPoints(frame)
