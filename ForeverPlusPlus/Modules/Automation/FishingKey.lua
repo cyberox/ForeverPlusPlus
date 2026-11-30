@@ -563,8 +563,7 @@ local function drawToggle()
     end
     toggle.icon:SetTexture(C_Spell.GetSpellTexture(FISHING) or ICON)
     drawFrameArt()
-    -- The lit edge is ours to show, not a CheckedTexture: given as one, it showed while unchecked
-    -- too on Forever (a player's screenshot, 2026-11-30).
+    -- The lit edge while the mode is on, a texture of ours shown here.
     toggle.lit:SetShown(mode and true or false)
     toggle.HotKey:SetText(bindingText())
     toggle:SetShown(editing or (module.enabled and module.db.button))
@@ -639,7 +638,11 @@ local function drawActionArt()
     actionArt = true
     drawFrameArt()
     toggle:SetHighlightAtlas(ART_GLOW, "ADD")
-    placeArt(toggle:GetHighlightTexture())
+    -- Placed, but kept in its HIGHLIGHT layer: moved to OVERLAY with the rest, it drew all the
+    -- time, not just on mouseover (a player's /dump, 2026-11-30).
+    local highlight = toggle:GetHighlightTexture()
+    placeArt(highlight)
+    highlight:SetDrawLayer("HIGHLIGHT")
     local checked = toggle:CreateTexture(nil, "OVERLAY")
     checked:SetAtlas(ART_GLOW)
     checked:SetBlendMode("ADD")
