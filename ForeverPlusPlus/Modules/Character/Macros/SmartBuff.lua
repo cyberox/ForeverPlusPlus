@@ -150,15 +150,11 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
     },
-    Frames.BorderOption("smartBuffBorder", nil, {
-        requires = "smartBuffBackground", added = "1.10.0", description = L.FRAMES_BORDER_ANY_DESC,
+    Frames.BoxOptions("smartBuff", {
+        requires = "smartBuffBackground", added = "1.10.0",
+        style = { added = "1.11.0" },
+        background = { key = "smartBuffOpacity" }, -- 1.10.0's key
     }),
-    Frames.BorderStyleOption("smartBuffBorderStyle", nil,
-        { requires = "smartBuffBorder", added = "1.11.0" }),
-    Frames.BorderSizeOption("smartBuffBorderSize", nil,
-        { requires = "smartBuffBorder", added = "1.11.0" }),
-    Frames.BackgroundOption("smartBuffOpacity", nil,
-        { requires = "smartBuffBackground", added = "1.10.0" }),
     {
         key = "smartBuffKey", name = L.MACROS_SMARTBUFF_KEY,
         description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",

@@ -82,7 +82,6 @@ L.FONT_FACE_DEFAULT = "Default" -- the Font choice that keeps the face the text 
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button, and more)
 L.FRAMES_BORDER = "Border"
-L.FRAMES_BORDER_DESC = "Draw the thin border of the game's tooltips around it."
 L.FRAMES_BORDER_ANY_DESC = "Draw a thin border around it, in the look Border Style picks."
 L.FRAMES_BORDER_STYLE = "Border Style"
 L.FRAMES_BORDER_STYLE_DESC = "Player Frame: the thin bronze rim round the player frame's bars and "

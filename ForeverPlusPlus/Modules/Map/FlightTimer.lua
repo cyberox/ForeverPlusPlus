@@ -43,7 +43,7 @@ module.title = L.FLIGHTTIMER_TITLE
 module.category = "map"
 module.presets = { developer = { options = { landingSound = true } } } -- Sound on Landing
 
-module.options = {
+module.options = ns.Options({
     { key = "bar", name = L.FLIGHTTIMER_BAR, description = L.FLIGHTTIMER_BAR_DESC },
     { key = "tooltip", name = L.FLIGHTTIMER_TOOLTIP, description = L.FLIGHTTIMER_TOOLTIP_DESC },
     {
@@ -79,16 +79,10 @@ module.options = {
             { "gray", L.FLIGHTTIMER_COLOR_GRAY },
         },
     },
-    ns.Frames.BorderOption("barBorder", nil,
-        { editMode = true, added = "1.10.0", description = L.FRAMES_BORDER_ANY_DESC }),
-    ns.Frames.BorderStyleOption("barBorderStyle", nil,
-        { editMode = true, requires = "barBorder", added = "1.11.0" }),
-    ns.Frames.BorderSizeOption("barBorderSize", nil,
-        { editMode = true, requires = "barBorder", added = "1.11.0" }),
-    ns.Frames.BackgroundOption("barBackground", nil, { editMode = true, added = "1.10.0" }),
+    ns.Frames.BoxOptions("bar", { editMode = true, added = "1.10.0", style = { added = "1.11.0" } }),
     ns.Fonts.OutlineOption("outline", nil, { requires = "bar", added = "1.11.0" }),
     ns.Fonts.SmoothOption("smooth", nil, { requires = "bar", added = "1.11.0" }),
-}
+})
 
 -- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).
 local BAR_COLORS = {

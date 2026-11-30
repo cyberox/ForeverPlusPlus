@@ -305,20 +305,20 @@ local function withExtra(option, extra)
     return option
 end
 
----A styled box's Border checkbox: the thin tooltip border on or off. Default it to true.
+---A styled box's Border checkbox: its border, in the look Border Style picks, on or off. Default
+---it to true.
 ---@param key string the module's option key
 ---@param section? string
 ---@param extra? table
 ---@return table option
 function Frames.BorderOption(key, section, extra)
     return withExtra({
-        key = key, name = L.FRAMES_BORDER, description = L.FRAMES_BORDER_DESC, section = section,
+        key = key, name = L.FRAMES_BORDER, description = L.FRAMES_BORDER_ANY_DESC, section = section,
     }, extra)
 end
 
 ---A styled box's Border Style dropdown: "hud", the player frame's thin bronze rim, or "tooltip",
----the tooltip's thin border. Nest it under the Border checkbox, and give that checkbox
----`description = L.FRAMES_BORDER_ANY_DESC`, since the border it draws is then either.
+---the tooltip's thin border. Nest it under the Border checkbox.
 ---@param key string the module's option key
 ---@param section? string
 ---@param extra? table
@@ -364,6 +364,49 @@ function Frames.BackgroundOption(key, section, extra)
         key = key, name = L.FRAMES_BACKGROUND, description = L.FRAMES_BACKGROUND_DESC,
         section = section, min = 0, max = 100, step = 5, format = "%d%%",
     }, extra)
+end
+
+-- The fields of BoxOptions' `extra` that are for one of its options, not all.
+local BOX_OWN = { border = true, style = true, background = true }
+
+---A styled box's look as one group for `ns.Options`, the same set and order on every box: Border,
+---Border Style and Border Size nested under it, then Background Opacity. Keyed `border`,
+---`borderStyle`, `borderSize`, and `background`, or `fooBorder`, `fooBorderStyle`,
+---`fooBorderSize`, and `fooBackground` for the prefix "foo". Defaults: true, "tooltip" (or
+---"hud"), 100, and 80. `extra`'s fields go on all of them (`section`, `requires`, `shown`,
+---`editMode`, `added`), but Border Style and Border Size always require the Border. On one only:
+---`extra.border` (the checkbox), `extra.style` (Border Style and Border Size, which go together),
+---and `extra.background` (its own `key` or range), or `background = false` for a box whose
+---background the module offers another way.
+---@param prefix? string nil or "" for the plain keys
+---@param extra? table
+---@return table group
+function Frames.BoxOptions(prefix, extra)
+    extra = extra or {}
+    local function keyOf(name)
+        if prefix and prefix ~= "" then
+            return prefix .. name:sub(1, 1):upper() .. name:sub(2)
+        end
+        return name
+    end
+    local all = {}
+    for field, value in pairs(extra) do
+        if not BOX_OWN[field] then
+            all[field] = value
+        end
+    end
+    local border = keyOf("border")
+    local nested = withExtra(withExtra({}, all), { requires = border })
+    local group = {
+        withExtra(Frames.BorderOption(border, nil, all), extra.border),
+        withExtra(Frames.BorderStyleOption(keyOf("borderStyle"), nil, nested), extra.style),
+        withExtra(Frames.BorderSizeOption(keyOf("borderSize"), nil, nested), extra.style),
+    }
+    if extra.background ~= false then
+        group[#group + 1] = withExtra(Frames.BackgroundOption(keyOf("background"), nil, all),
+            extra.background)
+    end
+    return group
 end
 
 ---Lets Escape close one of our windows, the way Blizzard's own windows close: its name goes in

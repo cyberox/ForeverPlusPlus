@@ -90,7 +90,7 @@ What `Core.lua` gives every file through `ns`:
 - **Modules:** `ns.NewModule`, `ns.SetEnabled`, `ns.OnModuleChanged`. A module made of parts uses `module:NewPart`; `ns.PartOn` says whether one is on.
 - **While a module is on:** `module:On`, `module:OnUnit`, `module:OnWhile(when, events)`, `module:Hook`, `module:HookScript`, `module:TooltipPostCall`, `module:TooltipLinePreCall`. These stop or do nothing while the module is off, and skip a target this client doesn't have.
 - **Timers:** `ns.Frames.Timer(module)` and `ns.Frames.Coalesce(fn, delay, module)` are cancelled when their module turns off.
-- **Settings:** `module.db`, `ns.SetOption`, `ns.ResetOption`, `ns.BaseValue`, `ns.Migrate`, `ns.MigrateCharacter`, `ns.MoveSettings`, `ns.ChangeProfile`.
+- **Settings:** `module.db`, `ns.Options` (a list of options with groups opened out), `ns.SetOption`, `ns.ResetOption`, `ns.BaseValue`, `ns.Migrate`, `ns.MigrateCharacter`, `ns.MoveSettings`, `ns.ChangeProfile`.
 - **Combat:** `ns.AfterCombat(fn)` runs it now or once combat ends.
 - **Chat:** `ns.Print`, `module:Print` with `ns.ChatOption`, and `ns.QuietModules` (Chat Filters' switch that quiets every `module:Print` at once).
 
@@ -138,7 +138,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
+| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), all four as one group (`BoxOptions`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
 | `Menus.lua` | `Menus` | A context menu at the cursor (`Open`): Blizzard's, or a list of our own while the controller interface is on (`Gamepad.On`), where Blizzard's opened by an addon breaks the controller's focus. A dropdown's menu goes through `SetupDropdown`. Never `MenuUtil.CreateContextMenu` or a dropdown's `SetupMenu` directly. |
 | `Confirm.lua` | `Confirm`, `ConfirmChoice`, `ConfirmButtons`, `Prompt`, `PromptName`, `ClosePopup` | Yes/no popups, ones with two or three choices, and text popups: Blizzard's, or a frame of our own while the controller interface is on. `ClosePopup` closes one of Blizzard's own, and leaves it up with the controller interface on. Never `StaticPopup_Show` or `StaticPopup_Hide` directly. |
 | `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings saved into the one in use (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |

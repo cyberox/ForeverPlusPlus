@@ -41,7 +41,7 @@ module.category = "items"
 module.quickToggle = "loot"
 module.added = "1.10.0"
 
-module.options = {
+module.options = ns.Options({
     { key = "items", name = L.LOOTLOG_ITEMS, description = L.LOOTLOG_ITEMS_DESC,
         section = L.LOOTLOG_SECTION_SHOW },
     {
@@ -74,11 +74,8 @@ module.options = {
         section = L.LOOTLOG_SECTION_LINES },
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
         section = L.LOOTLOG_SECTION_CHAT },
-    ns.Frames.BorderOption("border", nil, { editMode = true, description = L.FRAMES_BORDER_ANY_DESC }),
-    ns.Frames.BorderStyleOption("borderStyle", nil, { editMode = true, requires = "border", added = "1.11.0" }),
-    ns.Frames.BorderSizeOption("borderSize", nil, { editMode = true, requires = "border", added = "1.11.0" }),
-    ns.Frames.BackgroundOption("background", nil, { editMode = true }),
-}
+    ns.Frames.BoxOptions(nil, { editMode = true, style = { added = "1.11.0" } }),
+})
 
 local WIDTH = 300
 local LINE_HEIGHT, ICON = 16, 14

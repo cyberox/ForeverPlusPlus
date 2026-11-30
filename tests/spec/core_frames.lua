@@ -17,6 +17,29 @@ eq(Frames.WindowSize(100, 640, 480, 1200), 480, "window: not below the least")
 eq(Frames.WindowSize(5000, 640, 480, 1200), 1200, "window: nor above the most")
 eq(Frames.WindowSize(5000, 640), 5000, "window: no bounds, no clamp")
 
+-- An option list opens its groups out in place, nested ones too.
+local function keys(list)
+    local out = {}
+    for i, option in ipairs(list) do
+        out[i] = option.key
+    end
+    return table.concat(out, " ")
+end
+eq(keys(core.Options({ { key = "a" }, { { key = "b" }, { { key = "c" } } }, { key = "d" } })), "a b c d",
+    "options: groups open out in order")
+
+-- A styled box's options: the same four in the same order, Style and Size under the Border.
+local box = Frames.BoxOptions(nil, { section = "S", requires = "on", added = "1.0.0" })
+eq(keys(box), "border borderStyle borderSize background", "box: the plain keys, in order")
+eq(box[1].requires .. box[2].requires .. box[3].requires .. box[4].requires, "onborderborderon",
+    "box: Style and Size nest under the Border, the rest under the module's checkbox")
+eq(box[2].section .. box[4].added, "S1.0.0", "box: shared fields go on every option")
+box = Frames.BoxOptions("bar", { style = { added = "2.0.0" }, background = { key = "own" } })
+eq(keys(box), "barBorder barBorderStyle barBorderSize own", "box: a prefix, and a key of its own")
+eq(tostring(box[1].added) .. box[2].added .. box[3].added, "nil2.0.02.0.0", "box: style fields on Style and Size")
+eq(keys(Frames.BoxOptions("x", { background = false })), "xBorder xBorderStyle xBorderSize",
+    "box: no background when the module has its own")
+
 -- Owned timers stop with the module, and don't run while it's off.
 local ran = 0
 plainTimer:Start(1, function() ran = ran + 1 end)

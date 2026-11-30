@@ -47,7 +47,6 @@ L.FONT_FACE_DEFAULT = "Standard"
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button, and more)
 L.FRAMES_BORDER = "Rahmen"
-L.FRAMES_BORDER_DESC = "Zeichnet den dünnen Rahmen der Tooltips des Spiels darum."
 L.FRAMES_BORDER_ANY_DESC = "Zeichnet einen dünnen Rahmen darum, im Stil, den Rahmenstil wählt."
 L.FRAMES_BORDER_STYLE = "Rahmenstil"
 L.FRAMES_BORDER_STYLE_DESC = "Spielerrahmen: der dünne Bronzerand um die Leisten des "

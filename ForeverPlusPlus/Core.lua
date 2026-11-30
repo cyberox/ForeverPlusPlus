@@ -747,6 +747,25 @@ function ns.ChatOption(description, section)
     return { key = "chat", name = ns.L.CHAT_MESSAGES, description = description, section = section }
 end
 
+---A module's option list with its groups opened out in place: an entry with no `key` that is a
+---list of options (what `Fonts.TextOptions` and `Frames.BoxOptions` return) becomes those options,
+---in order. `module.options = ns.Options({ ... })`; `part:AddOptions` does it by itself.
+---@param list table options, and groups of them
+---@return table options
+function ns.Options(list)
+    local out = {}
+    for _, option in ipairs(list) do
+        if option.key == nil and option[1] ~= nil then
+            for _, each in ipairs(ns.Options(option)) do
+                out[#out + 1] = each
+            end
+        else
+            out[#out + 1] = option
+        end
+    end
+    return out
+end
+
 -- Stops every event the module added with `module:On` or `module:OnUnit`.
 local function offAll(module)
     for _, entry in ipairs(module.events or {}) do
@@ -824,11 +843,11 @@ end
 
 ---Adds a part's options to its module's, under the part's section and greyed out in Settings while
 ---its checkbox is off. An option's own `section` becomes a smaller header inside the part's. The
----part hears about them in its `OnOptionChanged`.
+---part hears about them in its `OnOptionChanged`. Groups open out as `ns.Options` opens them.
 ---@param options table[] options, as in `module.options`
 function Module:AddOptions(options)
     local module = self.module
-    for _, option in ipairs(options) do
+    for _, option in ipairs(ns.Options(options)) do
         option.subsection = option.section
         option.section = self.section
         option.part = self.key

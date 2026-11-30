@@ -47,7 +47,6 @@ L.FONT_FACE_DEFAULT = "기본"
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button, and more)
 L.FRAMES_BORDER = "테두리"
-L.FRAMES_BORDER_DESC = "게임 툴팁의 얇은 테두리를 둘레에 그립니다."
 L.FRAMES_BORDER_ANY_DESC = "테두리 모양에서 고른 모양으로 얇은 테두리를 둘레에 그립니다."
 L.FRAMES_BORDER_STYLE = "테두리 모양"
 L.FRAMES_BORDER_STYLE_DESC = "플레이어 창: 플레이어 창의 바와 시전 바를 두른 얇은 청동 테두리. "

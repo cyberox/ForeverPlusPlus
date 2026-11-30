@@ -74,7 +74,7 @@ local function isFrame(db)
     return db.background == "frame"
 end
 
-module.options = {
+module.options = ns.Options({
     { key = "width", name = L.COMPASSBAR_WIDTH, description = L.COMPASSBAR_WIDTH_DESC, editMode = true,
         min = 300, max = 1200, step = 20, format = PIXELS },
     { key = "height", name = L.COMPASSBAR_HEIGHT, description = L.COMPASSBAR_HEIGHT_DESC,
@@ -160,19 +160,12 @@ module.options = {
             { "none", L.COMPASSBAR_BACKGROUND_NONE },
         } },
     -- The Frame background's look, shown only with it.
-    ns.Frames.BorderOption("frameBorder", L.COMPASSBAR_SECTION_BAR,
-        { shown = isFrame, added = "1.11.0", description = L.FRAMES_BORDER_ANY_DESC }),
-    ns.Frames.BorderStyleOption("frameBorderStyle", L.COMPASSBAR_SECTION_BAR,
-        { shown = isFrame, requires = "frameBorder", added = "1.11.0" }),
-    ns.Frames.BorderSizeOption("frameBorderSize", L.COMPASSBAR_SECTION_BAR,
-        { shown = isFrame, requires = "frameBorder", added = "1.11.0" }),
-    ns.Frames.BackgroundOption("frameBackground", L.COMPASSBAR_SECTION_BAR,
-        { shown = isFrame, added = "1.11.0" }),
+    ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BAR, shown = isFrame, added = "1.11.0" }),
     { key = "opacity", name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
         section = L.COMPASSBAR_SECTION_BAR, min = 10, max = 100, step = 5, format = "%d%%" },
     { key = "fadeEdges", name = L.COMPASSBAR_FADE_EDGES, description = L.COMPASSBAR_FADE_EDGES_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
-}
+})
 
 module.notice = {
     text = L.COMPASSBAR_NOTICE,

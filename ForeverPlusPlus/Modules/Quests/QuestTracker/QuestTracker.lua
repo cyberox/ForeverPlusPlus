@@ -111,7 +111,7 @@ local QUESTS, TEXT, BOX, COMBAT = L.QUESTTRACKER_SECTION_QUESTS, L.QUESTTRACKER_
     L.QUESTTRACKER_SECTION_BOX, L.QUESTTRACKER_SECTION_COMBAT
 local HEADER, OBJECTIVES = L.QUESTTRACKER_SECTION_HEADER, L.QUESTTRACKER_SECTION_OBJECTIVES
 local DIFFICULTY_CVAR = "showQuestDifficultyColor"
-module.options = {
+module.options = ns.Options({
     {
         key = "sort",
         name = L.QUESTTRACKER_SORT,
@@ -293,16 +293,15 @@ module.options = {
     },
     {
         key = "opacity",
-        name = L.QUESTTRACKER_OPACITY,
-        description = L.QUESTTRACKER_OPACITY_DESC,
+        name = L.FRAMES_BACKGROUND, -- as every styled box's background
+        description = L.FRAMES_BACKGROUND_DESC,
         section = BOX,
         requires = "background",
         min = 10, max = 100, step = 5, format = "%d%%", -- opacity steps by 5, as every opacity slider does
     },
-    ns.Frames.BorderOption("border", BOX,
-        { requires = "background", description = L.FRAMES_BORDER_ANY_DESC }),
-    ns.Frames.BorderStyleOption("borderStyle", BOX, { requires = "border", added = "1.11.0" }),
-    ns.Frames.BorderSizeOption("borderSize", BOX, { requires = "border", added = "1.11.0" }),
+    -- Its background is the Background checkbox and its Opacity slider, above.
+    ns.Frames.BoxOptions(nil, { section = BOX, requires = "background", style = { added = "1.11.0" },
+        background = false }),
     {
         key = "padding",
         name = L.QUESTTRACKER_PADDING,
@@ -327,7 +326,7 @@ module.options = {
         added = "0.9.0",
         min = 0, max = 80, step = 5, format = "%d%%",
     },
-}
+})
 
 -- Font objects the tracker is known to use, set before its first layout when they exist. The
 -- tracker's text is searched for more as it updates.

@@ -38,17 +38,13 @@ module.category = "interface"
 module.presets = { developer = { enabled = true } }
 
 -- What the box shows and how it's laid out, then its tooltip.
-module.options = {
+module.options = ns.Options({
     { key = "money", name = L.CURRENCYBAR_MONEY, description = L.CURRENCYBAR_MONEY_DESC },
     { key = "currencies", name = L.CURRENCYBAR_CURRENCIES, description = L.CURRENCYBAR_CURRENCIES_DESC },
     { key = "vertical", name = L.CURRENCYBAR_VERTICAL, description = L.CURRENCYBAR_VERTICAL_DESC,
         editMode = true },
     -- The box's look, in Edit Mode beside the box, as Flight Timer's and Loot Log's.
-    ns.Frames.BorderOption("border", nil,
-        { editMode = true, added = "1.11.0", description = L.FRAMES_BORDER_ANY_DESC }),
-    ns.Frames.BorderStyleOption("borderStyle", nil, { editMode = true, requires = "border", added = "1.11.0" }),
-    ns.Frames.BorderSizeOption("borderSize", nil, { editMode = true, requires = "border", added = "1.11.0" }),
-    ns.Frames.BackgroundOption("background", nil, { editMode = true, added = "1.11.0" }),
+    ns.Frames.BoxOptions(nil, { editMode = true, added = "1.11.0" }),
     { key = "mouseover", name = L.CURRENCYBAR_MOUSEOVER, description = L.CURRENCYBAR_MOUSEOVER_DESC,
         added = "1.8.0" },
     ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
@@ -62,7 +58,7 @@ module.options = {
         key = "perHour", requires = "tooltip", added = "1.1.0",
         name = L.CURRENCYBAR_PER_HOUR, description = L.CURRENCYBAR_PER_HOUR_DESC,
     },
-}
+})
 
 local PAD = 10 -- between the text and the box's edge
 local ICON = 14 -- a currency's icon, about the size of the text

@@ -45,7 +45,6 @@ L.FONT_FACE_DEFAULT = "預設"
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button, and more)
 L.FRAMES_BORDER = "邊框"
-L.FRAMES_BORDER_DESC = "在周圍繪製遊戲滑鼠提示的細邊框。"
 L.FRAMES_BORDER_ANY_DESC = "在周圍繪製細邊框，樣式由「邊框樣式」決定。"
 L.FRAMES_BORDER_STYLE = "邊框樣式"
 L.FRAMES_BORDER_STYLE_DESC = "玩家框架：玩家框架的條與施法條周圍的細青銅邊。滑鼠提示：遊戲滑鼠提示的細邊框。"
