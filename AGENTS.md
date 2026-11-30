@@ -19,6 +19,7 @@ A World of Warcraft addon for **WoW: Forever** that adds to and changes the defa
 - It enhances Blizzard's UI. It is **not** a UI replacement: no new unit frames, action bars, or skins of the whole interface.
 - Every change should look like Blizzard shipped it: Blizzard fonts, atlases, templates, colors, and spacing. A player should not be able to tell where Blizzard stops and Forever++ starts.
 - Every change should be seamless: no setup, no popups at login, sensible defaults, and nothing that breaks when a module is off.
+  - The one exception is a fresh install's first login, which asks once which preset to start from (`ns.OfferPresets`), so a player with a UI replacement can start with nothing on. Cancel keeps Recommended Defaults. Never add another.
 
 | What | Value |
 | --- | --- |
