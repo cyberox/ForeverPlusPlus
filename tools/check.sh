@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # What CI checks on every push, run here first: the offline tests, and wowlua-ls against its
 # baseline (the step that only CI used to run, so a new finding showed up after the push).
+# check.yml's syntax, ASCII, and TOC steps are in the offline tests (the rules and release specs).
 # The pre-commit hook (.githooks/pre-commit) runs this; run it by hand with `bash tools/check.sh`.
 #
 # wowlua-ls is the version .github/workflows/check.yml pins, downloaded once into

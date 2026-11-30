@@ -1,6 +1,7 @@
 -- Rules: the rules in AGENTS.md a machine can check exactly, over every file the addon loads.
 -- Globals come from each file's bytecode (tests/lib/bytecode.lua), so `C_Item.GetItemInfo` and a
--- name in a comment never count. Each rule's exceptions are listed here, with why.
+-- name in a comment never count. Each rule's exceptions are listed here, with why. ASCII and Lua
+-- 5.1 syntax walk the folders as check.yml's own steps do, so a commit that passes here passes there.
 local T = ...
 local eq = T.eq
 
@@ -107,6 +108,45 @@ for _, path in ipairs(paths) do
 end
 eq(#paths > 150, true, "rules: the scan finds the files (" .. #paths .. ")")
 
+-- The lines of a text with a byte past ASCII in them.
+local function nonAscii(text)
+    local lines, number = {}, 0
+    for line in text:gmatch("([^\n]*)\n?") do
+        number = number + 1
+        if line:find("[\128-\255]") then
+            lines[#lines + 1] = number
+        end
+    end
+    return table.concat(lines, ", ")
+end
+
+-- ASCII only, over check.yml's file set: every .lua and .toc file in the addon folder, the TOC's
+-- or not, except another language's locale files (Locales/ruRU/, ...), which are UTF-8.
+local ascii = {}
+for _, pattern in ipairs({ "%.lua$", "%.toc$" }) do
+    for _, path in ipairs(T.RepoFiles("ForeverPlusPlus", pattern)) do
+        if path:find("^ForeverPlusPlus/Locales/enUS/") or not path:find("^ForeverPlusPlus/Locales/") then
+            ascii[#ascii + 1] = path
+        end
+    end
+end
+for _, path in ipairs(ascii) do
+    eq(nonAscii(T.Read(path) or ""), "", "rules: " .. path .. " is ASCII only (lines)")
+end
+eq(#ascii > 150, true, "rules: the ASCII scan finds the files (" .. #ascii .. ")")
+
+-- Lua 5.1 syntax, over check.yml's file set: every .lua file in the addon, tests, and tools.
+local compiled = 0
+for _, folder in ipairs({ "ForeverPlusPlus", "tests", "tools" }) do
+    for _, path in ipairs(T.RepoFiles(folder, "%.lua$")) do
+        local _, err = loadfile(path)
+        eq(err, nil, "rules: " .. path .. " compiles as Lua 5.1")
+        compiled = compiled + 1
+    end
+end
+eq(#T.RepoFiles("tools", "%.lua$") > 10, true, "rules: the syntax scan finds tools/")
+eq(compiled > 300, true, "rules: the syntax scan finds the files (" .. compiled .. ")")
+
 -- .luarc.json mustn't vouch for a removed global, or the globals spec would let it through.
 local listed = {}
 local list = (T.Read(".luarc.json") or ""):match('"diagnostics%.globals"%s*:%s*(%b[])') or ""
@@ -129,3 +169,4 @@ end
 eq(table.concat(hits, " "), "GetItemInfo:3", "rules: a removed global counts, a C_ method or comment doesn't")
 eq(strings.COMBAT_LOG_EVENT_UNFILTERED, true, "rules: an event name in the code is found")
 eq(firstCode("-- a\n--[[ b\nc ]]\n\nlocal _, ns = ...\n"), "local _, ns = ...", "rules: comments before the first line are skipped")
+eq(nonAscii("a\n-- \208\129\nb\n\195\164"), "2, 4", "rules: a byte past ASCII is found, by line")

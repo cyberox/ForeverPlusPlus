@@ -135,6 +135,52 @@ function Env.DiskFiles()
     return files
 end
 
+---Every file under one of the repository's folders whose path matches a pattern, from the repo
+---root ("tools/datagen/generate.lua"), sorted, by listing it (cmd's dir on Windows, find
+---elsewhere). What CI's `find` sees in a fresh checkout: the folders .gitignore names are left
+---out, since a checkout never has them.
+---@param folder string from the repo root, with no trailing slash
+---@param pattern string a Lua pattern the path must match ("%.lua$")
+---@return string[] paths
+function Env.RepoFiles(folder, pattern)
+    local windows = package.config:sub(1, 1) == "\\"
+    local prefix = ""
+    if windows then
+        -- dir gives full paths, so take the current folder off the front.
+        local cd = assert(io.popen("cd"), "can't read the current folder")
+        prefix = (cd:read("*l") or ""):gsub("\\", "/"):gsub("%s+$", ""):gsub("/$", "") .. "/"
+        cd:close()
+    end
+    local ignored = {}
+    for line in (Env.Read(".gitignore") or ""):gmatch("[^\r\n]+") do
+        local dir = line:match("^/?(.-/)%s*$")
+        if dir and not dir:find("[%*%?%[]") then
+            ignored[#ignored + 1] = dir
+        end
+    end
+    local command = windows and ('dir /s /b /a-d "' .. folder:gsub("/", "\\") .. '"') or ("find " .. folder .. " -type f")
+    local pipe = assert(io.popen(command), "can't list " .. folder)
+    local paths = {}
+    for line in pipe:lines() do
+        local path = line:gsub("\\", "/"):gsub("%s+$", "")
+        if path:sub(1, #prefix):lower() == prefix:lower() then
+            path = path:sub(#prefix + 1)
+        end
+        local keep = path:find(pattern) ~= nil
+        for _, dir in ipairs(ignored) do
+            if path:sub(1, #dir) == dir then
+                keep = false
+            end
+        end
+        if keep then
+            paths[#paths + 1] = path
+        end
+    end
+    pipe:close()
+    table.sort(paths)
+    return paths
+end
+
 ---A whole file's text, or nil when it can't be read.
 ---@param path string from the repo root
 ---@return string|nil
@@ -204,6 +250,7 @@ function Env.New()
     local T = {
         env = env, ns = ns, player = player, game = game, load = load, Whole = whole, ADDON = Env.ADDON,
         ROOT = Env.ROOT, Toc = Env.Toc, Read = Env.Read, LuaFiles = Env.LuaFiles, DiskFiles = Env.DiskFiles,
+        RepoFiles = Env.RepoFiles,
     }
 
     -- The real Core, loaded and not yet logged in, for a spec that tests it (tests/lib/core.lua).
