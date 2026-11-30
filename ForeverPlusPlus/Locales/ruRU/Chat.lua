@@ -279,7 +279,10 @@ L.CHATTOGGLE_HIDE = "Скрыть чат"
 L.CHATTOGGLE_SHOW = "Показать чат"
 L.CHATTOGGLE_BINDING = "Скрыть или показать чат"
 
--- EditBoxOnTop
+-- EditBoxOnTop (Chat Edit Box)
+L.CHATEDITBOX_TITLE = "Поле ввода чата"
+L.CHATEDITBOX_DESC = "Изменить поле, в котором вы пишете в чат: поместить его над вкладками окна чата "
+    .. "и оставлять его ярким, пока вы не пишете."
 L.EDITBOXONTOP_TITLE = "Поле ввода сверху"
 L.EDITBOXONTOP_DESC = "Ставить поле ввода чата над вкладками окна чата, а не под окном. При "
     .. "выключении оно возвращается на место."

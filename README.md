@@ -56,8 +56,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Short Channel Names | Shortens chat channels to [1], [G], or [LFG], and [Guild], [Party], [Raid] to [GD], [P], [R]. Off by default. |
 | Chat Font | Draws chat in another of the game's fonts, keeping its size (not on Korean, Chinese, and Russian clients). Text Size, off by default, sets every chat window to one size at once, down to 8. Outline and Smooth Text (the game's Slug text) for chat's letters. |
 | Chat Border | Draws a border around each chat window and the box you type in, in the game's own frame art: Thin, Stone, or Gold, in a color you pick, fading with the chat's tabs. Off by default. |
-| Edit Box on Top | Puts the box you type chat in above the chat window's tabs instead of under the window, and lets the main chat window sit at the bottom edge of the screen in Edit Mode. Off by default. |
-| Undimmed Edit Box | Keeps the box you type chat in at full strength while you aren't typing, with the game's Chat Style on IM Style. Off by default. |
+| Chat Edit Box | Edit Box on Top puts the box you type chat in above the chat window's tabs instead of under the window, and lets the main chat window sit at the bottom edge of the screen in Edit Mode. Undimmed Edit Box keeps it at full strength while you aren't typing, with the game's Chat Style on IM Style. Off by default. |
 | Chat Link Tooltips | Shows the tooltip of an item, spell, quest, or other link in chat while the mouse is over it, at the cursor or in the tooltip's usual spot, without clicking it. |
 | Keep Chat Visible | Keeps chat text on screen instead of fading it out after a while. |
 | Chat History | Shows each chat window's latest lines again after a login or reload, except whispers. |

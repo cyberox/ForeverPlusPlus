@@ -243,7 +243,9 @@ L.CHATTOGGLE_HIDE = "隱藏聊天"
 L.CHATTOGGLE_SHOW = "顯示聊天"
 L.CHATTOGGLE_BINDING = "隱藏或顯示聊天"
 
--- EditBoxOnTop
+-- EditBoxOnTop (Chat Edit Box)
+L.CHATEDITBOX_TITLE = "聊天輸入框"
+L.CHATEDITBOX_DESC = "調整輸入聊天的框：把它放到聊天視窗的分頁上方，並在你不輸入時保持完全不變暗。"
 L.EDITBOXONTOP_TITLE = "輸入框置頂"
 L.EDITBOXONTOP_DESC = "將輸入聊天的輸入框放在聊天視窗分頁的上方，而不是視窗下方。關閉後會恢復原位。"
 

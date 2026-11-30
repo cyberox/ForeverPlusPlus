@@ -263,7 +263,10 @@ L.CHATTOGGLE_HIDE = "대화창 숨기기"
 L.CHATTOGGLE_SHOW = "대화창 표시"
 L.CHATTOGGLE_BINDING = "대화창 숨기기 또는 표시"
 
--- EditBoxOnTop
+-- EditBoxOnTop (Chat Edit Box)
+L.CHATEDITBOX_TITLE = "대화 입력창"
+L.CHATEDITBOX_DESC = "대화를 입력하는 창을 바꿉니다: 대화창 탭 위에 두고, 입력하지 않는 동안에도 흐려지지 "
+    .. "않게 합니다."
 L.EDITBOXONTOP_TITLE = "입력창 위로"
 L.EDITBOXONTOP_DESC = "대화를 입력하는 창을 대화창 아래 대신 대화창 탭 위에 놓습니다. 끄면 원래 자리로 "
     .. "돌아갑니다."

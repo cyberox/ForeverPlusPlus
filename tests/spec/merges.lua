@@ -151,6 +151,32 @@ do
     eq(saved(db, "ChatButtonsEveryTab", "p"), nil, "chat buttons: and nothing on writes nothing")
 end
 
+-- E3 (layout 14): Chat Edit Box --------------------------------------------------------------------
+-- Edit Box on Top (EditBoxOnTop) keeps its name; Undimmed Edit Box becomes its part. Both were off
+-- by default.
+do
+    local function box(r)
+        return { r.enabled, r.onTop, r.undimmed }
+    end
+    local db = file({ EditBoxOnTop = { enabled = true }, UndimmedEditBox = { enabled = true } })
+    same(box(read(db, "EditBoxOnTop")), { true, true, true }, "edit box: both on")
+    gone(db, { "UndimmedEditBox" }, "edit box")
+    db = file({ EditBoxOnTop = { enabled = true } })
+    same(box(read(db, "EditBoxOnTop")), { true, true, false }, "edit box: on top alone")
+    db = file({ UndimmedEditBox = { enabled = true } })
+    same(box(read(db, "EditBoxOnTop")), { true, false, true }, "edit box: undimmed alone")
+    same(saved(db, "EditBoxOnTop"), { enabled = true, onTop = false, undimmed = true },
+        "edit box: undimmed alone saves on top off")
+    db = file({ EditBoxOnTop = { enabled = false }, UndimmedEditBox = { enabled = false } })
+    same(box(read(db, "EditBoxOnTop")), { false, true, false }, "edit box: both off stays off")
+    db = file({})
+    eq(saved(db, "EditBoxOnTop"), nil, "edit box: nothing saved, nothing written")
+    same(import({ UndimmedEditBox = { enabled = true } }).EditBoxOnTop,
+        { enabled = true, onTop = false, undimmed = true }, "edit box: an old export imports as it was")
+    db = file({}, { preset = "developer", settings = { UndimmedEditBox = { enabled = true } } })
+    same(box(read(db, "EditBoxOnTop", "p")), { true, false, true }, "edit box: on a preset too")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every module that's gone says where it went (Store.ModuleMoved) to a module, part, or option that
 -- is there, so the API and /fpp keep answering it; and every moved option goes to one that is.

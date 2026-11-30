@@ -294,7 +294,10 @@ L.CHATTOGGLE_HIDE = "Chat ausblenden"
 L.CHATTOGGLE_SHOW = "Chat einblenden"
 L.CHATTOGGLE_BINDING = "Chat aus- oder einblenden"
 
--- EditBoxOnTop
+-- EditBoxOnTop (Chat Edit Box)
+L.CHATEDITBOX_TITLE = "Chat-Eingabefeld"
+L.CHATEDITBOX_DESC = "Ändert das Feld, in das Ihr Chat schreibt: setzt es über die Reiter des "
+    .. "Chatfensters und lässt es in voller Stärke, während Ihr nicht schreibt."
 L.EDITBOXONTOP_TITLE = "Eingabefeld oben"
 L.EDITBOXONTOP_DESC = "Setzt das Feld, in das Ihr Chat tippt, über die Reiter des Chatfensters statt "
     .. "unter das Fenster. Beim Ausschalten kommt es zurück."

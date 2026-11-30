@@ -63,6 +63,8 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Module `ChatButtonsEveryTab` (Chat Buttons on Every Tab, up to 1.10.0) | Still `ChatButtonsEveryTab`, now titled Chat Buttons and made of parts: it's on while any of them is. Keeping the buttons on every tab is its `everyTab` part. |
 | Module `HideChatButtons` (up to 1.10.0) | `ChatButtonsEveryTab`'s Hide Chat Buttons part, `hideButtons`. |
 | Module `SocialButton` (up to 1.10.0) | `ChatButtonsEveryTab`'s Social Button part, `socialButton`. |
+| Module `EditBoxOnTop` (Edit Box on Top, up to 1.10.0) | Still `EditBoxOnTop`, now titled Chat Edit Box and made of parts: it's on while either is. Putting the box on top is its `onTop` part. |
+| Module `UndimmedEditBox` (up to 1.10.0) | `EditBoxOnTop`'s Undimmed Edit Box part, `undimmed`. |
 
 ## Auction prices
 

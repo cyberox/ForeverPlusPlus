@@ -278,7 +278,10 @@ L.CHATTOGGLE_HIDE = "Hide Chat" -- the button's tooltip while the chat shows
 L.CHATTOGGLE_SHOW = "Show Chat" -- the button's tooltip while the chat is hidden
 L.CHATTOGGLE_BINDING = "Hide or Show Chat" -- in Blizzard's Key Bindings
 
--- EditBoxOnTop
+-- EditBoxOnTop (Chat Edit Box)
+L.CHATEDITBOX_TITLE = "Chat Edit Box"
+L.CHATEDITBOX_DESC = "Change the box you type chat in: put it above the chat window's tabs, and keep "
+    .. "it at full strength while you aren't typing."
 L.EDITBOXONTOP_TITLE = "Edit Box on Top"
 L.EDITBOXONTOP_DESC = "Put the box you type chat in above the chat window's tabs instead of under "
     .. "the window. Turning this off puts it back."

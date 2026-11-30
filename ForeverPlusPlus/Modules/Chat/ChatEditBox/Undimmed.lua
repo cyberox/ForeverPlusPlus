@@ -1,4 +1,4 @@
--- Undimmed Edit Box: the box chat is typed in stays at full strength while nothing is being typed.
+-- Chat Edit Box's Undimmed Edit Box: the box chat is typed in stays at full strength while nothing is being typed.
 --
 -- With Chat Style on IM Style the game keeps each window's edit box on screen and dims it to 0.35
 -- when it loses the chat (ChatFrameEditBoxMixin:Deactivate), and gives it its full strength back
@@ -15,12 +15,12 @@ local C_CVar = C_CVar
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("UndimmedEditBox", L.UNDIMMEDEDITBOX_DESC, {
-    enabled = false,
+local chatEditBox = ns.modules.EditBoxOnTop
+local module = chatEditBox:NewPart({
+    key = "undimmed", name = L.UNDIMMEDEDITBOX_TITLE, description = L.UNDIMMEDEDITBOX_DESC,
+}, {
+    undimmed = false,
 })
-module.title = L.UNDIMMEDEDITBOX_TITLE
-module.category = "chat"
-module.added = "1.10.0"
 
 local CVAR = "chatStyle"
 local IM_STYLE = "im"
@@ -35,7 +35,7 @@ local function imStyle()
     return C_CVar.GetCVar(CVAR) == IM_STYLE
 end
 
-module.notice = {
+chatEditBox.notice = {
     text = L.UNDIMMEDEDITBOX_NOT_IM,
     description = L.UNDIMMEDEDITBOX_NOT_IM_DESC,
     button = L.SETTINGS_TURN_ON,
@@ -43,7 +43,8 @@ module.notice = {
         ns.CVars.Apply(CVAR, IM_STYLE)
     end,
     shown = function()
-        return module.db.enabled and C_CVar.GetCVar(CVAR) ~= nil and not imStyle()
+        return chatEditBox.db.enabled and chatEditBox.db.undimmed and C_CVar.GetCVar(CVAR) ~= nil
+            and not imStyle()
     end,
 }
 
@@ -73,10 +74,6 @@ local function apply(frame)
     -- the Settings panel has the keyboard while this turns on.
     idle[box] = true
     box:SetAlpha(1)
-end
-
-function module:IsAvailable()
-    return _G.ChatFrame1 ~= nil and _G.ChatFrame1.editBox ~= nil
 end
 
 function module:OnEnable()

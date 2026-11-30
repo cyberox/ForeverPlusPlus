@@ -209,8 +209,8 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 - The module list, and what each does for players, is the table in `README.md`. What each is in the code's terms is in [docs/architecture.md](docs/architecture.md).
 - A module is in `Modules/<Category>/`: `Automation`, `Character`, `Chat`, `Interface`, `Items`, `Map`, `Quests`, `System`, `Units`, or `Tools`. A small module is one file. A bigger one gets a folder of files that share `module.internal`.
-- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Chat Tabs, Chat Buttons, and Macros: Smart Buff, and Health and Mana) has a file per part in its folder.
-- A few module names differ from their titles: `AutoOpen` (Auto Open Containers), `DungeonNameplates` (Simplified Dungeon Nameplates), `HideErrors` (Hide Error Messages), `ProfessionTooltips` (Gathering Skill Tooltips), `PersistentChat` (Keep Chat Visible), `Commands` (Slash Commands), `Profiler` (CPU Profiler), and the merged modules that kept one old module's name: `ChatTabResize` (Chat Tabs), `ChatButtonsEveryTab` (Chat Buttons).
+- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Chat Tabs, Chat Buttons, Chat Edit Box, and Macros: Smart Buff, and Health and Mana) has a file per part in its folder.
+- A few module names differ from their titles: `AutoOpen` (Auto Open Containers), `DungeonNameplates` (Simplified Dungeon Nameplates), `HideErrors` (Hide Error Messages), `ProfessionTooltips` (Gathering Skill Tooltips), `PersistentChat` (Keep Chat Visible), `Commands` (Slash Commands), `Profiler` (CPU Profiler), and the merged modules that kept one old module's name: `ChatTabResize` (Chat Tabs), `ChatButtonsEveryTab` (Chat Buttons), `EditBoxOnTop` (Chat Edit Box).
 - Self Test, Gear Probe, Memory Test, and Screenshots have no toggle: each is a button on the Debug page and a `/fpp` command while Debug is on. A module adds its own screenshot scene with `module.screenshot`.
 
 ### The public API
