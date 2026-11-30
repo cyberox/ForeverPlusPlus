@@ -299,10 +299,10 @@ L.MOVABLEWINDOWS_DESC = "이동 키를 누른 채 캐릭터, 마법책, 전문 �
 L.MOVABLEWINDOWS_NOTICE = "버튼, 입력창, 슬라이더, 목록이 아닌 곳을 잡고 창을 끌어 옮기십시오." -- a gray row atop the module
 L.MOVABLEWINDOWS_NOTICE_DESC = "창 안의 버튼과 목록은 클릭을 직접 받습니다. 행동 단축 버튼이나 다른 보호된 "
     .. "요소가 있는 창은 전투 중이 아닐 때만 움직입니다."
-L.MOVABLEWINDOWS_OPENMAP = "세계 지도는 OpenMap이 직접 옮기므로 그대로 둡니다." -- a gray row atop the module
-L.MOVABLEWINDOWS_OPENMAP_DESC = "OpenMap 애드온이 있으면 이 모듈은 세계 지도를 옮기지 않으므로, "
-    .. "OpenMap이 자리를 기억하고 되돌릴 수 있습니다. 여기서 정한 자리는 OpenMap이 없어지면 다시 "
-    .. "쓰입니다."
+L.MOVABLEWINDOWS_OPENMAP = "세계 지도는 OpenMap이 직접 옮기고 크기를 정하므로 그대로 둡니다." -- a gray row atop the module
+L.MOVABLEWINDOWS_OPENMAP_DESC = "OpenMap 애드온이 있으면 이 모듈은 세계 지도를 옮기거나 크기를 바꾸지 "
+    .. "않으므로, OpenMap이 자리와 크기를 기억하고 되돌릴 수 있습니다. 크기는 OpenMap 설정에서 바꾸세요. "
+    .. "여기서 정한 자리나 크기는 OpenMap이 없어지면 다시 쓰입니다."
 L.MOVABLEWINDOWS_KEY ="이동 키"
 L.MOVABLEWINDOWS_KEY_DESC = "창을 끌어 옮기는 동안 누르고 있을 키입니다. '없음'이면 왼쪽 버튼만으로 "
     .. "끌어도 움직입니다."
@@ -330,8 +330,8 @@ L.MOVABLEWINDOWS_RESET_IS_MOVE = "이동 키와 함께 왼쪽 클릭하면 창�
     .. "'초기화 키'나 '초기화 클릭'을 고르십시오."
 L.MOVABLEWINDOWS_SCALE_KEY = "크기 조절 키"
 L.MOVABLEWINDOWS_SCALE_KEY_DESC = "이 키를 누른 채 창 위에서 마우스 휠을 굴리면 원래 크기의 50%에서 200%까지 "
-    .. "크게 하거나 작게 합니다. 크기는 위치처럼 기억되며, 초기화 클릭으로 되돌립니다. 세계 지도는 크기가 "
-    .. "바뀌지 않습니다."
+    .. "크게 하거나 작게 합니다. 크기는 위치처럼 기억되며, 초기화 클릭으로 되돌립니다. 세계 지도는 최대화된 "
+    .. "동안 원래 크기를 유지합니다."
 L.MOVABLEWINDOWS_RESET = "창 위치"
 L.MOVABLEWINDOWS_RESET_BUTTON = "초기화"
 L.MOVABLEWINDOWS_RESET_DESC = "옮기거나 크기를 바꾼 모든 창을 블리자드가 놓는 자리와 원래 크기로 "

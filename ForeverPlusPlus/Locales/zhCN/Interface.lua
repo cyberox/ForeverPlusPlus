@@ -271,9 +271,10 @@ L.MOVABLEWINDOWS_DESC = "按住移动键并拖动暴雪的窗口（例如角色�
 L.MOVABLEWINDOWS_NOTICE = "拖动窗口时，不要点在按钮、输入框、滑块或列表上。" -- a gray row atop the module
 L.MOVABLEWINDOWS_NOTICE_DESC = "窗口中的按钮和列表会自己接收点击。含有动作按钮或其他受保护部件的窗口只能在非"
     .. "战斗状态下移动。"
-L.MOVABLEWINDOWS_OPENMAP = "世界地图交给OpenMap，由它自己移动。" -- a gray row atop the module
-L.MOVABLEWINDOWS_OPENMAP_DESC = "使用OpenMap插件时，此模块不移动世界地图，让OpenMap保存它的位置并能"
-    .. "将其复原。在这里为它设定的位置会在不再使用OpenMap时恢复。"
+L.MOVABLEWINDOWS_OPENMAP = "世界地图交给OpenMap，由它自己移动和缩放。" -- a gray row atop the module
+L.MOVABLEWINDOWS_OPENMAP_DESC = "使用OpenMap插件时，此模块不移动也不缩放世界地图，让OpenMap保存它的位置"
+    .. "和大小并能将其复原。请在OpenMap的设置中调整它的大小。在这里为它设定的位置或大小会在不再使用"
+    .. "OpenMap时恢复。"
 L.MOVABLEWINDOWS_KEY ="移动键"
 L.MOVABLEWINDOWS_KEY_DESC = "拖动窗口时需要按住的键。设为“无”时，只用鼠标左键拖动即可移动。"
 L.MOVABLEWINDOWS_AREA = "拖动位置"
@@ -296,7 +297,7 @@ L.MOVABLEWINDOWS_RESET_KEY_DESC = "点击重置窗口时需要按住的键。设
 L.MOVABLEWINDOWS_RESET_IS_MOVE = "按住移动键左键点击会拖动窗口，因此不能同时用来重置。请选择别的重置键或重置点击。"
 L.MOVABLEWINDOWS_SCALE_KEY = "缩放键"
 L.MOVABLEWINDOWS_SCALE_KEY_DESC = "按住此键并在窗口上滚动鼠标滚轮，可将其放大或缩小，范围为原大小的50%到200%。"
-    .. "大小会像位置一样被记住，重置点击可将其恢复。世界地图不会缩放。"
+    .. "大小会像位置一样被记住，重置点击可将其恢复。世界地图最大化时保持原大小。"
 L.MOVABLEWINDOWS_RESET = "窗口位置"
 L.MOVABLEWINDOWS_RESET_BUTTON = "重置"
 L.MOVABLEWINDOWS_RESET_DESC = "把每个移动过或缩放过的窗口放回暴雪默认的位置，并恢复原来的大小。"

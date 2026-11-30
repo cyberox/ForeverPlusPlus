@@ -154,11 +154,20 @@ local NAMES = {
     -- (UseSecureEnvironment), out of addons' reach.
 }
 
--- Windows that can fill the screen, by name: while one does, it isn't dragged or placed.
--- IsMaximized only reads WorldMapMixin's own flag.
+-- Windows that can fill the screen, by name: while one does, it isn't dragged, placed, or resized,
+-- and it's Blizzard's size (WorldMapMixin:UpdateMaximizedSize fits it to the screen at its own
+-- scale, so ours would push it off the screen). IsMaximized only reads WorldMapMixin's own flag.
 local FULL_SCREEN = {
     WorldMapFrame = function(frame) return frame.IsMaximized and frame:IsMaximized() end,
 }
+-- The methods that switch one in and out of filling the screen (WorldMapMixin's, in the `forever`
+-- branch's Blizzard_WorldMap.lua, checked 2026-11-30), hooked so its size follows.
+local SWITCHES = { "Maximize", "Minimize" }
+
+local function fullScreen(frame, name)
+    local check = FULL_SCREEN[name]
+    return check and check(frame) or false
+end
 
 -- Windows another addon moves and keeps a place for itself, by name: while it's there, the window
 -- is its own, neither hooked nor placed, so the two don't put it back over each other and the
@@ -222,9 +231,9 @@ local sessionScales = {} -- key -> size percent, for "session" and "never"
 local dragging -- the window being dragged, if any
 local placing = false -- while we set a window's anchors or scale ourselves, so our hooks keep out
 
--- Windows the wheel doesn't resize: the world map sizes itself as it's maximized and minimized,
--- and the zone map's tab is only the handle of a map that wouldn't follow it.
-local NO_SCALE = { WorldMapFrame = true, BattlefieldMapTab = true }
+-- Windows the wheel doesn't resize: the zone map's tab is only the handle of a map that wouldn't
+-- follow it. (The world map is resized while it's the small window: see FULL_SCREEN.)
+local NO_SCALE = { BattlefieldMapTab = true }
 local SCALE_MIN, SCALE_MAX, SCALE_STEP = 50, 200, 5 -- percents of Blizzard's size; a step a notch
 
 -- The name a window's place and size are kept under: its own, or the one it shares (SHARED).
@@ -253,13 +262,28 @@ local function canMove(frame)
     if InCombatLockdown() and frame:IsProtected() or owned(nameOf[frame]) then
         return false
     end
-    local fullScreen = FULL_SCREEN[nameOf[frame]]
-    return not (fullScreen and fullScreen(frame))
+    return not fullScreen(frame, nameOf[frame])
+end
+
+-- A window filling the screen goes back to Blizzard's size, keeping the player's for when it
+-- doesn't any more.
+local function unscale(frame)
+    if baseScale[frame] == nil or InCombatLockdown() and frame:IsProtected() or owned(nameOf[frame]) then
+        return
+    end
+    placing = true
+    frame:SetScale(baseScale[frame])
+    baseScale[frame] = nil
+    placing = false
 end
 
 -- Puts a window where the player left it, at the size they gave it, if they moved or resized it.
 local function place(frame)
     if placing or frame == dragging or not module.enabled then
+        return
+    end
+    if fullScreen(frame, nameOf[frame]) then
+        unscale(frame)
         return
     end
     local name = keyOf(frame)
@@ -483,6 +507,13 @@ local function hook(name)
     module:HookScript(frame, "OnHide", onHide)
     module:Hook(frame, "SetPoint", onSetPoint)
     module:Hook(frame, "SetScale", onSetScale)
+    if FULL_SCREEN[name] then
+        for _, method in ipairs(SWITCHES) do
+            if frame[method] then
+                module:Hook(frame, method, place)
+            end
+        end
+    end
     -- The title bar, where a window is most often grabbed, can take the click itself.
     local title = frame.TitleContainer
     if type(title) == "table" and title.HookScript then
@@ -560,7 +591,9 @@ local STRATA = { BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULL
 local catcher -- our frame, made the first time the key is held
 local hovered -- the window under the mouse while the key is held
 
--- The topmost window that can be resized under the mouse, or nil.
+-- The topmost window under the mouse, if it can be resized now, or nil. One that can't (filling the
+-- screen, another addon's, or protected in combat) keeps the wheel, so the world map zooms, and
+-- shields the windows under it.
 local function windowUnderMouse()
     local x, y = GetCursorPosition()
     local best, bestRank
@@ -577,6 +610,9 @@ local function windowUnderMouse()
                 end
             end
         end
+    end
+    if best and not canMove(best) then
+        return nil
     end
     return best
 end
