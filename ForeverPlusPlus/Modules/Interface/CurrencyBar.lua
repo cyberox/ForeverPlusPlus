@@ -24,6 +24,8 @@ local module = ns.NewModule("CurrencyBar", L.CURRENCYBAR_DESC, {
     scale = 120, -- percent
     x = 977, -- the box's offset from the center of the screen (kept on screen on smaller ones)
     y = -462,
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the box's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.CURRENCYBAR_TITLE
 module.category = "interface"
@@ -37,6 +39,8 @@ module.options = {
         editMode = true },
     { key = "mouseover", name = L.CURRENCYBAR_MOUSEOVER, description = L.CURRENCYBAR_MOUSEOVER_DESC,
         added = "1.8.0" },
+    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
     { key = "tooltip", name = L.CURRENCYBAR_TOOLTIP, description = L.CURRENCYBAR_TOOLTIP_DESC },
     {
         key = "session", requires = "tooltip",
@@ -146,6 +150,7 @@ local function update()
     end
     local list = parts()
     local text = frame.text
+    ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
     if #list == 0 then
         -- Nothing to show: say how to fill it, instead of an empty box.
         text:SetWidth(HINT_WIDTH)
@@ -295,3 +300,6 @@ function module:OnOptionChanged()
     update()
     fade()
 end
+ns.Fonts.Follow(module, function()
+    update()
+end)

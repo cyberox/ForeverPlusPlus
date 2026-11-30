@@ -52,6 +52,8 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
     dismissFor = 5, -- minutes
     dismissTooltip = true, -- pointing at the arrow says what a right click does
     hideGame = true, -- while ours are hidden, the game's own marker too
+    outline = "global", -- the distance and note's: ns.Fonts.GLOBAL, Text Style's, else their own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     hidden = {}, -- `on` while Hide Waypoints hides the arrow and the marker
 })
 module.perCharacter = { hidden = true }
@@ -134,6 +136,8 @@ module.options = {
         description = L.WAYPOINTS_DISMISS_TOOLTIP_DESC, requires = "dismiss", added = "1.10.0" },
     { key = "hideGame", name = L.WAYPOINTS_HIDE_GAME, description = L.WAYPOINTS_HIDE_GAME_DESC,
         requires = "arrow", added = "1.10.0" },
+    ns.Fonts.OutlineOption("outline", nil, { requires = "arrow", added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { requires = "arrow", added = "1.11.0" }),
 }
 
 -- Whether the arrow is showing in the marker's place now, because the game gives no spot in the
@@ -967,6 +971,21 @@ module:OnWhile(function(db)
     return db.arrow and (db.corpse or db.style ~= "arrow")
 end, { PLAYER_ALIVE = refresh, PLAYER_UNGHOST = refresh })
 
+-- The arrow's and the marker's text, in Outline and Smooth Text (and Text Style's font).
+local function styleText()
+    local db = module.db
+    for _, f in ipairs({ frame, marker }) do
+        for _, text in ipairs({ f.distance, f.quest or f.note }) do
+            ns.Fonts.Apply(text, nil, nil, db.outline, db.smooth)
+        end
+    end
+end
+ns.Fonts.Follow(module, function()
+    if frame then
+        styleText()
+    end
+end)
+
 local function syncArrow()
     if module.enabled and module.db.arrow then
         if not frame then
@@ -977,6 +996,7 @@ local function syncArrow()
             marker = marker or newMarker()
             marker:SetScale(module.db.markerScale / 100)
         end
+        styleText()
         knownPin = pinKey() -- a pin already there when the arrow turns on isn't a new one
         -- The arrow is in Edit Mode whatever Show As says: it stands in for the marker where
         -- there's no spot, and shows beside it with Arrow and Marker.
@@ -1168,6 +1188,8 @@ function module:OnOptionChanged(option)
         syncArrow()
     elseif option == "hideGame" then
         refresh() -- the game's marker, while ours are hidden
+    elseif (option == "outline" or option == "smooth") and frame then
+        styleText()
     elseif option == "dismiss" then
         if not module.db.dismiss then
             forgetDismissed() -- shows them again

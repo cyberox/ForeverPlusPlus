@@ -25,6 +25,8 @@ local module = ns.NewModule("FlightTimer", L.FLIGHTTIMER_DESC, {
     barColor = "gold", -- a key of BAR_COLORS, or "class" for the character's class color
     barBorder = true, -- the thin tooltip border around the bar
     barBackground = 80, -- percent: the box's background, TooltipBorderedFrameTemplate's own 80%
+    outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     scale = 100, -- percent
     x = 0, -- the bar's offset from the center of the screen
     y = 250,
@@ -77,6 +79,8 @@ module.options = {
     },
     ns.Frames.BorderOption("barBorder", nil, { editMode = true, added = "1.10.0" }),
     ns.Frames.BackgroundOption("barBackground", nil, { editMode = true, added = "1.10.0" }),
+    ns.Fonts.OutlineOption("outline", nil, { requires = "bar", added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { requires = "bar", added = "1.11.0" }),
 }
 
 -- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).
@@ -235,7 +239,15 @@ local function paint()
     local band = BAND * (1 - min(background, BAND_GONE) / BAND_GONE)
     bar.band:SetColorTexture(0, 0, 0, band)
     bar.band:SetShown(band > 0)
+    for _, text in ipairs({ bar.name, bar.time, bar.mark }) do
+        ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
+    end
 end
+ns.Fonts.Follow(module, function()
+    if bar then
+        paint()
+    end
+end)
 
 local function place()
     bar:SetScale(module.db.scale / 100)
@@ -608,7 +620,8 @@ function module:OnOptionChanged(option)
     if option == "landingSoundKind" then
         playLanding() -- hear the one picked
     end
-    if (option == "barColor" or option == "barBorder" or option == "barBackground") and bar then
+    if (option == "barColor" or option == "barBorder" or option == "barBackground" or option == "outline"
+        or option == "smooth") and bar then
         paint()
     end
     if option == "bar" and bar and not ns.EditMode.IsActive() then

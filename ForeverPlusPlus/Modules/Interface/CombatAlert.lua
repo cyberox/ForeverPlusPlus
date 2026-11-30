@@ -21,6 +21,8 @@ local module = ns.NewModule("CombatAlert", L.COMBATALERT_DESC, {
     duration = 2, -- seconds
     x = 0, -- the text's offset from the center of the screen
     y = 120,
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the title font's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.COMBATALERT_TITLE
 module.category = "interface"
@@ -35,6 +37,8 @@ module.options = {
         description = L.COMBATALERT_DURATION_DESC,
         min = 1, max = 5, step = 1, format = ns.Text.Seconds,
     },
+    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
     { key = "sound", name = L.COMBATALERT_SOUND, description = L.COMBATALERT_SOUND_DESC,
         added = "0.9.0" },
     ns.Sounds.Option("enterSound", L.COMBATALERT_ENTER_SOUND_DESC,
@@ -92,6 +96,8 @@ local function alert(text, color, sound)
         ns.Sounds.Play(sound)
     end
     frame.group:Stop()
+    -- Styled as each alert shows, so a change to these or to Text Style needs nothing else.
+    ns.Fonts.Apply(frame.text, nil, nil, module.db.outline, module.db.smooth)
     frame.text:SetText(text)
     frame.text:SetTextColor(color[1], color[2], color[3])
     local duration = module.db.duration
