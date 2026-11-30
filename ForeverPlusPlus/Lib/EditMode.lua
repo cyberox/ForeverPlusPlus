@@ -396,13 +396,6 @@ local function nudge(key)
         clamp(cy + step[2] * amount, height, UIParent:GetHeight()))
 end
 
-local function newSlider(parent)
-    local ok, slider = pcall(CreateFrame, "Slider", nil, parent, "MinimalSliderWithSteppersTemplate")
-    if ok and slider and slider.Init and slider.RegisterCallback and MinimalSliderWithSteppersMixin then
-        return slider
-    end
-end
-
 local function newDialog()
     local frame = ns.Frames.TemplateBox(UIParent, "DialogBorderTranslucentTemplate")
     frame:SetFrameStrata("DIALOG")
@@ -446,18 +439,18 @@ local function newDialog()
     frame.scaleLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     frame.scaleLabel:SetPoint("TOPLEFT", 20, -50)
     frame.scaleLabel:SetText(L.EDITMODE_SCALE)
-    frame.slider = newSlider(frame)
+    -- Set up for each frame selected (refreshDialog), with that frame's scale.
+    frame.slider, frame.loadSlider = ns.SettingsKit.NewSlider(frame, 200, ns.Frames.SCALE, function()
+        return 100
+    end, function(value)
+        local info = selected and registered[selected]
+        if info and info.scale then
+            -- A frame that changes size changes what it snaps against.
+            adjust(info.scale.set, value)
+        end
+    end)
     if frame.slider then
         frame.slider:SetPoint("LEFT", frame.scaleLabel, "LEFT", 90, 0)
-        frame.slider:SetWidth(200)
-        frame.slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged,
-            function(_, value)
-                local info = selected and registered[selected]
-                if info and info.scale and not frame.refreshing then
-                    -- A frame that changes size changes what it snaps against.
-                    adjust(info.scale.set, value)
-                end
-            end, frame)
     end
 
     frame.reset = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -496,14 +489,7 @@ function refreshDialog()
     if showSlider and adjusting then
         height = height + 40
     elseif showSlider then
-        dialog.refreshing = true
-        local steps = (scale.max - scale.min) / scale.step
-        local formatter = CreateMinimalSliderFormatter and MinimalSliderWithSteppersMixin.Label
-            and CreateMinimalSliderFormatter(MinimalSliderWithSteppersMixin.Label.Right,
-                function(value) return format(scale.format or "%d%%", value) end)
-        dialog.slider:Init(scale.get(), scale.min, scale.max, steps,
-            formatter and { [MinimalSliderWithSteppersMixin.Label.Right] = formatter } or nil)
-        dialog.refreshing = false
+        dialog.loadSlider(scale.get(), scale)
         height = height + 40
     end
     dialog.reset:SetShown(info.reset ~= nil)

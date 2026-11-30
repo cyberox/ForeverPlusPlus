@@ -40,7 +40,7 @@ local _, ns = ...
 
 local ipairs, pairs, next, format, type, sort = ipairs, pairs, next, string.format, type, table.sort
 local strlower, concat = string.lower, table.concat
-local min, max, abs, pcall, tostring = math.min, math.max, math.abs, pcall, tostring
+local min, max, abs, tostring = math.min, math.max, math.abs, tostring
 local InCombatLockdown, CreateFrame = InCombatLockdown, CreateFrame
 local wipe = wipe
 local C_Timer = C_Timer
@@ -49,7 +49,7 @@ local hasTemplate = ns.Frames.HasTemplate
 local Kit = ns.SettingsKit
 local showTooltip, addTooltip = Kit.ShowTooltip, Kit.AddTooltip
 local newCheckbox, newButton = Kit.NewCheckbox, Kit.NewButton
-local newStack, addEntry, layoutStack = Kit.NewStack, Kit.AddEntry, Kit.Layout
+local addEntry, layoutStack = Kit.AddEntry, Kit.Layout
 local newSplit, paint, hover = Kit.NewSplit, Kit.Paint, Kit.Hover
 local newListButton, newEmptyRow, addSearchBox = Kit.NewListButton, Kit.NewEmptyRow, Kit.AddSearchBox
 
@@ -385,24 +385,8 @@ end
 -- Options -------------------------------------------------------------------------------------
 -- The pieces a module's options are drawn with.
 
--- A slider option's value as its label shows it: `option.format` (a format string, such as "%d%%",
--- or a function of the value, for labels like "Never" at 0), or the number.
-local function sliderText(option, value)
-    if type(option.format) == "function" then
-        return option.format(value)
-    end
-    return format(option.format or "%s", value)
-end
-
-local function sliderOptions(option)
-    local options = Settings.CreateSliderOptions(option.min, option.max, option.step or 1)
-    if MinimalSliderWithSteppersMixin and MinimalSliderWithSteppersMixin.Label then
-        options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
-            return sliderText(option, value)
-        end)
-    end
-    return options
-end
+-- A slider option's value as its label shows it (Kit.SliderText).
+local sliderText = Kit.SliderText
 
 -- A module's button `action` (`{ name, button, description, fn }`, and `confirm`, a question to
 -- ask before `fn` runs, with `key` naming its popup so a command can ask the same one) as the
@@ -559,50 +543,28 @@ local function newModuleCheck(parent, name, size)
     return box
 end
 
--- Blizzard's slider with steppers for a slider option. Probe: Mainline's.
+-- Blizzard's slider with steppers for a slider option (Kit.NewSlider). Probe: Mainline's.
 local function newSlider(parent, module, option, width)
-    if not (MinimalSliderWithSteppersMixin and Settings.CreateSliderOptions) then
-        return
-    end
-    local ok, slider = pcall(CreateFrame, "Frame", nil, parent, "MinimalSliderWithSteppersTemplate")
-    if not (ok and slider and slider.Init and slider.RegisterCallback) then
-        return
-    end
-    slider:SetWidth(width)
-    local options = sliderOptions(option)
-    slider:Init(module.db[option.key], options.minValue, options.maxValue, options.steps,
-        options.formatters)
-    slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
+    return (Kit.NewSlider(parent, width, option, function()
+        return module.db[option.key]
+    end, function(value)
         value = ns.SliderValue(option, value)
         -- Setting it back to what's saved (a refresh) changes nothing.
         if value and value ~= module.db[option.key] then
             setOption(module, option, value)
         end
-    end, slider)
-    return slider
+    end))
 end
 
--- Blizzard's menu dropdown for an option with `choices`. Probe: Mainline's.
+-- Blizzard's menu dropdown for an option with `choices` (Kit.NewDropdown). Probe: Mainline's.
 local function newDropdown(parent, module, option, width)
-    if not WowStyle1DropdownMixin then
-        return
-    end
-    local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil, parent,
-        "WowStyle1DropdownTemplate")
-    if not (ok and dropdown and dropdown.SetupMenu) then
-        return
-    end
-    dropdown:SetWidth(width)
-    ns.Menus.SetupDropdown(dropdown, function(_, root)
-        for _, choice in ipairs(option.choices) do
-            root:CreateRadio(choice[2], function(value)
-                return module.db[option.key] == value
-            end, function(value)
-                setOption(module, option, value)
-            end, choice[1])
-        end
+    return Kit.NewDropdown(parent, width, function()
+        return option.choices
+    end, function()
+        return module.db[option.key]
+    end, function(value)
+        setOption(module, option, value)
     end)
-    return dropdown
 end
 
 -- Moves `scroll` so `frame`, in its `content`, is at the top. With `onlyIfHidden`, only when the
@@ -744,28 +706,13 @@ end
 -- returns false (the Debug module's rows, off with Debug).
 local function addOptionRow(view, module, option, byKey, done, gate)
     local parent = option.requires and byKey[option.requires]
-    -- Under an option that is itself under another, it's on only while all of them are.
+    -- Greyed out as ns.OptionOn says: with the module, its part, what it needs, and every option
+    -- it's under.
     local function on()
         if gate and not gate() then
             return false
         end
-        -- Off with the module, and with its part's checkbox (`part`) when it's one of a part's.
-        if not module.db.enabled or module.locked or option.part and not ns.PartOn(module, option.part) then
-            return false
-        end
-        -- Off while what it needs isn't there (`available`), such as another addon.
-        if option.available and not option.available() then
-            return false
-        end
-        local up = parent
-        while up do
-            local value = module.db[up.key]
-            if not value or value == "off" then -- a checkbox, or a dropdown
-                return false
-            end
-            up = up.requires and byKey[up.requires]
-        end
-        return true
+        return ns.OptionOn(module, option)
     end
     -- While what it needs isn't there, its tooltip says what that is (`needs`), in red under the
     -- description, so a greyed-out row explains itself.
@@ -876,6 +823,21 @@ local function addButtonRow(view, text, on, shown, button, fn, tooltip, title)
     addTooltip(row, title or text, tooltip, control)
 end
 
+-- A gray row across the view while `shown()` is true (always without one): a module's notice, or
+-- a conflict between two options. With `button`, a button after the text that calls `fn`.
+-- `tooltip` goes under `text` in the row's tooltip; without it there's none.
+local function addGrayRow(view, text, shown, button, fn, tooltip)
+    local gray = format("|cff999999%s|r", text)
+    if button then
+        addButtonRow(view, gray, nil, shown, button, fn, tooltip, text)
+        return
+    end
+    local row, label = addRow(view, gray, 0, nil, shown)
+    label:SetWidth(view:GetWidth() - 8)
+    row:SetHeight(max(ROW_HEIGHT, label:GetStringHeight() + 8))
+    addTooltip(row, text, tooltip)
+end
+
 -- Scrolls the view to the option `key` and lights its row up for a moment, as the search does.
 local FLASH = 1.5 -- seconds
 local function goToOption(view, key)
@@ -914,29 +876,21 @@ local function addConflictRows(view, module, options, index)
                 return module.db.enabled and otherModule.db.enabled
                     and conflict.when(module.db, otherModule.db) and true or false
             end
-            addButtonRow(view, format("|cff999999%s|r", conflict.text), nil, shown,
-                format(L.SETTINGS_CONFLICT_GO, other.name), function()
-                    selectModule(conflict.module)
-                    local otherView = page and page.views[conflict.module]
-                    if otherView then
-                        goToOption(otherView, conflict.key)
-                    end
-                end, nil, conflict.text)
+            addGrayRow(view, conflict.text, shown, format(L.SETTINGS_CONFLICT_GO, other.name), function()
+                selectModule(conflict.module)
+                local otherView = page and page.views[conflict.module]
+                if otherView then
+                    goToOption(otherView, conflict.key)
+                end
+            end)
         elseif other then
             local function shown()
                 return module.db.enabled and conflict.when(module.db) and true or false
             end
-            local text = format("|cff999999%s|r", conflict.text)
-            if beside then
-                local row, label = addRow(view, text, 0, nil, shown)
-                label:SetWidth(view:GetWidth() - 8)
-                row:SetHeight(max(ROW_HEIGHT, label:GetStringHeight() + 8))
-            else
-                addButtonRow(view, text, nil, shown, format(L.SETTINGS_CONFLICT_GO, other.name),
-                    function()
-                        goToOption(view, conflict.key)
-                    end, nil, conflict.text)
-            end
+            addGrayRow(view, conflict.text, shown, not beside and format(L.SETTINGS_CONFLICT_GO, other.name) or nil,
+                function()
+                    goToOption(view, conflict.key)
+                end)
         end
     end
 end
@@ -975,22 +929,14 @@ local function addModuleRows(view, module)
         notices = list
     end
     for _, notice in ipairs(notices or {}) do
-        if not notice.button then
-            local row, label = addRow(view, format("|cff999999%s|r", notice.text), 0, nil, notice.shown)
-            label:SetWidth(view:GetWidth() - 8)
-            row:SetHeight(max(ROW_HEIGHT, label:GetStringHeight() + 8))
-            addTooltip(row, notice.text, notice.description)
-        else
-            addButtonRow(view, format("|cff999999%s|r", notice.text), nil, notice.shown,
-                notice.button, function()
-                    notice.fn()
-                    refreshModule(name)
-                    -- A CVar can change a moment later (ns.CVars waits out combat).
-                    if C_Timer then
-                        C_Timer.After(0.2, function() refreshModule(name) end)
-                    end
-                end, notice.description, notice.text)
-        end
+        addGrayRow(view, notice.text, notice.shown, notice.button, function()
+            notice.fn()
+            refreshModule(name)
+            -- A CVar can change a moment later (ns.CVars waits out combat).
+            if C_Timer then
+                C_Timer.After(0.2, function() refreshModule(name) end)
+            end
+        end, notice.description)
     end
     -- A locked module (one the game broke) shows only why: none of its options or buttons can do
     -- anything while it can't be turned on.
@@ -1077,10 +1023,8 @@ local function buildView(name)
     local module = ns.modules[name]
     local title = module.title or name
     local width = page.paneWidth
-    local view = newStack(page.paneContent, width, 4)
+    local view = Kit.NewView(page.paneContent, width)
     view:SetPoint("TOPLEFT")
-    -- `optionRows`: each option's row by key, for a conflict's button to go to.
-    view.updates, view.found, view.optionRows = {}, {}, {}
 
     local heading = view:CreateFontString(nil, "OVERLAY", "GameFontHighlightHuge")
     heading:SetPoint("TOPLEFT", 4, -4)
@@ -1118,18 +1062,12 @@ local function buildView(name)
         hit:SetScript("OnLeave", Kit.HideTooltip)
     end
     view.top = 4 + heading:GetStringHeight() + 4 + group:GetStringHeight() + 10 + height + 6
-    view.bottom = 12
 
     local row = addRow(view, L.SETTINGS_ENABLED, 0)
     local box = newModuleCheck(row, name, 30)
     box:SetPoint("LEFT", CONTROL_LEFT, 0)
     addModuleRows(view, module)
-    local function update()
-        for _, each in ipairs(view.updates) do
-            each()
-        end
-    end
-    bind(name, update)
+    bind(name, view.Refresh)
     return view
 end
 
@@ -1145,17 +1083,13 @@ function S.BuildDebugPage(frame)
     scroll:SetPoint("BOTTOMRIGHT", -28, 8)
     local width = frame:GetWidth()
     width = (width > 0 and width or 615) - 40
-    local view = newStack(scroll, width, 4)
-    view.updates, view.found, view.follows, view.optionRows = {}, {}, {}, {}
-    view.top, view.bottom = 4, 12
+    local view = Kit.NewView(scroll, width)
     scroll:SetScrollChild(view)
     S.AddDebugRows(view, function()
         return module.db.enabled and true or false
     end)
     local function update()
-        for _, each in ipairs(view.updates) do
-            each()
-        end
+        view.Refresh()
         layoutStack(view)
     end
     bind(module.name, update)

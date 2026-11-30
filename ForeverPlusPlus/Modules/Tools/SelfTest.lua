@@ -136,7 +136,7 @@ local function checkSettings()
     -- The ones Settings/ draws its pages with (canvas pages, drawn by the addon itself).
     present("settings.functions", { "Settings.RegisterCanvasLayoutCategory",
         "Settings.RegisterCanvasLayoutSubcategory", "Settings.RegisterAddOnCategory",
-        "Settings.OpenToCategory", "Settings.CreateSliderOptions" })
+        "Settings.OpenToCategory" })
 end
 
 local function checkFrames()

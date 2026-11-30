@@ -548,6 +548,38 @@ function ns.PartOn(module, key)
     return optionOn(module, key)
 end
 
+-- The module's option with `key`, or nil.
+local function optionByKey(module, key)
+    for _, option in ipairs(module.options or {}) do
+        if option.key == key then
+            return option
+        end
+    end
+end
+
+---Whether an option does anything as things are set, as Settings shows it (greyed out while
+---not): its module on and not locked, its part's toggle on (`part`), what it needs there
+---(`available`), and each option it's under (`requires`, a checkbox or a dropdown) on.
+---@param module table
+---@param option table one of `module.options`
+---@return boolean
+function ns.OptionOn(module, option)
+    if not module.db.enabled or module.locked or option.part and not optionOn(module, option.part) then
+        return false
+    end
+    if option.available and not option.available() then
+        return false
+    end
+    local up = option.requires and optionByKey(module, option.requires)
+    while up do
+        if not optionOn(module, up.key) then
+            return false
+        end
+        up = up.requires and optionByKey(module, up.requires)
+    end
+    return true
+end
+
 local function holds(module, when)
     if type(when) == "function" then
         return when(module.db) and true or false

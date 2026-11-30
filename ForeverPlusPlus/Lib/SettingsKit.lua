@@ -5,7 +5,7 @@
 -- touched.
 local _, ns = ...
 
-local ipairs, max = ipairs, math.max
+local ipairs, max, type, format = ipairs, math.max, type, string.format
 local CreateFrame = CreateFrame
 local GameTooltip = GameTooltip
 local hasTemplate, hasAtlas = ns.Frames.HasTemplate, ns.Frames.HasAtlas
@@ -188,25 +188,47 @@ function Kit.NewButton(parent, text, width, fn)
     return ns.Frames.Button(parent, text, width, fn)
 end
 
+---Blizzard's menu dropdown (WowStyle1DropdownTemplate), its menu built by `generator(owner, root)`
+---each time it opens, as `SetupMenu` takes it (radios, buttons, submenus), through
+---`ns.Menus.SetupDropdown`. Call its `GenerateMenu` after what it shows changes some other way.
+---Probe: Mainline's; without it, what `fallback()` makes in its place (a button that steps through
+---the choices, a plain text), or nil.
+---@param parent table
+---@param width? number the template's own without it
+---@param generator fun(owner: any, root: table)
+---@param fallback? fun(): table
+---@return table? dropdown the dropdown, or the fallback's frame
+function Kit.NewMenuDropdown(parent, width, generator, fallback)
+    local dropdown
+    if _G.WowStyle1DropdownMixin then
+        local ok, made = pcall(CreateFrame, "DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
+        if ok and made and made.SetupMenu then
+            dropdown = made
+        end
+    end
+    if not dropdown then
+        return fallback and fallback() or nil
+    end
+    if width then
+        dropdown:SetWidth(width)
+    end
+    ns.Menus.SetupDropdown(dropdown, generator)
+    return dropdown
+end
+
 ---Blizzard's menu dropdown of what `list()` gives, `{ value, text }` each, asked every time it
 ---opens. `get()` is the value chosen and `set(value)` chooses one; call the dropdown's
----`GenerateMenu` after the choice changes some other way. Probe: Mainline's; nil without it.
+---`GenerateMenu` after the choice changes some other way. Probe: Mainline's; without it, what
+---`fallback()` makes in its place, or nil.
 ---@param parent table
----@param width number
+---@param width? number
 ---@param list fun(): table[]
 ---@param get fun(): any
 ---@param set fun(value: any)
+---@param fallback? fun(): table
 ---@return table? dropdown
-function Kit.NewDropdown(parent, width, list, get, set)
-    if not _G.WowStyle1DropdownMixin then
-        return nil
-    end
-    local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
-    if not (ok and dropdown and dropdown.SetupMenu) then
-        return nil
-    end
-    dropdown:SetWidth(width)
-    ns.Menus.SetupDropdown(dropdown, function(_, root)
+function Kit.NewDropdown(parent, width, list, get, set, fallback)
+    return Kit.NewMenuDropdown(parent, width, function(_, root)
         for _, entry in ipairs(list()) do
             root:CreateRadio(entry[2], function(value)
                 return get() == value
@@ -214,9 +236,73 @@ function Kit.NewDropdown(parent, width, list, get, set)
                 set(value)
             end, entry[1])
         end
-    end)
-    ---@cast dropdown table
-    return dropdown
+    end, fallback)
+end
+
+---A slider's value as its label shows it: `spec.format` (a format string such as "%d%%", or a
+---function of the value, for labels like "Never" at 0), or the number.
+---@param spec table `{ min, max, step, format }`, such as a slider option
+---@param value number
+---@return string
+function Kit.SliderText(spec, value)
+    if type(spec.format) == "function" then
+        return spec.format(value)
+    end
+    return format(spec.format or "%s", value)
+end
+
+-- The label at a slider's right, its value as Kit.SliderText writes it. Nil where this client
+-- hasn't the formatter.
+local function sliderLabels(spec)
+    local mixin = _G.MinimalSliderWithSteppersMixin
+    local Label = mixin and mixin.Label
+    if not (Label and _G.CreateMinimalSliderFormatter) then
+        return nil
+    end
+    return {
+        [Label.Right] = _G.CreateMinimalSliderFormatter(Label.Right, function(value)
+            return Kit.SliderText(spec, value)
+        end),
+    }
+end
+
+---Blizzard's slider with steppers (MinimalSliderWithSteppersTemplate), `width` wide, from
+---`spec.min` to `spec.max` by `spec.step`, its value at its right (`Kit.SliderText`), starting at
+---`get()`. `set(value)` hears each value the player moves it to, and a `SetValue` of ours too, so
+---it ignores the value already saved. The second return, `load(value, spec?)`, sets it up again
+---(another range, a value from elsewhere) without calling `set`. Probe: Mainline's; nil without it.
+---@param parent table
+---@param width number
+---@param spec table `{ min, max, step, format }`
+---@param get fun(): number
+---@param set fun(value: number)
+---@return table? slider
+---@return fun(value: number, spec?: table)? load
+function Kit.NewSlider(parent, width, spec, get, set)
+    local mixin = _G.MinimalSliderWithSteppersMixin
+    if not (mixin and mixin.Event) then
+        return nil
+    end
+    local ok, slider = pcall(CreateFrame, "Frame", nil, parent, "MinimalSliderWithSteppersTemplate")
+    if not (ok and slider and slider.Init and slider.RegisterCallback) then
+        return nil
+    end
+    slider:SetWidth(width)
+    local loading = false
+    local function load(value, newSpec)
+        spec = newSpec or spec
+        loading = true
+        slider:Init(value, spec.min, spec.max, (spec.max - spec.min) / (spec.step or 1), sliderLabels(spec))
+        loading = false
+    end
+    slider:RegisterCallback(mixin.Event.OnValueChanged, function(_, value)
+        if not loading then
+            set(value)
+        end
+    end, slider)
+    load(get())
+    ---@cast slider table
+    return slider, load
 end
 
 ---The undo arrow at the right end of a row, `size` square, calling `onClick()` with the checkbox
@@ -298,6 +384,25 @@ function Kit.Layout(stack)
         end
     end
     stack:SetHeight(max(-y + stack.bottom, 1))
+end
+
+---A view: a stack of option rows, the Modules page's selected module or the Debug page's rows.
+---Each row adds to `updates` what puts its control back to what's saved, and `view:Refresh()` runs
+---them all. `found` holds the rows the search lights up, `optionRows` each option's row by key
+---(for a conflict's button to go to), and `follows` the other modules whose changes it shows.
+---@param parent table
+---@param width number
+---@return table view
+function Kit.NewView(parent, width)
+    local view = Kit.NewStack(parent, width, 4)
+    view.updates, view.found, view.optionRows, view.follows = {}, {}, {}, {}
+    view.top, view.bottom = 4, 12
+    function view.Refresh()
+        for _, each in ipairs(view.updates) do
+            each()
+        end
+    end
+    return view
 end
 
 -- Split pages ------------------------------------------------------------------------------------

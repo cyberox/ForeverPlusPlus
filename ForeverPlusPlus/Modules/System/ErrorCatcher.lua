@@ -852,31 +852,28 @@ local FILTERS = {
 -- Blizzard's dropdown for the session filter, with how many errors each shows. Probe:
 -- WowStyle1DropdownTemplate is Mainline's; without it, a button that steps through the choices.
 local function newFilter(parent)
-    local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
-    if ok and dropdown and dropdown.SetupMenu then
-        dropdown:SetWidth(180)
-        ns.Menus.SetupDropdown(dropdown, function(_, root)
-            for _, choice in ipairs(FILTERS) do
-                root:CreateRadio(format(L.ERRORCATCHER_FILTER, choice[2], #filtered(choice[1])),
-                    function(value)
-                        return filter == value
-                    end, setFilter, choice[1])
+    return ns.SettingsKit.NewDropdown(parent, 180, function()
+        local list = {}
+        for i, choice in ipairs(FILTERS) do
+            list[i] = { choice[1], format(L.ERRORCATCHER_FILTER, choice[2], #filtered(choice[1])) }
+        end
+        return list
+    end, function()
+        return filter
+    end, setFilter, function()
+        local b = ns.Frames.Button(parent, FILTERS[1][2], 180)
+        b:SetScript("OnClick", function(self)
+            for i, choice in ipairs(FILTERS) do
+                if choice[1] == filter then
+                    local nextChoice = FILTERS[i % #FILTERS + 1]
+                    self:SetText(nextChoice[2])
+                    setFilter(nextChoice[1])
+                    return
+                end
             end
         end)
-        return dropdown
-    end
-    local b = ns.Frames.Button(parent, FILTERS[1][2], 180)
-    b:SetScript("OnClick", function(self)
-        for i, choice in ipairs(FILTERS) do
-            if choice[1] == filter then
-                local nextChoice = FILTERS[i % #FILTERS + 1]
-                self:SetText(nextChoice[2])
-                setFilter(nextChoice[1])
-                return
-            end
-        end
+        return b
     end)
-    return b
 end
 
 local newInset, rowTexture = ns.Frames.Inset, ns.Frames.RowTexture

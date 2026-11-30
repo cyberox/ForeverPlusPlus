@@ -186,24 +186,13 @@ local function addResetButton(row, stat)
     return button
 end
 
--- Blizzard's slider with steppers, 0 to MAX_WEIGHT by STEP, its value shown at its right. Probe:
--- Mainline's; without it the row shows the value as text only.
+-- Blizzard's slider with steppers, 0 to MAX_WEIGHT by STEP, its value shown at its right
+-- (Kit.NewSlider). Probe: Mainline's; without it the row shows the value as text only.
+local WEIGHT_SLIDER = { min = 0, max = MAX_WEIGHT, step = STEP, format = weightText }
 local function addSlider(row, stat)
-    if not (MinimalSliderWithSteppersMixin and Settings and Settings.CreateSliderOptions) then
-        return nil
-    end
-    local ok, slider = pcall(CreateFrame, "Frame", nil, row, "MinimalSliderWithSteppersTemplate")
-    if not (ok and slider and slider.Init and slider.RegisterCallback) then
-        return nil
-    end
-    slider:SetWidth(SLIDER_WIDTH)
-    slider:SetPoint("LEFT", NAME_WIDTH, 0)
-    local options = Settings.CreateSliderOptions(0, MAX_WEIGHT, STEP)
-    if MinimalSliderWithSteppersMixin.Label then
-        options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, weightText)
-    end
-    slider:Init(currentWeight(stat), options.minValue, options.maxValue, options.steps, options.formatters)
-    slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
+    local slider = Kit.NewSlider(row, SLIDER_WIDTH, WEIGHT_SLIDER, function()
+        return currentWeight(stat)
+    end, function(value)
         -- A refresh setting the slider to what's saved changes nothing.
         if ui.loading or not editing then
             return
@@ -213,7 +202,10 @@ local function addSlider(row, stat)
             internal.SetWeight(editing, stat, value)
             ui.refreshRow(stat)
         end
-    end, slider)
+    end)
+    if slider then
+        slider:SetPoint("LEFT", NAME_WIDTH, 0)
+    end
     return slider
 end
 
@@ -306,21 +298,17 @@ end
 
 -- The page --------------------------------------------------------------------------------------
 
--- Blizzard's menu dropdown, filled by `fill(root)` each time it opens. Probe: Mainline's; without
--- it, a text the caller sets through the second value.
+-- Blizzard's menu dropdown, filled by `fill(root)` each time it opens (Kit.NewMenuDropdown).
+-- Probe: Mainline's; without it, a text the caller sets through the second value.
 local function newDropdown(frame, width, fill)
-    if WowStyle1DropdownMixin then
-        local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-        if ok and dropdown and dropdown.SetupMenu then
-            dropdown:SetWidth(width)
-            ns.Menus.SetupDropdown(dropdown, function(_, root)
-                fill(root)
-            end)
-            return dropdown
-        end
-    end
-    local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    return text, text
+    local text
+    local dropdown = Kit.NewMenuDropdown(frame, width, function(_, root)
+        fill(root)
+    end, function()
+        text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        return text
+    end)
+    return dropdown, text
 end
 
 ---Draws the page the first time it's shown (called by Settings/Settings.lua).

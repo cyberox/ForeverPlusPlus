@@ -9,8 +9,8 @@ local addonName, ns = ...
 
 local _G, ipairs, pairs, next, type, pcall, sort, lower, find, format =
     _G, ipairs, pairs, next, type, pcall, table.sort, string.lower, string.find, string.format
-local C_AddOns, UnitGUID, CreateFrame, CreateTreeDataProvider, geterrorhandler =
-    C_AddOns, UnitGUID, CreateFrame, CreateTreeDataProvider, geterrorhandler
+local C_AddOns, UnitGUID, CreateTreeDataProvider, geterrorhandler =
+    C_AddOns, UnitGUID, CreateTreeDataProvider, geterrorhandler
 
 local L = ns.L
 
@@ -316,14 +316,15 @@ end
 local function updateSets()
     local list = addList()
     local want = module.enabled and module.db.showSets and list
-    if want and not setsDropdown and WowStyle1DropdownMixin and list.DisableAllButton then
+    if want and not setsDropdown and list.DisableAllButton then
         -- Probe: WowStyle1DropdownTemplate is Mainline's menu dropdown, the one the list's own
-        -- character dropdown uses. It fits in the gap between Disable All and Okay.
-        setsDropdown = CreateFrame("DropdownButton", nil, list, "WowStyle1DropdownTemplate")
-        setsDropdown:SetWidth(130)
-        setsDropdown:SetPoint("LEFT", list.DisableAllButton, "RIGHT", 8, 0)
-        setsDropdown:SetDefaultText(L.ADDONSLIST_SETS_BUTTON)
-        ns.Menus.SetupDropdown(setsDropdown, setupSetsMenu)
+        -- character dropdown uses (Kit.NewMenuDropdown). It fits in the gap between Disable All
+        -- and Okay.
+        setsDropdown = ns.SettingsKit.NewMenuDropdown(list, 130, setupSetsMenu)
+        if setsDropdown then
+            setsDropdown:SetPoint("LEFT", list.DisableAllButton, "RIGHT", 8, 0)
+            setsDropdown:SetDefaultText(L.ADDONSLIST_SETS_BUTTON)
+        end
     end
     if setsDropdown then
         setsDropdown:SetShown(want and true or false)

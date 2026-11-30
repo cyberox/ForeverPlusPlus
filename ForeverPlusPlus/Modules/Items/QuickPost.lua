@@ -31,7 +31,7 @@ local ipairs, pairs, sort, format, time, tonumber, unpack, min, max, select = ip
     string.format, time, tonumber, unpack, math.min, math.max, select
 local huge = math.huge
 local C_AuctionHouse, C_Container, C_Item, C_CVar = C_AuctionHouse, C_Container, C_Item, C_CVar
-local CreateFrame, GetMoney, GameTooltip, pcall = CreateFrame, GetMoney, GameTooltip, pcall
+local GetMoney, GameTooltip = GetMoney, GameTooltip
 local Enum, GREEN_FONT_COLOR, RED_FONT_COLOR = Enum, GREEN_FONT_COLOR, RED_FONT_COLOR
 
 local Prices, AuctionPanel, AuctionSearch = ns.Prices, ns.AuctionPanel, ns.AuctionSearch
@@ -766,24 +766,24 @@ end
 -- The Post Price dropdown: Blizzard's, or, without its template (Mainline's), a button that steps
 -- through the choices. Either sets the option, so it's the same one Settings shows.
 local function newPriceDropdown(parent)
-    local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
-    if ok and dropdown and dropdown.SetupMenu then
-        ns.Menus.SetupDropdown(dropdown, function(_, root)
-            for _, choice in ipairs(PRICE_CHOICES) do
-                root:CreateRadio(choice[2], function(value)
-                    return module.db.price == value
-                end, setPrice, choice[1])
-            end
-        end)
-        dropdown.update = function(self)
-            self:GenerateMenu()
-        end
-    else
-        dropdown = ns.Frames.Button(parent, priceName(module.db.price), 140, function()
+    local stepper
+    local dropdown = ns.SettingsKit.NewDropdown(parent, nil, function()
+        return PRICE_CHOICES
+    end, function()
+        return module.db.price
+    end, setPrice, function()
+        stepper = ns.Frames.Button(parent, priceName(module.db.price), 140, function()
             setPrice(module.db.price == "check" and "seen" or "check")
         end)
-        dropdown.update = function(self)
+        stepper.update = function(self)
             self:SetText(priceName(module.db.price))
+        end
+        return stepper
+    end)
+    ---@cast dropdown table
+    if not stepper then
+        dropdown.update = function(self)
+            self:GenerateMenu()
         end
     end
     dropdown:HookScript("OnEnter", showPriceTooltip)

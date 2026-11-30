@@ -14,8 +14,7 @@
 -- The grid and the snap lines are left alone: Edit Mode's own Show Grid turns the grid off.
 local _, ns = ...
 
-local ipairs, type, pcall = ipairs, type, pcall
-local format = string.format
+local ipairs, type = ipairs, type
 local CreateFrame, UIParent = CreateFrame, UIParent
 
 local L = ns.L
@@ -79,14 +78,8 @@ local function syncPanel()
         return
     end
     panel.check:SetChecked(not hidden)
-    if panel.slider then
-        panel.refreshing = true
-        local formatter = CreateMinimalSliderFormatter and MinimalSliderWithSteppersMixin.Label
-            and CreateMinimalSliderFormatter(MinimalSliderWithSteppersMixin.Label.Right,
-                function(value) return format("%d%%", value) end)
-        panel.slider:Init(module.db.opacity, 0, 100, 20,
-            formatter and { [MinimalSliderWithSteppersMixin.Label.Right] = formatter } or nil)
-        panel.refreshing = false
+    if panel.loadSlider then
+        panel.loadSlider(module.db.opacity)
     end
 end
 
@@ -120,18 +113,20 @@ local function newPanel()
     label:SetPoint("LEFT", check, "RIGHT", 5, 0)
     label:SetText(L.EDITMODEGLOW_SHOW)
 
-    local ok, slider = pcall(CreateFrame, "Frame", nil, frame, "MinimalSliderWithSteppersTemplate")
-    if ok and slider and slider.Init and slider.RegisterCallback and MinimalSliderWithSteppersMixin then
-        slider:SetSize(300, 32)
+    -- The Opacity option's own range and format, as Settings draws it.
+    local slider, load = ns.SettingsKit.NewSlider(frame, 300, module.options[1], function()
+        return module.db.opacity
+    end, function(value)
+        if value ~= module.db.opacity then
+            frame.adjusting = true
+            ns.SetOption(module.name, "opacity", value)
+            frame.adjusting = false
+        end
+    end)
+    if slider then
+        slider:SetHeight(32)
         slider:SetPoint("LEFT", label, "RIGHT", 2, 0)
-        slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
-            if not frame.refreshing and value ~= module.db.opacity then
-                frame.adjusting = true
-                ns.SetOption(module.name, "opacity", value)
-                frame.adjusting = false
-            end
-        end, frame)
-        frame.slider = slider
+        frame.loadSlider = load
     end
     frame:Hide()
     return frame

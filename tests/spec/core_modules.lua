@@ -128,3 +128,37 @@ eq(drop.enabled, false, "lifecycle: module off: its parts off")
 eq(registered("MAIL_SHOW"), false, "lifecycle: module off: part's OnWhile stopped")
 core.SetEnabled("Host", true)
 eq(drop.enabled and check.enabled, true, "lifecycle: module on: its parts on")
+
+-- OptionOn: what Settings greys out, from Core.
+local gated = core.NewModule("Gated", "test", { enabled = true, top = true, mid = "a", low = false, needy = false })
+local available = true
+gated.options = {
+    { key = "top", name = "Top" },
+    { key = "mid", name = "Mid", choices = { { "a" }, { "off" } }, requires = "top" },
+    { key = "low", name = "Low", requires = "mid" },
+    { key = "needy", name = "Needy", available = function() return available end, needs = "x" },
+}
+local function optionOn(key)
+    for _, option in ipairs(gated.options) do
+        if option.key == key then
+            return core.OptionOn(gated, option)
+        end
+    end
+end
+gated.db = { enabled = true, top = true, mid = "a", low = false, needy = false }
+eq(optionOn("low"), true, "optionon: on under options that are on")
+gated.db.mid = "off"
+eq(optionOn("low"), false, "optionon: off under a dropdown at off")
+eq(optionOn("mid"), true, "optionon: the dropdown itself still on")
+gated.db.mid, gated.db.top = "a", false
+eq(optionOn("low"), false, "optionon: off two levels under a checkbox that's off")
+available = false
+eq(optionOn("needy"), false, "optionon: off while what it needs isn't there")
+available = true
+eq(optionOn("needy"), true, "optionon: on once it is")
+gated.db.enabled = false
+eq(optionOn("needy"), false, "optionon: off with its module")
+core.SetOption("Host", "extra", false)
+eq(core.OptionOn(host, { key = "loud2", part = "extra" }), false, "optionon: off with its part")
+core.SetOption("Host", "extra", true)
+eq(core.OptionOn(host, { key = "loud2", part = "extra" }), true, "optionon: on with its part")

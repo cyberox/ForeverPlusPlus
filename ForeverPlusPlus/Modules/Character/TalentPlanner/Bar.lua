@@ -311,13 +311,10 @@ function internal.createUI()
     ui.summary = summary
 
     -- The plans of this character and spec, in Blizzard's dropdown, with what can be done to them.
-    -- Probe: WowStyle1DropdownTemplate is Mainline's menu dropdown.
-    local dropdown
-    if WowStyle1DropdownMixin then
-        dropdown = CreateFrame("DropdownButton", nil, bar, "WowStyle1DropdownTemplate")
-        dropdown:SetWidth(170)
+    -- Probe: WowStyle1DropdownTemplate is Mainline's menu dropdown (Kit.NewMenuDropdown).
+    local dropdown = ns.SettingsKit.NewMenuDropdown(bar, 170, setupMenu)
+    if dropdown then
         dropdown:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", -48, 8)
-        ns.Menus.SetupDropdown(dropdown, setupMenu)
         ui.dropdown = dropdown
     end
 
