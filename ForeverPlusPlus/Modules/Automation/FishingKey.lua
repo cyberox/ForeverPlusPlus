@@ -169,6 +169,9 @@ local ICON = "Interface\\Icons\\Trade_Fishing"
 -- rounded mask the size of the mask's atlas, centered, and the frame, pressed frame, and glow at
 -- 46x45 from the top left. The key label is 8 narrower than the button, 4 in and 5 down from the
 -- top right. Every atlas is in this client's UiTextureAtlasMember (1.60.1.71139).
+-- The frame is the one the main action bar's buttons have: on a bar with its art shown, the
+-- IconFrame (Forever's gold rim, `-c60`) at 46x45; with the art hidden (`hideBarArt`, Edit Mode's
+-- Hide Bar Art), the AddRow frame (a thin dark rim) at 51x51, both from the top left.
 local BUTTON_SIZE = 45
 local ART_SIZE_X, ART_SIZE_Y = 46, 45
 local MASK_SIZE = 64
@@ -176,6 +179,9 @@ local ART_MASK = "UI-HUD-ActionBar-IconFrame-Mask"
 local ART_FRAME = "UI-HUD-ActionBar-IconFrame"
 local ART_DOWN = "UI-HUD-ActionBar-IconFrame-Down"
 local ART_GLOW = "UI-HUD-ActionBar-IconFrame-Mouseover"
+local ART_FRAME_PLAIN = "UI-HUD-ActionBar-IconFrame-AddRow"
+local ART_DOWN_PLAIN = "UI-HUD-ActionBar-IconFrame-AddRow-Down"
+local ART_PLAIN_SIZE = 51
 
 local button -- the secure button, made on first enable (a frame can't be removed)
 local owner -- the frame that owns the override bindings
@@ -546,11 +552,17 @@ local function bindingText()
     return short or GetBindingText(key, nil, true)
 end
 
+-- Whether the button has the action button art (it may not, on a client without the atlases), and
+-- whether its frame is the plain one now (nil until drawn); set by drawFrameArt, after placeArt.
+local actionArt, framePlain = false, nil
+local drawFrameArt
+
 local function drawToggle()
     if not toggle then
         return
     end
     toggle.icon:SetTexture(C_Spell.GetSpellTexture(FISHING) or ICON)
+    drawFrameArt()
     toggle:SetChecked(mode)
     toggle.HotKey:SetText(bindingText())
     toggle:SetShown(editing or (module.enabled and module.db.button))
@@ -588,6 +600,31 @@ local function placeArt(texture)
     texture:SetDrawLayer("OVERLAY")
 end
 
+-- The frame and pressed frame the main action bar's buttons have now (Blizzard's
+-- BaseActionButtonMixin:UpdateButtonArt): the plain one unless that bar shows its art.
+function drawFrameArt()
+    if not (toggle and actionArt) then
+        return
+    end
+    local bar = _G.MainActionBar or _G.MainMenuBar
+    local plain = not (bar and bar.hideBarArt == false) and ns.Frames.HasAtlas(ART_FRAME_PLAIN)
+    if plain == framePlain then
+        return
+    end
+    framePlain = plain
+    toggle:SetNormalAtlas(plain and ART_FRAME_PLAIN or ART_FRAME)
+    local down = plain and ART_DOWN_PLAIN or ART_DOWN
+    if ns.Frames.HasAtlas(down) then
+        toggle:SetPushedAtlas(down)
+    end
+    for _, texture in ipairs({ toggle:GetNormalTexture(), toggle:GetPushedTexture() }) do
+        placeArt(texture)
+        if plain then
+            texture:SetSize(ART_PLAIN_SIZE, ART_PLAIN_SIZE)
+        end
+    end
+end
+
 -- The action button's art: the rounded icon, its frame, the frame pressed, and the glow on
 -- mouseover and while the mode is on (the template's CheckedTexture is that glow, added).
 local function drawActionArt()
@@ -596,12 +633,8 @@ local function drawActionArt()
     mask:SetSize(MASK_SIZE, MASK_SIZE)
     mask:SetPoint("CENTER", toggle.icon, "CENTER", 0, 0)
     toggle.icon:AddMaskTexture(mask)
-    toggle:SetNormalAtlas(ART_FRAME)
-    placeArt(toggle:GetNormalTexture())
-    if ns.Frames.HasAtlas(ART_DOWN) then
-        toggle:SetPushedAtlas(ART_DOWN)
-        placeArt(toggle:GetPushedTexture())
-    end
+    actionArt = true
+    drawFrameArt()
     toggle:SetHighlightAtlas(ART_GLOW, "ADD")
     placeArt(toggle:GetHighlightTexture())
     local checked = toggle:CreateTexture(nil, "OVERLAY")
