@@ -30,7 +30,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 ### Automation
 
 - **Auto Accept Invites**: Joins the party when a friend or, if you choose, a guildmate invites you, closes the popup, and says whose invite it was. With Auto Decline's party invites on, everyone else's are turned down. Off by default.
-- **Auto Confirm**: Answers Yes when an enchant asks to replace the one an item has, and optionally when it would bind the item. Off by default.
+- **Auto Confirm**: Answers Yes when an enchant asks to replace the one an item has, and optionally when it would bind the item or when you equip an item that binds. Off by default.
 - **Auto Decline**: Turns down duel requests, and optionally party invites, guild invites, and guild charters, saying who asked. Friends and guildmates can be let through. Off by default.
 - **Auto Dismount**: Dismounts or stands you up when a spell, flight, loot, or attack fails because you're mounted or sitting. Can also leave shapeshift forms.
 - **Auto Gossip**: Picks an NPC's only option for you, so the bank, shop, trainer, or flight map opens straight away. Hold the Skip Key to choose yourself. Off by default.

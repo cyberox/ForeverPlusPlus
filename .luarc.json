@@ -127,6 +127,7 @@
     "GetLootSlotType",
     "CursorHasItem",
     "DeleteCursorItem",
+    "EquipPendingItem",
     "LootSlot",
     "IsModifiedClick",
     "CanMerchantRepair",

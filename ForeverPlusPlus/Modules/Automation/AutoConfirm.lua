@@ -7,9 +7,14 @@
 -- as Auto Decline closes a duel's. The popup's own Yes calls the same C_Item function
 -- (GameDialogDefs.lua, wow-ui-source's forever branch). **Unverified** in game: whether the client
 -- takes that call from an event with no click of the player's behind it.
+--
+-- It can also say Okay to "Equipping this item will bind it to you": EQUIP_BIND_CONFIRM, an event
+-- of Mainline's that Forever registers too (Blizzard_Game's Camelot EventRouting.lua calls
+-- RegisterMainlineEvents), and the popup's Okay calls the global EquipPendingItem(slot).
 local _, ns = ...
 
 local C_Item, pcall = C_Item, pcall
+local EquipPendingItem = EquipPendingItem
 
 local L = ns.L
 
@@ -18,6 +23,7 @@ local module = ns.NewModule("AutoConfirm", L.AUTOCONFIRM_DESC, {
     replace = true, -- an enchant replacing the one the item has
     bind = false, -- an enchant that binds the item to you
     tradeBind = false, -- the trade window's warning that an enchant may bind the item
+    equipBind = false, -- equipping an item that binds when it's worn
 })
 module.title = L.AUTOCONFIRM_TITLE
 module.category = "automation"
@@ -29,6 +35,10 @@ module.options = {
     { key = "bind", name = L.AUTOCONFIRM_BIND, description = L.AUTOCONFIRM_BIND_DESC },
     { key = "tradeBind", name = L.AUTOCONFIRM_TRADEBIND, description = L.AUTOCONFIRM_TRADEBIND_DESC,
         added = "1.9.0" },
+    { key = "equipBind", name = L.AUTOCONFIRM_EQUIPBIND, description = L.AUTOCONFIRM_EQUIPBIND_DESC,
+        added = "1.10.0", available = function()
+            return EquipPendingItem ~= nil and ns.HasEvent("EQUIP_BIND_CONFIRM")
+        end, needs = L.SETTINGS_NEEDS_CLIENT },
 }
 
 -- Says yes with the C_Item call the popup's own Yes makes, then closes the popup. A call the
@@ -81,6 +91,18 @@ local function onBind()
     end
 end
 
+-- Equipping an item that binds when it's worn: Blizzard_Game's Mainline HandleEquipBindConfirm
+-- shows EQUIP_BIND with the event's slot, and the popup's Okay calls EquipPendingItem(slot)
+-- (Blizzard_StaticPopup_Game's Mainline GameDialogDefs.lua). Closing it after runs its OnHide,
+-- CancelPendingEquip(slot), as the Okay click does, which leaves an item already put on alone.
+-- **Unverified** in game: that the call works from an event, with no click behind it.
+local function onEquipBind(_, slot)
+    if module.db.equipBind and ns.IsNumber(slot) and not ns.Gamepad.On()
+        and pcall(EquipPendingItem, slot) then
+        ns.ClosePopup("EQUIP_BIND")
+    end
+end
+
 function module:IsAvailable()
     return C_Item ~= nil and C_Item.ReplaceEnchant ~= nil
 end
@@ -97,4 +119,7 @@ function module:OnEnable()
         self:On("TRADE_POTENTIAL_BIND_ENCHANT", onTradeBind)
     end
     self:On("BIND_ENCHANT", onBind)
+    if EquipPendingItem and ns.HasEvent("EQUIP_BIND_CONFIRM") then
+        self:On("EQUIP_BIND_CONFIRM", onEquipBind)
+    end
 end

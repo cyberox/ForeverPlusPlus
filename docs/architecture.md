@@ -431,7 +431,7 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Tooltips**: Item Level and Specialization through `ns.Inspect` for another player, and Health Text as a font string of ours on `GameTooltip.StatusBar`, written from the game's health with `SetFormattedText` so a secret value only goes to the setter.
 - **Auto Decline**: party invites through `ns.GroupInvites` as a decliner, the rest on their own events.
 - **Auto Accept Invites** (`AutoAcceptInvites`): an accepter of `ns.GroupInvites`. A friend's or guildmate's invite is taken (so no decliner sees it), then `AcceptGroup` runs through `ns.AfterCombat`; once `GROUP_ROSTER_UPDATE` finds the player in a group it closes the popups and says whose invite it was. `PARTY_INVITE_CANCEL` or 10 seconds without joining leave the popup to the player. An invite with roles, into a quest session, or that would drop a queue is taken but left to the player.
-- **Auto Confirm**: the enchant popups answered with the C_Item call their own Yes makes, then closed.
+- **Auto Confirm**: the enchant popups answered with the C_Item call their own Yes makes, then closed, and `EQUIP_BIND` with `EquipPendingItem(slot)` from `EQUIP_BIND_CONFIRM`.
 - **Auto Release**
 - **Skip Cinematics**: Skip Without Asking (`noAsk`) hooks the `OnShow` of `CinematicFrame.closeDialog` and `MovieFrame.CloseDialog` and, a frame later, does what the dialog's Yes does (`StopCinematic()` for a cinematic `CINEMATIC_START` said can be cancelled, `MovieFrame:FinishMovie()` while `movieID` is set).
 - **Auto Dismount**

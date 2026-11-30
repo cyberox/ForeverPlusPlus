@@ -202,13 +202,16 @@ L.AUTOACCEPT_SOMEONE = "某人"
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "自动确认"
 L.AUTOCONFIRM_DESC = "附魔要替换物品原有的附魔时，自动对弹出的确认窗口回答“是”，让练习附魔时每次附魔"
-    .. "只需点击一次。"
+    .. "只需点击一次。也可以确认装备时会与你绑定的物品。"
 L.AUTOCONFIRM_REPLACE = "替换附魔"
 L.AUTOCONFIRM_REPLACE_DESC = "确认会替换物品原有附魔的附魔。"
 L.AUTOCONFIRM_BIND = "绑定物品"
 L.AUTOCONFIRM_BIND_DESC = "确认会使物品与你绑定的附魔。之后该物品无法交易或在拍卖行出售。"
 L.AUTOCONFIRM_TRADEBIND = "交易中绑定"
 L.AUTOCONFIRM_TRADEBIND_DESC = "关闭“在交易窗口中施放的附魔可能会绑定物品”的警告，让交易继续进行。"
+L.AUTOCONFIRM_EQUIPBIND = "装备会绑定的物品"
+L.AUTOCONFIRM_EQUIPBIND_DESC = "确认“装备该物品会使其与你绑定”的警告，让物品直接装备上。物品会不经询问"
+    .. "就与你绑定：之后该物品无法交易或在拍卖行出售。"
 
 -- AutoRelease
 L.AUTORELEASE_TITLE = "自动释放灵魂"

@@ -369,6 +369,9 @@ ns.changelog = {
                     .. "its map pin. Waypoints' Hide or Show Waypoints key in Key Bindings hides and "
                     .. "shows them too, with or without the button, and Waypoints' Hide the Game's "
                     .. "Marker Too (on by default) hides the game's own marker meanwhile." },
+                { L.AUTOCONFIRM_TITLE, "Equipping an Item That Binds (off by default) says Okay for "
+                    .. "you to the warning that equipping an item will bind it to you, so a bind on "
+                    .. "equip item goes straight on. The item binds without asking." },
             } },
             { L.CHANGELOG_CHANGED, {
                 "Russian reads more naturally: justggman, a native speaker, proofread its general, "
