@@ -75,6 +75,14 @@ ns.changelog = {
                     .. "turning it off leaves each window as it is. Chat Font now shows on Korean, "
                     .. "Chinese, and Russian clients too, for Text Size; its font options stay greyed "
                     .. "out there." },
+                { L.CHATFONT_TITLE, "Outline draws an outline around the chat windows' text, and "
+                    .. "Smooth Text draws it with the game's Slug text renderer, as Blizzard's "
+                    .. "nameplates are, for smoother edges. Both go on the text you type too with "
+                    .. "Chat Input, and both keep the game's look by default." },
+                "Outline and Smooth Text are now in Quest Tracker, Item Levels, Character Window "
+                    .. "(for the item levels), and Compass Bar too, with the same Outline choices "
+                    .. "everywhere: Default, None, Thin, and Thick. Quest Nameplates' Outline uses the "
+                    .. "same names. Each keeps today's look by default.",
                 { L.UNDIMMEDEDITBOX_TITLE, "A new module, off by default, that keeps the box you "
                     .. "type chat in at full strength while you aren't typing. It needs the game's "
                     .. "Chat Style set to IM Style, which is what keeps the box on screen." },

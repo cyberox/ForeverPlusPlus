@@ -50,6 +50,8 @@ local module = ns.NewModule("CompassBar", L.COMPASSBAR_DESC, {
     combatOpacity = 30, -- percent
     hideEmpty = false,
     hideTaxi = true,
+    outline = "default", -- ns.Fonts.KEEP: the bar's own (an outline on its marks, none on labels)
+    smooth = false, -- Slug text, on top of the outline
 })
 module.title = L.COMPASSBAR_TITLE
 module.category = "map"
@@ -132,6 +134,9 @@ module.options = {
         } },
     { key = "numbers", name = L.COMPASSBAR_NUMBERS, description = L.COMPASSBAR_NUMBERS_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
+    -- The bar's letters and numbers, and the markers' names and distances.
+    ns.Fonts.OutlineOption("outline", L.COMPASSBAR_SECTION_BAR, { added = "1.10.0" }),
+    ns.Fonts.SmoothOption("smooth", L.COMPASSBAR_SECTION_BAR, { added = "1.10.0" }),
     { key = "heading", name = L.COMPASSBAR_HEADING, description = L.COMPASSBAR_HEADING_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
     { key = "background", name = L.COMPASSBAR_BACKGROUND, description = L.COMPASSBAR_BACKGROUND_DESC,
@@ -316,7 +321,8 @@ local function setLabelFont(text, template, size)
     if font then
         path, _, flags = font:GetFont()
     end
-    text:SetFont(path or STANDARD_TEXT_FONT, size, flags or "")
+    local db = module.db
+    text:SetFont(path or STANDARD_TEXT_FONT, size, ns.Fonts.Flags(flags, db.outline, db.smooth))
 end
 
 -- Lays out the marks for the bar's settings: a letter at each of the eight directions (or the
@@ -335,7 +341,7 @@ local function build()
             text = strip:CreateFontString(nil, "ARTWORK")
             fontStrings[usedFonts] = text
         end
-        text:SetFont(fontOf(template), size, "OUTLINE")
+        text:SetFont(fontOf(template), size, ns.Fonts.Flags("OUTLINE", db.outline, db.smooth))
         return text
     end
     local function texture()
@@ -671,8 +677,9 @@ local function placeMarker(target, delta, yards, edge, alpha)
     end
     m.yards = yards
     local text = labelSize()
-    if m.labelSize ~= text then
-        m.labelSize = text
+    local style = text .. ":" .. db.outline .. ":" .. tostring(db.smooth)
+    if m.labelStyle ~= style then
+        m.labelStyle = style
         setLabelFont(m.name, "GameFontNormalSmall", text)
         setLabelFont(m.distance, "GameFontHighlightSmall", text)
     end
@@ -978,7 +985,7 @@ end
 
 function module:OnOptionChanged(key)
     if key == "width" or key == "height" or key == "letters" or key == "ticks" or key == "numbers"
-        or key == "background" then
+        or key == "background" or key == "outline" or key == "smooth" then
         place()
     end
     dirty = true

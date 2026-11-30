@@ -11,6 +11,11 @@
 -- function, which would run in our tainted call. The game saves any size it's given, so turning
 -- this off leaves each window at the size it has; Blizzard's menu offers 12 and up
 -- (CHAT_FONT_HEIGHTS) to pick another.
+-- Outline and Smooth Text set the flags of the same windows (and the input box with Chat Input),
+-- through ns.Fonts. Blizzard's size menu reads the flags back, so they stay, and it copies the main
+-- window's onto GMChatFrame and the communities chat, so those get them too. Turning them off, or
+-- the module, gives each its own flags back. The text's drop shadow is Blizzard's, left as it is,
+-- as the Quest Tracker's outline leaves its own.
 local _, ns = ...
 
 local _G, ipairs, setmetatable, floor = _G, ipairs, setmetatable, math.floor
@@ -24,6 +29,8 @@ local module = ns.NewModule("ChatFont", L.CHATFONT_DESC, {
     inputBox = true,
     size = false,
     fontSize = 12,
+    outline = "default", -- ns.Fonts.KEEP: Blizzard's own
+    smooth = false, -- Slug text, on top of the outline
 })
 module.title = L.CHATFONT_TITLE
 module.category = "chat"
@@ -65,6 +72,8 @@ module.options = {
         format = L.ICONMARK_PIXELS,
         added = "1.10.0",
     },
+    ns.Fonts.OutlineOption("outline", nil, { added = "1.10.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { added = "1.10.0" }),
 }
 
 -- The font file each window or input box had before we changed it, to give back.
@@ -150,16 +159,71 @@ local function applySize(frame)
     end
 end
 
----Sets a window, and with the option its input box, to the chosen font, and to Text Size's size.
+-- Whether Outline or Smooth Text changes anything; at Default and off, Blizzard's flags stay.
+local function styled()
+    return module.db.outline ~= ns.Fonts.KEEP or module.db.smooth
+end
+
+---Sets a region's outline and Smooth Text, or gives it its own flags back while neither is set.
+---@param region table?
+local function applyStyle(region)
+    if not (region and region.GetFont) then
+        return
+    end
+    if styled() then
+        ns.Fonts.Set(region, nil, nil, module.db.outline, module.db.smooth)
+    else
+        ns.Fonts.Restore(region)
+    end
+end
+
+---Gives GMChatFrame or the communities chat back the main window's own flags: Blizzard copies the
+---main window's onto them, so theirs may be ours by the time we first see them.
+---@param frame table?
+---@param base string? the main window's own flags, or nil if we never changed them
+local function restoreCopied(frame, base)
+    if not (frame and frame.GetFont) then
+        return
+    end
+    ns.Fonts.Restore(frame)
+    local file, size = frame:GetFont()
+    if base and file and size then
+        frame:SetFont(file, size, base)
+    end
+end
+
+---Sets a window, and with the option its input box, to the chosen font, outline, and Smooth Text,
+---and to Text Size's size.
 ---@param frame table
 local function apply(frame)
+    local isMain = frame == _G.DEFAULT_CHAT_FRAME
+    local mainBase = isMain and ns.Fonts.BaseFlags(frame) or nil
+    local inputBox = module.db.inputBox and ns.Fonts.CanChange()
     if ns.Fonts.CanChange() then
         setFont(frame, module.db.font)
         for _, part in ipairs(inputParts(frame)) do
-            if module.db.inputBox then
+            if inputBox then
                 setFont(part, module.db.font)
             else
                 restore(part)
+            end
+        end
+    end
+    applyStyle(frame)
+    for _, part in ipairs(inputParts(frame)) do
+        if inputBox then
+            applyStyle(part)
+        else
+            ns.Fonts.Restore(part)
+        end
+    end
+    if isMain then
+        local frames = copiedFrames()
+        for i = 1, 2 do
+            if styled() then
+                applyStyle(frames[i])
+            else
+                restoreCopied(frames[i], mainBase)
             end
         end
     end
@@ -188,29 +252,32 @@ end
 
 function module:OnDisable()
     local blizzard = original[ChatFrame1]
-    if blizzard then
-        local frames = copiedFrames()
-        for i = 1, 2 do
-            local frame = frames[i]
-            local file, size, flags
-            if frame and frame.GetFont then
-                file, size, flags = frame:GetFont()
-            end
-            if file and file == self.db.font then
-                frame:SetFont(blizzard, size, flags)
-            end
+    local frames = copiedFrames()
+    local mainBase = ns.Fonts.BaseFlags(ChatFrame1)
+    for i = 1, 2 do
+        local frame = frames[i]
+        restoreCopied(frame, mainBase)
+        local file, size, flags
+        if blizzard and frame and frame.GetFont then
+            file, size, flags = frame:GetFont()
+        end
+        if file and file == self.db.font then
+            frame:SetFont(blizzard, size, flags)
         end
     end
     for _, frame in ipairs(Chat.Frames()) do
         restore(frame)
+        ns.Fonts.Restore(frame)
         for _, part in ipairs(inputParts(frame)) do
             restore(part)
+            ns.Fonts.Restore(part)
         end
     end
 end
 
 function module:OnOptionChanged(key)
-    if (key == "font" or key == "inputBox" or key == "size" or key == "fontSize") and self.enabled then
+    if (key == "font" or key == "inputBox" or key == "size" or key == "fontSize" or key == "outline"
+        or key == "smooth") and self.enabled then
         applyAll()
     end
 end

@@ -22,6 +22,8 @@ local module = ns.NewModule("ItemLevels", L.ITEMLEVELS_DESC, {
     corner = "TOPLEFT", -- clear of Appearance Icons (top right) and a stack's count (bottom right)
     padding = 1, -- how far the level sits in from its corner, in pixels
     size = 14, -- the text's height in pixels; Blizzard's number font is 14
+    outline = "default", -- ns.Fonts.KEEP: the number font's own
+    smooth = false, -- Slug text, on top of the outline
     bags = true,
     bank = true,
     merchant = true,
@@ -67,6 +69,8 @@ module.options = {
     }),
     ItemButtons.PaddingOption(),
     ItemButtons.SizeOption(L.ITEMLEVELS_SIZE, L.ITEMLEVELS_SIZE_DESC),
+    ns.Fonts.OutlineOption("outline"),
+    ns.Fonts.SmoothOption("smooth"),
     ItemButtons.PlaceOption("bags", L.ITEMLEVELS_BAGS_DESC),
     ItemButtons.PlaceOption("bank", L.ITEMLEVELS_BANK_DESC),
     ItemButtons.PlaceOption("merchant", L.ITEMLEVELS_MERCHANT_DESC),
@@ -114,15 +118,12 @@ local walk = ItemButtons.Walk(module, function(icon, link)
     end
     local width = icon:GetWidth()
     local small = ns.IsNumber(width) and width > 0 and width < SMALL_ICON
-    -- Blizzard's number font and its outline, at the player's size.
+    -- Blizzard's number font, at the player's size and outline.
     local size = module.db.size
     if small and size - 2 >= SMALLEST then
         size = size - 2
     end
-    local path, _, flags = text:GetFont()
-    if path then
-        text:SetFont(path, size, flags)
-    end
+    ns.Fonts.Set(text, nil, size, module.db.outline, module.db.smooth)
     local color = ns.Colors.Quality(quality)
     text:SetTextColor(color.r, color.g, color.b)
     text:SetText(level)

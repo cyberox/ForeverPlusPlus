@@ -27,6 +27,16 @@ L.FONT_ARIALN = "Arial Narrow"
 L.FONT_SKURRI = "Skurri"
 L.FONT_MORPHEUS = "Morpheus"
 
+L.FONT_OUTLINE = "Контур"
+L.FONT_OUTLINE_DESC = "Контур вокруг букв, чтобы их было видно на светлом фоне."
+L.FONT_OUTLINE_DEFAULT = "По умолчанию"
+L.FONT_OUTLINE_NONE = "Нет"
+L.FONT_OUTLINE_THIN = "Тонкий"
+L.FONT_OUTLINE_THICK = "Толстый"
+L.FONT_SMOOTH = "Сглаженный текст"
+L.FONT_SMOOTH_DESC = "Рисовать буквы движком текста Slug, как на индикаторах здоровья Blizzard: "
+    .. "края глаже, особенно с контуром."
+
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)

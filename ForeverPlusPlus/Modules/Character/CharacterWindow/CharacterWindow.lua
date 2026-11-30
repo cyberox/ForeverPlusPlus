@@ -21,6 +21,8 @@ local module = ns.NewModule("CharacterWindow", L.CHARACTERWINDOW_DESC, {
     weaponSkills = true, -- green skill bars for the weapons worn (Skills.lua)
     itemLevel = false, -- each item's level on its icon (Details.lua)
     itemLevelSize = 14, -- that text's height in pixels; Blizzard's number font is 14
+    itemLevelOutline = "default", -- ns.Fonts.KEEP: the number font's own
+    itemLevelSmooth = false, -- Slug text, on top of the outline
     enchants = false, -- a mark for whether each item is enchanted (Details.lua)
     inspect = true, -- the item levels and enchant marks in the Inspect window too
 })
@@ -83,6 +85,10 @@ module.options = {
         section = L.CHARACTERWINDOW_SECTION_ITEMS, added = "1.10.0", requires = "itemLevel",
         min = 8, max = 32, step = 2, format = L.ICONMARK_PIXELS,
     },
+    ns.Fonts.OutlineOption("itemLevelOutline", L.CHARACTERWINDOW_SECTION_ITEMS,
+        { added = "1.10.0", requires = "itemLevel" }),
+    ns.Fonts.SmoothOption("itemLevelSmooth", L.CHARACTERWINDOW_SECTION_ITEMS,
+        { added = "1.10.0", requires = "itemLevel" }),
     {
         key = "enchants", name = L.CHARACTERWINDOW_ENCHANTS, description = L.CHARACTERWINDOW_ENCHANTS_DESC,
         section = L.CHARACTERWINDOW_SECTION_ITEMS, added = "1.10.0",
@@ -519,7 +525,8 @@ function module:OnOptionChanged(key)
     if key == "durability" then
         internal.updateDurability()
         return
-    elseif key == "itemLevel" or key == "itemLevelSize" or key == "enchants" or key == "inspect" then
+    elseif key == "itemLevel" or key == "itemLevelSize" or key == "itemLevelOutline" or key == "itemLevelSmooth"
+        or key == "enchants" or key == "inspect" then
         internal.updateDetails()
         return
     elseif key == "weaponSkills" then

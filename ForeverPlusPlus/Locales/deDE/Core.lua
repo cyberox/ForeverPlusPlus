@@ -27,6 +27,16 @@ L.FONT_ARIALN = "Arial Narrow"
 L.FONT_SKURRI = "Skurri"
 L.FONT_MORPHEUS = "Morpheus"
 
+L.FONT_OUTLINE = "Umriss"
+L.FONT_OUTLINE_DESC = "Ein Umriss um die Buchstaben, damit sie auf hellem Grund lesbar sind."
+L.FONT_OUTLINE_DEFAULT = "Standard"
+L.FONT_OUTLINE_NONE = "Keiner"
+L.FONT_OUTLINE_THIN = "Dünn"
+L.FONT_OUTLINE_THICK = "Dick"
+L.FONT_SMOOTH = "Glatte Schrift"
+L.FONT_SMOOTH_DESC = "Die Buchstaben mit dem Slug-Textrenderer des Spiels zeichnen, wie bei Blizzards "
+    .. "Namensplaketten: glattere Kanten, vor allem mit Umriss."
+
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)

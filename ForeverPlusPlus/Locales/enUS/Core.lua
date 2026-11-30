@@ -61,6 +61,17 @@ L.FONT_ARIALN = "Arial Narrow"
 L.FONT_SKURRI = "Skurri"
 L.FONT_MORPHEUS = "Morpheus"
 
+-- Lib/Fonts.lua: the Outline dropdown and Smooth Text checkbox, the same in every module
+L.FONT_OUTLINE = "Outline"
+L.FONT_OUTLINE_DESC = "An outline around the letters, to read them over bright ground."
+L.FONT_OUTLINE_DEFAULT = "Default" -- the outline the text already has
+L.FONT_OUTLINE_NONE = "None"
+L.FONT_OUTLINE_THIN = "Thin"
+L.FONT_OUTLINE_THICK = "Thick"
+L.FONT_SMOOTH = "Smooth Text"
+L.FONT_SMOOTH_DESC = "Draw the letters with the game's Slug text renderer, as Blizzard's nameplates "
+    .. "are: smoother edges, above all with an outline."
+
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)

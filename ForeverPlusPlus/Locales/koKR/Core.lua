@@ -27,6 +27,16 @@ L.FONT_ARIALN = "Arial Narrow"
 L.FONT_SKURRI = "Skurri"
 L.FONT_MORPHEUS = "Morpheus"
 
+L.FONT_OUTLINE = "외곽선"
+L.FONT_OUTLINE_DESC = "밝은 바탕 위에서도 읽을 수 있도록 글자 둘레에 외곽선을 그립니다."
+L.FONT_OUTLINE_DEFAULT = "기본"
+L.FONT_OUTLINE_NONE = "없음"
+L.FONT_OUTLINE_THIN = "얇음"
+L.FONT_OUTLINE_THICK = "두꺼움"
+L.FONT_SMOOTH = "부드러운 글자"
+L.FONT_SMOOTH_DESC = "블리자드 이름표처럼 게임의 Slug 글자 렌더러로 글자를 그립니다. 외곽선과 함께 쓰면 "
+    .. "가장자리가 특히 더 매끄럽습니다."
+
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)

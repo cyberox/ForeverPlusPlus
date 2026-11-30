@@ -27,6 +27,15 @@ L.FONT_ARIALN = "Arial Narrow"
 L.FONT_SKURRI = "Skurri"
 L.FONT_MORPHEUS = "Morpheus"
 
+L.FONT_OUTLINE = "轮廓线"
+L.FONT_OUTLINE_DESC = "文字周围的描边，在明亮的背景上也能看清。"
+L.FONT_OUTLINE_DEFAULT = "默认"
+L.FONT_OUTLINE_NONE = "无"
+L.FONT_OUTLINE_THIN = "纤细"
+L.FONT_OUTLINE_THICK = "粗"
+L.FONT_SMOOTH = "平滑文字"
+L.FONT_SMOOTH_DESC = "用游戏的Slug文字渲染器绘制文字，与暴雪姓名板相同：边缘更平滑，加上描边时尤其明显。"
+
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)

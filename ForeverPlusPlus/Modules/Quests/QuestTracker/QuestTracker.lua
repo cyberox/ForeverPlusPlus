@@ -28,7 +28,8 @@ local Quests = ns.Quests
 local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     enabled = true,
     font = "default",
-    outline = "default",
+    outline = "default", -- ns.Fonts.KEEP: Blizzard's own
+    smooth = false, -- Slug text, on top of the outline
     background = true,
     opacity = 40, -- percent
     border = false,
@@ -275,18 +276,8 @@ module.options = {
         section = TEXT,
         choices = ns.Fonts.ChoicesAfter({ "default", L.QUESTTRACKER_DEFAULT }),
     },
-    {
-        key = "outline",
-        name = L.QUESTTRACKER_OUTLINE,
-        description = L.QUESTTRACKER_OUTLINE_DESC,
-        section = TEXT,
-        choices = {
-            { "default", L.QUESTTRACKER_DEFAULT },
-            { "", L.QUESTTRACKER_OUTLINE_NONE },
-            { "OUTLINE", L.QUESTTRACKER_OUTLINE_THIN },
-            { "THICKOUTLINE", L.QUESTTRACKER_OUTLINE_THICK },
-        },
-    },
+    ns.Fonts.OutlineOption("outline", TEXT),
+    ns.Fonts.SmoothOption("smooth", TEXT, { added = "1.10.0" }),
     {
         key = "background",
         name = L.QUESTTRACKER_BACKGROUND,
@@ -370,10 +361,7 @@ local function applyFont(font)
     if db.font ~= "default" and ns.Fonts.CanChange() then
         file = db.font
     end
-    local flags = saved[3]
-    if db.outline ~= "default" then
-        flags = db.outline
-    end
+    local flags = ns.Fonts.Flags(saved[3], db.outline, db.smooth)
     -- The size it has now: Edit Mode's Text Size may have changed it since we first saw it.
     local _, size = font:GetFont()
     font:SetFont(file, size or saved[2], flags)
@@ -410,7 +398,7 @@ end
 -- Whether the font or outline isn't Blizzard's, so the tracker's fonts need styling at all.
 local function styled()
     local db = module.db
-    return db.font ~= "default" or db.outline ~= "default"
+    return db.font ~= "default" or db.outline ~= ns.Fonts.KEEP or db.smooth
 end
 
 local function applyFonts()
@@ -1777,7 +1765,7 @@ function module:OnOptionChanged(key)
         setRemember()
     elseif key == "buttonOnly" then
         setButtonOnly()
-    elseif key == "font" or key == "outline" then
+    elseif key == "font" or key == "outline" or key == "smooth" then
         if styled() then
             applyFonts()
         else
