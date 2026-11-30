@@ -1,7 +1,7 @@
--- Social Button: the social (Quick Join) button sits above the chat window on its own. This puts
--- it in the column of small buttons beside the window, under Blizzard's and first of ours, and
--- gives it back its place when the module turns off. The button is an ordinary frame; Blizzard
--- moves it from its own code now and then, so its SetPoint is hooked to put it back.
+-- Chat Buttons' Social Button: the social (Quick Join) button sits above the chat window on its
+-- own. This puts it in the column of small buttons beside the window, under Blizzard's and first of
+-- ours, and gives it back its place when the part turns off. The button is an ordinary frame;
+-- Blizzard moves it from its own code now and then, so its SetPoint is hooked to put it back.
 local _, ns = ...
 
 local ipairs = ipairs
@@ -9,10 +9,11 @@ local ipairs = ipairs
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("SocialButton", L.SOCIALBUTTON_DESC, {
+local module = ns.modules.ChatButtonsEveryTab:NewPart({
+    key = "socialButton", name = L.SOCIALBUTTON_TITLE, description = L.SOCIALBUTTON_DESC,
 })
-module.title = L.SOCIALBUTTON_TITLE
-module.category = "chat"
+
+local KEY = "SocialButton" -- its entry in the column of chat buttons, as it was as a module
 
 local original -- where Blizzard had the button: its parent and anchor points
 
@@ -58,12 +59,11 @@ local function onSetPoint()
     end
 end
 
-function module:IsAvailable()
-    return QuickJoinToastButton ~= nil and Chat.Anchor() ~= nil
-end
-
 function module:OnEnable()
     local button = QuickJoinToastButton
+    if not button then
+        return
+    end
     -- With the controller interface on, Blizzard hides the frame the chat buttons sit in
     -- (FloatingChatFrame.lua, build 70938), and the button would go with it: left where it is.
     if ns.Gamepad.On() then
@@ -77,7 +77,7 @@ function module:OnEnable()
         button:SetParent(host)
     end
     -- Its line in the chat menu while the chat window is too short for it: its own art (QuickJoinToast.xml).
-    Chat.AddButton(self.name, button, 10, "|A:quickjoin-button-friendslist-up:16:16|a " .. L.SOCIALBUTTON_MENU)
+    Chat.AddButton(KEY, button, 10, "|A:quickjoin-button-friendslist-up:16:16|a " .. L.SOCIALBUTTON_MENU)
     self:Hook(button, "SetPoint", onSetPoint)
     -- Probe: ChatAlertFrame and its subsystem list are Mainline's (AlertFrames.lua).
     if _G.ChatAlertFrame and _G.ChatAlertFrame.UpdateAnchors then
@@ -87,8 +87,10 @@ function module:OnEnable()
 end
 
 function module:OnDisable()
-    Chat.RemoveButton(self.name, true)
-    restore(QuickJoinToastButton)
+    Chat.RemoveButton(KEY, true)
+    if QuickJoinToastButton then
+        restore(QuickJoinToastButton)
+    end
     -- The buttons below it (Chat Copy's) were anchored to it, so lay them out again now it's back.
     Chat.Layout()
 end

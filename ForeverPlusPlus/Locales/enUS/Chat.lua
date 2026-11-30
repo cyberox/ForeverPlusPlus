@@ -128,7 +128,10 @@ L.CHAT_BUTTON_FOLDED_DESC = "The button didn't fit above the speech bubble butto
     .. "window, so it's listed at the bottom of that button's menu instead. Make the chat window "
     .. "taller to bring it back."
 
--- ChatButtonsEveryTab
+-- ChatButtonsEveryTab (Chat Buttons)
+L.CHATBUTTONS_TITLE = "Chat Buttons"
+L.CHATBUTTONS_DESC = "Change the buttons beside the chat window: keep them whichever chat tab is in "
+    .. "front, hide them until the mouse is over the chat, and move the social button in with them."
 L.CHATBUTTONSEVERYTAB_TITLE = "Chat Buttons on Every Tab"
 L.CHATBUTTONSEVERYTAB_DESC = "Keep the buttons beside the chat window whichever chat tab is in front: "
     .. "the game's chat menu and channels buttons, and the ones Forever++ adds. The game only shows "

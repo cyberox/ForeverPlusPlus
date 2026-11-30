@@ -1,4 +1,4 @@
--- Hide Chat Buttons: the buttons beside the chat window (Blizzard's menu, channels, and social
+-- Chat Buttons' Hide Chat Buttons: the buttons beside the chat window (Blizzard's menu, channels, and social
 -- buttons, and ours: Chat Copy's, Whisper Window's) can't be seen until the mouse is over the
 -- chat, and fade in and out with its tabs.
 --
@@ -22,13 +22,11 @@ local CreateFrame = CreateFrame
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("HideChatButtons", L.HIDECHATBUTTONS_DESC, {
-    enabled = false,
+local module = ns.modules.ChatButtonsEveryTab:NewPart({
+    key = "hideButtons", name = L.HIDECHATBUTTONS_TITLE, description = L.HIDECHATBUTTONS_DESC,
+}, {
+    hideButtons = false,
 })
-module.title = L.HIDECHATBUTTONS_TITLE
-module.category = "chat"
-module.added = "1.7.0"
-module.notice = ns.Gamepad.HidesNotice() -- Blizzard hides the chat buttons itself then
 
 -- Seconds to fade in and out, as Blizzard's tabs do (CHAT_FRAME_FADE_TIME, CHAT_FRAME_FADE_OUT_TIME).
 local FADE_IN, FADE_OUT = 0.15, 2
@@ -90,10 +88,6 @@ local function onFadeOut(frame)
     if frame == _G.ChatFrame1 then
         fadeTo(0)
     end
-end
-
-function module:IsAvailable()
-    return _G.ChatFrame1 ~= nil and Chat.Anchor() ~= nil
 end
 
 function module:OnEnable()

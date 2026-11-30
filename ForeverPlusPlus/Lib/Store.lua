@@ -56,7 +56,8 @@ ns.Store = Store
 -- Version 10 moves Console Variables' Save snapshot from each character to its profile.
 -- Version 11 turns each Smooth Text checkbox into its dropdown (ns.Fonts.MigrateSmooth).
 -- Version 12 merges Hide Chat Tabs and the two Combat Log Tab modules into Chat Tabs.
-Store.VERSION = 12
+-- Version 13 merges Hide Chat Buttons and Social Button into Chat Buttons.
+Store.VERSION = 13
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

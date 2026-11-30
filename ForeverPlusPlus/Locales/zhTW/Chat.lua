@@ -114,7 +114,10 @@ L.CHAT_BUTTON_FOLDED = "聊天視窗太矮，放不下它的按鈕，因此它�
 L.CHAT_BUTTON_FOLDED_DESC = "按鈕放不進聊天視窗旁的對話泡泡按鈕上方，因此改列在該按鈕選單的最下方。"
     .. "將聊天視窗拉高即可讓它回來。"
 
--- ChatButtonsEveryTab
+-- ChatButtonsEveryTab (Chat Buttons)
+L.CHATBUTTONS_TITLE = "聊天按鈕"
+L.CHATBUTTONS_DESC = "調整聊天視窗旁的按鈕：無論哪個聊天分頁在前都保留它們，在滑鼠指向聊天前隱藏它們，"
+    .. "並把社交按鈕移到它們中間。"
 L.CHATBUTTONSEVERYTAB_TITLE = "每個分頁都顯示聊天按鈕"
 L.CHATBUTTONSEVERYTAB_DESC = "無論目前是哪個聊天分頁，都讓聊天視窗旁的按鈕留在原處：遊戲內建的聊天選單和頻道按鈕，"
     .. "以及 Forever++ 加入的按鈕。遊戲只在第一個分頁顯示它們。"

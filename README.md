@@ -62,9 +62,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Keep Chat Visible | Keeps chat text on screen instead of fading it out after a while. |
 | Chat History | Shows each chat window's latest lines again after a login or reload, except whispers. |
 | Chat Arrow Keys | Up and Down in the chat box bring back what you sent, and Left and Right move through the text, without holding Alt. |
-| Social Button | Moves the social (Quick Join) button down beside the chat window's other buttons. |
-| Chat Buttons on Every Tab | Keeps the buttons beside the chat window whichever chat tab is in front: the game's chat menu and channels buttons, and the ones Forever++ adds. |
-| Hide Chat Buttons | Hides the buttons beside the chat window until the mouse is over the chat, and lets the main chat window sit at the left edge of the screen in Edit Mode. Off by default. |
+| Chat Buttons | Keeps the buttons beside the chat window whichever chat tab is in front, and moves the social (Quick Join) button down among them. Hide Chat Buttons (off by default) hides them until the mouse is over the chat, and lets the main chat window sit at the left edge of the screen in Edit Mode. |
 | Chat Toggle | Adds a button under the chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, and the buttons beside them, and shows them again. The chat shows while you type, and each character remembers. Off by default. |
 | Chat Tabs | Drag the General chat tab up or down to make the main chat window taller or shorter, saved in your Edit Mode layout. Hide Tabs (off by default) hides the tabs until the mouse is over the chat, and Combat Log Tab can let you drag the Combat Log's tab anywhere among your tabs or take it off the chat window. |
 | Whisper Window | Keeps whispers in a window like a messenger: conversations with unread counts on the left, the one you pick on the right, and a box to reply in. Opens from a chat button or `/fpp whispers`, and can hide whispers from chat. Off by default. |

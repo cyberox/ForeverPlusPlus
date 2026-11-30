@@ -112,7 +112,10 @@ L.CHAT_BUTTON_FOLDED = "聊天窗口太矮，放不下它的按钮，因此它�
 L.CHAT_BUTTON_FOLDED_DESC = "该按钮在聊天窗口旁的对话气泡按钮上方放不下，因此改为列在那个按钮菜单的底部。把聊天"
     .. "窗口调高即可恢复。"
 
--- ChatButtonsEveryTab
+-- ChatButtonsEveryTab (Chat Buttons)
+L.CHATBUTTONS_TITLE = "聊天按钮"
+L.CHATBUTTONS_DESC = "调整聊天窗口旁的按钮：无论哪个聊天标签在前都保留它们，在鼠标指向聊天前隐藏它们，"
+    .. "并把社交按钮移到它们中间。"
 L.CHATBUTTONSEVERYTAB_TITLE = "每个标签都显示聊天按钮"
 L.CHATBUTTONSEVERYTAB_DESC = "无论当前是哪个聊天标签，都让聊天窗口旁的按钮留在原处：游戏自带的聊天菜单和频道按钮，"
     .. "以及 Forever++ 添加的按钮。游戏只在第一个标签显示它们。"

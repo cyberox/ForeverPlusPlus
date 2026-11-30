@@ -132,7 +132,10 @@ L.CHAT_BUTTON_FOLDED_DESC = "Der Knopf passte nicht über den Sprechblasenknopf 
     .. "daher steht er stattdessen unten im Menü dieses Knopfes. Macht das Chatfenster höher, um ihn "
     .. "zurückzuholen."
 
--- ChatButtonsEveryTab
+-- ChatButtonsEveryTab (Chat Buttons)
+L.CHATBUTTONS_TITLE = "Chatknöpfe"
+L.CHATBUTTONS_DESC = "Ändert die Knöpfe neben dem Chatfenster: Behält sie bei jedem Chatreiter im "
+    .. "Vordergrund, blendet sie aus, bis die Maus über dem Chat ist, und holt den Geselligkeitsknopf zu ihnen."
 L.CHATBUTTONSEVERYTAB_TITLE = "Chatknöpfe auf jedem Reiter"
 L.CHATBUTTONSEVERYTAB_DESC = "Lässt die Knöpfe neben dem Chatfenster, egal welcher Chatreiter vorn ist: "
     .. "die Knöpfe des Spiels für Chatmenü und Kanäle und die, die Forever++ hinzufügt. Das Spiel "

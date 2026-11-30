@@ -1,6 +1,6 @@
--- Chat Buttons on Every Tab: the buttons beside the chat window (Blizzard's chat menu and channels
--- buttons, and what our modules add under them: Social Button's, Whisper Window's, Chat Copy's)
--- stay there whichever chat tab is in front. A CurseForge comment asked why they aren't.
+-- Chat Buttons' Chat Buttons on Every Tab: the buttons beside the chat window (Blizzard's chat menu
+-- and channels buttons, and what our modules add under them: the social button, Whisper Window's,
+-- Chat Copy's) stay there whichever chat tab is in front. A CurseForge comment asked why they aren't.
 --
 -- Blizzard's buttons are children of the main window's button frame (ChatFrame1ButtonFrame,
 -- FloatingChatFrame.xml), which hides with the main window while another tab is in front. Every
@@ -17,13 +17,9 @@ local _G, pairs, ipairs, setmetatable = _G, pairs, ipairs, setmetatable
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatButtonsEveryTab", L.CHATBUTTONSEVERYTAB_DESC, {
-    enabled = true,
+local module = ns.modules.ChatButtonsEveryTab:NewPart({
+    key = "everyTab", name = L.CHATBUTTONSEVERYTAB_TITLE, description = L.CHATBUTTONSEVERYTAB_DESC,
 })
-module.title = L.CHATBUTTONSEVERYTAB_TITLE
-module.category = "chat"
-module.added = "1.10.0"
-module.notice = ns.Gamepad.HidesNotice() -- Blizzard hides the chat buttons itself then
 
 -- The buttons we've taken from the main window's button frame, to hand on and to give back.
 local moved = setmetatable({}, { __mode = "k" })
@@ -56,13 +52,11 @@ local function place()
     give(front and front.buttonFrame or main and main.buttonFrame)
 end
 
-function module:IsAvailable()
-    local main = _G.ChatFrame1
-    return main ~= nil and main.buttonFrame ~= nil and Chat.Anchor() ~= nil
-        and _G.FCFDock_SelectWindow ~= nil
-end
-
 function module:OnEnable()
+    local main = _G.ChatFrame1
+    if not (main and main.buttonFrame and _G.FCFDock_SelectWindow) then
+        return
+    end
     self:Hook("FCFDock_SelectWindow", place)
     place()
 end

@@ -110,6 +110,47 @@ do
     eq(read(db, "ChatTabResize", "p").enabled, false, "chat tabs: so it reads the preset's off")
 end
 
+-- E2 (layout 13): Chat Buttons -------------------------------------------------------------------
+-- Chat Buttons on Every Tab (ChatButtonsEveryTab, on by default) keeps its name; Hide Chat Buttons
+-- (off by default) and Social Button (on by default) become its parts.
+do
+    local OLD = { "HideChatButtons", "SocialButton" }
+    local function buttons(r)
+        return { r.enabled, r.everyTab, r.hideButtons, r.socialButton }
+    end
+
+    local db = file({ HideChatButtons = { enabled = true }, SocialButton = { enabled = true } })
+    same(buttons(read(db, "ChatButtonsEveryTab")), { true, true, true, true }, "chat buttons: all on")
+    gone(db, OLD, "chat buttons")
+
+    db = file({ ChatButtonsEveryTab = { enabled = false }, HideChatButtons = { enabled = true },
+        SocialButton = { enabled = false } })
+    same(buttons(read(db, "ChatButtonsEveryTab")), { true, false, true, false }, "chat buttons: Hide Chat Buttons alone")
+    db = file({ ChatButtonsEveryTab = { enabled = false } })
+    same(buttons(read(db, "ChatButtonsEveryTab")), { true, false, false, true }, "chat buttons: Social Button alone (its default)")
+    db = file({ SocialButton = { enabled = false } })
+    same(buttons(read(db, "ChatButtonsEveryTab")), { true, true, false, false }, "chat buttons: Every Tab alone")
+
+    db = file({ ChatButtonsEveryTab = { enabled = false }, SocialButton = { enabled = false } })
+    same(buttons(read(db, "ChatButtonsEveryTab")), { false, true, false, true }, "chat buttons: all off stays off")
+    same(saved(db, "ChatButtonsEveryTab"), { enabled = false }, "chat buttons: with only its own choice saved")
+
+    db = file({})
+    eq(saved(db, "ChatButtonsEveryTab"), nil, "chat buttons: nothing saved, nothing written")
+    same(buttons(read(db, "ChatButtonsEveryTab")), { true, true, false, true }, "chat buttons: reads its defaults")
+
+    same(import({ ChatButtonsEveryTab = { enabled = false }, SocialButton = { enabled = false },
+        HideChatButtons = { enabled = true } }).ChatButtonsEveryTab,
+        { enabled = true, everyTab = false, hideButtons = true, socialButton = false },
+        "chat buttons: an old export imports as it was")
+
+    db = file({}, { preset = "off", settings = { SocialButton = { enabled = true } } })
+    same(buttons(read(db, "ChatButtonsEveryTab", "p")), { true, false, false, true },
+        "chat buttons: on All Modules Off, Social Button alone on is Social Button alone")
+    db = file({}, { preset = "off" })
+    eq(saved(db, "ChatButtonsEveryTab", "p"), nil, "chat buttons: and nothing on writes nothing")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every module that's gone says where it went (Store.ModuleMoved) to a module, part, or option that
 -- is there, so the API and /fpp keep answering it; and every moved option goes to one that is.

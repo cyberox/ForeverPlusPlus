@@ -60,6 +60,9 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Module `HideChatTabs` (up to 1.10.0) | `ChatTabResize`'s Hide Tabs part, `hideTabs`. |
 | Module `HideCombatLogTab` (up to 1.10.0) | `ChatTabResize`'s Combat Log Tab dropdown, `combatLog`, set to `"hidden"`. |
 | Module `MovableCombatLogTab` (up to 1.10.0) | `ChatTabResize`'s Combat Log Tab dropdown, `combatLog`, set to `"movable"`. |
+| Module `ChatButtonsEveryTab` (Chat Buttons on Every Tab, up to 1.10.0) | Still `ChatButtonsEveryTab`, now titled Chat Buttons and made of parts: it's on while any of them is. Keeping the buttons on every tab is its `everyTab` part. |
+| Module `HideChatButtons` (up to 1.10.0) | `ChatButtonsEveryTab`'s Hide Chat Buttons part, `hideButtons`. |
+| Module `SocialButton` (up to 1.10.0) | `ChatButtonsEveryTab`'s Social Button part, `socialButton`. |
 
 ## Auction prices
 

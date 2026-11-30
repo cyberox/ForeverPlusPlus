@@ -326,9 +326,10 @@ Modules\Chat\ChatLinkTooltips.lua
 Modules\Chat\PersistentChat.lua
 Modules\Chat\ChatHistory.lua
 Modules\Chat\ChatArrowKeys.lua
-Modules\Chat\SocialButton.lua
-Modules\Chat\HideChatButtons.lua
-Modules\Chat\ChatButtonsEveryTab.lua
+Modules\Chat\ChatButtons\ChatButtons.lua
+Modules\Chat\ChatButtons\EveryTab.lua
+Modules\Chat\ChatButtons\HideButtons.lua
+Modules\Chat\ChatButtons\SocialButton.lua
 Modules\Chat\ChatToggle.lua
 Modules\Chat\ChatTabs\ChatTabs.lua
 Modules\Chat\ChatTabs\Resize.lua
