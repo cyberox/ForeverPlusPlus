@@ -643,6 +643,7 @@ local function buildToggle()
     toggle.HotKey:SetSize(BUTTON_SIZE - 8, 10)
     toggle.HotKey:SetJustifyH("RIGHT")
     toggle.HotKey:SetWordWrap(false)
+    ns.Keys.Label(toggle.HotKey, 10) -- Keybind Text's size and look, or Text Style's
     toggle:SetScript("OnClick", function(self)
         setMode(not mode)
         if self:IsMouseOver() then

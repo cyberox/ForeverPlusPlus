@@ -542,6 +542,7 @@ local function build()
     button.HotKey:SetSize(ICON_SIZE - 4, 10)
     button.HotKey:SetJustifyH("RIGHT")
     button.HotKey:SetWordWrap(false)
+    ns.Keys.Label(button.HotKey, 10) -- Keybind Text's size and look, or Text Style's
     button:SetScript("OnEnter", onEnter)
     button:SetScript("OnLeave", onLeave)
     button:SetScript("PostClick", onPostClick)

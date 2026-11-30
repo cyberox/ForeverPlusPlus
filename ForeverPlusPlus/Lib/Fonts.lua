@@ -102,8 +102,25 @@ function Fonts.Follow(module, fn)
     followers[module] = fn
 end
 
+-- Lib code whose text follows Global (Keys.Label), called whatever module is on.
+local globalListeners = {}
+
+---Calls `fn()` whenever Global's values change, for Lib code that styles text of more than one
+---module (a module uses Fonts.Follow).
+---@param fn function
+function Fonts.OnGlobalChanged(fn)
+    globalListeners[#globalListeners + 1] = fn
+end
+
 ---Tells every module that follows Global that its values changed. Text Style's alone.
 function Fonts.GlobalChanged()
+    for _, fn in ipairs(globalListeners) do
+        if ns.Call then
+            ns.Call(fn)
+        else
+            fn()
+        end
+    end
     for module, fn in pairs(followers) do
         if module.enabled then
             if ns.Call then

@@ -876,6 +876,7 @@ local function buildReminder()
     face.key:SetSize(ICON_SIZE - 2, 10)
     face.key:SetJustifyH("RIGHT")
     face.key:SetWordWrap(false)
+    ns.Keys.Label(face.key, 10) -- Keybind Text's size and look, or Text Style's
     -- Whom it's for in the game's gold (or their class color), and the spell under it in gray.
     face.who = face:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     face.who:SetPoint("TOPLEFT", face.icon, "TOPRIGHT", GAP, -1)

@@ -112,7 +112,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Hide Stance Bar**: Hides the stance bar. Its keys still work, and Show on Mouseover brings it back under the mouse. Off by default.
 - **Hide Swing Timer**: Hides the game's swing timer on characters that don't fight in melee: Mages, Priests, Warlocks, and Druids out of Cat and Bear Form. Hunters keep it for Auto Shot unless you hide it for them too. Off by default.
 - **Short Keybinds**: Writes the keys on your action buttons in short, so they fit: SC for Shift-C, MMB for the middle mouse button, N1 for number pad 1. Off by default.
-- **Keybind Text**: Changes the size of the keys on your action buttons, and gives them an outline or Smooth Text. Off by default.
+- **Keybind Text**: Changes the size of the keys on your action buttons and Forever++'s own buttons, and gives them an outline or Smooth Text. Off by default.
 - **Loot Rolls**: Place the Need, Greed, and Pass rolls in Edit Mode, with their direction and spacing. Each roll shows the seconds left and what your group picked. Off by default.
 - **Local Time**: While the clock's Use Local Time is on, the calendar and a few other realm times show in your own time.
 - **Movable Windows**: Hold a key (Shift by default) and drag Blizzard's windows where you want them, by the whole window or only its title bar, and hold Ctrl and scroll to resize one. Positions and sizes are kept always, for the session, or until the window closes. Off by default.

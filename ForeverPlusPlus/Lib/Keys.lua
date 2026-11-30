@@ -2,10 +2,12 @@
 -- Auto Repair, Auto Sell Junk, Auto Release), to let something through (Skip Cinematics), to
 -- pick another action (Minimap Button, World Map's Zone Info), or to drag (Movable Windows), so
 -- each offers the same choices under the same names. And a key binding in short, for a label on a
--- small button (Short Keybinds), and opening Key Bindings for a module's own key (OpenBindings).
+-- small button (Short Keybinds), the key labels on Forever++'s own buttons styled as Keybind Text
+-- and Text Style say (Label), and opening Key Bindings for a module's own key (OpenBindings).
 local _, ns = ...
 
-local type, concat, _G = type, table.concat, _G
+local type, concat, _G, pairs, setmetatable = type, table.concat, _G, pairs, setmetatable
+local max, ceil = math.max, math.ceil
 local IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown = IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown
 local L = ns.L
 
@@ -140,6 +142,52 @@ function Keys.Short(binding)
         return nil
     end
     return concat(modifiers) .. key
+end
+
+-- Key labels on Forever++'s own buttons (Fishing Key's, Quest Item Button's, Smart Buff's), drawn
+-- as Keybind Text draws the action bars' while it's on (its "keybindText" provider: `size`, a
+-- percent, `outline`, `smooth`), and otherwise in Text Style's look, since they're Forever++'s
+-- text. Font string -> { size, height } as made. Styled out of combat, since one sits on a secure
+-- button (Quest Item Button's).
+local labels = setmetatable({}, { __mode = "k" })
+local listening, pending = false, false
+
+local function styleLabel(label, base)
+    local Fonts = ns.Fonts
+    local style = ns.Providers.Get("keybindText")
+    local scale = style and style.size / 100 or 1
+    Fonts.Apply(label, base.size * scale, Fonts.GLOBAL, style and style.outline or Fonts.GLOBAL,
+        style and style.smooth or Fonts.GLOBAL)
+    label:SetHeight(max(base.height, ceil(base.height * scale)))
+end
+
+local function styleLabels()
+    if pending then
+        return
+    end
+    pending = true
+    ns.AfterCombat(function()
+        pending = false
+        for label, base in pairs(labels) do
+            styleLabel(label, base)
+        end
+    end)
+end
+
+---Makes a font string a key label of Forever++'s: sized and styled as Keybind Text says while
+---it's on, else in Text Style's look, now and whenever either changes. Call it once, right after
+---making the label at its own font and height.
+---@param label table a FontString
+---@param height number its height as made, which a bigger size grows
+function Keys.Label(label, height)
+    local _, size = label:GetFont()
+    labels[label] = { size = size or 10, height = height }
+    if not listening then
+        listening = true
+        ns.Providers.OnChanged("keybindText", styleLabels)
+        ns.Fonts.OnGlobalChanged(styleLabels)
+    end
+    styleLabels()
 end
 
 ---Opens Blizzard's Key Bindings in Settings, for a notice's button on a module whose key is

@@ -235,7 +235,8 @@ L.SHORTKEYBINDS_DESC = "Write the keys on your action buttons in short, so they 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "Keybind Text"
 L.KEYBINDTEXT_DESC = "Change the size of the keys on your action buttons, and give them an outline "
-    .. "or Smooth Text. On the action bars, the pet bar, and the extra action button."
+    .. "or Smooth Text. On the action bars, the pet bar, the extra action button, and Forever++'s "
+    .. "own buttons."
 L.KEYBINDTEXT_SIZE = "Text Size"
 L.KEYBINDTEXT_SIZE_DESC = "How big the keys are, compared with the game's own size. A long key may "
     .. "not fit at a bigger size: Short Keybinds shortens it."

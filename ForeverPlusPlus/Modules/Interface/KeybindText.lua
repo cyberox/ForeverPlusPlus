@@ -1,5 +1,6 @@
 -- Keybind Text: the key label in the corner of each action button at another size, outline, and
--- Smooth Text (Slug). The usual action bars, the pet bar, and the extra action button.
+-- Smooth Text (Slug). The usual action bars, the pet bar, and the extra action button, and the key
+-- labels on Forever++'s own buttons, which read these settings through ns.Keys.Label.
 --
 -- The label is the button's HotKey font string. Blizzard never sets its font: it inherits
 -- NumberFontNormalSmallGray (NumberFontNormalGray on the extra action button), and the button's own
@@ -117,14 +118,23 @@ function restyleLater()
     end)
 end
 
+-- What Forever++'s own buttons' key labels read (ns.Keys.Label): a new table each time, so its
+-- listeners hear of the change.
+local function offer()
+    local db = module.db
+    ns.Providers.Set("keybindText", { size = db.size, outline = db.outline, smooth = db.smooth })
+end
+
 function module:OnEnable()
     ActionButtons.EachLabeled(function(button, method)
         self:Hook(button, method, style)
     end)
     styleAll()
+    offer()
 end
 
 function module:OnDisable()
+    ns.Providers.Set("keybindText", nil)
     ns.AfterCombat(function()
         if module.enabled then
             return
@@ -141,5 +151,6 @@ end
 function module:OnOptionChanged()
     if self.enabled then
         styleAll()
+        offer()
     end
 end
