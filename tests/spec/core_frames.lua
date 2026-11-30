@@ -40,6 +40,11 @@ eq(tostring(box[1].added) .. box[2].added .. box[3].added, "nil2.0.02.0.0", "box
 eq(keys(Frames.BoxOptions("x", { background = false })), "xBorder xBorderStyle xBorderSize",
     "box: no background when the module has its own")
 
+-- Every size slider (and Edit Mode's scale, EditMode.Scale): 50 to 200 percent in steps of 10.
+local size = Frames.ScaleOption("size", "Size", "How big.", { section = "S" })
+eq(("%s %d %d %d %s %s"):format(size.key, size.min, size.max, size.step, size.format, size.section),
+    "size 50 200 10 %d%% S", "scale: the shared range, step, and format, with the module's fields")
+
 -- Owned timers stop with the module, and don't run while it's off.
 local ran = 0
 plainTimer:Start(1, function() ran = ran + 1 end)

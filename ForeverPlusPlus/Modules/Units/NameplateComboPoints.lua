@@ -106,10 +106,7 @@ module.options = {
             { "below", L.NAMEPLATECOMBO_POSITION_BELOW },
         },
     },
-    {
-        key = "size", name = L.NAMEPLATECOMBO_SIZE, description = L.NAMEPLATECOMBO_SIZE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%",
-    },
+    ns.Frames.ScaleOption("size", L.NAMEPLATECOMBO_SIZE, L.NAMEPLATECOMBO_SIZE_DESC),
     { key = "preview", name = L.NAMEPLATECOMBO_PREVIEW, description = L.NAMEPLATECOMBO_PREVIEW_DESC,
         debug = true, section = L.DEBUG_SECTION_PREVIEWS },
 }

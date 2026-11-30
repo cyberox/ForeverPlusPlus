@@ -349,7 +349,8 @@ end
 function Frames.BorderSizeOption(key, section, extra)
     return withExtra({
         key = key, name = L.FRAMES_BORDER_SIZE, description = L.FRAMES_BORDER_SIZE_DESC,
-        section = section, min = 50, max = 200, step = 10, format = "%d%%",
+        section = section, min = Frames.SCALE.min, max = Frames.SCALE.max, step = Frames.SCALE.step,
+        format = Frames.SCALE.format,
     }, extra)
 end
 
@@ -364,6 +365,21 @@ function Frames.BackgroundOption(key, section, extra)
         key = key, name = L.FRAMES_BACKGROUND, description = L.FRAMES_BACKGROUND_DESC,
         section = section, min = 0, max = 100, step = 5, format = "%d%%",
     }, extra)
+end
+
+-- A size that follows something the game or the player sizes (a nameplate part, a frame's scale,
+-- text on Blizzard's frames): 50 to 200 percent in steps of 10, as AGENTS.md's slider table says,
+-- in Settings and in Edit Mode alike (EditMode.Scale).
+Frames.SCALE = { min = 50, max = 200, step = 10, format = "%d%%" }
+
+---A percent size slider with `Frames.SCALE`'s range and step, named for what it sizes.
+---@param key string the module's option key
+---@param name string
+---@param description string
+---@param extra? table more fields (`section`, `requires`, `added`)
+---@return table option
+function Frames.ScaleOption(key, name, description, extra)
+    return withExtra(withExtra({ key = key, name = name, description = description }, Frames.SCALE), extra)
 end
 
 -- The fields of BoxOptions' `extra` that are for one of its options, not all.

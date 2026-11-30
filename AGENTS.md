@@ -138,10 +138,10 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), all four as one group (`BoxOptions`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
+| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), all four as one group (`BoxOptions`), every percent size slider's range (`SCALE`, `ScaleOption`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
 | `Menus.lua` | `Menus` | A context menu at the cursor (`Open`): Blizzard's, or a list of our own while the controller interface is on (`Gamepad.On`), where Blizzard's opened by an addon breaks the controller's focus. A dropdown's menu goes through `SetupDropdown`. Never `MenuUtil.CreateContextMenu` or a dropdown's `SetupMenu` directly. |
 | `Confirm.lua` | `Confirm`, `ConfirmChoice`, `ConfirmButtons`, `Prompt`, `PromptName`, `ClosePopup` | Yes/no popups, ones with two or three choices, and text popups: Blizzard's, or a frame of our own while the controller interface is on. `ClosePopup` closes one of Blizzard's own, and leaves it up with the controller interface on. Never `StaticPopup_Show` or `StaticPopup_Hide` directly. |
-| `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings saved into the one in use (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |
+| `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`, and the scale slider every one shares, `Scale`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings saved into the one in use (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |
 | `SettingsKit.lua` | `SettingsKit` | What a drawn Settings page is made of, for the Settings pages and a tool's `BuildPage`. |
 | `Chat.lua` | `Chat` | The chat windows, whether a link in them has a tooltip (`HasTooltip`), rewriting and filtering their lines, the client's own lines by its format strings (`LinePatterns`, `MatchLine`), following Blizzard's fade of a window as the mouse comes and goes (`OnFade`, `FadeAmount`), and the column of buttons beside them (`NewButton`, `SetBadge`), the docked tab in front (`FrontTab`), and the margin Edit Mode keeps between the main window and a screen edge (`SetMargin`). |
 | `ActionButtons.lua` | `ActionButtons` | Blizzard's action buttons, what each slot holds, our marks over them, and the buttons with a key label, each with the method that writes it (`EachLabeled`, `LabelKey`). |
@@ -453,7 +453,7 @@ Use the same units and steps for the same kind of thing.
 | --- | --- | --- |
 | A mark on an item or action button icon | px (`L.ICONMARK_PIXELS`), `ItemButtons.SizeOption` | 8 to 32, step 2 |
 | Padding | px, `ItemButtons.PaddingOption` | 0 to 10, step 1 |
-| Nameplate parts, Edit Mode scale | `%d%%` | 50 to 200, step 10 |
+| Nameplate parts, Edit Mode scale, any size in percent | `%d%%`, `Frames.ScaleOption`, `EditMode.Scale` | 50 to 200, step 10 (`Frames.SCALE`) |
 | Icons on the world map | `MapPins.SizeOption`, `OpacityOption`, `ContinentOption` | 50 to 200, step 10; opacity 10 to 100 |
 | Opacity | `%d%%` | step 5 |
 | A box's border and background | `Frames.BorderOption`, `BackgroundOption` | 0 to 100, step 5, default 80 |

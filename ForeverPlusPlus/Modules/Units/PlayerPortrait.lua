@@ -147,12 +147,7 @@ module.options = {
         description = L.PLAYERPORTRAIT_CHAIN_DESC,
         choices = CHAIN_CHOICES,
     },
-    {
-        key = "levelSize",
-        name = L.PLAYERPORTRAIT_LEVEL_SIZE,
-        description = L.PLAYERPORTRAIT_LEVEL_SIZE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%",
-    },
+    ns.Frames.ScaleOption("levelSize", L.PLAYERPORTRAIT_LEVEL_SIZE, L.PLAYERPORTRAIT_LEVEL_SIZE_DESC),
     {
         key = "targetChain",
         name = L.PLAYERPORTRAIT_TARGET_CHAIN,
@@ -160,13 +155,8 @@ module.options = {
         choices = CHAIN_CHOICES,
         available = hasTargetFrame, needs = L.SETTINGS_NEEDS_CLIENT,
     },
-    {
-        key = "targetLevelSize",
-        name = L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE,
-        description = L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%",
-        available = hasTargetFrame, needs = L.SETTINGS_NEEDS_CLIENT,
-    },
+    ns.Frames.ScaleOption("targetLevelSize", L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE,
+        L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC, { available = hasTargetFrame, needs = L.SETTINGS_NEEDS_CLIENT }),
     {
         key = "targetLevelPlayers",
         name = L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS,

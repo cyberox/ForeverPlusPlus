@@ -199,11 +199,8 @@ module.options = ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC, {
         key = "guildHighlight", name = L.PLAYERNAMEPLATES_GUILD_HIGHLIGHT, description = L.PLAYERNAMEPLATES_GUILD_HIGHLIGHT_DESC,
         requires = "guildNames", section = L.PLAYERNAMEPLATES_SECTION_GUILD,
     },
-    {
-        key = "iconSize", name = L.PLAYERNAMEPLATES_ICON_SIZE, description = L.PLAYERNAMEPLATES_ICON_SIZE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%", section = L.PLAYERNAMEPLATES_SECTION_ICONS,
-        added = "1.1.0",
-    },
+    ns.Frames.ScaleOption("iconSize", L.PLAYERNAMEPLATES_ICON_SIZE, L.PLAYERNAMEPLATES_ICON_SIZE_DESC,
+        { section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.1.0" }),
     {
         key = "classIcon", name = L.PLAYERNAMEPLATES_CLASS_ICON, description = L.PLAYERNAMEPLATES_CLASS_ICON_DESC,
         choices = {

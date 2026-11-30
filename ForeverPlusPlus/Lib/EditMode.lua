@@ -918,15 +918,21 @@ function EditMode.RegisterModule(module, frame, label, apply, onChange)
             module.db.x, module.db.y = nil, nil -- forgotten: the default spot, today's or a later one
             apply()
         end,
-        scale = {
-            min = 50, max = 200, step = 10, format = "%d%%",
-            get = function() return module.db.scale end,
-            set = function(value)
-                module.db.scale = value
-                apply()
-            end,
-        },
+        scale = EditMode.Scale(function() return module.db.scale end, function(value)
+            module.db.scale = value
+            apply()
+        end),
     })
+end
+
+---The scale slider and menu entries for `EditMode.Register`: `Frames.SCALE`'s range and step, as
+---every frame's in Edit Mode and every size slider in Settings.
+---@param get fun(): number the scale now, a percent
+---@param set fun(value: number)
+---@return table scale
+function EditMode.Scale(get, set)
+    local scale = ns.Frames.SCALE
+    return { min = scale.min, max = scale.max, step = scale.step, format = scale.format, get = get, set = set }
 end
 
 ---Takes the selection box off a frame, for a module turning off.

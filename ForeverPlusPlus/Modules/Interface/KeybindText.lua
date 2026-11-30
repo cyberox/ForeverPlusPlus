@@ -35,12 +35,7 @@ Fonts.Follow(module, function(self)
 end)
 
 module.options = ns.Options({
-    {
-        key = "size",
-        name = L.KEYBINDTEXT_SIZE,
-        description = L.KEYBINDTEXT_SIZE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%",
-    },
+    ns.Frames.ScaleOption("size", L.KEYBINDTEXT_SIZE, L.KEYBINDTEXT_SIZE_DESC),
     Fonts.TextOptions(),
 })
 

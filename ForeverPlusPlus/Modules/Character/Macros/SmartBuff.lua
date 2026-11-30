@@ -931,14 +931,11 @@ local function wantReminder()
                     module.db.smartBuffX, module.db.smartBuffY = nil, nil
                     placeReminder()
                 end,
-                scale = {
-                    min = 50, max = 200, step = 10, format = "%d%%",
-                    get = function() return module.db.smartBuffScale end,
-                    set = function(value)
+                scale = ns.EditMode.Scale(function() return module.db.smartBuffScale end,
+                    function(value)
                         module.db.smartBuffScale = value
                         placeReminder()
-                    end,
-                },
+                    end),
             })
         elseif reminder then
             ns.EditMode.Unregister(reminder)

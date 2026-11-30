@@ -51,10 +51,7 @@ module.notice = {
 
 module.options = ns.Options({
     { key = "mouseover", name = L.TARGETMARKERS_MOUSEOVER, description = L.TARGETMARKERS_MOUSEOVER_DESC },
-    {
-        key = "scale", name = L.TARGETMARKERS_SCALE, description = L.TARGETMARKERS_SCALE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%",
-    },
+    ns.Frames.ScaleOption("scale", L.TARGETMARKERS_SCALE, L.TARGETMARKERS_SCALE_DESC),
     ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
 })
 

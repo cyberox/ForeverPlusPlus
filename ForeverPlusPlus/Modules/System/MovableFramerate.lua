@@ -155,16 +155,12 @@ end
 local editModeOptions = {
     onChange = showSample,
     reset = resetPosition,
-    scale = {
-        min = 50, max = 200, step = 10, format = "%d%%",
-        get = function() return module.db.scale end,
-        set = function(value)
-            module.db.scale = value
-            if ready then
-                applyScale()
-            end
-        end,
-    },
+    scale = ns.EditMode.Scale(function() return module.db.scale end, function(value)
+        module.db.scale = value
+        if ready then
+            applyScale()
+        end
+    end),
 }
 
 local function setup()
