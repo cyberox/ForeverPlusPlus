@@ -220,6 +220,15 @@ L.SHORTKEYBINDS_DESC = "Schreibt die Tasten auf Euren Aktionsbuttons kurz, damit
     .. "Umschalt-C, MMT für die mittlere Maustaste, Z1 für Ziffernblock 1. Auf den Aktionsleisten, "
     .. "dem Haustierbalken und dem zusätzlichen Aktionsbutton."
 
+-- KeybindText
+L.KEYBINDTEXT_TITLE = "Tastentext"
+L.KEYBINDTEXT_DESC = "Ändert die Größe der Tasten auf Euren Aktionsbuttons und gibt ihnen einen Umriss "
+    .. "oder glatte Schrift. Auf den Aktionsleisten, dem Haustierbalken und dem zusätzlichen "
+    .. "Aktionsbutton."
+L.KEYBINDTEXT_SIZE = "Textgröße"
+L.KEYBINDTEXT_SIZE_DESC = "Wie groß die Tasten sind, verglichen mit der Größe des Spiels. Eine lange "
+    .. "Taste passt bei größerer Schrift vielleicht nicht: Kurze Tastenbelegung kürzt sie."
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE = "Taschen- und Menüleiste ausblenden"
 -- [quotes: KEY_BINDINGS]

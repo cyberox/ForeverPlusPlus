@@ -194,6 +194,14 @@ L.SHORTKEYBINDS_DESC = "행동 단축 버튼의 단축키를 짧게 써서 버�
     .. "가운데 버튼은 M3, 숫자패드 1은 N1이 됩니다. 행동 단축바, 소환수 단축바, 기타 행동 단축키에 "
     .. "적용됩니다."
 
+-- KeybindText
+L.KEYBINDTEXT_TITLE = "단축키 글자"
+L.KEYBINDTEXT_DESC = "행동 단축 버튼의 단축키 글자 크기를 바꾸고, 외곽선이나 부드러운 글자를 "
+    .. "적용합니다. 행동 단축바, 소환수 단축바, 기타 행동 단축키에 적용됩니다."
+L.KEYBINDTEXT_SIZE = "글자 크기"
+L.KEYBINDTEXT_SIZE_DESC = "게임 기본 크기와 비교한 단축키 글자의 크기입니다. 크게 하면 긴 단축키는 "
+    .. "들어가지 않을 수 있습니다. 짧은 단축키 표시로 줄일 수 있습니다."
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE = "가방 및 메뉴 막대 숨기기"
 L.HIDEMENUBARS_DESC = "마우스를 올리기 전까지 가방 막대와 메뉴를 숨깁니다. 단축키 설정의 키는 그대로 작동하며, "

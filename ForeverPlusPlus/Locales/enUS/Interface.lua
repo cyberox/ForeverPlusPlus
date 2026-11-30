@@ -218,6 +218,14 @@ L.SHORTKEYBINDS_DESC = "Write the keys on your action buttons in short, so they 
     .. "MMB for the middle mouse button, N1 for number pad 1. On the action bars, the pet bar, and "
     .. "the extra action button."
 
+-- KeybindText
+L.KEYBINDTEXT_TITLE = "Keybind Text"
+L.KEYBINDTEXT_DESC = "Change the size of the keys on your action buttons, and give them an outline "
+    .. "or Smooth Text. On the action bars, the pet bar, and the extra action button."
+L.KEYBINDTEXT_SIZE = "Text Size"
+L.KEYBINDTEXT_SIZE_DESC = "How big the keys are, compared with the game's own size. A long key may "
+    .. "not fit at a bigger size: Short Keybinds shortens it."
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE ="Hide Bag and Menu Bars"
 -- [quotes: KEY_BINDINGS]

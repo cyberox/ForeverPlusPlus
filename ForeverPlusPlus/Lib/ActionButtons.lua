@@ -154,6 +154,55 @@ function ActionButtons.Key(button)
     return key
 end
 
+-- Key labels -------------------------------------------------------------------------------------
+-- The key label in a button's corner (its HotKey font string) is written by the button's own
+-- method each time the bindings change: UpdateHotkeys on the usual bars and the extra action
+-- button, SetHotkeys on the pet bar (Blizzard_ActionBar's ActionButton.lua and PetActionBar.lua,
+-- build 70205). Each button carries its own copy of the method (a mixin is copied into it), so a
+-- module hooks it on each button. The stance bar has no labels, and the controller interface's
+-- own bars draw icons.
+
+local PET_BUTTONS = 10 -- PetActionBar's numButtons (NUM_PET_ACTION_SLOTS)
+local pet = setmetatable({}, { __mode = "k" }) -- the pet bar's buttons
+
+---Calls `fn(button, method)` for every button with a key label: the usual bars, the extra action
+---button, and the pet bar, with the name of the method that writes the label.
+---@param fn fun(button: table, method: string)
+function ActionButtons.EachLabeled(fn)
+    ActionButtons.EachBar(function(button)
+        fn(button, "UpdateHotkeys")
+    end)
+    if _G.ExtraActionButton1 then
+        fn(_G.ExtraActionButton1, "UpdateHotkeys")
+    end
+    for index = 1, PET_BUTTONS do
+        local button = _G["PetActionButton" .. index]
+        if button then
+            pet[button] = true
+            fn(button, "SetHotkeys")
+        end
+    end
+end
+
+---The raw key a labeled button's label shows ("SHIFT-C"), looked up as Blizzard looks it up for
+---the label, or nil for none.
+---@param button table
+---@return string?
+function ActionButtons.LabelKey(button)
+    if pet[button] then
+        return GetBindingKey("BONUSACTIONBUTTON" .. button:GetID())
+    end
+    return ActionButtons.Key(button)
+end
+
+---Whether `key` is a controller's button, whose label the game draws as its icon.
+---@param key string
+---@return boolean
+function ActionButtons.IsPadKey(key)
+    local forPad = _G.IsBindingForGamePad
+    return forPad and forPad(key) and true or false
+end
+
 ---The key of the first action button with a key that holds the macro named `name`, or nil.
 ---@param name string
 ---@return string?

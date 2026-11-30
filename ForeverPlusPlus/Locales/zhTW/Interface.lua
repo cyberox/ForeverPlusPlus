@@ -175,6 +175,14 @@ L.SHORTKEYBINDS_TITLE = "簡短按鍵文字"
 L.SHORTKEYBINDS_DESC = "將快捷按鈕上的按鍵寫得更短，以便放得下：Shift-C寫作SC，滑鼠中鍵寫作M3，"
     .. "數字鍵盤1寫作N1。適用於快捷列、寵物列和額外快捷鍵。"
 
+-- KeybindText
+L.KEYBINDTEXT_TITLE = "按鍵文字"
+L.KEYBINDTEXT_DESC = "改變快捷按鈕上按鍵文字的大小，並可為其加上外框或平滑文字。適用於快捷列、"
+    .. "寵物列和額外快捷鍵。"
+L.KEYBINDTEXT_SIZE = "文字大小"
+L.KEYBINDTEXT_SIZE_DESC = "按鍵文字相對於遊戲本身大小的比例。較大時，較長的按鍵可能放不下：簡短按鍵"
+    .. "文字可將其縮短。"
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE = "隱藏背包列和選單列"
 -- [quotes: KEY_BINDINGS]
