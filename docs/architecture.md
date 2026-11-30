@@ -331,7 +331,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Talents.lua`
 
-- `ns.Talents`: the talent tabs with the points in each, and the dominant one. `Tabs(Talents.INSPECT)` reads the inspect trait config instead: the player last inspected.
+- `ns.Talents`: the talent tabs with the points in each and each one's icon, and the dominant one. `Tabs(Talents.INSPECT)` reads the inspect trait config instead: the player last inspected. `Points(tabs)` writes the points in each tab, in order, as "17/26/8", and `Icon(tab)` a tab's icon at text height, for Tooltips' Specialization line.
 
 ### `Inspect.lua`
 

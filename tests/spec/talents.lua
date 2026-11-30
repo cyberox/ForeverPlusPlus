@@ -7,8 +7,8 @@ local ns, eq, game = T.ns, T.eq, T.game
 game.secret = "<secret>"
 local config = 7
 local groups = {
-    { groupID = 30, displayName = "Frost", orderIndex = 3 },
-    { groupID = 10, displayName = "Arcane", orderIndex = 1 },
+    { groupID = 30, displayName = "Frost", orderIndex = 3, icon = "<secret>" },
+    { groupID = 10, displayName = "Arcane", orderIndex = 1, icon = 135932 },
     { groupID = 20, displayName = "Fire", orderIndex = 2 },
     { groupID = "<secret>", displayName = "Hidden", orderIndex = 4 },
 }
@@ -43,6 +43,10 @@ eq(table.concat(names, ","), "1Arcane11,2Fire0,3Frost31", "talents: in order, wi
 local best, total = Talents.Dominant()
 eq(best and best.name, "Frost", "talents: the tab with the most points")
 eq(total, 42, "talents: and every point spent")
+eq(Talents.Points(tabs), "11/0/31", "talents: the points as the tabs' split")
+eq(Talents.Icon(tabs[1]), "|T135932:0|t", "talents: a tab's icon at text height")
+eq(Talents.Icon(tabs[3]), nil, "talents: no icon for a secret one")
+eq(Talents.Icon(tabs[2]), nil, "talents: nor for a tab without one")
 
 spent[30] = 11
 eq((Talents.Dominant()).name, "Arcane", "talents: a tie goes to the first tab")

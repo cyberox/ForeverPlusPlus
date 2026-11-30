@@ -5,7 +5,7 @@
 -- counts no points (docs/forever-api.md, Talents). Nothing is cached, so read on a change.
 local _, ns = ...
 
-local ipairs, type, sort = ipairs, type, table.sort
+local ipairs, type, sort, concat, format = ipairs, type, table.sort, table.concat, string.format
 local C_ClassTalents, C_Traits = C_ClassTalents, C_Traits
 
 local Talents = {}
@@ -26,7 +26,8 @@ end
 ---(Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID, -1 in the client's API docs), for Tabs.
 Talents.INSPECT = -1
 
----The player's talent tabs in order: `{ index, groupID, name, order, spent }` each, or nil
+---The player's talent tabs in order: `{ index, groupID, name, icon, order, spent }` each (`icon` a
+---file ID, or nil when the game gives none), or nil
 ---while the client has no talent data yet (early at login, or a client without trait trees).
 ---With `configID` (Talents.INSPECT), the tabs of that config instead: the player last inspected.
 ---@param configID number?
@@ -47,9 +48,12 @@ function Talents.Tabs(configID)
     local tabs = {}
     for _, group in ipairs(C_Traits.GetGroupDisplayInfoByTreeID(treeID) or {}) do
         if type(group) == "table" and readable(group.groupID) then
+            local icon = group.icon
             tabs[#tabs + 1] = {
                 groupID = group.groupID,
                 name = ns.IsText(group.displayName) and group.displayName or "",
+                -- The tab's art, a file ID in the group's display info (docs/forever-api.md).
+                icon = ns.IsNumber(icon) and icon > 0 and icon or nil,
                 order = readable(group.orderIndex) and group.orderIndex or 0,
                 spent = spentIn(configID, group.groupID),
             }
@@ -86,4 +90,22 @@ function Talents.Dominant(configID, tabs)
         end
     end
     return best, total
+end
+
+---The points in each tab, in the tabs' order, joined with slashes: "17/26/8".
+---@param tabs table[] what Tabs gave
+---@return string
+function Talents.Points(tabs)
+    local points = {}
+    for i, tab in ipairs(tabs) do
+        points[i] = tab.spent
+    end
+    return concat(points, "/")
+end
+
+---A tab's icon as text at the height of the text around it, or nil when it has none.
+---@param tab table one of Tabs' tabs
+---@return string?
+function Talents.Icon(tab)
+    return tab.icon and format("|T%d:0|t", tab.icon) or nil
 end

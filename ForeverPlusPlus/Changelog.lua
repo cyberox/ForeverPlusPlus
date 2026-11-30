@@ -51,6 +51,13 @@ ns.changelog = {
                     .. "number, or both, and leaves it off a dead unit or a ghost. On a narrow "
                     .. "tooltip the text is written shorter so it fits on the bar, or with If the "
                     .. "Text Doesn't Fit set to Widen Tooltip, the tooltip widens." },
+                { L.TOOLTIPS_TITLE, "Three options for narrower tooltips, each leaving the lines as "
+                    .. "they were by default. Specialization Text shows the tree's name alone, its "
+                    .. "icon with the points, or the points alone, in place of the name with the "
+                    .. "points. Short Labels writes \"Spec:\" and \"iLvl:\" for Specialization and "
+                    .. "Item Level. Alignment set to After the Label puts the value of the target, "
+                    .. "item level, and specialization lines right after the label instead of at "
+                    .. "the tooltip's right edge." },
                 { L.ITEMTOOLTIPS_TITLE, "Pair Short Lines (on by default) puts two short lines that "
                     .. "follow each other on one row: how an item binds with \"Unique\", and a "
                     .. "shield's armor with its block. Scan Age has a new choice, Beside the Price, "

@@ -23,7 +23,7 @@ local FACTION_HORDE, FACTION_ALLIANCE = FACTION_HORDE, FACTION_ALLIANCE
 local GameTooltip, InCombatLockdown = GameTooltip, InCombatLockdown
 local UnitChannelInfo, C_Spell, select = UnitChannelInfo, C_Spell, select
 local GetActionInfo, C_MountJournal, C_PetJournal = GetActionInfo, C_MountJournal, C_PetJournal
-local tostring, unpack, pcall, concat, floor = tostring, unpack, pcall, table.concat, math.floor
+local tostring, unpack, pcall, floor = tostring, unpack, pcall, math.floor
 local UnitGUID, UnitIsPlayer, GetAverageItemLevel = UnitGUID, UnitIsPlayer, GetAverageItemLevel
 local UnitHealth, UnitHealthMax, UnitHealthPercent = UnitHealth, UnitHealthMax, UnitHealthPercent
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
@@ -52,7 +52,9 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     itemLevel = false, -- a player's average item level; another player's needs an inspect
     itemLevelColor = true, -- that number in the color of the quality most of their gear is
     spec = true, -- a player's talent tree with the most points
-    talentPoints = true, -- with the specialization, the points in each tree
+    specText = "both", -- the spec's value: "both" (name and points), "name", "icon" (and points), "points"
+    shortLabels = false, -- "Spec:" and "iLvl:" for "Specialization:" and "Item Level:"
+    lineAlign = "right", -- our labeled lines' values: "right" (at the tooltip's edge) or "inline"
     healthText = "both", -- on the health bar: "off", "percent", "value", "both"
     healthFit = "shorten", -- when the text is wider than the bar: "shorten" it, or "widen" the tooltip
     hideInCombat = false, -- hide unit tooltips while in combat
@@ -115,8 +117,16 @@ module.options = {
         section = L.TOOLTIPS_SECTION_LINES, added = "1.10.0", requires = "itemLevel" },
     { key = "spec", name = L.TOOLTIPS_SPEC, description = L.TOOLTIPS_SPEC_DESC,
         section = L.TOOLTIPS_SECTION_LINES, added = "1.10.0" },
-    { key = "talentPoints", name = L.TOOLTIPS_TALENT_POINTS, description = L.TOOLTIPS_TALENT_POINTS_DESC,
-        section = L.TOOLTIPS_SECTION_LINES, requires = "spec", added = "1.10.0" },
+    {
+        key = "specText", name = L.TOOLTIPS_SPEC_TEXT, description = L.TOOLTIPS_SPEC_TEXT_DESC,
+        section = L.TOOLTIPS_SECTION_LINES, requires = "spec", added = "1.10.0",
+        choices = {
+            { "both", L.TOOLTIPS_SPEC_TEXT_BOTH },
+            { "name", L.TOOLTIPS_SPEC_TEXT_NAME },
+            { "icon", L.TOOLTIPS_SPEC_TEXT_ICON },
+            { "points", L.TOOLTIPS_SPEC_TEXT_POINTS },
+        },
+    },
     { key = "dropChance", name = L.TOOLTIPS_DROP_CHANCE, description = L.TOOLTIPS_DROP_CHANCE_DESC,
         section = L.TOOLTIPS_SECTION_LINES, added = "1.9.0",
         available = function() return QuestieDB.IsReady() end,
@@ -145,6 +155,16 @@ module.options = {
     },
     { key = "classSide", name = L.TOOLTIPS_CLASS_SIDE, description = L.TOOLTIPS_CLASS_SIDE_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
+    { key = "shortLabels", name = L.TOOLTIPS_SHORT_LABELS, description = L.TOOLTIPS_SHORT_LABELS_DESC,
+        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
+    {
+        key = "lineAlign", name = L.TOOLTIPS_LINE_ALIGN, description = L.TOOLTIPS_LINE_ALIGN_DESC,
+        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0",
+        choices = {
+            { "right", L.TOOLTIPS_LINE_ALIGN_RIGHT },
+            { "inline", L.TOOLTIPS_LINE_ALIGN_INLINE },
+        },
+    },
     { key = "questCounts", name = L.TOOLTIPS_QUEST_COUNTS, description = L.TOOLTIPS_QUEST_COUNTS_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
     { key = "scale", name = L.TOOLTIPS_SCALE, description = L.TOOLTIPS_SCALE_DESC,
@@ -548,6 +568,19 @@ local function sideIcon(layout)
     end
 end
 
+-- Adds one of our labeled lines (Target, Item Level, Specialization): the value at the right edge,
+-- as Blizzard's Sell Price line, or with Alignment set to After the Label, one line with the value
+-- after the label, which leaves out the gap a double line keeps between its two sides. The value
+-- and its color must be readable here; a caller with a secret one adds its double line itself.
+local function addLabeled(tooltip, label, value, lr, lg, lb, r, g, b)
+    if module.db.lineAlign == "inline" then
+        tooltip:AddLine(format(L.TOOLTIPS_LINE_INLINE, colorCode(lr, lg, lb) .. label .. "|r",
+            colorCode(r, g, b) .. value .. "|r"))
+    else
+        tooltip:AddDoubleLine(label, value, lr, lg, lb, r, g, b)
+    end
+end
+
 -- Adds "Target: <name>", or "Target: You", colored like names.
 local function addTarget(tooltip, unit)
     local target = unit .. "target"
@@ -558,7 +591,7 @@ local function addTarget(tooltip, unit)
     local lr, lg, lb = NORMAL_FONT_COLOR:GetRGB()
     local isPlayer = UnitIsUnit(target, "player")
     if readable(isPlayer) and isPlayer then
-        tooltip:AddDoubleLine(L.TOOLTIPS_TARGET_LINE, L.TOOLTIPS_TARGET_YOU, lr, lg, lb,
+        addLabeled(tooltip, L.TOOLTIPS_TARGET_LINE, L.TOOLTIPS_TARGET_YOU, lr, lg, lb,
             YOU_COLOR[1], YOU_COLOR[2], YOU_COLOR[3])
         return
     end
@@ -566,8 +599,34 @@ local function addTarget(tooltip, unit)
     if not ok then
         r, g, b = 1, 1, 1
     end
-    -- The name may be secret; it goes straight to the tooltip.
-    tooltip:AddDoubleLine(L.TOOLTIPS_TARGET_LINE, UnitName(target), lr, lg, lb, r, g, b)
+    local name = UnitName(target)
+    if readable(name) and readable(r) and readable(g) and readable(b) then
+        addLabeled(tooltip, L.TOOLTIPS_TARGET_LINE, name, lr, lg, lb, r, g, b)
+        return
+    end
+    -- A secret name or color can't be joined into one line; it goes straight to the tooltip.
+    tooltip:AddDoubleLine(L.TOOLTIPS_TARGET_LINE, name, lr, lg, lb, r, g, b)
+end
+
+-- Specialization's value as Specialization Text is set: the tab's name and the points in each tab
+-- ("Enhancement (17/26/8)"), the name, the tab's icon and the points, or the points. The icon
+-- falls back to the name and points for a tab the game gives no icon. The name is the game's, in
+-- the player's language, so it's never cut short: a shorter choice leaves a part out instead.
+local function specValue(best, tabs)
+    local choice = module.db.specText
+    if choice == "name" then
+        return best.name
+    end
+    local points = ns.Talents.Points(tabs)
+    if choice == "points" then
+        return points
+    end
+    local icon = choice == "icon" and ns.Talents.Icon(best)
+    if icon then
+        return icon .. " " .. points
+    end
+    local gray = ns.Colors.GRAY
+    return best.name .. " " .. colorCode(gray[1], gray[2], gray[3]) .. "(" .. points .. ")|r"
 end
 
 -- Item Level and Specialization: lines from what a player wears and where their talent points
@@ -579,24 +638,16 @@ local function addInspectLines(tooltip, entry)
     if db.itemLevel and ns.IsNumber(entry.itemLevel) then
         -- In the color of the quality most of their gear is, as an item's name is colored.
         local color = ns.Colors.Quality(db.itemLevelColor and entry.quality or nil)
-        tooltip:AddDoubleLine(L.TOOLTIPS_ITEM_LEVEL_LINE, tostring(entry.itemLevel), 1, 1, 1,
-            color.r, color.g, color.b)
+        addLabeled(tooltip, db.shortLabels and L.TOOLTIPS_ITEM_LEVEL_SHORT or L.TOOLTIPS_ITEM_LEVEL_LINE,
+            tostring(entry.itemLevel), 1, 1, 1, color.r, color.g, color.b)
     end
     local best, total = nil, 0
     if db.spec and entry.tabs then
         best, total = ns.Talents.Dominant(nil, entry.tabs)
     end
     if best and total > 0 and best.name ~= "" then
-        local text = best.name
-        if db.talentPoints then
-            local points = {}
-            for i, tab in ipairs(entry.tabs) do
-                points[i] = tab.spent
-            end
-            local gray = ns.Colors.GRAY
-            text = text .. " " .. colorCode(gray[1], gray[2], gray[3]) .. "(" .. concat(points, "/") .. ")|r"
-        end
-        tooltip:AddDoubleLine(L.TOOLTIPS_SPEC_LINE, text, 1, 1, 1, 1, 1, 1)
+        addLabeled(tooltip, db.shortLabels and L.TOOLTIPS_SPEC_SHORT or L.TOOLTIPS_SPEC_LINE,
+            specValue(best, entry.tabs), 1, 1, 1, 1, 1, 1)
     end
 end
 

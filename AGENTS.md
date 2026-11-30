@@ -170,7 +170,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | --- | --- | --- |
 | `Professions.lua` | `Professions` | Profession skills, gathering nodes by name, recipe levels and their bar, a sort order for the recipe list, the professions window's recipe rows, and what the tracked recipes still need (`TrackedReagents`, `ReagentCount`, `Missing`). |
 | `Spellbook.lua` | `Spellbook` | The spells the player knows, with every rank. |
-| `Talents.lua` | `Talents` | The talent tabs and the points in each, the player's or the player last inspected (`INSPECT`). |
+| `Talents.lua` | `Talents` | The talent tabs and the points in each, the player's or the player last inspected (`INSPECT`), the split as text (`Points`), and a tab's icon (`Icon`). |
 | `Inspect.lua` | `Inspect` | Another player's item level and talents from an inspect: throttled, one at a time, kept by GUID (`Request`, `Get`, `Average`). |
 | `TalentPlan.lua` | `TalentPlan` | An ordered talent plan checked against the tree's rules, share strings, and build links. |
 | `Units.lua` | `Units` | Who a unit is: in my group, a friend, a recent ally, a guildmate. And whether the player is busy (`PlayerBusy`, `PlayerCasting`), for a module that acts by itself. |
@@ -369,7 +369,7 @@ The goal is to add to Blizzard frames without tainting or breaking them.
 
 **Tooltip lines** we add look like Blizzard's Sell Price line:
 
-- A white `Label:` on the left and its value at the right edge (`AddDoubleLine`), with details about the value in gray.
+- A white `Label:` on the left and its value at the right edge (`AddDoubleLine`), with details about the value in gray. The one exception is a module's Alignment option set to After the Label (Item Tooltips', Tooltips'), for a narrower tooltip: one line, the value right after the label.
 - Color carries meaning only (difficulty, age, class, faction), never decoration. Icons are Blizzard's art at text height (`|A:atlas:0:0|a`).
 - On item tooltips, go through `ns.ItemTooltip`: facts with `OnInfo` and `AddInfo`, prices with `OnPrices` and `AddPrice`, so our lines sit together at the sell price.
 - Recoloring Blizzard's own line beats adding a second one.
