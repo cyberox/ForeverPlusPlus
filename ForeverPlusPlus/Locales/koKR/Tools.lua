@@ -226,7 +226,8 @@ L.CONTROLLERMODE_AND_MORE = "%s 외 %d개" -- addon names, number of addons
 L.TAINTWATCHER_TITLE = "오염 감시"
 L.TAINTWATCHER_DESC = "퀘스트 추적기, 퀘스트 목록, 세계 지도, 게임의 창 목록에 애드온이 써 넣은 값을 감시합니다. 이런 "
     .. "값 때문에 나중에 게임이 \"애드온으로 인해 인터페이스 작동이 실패했습니다.\"라고 알립니다. 찾은 값은 "
-    .. "시각과 함께 '오류 수집기'와 /fpp taint에 나열됩니다. 무엇이 문제를 일으켰는지 찾을 때 씁니다."
+    .. "시각과 함께 '오류 수집기'와 /fpp taint에 나열됩니다. 무엇이 문제를 일으켰는지 찾을 때 씁니다. "
+    .. "옵션은 '디버그' 페이지에 있습니다."
 -- Profiler
 L.PROFILER_TITLE = "CPU 프로파일러"
 L.PROFILER_DESC = "설정의 한 페이지에서 각 모듈이 CPU를 얼마나 쓰는지 보고, 무엇이 느린지 찾습니다."

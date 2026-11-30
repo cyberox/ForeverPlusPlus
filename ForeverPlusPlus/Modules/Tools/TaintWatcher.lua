@@ -135,12 +135,14 @@ local function list()
     end
 end
 
+-- A debugging tool: it turns on and off on the Modules page like any module, since it keeps
+-- watching while on, but its options and button are on the Debug page, under its own title.
 module.options = {
-    { key = "others", name = L.TAINTWATCHER_OTHERS, description = L.TAINTWATCHER_OTHERS_DESC },
-    ns.ChatOption({ description = L.TAINTWATCHER_CHAT_DESC }),
+    { key = "others", name = L.TAINTWATCHER_OTHERS, description = L.TAINTWATCHER_OTHERS_DESC, debug = true },
+    ns.ChatOption({ description = L.TAINTWATCHER_CHAT_DESC, debug = true }),
 }
 
-module.actions = {
+module.debugActions = {
     {
         name = L.TAINTWATCHER_LIST,
         button = L.TAINTWATCHER_LIST_BUTTON,

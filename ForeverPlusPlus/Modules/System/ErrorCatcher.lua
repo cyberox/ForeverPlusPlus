@@ -1068,7 +1068,7 @@ module.options = {
     ns.Sounds.Option("sound", { description = L.ERRORCATCHER_SOUND_DESC, added = "1.3.1" }),
     {
         key = "taintLog", name = L.ERRORCATCHER_TAINT_LOG, description = L.ERRORCATCHER_TAINT_LOG_DESC,
-        cvar = "taintLog", added = "1.5.0",
+        cvar = "taintLog", added = "1.5.0", debug = true, debugSection = L.DEBUG_SECTION_DIAGNOSTICS,
     },
     ns.ChatOption({ description = L.ERRORCATCHER_CHAT_DESC }),
 }

@@ -203,7 +203,7 @@ L.CONTROLLERMODE_AND_MORE = "%s，以及其他%d个" -- addon names, number of a
 L.TAINTWATCHER_TITLE = "污染监视"
 L.TAINTWATCHER_DESC = "监视任务追踪栏、任务日志、世界地图和游戏的窗口列表，查找插件写入其中的值，正是这些值之后会"
     .. "让游戏提示“插件导致界面行为失效”。发现的每一项都会连同时间列在“错误捕获”和/fpp taint中。用于查找是什么"
-    .. "导致了问题。"
+    .. "导致了问题。它的选项在“调试”页面上。"
 
 -- Profiler
 L.PROFILER_TITLE = "CPU分析器"
