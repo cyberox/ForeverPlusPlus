@@ -469,7 +469,7 @@ An icon button a module draws itself takes Icon Style and Glow from `ns.IconStyl
 
 ### Sections
 
-For a module with more than about five options, give them a `section` (an `ns.L` string). Each change of section starts a header, and options before the first section go under Options. List options in the order they should show: a general section first, the options most players change before the rare ones, and Chat Messages last.
+For a module with more than about five options, give them a `section` (an `ns.L` string). A header more than one module uses is a shared string, never a copy of the module's own: `L.SECTION_TOOLTIPS`, `_TEXT`, `_ICONS`, `_MINIMAP`, `_WORLDMAP`, `_CHAT`, `L.EDITMODE_SECTION` (Frame), `L.ICONMARK_SECTION_MARK` and `_SHOW`. Each change of section starts a header, and options before the first section go under Options. List options in the order they should show: a general section first, the options most players change before the rare ones, and Chat Messages last.
 
 ## Git
 

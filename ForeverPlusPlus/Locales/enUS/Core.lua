@@ -486,6 +486,13 @@ L.EDITMODE_SCALE = "Scale"
 L.EDITMODE_SCALE_DESC = "How big it is on the screen. The Scale slider in its Edit Mode dialog sets "
     .. "the same size, and Edit Mode is where you move it." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "Frame" -- the section with a frame's scale, layout, and look on its Settings page
+-- Section headers more than one module's options sit under, on its Settings page
+L.SECTION_TOOLTIPS = "Tooltips" -- what the module adds to tooltips
+L.SECTION_TEXT = "Text" -- the look of the module's text
+L.SECTION_ICONS = "Icons" -- the look of the module's icons
+L.SECTION_MINIMAP = "Minimap" -- what the module shows on the minimap
+L.SECTION_WORLDMAP = "World Map" -- [game: WORLDMAP_BUTTON]
+L.SECTION_CHAT = "Chat" -- what the module says in chat
 L.EDITMODE_CLICK_TO_EDIT = "Click To Edit" -- [game: HUD_EDIT_MODE_INSTRUCTIONS_CLICK_TO_EDIT]
 L.EDITMODE_RESET_POSITION = "Reset To Default Position" -- [game: HUD_EDIT_MODE_RESET_POSITION]
 

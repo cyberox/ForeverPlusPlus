@@ -380,6 +380,11 @@ L.HOME_COMMANDS_HINT = "<点击以在聊天中输入命令>"
 L.EDITMODE_SCALE = "缩放"
 L.EDITMODE_SCALE_DESC = "它在屏幕上的大小。编辑模式对话框中的缩放滑块设置的是同一个大小，移动它则在编辑模式中进行。" -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "框体" -- the section with a frame's scale, layout, and look on its Settings page
+L.SECTION_TOOLTIPS = "提示信息"
+L.SECTION_TEXT = "文本"
+L.SECTION_ICONS = "图标"
+L.SECTION_MINIMAP = "小地图"
+L.SECTION_CHAT = "聊天"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "由另一个插件添加。"

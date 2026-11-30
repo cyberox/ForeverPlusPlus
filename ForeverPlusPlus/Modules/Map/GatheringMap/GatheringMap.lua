@@ -106,9 +106,8 @@ module.notice = {
     end,
 }
 
-local LOOK, MINIMAP, WORLD = L.GATHERINGMAP_SECTION_LOOK, L.GATHERINGMAP_SECTION_MINIMAP,
-    L.GATHERINGMAP_SECTION_WORLDMAP
-local TIPS = L.GATHERINGMAP_SECTION_TOOLTIPS
+local LOOK, MINIMAP, WORLD = L.SECTION_ICONS, L.SECTION_MINIMAP, L.SECTION_WORLDMAP
+local TIPS = L.SECTION_TOOLTIPS
 
 -- A line of the nodes' tooltips: shown always, only while Shift is held, or never.
 local function tipOption(key, name, description)

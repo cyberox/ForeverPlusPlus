@@ -39,15 +39,15 @@ module.added = "0.8.0"
 module.options = ns.Options({
     {
         key = "always", name = L.XPBARTEXT_ALWAYS, description = L.XPBARTEXT_ALWAYS_DESC,
-        section = L.XPBARTEXT_SECTION_TEXT,
+        section = L.SECTION_TEXT,
     },
     {
         key = "percent", name = L.XPBARTEXT_PERCENT, description = L.XPBARTEXT_PERCENT_DESC,
-        section = L.XPBARTEXT_SECTION_TEXT,
+        section = L.SECTION_TEXT,
     },
     {
         key = "rested", name = L.XPBARTEXT_RESTED, description = L.XPBARTEXT_RESTED_DESC,
-        section = L.XPBARTEXT_SECTION_TEXT,
+        section = L.SECTION_TEXT,
     },
     {
         key = "quests", name = L.XPBARTEXT_QUESTS, description = L.XPBARTEXT_QUESTS_DESC,
@@ -56,17 +56,17 @@ module.options = ns.Options({
             { "all", L.XPBARTEXT_QUESTS_ALL },
             { "off", L.XPBARTEXT_QUESTS_OFF },
         },
-        section = L.XPBARTEXT_SECTION_TEXT,
+        section = L.SECTION_TEXT,
     },
     {
         key = "questColor", name = L.XPBARTEXT_QUEST_COLOR, description = L.XPBARTEXT_QUEST_COLOR_DESC,
-        added = "0.9.0", section = L.XPBARTEXT_SECTION_TEXT, requires = "quests",
+        added = "0.9.0", section = L.SECTION_TEXT, requires = "quests",
     },
     {
         key = "rate", name = L.XPBARTEXT_RATE, description = L.XPBARTEXT_RATE_DESC,
-        added = "1.1.0", section = L.XPBARTEXT_SECTION_TEXT,
+        added = "1.1.0", section = L.SECTION_TEXT,
     },
-    ns.Fonts.TextOptions(nil, { section = L.XPBARTEXT_SECTION_TEXT, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
     {
         key = "questBar", name = L.XPBARTEXT_QUEST_BAR, description = L.XPBARTEXT_QUEST_BAR_DESC,
         added = "0.9.0", section = L.XPBARTEXT_SECTION_BAR,

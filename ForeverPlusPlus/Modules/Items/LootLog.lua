@@ -79,7 +79,7 @@ module.options = ns.Options({
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
     ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, style = { added = "1.11.0" } }),
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
-        section = L.LOOTLOG_SECTION_CHAT },
+        section = L.SECTION_CHAT },
 })
 
 local WIDTH = 300

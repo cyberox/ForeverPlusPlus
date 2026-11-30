@@ -544,7 +544,6 @@ L.XPBARTEXT_RATE_DESC = "Zeigt Eure EP pro Stunde seit dem Einloggen und die Zei
 L.XPBARTEXT_QUEST_BAR = "Leiste mit bereiten Quests füllen"
 L.XPBARTEXT_QUEST_BAR_DESC = "Führt die Leiste über Eure EP hinaus in Grün um die EP der abgabebereiten "
     .. "Quests fort, so wie der Erholungsbonus gezeigt wird."
-L.XPBARTEXT_SECTION_TEXT = "Text"
 L.XPBARTEXT_SECTION_BAR = "Leiste und Tooltip"
 L.XPBARTEXT_TOOLTIP = "Ausführlicher Tooltip"
 L.XPBARTEXT_TOOLTIP_DESC = "Ergänzt den Tooltip der Leiste um die EP bis zum Aufstieg, Euren "

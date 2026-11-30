@@ -198,7 +198,7 @@ module.options = ns.Options({
         requires = "guildNames", section = L.PLAYERNAMEPLATES_SECTION_GUILD,
     },
     ns.Frames.ScaleOption("iconSize", { name = L.PLAYERNAMEPLATES_ICON_SIZE,
-        description = L.PLAYERNAMEPLATES_ICON_SIZE_DESC, section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.1.0" }),
+        description = L.PLAYERNAMEPLATES_ICON_SIZE_DESC, section = L.SECTION_ICONS, added = "1.1.0" }),
     {
         key = "classIcon", name = L.PLAYERNAMEPLATES_CLASS_ICON, description = L.PLAYERNAMEPLATES_CLASS_ICON_DESC,
         choices = {
@@ -208,7 +208,7 @@ module.options = ns.Options({
         },
         -- Sharing a side with the level or the other icons is fine: the class icon sits next to
         -- the name and they move out past it (PlateLabel.Layout).
-        section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.0.1",
+        section = L.SECTION_ICONS, added = "1.0.1",
     },
     {
         key = "classIconStyle", name = L.PLAYERNAMEPLATES_CLASS_ICON_STYLE,
@@ -218,7 +218,7 @@ module.options = ns.Options({
             { "round", L.PLAYERNAMEPLATES_CLASS_ICON_ROUND },
             { "square", L.PLAYERNAMEPLATES_CLASS_ICON_SQUARE },
         },
-        requires = "classIcon", section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.0.1",
+        requires = "classIcon", section = L.SECTION_ICONS, added = "1.0.1",
     },
     {
         -- Only matters with the level on the class icon's side, so only shown then.
@@ -231,16 +231,16 @@ module.options = ns.Options({
         shown = function(db)
             return db.classIcon ~= "off" and db.level == db.classIcon and ns.FriendlyPlates.HasNameView(db)
         end,
-        requires = "classIcon", section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.0.1",
+        requires = "classIcon", section = L.SECTION_ICONS, added = "1.0.1",
     },
     {
         key = "enemyClassIcon", name = L.PLAYERNAMEPLATES_ENEMY_CLASS_ICON,
         description = L.PLAYERNAMEPLATES_ENEMY_CLASS_ICON_DESC,
-        requires = "classIcon", section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.9.0",
+        requires = "classIcon", section = L.SECTION_ICONS, added = "1.9.0",
     },
     {
         key = "socialIcons", name = L.PLAYERNAMEPLATES_SOCIAL_ICONS, description = L.PLAYERNAMEPLATES_SOCIAL_ICONS_DESC,
-        section = L.PLAYERNAMEPLATES_SECTION_ICONS,
+        section = L.SECTION_ICONS,
     },
     {
         key = "groupIcon", name = L.PLAYERNAMEPLATES_GROUP_ICON, description = L.PLAYERNAMEPLATES_GROUP_ICON_DESC,
@@ -248,12 +248,12 @@ module.options = ns.Options({
             { "role", L.PLAYERNAMEPLATES_GROUP_ICON_ROLE },
             { "looking", L.PLAYERNAMEPLATES_GROUP_ICON_LOOKING },
         },
-        requires = "socialIcons", section = L.PLAYERNAMEPLATES_SECTION_ICONS,
+        requires = "socialIcons", section = L.SECTION_ICONS,
     },
     {
         key = "roleplayIcon", name = L.PLAYERNAMEPLATES_ROLEPLAY_ICON,
         description = L.PLAYERNAMEPLATES_ROLEPLAY_ICON_DESC,
-        section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.9.0",
+        section = L.SECTION_ICONS, added = "1.9.0",
         available = ns.FriendlyPlates.HasRoleplay, needs = format(L.SETTINGS_NEEDS_ADDON, "Total RP 3"),
     },
     {
@@ -263,7 +263,7 @@ module.options = ns.Options({
             { "before", L.PLAYERNAMEPLATES_ICON_SIDE_BEFORE },
             { "after", L.PLAYERNAMEPLATES_ICON_SIDE_AFTER },
         },
-        section = L.PLAYERNAMEPLATES_SECTION_ICONS,
+        section = L.SECTION_ICONS,
     },
     {
         key = "testIcons", name = L.PLAYERNAMEPLATES_TEST_ICONS, description = L.PLAYERNAMEPLATES_TEST_ICONS_DESC,

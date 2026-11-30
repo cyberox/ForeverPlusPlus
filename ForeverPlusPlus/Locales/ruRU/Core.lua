@@ -405,6 +405,11 @@ L.EDITMODE_SCALE = "Масштаб"
 L.EDITMODE_SCALE_DESC = "Размер на экране. Ползунок «Масштаб» в окне режима редактирования задает тот же "
     .. "размер, а перемещается рамка в режиме редактирования." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "Рамка" -- the section with a frame's scale, layout, and look on its Settings page
+L.SECTION_TOOLTIPS = "Подсказки"
+L.SECTION_TEXT = "Текст"
+L.SECTION_ICONS = "Значки"
+L.SECTION_MINIMAP = "Мини-карта"
+L.SECTION_CHAT = "Чат"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "Добавлен другой модификацией."

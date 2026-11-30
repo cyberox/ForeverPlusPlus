@@ -525,7 +525,6 @@ L.GATHERINGMAP_TIP_DISTANCE_NAME = "距离"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "在小地图上，采集点离你有多远。"
 -- Smaller headers over its options in Settings
 L.GATHERINGMAP_SECTION_GENERAL = "综合"
-L.GATHERINGMAP_SECTION_LOOK = "图标"
 L.GATHERINGMAP_TOO_HIGH = "技能不足时"
 L.GATHERINGMAP_TOO_HIGH_DESC = "你的技能太低、无法采集时，采集点如何显示，例如采矿75之前的银矿脉。"
 L.GATHERINGMAP_TRIVIAL = "不再提升技能时"
@@ -533,8 +532,6 @@ L.GATHERINGMAP_TRIVIAL_DESC = "采集它不再提升你的技能（在训练师�
 L.GATHERINGMAP_SKILL_SHOW = "照常"
 L.GATHERINGMAP_SKILL_GRAY = "灰色"
 L.GATHERINGMAP_SKILL_HIDE = "隐藏"
-L.GATHERINGMAP_SECTION_MINIMAP = "小地图"
-L.GATHERINGMAP_SECTION_TOOLTIPS = "提示信息"
 L.GATHERINGMAP_SECTION_NODES = "记住的采集点" -- sharing and forgetting them, and Chat Messages
 -- Its own page in Settings: every node, with a checkbox to show or hide it
 L.GATHERINGMAP_PAGE_NOTE = "取消勾选某个采集点或整个类型，即可在此角色的两张地图上隐藏它。隐藏的采集点仍会为你的所有"

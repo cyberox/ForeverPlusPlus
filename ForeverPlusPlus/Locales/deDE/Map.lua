@@ -627,7 +627,6 @@ L.GATHERINGMAP_TIP_DISTANCE_NAME = "Entfernung"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "Wie weit das Vorkommen auf der Minikarte von Euch entfernt ist."
 -- Smaller headers over its options in Settings
 L.GATHERINGMAP_SECTION_GENERAL = "Allgemein"
-L.GATHERINGMAP_SECTION_LOOK = "Symbole"
 L.GATHERINGMAP_TOO_HIGH = "Zu hoch für Euch"
 L.GATHERINGMAP_TOO_HIGH_DESC = "Wie ein Vorkommen erscheint, solange Eure Fertigkeit zum Sammeln zu "
     .. "niedrig ist, etwa eine Silberader vor Bergbau 75."
@@ -637,8 +636,6 @@ L.GATHERINGMAP_TRIVIAL_DESC = "Wie ein Vorkommen erscheint, sobald das Sammeln E
 L.GATHERINGMAP_SKILL_SHOW = "Wie gewohnt"
 L.GATHERINGMAP_SKILL_GRAY = "Grau"
 L.GATHERINGMAP_SKILL_HIDE = "Ausgeblendet"
-L.GATHERINGMAP_SECTION_MINIMAP = "Minikarte"
-L.GATHERINGMAP_SECTION_TOOLTIPS = "Tooltips"
 L.GATHERINGMAP_SECTION_NODES = "Gemerkte Vorkommen" -- sharing and forgetting them, and Chat Messages
 -- Its own page in Settings: every node, with a checkbox to show or hide it
 L.GATHERINGMAP_PAGE_NOTE = "Hakt ein Vorkommen oder eine ganze Art ab, um sie für diesen Charakter auf "

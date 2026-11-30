@@ -384,6 +384,11 @@ L.EDITMODE_SCALE = "比例"
 L.EDITMODE_SCALE_DESC = "它在畫面上的大小。編輯模式設定對話框中的比例滑桿設定的是同一個大小，"
     .. "移動它則在編輯模式中進行。" -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "框架" -- the section with a frame's scale, layout, and look on its Settings page
+L.SECTION_TOOLTIPS = "提示資訊"
+L.SECTION_TEXT = "文字"
+L.SECTION_ICONS = "圖示"
+L.SECTION_MINIMAP = "小地圖"
+L.SECTION_CHAT = "聊天"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "由其他插件新增。"

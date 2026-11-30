@@ -169,7 +169,6 @@ L.PLATES_BLIZZARD_OFF = "Blizzards Namensplaketten sind aus" -- a gray row atop 
 L.PLATES_SECTION_GENERAL = "Allgemein"
 L.PLATES_SECTION_NAME = "Name"
 L.PLAYERNAMEPLATES_SECTION_GUILD = "Gilde"
-L.PLAYERNAMEPLATES_SECTION_ICONS = "Symbole"
 L.NPCNAMEPLATES_SECTION_TITLE = "Titel"
 L.NPCNAMEPLATES_SECTION_SUMMONS = "Begleiter und Beschworene"
 L.PLATES_HEALTH_BAR = "Gesundheitsleiste"

@@ -527,7 +527,6 @@ L.GATHERINGMAP_TIP_DISTANCE_NAME = "距離"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "在小地圖上，採集點離你有多遠。"
 -- Smaller headers over its options in Settings
 L.GATHERINGMAP_SECTION_GENERAL = "一般"
-L.GATHERINGMAP_SECTION_LOOK = "圖示"
 L.GATHERINGMAP_TOO_HIGH = "技能不足"
 L.GATHERINGMAP_TOO_HIGH_DESC = "你的技能還不足以採集時，採集點如何顯示，例如採礦75之前的銀礦脈。"
 L.GATHERINGMAP_TRIVIAL = "無法提升技能"
@@ -535,8 +534,6 @@ L.GATHERINGMAP_TRIVIAL_DESC = "採集後已無法提升技能時（在訓練師�
 L.GATHERINGMAP_SKILL_SHOW = "照常"
 L.GATHERINGMAP_SKILL_GRAY = "灰色"
 L.GATHERINGMAP_SKILL_HIDE = "隱藏"
-L.GATHERINGMAP_SECTION_MINIMAP = "小地圖"
-L.GATHERINGMAP_SECTION_TOOLTIPS = "提示資訊"
 L.GATHERINGMAP_SECTION_NODES = "記住的採集點" -- sharing and forgetting them, and Chat Messages
 -- Its own page in Settings: every node, with a checkbox to show or hide it
 L.GATHERINGMAP_PAGE_NOTE = "取消勾選某個採集點或整個種類，即可為此角色在兩張地圖上隱藏它。"

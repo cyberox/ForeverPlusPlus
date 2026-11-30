@@ -397,6 +397,11 @@ L.EDITMODE_SCALE = "크기"
 L.EDITMODE_SCALE_DESC = "화면에서의 크기입니다. 편집 모드 대화 상자의 크기 슬라이더도 같은 크기를 정하며, "
     .. "위치는 편집 모드에서 옮깁니다." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "개체창" -- the section with a frame's scale, layout, and look on its Settings page
+L.SECTION_TOOLTIPS = "툴팁"
+L.SECTION_TEXT = "텍스트"
+L.SECTION_ICONS = "아이콘"
+L.SECTION_MINIMAP = "미니맵"
+L.SECTION_CHAT = "대화"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "다른 애드온이 추가한 모듈입니다."

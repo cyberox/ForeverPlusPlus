@@ -611,7 +611,6 @@ L.GATHERINGMAP_TIP_DISTANCE_NAME = "Расстояние"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "Насколько точка далеко от вас – на мини-карте."
 -- Smaller headers over its options in Settings
 L.GATHERINGMAP_SECTION_GENERAL = "Общие"
-L.GATHERINGMAP_SECTION_LOOK = "Значки"
 L.GATHERINGMAP_TOO_HIGH = "Недостаточный навык"
 L.GATHERINGMAP_TOO_HIGH_DESC = "Как выглядит точка, пока вашего навыка не хватает для сбора, например "
     .. "серебряная жила до горного дела 75."
@@ -621,8 +620,6 @@ L.GATHERINGMAP_TRIVIAL_DESC = "Как выглядит точка, сбор ко
 L.GATHERINGMAP_SKILL_SHOW = "Как обычно"
 L.GATHERINGMAP_SKILL_GRAY = "Серым"
 L.GATHERINGMAP_SKILL_HIDE = "Скрывать"
-L.GATHERINGMAP_SECTION_MINIMAP = "Мини-карта"
-L.GATHERINGMAP_SECTION_TOOLTIPS = "Подсказки"
 L.GATHERINGMAP_SECTION_NODES = "Запомненные точки" -- sharing and forgetting them, and Chat Messages
 -- Its own page in Settings: every node, with a checkbox to show or hide it
 L.GATHERINGMAP_PAGE_NOTE = "Снимите флажок с точки или целого вида, чтобы скрыть их на обеих картах "

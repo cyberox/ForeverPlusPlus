@@ -147,7 +147,7 @@ module.options = ns.Options({
         requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0",
         description = L.FISHINGKEY_GLOW_DESC,
     }),
-    ns.ChatOption({ description = L.FISHINGKEY_CHAT_DESC, section = L.CATEGORY_CHAT }),
+    ns.ChatOption({ description = L.FISHINGKEY_CHAT_DESC, section = L.SECTION_CHAT }),
 })
 
 -- Classic's ID: Self Test on build 70338 found Mainline's 131474 isn't in Forever's data.

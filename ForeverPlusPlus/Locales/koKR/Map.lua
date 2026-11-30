@@ -574,7 +574,6 @@ L.GATHERINGMAP_TIP_DISTANCE_NAME = "거리"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "미니맵에서 채집물이 나와 얼마나 떨어져 있는지 표시합니다."
 -- Smaller headers over its options in Settings
 L.GATHERINGMAP_SECTION_GENERAL = "일반"
-L.GATHERINGMAP_SECTION_LOOK = "아이콘"
 L.GATHERINGMAP_TOO_HIGH = "숙련도 부족"
 L.GATHERINGMAP_TOO_HIGH_DESC = "채광 75 전의 은 광맥처럼, 숙련도가 모자라 채집할 수 없는 채집물을 표시하는 "
     .. "방식입니다."
@@ -584,8 +583,6 @@ L.GATHERINGMAP_TRIVIAL_DESC = "채집해도 더 이상 숙련도가 오르지 �
 L.GATHERINGMAP_SKILL_SHOW = "평소대로"
 L.GATHERINGMAP_SKILL_GRAY = "회색"
 L.GATHERINGMAP_SKILL_HIDE = "숨김"
-L.GATHERINGMAP_SECTION_MINIMAP = "미니맵"
-L.GATHERINGMAP_SECTION_TOOLTIPS = "툴팁"
 L.GATHERINGMAP_SECTION_NODES = "기억한 채집물" -- sharing and forgetting them, and Chat Messages
 -- Its own page in Settings: every node, with a checkbox to show or hide it
 L.GATHERINGMAP_PAGE_NOTE = "채집물이나 종류 전체의 선택을 해제하면 이 캐릭터의 두 지도에서 숨깁니다. 숨긴 채집물도 "

@@ -59,7 +59,7 @@ module.options = ns.Options({
     },
     {
         key = "size", name = L.BAGSLOTCOUNTER_SIZE, description = L.BAGSLOTCOUNTER_SIZE_DESC,
-        section = L.BAGSLOTCOUNTER_SECTION_TEXT,
+        section = L.SECTION_TEXT,
         choices = {
             { "small", L.BAGSLOTCOUNTER_SIZE_SMALL },
             { "normal", L.BAGSLOTCOUNTER_SIZE_NORMAL },
@@ -69,7 +69,7 @@ module.options = ns.Options({
     },
     {
         key = "position", name = L.BAGSLOTCOUNTER_POSITION, description = L.BAGSLOTCOUNTER_POSITION_DESC,
-        section = L.BAGSLOTCOUNTER_SECTION_TEXT,
+        section = L.SECTION_TEXT,
         choices = {
             { "bottomright", L.BAGSLOTCOUNTER_POSITION_BOTTOMRIGHT },
             { "bottomleft", L.BAGSLOTCOUNTER_POSITION_BOTTOMLEFT },
@@ -82,16 +82,16 @@ module.options = ns.Options({
     },
     {
         key = "color", name = L.BAGSLOTCOUNTER_COLOR, description = L.BAGSLOTCOUNTER_COLOR_DESC,
-        section = L.BAGSLOTCOUNTER_SECTION_TEXT, slider = "lowSlots", added = "0.9.0",
+        section = L.SECTION_TEXT, slider = "lowSlots", added = "0.9.0",
     },
     {
         key = "lowSlots", name = L.BAGSLOTCOUNTER_LOW_SLOTS, description = L.BAGSLOTCOUNTER_LOW_SLOTS_DESC,
-        section = L.BAGSLOTCOUNTER_SECTION_TEXT, requires = "color",
+        section = L.SECTION_TEXT, requires = "color",
         min = 0, max = 20, step = 1, format = function(value)
             return value == 0 and L.BAGSLOTCOUNTER_LOW_SLOTS_OFF or tostring(value)
         end,
     },
-    ns.Fonts.TextOptions(nil, { section = L.BAGSLOTCOUNTER_SECTION_TEXT, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
     {
         key = "controller", name = L.BAGSLOTCOUNTER_CONTROLLER,
         description = L.BAGSLOTCOUNTER_CONTROLLER_DESC,

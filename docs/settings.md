@@ -95,6 +95,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 ## Sections
 
 - For a module with more than about five options, give them a `section` (an `ns.L` string).
+- A header that means the same in every module is one shared string in `Locales/enUS/Core.lua`, so it reads and translates the same everywhere: Tooltips (`L.SECTION_TOOLTIPS`, what a module adds to tooltips), Text (`L.SECTION_TEXT`, its text's look), Icons (`L.SECTION_ICONS`), Minimap (`L.SECTION_MINIMAP`), World Map (`L.SECTION_WORLDMAP`, the game's own words), Chat (`L.SECTION_CHAT`, what it says in chat), Frame (`L.EDITMODE_SECTION`), and a mark's Mark and Show On (`L.ICONMARK_SECTION_MARK`, `_SHOW`). A module's own header is only for what's its alone (Quest Pins' Levels, Townsfolk's Trainers).
 - On the Modules page each change of section starts a header (options before the first section go under Options).
 - So list options grouped in the order they should show: a general section first, the options most players change before the rare ones, and Chat Messages last.
 - Nest an option that only matters while another is on with `requires`.

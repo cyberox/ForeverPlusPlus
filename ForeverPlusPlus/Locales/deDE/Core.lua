@@ -419,6 +419,11 @@ L.EDITMODE_SCALE = "Skalierung"
 L.EDITMODE_SCALE_DESC = "Wie groß es auf dem Bildschirm ist. Der Regler „Skalierung“ in seinem Dialog im "
     .. "Bearbeitungsmodus stellt dieselbe Größe ein, und verschoben wird es im Bearbeitungsmodus." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "Rahmen" -- the section with a frame's scale, layout, and look on its Settings page
+L.SECTION_TOOLTIPS = "Tooltips"
+L.SECTION_TEXT = "Text"
+L.SECTION_ICONS = "Symbole"
+L.SECTION_MINIMAP = "Minikarte"
+L.SECTION_CHAT = "Chat"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "Von einem anderen Addon hinzugefügt."

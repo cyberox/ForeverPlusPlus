@@ -138,11 +138,11 @@ module.options = ns.Options({
     },
     {
         key = "color", name = L.QUESTNAMEPLATES_COLOR, description = L.QUESTNAMEPLATES_COLOR_DESC,
-        section = L.QUESTNAMEPLATES_SECTION_TEXT, added = "1.10.0",
+        section = L.SECTION_TEXT, added = "1.10.0",
         choices = { { "gold", L.QUESTNAMEPLATES_COLOR_GOLD }, { "white", L.QUESTNAMEPLATES_COLOR_WHITE } },
     },
     ns.Fonts.TextOptions(nil, {
-        section = L.QUESTNAMEPLATES_SECTION_TEXT, added = "1.11.0",
+        section = L.SECTION_TEXT, added = "1.11.0",
         outline = { description = L.QUESTNAMEPLATES_OUTLINE_DESC, choices = outlineChoices(), added = "1.10.0" },
     }),
     {

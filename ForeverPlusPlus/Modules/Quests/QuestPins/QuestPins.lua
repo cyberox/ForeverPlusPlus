@@ -82,7 +82,7 @@ end
 module.notice[#module.notice + 1] = questPOI
 
 local PINS, KINDS, LEVELS, TOOLTIPS = L.QUESTPINS_SECTION_PINS, L.QUESTPINS_SECTION_KINDS,
-    L.QUESTPINS_SECTION_LEVELS, L.QUESTPINS_SECTION_TOOLTIPS
+    L.QUESTPINS_SECTION_LEVELS, L.SECTION_TOOLTIPS
 
 module.options = ns.Options({
     -- The shared names, with descriptions that call them pins as the rest of the module does. The

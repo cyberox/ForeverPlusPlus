@@ -577,7 +577,6 @@ L.XPBARTEXT_RATE_DESC = "Show your XP per hour since you logged in and the time 
 L.XPBARTEXT_QUEST_BAR ="Fill Bar with Ready Quests"
 L.XPBARTEXT_QUEST_BAR_DESC = "Carry the bar on past your XP in green by the XP of the quests "
     .. "ready to turn in, the way rested XP is shown."
-L.XPBARTEXT_SECTION_TEXT = "Text"
 L.XPBARTEXT_SECTION_BAR = "Bar and Tooltip"
 L.XPBARTEXT_TOOLTIP ="Detailed Tooltip"
 L.XPBARTEXT_TOOLTIP_DESC = "Add to the bar's tooltip the XP left to level, your rested XP, the XP "

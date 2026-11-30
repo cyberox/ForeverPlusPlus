@@ -485,7 +485,6 @@ L.XPBARTEXT_RATE_DESC = "1분 넘게 플레이하고 경험치를 얻은 뒤, �
 L.XPBARTEXT_QUEST_BAR = "보고 가능 퀘스트로 막대 채우기"
 L.XPBARTEXT_QUEST_BAR_DESC = "휴식 경험치를 보여 주는 방식처럼, 보고할 수 있는 퀘스트의 경험치만큼 막대를 현재 "
     .. "경험치 너머까지 녹색으로 이어 채웁니다."
-L.XPBARTEXT_SECTION_TEXT = "텍스트"
 L.XPBARTEXT_SECTION_BAR = "막대 및 툴팁"
 L.XPBARTEXT_TOOLTIP = "자세한 툴팁"
 L.XPBARTEXT_TOOLTIP_DESC = "막대 툴팁에 레벨업까지 남은 경험치, 휴식 경험치, 퀘스트 경험치, 접속한 뒤의 시간당 "
