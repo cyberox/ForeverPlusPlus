@@ -94,11 +94,13 @@ end
 
 -- The Player Frame look: Forever's own thin bronze rim, the one round its player frame's bars and
 -- its cast bar (`ui-castingbar-frame-c60`), as a square with cut corners and a thin dark shadow
--- inside, in its `-c60` art (uiprofessions sheet, atlas 4058, build 1.60.1.71139, wago.tools). One
+-- inside, in its `-c60` art (uiprofessions sheet, atlas 4058, build 1.60.1.71139, wago.tools). An
+-- atlas is looked up by its element's name, not its member's: `profession-square-frame-c60` is the
+-- member of element `Professions-Slot-Frame` (19250), and GetAtlasInfo finds only the latter. One
 -- texture drawn as a nine-slice (`SetTextureSliceMargins`, Blizzard's own way to stretch one atlas
 -- round a box), its corners and rim kept whole in the margins, so it fits a box of any size. The
 -- background is a plain fill inside the rim, so it never shows past the cut corners.
-local HUD_RIM = "profession-square-frame-c60"
+local HUD_RIM = "Professions-Slot-Frame"
 local HUD_MARGIN = 8 -- the atlas's pixels kept whole at each edge: rim, shadow, and cut corner
 local HUD_INSET = 3 -- the fill's distance in from the box's edge, under the rim
 
@@ -190,6 +192,12 @@ function Frames.BorderStyleOption(key, section, extra)
             { "hud", L.FRAMES_BORDER_STYLE_HUD },
             { "tooltip", L.FRAMES_BORDER_STYLE_TOOLTIP },
         },
+        -- Greyed out where this client hasn't the rim's art, rather than both choices drawing
+        -- the tooltip's border.
+        available = function()
+            return Frames.HasAtlas(HUD_RIM)
+        end,
+        needs = L.SETTINGS_NEEDS_CLIENT,
     }, extra)
 end
 
