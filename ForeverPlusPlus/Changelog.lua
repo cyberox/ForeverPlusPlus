@@ -10,14 +10,15 @@ local L = ns.L
 
 ns.changelog = {
     {
-        version = L.CHANGELOG_UNRELEASED,
+        version = "1.10.0", date = "2026-11-29",
         sections = {
             { L.CHANGELOG_ADDED, {
                 "Russian, Simplified Chinese, Traditional Chinese, German, and Korean translations, "
-                    .. "each shown on a game client in that language. Only part of the Russian one has "
-                    .. "been proofread by a native speaker yet, and anything one doesn't cover shows "
-                    .. "in English. A Language dropdown on "
-                    .. "the About page picks another one, or English, whatever the client's language is.",
+                    .. "each shown on a game client in that language. They're machine translations, "
+                    .. "with the game's own words taken from the game; anything one doesn't cover "
+                    .. "shows in English. A Language dropdown on the About page picks another one, "
+                    .. "or English, whatever the client's language is. Thanks to justggman, a native "
+                    .. "speaker, who proofread part of the Russian one.",
                 { L.NAMEPLATECOLORS_TITLE, "A new module, off by default, that colors an enemy NPC's "
                     .. "nameplate health bar by what it is: a boss, a rare, an elite, or a caster, "
                     .. "each in a color you pick. The game's gray for a tapped mob and its threat "
@@ -83,14 +84,13 @@ ns.changelog = {
                     .. "turning it off leaves each window as it is. Chat Font now shows on Korean, "
                     .. "Chinese, and Russian clients too, for Text Size; its font options stay greyed "
                     .. "out there." },
-                { L.CHATFONT_TITLE, "Outline draws an outline around the chat windows' text, and "
-                    .. "Smooth Text draws it with the game's Slug text renderer, as Blizzard's "
-                    .. "nameplates are, for smoother edges. Both go on the text you type too with "
-                    .. "Chat Input, and both keep the game's look by default." },
-                "Outline and Smooth Text are now in Quest Tracker, Item Levels, Character Window "
-                    .. "(for the item levels), and Compass Bar too, with the same Outline choices "
-                    .. "everywhere: Default, None, Thin, and Thick. Quest Nameplates' Outline uses the "
-                    .. "same names. Each keeps today's look by default.",
+                "Outline and Smooth Text options in Chat Font (for the chat windows, and with Chat "
+                    .. "Input the text you type), Quest Tracker, Item Levels, Character Window (for "
+                    .. "the item levels), and Compass Bar. Outline has the same choices everywhere: "
+                    .. "Default, None, Thin, and Thick, and Quest Nameplates' Outline uses the same "
+                    .. "names. Smooth Text draws the text with the game's Slug text renderer, as "
+                    .. "Blizzard's nameplates are, for smoother edges. Each keeps today's look by "
+                    .. "default.",
                 { L.UNDIMMEDEDITBOX_TITLE, "A new module, off by default, that keeps the box you "
                     .. "type chat in at full strength while you aren't typing. It needs the game's "
                     .. "Chat Style set to IM Style, which is what keeps the box on screen." },
@@ -118,7 +118,7 @@ ns.changelog = {
                     .. "ready is handed in. It has its own checkbox, Show Turn-In Pins (on by "
                     .. "default), its own entry in the map's filter menu, and its own On Continent "
                     .. "Maps choice, so a continent map can show only where to hand quests in." },
-                { L.QUESTPINS_TITLE, "Quest Details with Shift (on by default):hold Shift over a "
+                { L.QUESTPINS_TITLE, "Quest Details with Shift (on by default): hold Shift over a "
                     .. "pin to see what each of its quests asks, who it's turned in to, and the "
                     .. "quest it leads to with its level and difficulty color, from QuestieDB. "
                     .. "Under it: Without Holding Shift, a checkbox for each of the three, and how "
@@ -216,10 +216,10 @@ ns.changelog = {
                     .. "a tunnel, or open ground leads into the next zone, set on the road and "
                     .. "pointing along it; a click shows that zone's map. Off by default; turn it "
                     .. "on under Cities and Travel or in the map's filter menu, with a choice of "
-                    .. "arrow style, opacity, and whether to show rough paths." },
-                { L.WORLDMAP_TITLE, "Zone Crossings also mark the gates of Ironforge and the "
-                    .. "Undercity and the portal between Darnassus and Rut'theran Village, and "
-                    .. "their arrows keep clear of dungeon, flight master, and other icons." },
+                    .. "arrow style, opacity, and whether to show rough paths. They also mark the "
+                    .. "gates of Ironforge and the Undercity and the portal between Darnassus and "
+                    .. "Rut'theran Village, and keep clear of dungeon, flight master, and other "
+                    .. "icons." },
                 { L.WORLDMAP_TITLE, "With the OpenMap addon, Forever++'s icons show across its whole "
                     .. "map: quests, gathering nodes, townsfolk, and points of interest from the zones "
                     .. "beside the one in the middle of the view too, where only that zone's showed. "
@@ -292,13 +292,13 @@ ns.changelog = {
                     .. "Switch NPC Names and Switch Enable Interact Key in Key Bindings, under "
                     .. "Forever++, work with or without the buttons." },
                 { L.MINIMAPBUTTON_TITLE, "The quick toggles have a Game Settings group with Enable "
-                    .. "Interact Key and NPC Names: Quest NPCs, which work without their tracker "
-                    .. "buttons. Customize can take either out." },
+                    .. "Interact Key, NPC Names: Quest NPCs, and Friendly NPC Nameplates, which work "
+                    .. "without their tracker buttons or modules. Customize can take any of them "
+                    .. "out." },
                 { L.NPCNAMEPLATES_TITLE, "Switch Friendly NPC Nameplates in Key Bindings, under "
                     .. "Forever++, shows and hides the game's friendly NPC nameplates, the one kind "
-                    .. "the game's own nameplate keys leave out. It's also in the Minimap Button's "
-                    .. "Game Settings group, works with the module on or off, and waits for combat "
-                    .. "to end. Each switch says so on screen, as the game's own nameplate keys "
+                    .. "the game's own nameplate keys leave out. It works with the module on or "
+                    .. "off, and waits for combat to end. Each switch says so on screen, as the game's own nameplate keys "
                     .. "do." },
                 { L.FISHINGKEY_TITLE, "A new module, off by default, that adds a fishing mode you "
                     .. "turn on and off with one key, set in Key Bindings under Forever++, or with "
@@ -402,12 +402,11 @@ ns.changelog = {
                 { L.AUTOCONFIRM_TITLE, "Equipping an Item That Binds (off by default) says Okay for "
                     .. "you to the warning that equipping an item will bind it to you, so a bind on "
                     .. "equip item goes straight on. The item binds without asking." },
+                { L.MEMORYTEST_TITLE, "A new button on the Debug page, and /fpp memtest, that "
+                    .. "finds which module makes Forever++'s memory climb by turning each off for a "
+                    .. "few seconds in turn." },
             } },
             { L.CHANGELOG_CHANGED, {
-                "Russian reads more naturally: justggman, a native speaker, proofread its general, "
-                    .. "Automation, and Character text, and the rest now uses the same words they "
-                    .. "chose for an addon, a trainer, and the default settings, which no longer "
-                    .. "read like the name of the Default profile.",
                 { L.AUTOSCREENSHOT_TITLE, "On by default now. If you never turned it on or off, "
                     .. "it's on after this update." },
                 { L.CHATHISTORY_TITLE, "The \"Earlier chat\" line between old and new chat is on "
@@ -451,9 +450,8 @@ ns.changelog = {
                 "/fpp profiles <name> ignores case in names written in Cyrillic or with accented "
                     .. "letters too, not only A to Z, and /fpp profiles default picks the Default "
                     .. "profile whatever the client's language.",
-                { L.CHANGELOG_SETTINGS, "the About page's link buttons widen to fit a longer "
-                    .. "translation, a row each when two can't share one, and a module's name the "
-                    .. "Modules list cuts short shows in full in a tooltip." },
+                { L.CHANGELOG_SETTINGS, "A module's name the Modules list cuts short shows in full "
+                    .. "in a tooltip." },
                 { L.BUFFTIMERS_TITLE, "Sort Buffs and Hide Tracking Buffs no longer raise a \"Cannot "
                     .. "anchor to itself\" error with an interface addon that lays the buffs out "
                     .. "itself, such as ShestakUI, and now sort and close up the buffs in that "
@@ -475,19 +473,16 @@ ns.changelog = {
                     .. "quest you turn in is untracked straight away, while the tracker still shows "
                     .. "it leave, so reordering the tracked quests then (by Sort Quests or the game "
                     .. "itself) can't tangle it any more, and Sort Quests waits until it's gone." },
-                { L.CHATLEVELS_TITLE, "A player's level is never a namesake's any more. Two "
-                    .. "characters with the same first name and different surnames were kept as "
-                    .. "one, so a guildmate could show another character's level (#56). Each "
-                    .. "now keeps a level of their own." },
-                { L.CHATLEVELS_TITLE, "Levels are kept for many more players, so someone seen "
-                    .. "yesterday still has one. Only the last 5000 players seen were kept, and a "
-                    .. "busy city fills that in an evening, so most names lost their level by the "
-                    .. "next day (#56). Friends, guildmates, and players you've grouped with are now "
-                    .. "kept apart from the strangers seen on nameplates, each with room of their own, "
-                    .. "so a crowd never pushes them out. Guildmates' levels are asked for again "
-                    .. "as guild chat comes in, so a level they gain shows too. And the game now tells the level of "
-                    .. "whoever wrote a chat line, so most names in Trade and General show one too, "
-                    .. "even players Forever++ has never seen." },
+                { L.CHATLEVELS_TITLE, "Far more names show the right level (#56). Two characters "
+                    .. "with the same first name and different surnames were kept as one, so a "
+                    .. "guildmate could show another character's level; each now keeps a level of "
+                    .. "their own. Only the last 5000 players seen were kept, which a busy city "
+                    .. "fills in an evening; friends, guildmates, and players you've grouped with "
+                    .. "are now kept apart from the strangers seen on nameplates, each with room of "
+                    .. "their own, so a crowd never pushes them out. Guildmates' levels are asked "
+                    .. "for again as guild chat comes in, so a level they gain shows too. And the "
+                    .. "game now tells the level of whoever wrote a chat line, so most names in "
+                    .. "Trade and General show one, even players Forever++ has never seen." },
                 { L.QUESTNAMEPLATES_TITLE, "Right of Bar shows the icon again, past the level "
                     .. "beside the health bar." },
                 { L.MACROS_TITLE, "Smart Buff no longer buffs a friendly NPC or pet you target: it "
@@ -518,6 +513,11 @@ ns.changelog = {
                     .. "the rest of the screen, instead of about 30 times a second." },
                 { L.COMPASSBAR_TITLE, "The bar and its markers slide every frame as you turn, as "
                     .. "smoothly as the rest of the screen, instead of about 30 times a second." },
+                { L.WORLDMAP_TITLE, "Clicking a boat, zeppelin, the tram, or another travel icon "
+                    .. "to open the map of where it goes no longer taints the world map and the "
+                    .. "quest log, and the map's icons and a full redraw asked for in a fight wait "
+                    .. "until it ends, instead of doing there what the game blocks in combat. A pin "
+                    .. "set with /way is followed even when the game's first ask doesn't stick." },
                 "Forever++'s memory climbs far more slowly while the Waypoints arrow follows a "
                     .. "quest, or while you move with Gathering Map's icons on the minimap (#62). Each "
                     .. "of the many looks a second at where you stand made a new copy of the game's "
@@ -525,9 +525,6 @@ ns.changelog = {
                     .. "also worked out which zone you're in every frame you moved, from map "
                     .. "information the game hands over as a new copy each time; each map's zone is "
                     .. "now worked out once.",
-                { L.MEMORYTEST_TITLE, "A new button on the Debug page, and /fpp memtest, that "
-                    .. "finds which module makes Forever++'s memory climb by turning each off for a "
-                    .. "few seconds in turn." },
                 { L.BUFFTIMERS_TITLE, "Sets its clocks ten times a second, instead of after each of "
                     .. "Blizzard's updates to each buff, which come every frame: far less work with a "
                     .. "few buffs up." },

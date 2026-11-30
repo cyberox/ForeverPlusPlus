@@ -6,10 +6,11 @@ Small improvements to the default UI for **WoW: Forever**, made to look like Bli
 
 Forever++ isn't a UI replacement: no new unit frames, action bars, or skins. It adds to Blizzard's own windows with Blizzard's fonts, art, and colors, so you can't tell where the game stops and the addon starts. It needs no setup and shows no popups at login. Install it and play.
 
-- **Over 80 modules**, each one turned on or off in the game's Settings, with no `/reload`.
+- **Over 120 modules**, each one turned on or off in the game's Settings, with no `/reload`.
 - **Deep customization**: most modules have their own options, all in Blizzard's Settings panel under Options > AddOns > Forever++.
 - **Sensible defaults**: the changes nearly everyone wants are on; the rest are there when you want them.
 - **Light**: a module that's off costs nothing.
+- **Six languages**: English, German, Korean, Russian, and Simplified and Traditional Chinese. Forever++ follows your game's language, or pick another on its About page.
 
 **[Watch the 80-second trailer](https://www.youtube.com/watch?v=D_k53X4MYo0)**
 
@@ -20,6 +21,7 @@ Open Game Menu > Options > AddOns > Forever++, or type `/fpp`.
 - **Modules**: every module with a checkbox, grouped by category. The search box narrows the list, and New shows only what's new since you last looked. Click a module for what it does and its options.
 - **Profiles**: sets of settings for different characters. Everyone starts on Default. Make more, pick which one each character uses, switch live with no reload, and Export or Import one as a line of text.
 - **Changelog**: what changed in each release.
+- **About**: the version, links, and the language Forever++'s text is in.
 
 A setting you change stays changed, even if a later update changes its default; its undo arrow, or the Defaults button for everything, puts it back. When a module needs one of Blizzard's own settings on, its options say so with a Turn On button.
 

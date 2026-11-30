@@ -2,7 +2,7 @@
 -- and the table each module reads its settings and data through (`module.db`).
 --
 --   ForeverPlusPlusDB = {
---       version = 8,            -- the layout, so each step below runs once
+--       version = 9,            -- the layout, so each step below runs once
 --       settings = { [module] = { [key] = value } },  -- the Default profile's: only what the player changed
 --       data = { [module] = { [key] = table } },      -- what modules collect: prices, flight times;
 --                                                     -- and the Default profile's data
@@ -20,7 +20,7 @@
 --       seenVersion, seenModules, foldedCategories, welcome, changelogByModule, selfTest, ...
 --                                                     -- the core's own
 --   }
---   ForeverPlusPlusCharDB = { version = 8, profile = id, data = { [module] = { [key] = table } } }
+--   ForeverPlusPlusCharDB = { version = 9, profile = id, data = { [module] = { [key] = table } } }
 --   ForeverPlusPlusPlayersDB: players seen, kept by Lib/Players.lua apart from all this
 --
 -- A module's settings are its scalar defaults. What the player sets is saved, even when it's the

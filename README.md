@@ -163,7 +163,7 @@ Open Game Menu > Options > AddOns > Forever++, or type `/fpp`. The pages:
 - **Profiles**: sets of settings for different characters. Everyone starts on Default. A profile holds which modules are on, their settings, where you put frames and windows, and the Minimap Button's quick toggles, but not collected data such as auction prices and gathering nodes. Pick the profile this character and new characters use, and Export or Import one as a line of text. Switching is live and waits for combat to end.
 - **Console Variables**, **Controller Mode**, **CPU Profiler**, **Debug**, **Gathering Map**, and Upgrade Arrows' **Stat Weights**: pages of their own, each while its module is on.
 - **Changelog**: what changed in each release (also in [CHANGELOG.md](CHANGELOG.md)).
-- **About**: the version, links, and commands.
+- **About**: the version, links, commands, and the language Forever++'s text is in: English, German, Korean, Russian, or Simplified or Traditional Chinese, following the game's own unless you pick another.
 
 The Defaults button has two choices for the profile in use. Recommended Defaults puts every setting back to how it starts. Developer's Defaults also turns on the modules and options the developer plays with, and keeps the profile based on that preset, so later changes to it reach the settings you haven't changed yourself (Based On, on the Profiles page, stops that).
 
