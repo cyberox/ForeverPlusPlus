@@ -199,6 +199,29 @@ L.AUTOACCEPT_JOINED = "已接受%s的组队邀请。" -- player name
 L.AUTOACCEPT_QUEUED = "%s的组队邀请已留给你处理：接受它会让你退出队列。" -- player name
 L.AUTOACCEPT_SOMEONE = "某人"
 
+-- WhisperInvite
+L.WHISPERINVITE_TITLE = "密语邀请"
+L.WHISPERINVITE_DESC = "玩家密语你“inv”或“invite”（不含其他内容），或你自己设定的关键词时，邀请其加入队伍。"
+    .. "仅在你能邀请时生效：不在队伍中、身为队长或团队助理。不会自动回复密语。"
+L.WHISPERINVITE_FROM = "邀请"
+L.WHISPERINVITE_FROM_DESC = "谁的密语会收到邀请。好友指好友名单中的好友和战网好友。"
+L.WHISPERINVITE_FROM_KNOWN = "好友和公会成员"
+L.WHISPERINVITE_FROM_FRIENDS = "仅好友"
+L.WHISPERINVITE_FROM_ANYONE = "任何人"
+L.WHISPERINVITE_CONVERT = "满员时转为团队"
+L.WHISPERINVITE_CONVERT_DESC = "队伍已有五人时转为团队，让该玩家能加入。只有队长能这样做。"
+    .. "在团队中大多数任务不计算击杀和拾取，所以默认关闭，此时满员的队伍不会发出邀请。"
+L.WHISPERINVITE_KEYWORD = "自定义关键词"
+L.WHISPERINVITE_KEYWORD_BUTTON = "设置关键词"
+L.WHISPERINVITE_KEYWORD_DESC = "除“inv”和“invite”之外也会收到邀请的词，例如“123”。不区分大小写。留空则不设。"
+L.WHISPERINVITE_KEYWORD_PROMPT = "除inv和invite之外会收到邀请的关键词。留空则不设。"
+L.WHISPERINVITE_KEYWORD_SET = "密语邀请：密语“%s”也会收到邀请。" -- the keyword
+L.WHISPERINVITE_KEYWORD_CLEARED = "密语邀请：现在只有“inv”和“invite”会收到邀请。"
+L.WHISPERINVITE_CHAT_DESC = "在聊天中说明你邀请了谁，以及谁在队伍满员时请求了邀请。"
+L.WHISPERINVITE_INVITED = "已邀请密语求组的%s。" -- player name
+L.WHISPERINVITE_CONVERTED = "已将队伍转为团队并邀请了%s。" -- player name
+L.WHISPERINVITE_FULL = "%s密语请求邀请，但你的队伍已满。" -- player name
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "自动确认"
 L.AUTOCONFIRM_DESC = "附魔要替换物品原有的附魔时，自动对弹出的确认窗口回答“是”，让练习附魔时每次附魔"

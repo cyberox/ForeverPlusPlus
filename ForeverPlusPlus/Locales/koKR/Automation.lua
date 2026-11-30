@@ -216,6 +216,33 @@ L.AUTOACCEPT_JOINED = "파티 초대를 수락했습니다: %s" -- player name
 L.AUTOACCEPT_QUEUED = "수락하면 대기열에서 빠지므로 파티 초대를 남겨 두었습니다: %s" -- player name
 L.AUTOACCEPT_SOMEONE = "알 수 없음"
 
+-- WhisperInvite
+L.WHISPERINVITE_TITLE = "귓속말 초대"
+L.WHISPERINVITE_DESC = "플레이어가 다른 말 없이 \"inv\"나 \"invite\", 또는 직접 정한 키워드를 귓속말하면 "
+    .. "파티에 초대합니다. 초대할 수 있을 때만 작동합니다: 파티에 없거나, 파티장이거나, 공격대 "
+    .. "부공격대장일 때. 귓속말로 답하지는 않습니다."
+L.WHISPERINVITE_FROM = "초대 대상"
+L.WHISPERINVITE_FROM_DESC = "누구의 귓속말에 초대를 보낼지 정합니다. 친구는 친구 목록의 친구와 "
+    .. "Battle.net 친구입니다."
+L.WHISPERINVITE_FROM_KNOWN = "친구와 길드원"
+L.WHISPERINVITE_FROM_FRIENDS = "친구만"
+L.WHISPERINVITE_FROM_ANYONE = "누구나"
+L.WHISPERINVITE_CONVERT = "가득 차면 공격대로 전환"
+L.WHISPERINVITE_CONVERT_DESC = "파티가 이미 다섯 명이면 공격대로 바꿔 그 플레이어가 들어올 수 있게 "
+    .. "합니다. 파티장만 할 수 있습니다. 공격대에서는 대부분의 퀘스트가 처치와 전리품을 세지 않으므로 "
+    .. "기본값은 꺼짐이며, 이때 가득 찬 파티는 초대하지 않습니다."
+L.WHISPERINVITE_KEYWORD = "직접 정한 키워드"
+L.WHISPERINVITE_KEYWORD_BUTTON = "키워드 설정"
+L.WHISPERINVITE_KEYWORD_DESC = "\"inv\"와 \"invite\" 말고도 초대를 받는 단어입니다(예: \"123\"). "
+    .. "대소문자는 상관없습니다. 비워 두면 없습니다."
+L.WHISPERINVITE_KEYWORD_PROMPT = "inv와 invite 말고 초대를 받는 키워드입니다. 비워 두면 없습니다."
+L.WHISPERINVITE_KEYWORD_SET = "귓속말 초대: \"%s\"를 귓속말해도 초대합니다." -- the keyword
+L.WHISPERINVITE_KEYWORD_CLEARED = "귓속말 초대: 이제 \"inv\"와 \"invite\"만 초대합니다."
+L.WHISPERINVITE_CHAT_DESC = "누구를 초대했는지, 그리고 파티가 가득 찼을 때 누가 요청했는지 대화창에 알립니다."
+L.WHISPERINVITE_INVITED = "귓속말 요청으로 초대했습니다: %s" -- player name
+L.WHISPERINVITE_CONVERTED = "파티를 공격대로 바꾸고 초대했습니다: %s" -- player name
+L.WHISPERINVITE_FULL = "귓속말로 초대를 요청했지만 파티가 가득 찼습니다: %s" -- player name
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "자동 확인"
 L.AUTOCONFIRM_DESC = "기존 마법부여 효과를 덮어쓸 때 확인 창에서 자동으로 '예'를 선택합니다. 마법부여 숙련도를 "

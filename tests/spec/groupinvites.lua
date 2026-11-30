@@ -114,3 +114,61 @@ GroupInvites.Remove(accepter)
 eq(type(listening.PARTY_INVITE_REQUEST), "function", "invites: still heard with one left")
 GroupInvites.Remove(decliner)
 eq(listening.PARTY_INVITE_REQUEST, nil, "invites: not heard once no one answers")
+
+-- Sending invites --------------------------------------------------------------------------------
+
+local group = { inGroup = false, raid = false, leader = false, assistant = false, count = 0 }
+IsInGroup = function() return group.inGroup end
+IsInRaid = function() return group.raid end
+UnitIsGroupLeader = function() return group.leader end
+UnitIsGroupAssistant = function() return group.assistant end
+GetNumGroupMembers = function() return group.count end
+
+-- Without C_PartyInfo.CanInvite, from the group.
+C_PartyInfo = {}
+eq(GroupInvites.CanInvite(), true, "send: out of a group")
+group.inGroup, group.count = true, 3
+eq(GroupInvites.CanInvite(), false, "send: in a party, not its leader")
+group.leader = true
+eq(GroupInvites.CanInvite(), true, "send: the party's leader")
+group.leader, group.raid, group.assistant = false, true, true
+eq(GroupInvites.CanInvite(), true, "send: a raid assistant")
+group.assistant = SECRET
+eq(GroupInvites.CanInvite(), false, "send: a hidden answer is no")
+group.assistant = false
+
+-- With it, its answer.
+C_PartyInfo.CanInvite = function() return true end
+eq(GroupInvites.CanInvite(), true, "send: CanInvite says yes")
+C_PartyInfo.CanInvite = function() return SECRET end
+eq(GroupInvites.CanInvite(), false, "send: CanInvite hidden is no")
+
+-- How full the group is.
+group.raid, group.count = false, 5
+eq(GroupInvites.Group().full, true, "send: five in a party is full")
+group.count = 4
+eq(GroupInvites.Group().full, false, "send: four in a party has room")
+group.raid, group.count = true, 39
+eq(GroupInvites.Group().full, false, "send: a raid has room")
+group.count = 40
+eq(GroupInvites.Group().full, true, "send: forty in a raid is full")
+group.count = SECRET
+eq(GroupInvites.Group().full, true, "send: a hidden count is full")
+group.inGroup, group.raid, group.count = false, false, 0
+eq(GroupInvites.Group().leader, true, "send: out of a group counts as leader")
+
+-- The invite and the conversion.
+local invited = {}
+C_PartyInfo.InviteUnit = function(name) invited[#invited + 1] = name end
+GroupInvites.Invite("Ann-Realm")
+T.same(invited, { "Ann-Realm" }, "send: invites by name")
+C_BattleNet = { InviteFriend = function(id) invited[#invited + 1] = id end }
+GroupInvites.InviteGameAccount(7, "Ann")
+T.same(invited, { "Ann-Realm", 7 }, "send: a Battle.net friend by game account")
+local converted = 0
+C_PartyInfo.ConvertToRaid = function() converted = converted + 1 end
+C_PartyInfo.AllowedToDoPartyConversion = function() return false end
+eq(GroupInvites.ConvertToRaid(), false, "send: conversion not allowed")
+C_PartyInfo.AllowedToDoPartyConversion = function(toRaid) return toRaid == true end
+eq(GroupInvites.ConvertToRaid(), true, "send: conversion allowed")
+eq(converted, 1, "send: converted once")

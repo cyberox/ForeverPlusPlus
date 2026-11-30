@@ -410,11 +410,7 @@ function internal.Invite(conversation)
     if conversation.bnet or conversation.test then
         return
     end
-    if C_PartyInfo and C_PartyInfo.InviteUnit then
-        C_PartyInfo.InviteUnit(conversation.name)
-    elseif InviteUnit then
-        InviteUnit(conversation.name)
-    end
+    ns.GroupInvites.Invite(conversation.name)
 end
 
 -- Chat ------------------------------------------------------------------------------------------

@@ -6,6 +6,12 @@
 --
 -- Blizzard_Game shows the invite (StaticPopup "PARTY_INVITE", or LFGInvitePopup for a group
 -- finder invite with roles) on the same event, before ours runs: it registered first.
+--
+-- And invites the player sends (Whisper Invite, Whisper Window's Invite button): whether they may
+-- invite, whether the group is full, and the invite itself. C_PartyInfo.InviteUnit and
+-- C_BattleNet.InviteFriend have no HasRestrictions flag in the forever branch's API docs, so they
+-- go at once, in combat too; C_PartyInfo.ConvertToRaid has one. An invite the game wants
+-- confirmed (into a quest session, or one that drops a queue) shows Blizzard's own popup.
 local _, ns = ...
 
 local ipairs, pcall, sort = ipairs, pcall, table.sort
@@ -130,4 +136,88 @@ function GroupInvites.Close()
         ns.ClosePopup(LFGInvitePopup)
     end
     return closed
+end
+
+-- Sending invites ---------------------------------------------------------------------------------
+
+-- How many a party and a raid hold, as Blizzard's MAX_PARTY_MEMBERS + 1 and MAX_RAID_MEMBERS.
+local PARTY_SIZE, RAID_SIZE = 5, 40
+
+---Whether the player may invite someone now: out of a group, or its leader, or a raid assistant.
+---C_PartyInfo.CanInvite says when the client has it and answers; an answer the game hides counts
+---as no.
+---@return boolean
+function GroupInvites.CanInvite()
+    if C_PartyInfo and C_PartyInfo.CanInvite then
+        local ok, allowed = pcall(C_PartyInfo.CanInvite)
+        if ok and ns.IsReadable(allowed) then
+            return allowed and true or false
+        end
+        return false
+    end
+    if not ns.IsTrue(IsInGroup()) then
+        return true
+    end
+    return ns.IsTrue(UnitIsGroupLeader("player"))
+        or (ns.IsTrue(IsInRaid()) and ns.IsTrue(UnitIsGroupAssistant("player")))
+end
+
+---The player's group as an invite sees it: `group` (in one), `raid`, `leader`, and `full` (five in
+---a party, forty in a raid). A count the game hides counts as full.
+---@return { group: boolean, raid: boolean, leader: boolean, full: boolean }
+function GroupInvites.Group()
+    local group, raid = ns.IsTrue(IsInGroup()), ns.IsTrue(IsInRaid())
+    local count = GetNumGroupMembers()
+    local full
+    if not ns.IsNumber(count) then
+        full = group
+    else
+        full = count >= (raid and RAID_SIZE or PARTY_SIZE)
+    end
+    return {
+        group = group,
+        raid = raid,
+        leader = not group or ns.IsTrue(UnitIsGroupLeader("player")),
+        full = full,
+    }
+end
+
+---Invites a player by name: "Name" on the player's realm, or "Name-Realm". Probe: InviteUnit is
+---the older global.
+---@param name string
+function GroupInvites.Invite(name)
+    if C_PartyInfo and C_PartyInfo.InviteUnit then
+        C_PartyInfo.InviteUnit(name)
+    elseif InviteUnit then
+        InviteUnit(name)
+    end
+end
+
+---Invites a Battle.net friend's game account, or by `name` on a client without InviteFriend.
+---@param gameAccountID number
+---@param name string the character's name
+function GroupInvites.InviteGameAccount(gameAccountID, name)
+    if C_BattleNet and C_BattleNet.InviteFriend then
+        C_BattleNet.InviteFriend(gameAccountID)
+    else
+        GroupInvites.Invite(name)
+    end
+end
+
+---Makes the party a raid. True when the client let it ask: the player leads a party and the game
+---allows the change (C_PartyInfo.AllowedToDoPartyConversion, when it's there).
+---@return boolean
+function GroupInvites.ConvertToRaid()
+    local convert = C_PartyInfo and C_PartyInfo.ConvertToRaid
+    if not convert then
+        return false
+    end
+    if C_PartyInfo.AllowedToDoPartyConversion then
+        local ok, allowed = pcall(C_PartyInfo.AllowedToDoPartyConversion, true)
+        if not (ok and ns.IsTrue(allowed)) then
+            return false
+        end
+    end
+    convert()
+    return true
 end

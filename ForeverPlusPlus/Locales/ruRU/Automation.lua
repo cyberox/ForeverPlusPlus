@@ -239,6 +239,34 @@ L.AUTOACCEPT_JOINED = "Принято приглашение в группу: %s
 L.AUTOACCEPT_QUEUED = "Приглашение в группу оставлено вам, иначе вы выйдете из очереди: %s." -- player name
 L.AUTOACCEPT_SOMEONE = "кто-то"
 
+-- WhisperInvite
+L.WHISPERINVITE_TITLE = "Приглашение по шепоту"
+L.WHISPERINVITE_DESC = "Приглашать игрока в группу, когда он шепчет вам «inv» или «invite» и больше "
+    .. "ничего, или ваше собственное ключевое слово. Только когда вы можете приглашать: вне группы, "
+    .. "как лидер или как помощник в рейде. В ответ ничего не шепчется."
+L.WHISPERINVITE_FROM = "Приглашать"
+L.WHISPERINVITE_FROM_DESC = "Чей шепот получает приглашение. Друзья — это ваш список друзей и "
+    .. "друзья Battle.net."
+L.WHISPERINVITE_FROM_KNOWN = "Друзей и согильдийцев"
+L.WHISPERINVITE_FROM_FRIENDS = "Только друзей"
+L.WHISPERINVITE_FROM_ANYONE = "Всех"
+L.WHISPERINVITE_CONVERT = "Преобразовывать в рейд, если группа полна"
+L.WHISPERINVITE_CONVERT_DESC = "Когда в группе уже пятеро, превращать ее в рейд, чтобы игрок мог "
+    .. "вступить. Это может только лидер группы. В рейдовой группе большинство заданий не засчитывает "
+    .. "убийства и добычу, поэтому по умолчанию это выключено, и тогда полная группа приглашений не дает."
+L.WHISPERINVITE_KEYWORD = "Свое ключевое слово"
+L.WHISPERINVITE_KEYWORD_BUTTON = "Задать слово"
+L.WHISPERINVITE_KEYWORD_DESC = "Слово, которое тоже дает приглашение, кроме «inv» и «invite», "
+    .. "например «123». Регистр букв не важен. Оставьте пустым, чтобы его не было."
+L.WHISPERINVITE_KEYWORD_PROMPT = "Ключевое слово для приглашения, кроме inv и invite. Оставьте "
+    .. "пустым, чтобы его не было."
+L.WHISPERINVITE_KEYWORD_SET = "Приглашение по шепоту: шепот «%s» тоже дает приглашение." -- the keyword
+L.WHISPERINVITE_KEYWORD_CLEARED = "Приглашение по шепоту: теперь приглашение дают только «inv» и «invite»."
+L.WHISPERINVITE_CHAT_DESC = "Сообщать в чате, кого вы пригласили и кто просил, пока группа была полна."
+L.WHISPERINVITE_INVITED = "Приглашен по просьбе в шепоте: %s." -- player name
+L.WHISPERINVITE_CONVERTED = "Группа преобразована в рейд, приглашен: %s." -- player name
+L.WHISPERINVITE_FULL = "Просьба о приглашении в шепоте, но группа полна: %s." -- player name
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "Автоподтверждение"
 L.AUTOCONFIRM_DESC = "Отвечать «Да» на запрос, который появляется перед заменой чар на предмете, "

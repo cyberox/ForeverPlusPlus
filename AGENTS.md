@@ -174,7 +174,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Inspect.lua` | `Inspect` | Another player's item level and talents from an inspect: throttled, one at a time, kept by GUID (`Request`, `Get`, `Average`). |
 | `TalentPlan.lua` | `TalentPlan` | An ordered talent plan checked against the tree's rules, share strings, and build links. |
 | `Units.lua` | `Units` | Who a unit is: in my group, a friend, a recent ally, a guildmate. And whether the player is busy (`PlayerBusy`, `PlayerCasting`), for a module that acts by itself. |
-| `GroupInvites.lua` | `GroupInvites` | Party invites answered by more than one module, accepters before decliners whichever turned on first (`Add`, `Remove`), who an invite is from (`FromFriend`, `FromGuildmate`), whether accepting would drop a queue (`WouldLeaveQueue`), and closing the invite popups (`Close`). |
+| `GroupInvites.lua` | `GroupInvites` | Party invites answered by more than one module, accepters before decliners whichever turned on first (`Add`, `Remove`), who an invite is from (`FromFriend`, `FromGuildmate`), whether accepting would drop a queue (`WouldLeaveQueue`), and closing the invite popups (`Close`). And invites the player sends: whether they may (`CanInvite`), how full the group is (`Group`), the invite by name or Battle.net game account (`Invite`, `InviteGameAccount`), and making a full party a raid (`ConvertToRaid`). |
 
 **Nameplates**
 

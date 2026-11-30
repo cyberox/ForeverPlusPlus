@@ -233,6 +233,8 @@ Modules\Automation\AutoGossip.lua
 Modules\Quests\AutoQuest.lua
 Modules\Automation\AutoDecline.lua
 Modules\Automation\AutoAcceptInvites.lua
+Modules\Automation\WhisperInvite\WhisperInvite.lua
+Modules\Automation\WhisperInvite\Rules.lua
 Modules\Automation\AutoConfirm.lua
 Modules\Automation\AutoRelease.lua
 Modules\Automation\SkipCinematics.lua

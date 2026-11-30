@@ -237,6 +237,36 @@ L.AUTOACCEPT_QUEUED = "Gruppeneinladung Euch überlassen, da sie Euch aus einer 
     .. "nehmen würde: %s" -- player name
 L.AUTOACCEPT_SOMEONE = "Unbekannt"
 
+-- WhisperInvite
+L.WHISPERINVITE_TITLE = "Einladung per Flüstern"
+L.WHISPERINVITE_DESC = "Lädt einen Spieler in Eure Gruppe ein, wenn er Euch „inv“ oder „invite“ "
+    .. "und sonst nichts zuflüstert, oder ein eigenes Stichwort. Nur wenn Ihr einladen könnt: "
+    .. "ohne Gruppe, als ihr Anführer oder als Schlachtzugsassistent. Es wird nichts zurückgeflüstert."
+L.WHISPERINVITE_FROM = "Einladen"
+L.WHISPERINVITE_FROM_DESC = "Wessen Flüstern eine Einladung bekommt. Freunde sind Eure "
+    .. "Freundesliste und Eure Battle.net-Freunde."
+L.WHISPERINVITE_FROM_KNOWN = "Freunde und Gildenmitglieder"
+L.WHISPERINVITE_FROM_FRIENDS = "Nur Freunde"
+L.WHISPERINVITE_FROM_ANYONE = "Jeden"
+L.WHISPERINVITE_CONVERT = "Bei voller Gruppe in Schlachtzug umwandeln"
+L.WHISPERINVITE_CONVERT_DESC = "Hat Eure Gruppe schon fünf Mitglieder, wird sie in einen "
+    .. "Schlachtzug umgewandelt, damit der Spieler beitreten kann. Das kann nur der Gruppenanführer. "
+    .. "Die meisten Quests zählen in einer Schlachtzugsgruppe keine Tötungen und keine Beute, daher "
+    .. "ist es standardmäßig aus, und eine volle Gruppe verschickt dann keine Einladung."
+L.WHISPERINVITE_KEYWORD = "Eigenes Stichwort"
+L.WHISPERINVITE_KEYWORD_BUTTON = "Stichwort festlegen"
+L.WHISPERINVITE_KEYWORD_DESC = "Ein Wort, das neben „inv“ und „invite“ ebenfalls eine Einladung "
+    .. "bekommt, etwa „123“. Groß- und Kleinschreibung spielt keine Rolle. Leer lassen für keines."
+L.WHISPERINVITE_KEYWORD_PROMPT = "Ein Stichwort, das neben inv und invite eine Einladung bekommt. "
+    .. "Leer lassen für keines."
+L.WHISPERINVITE_KEYWORD_SET = "Einladung per Flüstern: Wer „%s“ flüstert, wird ebenfalls eingeladen." -- the keyword
+L.WHISPERINVITE_KEYWORD_CLEARED = "Einladung per Flüstern: Jetzt laden nur „inv“ und „invite“ ein."
+L.WHISPERINVITE_CHAT_DESC = "Meldet im Chat, wen Ihr eingeladen habt und wer gefragt hat, während "
+    .. "Eure Gruppe voll war."
+L.WHISPERINVITE_INVITED = "Eingeladen, nach Bitte im Flüstern: %s" -- player name
+L.WHISPERINVITE_CONVERTED = "Gruppe in Schlachtzug umgewandelt und eingeladen: %s" -- player name
+L.WHISPERINVITE_FULL = "Bitte um Einladung im Flüstern, aber Eure Gruppe ist voll: %s" -- player name
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "Automatisch bestätigen"
 L.AUTOCONFIRM_DESC = "Antwortet mit Ja auf das Fenster, das nachfragt, bevor eine Verzauberung die "

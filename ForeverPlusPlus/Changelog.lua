@@ -329,6 +329,11 @@ ns.changelog = {
                     .. "accepted when the fight ends, and one that would take you out of a queue "
                     .. "is left to you. With Auto Decline's Party Invites on too, everyone else's "
                     .. "invites are turned down, so the popup never shows." },
+                { L.WHISPERINVITE_TITLE, "A new module, off by default, that invites a player who "
+                    .. "whispers you \"inv\" or \"invite\" and nothing else, or a keyword of your "
+                    .. "own, while you can invite. Friends and guildmates by default, or friends "
+                    .. "only, or anyone. A full party gets no invite unless Convert to Raid When "
+                    .. "Full is on. Nothing is whispered back." },
                 { L.CONSOLEVARIABLES_TITLE, "Save and Restore, under the groups. Save keeps every "
                     .. "console variable's value for this character, and Restore shows what changed "
                     .. "since (a Since Saved group lists it too) and puts it back after you say yes, "

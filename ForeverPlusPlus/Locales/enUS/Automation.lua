@@ -261,6 +261,35 @@ L.AUTOACCEPT_QUEUED = "Left a party invite from %s for you: accepting it would t
     .. "queue." -- player name
 L.AUTOACCEPT_SOMEONE = "someone"
 
+-- WhisperInvite. "inv" and "invite" are what other players whisper, so they stay as they are in
+-- every language.
+L.WHISPERINVITE_TITLE = "Whisper Invite"
+L.WHISPERINVITE_DESC = "Invite a player to your group when they whisper you \"inv\" or \"invite\" "
+    .. "and nothing else, or a keyword of your own. Only while you can invite: out of a group, as "
+    .. "its leader, or as a raid assistant. Nothing is whispered back."
+L.WHISPERINVITE_FROM = "Invite"
+L.WHISPERINVITE_FROM_DESC = "Whose whispers get an invite. Friends are your friends list and your "
+    .. "Battle.net friends."
+L.WHISPERINVITE_FROM_KNOWN = "Friends and Guildmates"
+L.WHISPERINVITE_FROM_FRIENDS = "Friends Only"
+L.WHISPERINVITE_FROM_ANYONE = "Anyone"
+L.WHISPERINVITE_CONVERT = "Convert to Raid When Full"
+L.WHISPERINVITE_CONVERT_DESC = "When your party already has five, make it a raid so the player "
+    .. "can join. Only the party's leader can. Most quests don't count kills or loot in a raid "
+    .. "group, so it's off by default, and then a full party gets no invite."
+L.WHISPERINVITE_KEYWORD = "Your Own Keyword"
+L.WHISPERINVITE_KEYWORD_BUTTON = "Set Keyword"
+L.WHISPERINVITE_KEYWORD_DESC = "A word that gets an invite too, besides \"inv\" and \"invite\", "
+    .. "such as \"123\". Capitals don't matter. Leave it blank for none."
+L.WHISPERINVITE_KEYWORD_PROMPT = "A keyword that gets an invite, besides inv and invite. Leave it "
+    .. "blank for none."
+L.WHISPERINVITE_KEYWORD_SET = "Whisper Invite: a whisper of \"%s\" gets an invite too." -- the keyword
+L.WHISPERINVITE_KEYWORD_CLEARED = "Whisper Invite: only \"inv\" and \"invite\" get an invite now."
+L.WHISPERINVITE_CHAT_DESC = "Say in chat whom you invited, and who asked while your group was full."
+L.WHISPERINVITE_INVITED = "Invited %s, who whispered for an invite." -- player name
+L.WHISPERINVITE_CONVERTED = "Made the party a raid and invited %s." -- player name
+L.WHISPERINVITE_FULL = "%s whispered for an invite, but your group is full." -- player name
+
 -- AutoConfirm
 L.AUTOCONFIRM_TITLE = "Auto Confirm"
 L.AUTOCONFIRM_DESC = "Answer Yes to the popup that asks before an enchant replaces the one an "
