@@ -3,11 +3,12 @@
 -- (Lib/Generated/Restores.lua), so Forever's new items are there too. Food that makes you Well Fed
 -- isn't one. What's in the bags (`InBags`), the strongest of a kind the character can use at its
 -- level (`Best`), and what a health or mana macro uses in and out of combat (`Plan`). `Best` and
--- `Plan` are only rules, with no calls to the game, so the offline tests run them.
+-- `Plan` are only rules, with no calls to the game, so the offline tests run them. And bandages:
+-- which items are (`IsBandage`), and whether the player can't be bandaged again yet (`Bandaged`).
 local _, ns = ...
 
-local ipairs, type, select, sort = ipairs, type, select, table.sort
-local C_Item = C_Item
+local ipairs, type, select, sort, pcall = ipairs, type, select, table.sort, pcall
+local C_Item, C_UnitAuras = C_Item, C_UnitAuras
 
 local Consumables = {}
 ns.Consumables = Consumables
@@ -124,4 +125,68 @@ function Consumables.Plan(items, stat, level, options)
         return stone, potion, rest
     end
     return potion, nil, rest
+end
+
+-- Bandages -----------------------------------------------------------------------------------------
+
+-- Every bandage is a Consumable (class 0) of subclass Bandage (7), Enum.ItemConsumableSubclass's,
+-- and nothing else is: build 1.60.1.71139's Item table has 27 items of that class and subclass, all
+-- First Aid and battleground bandages. Read from the game, so a new bandage needs nothing here.
+local CONSUMABLE, BANDAGE = 0, 7
+
+-- The debuff a bandage leaves, for a minute: "Cannot be bandaged again." 11196 is Classic's (60
+-- seconds, on the one bandaged); 1305047 is a second of the same name and text in build
+-- 1.60.1.71139's Spell table, with no duration, on the caster. Which one Forever's bandages put on
+-- is **Unverified**, so either counts.
+local BANDAGED = {
+    ns.GameData.Spell(11196, "Recently Bandaged"),
+    ns.GameData.Spell(1305047, "Recently Bandaged"),
+}
+
+local bandages = {} -- item ID -> true or false
+
+---Whether an item (an ID or link) is a bandage, from its class. False for nothing, or a secret.
+---@param item number|string|nil
+---@return boolean
+function Consumables.IsBandage(item)
+    if not (item and ns.IsReadable(item)) then
+        return false
+    end
+    local get = C_Item and C_Item.GetItemInfoInstant
+    if not get then
+        return false
+    end
+    local itemID, _, _, _, _, classID, subclassID = get(item)
+    if not ns.IsNumber(itemID) then
+        return false
+    end
+    local known = bandages[itemID]
+    if known == nil then
+        known = classID == CONSUMABLE and subclassID == BANDAGE
+        bandages[itemID] = known
+    end
+    return known
+end
+
+---Whether the player can't be bandaged again yet (Recently Bandaged): true and, when it can be
+---read, the time (GetTime's) it wears off; false; or nil while the player's auras can't be read
+---(secret, in combat mostly). A read that throws counts as can't be read.
+---@return boolean? bandaged
+---@return number? expires
+function Consumables.Bandaged()
+    local get = C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID
+    if not get then
+        return nil
+    end
+    for _, spellID in ipairs(BANDAGED) do
+        local ok, aura = pcall(get, spellID)
+        if not (ok and ns.IsReadable(aura)) then
+            return nil
+        end
+        if aura then
+            local expires = aura.expirationTime
+            return true, ns.IsNumber(expires) and expires > 0 and expires or nil
+        end
+    end
+    return false
 end

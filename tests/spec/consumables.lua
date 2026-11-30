@@ -15,6 +15,16 @@ C_Container = {
     GetContainerNumSlots = function(bag) return slots[bag] and #slots[bag] or 0 end,
     GetContainerItemInfo = function(bag, slot) return slots[bag][slot] or nil end,
 }
+-- The player's auras by spell ID, and an error for a read the client refuses.
+local auras, auraError = {}, nil
+C_UnitAuras = {
+    GetPlayerAuraBySpellID = function(id)
+        if auraError then
+            error(auraError)
+        end
+        return auras[id]
+    end,
+}
 T.load("Lib/Generated/Restores")
 T.load("Lib/Bags", ns)
 T.load("Lib/Consumables", ns)
@@ -108,3 +118,42 @@ same(ids(C.Plan({ item(10, "stone", 1440, 0, 48) }, "health", 60, all)), { 10, f
 same(ids(C.Plan({ item(12, "food", 358, 0, 45) }, "health", 60, all)), { false, false, 12 },
     "plan: no conjured food: plain food")
 same(ids(C.Plan({}, "health", 60, all)), { false, false, false }, "plan: empty bags")
+
+-- Bandages ---------------------------------------------------------------------------------------
+
+local game = T.game
+-- GetItemInfoInstant's answer: ID, type, subtype, equip location, icon, class, subclass.
+game.cachedItems[14529] = { 14529, "Consumable", "Bandage", "", 1, 0, 7 } -- Runecloth Bandage
+game.cachedItems["item:14530::"] = { 14530, "Consumable", "Bandage", "", 1, 0, 7 } -- a link
+game.cachedItems[13446] = { 13446, "Consumable", "Potion", "", 1, 0, 1 } -- Major Healing Potion
+game.cachedItems[2488] = { 2488, "Weapon", "Swords", "", 1, 2, 7 } -- subclass 7 of another class
+eq(C.IsBandage(14529), true, "bandage: by ID")
+eq(C.IsBandage("item:14530::"), true, "bandage: by link")
+eq(C.IsBandage(13446), false, "bandage: a potion isn't one")
+eq(C.IsBandage(2488), false, "bandage: the same subclass of another class isn't one")
+eq(C.IsBandage(99999), false, "bandage: an item the game doesn't know")
+eq(C.IsBandage(nil), false, "bandage: nothing")
+game.secret = "secret"
+eq(C.IsBandage("secret"), false, "bandage: a secret isn't read")
+game.secret = nil
+
+local function bandaged()
+    return { C.Bandaged() }
+end
+same(bandaged(), { false }, "bandaged: no debuff")
+auras[11196] = { spellId = 11196, expirationTime = 120 }
+same(bandaged(), { true, 120 }, "bandaged: Classic's debuff, with when it wears off")
+auras[11196] = { spellId = 11196, expirationTime = 0 }
+same(bandaged(), { true }, "bandaged: no end time given")
+auras[11196] = nil
+auras[1305047] = { spellId = 1305047 }
+same(bandaged(), { true }, "bandaged: Forever's debuff of the same name")
+auras[1305047] = nil
+auraError = "Auras cannot be accessed when secret while tainted"
+same(bandaged(), {}, "bandaged: a read the client refuses is unknown")
+auraError = nil
+game.secret = "secret aura"
+auras[11196] = "secret aura"
+same(bandaged(), {}, "bandaged: a secret answer is unknown")
+auras[11196] = nil
+game.secret = nil
