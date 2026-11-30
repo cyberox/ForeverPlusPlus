@@ -101,12 +101,6 @@ module.options = ns.Options({
         needs = L.SETTINGS_NEEDS_CLIENT },
     { key = "markerSize", name = L.COMPASSBAR_MARKER_SIZE, description = L.COMPASSBAR_MARKER_SIZE_DESC,
         section = L.COMPASSBAR_SECTION_TEXT, min = 12, max = 24, step = 2, format = PIXELS },
-    { key = "distanceText", name = L.COMPASSBAR_DISTANCE_TEXT, description = L.COMPASSBAR_DISTANCE_TEXT_DESC,
-        section = L.COMPASSBAR_SECTION_TEXT, choices = {
-            { "selected", L.COMPASSBAR_DISTANCE_SELECTED },
-            { "all", L.COMPASSBAR_DISTANCE_ALL },
-            { "off", L.COMPASSBAR_OFF },
-        } },
     { key = "names", name = L.COMPASSBAR_NAMES, description = L.COMPASSBAR_NAMES_DESC,
         section = L.COMPASSBAR_SECTION_TEXT },
     { key = "edgeArrows", name = L.COMPASSBAR_EDGE_ARROWS, description = L.COMPASSBAR_EDGE_ARROWS_DESC,
@@ -116,6 +110,12 @@ module.options = ns.Options({
         format = L.SLIDER_YARDS },
     { key = "distanceFade", name = L.COMPASSBAR_DISTANCE_FADE, description = L.COMPASSBAR_DISTANCE_FADE_DESC,
         section = L.COMPASSBAR_SECTION_DISTANCE },
+    { key = "distanceText", name = L.COMPASSBAR_DISTANCE_TEXT, description = L.COMPASSBAR_DISTANCE_TEXT_DESC,
+        section = L.COMPASSBAR_SECTION_DISTANCE, choices = {
+            { "selected", L.COMPASSBAR_DISTANCE_SELECTED },
+            { "all", L.COMPASSBAR_DISTANCE_ALL },
+            { "off", L.COMPASSBAR_OFF },
+        } },
     { key = "combat", name = L.COMPASSBAR_COMBAT, description = L.COMPASSBAR_COMBAT_DESC,
         section = L.COMPASSBAR_SECTION_SHOW, choices = {
             { "show", L.COMPASSBAR_COMBAT_SHOW },

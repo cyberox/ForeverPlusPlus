@@ -45,7 +45,6 @@ module.presets = { developer = { options = { landingSound = true } } } -- Sound 
 
 module.options = ns.Options({
     { key = "bar", name = L.FLIGHTTIMER_BAR, description = L.FLIGHTTIMER_BAR_DESC },
-    ns.Fonts.TextOptions(nil, { requires = "bar", added = "1.11.0" }),
     { key = "tooltip", name = L.FLIGHTTIMER_TOOLTIP, description = L.FLIGHTTIMER_TOOLTIP_DESC },
     {
         key = "tooltipStyle", name = L.FLIGHTTIMER_STYLE, description = L.FLIGHTTIMER_STYLE_DESC,
@@ -66,8 +65,9 @@ module.options = ns.Options({
     },
     ns.Sounds.Option("landingSoundKind", { description = L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC,
         requires = "landingSound", added = "1.6.0" }),
-    -- The bar: its scale (Edit Mode's slider too), color, and box.
+    -- The bar: its scale (Edit Mode's slider too), text, color, and box.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, requires = "bar", added = "1.11.0" }),
     {
         key = "barColor", name = L.FLIGHTTIMER_COLOR, description = L.FLIGHTTIMER_COLOR_DESC,
         section = L.EDITMODE_SECTION, added = "1.6.1",
@@ -188,7 +188,7 @@ end
 -- The flight underway ---------------------------------------------------------------------------
 
 -- { from, to, total, estimated, rough, name, asked, started, aborted, warned }, once one is asked
--- for, and `test` for Test Flight's. `total` is the player's time or, with `estimated`, the
+-- for, and `test` for Preview Flight's. `total` is the player's time or, with `estimated`, the
 -- estimate (`rough` for a flight with stops).
 local flight
 local lastFlight -- { from, to, seconds } of the flight that last landed, for the public API
@@ -337,7 +337,7 @@ local function tick()
     end
     local now = GetTime()
     if flight.test then
-        -- A made-up flight (Debug's Test Flight): no taxi to watch, and nothing learned from it.
+        -- A made-up flight (Debug's Preview Flight): no taxi to watch, and nothing learned from it.
         if now - flight.started >= flight.total then
             cancel()
         elseif bar:IsShown() then
@@ -532,7 +532,7 @@ module.actions = {
     },
 }
 
--- Debug's Test Flight: the bar counting down a made-up flight, to see it (or record it) without
+-- Debug's Preview Flight: the bar counting down a made-up flight, to see it (or record it) without
 -- a flight master. Ignored while a real flight is under way.
 local TEST_LENGTH = 45
 module.debugActions = {

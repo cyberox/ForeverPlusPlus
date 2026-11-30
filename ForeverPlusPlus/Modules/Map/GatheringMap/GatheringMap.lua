@@ -932,7 +932,7 @@ local function onGather(gather)
     internal.NodesChanged(mapID)
 end
 
--- Each step of hearing a gather, while Log Gathers is on, for finding out why one wasn't.
+-- Each step of hearing a gather, while Print Gathers is on, for finding out why one wasn't.
 local TRACE = {
     cast = L.GATHERINGMAP_TRACE_CAST,
     success = L.GATHERINGMAP_TRACE_SUCCESS,
@@ -950,7 +950,7 @@ local function traceStep(step, a, b, c)
     end
 end
 
--- Only while Log Gathers is on, so no step builds its log line for nothing.
+-- Only while Print Gathers is on, so no step builds its log line for nothing.
 local function setTrace()
     Gathering.SetTrace(module.enabled and module.db.log and traceStep or nil)
 end

@@ -5,7 +5,7 @@
 -- by clicking the map, or with Follow Selected Quest, for the quest selected on the map, or with
 -- Point to Corpse, for the player's corpse while they're a ghost. It reads only the player's own
 -- position and facing, never another unit's. Clear Pin on Arrival takes the pin away once the
--- arrow says the player has reached it. Show Time to Arrive adds the time left after the distance,
+-- arrow says the player has reached it. Time to Arrive adds the time left after the distance,
 -- from how fast the distance is closing (Lib/Arrival). Text after /way's coordinates is the pin's
 -- note, shown under the arrow, and /way share puts the pin's link in the chat box.
 -- Show As Marker in the World swaps the arrow for a marker over the spot itself, where the game
@@ -58,7 +58,7 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
 })
 module.perCharacter = { hidden = true }
 module.title = L.WAYPOINTS_TITLE
-module.presets = { developer = { options = { eta = true } } } -- Show Time to Arrive
+module.presets = { developer = { options = { eta = true } } } -- Time to Arrive
 module.category = "map"
 module.added = "0.8.0"
 
@@ -105,15 +105,19 @@ local STYLES = { "arrow", "world", "both" }
 module.options = ns.Options({
     { key = "way", name = L.WAYPOINTS_WAY, description = L.WAYPOINTS_WAY_DESC },
     { key = "arrow", name = L.WAYPOINTS_ARROW, description = L.WAYPOINTS_ARROW_DESC },
+    -- Whether the way is shown by the arrow, a marker in the world, or both, and the marker's size.
     { key = "style", name = L.WAYPOINTS_STYLE, description = L.WAYPOINTS_STYLE_DESC,
-        requires = "arrow", added = "1.10.0", available = canMarker, needs = L.SETTINGS_NEEDS_CLIENT,
+        requires = "arrow", section = L.WAYPOINTS_SECTION_MARKER, added = "1.10.0", available = canMarker,
+        needs = L.SETTINGS_NEEDS_CLIENT,
         choices = {
             { "arrow", L.WAYPOINTS_STYLE_ARROW },
             { "world", L.WAYPOINTS_STYLE_WORLD },
             { "both", L.WAYPOINTS_STYLE_BOTH },
         } },
     ns.Frames.ScaleOption("markerScale", {
-        name = L.WAYPOINTS_MARKER_SIZE, description = L.WAYPOINTS_MARKER_SIZE_DESC, requires = "arrow", added = "1.10.0", shown = function(db) return db.style ~= "arrow" end }),
+        name = L.WAYPOINTS_MARKER_SIZE, description = L.WAYPOINTS_MARKER_SIZE_DESC, requires = "arrow",
+        section = L.WAYPOINTS_SECTION_MARKER, added = "1.10.0",
+        shown = function(db) return db.style ~= "arrow" end }),
     -- These steer the arrow, which also shows in the marker's place where the game gives no spot.
     { key = "quest", name = L.WAYPOINTS_QUEST, description = L.WAYPOINTS_QUEST_DESC,
         requires = "arrow", section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0" },
@@ -419,7 +423,7 @@ local function place()
     ns.EditMode.Place(frame, module.db.x, module.db.y)
 end
 
--- Show Time to Arrive: the time left at the rate the distance is closing (Lib/Arrival), after the
+-- Time to Arrive: the time left at the rate the distance is closing (Lib/Arrival), after the
 -- distance, "120 yds, 0:45". Nothing while there's no steady rate to go by.
 local arrival = ns.Arrival.New()
 
