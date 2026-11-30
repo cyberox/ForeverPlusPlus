@@ -240,6 +240,7 @@ L.ICONMARK_CONFLICT_ARROW = "Verbesserungspfeile setzt seinen Pfeil ebenfalls in
 L.ICONMARK_CONFLICT_DOWN = "Verbesserungspfeile setzt seinen Abwärtspfeil ebenfalls in diese Ecke, "
     .. "sodass sich beide überdecken. Wählt für eines davon eine andere Ecke."
 L.ICONMARK_SECTION_SHOW = "Anzeigen in" -- the header over the places a module marks items in
+L.ICONMARK_SECTION_MARK = "Markierung"
 L.ICONMARK_PLACE_BAGS = "Taschen"
 L.ICONMARK_PLACE_MERCHANT = "Händler"
 L.ICONMARK_PLACE_AUCTION = "Auktionshaus"

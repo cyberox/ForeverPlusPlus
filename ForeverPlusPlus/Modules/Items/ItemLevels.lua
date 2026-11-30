@@ -38,40 +38,13 @@ module.added = "1.10.0"
 ns.Fonts.MigrateSmooth("ItemLevels", "smooth")
 
 module.options = ns.Options({
-    ItemButtons.CornerOption({
-        description = L.ITEMLEVELS_CORNER_DESC,
-        -- Other modules' marks on gear in the same corner. Settings reads their settings and shows
-        -- these only while that module is on. Already Known marks no gear, so it never overlaps.
-        conflicts = {
-            {
-                module = "UpgradeArrows", key = "corner", text = L.ICONMARK_CONFLICT_ARROW,
-                when = function(db, other)
-                    return db.corner == other.corner
-                end,
-            },
-            {
-                module = "UpgradeArrows", key = "downCorner", text = L.ICONMARK_CONFLICT_DOWN,
-                when = function(db, other)
-                    return other.downgrades and db.corner == other.downCorner and other.downCorner ~= other.corner
-                end,
-            },
-            {
-                module = "AppearanceIcons", key = "corner", text = L.ITEMLEVELS_CONFLICT_APPEARANCE,
-                when = function(db, other)
-                    return db.corner == other.corner
-                end,
-            },
-            {
-                module = "DisenchantIcons", key = "corner", text = L.ITEMLEVELS_CONFLICT_DISENCHANT,
-                when = function(db, other)
-                    return db.corner == other.corner
-                end,
-            },
-        },
+    -- Gear only, so Already Known never shares its corner. Its text's look goes with the mark.
+    ItemButtons.MarkOptions(module, {
+        corner = { description = L.ITEMLEVELS_CORNER_DESC },
+        size = { name = L.ITEMLEVELS_SIZE, description = L.ITEMLEVELS_SIZE_DESC },
+        mark = { marks = { gear = true } },
     }),
-    ItemButtons.PaddingOption(),
-    ItemButtons.SizeOption({ name = L.ITEMLEVELS_SIZE, description = L.ITEMLEVELS_SIZE_DESC }),
-    ns.Fonts.TextOptions(),
+    ns.Fonts.TextOptions(nil, { section = L.ICONMARK_SECTION_MARK }),
     ItemButtons.PlaceOption("bags", { description = L.ITEMLEVELS_BAGS_DESC }),
     ItemButtons.PlaceOption("bank", { description = L.ITEMLEVELS_BANK_DESC }),
     ItemButtons.PlaceOption("merchant", { description = L.ITEMLEVELS_MERCHANT_DESC }),

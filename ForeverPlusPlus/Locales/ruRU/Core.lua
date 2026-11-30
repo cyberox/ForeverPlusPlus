@@ -239,6 +239,7 @@ L.ICONMARK_CONFLICT_ARROW = "Модуль «Стрелки улучшений» 
 L.ICONMARK_CONFLICT_DOWN = "Модуль «Стрелки улучшений» ставит стрелку ухудшения в тот же угол, "
     .. "и они перекрываются. Выберите другой угол для одной из них."
 L.ICONMARK_SECTION_SHOW = "Где показывать" -- the header over the places a module marks items in
+L.ICONMARK_SECTION_MARK = "Отметка"
 L.ICONMARK_PLACE_BAGS = "Сумки"
 L.ICONMARK_PLACE_MERCHANT = "Торговцы"
 L.ICONMARK_PLACE_AUCTION = "Аукцион"

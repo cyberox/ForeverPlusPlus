@@ -140,16 +140,24 @@ module.options = ns.Options({
         key = "scores", name = L.UPGRADEARROWS_SCORES, description = L.UPGRADEARROWS_SCORES_DESC,
         section = L.UPGRADEARROWS_SECTION_TOOLTIP,
     },
-    ItemButtons.CornerOption({ description = L.UPGRADEARROWS_CORNER_DESC, section = L.UPGRADEARROWS_SECTION_ARROW }),
+    -- Its own Arrow section. The oldest mark, so every other mark's Corner says when it shares
+    -- this one's (or the downgrade arrow's) corner. The arrow art needs 12 pixels; 18 by default,
+    -- not 20, since 1.2.0.
+    ItemButtons.MarkOptions(module, {
+        section = L.UPGRADEARROWS_SECTION_ARROW,
+        corner = { description = L.UPGRADEARROWS_CORNER_DESC },
+        size = { name = L.UPGRADEARROWS_SIZE, description = L.UPGRADEARROWS_SIZE_DESC, min = 12, changed = "1.2.0" },
+        mark = { marks = { gear = true, known = true }, text = L.ICONMARK_CONFLICT_ARROW },
+    }),
     {
         key = "downCorner", name = L.UPGRADEARROWS_DOWNCORNER, description = L.UPGRADEARROWS_DOWNCORNER_DESC,
         section = L.UPGRADEARROWS_SECTION_ARROW, choices = CORNERS,
         shown = function(db) return db.downgrades end,
+        conflicts = ItemButtons.MarkCorner(module, {
+            key = "downCorner", marks = { gear = true, known = true }, text = L.ICONMARK_CONFLICT_DOWN,
+            shows = function(db) return db.downgrades and db.downCorner ~= db.corner end,
+        }),
     },
-    -- The arrow art needs 12 pixels; 18 by default, not 20, since 1.2.0.
-    ItemButtons.SizeOption({ name = L.UPGRADEARROWS_SIZE, description = L.UPGRADEARROWS_SIZE_DESC,
-        section = L.UPGRADEARROWS_SECTION_ARROW, min = 12, changed = "1.2.0" }),
-    ItemButtons.PaddingOption({ section = L.UPGRADEARROWS_SECTION_ARROW }),
     {
         key = "percent", name = L.UPGRADEARROWS_PERCENT_ICON, description = L.UPGRADEARROWS_PERCENT_ICON_DESC,
         section = L.UPGRADEARROWS_SECTION_ARROW,

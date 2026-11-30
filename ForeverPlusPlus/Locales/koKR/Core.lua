@@ -233,6 +233,7 @@ L.ICONMARK_CONFLICT_ARROW = "'업그레이드 화살표'도 이 모서리에 화
 L.ICONMARK_CONFLICT_DOWN = "'업그레이드 화살표'도 이 모서리에 하향 화살표를 표시하므로 둘이 겹칩니다. 둘 중 "
     .. "하나의 모서리를 바꾸십시오."
 L.ICONMARK_SECTION_SHOW = "표시 위치" -- the header over the places a module marks items in
+L.ICONMARK_SECTION_MARK = "표시"
 L.ICONMARK_PLACE_BAGS = "가방"
 L.ICONMARK_PLACE_MERCHANT = "상인"
 L.ICONMARK_PLACE_AUCTION = "경매장"

@@ -175,7 +175,6 @@ L.AUTOQUEST_KEY_DESC = "与任务NPC交谈时按住此键，可自己接受和�
 -- BestQuestReward
 L.BESTQUESTREWARD_TITLE = "最佳任务奖励"
 L.BESTQUESTREWARD_CORNER_DESC = "金币显示在奖励图标的哪个角落。"
-L.BESTQUESTREWARD_CONFLICT_ARROW = "“升级箭头”也会在任务奖励的这个角落显示箭头，两者会重叠。请为其中一个选择别的角落。"
 L.BESTQUESTREWARD_DESC = "在任务窗口和任务日志中，用一枚金币标记卖给商人最值钱的任务奖励选项。它不会替你选择。"
 
 -- QuestNameplates

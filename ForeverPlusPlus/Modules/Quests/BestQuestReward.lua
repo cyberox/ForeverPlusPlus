@@ -23,18 +23,14 @@ local module = ns.NewModule("BestQuestReward", L.BESTQUESTREWARD_DESC, {
 module.title = L.BESTQUESTREWARD_TITLE
 module.category = "quests"
 -- The Corner every mark on an icon has, with the row every mark has for a corner another takes:
--- Upgrade Arrows marks the same reward buttons, in the same corner by default.
+-- Upgrade Arrows marks the same reward buttons, in the same corner by default, while it marks
+-- quest rewards.
 module.options = {
     ItemButtons.CornerOption({
         description = L.BESTQUESTREWARD_CORNER_DESC, added = "1.6.0",
-        conflicts = {
-            {
-                module = "UpgradeArrows", key = "corner", text = L.BESTQUESTREWARD_CONFLICT_ARROW,
-                when = function(db, other)
-                    return other.quests and db.corner == other.corner
-                end,
-            },
-        },
+        conflicts = ItemButtons.MarkCorner(module, {
+            key = "corner", marks = { gear = true }, place = "quests", since = "1.6.0",
+        }),
     }),
 }
 

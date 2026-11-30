@@ -275,6 +275,7 @@ L.ICONMARK_CONFLICT_ARROW = "Upgrade Arrows puts its arrow in this corner too, s
 L.ICONMARK_CONFLICT_DOWN = "Upgrade Arrows puts its downgrade arrow in this corner too, so the "
     .. "two overlap. Pick another corner for one of them."
 L.ICONMARK_SECTION_SHOW ="Show On" -- the header over the places a module marks items in
+L.ICONMARK_SECTION_MARK = "Mark" -- the header over a mark's look: its corner, size, and padding
 L.ICONMARK_PLACE_BAGS = "Bags"
 L.ICONMARK_PLACE_BANK = "Bank" -- [game: BANK]
 L.ICONMARK_PLACE_MERCHANT = "Merchants"

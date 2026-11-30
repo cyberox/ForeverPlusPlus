@@ -176,8 +176,6 @@ L.AUTOQUEST_KEY_DESC = "與任務給予者交談時按住此鍵，就由你自�
 -- BestQuestReward
 L.BESTQUESTREWARD_TITLE = "最佳任務獎勵"
 L.BESTQUESTREWARD_CORNER_DESC = "金幣位於獎勵圖示的哪個角落。"
-L.BESTQUESTREWARD_CONFLICT_ARROW = "「升級箭頭」也會在任務獎勵的這個角落顯示箭頭，兩者會重疊。"
-    .. "請為其中一個選擇其他角落。"
 L.BESTQUESTREWARD_DESC = "在任務視窗和任務日誌中，以金幣標示賣給商人最值錢的任務獎勵選項。"
     .. "它不會替你選擇。"
 

@@ -156,7 +156,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | --- | --- | --- |
 | `ItemTooltip.lua` | `ItemTooltip` | Our lines on item tooltips, kept together at the sell price (`OnInfo`, `OnPrices`, `AddInfo`, `AddPrice`), and a color a module gives an item's tooltip border in place of its quality's (`OnBorderColor`, `BorderColor`). |
 | `Bags.lua` | `Bags` | Walking every slot of the player's bags (`Each`), the free slots and the first of them (`FreeSlot`), how many more of an item fit (`Room`), which bag is the reagent bag, whether an item may go as junk (`IsJunk`: gray, or white the game files as junk), and the junk stack worth least to a vendor (`CheapestJunk`). |
-| `ItemButtons.lua` | `ItemButtons` | The item buttons in bags (a bag addon's too), bank, merchant, auction house, loot, and rolls, our marks on them, one walk over all of those for a module that marks items (`Walk`), and the options every mark shares. |
+| `ItemButtons.lua` | `ItemButtons` | The item buttons in bags (a bag addon's too), bank, merchant, auction house, loot, and rolls, our marks on them, one walk over all of those for a module that marks items (`Walk`), the options every mark shares (`MarkOptions`: Corner, size, Padding), and the rows that say two marks share a corner, made from what each mark registers (`MarkCorner`). |
 | `BagClicks.lua` | `BagClicks` | Secure overlays on bag items whose right-click uses an item or casts on it, in Blizzard's bags and a bag addon's. |
 | `BagAddons.lua` | `BagAddons` | The item buttons of the bag addons that replace Blizzard's bags (Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, ArkInventory), one adapter each, and when they redraw (`EachButton`, `Watch`), and the total a button stands for when it shows several stacks as one (`MergedCount`, Baganator's grouping). |
 | `ItemStats.lua` | `ItemStats` | An item's stats in short keys, and a stat weight score. |
@@ -452,7 +452,7 @@ Use the same units and steps for the same kind of thing.
 
 | Kind | Unit | Range |
 | --- | --- | --- |
-| A mark on an item or action button icon | px (`L.ICONMARK_PIXELS`), `ItemButtons.SizeOption` | 8 to 32, step 2 |
+| A mark on an item or action button icon | px (`L.ICONMARK_PIXELS`), `ItemButtons.MarkOptions` (or `SizeOption`) | 8 to 32, step 2 |
 | Padding | px, `ItemButtons.PaddingOption` | 0 to 10, step 1 |
 | Nameplate parts, Edit Mode scale, any size in percent | `%d%%`, `Frames.ScaleOption`, `EditMode.Scale`, `EditMode.ScaleOption` | 50 to 200, step 10 (`Frames.SCALE`) |
 | Icons on the world map | `MapPins.LayerOptions` (or `SizeOption`, `OpacityOption`, `ContinentOption` alone) | 50 to 200, step 10; opacity 10 to 100 |

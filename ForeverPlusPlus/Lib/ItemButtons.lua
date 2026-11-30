@@ -65,6 +65,95 @@ function ItemButtons.PaddingOption(extra)
     }, extra)
 end
 
+-- Marks that share a corner ----------------------------------------------------------------------
+-- Each mark's corner registers here (ItemButtons.MarkCorner), and the Corner option of whichever
+-- of two marks shipped later gets the gray row saying the other is in that corner too (its
+-- `conflicts`, which Settings shows only while both modules are on), so no module lists another
+-- by hand. Two marks meet only on a kind of item both mark, and a mark shown in one place only
+-- (Best Quest Reward's quest rewards) only while the other marks that place too.
+local corners = {}
+
+local function overlap(a, b)
+    for kind in pairs(a.marks) do
+        if b.marks[kind] then
+            return true
+        end
+    end
+    return false
+end
+
+-- The row on `newer`'s Corner while `older` sits in the same corner.
+local function conflictWith(newer, older)
+    return {
+        module = older.module, key = older.key, text = older.text,
+        when = function(db, other)
+            return (not newer.shows or newer.shows(db)) and (not older.shows or older.shows(other))
+                and db[newer.key] == other[older.key]
+                and (not newer.place or other[newer.place]) and (not older.place or db[older.place])
+                and true or false
+        end,
+    }
+end
+
+---Registers a corner a mark can sit in, for the rows that say another mark shares it, and returns
+---those rows for the Corner option's `conflicts`: the list fills as other marks register.
+---@param module table
+---@param mark table `key` (its corner option); `marks`, the kinds of item it marks as a set (`gear`,
+---`known`: two marks meet only on a kind both mark); `text`, the row another mark's Corner shows
+---while this one is in the same corner; `shows(db)`, whether it's in that corner as set; `place`,
+---the one place key it marks, if only one; and `since`, the version its corner first shipped (the
+---module's `added` unless given), which decides whose Corner gets the row
+---@return table conflicts
+function ItemButtons.MarkCorner(module, mark)
+    local entry = {
+        module = module.name, key = mark.key, marks = mark.marks or {}, text = mark.text,
+        shows = mark.shows, place = mark.place, since = mark.since or module.added or "0", conflicts = {},
+    }
+    for _, other in ipairs(corners) do
+        if other.module ~= entry.module and overlap(entry, other) then
+            -- The one registered later is the newer when both shipped in the same version.
+            local newer, older = entry, other
+            if ns.Text.NewerVersion(other.since, entry.since) then
+                newer, older = other, entry
+            end
+            if older.text then
+                newer.conflicts[#newer.conflicts + 1] = conflictWith(newer, older)
+            end
+        end
+    end
+    corners[#corners + 1] = entry
+    return entry.conflicts
+end
+
+-- The fields of MarkOptions' `extra` that are for one of its options, not all.
+local MARK_OWN = { corner = true, size = true, padding = true, mark = true }
+
+---A mark's look as one group for `ns.Options`, the same set and order for every mark: Corner, its
+---size, and Padding, under the Mark section unless `extra.section` names the module's own (or is
+---false, for none). `extra`'s other fields go on all three (`shown`, `added`); `extra.corner`,
+---`extra.size`, and `extra.padding` on one (the Corner's `description`, the size's `name`,
+---`description`, and `min`); `extra.mark` registers the corner (`ItemButtons.MarkCorner`), with
+---the Corner's `added` as its `since`.
+---@param module table
+---@param extra table
+---@return table group
+function ItemButtons.MarkOptions(module, extra)
+    local all = { section = L.ICONMARK_SECTION_MARK }
+    for field, value in pairs(extra) do
+        if not MARK_OWN[field] then
+            all[field] = value
+        end
+    end
+    local corner = withExtra(withExtra({}, all), extra.corner)
+    corner.conflicts = ItemButtons.MarkCorner(module,
+        withExtra({ key = "corner", since = corner.added }, extra.mark))
+    return {
+        ItemButtons.CornerOption(corner),
+        ItemButtons.SizeOption(withExtra(withExtra({}, all), extra.size)),
+        ItemButtons.PaddingOption(withExtra(withExtra({}, all), extra.padding)),
+    }
+end
+
 -- The places a module can mark items in, by their option keys, with the same names everywhere.
 local PLACE_NAMES = {
     bags = L.ICONMARK_PLACE_BAGS,

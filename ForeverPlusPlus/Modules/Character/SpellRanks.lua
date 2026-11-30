@@ -34,7 +34,7 @@ local function hasBadge(db)
     return db.style == "badge"
 end
 
-module.options = {
+module.options = ns.Options({
     {
         key = "style", name = L.SPELLRANKS_STYLE, description = L.SPELLRANKS_STYLE_DESC,
         choices = {
@@ -42,14 +42,16 @@ module.options = {
             { "tint", L.SPELLRANKS_STYLE_TINT },
         },
     },
-    ItemButtons.CornerOption({ description = L.SPELLRANKS_CORNER_DESC, shown = hasBadge, added = "1.2.0" }),
-    ItemButtons.SizeOption({ name = L.SPELLRANKS_SIZE, description = L.SPELLRANKS_SIZE_DESC, shown = hasBadge,
-        added = "1.2.0" }),
-    ItemButtons.PaddingOption({ shown = hasBadge, added = "1.2.0" }),
+    -- On action buttons, where no other mark goes; few enough options for no sections.
+    ItemButtons.MarkOptions(module, {
+        section = false, shown = hasBadge, added = "1.2.0",
+        corner = { description = L.SPELLRANKS_CORNER_DESC },
+        size = { name = L.SPELLRANKS_SIZE, description = L.SPELLRANKS_SIZE_DESC },
+    }),
     { key = "tooltip", name = L.SPELLRANKS_TOOLTIP, description = L.SPELLRANKS_TOOLTIP_DESC },
     { key = "replace", name = L.SPELLRANKS_REPLACE, description = L.SPELLRANKS_REPLACE_DESC, added = "1.7.0" },
     ns.ChatOption({ description = L.SPELLRANKS_CHAT_DESC }),
-}
+})
 
 local DELAY = 0.2 -- seconds to wait for a burst of changes to settle
 local ACTION_BUTTON = 45 -- a standard action button's width (ActionBarButtonTemplate)

@@ -86,7 +86,7 @@ local COLORS = {
 }
 local hasBorder = not GetFileIDFromPath or GetFileIDFromPath(BORDER_FILE) ~= nil
 
-module.options = {
+module.options = ns.Options({
     {
         key = "enchanter", name = L.DISENCHANTICONS_ENCHANTER, description = L.DISENCHANTICONS_ENCHANTER_DESC,
         section = SECTION_ITEMS,
@@ -130,39 +130,18 @@ module.options = {
         key = "tooltip", name = L.DISENCHANTICONS_TOOLTIP, description = L.DISENCHANTICONS_TOOLTIP_DESC,
         section = SECTION_ICON, requires = "border",
     },
-    ItemButtons.CornerOption({
-        description = L.DISENCHANTICONS_CORNER_DESC, section = SECTION_ICON,
-        -- Other modules' marks on gear in the same corner. Settings reads their settings and shows
-        -- these only while that module is on. Already Known marks no gear, so it never overlaps.
-        conflicts = {
-            {
-                module = "UpgradeArrows", key = "corner", text = L.ICONMARK_CONFLICT_ARROW,
-                when = function(db, other)
-                    return db.corner == other.corner
-                end,
-            },
-            {
-                module = "UpgradeArrows", key = "downCorner", text = L.ICONMARK_CONFLICT_DOWN,
-                when = function(db, other)
-                    return other.downgrades and db.corner == other.downCorner and other.downCorner ~= other.corner
-                end,
-            },
-            {
-                module = "AppearanceIcons", key = "corner", text = L.DISENCHANTICONS_CONFLICT_APPEARANCE,
-                when = function(db, other)
-                    return db.corner == other.corner
-                end,
-            },
-        },
+    -- Its own section, with the icon's look above. Gear only, so Already Known never shares it.
+    ItemButtons.MarkOptions(module, {
+        section = SECTION_ICON,
+        corner = { description = L.DISENCHANTICONS_CORNER_DESC },
+        size = { name = L.DISENCHANTICONS_SIZE, description = L.DISENCHANTICONS_SIZE_DESC },
+        mark = { marks = { gear = true }, text = L.DISENCHANTICONS_CONFLICT },
     }),
-    ItemButtons.SizeOption({ name = L.DISENCHANTICONS_SIZE, description = L.DISENCHANTICONS_SIZE_DESC,
-        section = SECTION_ICON }),
-    ItemButtons.PaddingOption({ section = SECTION_ICON }),
     ItemButtons.PlaceOption("bags", { description = L.DISENCHANTICONS_BAGS_DESC }),
     ItemButtons.PlaceOption("bank", { description = L.DISENCHANTICONS_BANK_DESC }),
     ItemButtons.PlaceOption("auction", { description = L.DISENCHANTICONS_AUCTION_DESC }),
     ItemButtons.PlaceOption("loot", { description = L.DISENCHANTICONS_LOOT_DESC }),
-}
+})
 
 -- Does the tooltip allow it ----------------------------------------------------------------------
 

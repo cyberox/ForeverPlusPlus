@@ -192,8 +192,6 @@ L.AUTOQUEST_KEY_DESC = "퀘스트 NPC와 대화할 때 이 키를 누르고 있�
 -- BestQuestReward
 L.BESTQUESTREWARD_TITLE = "최고 퀘스트 보상"
 L.BESTQUESTREWARD_CORNER_DESC = "금화를 보상 아이콘의 어느 모서리에 놓을지 정합니다."
-L.BESTQUESTREWARD_CONFLICT_ARROW = "'업그레이드 화살표'도 퀘스트 보상의 이 모서리에 화살표를 표시하므로 둘이 "
-    .. "겹칩니다. 둘 중 하나의 모서리를 바꾸십시오."
 L.BESTQUESTREWARD_DESC = "퀘스트 창과 퀘스트 목록에서, 상인에게 가장 비싸게 팔리는 퀘스트 보상 선택지에 금화를 "
     .. "표시합니다. 대신 골라 주지는 않습니다."
 

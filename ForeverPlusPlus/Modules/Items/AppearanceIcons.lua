@@ -39,35 +39,13 @@ module.added = "1.2.0"
 
 local ATLAS = "poi-transmogrifier" -- the transmogrifier on the map (29x36), drawn square
 
-module.options = {
-    ItemButtons.CornerOption({
-        description = L.APPEARANCEICONS_CORNER_DESC, section = L.APPEARANCEICONS_SECTION_ICON,
-        -- Other modules' marks in the same corner. Settings reads their settings and shows these
-        -- only while that module is on.
-        conflicts = {
-            {
-                module = "UpgradeArrows", key = "corner", text = L.ICONMARK_CONFLICT_ARROW,
-                when = function(db, other)
-                    return db.corner == other.corner
-                end,
-            },
-            {
-                module = "UpgradeArrows", key = "downCorner", text = L.ICONMARK_CONFLICT_DOWN,
-                when = function(db, other)
-                    return other.downgrades and db.corner == other.downCorner and other.downCorner ~= other.corner
-                end,
-            },
-            {
-                module = "AlreadyKnown", key = "corner", text = L.APPEARANCEICONS_CONFLICT_KNOWN,
-                when = function(db, other)
-                    return db.corner == other.corner and other.style ~= "tint"
-                end,
-            },
-        },
+module.options = ns.Options({
+    -- Its icon lands on gear, and on items Already Known marks too.
+    ItemButtons.MarkOptions(module, {
+        corner = { description = L.APPEARANCEICONS_CORNER_DESC },
+        size = { name = L.APPEARANCEICONS_SIZE, description = L.APPEARANCEICONS_SIZE_DESC },
+        mark = { marks = { gear = true, known = true }, text = L.APPEARANCEICONS_CONFLICT },
     }),
-    ItemButtons.SizeOption({ name = L.APPEARANCEICONS_SIZE, description = L.APPEARANCEICONS_SIZE_DESC,
-        section = L.APPEARANCEICONS_SECTION_ICON }),
-    ItemButtons.PaddingOption({ section = L.APPEARANCEICONS_SECTION_ICON }),
     ItemButtons.PlaceOption("bags", { description = L.APPEARANCEICONS_BAGS_DESC }),
     ItemButtons.PlaceOption("bank", { description = L.APPEARANCEICONS_BANK_DESC }),
     ItemButtons.PlaceOption("merchant", { description = L.APPEARANCEICONS_MERCHANT_DESC }),
@@ -88,7 +66,7 @@ module.options = {
         key = "hideLine", name = L.APPEARANCEICONS_HIDE_LINE, description = L.APPEARANCEICONS_HIDE_LINE_DESC,
         section = L.APPEARANCEICONS_SECTION_TOOLTIP, added = "1.5.0",
     },
-}
+})
 
 local RECHECK = 10 -- seconds an answer is believed before a new look
 local WEAPON, ARMOR = 2, 4 -- Enum.ItemClass: only gear has an appearance

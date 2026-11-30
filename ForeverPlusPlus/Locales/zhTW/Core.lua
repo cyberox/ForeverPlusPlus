@@ -225,6 +225,7 @@ L.ICONMARK_PADDING_DESC = "標示與所在角落的距離：設為2時，左上�
 L.ICONMARK_CONFLICT_ARROW = "「升級箭頭」也會在這個角落顯示箭頭，兩者會重疊。請為其中一個選擇其他角落。"
 L.ICONMARK_CONFLICT_DOWN = "「升級箭頭」也會在這個角落顯示降級箭頭，兩者會重疊。請為其中一個選擇其他角落。"
 L.ICONMARK_SECTION_SHOW = "顯示位置" -- the header over the places a module marks items in
+L.ICONMARK_SECTION_MARK = "標示"
 L.ICONMARK_PLACE_BAGS = "背包"
 L.ICONMARK_PLACE_MERCHANT = "商人"
 L.ICONMARK_PLACE_AUCTION = "拍賣場"

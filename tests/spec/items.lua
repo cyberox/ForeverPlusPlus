@@ -110,6 +110,45 @@ do
         "place mark: its own reference, and no padding")
 end
 
+-- A mark's look as one group, and the rows its Corner gets for a mark that shares the corner.
+do
+    local IB, L = ns.ItemButtons, ns.L
+    local group = IB.MarkOptions({ name = "Old", added = "1.0.0" }, {
+        shown = "fn", size = { name = "Arrow Size", min = 12 }, corner = { description = "Where." },
+        mark = { marks = { gear = true }, text = "Old's here." },
+    })
+    eq(group[1].key .. " " .. group[2].key .. " " .. group[3].key, "corner size padding",
+        "mark options: Corner, size, Padding")
+    eq(group[1].section .. group[3].section .. group[1].shown .. group[3].shown,
+        L.ICONMARK_SECTION_MARK .. L.ICONMARK_SECTION_MARK .. "fnfn", "mark options: the Mark section, and shared fields")
+    eq(group[2].name .. group[2].min .. group[1].description, "Arrow Size12Where.", "mark options: each one's own")
+    eq(IB.MarkOptions({ name = "Own" }, { section = "Arrow" })[2].section, "Arrow",
+        "mark options: a section of the module's own")
+    eq(IB.MarkOptions({ name = "None" }, { section = false })[1].section, false, "mark options: or none")
+
+    -- Whichever registers first, the Corner of the one that shipped later gets the row.
+    local newer = IB.MarkCorner({ name = "New", added = "2.0.0" }, {
+        key = "corner", marks = { gear = true, known = true }, text = "New's here.", place = "quests",
+        shows = function(db) return db.on end,
+    })
+    local older = IB.MarkCorner({ name = "Older", added = "0.5.0" }, { key = "corner", marks = { gear = true } })
+    eq(#older, 0, "mark corner: the older mark gets no row")
+    eq(#newer, 1, "mark corner: the newer gets one for each older mark it meets that has words")
+    eq(newer[1].module .. " " .. newer[1].key .. " " .. newer[1].text, "Old corner Old's here.",
+        "mark corner: pointing at the other's corner")
+    local when = newer[1].when
+    eq(when({ on = true, corner = "TOPLEFT" }, { corner = "TOPLEFT", quests = true }), true,
+        "mark corner: the same corner, where both mark")
+    eq(when({ on = true, corner = "TOPLEFT" }, { corner = "TOPRIGHT", quests = true }), false,
+        "mark corner: not in another corner")
+    eq(when({ on = false, corner = "TOPLEFT" }, { corner = "TOPLEFT", quests = true }), false,
+        "mark corner: not while the mark isn't shown")
+    eq(when({ on = true, corner = "TOPLEFT" }, { corner = "TOPLEFT" }), false,
+        "mark corner: not while the other doesn't mark its one place")
+    eq(#IB.MarkCorner({ name = "Known", added = "3.0.0" }, { key = "corner", marks = { spells = true } }), 0,
+        "mark corner: marks on different things never meet")
+end
+
 local stats = ItemStats.Normalize({
     ITEM_MOD_STRENGTH_SHORT = 5, ITEM_MOD_SPELL_POWER_SHORT = 2, ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = 3,
     RESISTANCE0_NAME = 34, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 8.5, MADE_UP_STAT = 1, ITEM_MOD_TEXT = "no",

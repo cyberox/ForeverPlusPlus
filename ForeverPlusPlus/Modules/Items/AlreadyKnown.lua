@@ -38,45 +38,30 @@ local function hasCheck(db)
     return db.style ~= "tint"
 end
 
-module.options = {
+module.options = ns.Options({
     {
         key = "style", name = L.ALREADYKNOWN_STYLE, description = L.ALREADYKNOWN_STYLE_DESC,
-        section = L.ALREADYKNOWN_SECTION_LOOK,
+        section = L.ICONMARK_SECTION_MARK,
         choices = {
             { "check", L.ALREADYKNOWN_STYLE_CHECK },
             { "tint", L.ALREADYKNOWN_STYLE_TINT },
             { "both", L.ALREADYKNOWN_STYLE_BOTH },
         },
     },
-    ItemButtons.CornerOption({
-        description = L.ALREADYKNOWN_CORNER_DESC, section = L.ALREADYKNOWN_SECTION_LOOK, shown = hasCheck, added = "1.2.0",
-        -- Upgrade Arrows' arrows in the same corner. Settings reads its settings and shows these
-        -- only while it's on.
-        conflicts = {
-            {
-                module = "UpgradeArrows", key = "corner", text = L.ICONMARK_CONFLICT_ARROW,
-                when = function(db, other)
-                    return db.style ~= "tint" and db.corner == other.corner
-                end,
-            },
-            {
-                module = "UpgradeArrows", key = "downCorner", text = L.ICONMARK_CONFLICT_DOWN,
-                when = function(db, other)
-                    return db.style ~= "tint" and other.downgrades and db.corner == other.downCorner
-                        and other.downCorner ~= other.corner
-                end,
-            },
-        },
+    -- Its check lands on items Upgrade Arrows and Appearance Icons mark too, never on the gear
+    -- Disenchant Icons and Item Levels mark.
+    ItemButtons.MarkOptions(module, {
+        shown = hasCheck, added = "1.2.0",
+        corner = { description = L.ALREADYKNOWN_CORNER_DESC },
+        size = { name = L.ALREADYKNOWN_SIZE, description = L.ALREADYKNOWN_SIZE_DESC },
+        mark = { marks = { known = true }, text = L.ALREADYKNOWN_CONFLICT, shows = hasCheck },
     }),
-    ItemButtons.SizeOption({ name = L.ALREADYKNOWN_SIZE, description = L.ALREADYKNOWN_SIZE_DESC,
-        section = L.ALREADYKNOWN_SECTION_LOOK, shown = hasCheck, added = "1.2.0" }),
-    ItemButtons.PaddingOption({ section = L.ALREADYKNOWN_SECTION_LOOK, shown = hasCheck, added = "1.2.0" }),
     ItemButtons.PlaceOption("bags", { description = L.ALREADYKNOWN_BAGS_DESC }),
     ItemButtons.PlaceOption("merchant", { description = L.ALREADYKNOWN_MERCHANT_DESC }),
     ItemButtons.PlaceOption("auction", { description = L.ALREADYKNOWN_AUCTION_DESC }),
     ItemButtons.PlaceOption("loot", { description = L.ALREADYKNOWN_LOOT_DESC, changed = "0.9.0" }),
     ItemButtons.PlaceOption("mail", { description = L.ALREADYKNOWN_MAIL_DESC }),
-}
+})
 
 local TINT = { 0.45, 1, 0.45 }
 local CHECK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready" -- Blizzard's ready check mark

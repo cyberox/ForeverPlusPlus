@@ -211,9 +211,6 @@ L.AUTOQUEST_KEY_DESC = "Haltet diese Taste, während Ihr mit einem Questgeber sp
 -- BestQuestReward
 L.BESTQUESTREWARD_TITLE = "Beste Questbelohnung"
 L.BESTQUESTREWARD_CORNER_DESC = "In welcher Ecke des Belohnungssymbols die Goldmünze sitzt."
-L.BESTQUESTREWARD_CONFLICT_ARROW = "Das Modul „Verbesserungspfeile“ markiert Questbelohnungen in "
-    .. "derselben Ecke. Wählt für eines der beiden Module eine andere Ecke, damit sich die Symbole "
-    .. "nicht überdecken."
 L.BESTQUESTREWARD_DESC = "Markiert die Questbelohnung, die beim Händler am meisten einbringt, mit "
     .. "einer Goldmünze, im Questfenster und im Questlog. Sie wird nicht für Euch gewählt."
 
