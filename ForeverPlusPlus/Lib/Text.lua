@@ -256,7 +256,7 @@ end
 local function lowerCyrillic(c)
     local b = byte(c)
     if b < 144 then
-        return char(209, b + 16) -- U+0400..040F (Ё among them) to U+0450..045F
+        return char(209, b + 16) -- U+0400..040F (Io, U+0401, among them) to U+0450..045F
     elseif b < 160 then
         return char(208, b + 32) -- U+0410..041F to U+0430..043F
     end
