@@ -160,18 +160,15 @@ L.AUTOGOSSIP_KEY_DESC = "與NPC交談時按住此鍵，就由你自己選擇選�
 
 -- AutoDecline
 L.AUTODECLINE_TITLE = "自動拒絕"
-L.AUTODECLINE_DESC = "收到決鬥請求時自動拒絕，也可以拒絕隊伍邀請、公會邀請和公會登記表，"
-    .. "讓彈出視窗不再擋路。"
+L.AUTODECLINE_DESC = "收到決鬥請求時自動拒絕，也可以拒絕公會邀請和公會登記表，讓彈出視窗不再擋路。"
 L.AUTODECLINE_DUELS = "決鬥"
 L.AUTODECLINE_DUELS_DESC = "拒絕決鬥請求。"
-L.AUTODECLINE_PARTY_INVITES = "隊伍邀請"
-L.AUTODECLINE_PARTY_INVITES_DESC = "也拒絕隊伍邀請。"
 L.AUTODECLINE_GUILD_INVITES = "公會邀請"
 L.AUTODECLINE_GUILD_INVITES_DESC = "也拒絕公會邀請，即使來自好友。"
 L.AUTODECLINE_GUILD_CHARTERS = "公會登記表"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "也拒絕簽署公會登記表的請求，即使來自好友。你自己的登記表仍會開啟。"
 L.AUTODECLINE_ALLOW_FRIENDS = "好友和公會成員除外"
-L.AUTODECLINE_ALLOW_FRIENDS_DESC = "放行來自好友、Battle.net好友和公會成員的決鬥與隊伍邀請。"
+L.AUTODECLINE_ALLOW_FRIENDS_DESC = "放行來自好友、Battle.net好友和公會成員的決鬥。"
 L.AUTODECLINE_CHAT_DESC = "在聊天中顯示拒絕了誰的決鬥、邀請或登記表。"
 L.AUTODECLINE_DECLINED = "已拒絕%s的決鬥。" -- player name
 L.AUTODECLINE_DECLINED_INVITE = "已拒絕%s的隊伍邀請。" -- player name
@@ -179,10 +176,15 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "已拒絕%s的公會邀請。" -- player 
 L.AUTODECLINE_DECLINED_CHARTER = "已拒絕%s的公會登記表。" -- player name
 L.AUTODECLINE_SOMEONE = "某人"
 
--- AutoAcceptInvites
+-- AutoAcceptInvites (Party Invites)
+L.PARTYINVITES_TITLE = "隊伍邀請"
+L.PARTYINVITES_DESC = "替你回應隊伍邀請：好友或公會成員邀請你時自動加入隊伍，邀請視窗不必等你點擊；"
+    .. "也可以拒絕其他所有人的邀請。"
+L.PARTYINVITES_DECLINE = "拒絕其他邀請"
+L.PARTYINVITES_DECLINE_DESC = "收到時自動拒絕上面沒有接受的隊伍邀請，讓彈出視窗不再擋路。"
+L.PARTYINVITES_SPARE_DESC = "上面沒有接受時，把來自好友、Battle.net好友和公會成員的邀請留給你處理。"
+L.PARTYINVITES_CHAT_DESC = "在聊天中顯示接受或拒絕了誰的邀請，或因為佇列而留給了你。"
 L.AUTOACCEPT_TITLE = "自動接受邀請"
-L.AUTOACCEPT_DESC = "好友或公會成員邀請你時自動加入隊伍，邀請視窗不必等你點擊。同時開啟「自動拒絕」的"
-    .. "隊伍邀請時，其他人的邀請都會被拒絕。"
 L.AUTOACCEPT_FRIENDS = "好友"
 L.AUTOACCEPT_FRIENDS_DESC = "接受好友名單中的好友和Battle.net好友的邀請。"
 L.AUTOACCEPT_GUILD = "公會成員"
@@ -190,7 +192,6 @@ L.AUTOACCEPT_GUILD_DESC = "接受你的公會成員的邀請。"
 L.AUTOACCEPT_NOTICE = "等待戰鬥結束"
 L.AUTOACCEPT_NOTICE_DESC = "戰鬥中收到的邀請會在戰鬥結束後接受。會讓你離開佇列（例如地城或戰場的佇列）"
     .. "的邀請，以及需要選擇角色職責的邀請，會留給你自己回應。"
-L.AUTOACCEPT_CHAT_DESC = "在聊天中顯示接受了誰的邀請，或因為佇列而留給了你。"
 L.AUTOACCEPT_JOINED = "已接受%s的隊伍邀請。" -- player name
 L.AUTOACCEPT_QUEUED = "%s的隊伍邀請已留給你處理：接受它會讓你離開佇列。" -- player name
 L.AUTOACCEPT_SOMEONE = "某人"

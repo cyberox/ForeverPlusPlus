@@ -233,7 +233,59 @@ do
     same(fish(read(db, "FishingKey", "p")), { false, true, false }, "fishing: the preset's cast turned off stays off")
 end
 
+-- E5 (layout 16): Party Invites --------------------------------------------------------------------
+-- Auto Accept Invites (AutoAcceptInvites, off by default) keeps its name; Auto Decline's Party
+-- Invites checkbox is its Decline Other Invites part, and Auto Decline's Except Friends and
+-- Guildmates, for party invites, the part's own. Auto Decline stays for duels, guild invites, and
+-- charters. Nobody who only declined may start accepting.
+do
+    local function invites(r)
+        return { r.enabled, r.friends, r.guild, r.declineOthers, r.spareFriends }
+    end
+    local db = file({ AutoAcceptInvites = { enabled = true, guild = true },
+        AutoDecline = { enabled = true, partyInvites = true, allowFriends = true, duels = false } })
+    same(invites(read(db, "AutoAcceptInvites")), { true, true, true, true, true }, "invites: both on")
+    same(saved(db, "AutoDecline"), { enabled = true, allowFriends = true, duels = false },
+        "invites: Auto Decline keeps its own, Except Friends too, for duels")
+
+    -- Declining alone: on, declining, accepting nothing.
+    db = file({ AutoDecline = { enabled = true, partyInvites = true } })
+    same(invites(read(db, "AutoAcceptInvites")), { true, false, false, true, false },
+        "invites: declining alone never starts accepting")
+    db = file({ AutoDecline = { enabled = true, partyInvites = true, allowFriends = true } })
+    same(invites(read(db, "AutoAcceptInvites")), { true, false, false, true, true },
+        "invites: declining but letting friends through leaves friends to the player")
+    -- Party Invites checked in Auto Decline turned off declined nothing.
+    db = file({ AutoDecline = { enabled = false, partyInvites = true } })
+    same(invites(read(db, "AutoAcceptInvites")), { false, true, false, false, false },
+        "invites: Party Invites checked in an Auto Decline that was off declines nothing")
+    same(saved(db, "AutoAcceptInvites") or {}, {}, "invites: and writes nothing")
+    -- Accepting alone.
+    db = file({ AutoAcceptInvites = { enabled = true }, AutoDecline = { enabled = true } })
+    same(invites(read(db, "AutoAcceptInvites")), { true, true, false, false, false }, "invites: accepting alone")
+    -- Both off.
+    db = file({ AutoAcceptInvites = { enabled = false, friends = false } })
+    same(invites(read(db, "AutoAcceptInvites")), { false, false, false, false, false }, "invites: both off")
+    db = file({})
+    eq(saved(db, "AutoAcceptInvites"), nil, "invites: nothing saved, nothing written")
+    same(invites(read(db, "AutoAcceptInvites")), { false, true, false, false, false }, "invites: reads its defaults")
+
+    same(import({ AutoDecline = { enabled = true, partyInvites = true } }).AutoAcceptInvites,
+        { enabled = true, friends = false, declineOthers = true },
+        "invites: an old export imports as it was, accepting nothing (Guildmates is off by default)")
+    db = file({}, { preset = "off", settings = { AutoDecline = { enabled = true, partyInvites = true } } })
+    same(invites(read(db, "AutoAcceptInvites", "p")), { true, false, false, true, false },
+        "invites: on All Modules Off too")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
+-- Every option that moved out of a module that's still there went to one that is.
+do
+    local newModule, newKey = Store.MovedOption("AutoDecline", "partyInvites")
+    eq(newModule .. "." .. newKey, "AutoAcceptInvites.declineOthers", "old names: Auto Decline's Party Invites")
+    eq(ns.modules.AutoAcceptInvites.defaults.declineOthers, false, "old names: which is there")
+end
+
 -- Every module that's gone says where it went (Store.ModuleMoved) to a module, part, or option that
 -- is there, so the API and /fpp keep answering it; and every moved option goes to one that is.
 do

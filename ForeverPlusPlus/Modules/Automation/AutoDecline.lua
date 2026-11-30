@@ -1,10 +1,11 @@
--- Auto Decline: turns down duel requests, and optionally party invites, guild invites, and guild
--- charters, as they arrive, closes the popup, and says in chat who asked. Friends and guildmates
--- can be let through duels and party invites.
+-- Auto Decline: turns down duel requests, and optionally guild invites and guild charters, as they
+-- arrive, closes the popup, and says in chat who asked. Friends and guildmates can be let through
+-- duels. Party invites were an option here up to 1.10.0; they're Party Invites' Decline Other
+-- Invites now (Modules/Automation/PartyInvites/), which moves the setting (layout 16).
 local _, ns = ...
 
 local format = string.format
-local CancelDuel, DeclineGroup = CancelDuel, DeclineGroup
+local CancelDuel = CancelDuel
 
 local L = ns.L
 local Units = ns.Units
@@ -13,7 +14,6 @@ local module = ns.NewModule("AutoDecline", L.AUTODECLINE_DESC, {
     enabled = false,
     allowFriends = false,
     duels = true,
-    partyInvites = false,
     guildInvites = false,
     guildCharters = false,
     chat = true,
@@ -24,7 +24,6 @@ module.quickToggle = "other"
 
 module.options = {
     { key = "duels", name = L.AUTODECLINE_DUELS, description = L.AUTODECLINE_DUELS_DESC },
-    { key = "partyInvites", name = L.AUTODECLINE_PARTY_INVITES, description = L.AUTODECLINE_PARTY_INVITES_DESC },
     { key = "guildInvites", name = L.AUTODECLINE_GUILD_INVITES, description = L.AUTODECLINE_GUILD_INVITES_DESC,
         added = "0.9.0" },
     { key = "guildCharters", name = L.AUTODECLINE_GUILD_CHARTERS, description = L.AUTODECLINE_GUILD_CHARTERS_DESC,
@@ -51,29 +50,6 @@ local function onDuel(_, name)
     CancelDuel()
     ns.ClosePopup("DUEL_REQUESTED")
     module:Print(format(L.AUTODECLINE_DECLINED, who(name)))
-end
-
--- Through ns.GroupInvites, which asks Auto Accept Invites first, so an invite it accepts or leaves
--- to the player never gets here. Blizzard's popup is up for an instant and is closed here. An
--- allowed inviter keeps Blizzard's popup as it is.
-local function onInvite(invite)
-    if module.db.allowFriends
-        and (ns.GroupInvites.FromFriend(invite) or ns.GroupInvites.FromGuildmate(invite)) then
-        return false
-    end
-    DeclineGroup()
-    ns.GroupInvites.Close()
-    module:Print(format(L.AUTODECLINE_DECLINED_INVITE, who(invite.name)))
-    return true
-end
-
--- Party invites are answered only while their checkbox is on.
-local function syncInvites()
-    if module.db.partyInvites then
-        ns.GroupInvites.Add(module, ns.GroupInvites.DECLINE, onInvite)
-    else
-        ns.GroupInvites.Remove(module)
-    end
 end
 
 -- Friends and guildmates aren't let through: a guild invite from a friend is still a guild
@@ -114,28 +90,20 @@ local function onGuild()
 end
 
 -- Each kind of request is listened to only while its checkbox is on. Core turns these on and off
--- with the module and its options, so neither OnEnable nor OnOptionChanged has to. Party invites
--- go through ns.GroupInvites instead (syncInvites).
+-- with the module and its options, so neither OnEnable nor OnOptionChanged has to.
 module:OnWhile("duels", { DUEL_REQUESTED = onDuel })
 module:OnWhile("guildInvites", { GUILD_INVITE_REQUEST = onGuildInvite })
 module:OnWhile("guildCharters", { PETITION_SHOW = onPetition })
 
 function module:OnEnable()
     self:On("PLAYER_GUILD_UPDATE", onGuild)
-    syncInvites()
     if self.db.allowFriends then
         Units.RequestGuildRoster()
     end
 end
 
-function module:OnDisable()
-    ns.GroupInvites.Remove(self)
-end
-
 function module:OnOptionChanged(key)
-    if key == "partyInvites" then
-        syncInvites()
-    elseif key == "allowFriends" and self.db.allowFriends then
+    if key == "allowFriends" and self.db.allowFriends then
         Units.RequestGuildRoster()
     end
 end

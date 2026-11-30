@@ -162,18 +162,15 @@ L.AUTOGOSSIP_KEY_DESC = "与NPC交谈时按住此键，可自己选择选项。"
 
 -- AutoDecline
 L.AUTODECLINE_TITLE = "自动拒绝"
-L.AUTODECLINE_DESC = "收到决斗请求时自动拒绝，也可选择拒绝组队邀请、公会邀请和公会登记表，让弹出窗口"
-    .. "不再打扰你。"
+L.AUTODECLINE_DESC = "收到决斗请求时自动拒绝，也可选择拒绝公会邀请和公会登记表，让弹出窗口不再打扰你。"
 L.AUTODECLINE_DUELS = "决斗"
 L.AUTODECLINE_DUELS_DESC = "拒绝决斗请求。"
-L.AUTODECLINE_PARTY_INVITES = "组队邀请"
-L.AUTODECLINE_PARTY_INVITES_DESC = "也拒绝组队邀请。"
 L.AUTODECLINE_GUILD_INVITES = "公会邀请"
 L.AUTODECLINE_GUILD_INVITES_DESC = "也拒绝公会邀请，即使来自好友。"
 L.AUTODECLINE_GUILD_CHARTERS = "公会登记表"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "也拒绝签署公会登记表的请求，即使来自好友。你自己的登记表仍会打开。"
 L.AUTODECLINE_ALLOW_FRIENDS = "好友和公会成员除外"
-L.AUTODECLINE_ALLOW_FRIENDS_DESC = "不拒绝来自你的好友、战网好友和公会成员的决斗和组队邀请。"
+L.AUTODECLINE_ALLOW_FRIENDS_DESC = "不拒绝来自你的好友、战网好友和公会成员的决斗。"
 L.AUTODECLINE_CHAT_DESC = "在聊天中说明拒绝了谁的决斗、邀请或登记表。"
 L.AUTODECLINE_DECLINED = "已拒绝%s的决斗。" -- player name
 L.AUTODECLINE_DECLINED_INVITE = "已拒绝%s的组队邀请。" -- player name
@@ -181,10 +178,15 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "已拒绝%s的公会邀请。" -- player 
 L.AUTODECLINE_DECLINED_CHARTER = "已拒绝%s的公会登记表。" -- player name
 L.AUTODECLINE_SOMEONE = "某人"
 
--- AutoAcceptInvites
+-- AutoAcceptInvites (Party Invites)
+L.PARTYINVITES_TITLE = "组队邀请"
+L.PARTYINVITES_DESC = "替你回应组队邀请：好友或公会成员邀请你时自动加入队伍，邀请窗口不必等你点击；"
+    .. "也可选择拒绝其他所有人的邀请。"
+L.PARTYINVITES_DECLINE = "拒绝其他邀请"
+L.PARTYINVITES_DECLINE_DESC = "收到时自动拒绝上面没有接受的组队邀请，让弹出窗口不再打扰你。"
+L.PARTYINVITES_SPARE_DESC = "上面没有接受时，把来自你的好友、战网好友和公会成员的邀请留给你处理。"
+L.PARTYINVITES_CHAT_DESC = "在聊天中说明接受或拒绝了谁的邀请，或因为排队而留给了你。"
 L.AUTOACCEPT_TITLE = "自动接受邀请"
-L.AUTOACCEPT_DESC = "好友或公会成员邀请你时自动加入队伍，邀请窗口不必等你点击。同时开启“自动拒绝”的"
-    .. "组队邀请时，其他人的邀请都会被拒绝。"
 L.AUTOACCEPT_FRIENDS = "好友"
 L.AUTOACCEPT_FRIENDS_DESC = "接受好友名单中的好友和战网好友的邀请。"
 L.AUTOACCEPT_GUILD = "公会成员"
@@ -192,7 +194,6 @@ L.AUTOACCEPT_GUILD_DESC = "接受你的公会成员的邀请。"
 L.AUTOACCEPT_NOTICE = "等待战斗结束"
 L.AUTOACCEPT_NOTICE_DESC = "战斗中收到的邀请会在战斗结束后接受。会让你退出队列（例如地下城或战场的队列）"
     .. "的邀请，以及需要选择职责的邀请，会留给你自己回应。"
-L.AUTOACCEPT_CHAT_DESC = "在聊天中说明接受了谁的邀请，或因为排队而留给了你。"
 L.AUTOACCEPT_JOINED = "已接受%s的组队邀请。" -- player name
 L.AUTOACCEPT_QUEUED = "%s的组队邀请已留给你处理：接受它会让你退出队列。" -- player name
 L.AUTOACCEPT_SOMEONE = "某人"

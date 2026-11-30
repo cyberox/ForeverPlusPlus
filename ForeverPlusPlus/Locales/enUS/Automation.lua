@@ -222,20 +222,18 @@ L.AUTOGOSSIP_TITLE_STABLE = "Stable Master"
 
 -- AutoDecline
 L.AUTODECLINE_TITLE = "Auto Decline"
-L.AUTODECLINE_DESC = "Turn down duel requests, and optionally party invites, guild invites, and "
-    .. "guild charters, as they arrive, so the popup never gets in your way."
+L.AUTODECLINE_DESC = "Turn down duel requests, and optionally guild invites and guild charters, as "
+    .. "they arrive, so the popup never gets in your way."
 L.AUTODECLINE_DUELS = "Duels"
 L.AUTODECLINE_DUELS_DESC = "Turn down duel requests."
-L.AUTODECLINE_PARTY_INVITES = "Party Invites"
-L.AUTODECLINE_PARTY_INVITES_DESC = "Also turn down party invites."
 L.AUTODECLINE_GUILD_INVITES = "Guild Invites"
 L.AUTODECLINE_GUILD_INVITES_DESC = "Also turn down guild invites, even from friends."
 L.AUTODECLINE_GUILD_CHARTERS = "Guild Charters"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "Also turn down requests to sign a guild charter, even from "
     .. "friends. Your own charter still opens."
 L.AUTODECLINE_ALLOW_FRIENDS = "Except Friends and Guildmates"
-L.AUTODECLINE_ALLOW_FRIENDS_DESC = "Let duels and party invites from your friends, Battle.net "
-    .. "friends, and guildmates through."
+L.AUTODECLINE_ALLOW_FRIENDS_DESC = "Let duels from your friends, Battle.net friends, and "
+    .. "guildmates through."
 L.AUTODECLINE_CHAT_DESC = "Say in chat whose duel, invite, or charter was turned down."
 L.AUTODECLINE_DECLINED = "Declined a duel from %s." -- player name
 L.AUTODECLINE_DECLINED_INVITE = "Declined a party invite from %s." -- player name
@@ -243,11 +241,19 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "Declined a guild invite from %s." -- play
 L.AUTODECLINE_DECLINED_CHARTER = "Declined a guild charter from %s." -- player name
 L.AUTODECLINE_SOMEONE = "someone"
 
--- AutoAcceptInvites
-L.AUTOACCEPT_TITLE = "Auto Accept Invites"
-L.AUTOACCEPT_DESC = "Join the party when a friend or a guildmate invites you, so the invite popup "
-    .. "never waits for a click. With Auto Decline's party invites on too, everyone else's are "
-    .. "turned down."
+-- AutoAcceptInvites (Party Invites)
+L.PARTYINVITES_TITLE = "Party Invites"
+L.PARTYINVITES_DESC = "Answer party invites for you: join the party when a friend or a guildmate "
+    .. "invites you, so the invite popup never waits for a click, and if you like, turn down "
+    .. "everyone else's."
+L.PARTYINVITES_DECLINE = "Decline Other Invites"
+L.PARTYINVITES_DECLINE_DESC = "Turn down the party invites that aren't accepted above, as they "
+    .. "arrive, so the popup never gets in your way."
+L.PARTYINVITES_SPARE_DESC = "Leave invites from your friends, Battle.net friends, and guildmates "
+    .. "for you to answer, when they aren't accepted above."
+L.PARTYINVITES_CHAT_DESC = "Say in chat whose invite was accepted or turned down, or left for you "
+    .. "because of a queue."
+L.AUTOACCEPT_TITLE = "Auto Accept Invites" -- the module's title up to 1.10.0, for the changelog
 L.AUTOACCEPT_FRIENDS = "Friends"
 L.AUTOACCEPT_FRIENDS_DESC = "Accept invites from your friends list and your Battle.net friends."
 L.AUTOACCEPT_GUILD = "Guildmates"
@@ -256,7 +262,6 @@ L.AUTOACCEPT_NOTICE = "Waits for combat to end"
 L.AUTOACCEPT_NOTICE_DESC = "An invite that comes in a fight is accepted when the fight ends. One "
     .. "that would take you out of a queue, such as for a dungeon or a battleground, or that asks "
     .. "for your role, is left for you to answer."
-L.AUTOACCEPT_CHAT_DESC = "Say in chat whose invite was accepted, or left for you because of a queue."
 L.AUTOACCEPT_JOINED = "Accepted a party invite from %s." -- player name
 L.AUTOACCEPT_QUEUED = "Left a party invite from %s for you: accepting it would take you out of a "
     .. "queue." -- player name

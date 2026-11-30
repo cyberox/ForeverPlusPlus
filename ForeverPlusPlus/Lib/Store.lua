@@ -59,7 +59,8 @@ ns.Store = Store
 -- Version 13 merges Hide Chat Buttons and Social Button into Chat Buttons.
 -- Version 14 merges Undimmed Edit Box into Chat Edit Box (Edit Box on Top).
 -- Version 15 merges Fishing Cast into Fishing (Fishing Key), and their kept CVar values.
-Store.VERSION = 15
+-- Version 16 moves Auto Decline's Party Invites into Party Invites (Auto Accept Invites).
+Store.VERSION = 16
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

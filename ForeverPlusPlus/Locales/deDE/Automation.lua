@@ -194,20 +194,18 @@ L.AUTOGOSSIP_KEY_DESC = "Haltet diese Taste, während Ihr mit einem NSC sprecht,
 
 -- AutoDecline
 L.AUTODECLINE_TITLE = "Automatisch ablehnen"
-L.AUTODECLINE_DESC = "Lehnt Duellanfragen und auf Wunsch Gruppeneinladungen, Gildeneinladungen und "
-    .. "Gildensatzungen gleich bei Eingang ab, damit Euch das Fenster nie im Weg ist."
+L.AUTODECLINE_DESC = "Lehnt Duellanfragen und auf Wunsch Gildeneinladungen und Gildensatzungen gleich "
+    .. "bei Eingang ab, damit Euch das Fenster nie im Weg ist."
 L.AUTODECLINE_DUELS = "Duelle"
 L.AUTODECLINE_DUELS_DESC = "Lehnt Duellanfragen ab."
-L.AUTODECLINE_PARTY_INVITES = "Gruppeneinladungen"
-L.AUTODECLINE_PARTY_INVITES_DESC = "Lehnt auch Gruppeneinladungen ab."
 L.AUTODECLINE_GUILD_INVITES = "Gildeneinladungen"
 L.AUTODECLINE_GUILD_INVITES_DESC = "Lehnt auch Gildeneinladungen ab, selbst von Freunden."
 L.AUTODECLINE_GUILD_CHARTERS = "Gildensatzungen"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "Lehnt auch Bitten ab, eine Gildensatzung zu unterschreiben, "
     .. "selbst von Freunden. Eure eigene Satzung öffnet sich weiterhin."
 L.AUTODECLINE_ALLOW_FRIENDS = "Außer Freunden und Gildenmitgliedern"
-L.AUTODECLINE_ALLOW_FRIENDS_DESC = "Lässt Duelle und Gruppeneinladungen von Euren Freunden, "
-    .. "Battle.net-Freunden und Gildenmitgliedern durch."
+L.AUTODECLINE_ALLOW_FRIENDS_DESC = "Lässt Duelle von Euren Freunden, Battle.net-Freunden und "
+    .. "Gildenmitgliedern durch."
 L.AUTODECLINE_CHAT_DESC = "Meldet im Chat, von wem die abgelehnte Duellanfrage, Einladung oder Bitte "
     .. "um eine Unterschrift unter die Gildensatzung kam."
 L.AUTODECLINE_DECLINED = "Duell abgelehnt von: %s" -- player name
@@ -216,11 +214,19 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "Gildeneinladung abgelehnt von: %s" -- pla
 L.AUTODECLINE_DECLINED_CHARTER = "Gildensatzung abgelehnt von: %s" -- player name
 L.AUTODECLINE_SOMEONE = "Unbekannt"
 
--- AutoAcceptInvites
+-- AutoAcceptInvites (Party Invites)
+L.PARTYINVITES_TITLE = "Gruppeneinladungen"
+L.PARTYINVITES_DESC = "Beantwortet Gruppeneinladungen für Euch: Tritt der Gruppe bei, wenn Euch ein "
+    .. "Freund oder ein Gildenmitglied einlädt, damit das Einladungsfenster nicht auf einen Klick "
+    .. "wartet, und lehnt auf Wunsch die aller anderen ab."
+L.PARTYINVITES_DECLINE = "Andere Einladungen ablehnen"
+L.PARTYINVITES_DECLINE_DESC = "Lehnt die Gruppeneinladungen, die oben nicht angenommen werden, gleich "
+    .. "bei Eingang ab, damit Euch das Fenster nie im Weg ist."
+L.PARTYINVITES_SPARE_DESC = "Überlässt Euch Einladungen von Euren Freunden, Battle.net-Freunden und "
+    .. "Gildenmitgliedern, wenn sie oben nicht angenommen werden."
+L.PARTYINVITES_CHAT_DESC = "Meldet im Chat, wessen Einladung angenommen oder abgelehnt oder wegen "
+    .. "einer Warteschlange Euch überlassen wurde."
 L.AUTOACCEPT_TITLE = "Einladungen automatisch annehmen"
-L.AUTOACCEPT_DESC = "Tritt der Gruppe bei, wenn Euch ein Freund oder ein Gildenmitglied einlädt, "
-    .. "damit das Einladungsfenster nicht auf einen Klick wartet. Sind bei „Automatisch ablehnen“ "
-    .. "auch Gruppeneinladungen an, werden die aller anderen abgelehnt."
 L.AUTOACCEPT_FRIENDS = "Freunde"
 L.AUTOACCEPT_FRIENDS_DESC = "Nimmt Einladungen von Eurer Freundesliste und Euren Battle.net-Freunden an."
 L.AUTOACCEPT_GUILD = "Gildenmitglieder"
@@ -229,8 +235,6 @@ L.AUTOACCEPT_NOTICE = "Wartet das Kampfende ab"
 L.AUTOACCEPT_NOTICE_DESC = "Eine Einladung, die im Kampf kommt, wird angenommen, wenn der Kampf "
     .. "endet. Eine, die Euch aus einer Warteschlange nehmen würde, etwa für einen Dungeon oder ein "
     .. "Schlachtfeld, oder die nach Eurer Rolle fragt, bleibt Euch überlassen."
-L.AUTOACCEPT_CHAT_DESC = "Meldet im Chat, wessen Einladung angenommen oder wegen einer "
-    .. "Warteschlange Euch überlassen wurde."
 L.AUTOACCEPT_JOINED = "Gruppeneinladung angenommen von: %s" -- player name
 L.AUTOACCEPT_QUEUED = "Gruppeneinladung Euch überlassen, da sie Euch aus einer Warteschlange "
     .. "nehmen würde: %s" -- player name

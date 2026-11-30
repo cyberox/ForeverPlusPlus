@@ -176,20 +176,17 @@ L.AUTOGOSSIP_KEY_DESC = "NPC와 대화할 때 이 키를 누르고 있으면 선
 
 -- AutoDecline
 L.AUTODECLINE_TITLE = "자동 거절"
-L.AUTODECLINE_DESC = "결투 신청과, 원하면 파티 초대, 길드 초대, 길드 창단허가서도 오는 즉시 거절해 팝업이 "
-    .. "방해하지 않게 합니다."
+L.AUTODECLINE_DESC = "결투 신청과, 원하면 길드 초대와 길드 창단허가서도 오는 즉시 거절해 팝업이 방해하지 "
+    .. "않게 합니다."
 L.AUTODECLINE_DUELS = "결투"
 L.AUTODECLINE_DUELS_DESC = "결투 신청을 거절합니다."
-L.AUTODECLINE_PARTY_INVITES = "파티 초대"
-L.AUTODECLINE_PARTY_INVITES_DESC = "파티 초대도 거절합니다."
 L.AUTODECLINE_GUILD_INVITES = "길드 초대"
 L.AUTODECLINE_GUILD_INVITES_DESC = "친구가 보낸 것이라도 길드 초대를 거절합니다."
 L.AUTODECLINE_GUILD_CHARTERS = "길드 창단허가서"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "친구가 보낸 것이라도 길드 창단허가서 서명 요청을 거절합니다. 내 "
     .. "창단허가서는 그대로 열립니다."
 L.AUTODECLINE_ALLOW_FRIENDS = "친구 및 길드원 제외"
-L.AUTODECLINE_ALLOW_FRIENDS_DESC = "친구, Battle.net 친구, 길드원이 보낸 결투 신청과 파티 초대는 "
-    .. "거절하지 않습니다."
+L.AUTODECLINE_ALLOW_FRIENDS_DESC = "친구, Battle.net 친구, 길드원이 보낸 결투 신청은 거절하지 않습니다."
 L.AUTODECLINE_CHAT_DESC = "누가 보낸 결투 신청, 초대 또는 길드 창단허가서 서명 요청을 거절했는지 대화창에 "
     .. "알립니다."
 L.AUTODECLINE_DECLINED = "결투 신청을 거절했습니다: %s" -- player name
@@ -198,10 +195,18 @@ L.AUTODECLINE_DECLINED_GUILD_INVITE = "길드 초대를 거절했습니다: %s" 
 L.AUTODECLINE_DECLINED_CHARTER = "길드 창단허가서 서명 요청을 거절했습니다: %s" -- player name
 L.AUTODECLINE_SOMEONE = "알 수 없음"
 
--- AutoAcceptInvites
+-- AutoAcceptInvites (Party Invites)
+L.PARTYINVITES_TITLE = "파티 초대"
+L.PARTYINVITES_DESC = "파티 초대에 대신 답합니다: 친구나 길드원이 초대하면 파티에 들어가 초대 팝업이 "
+    .. "클릭을 기다리지 않게 하고, 원하면 그 밖의 사람이 보낸 초대는 거절합니다."
+L.PARTYINVITES_DECLINE = "다른 초대 거절"
+L.PARTYINVITES_DECLINE_DESC = "위에서 수락하지 않는 파티 초대를 오는 즉시 거절해 팝업이 방해하지 않게 "
+    .. "합니다."
+L.PARTYINVITES_SPARE_DESC = "위에서 수락하지 않을 때, 친구, Battle.net 친구, 길드원이 보낸 초대는 직접 "
+    .. "답하도록 남겨 둡니다."
+L.PARTYINVITES_CHAT_DESC = "누구의 초대를 수락하거나 거절했는지, 또는 대기열 때문에 남겨 두었는지 "
+    .. "대화창에 알립니다."
 L.AUTOACCEPT_TITLE = "초대 자동 수락"
-L.AUTOACCEPT_DESC = "친구나 길드원이 초대하면 파티에 들어가, 초대 팝업이 클릭을 기다리지 않게 합니다. "
-    .. "'자동 거절'의 파티 초대도 켜 두면 그 밖의 사람이 보낸 초대는 거절합니다."
 L.AUTOACCEPT_FRIENDS = "친구"
 L.AUTOACCEPT_FRIENDS_DESC = "친구 목록의 친구와 Battle.net 친구가 보낸 초대를 수락합니다."
 L.AUTOACCEPT_GUILD = "길드원"
@@ -209,7 +214,6 @@ L.AUTOACCEPT_GUILD_DESC = "길드원이 보낸 초대를 수락합니다."
 L.AUTOACCEPT_NOTICE = "전투가 끝날 때까지 기다림"
 L.AUTOACCEPT_NOTICE_DESC = "전투 중에 온 초대는 전투가 끝나면 수락합니다. 던전이나 전장 대기열처럼 "
     .. "대기열에서 빠지게 되는 초대나 역할을 묻는 초대는 직접 답하도록 남겨 둡니다."
-L.AUTOACCEPT_CHAT_DESC = "누구의 초대를 수락했는지, 또는 대기열 때문에 남겨 두었는지 대화창에 알립니다."
 L.AUTOACCEPT_JOINED = "파티 초대를 수락했습니다: %s" -- player name
 L.AUTOACCEPT_QUEUED = "수락하면 대기열에서 빠지므로 파티 초대를 남겨 두었습니다: %s" -- player name
 L.AUTOACCEPT_SOMEONE = "알 수 없음"
