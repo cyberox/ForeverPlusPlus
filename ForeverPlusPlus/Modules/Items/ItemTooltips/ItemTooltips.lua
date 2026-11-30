@@ -60,9 +60,10 @@ module.internal.COLORS = {
     { "gold", L.PRICE_COLOR_GOLD },
 }
 
--- The settings every line shares first; each part (Sell Price, Repair Cost, Item Count,
--- Disenchant, Stat Colors, Quests, Compare Crafted Gear, Auction Prices, in the TOC's order) adds its
--- section after them, with Auction Prices last for its Chat Messages.
+-- The settings every line shares first; each part with options of its own (Sell Price, Item
+-- Count, Disenchant, Short Stat Text, Quests, Auction Prices, in the TOC's order) adds its section
+-- after them. The parts with none (Repair Cost, Pair Short Lines, Color Stats, New in Forever,
+-- Compare Crafted Gear) are one row each under More Lines, which Settings draws after the rest.
 module.options = {
     {
         key = "mode", name = L.PRICE_MODE, description = L.PRICE_MODE_DESC,

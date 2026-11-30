@@ -469,7 +469,9 @@ An icon button a module draws itself takes Icon Style and Glow from `ns.IconStyl
 
 ### Sections
 
-For a module with more than about five options, give them a `section` (an `ns.L` string). A header more than one module uses is a shared string, never a copy of the module's own: `L.SECTION_TOOLTIPS`, `_TEXT`, `_ICONS`, `_MINIMAP`, `_WORLDMAP`, `_CHAT`, `_NAMECOLORS`, `_BAR_TOOLTIP`, `L.EDITMODE_SECTION` (Frame), `L.ICONMARK_SECTION_MARK` and `_SHOW`. Each change of section starts a header, and options before the first section go under Options. List options in the order they should show: the general ones first with no section (never a General header), the options most players change before the rare ones, and Chat Messages last.
+For a module with more than about five options, give them a `section` (an `ns.L` string). A header more than one module uses is a shared string, never a copy of the module's own: `L.SECTION_TOOLTIPS`, `_TEXT`, `_ICONS`, `_MINIMAP`, `_WORLDMAP`, `_CHAT`, `_NAMECOLORS`, `_BAR_TOOLTIP`, `_MORE_LINES`, `L.EDITMODE_SECTION` (Frame), `L.ICONMARK_SECTION_MARK` and `_SHOW`. Each change of section starts a header, and options before the first section go under Options. List options in the order they should show: the general ones first with no section (never a General header), the options most players change before the rare ones, and Chat Messages last.
+
+A part's section is headed by its name, and its checkbox under it has the same name: name a part for what it adds, never "Show X". A part with no options of its own is one row with no header of its own, after the parts with options; a section such parts share gets one header (Item Tooltips' More Lines). [docs/settings.md](docs/settings.md#parts) has the rest.
 
 ## Git
 

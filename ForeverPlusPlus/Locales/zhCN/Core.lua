@@ -388,6 +388,7 @@ L.SECTION_MINIMAP = "小地图"
 L.SECTION_CHAT = "聊天"
 L.SECTION_NAMECOLORS = "名字颜色"
 L.SECTION_BAR_TOOLTIP = "进度条和提示信息"
+L.SECTION_MORE_LINES = "更多行"
 L.SWAP_CLICKS = "交换点击与右键点击"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)

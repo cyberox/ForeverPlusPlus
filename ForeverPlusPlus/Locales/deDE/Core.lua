@@ -427,6 +427,7 @@ L.SECTION_MINIMAP = "Minikarte"
 L.SECTION_CHAT = "Chat"
 L.SECTION_NAMECOLORS = "Namensfarben"
 L.SECTION_BAR_TOOLTIP = "Leiste und Tooltip"
+L.SECTION_MORE_LINES = "Weitere Zeilen"
 L.SWAP_CLICKS = "Klick und Rechtsklick tauschen"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)

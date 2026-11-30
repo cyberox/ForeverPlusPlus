@@ -51,7 +51,7 @@ L.AUCTIONPRICES_STOPPED = "Scan stopped by a search at %d items" -- count
 L.AUCTIONPRICES_NO_ANSWER = "Prices updated for %d items (the auction house stopped answering)" -- count
 L.AUCTIONPRICES_AGE = "Prices scanned %d min ago" -- minutes
 L.AUCTIONPRICES_COMMAND = "scan the open auction house now"
-L.AUCTIONPRICES_IS_OFF = "Auction prices are off. Turn on Item Tooltips and its Show Auction Prices option."
+L.AUCTIONPRICES_IS_OFF = "Auction prices are off. Turn on Item Tooltips and its Auction Prices option."
 L.AUCTIONPRICES_NOT_OPEN = "Open the auction house first."
 L.AUCTIONPRICES_LINE = "Auction"
 L.AUCTIONPRICES_RESET = "Saved Prices"
@@ -141,7 +141,7 @@ L.DISENCHANTICONS_SKIP_SOLD = "Skip Items Worth More Sold"
 L.DISENCHANTICONS_SKIP_SOLD_DESC = "Leave the icon off an item a vendor pays more for than its "
     .. "disenchant materials are worth on average at auction prices. An item whose materials have "
     .. "no price yet is still marked."
-L.DISENCHANTICONS_NEEDS_PRICES = "Needs Item Tooltips' Show Auction Prices turned on."
+L.DISENCHANTICONS_NEEDS_PRICES = "Needs Item Tooltips' Auction Prices turned on."
 L.DISENCHANTICONS_CORNER_DESC = "Which corner of the item's icon the Disenchant icon sits in."
 -- On another mark's Corner while the icon is in that corner too.
 L.DISENCHANTICONS_CONFLICT = "Disenchant Icons puts its icon in this corner too, so the two "
@@ -295,22 +295,15 @@ L.BULKBUY_MAX_DESC = "As many as your money, your bag space, and the merchant's 
 L.BULKBUY_NOTICE = "Only for items bought with gold." -- a gray row atop the module
 L.BULKBUY_NOTICE_DESC = "Items that cost tokens or other items keep the game's own popup."
 
--- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
--- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and
--- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)
+-- ItemTooltips (a part with options of its own is a section named by its title, its checkbox under
+-- it with the same name: SELLPRICE_TITLE, ITEMCOUNT_TITLE, DISENCHANT_TITLE, SHORTSTATS_TITLE,
+-- ITEMQUESTS_TITLE, AUCTIONPRICES_TITLE. The rest are rows under SECTION_MORE_LINES.)
 L.ITEMTOOLTIPS_TITLE = "Item Tooltips"
 L.ITEMTOOLTIPS_DESC = "Add to item tooltips: the stack's sell price, the repair cost of damaged gear, how many "
     .. "you own, what disenchanting gives, and the lowest auction buyout, color each stat, and "
     .. "compare crafted gear. Each has its own checkbox."
 L.ITEMTOOLTIPS_SECTION_GENERAL = "Price Lines"
-L.ITEMTOOLTIPS_SELLPRICE = "Show Sell Price"
-L.ITEMTOOLTIPS_REPAIRCOST = "Show Repair Cost"
-L.ITEMTOOLTIPS_ITEMCOUNT = "Show Item Count"
-L.ITEMTOOLTIPS_DISENCHANT = "Show Disenchant"
-L.ITEMTOOLTIPS_AUCTION = "Show Auction Prices"
-L.ITEMTOOLTIPS_NEWITEM = "Show New in Forever"
 L.PAIRLINES_TITLE = "Pair Short Lines"
-L.ITEMTOOLTIPS_PAIRLINES = "Pair Short Lines"
 L.PAIRLINES_DESC = "Put two short lines that sit one after the other on one row, the first at "
     .. "the left and the second at the right: how an item binds with \"Unique\", and a shield's "
     .. "armor with its block. The tooltip is a row shorter and nothing moves."
@@ -318,7 +311,6 @@ L.NEWITEM_TITLE = "New in Forever"
 L.NEWITEM_DESC = "Say \"New in Forever\" on an item Classic never had. An item Forever changed but "
     .. "Classic also had isn't marked."
 L.NEWITEM_LINE = "New in Forever" -- the tooltip line
-L.ITEMTOOLTIPS_ITEMQUESTS = "Show Quests"
 L.ITEMQUESTS_TITLE = "Quests"
 L.ITEMQUESTS_DESC = "Name the quests an item is for, from QuestieDB: one it starts, one that asks "
     .. "for it, or one that gives it to you to use. Quests in your log come first, and a quest "
@@ -355,7 +347,6 @@ L.SHORTSTATS_REGEN_DESC = "Shorten mana and health restored every 5 seconds: \"+
 L.SHORTSTATS_SKILL = "Skills"
 L.SHORTSTATS_SKILL_DESC = "Shorten profession and weapon skill bonuses: \"+5 Fishing Skill\"."
 L.ITEMTOOLTIPS_STATCOLORS = "Color Stats"
-L.STATCOLORS_TITLE = "Stat Colors"
 L.STATCOLORS_DESC = "Show each stat on gear in its own color, such as Strength, Agility, Stamina, "
     .. "Intellect, Spirit, and Equip: bonuses like hit and spell power."
 L.CRAFTEDCOMPARE_TITLE = "Compare Crafted Gear"
@@ -418,7 +409,7 @@ L.QUICKPOST_DESC = "Beside the auction house, list the items in your bags that s
     .. "than a vendor pays, after the auction house's cut, each with a Post button that puts it up at "
     .. "the lowest price seen, or checks the price first. Click an item to search the auction house for "
     .. "it, and right click one to keep it off the list."
-L.QUICKPOST_NO_PRICES = "Quick Post has no auction prices: Item Tooltips' Show Auction Prices is off."
+L.QUICKPOST_NO_PRICES = "Quick Post has no auction prices: Item Tooltips' Auction Prices is off."
 L.QUICKPOST_NO_PRICES_DESC = "Without auction prices, Quick Post can't tell what sells for more than "
     .. "a vendor pays, so its list stays empty."
 L.QUICKPOST_LIMITS = "Posts at the lowest price seen in the last day or checked just now, and only on your "
@@ -435,7 +426,7 @@ L.QUICKPOST_SUMMARY = { "%d item worth posting\n%s in all", "%d items worth post
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d item kept off the list", "%d items kept off the list" }
 L.QUICKPOST_EMPTY = "Nothing in your bags sells here for more than a vendor pays, at the prices seen "
     .. "in the last day. A new scan may find more."
-L.QUICKPOST_EMPTY_NO_PRICES = "No auction prices yet. Turn on Item Tooltips' Show Auction Prices, and "
+L.QUICKPOST_EMPTY_NO_PRICES = "No auction prices yet. Turn on Item Tooltips' Auction Prices, and "
     .. "it scans the auction house when you open it."
 L.QUICKPOST_HIDDEN_EMPTY = "No items are kept off the list. Right click an item in it to keep it off."
 L.QUICKPOST_HIDDEN = "Hidden (%d)"
@@ -657,7 +648,7 @@ L.WAYLAIDCRATES_COSTS = "Bundle Costs"
 L.WAYLAIDCRATES_COSTS_DESC = "On a Waylaid Crate, show what buying each bundle it takes costs "
     .. "at the auction house (the count times the item's lowest buyout), beside or under each "
     .. "bundle."
-L.WAYLAIDCRATES_NO_PRICES = "Bundle Costs has no auction prices: Item Tooltips' Show Auction Prices is off."
+L.WAYLAIDCRATES_NO_PRICES = "Bundle Costs has no auction prices: Item Tooltips' Auction Prices is off."
 L.WAYLAIDCRATES_NO_PRICES_DESC = "Without auction prices, Bundle Costs has nothing to price, so a "
     .. "crate's tooltip shows its bundles as the game does, with no costs."
 L.WAYLAIDCRATES_COSTS_OFF = "Off"

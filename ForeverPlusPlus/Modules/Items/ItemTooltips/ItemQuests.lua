@@ -22,7 +22,7 @@ local L = ns.L
 local ItemTooltip, QuestieDB, Quests, Colors, Text = ns.ItemTooltip, ns.QuestieDB, ns.Quests, ns.Colors, ns.Text
 
 local module = ns.modules.ItemTooltips:NewPart({
-    key = "itemQuests", name = L.ITEMTOOLTIPS_ITEMQUESTS, description = L.ITEMQUESTS_DESC,
+    key = "itemQuests", name = L.ITEMQUESTS_TITLE, description = L.ITEMQUESTS_DESC,
     section = L.ITEMQUESTS_TITLE, added = "1.10.0",
     available = QuestieDB.IsAvailable, needs = format(L.SETTINGS_NEEDS_ADDON, "QuestieDB"),
 }, {

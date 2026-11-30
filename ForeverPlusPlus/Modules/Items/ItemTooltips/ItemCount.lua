@@ -17,7 +17,7 @@ local L = ns.L
 local ItemTooltip = ns.ItemTooltip
 
 local module = ns.modules.ItemTooltips:NewPart({
-    key = "itemCount", name = L.ITEMTOOLTIPS_ITEMCOUNT, description = L.ITEMCOUNT_DESC,
+    key = "itemCount", name = L.ITEMCOUNT_TITLE, description = L.ITEMCOUNT_DESC,
     section = L.ITEMCOUNT_TITLE,
 }, {
     itemCount = false,

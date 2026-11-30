@@ -286,7 +286,7 @@ L.PROFESSIONS_DESC = "Ergänzt das Berufsfenster um Rezepte, gefärbt nach Eurer
     .. "Fertigkeitspunkt, die verbleibenden Fertigkeitspunkte jedes Rezepts, eine Leiste der Stufen, "
     .. "auf denen ein Rezept die Farbe wechselt, Herstellungskosten im Vergleich zum Ertrag und die "
     .. "Rezepte, die Ihr noch nicht kennt. Jedes hat ein eigenes Kontrollkästchen."
-L.PROFESSIONS_NO_PRICES = "Herstellungskosten hat keine Auktionspreise: „Auktionspreise anzeigen“ von "
+L.PROFESSIONS_NO_PRICES = "Herstellungskosten hat keine Auktionspreise: „Auktionspreise“ von "
     .. "Gegenstands-Tooltips ist aus."
 L.PROFESSIONS_NO_PRICES_DESC = "Ohne Auktionspreise zählt Herstellungskosten nur, was Händler verlangen "
     .. "und zahlen, daher steht bei den meisten Summen „Kein Preis“ und die meisten Rezepte zeigen "

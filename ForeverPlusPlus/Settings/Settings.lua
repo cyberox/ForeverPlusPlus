@@ -428,7 +428,7 @@ local CONTROL_LEFT = 165 -- where an option's control starts, after its name
 local DESCRIPTION_LINES = 4 -- the room a description always takes, so the options stay put
 
 local listed = {} -- the names of the modules on the page, by category, then title
-local searchText = {} -- module name -> its title, description, and options' text, lowercased
+local searchText = {} -- module name -> its title, description, options', and notices' text, lowercased
 local filter, filterText -- the search text, lowercased and as typed, or nil while the box is empty
 local newOnly -- the New checkbox: only modules marked NEW show, off each time Settings opens
 local page -- the page's frames, once built
@@ -594,6 +594,23 @@ local function optionText(option)
     return strlower(format("%s\n%s", option.name or "", option.description or ""))
 end
 
+-- What the search looks for in a notice: its text and its tooltip's, lowercased. A notice's
+-- tooltip can be a function (drawn when shown); only text that's there now is searched.
+local function noticeText(notice)
+    local description = notice.description
+    return strlower(format("%s\n%s", type(notice.text) == "string" and notice.text or "",
+        type(description) == "string" and description or ""))
+end
+
+-- A module's notices as a list: ns.Start makes a lone one a list, but the search reads them too.
+local function noticesOf(module)
+    local notices = module.notice
+    if type(notices) == "table" and notices[1] == nil then
+        return { notices }
+    end
+    return type(notices) == "table" and notices or {}
+end
+
 -- The selected module's rows -------------------------------------------------------------------
 -- A view is a stack of the module's rows: a name on the left and its control after. Its
 -- `updates` put its controls back to what's saved.
@@ -617,6 +634,16 @@ local function addRow(view, text, indent, on, shown)
         end
     end
     return row, label
+end
+
+-- Highlights `row` like a selected sidebar entry while the search finds `text` in it.
+local function addFound(view, row, text)
+    local r, g, b = NORMAL_FONT_COLOR:GetRGB()
+    local highlight = ns.Frames.RowTexture(row, "BACKGROUND", "Options_List_Active", r, g, b, 0.15)
+    highlight:Hide()
+    local entry = { row = row, highlight = highlight, text = text }
+    view.found[#view.found + 1] = entry
+    return entry
 end
 
 -- How wide a dropdown or button is in a row with `room` after the option's name.
@@ -731,22 +758,15 @@ local function addOptionRow(view, module, option, byKey, done, gate)
         up = up.requires and byKey[up.requires]
     end
     local indent = depth * INDENT
-    -- A part's checkbox (`toggle`) is right under its section's header, which names it. A part's
-    -- dropdown (a toggle with `choices`) is an ordinary option row with its own name.
-    local name = option.toggle and not option.choices and L.SETTINGS_ENABLED or option.name
+    -- A part's checkbox or dropdown (`toggle`) has the part's own name, like any option.
     -- `shown`: an option that only matters with others set a certain way is only there then.
     local shown = option.shown and function() return option.shown(module.db) and true or false end
-    local row, label = addRow(view, name, indent, on, shown)
+    local row, label = addRow(view, option.name, indent, on, shown)
     local updates = view.updates
     local pair = option.slider and byKey[option.slider]
-    -- Highlighted like a selected sidebar entry while the search finds it (or the slider in it).
-    local r, g, b = NORMAL_FONT_COLOR:GetRGB()
-    local highlight = ns.Frames.RowTexture(row, "BACKGROUND", "Options_List_Active", r, g, b, 0.15)
-    highlight:Hide()
-    local entry = { row = row, highlight = highlight,
-        text = optionText(option) .. (pair and "\n" .. optionText(pair) or "") }
-    view.found[#view.found + 1] = entry
-    view.optionRows[option.key] = entry
+    -- Highlighted while the search finds it (or the slider in it).
+    view.optionRows[option.key] = addFound(view, row,
+        optionText(option) .. (pair and "\n" .. optionText(pair) or ""))
     local paired = pair and ns.OptionKind(pair) == "slider"
     local kind = ns.OptionKind(option)
     local box
@@ -821,6 +841,7 @@ local function addButtonRow(view, text, on, shown, button, fn, tooltip, title)
         end
     end
     addTooltip(row, title or text, tooltip, control)
+    return row
 end
 
 -- A gray row across the view while `shown()` is true (always without one): a module's notice, or
@@ -829,13 +850,13 @@ end
 local function addGrayRow(view, text, shown, button, fn, tooltip)
     local gray = format("|cff999999%s|r", text)
     if button then
-        addButtonRow(view, gray, nil, shown, button, fn, tooltip, text)
-        return
+        return addButtonRow(view, gray, nil, shown, button, fn, tooltip, text)
     end
     local row, label = addRow(view, gray, 0, nil, shown)
     label:SetWidth(view:GetWidth() - 8)
     row:SetHeight(max(ROW_HEIGHT, label:GetStringHeight() + 8))
     addTooltip(row, text, tooltip)
+    return row
 end
 
 -- Scrolls the view to the option `key` and lights its row up for a moment, as the search does.
@@ -929,7 +950,7 @@ local function addModuleRows(view, module)
         notices = list
     end
     for _, notice in ipairs(notices or {}) do
-        addGrayRow(view, notice.text, notice.shown, notice.button, function()
+        local row = addGrayRow(view, notice.text, notice.shown, notice.button, function()
             notice.fn()
             refreshModule(name)
             -- A CVar can change a moment later (ns.CVars waits out combat).
@@ -937,6 +958,8 @@ local function addModuleRows(view, module)
                 C_Timer.After(0.2, function() refreshModule(name) end)
             end
         end, notice.description)
+        -- Highlighted while the search finds it, as an option's row is.
+        addFound(view, row, noticeText(notice))
     end
     -- A locked module (one the game broke) shows only why: none of its options or buttons can do
     -- anything while it can't be turned on.
@@ -944,11 +967,37 @@ local function addModuleRows(view, module)
         return
     end
     local options, byKey, done = {}, {}, {}
+    -- A part with no options of its own (`plain`) is one checkbox or dropdown row with no header of
+    -- its own. Those rows sit together after everything else, and a section only they share (Item
+    -- Tooltips' More Lines) gets one header over them.
+    local own, plainOnes = {}, {}
+    for _, option in ipairs(module.options or {}) do
+        if option.part and not option.debug then
+            own[option.part] = true
+        end
+    end
+    local function plain(option)
+        return option.toggle and not own[option.key]
+    end
     for _, option in ipairs(module.options or {}) do
         if not option.debug then
-            options[#options + 1] = option
+            local list = plain(option) and plainOnes or options
+            list[#list + 1] = option
             byKey[option.key] = option
         end
+    end
+    for _, option in ipairs(plainOnes) do
+        options[#options + 1] = option
+    end
+    local rowsIn = {}
+    for _, option in ipairs(options) do
+        if option.section then
+            rowsIn[option.section] = (rowsIn[option.section] or 0) + 1
+        end
+    end
+    -- Whether the option's section gets a header: not a plain part's alone.
+    local function headed(option)
+        return option.section ~= nil and not (plain(option) and rowsIn[option.section] == 1)
     end
     -- A module's own page needs no button here: it's in the sidebar while the module is on (the
     -- Debug module's rows are on its page, S.BuildDebugPage).
@@ -982,18 +1031,24 @@ local function addModuleRows(view, module)
         end
     end
     local section, subsection
-    if not (options[1] and options[1].section) then
+    -- The first row always has a header over it: Options, when its own section draws none.
+    if not (options[1] and headed(options[1])) then
         addLine(view, "GameFontHighlightLarge", L.SETTINGS_OPTIONS)
     end
     for i, option in ipairs(options) do
+        local pending
         if option.section and option.section ~= section then
             section, subsection = option.section, nil
-            -- A part turned on by a dropdown is one row among the options, with no header.
-            if not (option.toggle and option.choices) then
+            if headed(option) then
                 addLine(view, "GameFontHighlightLarge", section)
             end
-            addActions(actionsIn[section])
+            -- A section's buttons go at its top: after a part's own checkbox, which heads it.
+            pending = actionsIn[section]
             actionsIn[section] = nil
+            if not option.toggle then
+                addActions(pending)
+                pending = nil
+            end
         end
         if option.subsection and option.subsection ~= subsection then
             subsection = option.subsection
@@ -1003,6 +1058,7 @@ local function addModuleRows(view, module)
             addOptionRow(view, module, option, byKey, done)
             addConflictRows(view, module, options, i)
         end
+        addActions(pending)
     end
     -- Buttons of a section no option is in, under its own header, then the rest.
     for _, action in ipairs(module.actions or {}) do
@@ -1506,6 +1562,9 @@ function ns.RegisterSettings()
                 if not option.debug then
                     text[#text + 1] = optionText(option)
                 end
+            end
+            for _, notice in ipairs(noticesOf(module)) do
+                text[#text + 1] = noticeText(notice)
             end
             if name == "Debug" and S.DebugSearchText then
                 text[#text + 1] = S.DebugSearchText()

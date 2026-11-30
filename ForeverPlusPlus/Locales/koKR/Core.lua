@@ -405,6 +405,7 @@ L.SECTION_MINIMAP = "미니맵"
 L.SECTION_CHAT = "대화"
 L.SECTION_NAMECOLORS = "이름 색상"
 L.SECTION_BAR_TOOLTIP = "막대 및 툴팁"
+L.SECTION_MORE_LINES = "기타 줄"
 L.SWAP_CLICKS = "클릭과 오른쪽 클릭 바꾸기"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)

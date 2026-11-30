@@ -8,8 +8,8 @@ local L = ns.L
 local ItemTooltip = ns.ItemTooltip
 
 local module = ns.modules.ItemTooltips:NewPart({
-    key = "repairCost", name = L.ITEMTOOLTIPS_REPAIRCOST, description = L.REPAIRCOST_DESC,
-    section = L.REPAIRCOST_TITLE, added = "0.9.0",
+    key = "repairCost", name = L.REPAIRCOST_TITLE, description = L.REPAIRCOST_DESC,
+    section = L.SECTION_MORE_LINES, added = "0.9.0",
 }, {
     repairCost = false,
 })

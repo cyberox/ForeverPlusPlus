@@ -8,8 +8,8 @@ local L = ns.L
 local ItemTooltip, NewItems = ns.ItemTooltip, ns.NewItems
 
 local module = ns.modules.ItemTooltips:NewPart({
-    key = "newItem", name = L.ITEMTOOLTIPS_NEWITEM, description = L.NEWITEM_DESC,
-    section = L.NEWITEM_TITLE, added = "1.9.0",
+    key = "newItem", name = L.NEWITEM_TITLE, description = L.NEWITEM_DESC,
+    section = L.SECTION_MORE_LINES, added = "1.9.0",
 }, {
     newItem = false,
 })

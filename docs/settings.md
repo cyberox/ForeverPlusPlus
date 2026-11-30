@@ -103,3 +103,17 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - There's no General header: a module's general options come first with no `section`, under the page's own Options header (a part's, under the part's header).
 - So list options grouped in the order they should show: the general ones first, the options most players change before the rare ones, and Chat Messages last.
 - Nest an option that only matters while another is on with `requires`.
+- The first row on a page always has a header over it: the Options header when its own section draws none (Waylaid Crates, both of whose parts are dropdowns).
+
+## Parts
+
+- A part (`module:NewPart`) is a section of its module's page: its header is the part's `section`, and its checkbox (or dropdown) is the first row under it, named with the part's own name, not "Enabled", so the row says what it turns on when the search finds it.
+- A part's options go under its checkbox (`part:AddOptions`); an option's own `section` there becomes a smaller header inside the part's.
+- A part with no options of its own is one row and nothing more: it draws no header of its own. Such rows sit together after every part with options, and a `section` they share draws one header over them (Item Tooltips' Repair Cost, Pair Short Lines, Color Stats, New in Forever, and Compare Crafted Gear under More Lines, `L.SECTION_MORE_LINES`). A lone one with a section of its own sits under the header before it.
+- A part's name is the thing it adds ("Sell Price", "Auction Prices"), never "Show X": it's both the header and the checkbox's row.
+- A button with the part's `section` (`section = part.section`) sits at the top of the part, right after its checkbox (Macros' Pick Up buttons, World Map's ley line button).
+
+## Search
+
+- The search box looks through each module's title, description, options (names and descriptions), and notices (text and tooltip).
+- On the module's page it lights up each option row and notice row it found, and scrolls to the first.

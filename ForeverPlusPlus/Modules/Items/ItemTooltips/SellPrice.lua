@@ -9,7 +9,7 @@ local ItemTooltip = ns.ItemTooltip
 
 local itemTooltips = ns.modules.ItemTooltips
 local module = itemTooltips:NewPart({
-    key = "sellPrice", name = L.ITEMTOOLTIPS_SELLPRICE, description = L.SELLPRICE_DESC,
+    key = "sellPrice", name = L.SELLPRICE_TITLE, description = L.SELLPRICE_DESC,
     section = L.SELLPRICE_TITLE,
 }, {
     sellPriceColor = "white", -- the quantity's color: "gray", "white", or "gold"

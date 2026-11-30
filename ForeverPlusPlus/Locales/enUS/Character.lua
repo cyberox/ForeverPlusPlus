@@ -311,7 +311,7 @@ L.PROFESSIONS_DESC = "Add to the professions window: recipes colored by your cha
     .. "how many skill-ups each has left, a bar of the levels a recipe changes color at, what "
     .. "a recipe costs to craft against what it makes, and the recipes you don't know yet. "
     .. "Each has its own checkbox."
-L.PROFESSIONS_NO_PRICES = "Crafting Costs has no auction prices: Item Tooltips' Show Auction Prices is off."
+L.PROFESSIONS_NO_PRICES = "Crafting Costs has no auction prices: Item Tooltips' Auction Prices is off."
 L.PROFESSIONS_NO_PRICES_DESC = "Without auction prices, Crafting Costs counts only what merchants "
     .. "charge and pay, so most totals say No price and most recipes show no profit."
 -- Recipe Colors

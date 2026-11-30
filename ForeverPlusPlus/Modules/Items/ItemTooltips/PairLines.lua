@@ -16,8 +16,8 @@ local L = ns.L
 local ItemTooltip, Text = ns.ItemTooltip, ns.Text
 
 local module = ns.modules.ItemTooltips:NewPart({
-    key = "pairLines", name = L.ITEMTOOLTIPS_PAIRLINES, description = L.PAIRLINES_DESC,
-    section = L.PAIRLINES_TITLE, added = "1.10.0",
+    key = "pairLines", name = L.PAIRLINES_TITLE, description = L.PAIRLINES_DESC,
+    section = L.SECTION_MORE_LINES, added = "1.10.0",
 }, {
     pairLines = true,
 })

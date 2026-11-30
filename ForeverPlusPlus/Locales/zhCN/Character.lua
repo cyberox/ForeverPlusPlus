@@ -234,7 +234,7 @@ L.MACROS_RESTORE_MANA_PICKUP_DESC = "把“法力”宏放到你的光标上，�
 -- Professions
 L.PROFESSIONS_DESC = "在专业窗口中添加：按技能提升几率着色的配方、每个配方剩余的技能提升次数、显示配方变色"
     .. "等级的条、配方的制作成本与产出价值的对比，以及你尚未学会的配方。每一项都有自己的复选框。"
-L.PROFESSIONS_NO_PRICES = "“制作成本”没有拍卖价格：“物品提示信息”的“显示拍卖价格”已关闭。"
+L.PROFESSIONS_NO_PRICES = "“制作成本”没有拍卖价格：“物品提示信息”的“拍卖价格”已关闭。"
 L.PROFESSIONS_NO_PRICES_DESC = "没有拍卖价格时，“制作成本”只计算商人的售价和收购价，因此大多数总计会显示“无价格”，"
     .. "大多数配方也不显示利润。"
 -- Recipe Colors

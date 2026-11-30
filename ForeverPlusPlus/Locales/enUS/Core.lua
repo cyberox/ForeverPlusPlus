@@ -496,6 +496,7 @@ L.SECTION_WORLDMAP = "World Map" -- [game: WORLDMAP_BUTTON]
 L.SECTION_CHAT = "Chat" -- what the module says in chat
 L.SECTION_NAMECOLORS = "Name Colors" -- which color names are drawn in, and for whom
 L.SECTION_BAR_TOOLTIP = "Bar and Tooltip" -- how a status bar of the game's is drawn, and its tooltip
+L.SECTION_MORE_LINES = "More Lines" -- tooltip lines with no options of their own, each one checkbox
 -- A checkbox that swaps what a click and a right click on a button of ours do (Quest Tracker's
 -- header buttons, the Minimap Button)
 L.SWAP_CLICKS = "Swap Click and Right Click"

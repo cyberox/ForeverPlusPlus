@@ -15,7 +15,7 @@ local ItemTooltip = ns.ItemTooltip
 
 local itemTooltips = ns.modules.ItemTooltips
 local module = itemTooltips:NewPart({
-    key = "auction", name = L.ITEMTOOLTIPS_AUCTION, description = L.AUCTIONPRICES_DESC,
+    key = "auction", name = L.AUCTIONPRICES_TITLE, description = L.AUCTIONPRICES_DESC,
     section = L.AUCTIONPRICES_TITLE,
 }, {
     auction = true,

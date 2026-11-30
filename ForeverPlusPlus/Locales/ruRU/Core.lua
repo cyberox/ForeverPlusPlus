@@ -413,6 +413,7 @@ L.SECTION_MINIMAP = "Мини-карта"
 L.SECTION_CHAT = "Чат"
 L.SECTION_NAMECOLORS = "Цвета имён"
 L.SECTION_BAR_TOOLTIP = "Полоса и подсказка"
+L.SECTION_MORE_LINES = "Другие строки"
 L.SWAP_CLICKS = "Поменять местами левый и правый щелчок"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
