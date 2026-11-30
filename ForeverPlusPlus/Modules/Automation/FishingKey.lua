@@ -139,8 +139,9 @@ module.options = ns.Options({
     { key = "gear", name = L.FISHINGKEY_GEAR, description = L.FISHINGKEY_GEAR_DESC },
     { key = "interact", name = L.FISHINGKEY_INTERACT, description = L.FISHINGKEY_INTERACT_DESC },
     ns.FishingSound.Options(),
-    { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC },
-    -- The button's frame: its scale (Edit Mode's slider too) and its look.
+    -- The button, at the top of its Frame header, over its scale (Edit Mode's slider too) and look.
+    { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC,
+        section = L.EDITMODE_SECTION },
     ns.EditMode.ScaleOption(nil, { requires = "button", section = L.EDITMODE_SECTION }),
     ns.IconStyle.StyleOption("iconStyle", { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
     ns.IconStyle.GlowOption("glow", {

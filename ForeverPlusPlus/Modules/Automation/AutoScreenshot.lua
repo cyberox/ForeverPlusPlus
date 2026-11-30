@@ -49,7 +49,6 @@ module.options = {
         requires = "hideUI", added = "0.8.0" },
     { key = "noHDR", name = L.AUTOSCREENSHOT_NO_HDR, description = L.AUTOSCREENSHOT_NO_HDR_DESC,
         added = "1.8.0" },
-    ns.ChatOption({ description = L.AUTOSCREENSHOT_CHAT_DESC }),
     { key = "levelUp", name = L.AUTOSCREENSHOT_LEVEL_UP, description = L.AUTOSCREENSHOT_LEVEL_UP_DESC,
         section = EVENTS },
     { key = "playedTime", name = L.AUTOSCREENSHOT_PLAYED_TIME,
@@ -83,6 +82,7 @@ module.options = {
         description = L.AUTOSCREENSHOT_BATTLEGROUND_DESC, section = EVENTS },
     { key = "death", name = L.AUTOSCREENSHOT_DEATH, description = L.AUTOSCREENSHOT_DEATH_DESC,
         section = EVENTS },
+    ns.ChatOption({ description = L.AUTOSCREENSHOT_CHAT_DESC, section = L.SECTION_CHAT }),
 }
 
 local DELAY = 1 -- seconds after the event, so its toast is on screen
@@ -193,7 +193,7 @@ end
 
 -- The player's own shots ----------------------------------------------------------------------
 -- The Screenshot key takes its shot straight away, before anything could hide the interface. So
--- while Hide Interface and Your Own Screenshots are on, that key is bound to our button instead,
+-- while Hide Interface and Your Own Screenshots Too are on, that key is bound to our button instead,
 -- which takes the shot the same way as ours. Bindings can't change in combat, so the keys stay as
 -- they were when combat started; in combat the button just takes the shot with the interface.
 

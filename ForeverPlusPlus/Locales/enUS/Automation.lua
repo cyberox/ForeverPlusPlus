@@ -103,7 +103,6 @@ L.GATHERINGTRACKING_ANNOUNCE = "Say When Turned Back On"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "Say in chat when tracking has been turned back on for you, once "
     .. "the game shows it as on. Useful with the tracking buff hidden."
 L.GATHERINGTRACKING_ANNOUNCED = "%s is back on." -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT = "Warning Messages"
 L.GATHERINGTRACKING_CHAT_DESC = "Say in chat when the game stops Gathering Tracking from changing "
     .. "tracking."
 L.GATHERINGTRACKING_FAILED = "Gathering Tracking couldn't change tracking: %s" -- error
@@ -121,7 +120,7 @@ L.AUTOSTOW_OUTSIDE_ONLY = "Only Out of Instances"
 L.AUTOSTOW_OUTSIDE_ONLY_DESC = "Leave your weapons out in dungeons, raids and battlegrounds, where "
     .. "the next pull is never far off."
 -- [english]
-L.AUTOSTOW_LOG = "Log Sheath State"
+L.AUTOSTOW_LOG = "Print Sheath Changes"
 L.AUTOSTOW_LOG_DESC = "Print in chat, with timestamps, every change of the sheath state (1 away, "
     .. "2 melee, 3 ranged) out of combat, and every toggle Auto Stow or you make."
 L.AUTOSTOW_LOG_LINE = "Auto Stow %.2f: %s" -- GetTime(), what happened
@@ -231,7 +230,7 @@ L.AUTODECLINE_GUILD_INVITES_DESC = "Also turn down guild invites, even from frie
 L.AUTODECLINE_GUILD_CHARTERS = "Guild Charters"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "Also turn down requests to sign a guild charter, even from "
     .. "friends. Your own charter still opens."
-L.AUTODECLINE_ALLOW_FRIENDS = "Allow Friends and Guild"
+L.AUTODECLINE_ALLOW_FRIENDS = "Except Friends and Guildmates"
 L.AUTODECLINE_ALLOW_FRIENDS_DESC = "Let duels and party invites from your friends, Battle.net "
     .. "friends, and guildmates through."
 L.AUTODECLINE_CHAT_DESC = "Say in chat whose duel, invite, or charter was turned down."
@@ -371,7 +370,7 @@ L.FISHINGSOUND_MUSIC_DESC = "How loud the music plays while you fish. If yours i
 -- FishingKey
 L.FISHINGKEY_TITLE = "Fishing Key"
 -- [quotes: KEY_BINDINGS]
-L.FISHINGKEY_DESC = "A fishing mode you turn on and off with one key, set in Key Bindings under "
+L.FISHINGKEY_DESC = "Turn a fishing mode on and off with one key, set in Key Bindings under "
     .. "Forever++. On, it puts a fishing pole from your bags in your hands, and the key picked here "
     .. "casts Fishing and loots your bobber. Off, that key does what it did before, and your own "
     .. "weapons and gear go back on."
@@ -463,7 +462,7 @@ L.AUTOSCREENSHOT_SECTION_EVENTS = "Take a Screenshot When"
 L.AUTOSCREENSHOT_HIDE_UI = "Hide Interface"
 L.AUTOSCREENSHOT_HIDE_UI_DESC = "Hide the interface for the screenshot, the way Alt+Z does. Not in "
     .. "combat, where the game doesn't allow it."
-L.AUTOSCREENSHOT_HIDE_OWN = "Your Own Screenshots"
+L.AUTOSCREENSHOT_HIDE_OWN = "Your Own Screenshots Too"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "Also hide the interface for the screenshots you take with the "
     .. "Screenshot key (Print Screen), even with every moment below off. Not in combat."
 L.AUTOSCREENSHOT_NO_HDR = "Turn Off HDR for the Shot"

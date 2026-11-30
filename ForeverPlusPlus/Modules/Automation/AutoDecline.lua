@@ -30,7 +30,7 @@ module.options = {
     { key = "guildCharters", name = L.AUTODECLINE_GUILD_CHARTERS, description = L.AUTODECLINE_GUILD_CHARTERS_DESC,
         added = "0.9.0" },
     { key = "allowFriends", name = L.AUTODECLINE_ALLOW_FRIENDS, description = L.AUTODECLINE_ALLOW_FRIENDS_DESC },
-    ns.ChatOption({ description = L.AUTODECLINE_CHAT_DESC }),
+    ns.ChatOption({ description = L.AUTODECLINE_CHAT_DESC, section = L.SECTION_CHAT }),
 }
 
 -- The name can't be read (secret) or is missing: say "someone" rather than skip the message.

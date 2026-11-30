@@ -88,7 +88,6 @@ L.GATHERINGTRACKING_ANNOUNCE = "重新开启时提示"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "追踪被重新开启、且游戏显示其已开启时，在聊天中提示。隐藏追踪增益效果时"
     .. "很有用。"
 L.GATHERINGTRACKING_ANNOUNCED = "%s已重新开启。" -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT = "警告信息"
 L.GATHERINGTRACKING_CHAT_DESC = "游戏阻止“采集追踪”更改追踪时，在聊天中提示。"
 L.GATHERINGTRACKING_FAILED = "“采集追踪”无法更改追踪：%s" -- error
 L.GATHERINGTRACKING_BLOCKED = "游戏阻止了“采集追踪”更改追踪。它会停止工作，直到/reload。"
@@ -173,7 +172,7 @@ L.AUTODECLINE_GUILD_INVITES = "公会邀请"
 L.AUTODECLINE_GUILD_INVITES_DESC = "也拒绝公会邀请，即使来自好友。"
 L.AUTODECLINE_GUILD_CHARTERS = "公会登记表"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "也拒绝签署公会登记表的请求，即使来自好友。你自己的登记表仍会打开。"
-L.AUTODECLINE_ALLOW_FRIENDS = "允许好友和公会"
+L.AUTODECLINE_ALLOW_FRIENDS = "好友和公会成员除外"
 L.AUTODECLINE_ALLOW_FRIENDS_DESC = "不拒绝来自你的好友、战网好友和公会成员的决斗和组队邀请。"
 L.AUTODECLINE_CHAT_DESC = "在聊天中说明拒绝了谁的决斗、邀请或登记表。"
 L.AUTODECLINE_DECLINED = "已拒绝%s的决斗。" -- player name
@@ -285,7 +284,7 @@ L.FISHINGSOUND_MUSIC_DESC = "钓鱼时音乐播放的音量。如果你的音量
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "钓鱼按键"
-L.FISHINGKEY_DESC = "一个钓鱼模式，用你在“按键设置”中Forever++分类下设置的一个按键开启和关闭。"
+L.FISHINGKEY_DESC = "用你在“按键设置”中Forever++分类下设置的一个按键开启和关闭钓鱼模式。"
     .. "开启时，从背包中装备鱼竿，在这里选择的按键会施放钓鱼并拾取鱼漂。关闭时，该按键恢复原来的功能，"
     .. "并换回你自己的武器和装备。"
 L.FISHINGKEY_BINDING = "钓鱼模式" -- in Blizzard's Key Bindings, and the button's tooltip
@@ -350,7 +349,7 @@ L.AUTOSCREENSHOT_DESC = "在你升级、获得成就或击败首领时，以及�
 L.AUTOSCREENSHOT_SECTION_EVENTS = "截图时机"
 L.AUTOSCREENSHOT_HIDE_UI = "隐藏界面"
 L.AUTOSCREENSHOT_HIDE_UI_DESC = "截图时像Alt+Z那样隐藏界面。战斗中游戏不允许这样做，因此战斗中无效。"
-L.AUTOSCREENSHOT_HIDE_OWN = "你自己的截图"
+L.AUTOSCREENSHOT_HIDE_OWN = "你自己的截图也一样"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "用截图键（Print Screen）自己截图时也隐藏界面，即使下面的时机都已关闭。战斗中无效。"
 L.AUTOSCREENSHOT_NO_HDR = "截图时关闭HDR"
 L.AUTOSCREENSHOT_NO_HDR_DESC = "开启HDR时，截图会显得发白。此选项在截图的瞬间关闭HDR，截完后重新开启。HDR关闭"

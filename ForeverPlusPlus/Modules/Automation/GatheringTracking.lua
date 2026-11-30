@@ -91,6 +91,18 @@ module.options = {
         end,
     },
     {
+        key = "reapply",
+        name = L.GATHERINGTRACKING_REAPPLY,
+        description = L.GATHERINGTRACKING_REAPPLY_DESC,
+    },
+    {
+        key = "announce",
+        name = L.GATHERINGTRACKING_ANNOUNCE,
+        description = L.GATHERINGTRACKING_ANNOUNCE_DESC,
+        requires = "reapply",
+        added = "1.6.0",
+    },
+    {
         key = "swap",
         name = L.GATHERINGTRACKING_SWAP,
         description = L.GATHERINGTRACKING_SWAP_DESC,
@@ -115,22 +127,8 @@ module.options = {
         added = "1.6.0",
         shown = severalChosen,
     },
-    {
-        key = "reapply",
-        name = L.GATHERINGTRACKING_REAPPLY,
-        description = L.GATHERINGTRACKING_REAPPLY_DESC,
-    },
-    {
-        key = "announce",
-        name = L.GATHERINGTRACKING_ANNOUNCE,
-        description = L.GATHERINGTRACKING_ANNOUNCE_DESC,
-        requires = "reapply",
-        added = "1.6.0",
-    },
-    ns.ChatOption({ description = L.GATHERINGTRACKING_CHAT_DESC }),
+    ns.ChatOption({ description = L.GATHERINGTRACKING_CHAT_DESC, section = L.SECTION_CHAT }),
 }
--- Named for what it says, beside the other chat line this module has (Say When Turned Back On).
-module.options[#module.options].name = L.GATHERINGTRACKING_CHAT
 
 -- Reads the tracking list: the index of each tracking spell the player knows, which of ours is
 -- on, whether any tracking spell is on (a hunter's Track Beasts counts), and which. Read every

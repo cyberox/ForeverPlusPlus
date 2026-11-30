@@ -72,7 +72,7 @@ local stuck -- a state our toggles couldn't change: left alone until it changes
 local stowing = false
 local toggles, before, waitUntil -- this stow's toggles, the state before the last, when to give up
 local retried = false -- the last toggle changed nothing and is being tried once more
-local lastLogged -- the last state Log Sheath State printed
+local lastLogged -- the last state Print Sheath Changes printed
 
 local function log(text)
     if module.db.logSheath then

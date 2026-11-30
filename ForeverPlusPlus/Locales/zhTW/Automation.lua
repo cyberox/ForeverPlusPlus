@@ -89,7 +89,6 @@ L.GATHERINGTRACKING_ANNOUNCE = "重新開啟時通知"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "追蹤被重新開啟，且遊戲顯示為開啟後，在聊天中通知你。"
     .. "隱藏追蹤增益效果時很有用。"
 L.GATHERINGTRACKING_ANNOUNCED = "%s已重新開啟。" -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT = "警告訊息"
 L.GATHERINGTRACKING_CHAT_DESC = "遊戲阻止「採集追蹤」變更追蹤時，在聊天中通知你。"
 L.GATHERINGTRACKING_FAILED = "「採集追蹤」無法變更追蹤：%s" -- error
 L.GATHERINGTRACKING_BLOCKED = "遊戲阻止「採集追蹤」變更追蹤。它會停止運作，直到/reload。"
@@ -171,7 +170,7 @@ L.AUTODECLINE_GUILD_INVITES = "公會邀請"
 L.AUTODECLINE_GUILD_INVITES_DESC = "也拒絕公會邀請，即使來自好友。"
 L.AUTODECLINE_GUILD_CHARTERS = "公會登記表"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "也拒絕簽署公會登記表的請求，即使來自好友。你自己的登記表仍會開啟。"
-L.AUTODECLINE_ALLOW_FRIENDS = "允許好友和公會"
+L.AUTODECLINE_ALLOW_FRIENDS = "好友和公會成員除外"
 L.AUTODECLINE_ALLOW_FRIENDS_DESC = "放行來自好友、Battle.net好友和公會成員的決鬥與隊伍邀請。"
 L.AUTODECLINE_CHAT_DESC = "在聊天中顯示拒絕了誰的決鬥、邀請或登記表。"
 L.AUTODECLINE_DECLINED = "已拒絕%s的決鬥。" -- player name
@@ -284,7 +283,7 @@ L.FISHINGSOUND_MUSIC_DESC = "釣魚時音樂播放的音量。如果你的音量
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "釣魚按鍵"
-L.FISHINGKEY_DESC = "一個釣魚模式，用你在「按鍵設定」中Forever++底下設定的一個按鍵開啟和關閉。"
+L.FISHINGKEY_DESC = "用你在「按鍵設定」中Forever++底下設定的一個按鍵開啟和關閉釣魚模式。"
     .. "開啟時，從背包裝備釣魚竿，在這裡選擇的按鍵會施放釣魚並拾取浮標。關閉時，該按鍵恢復原本的作用，"
     .. "並換回你原本的武器和裝備。"
 L.FISHINGKEY_BINDING = "釣魚模式" -- in Blizzard's Key Bindings, and the button's tooltip
@@ -350,7 +349,7 @@ L.AUTOSCREENSHOT_DESC = "在你升級、獲得成就、擊敗首領，以及其�
 L.AUTOSCREENSHOT_SECTION_EVENTS = "擷圖時機"
 L.AUTOSCREENSHOT_HIDE_UI = "隱藏介面"
 L.AUTOSCREENSHOT_HIDE_UI_DESC = "擷圖時隱藏介面，就像按Alt+Z一樣。戰鬥中不會隱藏，因為遊戲不允許。"
-L.AUTOSCREENSHOT_HIDE_OWN = "你自己的擷圖"
+L.AUTOSCREENSHOT_HIDE_OWN = "你自己的擷圖也一樣"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "以擷圖鍵（Print Screen）手動擷圖時也隱藏介面，"
     .. "即使下方的時機全部關閉也一樣。戰鬥中不會隱藏。"
 L.AUTOSCREENSHOT_NO_HDR = "擷圖時關閉HDR"

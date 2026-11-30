@@ -96,7 +96,6 @@ L.GATHERINGTRACKING_ANNOUNCE = "다시 켜지면 알림"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "추적이 자동으로 다시 켜져 게임에 켜진 것으로 표시되면 대화창에 "
     .. "알립니다. 추적 강화 효과를 숨겨 두었을 때 유용합니다."
 L.GATHERINGTRACKING_ANNOUNCED = "다시 켜졌습니다: %s." -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT = "경고 메시지"
 L.GATHERINGTRACKING_CHAT_DESC = "게임이 '채집 추적'의 추적 변경을 막으면 대화창에 알립니다."
 L.GATHERINGTRACKING_FAILED = "'채집 추적'이 추적을 바꾸지 못했습니다: %s" -- error
 L.GATHERINGTRACKING_BLOCKED = "게임이 '채집 추적'의 추적 변경을 막았습니다. /reload 할 때까지 "
@@ -188,7 +187,7 @@ L.AUTODECLINE_GUILD_INVITES_DESC = "친구가 보낸 것이라도 길드 초대�
 L.AUTODECLINE_GUILD_CHARTERS = "길드 창단허가서"
 L.AUTODECLINE_GUILD_CHARTERS_DESC = "친구가 보낸 것이라도 길드 창단허가서 서명 요청을 거절합니다. 내 "
     .. "창단허가서는 그대로 열립니다."
-L.AUTODECLINE_ALLOW_FRIENDS = "친구 및 길드원 허용"
+L.AUTODECLINE_ALLOW_FRIENDS = "친구 및 길드원 제외"
 L.AUTODECLINE_ALLOW_FRIENDS_DESC = "친구, Battle.net 친구, 길드원이 보낸 결투 신청과 파티 초대는 "
     .. "거절하지 않습니다."
 L.AUTODECLINE_CHAT_DESC = "누가 보낸 결투 신청, 초대 또는 길드 창단허가서 서명 요청을 거절했는지 대화창에 "
@@ -317,7 +316,7 @@ L.FISHINGSOUND_MUSIC_DESC = "낚시하는 동안 음악이 나오는 크기입�
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "낚시 키"
-L.FISHINGKEY_DESC = "단축키 설정의 Forever++ 항목에서 정한 키 하나로 켜고 끄는 낚시 모드입니다. 켜면 "
+L.FISHINGKEY_DESC = "단축키 설정의 Forever++ 항목에서 정한 키 하나로 낚시 모드를 켜고 끕니다. 켜면 "
     .. "가방에서 낚싯대를 꺼내 장착하고, 여기서 고른 키가 낚시를 시전하고 찌를 줍습니다. 끄면 그 키는 "
     .. "원래 하던 동작으로 돌아가고, 원래 무기와 장비를 다시 착용합니다."
 L.FISHINGKEY_BINDING = "낚시 모드" -- in Blizzard's Key Bindings, and the button's tooltip
@@ -389,7 +388,7 @@ L.AUTOSCREENSHOT_SECTION_EVENTS = "스크린샷을 찍을 때"
 L.AUTOSCREENSHOT_HIDE_UI = "인터페이스 숨기기"
 L.AUTOSCREENSHOT_HIDE_UI_DESC = "Alt+Z처럼 스크린샷을 찍는 동안 인터페이스를 숨깁니다. 게임이 허용하지 않는 "
     .. "전투 중에는 숨기지 않습니다."
-L.AUTOSCREENSHOT_HIDE_OWN = "직접 찍는 스크린샷"
+L.AUTOSCREENSHOT_HIDE_OWN = "직접 찍는 스크린샷도"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "아래 순간을 모두 꺼 두었더라도, 스크린샷 키(Print Screen)로 직접 찍는 "
     .. "스크린샷에서도 인터페이스를 숨깁니다. 전투 중에는 숨기지 않습니다."
 L.AUTOSCREENSHOT_NO_HDR = "찍을 때 HDR 끄기"
