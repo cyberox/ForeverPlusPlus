@@ -126,6 +126,11 @@ L.QUESTLEVELS_DESC = "퀘스트 NPC의 목록과 퀘스트 상세 정보 및 완
 L.QUESTLEVELS_COLOR = "난이도별 색상"
 L.QUESTLEVELS_COLOR_DESC = "퀘스트 목록의 색상처럼, 내 레벨과 비교해 레벨을 회색부터 붉은색까지 칠합니다."
 
+-- GrayQuestIcons
+L.GRAYQUESTICONS_TITLE = "회색 퀘스트 아이콘"
+L.GRAYQUESTICONS_DESC = "퀘스트 NPC의 목록에서, 수락했지만 아직 완료하지 않은 퀘스트를 말줄임표 대신 클래식처럼 "
+    .. "회색 ?로 표시합니다."
+
 -- QuestReputation
 L.QUESTREPUTATION_TITLE = "퀘스트 평판"
 L.QUESTREPUTATION_DESC = "퀘스트 목록에 퀘스트가 주는 평판과 그 진영을 표시합니다. 주요 진영의 명성은 블리자드가 "

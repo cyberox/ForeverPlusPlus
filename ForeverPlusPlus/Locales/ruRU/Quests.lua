@@ -136,6 +136,11 @@ L.QUESTLEVELS_COLOR = "Цвет по сложности"
 L.QUESTLEVELS_COLOR_DESC = "Окрашивать уровень от серого до красного по сравнению с вашим, как в "
     .. "журнале заданий."
 
+-- GrayQuestIcons
+L.GRAYQUESTICONS_TITLE = "Серые значки заданий"
+L.GRAYQUESTICONS_DESC = "В списке заданий у NPC показывать взятое, но не выполненное задание серым "
+    .. "знаком ?, как в Classic, вместо многоточия."
+
 -- QuestReputation
 L.QUESTREPUTATION_TITLE = "Репутация за задания"
 L.QUESTREPUTATION_DESC = "Показывать в журнале заданий, сколько репутации дает задание и у какой "

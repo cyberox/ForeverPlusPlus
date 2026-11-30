@@ -28,6 +28,7 @@
 1	ForeverPlusPlus/Modules/Map/SquareMinimap.lua: warning[undefined-field] undefined field 'DielFrame' on class 'MinimapCluster'
 1	ForeverPlusPlus/Modules/Map/SquareMinimap.lua: warning[undefined-field] undefined field 'SetBackdrop' on class 'Frame'
 1	ForeverPlusPlus/Modules/Quests/ForeverQuestIcons.lua: warning[undefined-field] undefined field 'titleButtonPool' on class 'QuestFrameGreetingPanel'
+1	ForeverPlusPlus/Modules/Quests/GrayQuestIcons.lua: warning[undefined-field] undefined field 'titleButtonPool' on class 'QuestFrameGreetingPanel'
 1	ForeverPlusPlus/Modules/Quests/QuestLevels.lua: warning[undefined-field] undefined field 'titleButtonPool' on class 'QuestFrameGreetingPanel'
 1	ForeverPlusPlus/Modules/System/ErrorCatcher.lua: warning[undefined-field] undefined field 'GetOpenMenuTags' on class 'MenuManagerProxy'
 1	ForeverPlusPlus/Modules/System/HideBetaFeedback.lua: warning[undefined-field] undefined field 'IsShown' on class 'PTR_IssueReporter'

@@ -140,6 +140,11 @@ L.QUESTLEVELS_COLOR = "Nach Schwierigkeit färben"
 L.QUESTLEVELS_COLOR_DESC = "Färbt die Stufe im Vergleich zu Eurer von Grau bis Rot, wie die Farben im "
     .. "Questlog."
 
+-- GrayQuestIcons
+L.GRAYQUESTICONS_TITLE = "Graue Questsymbole"
+L.GRAYQUESTICONS_DESC = "Zeigt in der Liste eines Questgebers eine angenommene, aber nicht abgeschlossene "
+    .. "Quest mit einem grauen ? wie in Classic statt mit den Auslassungspunkten."
+
 -- QuestReputation
 L.QUESTREPUTATION_TITLE = "Questruf"
 L.QUESTREPUTATION_DESC = "Zeigt im Questlog, wie viel Ruf eine Quest bringt und bei welcher Fraktion. "

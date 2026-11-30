@@ -116,6 +116,10 @@ L.QUESTLEVELS_DESC = "在任務給予者的清單，以及任務詳情和回報�
 L.QUESTLEVELS_COLOR = "依難度著色"
 L.QUESTLEVELS_COLOR_DESC = "像任務日誌的顏色一樣，依等級與你的差距以灰色到紅色著色。"
 
+-- GrayQuestIcons
+L.GRAYQUESTICONS_TITLE = "灰色任務圖示"
+L.GRAYQUESTICONS_DESC = "在任務給予者的清單中，已接受但尚未完成的任務像經典版一樣顯示灰色的?，而不是刪節號。"
+
 -- QuestReputation
 L.QUESTREPUTATION_TITLE = "任務聲望"
 L.QUESTREPUTATION_DESC = "在任務日誌中顯示任務會給予多少聲望，以及是哪個陣營的。"

@@ -157,6 +157,11 @@ L.QUESTLEVELS_COLOR = "Color by Difficulty"
 L.QUESTLEVELS_COLOR_DESC = "Color the level gray through red by how it compares with yours, like "
     .. "the quest log's colors."
 
+-- GrayQuestIcons
+L.GRAYQUESTICONS_TITLE = "Gray Quest Icons"
+L.GRAYQUESTICONS_DESC = "In a quest giver's list, show a quest you've taken but not finished with a "
+    .. "gray ?, as in Classic, instead of the ellipsis."
+
 -- QuestReputation
 L.QUESTREPUTATION_TITLE = "Quest Reputation"
 L.QUESTREPUTATION_DESC = "Show the reputation a quest gives, and with which faction, in the quest "

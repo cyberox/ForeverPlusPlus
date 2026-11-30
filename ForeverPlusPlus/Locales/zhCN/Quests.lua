@@ -116,6 +116,10 @@ L.QUESTLEVELS_DESC = "在任务NPC的任务列表中，以及任务详情和交�
 L.QUESTLEVELS_COLOR = "按难度着色"
 L.QUESTLEVELS_COLOR_DESC = "像任务日志的颜色那样，按等级与你的比较从灰色到红色着色。"
 
+-- GrayQuestIcons
+L.GRAYQUESTICONS_TITLE = "灰色任务图标"
+L.GRAYQUESTICONS_DESC = "在任务NPC的任务列表中，已接受但尚未完成的任务像经典旧世一样显示灰色的?，而不是省略号。"
+
 -- QuestReputation
 L.QUESTREPUTATION_TITLE = "任务声望"
 L.QUESTREPUTATION_DESC = "在任务日志中显示任务给予的声望及对应的阵营。主要阵营的名望由暴雪自己显示，因此不再重复。"
