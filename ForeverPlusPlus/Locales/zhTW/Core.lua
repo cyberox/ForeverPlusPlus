@@ -125,6 +125,7 @@ L.TOOLTIP_ALIGN_RIGHT = "右側邊緣"
 L.TOOLTIP_ALIGN_INLINE = "標籤之後"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown
 L.SOUND_NAME = "音效"
+L.SOUND_PICK_PLAYS = "選擇音效時會播放一次。"
 L.SOUND_OFF = "關閉"
 L.SOUND_BUZZ = "錯誤提示音"
 L.SOUND_DENIED = "拒絕"

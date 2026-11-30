@@ -47,7 +47,7 @@ L.DURABILITYWARNING_BROKEN = "損壞時警告"
 L.DURABILITYWARNING_BROKEN_DESC = "當你穿著的物品損壞、不再提供屬性時，再警告一次。"
 L.DURABILITYWARNING_ALERT = "畫面提示"
 L.DURABILITYWARNING_ALERT_DESC = "在畫面中央以紅字顯示警告，也就是遊戲顯示「物品欄已滿。」的位置。"
-L.DURABILITYWARNING_SOUND_DESC = "警告時播放音效。選擇音效時會播放一次。"
+L.DURABILITYWARNING_SOUND_DESC = "警告時播放音效。"
 L.DURABILITYWARNING_CHAT_DESC = "在聊天中顯示哪件物品磨損以及剩餘多少。登入時已經磨損的裝備，"
     .. "在載入完成後只會顯示這一行。"
 L.DURABILITYWARNING_LOW_ITEM = "%s的耐久度剩下%d%%。請盡快修理。" -- item link, percent

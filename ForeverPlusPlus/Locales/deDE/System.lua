@@ -11,7 +11,7 @@ L.ERRORCATCHER_DESC = "Fängt Lua-Fehler und blockierte Aktionen still ab, statt
     .. "/fpp errors oder dem Minikartenknopf."
 L.ERRORCATCHER_CHAT_DESC = "Meldet im Chat, wenn ein Fehler abgefangen wird."
 L.ERRORCATCHER_SOUND_DESC = "Spielt einen Sound ab, wenn ein Fehler abgefangen wird, höchstens alle "
-    .. "10 Sekunden. Bei der Auswahl wird er abgespielt."
+    .. "10 Sekunden."
 L.ERRORCATCHER_SHOW = "Fehler"
 L.ERRORCATCHER_SHOW_BUTTON = "Anzeigen"
 L.ERRORCATCHER_SHOW_DESC = "Öffnet das Fenster mit den bisher abgefangenen Fehlern."

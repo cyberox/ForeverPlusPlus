@@ -40,8 +40,8 @@ L.CHATSOUNDS_PARTY_DESC = "Play a sound when someone writes in party chat."
 L.CHATSOUNDS_RAID = "Raid"
 L.CHATSOUNDS_RAID_DESC = "Play a sound when someone writes in raid chat. Raid warnings already "
     .. "play the game's own."
-L.CHATSOUNDS_SOUND_DESC = "The sound played. Picking one plays it. Lines that come within two "
-    .. "seconds of a sound play nothing."
+L.CHATSOUNDS_SOUND_DESC = "The sound played. Lines that come within two seconds of a sound play "
+    .. "nothing."
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "Chat Levels"

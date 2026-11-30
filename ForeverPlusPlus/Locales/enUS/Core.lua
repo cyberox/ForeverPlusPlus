@@ -171,6 +171,7 @@ L.TOOLTIP_ALIGN_RIGHT = "Right Edge"
 L.TOOLTIP_ALIGN_INLINE = "After the Label"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown
 L.SOUND_NAME = "Sound"
+L.SOUND_PICK_PLAYS = "Picking one plays it." -- the last sentence of every Sound dropdown's description
 L.SOUND_OFF = "Off"
 L.SOUND_BUZZ = "Error Buzz"
 L.SOUND_DENIED = "Denied"

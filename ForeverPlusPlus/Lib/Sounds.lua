@@ -49,7 +49,8 @@ end
 
 ---A module's Sound dropdown, so each is named and filled alike. Its default in the module's
 ---defaults is a key of Sounds.CHOICES. Under a checkbox that already turns the sound off
----(`extra.requires`), it leaves Off out.
+---(`extra.requires`), it leaves Off out. Its description ends with the one sentence every Sound
+---dropdown has, that picking a sound plays it, so the module's own needn't say so.
 ---@param key string the option's key
 ---@param extra table its `description`, and more option fields (`requires`, `added`, `section`, a
 ---`name` of its own)
@@ -57,6 +58,8 @@ end
 function Sounds.Option(key, extra)
     local option = ns.OptionWith({ key = key, name = L.SOUND_NAME }, extra)
     option.choices = option.requires and Sounds.Sounds() or Sounds.CHOICES
+    option.description = option.description and option.description .. " " .. L.SOUND_PICK_PLAYS
+        or L.SOUND_PICK_PLAYS
     return option
 end
 

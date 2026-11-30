@@ -111,7 +111,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Sounds.lua`
 
-- `ns.Sounds`: Blizzard's alert sounds every Sound dropdown offers (`CHOICES`, or `Sounds()` without Off), the dropdown a module's Sound option is (`Option(key, description, extra)`, named Sound unless `extra.name` says otherwise, without Off under a `requires` checkbox), and `Play` for the one picked. A module never calls `PlaySound` for an alert the player can pick.
+- `ns.Sounds`: Blizzard's alert sounds every Sound dropdown offers (`CHOICES`, or `Sounds()` without Off), the dropdown a module's Sound option is (`Option(key, extra)`, named Sound unless `extra.name` says otherwise, without Off under a `requires` checkbox, its description ending with the one shared sentence that picking a sound plays it, `L.SOUND_PICK_PLAYS`, so the module plays it in its `OnOptionChanged`), and `Play` for the one picked. A module never calls `PlaySound` for an alert the player can pick.
 
 ### `Confirm.lua`
 

@@ -51,7 +51,7 @@ L.DURABILITYWARNING_BROKEN_DESC = "착용한 아이템이 부서져 능력치를
 L.DURABILITYWARNING_ALERT = "화면 알림"
 L.DURABILITYWARNING_ALERT_DESC = "게임이 \"소지품이 가득 찼습니다.\"라고 알리는 화면 가운데에 붉은색으로 경고를 "
     .. "표시합니다."
-L.DURABILITYWARNING_SOUND_DESC = "경고와 함께 소리를 재생합니다. 소리를 고르면 한 번 재생됩니다."
+L.DURABILITYWARNING_SOUND_DESC = "경고와 함께 소리를 재생합니다."
 L.DURABILITYWARNING_CHAT_DESC = "내구도가 낮은 아이템과 남은 내구도를 대화창에 표시합니다. 접속 시 이미 내구도가 "
     .. "낮은 장비는 접속이 완료된 후 대화창에서만 알립니다."
 L.DURABILITYWARNING_LOW_ITEM = "%s: 내구도 %d%%. 곧 수리하십시오." -- item link, percent

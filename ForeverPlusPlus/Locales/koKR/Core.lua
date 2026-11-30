@@ -128,6 +128,7 @@ L.TOOLTIP_ALIGN_RIGHT = "오른쪽 끝"
 L.TOOLTIP_ALIGN_INLINE = "항목 이름 뒤"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown
 L.SOUND_NAME = "소리"
+L.SOUND_PICK_PLAYS = "소리를 고르면 한 번 재생됩니다."
 L.SOUND_OFF = "끄기"
 L.SOUND_BUZZ = "오류 버저음"
 L.SOUND_DENIED = "거부"

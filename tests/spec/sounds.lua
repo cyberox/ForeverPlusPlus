@@ -22,6 +22,7 @@ local option = Sounds.Option("sound", { description = "what it's for", added = "
 eq(option.key .. ":" .. option.name .. ":" .. option.added, "sound:" .. ns.L.SOUND_NAME .. ":1.0.0",
     "option: named Sound, with what the module adds")
 eq(option.choices, Sounds.CHOICES, "option: every choice, Off among them")
+eq(option.description, "what it's for " .. ns.L.SOUND_PICK_PLAYS, "option: the shared last sentence")
 local under = Sounds.Option("kind", { description = "which", requires = "sound", name = "Entering Sound" })
 eq(under.name, "Entering Sound", "option: a name of its own when given")
 eq(under.choices[1][1] ~= "off" and #under.choices, #Sounds.CHOICES - 1,

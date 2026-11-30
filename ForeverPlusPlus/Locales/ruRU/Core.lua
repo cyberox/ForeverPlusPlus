@@ -134,6 +134,7 @@ L.TOOLTIP_ALIGN_RIGHT = "У правого края"
 L.TOOLTIP_ALIGN_INLINE = "После подписи"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown
 L.SOUND_NAME = "Звук"
+L.SOUND_PICK_PLAYS = "При выборе звук проигрывается."
 L.SOUND_OFF = "Откл."
 L.SOUND_BUZZ = "Сигнал ошибки"
 L.SOUND_DENIED = "Отказ"

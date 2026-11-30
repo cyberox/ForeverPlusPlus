@@ -307,7 +307,7 @@ L.FLIGHTTIMER_COLOR_RED = "红色"
 L.FLIGHTTIMER_COLOR_PURPLE = "紫色"
 L.FLIGHTTIMER_COLOR_GRAY = "灰色"
 L.FLIGHTTIMER_LANDING_SOUND = "降落时播放声音"
-L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC = "“降落时播放声音”播放的声音。选择一个声音时会播放它。"
+L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC = "“降落时播放声音”播放的声音。"
 -- [quotes: ENABLE_BGSOUND]
 L.FLIGHTTIMER_LANDING_SOUND_DESC = "降落前几秒播放声音（默认是就位确认的声音，也可另选），让你在长途飞行时可以切出游戏。"
     .. "只在你飞过的航线上，或开启“估计时间”时没有中途停靠的航线上播放。要在切出游戏时听到，请在游戏的音频"

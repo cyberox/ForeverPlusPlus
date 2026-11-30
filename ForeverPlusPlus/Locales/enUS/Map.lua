@@ -370,7 +370,7 @@ L.FLIGHTTIMER_COLOR_RED = "Red"
 L.FLIGHTTIMER_COLOR_PURPLE = "Purple"
 L.FLIGHTTIMER_COLOR_GRAY = "Gray"
 L.FLIGHTTIMER_LANDING_SOUND = "Sound on Landing"
-L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC = "The sound Sound on Landing plays. Picking one plays it."
+L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC = "The sound Sound on Landing plays."
 -- [quotes: ENABLE_BGSOUND]
 L.FLIGHTTIMER_LANDING_SOUND_DESC ="Play a sound (the ready check's, unless you pick another) a few seconds before you land, so you "
     .. "can tab out on long flights. Only on a flight you have taken before or, with Estimated "

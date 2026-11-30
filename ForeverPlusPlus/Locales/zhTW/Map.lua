@@ -310,7 +310,7 @@ L.FLIGHTTIMER_COLOR_RED = "紅色"
 L.FLIGHTTIMER_COLOR_PURPLE = "紫色"
 L.FLIGHTTIMER_COLOR_GRAY = "灰色"
 L.FLIGHTTIMER_LANDING_SOUND = "降落音效"
-L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC = "「降落音效」播放的音效。選擇音效時會播放一次。"
+L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC = "「降落音效」播放的音效。"
 -- [quotes: ENABLE_BGSOUND]
 L.FLIGHTTIMER_LANDING_SOUND_DESC = "在降落前幾秒播放音效（除非你另外選擇，否則使用準備確認的音效），"
     .. "讓你在長途飛行時可以切換到其他視窗。只適用於你搭乘過的航線，或開啟「估計時間」時不停靠的航線。"

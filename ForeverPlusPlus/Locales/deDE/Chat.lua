@@ -40,8 +40,8 @@ L.CHATSOUNDS_PARTY_DESC = "Spielt einen Sound ab, wenn jemand im Gruppenchat sch
 L.CHATSOUNDS_RAID = "Schlachtzug"
 L.CHATSOUNDS_RAID_DESC = "Spielt einen Sound ab, wenn jemand im Schlachtzugschat schreibt. "
     .. "Schlachtzugswarnungen spielen schon den eigenen Sound des Spiels."
-L.CHATSOUNDS_SOUND_DESC = "Der abgespielte Sound. Bei der Auswahl wird er abgespielt. Zeilen, die "
-    .. "innerhalb von zwei Sekunden nach einem Sound kommen, spielen nichts."
+L.CHATSOUNDS_SOUND_DESC = "Der abgespielte Sound. Zeilen, die innerhalb von zwei Sekunden nach "
+    .. "einem Sound kommen, spielen nichts."
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "Stufen im Chat"

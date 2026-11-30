@@ -36,8 +36,7 @@ L.CHATSOUNDS_PARTY_DESC = "누군가 파티 대화에 글을 쓰면 소리를 �
 L.CHATSOUNDS_RAID = "공격대"
 L.CHATSOUNDS_RAID_DESC = "누군가 공격대 대화에 글을 쓰면 소리를 재생합니다. 공격대 경보에는 이미 게임 자체의 "
     .. "소리가 납니다."
-L.CHATSOUNDS_SOUND_DESC = "재생할 소리입니다. 소리를 고르면 한 번 재생됩니다. 소리가 난 뒤 2초 안에 오는 줄에는 "
-    .. "소리가 나지 않습니다."
+L.CHATSOUNDS_SOUND_DESC = "재생할 소리입니다. 소리가 난 뒤 2초 안에 오는 줄에는 소리가 나지 않습니다."
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "대화 레벨"

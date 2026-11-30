@@ -34,7 +34,7 @@ L.CHATSOUNDS_PARTY = "隊伍"
 L.CHATSOUNDS_PARTY_DESC = "有人在隊伍頻道發言時播放音效。"
 L.CHATSOUNDS_RAID = "團隊"
 L.CHATSOUNDS_RAID_DESC = "有人在團隊頻道發言時播放音效。團隊警告已經會播放遊戲本身的音效。"
-L.CHATSOUNDS_SOUND_DESC = "播放的音效。選擇音效時會播放一次。在音效後兩秒內出現的訊息不會再播放。"
+L.CHATSOUNDS_SOUND_DESC = "播放的音效。在音效後兩秒內出現的訊息不會再播放。"
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "聊天等級"

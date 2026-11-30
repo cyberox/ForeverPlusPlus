@@ -34,7 +34,7 @@ L.CHATSOUNDS_PARTY = "小队"
 L.CHATSOUNDS_PARTY_DESC = "有人在小队聊天中发言时播放声音。"
 L.CHATSOUNDS_RAID = "团队"
 L.CHATSOUNDS_RAID_DESC = "有人在团队聊天中发言时播放声音。团队通知已经会播放游戏自己的声音。"
-L.CHATSOUNDS_SOUND_DESC = "播放的声音。选择一个声音时会播放它。在一次声音后两秒内出现的消息不会播放声音。"
+L.CHATSOUNDS_SOUND_DESC = "播放的声音。在一次声音后两秒内出现的消息不会播放声音。"
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "聊天等级"

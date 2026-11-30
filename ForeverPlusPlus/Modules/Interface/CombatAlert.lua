@@ -171,3 +171,10 @@ function module:OnDisable()
         frame:Hide()
     end
 end
+
+-- Picking a sound plays it, as every Sound dropdown's description says.
+function module:OnOptionChanged(key)
+    if key == "enterSound" or key == "leaveSound" then
+        ns.Sounds.Play(self.db[key])
+    end
+end

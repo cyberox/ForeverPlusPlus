@@ -134,6 +134,7 @@ L.TOOLTIP_ALIGN_RIGHT = "Rechter Rand"
 L.TOOLTIP_ALIGN_INLINE = "Hinter der Beschriftung"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown
 L.SOUND_NAME = "Sound"
+L.SOUND_PICK_PLAYS = "Bei der Auswahl wird der Sound abgespielt."
 L.SOUND_OFF = "Aus"
 L.SOUND_BUZZ = "Fehlersummer"
 L.SOUND_DENIED = "Abgelehnt"
