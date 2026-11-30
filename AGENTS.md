@@ -69,7 +69,7 @@ Load order is the TOC's: `Core.lua`, `Commands.lua`, `Locales/`, `Data/`, `Lib/`
 | Path | What it is |
 | --- | --- |
 | `ForeverPlusPlus.toc` | Metadata and load order. |
-| `Bindings.xml` | Keys in Blizzard's Key Bindings, in a Forever++ section of their own (`category="BINDING_HEADER_FOREVERPLUSPLUS"`: Target Markers' ring, Quest Item Button, Fishing Key's Fishing Mode, Lib/GameToggles' switches, Chat Toggle, Quick Disenchant). The game loads it by itself; it isn't in the TOC. |
+| `Bindings.xml` | Keys in Blizzard's Key Bindings, in a Forever++ section of their own (`category="BINDING_HEADER_FOREVERPLUSPLUS"`: Target Markers' ring, Quest Item Button, Fishing's Fishing Mode, Lib/GameToggles' switches, Chat Toggle, Quick Disenchant). The game loads it by itself; it isn't in the TOC. |
 | `Core.lua` | The shared `ns`: events, modules and parts, saved settings, hooks, timers, migrations, printing, and the locale table `ns.L`. |
 | `Commands.lua` | `/fpp` and its subcommands, `/fpp set` and `toggle`, and the Defaults popup's resets (`ns.ApplyPreset`, `ns.UsePreset`). |
 | `Locales/<language>/*.lua` | Player-facing text, a file per category. `enUS/` has every key and is the fallback, and its comments say whose words each string is. Another language (`ruRU/`, `zhCN/`, `zhTW/`, `deDE/`, `koKR/`) has every key outside enUS's `[english]` blocks, and `Places.lua` for place names. |
@@ -109,7 +109,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported, with the moves since its layout (`Store.ApplyMoves`). |
 | `GameData.lua` | `GameData` | Game data a patch can change: a seed the addon ships plus what play taught it, and single IDs Self Test checks. |
 | `CVars.lua` | `CVars` | Setting CVars and putting the player's values back, waiting out combat (`Set`, `Restore`, `Bind`, `Hold`, `OffNotice`), the player's own value and choice while a module holds one (`Own`, `Choose`, `SetOwn`), and snapshots of many to put back (`Snapshot`, `Changes`). |
-| `FishingSound.lua` | `FishingSound` | Louder Bobber, the sound options Fishing Cast and Fishing Key share (`Options`), and the volumes held while any of them fishes, put back once none does (`Hold`). |
+| `FishingSound.lua` | `FishingSound` | Louder Bobber, the sound options for Fishing's two parts (`Options`), and the volumes held while either fishes, put back once none does (`Hold`). |
 | `GameToggles.lua` | `GameToggles` | Quick toggles for the game's own settings that a module declares (`New`), or a module's own option (`game = false`), listed for anything to offer (`List`, `Get`), each click waiting out combat (`Click`), a second toggle a button's right click clicks (`right`), a button's click and right click swapped by the player (`SwapClicks`, `ClickedBy`, `IsClick`), a change no event tells of (`Changed`, `OnChanged`), and each one's key in Key Bindings, on a hidden button of the Lib's made at login (`Key`). |
 | `Providers.lua` | `Providers` | What a module offers outside itself while it's on, by name, for `API.lua`. |
 | `Plugins.lua` | `Plugins` | Modules another addon adds through the public API: a checked handle, never our module table. |
@@ -209,8 +209,8 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 - The module list, and what each does for players, is the table in `README.md`. What each is in the code's terms is in [docs/architecture.md](docs/architecture.md).
 - A module is in `Modules/<Category>/`: `Automation`, `Character`, `Chat`, `Interface`, `Items`, `Map`, `Quests`, `System`, `Units`, or `Tools`. A small module is one file. A bigger one gets a folder of files that share `module.internal`.
-- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Chat Tabs, Chat Buttons, Chat Edit Box, and Macros: Smart Buff, and Health and Mana) has a file per part in its folder.
-- A few module names differ from their titles: `AutoOpen` (Auto Open Containers), `DungeonNameplates` (Simplified Dungeon Nameplates), `HideErrors` (Hide Error Messages), `ProfessionTooltips` (Gathering Skill Tooltips), `PersistentChat` (Keep Chat Visible), `Commands` (Slash Commands), `Profiler` (CPU Profiler), and the merged modules that kept one old module's name: `ChatTabResize` (Chat Tabs), `ChatButtonsEveryTab` (Chat Buttons), `EditBoxOnTop` (Chat Edit Box).
+- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Chat Tabs, Chat Buttons, Chat Edit Box, Fishing, and Macros: Smart Buff, and Health and Mana) has a file per part in its folder.
+- A few module names differ from their titles: `AutoOpen` (Auto Open Containers), `DungeonNameplates` (Simplified Dungeon Nameplates), `HideErrors` (Hide Error Messages), `ProfessionTooltips` (Gathering Skill Tooltips), `PersistentChat` (Keep Chat Visible), `Commands` (Slash Commands), `Profiler` (CPU Profiler), and the merged modules that kept one old module's name: `ChatTabResize` (Chat Tabs), `ChatButtonsEveryTab` (Chat Buttons), `EditBoxOnTop` (Chat Edit Box), `FishingKey` (Fishing).
 - Self Test, Gear Probe, Memory Test, and Screenshots have no toggle: each is a button on the Debug page and a `/fpp` command while Debug is on. A module adds its own screenshot scene with `module.screenshot`.
 
 ### The public API

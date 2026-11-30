@@ -1,4 +1,4 @@
--- Fishing Key: a fishing mode, turned on and off with one key in Blizzard's Key Bindings
+-- Fishing's Fishing Mode Key (the Fishing Key module up to 1.10.0): a fishing mode, turned on and off with one key in Blizzard's Key Bindings
 -- (Bindings.xml, under Forever++) or with a button on screen. Turning it on takes a fishing pole
 -- from the bags (and, with Fishing Gear, the hat and boots worn for their Fishing bonus) and makes
 -- a plain key chosen in our own settings (Space unless the player picks another) cast Fishing and,
@@ -22,10 +22,11 @@
 -- right click of the same button, which has no secure action: its PreClick turns the mode on or off.
 --
 -- The game only gives the bobber to Interact With Target while its Enable Interact Key setting is
--- on (the softTargetInteract CVar). With Interact Key, the module turns it on while the mode is on,
--- and Louder Bobber (Lib/FishingSound.lua, shared with Fishing Cast) turns sound effects up and the
--- music down then; both keep the player's own values in `saved` and put them back when the mode
--- ends, and at the next login if a reload or logout came first. A player who has the Interact Key
+-- on (the softTargetInteract CVar). With Interact Key, the part turns it on while the mode is on,
+-- and Louder Bobber (Lib/FishingSound.lua, Fishing's own option, shared with Double-Click Cast)
+-- turns sound effects up and the music down then; both keep the player's own values in Fishing's
+-- `saved` and put them back when the mode ends, and Fishing puts back what's left at the next login
+-- if a reload or logout came first. A player who has the Interact Key
 -- on already has nothing changed.
 --
 -- The gear: each change is a swap of a bag slot with an inventory slot (Lib/Equipment.lua), and
@@ -52,13 +53,15 @@ local C_Spell, C_Item, C_CVar, GameTooltip = C_Spell, C_Item, C_CVar, GameToolti
 local L = ns.L
 local Equipment = ns.Equipment
 
-local module = ns.NewModule("FishingKey", L.FISHINGKEY_DESC, {
-    enabled = false,
+-- Its `db` is Fishing's, with Louder Bobber's two settings and `saved` (Fishing.lua).
+local parent = ns.modules.FishingKey
+local module = parent:NewPart({
+    key = "modeKey", name = L.FISHING_MODEKEY, description = L.FISHINGKEY_DESC,
+    section = L.FISHING_MODEKEY,
+}, {
     key = "SPACE", -- the plain key that casts and loots while the mode is on
     gear = true, -- fishing gear from the bags too, not only the pole
     interact = true, -- turn on the game's Enable Interact Key while the mode is on, if it's off
-    louderBobber = ns.FishingSound.LOUDER, -- sound effects up and music down while the mode is on
-    musicVolume = ns.FishingSound.MUSIC_VOLUME,
     button = false, -- a button on screen that turns the mode on and off
     iconStyle = "action", -- how its icon is drawn (Lib/IconStyle.lua)
     glow = "edge", -- how it shows the mode is on: lit, as before Glow was a choice
@@ -66,20 +69,12 @@ local module = ns.NewModule("FishingKey", L.FISHINGKEY_DESC, {
     x = 0, -- the button's offset from the center of the screen
     y = -200,
     chat = true,
-    saved = {}, -- CVar -> the player's own value while the mode has changed it
     -- What we put on, by inventory slot, for this character: { put = key of the item we put on
     -- (false for a slot we emptied), back = key of the item it replaced (false for an empty
     -- slot), link = that item's link }. Data, not a setting.
     worn = {},
 })
-module.perCharacter = { worn = true }
-module.title = L.FISHINGKEY_TITLE
-module.category = "professions"
-module.presets = { developer = { options = { button = true } } }
-module.added = "1.10.0"
--- A reload or logout in fishing mode leaves the changed settings behind: put them back at login if
--- the module is off then (OnEnable does it when it's on).
-ns.CVars.Track(module)
+parent.perCharacter = { worn = true }
 
 -- The secure button: its left click is the cast (through the override binding), its right click
 -- the mode's key in Bindings.xml.
@@ -118,27 +113,29 @@ local function isModeKey(key)
     return false
 end
 
-module.notice = {
-    {
-        text = L.FISHINGKEY_NO_KEY, description = L.FISHINGKEY_NO_KEY_DESC,
-        button = L.FISHINGKEY_BIND, fn = ns.Keys.OpenBindings,
-        shown = function()
-            return module.db.enabled and not module.db.button and not GetBindingKey(BINDING)
-        end,
-    },
-    {
-        text = L.FISHINGKEY_SAME_KEY, description = L.FISHINGKEY_SAME_KEY_DESC,
-        button = L.FISHINGKEY_BIND, fn = ns.Keys.OpenBindings,
-        shown = function() return module.db.enabled and isModeKey(module.db.key) end,
-    },
-    { text = L.FISHINGKEY_COMBAT, description = L.FISHINGKEY_COMBAT_DESC },
+-- The mode key on: its notices on Fishing's page, after Fishing's own.
+local function keyOn()
+    return parent.db.enabled and parent.db.modeKey
+end
+local notices = parent.notice
+notices[#notices + 1] = {
+    text = L.FISHINGKEY_NO_KEY, description = L.FISHINGKEY_NO_KEY_DESC,
+    button = L.FISHINGKEY_BIND, fn = ns.Keys.OpenBindings,
+    shown = function()
+        return keyOn() and not module.db.button and not GetBindingKey(BINDING)
+    end,
 }
+notices[#notices + 1] = {
+    text = L.FISHINGKEY_SAME_KEY, description = L.FISHINGKEY_SAME_KEY_DESC,
+    button = L.FISHINGKEY_BIND, fn = ns.Keys.OpenBindings,
+    shown = function() return keyOn() and isModeKey(module.db.key) end,
+}
+notices[#notices + 1] = { text = L.FISHINGKEY_COMBAT, description = L.FISHINGKEY_COMBAT_DESC, shown = keyOn }
 
-module.options = ns.Options({
+module:AddOptions({
     { key = "key", name = L.FISHINGKEY_KEY, description = L.FISHINGKEY_KEY_DESC, choices = KEYS },
     { key = "gear", name = L.FISHINGKEY_GEAR, description = L.FISHINGKEY_GEAR_DESC },
     { key = "interact", name = L.FISHINGKEY_INTERACT, description = L.FISHINGKEY_INTERACT_DESC },
-    ns.FishingSound.Options(),
     -- The button, at the top of its Frame header, over its scale (Edit Mode's slider too) and look.
     { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC,
         section = L.EDITMODE_SECTION },
@@ -698,8 +695,8 @@ function module:OnEnable()
     self:On("PLAYER_REGEN_DISABLED", onCombatStart)
     self:On("PLAYER_REGEN_ENABLED", onCombatEnd)
     self:On("UPDATE_BINDINGS", drawToggle)
-    -- Not in the mode, so anything still saved or worn is left from a reload or logout in it.
-    ns.CVars.RestoreAll(self.db.saved)
+    -- Not in the mode, so anything worn is left from a reload or logout in it. What's left in
+    -- `saved` is Fishing's to put back (Fishing.lua): it may be Double-Click Cast's, mid-cast.
     if next(self.db.worn) ~= nil then
         want, tries = "normal", 0
         retry:Start(LOGIN_DELAY, step)
@@ -716,15 +713,21 @@ function module:OnDisable()
     fishing = false
     updateKeys()
     updateButton()
-    ns.CVars.RestoreAll(self.db.saved)
+    -- setMode put back the Interact Key and let go of Louder Bobber (holdSettings); the rest of
+    -- `saved` is Fishing's, which Double-Click Cast may still be using.
     updateToggle()
+end
+
+-- Louder Bobber or its Music Volume changed: Fishing's options, which it hands on (Fishing.lua).
+function module:OnSoundChanged()
+    holdSettings()
 end
 
 function module:OnOptionChanged(key)
     if key == "key" then
         updateKeys()
         drawToggle()
-    elseif key == "interact" or key == "louderBobber" or key == "musicVolume" then
+    elseif key == "interact" then
         holdSettings()
     elseif key == "button" then
         updateToggle()

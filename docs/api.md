@@ -65,6 +65,8 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Module `SocialButton` (up to 1.10.0) | `ChatButtonsEveryTab`'s Social Button part, `socialButton`. |
 | Module `EditBoxOnTop` (Edit Box on Top, up to 1.10.0) | Still `EditBoxOnTop`, now titled Chat Edit Box and made of parts: it's on while either is. Putting the box on top is its `onTop` part. |
 | Module `UndimmedEditBox` (up to 1.10.0) | `EditBoxOnTop`'s Undimmed Edit Box part, `undimmed`. |
+| Module `FishingKey` (Fishing Key, up to 1.10.0) | Still `FishingKey`, now titled Fishing and made of two parts: it's on while either is. The fishing mode is its `modeKey` part; its options keep their keys, and Louder Bobber (`louderBobber`, `musicVolume`) is now the module's own, for both parts. |
+| Module `FishingCast` (up to 1.10.0) | `FishingKey`'s Double-Click Cast part, `doubleClick`. Its options `speed`, `combatWarning`, `louderBobber`, and `musicVolume` read from `FishingKey`. |
 
 ## Auction prices
 

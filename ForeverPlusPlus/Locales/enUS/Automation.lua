@@ -353,6 +353,13 @@ L.SKIPCINEMATICS_PRINT_LINE = "Cinematic %s: seen=%s skip=%s" -- key (movie ID o
 -- [/english]
 
 
+-- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
+L.FISHING_TITLE = "Fishing"
+L.FISHING_DESC = "Two ways to fish, each with its own checkbox: double right-click in the world to "
+    .. "cast, or a key that turns a fishing mode on and off. Louder Bobber works with both."
+L.FISHING_DOUBLECLICK = "Double-Click Cast"
+L.FISHING_MODEKEY = "Fishing Mode Key"
+
 -- FishingCast
 L.FISHINGCAST_TITLE = "Fishing Cast"
 L.FISHINGCAST_DESC = "Double right-click in the world with a fishing pole equipped to cast Fishing."

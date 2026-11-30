@@ -325,6 +325,14 @@ L.SKIPCINEMATICS_RESET_CONFIRM = "Vergessen, welche Videosequenzen und Filme Ihr
 L.SKIPCINEMATICS_RESET_DONE = "Gesehene Videosequenzen gelöscht."
 
 
+-- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
+L.FISHING_TITLE = "Angeln"
+L.FISHING_DESC = "Zwei Arten zu angeln, jede mit eigenem Kontrollkästchen: ein doppelter Rechtsklick "
+    .. "in die Welt wirft aus, oder eine Taste schaltet einen Angelmodus ein und aus. Lauterer "
+    .. "Schwimmer wirkt bei beiden."
+L.FISHING_DOUBLECLICK = "Auswerfen per Doppelklick"
+L.FISHING_MODEKEY = "Taste für den Angelmodus"
+
 -- FishingCast
 L.FISHINGCAST_TITLE = "Angeln per Doppelklick"
 L.FISHINGCAST_DESC = "Doppelter Rechtsklick in die Welt mit angelegter Angelrute wirkt „Angeln“."

@@ -1,4 +1,5 @@
--- Louder Bobber, the sound options Fishing Cast and Fishing Key share: while a module says the
+-- Louder Bobber, the sound options of Fishing, for both its parts (Double-Click Cast and Fishing
+-- Mode Key, each a holder here, sharing the module's `db`): while a module or part says the
 -- player fishes, sound effects go on at full volume and the music goes down to the quietest volume
 -- any of them asks for; once none does, the player's own values come back.
 --

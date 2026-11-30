@@ -323,6 +323,14 @@ L.SKIPCINEMATICS_RESET_CONFIRM = "Забыть, какие заставки и �
 L.SKIPCINEMATICS_RESET_DONE = "Список просмотренных роликов очищен."
 
 
+-- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
+L.FISHING_TITLE = "Рыбная ловля"
+L.FISHING_DESC = "Два способа рыбачить, у каждого свой флажок: двойной щелчок правой кнопкой по миру "
+    .. "для заброса или клавиша, которая включает и выключает режим рыбалки. «Громкий поплавок» "
+    .. "работает с обоими."
+L.FISHING_DOUBLECLICK = "Заброс двойным щелчком"
+L.FISHING_MODEKEY = "Клавиша режима рыбалки"
+
 -- FishingCast
 L.FISHINGCAST_TITLE = "Заброс удочки"
 L.FISHINGCAST_DESC = "Двойной щелчок правой кнопкой мыши по пустой области экрана с удочкой в "

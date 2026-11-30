@@ -177,6 +177,62 @@ do
     same(box(read(db, "EditBoxOnTop", "p")), { true, false, true }, "edit box: on a preset too")
 end
 
+-- E4 (layout 15): Fishing ----------------------------------------------------------------------------
+-- Fishing Key (FishingKey) keeps its name; Fishing Cast becomes its Double-Click Cast part. Both were
+-- off by default; Developer's Defaults had Fishing Cast on. Louder Bobber is one option now, and the
+-- CVar values each kept go into one `saved`.
+do
+    local function fish(r)
+        return { r.enabled, r.doubleClick, r.modeKey }
+    end
+    local db = { version = 11, settings = {
+        FishingKey = { enabled = true, key = "BUTTON4", louderBobber = false, musicVolume = 20 },
+        FishingCast = { enabled = true, speed = 300, louderBobber = true, musicVolume = 30, combatWarning = false },
+    }, data = {
+        FishingKey = { saved = { softTargetInteract = "1", Sound_MusicVolume = "0.6" } },
+        FishingCast = { saved = { Sound_MusicVolume = "0.9", Sound_EnableSFX = "0" } },
+    } }
+    Store.Upgrade(db, { version = 11 })
+    local r = read(db, "FishingKey")
+    same(fish(r), { true, true, true }, "fishing: both on")
+    eq(r.key, "BUTTON4", "fishing: the mode key's options stay")
+    eq(r.speed, 300, "fishing: the cast's options come along")
+    eq(r.combatWarning, false, "fishing: all of them")
+    eq(r.louderBobber, true, "fishing: both on, Louder Bobber on when either had it")
+    eq(r.musicVolume, 30, "fishing: at the volume of the one that had it")
+    same(db.data.FishingKey.saved, { softTargetInteract = "1", Sound_MusicVolume = "0.6", Sound_EnableSFX = "0" },
+        "fishing: the kept CVar values merge, the first kept for each winning")
+    gone(db, { "FishingCast" }, "fishing")
+
+    db = file({ FishingCast = { enabled = true, louderBobber = true, musicVolume = 25 } })
+    r = read(db, "FishingKey")
+    same(fish(r), { true, true, false }, "fishing: the cast alone")
+    eq(r.louderBobber and r.musicVolume, 25, "fishing: with its Louder Bobber")
+    db = file({ FishingKey = { enabled = true, louderBobber = true }, FishingCast = { louderBobber = false } })
+    r = read(db, "FishingKey")
+    same(fish(r), { true, false, true }, "fishing: the mode key alone")
+    eq(r.louderBobber, true, "fishing: with its own Louder Bobber")
+    db = file({ FishingKey = { enabled = false }, FishingCast = { enabled = false, speed = 250 } })
+    same(fish(read(db, "FishingKey")), { false, true, true }, "fishing: both off stays off")
+    eq(read(db, "FishingKey").speed, 250, "fishing: keeping the cast's options")
+    db = file({})
+    eq(saved(db, "FishingKey"), nil, "fishing: nothing saved, nothing written")
+    same(fish(read(db, "FishingKey")), { false, true, true }, "fishing: reads its defaults")
+
+    same(import({ FishingCast = { enabled = true, speed = 500 } }).FishingKey,
+        { enabled = true, modeKey = false, speed = 500 }, "fishing: an old export imports as it was")
+
+    -- Developer's Defaults: Fishing Cast on and Fishing Key off, unset, read the same now.
+    db = file({}, { preset = "developer" })
+    eq(saved(db, "FishingKey", "p"), nil, "fishing: on Developer's Defaults nothing is written")
+    same(fish(read(db, "FishingKey", "p")), { true, true, false }, "fishing: and it reads as it was")
+    eq(read(db, "FishingKey", "p").button, true, "fishing: the button the preset had on stays on")
+    db = file({}, { preset = "developer", settings = { FishingKey = { enabled = true } } })
+    same(fish(read(db, "FishingKey", "p")), { true, true, true }, "fishing: both on, on Developer's Defaults")
+    db = file({}, { preset = "developer", settings = { FishingCast = { enabled = false } } })
+    same(fish(read(db, "FishingKey", "p")), { false, true, false }, "fishing: the preset's cast turned off stays off")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every module that's gone says where it went (Store.ModuleMoved) to a module, part, or option that
 -- is there, so the API and /fpp keep answering it; and every moved option goes to one that is.

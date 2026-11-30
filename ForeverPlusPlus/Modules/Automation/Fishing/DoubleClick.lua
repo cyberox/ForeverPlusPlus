@@ -1,10 +1,10 @@
--- Fishing Cast: right-click twice quickly in the world with a fishing pole equipped to cast
--- Fishing. Casting a spell is protected, so the second click doesn't cast from our code: it puts a
+-- Fishing's Double-Click Cast (Fishing Cast up to 1.10.0): right-click twice quickly in the world
+-- with a fishing pole equipped to cast Fishing. Casting a spell is protected, so the second click doesn't cast from our code: it puts a
 -- temporary override binding for the right mouse button on our own secure button, which casts the
 -- spell when the click goes through. That can't be changed in combat, so nothing is armed then,
 -- and the binding comes off again on the next click so a right-click on the bobber still loots.
--- Louder Bobber (Lib/FishingSound.lua, shared with Fishing Key) turns sound effects up and music
--- down while any Fishing cast channels.
+-- Louder Bobber (Lib/FishingSound.lua, Fishing's own option, shared with Fishing Mode Key) turns
+-- sound effects up and music down while any Fishing cast channels.
 local _, ns = ...
 
 local GetTime, InCombatLockdown, CreateFrame = GetTime, InCombatLockdown, CreateFrame
@@ -17,24 +17,16 @@ local select = select
 local L = ns.L
 local FishingSound = ns.FishingSound
 
-local module = ns.NewModule("FishingCast", L.FISHINGCAST_DESC, {
-    enabled = false,
+-- Its `db` is Fishing's, with Louder Bobber's two settings and `saved` (Fishing.lua).
+local module = ns.modules.FishingKey:NewPart({
+    key = "doubleClick", name = L.FISHING_DOUBLECLICK, description = L.FISHINGCAST_DESC,
+    section = L.FISHING_DOUBLECLICK,
+}, {
     speed = 400, -- milliseconds allowed between the two clicks
     combatWarning = true,
-    louderBobber = FishingSound.LOUDER,
-    musicVolume = FishingSound.MUSIC_VOLUME,
-    saved = {}, -- CVar -> the player's own value while Louder Bobber has changed it
 })
-module.title = L.FISHINGCAST_TITLE
-module.category = "professions"
-module.notice = ns.Gamepad.LimitedNotice() -- the cast is a double right click
-module.quickToggle = "gathering"
-module.presets = { developer = { enabled = true } }
--- A /reload, logout, or disconnect mid-cast leaves the changed volumes behind: put them back at
--- login if the module is off then (OnEnable does it when it's on).
-ns.CVars.Track(module)
 
-module.options = ns.Options({
+module:AddOptions({
     {
         key = "speed",
         name = L.FISHINGCAST_SPEED,
@@ -42,7 +34,6 @@ module.options = ns.Options({
         min = 200, max = 600, step = 50, format = function(ms) return L.FISHINGCAST_MS:format(ms) end,
     },
     { key = "combatWarning", name = L.FISHINGCAST_COMBAT, description = L.FISHINGCAST_COMBAT_DESC },
-    FishingSound.Options({ volume = { added = "1.10.0" } }),
 })
 
 local MAINHAND = 16
@@ -173,7 +164,8 @@ local function onChannelStop(_, unit)
     end
 end
 
-function module:OnOptionChanged(key)
+-- Louder Bobber or its Music Volume changed: Fishing's options, which it hands on (Fishing.lua).
+function module:OnSoundChanged(key)
     if key == "louderBobber" then
         if self.db.louderBobber and UnitChannelInfo("player") then
             onChannelStart(nil, "player", nil, select(8, UnitChannelInfo("player")))
@@ -186,9 +178,8 @@ function module:OnOptionChanged(key)
 end
 
 function module:OnEnable()
-    -- Not fishing now, so anything still saved is left from a reload or disconnect mid-cast.
+    -- Not fishing now. Anything still saved is Fishing's to put back (it may be the other part's).
     restoreSound()
-    ns.CVars.RestoreAll(self.db.saved)
     self:On("UNIT_SPELLCAST_CHANNEL_START", onChannelStart)
     self:On("UNIT_SPELLCAST_CHANNEL_STOP", onChannelStop)
     if not button then

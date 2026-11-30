@@ -295,6 +295,13 @@ L.SKIPCINEMATICS_RESET_CONFIRM = "어떤 인게임 영상과 동영상을 봤는
 L.SKIPCINEMATICS_RESET_DONE = "본 영상 기록을 지웠습니다."
 
 
+-- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
+L.FISHING_TITLE = "낚시"
+L.FISHING_DESC = "낚시하는 두 가지 방법으로, 각각 확인란이 있습니다: 세상을 오른쪽 버튼으로 두 번 눌러 "
+    .. "던지거나, 키 하나로 낚시 모드를 켜고 끕니다. 찌 소리 키우기는 둘 다에 적용됩니다."
+L.FISHING_DOUBLECLICK = "두 번 클릭으로 던지기"
+L.FISHING_MODEKEY = "낚시 모드 키"
+
 -- FishingCast
 L.FISHINGCAST_TITLE = "낚시 시전"
 L.FISHINGCAST_DESC = "낚싯대를 장착한 상태에서 게임 화면을 마우스 오른쪽 버튼으로 빠르게 두 번 클릭하면 낚시를 "

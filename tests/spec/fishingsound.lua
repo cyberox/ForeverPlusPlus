@@ -99,6 +99,20 @@ end
 eq(player(), "0 0.5 0.3", "fishingsound: on and off after combat leaves the player's values")
 eq(count(cast.db.saved), 0, "fishingsound: and nothing kept")
 
+-- Two parts of one module (Fishing's), sharing its db and so one `saved`: handing over keeps the
+-- values in it while the other still fishes, and the last out puts them back.
+local shared = { saved = {}, musicVolume = 10 }
+local doubleClick, modeKey = { db = shared }, { db = shared }
+cvars.Sound_MusicVolume = "0.6"
+Sound.Hold(doubleClick, true)
+Sound.Hold(modeKey, true)
+Sound.Hold(doubleClick, false)
+eq(player(), "1 1 0.1", "fishingsound: parts sharing a db: louder while the other still fishes")
+eq(shared.saved.Sound_MusicVolume, "0.6", "fishingsound: the player's values stay kept")
+Sound.Hold(modeKey, false)
+eq(player(), "0 0.5 0.6", "fishingsound: and come back when the last lets go")
+eq(count(shared.saved), 0, "fishingsound: nothing is left kept")
+
 -- The options are the same for every module, the slider under the checkbox.
 ns.L.FISHINGSOUND_LOUDER = "Louder Bobber"
 local group = Sound.Options({ volume = { added = "1.10.0" } })

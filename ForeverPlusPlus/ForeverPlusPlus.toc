@@ -243,8 +243,9 @@ Modules\Automation\AutoRelease.lua
 Modules\Automation\SkipCinematics.lua
 Modules\Automation\AutoDismount.lua
 Modules\Automation\MountGear.lua
-Modules\Automation\FishingCast.lua
-Modules\Automation\FishingKey.lua
+Modules\Automation\Fishing\Fishing.lua
+Modules\Automation\Fishing\DoubleClick.lua
+Modules\Automation\Fishing\ModeKey.lua
 Modules\Automation\AutoWeaponBuff.lua
 Modules\Automation\ComprehendScrolls.lua
 Modules\Automation\AutoScreenshot.lua

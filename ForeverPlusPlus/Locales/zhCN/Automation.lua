@@ -266,6 +266,13 @@ L.SKIPCINEMATICS_RESET_DESC = "忘记你看过哪些过场动画和影片，让�
 L.SKIPCINEMATICS_RESET_CONFIRM = "忘记你看过哪些过场动画和影片？"
 L.SKIPCINEMATICS_RESET_DONE = "已清除看过的过场动画。"
 
+-- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
+L.FISHING_TITLE = "钓鱼"
+L.FISHING_DESC = "两种钓鱼方式，各有自己的复选框：在世界中双击右键抛竿，或用一个按键开关钓鱼模式。"
+    .. "“突出鱼漂水声”对两者都有效。"
+L.FISHING_DOUBLECLICK = "双击抛竿"
+L.FISHING_MODEKEY = "钓鱼模式按键"
+
 -- FishingCast
 L.FISHINGCAST_TITLE = "双击右键抛竿"
 L.FISHINGCAST_DESC = "装备鱼竿时，在游戏世界中双击右键即可施放钓鱼。"
