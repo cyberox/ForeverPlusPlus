@@ -26,9 +26,9 @@
 -- it. Range changes with no event, so the group is looked at again every few seconds out of combat.
 -- The Reminder Button shows what a press would cast now and on whom, and casts it when clicked: a
 -- secure button whose attributes change only out of combat, under a frame the game itself hides in
--- combat, so it never shows a stale buff there. With Background on, it sits in the box Blizzard
--- draws tooltips in, its border and background as Border and Background Opacity say
--- (Frames.StyledBox). A right click on it hides the buff it shows, for everyone, for Dismiss For's
+-- combat, so it never shows a stale buff there. With Background on, it sits in a box whose border
+-- is the player frame's thin bronze rim or a tooltip's, as Border and Border Style say, at
+-- Background Opacity (Frames.StyledBox). A right click on it hides the buff it shows, for everyone, for Dismiss For's
 -- minutes: it shows the next buff the macro would cast that isn't hidden, while the macro itself
 -- still casts what it always would. Only the left button casts (its `*type2` is the no-op "").
 local _, ns = ...
@@ -69,6 +69,7 @@ local module = macros:NewPart({
     smartBuffReminderWhen = "always", -- or "group" / "solo": when the button may show
     smartBuffBackground = true, -- the button in a tooltip's box
     smartBuffBorder = true, -- that box's thin border
+    smartBuffBorderStyle = "hud", -- the player frame's bronze rim, or "tooltip"
     smartBuffOpacity = 80, -- percent: that box's background, TooltipBorderedFrameTemplate's own 80%
     smartBuffKey = true, -- the macro's key on the button's icon
     smartBuffDismiss = 5, -- minutes a right click hides the button's buff for
@@ -146,8 +147,11 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
     },
-    Frames.BorderOption("smartBuffBorder", nil,
-        { requires = "smartBuffBackground", added = "1.10.0" }),
+    Frames.BorderOption("smartBuffBorder", nil, {
+        requires = "smartBuffBackground", added = "1.10.0", description = L.FRAMES_BORDER_ANY_DESC,
+    }),
+    Frames.BorderStyleOption("smartBuffBorderStyle", nil,
+        { requires = "smartBuffBorder", added = "1.11.0" }),
     Frames.BackgroundOption("smartBuffOpacity", nil,
         { requires = "smartBuffBackground", added = "1.10.0" }),
     {
@@ -168,7 +172,7 @@ local DELAY = 0.1 -- seconds to wait for a burst of changes to settle
 local GROUP_DELAY = 0.5 -- the same for the group's auras, which a raid changes often
 local RANGE_RECHECK = 2 -- seconds between looks at who in the group is in range, out of combat
 local ICON_SIZE = 28
-local PAD = 7 -- between the Reminder Button's edge and its icon, inside the tooltip's border
+local PAD = 7 -- between the Reminder Button's edge and its icon, inside the box's border
 local GAP = 8 -- between the icon and the text
 local SAMPLE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
@@ -800,7 +804,8 @@ local function drawReminder()
     face.spell:SetText(choice and nameOf(choice.id) or L.MACROS_SMARTBUFF)
     face.key:SetText(keyText())
     reminder.box:SetShown(module.db.smartBuffBackground and true or false)
-    Frames.StyleBox(reminder.box, module.db.smartBuffBorder, module.db.smartBuffOpacity)
+    Frames.StyleBox(reminder.box, module.db.smartBuffBorder, module.db.smartBuffOpacity,
+        module.db.smartBuffBorderStyle)
     local width = max(face.who:GetStringWidth(), face.spell:GetStringWidth())
     reminder:SetWidth(PAD + ICON_SIZE + GAP + width + PAD + 2)
 end
@@ -833,9 +838,8 @@ end
 
 local onReminderClick -- after refresh, which it calls
 
--- The secure button, with two plain frames on it that take no clicks: the box Blizzard draws
--- tooltips in, at its own partly see-through background (TooltipBorderedFrameTemplate's), and
--- above it the face with the icon and text, since a child frame draws over its parent's regions.
+-- The secure button, with two plain frames on it that take no clicks: the styled box
+-- (Frames.StyledBox, drawn as Border Style says), and above it the face with the icon and text, since a child frame draws over its parent's regions.
 local function buildReminder()
     holder = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
     RegisterStateDriver(holder, "visibility", "[combat] hide; show")
@@ -1205,6 +1209,7 @@ function module:OnOptionChanged(key)
         wantReminder()
         queue()
     elseif key == "smartBuffBackground" or key == "smartBuffBorder" or key == "smartBuffOpacity"
+        or key == "smartBuffBorderStyle"
         or key == "smartBuffKey" or key == "smartBuffReminderWhen" then
         if reminder then
             syncReminder()

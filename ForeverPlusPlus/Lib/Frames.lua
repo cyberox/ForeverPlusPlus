@@ -1,5 +1,6 @@
 -- Small frame helpers modules share: probing for Blizzard art and templates, the box tooltips are
--- drawn in and a box of it whose border and background a player sets, our portrait windows and Escape closing them, Blizzard's panel button, saving and
+-- drawn in and a box of it whose border (the tooltip's, or the player frame's bronze rim) and
+-- background a player sets, our portrait windows and Escape closing them, Blizzard's panel button, saving and
 -- putting back a frame's anchors, red text in the error frame, running something once after a
 -- burst of calls, a throttled OnUpdate, a timer that waits for one run at a time, and whether the
 -- player is in combat or moving.
@@ -91,20 +92,68 @@ function Frames.StyledBox(parent)
     return box
 end
 
+-- The Player Frame look: Forever's own thin bronze rim, the one round its player frame's bars and
+-- its cast bar (`ui-castingbar-frame-c60`), as a square with cut corners and a thin dark shadow
+-- inside, in its `-c60` art (uiprofessions sheet, atlas 4058, build 1.60.1.71139, wago.tools). One
+-- texture drawn as a nine-slice (`SetTextureSliceMargins`, Blizzard's own way to stretch one atlas
+-- round a box), its corners and rim kept whole in the margins, so it fits a box of any size. The
+-- background is a plain fill inside the rim, so it never shows past the cut corners.
+local HUD_RIM = "profession-square-frame-c60"
+local HUD_MARGIN = 8 -- the atlas's pixels kept whole at each edge: rim, shadow, and cut corner
+local HUD_INSET = 3 -- the fill's distance in from the box's edge, under the rim
+
+-- box -> { rim, fill } once made, or false where this client can't draw the look.
+local hudArt = setmetatable({}, { __mode = "k" })
+
+local function hudParts(box)
+    local parts = hudArt[box]
+    if parts ~= nil then
+        return parts
+    end
+    hudArt[box] = false
+    if not Frames.HasAtlas(HUD_RIM) then
+        return false
+    end
+    local rim = box:CreateTexture(nil, "BORDER")
+    if not rim.SetTextureSliceMargins then
+        rim:Hide()
+        return false
+    end
+    rim:SetAtlas(HUD_RIM)
+    rim:SetTextureSliceMargins(HUD_MARGIN, HUD_MARGIN, HUD_MARGIN, HUD_MARGIN)
+    rim:SetAllPoints(box)
+    local fill = box:CreateTexture(nil, "BACKGROUND")
+    fill:SetPoint("TOPLEFT", HUD_INSET, -HUD_INSET)
+    fill:SetPoint("BOTTOMRIGHT", -HUD_INSET, HUD_INSET)
+    parts = { rim = rim, fill = fill }
+    hudArt[box] = parts
+    return parts
+end
+
 ---Shows a styled box's border or not, and its background at an opacity, in its template's colors.
+---With `style` "hud" the border is the player frame's thin bronze rim instead of the tooltip's,
+---where this client has the art; otherwise, and with any other style, the tooltip's.
 ---@param box table from Frames.StyledBox
 ---@param border boolean
 ---@param opacity number percent, 0 to 100
-function Frames.StyleBox(box, border, opacity)
+---@param style? string "hud" or "tooltip" (the default), from Frames.BorderStyleOption
+function Frames.StyleBox(box, border, opacity, style)
     local colors = boxColors[box]
     if not colors then
         return
     end
+    local hud = style == "hud" and hudParts(box)
+    local made = hudArt[box]
+    if made then
+        made.rim:SetShown(hud and border and true or false)
+        made.fill:SetColorTexture(colors[1], colors[2], colors[3], opacity / 100)
+        made.fill:SetShown(hud and true or false)
+    end
     if box.SetBackdropColor then
-        box:SetBackdropColor(colors[1], colors[2], colors[3], opacity / 100)
+        box:SetBackdropColor(colors[1], colors[2], colors[3], hud and 0 or opacity / 100)
     end
     if box.SetBackdropBorderColor then
-        box:SetBackdropBorderColor(colors[4], colors[5], colors[6], border and 1 or 0)
+        box:SetBackdropBorderColor(colors[4], colors[5], colors[6], not hud and border and 1 or 0)
     end
 end
 
@@ -123,6 +172,24 @@ end
 function Frames.BorderOption(key, section, extra)
     return withExtra({
         key = key, name = L.FRAMES_BORDER, description = L.FRAMES_BORDER_DESC, section = section,
+    }, extra)
+end
+
+---A styled box's Border Style dropdown: "hud", the player frame's thin bronze rim, or "tooltip",
+---the tooltip's thin border. Nest it under the Border checkbox, and give that checkbox
+---`description = L.FRAMES_BORDER_ANY_DESC`, since the border it draws is then either.
+---@param key string the module's option key
+---@param section? string
+---@param extra? table
+---@return table option
+function Frames.BorderStyleOption(key, section, extra)
+    return withExtra({
+        key = key, name = L.FRAMES_BORDER_STYLE, description = L.FRAMES_BORDER_STYLE_DESC,
+        section = section,
+        choices = {
+            { "hud", L.FRAMES_BORDER_STYLE_HUD },
+            { "tooltip", L.FRAMES_BORDER_STYLE_TOOLTIP },
+        },
     }, extra)
 end
 

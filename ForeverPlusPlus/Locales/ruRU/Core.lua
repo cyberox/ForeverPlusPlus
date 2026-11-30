@@ -46,6 +46,12 @@ L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's titl
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)
 L.FRAMES_BORDER = "Рамка"
 L.FRAMES_BORDER_DESC = "Рисовать вокруг тонкую рамку, как у подсказок игры."
+L.FRAMES_BORDER_ANY_DESC = "Рисовать вокруг тонкую рамку того вида, что выбран в «Стиле рамки»."
+L.FRAMES_BORDER_STYLE = "Стиль рамки"
+L.FRAMES_BORDER_STYLE_DESC = "Рамка игрока: тонкая бронзовая кайма, как вокруг полос рамки игрока "
+    .. "и полосы заклинания. Подсказка: тонкая рамка подсказок игры."
+L.FRAMES_BORDER_STYLE_HUD = "Рамка игрока"
+L.FRAMES_BORDER_STYLE_TOOLTIP = "Подсказка"
 L.FRAMES_BACKGROUND = "Непрозрачность фона"
 L.FRAMES_BACKGROUND_DESC = "Насколько тёмный фон позади. Чем меньше значение, тем лучше видна "
     .. "игра под ним, а при 0% фона нет."

@@ -81,6 +81,12 @@ L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's titl
 -- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)
 L.FRAMES_BORDER = "Border"
 L.FRAMES_BORDER_DESC = "Draw the thin border of the game's tooltips around it."
+L.FRAMES_BORDER_ANY_DESC = "Draw a thin border around it, in the look Border Style picks."
+L.FRAMES_BORDER_STYLE = "Border Style"
+L.FRAMES_BORDER_STYLE_DESC = "Player Frame: the thin bronze rim round the player frame's bars and "
+    .. "the cast bar. Tooltip: the thin border of the game's tooltips."
+L.FRAMES_BORDER_STYLE_HUD = "Player Frame" -- a Border Style choice: the player frame's look
+L.FRAMES_BORDER_STYLE_TOOLTIP = "Tooltip" -- a Border Style choice: a tooltip's look
 L.FRAMES_BACKGROUND = "Background Opacity"
 L.FRAMES_BACKGROUND_DESC = "How dark the background behind it is. Lower lets the game show "
     .. "through, and at 0% there is none."
