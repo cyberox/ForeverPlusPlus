@@ -1,6 +1,7 @@
 -- What disenchanting an item gives: which items can be disenchanted, the materials it gives with
 -- each one's chance and amount, and what that's worth on average at given prices. Pure rules, no
--- frames, so tests/run.lua checks them.
+-- frames, so tests/run.lua checks them. And what an item's tooltip says against the rule
+-- (TooltipAllows), for Disenchant Icons and Quick Disenchant.
 --
 -- Which items can be disenchanted is the game's own: its brackets by quality, weapon or armor, and
 -- item level, generated from the client's tables (Lib/Generated/DisenchantBrackets.lua). What a bracket
@@ -11,7 +12,7 @@
 -- can't be told apart here (the flag isn't in item info).
 local _, ns = ...
 
-local ipairs, pairs, type, tonumber = ipairs, pairs, type, tonumber
+local ipairs, pairs, type, tonumber, _G = ipairs, pairs, type, tonumber, _G
 local format, match, sort = string.format, string.match, table.sort
 
 local GameData = ns.GameData
@@ -321,4 +322,42 @@ function Disenchant.Value(outcomes, priceFn)
         end
     end
     return total, missing
+end
+
+-- "Disenchanting requires %s (%d)" as a pattern, made the first time it's needed. Probe: the
+-- string is the client's.
+local minSkill
+
+---Whether an item's tooltip lets it be disenchanted, for the few items the rule in `ForItem` can't
+---tell apart: false when it says "Cannot be disenchanted" (ITEM_DISENCHANT_NOT_DISENCHANTABLE),
+---or, with `enchanter`, when its "Disenchanting requires Enchanting (N)" line
+---(ITEM_DISENCHANT_MIN_SKILL) is red because the skill is too low. True when it says neither, nil
+---while the game has no tooltip for the item yet (not cached). Probe: those strings are
+---Mainline's; whether Forever's tooltips carry either line is unverified, and without them this
+---says true. Without Enchanting the skill line says nothing of the item, so `enchanter` is false
+---then.
+---@param link string
+---@param enchanter boolean whether the character knows Enchanting
+---@return boolean|nil
+function Disenchant.TooltipAllows(link, enchanter)
+    local lines = ns.ItemButtons.TooltipLines(link)
+    if not lines then
+        return nil
+    end
+    if minSkill == nil then
+        minSkill = _G.ITEM_DISENCHANT_MIN_SKILL and ns.Text.FormatPattern(_G.ITEM_DISENCHANT_MIN_SKILL) or false
+    end
+    local never = _G.ITEM_DISENCHANT_NOT_DISENCHANTABLE
+    for i = 2, #lines do -- line 1 is the name
+        local text = lines[i].leftText
+        if ns.IsText(text) then
+            if never and text == never then
+                return false
+            end
+            if enchanter and minSkill and text:find(minSkill) and ns.ItemButtons.IsRedLine(lines[i]) then
+                return false
+            end
+        end
+    end
+    return true
 end

@@ -30,4 +30,8 @@
     <!-- Chat Toggle (Modules/Chat/ChatToggle.lua): hides the chat windows, their tabs, and their
          buttons, and shows them again, the same as a click on the module's button. -->
     <Binding name="CLICK ForeverPlusPlusChatToggleButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
+    <!-- Quick Disenchant (Modules/Items/QuickDisenchant.lua): casts Disenchant on the bag item
+         under the mouse, through a secure button the module makes while it's on and points at
+         that item out of combat. -->
+    <Binding name="CLICK ForeverPlusPlusDisenchantButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
 </Bindings>

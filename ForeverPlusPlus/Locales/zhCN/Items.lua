@@ -146,6 +146,22 @@ L.DISENCHANTICONS_BANK_DESC = "标记银行中你可以分解的物品。"
 L.DISENCHANTICONS_AUCTION_DESC = "标记拍卖行列表中你可以买来分解的物品。"
 L.DISENCHANTICONS_LOOT_DESC = "在拾取窗口和战利品掷骰中标记你可以分解的物品。"
 
+-- QuickDisenchant
+L.QUICKDISENCHANT_TITLE = "快速分解"
+L.QUICKDISENCHANT_DESC = "用一个按键分解背包中的物品：将鼠标指向它并按下按键。在“按键设置”中Forever++分类下"
+    .. "选择按键。只分解你可以分解的物品，每次按键一件，绝不分解装备方案中的物品。"
+L.QUICKDISENCHANT_BINDING = "分解鼠标指向的物品" -- in Blizzard's Key Bindings
+L.QUICKDISENCHANT_NO_KEY = "尚未绑定按键" -- a gray row atop the module, with a button
+L.QUICKDISENCHANT_NO_KEY_DESC = "物品由你在“按键设置”中Forever++分类下选择的按键分解。"
+L.QUICKDISENCHANT_COMBAT = "仅在非战斗状态下，且仅限背包中的物品。"
+L.QUICKDISENCHANT_COMBAT_DESC = "游戏只允许在非战斗状态下更改按键对应的物品，因此战斗中按键不起作用。"
+    .. "银行中的物品和身上穿着的装备不会被分解。"
+L.QUICKDISENCHANT_QUALITY = "最高品质"
+L.QUICKDISENCHANT_QUALITY_DESC = "按键会分解的最好品质。更好的物品不会被分解，因此误按也不会分解你想保留的蓝色或紫色物品。"
+L.QUICKDISENCHANT_QUALITY_GREEN = "绿色"
+L.QUICKDISENCHANT_QUALITY_BLUE = "绿色和蓝色"
+L.QUICKDISENCHANT_QUALITY_PURPLE = "绿色、蓝色和紫色"
+
 -- ItemLevels
 L.ITEMLEVELS_TITLE = "物品等级"
 L.ITEMLEVELS_DESC = "在武器和护甲的图标上以其品质颜色显示等级。衬衣和战袍不会标记。"

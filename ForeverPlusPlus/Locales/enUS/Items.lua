@@ -174,6 +174,29 @@ L.DISENCHANTICONS_BANK_DESC = "Mark items in the bank you can disenchant."
 L.DISENCHANTICONS_AUCTION_DESC = "Mark items in the auction house's lists you could buy to disenchant."
 L.DISENCHANTICONS_LOOT_DESC = "Mark items in the loot window and on loot rolls you can disenchant."
 
+-- QuickDisenchant
+L.QUICKDISENCHANT_TITLE = "Quick Disenchant"
+-- [quotes: KEY_BINDINGS]
+L.QUICKDISENCHANT_DESC = "Disenchant an item in your bags with one key: point at it and press the "
+    .. "key. Choose the key in Key Bindings, under Forever++. Only items you can disenchant, one "
+    .. "per press, never one in an equipment set."
+L.QUICKDISENCHANT_BINDING = "Disenchant Item Under Mouse" -- in Blizzard's Key Bindings
+L.QUICKDISENCHANT_NO_KEY = "No key is bound yet" -- a gray row atop the module, with a button
+-- [quotes: KEY_BINDINGS]
+L.QUICKDISENCHANT_NO_KEY_DESC = "Items are disenchanted with a key you choose in Key Bindings, under "
+    .. "Forever++."
+L.QUICKDISENCHANT_BIND = "Key Bindings" -- [game: KEY_BINDINGS]
+L.QUICKDISENCHANT_COMBAT = "Only out of combat, and only in your bags."
+L.QUICKDISENCHANT_COMBAT_DESC = "The game lets the key change which item it's for only out of "
+    .. "combat, so in combat it does nothing. Items in the bank aren't disenchanted, nor gear you "
+    .. "wear."
+L.QUICKDISENCHANT_QUALITY = "Highest Quality"
+L.QUICKDISENCHANT_QUALITY_DESC = "The best items the key disenchants. Anything better is left alone, "
+    .. "so a slip of the key can't take a blue or purple you meant to keep."
+L.QUICKDISENCHANT_QUALITY_GREEN = "Green"
+L.QUICKDISENCHANT_QUALITY_BLUE = "Green and Blue"
+L.QUICKDISENCHANT_QUALITY_PURPLE = "Green, Blue, and Purple"
+
 -- ItemLevels
 L.ITEMLEVELS_TITLE = "Item Levels"
 L.ITEMLEVELS_DESC = "Show the level of weapons and armor on their icons, in the color of their "

@@ -165,6 +165,24 @@ L.DISENCHANTICONS_AUCTION_DESC = "경매장 목록에서 사서 마력을 추출
 L.DISENCHANTICONS_LOOT_DESC = "전리품창과 전리품 주사위 굴림에서 마력을 추출할 수 있는 아이템을 "
     .. "표시합니다."
 
+-- QuickDisenchant
+L.QUICKDISENCHANT_TITLE = "빠른 마력 추출"
+L.QUICKDISENCHANT_DESC = "가방에 있는 아이템의 마력을 키 하나로 추출합니다. 아이템을 가리키고 키를 "
+    .. "누르면 됩니다. 키는 단축키 설정의 Forever++ 항목에서 고릅니다. 마력을 추출할 수 있는 아이템만, "
+    .. "한 번 누를 때 하나씩 추출하며, 장비 구성에 든 아이템은 추출하지 않습니다."
+L.QUICKDISENCHANT_BINDING = "마우스 아래 아이템 마력 추출" -- in Blizzard's Key Bindings
+L.QUICKDISENCHANT_NO_KEY = "아직 지정된 키가 없습니다" -- a gray row atop the module, with a button
+L.QUICKDISENCHANT_NO_KEY_DESC = "아이템은 단축키 설정의 Forever++ 항목에서 고른 키로 마력을 추출합니다."
+L.QUICKDISENCHANT_COMBAT = "전투 중이 아닐 때, 가방 안에서만 됩니다."
+L.QUICKDISENCHANT_COMBAT_DESC = "게임은 전투 중이 아닐 때만 키가 가리킬 아이템을 바꿀 수 있게 하므로, "
+    .. "전투 중에는 키가 아무것도 하지 않습니다. 은행에 있는 아이템과 착용한 장비는 추출하지 않습니다."
+L.QUICKDISENCHANT_QUALITY = "최고 등급"
+L.QUICKDISENCHANT_QUALITY_DESC = "키로 마력을 추출할 가장 높은 등급입니다. 그보다 좋은 아이템은 건드리지 "
+    .. "않으므로, 실수로 키를 눌러도 남겨 두려던 희귀나 영웅 아이템을 잃지 않습니다."
+L.QUICKDISENCHANT_QUALITY_GREEN = "고급"
+L.QUICKDISENCHANT_QUALITY_BLUE = "고급과 희귀"
+L.QUICKDISENCHANT_QUALITY_PURPLE = "고급, 희귀, 영웅"
+
 -- ItemLevels
 L.ITEMLEVELS_TITLE = "아이템 레벨"
 L.ITEMLEVELS_DESC = "무기와 방어구의 레벨을 아이콘 위에 아이템 품질 색상으로 표시합니다. 속옷과 "

@@ -15,7 +15,7 @@
 -- Nothing is written onto Blizzard's frames: our own texture sits on the icon.
 local _, ns = ...
 
-local _G, pairs, ipairs, wipe, strfind, setmetatable, type = _G, pairs, ipairs, wipe, strfind, setmetatable, type
+local pairs, ipairs, wipe, setmetatable, type = pairs, ipairs, wipe, setmetatable, type
 local C_Item, C_Spell, GetFileIDFromPath = C_Item, C_Spell, GetFileIDFromPath
 
 local L = ns.L
@@ -147,30 +147,11 @@ module.options = ns.Options({
 
 local knowsEnchanting = false
 
--- "Disenchanting requires %s (%d)" as a pattern. Probe: the string is the client's.
-local minSkill = _G.ITEM_DISENCHANT_MIN_SKILL and ns.Text.FormatPattern(_G.ITEM_DISENCHANT_MIN_SKILL)
-
 -- False when the tooltip says it can't be disenchanted (or, for an enchanter, not with this skill
 -- yet), true when it doesn't, nil while the game has no tooltip for the item yet (not cached).
 -- Without Enchanting the skill line says nothing of the item, which Only With Enchanting off is for.
 local function tooltipAllows(link)
-    local lines = ItemButtons.TooltipLines(link)
-    if not lines then
-        return nil
-    end
-    local never = _G.ITEM_DISENCHANT_NOT_DISENCHANTABLE
-    for i = 2, #lines do -- line 1 is the name
-        local text = lines[i].leftText
-        if ns.IsText(text) then
-            if never and text == never then
-                return false
-            end
-            if knowsEnchanting and minSkill and strfind(text, minSkill) and ItemButtons.IsRedLine(lines[i]) then
-                return false
-            end
-        end
-    end
-    return true
+    return Disenchant.TooltipAllows(link, knowsEnchanting)
 end
 
 -- The lookups' own row on the Profiler page: reading an item's tooltip is the costly part.

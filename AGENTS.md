@@ -69,7 +69,7 @@ Load order is the TOC's: `Core.lua`, `Commands.lua`, `Locales/`, `Data/`, `Lib/`
 | Path | What it is |
 | --- | --- |
 | `ForeverPlusPlus.toc` | Metadata and load order. |
-| `Bindings.xml` | Keys in Blizzard's Key Bindings, in a Forever++ section of their own (`category="BINDING_HEADER_FOREVERPLUSPLUS"`: Target Markers' ring, Quest Item Button, Fishing Key's Fishing Mode, Lib/GameToggles' switches, Chat Toggle). The game loads it by itself; it isn't in the TOC. |
+| `Bindings.xml` | Keys in Blizzard's Key Bindings, in a Forever++ section of their own (`category="BINDING_HEADER_FOREVERPLUSPLUS"`: Target Markers' ring, Quest Item Button, Fishing Key's Fishing Mode, Lib/GameToggles' switches, Chat Toggle, Quick Disenchant). The game loads it by itself; it isn't in the TOC. |
 | `Core.lua` | The shared `ns`: events, modules and parts, saved settings, hooks, timers, migrations, printing, and the locale table `ns.L`. |
 | `Commands.lua` | `/fpp` and its subcommands, `/fpp set` and `toggle`, and the Defaults popup's resets (`ns.ApplyPreset`, `ns.UsePreset`). |
 | `Locales/<language>/*.lua` | Player-facing text, a file per category. `enUS/` has every key and is the fallback, and its comments say whose words each string is. Another language (`ruRU/`, `zhCN/`, `zhTW/`, `deDE/`, `koKR/`) has every key outside enUS's `[english]` blocks, and `Places.lua` for place names. |
@@ -157,12 +157,12 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `ItemTooltip.lua` | `ItemTooltip` | Our lines on item tooltips, kept together at the sell price (`OnInfo`, `OnPrices`, `AddInfo`, `AddPrice`), a color a module gives an item's tooltip border in place of its quality's (`OnBorderColor`, `BorderColor`), and the Alignment dropdown of any module's tooltip lines (`AlignOption`). |
 | `Bags.lua` | `Bags` | Walking every slot of the player's bags (`Each`), the free slots and the first of them (`FreeSlot`), how many more of an item fit (`Room`), which bag is the reagent bag, whether an item may go as junk (`IsJunk`: gray, or white the game files as junk), and the junk stack worth least to a vendor (`CheapestJunk`). |
 | `ItemButtons.lua` | `ItemButtons` | The item buttons in bags (a bag addon's too), bank, merchant, auction house, loot, and rolls, our marks on them, one walk over all of those for a module that marks items (`Walk`), the options every mark shares (`MarkOptions`: Corner, size, Padding), and the rows that say two marks share a corner, made from what each mark registers (`MarkCorner`). |
-| `BagClicks.lua` | `BagClicks` | Secure overlays on bag items whose right-click uses an item or casts on it, in Blizzard's bags and a bag addon's. |
+| `BagClicks.lua` | `BagClicks` | Secure overlays on bag items whose right-click uses an item or casts on it, in Blizzard's bags and a bag addon's, and which one the mouse is over (`hover`), for a key that acts on it. |
 | `BagAddons.lua` | `BagAddons` | The item buttons of the bag addons that replace Blizzard's bags (Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, ArkInventory), one adapter each, and when they redraw (`EachButton`, `Watch`), and the total a button stands for when it shows several stacks as one (`MergedCount`, Baganator's grouping). |
 | `ItemStats.lua` | `ItemStats` | An item's stats in short keys, and a stat weight score. |
 | `Equipment.lua` | `Equipment` | A piece of gear's level (`ItemLevel`), slots, what's worn, which item a link is (`ItemKey`), putting gear on from the bags and taking it off (`Swap`, `Unequip`), whether the character can use an item, whether it has a Use: effect (`HasUse`), and what an item would replace. |
 | `Durability.lua` | `Durability` | How whole each equipped item is, and when a drop should warn. |
-| `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value. |
+| `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value, and whether an item's tooltip says it can't be (`TooltipAllows`). |
 | `NewItems.lua` | `NewItems` | Which items Classic never had (`Has`). |
 | `Loot.lua` | `Loot` | Chat's loot, currency, and money lines read back into the item link, count, and whose it is, or the copper (`Parse`, `Copper`), with the client's own format strings in any language. |
 | `Consumables.lua` | `Consumables` | The items that only give back health or mana (potions, healthstones and mana gems, plain and conjured food and drink), what each gives (`Info`), those in the bags (`InBags`), the strongest a level can use (`Best`), and what a health or mana macro uses in and out of combat (`Plan`). And bandages: which items are (`IsBandage`), and whether the player has Recently Bandaged (`Bandaged`). |
@@ -314,7 +314,7 @@ When unsure whether an API exists, check it in game (`/dump C_Foo`, `/api`) or f
 | `ForeverPlusPlusDB`, `ForeverPlusPlusPlayersDB`, `ForeverPlusPlusCharDB` | Saved variables. |
 | `ForeverPlusPlusAPI` | The public API, set only by `API.lua`. |
 | `SLASH_FOREVERPLUSPLUS*`, `SlashCmdList.FOREVERPLUSPLUS*` | `/fpp`, and commands a module adds only while its option is on (`/way`, `/rl`). |
-| `ForeverPlusPlusScreenshotButton`, `ForeverPlusPlusSmartBuffButton`, `ForeverPlusPlusMarkerButton`, `ForeverPlusPlusQuestItemButton`, `ForeverPlusPlusFishingButton`, `ForeverPlusPlusNPCNamesButton`, `ForeverPlusPlusInteractKeyButton`, `ForeverPlusPlusNPCPlatesButton`, `ForeverPlusPlusWaypointsButton`, `ForeverPlusPlusChatToggleButton` | Buttons a key binding or `/click` needs by name. |
+| `ForeverPlusPlusScreenshotButton`, `ForeverPlusPlusSmartBuffButton`, `ForeverPlusPlusMarkerButton`, `ForeverPlusPlusQuestItemButton`, `ForeverPlusPlusFishingButton`, `ForeverPlusPlusNPCNamesButton`, `ForeverPlusPlusInteractKeyButton`, `ForeverPlusPlusNPCPlatesButton`, `ForeverPlusPlusWaypointsButton`, `ForeverPlusPlusChatToggleButton`, `ForeverPlusPlusDisenchantButton` | Buttons a key binding or `/click` needs by name. |
 | `BINDING_HEADER_FOREVERPLUSPLUS`, `BINDING_NAME_CLICK ...` | Blizzard's Key Bindings reads them. |
 | `ForeverPlusPlusErrorCatcher`, `ForeverPlusPlusChatCopy`, `ForeverPlusPlusWhisperWindow` | Windows Escape closes; `UISpecialFrames` holds names (`ns.Frames.CloseOnEscape`). |
 | `GetMinimapShape` | Set by Square Minimap only while it squares the minimap and no other addon defines it. |

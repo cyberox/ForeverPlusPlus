@@ -181,6 +181,28 @@ L.DISENCHANTICONS_AUCTION_DESC = "Markiert Gegenstände in den Listen des Auktio
     .. "Entzaubern kaufen könntet."
 L.DISENCHANTICONS_LOOT_DESC = "Markiert entzauberbare Gegenstände im Beutefenster und bei Beutewürfen."
 
+-- QuickDisenchant
+L.QUICKDISENCHANT_TITLE = "Schnelles Entzaubern"
+L.QUICKDISENCHANT_DESC = "Entzaubert einen Gegenstand in Euren Taschen mit einer Taste: Zeigt "
+    .. "darauf und drückt die Taste. Wählt die Taste in der „Tastaturbelegung“ unter Forever++. Nur "
+    .. "Gegenstände, die Ihr entzaubern könnt, einer pro Tastendruck, nie einer aus einem "
+    .. "Ausrüstungsset."
+L.QUICKDISENCHANT_BINDING = "Gegenstand unter der Maus entzaubern" -- in Blizzard's Key Bindings
+L.QUICKDISENCHANT_NO_KEY = "Noch keine Taste belegt" -- a gray row atop the module, with a button
+L.QUICKDISENCHANT_NO_KEY_DESC = "Gegenstände werden mit einer Taste entzaubert, die Ihr in der "
+    .. "„Tastaturbelegung“ unter Forever++ wählt."
+L.QUICKDISENCHANT_COMBAT = "Nur außerhalb des Kampfes und nur in Euren Taschen."
+L.QUICKDISENCHANT_COMBAT_DESC = "Das Spiel lässt nur außerhalb des Kampfes ändern, für welchen "
+    .. "Gegenstand die Taste ist, also tut sie im Kampf nichts. Gegenstände in der Bank und getragene "
+    .. "Ausrüstung werden nicht entzaubert."
+L.QUICKDISENCHANT_QUALITY = "Höchste Qualität"
+L.QUICKDISENCHANT_QUALITY_DESC = "Die besten Gegenstände, die die Taste entzaubert. Alles Bessere "
+    .. "bleibt unberührt, damit ein versehentlicher Tastendruck keinen blauen oder violetten "
+    .. "Gegenstand nimmt, den Ihr behalten wolltet."
+L.QUICKDISENCHANT_QUALITY_GREEN = "Grün"
+L.QUICKDISENCHANT_QUALITY_BLUE = "Grün und Blau"
+L.QUICKDISENCHANT_QUALITY_PURPLE = "Grün, Blau und Violett"
+
 -- ItemLevels
 L.ITEMLEVELS_TITLE = "Gegenstandsstufen"
 L.ITEMLEVELS_DESC = "Zeigt die Stufe von Waffen und Rüstung auf ihren Symbolen, in der Farbe ihrer "

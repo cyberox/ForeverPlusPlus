@@ -115,4 +115,26 @@ do
     end)
     near(total, 412.5, "disenchant: unpriced outcome left out")
     eq(missing, 1, "disenchant: counts the outcome with no price")
+
+    -- What the item's tooltip says against the rule.
+    _G.ITEM_DISENCHANT_NOT_DISENCHANTABLE = "Cannot be disenchanted"
+    _G.ITEM_DISENCHANT_MIN_SKILL = "Disenchanting requires %s (%d)"
+    local RED, WHITE = { r = 1, g = 0.125, b = 0.125 }, { r = 1, g = 1, b = 1 }
+    local tooltips = {
+        plain = { { leftText = "Sword" }, { leftText = "Binds when equipped" } },
+        never = { { leftText = "Sword" }, { leftText = "Cannot be disenchanted" } },
+        low = { { leftText = "Sword" }, { leftText = "Disenchanting requires Enchanting (225)", leftColor = RED } },
+        enough = { { leftText = "Sword" }, { leftText = "Disenchanting requires Enchanting (225)", leftColor = WHITE } },
+    }
+    local lines = ns.ItemButtons.TooltipLines
+    ns.ItemButtons.TooltipLines = function(link)
+        return tooltips[link]
+    end
+    eq(Disenchant.TooltipAllows("plain", true), true, "tooltip allows: nothing against it")
+    eq(Disenchant.TooltipAllows("never", false), false, "tooltip allows: Cannot be disenchanted")
+    eq(Disenchant.TooltipAllows("low", true), false, "tooltip allows: an enchanter's skill too low")
+    eq(Disenchant.TooltipAllows("low", false), true, "tooltip allows: the skill line says nothing without Enchanting")
+    eq(Disenchant.TooltipAllows("enough", true), true, "tooltip allows: skill enough")
+    eq(Disenchant.TooltipAllows("uncached", true), nil, "tooltip allows: no tooltip yet")
+    ns.ItemButtons.TooltipLines = lines
 end

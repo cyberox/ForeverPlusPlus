@@ -212,6 +212,7 @@ Modules\Items\BagSlotCounter.lua
 Modules\Items\AlreadyKnown.lua
 Modules\Items\AppearanceIcons.lua
 Modules\Items\DisenchantIcons.lua
+Modules\Items\QuickDisenchant.lua
 Modules\Items\ItemLevels.lua
 Modules\Items\UnusableItemsTint.lua
 Modules\Items\UpgradeArrows\UpgradeArrows.lua

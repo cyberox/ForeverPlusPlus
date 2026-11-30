@@ -83,11 +83,19 @@ local function onEnter(self)
     end
     GameTooltip:SetBagItem(data.bag, data.slot)
     GameTooltip:Show()
+    local hover = data.set.hover
+    if hover then
+        hover(self, data.value, data.bag, data.slot)
+    end
 end
 
 local function onLeave(self)
     if GameTooltip:IsOwned(self) then
         GameTooltip:Hide()
+    end
+    local hover = info[self].set.hover
+    if hover then
+        hover(nil)
     end
 end
 
@@ -216,15 +224,19 @@ end
 ---press and on release. It sets the overlay's secure attributes for that click (`type2`, cleared
 ---before it runs, and what goes with it) and returns true when it took the click; false sends
 ---the click to Blizzard's bag button as usual. `wanted()`, when given, says whether any item could
----match right now; while it's false the bags aren't looked through at all.
+---match right now; while it's false the bags aren't looked through at all. `hover(overlay, value,
+---bag, slot)`, when given, runs as the mouse comes onto an overlay, and `hover(nil)` as it leaves
+---one (or the overlay is taken away under it), for a module whose key acts on the item the mouse
+---is over (Quick Disenchant).
 ---@param module table
 ---@param match fun(itemID: number, bag: number, slot: number): any
 ---@param click fun(overlay: table, value: any, bag: number, slot: number, down: boolean): boolean?
 ---@param wanted? fun(): boolean
+---@param hover? fun(overlay: table?, value: any, bag: number?, slot: number?)
 ---@return table set
-function BagClicks.New(module, match, click, wanted)
+function BagClicks.New(module, match, click, wanted, hover)
     local set = setmetatable({ module = module, match = match, click = click, wanted = wanted,
-        active = {}, spare = {} }, Set)
+        hover = hover, active = {}, spare = {} }, Set)
     set.refresh = ns.Frames.Coalesce(function()
         set:Update()
     end, nil, set.module)

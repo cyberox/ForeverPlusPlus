@@ -26,6 +26,7 @@ local DYNAMIC = {
     ["ForeverPlusPlus/Modules/Units/TargetMarkers.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Modules/Quests/QuestItemButton.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Modules/Automation/FishingKey.lua"] = '"BINDING_NAME_" .. BINDING',
+    ["ForeverPlusPlus/Modules/Items/QuickDisenchant.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Lib/GameToggles.lua"] = '"BINDING_NAME_" .. BINDING',
 }
 
