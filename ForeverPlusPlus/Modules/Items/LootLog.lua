@@ -26,6 +26,8 @@ local module = ns.NewModule("LootLog", L.LOOTLOG_DESC, {
     lines = 8,
     mouse = false, -- the lines take the mouse, for tooltips and Shift click
     hideInChat = false,
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the chat font's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     -- Seen through, like a chat window: no border and no background, unlike the 80% other styled
     -- boxes start at, since the log sits over the world.
     border = false,
@@ -72,6 +74,7 @@ module.options = ns.Options({
         min = 3, max = 20, step = 1, format = "%d", section = L.LOOTLOG_SECTION_LINES },
     { key = "mouse", name = L.LOOTLOG_MOUSE, description = L.LOOTLOG_MOUSE_DESC,
         section = L.LOOTLOG_SECTION_LINES },
+    ns.Fonts.TextOptions(nil, { section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" }),
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
         section = L.LOOTLOG_SECTION_CHAT },
     ns.Frames.BoxOptions(nil, { editMode = true, style = { added = "1.11.0" } }),
@@ -261,9 +264,19 @@ local function paint(line)
             text = format(L.LOOTLOG_WHO, entry.who, text)
         end
     end
+    ns.Fonts.Apply(line.text, nil, nil, module.db.outline, module.db.smooth)
     line.text:SetText(text)
     line.icon:SetTexture(entry.icon or 134400) -- the question mark icon, INV_Misc_QuestionMark
 end
+
+-- The lines up now in Outline and Smooth Text as set (a line taken from the pool gets them as it's
+-- painted).
+local function restyle()
+    for _, line in ipairs(shown) do
+        ns.Fonts.Apply(line.text, nil, nil, module.db.outline, module.db.smooth)
+    end
+end
+ns.Fonts.Follow(module, restyle)
 
 -- The line already up for the same loot, added to within MERGE seconds.
 local function sameLine(entry)
@@ -458,6 +471,8 @@ function module:OnOptionChanged(option)
         for _, line in ipairs(shown) do
             restart(line)
         end
+    elseif option == "outline" or option == "smooth" then
+        restyle()
     elseif frame then
         place()
     end
