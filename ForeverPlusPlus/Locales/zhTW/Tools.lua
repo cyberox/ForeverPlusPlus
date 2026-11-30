@@ -65,7 +65,8 @@ L.CONSOLEVARIABLES_LOCK_FAILED = "%s無法恢復為鎖定的%s（目前為%s）�
 L.CONSOLEVARIABLES_LOCK_FIGHT = "%s一直被其他東西變更。它的鎖會等到你重新載入或再次登入。" -- CVar name
 -- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
 L.CONSOLEVARIABLES_SAVE = "儲存"
-L.CONSOLEVARIABLES_SAVE_DESC = "為此角色記下每個主控台變數目前的數值，以便插件或測試變更它們後，用「還原」改回來。"
+L.CONSOLEVARIABLES_SAVE_DESC = "記下每個主控台變數目前的數值，以便插件或測試變更它們後，用「還原」改回來。"
+    .. "所有使用此設定檔的角色都可以還原它們。"
 L.CONSOLEVARIABLES_SAVE_REPLACE = "要取代之前儲存的主控台變數嗎？"
 L.CONSOLEVARIABLES_SAVE_DONE = "已儲存每個主控台變數的數值。「還原」會把它們改回來。"
 L.CONSOLEVARIABLES_RESTORE = "還原"

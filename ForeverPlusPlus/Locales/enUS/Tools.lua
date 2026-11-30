@@ -79,8 +79,8 @@ L.CONSOLEVARIABLES_LOCK_FIGHT = "%s keeps being changed by something else. Its l
     .. "reload or log in again." -- CVar name
 -- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
 L.CONSOLEVARIABLES_SAVE = "Save"
-L.CONSOLEVARIABLES_SAVE_DESC = "Keep every console variable's value as it is now, for this character, "
-    .. "so Restore can put them back after an addon or a test changes them."
+L.CONSOLEVARIABLES_SAVE_DESC = "Keep every console variable's value as it is now, so Restore can put "
+    .. "them back after an addon or a test changes them. Every character on this profile can restore them."
 L.CONSOLEVARIABLES_SAVE_REPLACE = "Replace the console variables you saved before?"
 L.CONSOLEVARIABLES_SAVE_DONE = "Saved every console variable's value. Restore puts them back."
 L.CONSOLEVARIABLES_RESTORE = "Restore"

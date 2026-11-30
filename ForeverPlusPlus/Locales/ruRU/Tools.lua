@@ -79,8 +79,9 @@ L.CONSOLEVARIABLES_LOCK_FIGHT = "%s постоянно меняет что-то 
     .. "следующего входа." -- CVar name
 -- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
 L.CONSOLEVARIABLES_SAVE = "Сохранить"
-L.CONSOLEVARIABLES_SAVE_DESC = "Запомнить текущие значения всех консольных переменных для этого "
-    .. "персонажа, чтобы «Восстановить» вернула их после того, как их изменит модификация или тест."
+L.CONSOLEVARIABLES_SAVE_DESC = "Запомнить текущие значения всех консольных переменных, чтобы "
+    .. "«Восстановить» вернула их после того, как их изменит модификация или тест. Восстановить их "
+    .. "может любой персонаж, использующий этот профиль."
 L.CONSOLEVARIABLES_SAVE_REPLACE = "Заменить ранее сохраненные консольные переменные?"
 L.CONSOLEVARIABLES_SAVE_DONE = "Значения всех консольных переменных сохранены. «Восстановить» вернет их."
 L.CONSOLEVARIABLES_RESTORE = "Восстановить"

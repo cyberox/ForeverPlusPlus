@@ -29,10 +29,33 @@ local module = ns.NewModule("ConsoleVariables", L.CONSOLEVARIABLES_DESC, {
     favorites = {},
     -- Data: the locked CVars, by lowercase name, for the account: { name, value } (Locks.lua).
     locks = {},
-    -- Data: Save's snapshot, for this character: { time, values } (Snapshot.lua).
+    -- Data: Save's snapshot, for the profile: { time, values } (Snapshot.lua).
     snapshot = {},
 })
-module.perCharacter = { snapshot = true }
+module.perProfile = { snapshot = true }
+
+-- Up to 1.10.0 Save's snapshot was each character's own, so another character couldn't restore
+-- it. It's the profile's now: each character's moves to the profile it's on, and when two
+-- characters of a profile had one, the newer is kept.
+ns.MigrateCharacter(10, function(char, db)
+    local own = type(char.data) == "table" and char.data.ConsoleVariables
+    local snapshot = type(own) == "table" and own.snapshot
+    if type(own) == "table" then
+        own.snapshot = nil
+    end
+    if type(snapshot) ~= "table" or type(snapshot.values) ~= "table" then
+        return
+    end
+    local root = ns.Store.Root(db, char.profile)
+    root.data = type(root.data) == "table" and root.data or {}
+    local saved = type(root.data.ConsoleVariables) == "table" and root.data.ConsoleVariables or {}
+    root.data.ConsoleVariables = saved
+    local there = saved.snapshot
+    if type(there) ~= "table" or type(there.values) ~= "table"
+        or (tonumber(snapshot.time) or 0) > (tonumber(there.time) or 0) then
+        saved.snapshot = snapshot
+    end
+end)
 module.title = L.CONSOLEVARIABLES_TITLE
 module.category = "system" -- off, its page and command are gone; it costs nothing until opened
 module.internal = {}

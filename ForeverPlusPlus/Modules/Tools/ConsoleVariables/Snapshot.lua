@@ -2,8 +2,9 @@
 -- Restore, after showing what changed since, puts those back. For testing an addon, or anything
 -- else that changes CVars, and rolling it all back. The page's Since Saved group lists the changes.
 --
--- - The snapshot is the module's data (`snapshot`, per character: some CVars are saved for each
---   character, so another character's would be wrong for them). It keeps `time` and `values`,
+-- - The snapshot is the module's data (`snapshot`, per profile), so every character on a profile
+--   restores the same one: a way to give an alt the CVars another character saved, those the
+--   game keeps for each character among them. It keeps `time` and `values`,
 --   only the CVars not at their default (ns.CVars.Snapshot), so it's a few hundred lines at most.
 -- - Only the CVars the page lists: read-only ones are left out of both, so a Restore never tries
 --   them. One the game refuses or takes as something else is counted and named in chat.

@@ -69,8 +69,8 @@ L.CONSOLEVARIABLES_LOCK_FIGHT = "%s 변수를 다른 무언가가 계속 바꾸�
     .. "때까지 잠금을 멈춥니다." -- CVar name
 -- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
 L.CONSOLEVARIABLES_SAVE = "저장"
-L.CONSOLEVARIABLES_SAVE_DESC = "이 캐릭터의 모든 콘솔 변수 값을 지금 그대로 기억해 두어, 애드온이나 테스트가 "
-    .. "바꾼 뒤에 복원으로 되돌릴 수 있게 합니다."
+L.CONSOLEVARIABLES_SAVE_DESC = "모든 콘솔 변수 값을 지금 그대로 기억해 두어, 애드온이나 테스트가 바꾼 뒤에 "
+    .. "복원으로 되돌릴 수 있게 합니다. 이 프로필을 사용하는 모든 캐릭터가 복원할 수 있습니다."
 L.CONSOLEVARIABLES_SAVE_REPLACE = "전에 저장한 콘솔 변수를 덮어쓸까요?"
 L.CONSOLEVARIABLES_SAVE_DONE = "모든 콘솔 변수 값을 저장했습니다. 복원하면 되돌립니다."
 L.CONSOLEVARIABLES_RESTORE = "복원"

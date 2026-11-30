@@ -76,8 +76,9 @@ L.CONSOLEVARIABLES_LOCK_FIGHT = "%s wird ständig von etwas anderem geändert. D
     .. "Neuladen oder nächsten Einloggen." -- CVar name
 -- Save and Restore: the buttons under the group list, what they say, and what Restore asks first.
 L.CONSOLEVARIABLES_SAVE = "Speichern"
-L.CONSOLEVARIABLES_SAVE_DESC = "Merkt sich den jetzigen Wert jeder Konsolenvariable für diesen Charakter, "
-    .. "damit Wiederherstellen sie zurücksetzen kann, nachdem ein Addon oder ein Test sie geändert hat."
+L.CONSOLEVARIABLES_SAVE_DESC = "Merkt sich den jetzigen Wert jeder Konsolenvariable, damit Wiederherstellen "
+    .. "sie zurücksetzen kann, nachdem ein Addon oder ein Test sie geändert hat. Jeder Charakter, der "
+    .. "dieses Profil verwendet, kann sie wiederherstellen."
 L.CONSOLEVARIABLES_SAVE_REPLACE = "Die zuvor gespeicherten Konsolenvariablen ersetzen?"
 L.CONSOLEVARIABLES_SAVE_DONE = "Der Wert jeder Konsolenvariable ist gespeichert. Wiederherstellen setzt "
     .. "sie zurück."
