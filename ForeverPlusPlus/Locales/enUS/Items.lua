@@ -370,6 +370,8 @@ L.DISENCHANT_DESC = "On green, blue, and purple weapons and armor, show what dis
     .. "on average, priced from Auction Prices while that's on, or else the material it most "
     .. "likely gives. Hold Shift for every outcome and its chance. Gear whose results aren't known "
     .. "yet says so, and learns them from your own disenchants."
+L.DISENCHANT_ENCHANTER = "Only With Enchanting"
+L.DISENCHANT_ENCHANTER_DESC = "Show the line only on a character who knows Enchanting."
 L.DISENCHANT_LINE = "Disenchant"
 L.DISENCHANT_NOT_KNOWN = "Not known yet"
 L.DISENCHANT_SEEN = "Seen in %d of your disenchants" -- how many disenchants the chances come from

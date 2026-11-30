@@ -2,7 +2,8 @@
 -- disenchanting it gives on average, priced from Auction Prices while that's on, or else the
 -- material it most likely gives. Shift adds every outcome with its chance, in gray. An item the
 -- game disenchants into something not known yet says so, and the player's own disenchants teach
--- it. The rules are in Lib/Disenchant.lua.
+-- it. The rules are in Lib/Disenchant.lua. Only With Enchanting leaves the line off a character
+-- who doesn't know Disenchant.
 local _, ns = ...
 
 local ipairs, format, floor, type = ipairs, string.format, math.floor, type
@@ -21,7 +22,23 @@ local module = ns.modules.ItemTooltips:NewPart({
     section = L.DISENCHANT_TITLE, added = "1.0.0-beta.1",
 }, {
     disenchant = false,
+    disenchantEnchanter = false, -- only on a character who knows Enchanting
 })
+
+module:AddOptions({
+    {
+        key = "disenchantEnchanter", name = L.DISENCHANT_ENCHANTER, description = L.DISENCHANT_ENCHANTER_DESC,
+        added = "1.11.0",
+    },
+})
+
+local DISENCHANT_SPELL = ns.Data.Spell("DISENCHANT")
+
+local knowsEnchanting = false -- whether this character knows Disenchant, while the part is on
+
+local function onSkillChanged()
+    knowsEnchanting = ns.Spellbook.IsKnown(DISENCHANT_SPELL)
+end
 
 -- A material's name, or a stand-in while the client hasn't cached it (asking loads it, so the
 -- next redraw has it).
@@ -62,7 +79,10 @@ local function outcomesFor(itemID)
 end
 
 local function addDisenchant(tooltip, data)
-    local itemID = module.enabled and ItemTooltip.ItemID(data)
+    if not module.enabled or (module.db.disenchantEnchanter and not knowsEnchanting) then
+        return
+    end
+    local itemID = ItemTooltip.ItemID(data)
     if not itemID then
         return
     end
@@ -104,7 +124,6 @@ end
 -- a chest's loot opened around it is never taken for one. Probe: the lock during the cast and
 -- GetLootSourceInfo's "Item-" GUID are Mainline's; unverified on Forever.
 
-local DISENCHANT_SPELL = ns.Data.Spell("DISENCHANT")
 local TRADE_GOODS, ENCHANTING = 7, 12
 local WAIT = 5 -- seconds after the cast for its loot
 
@@ -217,6 +236,10 @@ function module:OnEnable()
     ItemTooltip.OnPrices(addDisenchant, module)
     -- Shift adds the outcomes.
     ItemTooltip.RedrawOnShift(self, true)
+    -- Only With Enchanting: learning, unlearning, and skill points.
+    onSkillChanged()
+    self:On("SKILL_LINES_CHANGED", onSkillChanged)
+    self:On("LEARNED_SPELL_IN_SKILL_LINE", onSkillChanged)
     self:OnUnit("UNIT_SPELLCAST_START", { "player" }, onStart)
     self:OnUnit("UNIT_SPELLCAST_SUCCEEDED", { "player" }, onSucceeded)
     self:OnUnit("UNIT_SPELLCAST_FAILED", { "player" }, onFailed)

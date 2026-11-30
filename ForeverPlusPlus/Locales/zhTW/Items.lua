@@ -322,6 +322,8 @@ L.DISENCHANT_TITLE = "分解"
 L.DISENCHANT_DESC = "在綠色、藍色和紫色武器與護甲上，顯示分解的平均產物；開啟「拍賣價格」時以其價格計算，"
     .. "否則顯示最可能得到的材料。按住Shift可查看每一種結果及其機率。結果尚未知道的裝備會註明，"
     .. "並從你自己的分解中學習。"
+L.DISENCHANT_ENCHANTER = "僅限會附魔的角色"
+L.DISENCHANT_ENCHANTER_DESC = "只在會附魔的角色上顯示這一行。"
 L.DISENCHANT_LINE = "分解"
 L.DISENCHANT_NOT_KNOWN = "尚未知道"
 L.DISENCHANT_SEEN = "來自你的%d次分解" -- how many disenchants the chances come from

@@ -352,6 +352,8 @@ L.DISENCHANT_DESC = "고급, 희귀, 영웅 등급의 무기와 방어구에 마
     .. "켜져 있으면 그 가격으로 값을 매기고, 아니면 가장 나올 법한 재료를 표시합니다. Shift를 누르고 있으면 "
     .. "모든 결과와 확률을 봅니다. 결과를 아직 모르는 장비는 그렇다고 표시하며, 직접 마력을 추출하면서 "
     .. "결과를 익힙니다."
+L.DISENCHANT_ENCHANTER = "마법부여가 있을 때만"
+L.DISENCHANT_ENCHANTER_DESC = "마법부여를 배운 캐릭터에서만 이 줄을 표시합니다."
 L.DISENCHANT_LINE = "마력 추출"
 L.DISENCHANT_NOT_KNOWN = "아직 모름"
 L.DISENCHANT_SEEN = "마력 추출 %d번에서 확인" -- how many disenchants the chances come from

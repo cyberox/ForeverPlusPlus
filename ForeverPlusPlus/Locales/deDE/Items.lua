@@ -390,6 +390,8 @@ L.DISENCHANT_DESC = "Zeigt bei grünen, blauen und violetten Waffen und Rüstung
     .. "Schnitt ergibt, mit Preisen aus Auktionspreise, solange es an ist, sonst das "
     .. "wahrscheinlichste Material. Haltet Umschalt für jedes Ergebnis und seine Chance. Ausrüstung, "
     .. "deren Ergebnisse noch unbekannt sind, sagt das und lernt sie aus Euren eigenen Entzauberungen."
+L.DISENCHANT_ENCHANTER = "Nur mit Verzauberkunst"
+L.DISENCHANT_ENCHANTER_DESC = "Zeigt die Zeile nur bei einem Charakter, der Verzauberkunst beherrscht."
 L.DISENCHANT_LINE = "Entzaubern"
 L.DISENCHANT_NOT_KNOWN = "Noch unbekannt"
 L.DISENCHANT_SEEN = "Gesehen in %d Eurer Entzauberungen" -- how many disenchants the chances come from
