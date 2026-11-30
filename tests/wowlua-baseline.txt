@@ -64,6 +64,7 @@
 1	ForeverPlusPlus/Lib/WorldMap.lua: warning[type-mismatch] expected `UiMapPoint` for parameter 'point', got `UiMapPoint | {position: Vector2DMixin, uiMapID: number}`
 1	ForeverPlusPlus/Modules/Character/Professions/UnlearnedRecipes.lua: warning[missing-parameter] missing argument for parameter 'callback'
 1	ForeverPlusPlus/Modules/Interface/CurrencyBar.lua: warning[type-mismatch] expected `string?` for parameter 'textR', got `string | number`
+1	ForeverPlusPlus/Modules/Interface/KeybindText.lua: warning[type-mismatch] expected `string?` for parameter 'prefix', got `number`
 2	ForeverPlusPlus/Modules/Interface/LocalTime.lua: warning[missing-parameter] missing argument for parameter 'year'
 1	ForeverPlusPlus/Modules/Interface/Tooltips.lua: warning[type-mismatch] expected `string | number` for parameter '...', got `secret<number> | colorRGBA | string`
 1	ForeverPlusPlus/Modules/Items/ItemTooltips/CraftedCompare.lua: warning[missing-fields] missing required field 'overrideItemLevel' in class 'TooltipComparisonItem'
@@ -88,9 +89,4 @@
 
 # Not sorted yet: move each under the comment that says why it stays, or fix it.
 1	ForeverPlusPlus/Modules/Items/ProfessionTooltips.lua: warning[secret-argument] `CanLootUnit` does not accept secret values from addon code, but this value from `UnitGUID` may be secret; guard with `canaccessvalue`
-
-# Not sorted yet: move each under the comment that says why it stays, or fix it.
 1	ForeverPlusPlus/Modules/Chat/ChatTabs/CombatLog.lua: warning[undefined-field] undefined field 'GENERAL_CHAT_DOCK' on class '_G'
-
-# Not sorted yet: move each under the comment that says why it stays, or fix it.
-1	ForeverPlusPlus/Modules/Interface/KeybindText.lua: warning[type-mismatch] expected `string?` for parameter 'prefix', got `number`
