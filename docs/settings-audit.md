@@ -61,7 +61,7 @@ In order on `refactor/standardize-settings`, after this audit:
 
 Pieces that were written out by hand in several modules, now one helper or string each. No option's key or default changed (Townsfolk's new Opacity is a new key, default 100), so no migration.
 
-1. `Frames.OpacityOption`: every opacity slider (20, with `BackgroundOption` and `MapPins.OpacityOption` built on it), each keeping its range.
+1. `Frames.OpacityOption`: the 17 opacity sliders written out by hand in ten modules, with `BackgroundOption` and `MapPins.OpacityOption` built on it, each keeping its range.
 2. `MapPins.LayerOptions`: a map layer's checkbox, Icon Size, Opacity, and On Continent Maps, nested in that order (Quest Pins' two layers, Townsfolk, each Points of Interest kind, Gathering Map's world map). Townsfolk gained an Opacity. Quest Pins' Icon Size and Opacity, which its turn-ins follow too, now sit under Show Pins. Gathering Map's minimap Opacity uses `MapPins.OpacityOption`, and its own two strings are gone.
 3. `ItemButtons.MarkOptions` and `MarkCorner`: a mark's Corner, size, and Padding under Mark (Already Known, Appearance Icons, Disenchant Icons, Item Levels, Spell Ranks, Upgrade Arrows), and the corner-conflict rows made from what each mark registers instead of four hand-written lists (Best Quest Reward too). Item Levels' Padding now follows its size, and its text options sit under Mark with it.
 4. `ItemTooltip.AlignOption`: Item Tooltips' and Tooltips' Alignment, with one set of names. Flight Timer's Tooltip Line stays its own: three released choices that aren't right and inline.
