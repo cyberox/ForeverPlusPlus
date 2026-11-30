@@ -390,6 +390,7 @@ L.SECTION_TEXT = "文字"
 L.SECTION_ICONS = "圖示"
 L.SECTION_MINIMAP = "小地圖"
 L.SECTION_CHAT = "聊天"
+L.SECTION_NAMECOLORS = "名稱顏色"
 L.SWAP_CLICKS = "交換點擊與右鍵點擊"
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)

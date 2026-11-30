@@ -98,7 +98,7 @@ local function nameColorChoices(level)
     return choices
 end
 
--- General first, then the name, the guild line, and the icons beside the name.
+-- General first, then the name, its colors, the guild line, and the icons beside the name.
 module.options = ns.Options({
     ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC),
     {
@@ -106,32 +106,12 @@ module.options = ns.Options({
         description = L.PLAYERNAMEPLATES_INSTANCE_NAMES_DESC,
         added = "1.4.0",
     },
-    {
-        key = "nameColor", name = L.PLATES_NAME_COLOR, description = L.PLAYERNAMEPLATES_NAME_COLOR_DESC,
-        choices = { { "class", L.PLAYERNAMEPLATES_NAME_COLOR_CLASS }, { "white", L.PLATES_COLOR_WHITE } },
-        -- The name over the bar is always white (style.BarNameColor).
-        section = L.PLATES_SECTION_NAME, shown = ns.FriendlyPlates.HasNameView,
-    },
-    {
-        key = "lightRogue", name = L.PLAYERNAMEPLATES_LIGHT_ROGUE, description = L.PLAYERNAMEPLATES_LIGHT_ROGUE_DESC,
-        section = L.PLATES_SECTION_NAME, added = "1.0.1",
-        shown = function(db) return db.nameColor == "class" and ns.FriendlyPlates.HasNameView(db) end,
-    },
+    -- Name: how the name is written and drawn.
+    ns.PlateLabel.NameSizeOption({ section = L.PLATES_SECTION_NAME }),
+    ns.PlateLabel.OutlineOption({ section = L.PLATES_SECTION_NAME }),
     {
         key = "titles", name = L.PLAYERNAMEPLATES_TITLES, description = L.PLAYERNAMEPLATES_TITLES_DESC,
         section = L.PLATES_SECTION_NAME, added = "1.9.0",
-    },
-    {
-        key = "roleplayName", name = L.PLAYERNAMEPLATES_ROLEPLAY_NAME,
-        description = L.PLAYERNAMEPLATES_ROLEPLAY_NAME_DESC,
-        section = L.PLATES_SECTION_NAME, added = "1.9.0",
-        available = ns.FriendlyPlates.HasRoleplay, needs = format(L.SETTINGS_NEEDS_ADDON, "Total RP 3"),
-    },
-    {
-        key = "roleplayColor", name = L.PLAYERNAMEPLATES_ROLEPLAY_COLOR,
-        description = L.PLAYERNAMEPLATES_ROLEPLAY_COLOR_DESC,
-        section = L.PLATES_SECTION_NAME, added = "1.9.0", shown = ns.FriendlyPlates.HasNameView,
-        available = ns.FriendlyPlates.HasRoleplay, needs = format(L.SETTINGS_NEEDS_ADDON, "Total RP 3"),
     },
     {
         key = "dimOthers", name = L.PLAYERNAMEPLATES_DIM, description = L.PLAYERNAMEPLATES_DIM_DESC,
@@ -141,8 +121,44 @@ module.options = ns.Options({
         key = "dimAmount", name = L.PLAYERNAMEPLATES_DIM_AMOUNT, description = L.PLAYERNAMEPLATES_DIM_AMOUNT_DESC,
         min = 10, max = 60, step = 5, format = "%d%%", section = L.PLATES_SECTION_NAME,
     },
-    ns.PlateLabel.NameSizeOption({ section = L.PLATES_SECTION_NAME }),
-    ns.PlateLabel.OutlineOption({ section = L.PLATES_SECTION_NAME }),
+    {
+        key = "roleplayName", name = L.PLAYERNAMEPLATES_ROLEPLAY_NAME,
+        description = L.PLAYERNAMEPLATES_ROLEPLAY_NAME_DESC,
+        section = L.PLATES_SECTION_NAME, added = "1.9.0",
+        available = ns.FriendlyPlates.HasRoleplay, needs = format(L.SETTINGS_NEEDS_ADDON, "Total RP 3"),
+    },
+    -- Name Colors: who gets which color, the plain Name Color first.
+    {
+        key = "nameColor", name = L.PLATES_NAME_COLOR, description = L.PLAYERNAMEPLATES_NAME_COLOR_DESC,
+        choices = { { "class", L.PLAYERNAMEPLATES_NAME_COLOR_CLASS }, { "white", L.PLATES_COLOR_WHITE } },
+        -- The name over the bar is always white (style.BarNameColor).
+        section = L.SECTION_NAMECOLORS, shown = ns.FriendlyPlates.HasNameView,
+    },
+    {
+        key = "lightRogue", name = L.PLAYERNAMEPLATES_LIGHT_ROGUE, description = L.PLAYERNAMEPLATES_LIGHT_ROGUE_DESC,
+        section = L.SECTION_NAMECOLORS, added = "1.0.1",
+        shown = function(db) return db.nameColor == "class" and ns.FriendlyPlates.HasNameView(db) end,
+    },
+    {
+        key = "groupColor", name = L.PLAYERNAMEPLATES_GROUP_COLOR,
+        description = L.PLAYERNAMEPLATES_GROUP_COLOR_DESC,
+        choices = nameColorChoices(), section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    },
+    {
+        key = "groupBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
+        description = L.PLAYERNAMEPLATES_GROUP_BAR_DESC,
+        requires = "groupColor", section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    },
+    {
+        key = "friendColor", name = L.PLAYERNAMEPLATES_FRIEND_COLOR,
+        description = L.PLAYERNAMEPLATES_FRIEND_COLOR_DESC,
+        choices = nameColorChoices(), section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    },
+    {
+        key = "friendBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
+        description = L.PLAYERNAMEPLATES_FRIEND_BAR_DESC,
+        requires = "friendColor", section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    },
     {
         key = "recentAllies", name = L.PLAYERNAMEPLATES_RECENT_ALLIES, description = L.PLAYERNAMEPLATES_RECENT_ALLIES_DESC,
         choices = {
@@ -150,42 +166,28 @@ module.options = ns.Options({
             { "color", L.PLAYERNAMEPLATES_RECENT_ALLIES_COLOR },
             { "icon", L.PLAYERNAMEPLATES_RECENT_ALLIES_ICON },
         },
-        section = L.PLATES_SECTION_NAME,
-    },
-    {
-        key = "groupColor", name = L.PLAYERNAMEPLATES_GROUP_COLOR,
-        description = L.PLAYERNAMEPLATES_GROUP_COLOR_DESC,
-        choices = nameColorChoices(), section = L.PLATES_SECTION_NAME, added = "1.9.0",
-    },
-    {
-        key = "groupBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
-        description = L.PLAYERNAMEPLATES_GROUP_BAR_DESC,
-        requires = "groupColor", section = L.PLATES_SECTION_NAME, added = "1.9.0",
-    },
-    {
-        key = "friendColor", name = L.PLAYERNAMEPLATES_FRIEND_COLOR,
-        description = L.PLAYERNAMEPLATES_FRIEND_COLOR_DESC,
-        choices = nameColorChoices(), section = L.PLATES_SECTION_NAME, added = "1.9.0",
-    },
-    {
-        key = "friendBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
-        description = L.PLAYERNAMEPLATES_FRIEND_BAR_DESC,
-        requires = "friendColor", section = L.PLATES_SECTION_NAME, added = "1.9.0",
+        section = L.SECTION_NAMECOLORS,
     },
     {
         key = "enemyColor", name = L.PLAYERNAMEPLATES_ENEMY_COLOR,
         description = L.PLAYERNAMEPLATES_ENEMY_COLOR_DESC,
-        choices = nameColorChoices(true), section = L.PLATES_SECTION_NAME, added = "1.9.0",
+        choices = nameColorChoices(true), section = L.SECTION_NAMECOLORS, added = "1.9.0",
     },
     {
         key = "enemyBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
         description = L.PLAYERNAMEPLATES_ENEMY_BAR_DESC,
-        requires = "enemyColor", section = L.PLATES_SECTION_NAME, added = "1.9.0",
+        requires = "enemyColor", section = L.SECTION_NAMECOLORS, added = "1.9.0",
     },
     {
         key = "enemyFlagged", name = L.PLAYERNAMEPLATES_ENEMY_FLAGGED,
         description = L.PLAYERNAMEPLATES_ENEMY_FLAGGED_DESC,
-        requires = "enemyColor", section = L.PLATES_SECTION_NAME, added = "1.9.0",
+        requires = "enemyColor", section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    },
+    {
+        key = "roleplayColor", name = L.PLAYERNAMEPLATES_ROLEPLAY_COLOR,
+        description = L.PLAYERNAMEPLATES_ROLEPLAY_COLOR_DESC,
+        section = L.SECTION_NAMECOLORS, added = "1.9.0", shown = ns.FriendlyPlates.HasNameView,
+        available = ns.FriendlyPlates.HasRoleplay, needs = format(L.SETTINGS_NEEDS_ADDON, "Total RP 3"),
     },
     ns.PlateLabel.SubtitleOptions("guildNames", {
         section = L.PLAYERNAMEPLATES_SECTION_GUILD,

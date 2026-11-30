@@ -1,4 +1,4 @@
--- Mob Type Nameplate Colors: the health bar of an enemy NPC's nameplate in a color for what it is
+-- Nameplate Colors:the health bar of an enemy NPC's nameplate in a color for what it is
 -- (a boss, a rare, an elite, a caster), on Blizzard's own plate. A feature request, issue #27.
 --
 -- Blizzard's CompactUnitFrame_UpdateHealthColor (Blizzard_UnitFrame/Shared/CompactUnitFrame.lua,
