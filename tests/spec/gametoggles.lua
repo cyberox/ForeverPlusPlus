@@ -129,3 +129,32 @@ G.OnChanged(function(t) heard[#heard + 1] = t.key end)
 G.OnChanged(function(t) heard[#heard + 1] = t.key .. "!" end)
 other:Changed()
 eq(table.concat(heard, " "), "other other!", "changed: each listener hears the toggle")
+
+-- Swapped clicks: a button's click and right click the other way round, and one with a click alone
+-- then switching on a right click and nothing on a click.
+toggle.right = other
+eq(toggle:ClickedBy("LeftButton") == toggle and toggle:ClickedBy("RightButton") == other, true,
+    "swap: a click is the toggle, a right click its right")
+eq(other:ClickedBy("LeftButton") == other and other:ClickedBy("RightButton") == nil, true,
+    "swap: one without a right takes no right click")
+eq(toggle:ClickedBy("MiddleButton"), nil, "swap: nor any other button")
+heard = {}
+toggle:SwapClicks(true)
+eq(toggle:ClickedBy("LeftButton") == other and toggle:ClickedBy("RightButton") == toggle, true,
+    "swap: swapped, the click is its right and the right click the toggle")
+eq(toggle:IsClick("LeftButton") == false and toggle:IsClick("RightButton") == true, true,
+    "swap: IsClick says which click is the toggle's")
+eq(table.concat(heard, " "), "test test!", "swap: says it changed")
+toggle:SwapClicks(true)
+eq(#heard, 2, "swap: and not again for the same")
+other:SwapClicks(true)
+eq(other:ClickedBy("LeftButton") == nil and other:ClickedBy("RightButton") == other, true,
+    "swap: one without a right switches on a right click and nothing on a click")
+before = switches
+key.scripts.OnClick(key, "LeftButton")
+eq(switches, before + 1, "swap: its key still clicks the toggle itself")
+toggle:SwapClicks(false)
+other:SwapClicks(nil)
+eq(toggle:ClickedBy("LeftButton") == toggle and other:ClickedBy("LeftButton") == other, true,
+    "swap: put back")
+toggle.right = nil

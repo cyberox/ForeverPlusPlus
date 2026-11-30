@@ -9,9 +9,13 @@
 -- the Minimap Button's Game Settings leave it out. A choice of more than two goes the same way:
 -- Switch takes the next one, and IsOn is only whether it's off the first. One whose button does a
 -- second thing on a right click names that toggle as its `right` (Waypoints' Show Waypoints, with
--- Show As as its right click). A toggle whose state changes by something that isn't a game event
--- or an option (Show Waypoints' saved data) calls `Changed`, and whatever shows it hears that
--- through `OnChanged`.
+-- Show As as its right click). The player can swap a button's click and right click (Quest
+-- Tracker's Swap Click and Right Click, through `SwapClicks`), one with no `right` then switching
+-- on a right click and doing nothing on a click: a button asks `ClickedBy` which toggle a mouse
+-- button clicks, and the toggle's Tooltip asks `IsClick` which hint goes with which click, so the
+-- two always agree. Its key clicks the toggle itself, swapped or not. A toggle whose state changes
+-- by something that isn't a game event or an option (Show Waypoints' saved data) calls `Changed`,
+-- and whatever shows it hears that through `OnChanged`.
 -- Keys: a toggle with a `button` name gets a key in Blizzard's Key Bindings (its line in
 -- Bindings.xml clicks that button by name). The button is ours, made here at login: hidden, with
 -- no art, and only ever a target for the key. So the key works whatever shows (no button on the
@@ -67,7 +71,7 @@ end
 ---@return table toggle
 function GameToggles.New(def)
     local toggle = setmetatable(def, Toggle)
-    toggle.waiting, toggle.queued = false, false
+    toggle.waiting, toggle.queued, toggle.swapped = false, false, false
     list[#list + 1] = toggle
     byKey[def.key] = toggle
     if def.button then
@@ -128,11 +132,48 @@ function GameToggles.OnChanged(fn)
     listeners[#listeners + 1] = fn
 end
 
+---Whether a click of its button with `mouseButton` clicks the toggle itself: for its Tooltip, to
+---say which click its hint is for.
+---@param mouseButton string
+---@return boolean
+function Toggle:IsClick(mouseButton)
+    return self:ClickedBy(mouseButton) == self
+end
+
 ---Says it changed, for one whose state no game event or option change tells of.
 function Toggle:Changed()
     for _, fn in ipairs(listeners) do
         fn(self)
     end
+end
+
+---Swaps what its button's click and right click do, or puts them back: one without a `right` then
+---switches on a right click, and a click does nothing. Says it changed when that changes, so
+---whatever shows it draws its hints again.
+---@param on boolean
+function Toggle:SwapClicks(on)
+    on = on == true
+    if on ~= self.swapped then
+        self.swapped = on
+        self:Changed()
+    end
+end
+
+---The toggle a click of its button with `mouseButton` clicks: itself on a click and its `right` on
+---a right click, the other way round while swapped. Nil for a click it doesn't take.
+---@param mouseButton string "LeftButton" or "RightButton"
+---@return table|nil
+function Toggle:ClickedBy(mouseButton)
+    local left, right = self, self.right
+    if self.swapped then
+        left, right = right, left
+    end
+    if mouseButton == "LeftButton" then
+        return left
+    elseif mouseButton == "RightButton" then
+        return right
+    end
+    return nil
 end
 
 ---Whether it can be used now.

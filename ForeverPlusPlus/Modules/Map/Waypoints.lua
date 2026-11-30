@@ -1006,12 +1006,16 @@ end
 -- Marker. Neither is one of the game's settings, so the Minimap Button's Game Settings leave them
 -- out (game = false), and both switch in combat too: they show and hide only frames of our own.
 
--- Each Show As: its name, the right click's hint to it, and the game's own art for it (its
--- marker's diamond, the arrow, or the tracked map pin for the two together).
+-- Each Show As: its name, the right click's hint to it, the game's own art for it (its marker's
+-- diamond, the arrow, or the tracked map pin for the two together), and the click's hint to it,
+-- for while the button's clicks are swapped.
 local STYLE_LOOK = {
-    arrow = { L.WAYPOINTS_STYLE_ARROW, L.WAYPOINTS_STYLE_TO_ARROW, ARROW_ATLAS },
-    world = { L.WAYPOINTS_STYLE_WORLD, L.WAYPOINTS_STYLE_TO_WORLD, "Navigation-Tracked-Icon" },
-    both = { L.WAYPOINTS_STYLE_BOTH, L.WAYPOINTS_STYLE_TO_BOTH, "Waypoint-MapPin-Tracked" },
+    arrow = { L.WAYPOINTS_STYLE_ARROW, L.WAYPOINTS_STYLE_TO_ARROW, ARROW_ATLAS,
+        L.WAYPOINTS_STYLE_CLICK_ARROW },
+    world = { L.WAYPOINTS_STYLE_WORLD, L.WAYPOINTS_STYLE_TO_WORLD, "Navigation-Tracked-Icon",
+        L.WAYPOINTS_STYLE_CLICK_WORLD },
+    both = { L.WAYPOINTS_STYLE_BOTH, L.WAYPOINTS_STYLE_TO_BOTH, "Waypoint-MapPin-Tracked",
+        L.WAYPOINTS_STYLE_CLICK_BOTH },
 }
 
 -- Show As now, read as one of STYLES, and the one a click takes. The arrow until the settings
@@ -1093,7 +1097,7 @@ function setHidden(hidden)
 end
 
 -- The button's tooltip: the Show As in use, whether they're hidden, then the click's hint and the
--- right click's.
+-- right click's, each for what that click does now (Quest Tracker can swap them, ClickedBy).
 function showToggle.Tooltip(tooltip)
     GameTooltip_SetTitle(tooltip, L.WAYPOINTS_TITLE)
     if not showToggle:Usable() then
@@ -1104,10 +1108,25 @@ function showToggle.Tooltip(tooltip)
     if isHidden() then
         tooltip:AddLine(L.WAYPOINTS_HIDDEN, GRAY_FONT_COLOR:GetRGB())
     end
-    tooltip:AddLine(isHidden() and L.WAYPOINTS_HINT_SHOW or L.WAYPOINTS_HINT_HIDE,
-        GREEN_FONT_COLOR:GetRGB())
-    if styleToggle:Usable() then
-        tooltip:AddLine(STYLE_LOOK[nextStyle()][2], GREEN_FONT_COLOR:GetRGB())
+    local showHint, styleHint
+    if showToggle:IsClick("LeftButton") then
+        showHint = isHidden() and L.WAYPOINTS_HINT_SHOW or L.WAYPOINTS_HINT_HIDE
+        styleHint = STYLE_LOOK[nextStyle()][2]
+    else
+        showHint = isHidden() and L.WAYPOINTS_HINT_SHOW_RIGHT or L.WAYPOINTS_HINT_HIDE_RIGHT
+        styleHint = STYLE_LOOK[nextStyle()][4]
+    end
+    if not styleToggle:Usable() then
+        styleHint = nil
+    end
+    -- The click's hint first, as the game lists them.
+    local first, second = showHint, styleHint
+    if styleHint and not showToggle:IsClick("LeftButton") then
+        first, second = styleHint, showHint
+    end
+    tooltip:AddLine(first, GREEN_FONT_COLOR:GetRGB())
+    if second then
+        tooltip:AddLine(second, GREEN_FONT_COLOR:GetRGB())
     end
 end
 

@@ -116,7 +116,13 @@ function names.Tooltip(tooltip)
     setTitle(tooltip, names, L.QUESTTRACKER_NPCNAMES_TITLE)
     local choice = namesChoice()
     tooltip:AddLine(CHOICE_TEXT[choice], HIGHLIGHT_FONT_COLOR:GetRGB())
-    local hint = choice == "quest" and L.QUESTTRACKER_NPCNAMES_TO_ALL or L.QUESTTRACKER_NPCNAMES_TO_QUEST
+    local hint
+    if names:IsClick("LeftButton") then
+        hint = choice == "quest" and L.QUESTTRACKER_NPCNAMES_TO_ALL or L.QUESTTRACKER_NPCNAMES_TO_QUEST
+    else
+        hint = choice == "quest" and L.QUESTTRACKER_NPCNAMES_TO_ALL_RIGHT
+            or L.QUESTTRACKER_NPCNAMES_TO_QUEST_RIGHT
+    end
     tooltip:AddLine(hint, GREEN_FONT_COLOR:GetRGB())
     addCombatLine(tooltip, names)
 end
@@ -156,7 +162,13 @@ function interact.Tooltip(tooltip)
     setTitle(tooltip, interact, L.QUESTTRACKER_INTERACT_TITLE)
     local on = interact.IsOn()
     tooltip:AddLine(on and L.QUESTTRACKER_INTERACT_ON or L.QUESTTRACKER_INTERACT_OFF, HIGHLIGHT_FONT_COLOR:GetRGB())
-    tooltip:AddLine(on and L.QUESTTRACKER_INTERACT_TO_OFF or L.QUESTTRACKER_INTERACT_TO_ON, GREEN_FONT_COLOR:GetRGB())
+    local hint
+    if interact:IsClick("LeftButton") then
+        hint = on and L.QUESTTRACKER_INTERACT_TO_OFF or L.QUESTTRACKER_INTERACT_TO_ON
+    else
+        hint = on and L.QUESTTRACKER_INTERACT_TO_OFF_RIGHT or L.QUESTTRACKER_INTERACT_TO_ON_RIGHT
+    end
+    tooltip:AddLine(hint, GREEN_FONT_COLOR:GetRGB())
     addCombatLine(tooltip, interact)
 end
 
@@ -175,11 +187,14 @@ local BUTTON_GAP = 2 -- pixels between two of them
 -- toggle's `right`. Both are declared by Waypoints, which loads after this file, so its toggle is
 -- found by its key (ns.GameToggles.Get) when its button is first made. Its icon is the art of the
 -- Show As in use (the toggle's Icon), gray while they're hidden or it can't be used (Waypoints or
--- its arrow off).
+-- its arrow off). Each button's Swap Click and Right Click (its `swap` option) swaps the two, so
+-- one with a click alone switches on a right click and does nothing on a click: the toggle holds
+-- the swap (SwapClicks), so its tooltip's hints follow it, and it's put back while its button
+-- doesn't show. Its key always clicks the toggle itself.
 local BUTTONS = {
-    { option = "npcNames", toggle = names, atlas = "questnormal" },
-    { option = "interactKey", toggle = interact, atlas = "cursor_interact_32" },
-    { option = "waypointStyle", key = "waypoints" },
+    { option = "npcNames", swap = "npcNamesSwap", toggle = names, atlas = "questnormal" },
+    { option = "interactKey", swap = "interactKeySwap", toggle = interact, atlas = "cursor_interact_32" },
+    { option = "waypointStyle", swap = "waypointStyleSwap", key = "waypoints" },
 }
 
 ---An entry's toggle, looked up by key the first time for one declared elsewhere.
@@ -231,10 +246,7 @@ local function onLeave()
 end
 
 local function onClick(self, entry, mouseButton)
-    local toggle = entry.toggle
-    if mouseButton == "RightButton" then
-        toggle = toggle.right
-    end
+    local toggle = entry.toggle:ClickedBy(mouseButton)
     if toggle then
         toggle:Click()
     end
@@ -267,7 +279,11 @@ local function updateButtons()
     local anchor = frame and frame.MinimizeButton
     leftmost = nil
     for _, entry in ipairs(BUTTONS) do
-        if module.enabled and frame and module.db[entry.option] and toggleOf(entry) then
+        local shows = module.enabled and frame and module.db[entry.option] and toggleOf(entry)
+        if entry.toggle then
+            entry.toggle:SwapClicks(shows and module.db[entry.swap] or false)
+        end
+        if shows then
             if not entry.button then
                 makeButton(entry, frame)
             end

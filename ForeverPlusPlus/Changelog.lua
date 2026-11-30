@@ -369,6 +369,12 @@ ns.changelog = {
                     .. "its map pin. Waypoints' Hide or Show Waypoints key in Key Bindings hides and "
                     .. "shows them too, with or without the button, and Waypoints' Hide the Game's "
                     .. "Marker Too (on by default) hides the game's own marker meanwhile." },
+                { L.QUESTTRACKER_TITLE, "Each button on the Quests header has a Swap Click and "
+                    .. "Right Click option (off by default) under it: the Waypoint Style Button then "
+                    .. "switches the style on a click and hides and shows the waypoints on a right "
+                    .. "click, and the NPC Names and Interact Key buttons switch on a right click, "
+                    .. "doing nothing on a click. Their tooltips say which click does what, and "
+                    .. "their keys in Key Bindings work as before." },
                 { L.AUTOCONFIRM_TITLE, "Equipping an Item That Binds (off by default) says Okay for "
                     .. "you to the warning that equipping an item will bind it to you, so a bind on "
                     .. "equip item goes straight on. The item binds without asking." },

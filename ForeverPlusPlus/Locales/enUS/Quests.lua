@@ -89,6 +89,10 @@ L.QUESTTRACKER_NPCNAMES_NONE = "None" -- [game: NPC_NAMES_DROPDOWN_NONE]
 L.QUESTTRACKER_NPCNAMES_TO_ALL = "<Click for All NPCs>"
 -- [quotes: NPC_NAMES_DROPDOWN_TRACKED]
 L.QUESTTRACKER_NPCNAMES_TO_QUEST = "<Click for Quest NPCs>"
+-- [quotes: NPC_NAMES_DROPDOWN_ALL]
+L.QUESTTRACKER_NPCNAMES_TO_ALL_RIGHT = "<Right click for All NPCs>" -- with Swap Click and Right Click
+-- [quotes: NPC_NAMES_DROPDOWN_TRACKED]
+L.QUESTTRACKER_NPCNAMES_TO_QUEST_RIGHT = "<Right click for Quest NPCs>"
 L.QUESTTRACKER_NPCNAMES_COMBAT = "Changes once combat ends"
 -- [quotes: SHOW_NPC_NAMES]
 L.QUESTTRACKER_NPCNAMES_BINDING = "Switch NPC Names" -- in Blizzard's Key Bindings
@@ -108,6 +112,8 @@ L.QUESTTRACKER_INTERACT_ON = "On"
 L.QUESTTRACKER_INTERACT_OFF = "Off"
 L.QUESTTRACKER_INTERACT_TO_OFF = "<Click to turn it off>"
 L.QUESTTRACKER_INTERACT_TO_ON = "<Click to turn it on>"
+L.QUESTTRACKER_INTERACT_TO_OFF_RIGHT = "<Right click to turn it off>" -- with Swap Click and Right Click
+L.QUESTTRACKER_INTERACT_TO_ON_RIGHT = "<Right click to turn it on>"
 -- [quotes: ENABLE_INTERACT_TEXT]
 L.QUESTTRACKER_INTERACT_BINDING = "Switch Enable Interact Key" -- in Blizzard's Key Bindings
 L.QUESTTRACKER_WAYPOINTS = "Waypoint Style Button"
@@ -115,6 +121,10 @@ L.QUESTTRACKER_WAYPOINTS_DESC = "Put a button on the tracker's Quests header tha
     .. "Waypoints' arrow and marker, and grays, until you click it again. A right click switches "
     .. "between the arrow on screen, the marker in the world, and the two together, and its icon "
     .. "shows the one in use."
+L.QUESTTRACKER_SWAP_CLICKS = "Swap Click and Right Click" -- under each header button's option
+L.QUESTTRACKER_SWAP_ONE_DESC = "The button switches on a right click instead, and a click does nothing."
+L.QUESTTRACKER_SWAP_WAYPOINTS_DESC = "A click switches between the arrow on screen, the marker in "
+    .. "the world, and the two together, and a right click hides and shows the arrow and marker."
 L.QUESTTRACKER_DEFAULT = "Default"
 L.QUESTTRACKER_FONT = "Font"
 L.QUESTTRACKER_FONT_DESC = "The font of the quest names and objectives."

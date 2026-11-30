@@ -445,6 +445,10 @@ L.WAYPOINTS_STYLE_BOTH = "Arrow and Marker"
 L.WAYPOINTS_STYLE_TO_ARROW = "<Right click for Arrow on Screen>"
 L.WAYPOINTS_STYLE_TO_WORLD = "<Right click for Marker in the World>"
 L.WAYPOINTS_STYLE_TO_BOTH = "<Right click for Arrow and Marker>"
+-- The same, while Quest Tracker's Swap Click and Right Click is on.
+L.WAYPOINTS_STYLE_CLICK_ARROW = "<Click for Arrow on Screen>"
+L.WAYPOINTS_STYLE_CLICK_WORLD = "<Click for Marker in the World>"
+L.WAYPOINTS_STYLE_CLICK_BOTH = "<Click for Arrow and Marker>"
 L.WAYPOINTS_STYLE_UNUSABLE = "Turn on Waypoint Arrow in Waypoints to use this."
 L.WAYPOINTS_MARKER_SIZE = "Marker Size"
 L.WAYPOINTS_MARKER_SIZE_DESC = "How big the marker in the world is."
@@ -453,6 +457,9 @@ L.WAYPOINTS_HIDE_BINDING = "Hide or Show Waypoints" -- in Blizzard's Key Binding
 L.WAYPOINTS_HIDDEN = "Arrow and marker hidden" -- on the Waypoint Style Button's tooltip
 L.WAYPOINTS_HINT_HIDE = "<Click to hide the arrow and marker>"
 L.WAYPOINTS_HINT_SHOW = "<Click to show the arrow and marker again>"
+-- The same, while Quest Tracker's Swap Click and Right Click is on.
+L.WAYPOINTS_HINT_HIDE_RIGHT = "<Right click to hide the arrow and marker>"
+L.WAYPOINTS_HINT_SHOW_RIGHT = "<Right click to show the arrow and marker again>"
 L.WAYPOINTS_HIDE_GAME = "Hide the Game's Marker Too"
 -- [quotes: KEY_BINDINGS]
 L.WAYPOINTS_HIDE_GAME_DESC = "While the arrow and the marker are hidden, by a click on Quest "

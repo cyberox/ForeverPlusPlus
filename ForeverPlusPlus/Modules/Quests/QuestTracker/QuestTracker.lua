@@ -48,6 +48,10 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     npcNames = false, -- a button on the Quests header that switches the game's NPC Names (Header.lua)
     interactKey = false, -- one that turns the game's Enable Interact Key on and off (Header.lua)
     waypointStyle = false, -- one that hides Waypoints' arrow and marker, or switches between them (Header.lua)
+    -- Each button's click and right click the other way round (Header.lua).
+    npcNamesSwap = false,
+    interactKeySwap = false,
+    waypointStyleSwap = false,
     hidden = {}, -- [questID] = true: quests Current Zone Only untracked on this character
     -- [questID] = true: quests Hide Completed Quests untracked on this character; false: one the
     -- player tracked again by hand, to leave alone
@@ -183,10 +187,26 @@ module.options = {
         added = "1.10.0",
     },
     {
+        key = "npcNamesSwap",
+        name = L.QUESTTRACKER_SWAP_CLICKS,
+        description = L.QUESTTRACKER_SWAP_ONE_DESC,
+        section = HEADER,
+        requires = "npcNames",
+        added = "1.10.0",
+    },
+    {
         key = "interactKey",
         name = L.QUESTTRACKER_INTERACT,
         description = L.QUESTTRACKER_INTERACT_DESC,
         section = HEADER,
+        added = "1.10.0",
+    },
+    {
+        key = "interactKeySwap",
+        name = L.QUESTTRACKER_SWAP_CLICKS,
+        description = L.QUESTTRACKER_SWAP_ONE_DESC,
+        section = HEADER,
+        requires = "interactKey",
         added = "1.10.0",
     },
     {
@@ -196,6 +216,19 @@ module.options = {
         section = HEADER,
         added = "1.10.0",
         -- Waypoints declares the toggle, and it works while Waypoints and its arrow are on.
+        available = function()
+            local toggle = ns.GameToggles.Get("waypoints")
+            return toggle ~= nil and toggle:Usable()
+        end,
+        needs = L.SETTINGS_NEEDS_MODULE:format(L.WAYPOINTS_TITLE),
+    },
+    {
+        key = "waypointStyleSwap",
+        name = L.QUESTTRACKER_SWAP_CLICKS,
+        description = L.QUESTTRACKER_SWAP_WAYPOINTS_DESC,
+        section = HEADER,
+        requires = "waypointStyle",
+        added = "1.10.0",
         available = function()
             local toggle = ns.GameToggles.Get("waypoints")
             return toggle ~= nil and toggle:Usable()
@@ -1603,7 +1636,8 @@ function module:OnOptionChanged(key)
         return
     end
     if key == "count" or key == "zones" or key == "npcNames" or key == "interactKey"
-        or key == "waypointStyle" then
+        or key == "waypointStyle" or key == "npcNamesSwap" or key == "interactKeySwap"
+        or key == "waypointStyleSwap" then
         internal.updateHeader()
     elseif key == "tooltip" then
         setTooltip()
