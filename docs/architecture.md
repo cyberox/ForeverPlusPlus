@@ -109,7 +109,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Text.lua`
 
-- `ns.Text`: numbers with thousands separators (`Number`), font string width, tooltip lines, "3 Seconds" and "12m ago", the form of a counted string that goes with a number in any language (`Plural`), "120 yds" (`Yards`), which of two versions is newer, text without its escape codes, the client's format strings as patterns, filled in with their `%2$s` reordering kept (`Fill`, which plain Lua's `string.format` can't do), and read back into their arguments from a line they filled (`FormatArgs`, an argument that's known given as its text or a pattern), and a bar's text as the game's Status Text setting writes it (`StatusText`).
+- `ns.Text`: numbers with thousands separators (`Number`), font string width, tooltip lines, "3 Seconds" and "12m ago", the form of a counted string that goes with a number in any language (`Plural`), "120 yds" (`Yards`), which of two versions is newer, text without its escape codes, the client's format strings as patterns, filled in with their `%2$s` reordering kept (`Fill`, which plain Lua's `string.format` can't do), and read back into their arguments from a line they filled (`FormatArgs`, an argument that's known given as its text or a pattern), a bar's text as the game's Status Text setting writes it (`StatusText`), and lowercase for comparing names the player types in any language we ship, folding Cyrillic and accented Latin capitals as well as A to Z, which `string.lower` alone doesn't (`Lower`).
 
 ### `GameData.lua`
 

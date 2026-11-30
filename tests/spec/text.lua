@@ -4,6 +4,14 @@ local T = ...
 local ns, eq = T.ns, T.eq
 
 eq(ns.Text.Number(12345), "big:12345", "Number uses the client's separators")
+eq(ns.Text.Lower("Raid NIGHT"), "raid night", "Lower: A to Z")
+-- The Cyrillic alphabet's capitals in its three runs (Ё, А..П, Р..Я) and the German umlauts.
+eq(ns.Text.Lower("\208\129\208\144\208\159\208\160\208\175"), "\209\145\208\176\208\191\209\128\209\143",
+    "Lower: Cyrillic capitals")
+eq(ns.Text.Lower("\209\145\208\176\209\143"), "\209\145\208\176\209\143", "Lower: Cyrillic lowercase stays")
+eq(ns.Text.Lower("\195\132\195\150\195\156\195\159"), "\195\164\195\182\195\188\195\159", "Lower: umlauts, and ss stays")
+eq(ns.Text.Lower("2\195\1513"), "2\195\1513", "Lower: the multiplication sign isn't a letter")
+eq(ns.Text.Lower("\234\176\128\228\189\160"), "\234\176\128\228\189\160", "Lower: Korean and Chinese stay")
 eq(ns.Text.Decimal(4.6), "4.6", "Decimal drops trailing zeros")
 eq(ns.Text.Decimal(4.1666), "4.17", "Decimal rounds to two places")
 eq(ns.Text.Decimal(5), "5", "Decimal drops the point")

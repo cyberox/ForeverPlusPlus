@@ -9,6 +9,7 @@ local format, floor, max, type, _G = string.format, math.floor, math.max, type, 
 local gmatch, gsub, tonumber = string.gmatch, string.gsub, tonumber
 local find, sub, match, ipairs = string.find, string.sub, string.match, ipairs
 local pairs, tostring, concat = pairs, tostring, table.concat
+local lower, byte, char = string.lower, string.byte, string.char
 local BreakUpLargeNumbers = BreakUpLargeNumbers
 
 -- Probe: WoW's strtrim, or the same in plain Lua (for tests/run.lua).
@@ -239,6 +240,37 @@ function Text.Plain(text)
     text = gsub(text, "|T[^|]*|t", "")
     text = gsub(text, "|A[^|]*|a", "")
     text = gsub(text, "\1", "|")
+    return text
+end
+
+-- string.lower changes only A to Z. These fold the other capitals our languages write: the
+-- accented Latin ones (German's umlauts) and Cyrillic. Each is two UTF-8 bytes whose lead byte
+-- is never a continuation byte, so a match is always a whole letter.
+local function lowerLatin(c)
+    local b = byte(c)
+    if b ~= 151 then -- U+00D7, the multiplication sign, isn't a letter
+        return char(195, b + 32) -- U+00C0..00DE to U+00E0..00FE
+    end
+end
+
+local function lowerCyrillic(c)
+    local b = byte(c)
+    if b < 144 then
+        return char(209, b + 16) -- U+0400..040F (Ё among them) to U+0450..045F
+    elseif b < 160 then
+        return char(208, b + 32) -- U+0410..041F to U+0430..043F
+    end
+    return char(209, b - 32) -- U+0420..042F to U+0440..044F
+end
+
+---Text in lowercase, for comparing names the player types while ignoring case: A to Z, the
+---accented Latin capitals, and Cyrillic. Scripts with no case (Chinese, Korean) stay as they are.
+---@param text string
+---@return string
+function Text.Lower(text)
+    text = lower(text)
+    text = gsub(text, "\195([\128-\158])", lowerLatin)
+    text = gsub(text, "\208([\128-\175])", lowerCyrillic)
     return text
 end
 

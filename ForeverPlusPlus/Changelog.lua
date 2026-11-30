@@ -411,6 +411,9 @@ ns.changelog = {
                     .. "Names and Enable Interact Key switches) have a Forever++ section of their "
                     .. "own in Key Bindings, instead of sitting in AddOns with no heading. "
                     .. "Keys you bound stay bound.",
+                "/fpp profiles <name> ignores case in names written in Cyrillic or with accented "
+                    .. "letters too, not only A to Z, and /fpp profiles default picks the Default "
+                    .. "profile whatever the client's language.",
                 { L.CHANGELOG_SETTINGS, "the About page's link buttons widen to fit a longer "
                     .. "translation, a row each when two can't share one, and a module's name the "
                     .. "Modules list cuts short shows in full in a tooltip." },

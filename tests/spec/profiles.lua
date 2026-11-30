@@ -70,6 +70,20 @@ eq(ns.db.data.Win.positions.Bags.x, 1, "profiles: a copy is its own")
 local fresh = Profiles.Create("Fresh")
 eq(next(ns.db.profiles[fresh].settings or {}), nil, "profiles: one from defaults has nothing changed")
 eq(Profiles.Find("RAID"), raid, "profiles: found by name, any case")
+-- Russian for "raid", made with a capital first letter and found with a small one.
+local rejd = Profiles.Create("\208\160\208\181\208\185\208\180")
+eq(Profiles.Find("\209\128\208\181\208\185\208\180"), rejd, "profiles: a Cyrillic name is found in any case")
+eq(Profiles.Create("\209\128\208\181\208\185\208\180"), nil, "profiles: nor made twice in another case")
+ns.db.profiles[rejd] = nil
+do
+    local L = ns.L
+    local name = L.PROFILES_DEFAULT
+    L.PROFILES_DEFAULT = "\208\159\208\190 \209\131\208\188\208\190\208\187\209\135\208\176\208\189\208\184\209\142"
+    eq(Profiles.Find("DEFAULT"), "default", "profiles: Default answers to \"default\" in any language")
+    eq(Profiles.Find("\208\191\208\190 \209\131\208\188\208\190\208\187\209\135\208\176\208\189\208\184\209\142"),
+        "default", "profiles: and to its own name in lowercase")
+    L.PROFILES_DEFAULT = name
+end
 eq(table.concat(Profiles.List(), ","), "default," .. fresh .. "," .. raid, "profiles: Default first, then by name")
 eq(Profiles.Current(), "default", "profiles: making one doesn't switch")
 eq(#heard > 0, true, "profiles: listeners hear of changes")

@@ -15,7 +15,7 @@
 local _, ns = ...
 
 local pairs, ipairs, type, next, tostring, sort = pairs, ipairs, type, next, tostring, table.sort
-local format, gsub, lower, sub = string.format, string.gsub, string.lower, string.sub
+local format, gsub, sub = string.format, string.gsub, string.sub
 
 local Store = ns.Store
 local L = ns.L
@@ -117,8 +117,9 @@ function Profiles.List()
             ids[#ids + 1] = id
         end
     end
+    local Lower = ns.Text.Lower
     sort(ids, function(a, b)
-        local na, nb = lower(Profiles.Name(a)), lower(Profiles.Name(b))
+        local na, nb = Lower(Profiles.Name(a)), Lower(Profiles.Name(b))
         if na ~= nb then
             return na < nb
         end
@@ -154,13 +155,19 @@ function Profiles.CleanName(text)
     return text
 end
 
----The profile with this name, ignoring case, if any. Default's name is Default's.
+---The profile with this name, ignoring case in any language, if any. Default answers to its
+---name in the language shown and to "default" in every language, so `/fpp profiles default`
+---works whatever the client's language is.
 ---@param name string
 ---@return string? id
 function Profiles.Find(name)
-    name = lower(Profiles.CleanName(name))
+    local Lower = ns.Text.Lower -- Lib/Text.lua loads after this file
+    name = Lower(Profiles.CleanName(name))
+    if name == Profiles.DEFAULT then
+        return Profiles.DEFAULT
+    end
     for _, id in ipairs(Profiles.List()) do
-        if lower(Profiles.Name(id)) == name then
+        if Lower(Profiles.Name(id)) == name then
             return id
         end
     end
