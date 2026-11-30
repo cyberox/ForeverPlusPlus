@@ -8,10 +8,13 @@ end
 
 -- FastLoot
 L.FASTLOOT_TITLE = "Fast Loot"
-L.FASTLOOT_DESC = "With auto loot on, take everything at once instead of waiting for the loot "
-    .. "window."
-L.FASTLOOT_BLIZZARD_OFF = "Blizzard's auto loot is off" -- a gray row under the checkbox, with a button
-L.FASTLOOT_BLIZZARD_OFF_DESC = "Blizzard's auto loot is off, so only loot you take while holding "
+-- [quotes: AUTO_LOOT_DEFAULT_TEXT]
+L.FASTLOOT_DESC = "With the game's Auto Loot on, take everything at once instead of waiting for the "
+    .. "loot window."
+-- A gray row under the checkbox, with a button. [quotes: AUTO_LOOT_DEFAULT_TEXT]
+L.FASTLOOT_BLIZZARD_OFF = "Blizzard's Auto Loot is off"
+-- [quotes: AUTO_LOOT_DEFAULT_TEXT]
+L.FASTLOOT_BLIZZARD_OFF_DESC = "Blizzard's Auto Loot is off, so only loot you take while holding "
     .. "the auto loot key (Shift) is fast."
 
 -- AutoRepair
@@ -378,7 +381,7 @@ L.FISHINGKEY_BINDING = "Fishing Mode" -- in Blizzard's Key Bindings, and the but
 L.FISHINGKEY_NO_KEY = "No key is bound yet" -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
 L.FISHINGKEY_NO_KEY_DESC = "Fishing mode turns on and off with a key you choose in Key Bindings, "
-    .. "under Forever++, or with the button Show Button puts on your screen."
+    .. "under Forever++, or with the button Button on Screen puts on your screen."
 L.FISHINGKEY_BIND = "Key Bindings" -- [game: KEY_BINDINGS]
 L.FISHINGKEY_SAME_KEY = "Fishing Mode is bound to the cast key" -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]

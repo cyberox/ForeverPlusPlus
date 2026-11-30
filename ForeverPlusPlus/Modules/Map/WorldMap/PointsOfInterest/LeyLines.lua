@@ -14,12 +14,13 @@ local module = internal.module
 local KINDS, atlasOf, linesOf = internal.KINDS, internal.atlasOf, internal.linesOf
 local zoneName, translate, percent = internal.zoneName, internal.translate, internal.percent
 
--- The module's only button. This is the last part in the TOC, so it sits right under the ley lines.
+-- The module's only button, atop Points of Interest's rows (`section`), as a part's buttons are.
 ns.modules.WorldMap.actions = {
     {
         name = L.POI_LEYLINES_FORGET,
         button = L.POI_LEYLINES_FORGET_BUTTON,
         description = L.POI_LEYLINES_FORGET_DESC,
+        section = module.section,
         confirm = L.POI_LEYLINES_FORGET_CONFIRM,
         fn = function()
             module.db.leyLineSpots = {}

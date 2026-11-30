@@ -200,6 +200,10 @@ for _, name in ipairs(ns.order or {}) do
         if option.slider and byKey[option.slider] and not byKey[option.slider].min then
             problem("%s's slider %s isn't a slider", key, option.slider)
         end
+        -- The slider in a checkbox's row is greyed while the checkbox is off, so it's under it.
+        if option.slider and byKey[option.slider] and byKey[option.slider].requires ~= key then
+            problem("%s's slider %s doesn't require it", key, option.slider)
+        end
         for _, conflict in ipairs(option.conflicts or {}) do
             -- With `module`, the key is that module's option.
             local other = conflict.module and ns.modules[conflict.module]

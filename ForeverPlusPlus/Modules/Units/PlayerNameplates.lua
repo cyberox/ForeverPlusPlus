@@ -119,7 +119,8 @@ module.options = ns.Options({
     },
     {
         key = "dimAmount", name = L.PLAYERNAMEPLATES_DIM_AMOUNT, description = L.PLAYERNAMEPLATES_DIM_AMOUNT_DESC,
-        min = 10, max = 60, step = 5, format = "%d%%", section = L.PLATES_SECTION_NAME,
+        min = 10, max = 60, step = 5, format = "%d%%", requires = "dimOthers",
+        section = L.PLATES_SECTION_NAME,
     },
     {
         key = "roleplayName", name = L.PLAYERNAMEPLATES_ROLEPLAY_NAME,

@@ -9,12 +9,15 @@ end
 
 -- DungeonNameplates
 L.DUNGEONNAMEPLATES_TITLE = "Simplified Dungeon Nameplates"
-L.DUNGEONNAMEPLATES_DESC = "Turn on the game's Simplified nameplates only inside dungeons and raids, "
+-- [quotes: UNIT_NAMEPLATES_SIMPLIFIED]
+L.DUNGEONNAMEPLATES_DESC = "Turn on the game's Simplify Nameplates only inside dungeons and raids, "
     .. "for the kinds you pick, so a crowded fight is easier to read. Everywhere else your own "
     .. "nameplate settings apply."
-L.DUNGEONNAMEPLATES_NOTICE = "This changes the game's Simplified setting while you're inside."
-L.DUNGEONNAMEPLATES_NOTICE_DESC = "The game's Simplified dropdown (Options > Nameplates) is one setting "
-    .. "for everywhere. Inside a dungeon or raid the kinds ticked here are added to yours, and your "
+-- [quotes: UNIT_NAMEPLATES_SIMPLIFIED]
+L.DUNGEONNAMEPLATES_NOTICE = "This changes the game's Simplify Nameplates setting while you're inside."
+-- [quotes: UNIT_NAMEPLATES_SIMPLIFIED]
+L.DUNGEONNAMEPLATES_NOTICE_DESC = "The game's Simplify Nameplates dropdown (Options > Nameplates) "
+    .. "is one setting for everywhere. Inside a dungeon or raid the kinds ticked here are added to yours, and your "
     .. "own choice comes back when you leave. A change you make to that dropdown while inside is "
     .. "lost when you leave."
 -- Shown where the client lacks Blizzard's own names for these.
@@ -230,9 +233,10 @@ L.PLAYERNAMEPLATES_DESC = "Always show friendly players' names, with their guild
 L.PLAYERNAMEPLATES_HEALTH_BAR_DESC = "When a player's health bar shows: always, while they're "
     .. "missing health or in combat, only in combat, or never. Without it, only their name shows."
 L.PLAYERNAMEPLATES_INSTANCE_NAMES = "Names Only in Dungeons"
+-- [quotes: UNIT_NAMEPLATES_FRIENDLY_PLAYER_SHOW_ONLY_NAME]
 L.PLAYERNAMEPLATES_INSTANCE_NAMES_DESC = "In dungeons and raids, show only friendly players' names "
-    .. "on Blizzard's plates there, without their health bars, using Blizzard's Show Only Name. "
-    .. "Your own Show Only Name setting comes back when you leave, and when this module is off."
+    .. "on Blizzard's plates there, without their health bars, using Blizzard's Only Show Names. "
+    .. "Your own Only Show Names setting comes back when you leave, and when this module is off."
 -- A gray row atop the module's options, always shown.
 L.PLAYERNAMEPLATES_INSTANCES = "Blizzard draws these plates in dungeons and raids."
 L.PLAYERNAMEPLATES_INSTANCES_DESC = "The game doesn't let addons change friendly nameplates in "

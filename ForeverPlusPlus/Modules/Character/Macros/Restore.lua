@@ -181,6 +181,7 @@ for _, macro in ipairs(MACROS) do
         button = L.MACROS_PICKUP_BUTTON,
         description = macro.stat == "health" and L.MACROS_RESTORE_HEALTH_PICKUP_DESC
             or L.MACROS_RESTORE_MANA_PICKUP_DESC,
+        section = module.section, -- atop the part's rows
         fn = function()
             internal.Pickup(macro.name, refresh)
         end,

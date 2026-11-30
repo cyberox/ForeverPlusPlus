@@ -6,7 +6,7 @@ end
 
 -- DungeonNameplates
 L.DUNGEONNAMEPLATES_TITLE = "Vereinfachte Dungeon-Namensplaketten"
-L.DUNGEONNAMEPLATES_DESC = "Schaltet die vereinfachten Namensplaketten des Spiels nur in Dungeons und "
+L.DUNGEONNAMEPLATES_DESC = "Schaltet „Namensplaketten vereinfachen“ des Spiels nur in Dungeons und "
     .. "Schlachtzügen ein, für die gewählten Arten, damit ein voller Kampf übersichtlicher wird. "
     .. "Überall sonst gelten Eure eigenen Einstellungen für Namensplaketten."
 L.DUNGEONNAMEPLATES_NOTICE = "Ändert die Einstellung „Namensplaketten vereinfachen“ des Spiels, "

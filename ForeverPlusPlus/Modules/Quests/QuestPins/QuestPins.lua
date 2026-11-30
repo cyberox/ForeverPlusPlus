@@ -177,7 +177,7 @@ module.options = ns.Options({
         format = "%d" },
     { key = "tooltipMax", name = L.QUESTPINS_TOOLTIP_MAX, description = L.QUESTPINS_TOOLTIP_MAX_DESC,
         section = TOOLTIPS, min = 3, max = 20, step = 1, format = "%d" },
-    ns.ChatOption({ description = L.QUESTPINS_CHAT_DESC }),
+    ns.ChatOption({ description = L.QUESTPINS_CHAT_DESC, section = L.SECTION_CHAT }),
     { key = "debug", name = L.QUESTPINS_DEBUG, description = L.QUESTPINS_DEBUG_DESC, debug = true,
         debugSection = L.DEBUG_SECTION_DIAGNOSTICS },
 })

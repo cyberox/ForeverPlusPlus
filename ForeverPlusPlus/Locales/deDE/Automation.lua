@@ -6,7 +6,8 @@ end
 
 -- FastLoot
 L.FASTLOOT_TITLE = "Schnelles Plündern"
-L.FASTLOOT_DESC = "Nimmt mit Schnell-Plündern alles auf einmal, statt auf das Beutefenster zu warten."
+L.FASTLOOT_DESC = "Nimmt mit dem „Schnell-Plündern“ des Spiels alles auf einmal, statt auf das "
+    .. "Beutefenster zu warten."
 L.FASTLOOT_BLIZZARD_OFF = "Blizzards Schnell-Plündern ist aus" -- a gray row under the checkbox, with a button
 L.FASTLOOT_BLIZZARD_OFF_DESC = "Blizzards Schnell-Plündern ist aus, daher geht nur die Beute schnell, "
     .. "die Ihr mit gehaltener Plündertaste (Umschalt) nehmt."
@@ -353,7 +354,7 @@ L.FISHINGKEY_BINDING = "Angelmodus" -- in Blizzard's Key Bindings, and the butto
 L.FISHINGKEY_NO_KEY = "Noch keine Taste belegt" -- a gray row atop the module, with a button
 L.FISHINGKEY_NO_KEY_DESC = "Der Angelmodus wird mit einer Taste ein- und ausgeschaltet, die Ihr in "
     .. "der „Tastaturbelegung“ unter Forever++ wählt, oder mit der Schaltfläche, die „Schaltfläche "
-    .. "anzeigen“ auf Euren Bildschirm bringt."
+    .. "auf dem Bildschirm“ auf Euren Bildschirm bringt."
 L.FISHINGKEY_SAME_KEY = "Angelmodus liegt auf der Wurftaste" -- a gray row atop the module, with a button
 L.FISHINGKEY_SAME_KEY_DESC = "Die Taste des Angelmodus in der „Tastaturbelegung“ ist die hier zum "
     .. "Auswerfen und Plündern gewählte Taste, daher lässt der Angelmodus sie in Ruhe: Sonst würde er "

@@ -1283,7 +1283,7 @@ end, "Macros")
 
 macros.actions[#macros.actions + 1] = {
     name = L.MACROS_SMARTBUFF_PICKUP, button = L.MACROS_PICKUP_BUTTON,
-    description = L.MACROS_SMARTBUFF_PICKUP_DESC,
+    description = L.MACROS_SMARTBUFF_PICKUP_DESC, section = module.section, -- atop the part's rows
     fn = function()
         internal.Pickup(NAME, function()
             ranks = nil

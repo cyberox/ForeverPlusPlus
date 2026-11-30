@@ -321,7 +321,7 @@ L.FISHINGKEY_DESC = "단축키 설정의 Forever++ 항목에서 정한 키 하�
     .. "원래 하던 동작으로 돌아가고, 원래 무기와 장비를 다시 착용합니다."
 L.FISHINGKEY_BINDING = "낚시 모드" -- in Blizzard's Key Bindings, and the button's tooltip
 L.FISHINGKEY_NO_KEY = "아직 지정된 키가 없습니다" -- a gray row atop the module, with a button
-L.FISHINGKEY_NO_KEY_DESC = "낚시 모드는 단축키 설정의 Forever++ 항목에서 고른 키로 켜고 끄며, 버튼 표시가 "
+L.FISHINGKEY_NO_KEY_DESC = "낚시 모드는 단축키 설정의 Forever++ 항목에서 고른 키로 켜고 끄며, 화면 버튼이 "
     .. "화면에 띄우는 버튼으로도 켜고 끌 수 있습니다."
 L.FISHINGKEY_SAME_KEY = "낚시 모드가 던지기 키에 지정되어 있습니다" -- a gray row atop the module, with a button
 L.FISHINGKEY_SAME_KEY_DESC = "단축키 설정의 낚시 모드 키가 여기서 고른 던지기·줍기 키와 같아서, 낚시 모드는 "

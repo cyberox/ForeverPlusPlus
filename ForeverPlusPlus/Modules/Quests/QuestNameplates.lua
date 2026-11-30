@@ -90,10 +90,12 @@ local function outlineChoices()
     end))
 end
 
+local OBJECTIVES = L.QUESTNAMEPLATES_SECTION_PROGRESS
+
 module.options = ns.Options({
     {
         key = "progress", name = L.QUESTNAMEPLATES_PROGRESS, description = L.QUESTNAMEPLATES_PROGRESS_DESC,
-        section = L.QUESTNAMEPLATES_SECTION_PROGRESS,
+        section = OBJECTIVES,
         choices = {
             { "count", L.QUESTNAMEPLATES_PROGRESS_COUNT },
             { "remaining", L.QUESTNAMEPLATES_PROGRESS_REMAINING },
@@ -102,21 +104,25 @@ module.options = ns.Options({
     },
     {
         key = "party", name = L.QUESTNAMEPLATES_PARTY, description = L.QUESTNAMEPLATES_PARTY_DESC,
+        section = OBJECTIVES,
         choices = {
             { "own", L.QUESTNAMEPLATES_PARTY_OWN },
             { "combined", L.QUESTNAMEPLATES_PARTY_COMBINED },
             { "lowest", L.QUESTNAMEPLATES_PARTY_LOWEST },
         },
     },
-    { key = "completed", name = L.QUESTNAMEPLATES_COMPLETED, description = L.QUESTNAMEPLATES_COMPLETED_DESC },
+    {
+        key = "completed", name = L.QUESTNAMEPLATES_COMPLETED, description = L.QUESTNAMEPLATES_COMPLETED_DESC,
+        section = OBJECTIVES,
+    },
     {
         key = "completedCount", name = L.QUESTNAMEPLATES_COMPLETEDCOUNT, description = L.QUESTNAMEPLATES_COMPLETEDCOUNT_DESC,
-        requires = "completed",
+        section = OBJECTIVES, requires = "completed",
     },
     {
         key = "drops", name = L.QUESTNAMEPLATES_DROPS, description = L.QUESTNAMEPLATES_DROPS_DESC,
-        available = QuestieDB.IsAvailable, needs = L.SETTINGS_NEEDS_ADDON:format("QuestieDB"),
-        added = "1.6.0",
+        section = OBJECTIVES, available = QuestieDB.IsAvailable,
+        needs = L.SETTINGS_NEEDS_ADDON:format("QuestieDB"), added = "1.6.0",
     },
     {
         key = "icon", name = L.QUESTNAMEPLATES_ICON, description = L.QUESTNAMEPLATES_ICON_DESC,

@@ -6,9 +6,11 @@ end
 
 -- FastLoot
 L.FASTLOOT_TITLE = "Быстрый сбор добычи"
-L.FASTLOOT_DESC = "При включенном автосборе добычи забирать все сразу, не дожидаясь окна добычи."
-L.FASTLOOT_BLIZZARD_OFF = "Автосбор добычи Blizzard выключен" -- a gray row under the checkbox, with a button
-L.FASTLOOT_BLIZZARD_OFF_DESC = "Автосбор добычи Blizzard выключен, поэтому быстрый сбор работает только "
+L.FASTLOOT_DESC = "При включенной настройке игры «Автоматический сбор добычи» забирать все сразу, "
+    .. "не дожидаясь окна добычи."
+L.FASTLOOT_BLIZZARD_OFF = "«Автоматический сбор добычи» Blizzard выключен" -- a gray row under the checkbox, with a button
+L.FASTLOOT_BLIZZARD_OFF_DESC = "«Автоматический сбор добычи» Blizzard выключен, поэтому быстрый сбор "
+    .. "работает только "
     .. "при удержании клавиши автосбора (Shift)."
 
 -- AutoRepair
@@ -351,7 +353,7 @@ L.FISHINGKEY_BINDING = "Режим рыбалки" -- in Blizzard's Key Bindings
 L.FISHINGKEY_NO_KEY = "Клавиша еще не назначена" -- a gray row atop the module, with a button
 L.FISHINGKEY_NO_KEY_DESC = "Режим рыбалки включается и выключается клавишей, которую вы выберете в "
     .. "меню «Назначение клавиш», в разделе Forever++, или кнопкой, которую выводит на экран "
-    .. "«Показывать кнопку»."
+    .. "«Кнопка на экране»."
 L.FISHINGKEY_SAME_KEY = "Режиму рыбалки назначена клавиша заброса" -- a gray row atop the module, with a button
 L.FISHINGKEY_SAME_KEY_DESC = "Клавиша режима рыбалки в меню «Назначение клавиш» совпадает с "
     .. "выбранной здесь клавишей заброса и добычи, поэтому режим ее не трогает: иначе он занял бы "

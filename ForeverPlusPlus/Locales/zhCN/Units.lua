@@ -6,7 +6,7 @@ end
 
 -- DungeonNameplates
 L.DUNGEONNAMEPLATES_TITLE = "地下城简化姓名板"
-L.DUNGEONNAMEPLATES_DESC = "只在地下城和团队副本中，为你选择的单位类型开启游戏的简化姓名板，让混乱的战斗"
+L.DUNGEONNAMEPLATES_DESC = "只在地下城和团队副本中，为你选择的单位类型开启游戏的“简化姓名板”，让混乱的战斗"
     .. "更易看清。在其他地方，仍使用你自己的姓名板设置。"
 L.DUNGEONNAMEPLATES_NOTICE = "进入副本后，此模块会更改游戏的简化姓名板设置。"
 L.DUNGEONNAMEPLATES_NOTICE_DESC = "游戏的“简化姓名板”下拉菜单（设置选项 > 姓名板）是一项全局设置。在地下城"

@@ -290,7 +290,7 @@ L.FISHINGKEY_BINDING = "釣魚模式" -- in Blizzard's Key Bindings, and the but
 L.FISHINGKEY_NO_KEY = "尚未設定按鍵" -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
 L.FISHINGKEY_NO_KEY_DESC = "釣魚模式用你在「按鍵設定」中Forever++底下選擇的按鍵開啟和關閉，"
-    .. "也可以用「顯示按鈕」放在畫面上的按鈕。"
+    .. "也可以用「畫面上的按鈕」選項顯示的按鈕。"
 L.FISHINGKEY_SAME_KEY = "釣魚模式設定在拋竿按鍵上" -- a gray row atop the module, with a button
 L.FISHINGKEY_SAME_KEY_DESC = "「按鍵設定」中釣魚模式的按鍵就是這裡選擇的拋竿和拾取按鍵，所以釣魚模式不會佔用它："
     .. "否則它會佔用關閉該模式的按鍵。請在這裡選擇其他按鍵，或為釣魚模式設定其他按鍵。"
