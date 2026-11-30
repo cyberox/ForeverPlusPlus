@@ -133,7 +133,7 @@ end
 -- The key's button -------------------------------------------------------------------------------
 
 local button
-local hovered -- { overlay, itemID, bag, slot } while the mouse is on an item the key may take
+local hovered -- the overlay the mouse came onto, while it's on an item the key may take
 
 -- Empties the key: it does nothing until the mouse comes onto an item again. Out of combat only.
 local function empty()
@@ -150,23 +150,30 @@ local function onHover(overlay, itemID, bag, slot)
         empty()
         return
     end
-    hovered = { overlay = overlay, itemID = itemID, bag = bag, slot = slot }
+    hovered = overlay
     button:SetAttribute("type", "spell")
     button:SetAttribute("spell", DISENCHANT)
     button:SetAttribute("target-bag", bag)
     button:SetAttribute("target-slot", slot)
 end
 
--- Just before the secure click acts, and only out of combat: the key is for the item the mouse is
--- on now, the one it was set for, or nothing.
+-- Just before the secure click acts, and only out of combat: the key is for the item under the
+-- mouse now, or nothing. The overlays are laid again on every bag update, so the one entered may
+-- now be over another slot than it was then: the slot is read from it again, and the item in it
+-- checked again (a swap since may have put one in an equipment set there).
 local function onPreClick()
     if InCombatLockdown() then
         return
     end
-    local h = hovered
-    local still = h and h.overlay:IsVisible() and h.overlay:IsMouseOver()
-        and C_Container.GetContainerItemID(h.bag, h.slot) == h.itemID
-    if not still then
+    local overlay = hovered
+    local bag, slot, itemID
+    if overlay and overlay:IsMouseOver()
+        and (not overlay.IsMouseMotionFocus or overlay:IsMouseMotionFocus()) then
+        bag, slot, itemID = ns.BagClicks.Slot(overlay)
+    end
+    if bag and knows and C_Container.GetContainerItemID(bag, slot) == itemID and match(itemID, bag, slot) then
+        onHover(overlay, itemID, bag, slot)
+    else
         empty()
     end
 end

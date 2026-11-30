@@ -246,6 +246,26 @@ function BagClicks.New(module, match, click, wanted, hover)
     return set
 end
 
+---What an overlay is laid over now: its bag, slot, and `match` value, or nil once it's taken away
+---or its button shows another slot (a bag addon reusing its buttons). Overlays are laid again on
+---every bag update, so one under the mouse may now be over another item than when it was entered;
+---a key that acts on the hovered item asks again here at the press.
+---@param overlay table
+---@return number? bag
+---@return number? slot
+---@return any value
+function BagClicks.Slot(overlay)
+    local data = info[overlay]
+    if not (data and data.button and overlay:IsVisible()) then
+        return nil, nil, nil
+    end
+    local button = data.button
+    if button.GetBagID and (button:GetBagID() ~= data.bag or button:GetID() ~= data.slot) then
+        return nil, nil, nil
+    end
+    return data.bag, data.slot, data.value
+end
+
 ---Whether Blizzard's bags are there to lay overlays on (a bag addon's buttons get them too).
 ---@return boolean
 function BagClicks.IsAvailable()
