@@ -332,7 +332,8 @@ end)
 -- "12/25": the quests in the log against how many it holds, the numbers Forever's quest log shows
 -- above its list (QuestLogQuests_ShowQuestCount, Camelot/QuestMapFrameUtils.lua on the forever
 -- branch). In the header's own font, at the right beside the collapse button, and red once the
--- log is full.
+-- log is full. Its font object is ObjectiveTrackerHeaderFont, one the module styles itself
+-- (KNOWN_FONTS), so the count takes the module's Font, Outline, and Smooth Text with the header.
 
 local COUNT_GAP = 6 -- pixels between the count and the collapse button
 local count -- our font string on the header, made the first time it's needed
