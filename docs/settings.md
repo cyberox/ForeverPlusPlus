@@ -17,7 +17,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - Action Bars and Professions are the game's own words (`[game]`), so they read as the game's Settings and spellbook do.
 - A module's folder is usually its category but needn't be:
   - `professions`: Professions (`Modules/Character/`), Gathering Skill Tooltips, Disenchant Icons, Quick Disenchant, and Recipe Shopping (`Modules/Items/`), Gathering Map (`Modules/Map/`), Gathering Tracking, Fishing Cast, and Fishing Key (`Modules/Automation/`), and Train All.
-  - `actionbars`: Action Bar Colors, Short Keybinds, Keybind Text, Hide Stance Bar, and Hide Bag and Menu Bars (`Modules/Interface/`), and Spell Ranks (`Modules/Character/`).
+  - `actionbars`: Action Bar Colors, Keybind Text, Hide Stance Bar, and Hide Bag and Menu Bars (`Modules/Interface/`), and Spell Ranks (`Modules/Character/`).
   - `developer`: CPU Profiler, Taint Watcher, Debug, and Console Variables (`Modules/Tools/`); the other tool pages there are in `system`.
   - Auto Quest (`Modules/Quests/`) is in `automation`, Quest Nameplates (`Modules/Quests/`) in `units` with the other nameplates, Loot Rolls (`Modules/Interface/`) in `items`, Macro Icon Search (`Modules/Interface/`) in `character`, and Movable Framerate (`Modules/System/`) in `interface`.
 - It appears in the list under that category's label, sorted by `module.title`.

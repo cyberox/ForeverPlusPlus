@@ -232,9 +232,9 @@ L.SHORTKEYBINDS_DESC = "Schreibt die Tasten auf Euren Aktionsbuttons kurz, damit
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "Tastentext"
-L.KEYBINDTEXT_DESC = "Ändert die Größe der Tasten auf Euren Aktionsbuttons und gibt ihnen einen Umriss "
-    .. "oder glatte Schrift. Auf den Aktionsleisten, dem Haustierbalken, dem zusätzlichen "
-    .. "Aktionsbutton und den eigenen Buttons von Forever++."
+L.KEYBINDTEXT_DESC = "Ändert die Tasten auf Euren Aktionsbuttons: schreibt sie kurz, damit sie passen, "
+    .. "ändert ihre Größe oder gibt ihnen einen Umriss oder glatte Schrift. Auf den Aktionsleisten, "
+    .. "dem Haustierbalken, dem zusätzlichen Aktionsbutton und den eigenen Buttons von Forever++."
 L.KEYBINDTEXT_SIZE = "Textgröße"
 L.KEYBINDTEXT_SIZE_DESC = "Wie groß die Tasten sind, verglichen mit der Größe des Spiels. Eine lange "
     .. "Taste passt bei größerer Schrift vielleicht nicht: Kurze Tastenbelegung kürzt sie."

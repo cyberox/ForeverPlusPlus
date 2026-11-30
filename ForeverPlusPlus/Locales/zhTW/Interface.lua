@@ -184,8 +184,8 @@ L.SHORTKEYBINDS_DESC = "將快捷按鈕上的按鍵寫得更短，以便放得�
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "按鍵文字"
-L.KEYBINDTEXT_DESC = "改變快捷按鈕上按鍵文字的大小，並可為其加上外框或平滑文字。適用於快捷列、"
-    .. "寵物列、額外快捷鍵和 Forever++ 自己的按鈕。"
+L.KEYBINDTEXT_DESC = "調整快捷按鈕上的按鍵文字：寫成簡短形式以便放下，並可改變其大小，或加上外框或"
+    .. "平滑文字。適用於快捷列、寵物列、額外快捷鍵和 Forever++ 自己的按鈕。"
 L.KEYBINDTEXT_SIZE = "文字大小"
 L.KEYBINDTEXT_SIZE_DESC = "按鍵文字相對於遊戲本身大小的比例。較大時，較長的按鍵可能放不下：簡短按鍵"
     .. "文字可將其縮短。"

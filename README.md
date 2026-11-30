@@ -16,8 +16,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Action Bar Colors | Tints a whole action button red while your target is out of its range, and blue while you can't pay its cost, where the game only reddens the key. Out of range comes first, and the pet bar gets the red too. Off by default. |
 | Hide Bag and Menu Bars | Hides the bag bar and the micro menu until the mouse is over them, or always. Their keys still work. Off by default. |
 | Hide Stance Bar | Hides the stance bar. Its keys still work, and Show on Mouseover brings it back under the mouse. Off by default. |
-| Keybind Text | Changes the size of the keys on your action buttons and Forever++'s own buttons, and gives them an outline or Smooth Text. Off by default. |
-| Short Keybinds | Writes the keys on your action buttons in short, so they fit: SC for Shift-C, MMB for the middle mouse button, N1 for number pad 1. Off by default. |
+| Keybind Text | Writes the keys on your action buttons and Forever++'s own buttons in short, so they fit: SC for Shift-C, MMB for the middle mouse button, N1 for number pad 1. Can also change their size and give them an outline or Smooth Text. Off by default. |
 | Spell Ranks | Marks action bar spells that have a higher rank you already know, and names the best rank in the tooltip. `/fpp ranks` lists them, and Use Highest Rank (off by default) swaps them for the best rank when you learn a spell. |
 | **Automation** | |
 | Party Invites | Joins the party when a friend or, if you choose, a guildmate invites you, closes the popup, and says whose invite it was. Decline Other Invites turns everyone else's down, and can leave friends' and guildmates' to you. Off by default. |

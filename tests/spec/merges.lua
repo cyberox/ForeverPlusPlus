@@ -278,6 +278,22 @@ do
         "invites: on All Modules Off too")
 end
 
+-- E6: Keybind Text -----------------------------------------------------------------------------------
+-- Short Keybinds (ShortKeybinds) keeps its name and is Keybind Text now; the size and look (Keybind
+-- Text, never released) folded in. No move: a player with Short Keybinds on reads short keys at
+-- Blizzard's size and look, which leaves the labels' font alone, and one with it off stays off.
+do
+    local db = file({ ShortKeybinds = { enabled = true } })
+    local r = read(db, "ShortKeybinds")
+    same({ r.enabled, r.short, r.size, r.outline, r.smooth }, { true, true, 100, "global", "global" },
+        "keybinds: Short Keybinds on reads short keys at Blizzard's size and look")
+    eq(ns.Fonts.Changes(nil, r.outline, r.smooth), false, "keybinds: which change nothing with Text Style off")
+    same(saved(db, "ShortKeybinds"), { enabled = true }, "keybinds: and nothing was written")
+    eq(read(file({ ShortKeybinds = { enabled = false } }), "ShortKeybinds").enabled, false, "keybinds: off stays off")
+    eq(read(file({}, { preset = "developer" }), "ShortKeybinds", "p").enabled, true,
+        "keybinds: Developer's Defaults still turns it on")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

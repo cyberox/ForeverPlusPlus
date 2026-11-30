@@ -181,8 +181,8 @@ L.SHORTKEYBINDS_DESC = "将动作按钮上的按键写得更短，以便放得�
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "按键文字"
-L.KEYBINDTEXT_DESC = "改变动作按钮上按键文字的大小，并可为其加上轮廓线或平滑文字。适用于动作条、"
-    .. "宠物条、额外快捷键和 Forever++ 自己的按钮。"
+L.KEYBINDTEXT_DESC = "调整动作按钮上的按键文字：写成简短形式以便放下，并可改变其大小，或加上轮廓线或"
+    .. "平滑文字。适用于动作条、宠物条、额外快捷键和 Forever++ 自己的按钮。"
 L.KEYBINDTEXT_SIZE = "文字大小"
 L.KEYBINDTEXT_SIZE_DESC = "按键文字相对于游戏自身大小的比例。较大时，较长的按键可能放不下：简短按键"
     .. "文字可将其缩短。"

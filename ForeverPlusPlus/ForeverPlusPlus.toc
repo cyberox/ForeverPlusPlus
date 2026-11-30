@@ -283,7 +283,6 @@ Modules\Interface\HideDamageMeter.lua
 Modules\Interface\HideZoneText.lua
 Modules\Interface\HideErrors.lua
 Modules\Interface\EditModeGlow.lua
-Modules\Interface\ShortKeybinds.lua
 Modules\Interface\KeybindText.lua
 Modules\Interface\WideVendor.lua
 Modules\Interface\TextStyle.lua

@@ -68,6 +68,7 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Module `FishingKey` (Fishing Key, up to 1.10.0) | Still `FishingKey`, now titled Fishing and made of two parts: it's on while either is. The fishing mode is its `modeKey` part; its options keep their keys, and Louder Bobber (`louderBobber`, `musicVolume`) is now the module's own, for both parts. |
 | Module `AutoAcceptInvites` (Auto Accept Invites, up to 1.10.0) | Still `AutoAcceptInvites`, now titled Party Invites, with a Decline Other Invites part, `declineOthers`, and its `spareFriends`. Since 1.11.0 it can be on only to decline (with `friends` and `guild` off). |
 | Option `partyInvites` of `AutoDecline` (up to 1.10.0) | `AutoAcceptInvites`' Decline Other Invites part: `GetModuleOption("AutoDecline", "partyInvites")` reads `GetModuleOption("AutoAcceptInvites", "declineOthers")`. |
+| Module `ShortKeybinds` (Short Keybinds, up to 1.10.0) | Still `ShortKeybinds`, now titled Keybind Text: writing the keys in short is its `short` option (on by default), beside `size`, `outline`, and `smooth`. |
 | Module `FishingCast` (up to 1.10.0) | `FishingKey`'s Double-Click Cast part, `doubleClick`. Its options `speed`, `combatWarning`, `louderBobber`, and `musicVolume` read from `FishingKey`. |
 
 ## Auction prices

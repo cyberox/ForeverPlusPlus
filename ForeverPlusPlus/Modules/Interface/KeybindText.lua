@@ -1,48 +1,115 @@
--- Keybind Text: the key label in the corner of each action button at another size, outline, and
--- Smooth Text (Slug). The usual action bars, the pet bar, and the extra action button, and the key
--- labels on Forever++'s own buttons, which read these settings through ns.Keys.Label.
+-- Keybind Text: the key label in the corner of each action button, in short (Short Keybinds) and
+-- at another size, outline, and Smooth Text (Slug). The usual action bars, the pet bar, and the
+-- extra action button, and the key labels on Forever++'s own buttons, which follow both.
 --
--- The label is the button's HotKey font string. Blizzard never sets its font: it inherits
--- NumberFontNormalSmallGray (NumberFontNormalGray on the extra action button), and the button's own
--- method only writes its text and, on the action bars, its size each time the bindings change
--- (ns.ActionButtons.EachLabeled; ActionBarActionButtonMixin:UpdateHotkeys on the forever branch,
--- read 2026-11-30). So the font is set once through ns.Fonts and stays, and after each of those
--- methods the label's height is set again: Blizzard gives a keyboard key's label a fixed 10 pixels
--- (the pet bar's has the same from ActionButtonTemplate), which would cut off a bigger font. The
--- extra action button's label sizes itself. A font string isn't protected and no Lua value of
--- Blizzard's is written, so the button's secure code is untouched; all of it is still done out of
--- combat, since the label sits on a protected button. A controller's key is drawn as its icon at
--- a size of the game's own and left alone.
+-- Up to 1.10.0 this was Short Keybinds, which is still its internal name (ShortKeybinds), so a
+-- player who had it on still has it on, with Short Keybinds on, its default; the size and look
+-- came in 1.11.0 (they were a module of their own, Keybind Text, never released). Nothing moves.
+--
+-- Short Keybinds: "SC" in place of "s-C", "MMB" in place of "Middle Mouse", "N1" in place of
+-- "Num Pad 1". Blizzard writes the label each time the bindings change, as GetBindingText(key, 1)
+-- on its HotKey font string, in a method of each button's own (ns.ActionButtons.EachLabeled), so
+-- each is hooked, and after Blizzard's the label gets the short text, built from the binding's raw
+-- key ("SHIFT-C") by ns.Keys.Short rather than from the game's text, which differs in every
+-- language. A font string isn't protected, so this works in combat too. Only the label's text is
+-- ours: Blizzard's range check reads it back only to compare it with its range dot, which a button
+-- with no key shows, and those are left alone. Controller buttons keep the game's own icons.
+--
+-- The size and look: Blizzard never sets the label's font: it inherits NumberFontNormalSmallGray
+-- (NumberFontNormalGray on the extra action button), and the button's own method only writes its
+-- text and, on the action bars, its size each time the bindings change (ActionBarActionButtonMixin:
+-- UpdateHotkeys on the forever branch, read 2026-11-30). So the font is set once through ns.Fonts
+-- and stays, and after each of those methods the label's height is set again: Blizzard gives a
+-- keyboard key's label a fixed 10 pixels (the pet bar's has the same from ActionButtonTemplate),
+-- which would cut off a bigger font. The extra action button's label sizes itself. A font string
+-- isn't protected and no Lua value of Blizzard's is written, so the button's secure code is
+-- untouched; all of it is still done out of combat, since the label sits on a protected button. A
+-- controller's key is drawn as its icon at a size of the game's own and left alone. At 100% with
+-- no outline or Smooth Text to give (Global with Text Style off), the font isn't touched at all.
 local _, ns = ...
 
-local _G, setmetatable, max, ceil = _G, setmetatable, math.max, math.ceil
-local InCombatLockdown = InCombatLockdown
+local _G, pairs, setmetatable, max, ceil = _G, pairs, setmetatable, math.max, math.ceil
+local GetBindingText, InCombatLockdown = GetBindingText, InCombatLockdown
 
 local L = ns.L
-local Fonts, ActionButtons = ns.Fonts, ns.ActionButtons
+local Keys, Fonts, ActionButtons = ns.Keys, ns.Fonts, ns.ActionButtons
 
-local module = ns.NewModule("KeybindText", L.KEYBINDTEXT_DESC, {
+local module = ns.NewModule("ShortKeybinds", L.KEYBINDTEXT_DESC, {
     enabled = false,
+    short = true, -- Short Keybinds: the keys in short
     size = 100, -- percent of Blizzard's own size
     outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.KEYBINDTEXT_TITLE
+module.presets = { developer = { enabled = true } }
 module.category = "actionbars"
-module.added = "1.11.0"
+module.added = "1.10.0" -- as Short Keybinds
 Fonts.Follow(module, function(self)
     self:OnOptionChanged()
 end)
 
 module.options = ns.Options({
-    ns.Frames.ScaleOption("size", { name = L.KEYBINDTEXT_SIZE, description = L.KEYBINDTEXT_SIZE_DESC }),
-    Fonts.TextOptions(),
+    { key = "short", name = L.SHORTKEYBINDS_TITLE, description = L.SHORTKEYBINDS_DESC },
+    ns.Frames.ScaleOption("size", { name = L.KEYBINDTEXT_SIZE, description = L.KEYBINDTEXT_SIZE_DESC,
+        added = "1.11.0" }),
+    Fonts.TextOptions(nil, { added = "1.11.0" }),
 })
+
+-- Short Keybinds ---------------------------------------------------------------------------------
+
+local shortProvider = {} -- offered while the keys are in short; being there is all it says
+
+local shortened = setmetatable({}, { __mode = "k" }) -- buttons whose label text is ours now
+
+-- After Blizzard has written the button's label: the short text in its place.
+local function shorten(button)
+    local hotkey = button.HotKey
+    local key = hotkey and ActionButtons.LabelKey(button)
+    local short = key and not ActionButtons.IsPadKey(key) and Keys.Short(key)
+    if short then
+        hotkey:SetText(short)
+        shortened[button] = true
+    else
+        shortened[button] = nil
+    end
+end
+
+-- Blizzard's own text back, as its method writes it, on the labels we changed. GetBindingText is
+-- called with 1 as Blizzard's UpdateHotkeys calls it (wowlua-ls expects a string there), which
+-- gives the abbreviated "s-C".
+local function unshortenAll()
+    for button in pairs(shortened) do
+        local key = ActionButtons.LabelKey(button)
+        if key then
+            button.HotKey:SetText(GetBindingText(key, 1))
+        end
+        shortened[button] = nil
+    end
+end
+
+-- Whether the keys are in short now. For a button of our own with a key label (Quest Item
+-- Button's, Fishing's, Smart Buff's), which follows it through the provider.
+local function shortOn()
+    return module.enabled and module.db.short and true or false
+end
+
+local function syncShort()
+    if shortOn() then
+        ActionButtons.EachLabeled(shorten)
+        ns.Providers.Set("shortKeybinds", shortProvider)
+    else
+        ns.Providers.Set("shortKeybinds", nil)
+        unshortenAll()
+    end
+end
+
+-- Size and look -----------------------------------------------------------------------------------
 
 local KEY_HEIGHT = 10 -- the height Blizzard gives a keyboard key's label
 
 -- HotKey -> { size = Blizzard's font size, fixed = its height is Blizzard's KEY_HEIGHT }, while
--- the label is ours.
+-- the label's font is ours.
 local styled = setmetatable({}, { __mode = "k" })
 
 -- The label back as Blizzard had it. Its height only when `height`: a controller's key has a
@@ -60,6 +127,13 @@ local function unstyle(hotkey, height)
     end
 end
 
+-- Whether the size and look change anything from Blizzard's own label. Nothing to change leaves
+-- the font alone: Short Keybinds on its own never touched it.
+local function restyles()
+    local db = module.db
+    return db.size ~= 100 or Fonts.Changes(nil, db.outline, db.smooth)
+end
+
 local restyleLater -- once combat ends
 
 -- After Blizzard has written the button's label, or as an option changes: ours.
@@ -73,8 +147,9 @@ local function style(button)
         return
     end
     local key = ActionButtons.LabelKey(button)
-    if key and ActionButtons.IsPadKey(key) then
-        unstyle(hotkey, false)
+    local pad = key and ActionButtons.IsPadKey(key)
+    if pad or not restyles() then
+        unstyle(hotkey, not pad)
         return
     end
     local saved = styled[hotkey]
@@ -119,15 +194,25 @@ local function offer()
     ns.Providers.Set("keybindText", { size = db.size, outline = db.outline, smooth = db.smooth })
 end
 
+-- Both, after Blizzard has written a label.
+local function update(button)
+    if shortOn() then
+        shorten(button)
+    end
+    style(button)
+end
+
 function module:OnEnable()
     ActionButtons.EachLabeled(function(button, method)
-        self:Hook(button, method, style)
+        self:Hook(button, method, update)
     end)
+    syncShort()
     styleAll()
     offer()
 end
 
 function module:OnDisable()
+    syncShort()
     ns.Providers.Set("keybindText", nil)
     ns.AfterCombat(function()
         if module.enabled then
@@ -142,8 +227,13 @@ function module:OnDisable()
     end)
 end
 
-function module:OnOptionChanged()
-    if self.enabled then
+function module:OnOptionChanged(key)
+    if not self.enabled then
+        return
+    end
+    if key == "short" then
+        syncShort()
+    else
         styleAll()
         offer()
     end
