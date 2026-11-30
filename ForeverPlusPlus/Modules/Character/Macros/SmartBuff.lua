@@ -66,6 +66,7 @@ local module = macros:NewPart({
     smartBuffWide = true, -- a buff's group version when enough in the group would get it
     smartBuffWideMin = 3, -- how many
     smartBuffReminder = false, -- a button showing what the macro casts next
+    smartBuffReminderWhen = "always", -- or "group" / "solo": when the button may show
     smartBuffBackground = true, -- the button in a tooltip's box
     smartBuffBorder = true, -- that box's thin border
     smartBuffOpacity = 80, -- percent: that box's background, TooltipBorderedFrameTemplate's own 80%
@@ -129,6 +130,16 @@ module:AddOptions({
     {
         key = "smartBuffReminder", name = L.MACROS_SMARTBUFF_REMINDER,
         description = L.MACROS_SMARTBUFF_REMINDER_DESC, added = "1.10.0",
+    },
+    {
+        key = "smartBuffReminderWhen", name = L.MACROS_SMARTBUFF_REMINDER_WHEN,
+        description = L.MACROS_SMARTBUFF_REMINDER_WHEN_DESC, requires = "smartBuffReminder",
+        added = "1.10.1",
+        choices = {
+            { "always", L.MACROS_SMARTBUFF_REMINDER_ALWAYS },
+            { "group", L.MACROS_SMARTBUFF_REMINDER_GROUP },
+            { "solo", L.MACROS_SMARTBUFF_REMINDER_SOLO },
+        },
     },
     {
         key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
@@ -724,6 +735,15 @@ local function reminderOn()
     return module.enabled and module.db.smartBuffReminder
 end
 
+-- Whether Show When lets the button show now: in a party or raid, or alone.
+local function reminderWanted()
+    local when = module.db.smartBuffReminderWhen
+    if when == "always" then
+        return true
+    end
+    return (when == "group") == (IsInGroup() and true or false)
+end
+
 -- The buffs hidden now, as a set for pick's `skip` (nil with none), and the seconds until the first
 -- of them may show again. Those whose time is up are forgotten.
 local function hiddenBuffs()
@@ -875,7 +895,7 @@ local function syncReminder()
         reminder:SetAttribute("type", text and "macro" or nil)
         reminder:SetAttribute("macrotext", text)
         drawReminder()
-        reminder:SetShown(reminderOn() and (choice ~= nil or editing))
+        reminder:SetShown(reminderOn() and (editing or choice ~= nil and reminderWanted()))
     end)
 end
 
@@ -1185,7 +1205,7 @@ function module:OnOptionChanged(key)
         wantReminder()
         queue()
     elseif key == "smartBuffBackground" or key == "smartBuffBorder" or key == "smartBuffOpacity"
-        or key == "smartBuffKey" then
+        or key == "smartBuffKey" or key == "smartBuffReminderWhen" then
         if reminder then
             syncReminder()
         end
