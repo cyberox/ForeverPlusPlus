@@ -18,12 +18,7 @@ local NoBreak = ns.MapTooltip.NoBreak
 local Keys = ns.Keys
 
 -- The Skip Key dropdown's keys, without None: each row that uses the key has its own Off.
-local DETAIL_KEYS = {}
-for _, choice in ipairs(Keys.CHOICES) do
-    if choice[1] ~= "none" then
-        DETAIL_KEYS[#DETAIL_KEYS + 1] = choice
-    end
-end
+local DETAIL_KEYS = Keys.Choices({ none = false })
 
 local module = ns.modules.WorldMap:NewPart({
     key = "zoneInfo", name = L.ZONEINFO_TITLE, description = L.ZONEINFO_DESC,

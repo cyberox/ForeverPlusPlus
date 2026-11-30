@@ -30,6 +30,21 @@ eq(Keys.IsDown("alt"), true, "keys: any true answer is held")
 eq(Keys.IsDown("none"), false, "keys: None is never held")
 eq(Keys.IsDown("nonsense"), false, "keys: an unknown key isn't held")
 
+-- The choices another way, and a key's name.
+local function keysOf(choices)
+    local out = {}
+    for i, choice in ipairs(choices) do
+        out[i] = choice[1]
+    end
+    return table.concat(out, " ")
+end
+eq(keysOf(Keys.Choices()), "shift ctrl alt none", "keys: every choice")
+eq(keysOf(Keys.Choices({ none = false, off = "Off" })), "shift ctrl alt off", "keys: no None, an Off last")
+eq(Keys.Choices({ off = "Off" })[5][2], "Off", "keys: the Off's own name")
+eq(Keys.Choices()[1] ~= Keys.CHOICES[1], true, "keys: a copy, never the shared list")
+eq(Keys.Name("ctrl"), ns.L.KEY_CTRL, "keys: a key's name")
+eq(Keys.Name("nonsense"), nil, "keys: none for a key not listed")
+
 -- With the controller interface on, a held trigger stands in for the key.
 held.alt = nil
 pad.hud = true

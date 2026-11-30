@@ -106,13 +106,7 @@ CHOICES[#CHOICES + 1] = { "none", L.SQUAREMINIMAP_BORDER_NONE }
 module.defaults.border = STYLES.gold and "gold" or STYLES.dialog and "dialog" or "none"
 
 -- The keys that can drag the sun, and Off.
-local SUN_KEYS = {}
-for _, choice in ipairs(ns.Keys.CHOICES) do
-    if choice[1] ~= "none" then
-        SUN_KEYS[#SUN_KEYS + 1] = choice
-    end
-end
-SUN_KEYS[#SUN_KEYS + 1] = { "off", L.SQUAREMINIMAP_SUN_OFF }
+local SUN_KEYS = ns.Keys.Choices({ none = false, off = L.SQUAREMINIMAP_SUN_OFF })
 
 module.options = {
     {

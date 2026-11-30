@@ -6,7 +6,7 @@
 -- and Text Style say (Label), and opening Key Bindings for a module's own key (OpenBindings).
 local _, ns = ...
 
-local type, concat, _G, pairs, setmetatable = type, table.concat, _G, pairs, setmetatable
+local type, concat, _G, ipairs, pairs, setmetatable = type, table.concat, _G, ipairs, pairs, setmetatable
 local max, ceil = math.max, math.ceil
 local IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown = IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown
 local L = ns.L
@@ -21,6 +21,36 @@ Keys.CHOICES = {
     { "alt", L.KEY_ALT },
     { "none", L.KEY_NONE },
 }
+
+---The keys as a dropdown's choices for a module that needs them another way: `opts.none = false`
+---leaves None out (a row with an Off of its own), and `opts.off` adds an Off with that name, last.
+---A new table each call.
+---@param opts? table
+---@return table choices
+function Keys.Choices(opts)
+    opts = opts or {}
+    local choices = {}
+    for _, choice in ipairs(Keys.CHOICES) do
+        if choice[1] ~= "none" or opts.none ~= false then
+            choices[#choices + 1] = { choice[1], choice[2] }
+        end
+    end
+    if opts.off then
+        choices[#choices + 1] = { "off", opts.off }
+    end
+    return choices
+end
+
+---A key's name as its dropdown shows it (Shift, Ctrl), or nil for one not listed.
+---@param key string
+---@return string?
+function Keys.Name(key)
+    for _, choice in ipairs(Keys.CHOICES) do
+        if choice[1] == key then
+            return choice[2]
+        end
+    end
+end
 
 local DOWN = { shift = IsShiftKeyDown, ctrl = IsControlKeyDown, alt = IsAltKeyDown }
 

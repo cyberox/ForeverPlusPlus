@@ -93,11 +93,6 @@ local KEY_ACTIONS = {
         run = function() Errors.ClearAll() end },
 }
 
--- A key's name for the tooltip, such as Ctrl, from the dropdown's choices.
-local KEY_NAMES = {}
-for _, choice in ipairs(Keys.CHOICES) do
-    KEY_NAMES[choice[1]] = choice[2]
-end
 
 -- The modules the quick toggles menu turns on and off, grouped by what you're doing rather than
 -- by the Modules page's categories, where nearly all of them are Automation. A module joins a
@@ -544,9 +539,10 @@ local function showTooltip(owner, drag)
     if errors then
         for _, action in ipairs(KEY_ACTIONS) do
             local key = module.db[action.setting]
-            if key ~= "none" and KEY_NAMES[key] then
+            local name = key ~= "none" and Keys.Name(key)
+            if name then
                 -- The key in gold; |r goes back to the line's green.
-                addHint(action.hint, format(keyClick, GOLD_CODE .. KEY_NAMES[key] .. "|r"), true)
+                addHint(action.hint, format(keyClick, GOLD_CODE .. name .. "|r"), true)
             end
         end
     end
