@@ -1591,15 +1591,20 @@ local function onMinimizeClick()
     end
 end
 
--- Listens for the button's clicks once As You Left It is first chosen, and saves the state the
--- tracker is in now, so choosing it keeps the tracker as it is.
-local function setRemember()
+-- Listens for the button's clicks once As You Left It is first chosen. With `chosen` (the player
+-- just picked it) it also saves the state the tracker is in now, so choosing it keeps the tracker
+-- as it is. Never as the module turns on at login: the tracker always starts the session expanded,
+-- and saving that would forget the collapse At Login is about to put back.
+---@param chosen boolean?
+local function setRemember(chosen)
     local button = minimizeButton()
     if module.db.login ~= "remember" or not button then
         return
     end
     module:HookScript(button, "OnClick", onMinimizeClick)
-    onMinimizeClick()
+    if chosen then
+        onMinimizeClick()
+    end
 end
 
 -- Only the button when collapsed --------------------------------------------------------------------
@@ -1762,7 +1767,7 @@ function module:OnOptionChanged(key)
     elseif key == "tooltip" then
         setTooltip()
     elseif key == "login" then
-        setRemember()
+        setRemember(true)
     elseif key == "buttonOnly" then
         setButtonOnly()
     elseif key == "font" or key == "outline" or key == "smooth" then
