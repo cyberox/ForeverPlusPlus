@@ -324,15 +324,20 @@ function ItemStats.Score(stats, weights)
 end
 
 ---Whether a score beats the score of what it would replace by more than `threshold` percent, and
----by how much. Against nothing (an empty slot, rival 0) anything with a score is an upgrade, and
----the percentage is nil, since there's nothing to be a percentage of.
+---by how much. Against nothing (rival 0) the percentage is nil, since there's nothing to be a
+---percentage of: anything with a score is an upgrade, and with `empty` (the slot it would fill is
+---empty) so is an item whose stats no weight prices (a ring with only a resistance), since
+---wearing it beats wearing nothing. Only a negative score isn't.
 ---@param score number
 ---@param rival number
 ---@param threshold? number percent, 0 by default
+---@param empty? boolean the item would fill an empty slot
 ---@return boolean upgrade
 ---@return number? percent
-function ItemStats.Compare(score, rival, threshold)
-    if rival <= 0 then
+function ItemStats.Compare(score, rival, threshold, empty)
+    if empty then
+        return score >= 0, nil
+    elseif rival <= 0 then
         return score > 0, nil
     end
     local percent = (score - rival) / rival * 100

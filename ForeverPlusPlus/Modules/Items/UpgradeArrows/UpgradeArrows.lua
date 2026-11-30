@@ -299,8 +299,11 @@ local function compute(link)
         end
     end
     score = score + (partnerScore or 0)
-    local rival
+    -- An empty alternative is an empty slot it would fill (the second ring, a free off hand):
+    -- anything usable beats it, even an item whose stats no weight prices.
+    local rival, empty = nil, false
     for _, alternative in ipairs(alternatives) do
+        empty = empty or #alternative == 0
         local sum = 0
         for _, wornLink in ipairs(alternative) do
             local wornInfo, wornID = ItemStats.Get(wornLink)
@@ -318,7 +321,7 @@ local function compute(link)
     end
     rival = rival or 0
     local threshold = module.db.threshold
-    local upgrade, percent = ItemStats.Compare(score, rival, threshold)
+    local upgrade, percent = ItemStats.Compare(score, rival, threshold, empty)
     -- A downgrade is worse by more than the threshold too; nothing is a downgrade against an
     -- empty slot.
     local downgrade = not upgrade and percent ~= nil and percent < -threshold
