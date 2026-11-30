@@ -296,9 +296,9 @@ L.PRESETS_DEVELOPER_DESC = "Die Standardwerte, dazu die Module und Optionen, die
     .. "verwendet."
 L.PRESETS_OFF = "Alle Module aus" -- a preset: every module off, beside Recommended Defaults
 L.PRESETS_OFF_DESC = "Jedes Modul aus. Forever++ ändert nichts, bis du Module einschaltest."
-L.PRESETS_LINE = "%s: %s" -- a choice's name, what it does: a line each under the question
-L.PRESETS_WELCOME = "Willkommen bei Forever++. Mit welchen Modulen soll es starten? Bis du wählst, "
-    .. "gilt der empfohlene Standard, und die Schaltfläche „Standard“ in den Einstellungen fragt erneut."
+L.PRESETS_WELCOME = "Willkommen bei Forever++. Der empfohlene Standard ändert einiges an Blizzards "
+    .. "eigenem Chat, an Tooltips, Stärkungszaubern und Einheitenfenstern und kann sich mit einem "
+    .. "UI-Ersatz wie ElvUI überschneiden."
 L.PROFILES_COPY_OF = "Kopie von %s" -- a profile
 L.PROFILES_FROM_DEFAULTS = "Aus Standardwerten"
 L.PROFILES_IN_USE = "Von diesem Charakter verwendet"
@@ -352,8 +352,7 @@ L.PROFILES_IMPORTED = "Importiertes Profil" -- the name of an import whose own n
 L.PROFILES_IMPORT_DONE = "Importiert: %s" -- profile
 L.PROFILES_MODULES_NOTE = "Profil: %s" -- beside the Modules page's title, with more than one
 L.DEFAULTS_ASK_PROFILE = "Die Einstellungen von Forever++ im Profil %s auf Standard zurücksetzen? "
-    .. "Jeder Charakter, der es verwendet, ändert sich mit. Die übrigen Einstellungen des Spiels "
-    .. "bleiben, wie sie sind." -- profile
+    .. "Jeder Charakter, der es verwendet, ändert sich mit." -- profile
 
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "Änderungen"
@@ -376,9 +375,8 @@ L.CHANGELOG_COMMANDS = "Befehle"
 L.HOME_TAGLINE = "Kleine Ergänzungen und Änderungen am Standard-Interface für WoW Forever."
 L.HOME_DEFAULTS = "Standard"
 -- The popup of the Defaults button at the top right of the Modules, Changelog, and About pages
-L.DEFAULTS_ASK = "Alle Einstellungen von Forever++ auf Standard zurücksetzen? Das ersetzt Eure "
-    .. "jetzigen Einstellungen von Forever++. Die übrigen Einstellungen des Spiels bleiben, wie sie "
-    .. "sind."
+L.DEFAULTS_ASK = "Alle Einstellungen von Forever++ auf Standard zurücksetzen? Die übrigen "
+    .. "Einstellungen des Spiels bleiben, wie sie sind."
 L.DEFAULTS_DEVELOPER = "Standard des Entwicklers"
 L.DEFAULTS_RECOMMENDED = "Empfohlener Standard"
 L.DEFAULTS_RECOMMENDED_DESC = "Die Module, die die meisten Spieler wollen. Einige ändern Blizzards "

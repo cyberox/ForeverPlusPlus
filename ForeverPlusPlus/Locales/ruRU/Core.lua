@@ -289,9 +289,9 @@ L.PRESETS_DEVELOPER_DESC = "Настройки по умолчанию плюс 
     .. "разработчик."
 L.PRESETS_OFF = "Все модули выключены" -- a preset: every module off, beside Recommended Defaults
 L.PRESETS_OFF_DESC = "Все модули выключены. Forever++ ничего не меняет, пока вы не включите модули."
-L.PRESETS_LINE = "%s: %s" -- a choice's name, what it does: a line each under the question
-L.PRESETS_WELCOME = "Добро пожаловать в Forever++. С какими модулями начать? Пока вы не выберете, "
-    .. "действуют рекомендуемые настройки, а кнопка «По умолчанию» в настройках аддона спросит снова."
+L.PRESETS_WELCOME = "Добро пожаловать в Forever++. Рекомендуемые настройки меняют часть чата, "
+    .. "подсказок, баффов и рамок юнитов Blizzard и могут пересекаться с заменой интерфейса, такой "
+    .. "как ElvUI."
 L.PROFILES_COPY_OF = "Копия: %s" -- a profile
 L.PROFILES_FROM_DEFAULTS = "Настройки по умолчанию"
 L.PROFILES_IN_USE = "Используется этим персонажем"
@@ -341,7 +341,7 @@ L.PROFILES_IMPORTED = "Импортированный профиль" -- the nam
 L.PROFILES_IMPORT_DONE = "Импортирован профиль «%s»." -- profile
 L.PROFILES_MODULES_NOTE = "Профиль: %s" -- beside the Modules page's title, with more than one
 L.DEFAULTS_ASK_PROFILE = "Вернуть настройки Forever++ в профиле «%s» к значениям по умолчанию? "
-    .. "Это затронет всех персонажей с этим профилем. Остальные настройки игры не изменятся." -- profile
+    .. "Это затронет всех персонажей с этим профилем." -- profile
 
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "Список изменений"
@@ -364,8 +364,8 @@ L.CHANGELOG_COMMANDS = "Команды"
 L.HOME_TAGLINE = "Небольшие дополнения и изменения стандартного интерфейса для WoW Forever."
 L.HOME_DEFAULTS = "По умолчанию"
 -- The popup of the Defaults button at the top right of the Modules, Changelog, and About pages
-L.DEFAULTS_ASK = "Вернуть все настройки Forever++ к значениям по умолчанию? Текущие настройки "
-    .. "Forever++ будут заменены. Остальные настройки игры не изменятся."
+L.DEFAULTS_ASK = "Вернуть все настройки Forever++ к значениям по умолчанию? Остальные настройки "
+    .. "игры не изменятся."
 L.DEFAULTS_DEVELOPER = "Настройки разработчика"
 L.DEFAULTS_RECOMMENDED = "Рекомендуемые настройки"
 L.DEFAULTS_RECOMMENDED_DESC = "Модули, которые нужны большинству игроков. Некоторые из них меняют "

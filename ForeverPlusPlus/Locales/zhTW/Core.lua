@@ -274,9 +274,8 @@ L.PRESETS_NO_SUCH = "沒有名為%s的範本。" -- what was asked for
 L.PRESETS_DEVELOPER_DESC = "在預設值之上，加上開發者自己使用的模組和選項。"
 L.PRESETS_OFF = "關閉所有模組" -- a preset: every module off, beside Recommended Defaults
 L.PRESETS_OFF_DESC = "所有模組都關閉。在你開啟模組之前，Forever++不做任何變更。"
-L.PRESETS_LINE = "%s：%s" -- a choice's name, what it does: a line each under the question
-L.PRESETS_WELCOME = "歡迎使用Forever++。要先開啟哪些模組？在你選擇之前使用建議的預設值，"
-    .. "之後也可以在插件設定中點選「預設值」按鈕重新選擇。"
+L.PRESETS_WELCOME = "歡迎使用Forever++。建議的預設值會變更暴雪本身的部分聊天、浮動提示、增益效果"
+    .. "和單位框架，可能與ElvUI這類介面替換插件重疊。"
 L.PROFILES_COPY_OF = "%s的複本" -- a profile
 L.PROFILES_FROM_DEFAULTS = "從預設值"
 L.PROFILES_IN_USE = "此角色正在使用"
@@ -321,8 +320,7 @@ L.PROFILES_IMPORT_NEWER = "這個設定檔來自較新版本的Forever++。請�
 L.PROFILES_IMPORTED = "匯入的設定檔" -- the name of an import whose own name is empty
 L.PROFILES_IMPORT_DONE = "已匯入%s。" -- profile
 L.PROFILES_MODULES_NOTE = "設定檔：%s" -- beside the Modules page's title, with more than one
-L.DEFAULTS_ASK_PROFILE = "要將%s設定檔的Forever++設定恢復為預設值嗎？所有使用它的角色也會跟著改變。"
-    .. "遊戲的其他設定維持不變。" -- profile
+L.DEFAULTS_ASK_PROFILE = "要將%s設定檔的Forever++設定恢復為預設值嗎？所有使用它的角色也會跟著改變。" -- profile
 
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "更新記錄"
@@ -345,8 +343,7 @@ L.CHANGELOG_COMMANDS = "指令"
 L.HOME_TAGLINE = "為WoW Forever的預設介面帶來各種小小的增添與改變。"
 L.HOME_DEFAULTS = "預設值"
 -- The popup of the Defaults button at the top right of the Modules, Changelog, and About pages
-L.DEFAULTS_ASK = "要將Forever++的所有設定恢復為預設值嗎？這會取代你目前的Forever++設定。"
-    .. "遊戲的其他設定維持不變。"
+L.DEFAULTS_ASK = "要將Forever++的所有設定恢復為預設值嗎？遊戲的其他設定維持不變。"
 L.DEFAULTS_DEVELOPER = "開發者的預設值"
 L.DEFAULTS_RECOMMENDED = "建議的預設值"
 L.DEFAULTS_RECOMMENDED_DESC = "大多數玩家需要的模組。其中一些會變更暴雪本身的聊天、浮動提示、增益效果"

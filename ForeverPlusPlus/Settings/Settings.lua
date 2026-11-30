@@ -164,19 +164,10 @@ local function updatePage(name)
     end
 end
 
--- The choice of where to start from, with a line under the question saying what each does:
--- All Modules Off | Cancel | Recommended Defaults | Developer's Defaults (Presets.Choices). A preset
--- bases the profile in use on it; Recommended Defaults on none.
-local function askPreset(key, question)
-    local buttons, text = ns.Presets.Choices(question, {
-        text = L.DEFAULTS_RECOMMENDED, description = L.DEFAULTS_RECOMMENDED_DESC,
-        fn = function() ns.ApplyPreset() end,
-    }, ns.UsePreset)
-    ns.ConfirmButtons(key, text, buttons)
-end
-
--- Our Defaults popup, laid out like Blizzard's, that offers Forever++'s presets (Lib/Presets.lua)
--- and its plain defaults. With more than one profile, it says it resets the profile in use
+-- Our Defaults popup, laid out like Blizzard's own (the main choice left of Cancel, the other right
+-- of it) and sized like a plain confirmation: Recommended Defaults | Cancel | Presets..., the last
+-- a menu of Forever++'s presets (Lib/Presets.lua). A preset bases the profile in use on it;
+-- Recommended Defaults on none. With more than one profile, it says it resets the profile in use
 -- (Lib/Profiles.lua).
 local function askDefaults()
     local Profiles = ns.Profiles
@@ -184,12 +175,16 @@ local function askDefaults()
     if Profiles.Count() > 1 then
         text = format(L.DEFAULTS_ASK_PROFILE, Profiles.Name(Profiles.Current()))
     end
-    askPreset("DEFAULTS_CHOICE", text)
+    ns.ConfirmButtons("DEFAULTS_CHOICE", text, {
+        { text = L.DEFAULTS_RECOMMENDED, fn = function() ns.ApplyPreset() end },
+        ns.Presets.MenuButton(ns.UsePreset),
+    })
 end
 
----On a fresh install, once, the same choice as the Defaults popup: which modules to start with,
----and what each choice may change, so a player with a UI replacement (ElvUI, a unit frame addon)
----can start with everything off. Recommended Defaults are on until they pick; Cancel keeps them.
+---On a fresh install, once, which modules to start with, so a player with a UI replacement (ElvUI,
+---a unit frame addon) can start with everything off in one click: All Modules Off | Recommended
+---Defaults | Presets.... Recommended Defaults are on until they pick, so that button is the
+---popup's Cancel, and Escape keeps them too.
 ---Called at login (Init.lua), after ns.Start marks the install fresh (`ns.db.pickPreset`).
 function ns.OfferPresets()
     if not (ns.db and ns.db.pickPreset) then
@@ -197,7 +192,10 @@ function ns.OfferPresets()
     end
     ns.db.pickPreset = nil -- asked once, whatever the answer
     ns.AfterCombat(function()
-        askPreset("PRESETS_WELCOME", L.PRESETS_WELCOME)
+        ns.ConfirmButtons("PRESETS_WELCOME", L.PRESETS_WELCOME, {
+            { text = L.PRESETS_OFF, fn = function() ns.UsePreset("off") end },
+            ns.Presets.MenuButton(ns.UsePreset),
+        }, L.DEFAULTS_RECOMMENDED)
     end)
 end
 

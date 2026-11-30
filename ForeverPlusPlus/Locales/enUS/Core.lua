@@ -370,11 +370,10 @@ L.PRESETS_NO_SUCH = "No preset called %s." -- what was asked for
 L.PRESETS_DEVELOPER_DESC = "The defaults with the modules and options the developer uses on top."
 L.PRESETS_OFF = "All Modules Off" -- a preset: every module off, beside Recommended Defaults
 L.PRESETS_OFF_DESC = "Every module off. Forever++ changes nothing until you turn modules on."
-L.PRESETS_LINE = "%s: %s" -- a choice's name, what it does: a line each under the question
--- The one popup a fresh install shows, with All Modules Off, Recommended Defaults, and Developer's
--- Defaults explained under it
-L.PRESETS_WELCOME = "Welcome to Forever++. Which modules should it start with? Recommended "
-    .. "Defaults are on until you pick, and the Defaults button in its settings asks again."
+-- The one popup a fresh install shows, above its buttons All Modules Off, Recommended Defaults, and
+-- Presets...
+L.PRESETS_WELCOME = "Welcome to Forever++. Recommended Defaults change some of Blizzard's own chat, "
+    .. "tooltips, buffs, and unit frames, and may overlap a UI replacement such as ElvUI."
 L.PROFILES_COPY_OF = "Copy of %s" -- a profile
 L.PROFILES_FROM_DEFAULTS = "From Defaults"
 L.PROFILES_IN_USE = "In use by this character"
@@ -424,7 +423,7 @@ L.PROFILES_IMPORTED = "Imported Profile" -- the name of an import whose own name
 L.PROFILES_IMPORT_DONE = "Imported %s." -- profile
 L.PROFILES_MODULES_NOTE = "Profile: %s" -- beside the Modules page's title, with more than one
 L.DEFAULTS_ASK_PROFILE = "Put the %s profile's Forever++ settings back to defaults? Every character "
-    .. "using it changes too. The rest of the game's settings stay as they are." -- profile
+    .. "using it changes too." -- profile
 
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "Changelog"
@@ -447,8 +446,8 @@ L.CHANGELOG_COMMANDS = "Commands"
 L.HOME_TAGLINE = "Small additions and changes to the default UI for WoW Forever."
 L.HOME_DEFAULTS = "Defaults"
 -- The popup of the Defaults button at the top right of the Modules, Changelog, and About pages
-L.DEFAULTS_ASK = "Put all Forever++ settings back to defaults? This replaces your current "
-    .. "Forever++ settings. The rest of the game's settings stay as they are."
+L.DEFAULTS_ASK = "Put all Forever++ settings back to defaults? The rest of the game's settings stay "
+    .. "as they are."
 L.DEFAULTS_DEVELOPER = "Developer's Defaults"
 L.DEFAULTS_RECOMMENDED = "Recommended Defaults"
 L.DEFAULTS_RECOMMENDED_DESC = "The modules most players want. A few change Blizzard's own chat, "

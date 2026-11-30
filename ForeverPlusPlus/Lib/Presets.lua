@@ -21,7 +21,6 @@ local _, ns = ...
 
 local ipairs, pairs, type, error, tostring, setmetatable = ipairs, pairs, type, error, tostring,
     setmetatable
-local format, tinsert, concat, min = string.format, table.insert, table.concat, math.min
 
 local L = ns.L
 
@@ -253,8 +252,9 @@ function Presets.Flat(name)
 end
 
 -- Popups ----------------------------------------------------------------------------------------
--- The Defaults and New Profile popups offer a button per preset while they fit. With more presets
--- than the popup has room for, one button opens a menu of them instead.
+-- The Defaults popup offers the presets in a menu behind one button (Presets...), so it stays the
+-- size of a plain confirmation. The New Profile popup offers a button per preset while they fit,
+-- else that same button.
 
 -- Shows the menu of every preset at the cursor. Probe: MenuUtil is Mainline's.
 local function showMenu(onPick)
@@ -274,9 +274,18 @@ local function showMenu(onPick)
     end)
 end
 
+---The popup button that opens a menu of every preset at the cursor, each with its description as
+---its tooltip: { text, fn }. `onPick(name)` runs for the one picked. The popup closes as the button
+---is clicked, so closing the menu without a pick changes nothing.
+---@param onPick fun(name: string)
+---@return { text: string, fn: function }
+function Presets.MenuButton(onPick)
+    return { text = L.PRESETS_MORE, fn = function() showMenu(onPick) end }
+end
+
 ---The popup buttons for the presets: { text, fn } for each, in order, while there are at most
----`room` of them; past that, one button that opens a menu of them all. `onPick(name)` runs for
----the one picked.
+---`room` of them; past that, the one button that opens a menu of them all (Presets.MenuButton).
+---`onPick(name)` runs for the one picked.
 ---@param room integer how many buttons the popup has left for presets
 ---@param onPick fun(name: string)
 ---@return { text: string, fn: function }[]
@@ -287,32 +296,9 @@ function Presets.Buttons(room, onPick)
             buttons[i] = { text = registry[name].title, fn = function() onPick(name) end }
         end
     elseif room > 0 then
-        buttons[1] = { text = L.PRESETS_MORE, fn = function() showMenu(onPick) end }
+        buttons[1] = Presets.MenuButton(onPick)
     end
     return buttons
-end
-
----The Defaults popup's choices, and the first-install picker's: the presets' buttons (room for two)
----with `plain`, the choice of no preset, second, right of Cancel: All Modules Off | Cancel |
----Recommended Defaults | Developer's Defaults. `text` is `question` with a line under it for each
----choice, in the same order, saying what it does.
----@param question string
----@param plain { text: string, fn: function, description: string }
----@param onPick fun(name: string)
----@return { text: string, fn: function }[] buttons
----@return string text
-function Presets.Choices(question, plain, onPick)
-    local buttons = Presets.Buttons(2, onPick)
-    tinsert(buttons, min(2, #buttons + 1), { text = plain.text, fn = plain.fn })
-    local lines = {}
-    for _, name in ipairs(order) do
-        local preset = registry[name]
-        if preset.description then
-            lines[#lines + 1] = format(L.PRESETS_LINE, preset.title, preset.description)
-        end
-    end
-    tinsert(lines, min(2, #lines + 1), format(L.PRESETS_LINE, plain.text, plain.description))
-    return buttons, question .. "\n\n" .. concat(lines, "\n\n")
 end
 
 ---The presets as one phrase for a sentence that offers them: the title when there is one,
@@ -325,8 +311,7 @@ function Presets.Mention()
     return L.PRESETS_A_PRESET
 end
 
--- The presets this version has, in the order the Defaults popup offers them (All Modules Off left
--- of Cancel, Developer's Defaults after Recommended Defaults). Others go after them: one may extend
--- one registered before it.
+-- The presets this version has, in the order the Presets... menu lists them. Others go after them:
+-- one may extend one registered before it.
 Presets.Register("off", { title = L.PRESETS_OFF, description = L.PRESETS_OFF_DESC, allOff = true })
 Presets.Register("developer", { title = L.DEFAULTS_DEVELOPER, description = L.PRESETS_DEVELOPER_DESC })

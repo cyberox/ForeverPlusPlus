@@ -217,7 +217,9 @@ local choices = {} -- key -> { onFirst, onSecond, onThird } of the latest ns.Con
 ---Asks the player to pick one of two (or three) things or cancel, laid out like Blizzard's own
 ---Defaults popup (`first` | Cancel | `second`, then `third` when given), then calls that choice's
 ---function. Like ns.Confirm, the popup for a `key` is made the first time it's used, so a key
----always has a third choice or never does.
+---always has a third choice or never does. `cancel` names the Cancel button, for a question where
+---changing nothing is itself a choice ("Recommended Defaults" when those are already in use); it
+---and Escape still only close the popup.
 ---@param key string a name for this question
 ---@param text string the question
 ---@param first string the left button
@@ -226,10 +228,12 @@ local choices = {} -- key -> { onFirst, onSecond, onThird } of the latest ns.Con
 ---@param onSecond function
 ---@param third? string the right button
 ---@param onThird? function
-function ns.ConfirmChoice(key, text, first, onFirst, second, onSecond, third, onThird)
+---@param cancel? string the Cancel button's text, CANCEL when nil
+function ns.ConfirmChoice(key, text, first, onFirst, second, onSecond, third, onThird, cancel)
+    cancel = cancel or CANCEL
     if gamepad() then
         local buttons = {
-            { text = first, fn = onFirst }, { text = CANCEL, fn = false }, { text = second, fn = onSecond },
+            { text = first, fn = onFirst }, { text = cancel, fn = false }, { text = second, fn = onSecond },
         }
         if third then
             buttons[4] = { text = third, fn = onThird }
@@ -245,13 +249,13 @@ function ns.ConfirmChoice(key, text, first, onFirst, second, onSecond, third, on
     -- The buttons are this call's too, for a choice whose buttons name something ("Copy of Raid").
     local made = StaticPopupDialogs["FOREVERPLUSPLUS_" .. key]
     if made then
-        made.button1, made.button3, made.button4 = first, second, third
+        made.button1, made.button2, made.button3, made.button4 = first, cancel, second, third
     end
     show(key, text, function()
         local dialog = {
             text = text,
             button1 = first,
-            button2 = CANCEL,
+            button2 = cancel,
             button3 = second,
             button4 = third,
             -- The latest call's functions, not the first one's, since the popup is made once.
@@ -280,17 +284,19 @@ function ns.ConfirmChoice(key, text, first, onFirst, second, onSecond, third, on
 end
 
 ---ns.ConfirmChoice from a list of buttons, { text, fn } each, in order: the first left of Cancel,
----the rest right of it. It holds two or three; the same `key` always gets as many.
+---the rest right of it. It holds two or three; the same `key` always gets as many. `cancel` names
+---the Cancel button, as ns.ConfirmChoice's.
 ---@param key string
 ---@param text string
 ---@param buttons { text: string, fn: function }[]
-function ns.ConfirmButtons(key, text, buttons)
+---@param cancel? string
+function ns.ConfirmButtons(key, text, buttons, cancel)
     local first, second, third = buttons[1], buttons[2], buttons[3]
     if not (first and second) then
         error("Forever++: ConfirmButtons needs two or three buttons", 2)
     end
     ns.ConfirmChoice(key, text, first.text, first.fn, second.text, second.fn,
-        third and third.text, third and third.fn)
+        third and third.text, third and third.fn, cancel)
 end
 
 -- The popup's text box. Probe: GetEditBox is Mainline's; older popups had a field.

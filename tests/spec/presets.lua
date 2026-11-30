@@ -136,33 +136,45 @@ MenuUtil = nil
 buttons[1].fn() -- no menu on this client: nothing, and no error
 eq(#picked, 2, "presets: without MenuUtil nothing is picked")
 
--- The Defaults popup as Settings builds it, with these three presets: the menu button, Cancel,
--- and Recommended Defaults (Lib/Confirm.lua's list form, against a stub of Blizzard's popups).
+-- The menu button on its own, whatever the room: the Defaults popup's.
+MenuUtil = { CreateContextMenu = function(_, generate)
+    menuRoot = { items = {} }
+    function menuRoot:CreateButton(text, fn)
+        self.items[#self.items + 1] = { text = text, fn = fn }
+    end
+    generate(nil, menuRoot)
+end }
+local more = Presets.MenuButton(pick)
+eq(more.text, "Presets...", "presets: the menu button")
+more.fn()
+menuRoot.items[2].fn()
+eq(#menuRoot.items .. "," .. picked[#picked], "4,developer", "presets: its menu lists and picks every preset")
+MenuUtil = nil
+
+-- The Defaults popup as Settings builds it: Recommended Defaults | Cancel | Presets... (Lib/Confirm.lua's
+-- list form, against a stub of Blizzard's popups).
 StaticPopupDialogs, CANCEL = {}, "Cancel"
 local shown
 StaticPopup_Show = function(which) shown = which end
 T.load("Lib/Confirm")
-buttons = Presets.Buttons(2, pick)
-buttons[#buttons + 1] = { text = "Recommended Defaults", fn = function() picked[#picked + 1] = "plain" end }
+buttons = { { text = "Recommended Defaults", fn = function() picked[#picked + 1] = "plain" end }, more }
 ns.ConfirmButtons("DEFAULTS_CHOICE", "Reset?", buttons)
 local dialog = StaticPopupDialogs.FOREVERPLUSPLUS_DEFAULTS_CHOICE
 eq(shown .. "|" .. dialog.button1 .. "|" .. dialog.button2 .. "|" .. dialog.button3 .. "|" .. tostring(dialog.button4),
-    "FOREVERPLUSPLUS_DEFAULTS_CHOICE|Presets...|Cancel|Recommended Defaults|nil",
-    "presets: too many for the popup: Presets... | Cancel | Recommended Defaults")
-dialog.OnAlt()
-eq(picked[#picked], "plain", "presets: the button right of Cancel")
+    "FOREVERPLUSPLUS_DEFAULTS_CHOICE|Recommended Defaults|Cancel|Presets...|nil",
+    "presets: the Defaults popup: Recommended Defaults | Cancel | Presets...")
+eq(dialog.selectCallbackByIndex, nil, "presets: three buttons go by Blizzard's own callbacks")
+dialog.OnAccept()
+eq(picked[#picked], "plain", "presets: the button left of Cancel")
 raises(function() ns.ConfirmButtons("ONE", "?", { buttons[1] }) end, "two or three", "presets: a popup needs two")
 
--- The Defaults popup's and first install's choices: the plain defaults right of Cancel, and a line
--- under the question for each choice that says what it does, in the presets' order.
-local plain = { text = "Recommended Defaults", description = "Most.", fn = function() end }
-local text
-buttons, text = Presets.Choices("Pick?", plain, pick)
-eq(#buttons .. "|" .. buttons[1].text .. "|" .. buttons[2].text, "2|Presets...|Recommended Defaults",
-    "presets: choices: the menu, then the plain defaults")
-eq(text, "Pick?\n\nAll Modules Off: " .. Presets.Description("off") .. "\n\nRecommended Defaults: Most."
-    .. "\n\nDeveloper's Defaults: " .. Presets.Description("developer") .. "\n\nStreamer: On stream.",
-    "presets: choices: a line each, the plain defaults second, none for a preset without a description")
+-- The first install's: Cancel named for what it keeps, All Modules Off | Recommended Defaults | Presets...
+ns.ConfirmButtons("WELCOME", "Hi.", { { text = "All Modules Off", fn = pick }, more }, "Recommended Defaults")
+dialog = StaticPopupDialogs.FOREVERPLUSPLUS_WELCOME
+eq(dialog.button1 .. "|" .. dialog.button2 .. "|" .. dialog.button3, "All Modules Off|Recommended Defaults|Presets...",
+    "presets: the welcome popup's Cancel is Recommended Defaults")
+ns.ConfirmButtons("DEFAULTS_CHOICE", "Reset?", buttons)
+eq(StaticPopupDialogs.FOREVERPLUSPLUS_DEFAULTS_CHOICE.button2, "Cancel", "presets: and Cancel stays Cancel elsewhere")
 
 -- A preset that extends All Modules Off: off for all, but what a module says for it wins.
 Presets.Register("bare", { title = "Bare", extends = "off" })
