@@ -290,6 +290,15 @@ L.EDITMODEGLOW_PANEL_DESC = "Ein Kontrollkästchen „Leuchten zeigen“ und die
     .. "der Bearbeitungsmodus schließt."
 L.EDITMODEGLOW_SHOW = "Leuchten zeigen"
 
+-- SharedEditModeLayout
+L.SHAREDEDITMODE_TITLE = "Gemeinsames Layout im Bearbeitungsmodus"
+L.SHAREDEDITMODE_DESC = "Nutzt auf jedem Charakter dasselbe Layout des Bearbeitungsmodus: das zuletzt "
+    .. "auf einem von ihnen gewählte, erstellte oder umbenannte, beim Einloggen gewechselt. "
+    .. "Accountweite Layouts und die Voreinstellungen werden geteilt. Ein Charakter mit einem "
+    .. "charakterspezifischen Layout behält es."
+L.SHAREDEDITMODE_CHAT_DESC = "Im Chat melden, wenn zum Layout deiner anderen Charaktere gewechselt wird."
+L.SHAREDEDITMODE_SWITCHED = "Zum Layout %s des Bearbeitungsmodus gewechselt, dem deiner anderen Charaktere."
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "Kampfhinweis"
 L.COMBATALERT_DESC = "Zeigt eine Textzeile, die aufsteigt und verblasst, wenn Ihr einen Kampf beginnt "

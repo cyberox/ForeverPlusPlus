@@ -282,6 +282,7 @@ Modules\Interface\ShortKeybinds.lua
 Modules\Interface\KeybindText.lua
 Modules\Interface\WideVendor.lua
 Modules\Interface\TextStyle.lua
+Modules\Interface\SharedEditModeLayout.lua
 Modules\Character\CharacterWindow\CharacterWindow.lua
 Modules\Character\CharacterWindow\Durability.lua
 Modules\Character\CharacterWindow\Details.lua

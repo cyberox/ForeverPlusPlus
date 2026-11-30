@@ -255,6 +255,14 @@ L.EDITMODEGLOW_PANEL_DESC = "편집 모드 창 아래에 '강조 표시' 확인�
     .. "'강조 표시'를 해제하면 편집 모드가 닫힐 때까지 상자가 숨겨집니다."
 L.EDITMODEGLOW_SHOW = "강조 표시"
 
+-- SharedEditModeLayout
+L.SHAREDEDITMODE_TITLE = "편집 모드 구성 공유"
+L.SHAREDEDITMODE_DESC = "모든 캐릭터에서 같은 편집 모드 구성을 사용합니다: 어느 캐릭터에서든 마지막으로 "
+    .. "선택, 생성 또는 이름을 바꾼 구성으로 접속할 때 전환됩니다. 계정 공유 구성과 사전 설정 구성이 "
+    .. "공유됩니다. 캐릭터별 구성을 사용하는 캐릭터는 그 구성을 유지합니다."
+L.SHAREDEDITMODE_CHAT_DESC = "다른 캐릭터가 사용하는 구성으로 전환하면 대화창에 알립니다."
+L.SHAREDEDITMODE_SWITCHED = "다른 캐릭터와 같은 편집 모드 구성 %s(으)로 전환했습니다."
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "전투 알림"
 L.COMBATALERT_DESC = "전투를 시작하거나 끝낼 때 위로 떠오르며 사라지는 글자를 표시합니다. 편집 모드에서 위치와 "

@@ -230,6 +230,13 @@ L.EDITMODEGLOW_PANEL_DESC = "在编辑模式窗口下方显示“显示高亮”
     .. "会隐藏方框，直到编辑模式关闭。"
 L.EDITMODEGLOW_SHOW = "显示高亮"
 
+-- SharedEditModeLayout
+L.SHAREDEDITMODE_TITLE = "共享编辑模式布局"
+L.SHAREDEDITMODE_DESC = "所有角色使用同一个编辑模式布局：你最后在任一角色上选择、创建或重命名的布局，"
+    .. "会在登录时切换过去。账号通用的布局和预设布局会共享。使用角色专用布局的角色会保留它。"
+L.SHAREDEDITMODE_CHAT_DESC = "切换到你其他角色使用的布局时在聊天框中提示。"
+L.SHAREDEDITMODE_SWITCHED = "已切换到编辑模式布局%s，与你的其他角色相同。"
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "战斗提示"
 L.COMBATALERT_DESC = "进入或脱离战斗时显示一行向上飘起并淡出的文字。可在编辑模式中移动和调整大小。"

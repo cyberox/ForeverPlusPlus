@@ -75,6 +75,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Combat Alert | Floats "Entering Combat" and "Leaving Combat" up the screen, with an optional sound. Placed in Edit Mode. Off by default. |
 | Currency Bar | Shows your gold, and optionally currencies, in a small box, with this session's gains and gold per hour in its tooltip. Placed in Edit Mode. Off by default. |
 | Edit Mode Glow | Dims the blue and gold boxes Edit Mode draws over each frame, so their edges are easier to see and line up. A Show Glow checkbox and slider under the Edit Mode window hide or dim them while you edit. Off by default. |
+| Shared Edit Mode Layout | Every character uses the Edit Mode layout you last picked, made, or renamed on any of them, switched to as you log in. Account wide layouts and the presets are shared; a character on a character specific layout keeps it. Off by default. |
 | Hide Bag and Menu Bars | Hides the bag bar and the micro menu until the mouse is over them, or always. Their keys still work. Off by default. |
 | Hide Damage Meter | Hides the game's Damage Meter until the mouse is over it, and fades it in and out. Show in Combat keeps it in sight all through a fight. Off by default. |
 | Hide Zone Text | Hides the zone and area names that appear at the top of the screen when you enter one. Off by default. |

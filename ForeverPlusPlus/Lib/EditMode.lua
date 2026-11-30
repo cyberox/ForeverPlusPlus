@@ -904,9 +904,10 @@ end
 -- mouse (`interfaceStyle`). A layout is known here by its kind and name, since its number moves
 -- when another is made or deleted.
 
----Blizzard's Edit Mode layouts in the game's order, each `{ key, name, index, gamepad }`
----(`gamepad` true for one made for the controller interface), and the key of the one in use.
----Empty on a client without them.
+---Blizzard's Edit Mode layouts in the game's order, each `{ key, name, index, gamepad, shared }`
+---(`gamepad` true for one made for the controller interface, `shared` true for one every
+---character has: a preset or an Account layout, not a Character one), and the key of the one in
+---use. Empty on a client without them.
 ---@return table[] layouts
 ---@return string? active
 function EditMode.Layouts()
@@ -922,14 +923,17 @@ function EditMode.Layouts()
         return list, nil
     end
     local styles = _G.Enum and _G.Enum.InputDeviceInterfaceType
+    local types = _G.Enum and _G.Enum.EditModeLayoutType
     local function add(layouts)
         for _, layout in ipairs(layouts) do
             local name = layout.layoutName
             if type(name) == "string" then
                 local index = #list + 1
+                local kind = layout.layoutType
                 list[index] = {
-                    key = format("%s:%s", tostring(layout.layoutType), name), name = name, index = index,
+                    key = format("%s:%s", tostring(kind), name), name = name, index = index,
                     gamepad = styles ~= nil and styles.Gamepad ~= nil and layout.interfaceStyle == styles.Gamepad,
+                    shared = types ~= nil and kind ~= nil and (kind == types.Preset or kind == types.Account),
                 }
             else
                 list[#list + 1] = { index = #list + 1 } -- keeps the numbers after it right
@@ -1056,4 +1060,63 @@ function EditMode.SetLayout(key)
         end
     end)
     return now
+end
+
+-- One layout on every character -------------------------------------------------------------------
+-- Which layout a character switches to so that all of them use the one picked last, worked out
+-- from EditMode.Layouts' list alone so it can be tested offline. A choice is kept for each
+-- interface ("gamepad" or "mkb"), since Blizzard offers a layout only on the one it was made for.
+
+local function find(layouts, key)
+    if key == nil then
+        return nil
+    end
+    for _, layout in ipairs(layouts) do
+        if layout.key == key then
+            return layout
+        end
+    end
+end
+
+---The interface a layout is made for: "gamepad" or "mkb".
+---@param layout table from EditMode.Layouts
+---@return string
+function EditMode.Style(layout)
+    return layout.gamepad and "gamepad" or "mkb"
+end
+
+---The interface and key to remember for the layout in use, or nil when it can't be shared: a
+---Character layout, which only the character that made it has, or none known.
+---@param layouts table[] from EditMode.Layouts
+---@param active string? the key of the layout in use
+---@return string? style
+---@return string? key
+function EditMode.ToShare(layouts, active)
+    local layout = find(layouts, active)
+    if layout and layout.shared then
+        return EditMode.Style(layout), layout.key
+    end
+end
+
+---The key of the layout to switch to so this character uses the one shared for its interface, or
+---nil to leave it: nothing shared yet, it's in use already, it's gone (deleted or renamed), or this
+---character uses a Character layout, which is its own pick.
+---@param layouts table[] from EditMode.Layouts
+---@param active string? the key of the layout in use
+---@param shared table<string, string> interface -> key
+---@param style string the interface in use, "gamepad" or "mkb"
+---@return string?
+function EditMode.ToFollow(layouts, active, shared, style)
+    local want = shared[style]
+    if want == nil or want == active then
+        return nil
+    end
+    local current = find(layouts, active)
+    if current and not current.shared then
+        return nil
+    end
+    local layout = find(layouts, want)
+    if layout and layout.shared and EditMode.Style(layout) == style then
+        return want
+    end
 end

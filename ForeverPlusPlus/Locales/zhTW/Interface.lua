@@ -233,6 +233,13 @@ L.EDITMODEGLOW_PANEL_DESC = "在編輯模式視窗下方顯示「顯示高亮」
     .. "會隱藏方框，直到編輯模式關閉。"
 L.EDITMODEGLOW_SHOW = "顯示高亮"
 
+-- SharedEditModeLayout
+L.SHAREDEDITMODE_TITLE = "共用編輯模式版面"
+L.SHAREDEDITMODE_DESC = "所有角色使用同一個編輯模式版面：你最後在任一角色上選擇、建立或重新命名的版面，"
+    .. "會在登入時切換過去。帳號整體版面和預設版面會共用。使用角色專屬版面設定的角色會保留它。"
+L.SHAREDEDITMODE_CHAT_DESC = "切換到你其他角色使用的版面時在聊天框中提示。"
+L.SHAREDEDITMODE_SWITCHED = "已切換到編輯模式版面「%s」，與你的其他角色相同。"
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "戰鬥提示"
 L.COMBATALERT_DESC = "進入或離開戰鬥時，顯示一行向上飄動並淡出的文字。可在編輯模式中移動和調整大小。"

@@ -287,6 +287,15 @@ L.EDITMODEGLOW_PANEL_DESC = "A Show Glow checkbox and this slider under the Edit
     .. "Unchecking Show Glow hides the boxes until Edit Mode closes."
 L.EDITMODEGLOW_SHOW = "Show Glow" -- the checkbox under the Edit Mode window
 
+-- SharedEditModeLayout
+L.SHAREDEDITMODE_TITLE = "Shared Edit Mode Layout"
+L.SHAREDEDITMODE_DESC = "Use the same Edit Mode layout on every character: the one you last picked, "
+    .. "made, or renamed on any of them, switched to as you log in. Account wide layouts and the "
+    .. "presets are shared. A character using a character specific layout keeps it."
+L.SHAREDEDITMODE_CHAT_DESC = "Say in chat when it switches to the layout your other characters use."
+-- in chat as a character logs in; %s is the layout's name
+L.SHAREDEDITMODE_SWITCHED = "Switched to the Edit Mode layout %s, the one your other characters use."
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "Combat Alert"
 L.COMBATALERT_DESC = "Show a line of text that floats up and fades when you enter or leave "
