@@ -159,7 +159,10 @@ module.options = ns.Options({
             { "none", L.COMPASSBAR_BACKGROUND_NONE },
         } },
     -- The Frame background's look, shown only with it.
-    ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BAR, shown = isFrame, added = "1.11.0" }),
+    -- In the bar's Edit Mode dialog, greyed there unless Background is Frame.
+    ns.Frames.BoxOptions("frame", {
+        section = L.COMPASSBAR_SECTION_BAR, shown = isFrame, added = "1.11.0", editMode = true,
+    }),
     { key = "opacity", name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
         section = L.COMPASSBAR_SECTION_BAR, min = 10, max = 100, step = 5, format = "%d%%" },
     { key = "fadeEdges", name = L.COMPASSBAR_FADE_EDGES, description = L.COMPASSBAR_FADE_EDGES_DESC,

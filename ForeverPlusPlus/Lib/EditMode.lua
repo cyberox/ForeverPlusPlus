@@ -850,23 +850,34 @@ end
 -- A module's options marked `editMode = true` as the frame's settings: a dropdown for `choices`, a
 -- slider for `min`, a checkbox otherwise. Changing one goes through ns.SetOption, so the module
 -- hears of it in OnOptionChanged as from the Settings page. Made once per module.
+-- Kept per module, and per part (`part`, a part's toggle key) for a part's own frame.
 local moduleSettings = setmetatable({}, { __mode = "k" })
 
-local function settingsOf(module)
-    if moduleSettings[module] then
-        return moduleSettings[module]
+local function settingsOf(module, part)
+    local cache = moduleSettings[module]
+    if not cache then
+        cache = {}
+        moduleSettings[module] = cache
+    end
+    local slot = part or true
+    if cache[slot] ~= nil then
+        return cache[slot]
     end
     local byKey = {}
     for _, option in ipairs(module.options or {}) do
         byKey[option.key] = option
     end
     -- Greyed out, as Settings greys it, while what it `requires` is off (a dropdown "off"), all
-    -- the way up, or it isn't `available`. The dialog has no nesting, so this is how it shows.
+    -- the way up, or it isn't `available`, or its `shown` says Settings would hide its row. The
+    -- dialog has no nesting and keeps its rows, so this is how it shows.
     local function usable(option)
         local seen = {}
         while option and not seen[option] do
             seen[option] = true
             if option.available and not option.available() then
+                return false
+            end
+            if option.shown and not option.shown(module.db) then
                 return false
             end
             local parent = option.requires
@@ -882,7 +893,7 @@ local function settingsOf(module)
     end
     local list = {}
     for _, option in ipairs(module.options or {}) do
-        if option.editMode then
+        if option.editMode and (part == nil or option.part == part) then
             local key = option.key
             list[#list + 1] = {
                 name = option.name,
@@ -895,8 +906,18 @@ local function settingsOf(module)
             }
         end
     end
-    moduleSettings[module] = #list > 0 and list or false
-    return moduleSettings[module]
+    cache[slot] = #list > 0 and list or false
+    return cache[slot]
+end
+
+---The settings rows for `EditMode.Register`'s `settings`: a module's options marked
+---`editMode = true`, or only those of one of its parts (`part`, the part's toggle key), for a
+---part's own frame (Smart Buff's Reminder Button). Nil when there are none.
+---@param module table
+---@param part? string
+---@return table? settings
+function EditMode.Settings(module, part)
+    return settingsOf(module, part) or nil
 end
 
 ---`EditMode.Register` for a module's frame placed from its own settings: the offset in

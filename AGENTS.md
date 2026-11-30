@@ -428,7 +428,7 @@ An option is `{ key, name, description }` in `module.options`, with its default 
 | `section` | The header it sits under (see Sections). |
 | `added`, `changed` | The version it first shipped or last changed in; marks it NEW. Options of a new module aren't marked. |
 | `cvar = "name"` | A checkbox that is one of Blizzard's own settings: it reads and sets that CVar and saves nothing of ours. Say so in its description. |
-| `editMode = true` | Moves it into the module's Edit Mode dialog, for where and how its frame is laid out. There `requires` and `available` grey it out, since the dialog doesn't nest. |
+| `editMode = true` | Moves it into the module's Edit Mode dialog, for where and how its frame is laid out, and a box's look (`Frames.BoxOptions`) of a frame placed there. There `requires`, `available`, and `shown` grey it out, since the dialog doesn't nest. |
 | `debug = true` | Moves it to the Debug page (a checkbox or dropdown only), under its `section`. |
 | `conflicts = { { key, when = fn(db), text } }` | A gray row under it while it and option `key` can't both work as set. With `module = "Name"`, `key` is another module's option. Put it on the newer or rarer of the two. |
 

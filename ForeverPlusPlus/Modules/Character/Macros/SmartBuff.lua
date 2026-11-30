@@ -148,10 +148,12 @@ module:AddOptions({
     {
         key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
         description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
-        added = "1.10.0",
+        added = "1.10.0", editMode = true,
     },
+    -- The box's look is in the Reminder Button's Edit Mode dialog, as every frame placed there has
+    -- its own (docs/settings.md).
     Frames.BoxOptions("smartBuff", {
-        requires = "smartBuffBackground", added = "1.10.0",
+        requires = "smartBuffBackground", added = "1.10.0", editMode = true,
         style = { added = "1.11.0" },
         background = { key = "smartBuffOpacity" }, -- 1.10.0's key
     }),
@@ -926,6 +928,7 @@ local function wantReminder()
                 module.db.smartBuffX, module.db.smartBuffY = x, y
             end, {
                 onChange = onEditMode,
+                settings = ns.EditMode.Settings(macros, "smartBuff"),
                 reset = function()
                     -- Forgotten: the default spot, today's or a later one.
                     module.db.smartBuffX, module.db.smartBuffY = nil, nil
