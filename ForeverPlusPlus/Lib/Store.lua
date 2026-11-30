@@ -54,7 +54,8 @@ ns.Store = Store
 -- Version 8 gives Movable Windows' quest window the place of the NPC's greeting window.
 -- Version 9 turns Quest Tracker's Collapse at Login checkbox into its At Login dropdown.
 -- Version 10 moves Console Variables' Save snapshot from each character to its profile.
-Store.VERSION = 10
+-- Version 11 turns each Smooth Text checkbox into its dropdown (ns.Fonts.MigrateSmooth).
+Store.VERSION = 11
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

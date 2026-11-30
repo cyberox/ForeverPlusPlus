@@ -35,6 +35,10 @@ L.FONT_OUTLINE_THIN = "細"
 L.FONT_OUTLINE_THICK = "粗"
 L.FONT_SMOOTH = "平滑文字"
 L.FONT_SMOOTH_DESC = "以遊戲的Slug文字渲染器繪製文字，與暴雪名條相同：邊緣更平滑，搭配外框時尤其明顯。"
+L.FONT_SMOOTH_ON = "開啟"
+L.FONT_SMOOTH_OFF = "關閉"
+L.FONT_GLOBAL = "全域"
+L.FONT_FACE_DEFAULT = "預設"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title

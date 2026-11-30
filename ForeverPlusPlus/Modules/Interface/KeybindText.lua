@@ -23,12 +23,15 @@ local Fonts, ActionButtons = ns.Fonts, ns.ActionButtons
 local module = ns.NewModule("KeybindText", L.KEYBINDTEXT_DESC, {
     enabled = false,
     size = 100, -- percent of Blizzard's own size
-    outline = "default", -- ns.Fonts.KEEP: Blizzard's own
-    smooth = false, -- Slug text, on top of the outline
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.KEYBINDTEXT_TITLE
 module.category = "interface"
-module.added = "1.10.1"
+module.added = "1.11.0"
+Fonts.Follow(module, function(self)
+    self:OnOptionChanged()
+end)
 
 module.options = {
     {

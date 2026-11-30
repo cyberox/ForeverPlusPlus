@@ -345,3 +345,11 @@ L.LOOTROLLS_NAMES = "掷骰者名字"
 L.LOOTROLLS_NAMES_DESC = "根据游戏的拾取记录，指向掷骰框的需求、贪婪或放弃按钮时，显示你的队伍中有谁选择了它。"
 -- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
 L.LOOTROLLS_NAMES_MORE = { "以及另外%d人" }
+
+-- TextStyle
+L.TEXTSTYLE_TITLE = "文字样式"
+L.TEXTSTYLE_DESC = "为Forever++绘制的文字统一设置字体、轮廓线和平滑文字，无需在每个模块中分别设置。模块的字体、轮廓线或平滑文字设为全局时会跟随这里的设置。"
+L.TEXTSTYLE_FONT = "字体"
+L.TEXTSTYLE_FONT_DESC = "Forever++文字的字体。默认保留每段文字自己的字体。聊天字体保留它设置的字体。"
+L.TEXTSTYLE_OUTLINE_DESC = "Forever++文字周围的描边，在明亮的背景上也能看清。默认保留每段文字自己的描边。"
+L.TEXTSTYLE_SMOOTH_DESC = "用游戏的Slug文字渲染器绘制Forever++的文字，与暴雪姓名板相同：边缘更平滑，加上描边时尤其明显。"

@@ -29,12 +29,18 @@ local module = ns.NewModule("QuestNameplates", L.QUESTNAMEPLATES_DESC, {
     size = 90, -- a percent, of ICON_SIZE; 90 since the icon grew with the nameplate size
     spacing = 8, -- px between the column and the bar (or the level badge beside it)
     color = "gold", -- the count's color: "gold" or "white"; a finished objective's is green either way
-    outline = "", -- the count's outline, an ns.Fonts.OUTLINES key: "", "OUTLINE", or "THICKOUTLINE"
+    -- the count's outline: ns.Fonts.GLOBAL (Text Style's, and none at its Default), or an
+    -- ns.Fonts.OUTLINES key: "", "OUTLINE", or "THICKOUTLINE"
+    outline = "global",
+    smooth = "global", -- the count in Slug text: ns.Fonts.GLOBAL, "on", or "off"
     testIcons = false, -- debug: made-up progress on every creature's plate
 })
 module.title = L.QUESTNAMEPLATES_TITLE
 module.category = "quests"
 module.quickToggle = "nameplates"
+ns.Fonts.Follow(module, function(self)
+    self:OnOptionChanged("outline")
+end)
 -- Quest creatures are enemies (or neutral, which Blizzard shows with them), so with Blizzard's
 -- enemy nameplates off there's no plate to put the icon on.
 module.notice = ns.CVars.OffNotice(module, "nameplateShowEnemies", L.QUESTNAMEPLATES_BLIZZARD_OFF,
@@ -61,8 +67,9 @@ local ATLASES = {
 -- outline) and `thin` the one Blizzard's plates switch to when the name sits on the bar (slug,
 -- outline NORMAL). No slug family has a thick outline, so `thick` is the FRIZQT family with
 -- THICK (Blizzard_Fonts_Shared, the `forever` UI source, build 71139). Keyed by the shared
--- Outline choices (ns.Fonts.OUTLINES). The plates' text is slug already, so there's no Smooth Text
--- here: SetFont with a flag would also drop the family's other alphabets.
+-- Outline choices (ns.Fonts.OUTLINES). Smooth Text and Text Style's font SetFont the count after
+-- the family is set: that drops the family's other alphabets, but the count is only digits, "/",
+-- and "%", which every font has. A player found the count not smooth with the family alone.
 local FONTS = {
     [""] = "SystemFont_NamePlate",
     OUTLINE = "SystemFont_NamePlate_Outlined",
@@ -85,9 +92,9 @@ local function iconChoices()
 end
 
 local function outlineChoices()
-    return ns.Fonts.OutlineChoices(false, function(key)
+    return ns.Fonts.WithGlobal(ns.Fonts.OutlineChoices(false, function(key)
         return key == "" or _G[FONTS[key]] ~= nil
-    end)
+    end))
 end
 
 module.options = {
@@ -145,6 +152,7 @@ module.options = {
     ns.Fonts.OutlineOption("outline", L.QUESTNAMEPLATES_SECTION_TEXT, {
         description = L.QUESTNAMEPLATES_OUTLINE_DESC, choices = outlineChoices(), added = "1.10.0",
     }),
+    ns.Fonts.SmoothOption("smooth", L.QUESTNAMEPLATES_SECTION_TEXT, { added = "1.11.0" }),
     {
         key = "testIcons", name = L.QUESTNAMEPLATES_TEST, description = L.QUESTNAMEPLATES_TEST_DESC,
         debug = true, section = L.DEBUG_SECTION_PREVIEWS,
@@ -535,10 +543,19 @@ local function place(box, frame, current, needed, kind, percent)
     local text = box.text
     -- The nameplate font family (a font per alphabet), sized the way Blizzard's plates are: the
     -- font object first, since setting one puts its own height back.
-    local font = FONTS[db.outline]
+    local outline = ns.Fonts.Outline(db.outline)
+    local font = FONTS[outline]
     text:SetFontObject(font and _G[font] and font or FONTS[""])
     if text.SetFontHeight then
         text:SetFontHeight(TEXT_SIZE * scale)
+    end
+    -- Smooth Text and Text Style's font on top of the family (see FONTS).
+    local smooth, face = ns.Fonts.Smooth(db.smooth), ns.Fonts.Face(ns.Fonts.GLOBAL)
+    if smooth or face then
+        local file, height, flags = text:GetFont()
+        if file and height then
+            text:SetFont(face or file, height, ns.Fonts.Flags(flags, ns.Fonts.KEEP, smooth))
+        end
     end
     local label
     if done then

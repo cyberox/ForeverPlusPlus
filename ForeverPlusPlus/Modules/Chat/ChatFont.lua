@@ -29,11 +29,16 @@ local module = ns.NewModule("ChatFont", L.CHATFONT_DESC, {
     inputBox = true,
     size = false,
     fontSize = 12,
-    outline = "default", -- ns.Fonts.KEEP: Blizzard's own
-    smooth = false, -- Slug text, on top of the outline
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.CHATFONT_TITLE
 module.category = "chat"
+-- Its Font is the chat's own choice, so only Outline and Smooth Text follow Text Style.
+ns.Fonts.MigrateSmooth("ChatFont", "smooth")
+ns.Fonts.Follow(module, function(self)
+    self:OnOptionChanged("outline")
+end)
 
 -- The game's chat font sizes stop at 27 (CHAT_FONT_HEIGHTS, build 1.60.1.71139); its smallest is 12.
 local MIN_SIZE, MAX_SIZE = 8, 27
@@ -161,7 +166,7 @@ end
 
 -- Whether Outline or Smooth Text changes anything; at Default and off, Blizzard's flags stay.
 local function styled()
-    return module.db.outline ~= ns.Fonts.KEEP or module.db.smooth
+    return ns.Fonts.Changes(nil, module.db.outline, module.db.smooth)
 end
 
 ---Sets a region's outline and Smooth Text, or gives it its own flags back while neither is set.

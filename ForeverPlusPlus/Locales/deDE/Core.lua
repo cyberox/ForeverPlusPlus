@@ -36,6 +36,10 @@ L.FONT_OUTLINE_THICK = "Dick"
 L.FONT_SMOOTH = "Glatte Schrift"
 L.FONT_SMOOTH_DESC = "Die Buchstaben mit dem Slug-Textrenderer des Spiels zeichnen, wie bei Blizzards "
     .. "Namensplaketten: glattere Kanten, vor allem mit Umriss."
+L.FONT_SMOOTH_ON = "An"
+L.FONT_SMOOTH_OFF = "Aus"
+L.FONT_GLOBAL = "Global"
+L.FONT_FACE_DEFAULT = "Standard"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title

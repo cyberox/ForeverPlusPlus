@@ -379,3 +379,15 @@ L.LOOTROLLS_NAMES_DESC = "게임의 전리품 기록을 바탕으로, 입찰, �
     .. "사람을 표시합니다."
 -- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
 L.LOOTROLLS_NAMES_MORE = { "외 %d명" }
+
+-- TextStyle
+L.TEXTSTYLE_TITLE = "글자 모양"
+L.TEXTSTYLE_DESC = "모듈마다 따로 정하지 않고, Forever++가 그리는 글자의 글꼴, 외곽선, 부드러운 글자를 한 번에 "
+    .. "정합니다. 모듈의 글꼴, 외곽선, 부드러운 글자를 전체 설정으로 두면 이 설정을 따릅니다."
+L.TEXTSTYLE_FONT = "글꼴"
+L.TEXTSTYLE_FONT_DESC = "Forever++ 글자의 글꼴입니다. 기본은 각 글자의 원래 글꼴을 그대로 둡니다. "
+    .. "대화 글꼴은 자신이 정한 글꼴을 유지합니다."
+L.TEXTSTYLE_OUTLINE_DESC = "밝은 바탕 위에서도 읽을 수 있도록 Forever++ 글자 둘레에 외곽선을 그립니다. "
+    .. "기본은 각 글자의 원래 외곽선을 그대로 둡니다."
+L.TEXTSTYLE_SMOOTH_DESC = "블리자드 이름표처럼 게임의 Slug 글자 렌더러로 Forever++ 글자를 그립니다. "
+    .. "외곽선과 함께 쓰면 가장자리가 특히 더 매끄럽습니다."

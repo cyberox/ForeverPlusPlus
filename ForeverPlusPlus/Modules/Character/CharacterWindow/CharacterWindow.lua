@@ -21,8 +21,8 @@ local module = ns.NewModule("CharacterWindow", L.CHARACTERWINDOW_DESC, {
     weaponSkills = true, -- green skill bars for the weapons worn (Skills.lua)
     itemLevel = false, -- each item's level on its icon (Details.lua)
     itemLevelSize = 14, -- that text's height in pixels; Blizzard's number font is 14
-    itemLevelOutline = "default", -- ns.Fonts.KEEP: the number font's own
-    itemLevelSmooth = false, -- Slug text, on top of the outline
+    itemLevelOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the number font's own
+    itemLevelSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     enchants = false, -- a mark for whether each item is enchanted (Details.lua)
     inspect = true, -- the item levels and enchant marks in the Inspect window too
 })
@@ -31,6 +31,10 @@ module.presets = { developer = { options = { enchants = true } } } -- Enchant Ma
 module.category = "character"
 module.internal = {}
 local internal = module.internal
+ns.Fonts.MigrateSmooth("CharacterWindow", "itemLevelSmooth")
+ns.Fonts.Follow(module, function()
+    internal.updateDetails()
+end)
 
 -- The item slots' names, by which edge of the button faces the character.
 internal.SIDES = {

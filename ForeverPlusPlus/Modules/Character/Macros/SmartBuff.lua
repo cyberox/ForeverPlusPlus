@@ -134,7 +134,7 @@ module:AddOptions({
     {
         key = "smartBuffReminderWhen", name = L.MACROS_SMARTBUFF_REMINDER_WHEN,
         description = L.MACROS_SMARTBUFF_REMINDER_WHEN_DESC, requires = "smartBuffReminder",
-        added = "1.10.1",
+        added = "1.11.0",
         choices = {
             { "always", L.MACROS_SMARTBUFF_REMINDER_ALWAYS },
             { "group", L.MACROS_SMARTBUFF_REMINDER_GROUP },

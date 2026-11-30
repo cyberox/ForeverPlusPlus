@@ -54,3 +54,63 @@ eq(Fonts.BaseFlags(region), "OUTLINE", "fonts: the first flags are kept")
 Fonts.Restore(region)
 eq(region.flags .. region.size, "OUTLINE14", "fonts: restore keeps the size and gives the flags back")
 eq(Fonts.BaseFlags(region), nil, "fonts: restore forgets them")
+
+-- Global: each text's own look until Text Style gives values, then theirs.
+eq(Fonts.Outline(Fonts.GLOBAL), Fonts.KEEP, "fonts: Global with no Text Style is the text's own outline")
+eq(Fonts.Smooth(Fonts.GLOBAL), false, "fonts: and no Smooth Text")
+eq(Fonts.Face(Fonts.GLOBAL), nil, "fonts: and its own face")
+eq(Fonts.Changes(Fonts.GLOBAL, Fonts.GLOBAL, Fonts.GLOBAL), false, "fonts: so Global changes nothing")
+eq(Fonts.Flags("OUTLINE", Fonts.GLOBAL, Fonts.GLOBAL), "OUTLINE", "fonts: Global flags are the text's own")
+local global
+Fonts.SetGlobal(function() return global end)
+global = { font = "Fonts\\MORPHEUS.TTF", outline = "THICKOUTLINE", smooth = true }
+eq(Fonts.Outline(Fonts.GLOBAL), "THICKOUTLINE", "fonts: Global reads Text Style's outline")
+eq(Fonts.Smooth(Fonts.GLOBAL), true, "fonts: and its Smooth Text")
+eq(Fonts.Face(Fonts.GLOBAL), "Fonts\\MORPHEUS.TTF", "fonts: and its font")
+eq(Fonts.Flags("OUTLINE", Fonts.GLOBAL, Fonts.GLOBAL), "THICKOUTLINE, SLUG", "fonts: Global flags are Text Style's")
+eq(Fonts.Flags("OUTLINE", "", Fonts.OFF), "", "fonts: a module's own choice beats Global")
+eq(Fonts.Outline(Fonts.KEEP), Fonts.KEEP, "fonts: Default keeps the text's own even with Text Style")
+eq(Fonts.Face(Fonts.KEEP), nil, "fonts: and the Default face too")
+eq(Fonts.Smooth(Fonts.ON), true, "fonts: On")
+eq(Fonts.Smooth(true), true, "fonts: a saved true still reads as on")
+eq(Fonts.Smooth(nil), false, "fonts: nil is off, not Global")
+eq(Fonts.Outline(nil), Fonts.KEEP, "fonts: a nil outline is the text's own")
+
+-- One alphabet per font file: Text Style's font is left out where the game needs its fallbacks.
+GetLocale = function() return "koKR" end
+T.load("Lib/Fonts")
+ns.Fonts.SetGlobal(function() return global end)
+eq(ns.Fonts.Face(Fonts.GLOBAL), nil, "fonts: no Global font on a koKR client")
+eq(ns.Fonts.Outline(Fonts.GLOBAL), "THICKOUTLINE", "fonts: but its outline")
+GetLocale = function() return "enUS" end
+T.load("Lib/Fonts")
+Fonts = ns.Fonts
+Fonts.SetGlobal(function() return global end)
+
+-- Apply sets Global's face and gives the text's own face back with Restore.
+local apply = { file = "Own", size = 12, flags = "" }
+apply.GetFont, apply.SetFont = region.GetFont, region.SetFont
+Fonts.Apply(apply, 14, nil, Fonts.GLOBAL, Fonts.GLOBAL)
+eq(apply.file .. apply.size .. apply.flags, "Fonts\\MORPHEUS.TTF14THICKOUTLINE, SLUG", "fonts: apply follows Global")
+global = nil
+Fonts.Apply(apply, nil, nil, Fonts.GLOBAL, Fonts.GLOBAL)
+eq(apply.file .. apply.flags, "Own", "fonts: and back to the text's own face when Text Style is off")
+global = { font = "Fonts\\ARIALN.TTF", outline = "", smooth = false }
+Fonts.Apply(apply, nil, Fonts.KEEP, "OUTLINE", Fonts.ON)
+eq(apply.file .. apply.flags, "OwnOUTLINE, SLUG", "fonts: a module's own Default face and choices beat Global")
+Fonts.Restore(apply)
+eq(apply.file .. apply.flags, "Own", "fonts: restore gives the face and flags back")
+
+-- The options: Global first, and Smooth Text a dropdown.
+eq(Fonts.OutlineOption("o").choices[1][1], Fonts.GLOBAL, "fonts: Outline offers Global first")
+eq(Fonts.OutlineOption("o").choices[2][1], Fonts.KEEP, "fonts: then Default")
+local smooth = Fonts.SmoothOption("s").choices
+eq(smooth[1][1] .. smooth[2][1] .. smooth[3][1], "globalonoff", "fonts: Smooth Text is Global, On, Off")
+
+-- A module that follows Global hears of a change only while it's on.
+local heard = 0
+local on, off = { enabled = true }, { enabled = false }
+Fonts.Follow(on, function(m) heard = heard + (m == on and 1 or 100) end)
+Fonts.Follow(off, function() heard = heard + 100 end)
+Fonts.GlobalChanged()
+eq(heard, 1, "fonts: a change reaches each module that's on")

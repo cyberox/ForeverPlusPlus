@@ -22,8 +22,8 @@ local module = ns.NewModule("ItemLevels", L.ITEMLEVELS_DESC, {
     corner = "TOPLEFT", -- clear of Appearance Icons (top right) and a stack's count (bottom right)
     padding = 1, -- how far the level sits in from its corner, in pixels
     size = 14, -- the text's height in pixels; Blizzard's number font is 14
-    outline = "default", -- ns.Fonts.KEEP: the number font's own
-    smooth = false, -- Slug text, on top of the outline
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the number font's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     bags = true,
     bank = true,
     merchant = true,
@@ -35,6 +35,7 @@ module.title = L.ITEMLEVELS_TITLE
 module.presets = { developer = { options = { corner = "BOTTOMLEFT" } } }
 module.category = "items"
 module.added = "1.10.0"
+ns.Fonts.MigrateSmooth("ItemLevels", "smooth")
 
 module.options = {
     ItemButtons.CornerOption(L.ITEMLEVELS_CORNER_DESC, nil, {
@@ -123,7 +124,7 @@ local walk = ItemButtons.Walk(module, function(icon, link)
     if small and size - 2 >= SMALLEST then
         size = size - 2
     end
-    ns.Fonts.Set(text, nil, size, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(text, size, nil, module.db.outline, module.db.smooth)
     local color = ns.Colors.Quality(quality)
     text:SetTextColor(color.r, color.g, color.b)
     text:SetText(level)
@@ -142,6 +143,7 @@ end, {
 local function refresh()
     walk:Refresh()
 end
+ns.Fonts.Follow(module, refresh)
 
 local refreshSoon = ns.Frames.Coalesce(function()
     if module.enabled then

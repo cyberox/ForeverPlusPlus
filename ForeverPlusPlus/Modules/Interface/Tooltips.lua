@@ -56,8 +56,8 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     shortLabels = false, -- "Spec:" and "iLvl:" for "Specialization:" and "Item Level:"
     lineAlign = "right", -- our labeled lines' values: "right" (at the tooltip's edge) or "inline"
     healthText = "both", -- on the health bar: "off", "percent", "value", "both"
-    healthOutline = "default", -- ns.Fonts.KEEP: the bar text's own (TextStatusBarText)
-    healthSmooth = false, -- Slug text, on top of the outline
+    healthOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the bar text's own (TextStatusBarText)
+    healthSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     healthFit = "shorten", -- when the text is wider than the bar: "shorten" it, or "widen" the tooltip
     hideInCombat = false, -- hide unit tooltips while in combat
     anchorCursor = false, -- tooltips at the mouse instead of the bottom right
@@ -77,6 +77,9 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
 })
 module.title = L.TOOLTIPS_TITLE
 module.category = "interface"
+ns.Fonts.Follow(module, function(self)
+    self:OnOptionChanged("healthOutline")
+end)
 -- Hide Right-Click Hints and Hide Chat Tab Tooltips
 module.presets = { developer = { options = {
     hideClickHint = true, hideTabTooltip = true, hideFishing = true, sideIcon = true, hideClass = true,
@@ -220,9 +223,9 @@ module.options = {
         },
     },
     ns.Fonts.OutlineOption("healthOutline", L.TOOLTIPS_SECTION_BEHAVIOR,
-        { requires = "healthText", added = "1.10.1" }),
+        { requires = "healthText", added = "1.11.0" }),
     ns.Fonts.SmoothOption("healthSmooth", L.TOOLTIPS_SECTION_BEHAVIOR,
-        { requires = "healthText", added = "1.10.1" }),
+        { requires = "healthText", added = "1.11.0" }),
     { key = "hideHealthBar", name = L.TOOLTIPS_HIDE_HEALTH_BAR,
         description = L.TOOLTIPS_HIDE_HEALTH_BAR_DESC, section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "0.9.0" },
     {

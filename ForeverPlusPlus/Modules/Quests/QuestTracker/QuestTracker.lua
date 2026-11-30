@@ -27,9 +27,9 @@ local Quests = ns.Quests
 
 local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     enabled = true,
-    font = "default",
-    outline = "default", -- ns.Fonts.KEEP: Blizzard's own
-    smooth = false, -- Slug text, on top of the outline
+    font = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own ("default")
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     background = true,
     opacity = 40, -- percent
     border = false,
@@ -72,6 +72,10 @@ module.presets = { developer = { options = {
 module.perCharacter = { hidden = true, done = true, state = true }
 module.internal = {} -- what this folder's files share
 local internal = module.internal
+ns.Fonts.MigrateSmooth("QuestTracker", "smooth")
+ns.Fonts.Follow(module, function(self)
+    self:OnOptionChanged("font")
+end)
 
 -- With the controller interface on, At Login, Only the Button When Collapsed, and the Quests
 -- header's Zone Menu do nothing, and the header's NPC Names button isn't shown (its key binding
@@ -274,7 +278,7 @@ module.options = {
         name = L.QUESTTRACKER_FONT,
         description = L.QUESTTRACKER_FONT_DESC,
         section = TEXT,
-        choices = ns.Fonts.ChoicesAfter({ "default", L.QUESTTRACKER_DEFAULT }),
+        choices = ns.Fonts.WithGlobal(ns.Fonts.ChoicesAfter({ "default", L.QUESTTRACKER_DEFAULT })),
     },
     ns.Fonts.OutlineOption("outline", TEXT),
     ns.Fonts.SmoothOption("smooth", TEXT, { added = "1.10.0" }),
@@ -355,12 +359,9 @@ local function applyFont(font)
         original[font] = saved
     end
     local db = module.db
-    local file = saved[1]
     -- Clients whose alphabets need the game's fallbacks keep Blizzard's face (ns.Fonts.CanChange)
     -- and only get the outline.
-    if db.font ~= "default" and ns.Fonts.CanChange() then
-        file = db.font
-    end
+    local file = ns.Fonts.Face(db.font) or saved[1]
     local flags = ns.Fonts.Flags(saved[3], db.outline, db.smooth)
     -- The size it has now: Edit Mode's Text Size may have changed it since we first saw it.
     local _, size = font:GetFont()
@@ -398,7 +399,7 @@ end
 -- Whether the font or outline isn't Blizzard's, so the tracker's fonts need styling at all.
 local function styled()
     local db = module.db
-    return db.font ~= "default" or db.outline ~= ns.Fonts.KEEP or db.smooth
+    return ns.Fonts.Changes(db.font, db.outline, db.smooth)
 end
 
 local function applyFonts()

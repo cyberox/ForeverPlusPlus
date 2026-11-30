@@ -71,6 +71,10 @@ L.FONT_OUTLINE_THICK = "Thick"
 L.FONT_SMOOTH = "Smooth Text"
 L.FONT_SMOOTH_DESC = "Draw the letters with the game's Slug text renderer, as Blizzard's nameplates "
     .. "are: smoother edges, above all with an outline."
+L.FONT_SMOOTH_ON = "On" -- a Smooth Text choice
+L.FONT_SMOOTH_OFF = "Off"
+L.FONT_GLOBAL = "Global" -- a Font, Outline, or Smooth Text choice: whatever the Text Style module sets
+L.FONT_FACE_DEFAULT = "Default" -- the Font choice that keeps the face the text already has
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title

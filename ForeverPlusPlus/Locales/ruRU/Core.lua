@@ -36,6 +36,10 @@ L.FONT_OUTLINE_THICK = "Толстый"
 L.FONT_SMOOTH = "Сглаженный текст"
 L.FONT_SMOOTH_DESC = "Рисовать буквы движком текста Slug, как на индикаторах здоровья Blizzard: "
     .. "края глаже, особенно с контуром."
+L.FONT_SMOOTH_ON = "Вкл."
+L.FONT_SMOOTH_OFF = "Выкл."
+L.FONT_GLOBAL = "Общий"
+L.FONT_FACE_DEFAULT = "По умолчанию"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title

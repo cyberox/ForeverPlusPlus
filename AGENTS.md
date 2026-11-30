@@ -121,7 +121,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Colors.lua` | `Colors` | Shared colors: color codes, class, level range, a level's difficulty (`Difficulty`), faction, an NPC's reaction (`Reaction`), an item quality (`Quality`), one per stat, and how bright a color looks with a dark one brightened keeping its hue (`Luminance`, `Lift`). |
 | `Text.lua` | `Text` | Numbers, durations ("3 Seconds", "12m ago"), yards, version compare, stripping escape codes, lowercase in any language we ship (`Lower`), and the client's format strings as patterns, filled in (`Fill`), and read back from a line (`FormatArgs`). |
 | `Money.lua` | `Money`, `MoneyShort` | Copper as coin text. |
-| `Fonts.lua` | `Fonts` | The game's fonts a font dropdown offers, and the Outline and Smooth Text (Slug) options every module's text shares (`OutlineOption`, `SmoothOption`), turned into `SetFont`'s flags (`Flags`, `Set`, `Restore`). |
+| `Fonts.lua` | `Fonts` | The game's fonts a font dropdown offers, and the Outline and Smooth Text (Slug) options every module's text shares (`OutlineOption`, `SmoothOption`), turned into `SetFont`'s flags (`Flags`, `Set`, `Apply`, `Restore`), with Global, their default, read from the Text Style module (`GLOBAL`, `Global`, `Outline`, `Smooth`, `Face`, `Follow`). |
 | `Keys.lua` | `Keys` | The Skip Key dropdown and whether its key is held, a key binding in short for a button's label (`Short`), and opening Key Bindings (`OpenBindings`). |
 | `Gamepad.lua` | `Gamepad` | The controller interface: whether it's on (`On`), the notices of a module it hides or limits, its buttons by where they sit (`BUTTON`), reading one and a press of one (`Down`, `Press`), how the player's controller labels one, and click hints written for it. |
 | `Sounds.lua` | `Sounds` | The alert sounds every Sound dropdown offers, the dropdown itself (`Option`), and playing one. |
@@ -458,7 +458,7 @@ Use the same units and steps for the same kind of thing.
 
 Pixels are for something on an icon or frame of a known size. A percent is for a size that follows something the game or the player sizes.
 
-Text a module styles takes its outline from `ns.Fonts.OutlineOption` (default `ns.Fonts.KEEP`) and Slug from `ns.Fonts.SmoothOption` (default false), never a list of its own.
+Text a module styles takes its outline from `ns.Fonts.OutlineOption` and Slug from `ns.Fonts.SmoothOption`, both defaulting to `ns.Fonts.GLOBAL` (Text Style's choice, each text's own look while it's off), never a list of its own. It reads them through `ns.Fonts` and calls `ns.Fonts.Follow` so a Text Style change reaches it.
 
 ### Sections
 

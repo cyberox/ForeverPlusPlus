@@ -432,3 +432,15 @@ L.LOOTROLLS_NAMES_DESC = "Zeigt beim Zeigen auf Bedarf, Gier oder Passen eines W
     .. "Gruppe es gewählt hat, aus dem Beuteverlauf des Spiels."
 -- the rest of the names on a Need, Greed, or Pass button's tooltip, past the ones listed
 L.LOOTROLLS_NAMES_MORE = { "und %d weiterer", "und %d weitere" }
+
+-- TextStyle
+L.TEXTSTYLE_TITLE = "Textstil"
+L.TEXTSTYLE_DESC = "Legt eine Schrift, einen Umriss und Glatte Schrift für den Text von Forever++ fest, statt "
+    .. "in jedem Modul. Schrift, Umriss oder Glatte Schrift eines Moduls auf Global folgen diesen."
+L.TEXTSTYLE_FONT = "Schrift"
+L.TEXTSTYLE_FONT_DESC = "Die Schrift des Texts von Forever++. Standard behält die eigene jedes Texts. "
+    .. "Chatschrift behält die Schrift, die sie setzt."
+L.TEXTSTYLE_OUTLINE_DESC = "Ein Umriss um den Text von Forever++, damit er auf hellem Grund lesbar ist. "
+    .. "Standard behält den eigenen jedes Texts."
+L.TEXTSTYLE_SMOOTH_DESC = "Den Text von Forever++ mit dem Slug-Textrenderer des Spiels zeichnen, wie bei "
+    .. "Blizzards Namensplaketten: glattere Kanten, vor allem mit Umriss."

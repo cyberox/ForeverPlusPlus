@@ -449,3 +449,25 @@ do
     eq(db.profiles.solo.settings.QuestTracker.login, "collapse", "1.9.1: on in a profile is Collapsed there")
     eq(read(db, "QuestTracker").state.collapsed, nil, "1.9.1: nothing is remembered yet")
 end
+
+-- 1.10.0's Smooth Text checkboxes are dropdowns from layout 11: on is On and off Off, so a choice
+-- the player made stays, and unset follows Global (Text Style), whose default is off.
+do
+    local db = { version = 9,
+        settings = {
+            ChatFont = { smooth = true, outline = "OUTLINE" },
+            QuestTracker = { smooth = false },
+            CharacterWindow = { itemLevelSmooth = true },
+        },
+        profiles = { raid = { name = "Raid", settings = { CompassBar = { smooth = true }, ItemLevels = { smooth = false } } } },
+    }
+    login(db, { version = 9 })
+    eq(read(db, "ChatFont").smooth, "on", "1.11.0: Smooth Text on is On")
+    eq(read(db, "ChatFont").outline, "OUTLINE", "1.11.0: an outline chosen stays")
+    eq(read(db, "QuestTracker").smooth, "off", "1.11.0: Smooth Text off is Off")
+    eq(read(db, "CharacterWindow").itemLevelSmooth, "on", "1.11.0: Character Window's too")
+    eq(read(db, "CompassBar").smooth, "global", "1.11.0: never set follows Global")
+    eq(read(db, "QuestTracker").outline, "global", "1.11.0: an outline never set follows Global")
+    eq(db.profiles.raid.settings.CompassBar.smooth, "on", "1.11.0: in a profile too")
+    eq(db.profiles.raid.settings.ItemLevels.smooth, "off", "1.11.0: and off in a profile")
+end

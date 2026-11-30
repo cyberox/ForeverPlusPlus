@@ -4,7 +4,10 @@
 -- The flags this client knows are MONOCHROME, OUTLINE, THICKOUTLINE, SLUG, and a few for layout
 -- (FIXEDHEIGHT, NEVERCULL; the client's flag names in Wow.exe, build 1.60.1, docs/forever-api.md).
 -- SLUG draws the letters with the Slug vector renderer, as Blizzard's nameplates are, and goes with
--- an outline or none, so it's a checkbox of its own beside the Outline choice.
+-- an outline or none, so it's a choice of its own beside the Outline choice.
+-- Every module's Font, Outline, and Smooth Text can be Global (`Fonts.GLOBAL`), its default: the
+-- Text Style module's choice, read through `Fonts.Global`. With Text Style off or at its defaults,
+-- Global is each text's own look, so nothing changes for a player who never set it.
 local _, ns = ...
 
 local ipairs, pairs, type, setmetatable, GetLocale = ipairs, pairs, type, setmetatable, GetLocale
@@ -46,7 +49,128 @@ end
 -- Outline and Smooth Text ---------------------------------------------------------------------
 
 -- The Outline choice that keeps the text's own outline, whatever Blizzard (or the module) gave it.
+-- It's also the Font choice that keeps the text's own face.
 Fonts.KEEP = "default"
+
+-- The Font, Outline, and Smooth Text choice that follows Text Style, every module's default.
+Fonts.GLOBAL = "global"
+
+-- Smooth Text's choices besides Global. 1.10.0 saved true and false (a checkbox); each module that
+-- shipped one turns those into these with Fonts.MigrateSmooth.
+Fonts.ON, Fonts.OFF = "on", "off"
+
+---Adds the step that turns a module's 1.10.0 Smooth Text checkbox into the dropdown's choice, in
+---every profile: true is On and false Off, so a choice the player made is kept. Unset, it follows
+---Global, whose default is off as the checkbox's was. Call it as the module's file loads.
+---@param name string the module's name
+---@param key string the option's key
+function Fonts.MigrateSmooth(name, key)
+    ns.Migrate(11, function(db)
+        for _, root in ipairs(ns.Store.Roots(db)) do
+            local saved = type(root.settings) == "table" and root.settings[name]
+            if type(saved) == "table" and type(saved[key]) == "boolean" then
+                saved[key] = saved[key] and Fonts.ON or Fonts.OFF
+            end
+        end
+    end)
+end
+
+-- Global's values while Text Style is off, or not there: each text's own look.
+local OWN = { font = Fonts.KEEP, outline = Fonts.KEEP, smooth = false }
+local globalSource -- fn() -> { font, outline, smooth } or nil, from Text Style
+local followers = {} -- module -> fn(module), called when Global's values change
+
+---Sets where Global's values come from: `fn()` returns a table with `font`, `outline`, and
+---`smooth` (Text Style's settings), or nil for each text's own look. Text Style's alone.
+---@param fn fun(): table?
+function Fonts.SetGlobal(fn)
+    globalSource = fn
+end
+
+---Global's values now: Text Style's, or each text's own while it's off.
+---@return table global `font`, `outline`, `smooth`
+function Fonts.Global()
+    local global = globalSource and globalSource()
+    return global or OWN
+end
+
+---Calls `fn(module)` whenever Global's values change while `module` is on, for a module whose text
+---follows them to style it again. Call it as the module's file loads.
+---@param module table
+---@param fn fun(module: table)
+function Fonts.Follow(module, fn)
+    followers[module] = fn
+end
+
+---Tells every module that follows Global that its values changed. Text Style's alone.
+function Fonts.GlobalChanged()
+    for module, fn in pairs(followers) do
+        if module.enabled then
+            if ns.Call then
+                ns.Call(fn, module)
+            else
+                fn(module)
+            end
+        end
+    end
+end
+
+---An Outline choice with Global turned into the one it stands for. Nil is the text's own.
+---@param outline string?
+---@return string outline an `OUTLINES` key or `KEEP`
+function Fonts.Outline(outline)
+    if outline == Fonts.GLOBAL then
+        outline = Fonts.Global().outline
+    end
+    if outline == nil or outline == Fonts.GLOBAL then
+        return Fonts.KEEP
+    end
+    return outline
+end
+
+---Whether Smooth Text is on for a choice: `ON` or true, `OFF`, false, or nil, or Global's.
+---@param smooth string|boolean?
+---@return boolean
+function Fonts.Smooth(smooth)
+    if smooth == Fonts.GLOBAL then
+        smooth = Fonts.Global().smooth
+    end
+    return smooth == true or smooth == Fonts.ON
+end
+
+---The font file for a Font choice, Global's when it's Global, or nil for the text's own face (at
+---`KEEP`, or on a client whose alphabet one file can't draw, `Fonts.CanChange`).
+---@param font string?
+---@return string? file
+function Fonts.Face(font)
+    if font == Fonts.GLOBAL then
+        font = Fonts.Global().font
+    end
+    if font == nil or font == Fonts.KEEP or font == Fonts.GLOBAL or not Fonts.CanChange() then
+        return nil
+    end
+    return font
+end
+
+---Whether a Font, Outline, and Smooth Text choice change anything from the text's own look.
+---@param font string?
+---@param outline string?
+---@param smooth string|boolean?
+---@return boolean
+function Fonts.Changes(font, outline, smooth)
+    return Fonts.Face(font) ~= nil or Fonts.Outline(outline) ~= Fonts.KEEP or Fonts.Smooth(smooth)
+end
+
+---`choices` with Global first, for a dropdown that can follow Text Style.
+---@param choices table
+---@return table choices
+function Fonts.WithGlobal(choices)
+    local out = { { Fonts.GLOBAL, L.FONT_GLOBAL } }
+    for _, choice in ipairs(choices) do
+        out[#out + 1] = choice
+    end
+    return out
+end
 
 -- Each choice's key is the flag it sets, so a saved choice is the flag itself ("" for none). The
 -- Quest Tracker shipped these keys before they were shared; they keep their meaning.
@@ -85,8 +209,8 @@ local function withExtra(option, extra)
     return option
 end
 
----The Outline dropdown, with Default first. Default its key to `Fonts.KEEP`. `extra` can give the
----module's own description or `choices` (from `Fonts.OutlineChoices`).
+---The Outline dropdown: Global, then Default and every outline. Default its key to `Fonts.GLOBAL`.
+---`extra` can give the module's own description or `choices` (from `Fonts.WithGlobal`).
 ---@param key string the module's option key
 ---@param section? string
 ---@param extra? table
@@ -94,12 +218,12 @@ end
 function Fonts.OutlineOption(key, section, extra)
     return withExtra({
         key = key, name = L.FONT_OUTLINE, description = L.FONT_OUTLINE_DESC, section = section,
-        choices = Fonts.OutlineChoices(true),
+        choices = Fonts.WithGlobal(Fonts.OutlineChoices(true)),
     }, extra)
 end
 
----The Smooth Text checkbox: the Slug renderer on top of the outline. Default it to false, which
----leaves the text drawn as it was.
+---The Smooth Text dropdown, the Slug renderer on top of the outline: Global, On, or Off. Default it
+---to `Fonts.GLOBAL`.
 ---@param key string the module's option key
 ---@param section? string
 ---@param extra? table
@@ -107,18 +231,20 @@ end
 function Fonts.SmoothOption(key, section, extra)
     return withExtra({
         key = key, name = L.FONT_SMOOTH, description = L.FONT_SMOOTH_DESC, section = section,
+        choices = Fonts.WithGlobal({ { Fonts.ON, L.FONT_SMOOTH_ON }, { Fonts.OFF, L.FONT_SMOOTH_OFF } }),
     }, extra)
 end
 
----The flags for a text whose own are `base`, with an Outline choice and Smooth Text: the outline
----replaces `base`'s unless it's `Fonts.KEEP`, and Smooth Text adds SLUG (off, it leaves `base`'s
----SLUG alone). Any other flag of `base` (MONOCHROME) stays, in its place.
+---The flags for a text whose own are `base`, with an Outline choice and Smooth Text (either may be
+---Global): the outline replaces `base`'s unless it's `Fonts.KEEP`, and Smooth Text adds SLUG (off,
+---it leaves `base`'s SLUG alone). Any other flag of `base` (MONOCHROME) stays, in its place.
 ---@param base string? the text's own flags, from GetFont
 ---@param outline string? an Outline choice
----@param smooth boolean?
+---@param smooth string|boolean? a Smooth Text choice
 ---@return string flags
 function Fonts.Flags(base, outline, smooth)
-    local keep = outline == nil or outline == Fonts.KEEP
+    outline, smooth = Fonts.Outline(outline), Fonts.Smooth(smooth)
+    local keep = outline == Fonts.KEEP
     local out, seen = {}, {}
     local function add(flag)
         if flag ~= "" and not seen[flag] then
@@ -143,8 +269,10 @@ function Fonts.Flags(base, outline, smooth)
     return concat(out, ", ")
 end
 
--- A font string's (or edit box's) own flags before Fonts.Set first changed them.
+-- A font string's (or edit box's) own flags before Fonts.Set first changed them, and its own font
+-- file before Fonts.Apply first did.
 local baseFlags = setmetatable({}, { __mode = "k" })
+local baseFiles = setmetatable({}, { __mode = "k" })
 
 ---Sets a font string's font with an Outline choice and Smooth Text on top of the flags it had
 ---before the first call. A nil `file` or `size` keeps the one it has now.
@@ -152,7 +280,7 @@ local baseFlags = setmetatable({}, { __mode = "k" })
 ---@param file string?
 ---@param size number?
 ---@param outline string?
----@param smooth boolean?
+---@param smooth string|boolean?
 function Fonts.Set(region, file, size, outline, smooth)
     local nowFile, nowSize, flags = region:GetFont()
     if baseFlags[region] == nil then
@@ -165,15 +293,33 @@ function Fonts.Set(region, file, size, outline, smooth)
     region:SetFont(file, size, Fonts.Flags(baseFlags[region], outline, smooth))
 end
 
----Gives a region back the flags it had before Fonts.Set, keeping its file and size now.
+---Fonts.Set with a Font choice too (Global by default): its file, or the face the region had before
+---the first call. For a module's own text, where Text Style's font applies.
+---@param region table
+---@param size number?
+---@param font string? a Font choice; nil is Global
+---@param outline string?
+---@param smooth string|boolean?
+function Fonts.Apply(region, size, font, outline, smooth)
+    if baseFiles[region] == nil then
+        baseFiles[region] = (region:GetFont()) or false
+    end
+    local file = Fonts.Face(font == nil and Fonts.GLOBAL or font) or baseFiles[region] or nil
+    Fonts.Set(region, file, size, outline, smooth)
+end
+
+---Gives a region back the flags it had before Fonts.Set (and the face before Fonts.Apply), keeping
+---its size now.
 ---@param region table
 function Fonts.Restore(region)
     local flags = baseFlags[region]
     if flags == nil then
         return
     end
-    baseFlags[region] = nil
+    local own = baseFiles[region]
+    baseFlags[region], baseFiles[region] = nil, nil
     local file, size = region:GetFont()
+    file = own or file
     if file and size then
         region:SetFont(file, size, flags)
     end

@@ -36,6 +36,10 @@ L.FONT_OUTLINE_THICK = "두꺼움"
 L.FONT_SMOOTH = "부드러운 글자"
 L.FONT_SMOOTH_DESC = "블리자드 이름표처럼 게임의 Slug 글자 렌더러로 글자를 그립니다. 외곽선과 함께 쓰면 "
     .. "가장자리가 특히 더 매끄럽습니다."
+L.FONT_SMOOTH_ON = "켜기"
+L.FONT_SMOOTH_OFF = "끄기"
+L.FONT_GLOBAL = "전체 설정"
+L.FONT_FACE_DEFAULT = "기본"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title

@@ -106,7 +106,7 @@ local function show(marks, unit)
     if level then
         local color = ns.Colors.Quality(quality)
         -- Blizzard's number font, at the player's size and outline.
-        ns.Fonts.Set(marks.level, nil, module.db.itemLevelSize, module.db.itemLevelOutline,
+        ns.Fonts.Apply(marks.level, module.db.itemLevelSize, nil, module.db.itemLevelOutline,
             module.db.itemLevelSmooth)
         marks.level:SetText(level)
         marks.level:SetTextColor(color.r, color.g, color.b)

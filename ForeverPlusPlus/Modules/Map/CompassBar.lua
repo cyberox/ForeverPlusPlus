@@ -50,13 +50,18 @@ local module = ns.NewModule("CompassBar", L.COMPASSBAR_DESC, {
     combatOpacity = 30, -- percent
     hideEmpty = false,
     hideTaxi = true,
-    outline = "default", -- ns.Fonts.KEEP: the bar's own (an outline on its marks, none on labels)
-    smooth = false, -- Slug text, on top of the outline
+    -- ns.Fonts.GLOBAL: Text Style's, else the bar's own (an outline on its marks, none on labels)
+    outline = "global",
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.COMPASSBAR_TITLE
 module.category = "map"
 module.added = "1.5.0"
 module.quickToggle = "world"
+ns.Fonts.MigrateSmooth("CompassBar", "smooth")
+ns.Fonts.Follow(module, function(self)
+    self:OnOptionChanged("outline")
+end)
 
 local PIXELS = L.ICONMARK_PIXELS
 
@@ -293,7 +298,12 @@ local function paintBackground()
     end
 end
 
+-- Text Style's font when it sets one, else the template's.
 local function fontOf(template)
+    local face = ns.Fonts.Face(ns.Fonts.GLOBAL)
+    if face then
+        return face
+    end
     local font = _G[template]
     local path = font and font:GetFont()
     return path or STANDARD_TEXT_FONT
@@ -322,6 +332,7 @@ local function setLabelFont(text, template, size)
         path, _, flags = font:GetFont()
     end
     local db = module.db
+    path = ns.Fonts.Face(ns.Fonts.GLOBAL) or path
     text:SetFont(path or STANDARD_TEXT_FONT, size, ns.Fonts.Flags(flags, db.outline, db.smooth))
 end
 
@@ -677,7 +688,8 @@ local function placeMarker(target, delta, yards, edge, alpha)
     end
     m.yards = yards
     local text = labelSize()
-    local style = text .. ":" .. db.outline .. ":" .. tostring(db.smooth)
+    local style = text .. ":" .. ns.Fonts.Outline(db.outline) .. ":" .. tostring(ns.Fonts.Smooth(db.smooth))
+        .. ":" .. (ns.Fonts.Face(ns.Fonts.GLOBAL) or "")
     if m.labelStyle ~= style then
         m.labelStyle = style
         setLabelFont(m.name, "GameFontNormalSmall", text)
