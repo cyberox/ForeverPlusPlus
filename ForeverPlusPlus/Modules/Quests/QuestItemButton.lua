@@ -30,7 +30,7 @@
 -- The key clicks a secure action button whose `item` is the item's ID. Its attributes can only be
 -- set out of combat, so in combat the key and the button keep the item they had; both pick again
 -- once combat ends. The button only shows and hides out of combat for the same reason: it's faded
--- out instead while there's nothing to use or Show Button is off, and never hidden while the
+-- out instead while there's nothing to use or Button on Screen is off, and never hidden while the
 -- module is on, so the key always has a button to click. A left click with any modifier (the key)
 -- and a plain right click use the item; a Shift right click has no secure action at all, so the
 -- PostClick that hides the item never meets one.

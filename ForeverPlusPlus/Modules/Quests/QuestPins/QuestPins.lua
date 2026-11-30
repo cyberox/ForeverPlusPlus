@@ -73,7 +73,7 @@ QuestieDB.Require(module)
 
 -- Blizzard's own map marks the turn-in of a quest the game has map data for only while the
 -- questPOI CVar is on (Blizzard_SharedMapDataProviders/QuestDataProvider.lua:122); the ? pins step
--- aside for those marks. A row with a button while Show Turn-In Pins is on and the CVar is off.
+-- aside for those marks. A row with a button while Turn-In Pins is on and the CVar is off.
 local questPOI = ns.CVars.OffNotice(module, "questPOI", L.QUESTPINS_BLIZZARD_OFF, L.QUESTPINS_BLIZZARD_OFF_DESC)
 local questPOIShown = questPOI.shown
 questPOI.shown = function()
@@ -85,12 +85,13 @@ local PINS, KINDS, LEVELS, TOOLTIPS = L.QUESTPINS_SECTION_PINS, L.QUESTPINS_SECT
     L.QUESTPINS_SECTION_LEVELS, L.SECTION_TOOLTIPS
 
 module.options = ns.Options({
-    -- The shared names, with descriptions that call them pins as the rest of the module does. The
-    -- turn-ins follow the same Icon Size and Opacity, under the pins as every layer's are.
+    -- The shared names, with descriptions that call them pins as the rest of the module does. Both
+    -- layers follow the one Icon Size and Opacity, so those come first, under neither checkbox;
+    -- each layer keeps its own On Continent Maps.
+    ns.MapPins.SizeOption("size", { description = L.QUESTPINS_SIZE_DESC, section = PINS }),
+    ns.MapPins.OpacityOption("alpha", { description = L.QUESTPINS_ALPHA_DESC, section = PINS }),
     ns.MapPins.LayerOptions({ key = "pins", name = L.QUESTPINS_PINS, description = L.QUESTPINS_PINS_DESC }, {
         section = PINS,
-        size = { key = "size", description = L.QUESTPINS_SIZE_DESC },
-        opacity = { key = "alpha", description = L.QUESTPINS_ALPHA_DESC },
         continents = "worldMap",
     }),
     { key = "clusters", name = L.QUESTPINS_CLUSTERS, description = L.QUESTPINS_CLUSTERS_DESC,
@@ -131,6 +132,8 @@ module.options = ns.Options({
         requires = "pins", section = KINDS },
     { key = "warEffortAlways", name = L.QUESTPINS_WAR_EFFORT_ALWAYS,
         description = L.QUESTPINS_WAR_EFFORT_ALWAYS_DESC, requires = "warEffort", section = KINDS },
+    { key = "reputation", name = L.QUESTPINS_REPUTATION, description = L.QUESTPINS_REPUTATION_DESC,
+        section = KINDS },
 
     {
         key = "low", name = L.QUESTPINS_LOW, description = L.QUESTPINS_LOW_DESC,
@@ -153,8 +156,6 @@ module.options = ns.Options({
         requires = "upcoming", section = LEVELS, min = 1, max = 10, step = 1, format = "%d" },
     ns.Frames.OpacityOption("fadeAlpha", { name = L.QUESTPINS_FADE_ALPHA, description = L.QUESTPINS_FADE_ALPHA_DESC,
         section = LEVELS, min = 20 }),
-    { key = "reputation", name = L.QUESTPINS_REPUTATION, description = L.QUESTPINS_REPUTATION_DESC,
-        section = LEVELS },
 
     { key = "npcTooltips", name = L.QUESTPINS_NPC_TOOLTIPS, description = L.QUESTPINS_NPC_TOOLTIPS_DESC,
         section = TOOLTIPS },

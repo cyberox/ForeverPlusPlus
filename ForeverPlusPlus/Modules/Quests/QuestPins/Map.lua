@@ -232,7 +232,7 @@ local function tooltipLines(info)
     -- The most quests of one pin that get their details; the rest are a title each.
     local DETAILED = db.detailCount
     -- Shift (or the controller interface, as every map tooltip's extra lines) gives each quest its
-    -- details under its title, the pin's own title being the first quest's. Without Holding Shift
+    -- details under its title, the pin's own title being the first quest's. Details Without Shift
     -- gives them always.
     if db.tooltipDetails and (db.detailsAlways or ns.Keys.Detail()) then
         for i, id in ipairs(info.quests) do
@@ -550,7 +550,7 @@ end
 internal.OnChanged(apply)
 
 -- The world map's filter menu ---------------------------------------------------------------------
--- A checkbox after Blizzard's own entries, the same switch as Show Quest Pins in Settings. Added
+-- A checkbox after Blizzard's own entries, the same switch as Quest Pins in Settings. Added
 -- once at load: the entry checks whether the module is on each time the menu opens.
 local MENU_KINDS = {
     { key = "normal", name = L.QUESTPINS_NORMAL },
@@ -582,7 +582,7 @@ end, function(root)
     end, function(on)
         ns.SetOption(module.name, "pins", on)
     end, MENU_KINDS)
-    -- The ? pins: a checkbox of their own, the same switch as Show Turn-In Pins.
+    -- The ? pins: a checkbox of their own, the same switch as Turn-In Pins.
     WorldMap.FilterLayer(root, L.QUESTPINS_FILTER_TURN_INS, function()
         return module.db.turnIns
     end, function(on)

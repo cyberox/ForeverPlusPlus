@@ -36,7 +36,7 @@ local module = ns.NewModule("QuestNameplates", L.QUESTNAMEPLATES_DESC, {
     testIcons = false, -- debug: made-up progress on every creature's plate
 })
 module.title = L.QUESTNAMEPLATES_TITLE
-module.category = "quests"
+module.category = "units" -- with the other nameplate modules
 module.quickToggle = "nameplates"
 ns.Fonts.Follow(module, function(self)
     self:OnOptionChanged("outline")
@@ -120,20 +120,20 @@ module.options = ns.Options({
     },
     {
         key = "icon", name = L.QUESTNAMEPLATES_ICON, description = L.QUESTNAMEPLATES_ICON_DESC,
-        section = L.QUESTNAMEPLATES_SECTION_ICON, choices = iconChoices(), added = "1.10.0",
+        section = L.SECTION_ICONS, choices = iconChoices(), added = "1.10.0",
     },
     {
         key = "side", name = L.QUESTNAMEPLATES_SIDE, description = L.QUESTNAMEPLATES_SIDE_DESC,
-        section = L.QUESTNAMEPLATES_SECTION_ICON,
+        section = L.SECTION_ICONS,
         choices = { { "left", L.QUESTNAMEPLATES_SIDE_LEFT }, { "right", L.QUESTNAMEPLATES_SIDE_RIGHT } },
     },
     ns.Frames.ScaleOption("size", {
         name = L.QUESTNAMEPLATES_SIZE, description = L.QUESTNAMEPLATES_SIZE_DESC,
-        section = L.QUESTNAMEPLATES_SECTION_ICON, changed = "1.2.0", -- 90% by default, not 100%
+        section = L.SECTION_ICONS, changed = "1.2.0", -- 90% by default, not 100%
     }),
     {
         key = "spacing", name = L.QUESTNAMEPLATES_SPACING, description = L.QUESTNAMEPLATES_SPACING_DESC,
-        section = L.QUESTNAMEPLATES_SECTION_ICON,
+        section = L.SECTION_ICONS,
         min = 0, max = 10, step = 1, format = L.ICONMARK_PIXELS, added = "1.10.0",
     },
     {
