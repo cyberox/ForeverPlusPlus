@@ -93,15 +93,17 @@ function Frames.StyledBox(parent)
 end
 
 -- The Player Frame look: Forever's own thin bronze rim, the one round its player frame's bars and
--- its cast bar (`ui-castingbar-frame-c60`), as a square with cut corners and a thin dark shadow
--- inside, in its `-c60` art (uiprofessions sheet, atlas 4058, build 1.60.1.71139, wago.tools). An
--- atlas is looked up by its element's name, not its member's: `profession-square-frame-c60` is the
--- member of element `Professions-Slot-Frame` (19250), and GetAtlasInfo finds only the latter. One
--- texture drawn as a nine-slice (`SetTextureSliceMargins`, Blizzard's own way to stretch one atlas
--- round a box), its corners and rim kept whole in the margins, so it fits a box of any size. The
--- background is a plain fill inside the rim, so it never shows past the cut corners.
-local HUD_RIM = "Professions-Slot-Frame"
-local HUD_MARGIN = 8 -- the atlas's pixels kept whole at each edge: rim, shadow, and cut corner
+-- its cast bar: the cast bar's frame, `UI-CastingBar-Frame`, whose art on Forever is
+-- `ui-castingbar-frame-c60` (213x15, atlas 4246, build 1.60.1.71139, wago.tools). An atlas is
+-- looked up by its element's name, not its member's: GetAtlasInfo finds `UI-CastingBar-Frame`,
+-- not `ui-castingbar-frame-c60`. The square `Professions-Slot-Frame` was tried first; its right
+-- side isn't its left's mirror, so a wide box looked lopsided. One texture drawn as a nine-slice
+-- (`SetTextureSliceMargins`, Blizzard's own way to stretch one atlas round a box), its ends and
+-- rim kept whole in the margins, so it fits a box of any size. The background is a plain fill
+-- inside the rim, so it never shows past the cut corners.
+local HUD_RIM = "UI-CastingBar-Frame"
+local HUD_MARGIN_X = 8 -- the atlas's pixels kept whole at each end: rim, shadow, and cut corner
+local HUD_MARGIN_Y = 7 -- and at the top and bottom, of its 15
 local HUD_INSET = 3 -- the fill's distance in from the box's edge, under the rim
 
 -- box -> { rim, fill } once made, or false where this client can't draw the look.
@@ -122,7 +124,7 @@ local function hudParts(box)
         return false
     end
     rim:SetAtlas(HUD_RIM)
-    rim:SetTextureSliceMargins(HUD_MARGIN, HUD_MARGIN, HUD_MARGIN, HUD_MARGIN)
+    rim:SetTextureSliceMargins(HUD_MARGIN_X, HUD_MARGIN_Y, HUD_MARGIN_X, HUD_MARGIN_Y)
     rim:SetAllPoints(box)
     local fill = box:CreateTexture(nil, "BACKGROUND")
     fill:SetPoint("TOPLEFT", HUD_INSET, -HUD_INSET)
