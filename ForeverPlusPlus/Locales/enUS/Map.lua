@@ -401,7 +401,9 @@ L.WAYPOINTS_WAY_DESC = "/way [zone] x y [note] puts the game's map pin on a spot
 L.WAYPOINTS_ARROW = "Waypoint Arrow"
 L.WAYPOINTS_ARROW_DESC = "An arrow that points to your map pin, from /way or a click on the map, "
     .. "with how far it is. It goes away when you get there. Move and resize it in Edit Mode."
-L.WAYPOINTS_QUEST = "Follow Selected Quest"
+L.WAYPOINTS_SECTION_ARROW = "Arrow" -- header: what the arrow points to and shows
+L.WAYPOINTS_SECTION_HIDING = "Hiding" -- header: hiding the arrow and the marker for a while
+L.WAYPOINTS_QUEST ="Follow Selected Quest"
 L.WAYPOINTS_QUEST_DESC = "While a quest is selected on the map, the arrow points to that quest "
     .. "instead of your map pin, and back to the pin when none is."
 L.WAYPOINTS_QUEST_NAME = "Show Quest Name"

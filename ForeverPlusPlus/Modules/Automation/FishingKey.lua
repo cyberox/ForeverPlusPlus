@@ -143,12 +143,15 @@ module.options = {
     louderOption,
     volumeOption,
     { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC },
-    ns.EditMode.ScaleOption(nil, { requires = "button" }), -- Edit Mode's slider too
-    ns.IconStyle.StyleOption("iconStyle", nil, { requires = "button", added = "1.11.0" }),
+    -- The button's frame: its scale (Edit Mode's slider too) and its look.
+    ns.EditMode.ScaleOption(nil, { requires = "button", section = L.EDITMODE_SECTION }),
+    ns.IconStyle.StyleOption("iconStyle", nil,
+        { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
     ns.IconStyle.GlowOption("glow", nil, {
-        requires = "button", added = "1.11.0", description = L.FISHINGKEY_GLOW_DESC,
+        requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0",
+        description = L.FISHINGKEY_GLOW_DESC,
     }),
-    ns.ChatOption(L.FISHINGKEY_CHAT_DESC),
+    ns.ChatOption(L.FISHINGKEY_CHAT_DESC, L.CATEGORY_CHAT),
 }
 
 -- Classic's ID: Self Test on build 70338 found Mainline's 131474 isn't in Forever's data.

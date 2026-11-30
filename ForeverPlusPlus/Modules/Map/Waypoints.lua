@@ -105,7 +105,6 @@ local STYLES = { "arrow", "world", "both" }
 module.options = ns.Options({
     { key = "way", name = L.WAYPOINTS_WAY, description = L.WAYPOINTS_WAY_DESC },
     { key = "arrow", name = L.WAYPOINTS_ARROW, description = L.WAYPOINTS_ARROW_DESC },
-    ns.EditMode.ScaleOption(nil, { requires = "arrow" }), -- the arrow's, Edit Mode's slider too
     { key = "style", name = L.WAYPOINTS_STYLE, description = L.WAYPOINTS_STYLE_DESC,
         requires = "arrow", added = "1.10.0", available = canMarker, needs = L.SETTINGS_NEEDS_CLIENT,
         choices = {
@@ -117,26 +116,31 @@ module.options = ns.Options({
         requires = "arrow", added = "1.10.0", shown = function(db) return db.style ~= "arrow" end }),
     -- These steer the arrow, which also shows in the marker's place where the game gives no spot.
     { key = "quest", name = L.WAYPOINTS_QUEST, description = L.WAYPOINTS_QUEST_DESC,
-        requires = "arrow", added = "0.9.0" },
+        requires = "arrow", section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0" },
     { key = "questName", name = L.WAYPOINTS_QUEST_NAME, description = L.WAYPOINTS_QUEST_NAME_DESC,
-        requires = "quest", added = "0.9.0" },
+        requires = "quest", section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0" },
     { key = "corpse", name = L.WAYPOINTS_CORPSE, description = L.WAYPOINTS_CORPSE_DESC,
-        requires = "arrow", added = "0.9.0" },
-    { key = "clearOnArrival", name = L.WAYPOINTS_CLEAR_ON_ARRIVAL,
-        description = L.WAYPOINTS_CLEAR_ON_ARRIVAL_DESC, requires = "arrow", added = "0.9.0",
-        changed = "1.1.0" }, -- on by default
+        requires = "arrow", section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0" },
     { key = "eta", name = L.WAYPOINTS_ETA, description = L.WAYPOINTS_ETA_DESC,
-        requires = "arrow", added = "1.9.0" },
+        requires = "arrow", section = L.WAYPOINTS_SECTION_ARROW, added = "1.9.0" },
+    { key = "clearOnArrival", name = L.WAYPOINTS_CLEAR_ON_ARRIVAL,
+        description = L.WAYPOINTS_CLEAR_ON_ARRIVAL_DESC, requires = "arrow",
+        section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0", changed = "1.1.0" }, -- on by default
+    -- Hiding the arrow and the marker for a while.
     { key = "dismiss", name = L.WAYPOINTS_DISMISS, description = L.WAYPOINTS_DISMISS_DESC,
-        requires = "arrow", added = "1.10.0", slider = "dismissFor" },
+        requires = "arrow", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0",
+        slider = "dismissFor" },
     { key = "dismissFor", name = L.WAYPOINTS_DISMISS_FOR, description = L.WAYPOINTS_DISMISS_FOR_DESC,
-        requires = "dismiss", added = "1.10.0", min = 1, max = 30, step = 1,
-        format = ns.Text.Minutes },
+        requires = "dismiss", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0",
+        min = 1, max = 30, step = 1, format = ns.Text.Minutes },
     { key = "dismissTooltip", name = L.WAYPOINTS_DISMISS_TOOLTIP,
-        description = L.WAYPOINTS_DISMISS_TOOLTIP_DESC, requires = "dismiss", added = "1.10.0" },
+        description = L.WAYPOINTS_DISMISS_TOOLTIP_DESC, requires = "dismiss",
+        section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0" },
     { key = "hideGame", name = L.WAYPOINTS_HIDE_GAME, description = L.WAYPOINTS_HIDE_GAME_DESC,
-        requires = "arrow", added = "1.10.0" },
-    ns.Fonts.TextOptions(nil, { requires = "arrow", added = "1.11.0" }),
+        requires = "arrow", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0" },
+    -- The arrow's frame: its scale (Edit Mode's slider too) and its text's look.
+    ns.EditMode.ScaleOption(nil, { requires = "arrow", section = L.EDITMODE_SECTION }),
+    ns.Fonts.TextOptions(nil, { requires = "arrow", section = L.EDITMODE_SECTION, added = "1.11.0" }),
 })
 
 -- Whether the arrow is showing in the marker's place now, because the game gives no spot in the

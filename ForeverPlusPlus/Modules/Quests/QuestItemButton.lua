@@ -94,9 +94,6 @@ module.notice = {
 
 module.options = {
     { key = "button", name = L.QUESTITEMBUTTON_BUTTON, description = L.QUESTITEMBUTTON_BUTTON_DESC },
-    ns.EditMode.ScaleOption(nil, { requires = "button" }), -- Edit Mode's slider too
-    ns.IconStyle.StyleOption("iconStyle", nil, { requires = "button", added = "1.11.0" }),
-    ns.IconStyle.GlowOption("glow", nil, { requires = "button", added = "1.11.0" }),
     { key = "selected", name = L.QUESTITEMBUTTON_SELECTED, description = L.QUESTITEMBUTTON_SELECTED_DESC },
     { key = "bags", name = L.QUESTITEMBUTTON_BAGS, description = L.QUESTITEMBUTTON_BAGS_DESC },
     {
@@ -112,6 +109,12 @@ module.options = {
         key = "nowhere", name = L.QUESTITEMBUTTON_NOWHERE, description = L.QUESTITEMBUTTON_NOWHERE_DESC,
         requires = "near",
     },
+    -- The button's frame: its scale (Edit Mode's slider too) and its look.
+    ns.EditMode.ScaleOption(nil, { requires = "button", section = L.EDITMODE_SECTION }),
+    ns.IconStyle.StyleOption("iconStyle", nil,
+        { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.IconStyle.GlowOption("glow", nil,
+        { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
 }
 
 local button -- the secure button, made once
