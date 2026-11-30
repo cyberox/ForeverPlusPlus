@@ -33,7 +33,7 @@ local module = ns.NewModule("XPBarText", L.XPBARTEXT_DESC, {
 })
 module.title = L.XPBARTEXT_TITLE
 module.category = "character"
-module.presets = { developer = { options = { rate = true, solid = true } } } -- Show XP per Hour, Solid Bar
+module.presets = { developer = { options = { rate = true, solid = true } } } -- XP per Hour, Solid Bar
 module.added = "0.8.0"
 
 module.options = ns.Options({
@@ -69,13 +69,13 @@ module.options = ns.Options({
     ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
     {
         key = "questBar", name = L.XPBARTEXT_QUEST_BAR, description = L.XPBARTEXT_QUEST_BAR_DESC,
-        added = "0.9.0", section = L.XPBARTEXT_SECTION_BAR,
+        added = "0.9.0", section = L.SECTION_BAR_TOOLTIP,
     },
     {
         key = "tooltip", name = L.XPBARTEXT_TOOLTIP, description = L.XPBARTEXT_TOOLTIP_DESC,
-        added = "0.9.0", section = L.XPBARTEXT_SECTION_BAR,
+        added = "0.9.0", section = L.SECTION_BAR_TOOLTIP,
     },
-    ns.StatusBars.SolidOption({ section = L.XPBARTEXT_SECTION_BAR, added = "1.8.0" }),
+    ns.StatusBars.SolidOption({ section = L.SECTION_BAR_TOOLTIP, added = "1.8.0" }),
 })
 ns.StatusBars.Solid(module, "Experience")
 

@@ -785,7 +785,7 @@ end
 
 -- The key that casts it, for the icon's corner: that of the action button holding the Smart Buff
 -- macro, else one bound to a click on the macro's own button. As on action buttons: the game's
--- abbreviated text, or in short while Short Keybinds is on. Empty with none, or Show Key off.
+-- abbreviated text, or in short while Short Keybinds is on. Empty with none, or Key Label off.
 local function keyText()
     if not module.db.smartBuffKey then
         return ""

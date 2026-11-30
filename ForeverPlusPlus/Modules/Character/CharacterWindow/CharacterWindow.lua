@@ -61,11 +61,16 @@ module.options = ns.Options({
     {
         key = "sideTabs", name = L.CHARACTERWINDOW_SIDETABS, description = L.CHARACTERWINDOW_SIDETABS_DESC,
         changed = "0.8.0", -- the Titles tab
+        section = L.CHARACTERWINDOW_SECTION_WINDOW,
     },
-    { key = "colorTitle", name = L.CHARACTERWINDOW_COLORTITLE, description = L.CHARACTERWINDOW_COLORTITLE_DESC },
+    {
+        key = "colorTitle", name = L.CHARACTERWINDOW_COLORTITLE, description = L.CHARACTERWINDOW_COLORTITLE_DESC,
+        section = L.CHARACTERWINDOW_SECTION_WINDOW,
+    },
     {
         key = "weaponSkills", name = L.CHARACTERWINDOW_WEAPONSKILLS,
         description = L.CHARACTERWINDOW_WEAPONSKILLS_DESC, added = "0.8.2",
+        section = L.CHARACTERWINDOW_SECTION_WINDOW,
     },
     {
         key = "durability", name = L.CHARACTERWINDOW_DURABILITY,
