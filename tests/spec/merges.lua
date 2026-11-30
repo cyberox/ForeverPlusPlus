@@ -1,0 +1,150 @@
+-- The 1.11.0 module merges (Store.Move, layouts 12 and up), end to end: a saved file as 1.10.0 left
+-- it (layout 11), brought up to date by the real moves from the real module files, and read back as
+-- the merged module reads it; the same old settings imported as a 1.10.0 export; and a profile based
+-- on a preset. Each merge keeps one old module's internal name and turns the others into its parts
+-- or options, so nothing the player had on goes off and nothing they had off comes on.
+local T = ...
+local eq, same = T.eq, T.same
+
+local ns, _, broken = T.Whole()
+eq(table.concat(broken, "\n  "), "", "merges: every file loads")
+
+local Store = ns.Store
+ns.Call = function(fn, ...) return fn(...) end
+
+-- A 1.10.0 file: layout 11, Default's settings, and optionally a profile `p` with its own settings
+-- and preset.
+local function file(settings, profile)
+    local db = { version = 11, settings = settings or {}, data = {} }
+    if profile then
+        db.profiles = { p = { name = "P", preset = profile.preset, settings = profile.settings or {}, data = {} } }
+    end
+    Store.Upgrade(db, { version = 11 })
+    return db
+end
+
+-- What a module reads afterwards in a profile (nil for Default).
+local function read(db, name, id)
+    local module = ns.modules[name]
+    local saved = Store.profile
+    Store.profile = id
+    local view = Store.Load(db, {}, name, module.defaults, module.perCharacter, nil, module.perProfile)
+    local values = {}
+    for key, default in pairs(module.defaults) do
+        if type(default) ~= "table" then
+            values[key] = view[key]
+        end
+    end
+    Store.profile = saved
+    return values
+end
+
+-- A 1.10.0 export of these settings, imported now.
+local function import(settings)
+    return ns.ProfileShare.Validate({ v = 1, name = "Old", s = settings }).settings
+end
+
+-- What the profile keeps saved for a module (what the player chose), not what it reads.
+local function saved(db, name, id)
+    local root = Store.Root(db, id)
+    return root.settings and root.settings[name] or nil
+end
+
+-- Every old name is gone from every table kept by module name.
+local function gone(db, names, label)
+    for _, root in ipairs(Store.Roots(db)) do
+        for _, name in ipairs(names) do
+            eq(root.settings[name] == nil and (root.data[name] == nil), true, label .. ": nothing is left of " .. name)
+        end
+    end
+end
+
+-- E1 (layout 12): Chat Tabs ----------------------------------------------------------------------
+-- Resizable Chat Tabs (ChatTabResize, on by default) keeps its name; Hide Chat Tabs, Hide Combat
+-- Log Tab, and Movable Combat Log Tab (all off by default) become its parts.
+do
+    local OLD = { "HideChatTabs", "HideCombatLogTab", "MovableCombatLogTab" }
+    local function tabs(r)
+        return { r.enabled, r.resize, r.hideTabs, r.combatLog }
+    end
+
+    -- All on: both combat log modules on was a hidden tab.
+    local db = file({ ChatTabResize = { save = false }, HideChatTabs = { enabled = true },
+        HideCombatLogTab = { enabled = true }, MovableCombatLogTab = { enabled = true } })
+    same(tabs(read(db, "ChatTabResize")), { true, true, true, "hidden" }, "chat tabs: all on")
+    eq(read(db, "ChatTabResize").save, false, "chat tabs: Save to Edit Mode stays as chosen")
+    gone(db, OLD, "chat tabs")
+
+    -- Each alone, with Resizable Chat Tabs off.
+    db = file({ ChatTabResize = { enabled = false }, HideChatTabs = { enabled = true } })
+    same(tabs(read(db, "ChatTabResize")), { true, false, true, "off" }, "chat tabs: Hide Chat Tabs alone")
+    db = file({ ChatTabResize = { enabled = false }, HideCombatLogTab = { enabled = true } })
+    same(tabs(read(db, "ChatTabResize")), { true, false, false, "hidden" }, "chat tabs: Hide Combat Log Tab alone")
+    db = file({ ChatTabResize = { enabled = false }, MovableCombatLogTab = { enabled = true } })
+    same(tabs(read(db, "ChatTabResize")), { true, false, false, "movable" }, "chat tabs: Movable Combat Log Tab alone")
+    db = file({ MovableCombatLogTab = { enabled = false } })
+    same(tabs(read(db, "ChatTabResize")), { true, true, false, "off" }, "chat tabs: Resizable Chat Tabs alone")
+    same(saved(db, "ChatTabResize") or {}, {}, "chat tabs: and nothing saved for it, since it's all the defaults")
+
+    -- All off.
+    db = file({ ChatTabResize = { enabled = false }, HideChatTabs = { enabled = false } })
+    same(tabs(read(db, "ChatTabResize")), { false, true, false, "off" }, "chat tabs: all off stays off")
+    same(saved(db, "ChatTabResize"), { enabled = false }, "chat tabs: with only its own choice saved")
+
+    -- Nothing saved: the defaults, and nothing made up.
+    db = file({})
+    eq(saved(db, "ChatTabResize"), nil, "chat tabs: nothing saved, nothing written")
+    same(tabs(read(db, "ChatTabResize")), { true, true, false, "off" }, "chat tabs: reads its defaults")
+
+    -- A 1.10.0 export.
+    same(import({ ChatTabResize = { enabled = false }, MovableCombatLogTab = { enabled = true } }).ChatTabResize,
+        { enabled = true, resize = false, combatLog = "movable" }, "chat tabs: an old export imports as it was")
+    eq(import({ HideChatTabs = { enabled = true } }).HideChatTabs, nil, "chat tabs: with no old name left")
+
+    -- A profile on All Modules Off: unset was off for all four.
+    db = file({}, { preset = "off", settings = { HideChatTabs = { enabled = true } } })
+    same(tabs(read(db, "ChatTabResize", "p")), { true, false, true, "off" },
+        "chat tabs: on All Modules Off, Hide Chat Tabs alone on is Hide Tabs alone")
+    db = file({}, { preset = "off" })
+    eq(saved(db, "ChatTabResize", "p"), nil, "chat tabs: and nothing on writes nothing")
+    eq(read(db, "ChatTabResize", "p").enabled, false, "chat tabs: so it reads the preset's off")
+end
+
+-- Old names ---------------------------------------------------------------------------------------
+-- Every module that's gone says where it went (Store.ModuleMoved) to a module, part, or option that
+-- is there, so the API and /fpp keep answering it; and every moved option goes to one that is.
+do
+    local function hasOption(module, key)
+        for _, option in ipairs(module.options or {}) do
+            if option.key == key then
+                return option
+            end
+        end
+    end
+    for old, to in pairs(Store.MovedModules()) do
+        local module = ns.modules[to.module]
+        eq(module ~= nil, true, "old names: " .. old .. " went to a module that's there")
+        eq(ns.modules[old], nil, "old names: " .. old .. " is gone")
+        local key = to.part or to.option
+        if module and key then
+            local option = hasOption(module, key)
+            eq(option ~= nil, true, "old names: " .. old .. " went to an option that's there")
+            local values = type(to.value) == "table" and to.value or { to.value }
+            for _, value in ipairs(to.value ~= nil and values or {}) do
+                local found = false
+                for _, choice in ipairs(option and option.choices or {}) do
+                    found = found or choice[1] == value
+                end
+                eq(found, true, "old names: " .. old .. "'s value " .. tostring(value) .. " is a choice")
+            end
+        end
+        for oldKey, newKey in pairs(module and to.options or {}) do
+            eq(hasOption(module, newKey) ~= nil, true, "old names: " .. old .. "." .. oldKey .. " went to an option")
+        end
+        for _, field in ipairs({ "title", "description" }) do
+            if to[field] then
+                eq(type(ns.L[to[field]]), "string", "old names: " .. old .. "'s " .. field .. " is a string")
+            end
+        end
+    end
+end

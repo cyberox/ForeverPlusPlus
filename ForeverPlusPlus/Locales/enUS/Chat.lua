@@ -227,8 +227,21 @@ L.MOVABLECOMBATLOGTAB_TITLE = "Movable Combat Log Tab"
 L.MOVABLECOMBATLOGTAB_DESC = "Let the Combat Log's tab be dragged anywhere among your chat tabs, "
     .. "even after the ones you made, instead of staying right after General."
 
--- ChatTabResize
-L.CHATTABRESIZE_TITLE = "Resizable Chat Tabs"
+-- ChatTabResize (Chat Tabs)
+L.CHATTABS_TITLE = "Chat Tabs"
+L.CHATTABS_DESC = "Change the chat windows' tabs: drag the General tab to make the main chat window "
+    .. "taller or shorter, hide the tabs until the mouse is over the chat, and move or hide the "
+    .. "Combat Log's tab."
+L.CHATTABS_RESIZE = "Resizable Tabs"
+L.CHATTABS_HIDE = "Hide Tabs"
+L.CHATTABS_COMBATLOG = "Combat Log Tab"
+L.CHATTABS_COMBATLOG_DESC = "Leave the Combat Log's tab where the game puts it, right after General; "
+    .. "let it be dragged anywhere among your chat tabs, even after the ones you made; or take it off "
+    .. "the chat window while the log is docked there. The log itself keeps working."
+L.CHATTABS_COMBATLOG_OFF = "Default"
+L.CHATTABS_COMBATLOG_MOVABLE = "Movable"
+L.CHATTABS_COMBATLOG_HIDDEN = "Hidden"
+L.CHATTABRESIZE_TITLE = "Resizable Chat Tabs" -- the module's title up to 1.10.0, for the changelog
 L.CHATTABRESIZE_DESC = "Drag the General chat tab up or down to make the main chat window taller "
     .. "or shorter."
 L.CHATTABRESIZE_NOTICE = "The new height lasts until you reload"

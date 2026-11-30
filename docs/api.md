@@ -56,6 +56,10 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | --- | --- |
 | Module `RecipeColors` (up to 1.4.0) | The `Professions` module's Recipe Colors part. `IsModuleEnabled("RecipeColors")` is true while `Professions` is on and its `recipeColors` option is on. `GetModuleInfo("RecipeColors")` gives its part's title and description, those two as `enabled`, and only the options it had, `highlight` and `gray`, read from `Professions`; `GetModuleOption("RecipeColors", "highlight")` and `"gray"` read them too. `OpenSettings("RecipeColors")` opens `Professions`. |
 | Option `crafting` of `ItemTooltips` (up to 1.4.0) | The `Professions` module's Crafting Costs part: `GetModuleOption("ItemTooltips", "crafting")` reads `GetModuleOption("Professions", "crafting")`. |
+| Module `ChatTabResize` (Resizable Chat Tabs, up to 1.10.0) | Still `ChatTabResize`, now titled Chat Tabs and made of parts: it's on while any of them is. Dragging the General tab is its `resize` part; `save` stays its option. |
+| Module `HideChatTabs` (up to 1.10.0) | `ChatTabResize`'s Hide Tabs part, `hideTabs`. |
+| Module `HideCombatLogTab` (up to 1.10.0) | `ChatTabResize`'s Combat Log Tab dropdown, `combatLog`, set to `"hidden"`. |
+| Module `MovableCombatLogTab` (up to 1.10.0) | `ChatTabResize`'s Combat Log Tab dropdown, `combatLog`, set to `"movable"`. |
 
 ## Auction prices
 

@@ -89,11 +89,8 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Social Button**: Moves the social (Quick Join) button down beside the chat window's other buttons.
 - **Chat Buttons on Every Tab**: Keeps the buttons beside the chat window whichever chat tab is in front: the game's chat menu and channels buttons, and the ones Forever++ adds.
 - **Hide Chat Buttons**: Hides the buttons beside the chat window until the mouse is over the chat, and lets the main chat window sit at the left edge of the screen in Edit Mode. Off by default.
-- **Hide Chat Tabs**: Hides the chat windows' tabs until the mouse is over the chat. A tab with a new message still flashes. Off by default.
 - **Chat Toggle**: Adds a button under the chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, and the buttons beside them, and shows them again. The chat shows while you type, and each character remembers. Off by default.
-- **Hide Combat Log Tab**: Takes the Combat Log's tab off the chat window. Off by default.
-- **Movable Combat Log Tab**: Lets you drag the Combat Log's tab anywhere among your chat tabs, not only right after General. Off by default.
-- **Resizable Chat Tabs**: Drag the General chat tab up or down to make the main chat window taller or shorter, saved in your Edit Mode layout.
+- **Chat Tabs**: Drag the General chat tab up or down to make the main chat window taller or shorter, saved in your Edit Mode layout. Hide Tabs (off by default) hides the tabs until the mouse is over the chat, and Combat Log Tab can let you drag the Combat Log's tab anywhere among your tabs or take it off the chat window.
 - **Whisper Window**: Keeps whispers in a window like a messenger: conversations with unread counts on the left, the one you pick on the right, and a box to reply in. Opens from a chat button or `/fpp whispers`, and can hide whispers from chat. Off by default.
 
 ### Interface

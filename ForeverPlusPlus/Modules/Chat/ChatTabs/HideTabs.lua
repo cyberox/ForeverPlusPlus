@@ -1,5 +1,5 @@
--- Hide Chat Tabs: the chat windows' tabs can't be seen until the mouse is over the chat, and fade
--- in and out as Blizzard fades them.
+-- Chat Tabs' Hide Tabs: the chat windows' tabs can't be seen until the mouse is over the chat, and
+-- fade in and out as Blizzard fades them.
 --
 -- Blizzard only dims a tab while the mouse is away: to 0.4 for the tab in front, 0.2 for the
 -- others (FCF_FadeOutChatFrame, and the two alphas ChatFrameUtil keeps for each tab). It sets
@@ -17,12 +17,11 @@ local _G, ipairs = _G, ipairs
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("HideChatTabs", L.HIDECHATTABS_DESC, {
-    enabled = false,
+local module = ns.modules.ChatTabResize:NewPart({
+    key = "hideTabs", name = L.CHATTABS_HIDE, description = L.HIDECHATTABS_DESC,
+}, {
+    hideTabs = false,
 })
-module.title = L.HIDECHATTABS_TITLE
-module.category = "chat"
-module.added = "1.9.0"
 
 -- The regions of a tab that are faded, by their key on it.
 local PARTS = { "Left", "Middle", "Right", "ActiveLeft", "ActiveMiddle", "ActiveRight", "Text",
@@ -50,10 +49,6 @@ local function set(frame, amount)
             region:SetAlpha(amount)
         end
     end
-end
-
-function module:IsAvailable()
-    return _G.ChatFrame1 ~= nil and _G.ChatFrame1Tab ~= nil
 end
 
 function module:OnEnable()

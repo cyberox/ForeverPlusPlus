@@ -65,23 +65,28 @@ What a merge or rename of modules or options writes, once, so the player's value
 - `Store.ApplyMoves(root, from)` runs the moves above `from` on a root: `ProfileShare.Validate` calls it before checking an import against the modules.
 - `Store.MoveModule(root, old, new, keys, db)`: one module's settings and data into another's. `keys` is `{ newKey = "oldKey" }` as `ns.MoveSettings` takes it (a plain entry keeps its name; `"enabled"` is the old module's on/off). A value the new module has wins. The old module's tables go, and its entries in tables kept by module name follow (`Rekey`).
 - `Store.Rekey(root, old, new, db)`: a module's entries in the root's tables kept by module name, and with `db`, in `db.seenModules`, go to the new name where it has none.
+- `Store.Was(root, name, key, default, presets)`: what a module that's gone read for a setting in this profile: saved, else what the profile's preset said (`presets`, `{ [preset] = value }`, written into the move since the old module's `module.presets` is gone; `off = false` for All Modules Off's `enabled`), else `default`. Read before `MoveModule` drops it.
+- `Store.Put(root, name, key, value)`: saves a value for the module that took it in, unless nothing is saved there and it's what the profile reads anyway (`Store.Base`: its preset, else the default), so a setting the player never chose keeps following the defaults. A move maps the old modules' on and off to the new module's parts with these two: on when any was, each part as its old module was.
 - `Store.ModuleMoved(old, to)`: where a module that's gone went, for `API.lua` (`IsModuleEnabled`, `GetModuleInfo`, `GetModuleOption`, `OpenSettings`) and `/fpp set`, `toggle`, and `options` (Commands.lua). `to` is `{ module = "New" }` and one of `part = key`, `option = key` (a checkbox), `option = key, value = v` (a dropdown's value, or a list of them, the first set when turned on; `off`, "off" by default, set when turned off), or nothing (a rename); optionally `title` and `description` (`ns.L` keys) and `options = { oldKey = newKey }`. `MovedModule`, `MovedModules`, and `MovedOn(to, enabled, db)` read it. `Store.OptionMoved(module, key, newModule, newKey)` and `MovedOption` do the same for one option that left a module that's still there.
 
-A merge of a module `HideChatTabs` into `ChatTabs` as its `hideTabs` checkbox, in `ChatTabs`' file:
+A merge, shortened from Chat Tabs (`Modules/Chat/ChatTabs/ChatTabs.lua`), which kept `ChatTabResize`'s name and took Hide Chat Tabs in as its `hideTabs` part:
 
 ```lua
 ns.Store.Move(12, function(root, db)
-    local old = root.settings.HideChatTabs
-    local own = root.settings.ChatTabs or {}
-    if old and old.enabled ~= nil and own.hideTabs == nil then
-        own.hideTabs = old.enabled -- the old module's on/off is the new checkbox
-        root.settings.ChatTabs = own
+    local resize = Store.Was(root, "ChatTabResize", "enabled", true, { off = false })
+    local hide = Store.Was(root, "HideChatTabs", "enabled", false, { off = false })
+    Store.Put(root, "ChatTabResize", "enabled", resize or hide)
+    if resize or hide then
+        Store.Put(root, "ChatTabResize", "resize", resize)  -- its own behavior, now a part
+        Store.Put(root, "ChatTabResize", "hideTabs", hide)
     end
-    ns.Store.MoveModule(root, "HideChatTabs", "ChatTabs", { hideDelay = "delay" }, db)
+    Store.MoveModule(root, "HideChatTabs", "ChatTabResize", {}, db)
 end)
-ns.Store.ModuleMoved("HideChatTabs", { module = "ChatTabs", option = "hideTabs",
-    options = { delay = "hideDelay" } })
+ns.Store.ModuleMoved("HideChatTabs", { module = "ChatTabResize", part = "hideTabs",
+    title = "HIDECHATTABS_TITLE", description = "HIDECHATTABS_DESC" })
 ```
+
+`tests/spec/merges.lua` covers each merge: both on, each alone, both off, nothing saved, a 1.10.0 export imported, and a profile on a preset.
 
 ### `Presets.lua`
 
@@ -557,11 +562,11 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Social Button**
 - **Chat Buttons on Every Tab**: `ChatButtonsEveryTab`: the children of `ChatFrame1`'s button frame (but its minimize button) given to the button frame of the docked tab in front, handed on after `FCFDock_SelectWindow`, and given back when off; our column follows through `ns.Chat.Layout`.
 - **Hide Chat Buttons**: an alpha on each chat button, faded after Blizzard's own fade calls for the chat window, and the margin Edit Mode keeps left of `ChatFrame1` for the buttons taken away (`ns.Chat.SetMargin`).
-- **Hide Chat Tabs**: an alpha on the art and name regions of each window's tab, following Blizzard's fade through `ns.Chat.OnFade`; the new-message glow is left alone.
 - **Chat Toggle** (`ChatToggle`): a plain `Button` of ours on `UIParent` under `ChatFrameMenuButton`, in the art of Blizzard's chat minimize and maximize buttons, and the `chat` toggle (`ns.GameToggles`, `game = false`, `inCombat`, its key `ForeverPlusPlusChatToggleButton` in `Bindings.xml`). Hidden (`hidden.on`, per character) sets every chat window, its tab, edit box, minimized bar, button frame and the buttons in it, the dock's overflow button, and `QuickJoinToastButton` to alpha 0, and turns off their mouse, mouse wheel, and links where they were on, all kept in a weak-keyed table to give back. Blizzard sets some of those alphas itself (tabs, edit boxes), so each part's `SetAlpha` is hooked and puts 0 back while hidden, keeping the alpha Blizzard asked for. `ChatFrameUtil.ActivateChat` shows the chat while it's typed in, and each edit box's `Deactivate` hides it again once `ACTIVE_CHAT_EDIT_BOX` is empty. Windows added later go through `ns.Chat.EachWindow`. Nothing is hidden or reparented, and no frame it touches is protected.
-- **Hide Combat Log Tab**: the tab scaled to almost nothing while the log is docked.
-- **Movable Combat Log Tab**: clears the log window's `isStaticDocked`, so its tab is drawn among the other windows' in the dock's saved order. The one field written on a Blizzard frame.
-- **Resizable Chat Tabs**: `ChatTabResize`: a hook on `ChatFrame1Tab`'s `OnDragStart`, which Blizzard leaves empty for the main window, sizes `ChatFrame1` from its top (`StartSizing("TOP")`) until the button is let go (`IsMouseButtonDown`, as `FCFTab_OnUpdate` watches it). With Save to Edit Mode (on by default) the new height goes into the Edit Mode layout in use once the drag ends, out of combat, through `ns.EditMode.SaveSettings`; never through `EditModeManagerFrame`, which would taint it. With the option off, or one of Blizzard's preset layouts in use (a notice says so), the height lasts until Edit Mode lays the window out again.
+- **Chat Tabs**: `ChatTabResize` (its name as Resizable Chat Tabs, up to 1.10.0), a folder of parts. Up to 1.10.0 Hide Chat Tabs, Hide Combat Log Tab, and Movable Combat Log Tab were modules of their own; layout 12 moves them in.
+  - `HideTabs.lua`, Hide Tabs: an alpha on the art and name regions of each window's tab, following Blizzard's fade through `ns.Chat.OnFade`; the new-message glow is left alone.
+  - `CombatLog.lua`, Combat Log Tab, a dropdown part: Hidden scales the tab to almost nothing while the log is docked; Movable clears the log window's `isStaticDocked`, so its tab is drawn among the other windows' in the dock's saved order, the one field written on a Blizzard frame. Each undoes itself when the other is picked.
+  - `Resize.lua`, Resizable Tabs: a hook on `ChatFrame1Tab`'s `OnDragStart`, which Blizzard leaves empty for the main window, sizes `ChatFrame1` from its top (`StartSizing("TOP")`) until the button is let go (`IsMouseButtonDown`, as `FCFTab_OnUpdate` watches it). With Save to Edit Mode (on by default) the new height goes into the Edit Mode layout in use once the drag ends, out of combat, through `ns.EditMode.SaveSettings`; never through `EditModeManagerFrame`, which would taint it. With the option off, or one of Blizzard's preset layouts in use (a notice says so), the height lasts until Edit Mode lays the window out again.
 - **Whisper Window**: a folder: the module and its window.
 
 ## API.lua

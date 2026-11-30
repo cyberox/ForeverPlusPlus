@@ -103,7 +103,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | File | `ns` | For |
 | --- | --- | --- |
 | `Options.lua` | `OptionWith` | An option with a module's own fields laid over a helper's, which every option helper builds with: each takes the key (unless it's fixed), then `extra` (`section`, `requires`, `name`, `description`, ...). First of the Lib files. |
-| `Store.lua` | `Store` | The saved variables' layout and version, the steps that bring an old one up to date, and the `module.db` each module reads through the profile in use. A merge's or rename's move, written once for login and imports (`Move`, `ApplyMoves`, `MoveModule`, `Rekey`, and `KeyedByModule` for tables by module name), and where a module or option went, for the API and `/fpp` (`ModuleMoved`, `MovedModule`, `MovedOn`, `OptionMoved`, `MovedOption`). |
+| `Store.lua` | `Store` | The saved variables' layout and version, the steps that bring an old one up to date, and the `module.db` each module reads through the profile in use. A merge's or rename's move, written once for login and imports (`Move`, `ApplyMoves`, `MoveModule`, `Rekey`, and `KeyedByModule` for tables by module name; `Was`, what a gone module read, and `Put`, saving only a value that differs from what the profile reads), and where a module or option went, for the API and `/fpp` (`ModuleMoved`, `MovedModule`, `MovedOn`, `OptionMoved`, `MovedOption`). |
 | `Presets.lua` | `Presets` | Named presets on top of the defaults (today All Modules Off, `off`, which turns every module off with none naming it, and Developer's Defaults, `developer`), each module's part declared in its own `module.presets`, and the popup button that opens a menu of every preset, each with its description as a tooltip (`MenuButton`). |
 | `Profiles.lua` | `Profiles` | Profiles: made, copied, based on a preset, renamed, deleted, and switched live. |
 | `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported, with the moves since its layout (`Store.ApplyMoves`). |
@@ -209,8 +209,8 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 - The module list, and what each does for players, is the table in `README.md`. What each is in the code's terms is in [docs/architecture.md](docs/architecture.md).
 - A module is in `Modules/<Category>/`: `Automation`, `Character`, `Chat`, `Interface`, `Items`, `Map`, `Quests`, `System`, `Units`, or `Tools`. A small module is one file. A bigger one gets a folder of files that share `module.internal`.
-- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Macros: Smart Buff, and Health and Mana) has a file per part in its folder.
-- A few module names differ from their titles: `AutoOpen` (Auto Open Containers), `DungeonNameplates` (Simplified Dungeon Nameplates), `HideErrors` (Hide Error Messages), `ProfessionTooltips` (Gathering Skill Tooltips), `PersistentChat` (Keep Chat Visible), `Commands` (Slash Commands), `Profiler` (CPU Profiler).
+- A module made of parts (World Map, Item Tooltips, Professions, Waylaid Crates, Macros: Smart Buff, and Health and Mana, Chat Tabs) has a file per part in its folder.
+- A few module names differ from their titles: `AutoOpen` (Auto Open Containers), `DungeonNameplates` (Simplified Dungeon Nameplates), `HideErrors` (Hide Error Messages), `ProfessionTooltips` (Gathering Skill Tooltips), `PersistentChat` (Keep Chat Visible), `Commands` (Slash Commands), `Profiler` (CPU Profiler), and the merged modules that kept one old module's name: `ChatTabResize` (Chat Tabs).
 - Self Test, Gear Probe, Memory Test, and Screenshots have no toggle: each is a button on the Debug page and a `/fpp` command while Debug is on. A module adds its own screenshot scene with `module.screenshot`.
 
 ### The public API

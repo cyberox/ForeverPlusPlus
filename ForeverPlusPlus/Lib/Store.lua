@@ -55,7 +55,8 @@ ns.Store = Store
 -- Version 9 turns Quest Tracker's Collapse at Login checkbox into its At Login dropdown.
 -- Version 10 moves Console Variables' Save snapshot from each character to its profile.
 -- Version 11 turns each Smooth Text checkbox into its dropdown (ns.Fonts.MigrateSmooth).
-Store.VERSION = 11
+-- Version 12 merges Hide Chat Tabs and the two Combat Log Tab modules into Chat Tabs.
+Store.VERSION = 12
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -425,6 +426,54 @@ function Store.MoveModule(root, old, new, keys, db)
         end
     end
     Store.Rekey(root, old, new, db)
+end
+
+---For a move: what a module that's gone read for one of its settings in this profile, before the
+---move drops it: what the player saved, else what the profile's preset said for it, else its
+---default. The old module's file is gone, so the move says both: `default`, and `presets`,
+---{ [preset] = value } as its `module.presets` and the presets had it (All Modules Off, `off`, said
+---false for every `enabled`; say so with `off = false`). An import's root has no preset: its text
+---holds what the preset gave.
+---@param root table
+---@param name string the module that's gone
+---@param key string
+---@param default any
+---@param presets? table<string, any>
+---@return any
+function Store.Was(root, name, key, default, presets)
+    local settings = type(root.settings) == "table" and root.settings[name]
+    if type(settings) == "table" and settings[key] ~= nil then
+        return settings[key]
+    end
+    local preset = root.preset
+    if preset ~= nil and type(presets) == "table" and presets[preset] ~= nil
+        and ns.Presets and ns.Presets.Exists(preset) then
+        return presets[preset]
+    end
+    return default
+end
+
+---For a move: saves `value` for a module's setting in this profile, unless nothing is saved there
+---and it's what the profile reads anyway (its preset's value, else the module's default), so a
+---setting the player never chose goes on following the defaults. The module must be loaded.
+---@param root table
+---@param name string the module that takes it in
+---@param key string
+---@param value any
+function Store.Put(root, name, key, value)
+    local settings = child(root, "settings")
+    local own = type(settings[name]) == "table" and settings[name] or nil
+    if own and own[key] ~= nil then
+        own[key] = value
+        return
+    end
+    local module = ns.modules and ns.modules[name]
+    if module and value == Store.Base(root, nil, name, key, module.defaults) then
+        return
+    end
+    own = own or {}
+    own[key] = value
+    settings[name] = own
 end
 
 -- Moved names ------------------------------------------------------------------------------------

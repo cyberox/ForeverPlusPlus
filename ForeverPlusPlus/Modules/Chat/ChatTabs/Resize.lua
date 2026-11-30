@@ -1,5 +1,5 @@
--- Resizable Chat Tabs: dragging the main chat window's General tab up or down makes the window
--- taller or shorter, for a quick look at more chat (issue #29).
+-- Chat Tabs' Resizable Tabs: dragging the main chat window's General tab up or down makes the
+-- window taller or shorter, for a quick look at more chat (issue #29).
 --
 -- Blizzard's tab drag does nothing for the main window: the tab's OnDragStart returns at once for
 -- DEFAULT_CHAT_FRAME, since Edit Mode owns its place and size (FloatingChatFrame.xml, build
@@ -20,31 +20,14 @@ local _G, CreateFrame, IsMouseButtonDown, floor = _G, CreateFrame, IsMouseButton
 
 local L = ns.L
 
-local module = ns.NewModule("ChatTabResize", L.CHATTABRESIZE_DESC, {
-    enabled = true,
+local module = ns.modules.ChatTabResize:NewPart({
+    key = "resize", name = L.CHATTABS_RESIZE, description = L.CHATTABRESIZE_DESC,
+}, {
     save = true, -- write the new height into the Edit Mode layout in use
 })
-module.title = L.CHATTABRESIZE_TITLE
-module.category = "chat"
-module.added = "1.10.0"
-module.options = {
-    { key = "save", name = L.CHATTABRESIZE_SAVE, description = L.CHATTABRESIZE_SAVE_DESC },
-}
-module.notice = {
-    {
-        text = L.CHATTABRESIZE_NOTICE, description = L.CHATTABRESIZE_NOTICE_DESC,
-        shown = function()
-            return not module.db.save
-        end,
-    },
-    {
-        text = L.CHATTABRESIZE_PRESET, description = L.CHATTABRESIZE_PRESET_DESC,
-        shown = function()
-            return module.db.save and ns.EditMode.OwnLayout() == false
-        end,
-    },
-    ns.Gamepad.LimitedNotice(), -- dragging a tab needs a mouse
-}
+module:AddOptions({
+    { key = "save", name = L.CHATTABRESIZE_SAVE, description = L.CHATTABRESIZE_SAVE_DESC, requires = "resize" },
+})
 
 local sizing -- the mouse button the drag started with, while the window is being sized
 local driver -- our frame that sees the button let go; hidden between drags
@@ -99,7 +82,7 @@ local function onDragStart(tab, button)
     -- Only the main window's tab, which Blizzard leaves alone. In Edit Mode the window is
     -- Blizzard's to move and size.
     if sizing or button ~= "LeftButton" or not frame or frame ~= _G.DEFAULT_CHAT_FRAME
-        or ns.EditMode.IsActive() or not frame:IsResizable() then
+        or ns.EditMode.IsActive() or not frame.StartSizing or not frame:IsResizable() then
         return
     end
     if not driver then
@@ -115,11 +98,6 @@ local function onDragStart(tab, button)
     if _G.GameTooltip then
         _G.GameTooltip:Hide()
     end
-end
-
-function module:IsAvailable()
-    local frame = _G.ChatFrame1
-    return _G.ChatFrame1Tab ~= nil and frame ~= nil and frame.StartSizing ~= nil
 end
 
 function module:OnEnable()

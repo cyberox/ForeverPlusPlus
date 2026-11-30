@@ -364,6 +364,13 @@ do
     Store.ApplyMoves(bare)
     eq(type(bare.settings), "table", "store: pasted junk doesn't break a move")
 
+    -- What a gone module read: saved (false too), else its default.
+    local was = { settings = { Gone = { enabled = false, size = 3 } } }
+    eq(Store.Was(was, "Gone", "enabled", true), false, "store: Was reads a saved false")
+    eq(Store.Was(was, "Gone", "size", 1), 3, "store: Was reads a saved value")
+    eq(Store.Was(was, "Gone", "mode", "a", { developer = "b" }), "a", "store: Was reads the default unset, on no preset")
+    eq(Store.Was({}, "Gone", "enabled", true), true, "store: Was on a root with nothing")
+
     -- Rename re-keys the tables kept by module name too.
     local renamed = { settings = { Old = { enabled = true } }, data = { Button = { toggles = { Old = true } } } }
     Store.Rename(renamed, { Old = "New" })
