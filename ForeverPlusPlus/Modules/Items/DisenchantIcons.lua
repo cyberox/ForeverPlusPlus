@@ -44,7 +44,7 @@ module.presets = { developer = { options = { border = "purple" } } }
 module.category = "items"
 module.added = "1.10.0"
 
-local SECTION_ITEMS, SECTION_ICON = L.DISENCHANTICONS_SECTION_ITEMS, L.DISENCHANTICONS_SECTION_ICON
+local SECTION_ITEMS, SECTION_ICON = L.DISENCHANTICONS_SECTION_ITEMS, L.SECTION_ICONS
 
 local DISENCHANT = ns.Data.Spell("DISENCHANT")
 

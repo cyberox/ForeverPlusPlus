@@ -127,7 +127,7 @@ module.options = ns.Options({
     -- What the tooltip says about an upgrade.
     {
         key = "tooltip", name = L.UPGRADEARROWS_TOOLTIP, description = L.UPGRADEARROWS_TOOLTIP_DESC,
-        section = L.UPGRADEARROWS_SECTION_TOOLTIP,
+        section = L.SECTION_TOOLTIPS,
         choices = {
             { "name", L.UPGRADEARROWS_TOOLTIP_NAME },
             { "line", L.UPGRADEARROWS_TOOLTIP_LINE },
@@ -136,7 +136,7 @@ module.options = ns.Options({
     },
     {
         key = "scores", name = L.UPGRADEARROWS_SCORES, description = L.UPGRADEARROWS_SCORES_DESC,
-        section = L.UPGRADEARROWS_SECTION_TOOLTIP,
+        section = L.SECTION_TOOLTIPS,
     },
     -- Its own Arrow section. The oldest mark, so every other mark's Corner says when it shares
     -- this one's (or the downgrade arrow's) corner. The arrow art needs 12 pixels; 18 by default,

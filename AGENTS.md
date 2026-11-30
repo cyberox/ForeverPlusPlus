@@ -396,7 +396,7 @@ The goal is to add to Blizzard frames without tainting or breaking them.
 - Keep the sidebar short: Modules (the top Forever++ entry), Profiles, tool pages (`BuildPage`, named by `module.pageTitle` or the title), Changelog, About.
 - A module never gets a sidebar entry for its options. A tool page of a module the player turns on and off is in the sidebar only while it's on.
 - The Modules page is the only place modules turn on and off. It lists them under their category, sorted by `module.title`. Clicking one shows its Enabled checkbox, `description` (kept to four lines), notices, options, and buttons.
-- Give every module a `module.category`: `automation`, `character`, `chat`, `interface`, `items`, `map`, `quests`, `system`, or `units`. It's usually its folder but needn't be: the tools in `Modules/Tools/` are in `system`, Auto Quest in `automation`, Quest Nameplates in `units`, Macro Icon Search in `character`, Movable Framerate in `interface`.
+- Give every module a `module.category`: `automation`, `character`, `chat`, `interface`, `items`, `map`, `quests`, `system`, or `units`. It's usually its folder but needn't be: the tools in `Modules/Tools/` are in `system`, Auto Quest in `automation`, Quest Nameplates in `units`, Macro Icon Search and Gathering Skill Tooltips in `character`, Movable Framerate in `interface`.
 
 ### What a module declares
 

@@ -70,6 +70,7 @@ Everything is on by default except where noted. Each module can be turned off, a
   - **Skill Bar**: the levels a recipe turns yellow, green, and gray at, with your skill marked.
   - **Crafting Costs**: reagent cost, value, and profit, from auction prices, the recipe list sorted by profit or cost if you like, what a recipe costs to craft on its tooltip, and what a Craftsman's Writ costs to fill on its own.
   - **Unlearned Recipes**: the recipes you don't know yet in the list, with the skill each takes and the item that teaches it.
+- **Gathering Skill Tooltips**: Shows the skill a herb, ore, skinnable beast, or locked box needs in its tooltip, colored against your skill.
 - **Macro Icon Search**: Adds a search box to the macro icon picker, over the icons of the spells you know and the items you carry.
 
 ### Chat
@@ -141,7 +142,6 @@ Everything is on by default except where noted. Each module can be turned off, a
   - **Repair Cost**, **Item Count** across bags and bank, **Disenchant** results and value, and **New in Forever** on items Classic never had: off by default.
 - **Junk Delete Button**: While your bags are full, shows a small button in the loot window's corner that destroys your gray stack worth least to a vendor (white junk too, if you choose), named with its value in the button's tooltip, to make room for the loot. Out of combat only. Off by default.
 - **Loot Log**: Shows what you loot in a few lines on screen, like a small chat window of loot alone: each item with its icon and count, money with its coins, and currencies, each line fading out on its own. Move it in Edit Mode, and hide those lines from chat if you like. Off by default.
-- **Gathering Skill Tooltips**: Shows the skill a herb, ore, skinnable beast, or locked box needs in its tooltip, colored against your skill.
 - **Quick Post**: Beside the auction house, lists the items in your bags that sell there for more than a vendor pays after the house's cut, each with a Post button that puts it up at the lowest price seen in the last day (prices from Item Tooltips' Auction Prices), or checks the price first and posts on the next click. Rescan checks every price on the list. Click an item to search the auction house for it, or right click to keep it off the list. Off by default.
 - **Recipe Shopping**: Beside the auction house, lists the materials the recipes you track in your professions window still need, less what you have, with the lowest price known. Buy shows the real total first and buys only on your second click; click a material to search the auction house for it, or right click to keep it off the list. Shares its panel with Quick Post, a tab each. Off by default.
 - **Waylaid Crates**: Helps fill Waylaid Crates: what each bundle costs at auction, and an auction house category listing every item your crates still need.

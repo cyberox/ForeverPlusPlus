@@ -66,7 +66,7 @@ module.options = ns.Options({
     { key = "fade", name = L.LOOTLOG_FADE, description = L.LOOTLOG_FADE_DESC, slider = "duration",
         section = L.LOOTLOG_SECTION_LINES },
     {
-        key = "duration", name = L.LOOTLOG_DURATION, description = L.LOOTLOG_FADE_DESC,
+        key = "duration", name = L.LOOTLOG_DURATION, description = L.LOOTLOG_DURATION_DESC,
         requires = "fade", min = 5, max = 60, step = 5, format = ns.Text.Seconds,
         section = L.LOOTLOG_SECTION_LINES,
     },

@@ -64,7 +64,7 @@ module.options = ns.Options({
     },
     {
         key = "hideLine", name = L.APPEARANCEICONS_HIDE_LINE, description = L.APPEARANCEICONS_HIDE_LINE_DESC,
-        section = L.APPEARANCEICONS_SECTION_TOOLTIP, added = "1.5.0",
+        section = L.SECTION_TOOLTIPS, added = "1.5.0",
     },
 })
 
