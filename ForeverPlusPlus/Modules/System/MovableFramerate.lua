@@ -25,6 +25,7 @@ module.title = L.MOVABLEFRAMERATE_TITLE
 module.category = "interface"
 
 module.options = ns.Options({
+    ns.EditMode.ScaleOption(), -- Edit Mode's slider too
     ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
 })
 
@@ -195,8 +196,15 @@ function module:OnEnable()
     ns.AddOns.WhenLoaded(ADDON, setup)
 end
 
-function module:OnOptionChanged()
-    styleText()
+function module:OnOptionChanged(key)
+    if key == "scale" then
+        -- Set on the Settings page; Edit Mode's slider applies it by itself.
+        if ready then
+            applyScale()
+        end
+    else
+        styleText()
+    end
 end
 
 function module:OnDisable()

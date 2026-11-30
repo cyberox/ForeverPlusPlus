@@ -89,7 +89,7 @@ end
 -- Every field an option may have (AGENTS.md's Options table, and what Core adds to a part's).
 local OPTION_FIELDS = {}
 for field in ([[key name description choices min max step format requires slider shown available
-    needs section subsection added changed cvar editMode debug conflicts part toggle]]):gmatch("%S+") do
+    needs section subsection added changed cvar debug conflicts part toggle]]):gmatch("%S+") do
     OPTION_FIELDS[field] = true
 end
 

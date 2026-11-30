@@ -398,10 +398,9 @@ L.HOME_COMMANDS_HINT = "<Щелкните, чтобы ввести команд�
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "Масштаб"
-L.SETTINGS_EDIT_MODE_NOTE = "Расположение и вид настраиваются в режиме редактирования: нажмите Esc, "
-    .. "выберите «Режим редактирования» и щелкните по рамке." -- a gray row on a module with Edit Mode settings
-L.SETTINGS_EDIT_MODE_NOTE_DESC = "Положение, масштаб и вид настраиваются в окне режима "
-    .. "редактирования и в контекстном меню рамки там же, рядом с тем, что они меняют."
+L.EDITMODE_SCALE_DESC = "Размер на экране. Ползунок «Масштаб» в окне режима редактирования задает тот же "
+    .. "размер, а перемещается рамка в режиме редактирования." -- a frame's Scale on its Settings page
+L.EDITMODE_SECTION = "Рамка" -- the section with a frame's scale, layout, and look on its Settings page
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "Добавлен другой модификацией."

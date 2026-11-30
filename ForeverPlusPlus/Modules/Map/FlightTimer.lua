@@ -45,6 +45,7 @@ module.presets = { developer = { options = { landingSound = true } } } -- Sound 
 
 module.options = ns.Options({
     { key = "bar", name = L.FLIGHTTIMER_BAR, description = L.FLIGHTTIMER_BAR_DESC },
+    ns.Fonts.TextOptions(nil, { requires = "bar", added = "1.11.0" }),
     { key = "tooltip", name = L.FLIGHTTIMER_TOOLTIP, description = L.FLIGHTTIMER_TOOLTIP_DESC },
     {
         key = "tooltipStyle", name = L.FLIGHTTIMER_STYLE, description = L.FLIGHTTIMER_STYLE_DESC,
@@ -65,10 +66,11 @@ module.options = ns.Options({
     },
     ns.Sounds.Option("landingSoundKind", L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC,
         { requires = "landingSound", added = "1.6.0" }),
-    -- In Edit Mode, where the bar is on screen to see the color on.
+    -- The bar: its scale (Edit Mode's slider too), color, and box.
+    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
     {
         key = "barColor", name = L.FLIGHTTIMER_COLOR, description = L.FLIGHTTIMER_COLOR_DESC,
-        editMode = true, added = "1.6.1",
+        section = L.EDITMODE_SECTION, added = "1.6.1",
         choices = {
             { "gold", L.FLIGHTTIMER_COLOR_GOLD },
             { "class", L.FLIGHTTIMER_COLOR_CLASS },
@@ -79,8 +81,7 @@ module.options = ns.Options({
             { "gray", L.FLIGHTTIMER_COLOR_GRAY },
         },
     },
-    ns.Frames.BoxOptions("bar", { editMode = true, added = "1.10.0", style = { added = "1.11.0" } }),
-    ns.Fonts.TextOptions(nil, { requires = "bar", added = "1.11.0" }),
+    ns.Frames.BoxOptions("bar", { section = L.EDITMODE_SECTION, added = "1.10.0", style = { added = "1.11.0" } }),
 })
 
 -- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).

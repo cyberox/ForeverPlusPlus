@@ -374,9 +374,8 @@ L.HOME_COMMANDS_HINT = "<点击以在聊天中输入命令>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "缩放"
-L.SETTINGS_EDIT_MODE_NOTE = "它的位置和布局在编辑模式中设置：按Esc，选择编辑模式，然后点击它。" -- a gray row on a module with Edit Mode settings
-L.SETTINGS_EDIT_MODE_NOTE_DESC = "它的位置、缩放和布局设置位于编辑模式的对话框以及那里的右键菜单中，就在"
-    .. "它们所改动的框体旁边。"
+L.EDITMODE_SCALE_DESC = "它在屏幕上的大小。编辑模式对话框中的缩放滑块设置的是同一个大小，移动它则在编辑模式中进行。" -- a frame's Scale on its Settings page
+L.EDITMODE_SECTION = "框体" -- the section with a frame's scale, layout, and look on its Settings page
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "由另一个插件添加。"

@@ -143,6 +143,7 @@ module.options = {
     louderOption,
     volumeOption,
     { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC },
+    ns.EditMode.ScaleOption(nil, { requires = "button" }), -- Edit Mode's slider too
     ns.IconStyle.StyleOption("iconStyle", nil, { requires = "button", added = "1.11.0" }),
     ns.IconStyle.GlowOption("glow", nil, {
         requires = "button", added = "1.11.0", description = L.FISHINGKEY_GLOW_DESC,

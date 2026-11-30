@@ -94,6 +94,7 @@ module.notice = {
 
 module.options = {
     { key = "button", name = L.QUESTITEMBUTTON_BUTTON, description = L.QUESTITEMBUTTON_BUTTON_DESC },
+    ns.EditMode.ScaleOption(nil, { requires = "button" }), -- Edit Mode's slider too
     ns.IconStyle.StyleOption("iconStyle", nil, { requires = "button", added = "1.11.0" }),
     ns.IconStyle.GlowOption("glow", nil, { requires = "button", added = "1.11.0" }),
     { key = "selected", name = L.QUESTITEMBUTTON_SELECTED, description = L.QUESTITEMBUTTON_SELECTED_DESC },

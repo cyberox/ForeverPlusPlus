@@ -146,18 +146,6 @@ module:AddOptions({
         },
     },
     {
-        key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
-        description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
-        added = "1.10.0", editMode = true,
-    },
-    -- The box's look is in the Reminder Button's Edit Mode dialog, as every frame placed there has
-    -- its own (docs/settings.md).
-    Frames.BoxOptions("smartBuff", {
-        requires = "smartBuffBackground", added = "1.10.0", editMode = true,
-        style = { added = "1.11.0" },
-        background = { key = "smartBuffOpacity" }, -- 1.10.0's key
-    }),
-    {
         key = "smartBuffKey", name = L.MACROS_SMARTBUFF_KEY,
         description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
@@ -170,6 +158,19 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_DISMISS_DESC, requires = "smartBuffReminder",
         min = 1, max = 30, step = 1, format = ns.Text.Minutes, added = "1.10.0",
     },
+    -- The Reminder Button's frame, last under its own Frame header (a part's section is a
+    -- subsection): its scale (Edit Mode's slider too) and its box.
+    ns.EditMode.ScaleOption("smartBuffScale", { requires = "smartBuffReminder", section = L.EDITMODE_SECTION }),
+    {
+        key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
+        description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",
+        section = L.EDITMODE_SECTION, added = "1.10.0",
+    },
+    Frames.BoxOptions("smartBuff", {
+        requires = "smartBuffBackground", section = L.EDITMODE_SECTION, added = "1.10.0",
+        style = { added = "1.11.0" },
+        background = { key = "smartBuffOpacity" }, -- 1.10.0's key
+    }),
 })
 
 local NAME = L.MACROS_SMARTBUFF_MACRO -- the macro's name, at most 16 letters
@@ -928,7 +929,6 @@ local function wantReminder()
                 module.db.smartBuffX, module.db.smartBuffY = x, y
             end, {
                 onChange = onEditMode,
-                settings = ns.EditMode.Settings(macros, "smartBuff"),
                 reset = function()
                     -- Forgotten: the default spot, today's or a later one.
                     module.db.smartBuffX, module.db.smartBuffY = nil, nil
@@ -1219,6 +1219,11 @@ function module:OnOptionChanged(key)
         or key == "smartBuffIconStyle" or key == "smartBuffGlow" then
         if reminder then
             syncReminder()
+        end
+    elseif key == "smartBuffScale" then
+        -- Set on the Settings page; Edit Mode's slider places it by itself.
+        if reminder then
+            placeReminder()
         end
     elseif key == "smartBuffRecast" or key == "smartBuffGroup" or key == "smartBuffWide"
         or key == "smartBuffWideMin" or key == "smartBuffTanks" or key == "smartBuffNPCs" then

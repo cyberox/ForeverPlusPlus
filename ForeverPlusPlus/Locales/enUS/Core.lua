@@ -477,12 +477,11 @@ L.HOME_COMMANDS_HINT = "<Click to type a command in chat>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "Scale"
+L.EDITMODE_SCALE_DESC = "How big it is on the screen. The Scale slider in its Edit Mode dialog sets "
+    .. "the same size, and Edit Mode is where you move it." -- a frame's Scale on its Settings page
+L.EDITMODE_SECTION = "Frame" -- the section with a frame's scale, layout, and look on its Settings page
 L.EDITMODE_CLICK_TO_EDIT = "Click To Edit" -- [game: HUD_EDIT_MODE_INSTRUCTIONS_CLICK_TO_EDIT]
 L.EDITMODE_RESET_POSITION = "Reset To Default Position" -- [game: HUD_EDIT_MODE_RESET_POSITION]
-L.SETTINGS_EDIT_MODE_NOTE = "Where it sits and how it's laid out are in Edit Mode: press Escape, "
-    .. "pick Edit Mode, then click it." -- a gray row on a module with Edit Mode settings
-L.SETTINGS_EDIT_MODE_NOTE_DESC = "Its place, scale, and layout settings are in its Edit Mode dialog and "
-    .. "its right-click menu there, beside the frame they change."
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "Added by another addon."

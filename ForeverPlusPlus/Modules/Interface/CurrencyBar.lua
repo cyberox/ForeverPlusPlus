@@ -37,14 +37,11 @@ module.title = L.CURRENCYBAR_TITLE
 module.category = "interface"
 module.presets = { developer = { enabled = true } }
 
--- What the box shows and how it's laid out, then its tooltip.
+-- What the box shows, then its tooltip, then the frame: its scale (Edit Mode's slider too), how
+-- it's laid out, and the box's look.
 module.options = ns.Options({
     { key = "money", name = L.CURRENCYBAR_MONEY, description = L.CURRENCYBAR_MONEY_DESC },
     { key = "currencies", name = L.CURRENCYBAR_CURRENCIES, description = L.CURRENCYBAR_CURRENCIES_DESC },
-    { key = "vertical", name = L.CURRENCYBAR_VERTICAL, description = L.CURRENCYBAR_VERTICAL_DESC,
-        editMode = true },
-    -- The box's look, in Edit Mode beside the box, as Flight Timer's and Loot Log's.
-    ns.Frames.BoxOptions(nil, { editMode = true, added = "1.11.0" }),
     { key = "mouseover", name = L.CURRENCYBAR_MOUSEOVER, description = L.CURRENCYBAR_MOUSEOVER_DESC,
         added = "1.8.0" },
     ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
@@ -57,6 +54,10 @@ module.options = ns.Options({
         key = "perHour", requires = "tooltip", added = "1.1.0",
         name = L.CURRENCYBAR_PER_HOUR, description = L.CURRENCYBAR_PER_HOUR_DESC,
     },
+    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    { key = "vertical", name = L.CURRENCYBAR_VERTICAL, description = L.CURRENCYBAR_VERTICAL_DESC,
+        section = L.EDITMODE_SECTION },
+    ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
 })
 
 local PAD = 10 -- between the text and the box's edge

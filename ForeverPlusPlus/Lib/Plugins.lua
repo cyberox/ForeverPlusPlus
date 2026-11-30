@@ -139,7 +139,8 @@ local OPTION_FIELDS = {
     key = "string", name = "string", description = "string", section = "string", added = "string",
     requires = "string", slider = "string", choices = "table", shown = "function",
     min = "number", max = "number", step = "number", format = "string",
-    editMode = "boolean", -- in the Edit Mode dialog of the frame the kit's EditMode.Register gave it
+    -- `editMode` (the frame's Edit Mode dialog) was one until every option moved to Settings; one
+    -- a plugin still sets is left out like any other field, and the option shows in Settings.
 }
 
 -- A copy of an option one of our builders made (Sounds.Option, ItemButtons.SizeOption), for the

@@ -390,10 +390,9 @@ L.HOME_COMMANDS_HINT = "<대화창에 명령어를 입력하려면 클릭>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "크기"
-L.SETTINGS_EDIT_MODE_NOTE = "위치와 배치는 편집 모드에서 정합니다. Esc를 누르고 편집 모드를 고른 뒤 이 개체창을 "
-    .. "클릭하십시오." -- a gray row on a module with Edit Mode settings
-L.SETTINGS_EDIT_MODE_NOTE_DESC = "위치, 크기, 배치 설정은 편집 모드의 대화 상자와 그곳의 오른쪽 클릭 메뉴에서, "
-    .. "바꿀 개체창 바로 옆에 있습니다."
+L.EDITMODE_SCALE_DESC = "화면에서의 크기입니다. 편집 모드 대화 상자의 크기 슬라이더도 같은 크기를 정하며, "
+    .. "위치는 편집 모드에서 옮깁니다." -- a frame's Scale on its Settings page
+L.EDITMODE_SECTION = "개체창" -- the section with a frame's scale, layout, and look on its Settings page
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "다른 애드온이 추가한 모듈입니다."

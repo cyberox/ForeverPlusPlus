@@ -141,7 +141,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), all four as one group (`BoxOptions`), every percent size slider's range (`SCALE`, `ScaleOption`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
 | `Menus.lua` | `Menus` | A context menu at the cursor (`Open`): Blizzard's, or a list of our own while the controller interface is on (`Gamepad.On`), where Blizzard's opened by an addon breaks the controller's focus. A dropdown's menu goes through `SetupDropdown`. Never `MenuUtil.CreateContextMenu` or a dropdown's `SetupMenu` directly. |
 | `Confirm.lua` | `Confirm`, `ConfirmChoice`, `ConfirmButtons`, `Prompt`, `PromptName`, `ClosePopup` | Yes/no popups, ones with two or three choices, and text popups: Blizzard's, or a frame of our own while the controller interface is on. `ClosePopup` closes one of Blizzard's own, and leaves it up with the controller interface on. Never `StaticPopup_Show` or `StaticPopup_Hide` directly. |
-| `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`, and the scale slider every one shares, `Scale`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings saved into the one in use (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |
+| `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`, and the scale slider every one shares, `Scale`, with the same value's Scale on the Settings page, `ScaleOption`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings saved into the one in use (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |
 | `SettingsKit.lua` | `SettingsKit` | What a drawn Settings page is made of, for the Settings pages and a tool's `BuildPage`. |
 | `Chat.lua` | `Chat` | The chat windows, whether a link in them has a tooltip (`HasTooltip`), rewriting and filtering their lines, the client's own lines by its format strings (`LinePatterns`, `MatchLine`), following Blizzard's fade of a window as the mouse comes and goes (`OnFade`, `FadeAmount`), and the column of buttons beside them (`NewButton`, `SetBadge`), the docked tab in front (`FrontTab`), and the margin Edit Mode keeps between the main window and a screen edge (`SetMargin`). |
 | `ActionButtons.lua` | `ActionButtons` | Blizzard's action buttons, what each slot holds, our marks over them, and the buttons with a key label, each with the method that writes it (`EachLabeled`, `LabelKey`). |
@@ -428,13 +428,13 @@ An option is `{ key, name, description }` in `module.options`, with its default 
 | `section` | The header it sits under (see Sections). |
 | `added`, `changed` | The version it first shipped or last changed in; marks it NEW. Options of a new module aren't marked. |
 | `cvar = "name"` | A checkbox that is one of Blizzard's own settings: it reads and sets that CVar and saves nothing of ours. Say so in its description. |
-| `editMode = true` | Moves it into the module's Edit Mode dialog, for where and how its frame is laid out, and a box's look (`Frames.BoxOptions`) of a frame placed there. There `requires`, `available`, and `shown` grey it out, since the dialog doesn't nest. |
 | `debug = true` | Moves it to the Debug page (a checkbox or dropdown only), under its `section`. |
 | `conflicts = { { key, when = fn(db), text } }` | A gray row under it while it and option `key` can't both work as set. With `module = "Name"`, `key` is another module's option. Put it on the newer or rarer of the two. |
 
 - **NEW marks** stay until the player has clicked the module. A version after the last release in `Changelog.lua` isn't released yet, so those stay marked whatever was clicked.
 - **Debug sections** are `L.DEBUG_SECTION_DIAGNOSTICS` (a look at the addon's state), `_TOOLS` (a check or capture that runs), `_PREVIEWS` (made-up content), `_LAYOUT` (guides), and `_LOGGING` (printing what it does). `module.debugActions` takes the same.
 - **A `cvar` option** set in combat reads the player's choice until combat ends. Prefer it to a notice when the setting is a plain on/off the module's options would naturally include.
+- **Every option is in Settings**, where the panel's search finds it. Edit Mode only places and scales a frame of ours: its dialog has the Scale slider and Reset To Default Position, as Blizzard's frames have. That Scale is in Settings too (`ns.EditMode.ScaleOption`, on the same key). A module with more for its frame (layout, a box's look) puts them under `L.EDITMODE_SECTION`, after its other options.
 
 ### Notices, problems, and locks
 
@@ -453,7 +453,7 @@ Use the same units and steps for the same kind of thing.
 | --- | --- | --- |
 | A mark on an item or action button icon | px (`L.ICONMARK_PIXELS`), `ItemButtons.SizeOption` | 8 to 32, step 2 |
 | Padding | px, `ItemButtons.PaddingOption` | 0 to 10, step 1 |
-| Nameplate parts, Edit Mode scale, any size in percent | `%d%%`, `Frames.ScaleOption`, `EditMode.Scale` | 50 to 200, step 10 (`Frames.SCALE`) |
+| Nameplate parts, Edit Mode scale, any size in percent | `%d%%`, `Frames.ScaleOption`, `EditMode.Scale`, `EditMode.ScaleOption` | 50 to 200, step 10 (`Frames.SCALE`) |
 | Icons on the world map | `MapPins.SizeOption`, `OpacityOption`, `ContinentOption` | 50 to 200, step 10; opacity 10 to 100 |
 | Opacity | `%d%%` | step 5 |
 | A box's border and background | `Frames.BorderOption`, `BackgroundOption` | 0 to 100, step 5, default 80 |

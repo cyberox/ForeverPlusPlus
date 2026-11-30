@@ -154,8 +154,8 @@ plugin.options = {
     kit.Options.MapIconSize("mapSize"),
     { key = "scale", name = "Size", min = 50, max = 200, step = 10, editMode = true },
 }
-eq(#real.options == 6 and real.options[2].choices[1][1] == "buzz" and real.options[6].editMode, true,
-    "kit: built options and an Edit Mode option pass")
+eq(#real.options == 6 and real.options[2].choices[1][1] == "buzz" and real.options[6].editMode == nil, true,
+    "kit: built options pass, and an old Edit Mode option shows in Settings")
 
 -- A map layer with a filter menu entry.
 eq(refused(function() kit.NewMapLayer(function() end, plugin, { name = "Things", key = "size" }) end), true,

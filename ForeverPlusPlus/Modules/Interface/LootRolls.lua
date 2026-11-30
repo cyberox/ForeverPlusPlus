@@ -36,9 +36,15 @@ module.category = "interface"
 module.presets = { developer = { enabled = true } }
 module.added = "1.4.0"
 
+-- What each roll shows, then the frame: its scale (Edit Mode's slider too) and how the rolls stack.
 module.options = {
+    { key = "timer", name = L.LOOTROLLS_TIMER, description = L.LOOTROLLS_TIMER_DESC },
+    { key = "counts", name = L.LOOTROLLS_COUNTS, description = L.LOOTROLLS_COUNTS_DESC },
+    { key = "names", name = L.LOOTROLLS_NAMES, description = L.LOOTROLLS_NAMES_DESC, added = "1.10.0" },
+    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
     {
-        key = "grow", name = L.LOOTROLLS_GROW, description = L.LOOTROLLS_GROW_DESC, editMode = true,
+        key = "grow", name = L.LOOTROLLS_GROW, description = L.LOOTROLLS_GROW_DESC,
+        section = L.EDITMODE_SECTION,
         choices = {
             { "up", L.LOOTROLLS_GROW_UP },
             { "down", L.LOOTROLLS_GROW_DOWN },
@@ -47,16 +53,13 @@ module.options = {
         },
     },
     {
-        key = "spacing", name = L.LOOTROLLS_SPACING, description = L.LOOTROLLS_SPACING_DESC, editMode = true,
-        min = 0, max = 30, step = 2, format = L.ICONMARK_PIXELS,
+        key = "spacing", name = L.LOOTROLLS_SPACING, description = L.LOOTROLLS_SPACING_DESC,
+        section = L.EDITMODE_SECTION, min = 0, max = 30, step = 2, format = L.ICONMARK_PIXELS,
     },
     {
-        key = "preview", name = L.LOOTROLLS_PREVIEW, description = L.LOOTROLLS_PREVIEW_DESC, editMode = true,
-        min = 1, max = 4, step = 1, format = "%d",
+        key = "preview", name = L.LOOTROLLS_PREVIEW, description = L.LOOTROLLS_PREVIEW_DESC,
+        section = L.EDITMODE_SECTION, min = 1, max = 4, step = 1, format = "%d",
     },
-    { key = "timer", name = L.LOOTROLLS_TIMER, description = L.LOOTROLLS_TIMER_DESC },
-    { key = "counts", name = L.LOOTROLLS_COUNTS, description = L.LOOTROLLS_COUNTS_DESC },
-    { key = "names", name = L.LOOTROLLS_NAMES, description = L.LOOTROLLS_NAMES_DESC, added = "1.10.0" },
 }
 
 local ROLLS = _G.NUM_GROUP_LOOT_FRAMES or 4

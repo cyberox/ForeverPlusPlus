@@ -105,6 +105,7 @@ local STYLES = { "arrow", "world", "both" }
 module.options = ns.Options({
     { key = "way", name = L.WAYPOINTS_WAY, description = L.WAYPOINTS_WAY_DESC },
     { key = "arrow", name = L.WAYPOINTS_ARROW, description = L.WAYPOINTS_ARROW_DESC },
+    ns.EditMode.ScaleOption(nil, { requires = "arrow" }), -- the arrow's, Edit Mode's slider too
     { key = "style", name = L.WAYPOINTS_STYLE, description = L.WAYPOINTS_STYLE_DESC,
         requires = "arrow", added = "1.10.0", available = canMarker, needs = L.SETTINGS_NEEDS_CLIENT,
         choices = {

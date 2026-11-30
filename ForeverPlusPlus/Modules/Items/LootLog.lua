@@ -75,9 +75,11 @@ module.options = ns.Options({
     { key = "mouse", name = L.LOOTLOG_MOUSE, description = L.LOOTLOG_MOUSE_DESC,
         section = L.LOOTLOG_SECTION_LINES },
     ns.Fonts.TextOptions(nil, { section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" }),
+    -- The frame: its scale (Edit Mode's slider too) and the box's look.
+    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, style = { added = "1.11.0" } }),
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
         section = L.LOOTLOG_SECTION_CHAT },
-    ns.Frames.BoxOptions(nil, { editMode = true, style = { added = "1.11.0" } }),
 })
 
 local WIDTH = 300

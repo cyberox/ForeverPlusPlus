@@ -97,6 +97,8 @@ module.options = ns.Options({
         description = L.BAGSLOTCOUNTER_CONTROLLER_DESC,
         section = L.BAGSLOTCOUNTER_SECTION_CONTROLLER, added = "1.10.0",
     },
+    -- The button's scale, Edit Mode's slider too.
+    ns.EditMode.ScaleOption(nil, { section = L.BAGSLOTCOUNTER_SECTION_CONTROLLER, requires = "controller" }),
 })
 
 -- Blizzard's number fonts, the ones stack counts use, smallest to largest.

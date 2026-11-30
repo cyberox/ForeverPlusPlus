@@ -390,7 +390,7 @@ local BOX_OWN = { border = true, style = true, background = true }
 ---`borderStyle`, `borderSize`, and `background`, or `fooBorder`, `fooBorderStyle`,
 ---`fooBorderSize`, and `fooBackground` for the prefix "foo". Defaults: true, "tooltip" (or
 ---"hud"), 100, and 80. `extra`'s fields go on all of them (`section`, `requires`, `shown`,
----`editMode`, `added`), but Border Style and Border Size always require the Border. On one only:
+---`added`), but Border Style and Border Size always require the Border. On one only:
 ---`extra.border` (the checkbox), `extra.style` (Border Style and Border Size, which go together),
 ---and `extra.background` (its own `key` or range), or `background = false` for a box whose
 ---background the module offers another way.

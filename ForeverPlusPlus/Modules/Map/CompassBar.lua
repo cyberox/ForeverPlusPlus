@@ -75,11 +75,8 @@ local function isFrame(db)
 end
 
 module.options = ns.Options({
-    { key = "width", name = L.COMPASSBAR_WIDTH, description = L.COMPASSBAR_WIDTH_DESC, editMode = true,
-        min = 300, max = 1200, step = 20, format = PIXELS },
-    { key = "height", name = L.COMPASSBAR_HEIGHT, description = L.COMPASSBAR_HEIGHT_DESC,
-        editMode = true, min = 16, max = 48, step = 2, format = PIXELS },
-    -- What goes on the bar first, then what's written by it, then when; how the bar looks last.
+    -- What goes on the bar first, then what's written by it, then when; how the bar looks, and
+    -- the frame's size, last.
     { key = "quests", name = L.COMPASSBAR_QUESTS, description = L.COMPASSBAR_QUESTS_DESC,
         section = L.COMPASSBAR_SECTION_MARKERS, choices = {
             { "selected", L.COMPASSBAR_QUESTS_SELECTED },
@@ -159,14 +156,17 @@ module.options = ns.Options({
             { "none", L.COMPASSBAR_BACKGROUND_NONE },
         } },
     -- The Frame background's look, shown only with it.
-    -- In the bar's Edit Mode dialog, greyed there unless Background is Frame.
-    ns.Frames.BoxOptions("frame", {
-        section = L.COMPASSBAR_SECTION_BAR, shown = isFrame, added = "1.11.0", editMode = true,
-    }),
+    ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BAR, shown = isFrame, added = "1.11.0" }),
     { key = "opacity", name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
         section = L.COMPASSBAR_SECTION_BAR, min = 10, max = 100, step = 5, format = "%d%%" },
     { key = "fadeEdges", name = L.COMPASSBAR_FADE_EDGES, description = L.COMPASSBAR_FADE_EDGES_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
+    -- The frame: its scale (Edit Mode's slider too) and size.
+    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    { key = "width", name = L.COMPASSBAR_WIDTH, description = L.COMPASSBAR_WIDTH_DESC,
+        section = L.EDITMODE_SECTION, min = 300, max = 1200, step = 20, format = PIXELS },
+    { key = "height", name = L.COMPASSBAR_HEIGHT, description = L.COMPASSBAR_HEIGHT_DESC,
+        section = L.EDITMODE_SECTION, min = 16, max = 48, step = 2, format = PIXELS },
 })
 
 module.notice = {

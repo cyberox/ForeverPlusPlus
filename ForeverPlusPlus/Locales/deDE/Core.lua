@@ -412,10 +412,9 @@ L.HOME_COMMANDS_HINT = "<Klicken, um einen Befehl in den Chat zu schreiben>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "Skalierung"
-L.SETTINGS_EDIT_MODE_NOTE = "Wo es sitzt und wie es aufgebaut ist, steht im Bearbeitungsmodus: "
-    .. "Drückt Esc, wählt „Bearbeitungsmodus“ und klickt es dann an." -- a gray row on a module with Edit Mode settings
-L.SETTINGS_EDIT_MODE_NOTE_DESC = "Seine Position, Skalierung und Anordnung stehen in seinem Dialog im "
-    .. "Bearbeitungsmodus und dort in seinem Rechtsklickmenü, neben dem Rahmen, den sie ändern."
+L.EDITMODE_SCALE_DESC = "Wie groß es auf dem Bildschirm ist. Der Regler „Skalierung“ in seinem Dialog im "
+    .. "Bearbeitungsmodus stellt dieselbe Größe ein, und verschoben wird es im Bearbeitungsmodus." -- a frame's Scale on its Settings page
+L.EDITMODE_SECTION = "Rahmen" -- the section with a frame's scale, layout, and look on its Settings page
 
 -- The gray row on a module another addon adds (Lib/Plugins.lua)
 L.PLUGIN_NOTICE = "Von einem anderen Addon hinzugefügt."
