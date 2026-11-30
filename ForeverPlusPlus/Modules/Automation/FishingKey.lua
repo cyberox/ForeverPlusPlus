@@ -134,14 +134,11 @@ module.notice = {
     { text = L.FISHINGKEY_COMBAT, description = L.FISHINGKEY_COMBAT_DESC },
 }
 
-local louderOption, volumeOption = ns.FishingSound.Options()
-
-module.options = {
+module.options = ns.Options({
     { key = "key", name = L.FISHINGKEY_KEY, description = L.FISHINGKEY_KEY_DESC, choices = KEYS },
     { key = "gear", name = L.FISHINGKEY_GEAR, description = L.FISHINGKEY_GEAR_DESC },
     { key = "interact", name = L.FISHINGKEY_INTERACT, description = L.FISHINGKEY_INTERACT_DESC },
-    louderOption,
-    volumeOption,
+    ns.FishingSound.Options(),
     { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC },
     -- The button's frame: its scale (Edit Mode's slider too) and its look.
     ns.EditMode.ScaleOption(nil, { requires = "button", section = L.EDITMODE_SECTION }),
@@ -151,7 +148,7 @@ module.options = {
         description = L.FISHINGKEY_GLOW_DESC,
     }),
     ns.ChatOption({ description = L.FISHINGKEY_CHAT_DESC, section = L.CATEGORY_CHAT }),
-}
+})
 
 -- Classic's ID: Self Test on build 70338 found Mainline's 131474 isn't in Forever's data.
 local FISHING = ns.Data.Spell("FISHING")

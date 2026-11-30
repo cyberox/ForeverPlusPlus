@@ -34,9 +34,7 @@ module.presets = { developer = { enabled = true } }
 -- login if the module is off then (OnEnable does it when it's on).
 ns.CVars.Track(module)
 
-local louderOption, volumeOption = FishingSound.Options("1.10.0")
-
-module.options = {
+module.options = ns.Options({
     {
         key = "speed",
         name = L.FISHINGCAST_SPEED,
@@ -44,9 +42,8 @@ module.options = {
         min = 200, max = 600, step = 50, format = function(ms) return L.FISHINGCAST_MS:format(ms) end,
     },
     { key = "combatWarning", name = L.FISHINGCAST_COMBAT, description = L.FISHINGCAST_COMBAT_DESC },
-    louderOption,
-    volumeOption,
-}
+    FishingSound.Options({ volume = { added = "1.10.0" } }),
+})
 
 local MAINHAND = 16
 -- Classic's ID: Self Test on build 70338 found Mainline's 131474 isn't in Forever's data.

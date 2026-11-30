@@ -601,7 +601,7 @@ module.debugActions = {
         button = L.WHISPERWINDOW_TEST_BUTTON,
         description = L.WHISPERWINDOW_TEST_DESC,
         fn = testConversation,
-        section = L.DEBUG_SECTION_PREVIEWS,
+        debugSection = L.DEBUG_SECTION_PREVIEWS,
     },
 }
 

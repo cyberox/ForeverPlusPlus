@@ -89,7 +89,7 @@ end
 -- Every field an option may have (AGENTS.md's Options table, and what Core adds to a part's).
 local OPTION_FIELDS = {}
 for field in ([[key name description choices min max step format requires slider shown available
-    needs section subsection added changed cvar debug conflicts part toggle]]):gmatch("%S+") do
+    needs section subsection added changed cvar debug debugSection conflicts part toggle]]):gmatch("%S+") do
     OPTION_FIELDS[field] = true
 end
 
@@ -155,6 +155,13 @@ for _, name in ipairs(ns.order or {}) do
         end
         if option.needs and not option.available then
             problem("%s has `needs` but no `available`", key)
+        end
+        -- `section` is a header on the Modules page; the Debug page's is `debugSection`.
+        if option.debugSection and not option.debug then
+            problem("%s has `debugSection` but isn't `debug`", key)
+        end
+        if option.debug and option.section then
+            problem("%s is `debug`: its Debug page header is `debugSection`, not `section`", key)
         end
         -- A field Settings doesn't know is a typo (`require`, `desc`) that would be ignored.
         for field in pairs(option) do

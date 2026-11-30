@@ -429,11 +429,11 @@ An option is `{ key, name, description }` in `module.options`, with its default 
 | `section` | The header it sits under (see Sections). |
 | `added`, `changed` | The version it first shipped or last changed in; marks it NEW. Options of a new module aren't marked. |
 | `cvar = "name"` | A checkbox that is one of Blizzard's own settings: it reads and sets that CVar and saves nothing of ours. Say so in its description. |
-| `debug = true` | Moves it to the Debug page (a checkbox or dropdown only), under its `section`. |
+| `debug = true` | Moves it to the Debug page (a checkbox or dropdown only), under its `debugSection`. `section` is only ever a Modules page header. |
 | `conflicts = { { key, when = fn(db), text } }` | A gray row under it while it and option `key` can't both work as set. With `module = "Name"`, `key` is another module's option. Put it on the newer or rarer of the two. |
 
 - **NEW marks** stay until the player has clicked the module. A version after the last release in `Changelog.lua` isn't released yet, so those stay marked whatever was clicked.
-- **Debug sections** are `L.DEBUG_SECTION_DIAGNOSTICS` (a look at the addon's state), `_TOOLS` (a check or capture that runs), `_PREVIEWS` (made-up content), `_LAYOUT` (guides), and `_LOGGING` (printing what it does). `module.debugActions` takes the same.
+- **Debug sections** (`debugSection`) are `L.DEBUG_SECTION_DIAGNOSTICS` (a look at the addon's state), `_TOOLS` (a check or capture that runs), `_PREVIEWS` (made-up content), `_LAYOUT` (guides), and `_LOGGING` (printing what it does). `module.debugActions` takes the same.
 - **A `cvar` option** set in combat reads the player's choice until combat ends. Prefer it to a notice when the setting is a plain on/off the module's options would naturally include.
 - **Every option is in Settings**, where the panel's search finds it. Edit Mode only places and scales a frame of ours: its dialog has the Scale slider and Reset To Default Position, as Blizzard's frames have. That Scale is in Settings too (`ns.EditMode.ScaleOption`, on the same key). A module with more for its frame (layout, a box's look) puts them under `L.EDITMODE_SECTION`, after its other options.
 

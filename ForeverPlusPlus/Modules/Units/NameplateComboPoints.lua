@@ -108,7 +108,7 @@ module.options = {
     },
     ns.Frames.ScaleOption("size", { name = L.NAMEPLATECOMBO_SIZE, description = L.NAMEPLATECOMBO_SIZE_DESC }),
     { key = "preview", name = L.NAMEPLATECOMBO_PREVIEW, description = L.NAMEPLATECOMBO_PREVIEW_DESC,
-        debug = true, section = L.DEBUG_SECTION_PREVIEWS },
+        debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS },
 }
 
 -- Only the classes that have combo points here. With Debug on at login it's there for any class,
@@ -328,7 +328,7 @@ end
 module.debugActions = {
     {
         name = L.NAMEPLATECOMBO_PRINT, button = L.NAMEPLATECOMBO_PRINT_BUTTON,
-        description = L.NAMEPLATECOMBO_PRINT_DESC, section = L.DEBUG_SECTION_DIAGNOSTICS, fn = printPoints,
+        description = L.NAMEPLATECOMBO_PRINT_DESC, debugSection = L.DEBUG_SECTION_DIAGNOSTICS, fn = printPoints,
     },
 }
 

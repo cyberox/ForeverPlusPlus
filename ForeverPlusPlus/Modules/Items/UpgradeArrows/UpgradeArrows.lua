@@ -848,7 +848,7 @@ module.debugActions = {
         button = L.UPGRADEARROWS_UNKNOWN_BUTTON,
         description = L.UPGRADEARROWS_UNKNOWN_DESC,
         whileOff = true,
-        section = L.DEBUG_SECTION_DIAGNOSTICS,
+        debugSection = L.DEBUG_SECTION_DIAGNOSTICS,
         fn = function()
             local list = ItemStats.Unknown()
             if #list == 0 then

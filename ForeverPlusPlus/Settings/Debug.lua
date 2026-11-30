@@ -12,8 +12,8 @@ local L = ns.L
 local S = ns.SettingsUI
 
 -- The sections, in order, by what a row is for. Forever++'s own rows and modules' debug options
--- and buttons name one with `section`; a module's rows that name none of these go under its title,
--- after them.
+-- and buttons name one with `debugSection` (`section` is only ever a header on the Modules page);
+-- a module's rows that name none of these go under its title, after them.
 -- - What's New: putting back what a new install or update sees.
 -- - Diagnostics: a look at the addon's state, in chat or to copy.
 -- - Tools: runs a check or a capture of its own (Self Test, Gear Probe, Screenshots).
@@ -27,7 +27,7 @@ local DEBUG_SECTIONS = {
 
 local function debugSection(row)
     for _, section in ipairs(DEBUG_SECTIONS) do
-        if row.section == section then
+        if row.debugSection == section then
             return section
         end
     end
@@ -109,20 +109,20 @@ end
 
 local DEBUG_TOOLS = {
     { name = L.DEBUG_RESET_SEEN, button = L.DEBUG_RESET_SEEN_BUTTON,
-        description = L.DEBUG_RESET_SEEN_DESC, fn = S.resetSeen, section = L.DEBUG_SECTION_NEW },
+        description = L.DEBUG_RESET_SEEN_DESC, fn = S.resetSeen, debugSection = L.DEBUG_SECTION_NEW },
     { name = L.DEBUG_RESET_WELCOME, button = L.DEBUG_RESET_WELCOME_BUTTON,
-        description = L.DEBUG_RESET_WELCOME_DESC, section = L.DEBUG_SECTION_NEW,
+        description = L.DEBUG_RESET_WELCOME_DESC, debugSection = L.DEBUG_SECTION_NEW,
         fn = function()
             ns.SetWelcome(true)
             ns.Print(L.DEBUG_RESET_WELCOME_DONE)
         end },
     { name = L.DEBUG_INFO, button = L.DEBUG_INFO_BUTTON, description = L.DEBUG_INFO_DESC,
-        section = L.DEBUG_SECTION_DIAGNOSTICS,
+        debugSection = L.DEBUG_SECTION_DIAGNOSTICS,
         fn = function() ns.Prompt("DEBUG_INFO", L.DEBUG_INFO_PROMPT, debugInfo()) end },
     { name = L.DEBUG_EVENTS, button = L.DEBUG_EVENTS_BUTTON, description = L.DEBUG_EVENTS_DESC,
-        fn = printEvents, section = L.DEBUG_SECTION_DIAGNOSTICS },
+        fn = printEvents, debugSection = L.DEBUG_SECTION_DIAGNOSTICS },
     { name = L.DEBUG_RELOAD, button = L.DEBUG_RELOAD_BUTTON, description = L.DEBUG_RELOAD_DESC,
-        fn = function() ReloadUI() end, section = L.DEBUG_SECTION_TOOLS },
+        fn = function() ReloadUI() end, debugSection = L.DEBUG_SECTION_TOOLS },
 }
 
 -- The rows -------------------------------------------------------------------------------------
@@ -157,7 +157,7 @@ function S.AddDebugRows(view, debugOn)
     for _, section in ipairs(DEBUG_SECTIONS) do
         S.addLine(view, "GameFontHighlightLarge", section)
         for _, tool in ipairs(DEBUG_TOOLS) do
-            if tool.section == section then
+            if tool.debugSection == section then
                 S.addButtonRow(view, tool.name, debugOn, nil, tool.button, tool.fn,
                     tool.description)
             end

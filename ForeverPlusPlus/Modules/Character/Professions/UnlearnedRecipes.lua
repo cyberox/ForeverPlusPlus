@@ -696,6 +696,6 @@ end
 professions.debugActions = professions.debugActions or {}
 professions.debugActions[#professions.debugActions + 1] = {
     name = L.PROFESSIONS_UNLEARNED_DUMP, button = L.PROFESSIONS_DUMP_BUTTON,
-    description = L.PROFESSIONS_UNLEARNED_DUMP_DESC, section = L.DEBUG_SECTION_DIAGNOSTICS,
+    description = L.PROFESSIONS_UNLEARNED_DUMP_DESC, debugSection = L.DEBUG_SECTION_DIAGNOSTICS,
     whileOff = true, fn = dumpSources,
 }

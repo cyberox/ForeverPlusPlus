@@ -78,7 +78,7 @@ module.options = {
             { "elite", L.NAMEPLATECOLORS_ELITE },
             { "caster", L.NAMEPLATECOLORS_CASTER },
         },
-        debug = true, section = L.DEBUG_SECTION_PREVIEWS },
+        debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS },
 }
 module.notice = { text = L.NAMEPLATECOLORS_THREAT, description = L.NAMEPLATECOLORS_THREAT_DESC }
 
@@ -266,7 +266,7 @@ end
 module.debugActions = {
     {
         name = L.NAMEPLATECOLORS_PRINT, button = L.NAMEPLATECOLORS_PRINT_BUTTON,
-        description = L.NAMEPLATECOLORS_PRINT_DESC, section = L.DEBUG_SECTION_DIAGNOSTICS, fn = printTarget,
+        description = L.NAMEPLATECOLORS_PRINT_DESC, debugSection = L.DEBUG_SECTION_DIAGNOSTICS, fn = printTarget,
     },
 }
 

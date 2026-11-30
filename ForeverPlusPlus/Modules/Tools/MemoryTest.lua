@@ -201,7 +201,7 @@ module.debugActions = {
         button = L.MEMORYTEST_BUTTON,
         description = L.MEMORYTEST_BUTTON_DESC,
         fn = module.Run,
-        section = L.DEBUG_SECTION_TOOLS,
+        debugSection = L.DEBUG_SECTION_TOOLS,
     },
 }
 

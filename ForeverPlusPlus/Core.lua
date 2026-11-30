@@ -1155,6 +1155,11 @@ function ns.Start()
     end)
     for _, name in ipairs(ns.order) do
         local module = ns.modules[name]
+        -- A module declares one notice or a list of them (`module.notice`); from here on it's
+        -- always a list, so nothing that reads it has to ask.
+        if type(module.notice) == "table" and module.notice[1] == nil then
+            module.notice = { module.notice }
+        end
         module.db = Store.Load(ns.db, ns.charDB, name, module.defaults, module.perCharacter,
             cvarOptions(module), module.perProfile)
         for _, part in ipairs(module.parts or {}) do

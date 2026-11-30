@@ -101,7 +101,10 @@ eq(count(cast.db.saved), 0, "fishingsound: and nothing kept")
 
 -- The options are the same for every module, the slider under the checkbox.
 ns.L.FISHINGSOUND_LOUDER = "Louder Bobber"
-local louder, volume = Sound.Options("1.10.0")
+local group = Sound.Options({ volume = { added = "1.10.0" } })
+local louder, volume = group[1], group[2]
+eq(#group, 2, "fishingsound: one group of the two")
+eq(louder.added, nil, "fishingsound: extra.volume is the slider's only")
 eq(louder.key .. "/" .. louder.slider, "louderBobber/musicVolume", "fishingsound: checkbox with its slider")
 eq(volume.requires, "louderBobber", "fishingsound: the slider needs the checkbox")
 eq(volume.added, "1.10.0", "fishingsound: the slider can be marked new")

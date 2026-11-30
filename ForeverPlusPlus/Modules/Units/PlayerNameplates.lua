@@ -275,11 +275,11 @@ module.options = ns.Options({
             { "group", L.PLAYERNAMEPLATES_TEST_ICONS_GROUP },
             { "friend", L.PLAYERNAMEPLATES_TEST_ICONS_FRIEND },
         },
-        debug = true, section = L.DEBUG_SECTION_PREVIEWS,
+        debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS,
     },
     {
         key = "centerLine", name = L.PLATES_CENTER_LINE_PLAYER, description = L.PLATES_CENTER_LINE_DESC,
-        debug = true, section = L.DEBUG_SECTION_LAYOUT,
+        debug = true, debugSection = L.DEBUG_SECTION_LAYOUT,
     },
 })
 

@@ -264,7 +264,7 @@ module.options = {
     chatOption,
     {
         key = "log", name = L.GATHERINGMAP_LOG, description = L.GATHERINGMAP_LOG_DESC,
-        debug = true, section = L.DEBUG_SECTION_LOGGING,
+        debug = true, debugSection = L.DEBUG_SECTION_LOGGING,
     },
 }
 

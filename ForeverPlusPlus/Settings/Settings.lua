@@ -24,7 +24,7 @@
 --                    and only while it's on for a module the player turns on and off. The Debug
 --                    module's is one: the rows Debug.lua adds, Forever++'s own buttons and
 --                    modules' options marked `debug = true` and buttons from
---                    `module.debugActions`, under sections placed by their `section`: What's New
+--                    `module.debugActions`, under sections placed by their `debugSection`: What's New
 --                    (Reset Seen Version, Reset Welcome), Diagnostics (Copy Debug Info, Print
 --                    Module Events), Tools (Reload UI), Previews, Layout, and Logging
 --     Changelog      the releases in Changelog.lua in a list like the Modules page's, with the
@@ -963,11 +963,8 @@ local function addModuleRows(view, module)
     -- A gray row while `shown()` is true (always without one), such as a Blizzard setting the
     -- module needs being off, with a button that fixes it. ns.CVars.OffNotice makes one for a CVar.
     -- One without a `button` only says so, across the whole row: a warning kept out of the
-    -- description. `module.notice` is one notice or a list of them.
+    -- description. `module.notice` is a list of them by now (ns.Start).
     local notices = module.notice
-    if notices and not notices[1] then
-        notices = { notices }
-    end
     -- A module with its own page: the sidebar can't be drawn again from here (see updatePage), so
     -- say the page comes and goes once another page is picked.
     if pages[name] and not module.alwaysOn then

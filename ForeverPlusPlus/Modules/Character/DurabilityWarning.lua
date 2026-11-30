@@ -143,7 +143,7 @@ end
 module.debugActions = {
     {
         name = L.DURABILITYWARNING_TEST, button = L.DURABILITYWARNING_TEST_BUTTON,
-        description = L.DURABILITYWARNING_TEST_DESC, section = L.DEBUG_SECTION_PREVIEWS,
+        description = L.DURABILITYWARNING_TEST_DESC, debugSection = L.DEBUG_SECTION_PREVIEWS,
         fn = function()
             local _, lowest, slot = current()
             warn("low", lowest or module.db.threshold / 100, slot)

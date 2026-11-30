@@ -25,8 +25,16 @@ function early:OnEnable()
     end
 end
 
+-- One notice, or a list of them: a list once logged in.
+local oneNotice = core.NewModule("OneNotice", "test")
+oneNotice.notice = { text = "Says so." }
+local listNotice = core.NewModule("ListNotice", "test")
+listNotice.notice = { { text = "One." }, { text = "Two." } }
+
 c.Login()
 
+eq(#oneNotice.notice == 1 and oneNotice.notice[1].text, "Says so.", "lifecycle: a lone notice becomes a list")
+eq(#listNotice.notice, 2, "lifecycle: a list of notices stays as it is")
 eq(readAtLogin.LateOn, "world", "lifecycle: at login, a later module's settings are read before it turns on")
 eq(readAtLogin.LateOff, "both", "lifecycle: at login, an off module's settings are read too")
 

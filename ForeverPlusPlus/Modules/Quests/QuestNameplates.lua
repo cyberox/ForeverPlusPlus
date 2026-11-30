@@ -147,7 +147,7 @@ module.options = ns.Options({
     }),
     {
         key = "testIcons", name = L.QUESTNAMEPLATES_TEST, description = L.QUESTNAMEPLATES_TEST_DESC,
-        debug = true, section = L.DEBUG_SECTION_PREVIEWS,
+        debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS,
     },
 })
 

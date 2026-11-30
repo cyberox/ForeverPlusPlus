@@ -46,7 +46,7 @@ module.options = {
         name = L.AUTOSTOW_LOG,
         description = L.AUTOSTOW_LOG_DESC,
         debug = true,
-        section = L.DEBUG_SECTION_LOGGING,
+        debugSection = L.DEBUG_SECTION_LOGGING,
         added = "1.0.0-beta.1",
     },
 }

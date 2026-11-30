@@ -901,11 +901,11 @@ end
 ns.modules.WorldMap.debugActions = {
     {
         name = L.POI_FIND, button = L.POI_FIND_BUTTON, description = L.POI_FIND_DESC,
-        section = L.DEBUG_SECTION_TOOLS, whileOff = true, fn = findDungeons,
+        debugSection = L.DEBUG_SECTION_TOOLS, whileOff = true, fn = findDungeons,
     },
     {
         name = L.POI_CROSSING_ROW, button = L.POI_CROSSING_ROW_BUTTON,
-        description = L.POI_CROSSING_ROW_DESC, section = L.DEBUG_SECTION_TOOLS, whileOff = true,
+        description = L.POI_CROSSING_ROW_DESC, debugSection = L.DEBUG_SECTION_TOOLS, whileOff = true,
         fn = crossingRow,
     },
 }

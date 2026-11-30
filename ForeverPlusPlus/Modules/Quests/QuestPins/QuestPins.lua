@@ -176,7 +176,7 @@ module.options = {
         section = TOOLTIPS, min = 3, max = 20, step = 1, format = "%d" },
     ns.ChatOption({ description = L.QUESTPINS_CHAT_DESC }),
     { key = "debug", name = L.QUESTPINS_DEBUG, description = L.QUESTPINS_DEBUG_DESC, debug = true,
-        section = L.DEBUG_SECTION_DIAGNOSTICS },
+        debugSection = L.DEBUG_SECTION_DIAGNOSTICS },
 }
 
 -- Hidden pins ------------------------------------------------------------------------------------

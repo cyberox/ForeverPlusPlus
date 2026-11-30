@@ -27,19 +27,31 @@ FishingSound.MUSIC_VOLUME = 10 -- percent
 local holders = {} -- module -> true while it fishes with Louder Bobber on
 local keeper -- the holder whose db.saved has the player's values, or nil
 
----The two options, the same in every module that uses them: `louderBobber` with its
----`musicVolume` slider in its row. `added` marks the slider NEW in a module that had only the
----checkbox before.
----@param added? string
----@return table louder, table volume
-function FishingSound.Options(added)
+---The two options as one group for `ns.Options`, the same in every module that uses them:
+---`louderBobber` with its `musicVolume` slider in its row. `extra`'s fields go on both (`section`),
+---and `extra.louder` and `extra.volume` on one only (`volume = { added = ... }` marks the slider NEW
+---in a module that had only the checkbox before).
+---@param extra? table
+---@return table group
+function FishingSound.Options(extra)
     local L = ns.L
+    extra = extra or {}
+    local both = {}
+    for field, value in pairs(extra) do
+        if field ~= "louder" and field ~= "volume" then
+            both[field] = value
+        end
+    end
+    local with = ns.OptionWith
     return {
-        key = "louderBobber", name = L.FISHINGSOUND_LOUDER, description = L.FISHINGSOUND_LOUDER_DESC,
-        slider = "musicVolume",
-    }, {
-        key = "musicVolume", name = L.FISHINGSOUND_MUSIC, description = L.FISHINGSOUND_MUSIC_DESC,
-        requires = "louderBobber", min = 0, max = 50, step = 5, format = "%d%%", added = added,
+        with(with({
+            key = "louderBobber", name = L.FISHINGSOUND_LOUDER, description = L.FISHINGSOUND_LOUDER_DESC,
+            slider = "musicVolume",
+        }, both), extra.louder),
+        with(with({
+            key = "musicVolume", name = L.FISHINGSOUND_MUSIC, description = L.FISHINGSOUND_MUSIC_DESC,
+            requires = "louderBobber", min = 0, max = 50, step = 5, format = "%d%%",
+        }, both), extra.volume),
     }
 end
 

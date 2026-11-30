@@ -262,7 +262,7 @@ end
 professions.debugActions = {
     {
         name = L.PROFESSIONS_DUMP, button = L.PROFESSIONS_DUMP_BUTTON,
-        description = L.PROFESSIONS_DUMP_DESC, section = L.DEBUG_SECTION_DIAGNOSTICS,
+        description = L.PROFESSIONS_DUMP_DESC, debugSection = L.DEBUG_SECTION_DIAGNOSTICS,
         whileOff = true, fn = dumpRecipes,
     },
 }

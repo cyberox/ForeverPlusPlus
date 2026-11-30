@@ -71,7 +71,7 @@ module.options = ns.Options({
     },
     {
         key = "centerLine", name = L.PLATES_CENTER_LINE_NPC, description = L.PLATES_CENTER_LINE_DESC,
-        debug = true, section = L.DEBUG_SECTION_LAYOUT,
+        debug = true, debugSection = L.DEBUG_SECTION_LAYOUT,
     },
 })
 
