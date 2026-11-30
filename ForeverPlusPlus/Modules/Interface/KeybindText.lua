@@ -34,16 +34,15 @@ Fonts.Follow(module, function(self)
     self:OnOptionChanged()
 end)
 
-module.options = {
+module.options = ns.Options({
     {
         key = "size",
         name = L.KEYBINDTEXT_SIZE,
         description = L.KEYBINDTEXT_SIZE_DESC,
         min = 50, max = 200, step = 10, format = "%d%%",
     },
-    Fonts.OutlineOption("outline"),
-    Fonts.SmoothOption("smooth"),
-}
+    Fonts.TextOptions(),
+})
 
 local KEY_HEIGHT = 10 -- the height Blizzard gives a keyboard key's label
 

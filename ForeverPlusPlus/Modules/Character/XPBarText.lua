@@ -36,7 +36,7 @@ module.category = "character"
 module.presets = { developer = { options = { rate = true, solid = true } } } -- Show XP per Hour, Solid Bar
 module.added = "0.8.0"
 
-module.options = {
+module.options = ns.Options({
     {
         key = "always", name = L.XPBARTEXT_ALWAYS, description = L.XPBARTEXT_ALWAYS_DESC,
         section = L.XPBARTEXT_SECTION_TEXT,
@@ -66,8 +66,7 @@ module.options = {
         key = "rate", name = L.XPBARTEXT_RATE, description = L.XPBARTEXT_RATE_DESC,
         added = "1.1.0", section = L.XPBARTEXT_SECTION_TEXT,
     },
-    ns.Fonts.OutlineOption("outline", L.XPBARTEXT_SECTION_TEXT, { added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", L.XPBARTEXT_SECTION_TEXT, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.XPBARTEXT_SECTION_TEXT, added = "1.11.0" }),
     {
         key = "questBar", name = L.XPBARTEXT_QUEST_BAR, description = L.XPBARTEXT_QUEST_BAR_DESC,
         added = "0.9.0", section = L.XPBARTEXT_SECTION_BAR,
@@ -77,7 +76,7 @@ module.options = {
         added = "0.9.0", section = L.XPBARTEXT_SECTION_BAR,
     },
     ns.StatusBars.SolidOption({ section = L.XPBARTEXT_SECTION_BAR, added = "1.8.0" }),
-}
+})
 ns.StatusBars.Solid(module, "Experience")
 
 local ADDON = "Blizzard_StatusTrackingBar"

@@ -28,7 +28,7 @@ module.title = L.COMBATALERT_TITLE
 module.category = "interface"
 module.presets = { developer = { enabled = true } }
 
-module.options = {
+module.options = ns.Options({
     { key = "entering", name = L.COMBATALERT_ENTERING, description = L.COMBATALERT_ENTERING_DESC },
     { key = "leaving", name = L.COMBATALERT_LEAVING, description = L.COMBATALERT_LEAVING_DESC },
     {
@@ -37,15 +37,14 @@ module.options = {
         description = L.COMBATALERT_DURATION_DESC,
         min = 1, max = 5, step = 1, format = ns.Text.Seconds,
     },
-    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
     { key = "sound", name = L.COMBATALERT_SOUND, description = L.COMBATALERT_SOUND_DESC,
         added = "0.9.0" },
     ns.Sounds.Option("enterSound", L.COMBATALERT_ENTER_SOUND_DESC,
         { name = L.COMBATALERT_ENTER_SOUND, requires = "sound", added = "1.6.0" }),
     ns.Sounds.Option("leaveSound", L.COMBATALERT_LEAVE_SOUND_DESC,
         { name = L.COMBATALERT_LEAVE_SOUND, requires = "sound", added = "1.6.0" }),
-}
+})
 
 local WIDTH, HEIGHT = 400, 50
 local RISE = 40 -- how far the text floats up, in pixels

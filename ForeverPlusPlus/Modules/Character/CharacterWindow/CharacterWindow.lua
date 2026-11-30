@@ -57,7 +57,7 @@ ns.Migrate(1, function(db)
     saved.DurabilityBars = nil
 end)
 
-module.options = {
+module.options = ns.Options({
     {
         key = "sideTabs", name = L.CHARACTERWINDOW_SIDETABS, description = L.CHARACTERWINDOW_SIDETABS_DESC,
         changed = "0.8.0", -- the Titles tab
@@ -89,10 +89,8 @@ module.options = {
         section = L.CHARACTERWINDOW_SECTION_ITEMS, added = "1.10.0", requires = "itemLevel",
         min = 8, max = 32, step = 2, format = L.ICONMARK_PIXELS,
     },
-    ns.Fonts.OutlineOption("itemLevelOutline", L.CHARACTERWINDOW_SECTION_ITEMS,
-        { added = "1.10.0", requires = "itemLevel" }),
-    ns.Fonts.SmoothOption("itemLevelSmooth", L.CHARACTERWINDOW_SECTION_ITEMS,
-        { added = "1.10.0", requires = "itemLevel" }),
+    ns.Fonts.TextOptions("itemLevel",
+        { section = L.CHARACTERWINDOW_SECTION_ITEMS, added = "1.10.0", requires = "itemLevel" }),
     {
         key = "enchants", name = L.CHARACTERWINDOW_ENCHANTS, description = L.CHARACTERWINDOW_ENCHANTS_DESC,
         section = L.CHARACTERWINDOW_SECTION_ITEMS, added = "1.10.0",
@@ -104,7 +102,7 @@ module.options = {
             return db.itemLevel or db.enchants
         end,
     },
-}
+})
 
 local ADDON = "Blizzard_UIPanels_Game"
 local STATS = 1 -- Blizzard's PAPERDOLL_SIDEBARS index for the stats; every other one gets a side tab

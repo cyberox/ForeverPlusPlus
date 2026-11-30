@@ -47,8 +47,7 @@ module.options = ns.Options({
     ns.Frames.BoxOptions(nil, { editMode = true, added = "1.11.0" }),
     { key = "mouseover", name = L.CURRENCYBAR_MOUSEOVER, description = L.CURRENCYBAR_MOUSEOVER_DESC,
         added = "1.8.0" },
-    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
     { key = "tooltip", name = L.CURRENCYBAR_TOOLTIP, description = L.CURRENCYBAR_TOOLTIP_DESC },
     {
         key = "session", requires = "tooltip",

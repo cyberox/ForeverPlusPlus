@@ -281,6 +281,28 @@ function Fonts.SmoothOption(key, section, extra)
     }, extra)
 end
 
+---A module's text look as one group for `ns.Options`: Outline, then Smooth Text, keyed `outline`
+---and `smooth`, or `fooOutline` and `fooSmooth` for the prefix "foo". Default both to
+---`Fonts.GLOBAL`. `extra`'s fields go on both (`section`, `requires`, `added`, `shown`), and
+---`extra.outline` and `extra.smooth` on one only (its own `choices`, a later `added`).
+---@param prefix? string nil or "" for `outline` and `smooth`
+---@param extra? table
+---@return table group
+function Fonts.TextOptions(prefix, extra)
+    local outline = (prefix and prefix ~= "") and prefix .. "Outline" or "outline"
+    local both, own = {}, { outline = true, smooth = true }
+    for field, value in pairs(extra or {}) do
+        if not own[field] then
+            both[field] = value
+        end
+    end
+    extra = extra or {}
+    return {
+        withExtra(Fonts.OutlineOption(outline, nil, both), extra.outline),
+        withExtra(Fonts.SmoothOption(smoothKey(outline), nil, both), extra.smooth),
+    }
+end
+
 ---The flags for a text whose own are `base`, with an Outline choice and Smooth Text (either may be
 ---Global): the outline replaces `base`'s unless it's `Fonts.KEEP`, and Smooth Text adds SLUG (off,
 ---it leaves `base`'s SLUG alone). Any other flag of `base` (MONOCHROME) stays, in its place. With

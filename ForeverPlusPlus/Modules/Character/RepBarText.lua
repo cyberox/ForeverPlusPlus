@@ -33,17 +33,16 @@ module.category = "character"
 module.presets = { developer = { options = { solid = true } } } -- Solid Bar
 module.added = "1.8.0"
 
-module.options = {
+module.options = ns.Options({
     { key = "always", name = L.REPBARTEXT_ALWAYS, description = L.REPBARTEXT_ALWAYS_DESC },
     { key = "percent", name = L.REPBARTEXT_PERCENT, description = L.REPBARTEXT_PERCENT_DESC },
     { key = "standing", name = L.REPBARTEXT_STANDING, description = L.REPBARTEXT_STANDING_DESC },
     { key = "rate", name = L.REPBARTEXT_RATE, description = L.REPBARTEXT_RATE_DESC },
-    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
     { key = "tooltip", name = L.REPBARTEXT_TOOLTIP, description = L.REPBARTEXT_TOOLTIP_DESC },
     ns.StatusBars.SolidOption(),
     { key = "autoWatch", name = L.REPBARTEXT_AUTO_WATCH, description = L.REPBARTEXT_AUTO_WATCH_DESC },
-}
+})
 ns.StatusBars.Solid(module, "Reputation")
 
 local ADDON = "Blizzard_StatusTrackingBar"

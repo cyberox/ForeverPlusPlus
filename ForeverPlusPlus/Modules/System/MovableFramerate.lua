@@ -24,10 +24,9 @@ local module = ns.NewModule("MovableFramerate", L.MOVABLEFRAMERATE_DESC, {
 module.title = L.MOVABLEFRAMERATE_TITLE
 module.category = "interface"
 
-module.options = {
-    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
-}
+module.options = ns.Options({
+    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
+})
 
 local ADDON = "Blizzard_FramerateFrame"
 local SAMPLE = 144 -- a wide framerate, to size the Edit Mode box

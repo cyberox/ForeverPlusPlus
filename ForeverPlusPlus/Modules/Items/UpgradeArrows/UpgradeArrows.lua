@@ -96,7 +96,7 @@ local CORNERS = ItemButtons.CORNERS
 
 -- The profile (Auto, a tab, or Bear) is picked on the module's own page (Page.lua), not here,
 -- and saved for each character.
-module.options = {
+module.options = ns.Options({
     {
         key = "threshold", name = L.UPGRADEARROWS_THRESHOLD, description = L.UPGRADEARROWS_THRESHOLD_DESC,
         section = L.UPGRADEARROWS_SECTION_GENERAL, min = 0, max = 25, step = 1, format = "%d%%",
@@ -154,8 +154,7 @@ module.options = {
         key = "percent", name = L.UPGRADEARROWS_PERCENT_ICON, description = L.UPGRADEARROWS_PERCENT_ICON_DESC,
         section = L.UPGRADEARROWS_SECTION_ARROW,
     },
-    ns.Fonts.OutlineOption("outline", L.UPGRADEARROWS_SECTION_ARROW, { requires = "percent", added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", L.UPGRADEARROWS_SECTION_ARROW, { requires = "percent", added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.UPGRADEARROWS_SECTION_ARROW, requires = "percent", added = "1.11.0" }),
     ItemButtons.PlaceOption("bags", L.UPGRADEARROWS_BAGS_DESC),
     {
         key = "reagentBag", name = L.UPGRADEARROWS_REAGENT_BAG, description = L.UPGRADEARROWS_REAGENT_BAG_DESC,
@@ -166,7 +165,7 @@ module.options = {
     ItemButtons.PlaceOption("auction", L.UPGRADEARROWS_AUCTION_DESC),
     ItemButtons.PlaceOption("loot", L.UPGRADEARROWS_LOOT_DESC),
     ItemButtons.PlaceOption("quests", L.UPGRADEARROWS_QUESTS_DESC),
-}
+})
 
 -- Gray rows in Settings: that the arrows are an estimate, and, while the UpgradeArrow addon is
 -- on too, that every upgrade gets two arrows.

@@ -37,7 +37,7 @@ module.category = "items"
 module.added = "1.10.0"
 ns.Fonts.MigrateSmooth("ItemLevels", "smooth")
 
-module.options = {
+module.options = ns.Options({
     ItemButtons.CornerOption(L.ITEMLEVELS_CORNER_DESC, nil, {
         -- Other modules' marks on gear in the same corner. Settings reads their settings and shows
         -- these only while that module is on. Already Known marks no gear, so it never overlaps.
@@ -70,8 +70,7 @@ module.options = {
     }),
     ItemButtons.PaddingOption(),
     ItemButtons.SizeOption(L.ITEMLEVELS_SIZE, L.ITEMLEVELS_SIZE_DESC),
-    ns.Fonts.OutlineOption("outline"),
-    ns.Fonts.SmoothOption("smooth"),
+    ns.Fonts.TextOptions(),
     ItemButtons.PlaceOption("bags", L.ITEMLEVELS_BAGS_DESC),
     ItemButtons.PlaceOption("bank", L.ITEMLEVELS_BANK_DESC),
     ItemButtons.PlaceOption("merchant", L.ITEMLEVELS_MERCHANT_DESC),
@@ -85,7 +84,7 @@ module.options = {
             return ns.BagAddons.ShowsItemLevels()
         end,
     },
-}
+})
 
 -- Below this width an icon gets text two pixels smaller: the auction house's list icons.
 local SMALL_ICON = 30

@@ -35,7 +35,7 @@ local module = ns.NewModule("BagSlotCounter", L.BAGSLOTCOUNTER_DESC, {
 module.title = L.BAGSLOTCOUNTER_TITLE
 module.category = "items"
 
-module.options = {
+module.options = ns.Options({
     {
         key = "show", name = L.BAGSLOTCOUNTER_SHOW, description = L.BAGSLOTCOUNTER_SHOW_DESC,
         section = L.BAGSLOTCOUNTER_SECTION_COUNT,
@@ -91,14 +91,13 @@ module.options = {
             return value == 0 and L.BAGSLOTCOUNTER_LOW_SLOTS_OFF or tostring(value)
         end,
     },
-    ns.Fonts.OutlineOption("outline", L.BAGSLOTCOUNTER_SECTION_TEXT, { added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", L.BAGSLOTCOUNTER_SECTION_TEXT, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.BAGSLOTCOUNTER_SECTION_TEXT, added = "1.11.0" }),
     {
         key = "controller", name = L.BAGSLOTCOUNTER_CONTROLLER,
         description = L.BAGSLOTCOUNTER_CONTROLLER_DESC,
         section = L.BAGSLOTCOUNTER_SECTION_CONTROLLER, added = "1.10.0",
     },
-}
+})
 
 -- Blizzard's number fonts, the ones stack counts use, smallest to largest.
 local SIZES = {

@@ -90,7 +90,7 @@ local function outlineChoices()
     end))
 end
 
-module.options = {
+module.options = ns.Options({
     {
         key = "progress", name = L.QUESTNAMEPLATES_PROGRESS, description = L.QUESTNAMEPLATES_PROGRESS_DESC,
         section = L.QUESTNAMEPLATES_SECTION_PROGRESS,
@@ -142,15 +142,15 @@ module.options = {
         section = L.QUESTNAMEPLATES_SECTION_TEXT, added = "1.10.0",
         choices = { { "gold", L.QUESTNAMEPLATES_COLOR_GOLD }, { "white", L.QUESTNAMEPLATES_COLOR_WHITE } },
     },
-    ns.Fonts.OutlineOption("outline", L.QUESTNAMEPLATES_SECTION_TEXT, {
-        description = L.QUESTNAMEPLATES_OUTLINE_DESC, choices = outlineChoices(), added = "1.10.0",
+    ns.Fonts.TextOptions(nil, {
+        section = L.QUESTNAMEPLATES_SECTION_TEXT, added = "1.11.0",
+        outline = { description = L.QUESTNAMEPLATES_OUTLINE_DESC, choices = outlineChoices(), added = "1.10.0" },
     }),
-    ns.Fonts.SmoothOption("smooth", L.QUESTNAMEPLATES_SECTION_TEXT, { added = "1.11.0" }),
     {
         key = "testIcons", name = L.QUESTNAMEPLATES_TEST, description = L.QUESTNAMEPLATES_TEST_DESC,
         debug = true, section = L.DEBUG_SECTION_PREVIEWS,
     },
-}
+})
 
 local ICON_SIZE = 18 -- at 100%, on a plate at the game's default nameplate size
 -- Forever doesn't scale a nameplate as a whole: it draws its parts bigger as the game's nameplate

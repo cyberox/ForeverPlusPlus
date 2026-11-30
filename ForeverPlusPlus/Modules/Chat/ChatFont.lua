@@ -43,7 +43,7 @@ end)
 -- The game's chat font sizes stop at 27 (CHAT_FONT_HEIGHTS, build 1.60.1.71139); its smallest is 12.
 local MIN_SIZE, MAX_SIZE = 8, 27
 
-module.options = {
+module.options = ns.Options({
     {
         key = "font",
         name = L.CHATFONT_FONT,
@@ -77,9 +77,8 @@ module.options = {
         format = L.ICONMARK_PIXELS,
         added = "1.10.0",
     },
-    ns.Fonts.OutlineOption("outline", nil, { added = "1.10.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { added = "1.10.0" }),
-}
+    ns.Fonts.TextOptions(nil, { added = "1.10.0" }),
+})
 
 -- The font file each window or input box had before we changed it, to give back.
 local original = setmetatable({}, { __mode = "k" })

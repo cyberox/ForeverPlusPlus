@@ -92,7 +92,7 @@ local UNIT_COLORS = {
     { "off", L.TOOLTIPS_COLOR_OFF },
 }
 
-module.options = {
+module.options = ns.Options({
     { key = "border", name = L.TOOLTIPS_BORDER, description = L.TOOLTIPS_BORDER_DESC,
         choices = UNIT_COLORS, section = L.TOOLTIPS_SECTION_BORDERS },
     { key = "itemBorder", name = L.TOOLTIPS_ITEM_BORDER, description = L.TOOLTIPS_ITEM_BORDER_DESC,
@@ -222,10 +222,8 @@ module.options = {
             { "widen", L.TOOLTIPS_HEALTH_FIT_WIDEN },
         },
     },
-    ns.Fonts.OutlineOption("healthOutline", L.TOOLTIPS_SECTION_BEHAVIOR,
-        { requires = "healthText", added = "1.11.0" }),
-    ns.Fonts.SmoothOption("healthSmooth", L.TOOLTIPS_SECTION_BEHAVIOR,
-        { requires = "healthText", added = "1.11.0" }),
+    ns.Fonts.TextOptions("health",
+        { section = L.TOOLTIPS_SECTION_BEHAVIOR, requires = "healthText", added = "1.11.0" }),
     { key = "hideHealthBar", name = L.TOOLTIPS_HIDE_HEALTH_BAR,
         description = L.TOOLTIPS_HIDE_HEALTH_BAR_DESC, section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "0.9.0" },
     {
@@ -237,7 +235,7 @@ module.options = {
             { "all", L.TOOLTIPS_QUEST_LINES_ALL },
         },
     },
-}
+})
 
 local GUILDMATE_COLOR = ns.Colors.GUILD_GREEN -- as on Player Nameplates
 local GUILD_COLOR = ns.Colors.GRAY

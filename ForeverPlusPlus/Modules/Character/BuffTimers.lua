@@ -42,7 +42,7 @@ module.notice = {
     },
 }
 
-module.options = {
+module.options = ns.Options({
     {
         key = "limit", name = L.BUFFTIMERS_LIMIT, description = L.BUFFTIMERS_LIMIT_DESC,
         changed = "0.8.2",
@@ -66,9 +66,8 @@ module.options = {
         key = "hideTracking", name = L.BUFFTIMERS_HIDE_TRACKING, description = L.BUFFTIMERS_HIDE_TRACKING_DESC,
         added = "1.3.0",
     },
-    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
-}
+    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
+})
 
 local LIMITS = { ["1m"] = 60, ["10m"] = 600, hour = 3600 }
 local WARNING = 31 -- Blizzard's BUFF_DURATION_WARNING_TIME, if it's missing

@@ -149,8 +149,7 @@ module.options = ns.Options({
     { key = "numbers", name = L.COMPASSBAR_NUMBERS, description = L.COMPASSBAR_NUMBERS_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
     -- The bar's letters and numbers, and the markers' names and distances.
-    ns.Fonts.OutlineOption("outline", L.COMPASSBAR_SECTION_BAR, { added = "1.10.0" }),
-    ns.Fonts.SmoothOption("smooth", L.COMPASSBAR_SECTION_BAR, { added = "1.10.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.COMPASSBAR_SECTION_BAR, added = "1.10.0" }),
     { key = "heading", name = L.COMPASSBAR_HEADING, description = L.COMPASSBAR_HEADING_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
     { key = "background", name = L.COMPASSBAR_BACKGROUND, description = L.COMPASSBAR_BACKGROUND_DESC,

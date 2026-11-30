@@ -31,13 +31,12 @@ module.title = L.DRUIDMANABAR_TITLE
 module.category = "units"
 module.added = "1.0.2"
 
-module.options = {
+module.options = ns.Options({
     { key = "everyForm", name = L.DRUIDMANABAR_EVERY_FORM, description = L.DRUIDMANABAR_EVERY_FORM_DESC },
     { key = "formColor", name = L.DRUIDMANABAR_FORM_COLOR, description = L.DRUIDMANABAR_FORM_COLOR_DESC },
     { key = "text", name = L.DRUIDMANABAR_TEXT, description = L.DRUIDMANABAR_TEXT_DESC },
-    ns.Fonts.OutlineOption("outline", nil, { requires = "text", added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { requires = "text", added = "1.11.0" }),
-}
+    ns.Fonts.TextOptions(nil, { requires = "text", added = "1.11.0" }),
+})
 
 -- Your mana, which may be secret, and its max.
 local function mana()

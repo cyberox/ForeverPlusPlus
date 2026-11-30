@@ -126,6 +126,18 @@ eq(Fonts.OutlineOption("o").choices[2][1], Fonts.KEEP, "fonts: then Default")
 local smooth = Fonts.SmoothOption("s").choices
 eq(smooth[1][1] .. smooth[2][1] .. smooth[3][1], "globalonoff", "fonts: Smooth Text is Global, On, Off")
 
+-- The pair as one group: shared fields on both, a field of one's own on that one only.
+local pair = Fonts.TextOptions(nil, { section = "S", requires = "on", smooth = { added = "2.0.0" } })
+eq(pair[1].key .. pair[2].key, "outlinesmooth", "fonts: the plain pair's keys")
+eq(pair[1].section .. pair[2].section .. pair[1].requires .. pair[2].requires, "SSonon",
+    "fonts: shared fields go on both")
+eq(tostring(pair[1].added) .. pair[2].added, "nil2.0.0", "fonts: smooth's own field on Smooth Text only")
+eq(pair[1].smooth, nil, "fonts: the per-option tables aren't copied as fields")
+eq(pair[1].conflicts[1].key, "smooth", "fonts: Outline's Thick row names its Smooth Text")
+pair = Fonts.TextOptions("health")
+eq(pair[1].key .. " " .. pair[2].key, "healthOutline healthSmooth", "fonts: a prefix names both")
+eq(pair[1].conflicts[1].key, "healthSmooth", "fonts: and the row follows it")
+
 -- A module that follows Global hears of a change only while it's on.
 local heard = 0
 local on, off = { enabled = true }, { enabled = false }

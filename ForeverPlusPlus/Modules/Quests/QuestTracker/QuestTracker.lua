@@ -282,8 +282,7 @@ module.options = ns.Options({
         section = TEXT,
         choices = ns.Fonts.WithGlobal(ns.Fonts.ChoicesAfter({ "default", L.QUESTTRACKER_DEFAULT })),
     },
-    ns.Fonts.OutlineOption("outline", TEXT),
-    ns.Fonts.SmoothOption("smooth", TEXT, { added = "1.10.0" }),
+    ns.Fonts.TextOptions(nil, { section = TEXT, smooth = { added = "1.10.0" } }),
     {
         key = "background",
         name = L.QUESTTRACKER_BACKGROUND,

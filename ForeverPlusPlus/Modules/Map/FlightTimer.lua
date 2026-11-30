@@ -80,8 +80,7 @@ module.options = ns.Options({
         },
     },
     ns.Frames.BoxOptions("bar", { editMode = true, added = "1.10.0", style = { added = "1.11.0" } }),
-    ns.Fonts.OutlineOption("outline", nil, { requires = "bar", added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { requires = "bar", added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { requires = "bar", added = "1.11.0" }),
 })
 
 -- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).

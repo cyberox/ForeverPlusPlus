@@ -102,7 +102,7 @@ end
 -- Show As in order, for the quick toggle's click to go through them.
 local STYLES = { "arrow", "world", "both" }
 
-module.options = {
+module.options = ns.Options({
     { key = "way", name = L.WAYPOINTS_WAY, description = L.WAYPOINTS_WAY_DESC },
     { key = "arrow", name = L.WAYPOINTS_ARROW, description = L.WAYPOINTS_ARROW_DESC },
     { key = "style", name = L.WAYPOINTS_STYLE, description = L.WAYPOINTS_STYLE_DESC,
@@ -136,9 +136,8 @@ module.options = {
         description = L.WAYPOINTS_DISMISS_TOOLTIP_DESC, requires = "dismiss", added = "1.10.0" },
     { key = "hideGame", name = L.WAYPOINTS_HIDE_GAME, description = L.WAYPOINTS_HIDE_GAME_DESC,
         requires = "arrow", added = "1.10.0" },
-    ns.Fonts.OutlineOption("outline", nil, { requires = "arrow", added = "1.11.0" }),
-    ns.Fonts.SmoothOption("smooth", nil, { requires = "arrow", added = "1.11.0" }),
-}
+    ns.Fonts.TextOptions(nil, { requires = "arrow", added = "1.11.0" }),
+})
 
 -- Whether the arrow is showing in the marker's place now, because the game gives no spot in the
 -- world for what's followed (set by update below). Said in Settings, so a marker that doesn't
