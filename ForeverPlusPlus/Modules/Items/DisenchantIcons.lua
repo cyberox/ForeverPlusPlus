@@ -41,7 +41,7 @@ local module = ns.NewModule("DisenchantIcons", L.DISENCHANTICONS_DESC, {
 })
 module.title = L.DISENCHANTICONS_TITLE
 module.presets = { developer = { options = { border = "purple" } } }
-module.category = "items"
+module.category = "professions"
 module.added = "1.10.0"
 
 local SECTION_ITEMS, SECTION_ICON = L.DISENCHANTICONS_SECTION_ITEMS, L.SECTION_ICONS

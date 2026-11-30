@@ -25,7 +25,7 @@ local module = ns.NewModule("HideMenuBars", L.HIDEMENUBARS_DESC, {
     mouseover = true,
 })
 module.title = L.HIDEMENUBARS_TITLE
-module.category = "interface"
+module.category = "actionbars"
 module.added = "1.8.0"
 module.notice = ns.Gamepad.HidesNotice()
 

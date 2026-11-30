@@ -198,6 +198,7 @@ L.CATEGORY_QUESTS = "Quests"
 L.CATEGORY_SYSTEM = "System"
 L.CATEGORY_UNITS = "Einheiten" -- unit frames and nameplates
 L.CATEGORY_OTHER = "Sonstiges"
+L.CATEGORY_DEVELOPER = "Entwickler"
 L.DEBUG = "Debug"
 L.SETTINGS_AFTER_COMBAT = "Die Einstellungen öffnen sich nach dem Kampf."
 L.MODULES = "Module" -- the page with every module's checkbox, the top Forever++ entry

@@ -197,6 +197,7 @@ L.CATEGORY_QUESTS = "Задания"
 L.CATEGORY_SYSTEM = "Система"
 L.CATEGORY_UNITS = "Рамки и индикаторы"
 L.CATEGORY_OTHER = "Прочее"
+L.CATEGORY_DEVELOPER = "Разработка"
 L.DEBUG = "Отладка"
 L.SETTINGS_AFTER_COMBAT = "Настройки откроются после боя."
 L.MODULES = "Модули" -- the page with every module's checkbox, the top Forever++ entry

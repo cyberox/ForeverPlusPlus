@@ -57,7 +57,7 @@ ns.MigrateCharacter(10, function(char, db)
     end
 end)
 module.title = L.CONSOLEVARIABLES_TITLE
-module.category = "system" -- off, its page and command are gone; it costs nothing until opened
+module.category = "developer" -- off, its page and command are gone; it costs nothing until opened
 module.internal = {}
 local internal = module.internal
 

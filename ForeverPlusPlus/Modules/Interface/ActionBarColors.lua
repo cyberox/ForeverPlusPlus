@@ -34,7 +34,7 @@ local module = ns.NewModule("ActionBarColors", L.ACTIONBARCOLORS_DESC, {
 })
 module.title = L.ACTIONBARCOLORS_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "interface"
+module.category = "actionbars"
 module.added = "1.10.0"
 
 module.options = {

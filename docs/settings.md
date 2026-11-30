@@ -12,9 +12,14 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 ## The Modules page and categories
 
 - The Modules page is the only place modules turn on and off.
-- Give every module a `module.category`: `automation`, `character`, `chat`, `interface`, `items`, `map`, `quests`, `system`, or `units` (anything else lands under Other).
-- The categories show in alphabetical order.
-- A module's folder is usually its category but needn't be: the tool pages in `Modules/Tools/` are in `system`, Auto Quest (`Modules/Quests/`) is in `automation`, Quest Nameplates (`Modules/Quests/`) in `units` with the other nameplates, Macro Icon Search (`Modules/Interface/`) and Gathering Skill Tooltips (`Modules/Items/`, beside Professions) in `character`, and Movable Framerate (`Modules/System/`) in `interface`.
+- Give every module a `module.category`: `actionbars`, `automation`, `character`, `chat`, `interface`, `items`, `map`, `professions`, `quests`, `system`, `units`, or `developer` (anything else lands under Other).
+- The categories show in the alphabetical order of their labels in the player's language, then Other, then Developer: the tools for finding what's wrong, which most players never open, go last.
+- Action Bars and Professions are the game's own words (`[game]`), so they read as the game's Settings and spellbook do.
+- A module's folder is usually its category but needn't be:
+  - `professions`: Professions (`Modules/Character/`), Gathering Skill Tooltips, Disenchant Icons, Quick Disenchant, and Recipe Shopping (`Modules/Items/`), Gathering Map (`Modules/Map/`), Gathering Tracking, Fishing Cast, and Fishing Key (`Modules/Automation/`), and Train All.
+  - `actionbars`: Action Bar Colors, Short Keybinds, Keybind Text, Hide Stance Bar, and Hide Bag and Menu Bars (`Modules/Interface/`), and Spell Ranks (`Modules/Character/`).
+  - `developer`: CPU Profiler, Taint Watcher, Debug, and Console Variables (`Modules/Tools/`); the other tool pages there are in `system`.
+  - Auto Quest (`Modules/Quests/`) is in `automation`, Quest Nameplates (`Modules/Quests/`) in `units` with the other nameplates, Loot Rolls (`Modules/Interface/`) in `items`, Macro Icon Search (`Modules/Interface/`) in `character`, and Movable Framerate (`Modules/System/`) in `interface`.
 - It appears in the list under that category's label, sorted by `module.title`.
 - Clicking it shows its title with an Enabled checkbox, its `description` (kept to four lines), notice, options, and buttons beside the list.
 

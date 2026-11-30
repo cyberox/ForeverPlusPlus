@@ -191,6 +191,7 @@ L.CATEGORY_QUESTS = "퀘스트"
 L.CATEGORY_SYSTEM = "시스템"
 L.CATEGORY_UNITS = "개체" -- unit frames and nameplates
 L.CATEGORY_OTHER = "기타"
+L.CATEGORY_DEVELOPER = "개발자"
 L.DEBUG = "디버그"
 L.SETTINGS_AFTER_COMBAT = "전투가 끝나면 설정이 열립니다."
 L.MODULES = "모듈" -- the page with every module's checkbox, the top Forever++ entry

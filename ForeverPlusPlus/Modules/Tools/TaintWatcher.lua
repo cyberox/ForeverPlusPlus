@@ -21,7 +21,7 @@ local module = ns.NewModule("TaintWatcher", L.TAINTWATCHER_DESC, {
     others = false, -- also what other addons wrote
 })
 module.title = L.TAINTWATCHER_TITLE
-module.category = "system"
+module.category = "developer"
 module.added = "1.9.0"
 module.presets = { developer = { enabled = true } }
 

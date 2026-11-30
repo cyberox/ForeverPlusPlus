@@ -22,7 +22,7 @@ local module = ns.NewModule("ShortKeybinds", L.SHORTKEYBINDS_DESC, {
 })
 module.title = L.SHORTKEYBINDS_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "interface"
+module.category = "actionbars"
 module.added = "1.10.0"
 
 local provider = {} -- offered while the module is on; being there is all it says

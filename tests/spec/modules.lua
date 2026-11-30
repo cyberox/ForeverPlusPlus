@@ -76,8 +76,9 @@ do
     eq(highest, ns.Store.VERSION, "migrations: Store.VERSION is the newest step's version, not ahead of it")
 end
 
-local CATEGORIES = { automation = true, character = true, chat = true, interface = true, items = true,
-    map = true, quests = true, system = true, units = true }
+local CATEGORIES = { actionbars = true, automation = true, character = true, chat = true,
+    developer = true, interface = true, items = true, map = true, professions = true, quests = true,
+    system = true, units = true }
 local function version(text)
     return type(text) == "string" and text:match("^%d+%.%d+%.%d+$") ~= nil
         or type(text) == "string" and text:match("^%d+%.%d+%.%d+%-[%w%.]+$") ~= nil
@@ -333,8 +334,9 @@ eq(none.healthBar, nil, "modules: no saved checkbox leaves Health Bar at its def
 
 -- The Modules page's categories, which the Minimap Button's Customize submenu shares.
 local Kit = ns.SettingsKit
-eq(Kit.CATEGORIES[#Kit.CATEGORIES][1], "other", "modules: Other is the last category")
-eq(#Kit.CATEGORIES, 10, "modules: every category has a place")
+eq(Kit.CATEGORIES[#Kit.CATEGORIES - 1][1], "other", "modules: Other is the last category but one")
+eq(Kit.CATEGORIES[#Kit.CATEGORIES][1], "developer", "modules: Developer is the last category")
+eq(#Kit.CATEGORIES, 13, "modules: every category has a place")
 eq(Kit.CategoryOf({ category = "units" }), "units", "modules: a module's own category")
 eq(Kit.CategoryOf({ category = "nonsense" }), "other", "modules: an unknown category is Other")
 eq(Kit.CategoryOf({}), "other", "modules: no category is Other")

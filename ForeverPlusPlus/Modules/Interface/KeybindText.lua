@@ -28,7 +28,7 @@ local module = ns.NewModule("KeybindText", L.KEYBINDTEXT_DESC, {
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.KEYBINDTEXT_TITLE
-module.category = "interface"
+module.category = "actionbars"
 module.added = "1.11.0"
 Fonts.Follow(module, function(self)
     self:OnOptionChanged()

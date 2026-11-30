@@ -31,7 +31,7 @@ local module = ns.NewModule("QuickDisenchant", L.QUICKDISENCHANT_DESC, {
     quality = "blue", -- a key of QUALITY: the best quality the key disenchants
 })
 module.title = L.QUICKDISENCHANT_TITLE
-module.category = "items"
+module.category = "professions"
 module.added = "1.11.0"
 
 -- The button the key clicks, named for its binding in Bindings.xml.

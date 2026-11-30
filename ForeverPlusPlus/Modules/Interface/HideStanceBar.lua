@@ -22,7 +22,7 @@ local module = ns.NewModule("HideStanceBar", L.HIDESTANCEBAR_DESC, {
 })
 module.title = L.HIDESTANCEBAR_TITLE
 module.presets = { developer = { options = { mouseover = true } } }
-module.category = "interface"
+module.category = "actionbars"
 module.added = "1.6.0"
 module.notice = ns.Gamepad.HidesNotice()
 

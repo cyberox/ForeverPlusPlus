@@ -21,7 +21,7 @@ local module = ns.NewModule("TrainAll", L.TRAINALL_DESC, {
     enabled = false,
 })
 module.title = L.TRAINALL_TITLE
-module.category = "character"
+module.category = "professions"
 module.added = "1.7.0"
 
 local WIDTH = 80 -- as wide as Blizzard's Train button

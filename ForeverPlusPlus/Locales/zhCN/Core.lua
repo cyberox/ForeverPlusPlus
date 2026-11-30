@@ -188,6 +188,7 @@ L.CATEGORY_QUESTS = "任务"
 L.CATEGORY_SYSTEM = "系统"
 L.CATEGORY_UNITS = "单位"
 L.CATEGORY_OTHER = "其他"
+L.CATEGORY_DEVELOPER = "开发者"
 L.DEBUG = "调试"
 L.SETTINGS_AFTER_COMBAT = "战斗结束后将打开设置。"
 L.MODULES = "模块" -- the page with every module's checkbox, the top Forever++ entry

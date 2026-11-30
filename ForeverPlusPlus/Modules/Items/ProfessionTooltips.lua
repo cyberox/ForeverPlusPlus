@@ -46,7 +46,7 @@ local module = ns.NewModule("ProfessionTooltips", L.PROFTOOLTIPS_DESC, {
     items = true,
 })
 module.title = L.PROFTOOLTIPS_TITLE
-module.category = "character" -- beside Professions, though its file is with the item modules
+module.category = "professions" -- beside Professions, though its file is with the item modules
 
 -- Gathering in the world, then locks, then the same skills on items in your bags.
 local GATHERING, LOCKS = L.PROFTOOLTIPS_SECTION_GATHERING, L.PROFTOOLTIPS_SECTION_LOCKS

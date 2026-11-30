@@ -27,7 +27,7 @@ local module = ns.NewModule("SpellRanks", L.SPELLRANKS_DESC, {
     chat = true,
 })
 module.title = L.SPELLRANKS_TITLE
-module.category = "character"
+module.category = "actionbars"
 
 -- The badge's corner, size, and padding matter only while the mark is the badge.
 local function hasBadge(db)

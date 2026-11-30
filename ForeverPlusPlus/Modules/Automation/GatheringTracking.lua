@@ -47,7 +47,7 @@ local module = ns.NewModule("GatheringTracking", L.GATHERINGTRACKING_DESC, {
 })
 module.presets = { developer = { options = { announce = true } } }
 module.title = L.GATHERINGTRACKING_TITLE
-module.category = "automation"
+module.category = "professions"
 module.quickToggle = "gathering"
 
 -- Swap was one slider, 0.8.4 and before, whose first stop (2) meant never.

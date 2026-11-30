@@ -226,16 +226,19 @@ L.PROFILES_NO_SUCH = "No profile called %s. /fpp profiles lists them." -- what w
 
 -- Settings
 -- The Modules page's groups of modules.
+L.CATEGORY_ACTIONBARS = "Action Bars" -- [game: ACTIONBARS_LABEL]
 L.CATEGORY_AUTOMATION = "Automation"
 L.CATEGORY_CHARACTER = "Character"
 L.CATEGORY_CHAT = "Chat"
 L.CATEGORY_INTERFACE = "Interface"
 L.CATEGORY_ITEMS = "Items"
 L.CATEGORY_MAP = "Map"
+L.CATEGORY_PROFESSIONS = "Professions" -- [game: TRADE_SKILLS]
 L.CATEGORY_QUESTS = "Quests"
 L.CATEGORY_SYSTEM = "System"
 L.CATEGORY_UNITS = "Units" -- unit frames and nameplates
 L.CATEGORY_OTHER = "Other"
+L.CATEGORY_DEVELOPER = "Developer" -- tools for finding what's wrong (CPU Profiler, Taint Watcher), listed last
 L.DEBUG = "Debug"
 L.SETTINGS_AFTER_COMBAT = "Settings open after combat."
 L.MODULES = "Modules" -- the page with every module's checkbox, the top Forever++ entry

@@ -26,7 +26,7 @@ local module = ns.NewModule("FishingCast", L.FISHINGCAST_DESC, {
     saved = {}, -- CVar -> the player's own value while Louder Bobber has changed it
 })
 module.title = L.FISHINGCAST_TITLE
-module.category = "automation"
+module.category = "professions"
 module.notice = ns.Gamepad.LimitedNotice() -- the cast is a double right click
 module.quickToggle = "gathering"
 module.presets = { developer = { enabled = true } }
