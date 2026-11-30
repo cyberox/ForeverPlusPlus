@@ -154,6 +154,10 @@ module.options = {
                 when = function(db) return db.sideIcon and db.classSide end },
         },
     },
+    -- Level Line and Side Icon by Name stay within two rows of Class and Side on One Row, so their
+    -- conflict rows need no button to it.
+    { key = "classSide", name = L.TOOLTIPS_CLASS_SIDE, description = L.TOOLTIPS_CLASS_SIDE_DESC,
+        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
     { key = "hideClass", name = L.TOOLTIPS_HIDE_CLASS, description = L.TOOLTIPS_HIDE_CLASS_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0",
         conflicts = {
@@ -163,8 +167,6 @@ module.options = {
                 when = function(db) return db.hideClass and db.levelLine == "class" end },
         },
     },
-    { key = "classSide", name = L.TOOLTIPS_CLASS_SIDE, description = L.TOOLTIPS_CLASS_SIDE_DESC,
-        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
     { key = "shortLabels", name = L.TOOLTIPS_SHORT_LABELS, description = L.TOOLTIPS_SHORT_LABELS_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
     {
