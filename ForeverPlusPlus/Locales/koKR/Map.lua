@@ -140,7 +140,6 @@ L.POI_LEYLINE_CAST = "여기서 시전: %s" -- a spell
 -- ZoneInfo
 L.ZONEINFO_TITLE = "지역 정보"
 -- Smaller headers over its options in Settings
-L.ZONEINFO_SECTION_GENERAL = "일반"
 L.ZONEINFO_SECTION_ZONE = "지역"
 L.ZONEINFO_SECTION_PROFESSIONS = "전문 기술"
 L.ZONEINFO_DESC = "세계 지도 한구석에 지역의 레벨 범위, 누구의 영토인지, 던전, 낚시 숙련도, 그 지역의 약초, 광석, "
@@ -573,7 +572,6 @@ L.GATHERINGMAP_TIP_ALSO_DESC = "그 자리에 생겼던 다른 광맥(주석이 
 L.GATHERINGMAP_TIP_DISTANCE_NAME = "거리"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "미니맵에서 채집물이 나와 얼마나 떨어져 있는지 표시합니다."
 -- Smaller headers over its options in Settings
-L.GATHERINGMAP_SECTION_GENERAL = "일반"
 L.GATHERINGMAP_TOO_HIGH = "숙련도 부족"
 L.GATHERINGMAP_TOO_HIGH_DESC = "채광 75 전의 은 광맥처럼, 숙련도가 모자라 채집할 수 없는 채집물을 표시하는 "
     .. "방식입니다."

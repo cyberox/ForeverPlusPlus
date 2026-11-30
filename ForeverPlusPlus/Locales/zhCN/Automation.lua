@@ -142,7 +142,6 @@ L.MOUNTGEAR_BAGS_FULL = "背包已满，%s仍然穿在身上。" -- an item link
 L.AUTOGOSSIP_TITLE = "自动对话"
 L.AUTOGOSSIP_DESC = "当NPC只有一个对话选项，或者除了闲聊之外只有一项服务、且没有任务时，自动替你选择，"
     .. "让银行、商店、训练师或飞行地图立即打开。"
-L.AUTOGOSSIP_SECTION_GENERAL = "综合"
 L.AUTOGOSSIP_SECTION_NPCS = "自动选择"
 L.AUTOGOSSIP_BANKER = "银行职员"
 L.AUTOGOSSIP_BANKER_DESC = "打开银行。"
@@ -348,7 +347,6 @@ L.COMPREHENDSCROLLS_NOTICE_DESC = "游戏不允许插件在战斗中更改点击
 -- AutoScreenshot
 L.AUTOSCREENSHOT_TITLE = "自动截图"
 L.AUTOSCREENSHOT_DESC = "在你升级、获得成就或击败首领时，以及其他值得留念的时刻自动截图。"
-L.AUTOSCREENSHOT_SECTION_GENERAL = "综合"
 L.AUTOSCREENSHOT_SECTION_EVENTS = "截图时机"
 L.AUTOSCREENSHOT_HIDE_UI = "隐藏界面"
 L.AUTOSCREENSHOT_HIDE_UI_DESC = "截图时像Alt+Z那样隐藏界面。战斗中游戏不允许这样做，因此战斗中无效。"

@@ -99,24 +99,23 @@ local CORNERS = ItemButtons.CORNERS
 module.options = ns.Options({
     {
         key = "threshold", name = L.UPGRADEARROWS_THRESHOLD, description = L.UPGRADEARROWS_THRESHOLD_DESC,
-        section = L.UPGRADEARROWS_SECTION_GENERAL, min = 0, max = 25, step = 1, format = "%d%%",
+        min = 0, max = 25, step = 1, format = "%d%%",
     },
     {
         key = "downgrades", name = L.UPGRADEARROWS_DOWNGRADES, description = L.UPGRADEARROWS_DOWNGRADES_DESC,
-        section = L.UPGRADEARROWS_SECTION_GENERAL,
     },
     {
         key = "higher", name = L.UPGRADEARROWS_HIGHER, description = L.UPGRADEARROWS_HIGHER_DESC,
-        section = L.UPGRADEARROWS_SECTION_GENERAL, slider = "ahead",
+        slider = "ahead",
     },
     {
         key = "ahead", name = L.UPGRADEARROWS_AHEAD, description = L.UPGRADEARROWS_AHEAD_DESC,
-        section = L.UPGRADEARROWS_SECTION_GENERAL, requires = "higher",
+        requires = "higher",
         min = 1, max = 20, step = 1, format = L.UPGRADEARROWS_AHEAD_FORMAT,
     },
     {
         key = "later", name = L.UPGRADEARROWS_LATER, description = L.UPGRADEARROWS_LATER_DESC,
-        section = L.UPGRADEARROWS_SECTION_GENERAL, requires = "higher", added = "1.1.0",
+        requires = "higher", added = "1.1.0",
         choices = {
             { "gray", L.UPGRADEARROWS_LATER_GRAY },
             { "same", L.UPGRADEARROWS_LATER_SAME },
@@ -124,7 +123,6 @@ module.options = ns.Options({
     },
     {
         key = "tools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,
-        section = L.UPGRADEARROWS_SECTION_GENERAL,
     },
     -- What the tooltip says about an upgrade.
     {

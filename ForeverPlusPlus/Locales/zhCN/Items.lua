@@ -555,7 +555,6 @@ L.UPGRADEARROWS_NOTICE = "只是快速参考，并非模拟：请按你的玩法
 L.UPGRADEARROWS_NOTICE_DESC = "默认权重是根据经典旧世属性价值得出的起点。可在“属性权重”页面（/fpp weights）"
     .. "中更改。"
 L.UPGRADEARROWS_PART_SCORE = "为物品评分" -- its row on the Profiler page
-L.UPGRADEARROWS_SECTION_GENERAL = "综合"
 L.UPGRADEARROWS_DOWNGRADES = "显示降级"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "也用向下的红色箭头（位于图标的“降级角落”）和红色百分比标记比你身上更差的"
     .. "装备。任务奖励只会标记最好的选择。"

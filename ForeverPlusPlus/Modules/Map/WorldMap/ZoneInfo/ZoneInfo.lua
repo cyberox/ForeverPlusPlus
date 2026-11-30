@@ -59,9 +59,8 @@ local SHOW_KNOWN = {
 }
 
 -- Where the panel is first, with the detail key that some lines wait for; then the zone's own
--- lines, then the profession ones.
-local GENERAL, ZONE, PROFESSIONS = L.ZONEINFO_SECTION_GENERAL, L.ZONEINFO_SECTION_ZONE,
-    L.ZONEINFO_SECTION_PROFESSIONS
+-- lines, then the profession ones. The first are under the part's own header, with none of their own.
+local ZONE, PROFESSIONS = L.ZONEINFO_SECTION_ZONE, L.ZONEINFO_SECTION_PROFESSIONS
 module:AddOptions({
     {
         key = "corner", name = L.ZONEINFO_POSITION, description = L.ZONEINFO_POSITION_DESC,
@@ -75,18 +74,18 @@ module:AddOptions({
             { "BOTTOM", L.ZONEINFO_BOTTOM },
             { "BOTTOMRIGHT", L.ZONEINFO_BOTTOMRIGHT },
         },
-        section = GENERAL, changed = "1.5.0", -- the middle of each edge
+        changed = "1.5.0", -- the middle of each edge
     },
     {
         key = "scale", name = L.ZONEINFO_SIZE, description = L.ZONEINFO_SIZE_DESC,
-        min = 70, max = 150, step = 10, format = "%d%%", section = GENERAL,
+        min = 70, max = 150, step = 10, format = "%d%%",
     },
     ns.Frames.OpacityOption("opacity", {
-        name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC, section = GENERAL, added = "1.5.0",
+        name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC, added = "1.5.0",
     }),
     {
         key = "foldButton", name = L.ZONEINFO_FOLD_BUTTON_SHOW,
-        description = L.ZONEINFO_FOLD_BUTTON_SHOW_DESC, section = GENERAL, added = "1.5.0",
+        description = L.ZONEINFO_FOLD_BUTTON_SHOW_DESC, added = "1.5.0",
     },
     {
         key = "foldTo", name = L.ZONEINFO_FOLD_TO, description = L.ZONEINFO_FOLD_TO_DESC,
@@ -94,17 +93,16 @@ module:AddOptions({
             { "title", L.ZONEINFO_FOLD_TITLE },
             { "button", L.ZONEINFO_FOLD_BUTTON },
         },
-        requires = "foldButton", section = GENERAL, added = "1.5.0",
+        requires = "foldButton", added = "1.5.0",
     },
-    { key = "hover", name = L.ZONEINFO_HOVER, description = L.ZONEINFO_HOVER_DESC, section = GENERAL },
+    { key = "hover", name = L.ZONEINFO_HOVER, description = L.ZONEINFO_HOVER_DESC },
     {
         key = "hideLabel", name = L.ZONEINFO_HIDE_LABEL, description = L.ZONEINFO_HIDE_LABEL_DESC,
-        requires = "hover", section = GENERAL,
+        requires = "hover",
     },
     {
         key = "detailKey", name = L.ZONEINFO_DETAIL_KEY, description = L.ZONEINFO_DETAIL_KEY_DESC,
         choices = DETAIL_KEYS,
-        section = GENERAL,
         -- Only while a row waits for it.
         shown = function(db)
             return db.zoneDungeons == "key" or db.fishing == "key" or db.herbs == "key" or db.ore == "key"

@@ -157,7 +157,6 @@ L.CLASSCOLORS_TOT_DESC = "Маленькие рамки цели вашей це
 -- Friendly nameplates (Lib/PlateLabel.lua and both plate modules)
 L.PLATES_BLIZZARD_OFF = "Индикаторы здоровья Blizzard выключены" -- a gray row atop the module's options, with a button
 -- Headers over the plate modules' options in Settings
-L.PLATES_SECTION_GENERAL = "Общие"
 L.PLATES_SECTION_NAME = "Имя"
 L.PLAYERNAMEPLATES_SECTION_GUILD = "Гильдия"
 L.NPCNAMEPLATES_SECTION_TITLE = "Звание"

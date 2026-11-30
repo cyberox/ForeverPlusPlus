@@ -662,7 +662,6 @@ L.UPGRADEARROWS_NOTICE = "Это быстрая подсказка, а не си
 L.UPGRADEARROWS_NOTICE_DESC = "Веса по умолчанию – отправная точка по значениям характеристик "
     .. "Classic. Изменить их можно на странице «Веса характеристик» (/fpp weights)."
 L.UPGRADEARROWS_PART_SCORE = "оценка предметов" -- its row on the Profiler page
-L.UPGRADEARROWS_SECTION_GENERAL = "Общие"
 L.UPGRADEARROWS_DOWNGRADES = "Показывать ухудшения"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "Отмечать и снаряжение хуже надетого – красной стрелкой вниз (в "
     .. "углу для ухудшений) и процентом красным цветом. В наградах за задания отмечается только "

@@ -41,16 +41,15 @@ module.title = L.AUTOSCREENSHOT_TITLE
 module.category = "automation"
 module.quickToggle = "other"
 
-local GENERAL, EVENTS = L.AUTOSCREENSHOT_SECTION_GENERAL, L.AUTOSCREENSHOT_SECTION_EVENTS
+local EVENTS = L.AUTOSCREENSHOT_SECTION_EVENTS
 
 module.options = {
-    { key = "hideUI", name = L.AUTOSCREENSHOT_HIDE_UI, description = L.AUTOSCREENSHOT_HIDE_UI_DESC,
-        section = GENERAL },
+    { key = "hideUI", name = L.AUTOSCREENSHOT_HIDE_UI, description = L.AUTOSCREENSHOT_HIDE_UI_DESC },
     { key = "hideOwn", name = L.AUTOSCREENSHOT_HIDE_OWN, description = L.AUTOSCREENSHOT_HIDE_OWN_DESC,
-        section = GENERAL, requires = "hideUI", added = "0.8.0" },
+        requires = "hideUI", added = "0.8.0" },
     { key = "noHDR", name = L.AUTOSCREENSHOT_NO_HDR, description = L.AUTOSCREENSHOT_NO_HDR_DESC,
-        section = GENERAL, added = "1.8.0" },
-    ns.ChatOption({ description = L.AUTOSCREENSHOT_CHAT_DESC, section = GENERAL }),
+        added = "1.8.0" },
+    ns.ChatOption({ description = L.AUTOSCREENSHOT_CHAT_DESC }),
     { key = "levelUp", name = L.AUTOSCREENSHOT_LEVEL_UP, description = L.AUTOSCREENSHOT_LEVEL_UP_DESC,
         section = EVENTS },
     { key = "playedTime", name = L.AUTOSCREENSHOT_PLAYED_TIME,

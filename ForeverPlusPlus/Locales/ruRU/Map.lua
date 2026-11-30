@@ -147,7 +147,6 @@ L.POI_LEYLINE_CAST = "Примените здесь: %s" -- a spell
 -- ZoneInfo
 L.ZONEINFO_TITLE = "Сведения о зоне"
 -- Smaller headers over its options in Settings
-L.ZONEINFO_SECTION_GENERAL = "Общие"
 L.ZONEINFO_SECTION_ZONE = "Зона"
 L.ZONEINFO_SECTION_PROFESSIONS = "Профессии"
 L.ZONEINFO_DESC = "Показывать в углу карты мира диапазон уровней зоны, чья это территория, ее "
@@ -610,7 +609,6 @@ L.GATHERINGMAP_TIP_ALSO_DESC = "Другая жила, которая появл
 L.GATHERINGMAP_TIP_DISTANCE_NAME = "Расстояние"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "Насколько точка далеко от вас – на мини-карте."
 -- Smaller headers over its options in Settings
-L.GATHERINGMAP_SECTION_GENERAL = "Общие"
 L.GATHERINGMAP_TOO_HIGH = "Недостаточный навык"
 L.GATHERINGMAP_TOO_HIGH_DESC = "Как выглядит точка, пока вашего навыка не хватает для сбора, например "
     .. "серебряная жила до горного дела 75."

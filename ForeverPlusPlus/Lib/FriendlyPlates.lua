@@ -590,8 +590,8 @@ function FriendlyPlates.HasNameView(db)
     return db.healthBar ~= "always"
 end
 
----The General options for the settings in Defaults, as one group for `ns.Options`, first in the
----module's list.
+---The general options for the settings in Defaults, as one group for `ns.Options`, first in the
+---module's list, under the page's own Options header.
 ---@param barDescription string the Health Bar description, which names the kind of unit
 ---@return table group
 function FriendlyPlates.Options(barDescription)
@@ -604,28 +604,28 @@ function FriendlyPlates.Options(barDescription)
             { "combat", L.PLATES_HEALTH_BAR_COMBAT },
             { "never", L.PLATES_HEALTH_BAR_NEVER },
         },
-        section = L.PLATES_SECTION_GENERAL, changed = "1.6.0",
+        changed = "1.6.0",
     },
     -- Our level is part of the name-only view (the bar has Blizzard's own), so its options are
     -- only there while that view can show.
     {
         key = "level", name = L.PLATES_LEVEL, description = L.PLATES_LEVEL_DESC,
-        choices = PlateLabel.LEVEL_CHOICES, section = L.PLATES_SECTION_GENERAL,
+        choices = PlateLabel.LEVEL_CHOICES,
         shown = FriendlyPlates.HasNameView,
     },
     {
         key = "levelFrame", name = L.PLATES_LEVEL_FRAME, description = L.PLATES_LEVEL_FRAME_DESC,
-        choices = PlateLabel.LEVEL_FRAME_CHOICES, requires = "level", section = L.PLATES_SECTION_GENERAL,
+        choices = PlateLabel.LEVEL_FRAME_CHOICES, requires = "level",
         added = "1.1.0", shown = FriendlyPlates.HasNameView,
     },
     ns.Frames.ScaleOption("levelSize", {
         name = L.PLATES_LEVEL_SIZE, description = L.PLATES_LEVEL_SIZE_DESC, requires = "level",
-        section = L.PLATES_SECTION_GENERAL, added = "1.1.0", shown = FriendlyPlates.HasNameView,
+        added = "1.1.0", shown = FriendlyPlates.HasNameView,
     }),
     {
         key = "buffs", name = L.PLATES_BUFFS, description = L.PLATES_BUFFS_DESC,
         -- Sharing a side with the level is fine: the buffs go past it (Plates:PlaceBuffs).
-        choices = PlateLabel.BUFF_CHOICES, section = L.PLATES_SECTION_GENERAL,
+        choices = PlateLabel.BUFF_CHOICES,
     } }
 end
 

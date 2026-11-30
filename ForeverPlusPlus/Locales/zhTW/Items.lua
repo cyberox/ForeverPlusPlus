@@ -564,7 +564,6 @@ L.UPGRADEARROWS_DESC = "依你職業和天賦樹的屬性權重判斷，在比�
 L.UPGRADEARROWS_NOTICE = "這只是快速參考，不是模擬器：請依你的玩法調整權重。" -- a gray row atop the module
 L.UPGRADEARROWS_NOTICE_DESC = "預設權重是以經典版屬性價值為起點。請在「屬性權重」頁面（/fpp weights）中調整。"
 L.UPGRADEARROWS_PART_SCORE = "計算物品分數" -- its row on the Profiler page
-L.UPGRADEARROWS_SECTION_GENERAL = "一般"
 L.UPGRADEARROWS_DOWNGRADES = "顯示降級"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "也標示比你身上更差的裝備，以朝下的紅色箭頭（位於圖示的「降級角落」）"
     .. "和紅色百分比顯示。任務獎勵只會標示最佳的選擇。"

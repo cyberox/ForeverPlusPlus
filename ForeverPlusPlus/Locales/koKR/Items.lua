@@ -616,7 +616,6 @@ L.UPGRADEARROWS_NOTICE = "시뮬레이션이 아닌 간단한 안내입니다. �
 L.UPGRADEARROWS_NOTICE_DESC = "기본 가중치는 클래식 능력치 가치에서 출발한 값입니다. '능력치 가중치' "
     .. "페이지(/fpp weights)에서 바꿀 수 있습니다."
 L.UPGRADEARROWS_PART_SCORE = "아이템 점수 계산" -- its row on the Profiler page
-L.UPGRADEARROWS_SECTION_GENERAL = "일반"
 L.UPGRADEARROWS_DOWNGRADES = "더 나쁜 장비 표시"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "착용 중인 장비보다 나쁜 장비에도 아래를 향한 붉은 화살표('하향 화살표 "
     .. "모서리')와 붉은 백분율을 표시합니다. 퀘스트 보상에는 가장 좋은 선택지만 표시합니다."

@@ -128,7 +128,6 @@ L.CLASSCOLORS_TOT_DESC = "顯示你的目標的目標，以及專注目標的目
 -- Friendly nameplates (Lib/PlateLabel.lua and both plate modules)
 L.PLATES_BLIZZARD_OFF = "暴雪的名條已關閉" -- a gray row atop the module's options, with a button
 -- Headers over the plate modules' options in Settings
-L.PLATES_SECTION_GENERAL = "一般"
 L.PLATES_SECTION_NAME = "名稱"
 L.PLAYERNAMEPLATES_SECTION_GUILD = "公會"
 L.NPCNAMEPLATES_SECTION_TITLE = "頭銜"

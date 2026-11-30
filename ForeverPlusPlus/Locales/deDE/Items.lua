@@ -673,7 +673,6 @@ L.UPGRADEARROWS_NOTICE = "Eine schnelle Orientierung, keine Simulation: Passt di
 L.UPGRADEARROWS_NOTICE_DESC = "Die Standardgewichte sind ein Ausgangspunkt aus Werten von Classic. "
     .. "Ändert sie auf der Seite „Wertegewichtung“ (/fpp weights)."
 L.UPGRADEARROWS_PART_SCORE = "Bewerten von Gegenständen" -- its row on the Profiler page
-L.UPGRADEARROWS_SECTION_GENERAL = "Allgemein"
 L.UPGRADEARROWS_DOWNGRADES = "Verschlechterungen anzeigen"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "Markiert auch Ausrüstung, die schlechter ist als Eure getragene, mit "
     .. "einem roten Pfeil nach unten (in der Ecke für Verschlechterungen) und ihrem Prozentwert in "

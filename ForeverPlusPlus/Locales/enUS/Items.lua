@@ -657,7 +657,6 @@ L.UPGRADEARROWS_NOTICE = "A quick guide, not a sim: tune the weights to how you 
 L.UPGRADEARROWS_NOTICE_DESC = "The default weights are a starting point from Classic stat values. "
     .. "Change them on the Stat Weights page (/fpp weights)."
 L.UPGRADEARROWS_PART_SCORE = "scoring items" -- its row on the Profiler page
-L.UPGRADEARROWS_SECTION_GENERAL = "General"
 L.UPGRADEARROWS_DOWNGRADES = "Show Downgrades"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "Also mark gear that's worse than what you wear, with a red arrow "
     .. "pointing down (in the Downgrade Corner of the icon) and its percentage in red. Quest "

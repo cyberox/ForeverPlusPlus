@@ -146,7 +146,6 @@ L.POI_LEYLINE_CAST = "Hier wirken: %s" -- a spell
 -- ZoneInfo
 L.ZONEINFO_TITLE = "Zoneninfo"
 -- Smaller headers over its options in Settings
-L.ZONEINFO_SECTION_GENERAL = "Allgemein"
 L.ZONEINFO_SECTION_ZONE = "Zone"
 L.ZONEINFO_SECTION_PROFESSIONS = "Berufe"
 L.ZONEINFO_DESC = "Zeigt in einer Ecke der Weltkarte die Stufenspanne einer Zone, wessen Territorium "
@@ -626,7 +625,6 @@ L.GATHERINGMAP_TIP_ALSO_DESC = "Die andere Ader, die an einer Stelle erschienen 
 L.GATHERINGMAP_TIP_DISTANCE_NAME = "Entfernung"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "Wie weit das Vorkommen auf der Minikarte von Euch entfernt ist."
 -- Smaller headers over its options in Settings
-L.GATHERINGMAP_SECTION_GENERAL = "Allgemein"
 L.GATHERINGMAP_TOO_HIGH = "Zu hoch für Euch"
 L.GATHERINGMAP_TOO_HIGH_DESC = "Wie ein Vorkommen erscheint, solange Eure Fertigkeit zum Sammeln zu "
     .. "niedrig ist, etwa eine Silberader vor Bergbau 75."

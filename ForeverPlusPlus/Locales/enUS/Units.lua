@@ -166,7 +166,6 @@ L.CLASSCOLORS_TOT_DESC = "The small frames for your target's target and your foc
 -- Friendly nameplates (Lib/PlateLabel.lua and both plate modules)
 L.PLATES_BLIZZARD_OFF = "Blizzard's nameplates are off" -- a gray row atop the module's options, with a button
 -- Headers over the plate modules' options in Settings
-L.PLATES_SECTION_GENERAL = "General"
 L.PLATES_SECTION_NAME = "Name"
 L.PLAYERNAMEPLATES_SECTION_GUILD = "Guild"
 L.NPCNAMEPLATES_SECTION_TITLE = "Title"

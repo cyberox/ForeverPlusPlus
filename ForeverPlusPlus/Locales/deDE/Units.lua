@@ -166,7 +166,6 @@ L.CLASSCOLORS_TOT_DESC = "Die kleinen Fenster für das Ziel Eures Ziels und das 
 -- Friendly nameplates (Lib/PlateLabel.lua and both plate modules)
 L.PLATES_BLIZZARD_OFF = "Blizzards Namensplaketten sind aus" -- a gray row atop the module's options, with a button
 -- Headers over the plate modules' options in Settings
-L.PLATES_SECTION_GENERAL = "Allgemein"
 L.PLATES_SECTION_NAME = "Name"
 L.PLAYERNAMEPLATES_SECTION_GUILD = "Gilde"
 L.NPCNAMEPLATES_SECTION_TITLE = "Titel"

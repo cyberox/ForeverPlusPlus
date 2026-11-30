@@ -132,7 +132,6 @@ L.POI_LEYLINE_CAST = "在這裡施放%s" -- a spell
 -- ZoneInfo
 L.ZONEINFO_TITLE = "區域資訊"
 -- Smaller headers over its options in Settings
-L.ZONEINFO_SECTION_GENERAL = "一般"
 L.ZONEINFO_SECTION_ZONE = "區域"
 L.ZONEINFO_SECTION_PROFESSIONS = "專業"
 L.ZONEINFO_DESC = "在世界地圖的角落顯示區域的等級範圍、所屬陣營、地城、釣魚技能，以及其中的草藥、礦石和剝皮。"
@@ -526,7 +525,6 @@ L.GATHERINGMAP_TIP_ALSO_DESC = "該位置出現過的其他礦脈（錫礦出現
 L.GATHERINGMAP_TIP_DISTANCE_NAME = "距離"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "在小地圖上，採集點離你有多遠。"
 -- Smaller headers over its options in Settings
-L.GATHERINGMAP_SECTION_GENERAL = "一般"
 L.GATHERINGMAP_TOO_HIGH = "技能不足"
 L.GATHERINGMAP_TOO_HIGH_DESC = "你的技能還不足以採集時，採集點如何顯示，例如採礦75之前的銀礦脈。"
 L.GATHERINGMAP_TRIVIAL = "無法提升技能"

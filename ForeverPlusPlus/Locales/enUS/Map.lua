@@ -161,7 +161,6 @@ L.POI_LEYLINE_CAST = "Cast %s here" -- a spell
 -- ZoneInfo
 L.ZONEINFO_TITLE = "Zone Info"
 -- Smaller headers over its options in Settings
-L.ZONEINFO_SECTION_GENERAL = "General"
 L.ZONEINFO_SECTION_ZONE = "Zone"
 L.ZONEINFO_SECTION_PROFESSIONS = "Professions"
 L.ZONEINFO_DESC = "Show a zone's level range, whose territory it is, its dungeons, the fishing skill, "
@@ -635,7 +634,6 @@ L.GATHERINGMAP_TIP_ALSO_DESC = "The other vein a spot has spawned (Silver where 
 L.GATHERINGMAP_TIP_DISTANCE_NAME = "Distance"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "How far the node is from you, on the minimap."
 -- Smaller headers over its options in Settings
-L.GATHERINGMAP_SECTION_GENERAL = "General"
 L.GATHERINGMAP_TOO_HIGH = "Too High for You"
 L.GATHERINGMAP_TOO_HIGH_DESC = "How a node shows while your skill is too low to gather it, like a "
     .. "Silver Vein before Mining 75."

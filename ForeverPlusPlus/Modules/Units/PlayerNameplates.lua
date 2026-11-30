@@ -103,7 +103,7 @@ module.options = ns.Options({
     ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC),
     {
         key = "instanceNames", name = L.PLAYERNAMEPLATES_INSTANCE_NAMES,
-        description = L.PLAYERNAMEPLATES_INSTANCE_NAMES_DESC, section = L.PLATES_SECTION_GENERAL,
+        description = L.PLAYERNAMEPLATES_INSTANCE_NAMES_DESC,
         added = "1.4.0",
     },
     {

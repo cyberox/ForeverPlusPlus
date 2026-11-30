@@ -144,7 +144,6 @@ L.CLASSCOLORS_TOT_DESC = "대상의 대상과 주시 대상의 대상을 보여 
 -- Friendly nameplates (Lib/PlateLabel.lua and both plate modules)
 L.PLATES_BLIZZARD_OFF = "블리자드 이름표가 꺼져 있습니다" -- a gray row atop the module's options, with a button
 -- Headers over the plate modules' options in Settings
-L.PLATES_SECTION_GENERAL = "일반"
 L.PLATES_SECTION_NAME = "이름"
 L.PLAYERNAMEPLATES_SECTION_GUILD = "길드"
 L.NPCNAMEPLATES_SECTION_TITLE = "칭호"

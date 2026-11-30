@@ -131,7 +131,6 @@ L.POI_LEYLINE_CAST = "在这里施放%s" -- a spell
 -- ZoneInfo
 L.ZONEINFO_TITLE = "区域信息"
 -- Smaller headers over its options in Settings
-L.ZONEINFO_SECTION_GENERAL = "综合"
 L.ZONEINFO_SECTION_ZONE = "地区"
 L.ZONEINFO_SECTION_PROFESSIONS = "专业"
 L.ZONEINFO_DESC = "在世界地图的一角显示区域的等级范围、领土归属、地下城、钓鱼技能，以及其中的草药、矿石和剥皮。"
@@ -524,7 +523,6 @@ L.GATHERINGMAP_TIP_ALSO_DESC = "该位置刷新过的另一种矿脉（锡矿处
 L.GATHERINGMAP_TIP_DISTANCE_NAME = "距离"
 L.GATHERINGMAP_TIP_DISTANCE_DESC = "在小地图上，采集点离你有多远。"
 -- Smaller headers over its options in Settings
-L.GATHERINGMAP_SECTION_GENERAL = "综合"
 L.GATHERINGMAP_TOO_HIGH = "技能不足时"
 L.GATHERINGMAP_TOO_HIGH_DESC = "你的技能太低、无法采集时，采集点如何显示，例如采矿75之前的银矿脉。"
 L.GATHERINGMAP_TRIVIAL = "不再提升技能时"
