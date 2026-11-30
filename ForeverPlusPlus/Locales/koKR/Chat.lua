@@ -107,8 +107,8 @@ L.CHATHISTORY_DIVIDER_DESC = "되살린 대화와 새 대화 사이에 회색 �
 
 -- ChatArrowKeys
 L.CHATARROWKEYS_TITLE = "대화 방향키"
-L.CHATARROWKEYS_DESC = "대화를 입력하는 동안 Alt를 누르지 않아도 위아래 방향키로 전에 보낸 내용을 불러오고, "
-    .. "왼쪽과 오른쪽 방향키로 글자 사이를 움직입니다. 대화 입력창이 열려 있는 동안 방향키로 캐릭터가 움직이지 "
+L.CHATARROWKEYS_DESC = "Alt를 누르지 않고 대화에서 방향키를 씁니다. 위아래 방향키로 전에 보낸 내용을 "
+    .. "불러오고, 왼쪽과 오른쪽 방향키로 글자 사이를 움직입니다. 대화 입력창이 열려 있는 동안 방향키로 캐릭터가 움직이지 "
     .. "않습니다."
 
 -- SocialButton
@@ -130,6 +130,7 @@ L.CHATBUTTONSEVERYTAB_DESC = "어떤 대화 탭이 앞에 있든 대화창 옆�
 L.CHATFILTERS_TITLE = "대화 필터"
 L.CHATFILTERS_DESC = "게임이 대화창에 띄우는 여러 종류의 잡다한 메시지를 감춥니다. 종류마다 확인란이 "
     .. "따로 있습니다. 메시지는 게임 언어로 알아봅니다."
+L.CHATFILTERS_SECTION_GAME = "게임 메시지"
 L.CHATFILTERS_LEARNED = "배운 주문"
 L.CHATFILTERS_LEARNED_DESC = "당신이나 소환수가 주문, 능력, 새 등급을 배우거나 잊었다는 메시지를 "
     .. "감춥니다. 예를 들어 훈련사를 찾아간 뒤입니다. 제조법은 그대로 표시됩니다."
@@ -159,6 +160,7 @@ L.CHATFONT_FONT = "글꼴"
 L.CHATFONT_FONT_DESC = "대화창에 쓸 글꼴입니다."
 L.CHATFONT_INPUT = "대화 입력"
 L.CHATFONT_INPUT_DESC = "대화 입력창에 입력하는 글자에도 이 글꼴을 씁니다. 크기는 그대로입니다."
+L.CHATFONT_SIZE_SLIDER = "크기"
 L.CHATFONT_SIZE = "글자 크기"
 L.CHATFONT_SIZE_DESC = "모든 대화창의 글자를 한꺼번에 이 크기로 맞춥니다. 귓속말 창과 나중에 여는 창도 "
     .. "포함하며, 게임의 최소인 12보다 작은 8까지 됩니다. 켜져 있는 동안 대화 탭 메뉴에서 고른 크기는 "
@@ -286,7 +288,7 @@ L.WHISPERWINDOW_BUTTON_DESC = "대화창 옆에 귓속말 창을 열고 읽지 �
 L.WHISPERWINDOW_BUTTON_HIDDEN = "대화 버튼이 숨겨져 있어 '대화 버튼'을 표시할 수 없습니다."
 L.WHISPERWINDOW_BUTTON_HIDDEN_DESC = "대화창 옆의 블리자드 버튼이 숨겨져 있습니다. 아마 다른 대화 애드온 때문이며, "
     .. "'대화 버튼'도 그 버튼들과 함께 있습니다. /fpp whispers나 아래의 '표시'로 창을 여십시오."
-L.WHISPERWINDOW_ALPHA = "투명도"
+L.WHISPERWINDOW_ALPHA = "정지 중"
 L.WHISPERWINDOW_ALPHA_DESC = "가만히 서 있는 동안, 그리고 마우스를 올리거나 입력하는 동안 창이 얼마나 불투명한지 "
     .. "정합니다."
 L.WHISPERWINDOW_MOVING = "이동 중"

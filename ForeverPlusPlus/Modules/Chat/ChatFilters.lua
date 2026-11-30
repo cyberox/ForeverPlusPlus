@@ -66,6 +66,7 @@ for _, key in ipairs({ "learned", "duels", "channels", "drunk", "online", "away"
         key = key,
         name = L["CHATFILTERS_" .. upper],
         description = L["CHATFILTERS_" .. upper .. "_DESC"],
+        section = L.CHATFILTERS_SECTION_GAME,
     }
 end
 -- Every module's own lines (module:Print), through Core, so no module's Chat Messages changes.

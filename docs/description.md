@@ -95,7 +95,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Chat Toggle**: Adds a button under the chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, and the buttons beside them, and shows them again. The chat shows while you type, and each character remembers. Off by default.
 - **Hide Combat Log Tab**: Takes the Combat Log's tab off the chat window. Off by default.
 - **Movable Combat Log Tab**: Lets you drag the Combat Log's tab anywhere among your chat tabs, not only right after General. Off by default.
-- **Chat Tab Resizing**: Drag the General chat tab up or down to make the main chat window taller or shorter, saved in your Edit Mode layout.
+- **Resizable Chat Tabs**: Drag the General chat tab up or down to make the main chat window taller or shorter, saved in your Edit Mode layout.
 - **Whisper Window**: Keeps whispers in a window like a messenger: conversations with unread counts on the left, the one you pick on the right, and a box to reply in. Opens from a chat button or `/fpp whispers`, and can hide whispers from chat. Off by default.
 
 ### Interface

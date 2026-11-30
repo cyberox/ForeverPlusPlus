@@ -68,7 +68,7 @@ module.options = ns.Options({
     },
     {
         key = "fontSize",
-        name = L.CHATFONT_SIZE,
+        name = L.CHATFONT_SIZE_SLIDER,
         description = L.CHATFONT_SIZE_DESC,
         requires = "size",
         min = MIN_SIZE,

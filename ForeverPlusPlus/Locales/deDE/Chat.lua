@@ -116,8 +116,8 @@ L.CHATHISTORY_DIVIDER_DESC = "Zeigt eine graue Zeile zwischen dem wiederhergeste
 
 -- ChatArrowKeys
 L.CHATARROWKEYS_TITLE = "Pfeiltasten im Chat"
-L.CHATARROWKEYS_DESC = "Beim Tippen im Chat holen Hoch und Runter zurück, was Ihr vorher gesendet habt, "
-    .. "und Links und Rechts bewegen sich durch den Text, ohne Alt zu halten. Die Pfeiltasten bewegen "
+L.CHATARROWKEYS_DESC = "Nutzt die Pfeiltasten im Chat, ohne Alt zu halten: Hoch und Runter holen zurück, "
+    .. "was Ihr vorher gesendet habt, und Links und Rechts bewegen sich durch den Text. Sie bewegen "
     .. "Euren Charakter nicht, solange das Chatfeld offen ist."
 
 -- SocialButton
@@ -142,6 +142,7 @@ L.CHATBUTTONSEVERYTAB_DESC = "Lässt die Knöpfe neben dem Chatfenster, egal wel
 L.CHATFILTERS_TITLE = "Chatfilter"
 L.CHATFILTERS_DESC = "Hält Arten des spieleigenen Chatlärms aus Euren Chatfenstern heraus, jede "
     .. "mit eigenem Kästchen. Die Zeilen werden in der Sprache Eures Spiels erkannt."
+L.CHATFILTERS_SECTION_GAME = "Spielmeldungen"
 L.CHATFILTERS_LEARNED = "Erlernte Zauber"
 L.CHATFILTERS_LEARNED_DESC = "Blendet die Zeilen über Zauber, Fähigkeiten und neue Ränge aus, die "
     .. "Ihr oder Euer Begleiter erlernt oder verlernt habt, etwa nach einem Besuch beim Lehrer. "
@@ -176,6 +177,7 @@ L.CHATFONT_FONT_DESC = "Die Schrift der Chatfenster."
 L.CHATFONT_INPUT = "Chateingabe"
 L.CHATFONT_INPUT_DESC = "Nutzt die Schrift auch für den Text, den Ihr ins Chatfeld tippt. Seine Größe "
     .. "bleibt, wie sie ist."
+L.CHATFONT_SIZE_SLIDER = "Größe"
 L.CHATFONT_SIZE = "Textgröße"
 L.CHATFONT_SIZE_DESC = "Setzt den Text aller Chatfenster auf einmal auf diese Größe, auch "
     .. "Flüsterfenster und solche, die Ihr später öffnet, bis hinab auf 8, kleiner als die 12 des "
@@ -321,7 +323,7 @@ L.WHISPERWINDOW_BUTTON_HIDDEN = "Die Chatknöpfe sind ausgeblendet, daher kann d
 L.WHISPERWINDOW_BUTTON_HIDDEN_DESC = "Blizzards Knöpfe neben dem Chatfenster sind ausgeblendet, "
     .. "wahrscheinlich durch ein anderes Chat-Addon, und der Chatknopf sitzt bei ihnen. Öffnet das "
     .. "Fenster mit /fpp whispers oder mit „Anzeigen“ unten."
-L.WHISPERWINDOW_ALPHA = "Deckkraft"
+L.WHISPERWINDOW_ALPHA = "Im Stillstand"
 L.WHISPERWINDOW_ALPHA_DESC = "Wie deckend das Fenster ist, während Ihr stillsteht und während die Maus "
     .. "darüber ist oder Ihr darin tippt."
 L.WHISPERWINDOW_MOVING = "In Bewegung"

@@ -1,4 +1,4 @@
--- Chat Tab Resizing: dragging the main chat window's General tab up or down makes the window
+-- Resizable Chat Tabs: dragging the main chat window's General tab up or down makes the window
 -- taller or shorter, for a quick look at more chat (issue #29).
 --
 -- Blizzard's tab drag does nothing for the main window: the tab's OnDragStart returns at once for

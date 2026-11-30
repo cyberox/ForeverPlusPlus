@@ -112,9 +112,9 @@ L.CHATHISTORY_DIVIDER_DESC = "Show a gray line between the restored chat and new
 
 -- ChatArrowKeys
 L.CHATARROWKEYS_TITLE = "Chat Arrow Keys"
-L.CHATARROWKEYS_DESC = "While you type in chat, Up and Down bring back what you sent before, and "
-    .. "Left and Right move through the text, without holding Alt. The arrow keys don't move your "
-    .. "character while the chat box is open."
+L.CHATARROWKEYS_DESC = "Use the arrow keys in chat without holding Alt: Up and Down bring back what "
+    .. "you sent before, and Left and Right move through the text. They don't move your character "
+    .. "while the chat box is open."
 
 -- SocialButton
 L.SOCIALBUTTON_TITLE = "Social Button"
@@ -138,6 +138,7 @@ L.CHATBUTTONSEVERYTAB_DESC = "Keep the buttons beside the chat window whichever 
 L.CHATFILTERS_TITLE = "Chat Filters"
 L.CHATFILTERS_DESC = "Keep kinds of the game's own chat noise out of your chat windows, each with "
     .. "its own checkbox. Lines are found in your game's language."
+L.CHATFILTERS_SECTION_GAME = "Game Messages" -- the header over the kinds of the game's own lines
 L.CHATFILTERS_LEARNED = "Learned Spells"
 L.CHATFILTERS_LEARNED_DESC = "Hide the lines about spells, abilities, and new ranks you or your pet "
     .. "learned or unlearned, such as after visiting a trainer. Recipes still show."
@@ -167,6 +168,7 @@ L.CHATFONT_FONT = "Font"
 L.CHATFONT_FONT_DESC = "The font the chat windows use."
 L.CHATFONT_INPUT = "Chat Input"
 L.CHATFONT_INPUT_DESC = "Use the font for the text you type into the chat box too. Its size stays as it is."
+L.CHATFONT_SIZE_SLIDER = "Size" -- the slider in Text Size's row
 L.CHATFONT_SIZE = "Text Size"
 L.CHATFONT_SIZE_DESC = "Set the text of every chat window to this size at once, whisper windows "
     .. "and ones you open later too, down to 8, smaller than the game's own 12. While it's on, a "
@@ -226,7 +228,7 @@ L.MOVABLECOMBATLOGTAB_DESC = "Let the Combat Log's tab be dragged anywhere among
     .. "even after the ones you made, instead of staying right after General."
 
 -- ChatTabResize
-L.CHATTABRESIZE_TITLE = "Chat Tab Resizing"
+L.CHATTABRESIZE_TITLE = "Resizable Chat Tabs"
 L.CHATTABRESIZE_DESC = "Drag the General chat tab up or down to make the main chat window taller "
     .. "or shorter."
 L.CHATTABRESIZE_NOTICE = "The new height lasts until you reload"
@@ -305,7 +307,7 @@ L.WHISPERWINDOW_BUTTON_HIDDEN = "The chat buttons are hidden, so the Chat Button
 L.WHISPERWINDOW_BUTTON_HIDDEN_DESC = "Blizzard's buttons beside the chat window are hidden, most "
     .. "likely by another chat addon, and the Chat Button sits with them. Open the window with "
     .. "/fpp whispers, or Show below."
-L.WHISPERWINDOW_ALPHA ="Opacity"
+L.WHISPERWINDOW_ALPHA = "Standing Still"
 L.WHISPERWINDOW_ALPHA_DESC = "How solid the window is while you stand still, and while the mouse "
     .. "is over it or you type in it."
 L.WHISPERWINDOW_MOVING = "While Moving"

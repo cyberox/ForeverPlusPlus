@@ -100,8 +100,8 @@ L.CHATHISTORY_DIVIDER_DESC = "在恢复的聊天和新聊天之间显示一条�
 
 -- ChatArrowKeys
 L.CHATARROWKEYS_TITLE = "聊天方向键"
-L.CHATARROWKEYS_DESC = "在聊天中输入时，无需按住Alt，上下键可调出你之前发送的内容，左右键可在文字间移动。聊天框"
-    .. "打开时，方向键不会移动你的角色。"
+L.CHATARROWKEYS_DESC = "在聊天中使用方向键而无需按住Alt：上下键可调出你之前发送的内容，左右键可在文字间移动。"
+    .. "聊天框打开时，方向键不会移动你的角色。"
 
 -- SocialButton
 L.SOCIALBUTTON_TITLE = "社交按钮"
@@ -120,6 +120,7 @@ L.CHATBUTTONSEVERYTAB_DESC = "无论当前是哪个聊天标签，都让聊天�
 -- ChatFilters
 L.CHATFILTERS_TITLE = "聊天过滤"
 L.CHATFILTERS_DESC = "把游戏自身的各类聊天杂讯挡在聊天窗口之外，每类各有一个复选框。按你的游戏语言识别这些信息。"
+L.CHATFILTERS_SECTION_GAME = "游戏信息"
 L.CHATFILTERS_LEARNED = "学会的法术"
 L.CHATFILTERS_LEARNED_DESC = "隐藏你或你的宠物学会或遗忘法术、技能和新等级的信息，例如拜访训练师之后。配方仍会显示。"
 L.CHATFILTERS_DUELS = "其他玩家的决斗"
@@ -144,6 +145,7 @@ L.CHATFONT_FONT = "字体"
 L.CHATFONT_FONT_DESC = "聊天窗口使用的字体。"
 L.CHATFONT_INPUT = "聊天输入框"
 L.CHATFONT_INPUT_DESC = "你在聊天框中输入的文字也使用该字体。字号保持不变。"
+L.CHATFONT_SIZE_SLIDER = "大小"
 L.CHATFONT_SIZE = "文字大小"
 L.CHATFONT_SIZE_DESC = "一次把所有聊天窗口的文字设为这个字号，包括密语窗口和之后打开的窗口，最小可到 8，"
     .. "比游戏自带的 12 更小。开启时，在聊天标签菜单中选的字号会变回这个。游戏会保存字号，"
@@ -260,7 +262,7 @@ L.WHISPERWINDOW_BUTTON_DESC = "在聊天窗口旁加入一个按钮，用来打�
 L.WHISPERWINDOW_BUTTON_HIDDEN = "聊天按钮已被隐藏，因此“聊天按钮”无法显示。"
 L.WHISPERWINDOW_BUTTON_HIDDEN_DESC = "聊天窗口旁暴雪的按钮已被隐藏，很可能是其他聊天插件所为，而“聊天按钮”与它们在一起。"
     .. "可以用/fpp whispers或下面的“显示”打开窗口。"
-L.WHISPERWINDOW_ALPHA = "不透明度"
+L.WHISPERWINDOW_ALPHA = "静止时"
 L.WHISPERWINDOW_ALPHA_DESC = "你静止不动时，以及鼠标指向窗口或你在其中输入时，窗口的不透明程度。"
 L.WHISPERWINDOW_MOVING = "移动时"
 L.WHISPERWINDOW_MOVING_DESC = "非战斗状态下你移动时窗口的不透明程度。"
