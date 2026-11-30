@@ -118,7 +118,7 @@ Sections and order:
 - Reputation Bar Text has XP Bar Text's sections, Text and Bar and Tooltip, with Watch Faction You Gain With first; the header is a shared string now, `SECTION_BAR_TOOLTIP`, in place of `XPBARTEXT_SECTION_BAR`.
 - New headers: Chat Filters' Game Messages over its six kinds of game noise; Character Window's Window over its first three rows; Tooltips' Health Bar, split from Behavior (Hide Health Bar, Health Text, If the Text Doesn't Fit, then the text's Outline and Smooth Text), Quest Lines staying under Behavior. Tooltips' Tidy is now Layout.
 - Text options last in the section with that text's other look: Currency Bar's Outline and Smooth Text move under Frame, after Scale.
-- Fishing Key's Show Button heads its Frame section.
+- Fishing Key's Show Button heads its Frame section, and is named Button on Screen like Quest Item Button's and Bag Slot Counter's.
 - The singular headers are the shared plural ones: Appearance Icons' and Upgrade Arrows' Tooltip are Tooltips, Disenchant Icons' Icon is Icons (their own strings dropped in every language). Upgrade Arrows keeps Arrow.
 - Gathering Skill Tooltips moves from Items to Character, beside Professions; its file stays in `Modules/Items/`.
 

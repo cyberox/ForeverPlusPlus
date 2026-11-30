@@ -405,7 +405,7 @@ L.FISHINGKEY_INTERACT_DESC = "The key loots your bobber through the game's inter
 L.FISHINGKEY_GEAR = "Fishing Gear"
 L.FISHINGKEY_GEAR_DESC = "Put on the gear in your bags that's worn for its Fishing bonus, such as a "
     .. "fishing hat, along with the pole. Only gear already bound to you."
-L.FISHINGKEY_BUTTON = "Show Button"
+L.FISHINGKEY_BUTTON = "Button on Screen"
 L.FISHINGKEY_BUTTON_DESC = "Show a button that turns fishing mode on and off. Move it in Edit Mode."
 L.FISHINGKEY_GLOW_DESC = "How the button shows that fishing mode is on. Edge: the gold edge an "
     .. "action button lights up. Spell Alert: the moving glow round an action button whose spell has "

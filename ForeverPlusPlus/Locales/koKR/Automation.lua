@@ -341,7 +341,7 @@ L.FISHINGKEY_INTERACT_DESC = "키는 게임의 상호작용 키로 찌를 줍는
 L.FISHINGKEY_GEAR = "낚시 장비"
 L.FISHINGKEY_GEAR_DESC = "낚싯대와 함께, 낚시 보너스 때문에 착용하는 가방 속 장비(낚시 모자 등)도 "
     .. "착용합니다. 이미 귀속된 장비만 착용합니다."
-L.FISHINGKEY_BUTTON = "버튼 표시"
+L.FISHINGKEY_BUTTON = "화면 버튼"
 L.FISHINGKEY_BUTTON_DESC = "낚시 모드를 켜고 끄는 버튼을 표시합니다. 편집 모드에서 옮길 수 있습니다."
 L.FISHINGKEY_GLOW_DESC = "낚시 모드가 켜져 있음을 버튼이 보여 주는 방식입니다. 테두리: 행동 단축 버튼에 켜지는 "
     .. "금색 테두리입니다. 주문 경보: 주문을 막 쓸 수 있게 된 행동 단축 버튼 둘레에서 움직이는 빛입니다."
