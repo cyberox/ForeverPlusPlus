@@ -187,15 +187,12 @@ module.options = ns.Options({
         description = L.PLAYERNAMEPLATES_ENEMY_FLAGGED_DESC,
         requires = "enemyColor", section = L.PLATES_SECTION_NAME, added = "1.9.0",
     },
-    {
-        key = "guildNames", name = L.PLAYERNAMEPLATES_GUILD_NAMES, description = L.PLAYERNAMEPLATES_GUILD_NAMES_DESC,
-        choices = ns.PlateLabel.SUBTITLE_CHOICES, section = L.PLAYERNAMEPLATES_SECTION_GUILD,
-    },
-    {
-        key = "guildColor", name = L.PLAYERNAMEPLATES_GUILD_COLOR, description = L.PLAYERNAMEPLATES_GUILD_COLOR_DESC,
-        choices = { { "gray", L.PLATES_COLOR_GRAY }, { "green", L.PLATES_COLOR_GREEN } },
-        requires = "guildNames", section = L.PLAYERNAMEPLATES_SECTION_GUILD,
-    },
+    ns.PlateLabel.SubtitleOptions("guildNames", {
+        section = L.PLAYERNAMEPLATES_SECTION_GUILD,
+        show = { name = L.PLAYERNAMEPLATES_GUILD_NAMES, description = L.PLAYERNAMEPLATES_GUILD_NAMES_DESC },
+        color = { key = "guildColor", name = L.PLAYERNAMEPLATES_GUILD_COLOR,
+            description = L.PLAYERNAMEPLATES_GUILD_COLOR_DESC },
+    }),
     {
         key = "guildHighlight", name = L.PLAYERNAMEPLATES_GUILD_HIGHLIGHT, description = L.PLAYERNAMEPLATES_GUILD_HIGHLIGHT_DESC,
         requires = "guildNames", section = L.PLAYERNAMEPLATES_SECTION_GUILD,

@@ -42,19 +42,12 @@ module.options = ns.Options({
     },
     ns.PlateLabel.NameSizeOption({ section = L.PLATES_SECTION_NAME }),
     ns.PlateLabel.OutlineOption({ section = L.PLATES_SECTION_NAME }),
-    {
-        key = "titles", name = L.NPCNAMEPLATES_TITLES, description = L.NPCNAMEPLATES_TITLES_DESC,
-        choices = ns.PlateLabel.SUBTITLE_CHOICES, section = L.NPCNAMEPLATES_SECTION_TITLE,
-    },
-    {
-        key = "titleColor", name = L.NPCNAMEPLATES_TITLE_COLOR, description = L.NPCNAMEPLATES_TITLE_COLOR_DESC,
-        choices = {
-            { "name", L.NPCNAMEPLATES_TITLE_COLOR_NAME },
-            { "gray", L.PLATES_COLOR_GRAY },
-            { "green", L.PLATES_COLOR_GREEN },
-        },
-        requires = "titles", section = L.NPCNAMEPLATES_SECTION_TITLE,
-    },
+    ns.PlateLabel.SubtitleOptions("titles", {
+        section = L.NPCNAMEPLATES_SECTION_TITLE,
+        show = { name = L.NPCNAMEPLATES_TITLES, description = L.NPCNAMEPLATES_TITLES_DESC },
+        color = { key = "titleColor", name = L.NPCNAMEPLATES_TITLE_COLOR, description = L.NPCNAMEPLATES_TITLE_COLOR_DESC,
+            first = { "name", L.NPCNAMEPLATES_TITLE_COLOR_NAME } },
+    }),
     {
         key = "skipPets", name = L.NPCNAMEPLATES_SKIP_PETS, description = L.NPCNAMEPLATES_SKIP_PETS_DESC,
         section = L.NPCNAMEPLATES_SECTION_SUMMONS, added = "0.9.0",

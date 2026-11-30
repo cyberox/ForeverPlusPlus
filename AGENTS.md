@@ -185,7 +185,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | File | `ns` | For |
 | --- | --- | --- |
 | `Nameplates.lua` | `Nameplates` | Plate added, removed, and cast callbacks, Forever's plate parts, and Blizzard's nameplate font family for an Outline choice (`FONTS`, `OutlineFont`), which keeps every alphabet. |
-| `PlateLabel.lua`, `FriendlyPlates.lua` | `PlateLabel`, `FriendlyPlates` | The name-only friendly plates Player Nameplates and NPC Nameplates share. |
+| `PlateLabel.lua`, `FriendlyPlates.lua` | `PlateLabel`, `FriendlyPlates` | The name-only friendly plates Player Nameplates and NPC Nameplates share, and the options they share (`NameSizeOption`, `OutlineOption`, `SubtitleOptions`). |
 
 **Maps and the world**
 

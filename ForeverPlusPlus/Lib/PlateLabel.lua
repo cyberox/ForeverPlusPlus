@@ -34,7 +34,8 @@
 -- Labels are kept per Blizzard unit frame and shared by every module, since plates are pooled.
 local _, ns = ...
 
-local ipairs, setmetatable, unpack, floor = ipairs, setmetatable, unpack, math.floor
+local ipairs, pairs, setmetatable, unpack, floor = ipairs, pairs, setmetatable, unpack, math.floor
+local tinsert = table.insert
 local type, lower, format = type, string.lower, string.format
 local CreateFrame, UnitLevel, UnitClass = CreateFrame, UnitLevel, UnitClass
 local UnitGroupRolesAssigned, GetTexCoordsForRoleSmallCircle =
@@ -96,6 +97,33 @@ function PlateLabel.OutlineOption(extra)
         conflicts = {},
         added = "1.11.0",
     }, extra))
+end
+
+---A plate's subtitle line (a player's guild, an NPC's title) as one group for `ns.Options`, the
+---same in every plate module: its dropdown (`SUBTITLE_CHOICES`), then its Color nested under it,
+---Gray or Green. `extra`'s fields go on both (`section`); `extra.show` on the dropdown (its `name`
+---and `description`), and `extra.color` on the Color (its `key`, `name`, `description`, and
+---`first`, a choice of the module's own listed before Gray, such as the name's color).
+---@param key string the dropdown's key
+---@param extra table
+---@return table group
+function PlateLabel.SubtitleOptions(key, extra)
+    local all = {}
+    for field, value in pairs(extra) do
+        if field ~= "show" and field ~= "color" then
+            all[field] = value
+        end
+    end
+    local color = ns.OptionWith(ns.OptionWith({ requires = key }, all), extra.color)
+    color.choices = { { "gray", L.PLATES_COLOR_GRAY }, { "green", L.PLATES_COLOR_GREEN } }
+    if color.first then
+        tinsert(color.choices, 1, color.first)
+        color.first = nil
+    end
+    return {
+        ns.OptionWith(ns.OptionWith({ key = key, choices = PlateLabel.SUBTITLE_CHOICES }, all), extra.show),
+        color,
+    }
 end
 
 local GAP = 3 -- the least pixels between the name, the level, and the icons
