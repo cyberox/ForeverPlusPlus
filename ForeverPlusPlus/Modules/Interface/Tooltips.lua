@@ -56,6 +56,8 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     shortLabels = false, -- "Spec:" and "iLvl:" for "Specialization:" and "Item Level:"
     lineAlign = "right", -- our labeled lines' values: "right" (at the tooltip's edge) or "inline"
     healthText = "both", -- on the health bar: "off", "percent", "value", "both"
+    healthOutline = "default", -- ns.Fonts.KEEP: the bar text's own (TextStatusBarText)
+    healthSmooth = false, -- Slug text, on top of the outline
     healthFit = "shorten", -- when the text is wider than the bar: "shorten" it, or "widen" the tooltip
     hideInCombat = false, -- hide unit tooltips while in combat
     anchorCursor = false, -- tooltips at the mouse instead of the bottom right
@@ -217,6 +219,10 @@ module.options = {
             { "widen", L.TOOLTIPS_HEALTH_FIT_WIDEN },
         },
     },
+    ns.Fonts.OutlineOption("healthOutline", L.TOOLTIPS_SECTION_BEHAVIOR,
+        { requires = "healthText", added = "1.10.1" }),
+    ns.Fonts.SmoothOption("healthSmooth", L.TOOLTIPS_SECTION_BEHAVIOR,
+        { requires = "healthText", added = "1.10.1" }),
     { key = "hideHealthBar", name = L.TOOLTIPS_HIDE_HEALTH_BAR,
         description = L.TOOLTIPS_HIDE_HEALTH_BAR_DESC, section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "0.9.0" },
     {
@@ -921,6 +927,17 @@ local function fitHealthText()
     end
 end
 
+-- The text's Outline and Smooth Text, on the one measured with too so the fit stays true.
+local function styleHealthText()
+    if not healthString then
+        return
+    end
+    local db = module.db
+    for _, text in ipairs({ healthString, healthMeasure }) do
+        ns.Fonts.Set(text, nil, nil, db.healthOutline, db.healthSmooth)
+    end
+end
+
 local function healthTextFor(unit)
     healthUnit = unit
     if not healthString and module.db.healthText ~= "off" then
@@ -934,6 +951,7 @@ local function healthTextFor(unit)
         healthMeasure:Hide()
         module:HookScript(bar, "OnValueChanged", updateHealthText)
         module:HookScript(bar, "OnSizeChanged", fitHealthText)
+        styleHealthText()
     end
     healthStep = 1
     local mode = updateHealthText()
@@ -1799,6 +1817,7 @@ local function questObjectiveLine(tooltip, line)
 end
 
 function module:OnEnable()
+    styleHealthText() -- made before, under another profile's options
     -- Probe: line types and line pre calls are Mainline's.
     local lineTypes = Enum.TooltipDataLineType
     for _, name in ipairs(lineTypes and QUEST_LINES or {}) do
@@ -1861,5 +1880,9 @@ function module:OnOptionChanged(key)
         healthStep = 1
         fitHealthText()
         updateHealthText()
+    elseif key == "healthOutline" or key == "healthSmooth" then
+        styleHealthText()
+        healthStep = 1
+        fitHealthText()
     end
 end
