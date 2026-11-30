@@ -187,7 +187,10 @@ local function onPreClick()
     end
     local overlay = hovered
     local bag, slot, itemID
-    if overlay and overlay:IsMouseOver()
+    -- Another spell already waiting for an item (an enchant, a sharpening stone) would take the
+    -- slot if Disenchant didn't start, so the key does nothing while one is.
+    local targeting = _G.SpellIsTargeting and _G.SpellIsTargeting()
+    if not targeting and overlay and overlay:IsMouseOver()
         and (not overlay.IsMouseMotionFocus or overlay:IsMouseMotionFocus()) then
         bag, slot, itemID = ns.BagClicks.Slot(overlay)
     end
