@@ -105,6 +105,9 @@ end
 local HUD_RIM = "Professions-Slot-Frame"
 local HUD_MARGIN = 8 -- the square's pixels kept whole at a corner: rim, shadow, and cut corner
 local HUD_INSET = 3 -- the fill's distance in from the box's edge, under the rim
+-- The corners darkened to the edges' brightness: the top left corner is the square's lit one, its
+-- rim about 230 bright where the middle of its top edge, which the edges stretch, is about 184.
+local HUD_CORNER_SHADE = 0.8
 
 -- box -> { rim, fill } once made, or false where this client can't draw the look.
 local hudArt = setmetatable({}, { __mode = "k" })
@@ -128,6 +131,7 @@ local function buildRim(rim, info)
     local br = piece(l + cu, l, t + cv, t)
     for _, corner in ipairs({ tl, tr, bl, br }) do
         corner:SetSize(HUD_MARGIN, HUD_MARGIN)
+        corner:SetVertexColor(HUD_CORNER_SHADE, HUD_CORNER_SHADE, HUD_CORNER_SHADE)
     end
     tl:SetPoint("TOPLEFT")
     tr:SetPoint("TOPRIGHT")
