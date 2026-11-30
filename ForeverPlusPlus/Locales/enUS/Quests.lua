@@ -173,7 +173,11 @@ L.QUESTREPUTATION_ICON_NEEDS = "Needs Show In set to Rewards."
 L.QUESTREPUTATION_ICON_HANDSHAKE = "Handshake"
 L.QUESTREPUTATION_ICON_BANNER = "Your Faction's Banner"
 
--- ForeverQuestIcons
+-- ForeverQuestIcons (Quest Names): Forever Quest Icons, Quest Levels, and Gray Quest Icons, its parts
+L.QUESTNAMES_TITLE = "Quest Names"
+L.QUESTNAMES_DESC = "Show more with a quest's name: an icon after the quests new to Forever, the "
+    .. "quest's level before it in a quest giver's list and its details, and a gray ? for a quest "
+    .. "you've taken but not finished."
 L.FOREVERQUESTICONS_TITLE = "Forever Quest Icons"
 L.FOREVERQUESTICONS_DESC = "Mark quests that are new to Forever, the ones that weren't in original "
     .. "Classic, with an icon after their name in the quest log, the objective tracker, quest "

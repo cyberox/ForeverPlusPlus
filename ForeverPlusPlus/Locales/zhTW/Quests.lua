@@ -130,7 +130,10 @@ L.QUESTREPUTATION_ICON_NEEDS = "需要將「顯示位置」設為「獎勵」。
 L.QUESTREPUTATION_ICON_HANDSHAKE = "握手"
 L.QUESTREPUTATION_ICON_BANNER = "你的陣營旗幟"
 
--- ForeverQuestIcons
+-- ForeverQuestIcons (Quest Names): Forever Quest Icons, Quest Levels, and Gray Quest Icons, its parts
+L.QUESTNAMES_TITLE = "任務名稱"
+L.QUESTNAMES_DESC = "在任務名稱旁顯示更多：Forever新增任務名稱後的圖示，任務給予者清單和任務詳情中名稱前的"
+    .. "任務等級，以及已接受但未完成任務的灰色?。"
 L.FOREVERQUESTICONS_TITLE = "Forever任務圖示"
 L.FOREVERQUESTICONS_DESC = "在任務日誌、目標追蹤器、任務給予者的清單，以及任務詳情和回報視窗中，"
     .. "於Forever新增（原版經典版沒有）的任務名稱後加上圖示。"

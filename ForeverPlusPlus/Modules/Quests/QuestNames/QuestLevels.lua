@@ -1,4 +1,4 @@
--- Quest Levels: puts a quest's level before its name, "[12] Title", the way Forever's quest log and
+-- Quest Names' Quest Levels (a module of its own up to 1.10.0): puts a quest's level before its name, "[12] Title", the way Forever's quest log and
 -- tracker show it, where Blizzard shows only the name: a quest giver's list (the gossip window
 -- most NPCs use and the older greeting window) and the title of a quest's details (in the quest
 -- window and on the map). Checked in wow-ui-source's forever branch: GossipFrameShared.lua,
@@ -19,13 +19,16 @@ local L = ns.L
 local Colors = ns.Colors
 local Quests = ns.Quests
 
-local module = ns.NewModule("QuestLevels", L.QUESTLEVELS_DESC, { enabled = true, color = false })
-module.title = L.QUESTLEVELS_TITLE
-module.category = "quests"
-module.added = "0.9.0"
-module.options = {
-    { key = "color", name = L.QUESTLEVELS_COLOR, description = L.QUESTLEVELS_COLOR_DESC },
-}
+-- Its color checkbox was `color` as a module; Forever Quest Icons' `color` is a dropdown.
+local module = ns.modules.ForeverQuestIcons:NewPart({
+    key = "questLevels", name = L.QUESTLEVELS_TITLE, description = L.QUESTLEVELS_DESC,
+    section = L.QUESTLEVELS_TITLE,
+}, {
+    levelColor = false,
+})
+module:AddOptions({
+    { key = "levelColor", name = L.QUESTLEVELS_COLOR, description = L.QUESTLEVELS_COLOR_DESC },
+})
 
 -- What a tag looks like, plain or colored, to take ours off a title again.
 local TAG_PATTERN = "^%[%d+%+?%] "
@@ -68,7 +71,7 @@ local function prefixFor(questID, level)
     -- Without it, the same tag from Lib/Quests, which every other module writes ("[12+]").
     local prefix = blizzard and blizzard({ questID = questID, difficultyLevel = level })
         or Quests.LevelTag(questID, level) .. " "
-    if module.db.color then
+    if module.db.levelColor then
         prefix = colorTag(prefix, level)
     end
     return prefix

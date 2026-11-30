@@ -60,7 +60,9 @@ ns.Store = Store
 -- Version 14 merges Undimmed Edit Box into Chat Edit Box (Edit Box on Top).
 -- Version 15 merges Fishing Cast into Fishing (Fishing Key), and their kept CVar values.
 -- Version 16 moves Auto Decline's Party Invites into Party Invites (Auto Accept Invites).
-Store.VERSION = 16
+-- Version 17 is unused: Keybind Text's fold into Short Keybinds needed no move.
+-- Version 18 merges Quest Levels into Quest Names (Forever Quest Icons).
+Store.VERSION = 18
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

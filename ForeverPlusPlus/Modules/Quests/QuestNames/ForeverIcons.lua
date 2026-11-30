@@ -1,4 +1,4 @@
--- Forever Quest Icons: a small icon after the name of quests that are new to Forever, the ones
+-- Quest Names' Forever Quest Icons (a module of its own up to 1.10.0): a small icon after the name of quests that are new to Forever, the ones
 -- that weren't in original Classic, in the quest log on the world map, the objective tracker, a
 -- quest giver's list of quests, and the title of a quest's details, each with its own checkbox.
 -- Idea from ForeverQuestTint; none of its code.
@@ -17,8 +17,10 @@ local setmetatable, sub = setmetatable, string.sub
 local L = ns.L
 local Quests = ns.Quests
 
-local module = ns.NewModule("ForeverQuestIcons", L.FOREVERQUESTICONS_DESC, {
-    enabled = true,
+local module = ns.modules.ForeverQuestIcons:NewPart({
+    key = "foreverIcons", name = L.FOREVERQUESTICONS_TITLE, description = L.FOREVERQUESTICONS_DESC,
+    section = L.FOREVERQUESTICONS_TITLE,
+}, {
     log = true,
     tracker = true,
     givers = true,
@@ -32,13 +34,11 @@ local module = ns.NewModule("ForeverQuestIcons", L.FOREVERQUESTICONS_DESC, {
     -- The details title's font is larger, so a smaller share keeps the icon near the lists' size.
     detailsSize = 60,
 })
-module.title = L.FOREVERQUESTICONS_TITLE
-module.category = "quests"
 
 -- A place's checkbox, with its size slider in the same row.
 local function place(key, name, description, added)
     local sizeKey = key .. "Size"
-    -- Under Show On, as item marks' places are; the icon and its color stay above, under Options.
+    -- Under Show On, as item marks' places are; the icon and its color stay above it.
     return { key = key, name = name, description = description, slider = sizeKey, added = added,
             section = L.ICONMARK_SECTION_SHOW },
         { key = sizeKey, name = L.FOREVERQUESTICONS_SIZE, description = L.FOREVERQUESTICONS_SIZE_DESC,
@@ -75,7 +75,7 @@ local COLORS = {
     blue = { 64, 190, 230 }, -- the medallion's blue
 }
 
-module.options = {
+local options = {
     {
         key = "icon", name = L.FOREVERQUESTICONS_ICON, description = L.FOREVERQUESTICONS_ICON_DESC,
         choices = {
@@ -108,9 +108,10 @@ for _, args in ipairs({
     { "details", L.FOREVERQUESTICONS_DETAILS, L.FOREVERQUESTICONS_DETAILS_DESC, "0.9.0" },
 }) do
     local toggle, size = place(args[1], args[2], args[3], args[4])
-    module.options[#module.options + 1] = toggle
-    module.options[#module.options + 1] = size
+    options[#options + 1] = toggle
+    options[#options + 1] = size
 end
+module:AddOptions(options)
 
 -- The last quest ID of original Classic (see the top of the file). Nothing in play says it, so a
 -- fix ships as a new seed.

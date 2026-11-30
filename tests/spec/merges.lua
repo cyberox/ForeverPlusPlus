@@ -294,6 +294,41 @@ do
         "keybinds: Developer's Defaults still turns it on")
 end
 
+-- E7 (layout 18): Quest Names ------------------------------------------------------------------------
+-- Forever Quest Icons (ForeverQuestIcons) keeps its name; Quest Levels becomes its part, its `color`
+-- checkbox `levelColor` (the icons' `color` is a dropdown). Both were on by default. Gray Quest
+-- Icons, never released, is a new part, off.
+do
+    local function names(r)
+        return { r.enabled, r.foreverIcons, r.questLevels, r.grayIcons }
+    end
+    local db = file({ ForeverQuestIcons = { color = "gold", log = false }, QuestLevels = { color = true } })
+    local r = read(db, "ForeverQuestIcons")
+    same(names(r), { true, true, true, false }, "quest names: both on (their defaults)")
+    eq(r.color, "gold", "quest names: the icons' color stays")
+    eq(r.levelColor, true, "quest names: Quest Levels' color is levelColor")
+    eq(r.log, false, "quest names: the icons' places stay")
+    same(saved(db, "ForeverQuestIcons"), { color = "gold", log = false, levelColor = true },
+        "quest names: nothing else written")
+    gone(db, { "QuestLevels" }, "quest names")
+
+    db = file({ ForeverQuestIcons = { enabled = false } })
+    same(names(read(db, "ForeverQuestIcons")), { true, false, true, false }, "quest names: Quest Levels alone")
+    db = file({ QuestLevels = { enabled = false } })
+    same(names(read(db, "ForeverQuestIcons")), { true, true, false, false }, "quest names: the icons alone")
+    db = file({ ForeverQuestIcons = { enabled = false }, QuestLevels = { enabled = false, color = true } })
+    same(names(read(db, "ForeverQuestIcons")), { false, true, true, false }, "quest names: both off stays off")
+    eq(read(db, "ForeverQuestIcons").levelColor, true, "quest names: keeping Quest Levels' color")
+    db = file({})
+    eq(saved(db, "ForeverQuestIcons"), nil, "quest names: nothing saved, nothing written")
+
+    same(import({ ForeverQuestIcons = { enabled = false }, QuestLevels = { color = true } }).ForeverQuestIcons,
+        { enabled = true, foreverIcons = false, levelColor = true }, "quest names: an old export imports as it was")
+    db = file({}, { preset = "off", settings = { QuestLevels = { enabled = true } } })
+    same(names(read(db, "ForeverQuestIcons", "p")), { true, false, true, false },
+        "quest names: on All Modules Off, Quest Levels alone on is Quest Levels alone")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

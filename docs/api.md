@@ -69,6 +69,8 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Module `AutoAcceptInvites` (Auto Accept Invites, up to 1.10.0) | Still `AutoAcceptInvites`, now titled Party Invites, with a Decline Other Invites part, `declineOthers`, and its `spareFriends`. Since 1.11.0 it can be on only to decline (with `friends` and `guild` off). |
 | Option `partyInvites` of `AutoDecline` (up to 1.10.0) | `AutoAcceptInvites`' Decline Other Invites part: `GetModuleOption("AutoDecline", "partyInvites")` reads `GetModuleOption("AutoAcceptInvites", "declineOthers")`. |
 | Module `ShortKeybinds` (Short Keybinds, up to 1.10.0) | Still `ShortKeybinds`, now titled Keybind Text: writing the keys in short is its `short` option (on by default), beside `size`, `outline`, and `smooth`. |
+| Module `ForeverQuestIcons` (Forever Quest Icons, up to 1.10.0) | Still `ForeverQuestIcons`, now titled Quest Names and made of parts: it's on while any is. The icons are its `foreverIcons` part; their options keep their keys. |
+| Module `QuestLevels` (up to 1.10.0) | `ForeverQuestIcons`' Quest Levels part, `questLevels`. Its option `color` is `levelColor` there: `GetModuleOption("QuestLevels", "color")` reads it. |
 | Module `FishingCast` (up to 1.10.0) | `FishingKey`'s Double-Click Cast part, `doubleClick`. Its options `speed`, `combatWarning`, `louderBobber`, and `musicVolume` read from `FishingKey`. |
 
 ## Auction prices

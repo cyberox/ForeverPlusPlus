@@ -1,4 +1,4 @@
--- Gray Quest Icons: at a quest giver, a quest the player has taken but not finished shows a gray ?,
+-- Quest Names' Gray Quest Icons: at a quest giver, a quest the player has taken but not finished shows a gray ?,
 -- as original Classic showed it, instead of the ellipsis Forever shows (issue #67).
 --
 -- Blizzard picks the icon in QuestUtil.GetQuestIconActive (Blizzard_FrameXMLUtil, Mainline
@@ -17,10 +17,12 @@ local setmetatable, type, select = setmetatable, type, select
 
 local L = ns.L
 
-local module = ns.NewModule("GrayQuestIcons", L.GRAYQUESTICONS_DESC, { enabled = false })
-module.title = L.GRAYQUESTICONS_TITLE
-module.category = "quests"
-module.added = "1.11.0"
+local module = ns.modules.ForeverQuestIcons:NewPart({
+    key = "grayIcons", name = L.GRAYQUESTICONS_TITLE, description = L.GRAYQUESTICONS_DESC,
+    added = "1.11.0",
+}, {
+    grayIcons = false,
+})
 
 -- Blizzard's ? for a quest ready to hand in (QuestUtil.GetQuestIconActive's file).
 local TURN_IN_ICON = "Interface\\GossipFrame\\ActiveQuestIcon"
