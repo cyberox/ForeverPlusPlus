@@ -29,6 +29,8 @@ local module = ns.NewModule("UpgradeArrows", L.UPGRADEARROWS_DESC, {
     size = 18, -- the arrow's size on a bag icon, in pixels
     padding = 1, -- how far the arrow sits in from its corner, in pixels
     percent = false, -- the percentage beside the arrow on icons (the tooltip has it)
+    outline = "global", -- the percentage: ns.Fonts.GLOBAL, Text Style's, else the number font's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     tooltip = "name", -- the arrow and percentage "name" (beside the item's name), on a "line" of their own, or "off"
     scores = false,
     downgrades = true, -- a red arrow down on gear worse than what you wear
@@ -152,6 +154,8 @@ module.options = {
         key = "percent", name = L.UPGRADEARROWS_PERCENT_ICON, description = L.UPGRADEARROWS_PERCENT_ICON_DESC,
         section = L.UPGRADEARROWS_SECTION_ARROW,
     },
+    ns.Fonts.OutlineOption("outline", L.UPGRADEARROWS_SECTION_ARROW, { requires = "percent", added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", L.UPGRADEARROWS_SECTION_ARROW, { requires = "percent", added = "1.11.0" }),
     ItemButtons.PlaceOption("bags", L.UPGRADEARROWS_BAGS_DESC),
     {
         key = "reagentBag", name = L.UPGRADEARROWS_REAGENT_BAG, description = L.UPGRADEARROWS_REAGENT_BAG_DESC,
@@ -472,6 +476,7 @@ local function setArrow(set, key, result)
     text:SetTextColor(color[1], color[2], color[3])
     local percent = module.db.percent and type(result) == "table" and result.percent
     if percent then
+        ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
         text:SetText(format(L.UPGRADEARROWS_PERCENT, percent))
         text:ClearAllPoints()
         text:SetPoint(anchor[1], arrow, anchor[2], anchor[3], anchor[4])
@@ -701,6 +706,7 @@ local refreshSoon = ns.Frames.Coalesce(function()
         refresh()
     end
 end, 0.5, module)
+ns.Fonts.Follow(module, refreshSoon)
 
 -- Item data arrives a little after a window opens; look again once it has, for items we
 -- couldn't answer for yet. This fires for every item the game loads.

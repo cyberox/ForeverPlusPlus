@@ -25,6 +25,8 @@ local module = ns.NewModule("BagSlotCounter", L.BAGSLOTCOUNTER_DESC, {
     position = "bottomright", -- a key of POSITIONS
     color = true, -- red at 0 free, and orange at `lowSlots` or fewer
     lowSlots = 4, -- 0 for no orange
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the number font's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     controller = true, -- our own bag button while the controller interface is on
     x = 330, -- that button's offset from the center of the screen: right of the controller's bar
     y = -330,
@@ -89,6 +91,8 @@ module.options = {
             return value == 0 and L.BAGSLOTCOUNTER_LOW_SLOTS_OFF or tostring(value)
         end,
     },
+    ns.Fonts.OutlineOption("outline", L.BAGSLOTCOUNTER_SECTION_TEXT, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", L.BAGSLOTCOUNTER_SECTION_TEXT, { added = "1.11.0" }),
     {
         key = "controller", name = L.BAGSLOTCOUNTER_CONTROLLER,
         description = L.BAGSLOTCOUNTER_CONTROLLER_DESC,
@@ -156,10 +160,14 @@ local HUD_BORDER = "ui-hud-actionbar-iconframe-bags"
 local HUD_MASK = "UI-HUD-ActionBar-IconFrame-Mask"
 local HUD_SIZE = 45 -- the backpack button's size
 
+-- The number font for the size, then the Outline and Smooth Text on top of that font's own: the
+-- base is forgotten first, so a new size's font is the one they're laid on.
 local function styleText(text, font, position)
     if font then
+        ns.Fonts.Restore(text)
         text:SetFontObject(font)
     end
+    ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
     text:ClearAllPoints()
     text:SetPoint(position[1], position[2], position[3])
     text:SetJustifyH(position[4])
@@ -175,6 +183,8 @@ local function style()
         styleText(hud.count, font, position)
     end
 end
+
+ns.Fonts.Follow(module, style)
 
 local function build()
     built = true
@@ -373,7 +383,7 @@ function module:OnOptionChanged(key)
     if not self.enabled then
         return
     end
-    if key == "size" or key == "position" then
+    if key == "size" or key == "position" or key == "outline" or key == "smooth" then
         style()
     elseif key == "controller" then
         refreshHud()

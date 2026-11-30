@@ -7,7 +7,7 @@
 -- nearest the side of the screen it's on.
 local _, ns = ...
 
-local format, max = string.format, math.max
+local ipairs, format, max = ipairs, string.format, math.max
 local CreateFrame, UIParent = CreateFrame, UIParent
 
 local L = ns.L
@@ -18,9 +18,16 @@ local module = ns.NewModule("MovableFramerate", L.MOVABLEFRAMERATE_DESC, {
     x = 0, -- its offset from the center of the screen, once moved
     y = 0,
     scale = 100, -- percent
+    outline = "global", -- the text: ns.Fonts.GLOBAL, Text Style's, else Blizzard's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.MOVABLEFRAMERATE_TITLE
 module.category = "interface"
+
+module.options = {
+    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
+}
 
 local ADDON = "Blizzard_FramerateFrame"
 local SAMPLE = 144 -- a wide framerate, to size the Edit Mode box
@@ -65,6 +72,29 @@ local function layout()
     holder.sample:ClearAllPoints()
     holder.sample:SetPoint(at)
 end
+
+-- Blizzard's text, whatever its font strings are called on this client, and our sample. Blizzard's
+-- keeps its own face: only the outline and Slug change, as Keybind Text changes Blizzard's labels.
+local function eachText(fn)
+    for _, region in ipairs({ FramerateFrame:GetRegions() }) do
+        if region.GetObjectType and region:GetObjectType() == "FontString" then
+            fn(region)
+        end
+    end
+    fn(holder.sample)
+end
+
+local function styleText()
+    if not ready then
+        return
+    end
+    local db = module.db
+    eachText(function(text)
+        ns.Fonts.Set(text, nil, nil, db.outline, db.smooth)
+    end)
+    layout()
+end
+ns.Fonts.Follow(module, styleText)
 
 local function applyScale()
     FramerateFrame:SetScale(baseScale * module.db.scale / 100)
@@ -156,6 +186,7 @@ local function setup()
         ns.EditMode.Place(holder, module.db.x, module.db.y)
     end
     applyScale()
+    styleText()
     -- Blizzard places the text again whenever the micro menu lays itself out.
     module:Hook(FramerateFrame, "UpdatePosition", layout)
     module:HookScript(FramerateFrame, "OnShow", updateSample)
@@ -169,11 +200,16 @@ function module:OnEnable()
     ns.AddOns.WhenLoaded(ADDON, setup)
 end
 
+function module:OnOptionChanged()
+    styleText()
+end
+
 function module:OnDisable()
     ns.AddOns.Cancel(ADDON, setup)
     if not ready then
         return
     end
+    eachText(ns.Fonts.Restore)
     ready = false
     ns.EditMode.Unregister(holder)
     holder.sample:Hide()

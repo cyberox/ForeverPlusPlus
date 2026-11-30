@@ -20,6 +20,8 @@ local module = ns.NewModule("BuffTimers", L.BUFFTIMERS_DESC, {
     limit = "10m", -- "1m", "10m", "hour", or "all": which auras get a clock
     sort = "off", -- "off", "left", or "right": where the buff that runs out next sits
     hideTracking = false, -- leave minimap tracking (Find Herbs) off the buff bar
+    outline = "global", -- the clocks: ns.Fonts.GLOBAL, Text Style's, else Blizzard's duration font's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.BUFFTIMERS_TITLE
 module.category = "character"
@@ -64,6 +66,8 @@ module.options = {
         key = "hideTracking", name = L.BUFFTIMERS_HIDE_TRACKING, description = L.BUFFTIMERS_HIDE_TRACKING_DESC,
         added = "1.3.0",
     },
+    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
 }
 
 local LIMITS = { ["1m"] = 60, ["10m"] = 600, hour = 3600 }
@@ -115,6 +119,7 @@ local function update(button, timeLeft)
         text = button:CreateFontString(nil, "OVERLAY")
         text:SetPoint("TOP", duration, "TOP")
         text:SetFontObject(duration:GetFontObject())
+        ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
         texts[button] = text
     end
     text:SetText(clock(timeLeft))
@@ -494,7 +499,18 @@ function module:OnEnable()
     end
 end
 
+-- Every clock made so far, at the Outline and Smooth Text set now.
+local function styleTexts()
+    for _, text in pairs(texts) do
+        ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
+    end
+end
+ns.Fonts.Follow(module, styleTexts)
+
 function module:OnOptionChanged(key)
+    if key == "outline" or key == "smooth" then
+        styleTexts()
+    end
     if key == "hideTracking" then
         readTracking()
     end
