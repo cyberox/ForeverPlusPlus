@@ -12,7 +12,7 @@
 -- isn't touched, in combat or out.
 local _, ns = ...
 
-local select, pcall = select, pcall
+local select, pcall, ipairs = select, pcall, ipairs
 local CreateFrame, C_CVar = CreateFrame, C_CVar
 local UnitClass, UnitPower, UnitPowerMax, UnitPowerType = UnitClass, UnitPower, UnitPowerMax, UnitPowerType
 local UnitIsDeadOrGhost, UnitPowerPercent = UnitIsDeadOrGhost, UnitPowerPercent
@@ -24,6 +24,8 @@ local module = ns.NewModule("DruidManaBar", L.DRUIDMANABAR_DESC, {
     everyForm = false, -- caster, Travel, and Aquatic Form too, where the frame's own bar is mana
     formColor = true, -- a lighter blue than the frame's own mana bar
     text = true, -- off: no text on our bar, whatever Status Text says
+    outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.DRUIDMANABAR_TITLE
 module.category = "units"
@@ -33,6 +35,8 @@ module.options = {
     { key = "everyForm", name = L.DRUIDMANABAR_EVERY_FORM, description = L.DRUIDMANABAR_EVERY_FORM_DESC },
     { key = "formColor", name = L.DRUIDMANABAR_FORM_COLOR, description = L.DRUIDMANABAR_FORM_COLOR_DESC },
     { key = "text", name = L.DRUIDMANABAR_TEXT, description = L.DRUIDMANABAR_TEXT_DESC },
+    ns.Fonts.OutlineOption("outline", nil, { requires = "text", added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { requires = "text", added = "1.11.0" }),
 }
 
 -- Your mana, which may be secret, and its max.
@@ -199,6 +203,13 @@ local function updateFill()
     end
 end
 
+-- The text's outline and Smooth Text, on top of TextStatusBarText's own.
+local function styleText()
+    for _, text in ipairs({ bar.Text, bar.LeftText, bar.RightText }) do
+        ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
+    end
+end
+
 local function update()
     local _, container = playerFrame()
     if not bar then
@@ -209,6 +220,7 @@ local function update()
     art:SetShown(show)
     container.FrameTexture:SetAlpha(show and 0 or 1)
     if show then
+        styleText()
         updateFill()
         updateAlive()
         updatePower()
@@ -307,6 +319,7 @@ end
 function module:OnOptionChanged()
     update()
 end
+ns.Fonts.Follow(module, update)
 
 -- module.enabled is already false, so update hides ours and puts Blizzard's frame art back.
 function module:OnDisable()

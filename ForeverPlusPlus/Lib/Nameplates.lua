@@ -244,3 +244,34 @@ function Nameplates.Parts(frame)
         raidTarget = frame.RaidTargetFrame,
     }
 end
+
+-- Text on a plate in an outline ------------------------------------------------------------------
+-- Blizzard's nameplate fonts are font families: a font per alphabet, kept when only the height is
+-- set, so Chinese, Korean, and Cyrillic names still draw. SetFont with one file drops the rest, so
+-- an Outline choice on a plate picks a family instead of setting a flag. `""` is the plates' own
+-- (Slug, no outline) and `OUTLINE` the one Blizzard's plates switch to when the name sits on the
+-- bar (Slug, outline NORMAL). No Slug family has a thick outline, so `THICKOUTLINE` is the FRIZQT
+-- family with THICK (Blizzard_Fonts_Shared, the `forever` UI source, build 71139). Keyed by the
+-- shared Outline choices (ns.Fonts.OUTLINES).
+Nameplates.FONTS = {
+    [""] = "SystemFont_NamePlate",
+    OUTLINE = "SystemFont_NamePlate_Outlined",
+    THICKOUTLINE = "SystemFont_OutlineThick_Huge2",
+}
+
+---Whether this client has the family for an Outline choice, for leaving out one it hasn't.
+---@param key string an ns.Fonts.OUTLINES key
+---@return boolean
+function Nameplates.HasOutlineFont(key)
+    local name = Nameplates.FONTS[key]
+    return name ~= nil and _G[name] ~= nil
+end
+
+---The family for an Outline choice (Global read through ns.Fonts.Outline), or nil for the text's
+---own: at Default, or one this client hasn't.
+---@param outline string?
+---@return table? fontObject
+function Nameplates.OutlineFont(outline)
+    local name = Nameplates.FONTS[ns.Fonts.Outline(outline)]
+    return name and _G[name] or nil
+end

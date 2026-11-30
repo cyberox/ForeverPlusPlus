@@ -24,6 +24,8 @@ local module = ns.NewModule("TargetMarkers", L.TARGETMARKERS_DESC, {
     enabled = false,
     mouseover = true, -- the unit under the mouse becomes the target first, so it's the one marked
     scale = 90, -- the ring's size, in percent
+    outline = "global", -- the ring's text: ns.Fonts.GLOBAL, Text Style's, else its own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.TARGETMARKERS_TITLE
 module.presets = { developer = { enabled = true } }
@@ -53,6 +55,8 @@ module.options = {
         key = "scale", name = L.TARGETMARKERS_SCALE, description = L.TARGETMARKERS_SCALE_DESC,
         min = 50, max = 200, step = 10, format = "%d%%",
     },
+    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
 }
 
 -- The ring ----------------------------------------------------------------------------------------
@@ -369,6 +373,21 @@ local function buildRing()
 end
 
 -- Settings into the secure frames, which only happens out of combat.
+-- The ring's text, its icons' names and what's under it, in the outline and Smooth Text set. Not
+-- secure, so any time.
+local function styleText()
+    if not ring then
+        return
+    end
+    local db = module.db
+    for _, name in ipairs(ring.names) do
+        ns.Fonts.Apply(name, nil, nil, db.outline, db.smooth)
+    end
+    ns.Fonts.Apply(ring.label, nil, nil, db.outline, db.smooth)
+    ns.Fonts.Apply(ring.hint, nil, nil, db.outline, db.smooth)
+end
+ns.Fonts.Follow(module, styleText)
+
 local function apply()
     ns.AfterCombat(function()
         local on = module.enabled
@@ -381,6 +400,7 @@ local function apply()
         ring.button:SetAttribute("on", on)
         ring.button:SetAttribute("mouseover", module.db.mouseover)
         ring.frame:SetScale(module.db.scale / 100)
+        styleText()
         if not on then
             ring.frame:Hide()
         end

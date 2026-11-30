@@ -7,7 +7,8 @@
 -- A plate module decides what goes in the label through a `style` (see ns.FriendlyPlates):
 --   style.db               its settings: level ("before"/"after"/"off"), levelFrame
 --                          ("none"/"badge"/"round"), nameSize and levelSize (percents of
---                          Blizzard's name and level sizes), centerLine, and for the icons
+--                          Blizzard's name and level sizes), outline (an Outline choice,
+--                          PlateLabel.OutlineOption), centerLine, and for the icons
 --                          iconSize (a percent like nameSize; nameSize without it),
 --                          socialIcons, groupIcon ("role"/"looking"), iconSide
 --                          ("after"/"before" the name) and testIcons
@@ -81,6 +82,19 @@ function PlateLabel.NameSizeOption(section)
         key = "nameSize", name = L.PLATES_NAME_SIZE, description = L.PLATES_NAME_SIZE_DESC,
         min = 50, max = 200, step = 10, format = "%d%%", section = section,
     }
+end
+
+---The Outline dropdown every plate module has (setting `outline`, default ns.Fonts.GLOBAL): the
+---label's text in a nameplate font family (ns.Nameplates.FONTS), Default being Blizzard's own.
+---No Smooth Text or font: those SetFont one file, which drops the family's other alphabets, and
+---the plate families are already Slug.
+---@param section? string the Settings section it goes under
+---@return table option
+function PlateLabel.OutlineOption(section)
+    return ns.Fonts.OutlineOption("outline", section, {
+        choices = ns.Fonts.WithGlobal(ns.Fonts.OutlineChoices(true, Nameplates.HasOutlineFont)),
+        added = "1.11.0",
+    })
 end
 
 local GAP = 3 -- the least pixels between the name, the level, and the icons
@@ -430,10 +444,11 @@ local function setFont(text, base, size)
 end
 
 -- `scale` is the module's Name Size (1 = Blizzard's name size). Icons and the subtitle size from
--- this too, and the layout measures the text, so they fit around whatever size it is.
-local function matchFont(label, name, scale)
+-- this too, and the layout measures the text, so they fit around whatever size it is. `outline`
+-- is the module's Outline choice: its family, or Blizzard's at Default.
+local function matchFont(label, name, scale, outline)
     local _, size = name:GetFont()
-    local base = name:GetFontObject() or _G.SystemFont_NamePlate
+    local base = Nameplates.OutlineFont(outline) or name:GetFontObject() or _G.SystemFont_NamePlate
     if not (size and base) then
         return
     end
@@ -456,11 +471,13 @@ local function matchFont(label, name, scale)
 end
 
 -- The level's number in Blizzard's level font (UnitFrame.LevelFrame.LevelText, which has no art
--- of its own on Forever) at `scale` of the size Blizzard draws it; returns that size.
-local function matchLevelFont(label, levelFrame, scale)
+-- of its own on Forever) at `scale` of the size Blizzard draws it, or the Outline choice's family;
+-- returns that size.
+local function matchLevelFont(label, levelFrame, scale, outline)
     local text = label.level.text
     local blizzard = levelFrame.LevelText
-    local base = blizzard and blizzard:GetFontObject() or _G.SystemFont_NamePlateLevel
+    local base = Nameplates.OutlineFont(outline)
+        or blizzard and blizzard:GetFontObject() or _G.SystemFont_NamePlateLevel
     if blizzard then
         local _, blizzardSize = blizzard:GetFont()
         if readable(blizzardSize) and blizzardSize and blizzardSize > levelSize then
@@ -605,7 +622,7 @@ local function placeLevel(label, record, unit, db, where, anchor, gap)
         badge:Hide()
         return 0, false
     end
-    local fontSize = matchLevelFont(label, record.levelFrame, (db.levelSize or 100) / 100)
+    local fontSize = matchLevelFont(label, record.levelFrame, (db.levelSize or 100) / 100, db.outline)
     local level = UnitLevel(unit)
     if readable(level) and level <= 0 then
         badge.text:SetText("??")
@@ -720,7 +737,7 @@ function PlateLabel.Layout(label, record, unit, style)
     else
         label.name:SetText(record.name:GetText())
     end
-    matchFont(label, record.name, (style.db.nameSize or 100) / 100)
+    matchFont(label, record.name, (style.db.nameSize or 100) / 100, style.db.outline)
     label.name:SetTextColor(style.NameColor(unit))
     -- Out from the name on each side: the class icon, then the level (or the other way round, with
     -- Icon and Level on Icon Past Level), then the other icons, on whichever side each one's

@@ -40,6 +40,7 @@ module.options = ns.FriendlyPlates.Options(L.NPCNAMEPLATES_HEALTH_BAR_DESC, {
         section = L.PLATES_SECTION_NAME, changed = "1.10.0",
     },
     ns.PlateLabel.NameSizeOption(L.PLATES_SECTION_NAME),
+    ns.PlateLabel.OutlineOption(L.PLATES_SECTION_NAME),
     {
         key = "titles", name = L.NPCNAMEPLATES_TITLES, description = L.NPCNAMEPLATES_TITLES_DESC,
         choices = ns.PlateLabel.SUBTITLE_CHOICES, section = L.NPCNAMEPLATES_SECTION_TITLE,

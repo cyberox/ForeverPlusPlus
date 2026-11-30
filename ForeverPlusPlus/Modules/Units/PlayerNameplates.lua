@@ -141,6 +141,7 @@ module.options = ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC, {
         min = 10, max = 60, step = 5, format = "%d%%", section = L.PLATES_SECTION_NAME,
     },
     ns.PlateLabel.NameSizeOption(L.PLATES_SECTION_NAME),
+    ns.PlateLabel.OutlineOption(L.PLATES_SECTION_NAME),
     {
         key = "recentAllies", name = L.PLAYERNAMEPLATES_RECENT_ALLIES, description = L.PLAYERNAMEPLATES_RECENT_ALLIES_DESC,
         choices = {

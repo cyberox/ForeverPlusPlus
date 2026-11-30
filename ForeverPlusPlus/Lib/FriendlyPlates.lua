@@ -525,6 +525,10 @@ function FriendlyPlates.New(module, spec)
             self:Layout(unit)
         end
     end
+    -- Text Style's outline changing lays every label out again in it.
+    ns.Fonts.Follow(module, function()
+        self:Refresh()
+    end)
     -- Turning on and off and option changes are the same for every plate module (see the top).
     function module.OnEnable(mod)
         self:Enable()
@@ -559,6 +563,7 @@ function FriendlyPlates.Defaults(extra)
     extra.enabled = true
     extra.healthBar = "hurt" -- when the bar shows: "always", "hurt" (or in combat), "combat", or "never"
     extra.nameSize = 80 -- percent of Blizzard's name size
+    extra.outline = "global" -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own (PlateLabel)
     extra.level = "before" -- "before", "after", or "off"
     extra.levelFrame = "none" -- what the level sits in: see PlateLabel.LEVEL_FRAME_CHOICES
     extra.levelSize = 100 -- percent of Blizzard's level size

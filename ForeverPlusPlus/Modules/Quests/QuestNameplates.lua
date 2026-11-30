@@ -62,19 +62,12 @@ local ATLASES = {
     exclamation = { "QuestNormal", "smallquestbang" },
 }
 
--- The count's font, by the Outline option: Blizzard's nameplate font families, which keep a font
--- for every alphabet when only their height is set. `none` is the plates' own (slug rendering, no
--- outline) and `thin` the one Blizzard's plates switch to when the name sits on the bar (slug,
--- outline NORMAL). No slug family has a thick outline, so `thick` is the FRIZQT family with
--- THICK (Blizzard_Fonts_Shared, the `forever` UI source, build 71139). Keyed by the shared
--- Outline choices (ns.Fonts.OUTLINES). Smooth Text and Text Style's font SetFont the count after
--- the family is set: that drops the family's other alphabets, but the count is only digits, "/",
--- and "%", which every font has. A player found the count not smooth with the family alone.
-local FONTS = {
-    [""] = "SystemFont_NamePlate",
-    OUTLINE = "SystemFont_NamePlate_Outlined",
-    THICKOUTLINE = "SystemFont_OutlineThick_Huge2",
-}
+-- The count's font, by the Outline option: Blizzard's nameplate font families
+-- (ns.Nameplates.FONTS), with None, the plates' own, at Global's Default too. Smooth Text and Text
+-- Style's font SetFont the count after the family is set: that drops the family's other
+-- alphabets, but the count is only digits, "/", and "%", which every font has. A player found the
+-- count not smooth with the family alone.
+local FONTS = ns.Nameplates.FONTS
 
 local COLORS = {
     gold = { 1, 0.82, 0 },
@@ -93,7 +86,7 @@ end
 
 local function outlineChoices()
     return ns.Fonts.WithGlobal(ns.Fonts.OutlineChoices(false, function(key)
-        return key == "" or _G[FONTS[key]] ~= nil
+        return key == "" or ns.Nameplates.HasOutlineFont(key)
     end))
 end
 

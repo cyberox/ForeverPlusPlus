@@ -28,6 +28,8 @@ local module = ns.NewModule("XPBarText", L.XPBARTEXT_DESC, {
     questBar = true,
     tooltip = true,
     solid = false, -- no divider lines over the bar
+    outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.XPBARTEXT_TITLE
 module.category = "character"
@@ -64,6 +66,8 @@ module.options = {
         key = "rate", name = L.XPBARTEXT_RATE, description = L.XPBARTEXT_RATE_DESC,
         added = "1.1.0", section = L.XPBARTEXT_SECTION_TEXT,
     },
+    ns.Fonts.OutlineOption("outline", L.XPBARTEXT_SECTION_TEXT, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", L.XPBARTEXT_SECTION_TEXT, { added = "1.11.0" }),
     {
         key = "questBar", name = L.XPBARTEXT_QUEST_BAR, description = L.XPBARTEXT_QUEST_BAR_DESC,
         added = "0.9.0", section = L.XPBARTEXT_SECTION_BAR,
@@ -284,6 +288,7 @@ local function update(bar)
         return
     end
     bar.OverlayFrame:Hide()
+    ns.Fonts.Apply(ours, nil, nil, module.db.outline, module.db.smooth)
     ours:SetText(text)
     ours:SetShown(module.db.always or (bar.ShouldBarTextBeDisplayed
         and bar:ShouldBarTextBeDisplayed()) or false)
@@ -294,6 +299,8 @@ local function updateAll()
         update(bar)
     end
 end
+
+ns.Fonts.Follow(module, updateAll)
 
 local function refreshQuests()
     countQuestXP()

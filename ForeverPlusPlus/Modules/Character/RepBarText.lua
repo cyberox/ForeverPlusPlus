@@ -25,6 +25,8 @@ local module = ns.NewModule("RepBarText", L.REPBARTEXT_DESC, {
     tooltip = true,
     autoWatch = false,
     solid = false, -- no divider lines over the bar
+    outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.REPBARTEXT_TITLE
 module.category = "character"
@@ -36,6 +38,8 @@ module.options = {
     { key = "percent", name = L.REPBARTEXT_PERCENT, description = L.REPBARTEXT_PERCENT_DESC },
     { key = "standing", name = L.REPBARTEXT_STANDING, description = L.REPBARTEXT_STANDING_DESC },
     { key = "rate", name = L.REPBARTEXT_RATE, description = L.REPBARTEXT_RATE_DESC },
+    ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
+    ns.Fonts.SmoothOption("smooth", nil, { added = "1.11.0" }),
     { key = "tooltip", name = L.REPBARTEXT_TOOLTIP, description = L.REPBARTEXT_TOOLTIP_DESC },
     ns.StatusBars.SolidOption(),
     { key = "autoWatch", name = L.REPBARTEXT_AUTO_WATCH, description = L.REPBARTEXT_AUTO_WATCH_DESC },
@@ -241,6 +245,7 @@ local function update(bar)
     end
     note(info.id, info.total)
     bar.OverlayFrame:Hide()
+    ns.Fonts.Apply(ours, nil, nil, module.db.outline, module.db.smooth)
     ours:SetText(text)
     ours:SetShown(module.db.always or (bar.ShouldBarTextBeDisplayed
         and bar:ShouldBarTextBeDisplayed()) or false)
@@ -251,6 +256,7 @@ local function updateAll()
         update(bar)
     end
 end
+ns.Fonts.Follow(module, updateAll)
 
 -- UPDATE_FACTION often comes several times for one gain: look once, a frame later.
 local function onFaction()
