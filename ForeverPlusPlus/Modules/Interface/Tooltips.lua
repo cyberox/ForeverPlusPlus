@@ -195,8 +195,20 @@ module.options = ns.Options({
     { key = "hideTabTooltip", name = L.TOOLTIPS_HIDE_TAB_TOOLTIP,
         description = L.TOOLTIPS_HIDE_TAB_TOOLTIP_DESC, section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.8.0" },
     {
+        key = "questLines", name = L.TOOLTIPS_QUEST_LINES, description = L.TOOLTIPS_QUEST_LINES_DESC,
+        section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.2.1",
+        choices = {
+            { "show", L.TOOLTIPS_QUEST_LINES_SHOW },
+            { "units", L.TOOLTIPS_QUEST_LINES_UNITS },
+            { "all", L.TOOLTIPS_QUEST_LINES_ALL },
+        },
+    },
+    -- The health bar under a unit's tooltip, its text's look last.
+    { key = "hideHealthBar", name = L.TOOLTIPS_HIDE_HEALTH_BAR,
+        description = L.TOOLTIPS_HIDE_HEALTH_BAR_DESC, section = L.TOOLTIPS_SECTION_HEALTH, added = "0.9.0" },
+    {
         key = "healthText", name = L.TOOLTIPS_HEALTH_TEXT, description = L.TOOLTIPS_HEALTH_TEXT_DESC,
-        section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.10.0",
+        section = L.TOOLTIPS_SECTION_HEALTH, added = "1.10.0",
         choices = {
             { "off", L.TOOLTIPS_HEALTH_TEXT_OFF },
             { "percent", L.TOOLTIPS_HEALTH_TEXT_PERCENT },
@@ -210,25 +222,14 @@ module.options = ns.Options({
     },
     {
         key = "healthFit", name = L.TOOLTIPS_HEALTH_FIT, description = L.TOOLTIPS_HEALTH_FIT_DESC,
-        section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.10.0", requires = "healthText",
+        section = L.TOOLTIPS_SECTION_HEALTH, added = "1.10.0", requires = "healthText",
         choices = {
             { "shorten", L.TOOLTIPS_HEALTH_FIT_SHORTEN },
             { "widen", L.TOOLTIPS_HEALTH_FIT_WIDEN },
         },
     },
     ns.Fonts.TextOptions("health",
-        { section = L.TOOLTIPS_SECTION_BEHAVIOR, requires = "healthText", added = "1.11.0" }),
-    { key = "hideHealthBar", name = L.TOOLTIPS_HIDE_HEALTH_BAR,
-        description = L.TOOLTIPS_HIDE_HEALTH_BAR_DESC, section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "0.9.0" },
-    {
-        key = "questLines", name = L.TOOLTIPS_QUEST_LINES, description = L.TOOLTIPS_QUEST_LINES_DESC,
-        section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.2.1",
-        choices = {
-            { "show", L.TOOLTIPS_QUEST_LINES_SHOW },
-            { "units", L.TOOLTIPS_QUEST_LINES_UNITS },
-            { "all", L.TOOLTIPS_QUEST_LINES_ALL },
-        },
-    },
+        { section = L.TOOLTIPS_SECTION_HEALTH, requires = "healthText", added = "1.11.0" }),
 })
 
 local GUILDMATE_COLOR = ns.Colors.GUILD_GREEN -- as on Player Nameplates

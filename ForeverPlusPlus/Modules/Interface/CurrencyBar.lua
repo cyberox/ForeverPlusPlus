@@ -37,14 +37,13 @@ module.title = L.CURRENCYBAR_TITLE
 module.category = "interface"
 module.presets = { developer = { enabled = true } }
 
--- What the box shows, then its tooltip, then the frame: its scale (Edit Mode's slider too), how
--- it's laid out, and the box's look.
+-- What the box shows, then its tooltip, then the frame: its scale (Edit Mode's slider too), its
+-- text's look, how it's laid out, and the box's look.
 module.options = ns.Options({
     { key = "money", name = L.CURRENCYBAR_MONEY, description = L.CURRENCYBAR_MONEY_DESC },
     { key = "currencies", name = L.CURRENCYBAR_CURRENCIES, description = L.CURRENCYBAR_CURRENCIES_DESC },
     { key = "mouseover", name = L.CURRENCYBAR_MOUSEOVER, description = L.CURRENCYBAR_MOUSEOVER_DESC,
         added = "1.8.0" },
-    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
     { key = "tooltip", name = L.CURRENCYBAR_TOOLTIP, description = L.CURRENCYBAR_TOOLTIP_DESC },
     {
         key = "session", requires = "tooltip",
@@ -55,6 +54,7 @@ module.options = ns.Options({
         name = L.CURRENCYBAR_PER_HOUR, description = L.CURRENCYBAR_PER_HOUR_DESC,
     },
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
     { key = "vertical", name = L.CURRENCYBAR_VERTICAL, description = L.CURRENCYBAR_VERTICAL_DESC,
         section = L.EDITMODE_SECTION },
     ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
