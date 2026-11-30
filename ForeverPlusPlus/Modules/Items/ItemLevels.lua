@@ -38,7 +38,8 @@ module.added = "1.10.0"
 ns.Fonts.MigrateSmooth("ItemLevels", "smooth")
 
 module.options = ns.Options({
-    ItemButtons.CornerOption(L.ITEMLEVELS_CORNER_DESC, nil, {
+    ItemButtons.CornerOption({
+        description = L.ITEMLEVELS_CORNER_DESC,
         -- Other modules' marks on gear in the same corner. Settings reads their settings and shows
         -- these only while that module is on. Already Known marks no gear, so it never overlaps.
         conflicts = {
@@ -69,13 +70,13 @@ module.options = ns.Options({
         },
     }),
     ItemButtons.PaddingOption(),
-    ItemButtons.SizeOption(L.ITEMLEVELS_SIZE, L.ITEMLEVELS_SIZE_DESC),
+    ItemButtons.SizeOption({ name = L.ITEMLEVELS_SIZE, description = L.ITEMLEVELS_SIZE_DESC }),
     ns.Fonts.TextOptions(),
-    ItemButtons.PlaceOption("bags", L.ITEMLEVELS_BAGS_DESC),
-    ItemButtons.PlaceOption("bank", L.ITEMLEVELS_BANK_DESC),
-    ItemButtons.PlaceOption("merchant", L.ITEMLEVELS_MERCHANT_DESC),
-    ItemButtons.PlaceOption("auction", L.ITEMLEVELS_AUCTION_DESC),
-    ItemButtons.PlaceOption("loot", L.ITEMLEVELS_LOOT_DESC),
+    ItemButtons.PlaceOption("bags", { description = L.ITEMLEVELS_BAGS_DESC }),
+    ItemButtons.PlaceOption("bank", { description = L.ITEMLEVELS_BANK_DESC }),
+    ItemButtons.PlaceOption("merchant", { description = L.ITEMLEVELS_MERCHANT_DESC }),
+    ItemButtons.PlaceOption("auction", { description = L.ITEMLEVELS_AUCTION_DESC }),
+    ItemButtons.PlaceOption("loot", { description = L.ITEMLEVELS_LOOT_DESC }),
     {
         -- Only with a bag addon that has item levels of its own: there's nothing to choose without.
         key = "overAddon", name = L.ITEMLEVELS_OVER_ADDON, description = L.ITEMLEVELS_OVER_ADDON_DESC,

@@ -85,8 +85,8 @@ local SECTION = {
 
 local options = {
     { key = "pins", name = L.TOWNSFOLK_PINS, description = L.TOWNSFOLK_PINS_DESC },
-    MapPins.SizeOption("size", nil, { requires = "pins" }),
-    MapPins.ContinentOption("continents", nil, { requires = "pins", description = L.TOWNSFOLK_CONTINENTS_DESC }),
+    MapPins.SizeOption("size", { requires = "pins" }),
+    MapPins.ContinentOption("continents", { requires = "pins", description = L.TOWNSFOLK_CONTINENTS_DESC }),
 }
 for _, kind in ipairs(KINDS) do
     options[#options + 1] = { key = kind.key, name = kind.name, description = kind.desc,

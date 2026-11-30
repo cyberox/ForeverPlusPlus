@@ -230,12 +230,7 @@ function Fonts.OutlineChoices(keep, has)
     return choices
 end
 
-local function withExtra(option, extra)
-    for key, value in pairs(extra or {}) do
-        option[key] = value
-    end
-    return option
-end
+local withExtra = ns.OptionWith
 
 -- The Smooth Text key beside an Outline key: `outline` and `smooth`, or `fooOutline` and
 -- `fooSmooth`, as every module names the pair.
@@ -247,17 +242,17 @@ local function smoothKey(key)
 end
 
 ---The Outline dropdown: Global, then Default and every outline. Default its key to `Fonts.GLOBAL`.
----`extra` can give the module's own description or `choices` (from `Fonts.WithGlobal`). A gray row
----under it says Thick draws as Thin while the module's Smooth Text (the key named as the pair is,
----`smooth` or `fooSmooth`) is on; a module with no such option gets none.
+---`extra` can give a `section`, the module's own description, or `choices` (from
+---`Fonts.WithGlobal`). A gray row under it says Thick draws as Thin while the module's Smooth Text
+---(the key named as the pair is, `smooth` or `fooSmooth`) is on; a module with no such option gets
+---none.
 ---@param key string the module's option key
----@param section? string
 ---@param extra? table
 ---@return table option
-function Fonts.OutlineOption(key, section, extra)
+function Fonts.OutlineOption(key, extra)
     local smooth = smoothKey(key)
     return withExtra({
-        key = key, name = L.FONT_OUTLINE, description = L.FONT_OUTLINE_DESC, section = section,
+        key = key, name = L.FONT_OUTLINE, description = L.FONT_OUTLINE_DESC,
         choices = Fonts.WithGlobal(Fonts.OutlineChoices(true)),
         conflicts = { {
             key = smooth, text = L.FONT_OUTLINE_THICK_SLUG,
@@ -271,12 +266,11 @@ end
 ---The Smooth Text dropdown, the Slug renderer on top of the outline: Global, On, or Off. Default it
 ---to `Fonts.GLOBAL`.
 ---@param key string the module's option key
----@param section? string
----@param extra? table
+---@param extra? table more fields (`section`, `requires`, `added`)
 ---@return table option
-function Fonts.SmoothOption(key, section, extra)
+function Fonts.SmoothOption(key, extra)
     return withExtra({
-        key = key, name = L.FONT_SMOOTH, description = L.FONT_SMOOTH_DESC, section = section,
+        key = key, name = L.FONT_SMOOTH, description = L.FONT_SMOOTH_DESC,
         choices = Fonts.WithGlobal({ { Fonts.ON, L.FONT_SMOOTH_ON }, { Fonts.OFF, L.FONT_SMOOTH_OFF } }),
     }, extra)
 end
@@ -298,8 +292,8 @@ function Fonts.TextOptions(prefix, extra)
     end
     extra = extra or {}
     return {
-        withExtra(Fonts.OutlineOption(outline, nil, both), extra.outline),
-        withExtra(Fonts.SmoothOption(smoothKey(outline), nil, both), extra.smooth),
+        withExtra(Fonts.OutlineOption(outline, both), extra.outline),
+        withExtra(Fonts.SmoothOption(smoothKey(outline), both), extra.smooth),
     }
 end
 

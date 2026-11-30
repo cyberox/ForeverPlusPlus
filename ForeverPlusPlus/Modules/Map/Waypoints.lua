@@ -112,8 +112,8 @@ module.options = ns.Options({
             { "world", L.WAYPOINTS_STYLE_WORLD },
             { "both", L.WAYPOINTS_STYLE_BOTH },
         } },
-    ns.Frames.ScaleOption("markerScale", L.WAYPOINTS_MARKER_SIZE, L.WAYPOINTS_MARKER_SIZE_DESC, {
-        requires = "arrow", added = "1.10.0", shown = function(db) return db.style ~= "arrow" end }),
+    ns.Frames.ScaleOption("markerScale", {
+        name = L.WAYPOINTS_MARKER_SIZE, description = L.WAYPOINTS_MARKER_SIZE_DESC, requires = "arrow", added = "1.10.0", shown = function(db) return db.style ~= "arrow" end }),
     -- These steer the arrow, which also shows in the marker's place where the game gives no spot.
     { key = "quest", name = L.WAYPOINTS_QUEST, description = L.WAYPOINTS_QUEST_DESC,
         requires = "arrow", section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0" },

@@ -37,7 +37,7 @@ module.notice = { text = L.AUTOACCEPT_NOTICE, description = L.AUTOACCEPT_NOTICE_
 module.options = {
     { key = "friends", name = L.AUTOACCEPT_FRIENDS, description = L.AUTOACCEPT_FRIENDS_DESC },
     { key = "guild", name = L.AUTOACCEPT_GUILD, description = L.AUTOACCEPT_GUILD_DESC },
-    ns.ChatOption(L.AUTOACCEPT_CHAT_DESC),
+    ns.ChatOption({ description = L.AUTOACCEPT_CHAT_DESC }),
 }
 
 -- How long to wait for the group after accepting. Past it, the popup is left to the player.

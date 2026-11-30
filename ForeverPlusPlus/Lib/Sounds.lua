@@ -51,14 +51,11 @@ end
 ---defaults is a key of Sounds.CHOICES. Under a checkbox that already turns the sound off
 ---(`extra.requires`), it leaves Off out.
 ---@param key string the option's key
----@param description string
----@param extra table? more option fields (`requires`, `added`, `section`, a `name` of its own)
+---@param extra table its `description`, and more option fields (`requires`, `added`, `section`, a
+---`name` of its own)
 ---@return table option
-function Sounds.Option(key, description, extra)
-    local option = { key = key, name = L.SOUND_NAME, description = description }
-    for field, value in pairs(extra or {}) do
-        option[field] = value
-    end
+function Sounds.Option(key, extra)
+    local option = ns.OptionWith({ key = key, name = L.SOUND_NAME }, extra)
     option.choices = option.requires and Sounds.Sounds() or Sounds.CHOICES
     return option
 end

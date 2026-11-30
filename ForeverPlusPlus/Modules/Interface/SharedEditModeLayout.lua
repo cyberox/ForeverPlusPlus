@@ -33,7 +33,7 @@ module.category = "interface"
 module.added = "1.11.0"
 
 module.options = {
-    ns.ChatOption(L.SHAREDEDITMODE_CHAT_DESC),
+    ns.ChatOption({ description = L.SHAREDEDITMODE_CHAT_DESC }),
 }
 
 function module:IsAvailable()

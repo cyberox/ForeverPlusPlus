@@ -65,7 +65,7 @@ module.options = {
     { key = "gloves", name = L.MOUNTGEAR_GLOVES, description = L.MOUNTGEAR_GLOVES_DESC },
     { key = "boots", name = L.MOUNTGEAR_BOOTS, description = L.MOUNTGEAR_BOOTS_DESC },
     { key = "instances", name = L.MOUNTGEAR_INSTANCES, description = L.MOUNTGEAR_INSTANCES_DESC },
-    ns.ChatOption(L.MOUNTGEAR_CHAT_DESC),
+    ns.ChatOption({ description = L.MOUNTGEAR_CHAT_DESC }),
 }
 
 local TRINKETS = ns.GameData.New("mountSpeedTrinkets", ns.Data.mountSpeedTrinkets,

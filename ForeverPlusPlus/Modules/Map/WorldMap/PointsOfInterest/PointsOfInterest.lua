@@ -150,15 +150,14 @@ ns.GameData.New("zoneCrossings", internal.crossings, { kind = "map", label = "Zo
 -- shows on continents.
 local function kind(key, sizeKey, name, description)
     return { key = key, name = name, description = description, slider = sizeKey },
-        ns.MapPins.SizeOption(sizeKey, nil, { requires = key }),
-        ns.MapPins.ContinentOption(key .. "World", nil, { requires = key })
+        ns.MapPins.SizeOption(sizeKey, { requires = key }),
+        ns.MapPins.ContinentOption(key .. "World", { requires = key })
 end
 
 -- Each row's options go under its `section`, a smaller header in the part's section in Settings.
 local options = {}
 local INSTANCES, TRAVEL, OTHER = L.POI_SECTION_INSTANCES, L.POI_SECTION_TRAVEL, L.POI_SECTION_OTHER
-local chat = ns.ChatOption(L.POI_CHAT_DESC)
-chat.requires = "leyLines"
+local chat = ns.ChatOption({ description = L.POI_CHAT_DESC, requires = "leyLines" })
 for _, rows in ipairs({
     { section = INSTANCES, kind("dungeons", "dungeonSize", L.POI_DUNGEONS, L.POI_DUNGEONS_DESC) },
     { section = INSTANCES, kind("raids", "raidSize", L.POI_RAIDS, L.POI_RAIDS_DESC) },
@@ -200,7 +199,7 @@ for _, rows in ipairs({
     { section = TRAVEL, {
         key = "crossings", name = L.POI_CROSSINGS, description = L.POI_CROSSINGS_DESC,
         slider = "crossingSize", added = "1.10.0",
-    }, ns.MapPins.SizeOption("crossingSize", nil, { requires = "crossings", added = "1.10.0" }), {
+    }, ns.MapPins.SizeOption("crossingSize", { requires = "crossings", added = "1.10.0" }), {
         key = "crossingIcon", name = L.POI_CROSSING_ICON, description = L.POI_CROSSING_ICON_DESC,
         requires = "crossings", added = "1.10.0",
         choices = {
@@ -208,7 +207,7 @@ for _, rows in ipairs({
             { "green", L.POI_CROSSING_ICON_GREEN },
             { "large", L.POI_CROSSING_ICON_LARGE },
         },
-    }, ns.MapPins.OpacityOption("crossingAlpha", nil, { requires = "crossings", added = "1.10.0" }), {
+    }, ns.MapPins.OpacityOption("crossingAlpha", { requires = "crossings", added = "1.10.0" }), {
         key = "crossingRough", name = L.POI_CROSSING_ROUGH, description = L.POI_CROSSING_ROUGH_DESC,
         requires = "crossings", added = "1.10.0",
     } },

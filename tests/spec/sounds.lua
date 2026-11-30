@@ -18,11 +18,11 @@ end
 eq(named, true, "sounds: every choice has a name")
 
 -- The dropdown every module's Sound option is.
-local option = Sounds.Option("sound", "what it's for", { added = "1.0.0" })
+local option = Sounds.Option("sound", { description = "what it's for", added = "1.0.0" })
 eq(option.key .. ":" .. option.name .. ":" .. option.added, "sound:" .. ns.L.SOUND_NAME .. ":1.0.0",
     "option: named Sound, with what the module adds")
 eq(option.choices, Sounds.CHOICES, "option: every choice, Off among them")
-local under = Sounds.Option("kind", "which", { requires = "sound", name = "Entering Sound" })
+local under = Sounds.Option("kind", { description = "which", requires = "sound", name = "Entering Sound" })
 eq(under.name, "Entering Sound", "option: a name of its own when given")
 eq(under.choices[1][1] ~= "off" and #under.choices, #Sounds.CHOICES - 1,
     "option: no Off under a checkbox that already turns it off")

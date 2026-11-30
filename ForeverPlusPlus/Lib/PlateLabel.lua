@@ -75,13 +75,12 @@ PlateLabel.SUBTITLE_CHOICES = {
 
 ---The Name Size slider every plate module has (setting `nameSize`, a percent). A new table each
 ---call, so each module's list has its own.
----@param section? string the Settings section it goes under
+---@param extra? table more fields (`section`)
 ---@return table option
-function PlateLabel.NameSizeOption(section)
-    return {
-        key = "nameSize", name = L.PLATES_NAME_SIZE, description = L.PLATES_NAME_SIZE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%", section = section,
-    }
+function PlateLabel.NameSizeOption(extra)
+    return ns.Frames.ScaleOption("nameSize", ns.OptionWith({
+        name = L.PLATES_NAME_SIZE, description = L.PLATES_NAME_SIZE_DESC,
+    }, extra))
 end
 
 ---The Outline dropdown every plate module has (setting `outline`, default ns.Fonts.GLOBAL): the
@@ -89,14 +88,14 @@ end
 ---No Smooth Text or font: those SetFont one file, which drops the family's other alphabets, and
 ---the plate families are already Slug. Thick is a family without Slug (Nameplates.FONTS), so it
 ---draws thick and needs no Thick-in-Slug row.
----@param section? string the Settings section it goes under
+---@param extra? table more fields (`section`)
 ---@return table option
-function PlateLabel.OutlineOption(section)
-    return ns.Fonts.OutlineOption("outline", section, {
+function PlateLabel.OutlineOption(extra)
+    return ns.Fonts.OutlineOption("outline", ns.OptionWith({
         choices = ns.Fonts.WithGlobal(ns.Fonts.OutlineChoices(true, Nameplates.HasOutlineFont)),
         conflicts = {},
         added = "1.11.0",
-    })
+    }, extra))
 end
 
 local GAP = 3 -- the least pixels between the name, the level, and the icons

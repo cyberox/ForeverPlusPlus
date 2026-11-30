@@ -27,7 +27,7 @@
 -- button's text) are made in New, which must run out of combat on a secure button.
 local _, ns = ...
 
-local _G, setmetatable, ipairs, pairs = _G, setmetatable, ipairs, pairs
+local _G, setmetatable, ipairs = _G, setmetatable, ipairs
 local CreateFrame = CreateFrame
 
 local L = ns.L
@@ -61,43 +61,33 @@ local FLIP_ROWS, FLIP_COLUMNS, FLIP_FRAMES = 6, 5, 30
 
 ---The Icon Style dropdown: "action" (the default), "cropped", or "plain".
 ---@param key string the module's option key
----@param section? string
----@param extra? table more fields for the option
+---@param extra? table more fields for the option (`section`, `requires`)
 ---@return table option
-function IconStyle.StyleOption(key, section, extra)
-    local option = {
-        key = key, name = L.ICONSTYLE_STYLE, description = L.ICONSTYLE_STYLE_DESC, section = section,
+function IconStyle.StyleOption(key, extra)
+    return ns.OptionWith({
+        key = key, name = L.ICONSTYLE_STYLE, description = L.ICONSTYLE_STYLE_DESC,
         choices = {
             { "action", L.ICONSTYLE_ACTION },
             { "cropped", L.ICONSTYLE_CROPPED },
             { "plain", L.ICONSTYLE_PLAIN },
         },
-    }
-    for field, value in pairs(extra or {}) do
-        option[field] = value
-    end
-    return option
+    }, extra)
 end
 
 ---The Glow dropdown: "none" (the default for most), "edge", or "alert". Its description says the
 ---glow shows while the button does; give another in `extra` when it shows for something else.
 ---@param key string the module's option key
----@param section? string
----@param extra? table more fields for the option
+---@param extra? table more fields for the option (`section`, `requires`, a `description`)
 ---@return table option
-function IconStyle.GlowOption(key, section, extra)
-    local option = {
-        key = key, name = L.ICONSTYLE_GLOW, description = L.ICONSTYLE_GLOW_DESC, section = section,
+function IconStyle.GlowOption(key, extra)
+    return ns.OptionWith({
+        key = key, name = L.ICONSTYLE_GLOW, description = L.ICONSTYLE_GLOW_DESC,
         choices = {
             { "none", L.ICONSTYLE_GLOW_NONE },
             { "edge", L.ICONSTYLE_GLOW_EDGE },
             { "alert", L.ICONSTYLE_GLOW_ALERT },
         },
-    }
-    for field, value in pairs(extra or {}) do
-        option[field] = value
-    end
-    return option
+    }, extra)
 end
 
 local has = Frames.HasAtlas

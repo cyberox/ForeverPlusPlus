@@ -740,7 +740,9 @@ end
 ---@param extra? table more fields (`section`, `requires`, `added`)
 ---@return table option
 function EditMode.ScaleOption(key, extra)
-    return ns.Frames.ScaleOption(key or "scale", L.EDITMODE_SCALE, L.EDITMODE_SCALE_DESC, extra)
+    return ns.Frames.ScaleOption(key or "scale", ns.OptionWith({
+        name = L.EDITMODE_SCALE, description = L.EDITMODE_SCALE_DESC,
+    }, extra))
 end
 
 ---The scale slider and menu entries for `EditMode.Register`: `Frames.SCALE`'s range and step, as

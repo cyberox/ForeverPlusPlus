@@ -102,6 +102,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
+| `Options.lua` | `OptionWith` | An option with a module's own fields laid over a helper's, which every option helper builds with: each takes the key (unless it's fixed), then `extra` (`section`, `requires`, `name`, `description`, ...). First of the Lib files. |
 | `Store.lua` | `Store` | The saved variables' layout and version, the steps that bring an old one up to date, and the `module.db` each module reads through the profile in use. |
 | `Presets.lua` | `Presets` | Named presets on top of the defaults (today All Modules Off, `off`, which turns every module off with none naming it, and Developer's Defaults, `developer`), each module's part declared in its own `module.presets`, and the Defaults popup's choices with a line each saying what it does (`Choices`). |
 | `Profiles.lua` | `Profiles` | Profiles: made, copied, based on a preset, renamed, deleted, and switched live. |
@@ -355,7 +356,7 @@ When unsure whether an API exists, check it in game (`/dump C_Foo`, `/api`) or f
 - Take the game's terms from `tests/data/GameText.lua` or the client's tables (wago.tools, `&locale=<code>`), never from memory. A new tag means running `tools/datagen/generate.lua` so `GameText.lua` has it.
 - `lua tests/locales.lua` prints what each language still has to do.
 - Player-facing text goes through `ns.Print` and stays short.
-- Anything a module says in chat by itself (not in reply to a command) goes through `module:Print`, with `chat = true` in its defaults and `ns.ChatOption(description)` in `module.options`, so the player gets a Chat Messages checkbox.
+- Anything a module says in chat by itself (not in reply to a command) goes through `module:Print`, with `chat = true` in its defaults and `ns.ChatOption({ description = ... })` in `module.options`, so the player gets a Chat Messages checkbox.
 
 ## Touching Blizzard's UI
 

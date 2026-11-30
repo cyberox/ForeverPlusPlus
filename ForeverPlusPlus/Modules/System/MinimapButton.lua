@@ -825,11 +825,12 @@ module.options = {
         description = L.MINIMAPBUTTON_MENU_PROFILES_DESC,
         added = "1.7.0",
     },
-    Keys.Option("errorsKey", L.MINIMAPBUTTON_ERRORS_KEY, L.MINIMAPBUTTON_ERRORS_KEY_DESC),
+    Keys.Option("errorsKey", { name = L.MINIMAPBUTTON_ERRORS_KEY, description = L.MINIMAPBUTTON_ERRORS_KEY_DESC }),
     -- Changed: a click instead of a right-click, and Shift is a choice.
-    Keys.Option("clearModifier", L.MINIMAPBUTTON_CLEAR_KEY, L.MINIMAPBUTTON_CLEAR_KEY_DESC, nil,
-        "0.9.0"),
-    Keys.Option("clearAllKey", L.MINIMAPBUTTON_CLEAR_ALL_KEY, L.MINIMAPBUTTON_CLEAR_ALL_KEY_DESC),
+    Keys.Option("clearModifier", { name = L.MINIMAPBUTTON_CLEAR_KEY, description = L.MINIMAPBUTTON_CLEAR_KEY_DESC,
+        changed = "0.9.0" }),
+    Keys.Option("clearAllKey", { name = L.MINIMAPBUTTON_CLEAR_ALL_KEY,
+        description = L.MINIMAPBUTTON_CLEAR_ALL_KEY_DESC }),
 }
 module.actions = {
     {

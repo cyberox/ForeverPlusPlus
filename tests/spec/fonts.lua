@@ -49,7 +49,7 @@ eq(#choices, #Fonts.OUTLINES + 1, "fonts: every outline after it")
 choices = Fonts.OutlineChoices(false, function(key) return key ~= "THICKOUTLINE" end)
 eq(#choices, #Fonts.OUTLINES - 1, "fonts: a filter leaves one out")
 eq(choices[1][1], "", "fonts: no Default unless asked")
-local option = Fonts.OutlineOption("outline", "S", { added = "9.9.9" })
+local option = Fonts.OutlineOption("outline", { section = "S", added = "9.9.9" })
 eq(option.key .. option.section .. option.added, "outlineS9.9.9", "fonts: the option takes its extras")
 eq(Fonts.SmoothOption("smooth").key, "smooth", "fonts: the Smooth Text option")
 

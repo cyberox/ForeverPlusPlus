@@ -111,10 +111,8 @@ module.options = {
     },
     -- The button's frame: its scale (Edit Mode's slider too) and its look.
     ns.EditMode.ScaleOption(nil, { requires = "button", section = L.EDITMODE_SECTION }),
-    ns.IconStyle.StyleOption("iconStyle", nil,
-        { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
-    ns.IconStyle.GlowOption("glow", nil,
-        { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.IconStyle.StyleOption("iconStyle", { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.IconStyle.GlowOption("glow", { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
 }
 
 local button -- the secure button, made once

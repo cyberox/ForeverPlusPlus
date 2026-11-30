@@ -47,7 +47,7 @@ module.added = "1.0.0"
 module.perProfile = { positions = true, scales = true }
 
 module.options = {
-    Keys.Option("moveKey", L.MOVABLEWINDOWS_KEY, L.MOVABLEWINDOWS_KEY_DESC),
+    Keys.Option("moveKey", { name = L.MOVABLEWINDOWS_KEY, description = L.MOVABLEWINDOWS_KEY_DESC }),
     {
         key = "area", name = L.MOVABLEWINDOWS_AREA, description = L.MOVABLEWINDOWS_AREA_DESC,
         choices = {
@@ -73,7 +73,7 @@ module.options = {
             { "off", L.MOVABLEWINDOWS_CLICK_OFF },
         },
     },
-    Keys.Option("resetKey", L.MOVABLEWINDOWS_RESET_KEY, L.MOVABLEWINDOWS_RESET_KEY_DESC),
+    Keys.Option("resetKey", { name = L.MOVABLEWINDOWS_RESET_KEY, description = L.MOVABLEWINDOWS_RESET_KEY_DESC }),
     {
         key = "scaleKey", name = L.MOVABLEWINDOWS_SCALE_KEY, description = L.MOVABLEWINDOWS_SCALE_KEY_DESC,
         -- No None: the wheel alone scrolls lists and zooms the camera.

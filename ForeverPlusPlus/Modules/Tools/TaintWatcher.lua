@@ -137,7 +137,7 @@ end
 
 module.options = {
     { key = "others", name = L.TAINTWATCHER_OTHERS, description = L.TAINTWATCHER_OTHERS_DESC },
-    ns.ChatOption(L.TAINTWATCHER_CHAT_DESC),
+    ns.ChatOption({ description = L.TAINTWATCHER_CHAT_DESC }),
 }
 
 module.actions = {

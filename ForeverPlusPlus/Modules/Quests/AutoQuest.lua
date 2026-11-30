@@ -43,7 +43,7 @@ module.options = {
         key = "leavePaid", name = L.AUTOQUEST_PAID, description = L.AUTOQUEST_PAID_DESC,
         requires = "turnIn", added = "1.10.0",
     },
-    ns.Keys.Option("pauseKey", L.SKIP_KEY, L.AUTOQUEST_KEY_DESC),
+    ns.Keys.Option("pauseKey", { name = L.SKIP_KEY, description = L.AUTOQUEST_KEY_DESC }),
 }
 
 -- Whether the player is holding the pause key, to do this quest themselves.

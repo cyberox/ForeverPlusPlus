@@ -118,7 +118,7 @@ end
 UnitGUID = function() return "Player-1-A" end
 
 local core = {}
-local files = { "Core", "Commands", "Locales/enUS/Core", "Lib/Presets", "Lib/Store", "Lib/Profiles", "Lib/Frames",
+local files = { "Core", "Commands", "Locales/enUS/Core", "Lib/Options", "Lib/Presets", "Lib/Store", "Lib/Profiles", "Lib/Frames",
     "Lib/Players", "Lib/CVars", "Lib/Text", "Lib/Secret", "Lib/Plugins" }
 for _, path in ipairs(files) do
     T.load(path, core)

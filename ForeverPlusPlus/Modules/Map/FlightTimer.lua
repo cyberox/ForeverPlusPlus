@@ -64,8 +64,8 @@ module.options = ns.Options({
         key = "landingSound", name = L.FLIGHTTIMER_LANDING_SOUND,
         description = L.FLIGHTTIMER_LANDING_SOUND_DESC, added = "0.9.0", changed = "1.6.0",
     },
-    ns.Sounds.Option("landingSoundKind", L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC,
-        { requires = "landingSound", added = "1.6.0" }),
+    ns.Sounds.Option("landingSoundKind", { description = L.FLIGHTTIMER_LANDING_SOUND_KIND_DESC,
+        requires = "landingSound", added = "1.6.0" }),
     -- The bar: its scale (Edit Mode's slider too), color, and box.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
     {

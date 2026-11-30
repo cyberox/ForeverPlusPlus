@@ -24,7 +24,7 @@ module.options = {
         choices = Fonts.ChoicesAfter({ Fonts.KEEP, L.FONT_FACE_DEFAULT }),
         available = Fonts.CanChange, needs = L.SETTINGS_NEEDS_LANGUAGE,
     },
-    Fonts.OutlineOption("outline", nil, { description = L.TEXTSTYLE_OUTLINE_DESC,
+    Fonts.OutlineOption("outline", { description = L.TEXTSTYLE_OUTLINE_DESC,
         choices = Fonts.OutlineChoices(true) }),
     { key = "smooth", name = L.FONT_SMOOTH, description = L.TEXTSTYLE_SMOOTH_DESC },
 }

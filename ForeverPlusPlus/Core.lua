@@ -739,12 +739,12 @@ function Module:Print(message)
     end
 end
 
----The "Chat Messages" checkbox for a module that uses `module:Print`.
----@param description string what the module says in chat
----@param section? string its Settings header, on a page with sections
+---The "Chat Messages" checkbox (key `chat`) for a module that uses `module:Print`.
+---@param extra table its `description` (what the module says in chat), and more fields (`section`,
+---its Settings header on a page with sections)
 ---@return table option for `module.options`
-function ns.ChatOption(description, section)
-    return { key = "chat", name = ns.L.CHAT_MESSAGES, description = description, section = section }
+function ns.ChatOption(extra)
+    return ns.OptionWith({ key = "chat", name = ns.L.CHAT_MESSAGES }, extra)
 end
 
 ---A module's option list with its groups opened out in place: an entry with no `key` that is a

@@ -29,7 +29,8 @@ ns.Migrate(5, function(db)
 end)
 
 -- Laid out like Player Nameplates: general, the name, then the title line, then summons.
-module.options = ns.FriendlyPlates.Options(L.NPCNAMEPLATES_HEALTH_BAR_DESC, {
+module.options = ns.Options({
+    ns.FriendlyPlates.Options(L.NPCNAMEPLATES_HEALTH_BAR_DESC),
     {
         key = "nameColor", name = L.PLATES_NAME_COLOR, description = L.NPCNAMEPLATES_NAME_COLOR_DESC,
         choices = {
@@ -39,8 +40,8 @@ module.options = ns.FriendlyPlates.Options(L.NPCNAMEPLATES_HEALTH_BAR_DESC, {
         },
         section = L.PLATES_SECTION_NAME, changed = "1.10.0",
     },
-    ns.PlateLabel.NameSizeOption(L.PLATES_SECTION_NAME),
-    ns.PlateLabel.OutlineOption(L.PLATES_SECTION_NAME),
+    ns.PlateLabel.NameSizeOption({ section = L.PLATES_SECTION_NAME }),
+    ns.PlateLabel.OutlineOption({ section = L.PLATES_SECTION_NAME }),
     {
         key = "titles", name = L.NPCNAMEPLATES_TITLES, description = L.NPCNAMEPLATES_TITLES_DESC,
         choices = ns.PlateLabel.SUBTITLE_CHOICES, section = L.NPCNAMEPLATES_SECTION_TITLE,

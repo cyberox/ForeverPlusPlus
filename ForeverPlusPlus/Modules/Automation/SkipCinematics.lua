@@ -42,9 +42,10 @@ module.options = {
             { "all", L.SKIPCINEMATICS_SKIP_ALL },
         },
     },
-    ns.Keys.Option("watchKey", L.SKIPCINEMATICS_KEY, L.SKIPCINEMATICS_KEY_DESC, nil, "0.9.0"),
+    ns.Keys.Option("watchKey", { name = L.SKIPCINEMATICS_KEY, description = L.SKIPCINEMATICS_KEY_DESC,
+        changed = "0.9.0" }),
     { key = "noAsk", name = L.SKIPCINEMATICS_NOASK, description = L.SKIPCINEMATICS_NOASK_DESC, added = "1.10.0" },
-    ns.ChatOption(L.SKIPCINEMATICS_CHAT_DESC),
+    ns.ChatOption({ description = L.SKIPCINEMATICS_CHAT_DESC }),
     {
         key = "printKeys",
         name = L.SKIPCINEMATICS_PRINT,

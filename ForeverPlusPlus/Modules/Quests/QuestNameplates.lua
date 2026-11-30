@@ -127,7 +127,8 @@ module.options = ns.Options({
         section = L.QUESTNAMEPLATES_SECTION_ICON,
         choices = { { "left", L.QUESTNAMEPLATES_SIDE_LEFT }, { "right", L.QUESTNAMEPLATES_SIDE_RIGHT } },
     },
-    ns.Frames.ScaleOption("size", L.QUESTNAMEPLATES_SIZE, L.QUESTNAMEPLATES_SIZE_DESC, {
+    ns.Frames.ScaleOption("size", {
+        name = L.QUESTNAMEPLATES_SIZE, description = L.QUESTNAMEPLATES_SIZE_DESC,
         section = L.QUESTNAMEPLATES_SECTION_ICON, changed = "1.2.0", -- 90% by default, not 100%
     }),
     {

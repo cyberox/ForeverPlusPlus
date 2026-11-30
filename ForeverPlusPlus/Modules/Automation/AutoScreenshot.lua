@@ -50,7 +50,7 @@ module.options = {
         section = GENERAL, requires = "hideUI", added = "0.8.0" },
     { key = "noHDR", name = L.AUTOSCREENSHOT_NO_HDR, description = L.AUTOSCREENSHOT_NO_HDR_DESC,
         section = GENERAL, added = "1.8.0" },
-    ns.ChatOption(L.AUTOSCREENSHOT_CHAT_DESC, GENERAL),
+    ns.ChatOption({ description = L.AUTOSCREENSHOT_CHAT_DESC, section = GENERAL }),
     { key = "levelUp", name = L.AUTOSCREENSHOT_LEVEL_UP, description = L.AUTOSCREENSHOT_LEVEL_UP_DESC,
         section = EVENTS },
     { key = "playedTime", name = L.AUTOSCREENSHOT_PLAYED_TIME,

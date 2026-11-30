@@ -1068,12 +1068,12 @@ local provider = {
 }
 
 module.options = {
-    ns.Sounds.Option("sound", L.ERRORCATCHER_SOUND_DESC, { added = "1.3.1" }),
+    ns.Sounds.Option("sound", { description = L.ERRORCATCHER_SOUND_DESC, added = "1.3.1" }),
     {
         key = "taintLog", name = L.ERRORCATCHER_TAINT_LOG, description = L.ERRORCATCHER_TAINT_LOG_DESC,
         cvar = "taintLog", added = "1.5.0",
     },
-    ns.ChatOption(L.ERRORCATCHER_CHAT_DESC),
+    ns.ChatOption({ description = L.ERRORCATCHER_CHAT_DESC }),
 }
 
 -- Picking a sound plays it, so the player knows what they picked.

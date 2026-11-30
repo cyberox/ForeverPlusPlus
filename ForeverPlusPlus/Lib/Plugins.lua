@@ -1281,23 +1281,23 @@ function Plugins.Kit()
         Options = readOnly({
             Sound = function(key, description, requires)
                 texts("Sound(key, description, requires)", key, description, requires or "")
-                return builtOption(ns.Sounds.Option(key, description, { requires = requires }))
+                return builtOption(ns.Sounds.Option(key, { description = description, requires = requires }))
             end,
             Key = function(key, name, description)
                 texts("Key(key, name, description)", key, name, description)
-                return builtOption(ns.Keys.Option(key, name, description))
+                return builtOption(ns.Keys.Option(key, { name = name, description = description }))
             end,
             Chat = function(description)
                 texts("Chat(description)", description)
-                return builtOption(ns.ChatOption(description))
+                return builtOption(ns.ChatOption({ description = description }))
             end,
             MarkCorner = function(description)
                 texts("MarkCorner(description)", description)
-                return builtOption(ns.ItemButtons.CornerOption(description))
+                return builtOption(ns.ItemButtons.CornerOption({ description = description }))
             end,
             MarkSize = function(name, description)
                 texts("MarkSize(name, description)", name, description)
-                return builtOption(ns.ItemButtons.SizeOption(name, description))
+                return builtOption(ns.ItemButtons.SizeOption({ name = name, description = description }))
             end,
             MarkPadding = function()
                 return builtOption(ns.ItemButtons.PaddingOption())
@@ -1311,7 +1311,7 @@ function Plugins.Kit()
                 if not known then
                     fail("Options.MarkPlace: place is bags, bank, merchant, auction, or loot", 2)
                 end
-                return builtOption(ns.ItemButtons.PlaceOption(place, description))
+                return builtOption(ns.ItemButtons.PlaceOption(place, { description = description }))
             end,
             MapIconSize = function(key)
                 texts("MapIconSize(key)", key)

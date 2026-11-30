@@ -36,8 +36,8 @@ module.options = {
         description = L.AUTOSELLJUNK_BUYBACK_DESC,
         changed = "0.9.0",
     },
-    ns.Keys.Option("skipKey", L.SKIP_KEY, L.AUTOSELLJUNK_KEY_DESC, nil, "0.9.0"),
-    ns.ChatOption(L.AUTOSELLJUNK_CHAT_DESC),
+    ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTOSELLJUNK_KEY_DESC, changed = "0.9.0" }),
+    ns.ChatOption({ description = L.AUTOSELLJUNK_CHAT_DESC }),
 }
 
 -- How many gray items can be sold without pushing anything else off the buyback list: the room

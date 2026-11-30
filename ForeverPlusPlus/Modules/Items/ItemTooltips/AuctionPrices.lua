@@ -102,7 +102,7 @@ module:AddOptions({
         available = ns.Prices.AuctionatorLoaded, added = "1.0.0-beta.1",
         needs = L.SETTINGS_NEEDS_ADDON:format("Auctionator"),
     },
-    ns.ChatOption(L.AUCTIONPRICES_CHAT_DESC),
+    ns.ChatOption({ description = L.AUCTIONPRICES_CHAT_DESC }),
 })
 
 -- The auction house this character sees. Realms share one per faction. Kept once found, since

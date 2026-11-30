@@ -45,23 +45,20 @@ function Keys.Detail()
 end
 
 ---A dropdown option for the key setting `key` (such as "skipKey"); its default, such as "shift",
----goes in the module's defaults.
+---goes in the module's defaults. Give it a `name` and `description` in `extra`.
 ---@param key string the setting
----@param name string
----@param description string
----@param section? string
----@param changed? string the version it last changed in, for its NEW tag
+---@param extra table its `name` and `description`, and more fields (`section`, `changed`)
 ---@return table option
-function Keys.Option(key, name, description, section, changed)
+function Keys.Option(key, extra)
+    local option = ns.OptionWith({ key = key, choices = Keys.CHOICES }, extra)
     -- With the controller interface on (which takes a reload to change) a trigger is the key,
     -- whichever is picked: say so, with the triggers as the player's controller shows them.
     local Gamepad = ns.Gamepad
     if Gamepad and Gamepad.On() then -- Gamepad isn't there in every offline spec
-        description = description .. " " .. L.KEY_PAD_NOTE:format(Gamepad.Label(Gamepad.BUTTON.LEFT_TRIGGER),
-            Gamepad.Label(Gamepad.BUTTON.RIGHT_TRIGGER))
+        option.description = option.description .. " " .. L.KEY_PAD_NOTE:format(
+            Gamepad.Label(Gamepad.BUTTON.LEFT_TRIGGER), Gamepad.Label(Gamepad.BUTTON.RIGHT_TRIGGER))
     end
-    return { key = key, name = name, description = description, choices = Keys.CHOICES,
-        section = section, changed = changed }
+    return option
 end
 
 -- A key binding's parts in short, for Keys.Short. Modifiers by the game's names for them in a

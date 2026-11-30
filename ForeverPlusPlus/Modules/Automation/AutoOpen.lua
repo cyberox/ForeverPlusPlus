@@ -58,7 +58,7 @@ module.options = {
         key = "pickLocks", name = L.AUTOOPEN_PICK_LOCKS, description = L.AUTOOPEN_PICK_LOCKS_DESC,
         shown = rogue, added = "1.9.0",
     },
-    ns.ChatOption(L.AUTOOPEN_CHAT_DESC),
+    ns.ChatOption({ description = L.AUTOOPEN_CHAT_DESC }),
 }
 
 -- The right click on a lockbox is a mouse click on an overlay, which the controller's cursor

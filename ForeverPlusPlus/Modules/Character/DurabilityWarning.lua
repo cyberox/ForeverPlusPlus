@@ -37,8 +37,8 @@ module.options = {
     },
     { key = "broken", name = L.DURABILITYWARNING_BROKEN, description = L.DURABILITYWARNING_BROKEN_DESC },
     { key = "alert", name = L.DURABILITYWARNING_ALERT, description = L.DURABILITYWARNING_ALERT_DESC },
-    ns.Sounds.Option("sound", L.DURABILITYWARNING_SOUND_DESC),
-    ns.ChatOption(L.DURABILITYWARNING_CHAT_DESC),
+    ns.Sounds.Option("sound", { description = L.DURABILITYWARNING_SOUND_DESC }),
+    ns.ChatOption({ description = L.DURABILITYWARNING_CHAT_DESC }),
 }
 
 local SETTLE = 1 -- seconds of quiet after a durability event before looking

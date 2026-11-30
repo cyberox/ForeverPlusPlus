@@ -44,6 +44,7 @@ Compass Bar's Outline and Smooth Text looked misplaced under Bar rather than its
 - **Opacity helper.** The opacity sliders already agree on step and format, and their ranges rightly differ, so a helper would only move the numbers.
 - **Unexplored Areas' Tint Strength steps by 10**, unlike the opacity sliders' 5, but it's how far the tint's color goes, not an opacity, and 10 steps is plenty for it.
 - **The option helpers' own "copy `extra` onto the option" loops** (`Fonts`, `Frames`, `IconStyle`, `ItemButtons`, `MapPins`, `Sounds` each have one). One in Core would be tidier, but the offline specs load those Lib files without Core, so each would need it stubbed; five lines each wasn't worth that.
+  - **Done later (refactor/settings-plumbing):** `ns.OptionWith` in `Lib/Options.lua`, the first Lib file and in the specs' Lib list, so no stub is needed; every helper uses it and takes `(key, extra)`.
 - **Edit Mode's placement for text options**, and **migrations**: no option's key changed anywhere in this pass, so no saved choice moves and no migration step was needed.
 
 ## Commits

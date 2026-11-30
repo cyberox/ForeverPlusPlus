@@ -127,7 +127,7 @@ module.options = {
         requires = "reapply",
         added = "1.6.0",
     },
-    ns.ChatOption(L.GATHERINGTRACKING_CHAT_DESC),
+    ns.ChatOption({ description = L.GATHERINGTRACKING_CHAT_DESC }),
 }
 -- Named for what it says, beside the other chat line this module has (Say When Turned Back On).
 module.options[#module.options].name = L.GATHERINGTRACKING_CHAT

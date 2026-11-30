@@ -25,8 +25,8 @@ module.category = "quests"
 -- The Corner every mark on an icon has, with the row every mark has for a corner another takes:
 -- Upgrade Arrows marks the same reward buttons, in the same corner by default.
 module.options = {
-    ItemButtons.CornerOption(L.BESTQUESTREWARD_CORNER_DESC, nil, {
-        added = "1.6.0",
+    ItemButtons.CornerOption({
+        description = L.BESTQUESTREWARD_CORNER_DESC, added = "1.6.0",
         conflicts = {
             {
                 module = "UpgradeArrows", key = "corner", text = L.BESTQUESTREWARD_CONFLICT_ARROW,

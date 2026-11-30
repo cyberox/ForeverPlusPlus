@@ -41,7 +41,7 @@ eq(keys(Frames.BoxOptions("x", { background = false })), "xBorder xBorderStyle x
     "box: no background when the module has its own")
 
 -- Every size slider (and Edit Mode's scale, EditMode.Scale): 50 to 200 percent in steps of 10.
-local size = Frames.ScaleOption("size", "Size", "How big.", { section = "S" })
+local size = Frames.ScaleOption("size", { name = "Size", description = "How big.", section = "S" })
 eq(("%s %d %d %d %s %s"):format(size.key, size.min, size.max, size.step, size.format, size.section),
     "size 50 200 10 %d%% S", "scale: the shared range, step, and format, with the module's fields")
 

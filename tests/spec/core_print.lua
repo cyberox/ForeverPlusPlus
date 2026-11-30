@@ -9,7 +9,7 @@ local said = {}
 core.Print = function(text) said[#said + 1] = text end
 
 local talker = core.NewModule("Talker", "test", { enabled = true, chat = true })
-talker.options = { core.ChatOption("Says things.") }
+talker.options = { core.ChatOption({ description = "Says things." }) }
 c.Login()
 
 local function say(text)

@@ -33,8 +33,8 @@ module.options = {
             return ns.Text.Seconds(seconds)
         end,
     },
-    ns.Keys.Option("skipKey", L.SKIP_KEY, L.AUTORELEASE_KEY_DESC),
-    ns.ChatOption(L.AUTORELEASE_CHAT_DESC),
+    ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTORELEASE_KEY_DESC }),
+    ns.ChatOption({ description = L.AUTORELEASE_CHAT_DESC }),
 }
 module.options[2].added = "0.9.0" -- the Skip Key
 

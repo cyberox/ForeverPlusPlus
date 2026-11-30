@@ -298,35 +298,30 @@ function Frames.StyleBox(box, border, opacity, style, size)
     fitBorder(box)
 end
 
-local function withExtra(option, extra)
-    for key, value in pairs(extra or {}) do
-        option[key] = value
-    end
-    return option
-end
+local withExtra = ns.OptionWith
+
+-- Each option helper here takes the module's key and `extra`, fields laid over the option
+-- (`section`, `requires`, `shown`, `added`, or a `name` or `description` of its own).
 
 ---A styled box's Border checkbox: its border, in the look Border Style picks, on or off. Default
 ---it to true.
 ---@param key string the module's option key
----@param section? string
 ---@param extra? table
 ---@return table option
-function Frames.BorderOption(key, section, extra)
+function Frames.BorderOption(key, extra)
     return withExtra({
-        key = key, name = L.FRAMES_BORDER, description = L.FRAMES_BORDER_ANY_DESC, section = section,
+        key = key, name = L.FRAMES_BORDER, description = L.FRAMES_BORDER_ANY_DESC,
     }, extra)
 end
 
 ---A styled box's Border Style dropdown: "hud", the player frame's thin bronze rim, or "tooltip",
 ---the tooltip's thin border. Nest it under the Border checkbox.
 ---@param key string the module's option key
----@param section? string
 ---@param extra? table
 ---@return table option
-function Frames.BorderStyleOption(key, section, extra)
+function Frames.BorderStyleOption(key, extra)
     return withExtra({
         key = key, name = L.FRAMES_BORDER_STYLE, description = L.FRAMES_BORDER_STYLE_DESC,
-        section = section,
         choices = {
             { "hud", L.FRAMES_BORDER_STYLE_HUD },
             { "tooltip", L.FRAMES_BORDER_STYLE_TOOLTIP },
@@ -343,27 +338,23 @@ end
 ---A styled box's Border Size slider: 50 to 200 percent, in steps of 10, as Edit Mode's scale.
 ---Default it to 100, the border as the art draws it, and nest it under the Border checkbox.
 ---@param key string the module's option key
----@param section? string
 ---@param extra? table
 ---@return table option
-function Frames.BorderSizeOption(key, section, extra)
-    return withExtra({
+function Frames.BorderSizeOption(key, extra)
+    return withExtra(withExtra({
         key = key, name = L.FRAMES_BORDER_SIZE, description = L.FRAMES_BORDER_SIZE_DESC,
-        section = section, min = Frames.SCALE.min, max = Frames.SCALE.max, step = Frames.SCALE.step,
-        format = Frames.SCALE.format,
-    }, extra)
+    }, Frames.SCALE), extra)
 end
 
 ---A styled box's Background Opacity slider: 0 to 100 percent, in steps of 5. Default it to 80,
 ---TooltipBorderedFrameTemplate's own.
 ---@param key string the module's option key
----@param section? string
 ---@param extra? table
 ---@return table option
-function Frames.BackgroundOption(key, section, extra)
+function Frames.BackgroundOption(key, extra)
     return withExtra({
         key = key, name = L.FRAMES_BACKGROUND, description = L.FRAMES_BACKGROUND_DESC,
-        section = section, min = 0, max = 100, step = 5, format = "%d%%",
+        min = 0, max = 100, step = 5, format = "%d%%",
     }, extra)
 end
 
@@ -372,14 +363,13 @@ end
 -- in Settings and in Edit Mode alike (EditMode.Scale).
 Frames.SCALE = { min = 50, max = 200, step = 10, format = "%d%%" }
 
----A percent size slider with `Frames.SCALE`'s range and step, named for what it sizes.
+---A percent size slider with `Frames.SCALE`'s range and step, named for what it sizes: give it a
+---`name` and `description` in `extra`.
 ---@param key string the module's option key
----@param name string
----@param description string
----@param extra? table more fields (`section`, `requires`, `added`)
+---@param extra table its `name` and `description`, and more fields (`section`, `requires`, `added`)
 ---@return table option
-function Frames.ScaleOption(key, name, description, extra)
-    return withExtra(withExtra({ key = key, name = name, description = description }, Frames.SCALE), extra)
+function Frames.ScaleOption(key, extra)
+    return withExtra(withExtra({ key = key }, Frames.SCALE), extra)
 end
 
 -- The fields of BoxOptions' `extra` that are for one of its options, not all.
@@ -414,12 +404,12 @@ function Frames.BoxOptions(prefix, extra)
     local border = keyOf("border")
     local nested = withExtra(withExtra({}, all), { requires = border })
     local group = {
-        withExtra(Frames.BorderOption(border, nil, all), extra.border),
-        withExtra(Frames.BorderStyleOption(keyOf("borderStyle"), nil, nested), extra.style),
-        withExtra(Frames.BorderSizeOption(keyOf("borderSize"), nil, nested), extra.style),
+        withExtra(Frames.BorderOption(border, all), extra.border),
+        withExtra(Frames.BorderStyleOption(keyOf("borderStyle"), nested), extra.style),
+        withExtra(Frames.BorderSizeOption(keyOf("borderSize"), nested), extra.style),
     }
     if extra.background ~= false then
-        group[#group + 1] = withExtra(Frames.BackgroundOption(keyOf("background"), nil, all),
+        group[#group + 1] = withExtra(Frames.BackgroundOption(keyOf("background"), all),
             extra.background)
     end
     return group

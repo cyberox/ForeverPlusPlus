@@ -46,11 +46,11 @@ module.added = "0.8.0"
 module.options = {
     { key = "bandages", name = L.UNUSABLEITEMSTINT_BANDAGES, description = L.UNUSABLEITEMSTINT_BANDAGES_DESC,
         added = "1.11.0" },
-    ItemButtons.PlaceOption("bags", L.UNUSABLEITEMSTINT_BAGS_DESC),
-    ItemButtons.PlaceOption("bank", L.UNUSABLEITEMSTINT_BANK_DESC),
-    ItemButtons.PlaceOption("merchant", L.UNUSABLEITEMSTINT_MERCHANT_DESC),
-    ItemButtons.PlaceOption("auction", L.UNUSABLEITEMSTINT_AUCTION_DESC, { added = "0.9.0" }),
-    ItemButtons.PlaceOption("loot", L.UNUSABLEITEMSTINT_LOOT_DESC, { added = "0.9.0" }),
+    ItemButtons.PlaceOption("bags", { description = L.UNUSABLEITEMSTINT_BAGS_DESC }),
+    ItemButtons.PlaceOption("bank", { description = L.UNUSABLEITEMSTINT_BANK_DESC }),
+    ItemButtons.PlaceOption("merchant", { description = L.UNUSABLEITEMSTINT_MERCHANT_DESC }),
+    ItemButtons.PlaceOption("auction", { description = L.UNUSABLEITEMSTINT_AUCTION_DESC, added = "0.9.0" }),
+    ItemButtons.PlaceOption("loot", { description = L.UNUSABLEITEMSTINT_LOOT_DESC, added = "0.9.0" }),
 }
 
 local TINT = { 0.9, 0, 0 } -- Blizzard's merchant tint for an item you can't use

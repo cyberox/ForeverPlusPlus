@@ -45,7 +45,8 @@ held.shift = true
 eq(Keys.Detail(), true, "keys: and with Shift held without it")
 held.shift = nil
 
-local option = Keys.Option("skipKey", "Skip Key", "Hold it to skip.", "General", "1.0.0")
+local option = Keys.Option("skipKey", { name = "Skip Key", description = "Hold it to skip.", section = "General",
+    changed = "1.0.0" })
 eq(option.key == "skipKey" and option.section == "General" and option.changed, "1.0.0",
     "keys: the dropdown option")
 eq(option.choices, Keys.CHOICES, "keys: with the same choices as every other")

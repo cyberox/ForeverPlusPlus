@@ -41,7 +41,7 @@ for _, kind in ipairs(KINDS) do
         description = L["CHATSOUNDS_" .. upper .. "_DESC"],
     }
     module.options[#module.options + 1] = ns.Sounds.Option(kind.key .. "Sound",
-        L.CHATSOUNDS_SOUND_DESC, { requires = kind.key })
+        { description = L.CHATSOUNDS_SOUND_DESC, requires = kind.key })
 end
 
 -- Seconds after a sound before the next, so a burst of lines plays one.

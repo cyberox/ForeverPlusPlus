@@ -40,7 +40,8 @@ module.added = "1.2.0"
 local ATLAS = "poi-transmogrifier" -- the transmogrifier on the map (29x36), drawn square
 
 module.options = {
-    ItemButtons.CornerOption(L.APPEARANCEICONS_CORNER_DESC, L.APPEARANCEICONS_SECTION_ICON, {
+    ItemButtons.CornerOption({
+        description = L.APPEARANCEICONS_CORNER_DESC, section = L.APPEARANCEICONS_SECTION_ICON,
         -- Other modules' marks in the same corner. Settings reads their settings and shows these
         -- only while that module is on.
         conflicts = {
@@ -64,13 +65,14 @@ module.options = {
             },
         },
     }),
-    ItemButtons.SizeOption(L.APPEARANCEICONS_SIZE, L.APPEARANCEICONS_SIZE_DESC, L.APPEARANCEICONS_SECTION_ICON),
-    ItemButtons.PaddingOption(L.APPEARANCEICONS_SECTION_ICON),
-    ItemButtons.PlaceOption("bags", L.APPEARANCEICONS_BAGS_DESC),
-    ItemButtons.PlaceOption("bank", L.APPEARANCEICONS_BANK_DESC),
-    ItemButtons.PlaceOption("merchant", L.APPEARANCEICONS_MERCHANT_DESC),
-    ItemButtons.PlaceOption("auction", L.APPEARANCEICONS_AUCTION_DESC),
-    ItemButtons.PlaceOption("loot", L.APPEARANCEICONS_LOOT_DESC),
+    ItemButtons.SizeOption({ name = L.APPEARANCEICONS_SIZE, description = L.APPEARANCEICONS_SIZE_DESC,
+        section = L.APPEARANCEICONS_SECTION_ICON }),
+    ItemButtons.PaddingOption({ section = L.APPEARANCEICONS_SECTION_ICON }),
+    ItemButtons.PlaceOption("bags", { description = L.APPEARANCEICONS_BAGS_DESC }),
+    ItemButtons.PlaceOption("bank", { description = L.APPEARANCEICONS_BANK_DESC }),
+    ItemButtons.PlaceOption("merchant", { description = L.APPEARANCEICONS_MERCHANT_DESC }),
+    ItemButtons.PlaceOption("auction", { description = L.APPEARANCEICONS_AUCTION_DESC }),
+    ItemButtons.PlaceOption("loot", { description = L.APPEARANCEICONS_LOOT_DESC }),
     { key = "professions", name = L.APPEARANCEICONS_PROFESSIONS, description = L.APPEARANCEICONS_PROFESSIONS_DESC,
         section = L.ICONMARK_SECTION_SHOW },
     {

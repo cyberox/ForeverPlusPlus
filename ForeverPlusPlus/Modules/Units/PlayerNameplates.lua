@@ -99,7 +99,8 @@ local function nameColorChoices(level)
 end
 
 -- General first, then the name, the guild line, and the icons beside the name.
-module.options = ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC, {
+module.options = ns.Options({
+    ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC),
     {
         key = "instanceNames", name = L.PLAYERNAMEPLATES_INSTANCE_NAMES,
         description = L.PLAYERNAMEPLATES_INSTANCE_NAMES_DESC, section = L.PLATES_SECTION_GENERAL,
@@ -140,8 +141,8 @@ module.options = ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC, {
         key = "dimAmount", name = L.PLAYERNAMEPLATES_DIM_AMOUNT, description = L.PLAYERNAMEPLATES_DIM_AMOUNT_DESC,
         min = 10, max = 60, step = 5, format = "%d%%", section = L.PLATES_SECTION_NAME,
     },
-    ns.PlateLabel.NameSizeOption(L.PLATES_SECTION_NAME),
-    ns.PlateLabel.OutlineOption(L.PLATES_SECTION_NAME),
+    ns.PlateLabel.NameSizeOption({ section = L.PLATES_SECTION_NAME }),
+    ns.PlateLabel.OutlineOption({ section = L.PLATES_SECTION_NAME }),
     {
         key = "recentAllies", name = L.PLAYERNAMEPLATES_RECENT_ALLIES, description = L.PLAYERNAMEPLATES_RECENT_ALLIES_DESC,
         choices = {
@@ -199,8 +200,8 @@ module.options = ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC, {
         key = "guildHighlight", name = L.PLAYERNAMEPLATES_GUILD_HIGHLIGHT, description = L.PLAYERNAMEPLATES_GUILD_HIGHLIGHT_DESC,
         requires = "guildNames", section = L.PLAYERNAMEPLATES_SECTION_GUILD,
     },
-    ns.Frames.ScaleOption("iconSize", L.PLAYERNAMEPLATES_ICON_SIZE, L.PLAYERNAMEPLATES_ICON_SIZE_DESC,
-        { section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.1.0" }),
+    ns.Frames.ScaleOption("iconSize", { name = L.PLAYERNAMEPLATES_ICON_SIZE,
+        description = L.PLAYERNAMEPLATES_ICON_SIZE_DESC, section = L.PLAYERNAMEPLATES_SECTION_ICONS, added = "1.1.0" }),
     {
         key = "classIcon", name = L.PLAYERNAMEPLATES_CLASS_ICON, description = L.PLAYERNAMEPLATES_CLASS_ICON_DESC,
         choices = {

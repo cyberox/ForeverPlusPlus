@@ -130,7 +130,8 @@ module.options = {
         key = "tooltip", name = L.DISENCHANTICONS_TOOLTIP, description = L.DISENCHANTICONS_TOOLTIP_DESC,
         section = SECTION_ICON, requires = "border",
     },
-    ItemButtons.CornerOption(L.DISENCHANTICONS_CORNER_DESC, SECTION_ICON, {
+    ItemButtons.CornerOption({
+        description = L.DISENCHANTICONS_CORNER_DESC, section = SECTION_ICON,
         -- Other modules' marks on gear in the same corner. Settings reads their settings and shows
         -- these only while that module is on. Already Known marks no gear, so it never overlaps.
         conflicts = {
@@ -154,12 +155,13 @@ module.options = {
             },
         },
     }),
-    ItemButtons.SizeOption(L.DISENCHANTICONS_SIZE, L.DISENCHANTICONS_SIZE_DESC, SECTION_ICON),
-    ItemButtons.PaddingOption(SECTION_ICON),
-    ItemButtons.PlaceOption("bags", L.DISENCHANTICONS_BAGS_DESC),
-    ItemButtons.PlaceOption("bank", L.DISENCHANTICONS_BANK_DESC),
-    ItemButtons.PlaceOption("auction", L.DISENCHANTICONS_AUCTION_DESC),
-    ItemButtons.PlaceOption("loot", L.DISENCHANTICONS_LOOT_DESC),
+    ItemButtons.SizeOption({ name = L.DISENCHANTICONS_SIZE, description = L.DISENCHANTICONS_SIZE_DESC,
+        section = SECTION_ICON }),
+    ItemButtons.PaddingOption({ section = SECTION_ICON }),
+    ItemButtons.PlaceOption("bags", { description = L.DISENCHANTICONS_BAGS_DESC }),
+    ItemButtons.PlaceOption("bank", { description = L.DISENCHANTICONS_BANK_DESC }),
+    ItemButtons.PlaceOption("auction", { description = L.DISENCHANTICONS_AUCTION_DESC }),
+    ItemButtons.PlaceOption("loot", { description = L.DISENCHANTICONS_LOOT_DESC }),
 }
 
 -- Does the tooltip allow it ----------------------------------------------------------------------

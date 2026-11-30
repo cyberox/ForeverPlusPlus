@@ -43,7 +43,7 @@ module.options = {
         },
     },
     { key = "convert", name = L.WHISPERINVITE_CONVERT, description = L.WHISPERINVITE_CONVERT_DESC },
-    ns.ChatOption(L.WHISPERINVITE_CHAT_DESC),
+    ns.ChatOption({ description = L.WHISPERINVITE_CHAT_DESC }),
 }
 
 local function setKeyword(text)

@@ -590,13 +590,13 @@ function FriendlyPlates.HasNameView(db)
     return db.healthBar ~= "always"
 end
 
----A module's options with the General ones for the settings in Defaults put first.
+---The General options for the settings in Defaults, as one group for `ns.Options`, first in the
+---module's list.
 ---@param barDescription string the Health Bar description, which names the kind of unit
----@param options table the module's own options, after General
----@return table options
-function FriendlyPlates.Options(barDescription, options)
+---@return table group
+function FriendlyPlates.Options(barDescription)
     local L = ns.L
-    table.insert(options, 1, {
+    return { {
         key = "healthBar", name = L.PLATES_HEALTH_BAR, description = barDescription,
         choices = {
             { "always", L.PLATES_HEALTH_BAR_ALWAYS },
@@ -605,30 +605,28 @@ function FriendlyPlates.Options(barDescription, options)
             { "never", L.PLATES_HEALTH_BAR_NEVER },
         },
         section = L.PLATES_SECTION_GENERAL, changed = "1.6.0",
-    })
+    },
     -- Our level is part of the name-only view (the bar has Blizzard's own), so its options are
     -- only there while that view can show.
-    table.insert(options, 2, {
+    {
         key = "level", name = L.PLATES_LEVEL, description = L.PLATES_LEVEL_DESC,
         choices = PlateLabel.LEVEL_CHOICES, section = L.PLATES_SECTION_GENERAL,
         shown = FriendlyPlates.HasNameView,
-    })
-    table.insert(options, 3, {
+    },
+    {
         key = "levelFrame", name = L.PLATES_LEVEL_FRAME, description = L.PLATES_LEVEL_FRAME_DESC,
         choices = PlateLabel.LEVEL_FRAME_CHOICES, requires = "level", section = L.PLATES_SECTION_GENERAL,
         added = "1.1.0", shown = FriendlyPlates.HasNameView,
-    })
-    table.insert(options, 4, {
-        key = "levelSize", name = L.PLATES_LEVEL_SIZE, description = L.PLATES_LEVEL_SIZE_DESC,
-        min = 50, max = 200, step = 10, format = "%d%%", requires = "level",
+    },
+    ns.Frames.ScaleOption("levelSize", {
+        name = L.PLATES_LEVEL_SIZE, description = L.PLATES_LEVEL_SIZE_DESC, requires = "level",
         section = L.PLATES_SECTION_GENERAL, added = "1.1.0", shown = FriendlyPlates.HasNameView,
-    })
-    table.insert(options, 5, {
+    }),
+    {
         key = "buffs", name = L.PLATES_BUFFS, description = L.PLATES_BUFFS_DESC,
         -- Sharing a side with the level is fine: the buffs go past it (Plates:PlaceBuffs).
         choices = PlateLabel.BUFF_CHOICES, section = L.PLATES_SECTION_GENERAL,
-    })
-    return options
+    } }
 end
 
 -- Colors for the line under the name (an NPC's title, a player's guild).

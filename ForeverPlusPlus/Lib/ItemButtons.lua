@@ -31,47 +31,37 @@ ItemButtons.CORNERS = {
     { "BOTTOMRIGHT", L.ICONMARK_CORNER_BOTTOMRIGHT },
 }
 
--- An option with `extra`'s fields (added, shown, conflicts, a different min) laid over it.
-local function withExtra(option, extra)
-    for key, value in pairs(extra or {}) do
-        option[key] = value
-    end
-    return option
-end
+-- Each option here has a fixed key and takes `extra`, fields laid over it (`section`, `added`,
+-- `shown`, `conflicts`, a different `min`, and a `name` or `description` in the module's words).
+local withExtra = ns.OptionWith
 
----The Corner dropdown (key `corner`), the same for every mark.
----@param description string what sits in the corner, in the module's words
----@param section? string
----@param extra? table more fields for the option
+---The Corner dropdown (key `corner`), the same for every mark. Give it a `description` in `extra`:
+---what sits in the corner, in the module's words.
+---@param extra table
 ---@return table option
-function ItemButtons.CornerOption(description, section, extra)
+function ItemButtons.CornerOption(extra)
     return withExtra({
-        key = "corner", name = L.ICONMARK_CORNER, description = description, section = section,
-        choices = ItemButtons.CORNERS,
+        key = "corner", name = L.ICONMARK_CORNER, choices = ItemButtons.CORNERS,
     }, extra)
 end
 
 ---The mark's size slider (key `size`): 8 to 32 pixels in steps of 2 unless `extra` says otherwise.
----@param name string "Arrow Size", "Check Size"
----@param description string
----@param section? string
----@param extra? table
+---Give it a `name` ("Arrow Size", "Check Size") and `description` in `extra`.
+---@param extra table
 ---@return table option
-function ItemButtons.SizeOption(name, description, section, extra)
+function ItemButtons.SizeOption(extra)
     return withExtra({
-        key = "size", name = name, description = description, section = section,
-        min = 8, max = 32, step = 2, format = L.ICONMARK_PIXELS,
+        key = "size", min = 8, max = 32, step = 2, format = L.ICONMARK_PIXELS,
     }, extra)
 end
 
 ---The Padding slider (key `padding`), 0 to 10 pixels, the same for every mark.
----@param section? string
 ---@param extra? table
 ---@return table option
-function ItemButtons.PaddingOption(section, extra)
+function ItemButtons.PaddingOption(extra)
     return withExtra({
         key = "padding", name = L.ICONMARK_PADDING, description = L.ICONMARK_PADDING_DESC,
-        section = section, min = 0, max = 10, step = 1, format = L.ICONMARK_PIXELS,
+        min = 0, max = 10, step = 1, format = L.ICONMARK_PIXELS,
     }, extra)
 end
 
@@ -88,15 +78,13 @@ local PLACE_NAMES = {
 
 ---A place's checkbox in a mark's Show On section (key `place`): its name is the same in every
 ---module, its description says what that module does there. List them bags, bank, merchant,
----auction, loot, then the module's own (mail, quests).
+---auction, loot, then the module's own (mail, quests). Give it a `description` in `extra`.
 ---@param place string bags, bank, merchant, auction, loot, mail, or quests
----@param description string
----@param extra? table
+---@param extra table
 ---@return table option
-function ItemButtons.PlaceOption(place, description, extra)
+function ItemButtons.PlaceOption(place, extra)
     return withExtra({
-        key = place, name = PLACE_NAMES[place], description = description,
-        section = L.ICONMARK_SECTION_SHOW,
+        key = place, name = PLACE_NAMES[place], section = L.ICONMARK_SECTION_SHOW,
     }, extra)
 end
 

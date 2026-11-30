@@ -86,7 +86,7 @@ local PINS, KINDS, LEVELS, TOOLTIPS = L.QUESTPINS_SECTION_PINS, L.QUESTPINS_SECT
 
 module.options = {
     { key = "pins", name = L.QUESTPINS_PINS, description = L.QUESTPINS_PINS_DESC, section = PINS },
-    ns.MapPins.ContinentOption("worldMap", PINS, { requires = "pins" }),
+    ns.MapPins.ContinentOption("worldMap", { section = PINS, requires = "pins" }),
     { key = "clusters", name = L.QUESTPINS_CLUSTERS, description = L.QUESTPINS_CLUSTERS_DESC,
         requires = "pins", section = PINS },
     { key = "clusterLimit", name = L.QUESTPINS_CLUSTER_LIMIT, description = L.QUESTPINS_CLUSTER_LIMIT_DESC,
@@ -104,12 +104,12 @@ module.options = {
         requires = "pins", section = PINS, added = "1.9.0" },
     { key = "turnIns", name = L.QUESTPINS_TURN_INS, description = L.QUESTPINS_TURN_INS_DESC, section = PINS,
         added = "1.10.0" },
-    ns.MapPins.ContinentOption("turnInsWorldMap", PINS, { requires = "turnIns", added = "1.10.0",
+    ns.MapPins.ContinentOption("turnInsWorldMap", { section = PINS, requires = "turnIns", added = "1.10.0",
         description = L.QUESTPINS_TURN_INS_CONTINENTS_DESC }),
     -- The shared names, with descriptions that call them pins as the rest of the module does. Both
     -- layers follow them, so they sit under neither checkbox.
-    ns.MapPins.SizeOption("size", PINS, { description = L.QUESTPINS_SIZE_DESC }),
-    ns.MapPins.OpacityOption("alpha", PINS, { description = L.QUESTPINS_ALPHA_DESC }),
+    ns.MapPins.SizeOption("size", { section = PINS, description = L.QUESTPINS_SIZE_DESC }),
+    ns.MapPins.OpacityOption("alpha", { section = PINS, description = L.QUESTPINS_ALPHA_DESC }),
 
     { key = "normal", name = L.QUESTPINS_NORMAL, description = L.QUESTPINS_NORMAL_DESC, requires = "pins",
         section = KINDS },
@@ -174,7 +174,7 @@ module.options = {
         format = "%d" },
     { key = "tooltipMax", name = L.QUESTPINS_TOOLTIP_MAX, description = L.QUESTPINS_TOOLTIP_MAX_DESC,
         section = TOOLTIPS, min = 3, max = 20, step = 1, format = "%d" },
-    ns.ChatOption(L.QUESTPINS_CHAT_DESC),
+    ns.ChatOption({ description = L.QUESTPINS_CHAT_DESC }),
     { key = "debug", name = L.QUESTPINS_DEBUG, description = L.QUESTPINS_DEBUG_DESC, debug = true,
         section = L.DEBUG_SECTION_DIAGNOSTICS },
 }

@@ -151,12 +151,9 @@ function StatusBars.Texts(kind, needs, made)
 end
 
 ---The Solid Bar checkbox, for a module's options (its default, `solid = false`, in its defaults).
----@param fields? table more fields for the option, such as `section` and `added`
+---@param extra? table more fields for the option, such as `section` and `added`
 ---@return table option
-function StatusBars.SolidOption(fields)
-    local option = { key = "solid", name = L.STATUSBARS_SOLID, description = L.STATUSBARS_SOLID_DESC }
-    for key, value in pairs(fields or {}) do
-        option[key] = value
-    end
-    return option
+function StatusBars.SolidOption(extra)
+    return ns.OptionWith({ key = "solid", name = L.STATUSBARS_SOLID, description = L.STATUSBARS_SOLID_DESC },
+        extra)
 end

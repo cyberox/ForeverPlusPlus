@@ -50,8 +50,8 @@ module.options = {
             { "10000", money(10000) },
         },
     },
-    ns.Keys.Option("skipKey", L.SKIP_KEY, L.AUTOREPAIR_KEY_DESC, nil, "0.9.0"),
-    ns.ChatOption(L.AUTOREPAIR_CHAT_DESC),
+    ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTOREPAIR_KEY_DESC, changed = "0.9.0" }),
+    ns.ChatOption({ description = L.AUTOREPAIR_CHAT_DESC }),
 }
 
 -- The server says whether a guild bank repair worked only afterwards: durability updates when it

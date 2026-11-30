@@ -92,6 +92,7 @@ Data\PointsOfInterest.lua
 Data\ZoneInfo.lua
 Data\Townsfolk.lua
 Data\ZoneCrossings.lua
+Lib\Options.lua
 Lib\Presets.lua
 Lib\Store.lua
 Lib\Profiles.lua

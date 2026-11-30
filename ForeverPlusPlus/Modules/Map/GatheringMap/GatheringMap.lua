@@ -162,7 +162,7 @@ end
 -- Under Remembered Nodes, after its Share and Forget buttons (which sit at the top of the section):
 -- what it says in chat is about forgetting them.
 local NODES = L.GATHERINGMAP_SECTION_NODES
-local chatOption = ns.ChatOption(L.GATHERINGMAP_CHAT_DESC, NODES)
+local chatOption = ns.ChatOption({ description = L.GATHERINGMAP_CHAT_DESC, section = NODES })
 
 module.options = {
     {
@@ -242,15 +242,15 @@ module.options = {
         section = WORLD, slider = "mapSize",
     },
     -- Its own words for the size: the minimap's icons have a size of their own, in pixels.
-    ns.MapPins.SizeOption("mapSize", WORLD, {
-        requires = "worldMap", description = L.GATHERINGMAP_MAP_SIZE_DESC,
+    ns.MapPins.SizeOption("mapSize", {
+        section = WORLD, requires = "worldMap", description = L.GATHERINGMAP_MAP_SIZE_DESC,
     }),
-    ns.MapPins.OpacityOption("mapAlpha", WORLD, { requires = "worldMap" }),
+    ns.MapPins.OpacityOption("mapAlpha", { section = WORLD, requires = "worldMap" }),
     justOption("justWorld", WORLD, "worldMap"),
     justAlphaOption("justWorldAlpha", "justWorld", WORLD, "worldMap"),
     -- Its own words here too: the icons are smaller on a continent.
-    ns.MapPins.ContinentOption("mapContinents", WORLD, {
-        requires = "worldMap", description = L.GATHERINGMAP_CONTINENTS_DESC,
+    ns.MapPins.ContinentOption("mapContinents", {
+        section = WORLD, requires = "worldMap", description = L.GATHERINGMAP_CONTINENTS_DESC,
     }),
     (function()
         local option = tipOption("tipSkill", L.GATHERINGMAP_TIP_SKILL_NAME, L.GATHERINGMAP_TIP_SKILL_DESC)

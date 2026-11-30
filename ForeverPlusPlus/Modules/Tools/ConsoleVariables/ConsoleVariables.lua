@@ -61,9 +61,7 @@ module.category = "system" -- off, its page and command are gone; it costs nothi
 module.internal = {}
 local internal = module.internal
 
-local chatOption = ns.ChatOption(L.CONSOLEVARIABLES_CHAT_DESC)
-chatOption.added = "1.4.0"
-module.options = { chatOption }
+module.options = { ns.ChatOption({ description = L.CONSOLEVARIABLES_CHAT_DESC, added = "1.4.0" }) }
 -- Locks hold only while the module is on, so say so where it's turned off.
 module.notice = {
     text = L.CONSOLEVARIABLES_LOCKS_OFF,

@@ -140,31 +140,31 @@ module.options = ns.Options({
         key = "scores", name = L.UPGRADEARROWS_SCORES, description = L.UPGRADEARROWS_SCORES_DESC,
         section = L.UPGRADEARROWS_SECTION_TOOLTIP,
     },
-    ItemButtons.CornerOption(L.UPGRADEARROWS_CORNER_DESC, L.UPGRADEARROWS_SECTION_ARROW),
+    ItemButtons.CornerOption({ description = L.UPGRADEARROWS_CORNER_DESC, section = L.UPGRADEARROWS_SECTION_ARROW }),
     {
         key = "downCorner", name = L.UPGRADEARROWS_DOWNCORNER, description = L.UPGRADEARROWS_DOWNCORNER_DESC,
         section = L.UPGRADEARROWS_SECTION_ARROW, choices = CORNERS,
         shown = function(db) return db.downgrades end,
     },
     -- The arrow art needs 12 pixels; 18 by default, not 20, since 1.2.0.
-    ItemButtons.SizeOption(L.UPGRADEARROWS_SIZE, L.UPGRADEARROWS_SIZE_DESC, L.UPGRADEARROWS_SECTION_ARROW,
-        { min = 12, changed = "1.2.0" }),
-    ItemButtons.PaddingOption(L.UPGRADEARROWS_SECTION_ARROW),
+    ItemButtons.SizeOption({ name = L.UPGRADEARROWS_SIZE, description = L.UPGRADEARROWS_SIZE_DESC,
+        section = L.UPGRADEARROWS_SECTION_ARROW, min = 12, changed = "1.2.0" }),
+    ItemButtons.PaddingOption({ section = L.UPGRADEARROWS_SECTION_ARROW }),
     {
         key = "percent", name = L.UPGRADEARROWS_PERCENT_ICON, description = L.UPGRADEARROWS_PERCENT_ICON_DESC,
         section = L.UPGRADEARROWS_SECTION_ARROW,
     },
     ns.Fonts.TextOptions(nil, { section = L.UPGRADEARROWS_SECTION_ARROW, requires = "percent", added = "1.11.0" }),
-    ItemButtons.PlaceOption("bags", L.UPGRADEARROWS_BAGS_DESC),
+    ItemButtons.PlaceOption("bags", { description = L.UPGRADEARROWS_BAGS_DESC }),
     {
         key = "reagentBag", name = L.UPGRADEARROWS_REAGENT_BAG, description = L.UPGRADEARROWS_REAGENT_BAG_DESC,
         section = L.ICONMARK_SECTION_SHOW, requires = "bags",
     },
-    ItemButtons.PlaceOption("bank", L.UPGRADEARROWS_BANK_DESC),
-    ItemButtons.PlaceOption("merchant", L.UPGRADEARROWS_MERCHANT_DESC),
-    ItemButtons.PlaceOption("auction", L.UPGRADEARROWS_AUCTION_DESC),
-    ItemButtons.PlaceOption("loot", L.UPGRADEARROWS_LOOT_DESC),
-    ItemButtons.PlaceOption("quests", L.UPGRADEARROWS_QUESTS_DESC),
+    ItemButtons.PlaceOption("bank", { description = L.UPGRADEARROWS_BANK_DESC }),
+    ItemButtons.PlaceOption("merchant", { description = L.UPGRADEARROWS_MERCHANT_DESC }),
+    ItemButtons.PlaceOption("auction", { description = L.UPGRADEARROWS_AUCTION_DESC }),
+    ItemButtons.PlaceOption("loot", { description = L.UPGRADEARROWS_LOOT_DESC }),
+    ItemButtons.PlaceOption("quests", { description = L.UPGRADEARROWS_QUESTS_DESC }),
 })
 
 -- Gray rows in Settings: that the arrows are an estimate, and, while the UpgradeArrow addon is

@@ -50,7 +50,7 @@ module.notice = {
 }
 
 module.options = {
-    ns.Frames.ScaleOption("textSize", L.PARTYFRAMES_TEXT_SIZE, L.PARTYFRAMES_TEXT_SIZE_DESC),
+    ns.Frames.ScaleOption("textSize", { name = L.PARTYFRAMES_TEXT_SIZE, description = L.PARTYFRAMES_TEXT_SIZE_DESC }),
 }
 
 -- Sets one string's scale: ours while the module is on and the size isn't 100, else what it was.

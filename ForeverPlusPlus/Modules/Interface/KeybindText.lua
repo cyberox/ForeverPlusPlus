@@ -35,7 +35,7 @@ Fonts.Follow(module, function(self)
 end)
 
 module.options = ns.Options({
-    ns.Frames.ScaleOption("size", L.KEYBINDTEXT_SIZE, L.KEYBINDTEXT_SIZE_DESC),
+    ns.Frames.ScaleOption("size", { name = L.KEYBINDTEXT_SIZE, description = L.KEYBINDTEXT_SIZE_DESC }),
     Fonts.TextOptions(),
 })
 

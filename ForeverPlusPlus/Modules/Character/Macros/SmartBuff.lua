@@ -150,9 +150,8 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
     },
-    ns.IconStyle.StyleOption("smartBuffIconStyle", nil,
-        { requires = "smartBuffReminder", added = "1.11.0" }),
-    ns.IconStyle.GlowOption("smartBuffGlow", nil, { requires = "smartBuffReminder", added = "1.11.0" }),
+    ns.IconStyle.StyleOption("smartBuffIconStyle", { requires = "smartBuffReminder", added = "1.11.0" }),
+    ns.IconStyle.GlowOption("smartBuffGlow", { requires = "smartBuffReminder", added = "1.11.0" }),
     {
         key = "smartBuffDismiss", name = L.MACROS_SMARTBUFF_DISMISS,
         description = L.MACROS_SMARTBUFF_DISMISS_DESC, requires = "smartBuffReminder",

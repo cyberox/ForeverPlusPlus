@@ -60,7 +60,7 @@ module.options = {
             return db.place == "below"
         end,
     },
-    ns.ChatOption(L.JUNKDELETE_CHAT_DESC),
+    ns.ChatOption({ description = L.JUNKDELETE_CHAT_DESC }),
 }
 
 -- MAX_WIDTH is Item on the Button's; the short label is kept to the loot window's width, or

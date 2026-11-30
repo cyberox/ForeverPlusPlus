@@ -29,9 +29,7 @@ module.title = L.ADDONSLIST_TITLE
 module.category = "system"
 
 -- What it says in chat is only about sets, so its checkbox sits under AddOn Sets.
-local chat = ns.ChatOption(L.ADDONSLIST_CHAT_DESC)
-chat.requires = "showSets"
-chat.added = "1.2.0"
+local chat = ns.ChatOption({ description = L.ADDONSLIST_CHAT_DESC, requires = "showSets", added = "1.2.0" })
 
 module.options = {
     { key = "enabledFirst", name = L.ADDONSLIST_ENABLEDFIRST, description = L.ADDONSLIST_ENABLEDFIRST_DESC },
