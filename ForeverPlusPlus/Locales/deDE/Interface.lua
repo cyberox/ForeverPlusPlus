@@ -191,6 +191,18 @@ L.HIDESTANCEBAR_MOUSEOVER = "Bei Mausberührung zeigen"
 L.HIDESTANCEBAR_MOUSEOVER_DESC = "Zeigt die Haltungsleiste, solange die Maus darüber ist, sodass Ihr "
     .. "sie wie gewohnt anklicken könnt."
 
+-- HideSwingTimer
+L.HIDESWINGTIMER_TITLE = "Schwungtimer ausblenden"
+L.HIDESWINGTIMER_DESC = "Blendet den Schwungtimer bei Charakteren aus, die nicht im Nahkampf kämpfen: "
+    .. "Magier, Priester, Hexenmeister und Druiden außerhalb der Katzen- und Bärengestalt. Jeder "
+    .. "Charakter eines Profils richtet sich nach seiner eigenen Klasse."
+L.HIDESWINGTIMER_HUNTERS = "Bei Jägern ausblenden"
+L.HIDESWINGTIMER_HUNTERS_DESC = "Blendet ihn auch bei Jägern aus. Bei ihnen wird er standardmäßig "
+    .. "gezeigt, da er ihren automatischen Schuss misst."
+L.HIDESWINGTIMER_OFF = "Der Schwungtimer des Spiels ist aus"
+L.HIDESWINGTIMER_OFF_DESC = "Solange diese Einstellung aus ist, zeigt ihn kein Charakter, also gibt es "
+    .. "nichts auszublenden."
+
 -- WideVendor
 L.WIDEVENDOR_TITLE = "Breites Händlerfenster"
 L.WIDEVENDOR_DESC = "Zeigt auf jeder Seite des Händlerfensters 20 statt 10 Gegenstände, in einem "

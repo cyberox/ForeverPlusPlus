@@ -149,6 +149,15 @@ L.HIDESTANCEBAR_DESC = "隐藏姿态条：你的姿态、形态、光环或潜�
 L.HIDESTANCEBAR_MOUSEOVER = "鼠标指向时显示"
 L.HIDESTANCEBAR_MOUSEOVER_DESC = "鼠标指向姿态条时显示它，可以像平常一样点击。"
 
+-- HideSwingTimer
+L.HIDESWINGTIMER_TITLE = "隐藏自动攻击计时器"
+L.HIDESWINGTIMER_DESC = "在不进行近战的角色上隐藏自动攻击计时器：法师、牧师、术士，以及不在猎豹形态"
+    .. "或熊形态的德鲁伊。同一配置文件中的每个角色都按自己的职业决定。"
+L.HIDESWINGTIMER_HUNTERS = "对猎人隐藏"
+L.HIDESWINGTIMER_HUNTERS_DESC = "也对猎人隐藏。默认对猎人显示，因为它为他们的自动射击计时。"
+L.HIDESWINGTIMER_OFF = "游戏的自动攻击计时器已关闭"
+L.HIDESWINGTIMER_OFF_DESC = "此设置关闭时，任何角色都不会显示它，因此没有可隐藏的内容。"
+
 -- WideVendor
 L.WIDEVENDOR_TITLE = "加宽商人窗口"
 L.WIDEVENDOR_DESC = "商人窗口每页显示20件物品而不是10件，窗口宽度约为原来的两倍。"

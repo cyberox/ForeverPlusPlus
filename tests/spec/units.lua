@@ -180,3 +180,19 @@ eq(Units.NpcID("Creature---0--2955-0000AB12CD"), 2955, "npc id: with the parts b
 eq(Units.NpcID("Player-4444-00ABCDEF"), nil, "npc id: a player has none")
 eq(Units.NpcID(SECRET), nil, "npc id: a secret GUID isn't read")
 eq(Units.NpcID(nil), nil, "npc id: nothing")
+
+-- How a character fights, for Hide Swing Timer: by class, and a Druid by the power of its form.
+Enum.PowerType = { Mana = 0, Rage = 1, Focus = 2, Energy = 3 }
+for _, class in ipairs({ "WARRIOR", "ROGUE", "PALADIN", "SHAMAN" }) do
+    eq(Units.WeaponStyle(class, 0), "melee", "weapon style: " .. class .. " is melee, whatever its power")
+end
+eq(Units.WeaponStyle("HUNTER", 0), "ranged", "weapon style: a Hunter's is Auto Shot")
+for _, class in ipairs({ "MAGE", "PRIEST", "WARLOCK" }) do
+    eq(Units.WeaponStyle(class, 0), nil, "weapon style: " .. class .. " casts")
+end
+eq(Units.WeaponStyle("DRUID", 3), "melee", "weapon style: a Druid in Cat Form, by Energy")
+eq(Units.WeaponStyle("DRUID", 1), "melee", "weapon style: a Druid in Bear Form, by Rage")
+eq(Units.WeaponStyle("DRUID", 0), nil, "weapon style: a Druid on mana casts (caster, Moonkin, Travel)")
+eq(Units.WeaponStyle("DRUID", SECRET), "melee", "weapon style: a hidden form isn't hidden on a guess")
+eq(Units.WeaponStyle("DRUID", nil), "melee", "weapon style: nor is no answer")
+eq(Units.WeaponStyle(nil, 0), nil, "weapon style: no class")

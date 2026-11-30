@@ -167,6 +167,17 @@ L.HIDESTANCEBAR_MOUSEOVER = "마우스를 올리면 표시"
 L.HIDESTANCEBAR_MOUSEOVER_DESC = "마우스가 태세 막대 위에 있는 동안 막대를 표시해 평소처럼 클릭할 수 있게 "
     .. "합니다."
 
+-- HideSwingTimer
+L.HIDESWINGTIMER_TITLE = "공격 타이머 숨기기"
+L.HIDESWINGTIMER_DESC = "근접 전투를 하지 않는 캐릭터에서 공격 타이머를 숨깁니다. 마법사, 사제, 흑마법사, "
+    .. "그리고 표범 변신이나 곰 변신 상태가 아닌 드루이드가 해당합니다. 프로필의 각 캐릭터는 자신의 "
+    .. "직업을 따릅니다."
+L.HIDESWINGTIMER_HUNTERS = "사냥꾼에서 숨기기"
+L.HIDESWINGTIMER_HUNTERS_DESC = "사냥꾼에서도 숨깁니다. 자동 사격의 주기를 보여 주므로 사냥꾼에게는 "
+    .. "기본으로 표시됩니다."
+L.HIDESWINGTIMER_OFF = "게임의 공격 타이머가 꺼져 있습니다"
+L.HIDESWINGTIMER_OFF_DESC = "이 설정이 꺼져 있으면 어떤 캐릭터에도 표시되지 않으므로 숨길 것이 없습니다."
+
 -- WideVendor
 L.WIDEVENDOR_TITLE = "넓은 상인 창"
 L.WIDEVENDOR_DESC = "상인 창의 각 페이지에 물품을 10개 대신 20개 표시하며, 창 너비가 약 두 배가 "

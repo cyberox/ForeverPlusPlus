@@ -47,6 +47,34 @@ function Units.PlayerBusy()
     return nil
 end
 
+-- How each class fights with its weapons. Paladins and Shamans count as melee whatever their
+-- talents: both swing a weapon as they level, and talents don't say whether a healer stands in
+-- melee. A Hunter's swing that matters is Auto Shot. Classes not listed cast.
+local WEAPON_STYLE = {
+    WARRIOR = "melee", ROGUE = "melee", PALADIN = "melee", SHAMAN = "melee", HUNTER = "ranged",
+}
+
+---How a character fights with its weapons now: "melee", "ranged" (a Hunter), or nil for one that
+---casts (Mages, Priests, Warlocks, and Druids out of Cat and Bear Form). A Druid's form is told by
+---its power, Rage in Bear Form and Energy in Cat Form, so no form ID is needed. A power the game
+---hides counts as melee, so nothing is hidden on a guess.
+---@param class string? the class's file name, such as "WARRIOR"
+---@param powerType any the character's power type (Enum.PowerType), which may be secret
+---@return string? style
+function Units.WeaponStyle(class, powerType)
+    if class ~= "DRUID" then
+        return WEAPON_STYLE[class]
+    end
+    if not ns.IsNumber(powerType) then
+        return "melee"
+    end
+    local power = Enum and Enum.PowerType
+    if power and (powerType == power.Rage or powerType == power.Energy) then
+        return "melee"
+    end
+    return nil
+end
+
 ---Whether the unit is in the player's party or raid.
 ---@param unit string
 ---@return boolean

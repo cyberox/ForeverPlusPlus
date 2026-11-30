@@ -189,6 +189,20 @@ L.HIDESTANCEBAR_MOUSEOVER = "Show on Mouseover"
 L.HIDESTANCEBAR_MOUSEOVER_DESC = "Show the stance bar while the mouse is over it, where you can "
     .. "click it as usual."
 
+-- HideSwingTimer
+L.HIDESWINGTIMER_TITLE = "Hide Swing Timer" -- [quotes: SWING_TIMER_LABEL]
+-- [quotes: SWING_TIMER_LABEL]
+L.HIDESWINGTIMER_DESC = "Hide the Swing Timer on characters that don't fight in melee: Mages, "
+    .. "Priests, Warlocks, and Druids out of Cat and Bear Form. Each character on a profile goes by "
+    .. "its own class."
+L.HIDESWINGTIMER_HUNTERS = "Hide on Hunters"
+L.HIDESWINGTIMER_HUNTERS_DESC = "Hide it on Hunters too. It shows on them by default, since it times "
+    .. "their Auto Shot."
+-- [quotes: SWING_TIMER_LABEL]
+L.HIDESWINGTIMER_OFF = "The game's Swing Timer is off" -- a gray row atop the module, with a button
+L.HIDESWINGTIMER_OFF_DESC = "No character shows it while the setting is off, so there's nothing to "
+    .. "hide."
+
 -- WideVendor
 L.WIDEVENDOR_TITLE = "Wide Vendor Window"
 L.WIDEVENDOR_DESC = "Show 20 items on each page of a vendor's window instead of 10, in a window about "

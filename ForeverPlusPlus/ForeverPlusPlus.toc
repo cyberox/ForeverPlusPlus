@@ -272,6 +272,7 @@ Modules\Interface\LocalTime.lua
 Modules\Interface\LootRolls.lua
 Modules\Interface\ActionBarColors.lua
 Modules\Interface\HideStanceBar.lua
+Modules\Interface\HideSwingTimer.lua
 Modules\Interface\HideMenuBars.lua
 Modules\Interface\HideDamageMeter.lua
 Modules\Interface\HideZoneText.lua

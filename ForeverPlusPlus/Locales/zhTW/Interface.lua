@@ -152,6 +152,15 @@ L.HIDESTANCEBAR_DESC = "隱藏形態列：你的姿態、形態、光環或潛�
 L.HIDESTANCEBAR_MOUSEOVER = "滑鼠指向時顯示"
 L.HIDESTANCEBAR_MOUSEOVER_DESC = "滑鼠指向形態列時顯示它，讓你可以照常點擊。"
 
+-- HideSwingTimer
+L.HIDESWINGTIMER_TITLE = "隱藏攻擊計時器"
+L.HIDESWINGTIMER_DESC = "在不進行近戰的角色上隱藏攻擊計時器：法師、牧師、術士，以及不在獵豹形態或熊形態"
+    .. "的德魯伊。同一設定檔中的每個角色都依自己的職業決定。"
+L.HIDESWINGTIMER_HUNTERS = "對獵人隱藏"
+L.HIDESWINGTIMER_HUNTERS_DESC = "也對獵人隱藏。預設對獵人顯示，因為它為他們的自動射擊計時。"
+L.HIDESWINGTIMER_OFF = "遊戲的攻擊計時器已關閉"
+L.HIDESWINGTIMER_OFF_DESC = "此設定關閉時，任何角色都不會顯示它，因此沒有可隱藏的內容。"
+
 -- WideVendor
 L.WIDEVENDOR_TITLE = "加寬商人視窗"
 L.WIDEVENDOR_DESC = "商人視窗每頁顯示20件物品而非10件，視窗寬度約為原本的兩倍。"
