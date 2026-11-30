@@ -480,6 +480,8 @@ ns.changelog = {
                     .. "Fill (on by default) turns this off for the old look, and Brighten Dark "
                     .. "Colors (off by default) lifts dark class colors such as the Warrior's, "
                     .. "Shaman's, and Warlock's, keeping their hue." },
+                { L.WAYPOINTS_TITLE, "The arrow turns every frame as you turn, as smoothly as "
+                    .. "the rest of the screen, instead of about 30 times a second." },
                 "Forever++'s memory climbs far more slowly while the Waypoints arrow follows a "
                     .. "quest, or while you move with Gathering Map's icons on the minimap (#62). Each "
                     .. "of the many looks a second at where you stand made a new copy of the game's "

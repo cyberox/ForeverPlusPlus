@@ -356,7 +356,12 @@ local toward = WorldMap.FromPlayer
 local ARROW_ATLAS = "Navigation-Tracked-Arrow" -- the arrow of Blizzard's own waypoint marker
 local ARROW_TEXTURE = "Interface\\Minimap\\MiniMap-QuestArrow" -- older art, if the atlas is gone
 local SIZE = 48
-local INTERVAL = 0.03 -- seconds between turns, smooth enough to follow the camera
+-- Every frame: the arrow's turn and the marker's place at the screen's edge are what the eye
+-- follows, and at 0.03 seconds (about 33 a second) they stepped behind a UI drawn at 100 or more,
+-- most of all the clamped marker, which the game's region doesn't carry. What each turn reads is
+-- cheap and kept where it isn't (the player's spot in Lib/WorldMap, the quest's and the corpse's
+-- each QUEST_INTERVAL, the pin once per change), and the text is set only when it changes.
+local INTERVAL = 0
 
 local frame, watcher
 

@@ -360,7 +360,7 @@ end
 
 -- C_Map.GetPlayerMapPosition makes a new Vector2D each call, with Vector2DMixin's sixteen methods
 -- copied into it (CreateVector2D, Blizzard_SharedXML/Vector2D.lua on the `forever` branch): about
--- 1.3 KB of garbage a call. The Waypoints arrow asks 33 times a second and Gathering Map's minimap
+-- 1.3 KB of garbage a call. The Waypoints arrow asks every frame and Gathering Map's minimap
 -- icons every frame while the player moves, which came to around 100 KB a second (issue #62). So
 -- a spot read is kept for each map and given again for MOVING_EVERY seconds while the player
 -- moves, which is less than a pixel on the minimap even when riding, and for STILL_EVERY while they
