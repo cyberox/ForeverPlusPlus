@@ -51,8 +51,9 @@ ns.changelog = {
                     .. "number, or both, and leaves it off a dead unit or a ghost. On a narrow "
                     .. "tooltip the text is written shorter so it fits on the bar, or with If the "
                     .. "Text Doesn't Fit set to Widen Tooltip, the tooltip widens." },
-                { L.TOOLTIPS_TITLE, "Three options for narrower tooltips, each leaving the lines as "
-                    .. "they were by default. Specialization Text shows the tree's name alone, its "
+                { L.TOOLTIPS_TITLE, "Four options for smaller tooltips, each leaving the lines as "
+                    .. "they were by default. Hide Class Line leaves a player's class line out. "
+                    .. "Specialization Text shows the tree's name alone, its "
                     .. "icon with the points, or the points alone, in place of the name with the "
                     .. "points. Short Labels writes \"Spec:\" and \"iLvl:\" for Specialization and "
                     .. "Item Level. Alignment set to After the Label puts the value of the target, "

@@ -69,6 +69,7 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     classSide = true, -- a player's class and side on one row
     levelLine = "game", -- a player's level line: "game", "race" (no "(Player)"), "class" (and the class)
     sideIcon = false, -- a player's side as an emblem after the name, in place of its line
+    hideClass = false, -- leave a player's class line out
     questCounts = false, -- a quest objective's count at the right edge
     scale = 100, -- percent
 })
@@ -151,6 +152,15 @@ module.options = {
         conflicts = {
             { key = "classSide", text = L.TOOLTIPS_CLASS_SIDE_CONFLICT,
                 when = function(db) return db.sideIcon and db.classSide end },
+        },
+    },
+    { key = "hideClass", name = L.TOOLTIPS_HIDE_CLASS, description = L.TOOLTIPS_HIDE_CLASS_DESC,
+        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0",
+        conflicts = {
+            { key = "classSide", text = L.TOOLTIPS_CLASS_SIDE_CONFLICT,
+                when = function(db) return db.hideClass and db.classSide end },
+            { key = "levelLine", text = L.TOOLTIPS_HIDE_CLASS_CONFLICT,
+                when = function(db) return db.hideClass and db.levelLine == "class" end },
         },
     },
     { key = "classSide", name = L.TOOLTIPS_CLASS_SIDE, description = L.TOOLTIPS_CLASS_SIDE_DESC,
@@ -542,9 +552,11 @@ local function playerLayout(data)
     return found ~= NO_LAYOUT and found or nil
 end
 
--- Whether Level Line puts the class in the level line, so the class line is left out.
+-- Whether Level Line puts the class in the level line, so the class line is left out. Hide Class
+-- Line leaves the class out of both, and the level line reads as Without (Player).
 local function foldsClass(layout)
-    return module.db.levelLine == "class" and layout.class and type(_G.PLAYER_LEVEL) == "string"
+    return module.db.levelLine == "class" and not module.db.hideClass and layout.class
+        and type(_G.PLAYER_LEVEL) == "string"
 end
 
 -- The level line as Level Line writes it, or nil to leave the game's.
@@ -1518,7 +1530,8 @@ local function onAnyLine(tooltip, line)
         return true -- it's at the right of the class line
     end
     local db = module.db
-    if not ((db.classSide or db.levelLine == "class" or db.sideIcon) and tooltip.GetProcessingTooltipInfo) then
+    if not ((db.classSide or db.levelLine == "class" or db.sideIcon or db.hideClass)
+        and tooltip.GetProcessingTooltipInfo) then
         return
     end
     local info = tooltip:GetProcessingTooltipInfo()
@@ -1527,17 +1540,19 @@ local function onAnyLine(tooltip, line)
     if not (readable(kind) and kind == Enum.TooltipDataType.Unit) then
         return
     end
-    -- Level Line's class, now in the level line, and Side Icon by Name's side, now an icon.
-    local layout = (db.levelLine == "class" or db.sideIcon) and playerLayout(data)
+    -- Level Line's class, now in the level line, Hide Class Line's class, and Side Icon by Name's
+    -- side, now an icon.
+    local layout = (db.levelLine == "class" or db.sideIcon or db.hideClass) and playerLayout(data)
     if layout then
         local lines = data.lines
-        if (layout.class and lines[layout.class] == line and foldsClass(layout))
+        if (layout.class and lines[layout.class] == line and (db.hideClass or foldsClass(layout)))
             or (layout.side and lines[layout.side] == line and sideIcon(layout)) then
             return true
         end
     end
-    -- With the side an icon by the name, the class keeps its row alone.
-    if not db.classSide or (layout and layout.side and sideIcon(layout)) then
+    -- With the side an icon by the name, the class keeps its row alone; with the class left out,
+    -- the side keeps the game's own row.
+    if not db.classSide or db.hideClass or (layout and layout.side and sideIcon(layout)) then
         return
     end
     local pair = classPair(data)
