@@ -239,6 +239,14 @@ L.HIDECHATTABS_TITLE = "대화 탭 숨기기"
 L.HIDECHATTABS_DESC = "마우스가 대화창 위에 오기 전까지 대화창의 탭을 숨기고, 게임이 탭을 어둡게 하듯 나타나고 "
     .. "흐려지게 합니다. 새 메시지가 있는 탭은 그대로 깜박이며, 숨긴 탭도 클릭할 수 있습니다."
 
+-- ChatToggle
+L.CHATTOGGLE_TITLE = "대화창 전환"
+L.CHATTOGGLE_DESC = "대화 버튼 아래에 대화창과 그 탭, 옆의 버튼을 숨기고 다시 보이게 하는 버튼을 "
+    .. "추가합니다. 입력하는 동안에는 대화창이 보이며, 캐릭터마다 대화창을 숨겼는지 기억합니다."
+L.CHATTOGGLE_HIDE = "대화창 숨기기"
+L.CHATTOGGLE_SHOW = "대화창 표시"
+L.CHATTOGGLE_BINDING = "대화창 숨기기 또는 표시"
+
 -- EditBoxOnTop
 L.EDITBOXONTOP_TITLE = "입력창 위로"
 L.EDITBOXONTOP_DESC = "대화를 입력하는 창을 대화창 아래 대신 대화창 탭 위에 놓습니다. 끄면 원래 자리로 "

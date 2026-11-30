@@ -251,6 +251,15 @@ L.HIDECHATTABS_DESC = "Hide the chat windows' tabs until the mouse is over the c
     .. "out as the game dims them. A tab with a new message still flashes, and a hidden tab still "
     .. "takes clicks."
 
+-- ChatToggle
+L.CHATTOGGLE_TITLE = "Chat Toggle"
+L.CHATTOGGLE_DESC = "Add a button under the chat buttons that hides the chat windows, their tabs, "
+    .. "and the buttons beside them, and shows them again. The chat shows while you type, and each "
+    .. "character remembers whether its chat is hidden."
+L.CHATTOGGLE_HIDE = "Hide Chat" -- the button's tooltip while the chat shows
+L.CHATTOGGLE_SHOW = "Show Chat" -- the button's tooltip while the chat is hidden
+L.CHATTOGGLE_BINDING = "Hide or Show Chat" -- in Blizzard's Key Bindings
+
 -- EditBoxOnTop
 L.EDITBOXONTOP_TITLE = "Edit Box on Top"
 L.EDITBOXONTOP_DESC = "Put the box you type chat in above the chat window's tabs instead of under "

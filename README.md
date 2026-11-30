@@ -65,6 +65,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Chat Buttons on Every Tab | Keeps the buttons beside the chat window whichever chat tab is in front: the game's chat menu and channels buttons, and the ones Forever++ adds. |
 | Hide Chat Buttons | Hides the buttons beside the chat window until the mouse is over the chat, and lets the main chat window sit at the left edge of the screen in Edit Mode. Off by default. |
 | Hide Chat Tabs | Hides the chat windows' tabs until the mouse is over the chat. A tab with a new message still flashes. Off by default. |
+| Chat Toggle | Adds a button under the chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, and the buttons beside them, and shows them again. The chat shows while you type, and each character remembers. Off by default. |
 | Hide Combat Log Tab | Takes the Combat Log's tab off the chat window. Off by default. |
 | Movable Combat Log Tab | Lets you drag the Combat Log's tab anywhere among your chat tabs, not only right after General. Off by default. |
 | Chat Tab Resizing | Drag the General chat tab up or down to make the main chat window taller or shorter, saved in your Edit Mode layout. |

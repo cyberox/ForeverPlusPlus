@@ -324,6 +324,7 @@ Modules\Chat\SocialButton.lua
 Modules\Chat\HideChatButtons.lua
 Modules\Chat\ChatButtonsEveryTab.lua
 Modules\Chat\HideChatTabs.lua
+Modules\Chat\ChatToggle.lua
 Modules\Chat\HideCombatLogTab.lua
 Modules\Chat\MovableCombatLogTab.lua
 Modules\Chat\ChatTabResize.lua

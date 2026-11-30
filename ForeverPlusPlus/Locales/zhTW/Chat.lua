@@ -219,6 +219,14 @@ L.HIDECHATTABS_TITLE = "隱藏聊天分頁"
 L.HIDECHATTABS_DESC = "隱藏聊天視窗的分頁，直到滑鼠指向聊天，並像遊戲淡化分頁一樣淡入淡出。"
     .. "有新訊息的分頁仍會閃爍，隱藏的分頁仍可點擊。"
 
+-- ChatToggle
+L.CHATTOGGLE_TITLE = "聊天開關"
+L.CHATTOGGLE_DESC = "在聊天按鈕下方加入一個按鈕，用來隱藏聊天視窗、它們的分頁和旁邊的按鈕，並再次顯示它們。"
+    .. "輸入時聊天會顯示出來，每個角色會記住自己的聊天是否隱藏。"
+L.CHATTOGGLE_HIDE = "隱藏聊天"
+L.CHATTOGGLE_SHOW = "顯示聊天"
+L.CHATTOGGLE_BINDING = "隱藏或顯示聊天"
+
 -- EditBoxOnTop
 L.EDITBOXONTOP_TITLE = "輸入框置頂"
 L.EDITBOXONTOP_DESC = "將輸入聊天的輸入框放在聊天視窗分頁的上方，而不是視窗下方。關閉後會恢復原位。"

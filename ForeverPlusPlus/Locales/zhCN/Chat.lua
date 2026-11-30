@@ -217,6 +217,14 @@ L.HIDECHATTABS_TITLE = "隐藏聊天标签"
 L.HIDECHATTABS_DESC = "隐藏聊天窗口的标签，直到鼠标指向聊天，并像游戏调暗它们那样淡入淡出。有新消息的标签仍会"
     .. "闪烁，隐藏的标签仍可点击。"
 
+-- ChatToggle
+L.CHATTOGGLE_TITLE = "聊天开关"
+L.CHATTOGGLE_DESC = "在聊天按钮下方添加一个按钮，用来隐藏聊天窗口、它们的标签和旁边的按钮，并再次显示它们。"
+    .. "输入时聊天会显示出来，每个角色会记住自己的聊天是否隐藏。"
+L.CHATTOGGLE_HIDE = "隐藏聊天"
+L.CHATTOGGLE_SHOW = "显示聊天"
+L.CHATTOGGLE_BINDING = "隐藏或显示聊天"
+
 -- EditBoxOnTop
 L.EDITBOXONTOP_TITLE = "输入框置顶"
 L.EDITBOXONTOP_DESC = "把你输入聊天的框放在聊天窗口的标签上方，而不是窗口下方。关闭后恢复原位。"

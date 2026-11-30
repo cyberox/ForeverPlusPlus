@@ -266,6 +266,15 @@ L.HIDECHATTABS_DESC = "Blendet die Reiter der Chatfenster aus, bis die Maus übe
     .. "blendet sie ein und aus, wie das Spiel sie abdunkelt. Ein Reiter mit neuer Nachricht blinkt "
     .. "weiterhin, und ein ausgeblendeter Reiter nimmt weiter Klicks an."
 
+-- ChatToggle
+L.CHATTOGGLE_TITLE = "Chat-Schalter"
+L.CHATTOGGLE_DESC = "Fügt unter den Chatknöpfen einen Knopf hinzu, der die Chatfenster, ihre "
+    .. "Reiter und die Knöpfe daneben ausblendet und wieder einblendet. Während Ihr tippt, ist "
+    .. "der Chat zu sehen, und jeder Charakter merkt sich, ob sein Chat ausgeblendet ist."
+L.CHATTOGGLE_HIDE = "Chat ausblenden"
+L.CHATTOGGLE_SHOW = "Chat einblenden"
+L.CHATTOGGLE_BINDING = "Chat aus- oder einblenden"
+
 -- EditBoxOnTop
 L.EDITBOXONTOP_TITLE = "Eingabefeld oben"
 L.EDITBOXONTOP_DESC = "Setzt das Feld, in das Ihr Chat tippt, über die Reiter des Chatfensters statt "
