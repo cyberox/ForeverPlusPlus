@@ -52,7 +52,8 @@ ns.Store = Store
 -- Version 6 adds profiles beside the settings; nothing moves, since Default is where settings were.
 -- Version 7 merges Recipe Colors and Item Tooltips' Crafting Costs into the Professions module.
 -- Version 8 gives Movable Windows' quest window the place of the NPC's greeting window.
-Store.VERSION = 8
+-- Version 9 turns Quest Tracker's Collapse at Login checkbox into its At Login dropdown.
+Store.VERSION = 9
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

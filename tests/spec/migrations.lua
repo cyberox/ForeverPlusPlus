@@ -429,3 +429,23 @@ do
     same(raid.GossipFrame, { "TOPLEFT", "TOPLEFT", 10, -20 }, "1.9.1: both moved: the greeting's place wins, in a profile too")
     eq(raid.QuestFrame, nil, "1.9.1: and the quest window's is gone")
 end
+
+-- Quest Tracker's Collapse at Login was a checkbox; from layout 9 it's At Login's Collapsed, in
+-- every profile.
+do
+    local db = { version = 8,
+        settings = { QuestTracker = { collapse = true, sort = "low" } },
+        profiles = {
+            raid = { name = "Raid", settings = { QuestTracker = { collapse = false } } },
+            solo = { name = "Solo", settings = { QuestTracker = { collapse = true } } },
+        },
+    }
+    login(db, { version = 8 })
+    eq(read(db, "QuestTracker").login, "collapse", "1.9.1: Collapse at Login on is Collapsed")
+    eq(raw(db, "QuestTracker").collapse, nil, "1.9.1: and the checkbox is gone")
+    eq(read(db, "QuestTracker").sort, "low", "1.9.1: the tracker's other settings stay")
+    eq(db.profiles.raid.settings.QuestTracker.login, nil, "1.9.1: off saves no choice, so it reads the default")
+    eq(db.profiles.raid.settings.QuestTracker.collapse, nil, "1.9.1: and its checkbox is gone too")
+    eq(db.profiles.solo.settings.QuestTracker.login, "collapse", "1.9.1: on in a profile is Collapsed there")
+    eq(read(db, "QuestTracker").state.collapsed, nil, "1.9.1: nothing is remembered yet")
+end

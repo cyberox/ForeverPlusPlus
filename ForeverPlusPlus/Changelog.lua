@@ -375,6 +375,9 @@ ns.changelog = {
                     .. "click, and the NPC Names and Interact Key buttons switch on a right click, "
                     .. "doing nothing on a click. Their tooltips say which click does what, and "
                     .. "their keys in Key Bindings work as before." },
+                { L.QUESTTRACKER_TITLE, "Only the Button When Collapsed (off by default) shows just "
+                    .. "the + button while the tracker is collapsed, without its title and the bar "
+                    .. "behind it." },
                 { L.AUTOCONFIRM_TITLE, "Equipping an Item That Binds (off by default) says Okay for "
                     .. "you to the warning that equipping an item will bind it to you, so a bind on "
                     .. "equip item goes straight on. The item binds without asking." },
@@ -401,6 +404,10 @@ ns.changelog = {
                     .. "none to the solid box of before." },
                 { L.QUESTTRACKER_TITLE, "The Zone Menu has Current Zone Only and Hide Completed "
                     .. "Quests at its top, as checkboxes, so they're a click away from the tracker." },
+                { L.QUESTTRACKER_TITLE, "Collapse at Login is now At Login, with a third choice, "
+                    .. "As You Left It: the tracker starts collapsed or open as you last left it with "
+                    .. "its button on that character, through reloads and logins. If you had "
+                    .. "Collapse at Login on, it's set to Collapsed." },
                 { L.FISHINGCAST_TITLE, "Louder Bobber has a Music Volume While Fishing slider, "
                     .. "and Fishing Key has the same Louder Bobber. With both modules on, the "
                     .. "volumes change once and your own come back only when neither is fishing." },
