@@ -1,9 +1,10 @@
 -- The About page: what the addon is and how many modules are on across the top, with its version
 -- and the game's at the right, then two columns. On the left the links (a button each, which
--- shows the link to copy), who wrote the addon, and the addons it works with; on the right every
--- command, under the module that adds it, with a search box. The Defaults button is at the top
--- right like the Modules page's. Built the first time it's shown; the module count and the
--- commands of the modules that are on are drawn again each time.
+-- shows the link to copy), then who wrote the addon and the addons it works with, scrolling when
+-- they run past the page's bottom; on the right every command, under the module that adds it,
+-- with a search box. The Defaults button is at the top right like the Modules page's. Built the
+-- first time it's shown; the module count, the credits' layout, and the commands of the modules
+-- that are on are drawn again each time.
 local _, ns = ...
 
 local ipairs, format, concat = ipairs, string.format, table.concat
@@ -16,6 +17,7 @@ local LEFT = 16 -- the page's left margin
 local EDGE = 32 -- and its right one, which leaves room for the scroll bar
 local LEFT_WIDTH = 222 -- the links and credits column
 local GUTTER = 28 -- between the columns, the line down its middle
+local BAR_GAP = 3 -- the left column's scroll bar, this far into the gutter
 local RIGHT = LEFT + LEFT_WIDTH + GUTTER -- where the commands column starts
 local COLUMNS_TOP = -152
 local HEADING = 30 -- a heading, the line under it, and the space before what it heads
@@ -40,7 +42,10 @@ local LINKS = {
 }
 
 -- Who else wrote part of the addon, by the name they go by on GitHub, and what they added. Keep
--- it the same as the README's Contributors list.
+-- it the same as the README's Contributors list. To add someone, add a row here:
+-- `{ "their GitHub name", what they added }`, the second the titles of what they wrote joined as
+-- cyberox's are, or a new `L.HOME_...` string beside L.HOME_AUTHOR (Locales/enUS/Core.lua, and
+-- every other language). The column scrolls when it runs long, so nothing else changes.
 local CREDITS = {
     { "cyberox", concat({ L.TOOLTIPS_QUEST_LINES, L.QUESTPINS_TITLE, L.QUESTREPUTATION_TITLE }, ", ") },
 }
@@ -66,21 +71,37 @@ local function addHeading(frame, x, y, text, width)
     local heading = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     heading:SetPoint("TOPLEFT", x, y)
     heading:SetText(text)
-    addLine(frame, "TOPLEFT", x, y - 21, width)
-    return heading
+    local line = addLine(frame, "TOPLEFT", x, y - 21, width)
+    return heading, line
 end
 
--- A gold name with a line about it underneath, in the left column. Returns the height it took.
-local function addEntry(frame, y, name, text)
-    local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    title:SetPoint("TOPLEFT", LEFT, y)
+-- The left column's scrolling part is placed by its layout, which runs each time the page shows
+-- so wrapped text is measured again. Each piece gives a function that places it `y` down from the
+-- top and returns the height it took.
+
+-- A heading in the scrolling part.
+local function newHeading(parent, text)
+    local heading, line = addHeading(parent, 0, 0, text, LEFT_WIDTH)
+    return function(y)
+        heading:SetPoint("TOPLEFT", 0, y)
+        line:SetPoint("TOPLEFT", 0, y - 21)
+        return HEADING
+    end
+end
+
+-- A gold name with a line about it underneath, in the scrolling part.
+local function newEntry(parent, name, text)
+    local title = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetText(name)
-    local line = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local line = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
     line:SetWidth(LEFT_WIDTH)
     line:SetJustifyH("LEFT")
     line:SetText(text)
-    return title:GetStringHeight() + 2 + line:GetStringHeight()
+    return function(y)
+        title:SetPoint("TOPLEFT", 0, y)
+        return title:GetStringHeight() + 2 + line:GetStringHeight()
+    end
 end
 
 -- How many modules the player can turn on, and how many are on.
@@ -226,21 +247,48 @@ local function buildLeft(frame)
     hint:SetText(L.HOME_LINK_HINT)
     y = y - 12 - SECTION
 
-    addHeading(frame, LEFT, y, L.HOME_CREDITS, LEFT_WIDTH)
-    y = y - HEADING
-    y = y - addEntry(frame, y, metadata("Author"), L.HOME_AUTHOR) - 8
+    -- Credits and the addons we work with scroll under the links, down to the page's bottom, for
+    -- a longer translation or more credits. The bar sits in the gutter, left of its line, so the
+    -- text keeps the column's width, and shows only when they don't fit.
+    local scroll = ns.SettingsKit.NewScroll(frame, true)
+    scroll:SetPoint("TOPLEFT", LEFT, y)
+    scroll:SetPoint("BOTTOMLEFT", LEFT, 10)
+    scroll:SetWidth(LEFT_WIDTH)
+    local bar = scroll.ScrollBar
+    if bar and bar.SetHideIfUnscrollable then -- Mainline's thin bar, not the older template's
+        bar:ClearAllPoints()
+        bar:SetPoint("TOPLEFT", scroll, "TOPRIGHT", BAR_GAP, 0)
+        bar:SetPoint("BOTTOMLEFT", scroll, "BOTTOMRIGHT", BAR_GAP, 0)
+    end
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(LEFT_WIDTH, 1)
+    scroll:SetScrollChild(content)
+
+    local pieces = {} -- each { place, the space after it }
+    local function add(place, gap)
+        pieces[#pieces + 1] = { place, gap }
+    end
+    add(newHeading(content, L.HOME_CREDITS), 0)
+    add(newEntry(content, metadata("Author"), L.HOME_AUTHOR), 8)
     for _, credit in ipairs(CREDITS) do
-        y = y - addEntry(frame, y, credit[1], credit[2]) - 8
+        add(newEntry(content, credit[1], credit[2]), 8)
     end
     -- And the players who report, fix, and suggest.
-    y = y - addEntry(frame, y, L.HOME_EVERYONE, L.HOME_EVERYONE_THANKS) - 8
-    y = y + 8 - SECTION
-
-    addHeading(frame, LEFT, y, L.HOME_WORKS_WITH, LEFT_WIDTH)
-    y = y - HEADING
+    add(newEntry(content, L.HOME_EVERYONE, L.HOME_EVERYONE_THANKS), SECTION)
+    add(newHeading(content, L.HOME_WORKS_WITH), 0)
     for _, addon in ipairs(WORKS_WITH) do
-        y = y - addEntry(frame, y, addon[1], addon[2]) - 8
+        add(newEntry(content, addon[1], addon[2]), 8)
     end
+
+    local function layout()
+        local top = 0
+        for _, piece in ipairs(pieces) do
+            top = top - piece[1](top) - piece[2]
+        end
+        content:SetHeight(max(-top, 1))
+    end
+    layout()
+    frame:HookScript("OnShow", layout)
 end
 
 -- A "|" would start an escape code in a font string, and a command's usage has them.

@@ -66,15 +66,21 @@ function Kit.AddPageTitle(frame, text)
 end
 
 ---A scrolling area for a drawn page. Probe: falls back to the older template if Mainline's (the
----thin scroll bar) isn't on this client.
+---thin scroll bar) isn't on this client. Its bar is `scroll.ScrollBar`, right of it.
 ---@param parent table
+---@param hideBar? boolean hides the bar while everything fits, as Blizzard's own lists do
 ---@return table scroll
-function Kit.NewScroll(parent)
+function Kit.NewScroll(parent, hideBar)
     local template = "ScrollFrameTemplate"
     if not hasTemplate(template) then
         template = "UIPanelScrollFrameTemplate"
     end
-    return CreateFrame("ScrollFrame", nil, parent, template)
+    local scroll = CreateFrame("ScrollFrame", nil, parent, template)
+    local bar = scroll.ScrollBar
+    if hideBar and bar and bar.SetHideIfUnscrollable then -- the older template's bar has no such
+        bar:SetHideIfUnscrollable(true)
+    end
+    return scroll
 end
 
 ---A tooltip like Blizzard's settings tooltips: a white title, and gold text under it.
