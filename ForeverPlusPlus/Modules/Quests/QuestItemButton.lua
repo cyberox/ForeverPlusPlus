@@ -50,6 +50,8 @@ local isNumber = ns.IsNumber
 local module = ns.NewModule("QuestItemButton", L.QUESTITEMBUTTON_DESC, {
     enabled = false,
     button = true, -- show the item on a button, not only on the key
+    iconStyle = "action", -- how its icon is drawn (Lib/IconStyle.lua)
+    glow = "none", -- a glow while it shows an item
     selected = true, -- the selected quest's item first, before a closer quest's
     bags = true, -- quest items in the bags, not only the quest log's
     near = true, -- leave out a quest known to be further than nearYards, or in another zone
@@ -78,10 +80,7 @@ local DELAY = 0.5 -- seconds for a burst of log and bag updates to settle
 local RECHECK = 3 -- seconds between looks at which quest is nearest, while there's a choice
 local MAX_SPOTS = 400 -- the most QuestieDB spawns kept for one quest
 local MAX_SOURCES = 8 -- the most creatures or objects read for one item objective
-local ICON_SIZE = 36
--- The quest tracker's own quest item frame, drawn around a 26 pixel icon at 42.
-local FRAME_ATLAS = "UI-QuestTrackerButton-QuestItem-Frame"
-local FRAME_SIZE = ICON_SIZE * 42 / 26
+local ICON_SIZE = 36 -- drawn as Icon Style and Glow say (Lib/IconStyle.lua)
 local SAMPLE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 module.notice = {
@@ -95,6 +94,8 @@ module.notice = {
 
 module.options = {
     { key = "button", name = L.QUESTITEMBUTTON_BUTTON, description = L.QUESTITEMBUTTON_BUTTON_DESC },
+    ns.IconStyle.StyleOption("iconStyle", nil, { requires = "button", added = "1.11.0" }),
+    ns.IconStyle.GlowOption("glow", nil, { requires = "button", added = "1.11.0" }),
     { key = "selected", name = L.QUESTITEMBUTTON_SELECTED, description = L.QUESTITEMBUTTON_SELECTED_DESC },
     { key = "bags", name = L.QUESTITEMBUTTON_BAGS, description = L.QUESTITEMBUTTON_BAGS_DESC },
     {
@@ -477,7 +478,10 @@ local function draw()
         button.cooldown:Clear()
     end
     button.HotKey:SetText(bindingText())
-    button:SetAlpha(shownAlpha())
+    local alpha = shownAlpha()
+    button:SetAlpha(alpha)
+    button.style:Set(module.db.iconStyle, module.db.glow)
+    button.style:Glow(alpha > 0)
 end
 
 local function onEnter(self)
@@ -525,18 +529,15 @@ local function build()
     button:RegisterForClicks("AnyUp", "AnyDown")
     button.icon = button:CreateTexture(nil, "BORDER")
     button.icon:SetAllPoints()
-    if ns.Frames.HasAtlas(FRAME_ATLAS) then
-        local frame = button:CreateTexture(nil, "ARTWORK")
-        frame:SetAtlas(FRAME_ATLAS)
-        frame:SetSize(FRAME_SIZE, FRAME_SIZE)
-        frame:SetPoint("CENTER")
-    end
-    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
     button.cooldown:SetAllPoints()
-    button.Count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    -- The frame art, highlight, and glow; the count and key on its text frame, over the art, the
+    -- glow, and the cooldown.
+    button.style = ns.IconStyle.New(button, button.icon, ICON_SIZE)
+    local text = button.style.text
+    button.Count = text:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
     button.Count:SetPoint("BOTTOMRIGHT", -2, 2)
-    button.HotKey = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    button.HotKey = text:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
     button.HotKey:SetPoint("TOPRIGHT", -2, -3)
     -- One line no wider than the button, as Blizzard's action buttons keep their key label.
     button.HotKey:SetSize(ICON_SIZE - 4, 10)

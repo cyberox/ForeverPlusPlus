@@ -53,6 +53,21 @@ L.FRAMES_BORDER_STYLE_TOOLTIP = "滑鼠提示"
 L.FRAMES_BACKGROUND = "背景不透明度"
 L.FRAMES_BACKGROUND_DESC = "後方的背景有多暗。數值越低，越能透過它看見遊戲畫面；為0%時沒有背景。"
 
+-- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
+-- Item Button, Fishing Key's button)
+L.ICONSTYLE_STYLE = "圖示樣式"
+L.ICONSTYLE_STYLE_DESC = "快捷列按鈕：圓角圖示，套上你主快捷列上按鈕的邊框。裁切：方形，去掉圖示圖案自帶的細邊框。"
+    .. "原樣：照遊戲繪製的樣子顯示圖示。"
+L.ICONSTYLE_ACTION = "快捷列按鈕"
+L.ICONSTYLE_CROPPED = "裁切"
+L.ICONSTYLE_PLAIN = "原樣"
+L.ICONSTYLE_GLOW = "發光"
+L.ICONSTYLE_GLOW_DESC = "按鈕顯示時為它加上光效。邊緣：快捷列按鈕亮起的金色邊緣。法術警示：快捷列按鈕的法術剛變為"
+    .. "可用時環繞它的動態光效。"
+L.ICONSTYLE_GLOW_NONE = "無"
+L.ICONSTYLE_GLOW_EDGE = "邊緣"
+L.ICONSTYLE_GLOW_ALERT = "法術警示"
+
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Shift"
 L.KEY_CTRL = "Ctrl"

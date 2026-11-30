@@ -309,7 +309,9 @@ L.FISHINGKEY_INTERACT_DESC = "按鍵透過遊戲的互動鍵拾取浮標，而�
 L.FISHINGKEY_GEAR = "釣魚裝備"
 L.FISHINGKEY_GEAR_DESC = "裝備釣魚竿時，也裝備背包中為了釣魚加成而穿戴的裝備，例如釣魚帽。只限已與你綁定的裝備。"
 L.FISHINGKEY_BUTTON = "顯示按鈕"
-L.FISHINGKEY_BUTTON_DESC = "顯示一個開啟和關閉釣魚模式的按鈕，模式開啟時按鈕會發亮。可以在編輯模式中移動它。"
+L.FISHINGKEY_BUTTON_DESC = "顯示一個開啟和關閉釣魚模式的按鈕。可以在編輯模式中移動它。"
+L.FISHINGKEY_GLOW_DESC = "按鈕如何表明釣魚模式已開啟。邊緣：快捷列按鈕亮起的金色邊緣。法術警示：快捷列按鈕的法術剛"
+    .. "變為可用時環繞它的動態光效。"
 L.FISHINGKEY_CHAT_DESC = "釣魚模式開啟或關閉、沒有可裝備的釣魚竿，或無法換回你原本的裝備時，在聊天中顯示。"
 L.FISHINGKEY_TOOLTIP_KEY = "拋竿和拾取：" -- on the button's tooltip, before the key's name
 L.FISHINGKEY_HINT_ON = "<點擊以開啟釣魚模式>"

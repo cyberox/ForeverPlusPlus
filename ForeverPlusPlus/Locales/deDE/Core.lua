@@ -56,6 +56,23 @@ L.FRAMES_BACKGROUND = "Hintergrunddeckkraft"
 L.FRAMES_BACKGROUND_DESC = "Wie dunkel der Hintergrund dahinter ist. Bei niedrigeren Werten "
     .. "scheint das Spiel durch, bei 0 % gibt es keinen."
 
+-- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
+-- Item Button, Fishing Key's button)
+L.ICONSTYLE_STYLE = "Symbolstil"
+L.ICONSTYLE_STYLE_DESC = "Aktionsknopf: abgerundet, im Rahmen der Knöpfe auf Eurer Hauptaktionsleiste. "
+    .. "Zugeschnitten: quadratisch, ohne den dünnen Rand, den das Symbol selbst mitbringt. Schlicht: "
+    .. "das Symbol so, wie das Spiel es zeichnet."
+L.ICONSTYLE_ACTION = "Aktionsknopf"
+L.ICONSTYLE_CROPPED = "Zugeschnitten"
+L.ICONSTYLE_PLAIN = "Schlicht"
+L.ICONSTYLE_GLOW = "Leuchten"
+L.ICONSTYLE_GLOW_DESC = "Ein Leuchten am Knopf, solange er zu sehen ist. Rand: der goldene Rand, der an "
+    .. "einem Aktionsknopf aufleuchtet. Zauberalarm: das bewegte Leuchten um einen Aktionsknopf, "
+    .. "dessen Zauber gerade benutzbar geworden ist."
+L.ICONSTYLE_GLOW_NONE = "Keins"
+L.ICONSTYLE_GLOW_EDGE = "Rand"
+L.ICONSTYLE_GLOW_ALERT = "Zauberalarm"
+
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Umschalt"
 L.KEY_CTRL = "Strg"

@@ -310,7 +310,9 @@ L.FISHINGKEY_INTERACT_DESC = "按键通过游戏的交互键拾取鱼漂，而�
 L.FISHINGKEY_GEAR = "钓鱼装备"
 L.FISHINGKEY_GEAR_DESC = "装备鱼竿时，也装备背包中为钓鱼加成而穿戴的装备，例如钓鱼帽。只限已与你绑定的装备。"
 L.FISHINGKEY_BUTTON = "显示按钮"
-L.FISHINGKEY_BUTTON_DESC = "显示一个开启和关闭钓鱼模式的按钮，模式开启时按钮会发亮。可以在编辑模式中移动它。"
+L.FISHINGKEY_BUTTON_DESC = "显示一个开启和关闭钓鱼模式的按钮。可以在编辑模式中移动它。"
+L.FISHINGKEY_GLOW_DESC = "按钮如何表明钓鱼模式已开启。边缘：动作按钮亮起的金色边缘。法术警报：动作按钮的法术刚变为"
+    .. "可用时环绕它的动态光效。"
 L.FISHINGKEY_CHAT_DESC = "钓鱼模式开启或关闭、没有可装备的鱼竿，或无法换回你自己的装备时，在聊天中说明。"
 L.FISHINGKEY_TOOLTIP_KEY = "抛竿和拾取：" -- on the button's tooltip, before the key's name
 L.FISHINGKEY_HINT_ON = "<点击以开启钓鱼模式>"

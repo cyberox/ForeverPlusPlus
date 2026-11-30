@@ -53,6 +53,21 @@ L.FRAMES_BORDER_STYLE_TOOLTIP = "鼠标提示"
 L.FRAMES_BACKGROUND = "背景不透明度"
 L.FRAMES_BACKGROUND_DESC = "后面的背景有多暗。数值越低，越能透过它看到游戏画面；为0%时没有背景。"
 
+-- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
+-- Item Button, Fishing Key's button)
+L.ICONSTYLE_STYLE = "图标样式"
+L.ICONSTYLE_STYLE_DESC = "动作按钮：圆角图标，套上你的主动作条上按钮的边框。裁切：方形，去掉图标图案自带的细边框。"
+    .. "原样：按游戏绘制的样子显示图标。"
+L.ICONSTYLE_ACTION = "动作按钮"
+L.ICONSTYLE_CROPPED = "裁切"
+L.ICONSTYLE_PLAIN = "原样"
+L.ICONSTYLE_GLOW = "发光"
+L.ICONSTYLE_GLOW_DESC = "按钮显示时为它加上光效。边缘：动作按钮亮起的金色边缘。法术警报：动作按钮的法术刚变为可用时"
+    .. "环绕它的动态光效。"
+L.ICONSTYLE_GLOW_NONE = "无"
+L.ICONSTYLE_GLOW_EDGE = "边缘"
+L.ICONSTYLE_GLOW_ALERT = "法术警报"
+
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Shift"
 L.KEY_CTRL = "Ctrl"

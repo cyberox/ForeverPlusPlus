@@ -91,6 +91,23 @@ L.FRAMES_BACKGROUND = "Background Opacity"
 L.FRAMES_BACKGROUND_DESC = "How dark the background behind it is. Lower lets the game show "
     .. "through, and at 0% there is none."
 
+-- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
+-- Item Button, Fishing Key's button)
+L.ICONSTYLE_STYLE = "Icon Style"
+L.ICONSTYLE_STYLE_DESC = "Action Button: rounded, in the frame the buttons on your main action bar "
+    .. "have. Cropped: square, with the thin border of the icon's art trimmed off. Plain: the icon "
+    .. "as the game draws it."
+L.ICONSTYLE_ACTION = "Action Button" -- an Icon Style choice
+L.ICONSTYLE_CROPPED = "Cropped" -- an Icon Style choice
+L.ICONSTYLE_PLAIN = "Plain" -- an Icon Style choice
+L.ICONSTYLE_GLOW = "Glow"
+L.ICONSTYLE_GLOW_DESC = "A glow on the button while it shows. Edge: the gold edge an action button "
+    .. "lights up. Spell Alert: the moving glow round an action button whose spell has just become "
+    .. "usable."
+L.ICONSTYLE_GLOW_NONE = "None" -- a Glow choice
+L.ICONSTYLE_GLOW_EDGE = "Edge" -- a Glow choice
+L.ICONSTYLE_GLOW_ALERT = "Spell Alert" -- a Glow choice
+
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Shift"
 L.KEY_CTRL = "Ctrl"

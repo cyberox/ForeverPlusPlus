@@ -60,6 +60,8 @@ local module = ns.NewModule("FishingKey", L.FISHINGKEY_DESC, {
     louderBobber = ns.FishingSound.LOUDER, -- sound effects up and music down while the mode is on
     musicVolume = ns.FishingSound.MUSIC_VOLUME,
     button = false, -- a button on screen that turns the mode on and off
+    iconStyle = "action", -- how its icon is drawn (Lib/IconStyle.lua)
+    glow = "edge", -- how it shows the mode is on: lit, as before Glow was a choice
     scale = 100, -- percent
     x = 0, -- the button's offset from the center of the screen
     y = -200,
@@ -141,6 +143,10 @@ module.options = {
     louderOption,
     volumeOption,
     { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC },
+    ns.IconStyle.StyleOption("iconStyle", nil, { requires = "button", added = "1.11.0" }),
+    ns.IconStyle.GlowOption("glow", nil, {
+        requires = "button", added = "1.11.0", description = L.FISHINGKEY_GLOW_DESC,
+    }),
     ns.ChatOption(L.FISHINGKEY_CHAT_DESC),
 }
 
@@ -163,25 +169,10 @@ local RETRY = 0.5 -- seconds before looking again after a move or a locked item
 local MAX_TRIES = 12
 local LOGIN_DELAY = 2 -- seconds after the module turns on before leftover gear goes back
 local ICON = "Interface\\Icons\\Trade_Fishing"
--- The button on screen, drawn as Blizzard's ActionButtonTemplate draws a button on an action bar
--- (Blizzard_ActionBar's Mainline/ActionButtonTemplate.xml and ActionButtonOverrides.lua
--- UpdateButtonArt, Gethe's `forever` branch, read 2026-11-28): 45 square, the icon under a
--- rounded mask the size of the mask's atlas, centered, and the frame, pressed frame, and glow at
--- 46x45 from the top left. The key label is 8 narrower than the button, 4 in and 5 down from the
--- top right. Every atlas is in this client's UiTextureAtlasMember (1.60.1.71139).
--- The frame is the one the main action bar's buttons have: on a bar with its art shown, the
--- IconFrame (Forever's gold rim, `-c60`) at 46x45; with the art hidden (`hideBarArt`, Edit Mode's
--- Hide Bar Art), the AddRow frame (a thin dark rim) at 51x51, both from the top left.
+-- The button on screen is an action button's size (ActionButtonTemplate.xml), drawn as Icon
+-- Style and Glow say (Lib/IconStyle.lua). The key label is 8 narrower than the button, 4 in and
+-- 5 down from the top right.
 local BUTTON_SIZE = 45
-local ART_SIZE_X, ART_SIZE_Y = 46, 45
-local MASK_SIZE = 64
-local ART_MASK = "UI-HUD-ActionBar-IconFrame-Mask"
-local ART_FRAME = "UI-HUD-ActionBar-IconFrame"
-local ART_DOWN = "UI-HUD-ActionBar-IconFrame-Down"
-local ART_GLOW = "UI-HUD-ActionBar-IconFrame-Mouseover"
-local ART_FRAME_PLAIN = "UI-HUD-ActionBar-IconFrame-AddRow"
-local ART_DOWN_PLAIN = "UI-HUD-ActionBar-IconFrame-AddRow-Down"
-local ART_PLAIN_SIZE = 51
 
 local button -- the secure button, made on first enable (a frame can't be removed)
 local owner -- the frame that owns the override bindings
@@ -552,21 +543,17 @@ local function bindingText()
     return short or GetBindingText(key, nil, true)
 end
 
--- Whether the button has the action button art (it may not, on a client without the atlases), and
--- whether its frame is the plain one now (nil until drawn); set by drawFrameArt, after placeArt.
-local actionArt, framePlain = false, nil
-local drawFrameArt
-
 local function drawToggle()
     if not toggle then
         return
     end
     toggle.icon:SetTexture(C_Spell.GetSpellTexture(FISHING) or ICON)
-    drawFrameArt()
-    -- The lit edge while the mode is on, a texture of ours shown here.
-    toggle.lit:SetShown(mode and true or false)
     toggle.HotKey:SetText(bindingText())
     toggle:SetShown(editing or (module.enabled and module.db.button))
+    -- Glow is how it shows the mode is on, as the template's CheckedTexture lights a checked
+    -- action button.
+    toggle.style:Set(module.db.iconStyle, module.db.glow)
+    toggle.style:Glow(mode)
 end
 
 local function onEnter(self)
@@ -591,75 +578,8 @@ local function place()
 end
 
 -- A plain button, not a secure one: turning the mode on and off is nothing protected, so it shows,
--- hides, and works in combat too. Blizzard's action button look, lit while the mode is on.
-
--- One of the frame's art textures, laid over the icon as the template lays it.
-local function placeArt(texture)
-    texture:ClearAllPoints()
-    texture:SetPoint("TOPLEFT")
-    texture:SetSize(ART_SIZE_X, ART_SIZE_Y)
-    texture:SetDrawLayer("OVERLAY")
-end
-
--- The frame and pressed frame the main action bar's buttons have now (Blizzard's
--- BaseActionButtonMixin:UpdateButtonArt): the plain one unless that bar shows its art.
-function drawFrameArt()
-    if not (toggle and actionArt) then
-        return
-    end
-    local bar = _G.MainActionBar or _G.MainMenuBar
-    local plain = not (bar and bar.hideBarArt == false) and ns.Frames.HasAtlas(ART_FRAME_PLAIN)
-    if plain == framePlain then
-        return
-    end
-    framePlain = plain
-    toggle:SetNormalAtlas(plain and ART_FRAME_PLAIN or ART_FRAME)
-    local down = plain and ART_DOWN_PLAIN or ART_DOWN
-    if ns.Frames.HasAtlas(down) then
-        toggle:SetPushedAtlas(down)
-    end
-    for _, texture in ipairs({ toggle:GetNormalTexture(), toggle:GetPushedTexture() }) do
-        placeArt(texture)
-        if plain then
-            texture:SetSize(ART_PLAIN_SIZE, ART_PLAIN_SIZE)
-        end
-    end
-end
-
--- The action button's art: the rounded icon, its frame, the frame pressed, and the glow on
--- mouseover and while the mode is on (the template's CheckedTexture is that glow, added; here a
--- texture drawToggle shows and hides itself).
-local function drawActionArt()
-    local mask = toggle:CreateMaskTexture()
-    mask:SetAtlas(ART_MASK)
-    mask:SetSize(MASK_SIZE, MASK_SIZE)
-    mask:SetPoint("CENTER", toggle.icon, "CENTER", 0, 0)
-    toggle.icon:AddMaskTexture(mask)
-    actionArt = true
-    drawFrameArt()
-    toggle:SetHighlightAtlas(ART_GLOW, "ADD")
-    -- Placed, but kept in its HIGHLIGHT layer: moved to OVERLAY with the rest, it drew all the
-    -- time, not just on mouseover (a player's /dump, 2026-11-30).
-    local highlight = toggle:GetHighlightTexture()
-    placeArt(highlight)
-    highlight:SetDrawLayer("HIGHLIGHT")
-    local checked = toggle:CreateTexture(nil, "OVERLAY")
-    checked:SetAtlas(ART_GLOW)
-    checked:SetBlendMode("ADD")
-    placeArt(checked)
-    toggle.lit = checked
-end
-
--- A client without that art: the square icon, with the older square highlight and lit edge.
-local function drawSquareArt()
-    toggle:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    local checked = toggle:CreateTexture(nil, "OVERLAY")
-    checked:SetTexture("Interface\\Buttons\\CheckButtonHilight")
-    checked:SetBlendMode("ADD")
-    checked:SetAllPoints()
-    toggle.lit = checked
-end
-
+-- hides, and works in combat too. Its art is Lib/IconStyle.lua's; the checked state is its Glow,
+-- which drawToggle shows while the mode is on.
 local function buildToggle()
     toggle = CreateFrame("CheckButton", nil, UIParent)
     toggle:SetSize(BUTTON_SIZE, BUTTON_SIZE)
@@ -667,17 +587,9 @@ local function buildToggle()
     toggle:RegisterForClicks("LeftButtonUp")
     toggle.icon = toggle:CreateTexture(nil, "BACKGROUND")
     toggle.icon:SetAllPoints()
-    local has = ns.Frames.HasAtlas
-    if has(ART_MASK) and has(ART_FRAME) and has(ART_GLOW) then
-        drawActionArt()
-    else
-        drawSquareArt()
-    end
-    -- The key label on a frame of its own over the button's art, as the template's
-    -- TextOverlayContainer holds it, so the frame's edge never draws over the text.
-    local text = CreateFrame("Frame", nil, toggle)
-    text:SetAllPoints()
-    toggle.HotKey = text:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    toggle.style = ns.IconStyle.New(toggle, toggle.icon, BUTTON_SIZE)
+    -- The key label on the style's text frame, over the button's art and glow.
+    toggle.HotKey = toggle.style.text:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
     toggle.HotKey:SetPoint("TOPRIGHT", -4, -5)
     toggle.HotKey:SetSize(BUTTON_SIZE - 8, 10)
     toggle.HotKey:SetJustifyH("RIGHT")
@@ -815,6 +727,8 @@ function module:OnOptionChanged(key)
         holdSettings()
     elseif key == "button" then
         updateToggle()
+    elseif key == "iconStyle" or key == "glow" then
+        drawToggle()
     end
 end
 

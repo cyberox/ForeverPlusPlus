@@ -56,6 +56,23 @@ L.FRAMES_BACKGROUND = "Непрозрачность фона"
 L.FRAMES_BACKGROUND_DESC = "Насколько тёмный фон позади. Чем меньше значение, тем лучше видна "
     .. "игра под ним, а при 0% фона нет."
 
+-- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
+-- Item Button, Fishing Key's button)
+L.ICONSTYLE_STYLE = "Стиль значка"
+L.ICONSTYLE_STYLE_DESC = "Кнопка команды: скругленный значок в рамке, как у кнопок на вашей основной "
+    .. "панели команд. Обрезанный: квадратный, без тонкой рамки, нарисованной на самом значке. "
+    .. "Обычный: значок в том виде, в каком его рисует игра."
+L.ICONSTYLE_ACTION = "Кнопка команды"
+L.ICONSTYLE_CROPPED = "Обрезанный"
+L.ICONSTYLE_PLAIN = "Обычный"
+L.ICONSTYLE_GLOW = "Свечение"
+L.ICONSTYLE_GLOW_DESC = "Свечение кнопки, пока она видна. Край: золотой край, который загорается у "
+    .. "кнопки команды. Оповещение о заклинании: подвижное свечение вокруг кнопки команды, чье "
+    .. "заклинание только что стало доступно."
+L.ICONSTYLE_GLOW_NONE = "Нет"
+L.ICONSTYLE_GLOW_EDGE = "Край"
+L.ICONSTYLE_GLOW_ALERT = "Оповещение о заклинании"
+
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Shift"
 L.KEY_CTRL = "Ctrl"

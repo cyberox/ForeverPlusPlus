@@ -381,8 +381,11 @@ L.FISHINGKEY_GEAR_DESC = "Legt mit der Angelrute auch die Ausrüstung aus Euren 
     .. "für ihren Angelbonus trägt, etwa einen Angelhut. Nur Ausrüstung, die bereits an Euch "
     .. "gebunden ist."
 L.FISHINGKEY_BUTTON = "Schaltfläche anzeigen"
-L.FISHINGKEY_BUTTON_DESC = "Zeigt eine Schaltfläche, die den Angelmodus ein- und ausschaltet und "
-    .. "leuchtet, solange er an ist. Verschiebt sie im Bearbeitungsmodus."
+L.FISHINGKEY_BUTTON_DESC = "Zeigt eine Schaltfläche, die den Angelmodus ein- und ausschaltet. "
+    .. "Verschiebt sie im Bearbeitungsmodus."
+L.FISHINGKEY_GLOW_DESC = "Wie die Schaltfläche zeigt, dass der Angelmodus an ist. Rand: der goldene "
+    .. "Rand, der an einem Aktionsknopf aufleuchtet. Zauberalarm: das bewegte Leuchten um einen "
+    .. "Aktionsknopf, dessen Zauber gerade benutzbar geworden ist."
 L.FISHINGKEY_CHAT_DESC = "Nennt im Chat, wenn der Angelmodus an- oder ausgeht, wenn keine Angelrute "
     .. "zum Anlegen da ist oder wenn Eure eigene Ausrüstung nicht wieder angelegt werden konnte."
 L.FISHINGKEY_TOOLTIP_KEY = "Auswerfen und plündern:" -- on the button's tooltip, before the key's name

@@ -56,6 +56,21 @@ L.FRAMES_BACKGROUND = "배경 불투명도"
 L.FRAMES_BACKGROUND_DESC = "뒤쪽 배경이 얼마나 어두운지 정합니다. 낮을수록 게임 화면이 비쳐 보이며, "
     .. "0%면 배경이 없습니다."
 
+-- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
+-- Item Button, Fishing Key's button)
+L.ICONSTYLE_STYLE = "아이콘 스타일"
+L.ICONSTYLE_STYLE_DESC = "행동 단축 버튼: 둥근 아이콘에 주 행동 단축바 버튼의 테두리를 두릅니다. 잘라내기: 아이콘 "
+    .. "그림에 들어 있는 얇은 테두리를 잘라 낸 네모 아이콘입니다. 기본: 게임이 그리는 그대로의 아이콘입니다."
+L.ICONSTYLE_ACTION = "행동 단축 버튼"
+L.ICONSTYLE_CROPPED = "잘라내기"
+L.ICONSTYLE_PLAIN = "기본"
+L.ICONSTYLE_GLOW = "빛 효과"
+L.ICONSTYLE_GLOW_DESC = "버튼이 보이는 동안 빛나게 합니다. 테두리: 행동 단축 버튼에 켜지는 금색 테두리입니다. "
+    .. "주문 경보: 주문을 막 쓸 수 있게 된 행동 단축 버튼 둘레에서 움직이는 빛입니다."
+L.ICONSTYLE_GLOW_NONE = "없음"
+L.ICONSTYLE_GLOW_EDGE = "테두리"
+L.ICONSTYLE_GLOW_ALERT = "주문 경보"
+
 -- Lib/Keys.lua: modifier keys, in every key dropdown
 L.KEY_SHIFT = "Shift"
 L.KEY_CTRL = "Ctrl"

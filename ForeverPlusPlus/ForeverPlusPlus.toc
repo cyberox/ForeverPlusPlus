@@ -162,6 +162,7 @@ Lib\Durability.lua
 Lib\Talents.lua
 Lib\Inspect.lua
 Lib\ActionButtons.lua
+Lib\IconStyle.lua
 Lib\StatusBars.lua
 Lib\Spellbook.lua
 Lib\Quests.lua

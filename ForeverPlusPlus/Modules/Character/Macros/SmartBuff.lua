@@ -72,6 +72,8 @@ local module = macros:NewPart({
     smartBuffBorderStyle = "hud", -- the player frame's bronze rim, or "tooltip"
     smartBuffOpacity = 80, -- percent: that box's background, TooltipBorderedFrameTemplate's own 80%
     smartBuffKey = true, -- the macro's key on the button's icon
+    smartBuffIconStyle = "action", -- how that icon is drawn (Lib/IconStyle.lua)
+    smartBuffGlow = "none", -- a glow on it while the button shows
     smartBuffDismiss = 5, -- minutes a right click hides the button's buff for
     smartBuffX = 0, -- the Reminder Button's offset from the center of the screen
     smartBuffY = -180,
@@ -159,6 +161,9 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",
         added = "1.10.0",
     },
+    ns.IconStyle.StyleOption("smartBuffIconStyle", nil,
+        { requires = "smartBuffReminder", added = "1.11.0" }),
+    ns.IconStyle.GlowOption("smartBuffGlow", nil, { requires = "smartBuffReminder", added = "1.11.0" }),
     {
         key = "smartBuffDismiss", name = L.MACROS_SMARTBUFF_DISMISS,
         description = L.MACROS_SMARTBUFF_DISMISS_DESC, requires = "smartBuffReminder",
@@ -803,6 +808,9 @@ local function drawReminder()
     face.who:SetText(choice and unitText(choice.unit) or L.MACROS_SMARTBUFF_YOU)
     face.spell:SetText(choice and nameOf(choice.id) or L.MACROS_SMARTBUFF)
     face.key:SetText(keyText())
+    -- It shows only with a buff to cast (or in Edit Mode), so its glow is on whenever it is.
+    face.style:Set(module.db.smartBuffIconStyle, module.db.smartBuffGlow)
+    face.style:Glow(true)
     reminder.box:SetShown(module.db.smartBuffBackground and true or false)
     Frames.StyleBox(reminder.box, module.db.smartBuffBorder, module.db.smartBuffOpacity,
         module.db.smartBuffBorderStyle)
@@ -819,7 +827,7 @@ local function placeReminder()
 end
 
 local function onReminderEnter(self)
-    self.face.highlight:Show()
+    self.face.style:SetHover(true)
     if not shown then
         return
     end
@@ -832,7 +840,7 @@ local function onReminderEnter(self)
 end
 
 local function onReminderLeave(self)
-    self.face.highlight:Hide()
+    self.face.style:SetHover(false)
     GameTooltip:Hide()
 end
 
@@ -864,14 +872,11 @@ local function buildReminder()
     face.icon = face:CreateTexture(nil, "ARTWORK")
     face.icon:SetSize(ICON_SIZE, ICON_SIZE)
     face.icon:SetPoint("LEFT", PAD, 0)
-    face.highlight = face:CreateTexture(nil, "OVERLAY")
-    face.highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
-    face.highlight:SetBlendMode("ADD")
-    face.highlight:SetAllPoints(face.icon)
-    face.highlight:Hide()
+    -- The icon's frame art, highlight (shown from OnEnter, as the face isn't the button), and glow.
+    face.style = ns.IconStyle.New(face, face.icon, ICON_SIZE)
     -- The key, as an action button shows its own: small and gray in the icon's top right corner,
-    -- cut off at the icon's width.
-    face.key = face:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    -- cut off at the icon's width, on the style's text frame over the art and glow.
+    face.key = face.style.text:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
     face.key:SetPoint("TOPRIGHT", face.icon, "TOPRIGHT", -1, -2)
     face.key:SetSize(ICON_SIZE - 2, 10)
     face.key:SetJustifyH("RIGHT")
@@ -1211,7 +1216,8 @@ function module:OnOptionChanged(key)
         queue()
     elseif key == "smartBuffBackground" or key == "smartBuffBorder" or key == "smartBuffOpacity"
         or key == "smartBuffBorderStyle"
-        or key == "smartBuffKey" or key == "smartBuffReminderWhen" then
+        or key == "smartBuffKey" or key == "smartBuffReminderWhen"
+        or key == "smartBuffIconStyle" or key == "smartBuffGlow" then
         if reminder then
             syncReminder()
         end
