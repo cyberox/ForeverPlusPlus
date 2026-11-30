@@ -563,7 +563,9 @@ local function drawToggle()
     end
     toggle.icon:SetTexture(C_Spell.GetSpellTexture(FISHING) or ICON)
     drawFrameArt()
-    toggle:SetChecked(mode)
+    -- The lit edge is ours to show, not a CheckedTexture: given as one, it showed while unchecked
+    -- too on Forever (a player's screenshot, 2026-11-30).
+    toggle.lit:SetShown(mode and true or false)
     toggle.HotKey:SetText(bindingText())
     toggle:SetShown(editing or (module.enabled and module.db.button))
 end
@@ -626,7 +628,8 @@ function drawFrameArt()
 end
 
 -- The action button's art: the rounded icon, its frame, the frame pressed, and the glow on
--- mouseover and while the mode is on (the template's CheckedTexture is that glow, added).
+-- mouseover and while the mode is on (the template's CheckedTexture is that glow, added; here a
+-- texture drawToggle shows and hides itself).
 local function drawActionArt()
     local mask = toggle:CreateMaskTexture()
     mask:SetAtlas(ART_MASK)
@@ -640,8 +643,8 @@ local function drawActionArt()
     local checked = toggle:CreateTexture(nil, "OVERLAY")
     checked:SetAtlas(ART_GLOW)
     checked:SetBlendMode("ADD")
-    toggle:SetCheckedTexture(checked)
     placeArt(checked)
+    toggle.lit = checked
 end
 
 -- A client without that art: the square icon, with the older square highlight and lit edge.
@@ -651,7 +654,7 @@ local function drawSquareArt()
     checked:SetTexture("Interface\\Buttons\\CheckButtonHilight")
     checked:SetBlendMode("ADD")
     checked:SetAllPoints()
-    toggle:SetCheckedTexture(checked)
+    toggle.lit = checked
 end
 
 local function buildToggle()
