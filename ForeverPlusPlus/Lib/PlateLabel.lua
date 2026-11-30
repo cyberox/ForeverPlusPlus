@@ -87,12 +87,14 @@ end
 ---The Outline dropdown every plate module has (setting `outline`, default ns.Fonts.GLOBAL): the
 ---label's text in a nameplate font family (ns.Nameplates.FONTS), Default being Blizzard's own.
 ---No Smooth Text or font: those SetFont one file, which drops the family's other alphabets, and
----the plate families are already Slug.
+---the plate families are already Slug. Thick is a family without Slug (Nameplates.FONTS), so it
+---draws thick and needs no Thick-in-Slug row.
 ---@param section? string the Settings section it goes under
 ---@return table option
 function PlateLabel.OutlineOption(section)
     return ns.Fonts.OutlineOption("outline", section, {
         choices = ns.Fonts.WithGlobal(ns.Fonts.OutlineChoices(true, Nameplates.HasOutlineFont)),
+        conflicts = {},
         added = "1.11.0",
     })
 end

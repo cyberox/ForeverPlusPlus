@@ -68,6 +68,8 @@ L.FONT_OUTLINE_DEFAULT = "Default" -- the outline the text already has
 L.FONT_OUTLINE_NONE = "None"
 L.FONT_OUTLINE_THIN = "Thin"
 L.FONT_OUTLINE_THICK = "Thick"
+L.FONT_OUTLINE_THICK_SLUG = "With Smooth Text on, Thick draws as Thin: the game's smooth text has "
+    .. "only the thin outline." -- the Outline option's gray row while both are set
 L.FONT_SMOOTH = "Smooth Text"
 L.FONT_SMOOTH_DESC = "Draw the letters with the game's Slug text renderer, as Blizzard's nameplates "
     .. "are: smoother edges, above all with an outline."

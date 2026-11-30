@@ -199,7 +199,18 @@ Fonts.OUTLINES = {
 
 -- The flags an Outline choice replaces. THICK is the older spelling Blizzard's XML still uses.
 local OUTLINE_FLAGS = { OUTLINE = true, THICKOUTLINE = true, THICK = true }
+local THICK_FLAGS = { THICKOUTLINE = true, THICK = true }
 local SLUG = "SLUG"
+
+---Whether an Outline choice and Smooth Text (either may be Global) ask for a thick outline in Slug
+---text, which this client draws no thicker than thin (docs/forever-api.md), so Fonts.Flags draws
+---it thin. For the Outline option's conflict row.
+---@param outline string?
+---@param smooth string|boolean?
+---@return boolean
+function Fonts.ThickDrawsThin(outline, smooth)
+    return Fonts.Outline(outline) == "THICKOUTLINE" and Fonts.Smooth(smooth)
+end
 
 ---The Outline dropdown's choices: Default (the text's own) first when `keep`, then every outline,
 ---leaving out any `has(key)` says the caller can't draw.
@@ -226,16 +237,34 @@ local function withExtra(option, extra)
     return option
 end
 
+-- The Smooth Text key beside an Outline key: `outline` and `smooth`, or `fooOutline` and
+-- `fooSmooth`, as every module names the pair.
+local function smoothKey(key)
+    if key == "outline" then
+        return "smooth"
+    end
+    return (key:gsub("Outline$", "Smooth"))
+end
+
 ---The Outline dropdown: Global, then Default and every outline. Default its key to `Fonts.GLOBAL`.
----`extra` can give the module's own description or `choices` (from `Fonts.WithGlobal`).
+---`extra` can give the module's own description or `choices` (from `Fonts.WithGlobal`). A gray row
+---under it says Thick draws as Thin while the module's Smooth Text (the key named as the pair is,
+---`smooth` or `fooSmooth`) is on; a module with no such option gets none.
 ---@param key string the module's option key
 ---@param section? string
 ---@param extra? table
 ---@return table option
 function Fonts.OutlineOption(key, section, extra)
+    local smooth = smoothKey(key)
     return withExtra({
         key = key, name = L.FONT_OUTLINE, description = L.FONT_OUTLINE_DESC, section = section,
         choices = Fonts.WithGlobal(Fonts.OutlineChoices(true)),
+        conflicts = { {
+            key = smooth, text = L.FONT_OUTLINE_THICK_SLUG,
+            when = function(db)
+                return Fonts.ThickDrawsThin(db[key], db[smooth])
+            end,
+        } },
     }, extra)
 end
 
@@ -254,7 +283,10 @@ end
 
 ---The flags for a text whose own are `base`, with an Outline choice and Smooth Text (either may be
 ---Global): the outline replaces `base`'s unless it's `Fonts.KEEP`, and Smooth Text adds SLUG (off,
----it leaves `base`'s SLUG alone). Any other flag of `base` (MONOCHROME) stays, in its place.
+---it leaves `base`'s SLUG alone). Any other flag of `base` (MONOCHROME) stays, in its place. With
+---SLUG, a thick outline (the choice's or `base`'s) is OUTLINE: this client's Slug text draws
+---THICKOUTLINE no thicker, only wider (docs/forever-api.md). The saved choice is left as it is, so
+---Smooth Text off brings Thick back.
 ---@param base string? the text's own flags, from GetFont
 ---@param outline string? an Outline choice
 ---@param smooth string|boolean? a Smooth Text choice
@@ -282,6 +314,20 @@ function Fonts.Flags(base, outline, smooth)
     end
     if smooth then
         add(SLUG)
+    end
+    if seen[SLUG] then
+        local thin = {}
+        seen = {}
+        for _, flag in ipairs(out) do
+            if THICK_FLAGS[flag] then
+                flag = "OUTLINE"
+            end
+            if not seen[flag] then
+                seen[flag] = true
+                thin[#thin + 1] = flag
+            end
+        end
+        out = thin
     end
     return concat(out, ", ")
 end

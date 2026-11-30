@@ -26,7 +26,18 @@ eq(Fonts.Flags("THICK", "OUTLINE", false), "OUTLINE", "fonts: the old THICK spel
 eq(Fonts.Flags("", "OUTLINE", true), "OUTLINE, SLUG", "fonts: smooth with an outline")
 eq(Fonts.Flags("", "", true), "SLUG", "fonts: smooth with none")
 eq(Fonts.Flags("OUTLINE, SLUG", "default", true), "OUTLINE, SLUG", "fonts: SLUG isn't doubled")
-eq(Fonts.Flags("OUTLINE, SLUG", "THICKOUTLINE", false), "SLUG, THICKOUTLINE", "fonts: smooth off keeps Blizzard's SLUG")
+eq(Fonts.Flags("OUTLINE, SLUG", "", false), "SLUG", "fonts: smooth off keeps Blizzard's SLUG")
+
+-- Slug text draws a thick outline no thicker than thin (docs/forever-api.md), so it gets thin.
+eq(Fonts.Flags("", "THICKOUTLINE", true), "OUTLINE, SLUG", "fonts: thick in smooth text is thin")
+eq(Fonts.Flags("", "THICKOUTLINE", Fonts.ON), "OUTLINE, SLUG", "fonts: and with On")
+eq(Fonts.Flags("", "THICKOUTLINE", Fonts.OFF), "THICKOUTLINE", "fonts: smooth off keeps thick")
+eq(Fonts.Flags("OUTLINE, SLUG", "THICKOUTLINE", false), "SLUG, OUTLINE", "fonts: thick in Blizzard's own SLUG is thin")
+eq(Fonts.Flags("THICK", "default", true), "OUTLINE, SLUG", "fonts: a text's own thick goes thin with smooth")
+eq(Fonts.Flags("MONOCHROME, THICKOUTLINE", "default", true), "MONOCHROME, OUTLINE, SLUG", "fonts: other flags stay in place")
+eq(Fonts.ThickDrawsThin("THICKOUTLINE", Fonts.ON), true, "fonts: thick with smooth draws thin")
+eq(Fonts.ThickDrawsThin("THICKOUTLINE", Fonts.OFF), false, "fonts: not without smooth")
+eq(Fonts.ThickDrawsThin("OUTLINE", true), false, "fonts: thin is thin anyway")
 eq(Fonts.Flags("MONOCHROME, OUTLINE", "", false), "MONOCHROME", "fonts: other flags stay")
 eq(Fonts.Flags(nil, nil, false), "", "fonts: no flags at all")
 eq(Fonts.Flags("outline", "default", false), "OUTLINE", "fonts: flags read back in any case")
@@ -67,7 +78,15 @@ global = { font = "Fonts\\MORPHEUS.TTF", outline = "THICKOUTLINE", smooth = true
 eq(Fonts.Outline(Fonts.GLOBAL), "THICKOUTLINE", "fonts: Global reads Text Style's outline")
 eq(Fonts.Smooth(Fonts.GLOBAL), true, "fonts: and its Smooth Text")
 eq(Fonts.Face(Fonts.GLOBAL), "Fonts\\MORPHEUS.TTF", "fonts: and its font")
-eq(Fonts.Flags("OUTLINE", Fonts.GLOBAL, Fonts.GLOBAL), "THICKOUTLINE, SLUG", "fonts: Global flags are Text Style's")
+eq(Fonts.Flags("OUTLINE", Fonts.GLOBAL, Fonts.GLOBAL), "OUTLINE, SLUG", "fonts: Global flags are Text Style's, thick thin in Slug")
+eq(Fonts.Flags("OUTLINE", Fonts.GLOBAL, Fonts.OFF), "THICKOUTLINE", "fonts: Text Style's thick without smooth")
+eq(Fonts.ThickDrawsThin(Fonts.GLOBAL, Fonts.GLOBAL), true, "fonts: Global's thick with Global's smooth draws thin")
+eq(Fonts.ThickDrawsThin(Fonts.GLOBAL, Fonts.OFF), false, "fonts: a module's own Off keeps Global's thick")
+local conflict = Fonts.OutlineOption("itemLevelOutline").conflicts[1]
+eq(conflict.key, "itemLevelSmooth", "fonts: the Outline option's row names its Smooth Text beside it")
+eq(conflict.when({ itemLevelOutline = "THICKOUTLINE", itemLevelSmooth = Fonts.GLOBAL }), true,
+    "fonts: the row shows for thick with Global's smooth")
+eq(Fonts.OutlineOption("outline").conflicts[1].key, "smooth", "fonts: outline pairs with smooth")
 eq(Fonts.Flags("OUTLINE", "", Fonts.OFF), "", "fonts: a module's own choice beats Global")
 eq(Fonts.Outline(Fonts.KEEP), Fonts.KEEP, "fonts: Default keeps the text's own even with Text Style")
 eq(Fonts.Face(Fonts.KEEP), nil, "fonts: and the Default face too")
@@ -91,7 +110,7 @@ Fonts.SetGlobal(function() return global end)
 local apply = { file = "Own", size = 12, flags = "" }
 apply.GetFont, apply.SetFont = region.GetFont, region.SetFont
 Fonts.Apply(apply, 14, nil, Fonts.GLOBAL, Fonts.GLOBAL)
-eq(apply.file .. apply.size .. apply.flags, "Fonts\\MORPHEUS.TTF14THICKOUTLINE, SLUG", "fonts: apply follows Global")
+eq(apply.file .. apply.size .. apply.flags, "Fonts\\MORPHEUS.TTF14OUTLINE, SLUG", "fonts: apply follows Global")
 global = nil
 Fonts.Apply(apply, nil, nil, Fonts.GLOBAL, Fonts.GLOBAL)
 eq(apply.file .. apply.flags, "Own", "fonts: and back to the text's own face when Text Style is off")

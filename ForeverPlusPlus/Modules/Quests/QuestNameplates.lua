@@ -66,7 +66,7 @@ local ATLASES = {
 -- (ns.Nameplates.FONTS), with None, the plates' own, at Global's Default too. Smooth Text and Text
 -- Style's font SetFont the count after the family is set: that drops the family's other
 -- alphabets, but the count is only digits, "/", and "%", which every font has. A player found the
--- count not smooth with the family alone.
+-- count not smooth with the family alone. With Smooth Text, Thick's family draws thin (ns.Fonts.Flags).
 local FONTS = ns.Nameplates.FONTS
 
 local COLORS = {
