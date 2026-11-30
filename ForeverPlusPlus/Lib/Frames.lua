@@ -93,21 +93,60 @@ function Frames.StyledBox(parent)
 end
 
 -- The Player Frame look: Forever's own thin bronze rim, the one round its player frame's bars and
--- its cast bar: the cast bar's frame, `UI-CastingBar-Frame`, whose art on Forever is
--- `ui-castingbar-frame-c60` (213x15, atlas 4246, build 1.60.1.71139, wago.tools). An atlas is
--- looked up by its element's name, not its member's: GetAtlasInfo finds `UI-CastingBar-Frame`,
--- not `ui-castingbar-frame-c60`. The square `Professions-Slot-Frame` was tried first; its right
--- side isn't its left's mirror, so a wide box looked lopsided. One texture drawn as a nine-slice
--- (`SetTextureSliceMargins`, Blizzard's own way to stretch one atlas round a box), its ends and
--- rim kept whole in the margins, so it fits a box of any size. The background is a plain fill
--- inside the rim, so it never shows past the cut corners.
-local HUD_RIM = "UI-CastingBar-Frame"
-local HUD_MARGIN_X = 8 -- the atlas's pixels kept whole at each end: rim, shadow, and cut corner
-local HUD_MARGIN_Y = 7 -- and at the top and bottom, of its 15
+-- its cast bar, from the square `Professions-Slot-Frame` (art `profession-square-frame-c60`, 40x40,
+-- atlas 4058, build 1.60.1.71139, wago.tools). An atlas is looked up by its element's name, not
+-- its member's: GetAtlasInfo finds `Professions-Slot-Frame`, not `profession-square-frame-c60`.
+-- That square is lit from the top left, a darker shadow inside its right and bottom, so stretched
+-- whole round a wide box its right looked odd (a player's screenshot, 2026-11-30); the cast bar's
+-- frame, tried next, is a flat line. So the rim is the square's top left quarter only: its corner
+-- kept whole, its top and left edges stretched, and both mirrored for the other corners and edges,
+-- eight pieces of the one file by texture coordinates. The background is a plain fill inside the
+-- rim, so it never shows past the cut corners.
+local HUD_RIM = "Professions-Slot-Frame"
+local HUD_MARGIN = 8 -- the square's pixels kept whole at a corner: rim, shadow, and cut corner
 local HUD_INSET = 3 -- the fill's distance in from the box's edge, under the rim
 
 -- box -> { rim, fill } once made, or false where this client can't draw the look.
 local hudArt = setmetatable({}, { __mode = "k" })
+
+-- The rim's eight pieces on `rim` (a frame over the box), from the atlas `info`.
+local function buildRim(rim, info)
+    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+    local cu = (r - l) * HUD_MARGIN / info.width -- a corner's width in texture coordinates
+    local cv = (b - t) * HUD_MARGIN / info.height
+    local mu, mv = (l + r) / 2, (t + b) / 2 -- the middle of the top and left edges
+    local function piece(x1, x2, y1, y2)
+        local tex = rim:CreateTexture(nil, "BORDER")
+        tex:SetTexture(info.file or info.filename)
+        tex:SetTexCoord(x1, x2, y1, y2)
+        return tex
+    end
+    -- The corners: the top left, and it mirrored (coordinates given right to left flip it).
+    local tl = piece(l, l + cu, t, t + cv)
+    local tr = piece(l + cu, l, t, t + cv)
+    local bl = piece(l, l + cu, t + cv, t)
+    local br = piece(l + cu, l, t + cv, t)
+    for _, corner in ipairs({ tl, tr, bl, br }) do
+        corner:SetSize(HUD_MARGIN, HUD_MARGIN)
+    end
+    tl:SetPoint("TOPLEFT")
+    tr:SetPoint("TOPRIGHT")
+    bl:SetPoint("BOTTOMLEFT")
+    br:SetPoint("BOTTOMRIGHT")
+    -- The edges: a thin strip from the middle of the top and left edges, stretched.
+    local top = piece(mu, mu, t, t + cv)
+    top:SetPoint("TOPLEFT", tl, "TOPRIGHT")
+    top:SetPoint("BOTTOMRIGHT", tr, "BOTTOMLEFT")
+    local bottom = piece(mu, mu, t + cv, t)
+    bottom:SetPoint("TOPLEFT", bl, "TOPRIGHT")
+    bottom:SetPoint("BOTTOMRIGHT", br, "BOTTOMLEFT")
+    local left = piece(l, l + cu, mv, mv)
+    left:SetPoint("TOPLEFT", tl, "BOTTOMLEFT")
+    left:SetPoint("BOTTOMRIGHT", bl, "TOPRIGHT")
+    local right = piece(l + cu, l, mv, mv)
+    right:SetPoint("TOPLEFT", tr, "BOTTOMLEFT")
+    right:SetPoint("BOTTOMRIGHT", br, "TOPRIGHT")
+end
 
 local function hudParts(box)
     local parts = hudArt[box]
@@ -115,17 +154,13 @@ local function hudParts(box)
         return parts
     end
     hudArt[box] = false
-    if not Frames.HasAtlas(HUD_RIM) then
+    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(HUD_RIM)
+    if not (info and (info.file or info.filename) and info.width and info.width > 0) then
         return false
     end
-    local rim = box:CreateTexture(nil, "BORDER")
-    if not rim.SetTextureSliceMargins then
-        rim:Hide()
-        return false
-    end
-    rim:SetAtlas(HUD_RIM)
-    rim:SetTextureSliceMargins(HUD_MARGIN_X, HUD_MARGIN_Y, HUD_MARGIN_X, HUD_MARGIN_Y)
+    local rim = CreateFrame("Frame", nil, box)
     rim:SetAllPoints(box)
+    buildRim(rim, info)
     local fill = box:CreateTexture(nil, "BACKGROUND")
     fill:SetPoint("TOPLEFT", HUD_INSET, -HUD_INSET)
     fill:SetPoint("BOTTOMRIGHT", -HUD_INSET, HUD_INSET)
