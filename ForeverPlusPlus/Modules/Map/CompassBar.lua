@@ -151,7 +151,11 @@ module.notice = {
     description = L.COMPASSBAR_NOTICE_DESC,
 }
 
-local INTERVAL = 0.03 -- seconds between redraws, smooth enough to follow the camera
+-- Every frame: the letters and markers slide as the player turns, and at 0.03 seconds (about 33 a
+-- second) they stepped behind a UI drawn at 100 or more. A redraw makes nothing to throw away:
+-- the spots are kept (the player's in Lib/WorldMap, a group member's each UNIT_EVERY, the rest
+-- each LOOK_INTERVAL), the list of markers is reused, and text is set only when it changes.
+local INTERVAL = 0
 local LOOK_INTERVAL = 1 -- seconds between looking up where things are
 local STEP = 5 -- degrees between the bar's marks
 local EDGE_FADE = 0.14 -- the share of the bar at each end that fades out, with Fade Edges
@@ -380,7 +384,7 @@ end
 -- Where things are -----------------------------------------------------------------------------------
 -- Each thing on the bar is a target: { kind, title, questID (whose objective its tooltip shows),
 -- art, point (followed across maps) or x, y (on the player's zone map), unit (a group member, read
--- each redraw), important }. The important ones are what the player is heading for: the selected
+-- each UNIT_EVERY, kept in ux, uy, readAt), important }. The important ones are what the player is heading for: the selected
 -- quest, the map pin, the corpse. They show at any distance and wait at the bar's edge while
 -- behind.
 
@@ -492,7 +496,7 @@ local function addCorpse()
     end
 end
 
--- Group members: their spots are read each redraw, since they move. The game gives them only
+-- Group members: their spots are read between lookups too (locate), since they move. The game gives them only
 -- outside instances, and may hide them; a spot it hides is skipped.
 local function addGroup()
     if not (module.db.group and IsInGroup and IsInGroup()) then
@@ -679,20 +683,24 @@ local function placeMarker(target, delta, yards, edge, alpha)
     m:ClearAllPoints()
     m:SetPoint("CENTER", layer, "LEFT", x, 0)
     m:SetAlpha(alpha)
-    -- The arrow beside one waiting at the edge, pointing the way to turn.
-    if edge ~= 0 then
-        local arrow = artOf("arrow")
-        if arrow.atlas then
-            m.arrow:SetAtlas(arrow.atlas)
+    -- The arrow beside one waiting at the edge, pointing the way to turn: set up only when the
+    -- marker moves to the other edge or off it, not each redraw.
+    if edge ~= m.edge then
+        m.edge = edge
+        if edge ~= 0 then
+            local arrow = artOf("arrow")
+            if arrow.atlas then
+                m.arrow:SetAtlas(arrow.atlas)
+            else
+                m.arrow:SetTexture(arrow.texture)
+            end
+            m.arrow:SetRotation(edge < 0 and pi / 2 or -pi / 2)
+            m.arrow:ClearAllPoints()
+            m.arrow:SetPoint(edge < 0 and "RIGHT" or "LEFT", m, edge < 0 and "LEFT" or "RIGHT", 0, 0)
+            m.arrow:Show()
         else
-            m.arrow:SetTexture(arrow.texture)
+            m.arrow:Hide()
         end
-        m.arrow:SetRotation(edge < 0 and pi / 2 or -pi / 2)
-        m.arrow:ClearAllPoints()
-        m.arrow:SetPoint(edge < 0 and "RIGHT" or "LEFT", m, edge < 0 and "LEFT" or "RIGHT", 0, 0)
-        m.arrow:Show()
-    else
-        m.arrow:Hide()
     end
     -- The name and distance under it.
     local name = db.names and target.important and target.title or nil
@@ -706,14 +714,19 @@ local function placeMarker(target, delta, yards, edge, alpha)
         m.shownYards = rounded
         m.distance:SetText(rounded and Text.Yards(yards) or "")
     end
+    -- Their anchors, set again only when the gap or whether there's a name changes.
     local top = -(db.height - size) / 2 - 2
-    m.name:ClearAllPoints()
-    m.name:SetPoint("TOP", m, "BOTTOM", 0, top)
-    m.distance:ClearAllPoints()
-    if name then
-        m.distance:SetPoint("TOP", m.name, "BOTTOM", 0, -1)
-    else
-        m.distance:SetPoint("TOP", m, "BOTTOM", 0, top)
+    local named = name ~= nil
+    if top ~= m.labelTop or named ~= m.named then
+        m.labelTop, m.named = top, named
+        m.name:ClearAllPoints()
+        m.name:SetPoint("TOP", m, "BOTTOM", 0, top)
+        m.distance:ClearAllPoints()
+        if named then
+            m.distance:SetPoint("TOP", m.name, "BOTTOM", 0, -1)
+        else
+            m.distance:SetPoint("TOP", m, "BOTTOM", 0, top)
+        end
     end
     m:Show()
     -- Whether it sits under the notch, where the heading would cover its text.
@@ -739,17 +752,38 @@ local function opacity()
     return alpha / 100
 end
 
+-- A group member's spot is read again only each UNIT_EVERY seconds: C_Map.GetPlayerMapPosition
+-- makes a new Vector2D of about 1.3 KB each call (Lib/WorldMap), and the bar redraws every frame.
+-- The player's own spot is kept the same way in Lib/WorldMap.
+local UNIT_EVERY = 0.05
+
+-- Where a group member is on the zone map, kept on its target: x, y, or nil.
+local function unitSpot(target)
+    local now = GetTime()
+    local readAt = target.readAt
+    if not readAt or now - readAt >= UNIT_EVERY or now < readAt then
+        target.readAt = now
+        local position = C_Map.GetPlayerMapPosition(zoneMap, target.unit)
+        local x, y = position and position.x, position and position.y
+        if readable(x) and readable(y) and x and y and not (x == 0 and y == 0) then
+            target.ux, target.uy = x, y
+        else
+            target.ux, target.uy = nil, nil
+        end
+    end
+    return target.ux, target.uy
+end
+
 -- Where a target is from the player now: yards and its angle, or nil.
 local function locate(target, px, py)
     if target.point then
         return WorldMap.FromPlayer(target.point)
     elseif target.unit then
-        if not zoneMap then
+        if not (zoneMap and px and zoneWidth) then
             return nil
         end
-        local position = C_Map.GetPlayerMapPosition(zoneMap, target.unit)
-        local x, y = position and position.x, position and position.y
-        if not (readable(x) and readable(y) and x and y and px and zoneWidth) or (x == 0 and y == 0) then
+        local x, y = unitSpot(target)
+        if not x then
             return nil
         end
         return WorldMap.Toward(zoneWidth, zoneHeight, px, py, x, y)
@@ -759,6 +793,8 @@ local function locate(target, px, py)
 end
 
 local shownList = {} -- { target, delta, yards, edge } this redraw, before sorting
+local shownPool = {} -- the entries of shownList, kept and filled again each redraw
+local shownHeading -- the heading text shown, as letters * 1000 + degrees, so it's set only on a change
 local function byWeight(a, b)
     if a.target.important ~= b.target.important then
         return b.target.important and true or false -- important ones last, on top
@@ -807,7 +843,14 @@ local function draw(heading, facing, sample)
                 edge = (db.edgeArrows and target.important) and (delta < 0 and -1 or 1) or nil
             end
             if edge then
-                shownList[#shownList + 1] = { target = target, delta = delta, yards = yards, edge = edge }
+                local n = #shownList + 1
+                local each = shownPool[n]
+                if not each then
+                    each = {}
+                    shownPool[n] = each
+                end
+                each.target, each.delta, each.yards, each.edge = target, delta, yards, edge
+                shownList[n] = each
             end
         end
     end
@@ -831,10 +874,19 @@ local function draw(heading, facing, sample)
     end
     -- The heading under the notch, below a marker's text there.
     if db.heading then
-        local direction = LETTERS[(floor((heading + 22.5) / 45) % 8) * 45]
-        headingText:SetText(format(L.COMPASSBAR_HEADING_TEXT, direction, floor(heading + 0.5) % 360))
-        headingText:ClearAllPoints()
-        headingText:SetPoint("TOP", bar, "BOTTOM", 0, under and -(2 * labelSize() + 10) or -3)
+        local letter = (floor((heading + 22.5) / 45) % 8) * 45
+        local degrees = floor(heading + 0.5) % 360
+        local key = letter * 1000 + degrees
+        if key ~= shownHeading then
+            shownHeading = key
+            headingText:SetText(format(L.COMPASSBAR_HEADING_TEXT, LETTERS[letter], degrees))
+        end
+        local offset = under and -(2 * labelSize() + 10) or -3
+        if offset ~= headingText.offset then
+            headingText.offset = offset
+            headingText:ClearAllPoints()
+            headingText:SetPoint("TOP", bar, "BOTTOM", 0, offset)
+        end
         headingText:Show()
     else
         headingText:Hide()
