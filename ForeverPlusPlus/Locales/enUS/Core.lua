@@ -327,6 +327,13 @@ L.PRESETS_A_PRESET = "a preset" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, w
 L.PRESETS_MORE = "Presets..." -- a popup button that opens a menu of every preset
 L.PRESETS_NO_SUCH = "No preset called %s." -- what was asked for
 L.PRESETS_DEVELOPER_DESC = "The defaults with the modules and options the developer uses on top."
+L.PRESETS_OFF = "All Modules Off" -- a preset: every module off, beside Recommended Defaults
+L.PRESETS_OFF_DESC = "Every module off. Forever++ changes nothing until you turn modules on."
+L.PRESETS_LINE = "%s: %s" -- a choice's name, what it does: a line each under the question
+-- The one popup a fresh install shows, with All Modules Off, Recommended Defaults, and Developer's
+-- Defaults explained under it
+L.PRESETS_WELCOME = "Welcome to Forever++. Which modules should it start with? Recommended "
+    .. "Defaults are on until you pick, and the Defaults button in its settings asks again."
 L.PROFILES_COPY_OF = "Copy of %s" -- a profile
 L.PROFILES_FROM_DEFAULTS = "From Defaults"
 L.PROFILES_IN_USE = "In use by this character"
@@ -403,6 +410,9 @@ L.DEFAULTS_ASK = "Put all Forever++ settings back to defaults? This replaces you
     .. "Forever++ settings. The rest of the game's settings stay as they are."
 L.DEFAULTS_DEVELOPER = "Developer's Defaults"
 L.DEFAULTS_RECOMMENDED = "Recommended Defaults"
+L.DEFAULTS_RECOMMENDED_DESC = "The modules most players want. A few change Blizzard's own chat, "
+    .. "tooltips, buffs, and unit frames, and may overlap a UI replacement such as ElvUI or a unit "
+    .. "frame addon."
 L.HOME_MODULES_ON = "%d of %d modules on" -- on, total
 L.HOME_GAME_BUILD = "Game %s (%s)" -- version, build
 -- The Language dropdown on the About page. A language's own name is never translated (Core.lua).

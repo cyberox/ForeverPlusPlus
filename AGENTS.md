@@ -101,7 +101,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | File | `ns` | For |
 | --- | --- | --- |
 | `Store.lua` | `Store` | The saved variables' layout and version, the steps that bring an old one up to date, and the `module.db` each module reads through the profile in use. |
-| `Presets.lua` | `Presets` | Named presets on top of the defaults (today only Developer's Defaults, `developer`), each module's part declared in its own `module.presets`. |
+| `Presets.lua` | `Presets` | Named presets on top of the defaults (today All Modules Off, `off`, which turns every module off with none naming it, and Developer's Defaults, `developer`), each module's part declared in its own `module.presets`, and the Defaults popup's choices with a line each saying what it does (`Choices`). |
 | `Profiles.lua` | `Profiles` | Profiles: made, copied, based on a preset, renamed, deleted, and switched live. |
 | `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported. |
 | `GameData.lua` | `GameData` | Game data a patch can change: a seed the addon ships plus what play taught it, and single IDs Self Test checks. |

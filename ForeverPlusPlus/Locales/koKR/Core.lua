@@ -245,6 +245,11 @@ L.PRESETS_A_PRESET = "프리셋" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, 
 L.PRESETS_MORE = "프리셋..." -- a popup button that opens a menu of every preset
 L.PRESETS_NO_SUCH = "'%s' 프리셋이 없습니다." -- what was asked for
 L.PRESETS_DEVELOPER_DESC = "기본값에 개발자가 사용하는 모듈과 옵션을 더한 설정입니다."
+L.PRESETS_OFF = "모든 모듈 끄기" -- a preset: every module off, beside Recommended Defaults
+L.PRESETS_OFF_DESC = "모든 모듈이 꺼집니다. 모듈을 켜기 전까지 Forever++는 아무것도 바꾸지 않습니다."
+L.PRESETS_LINE = "%s: %s" -- a choice's name, what it does: a line each under the question
+L.PRESETS_WELCOME = "Forever++에 오신 것을 환영합니다. 어떤 모듈로 시작할까요? 선택하기 전까지는 "
+    .. "권장 기본 설정이 적용되며, 애드온 설정의 '기본 설정' 버튼으로 다시 고를 수 있습니다."
 L.PROFILES_COPY_OF = "%s 복사본" -- a profile
 L.PROFILES_FROM_DEFAULTS = "기본값에서"
 L.PROFILES_IN_USE = "이 캐릭터가 사용 중"
@@ -320,6 +325,9 @@ L.DEFAULTS_ASK = "Forever++의 모든 설정을 기본값으로 되돌리시겠�
     .. "게임의 다른 설정은 그대로 유지됩니다."
 L.DEFAULTS_DEVELOPER = "개발자 기본 설정"
 L.DEFAULTS_RECOMMENDED = "권장 기본 설정"
+L.DEFAULTS_RECOMMENDED_DESC = "대부분의 플레이어가 원하는 모듈입니다. 일부는 블리자드 기본 대화창, "
+    .. "툴팁, 버프, 유닛 프레임을 바꾸므로 ElvUI 같은 UI 대체 애드온이나 유닛 프레임 애드온과 겹칠 수 "
+    .. "있습니다."
 L.HOME_MODULES_ON = "모듈 %d/%d개 켜짐" -- on, total
 L.HOME_GAME_BUILD = "게임 %s (%s)" -- version, build
 -- The Language dropdown on the About page. A language's own name is never translated (Core.lua).

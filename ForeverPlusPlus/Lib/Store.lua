@@ -17,7 +17,7 @@
 --       unclaimed = { [module] = { [key] = table } }, -- per-character data from version 1, until
 --                                                     -- each character logs in and takes its own
 --       gameData = { [set] = { values, build } },     -- what play taught Lib/GameData.lua
---       seenVersion, seenModules, foldedCategories, welcome, changelogByModule, selfTest, ...
+--       seenVersion, seenModules, foldedCategories, welcome, pickPreset, changelogByModule, selfTest, ...
 --                                                     -- the core's own
 --   }
 --   ForeverPlusPlusCharDB = { version = 9, profile = id, data = { [module] = { [key] = table } } }

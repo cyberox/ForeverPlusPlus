@@ -240,6 +240,11 @@ L.PRESETS_A_PRESET = "範本" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, wit
 L.PRESETS_MORE = "範本..." -- a popup button that opens a menu of every preset
 L.PRESETS_NO_SUCH = "沒有名為%s的範本。" -- what was asked for
 L.PRESETS_DEVELOPER_DESC = "在預設值之上，加上開發者自己使用的模組和選項。"
+L.PRESETS_OFF = "關閉所有模組" -- a preset: every module off, beside Recommended Defaults
+L.PRESETS_OFF_DESC = "所有模組都關閉。在你開啟模組之前，Forever++不做任何變更。"
+L.PRESETS_LINE = "%s：%s" -- a choice's name, what it does: a line each under the question
+L.PRESETS_WELCOME = "歡迎使用Forever++。要先開啟哪些模組？在你選擇之前使用建議的預設值，"
+    .. "之後也可以在插件設定中點選「預設值」按鈕重新選擇。"
 L.PROFILES_COPY_OF = "%s的複本" -- a profile
 L.PROFILES_FROM_DEFAULTS = "從預設值"
 L.PROFILES_IN_USE = "此角色正在使用"
@@ -312,6 +317,8 @@ L.DEFAULTS_ASK = "要將Forever++的所有設定恢復為預設值嗎？這會�
     .. "遊戲的其他設定維持不變。"
 L.DEFAULTS_DEVELOPER = "開發者的預設值"
 L.DEFAULTS_RECOMMENDED = "建議的預設值"
+L.DEFAULTS_RECOMMENDED_DESC = "大多數玩家需要的模組。其中一些會變更暴雪本身的聊天、浮動提示、增益效果"
+    .. "和單位框架，可能與ElvUI這類介面替換插件或單位框架插件重疊。"
 L.HOME_MODULES_ON = "已開啟%d個模組，共%d個" -- on, total
 L.HOME_GAME_BUILD = "遊戲 %s（%s）" -- version, build
 -- The Language dropdown on the About page. A language's own name is never translated (Core.lua).

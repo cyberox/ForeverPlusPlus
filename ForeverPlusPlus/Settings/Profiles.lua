@@ -346,6 +346,10 @@ function draw()
     page.inUse:SetShown(id == current)
     local modulesOn, changed = Profiles.Summary(id)
     page.stats:Set(format(L.PROFILES_SUMMARY, modulesOn, changed) .. "\n" .. usedByText(Profiles.Users(id)))
+    if page.presetNote then
+        local preset = Profiles.Preset(id)
+        page.presetNote:Set(preset and ns.Presets.Description(preset) or L.DEFAULTS_RECOMMENDED_DESC)
+    end
     page.use.button:SetEnabled(id ~= current)
     page.rename.button:SetEnabled(id ~= Profiles.DEFAULT)
     page.delete.button:SetEnabled(id ~= Profiles.DEFAULT)
@@ -436,6 +440,9 @@ function S.BuildProfiles(frame)
         end)
         page.dropdowns[#page.dropdowns + 1] = preset
         Kit.AddEntry(stack, based, nil, 6)
+        -- What the preset picked does, under it, so the choice explains itself.
+        page.presetNote = newText(stack, width, "GameFontDisableSmall")
+        Kit.AddEntry(stack, page.presetNote, nil, 2)
     else
         based:Hide()
     end

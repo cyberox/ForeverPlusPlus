@@ -164,20 +164,41 @@ local function updatePage(name)
     end
 end
 
+-- The choice of where to start from, with a line under the question saying what each does:
+-- All Modules Off | Cancel | Recommended Defaults | Developer's Defaults (Presets.Choices). A preset
+-- bases the profile in use on it; Recommended Defaults on none.
+local function askPreset(key, question)
+    local buttons, text = ns.Presets.Choices(question, {
+        text = L.DEFAULTS_RECOMMENDED, description = L.DEFAULTS_RECOMMENDED_DESC,
+        fn = function() ns.ApplyPreset() end,
+    }, ns.UsePreset)
+    ns.ConfirmButtons(key, text, buttons)
+end
+
 -- Our Defaults popup, laid out like Blizzard's, that offers Forever++'s presets (Lib/Presets.lua)
--- and its plain defaults: Developer's Defaults | Cancel | Recommended Defaults. A preset bases
--- the profile in use on it; Recommended Defaults on none. With more presets than the popup holds,
--- one button opens a menu of them.
--- With more than one profile, it says it resets the profile in use (Lib/Profiles.lua).
+-- and its plain defaults. With more than one profile, it says it resets the profile in use
+-- (Lib/Profiles.lua).
 local function askDefaults()
     local Profiles = ns.Profiles
     local text = L.DEFAULTS_ASK
     if Profiles.Count() > 1 then
         text = format(L.DEFAULTS_ASK_PROFILE, Profiles.Name(Profiles.Current()))
     end
-    local buttons = ns.Presets.Buttons(2, ns.UsePreset)
-    buttons[#buttons + 1] = { text = L.DEFAULTS_RECOMMENDED, fn = function() ns.ApplyPreset() end }
-    ns.ConfirmButtons("DEFAULTS_CHOICE", text, buttons)
+    askPreset("DEFAULTS_CHOICE", text)
+end
+
+---On a fresh install, once, the same choice as the Defaults popup: which modules to start with,
+---and what each choice may change, so a player with a UI replacement (ElvUI, a unit frame addon)
+---can start with everything off. Recommended Defaults are on until they pick; Cancel keeps them.
+---Called at login (Init.lua), after ns.Start marks the install fresh (`ns.db.pickPreset`).
+function ns.OfferPresets()
+    if not (ns.db and ns.db.pickPreset) then
+        return
+    end
+    ns.db.pickPreset = nil -- asked once, whatever the answer
+    ns.AfterCombat(function()
+        askPreset("PRESETS_WELCOME", L.PRESETS_WELCOME)
+    end)
 end
 
 -- NEW labels ----------------------------------------------------------------------------------

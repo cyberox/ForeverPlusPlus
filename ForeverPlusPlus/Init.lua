@@ -6,5 +6,6 @@ local _, ns = ...
 ns.On("PLAYER_LOGIN", function()
     ns.Call(ns.Start)
     ns.Call(ns.RegisterSettings)
+    ns.Call(ns.OfferPresets) -- a fresh install's one question: which modules to start with
     ns.Call(ns.API.Fire, "READY") -- other addons can read saved data now
 end)

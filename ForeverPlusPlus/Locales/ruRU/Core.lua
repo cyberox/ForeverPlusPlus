@@ -250,6 +250,11 @@ L.PRESETS_MORE = "Наборы..." -- a popup button that opens a menu of every 
 L.PRESETS_NO_SUCH = "Набор не найден: %s."
 L.PRESETS_DEVELOPER_DESC = "Настройки по умолчанию плюс модули и параметры, которыми пользуется "
     .. "разработчик."
+L.PRESETS_OFF = "Все модули выключены" -- a preset: every module off, beside Recommended Defaults
+L.PRESETS_OFF_DESC = "Все модули выключены. Forever++ ничего не меняет, пока вы не включите модули."
+L.PRESETS_LINE = "%s: %s" -- a choice's name, what it does: a line each under the question
+L.PRESETS_WELCOME = "Добро пожаловать в Forever++. С какими модулями начать? Пока вы не выберете, "
+    .. "действуют рекомендуемые настройки, а кнопка «По умолчанию» в настройках аддона спросит снова."
 L.PROFILES_COPY_OF = "Копия: %s" -- a profile
 L.PROFILES_FROM_DEFAULTS = "Настройки по умолчанию"
 L.PROFILES_IN_USE = "Используется этим персонажем"
@@ -326,6 +331,9 @@ L.DEFAULTS_ASK = "Вернуть все настройки Forever++ к знач
     .. "Forever++ будут заменены. Остальные настройки игры не изменятся."
 L.DEFAULTS_DEVELOPER = "Настройки разработчика"
 L.DEFAULTS_RECOMMENDED = "Рекомендуемые настройки"
+L.DEFAULTS_RECOMMENDED_DESC = "Модули, которые нужны большинству игроков. Некоторые из них меняют "
+    .. "чат, подсказки, баффы и рамки юнитов Blizzard и могут пересекаться с заменой интерфейса, "
+    .. "такой как ElvUI, или с аддоном рамок юнитов."
 L.HOME_MODULES_ON = "Включено модулей: %d из %d" -- on, total
 L.HOME_GAME_BUILD = "Игра %s (%s)" -- version, build
 -- The Language dropdown on the About page. A language's own name is never translated (Core.lua).

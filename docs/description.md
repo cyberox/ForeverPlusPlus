@@ -4,7 +4,7 @@
 
 Small improvements to the default UI for **WoW: Forever**, made to look like Blizzard's own.
 
-Forever++ isn't a UI replacement: no new unit frames, action bars, or skins. It adds to Blizzard's own windows with Blizzard's fonts, art, and colors, so you can't tell where the game stops and the addon starts. It needs no setup and shows no popups at login. Install it and play.
+Forever++ isn't a UI replacement: no new unit frames, action bars, or skins. It adds to Blizzard's own windows with Blizzard's fonts, art, and colors, so you can't tell where the game stops and the addon starts. It needs no setup: the first time you log in it asks once which modules to start with (Recommended Defaults, All Modules Off, or Developer's Defaults), and never again. Install it and play.
 
 - **Over 120 modules**, each one turned on or off in the game's Settings, with no `/reload`.
 - **Deep customization**: most modules have their own options, all in Blizzard's Settings panel under Options > AddOns > Forever++.
@@ -23,7 +23,7 @@ Open Game Menu > Options > AddOns > Forever++, or type `/fpp`.
 - **Changelog**: what changed in each release.
 - **About**: the version, links, and the language Forever++'s text is in.
 
-A setting you change stays changed, even if a later update changes its default; its undo arrow, or the Defaults button for everything, puts it back. When a module needs one of Blizzard's own settings on, its options say so with a Turn On button.
+A setting you change stays changed, even if a later update changes its default; its undo arrow, or the Defaults button for everything, puts it back. The Defaults button also offers All Modules Off, for starting from nothing beside a UI replacement such as ElvUI or a unit frame addon, and Developer's Defaults. When a module needs one of Blizzard's own settings on, its options say so with a Turn On button.
 
 ## Modules
 

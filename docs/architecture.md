@@ -52,7 +52,7 @@ Generated files, in `Lib/Generated/` (never edited by hand; see Generated data):
 
 ### `Presets.lua`
 
-- `ns.Presets`: named presets on top of the defaults, registered here (only Developer's Defaults, `developer`, so far) with `Register(name, { title, description, extends })`, a parent registered first so no chain loops, and each module's part declared in its own `module.presets`.
+- `ns.Presets`: named presets on top of the defaults, registered here (All Modules Off, `off`, and Developer's Defaults, `developer`, in the order the Defaults popup offers them) with `Register(name, { title, description, extends, allOff })`, a parent registered first so no chain loops, and each module's part declared in its own `module.presets`. An `allOff` preset says off for every module that says nothing else for it along the chain, so All Modules Off names no module. `Choices` gives the Defaults popup's and the first install's buttons (the plain defaults second, right of Cancel) and the question with a line under it for each choice.
 - `Value` and `Enabled` say what one says for a module's setting along its `extends` chain, nearest first (nil for nothing, a locked, always-on, or unavailable module, data, and `cvar` options), `Resolve` and `Flat` give all of it (`Flat` as `ns.ApplyPreset` takes it), `List`, `Title`, `Exists`, and `Buttons` the popup buttons, a menu once there are more than fit.
 
 ### `Profiles.lua`
@@ -535,7 +535,7 @@ What each module is, in the code's terms (what it does for players is in `README
 ## Settings/
 
 - The Settings pages.
-- `Settings.lua` has Modules as the top Forever++ entry (a list of the modules with a checkbox each, grouped under a label per category, and the selected one's description and options beside it), a page per module `BuildPage`, and what the other pages share (`ns.SettingsUI`).
+- `Settings.lua` has Modules as the top Forever++ entry (a list of the modules with a checkbox each, grouped under a label per category, and the selected one's description and options beside it), a page per module `BuildPage`, and what the other pages share (`ns.SettingsUI`). Its Defaults popup offers the presets and Recommended Defaults with a line each saying what it does (`ns.Presets.Choices`), and `ns.OfferPresets`, called by `Init.lua` at login, asks the same once on a fresh install (`ns.db.pickPreset`, which `ns.Start` sets with `welcome` and which is cleared once asked, whatever the answer).
 - `Profiles.lua` the Profiles page right after it (this character's and new characters' profile, the profiles with who uses each, the preset each is based on (Based On), their characters, and Export and Import), `Debug.lua` draws the Debug module's page, and `Changelog.lua` and `About.lua` (version, link buttons, credits, the addons we work with, and the searchable commands) the rest.
 
 ## CI and releases (`check.yml`)

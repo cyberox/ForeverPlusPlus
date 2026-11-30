@@ -9,6 +9,8 @@
 -- `enabled` turns the module on (or, false, off) and `options` sets option values in place of its
 -- defaults. A preset can extend another (`extends`): it starts as everything its parent has, and a
 -- module declares only where it differs, so a value is looked up along the chain, nearest first.
+-- A preset registered with `allOff` turns off every module that doesn't say otherwise for it, with
+-- no module naming it: All Modules Off is the defaults with nothing on.
 --
 -- A profile can be based on a preset (Lib/Store.lua keeps the link): then a setting the player
 -- hasn't set reads what the preset says before the module's default, so what a later release adds
@@ -19,19 +21,20 @@ local _, ns = ...
 
 local ipairs, pairs, type, error, tostring, setmetatable = ipairs, pairs, type, error, tostring,
     setmetatable
+local format, tinsert, concat, min = string.format, table.insert, table.concat, math.min
 
 local L = ns.L
 
 local Presets = {}
 ns.Presets = Presets
 
-local registry = {} -- name -> { name, title, description, extends }
+local registry = {} -- name -> { name, title, description, extends, allOff }
 local order = {} -- names, in the order registered
 
 ---Adds a preset. `extends` names one registered before it, so a chain can't loop back on itself:
 ---naming a preset that isn't there (yet) is an error, at load.
 ---@param name string a lowercase key, the one modules use in `module.presets`
----@param info { title: string, description?: string, extends?: string }
+---@param info { title: string, description?: string, extends?: string, allOff?: boolean }
 ---@return string name
 function Presets.Register(name, info)
     if type(name) ~= "string" or not name:match("^[%l%d_]+$") then
@@ -45,7 +48,7 @@ function Presets.Register(name, info)
             .. ", which isn't registered before it", 2)
     end
     registry[name] = { name = name, title = info.title, description = info.description,
-        extends = info.extends }
+        extends = info.extends, allOff = info.allOff == true }
     order[#order + 1] = name
     return name
 end
@@ -131,7 +134,8 @@ end
 
 ---Whether a preset turns a module on (true) or off (false), or nil when it says nothing about it
 ---(nor does any preset it extends). Nil for a locked module, which no preset turns on, and for a
----module that is always on or that this client doesn't get.
+---module that is always on or that this client doesn't get. An `allOff` preset says off for every
+---module that says nothing else for it.
 ---@param name string
 ---@param moduleName string
 ---@return boolean?
@@ -140,17 +144,16 @@ function Presets.Enabled(name, moduleName)
     if not module or module.locked then
         return nil
     end
-    local own = module.presets
-    if type(own) ~= "table" then
-        return nil
-    end
+    local own = type(module.presets) == "table" and module.presets or nil
     -- Along the chain without making a table: module.db reads through here. A chain is at most
     -- as long as the list, which stops a registry changed by hand from looping.
     local preset, steps = Presets.Exists(name) and registry[name], #order
     while preset and steps > 0 do
-        local part = own[preset.name]
+        local part = own and own[preset.name]
         if type(part) == "table" and type(part.enabled) == "boolean" then
             return part.enabled
+        elseif preset.allOff then
+            return false
         end
         preset, steps = preset.extends and registry[preset.extends], steps - 1
     end
@@ -202,23 +205,22 @@ function Presets.Resolve(name)
         return out
     end
     local chain = Presets.Chain(name)
+    -- Every module, not only those with presets of their own: an `allOff` preset speaks for all.
     for _, moduleName in ipairs(ns.order or {}) do
         local module = ns.modules[moduleName]
-        local own = type(module.presets) == "table" and module.presets
-        if own then
-            local keys = { enabled = true }
-            for _, level in ipairs(chain) do
-                local part = own[level]
-                for key in pairs(type(part) == "table" and type(part.options) == "table" and part.options or {}) do
-                    keys[key] = true
-                end
+        local own = type(module.presets) == "table" and module.presets or {}
+        local keys = { enabled = true }
+        for _, level in ipairs(chain) do
+            local part = own[level]
+            for key in pairs(type(part) == "table" and type(part.options) == "table" and part.options or {}) do
+                keys[key] = true
             end
-            for key in pairs(keys) do
-                local value = Presets.Value(name, moduleName, key)
-                if value ~= nil then
-                    out[moduleName] = out[moduleName] or {}
-                    out[moduleName][key] = value
-                end
+        end
+        for key in pairs(keys) do
+            local value = Presets.Value(name, moduleName, key)
+            if value ~= nil then
+                out[moduleName] = out[moduleName] or {}
+                out[moduleName][key] = value
             end
         end
     end
@@ -290,6 +292,29 @@ function Presets.Buttons(room, onPick)
     return buttons
 end
 
+---The Defaults popup's choices, and the first-install picker's: the presets' buttons (room for two)
+---with `plain`, the choice of no preset, second, right of Cancel: All Modules Off | Cancel |
+---Recommended Defaults | Developer's Defaults. `text` is `question` with a line under it for each
+---choice, in the same order, saying what it does.
+---@param question string
+---@param plain { text: string, fn: function, description: string }
+---@param onPick fun(name: string)
+---@return { text: string, fn: function }[] buttons
+---@return string text
+function Presets.Choices(question, plain, onPick)
+    local buttons = Presets.Buttons(2, onPick)
+    tinsert(buttons, min(2, #buttons + 1), { text = plain.text, fn = plain.fn })
+    local lines = {}
+    for _, name in ipairs(order) do
+        local preset = registry[name]
+        if preset.description then
+            lines[#lines + 1] = format(L.PRESETS_LINE, preset.title, preset.description)
+        end
+    end
+    tinsert(lines, min(2, #lines + 1), format(L.PRESETS_LINE, plain.text, plain.description))
+    return buttons, question .. "\n\n" .. concat(lines, "\n\n")
+end
+
 ---The presets as one phrase for a sentence that offers them: the title when there is one,
 ---"a preset" when there are more.
 ---@return string
@@ -300,5 +325,8 @@ function Presets.Mention()
     return L.PRESETS_A_PRESET
 end
 
--- The presets this version has. Others go after it: one may extend one registered before it.
+-- The presets this version has, in the order the Defaults popup offers them (All Modules Off left
+-- of Cancel, Developer's Defaults after Recommended Defaults). Others go after them: one may extend
+-- one registered before it.
+Presets.Register("off", { title = L.PRESETS_OFF, description = L.PRESETS_OFF_DESC, allOff = true })
 Presets.Register("developer", { title = L.DEFAULTS_DEVELOPER, description = L.PRESETS_DEVELOPER_DESC })

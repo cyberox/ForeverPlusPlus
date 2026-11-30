@@ -4,11 +4,12 @@ local T = ...
 local ns, eq, same, raises = T.ns, T.eq, T.same, T.raises
 local Presets = ns.Presets
 
--- What this version ships: Developer's Defaults alone.
-eq(table.concat(Presets.List(), ","), "developer", "presets: the shipped list")
+-- What this version ships: All Modules Off, then Developer's Defaults.
+eq(table.concat(Presets.List(), ","), "off,developer", "presets: the shipped list")
+eq(Presets.Title("off"), "All Modules Off", "presets: off's title")
 eq(Presets.Title("developer"), "Developer's Defaults", "presets: its title")
-eq(Presets.Description("developer") ~= nil, true, "presets: and description")
-eq(Presets.Mention(), "Developer's Defaults", "presets: one preset is named in sentences")
+eq(Presets.Description("developer") ~= nil and Presets.Description("off") ~= nil, true, "presets: and descriptions")
+eq(Presets.Mention(), "a preset", "presets: more than one is \"a preset\" in sentences")
 
 -- Registering: names, duplicates, and parents that must come first, so no chain can loop.
 raises(function() Presets.Register("Bad Name", { title = "x" }) end, "lowercase key", "presets: a name is a key")
@@ -23,10 +24,9 @@ eq(Presets.Exists("orphan") or Presets.Exists("loop"), false, "presets: a refuse
 -- A three-deep chain: streamer extends quiet extends developer.
 eq(Presets.Register("quiet", { title = "Quiet", extends = "developer" }), "quiet", "presets: register")
 Presets.Register("streamer", { title = "Streamer", description = "On stream.", extends = "quiet" })
-eq(table.concat(Presets.List(), ","), "developer,quiet,streamer", "presets: in the order registered")
+eq(table.concat(Presets.List(), ","), "off,developer,quiet,streamer", "presets: in the order registered")
 same(Presets.Chain("streamer"), { "streamer", "quiet", "developer" }, "presets: a chain, nearest first")
 same(Presets.Chain("nothing"), {}, "presets: no chain for one that isn't there")
-eq(Presets.Mention(), "a preset", "presets: more than one is \"a preset\"")
 eq(Presets.Exists(nil) or Presets.Exists(5), false, "presets: only names exist")
 
 ns.modules = {
@@ -39,7 +39,8 @@ ns.modules = {
         } },
     Chat = { name = "Chat", defaults = { enabled = true, fade = true },
         options = { { key = "fade" } },
-        presets = { quiet = { options = { fade = false } }, streamer = { options = { fade = true } } } },
+        presets = { quiet = { options = { fade = false } }, streamer = { options = { fade = true } },
+            bare = { enabled = true } } },
     Plain = { name = "Plain", defaults = { enabled = true, x = 1 }, options = { { key = "x" } } },
     Broken = { name = "Broken", locked = true, defaults = { enabled = false, x = 1 },
         options = { { key = "x" } }, presets = { developer = { enabled = true, options = { x = 2 } } } },
@@ -89,13 +90,26 @@ local enables, options = Presets.Flat("developer")
 same(enables, { "Bags" }, "presets: flat: the modules it turns on, in load order")
 same(options, { Bags = { size = 4, mode = "b" }, Broken = { x = 2 } }, "presets: flat: the values it sets")
 
+-- All Modules Off: every module off with none of them naming it, options at their defaults.
+eq(Presets.Enabled("off", "Bags"), false, "presets: off turns off a module with presets")
+eq(Presets.Enabled("off", "Chat"), false, "presets: and one on by default")
+eq(Presets.Enabled("off", "Plain"), false, "presets: and one without presets")
+eq(Presets.Enabled("off", "Broken") or Presets.Enabled("off", "Tool") or Presets.Enabled("off", "Gone"), nil,
+    "presets: off says nothing of locked, always-on, or missing modules")
+eq(Presets.Value("off", "Chat", "fade"), nil, "presets: off leaves options at their defaults")
+same(Presets.Resolve("off"), {
+    Bags = { enabled = false }, Chat = { enabled = false }, Plain = { enabled = false },
+}, "presets: off resolved: every module it may speak for, off")
+enables, options = Presets.Flat("off")
+eq(#enables .. "," .. tostring(next(options)), "0,nil", "presets: flat: off turns nothing on and sets nothing")
+
 -- The popup buttons: one each while they fit, else one that opens a menu of them all.
 local picked = {}
 local function pick(name) picked[#picked + 1] = name end
-local buttons = Presets.Buttons(3, pick)
-eq(#buttons .. "," .. buttons[1].text .. "," .. buttons[3].text, "3,Developer's Defaults,Streamer",
+local buttons = Presets.Buttons(4, pick)
+eq(#buttons .. "," .. buttons[1].text .. "," .. buttons[3].text, "4,All Modules Off,Quiet",
     "presets: a button each when they fit")
-buttons[2].fn()
+buttons[3].fn()
 eq(picked[1], "quiet", "presets: a button picks its preset")
 eq(#Presets.Buttons(0, pick), 0, "presets: no room, no buttons")
 local menuRoot
@@ -114,9 +128,9 @@ end }
 buttons = Presets.Buttons(2, pick)
 eq(#buttons .. "," .. buttons[1].text, "1,Presets...", "presets: too many: one button for a menu")
 buttons[1].fn()
-eq(#menuRoot.items .. "," .. menuRoot.items[3].text, "3,Streamer", "presets: the menu lists them all")
-eq(menuRoot.items[3].tip ~= nil and menuRoot.items[2].tip == nil, true, "presets: with a description's tooltip")
-menuRoot.items[3].fn()
+eq(#menuRoot.items .. "," .. menuRoot.items[4].text, "4,Streamer", "presets: the menu lists them all")
+eq(menuRoot.items[4].tip ~= nil and menuRoot.items[3].tip == nil, true, "presets: with a description's tooltip")
+menuRoot.items[4].fn()
 eq(picked[2], "streamer", "presets: a menu item picks its preset")
 MenuUtil = nil
 buttons[1].fn() -- no menu on this client: nothing, and no error
@@ -138,3 +152,19 @@ eq(shown .. "|" .. dialog.button1 .. "|" .. dialog.button2 .. "|" .. dialog.butt
 dialog.OnAlt()
 eq(picked[#picked], "plain", "presets: the button right of Cancel")
 raises(function() ns.ConfirmButtons("ONE", "?", { buttons[1] }) end, "two or three", "presets: a popup needs two")
+
+-- The Defaults popup's and first install's choices: the plain defaults right of Cancel, and a line
+-- under the question for each choice that says what it does, in the presets' order.
+local plain = { text = "Recommended Defaults", description = "Most.", fn = function() end }
+local text
+buttons, text = Presets.Choices("Pick?", plain, pick)
+eq(#buttons .. "|" .. buttons[1].text .. "|" .. buttons[2].text, "2|Presets...|Recommended Defaults",
+    "presets: choices: the menu, then the plain defaults")
+eq(text, "Pick?\n\nAll Modules Off: " .. Presets.Description("off") .. "\n\nRecommended Defaults: Most."
+    .. "\n\nDeveloper's Defaults: " .. Presets.Description("developer") .. "\n\nStreamer: On stream.",
+    "presets: choices: a line each, the plain defaults second, none for a preset without a description")
+
+-- A preset that extends All Modules Off: off for all, but what a module says for it wins.
+Presets.Register("bare", { title = "Bare", extends = "off" })
+eq(Presets.Enabled("bare", "Chat"), true, "presets: a module turns itself on under a child of off")
+eq(Presets.Enabled("bare", "Plain"), false, "presets: and the rest stay off")

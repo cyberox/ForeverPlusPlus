@@ -257,6 +257,11 @@ L.PRESETS_MORE = "Vorlagen ..." -- a popup button that opens a menu of every pre
 L.PRESETS_NO_SUCH = "Keine Vorlage mit dem Namen %s." -- what was asked for
 L.PRESETS_DEVELOPER_DESC = "Die Standardwerte, dazu die Module und Optionen, die der Entwickler "
     .. "verwendet."
+L.PRESETS_OFF = "Alle Module aus" -- a preset: every module off, beside Recommended Defaults
+L.PRESETS_OFF_DESC = "Jedes Modul aus. Forever++ ändert nichts, bis du Module einschaltest."
+L.PRESETS_LINE = "%s: %s" -- a choice's name, what it does: a line each under the question
+L.PRESETS_WELCOME = "Willkommen bei Forever++. Mit welchen Modulen soll es starten? Bis du wählst, "
+    .. "gilt der empfohlene Standard, und die Schaltfläche „Standard“ in den Einstellungen fragt erneut."
 L.PROFILES_COPY_OF = "Kopie von %s" -- a profile
 L.PROFILES_FROM_DEFAULTS = "Aus Standardwerten"
 L.PROFILES_IN_USE = "Von diesem Charakter verwendet"
@@ -339,6 +344,9 @@ L.DEFAULTS_ASK = "Alle Einstellungen von Forever++ auf Standard zurücksetzen? D
     .. "sind."
 L.DEFAULTS_DEVELOPER = "Standard des Entwicklers"
 L.DEFAULTS_RECOMMENDED = "Empfohlener Standard"
+L.DEFAULTS_RECOMMENDED_DESC = "Die Module, die die meisten Spieler wollen. Einige ändern Blizzards "
+    .. "eigenen Chat, Tooltips, Stärkungszauber und Einheitenfenster und können sich mit einem "
+    .. "UI-Ersatz wie ElvUI oder einem Addon für Einheitenfenster überschneiden."
 L.HOME_MODULES_ON = "%d von %d Modulen an" -- on, total
 L.HOME_GAME_BUILD = "Spiel %s (%s)" -- version, build
 -- The Language dropdown on the About page. A language's own name is never translated (Core.lua).

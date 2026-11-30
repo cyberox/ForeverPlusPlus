@@ -20,8 +20,11 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 
 ## Where else a module shows: quick toggles and presets
 
-- A module says for itself where else it shows: `module.quickToggle = "loot"` (or `npcs`, `world`, `nameplates`, `gathering`, `other`) puts it in that group of the Minimap Button's quick toggles by default (the player adds any other module, or takes one out, with the Customize button in its settings, whose menu lists every module by its category from `ns.SettingsKit` and keeps their picks as the Minimap Button's data), and `module.presets = { developer = { enabled = true, options = { key = value } } }` is what each preset (`Lib/Presets.lua`; today only Developer's Defaults) does to it: `enabled` true or false, and option values that fit their options.
+- A module says for itself where else it shows: `module.quickToggle = "loot"` (or `npcs`, `world`, `nameplates`, `gathering`, `other`) puts it in that group of the Minimap Button's quick toggles by default (the player adds any other module, or takes one out, with the Customize button in its settings, whose menu lists every module by its category from `ns.SettingsKit` and keeps their picks as the Minimap Button's data), and `module.presets = { developer = { enabled = true, options = { key = value } } }` is what each preset (`Lib/Presets.lua`; today All Modules Off and Developer's Defaults) does to it: `enabled` true or false, and option values that fit their options.
 - A preset that extends another needs only where it differs.
+- All Modules Off (`off`, registered with `allOff`) needs no module to name it: it turns off every module that says nothing else for it, and leaves options at their defaults.
+- The Defaults popup offers every preset beside Recommended Defaults (All Modules Off | Cancel | Recommended Defaults | Developer's Defaults), with a line under the question saying what each does (`Presets.Choices`). A fresh install asks the same once, at its first login (`ns.OfferPresets`): the one popup Forever++ shows by itself, so a player with a UI replacement can start with nothing on. Cancel keeps Recommended Defaults.
+- The Profiles page's Based On shows what the preset picked does under it.
 - Nothing elsewhere lists modules by name.
 - A profile based on a preset reads its values for whatever the player hasn't set, so anything asking whether a setting is "at its default" (the undo arrow, a profile's counts) compares with `ns.BaseValue(module, key)`, never `module.defaults[key]`.
 

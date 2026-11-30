@@ -302,10 +302,10 @@ do
     eq(info.options[1].value .. "," .. tostring(info.options[1].default), "5,1",
         "api: GetModuleInfo's value is the preset's, its default the module's")
     local presets = v1.GetPresets()
-    eq(#presets .. "," .. presets[1].name .. "," .. presets[1].title, "1,developer,Developer's Defaults",
+    eq(#presets .. "," .. presets[2].name .. "," .. presets[2].title, "2,developer,Developer's Defaults",
         "api: every preset")
-    presets[1].name = "changed"
-    eq(v1.GetPresets()[1].name, "developer", "api: GetPresets gives copies")
+    presets[2].name = "changed"
+    eq(v1.GetPresets()[2].name, "developer", "api: GetPresets gives copies")
     linkedDB.preset = "fromnewer"
     eq(v1.GetProfilePreset(), nil, "api: a preset this version doesn't have is none")
     eq(v1.GetModuleOption("Linked", "size"), 1, "api: and options read their defaults")
