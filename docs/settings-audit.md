@@ -57,4 +57,18 @@ In order on `refactor/standardize-settings`, after this audit:
 3. `feat(lootlog)`: Outline and Smooth Text for Loot Log.
 4. `refactor(core)`: `Frames.SCALE`, `Frames.ScaleOption`, and `EditMode.Scale`, the size sliders and Edit Mode scales converted.
 
+### Shared helpers (refactor/settings-helpers, step 2)
+
+Pieces that were written out by hand in several modules, now one helper or string each. No option's key or default changed (Townsfolk's new Opacity is a new key, default 100), so no migration.
+
+1. `Frames.OpacityOption`: every opacity slider (20, with `BackgroundOption` and `MapPins.OpacityOption` built on it), each keeping its range.
+2. `MapPins.LayerOptions`: a map layer's checkbox, Icon Size, Opacity, and On Continent Maps, nested in that order (Quest Pins' two layers, Townsfolk, each Points of Interest kind, Gathering Map's world map). Townsfolk gained an Opacity. Quest Pins' Icon Size and Opacity, which its turn-ins follow too, now sit under Show Pins. Gathering Map's minimap Opacity uses `MapPins.OpacityOption`, and its own two strings are gone.
+3. `ItemButtons.MarkOptions` and `MarkCorner`: a mark's Corner, size, and Padding under Mark (Already Known, Appearance Icons, Disenchant Icons, Item Levels, Spell Ranks, Upgrade Arrows), and the corner-conflict rows made from what each mark registers instead of four hand-written lists (Best Quest Reward too). Item Levels' Padding now follows its size, and its text options sit under Mark with it.
+4. `ItemTooltip.AlignOption`: Item Tooltips' and Tooltips' Alignment, with one set of names. Flight Timer's Tooltip Line stays its own: three released choices that aren't right and inline.
+5. `PlateLabel.SubtitleOptions`: Player Nameplates' guild line and NPC Nameplates' title line, each with its Color.
+6. `Keys.Choices` and `Keys.Name`: the key lists Square Minimap, Zone Info, and the Minimap Button built by hand.
+7. Shared strings: section headers (`SECTION_TOOLTIPS`, `_TEXT`, `_ICONS`, `_MINIMAP`, `_WORLDMAP`, `_CHAT`, `ICONMARK_SECTION_MARK`) for eleven module copies; no General headers (six modules); "Picking one plays it." added by `Sounds.Option` (Combat Alert now plays a picked sound, as the sentence says); `SWAP_CLICKS` for Quest Tracker's three rows and the Minimap Button (once "Click Opens Quick Toggles").
+
+Left for later: "Tooltip" and "Icon" singular headers (Appearance Icons', Upgrade Arrows', Disenchant Icons', Quest Nameplates') read differently from the shared plural ones, so they wait for the naming step; and a Name Colors header has no module that uses one yet.
+
 What to check in game: each converted module's Settings rows show as before (same names, order, nesting, greyed out under the same checkboxes, NEW marks); Currency Bar's, Loot Log's, and Flight Timer's box options under Frame in Settings (since the reversal above); Compass Bar's box options still only with its Frame background; Loot Log's lines taking Outline and Smooth Text, and Text Style's Global, live; and every Edit Mode frame's scale slider and right-click menu.
