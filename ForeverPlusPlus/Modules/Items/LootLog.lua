@@ -29,6 +29,8 @@ local module = ns.NewModule("LootLog", L.LOOTLOG_DESC, {
     -- Seen through, like a chat window: no border and no background, unlike the 80% other styled
     -- boxes start at, since the log sits over the world.
     border = false,
+    borderStyle = "tooltip", -- the border's look: a tooltip's, or "hud", the player frame's bronze rim
+    borderSize = 100, -- percent: its thickness, the art's own at 100
     background = 0,
     scale = 100, -- percent
     x = -450, -- the log's offset from the center of the screen: by default, above the chat window
@@ -72,7 +74,9 @@ module.options = {
         section = L.LOOTLOG_SECTION_LINES },
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
         section = L.LOOTLOG_SECTION_CHAT },
-    ns.Frames.BorderOption("border", nil, { editMode = true }),
+    ns.Frames.BorderOption("border", nil, { editMode = true, description = L.FRAMES_BORDER_ANY_DESC }),
+    ns.Frames.BorderStyleOption("borderStyle", nil, { editMode = true, requires = "border", added = "1.11.0" }),
+    ns.Frames.BorderSizeOption("borderSize", nil, { editMode = true, requires = "border", added = "1.11.0" }),
     ns.Frames.BackgroundOption("background", nil, { editMode = true }),
 }
 
@@ -363,7 +367,8 @@ end
 local function place()
     size()
     frame:SetScale(module.db.scale / 100)
-    ns.Frames.StyleBox(frame, module.db.border, module.db.background)
+    ns.Frames.StyleBox(frame, module.db.border, module.db.background, module.db.borderStyle,
+        module.db.borderSize)
     ns.EditMode.Place(frame, module.db.x, module.db.y)
     while #shown > module.db.lines do
         release(shown[1])

@@ -137,7 +137,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
+| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
 | `Menus.lua` | `Menus` | A context menu at the cursor (`Open`): Blizzard's, or a list of our own while the controller interface is on (`Gamepad.On`), where Blizzard's opened by an addon breaks the controller's focus. A dropdown's menu goes through `SetupDropdown`. Never `MenuUtil.CreateContextMenu` or a dropdown's `SetupMenu` directly. |
 | `Confirm.lua` | `Confirm`, `ConfirmChoice`, `ConfirmButtons`, `Prompt`, `PromptName`, `ClosePopup` | Yes/no popups, ones with two or three choices, and text popups: Blizzard's, or a frame of our own while the controller interface is on. `ClosePopup` closes one of Blizzard's own, and leaves it up with the controller interface on. Never `StaticPopup_Show` or `StaticPopup_Hide` directly. |
 | `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings saved into the one in use (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |
@@ -427,7 +427,7 @@ An option is `{ key, name, description }` in `module.options`, with its default 
 | `section` | The header it sits under (see Sections). |
 | `added`, `changed` | The version it first shipped or last changed in; marks it NEW. Options of a new module aren't marked. |
 | `cvar = "name"` | A checkbox that is one of Blizzard's own settings: it reads and sets that CVar and saves nothing of ours. Say so in its description. |
-| `editMode = true` | Moves it into the module's Edit Mode dialog, for where and how its frame is laid out. |
+| `editMode = true` | Moves it into the module's Edit Mode dialog, for where and how its frame is laid out. There `requires` and `available` grey it out, since the dialog doesn't nest. |
 | `debug = true` | Moves it to the Debug page (a checkbox or dropdown only), under its `section`. |
 | `conflicts = { { key, when = fn(db), text } }` | A gray row under it while it and option `key` can't both work as set. With `module = "Name"`, `key` is another module's option. Put it on the newer or rarer of the two. |
 
@@ -456,6 +456,7 @@ Use the same units and steps for the same kind of thing.
 | Icons on the world map | `MapPins.SizeOption`, `OpacityOption`, `ContinentOption` | 50 to 200, step 10; opacity 10 to 100 |
 | Opacity | `%d%%` | step 5 |
 | A box's border and background | `Frames.BorderOption`, `BackgroundOption` | 0 to 100, step 5, default 80 |
+| A box's border size | `%d%%`, `Frames.BorderSizeOption` | 50 to 200, step 10, default 100 |
 | Times | `ns.Text.Seconds`, `Minutes`, `Hours` | |
 
 Pixels are for something on an icon or frame of a known size. A percent is for a size that follows something the game or the player sizes.

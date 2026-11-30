@@ -27,8 +27,8 @@
 -- The Reminder Button shows what a press would cast now and on whom, and casts it when clicked: a
 -- secure button whose attributes change only out of combat, under a frame the game itself hides in
 -- combat, so it never shows a stale buff there. With Background on, it sits in a box whose border
--- is the player frame's thin bronze rim or a tooltip's, as Border and Border Style say, at
--- Background Opacity (Frames.StyledBox). A right click on it hides the buff it shows, for everyone, for Dismiss For's
+-- is the player frame's thin bronze rim or a tooltip's, as Border, Border Style, and Border Size
+-- say, at Background Opacity (Frames.StyledBox). A right click on it hides the buff it shows, for everyone, for Dismiss For's
 -- minutes: it shows the next buff the macro would cast that isn't hidden, while the macro itself
 -- still casts what it always would. Only the left button casts (its `*type2` is the no-op "").
 local _, ns = ...
@@ -70,6 +70,7 @@ local module = macros:NewPart({
     smartBuffBackground = true, -- the button in a tooltip's box
     smartBuffBorder = true, -- that box's thin border
     smartBuffBorderStyle = "hud", -- the player frame's bronze rim, or "tooltip"
+    smartBuffBorderSize = 100, -- percent: that border's thickness, the art's own at 100
     smartBuffOpacity = 80, -- percent: that box's background, TooltipBorderedFrameTemplate's own 80%
     smartBuffKey = true, -- the macro's key on the button's icon
     smartBuffIconStyle = "action", -- how that icon is drawn (Lib/IconStyle.lua)
@@ -153,6 +154,8 @@ module:AddOptions({
         requires = "smartBuffBackground", added = "1.10.0", description = L.FRAMES_BORDER_ANY_DESC,
     }),
     Frames.BorderStyleOption("smartBuffBorderStyle", nil,
+        { requires = "smartBuffBorder", added = "1.11.0" }),
+    Frames.BorderSizeOption("smartBuffBorderSize", nil,
         { requires = "smartBuffBorder", added = "1.11.0" }),
     Frames.BackgroundOption("smartBuffOpacity", nil,
         { requires = "smartBuffBackground", added = "1.10.0" }),
@@ -813,7 +816,7 @@ local function drawReminder()
     face.style:Glow(true)
     reminder.box:SetShown(module.db.smartBuffBackground and true or false)
     Frames.StyleBox(reminder.box, module.db.smartBuffBorder, module.db.smartBuffOpacity,
-        module.db.smartBuffBorderStyle)
+        module.db.smartBuffBorderStyle, module.db.smartBuffBorderSize)
     local width = max(face.who:GetStringWidth(), face.spell:GetStringWidth())
     reminder:SetWidth(PAD + ICON_SIZE + GAP + width + PAD + 2)
 end
@@ -1215,7 +1218,7 @@ function module:OnOptionChanged(key)
         wantReminder()
         queue()
     elseif key == "smartBuffBackground" or key == "smartBuffBorder" or key == "smartBuffOpacity"
-        or key == "smartBuffBorderStyle"
+        or key == "smartBuffBorderStyle" or key == "smartBuffBorderSize"
         or key == "smartBuffKey" or key == "smartBuffReminderWhen"
         or key == "smartBuffIconStyle" or key == "smartBuffGlow" then
         if reminder then

@@ -33,6 +33,8 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     background = true,
     opacity = 40, -- percent
     border = false,
+    borderStyle = "tooltip", -- the border's look: a tooltip's, or "hud", the player frame's bronze rim
+    borderSize = 100, -- percent: its thickness, the art's own at 100
     padding = 10,
     fade = false,
     fadeOpacity = 30, -- percent: the tracker's alpha in combat with Fade in Combat
@@ -297,13 +299,10 @@ module.options = {
         requires = "background",
         min = 10, max = 100, step = 5, format = "%d%%", -- opacity steps by 5, as every opacity slider does
     },
-    {
-        key = "border",
-        name = L.QUESTTRACKER_BORDER,
-        description = L.QUESTTRACKER_BORDER_DESC,
-        section = BOX,
-        requires = "background",
-    },
+    ns.Frames.BorderOption("border", BOX,
+        { requires = "background", description = L.FRAMES_BORDER_ANY_DESC }),
+    ns.Frames.BorderStyleOption("borderStyle", BOX, { requires = "border", added = "1.11.0" }),
+    ns.Frames.BorderSizeOption("borderSize", BOX, { requires = "border", added = "1.11.0" }),
     {
         key = "padding",
         name = L.QUESTTRACKER_PADDING,
@@ -426,28 +425,22 @@ end
 
 local function newBox()
     local frame = tracker()
-    -- The same box Blizzard draws tooltips in, behind the tracker's own frames.
-    local b = ns.Frames.TooltipBox(frame)
+    -- The same box Blizzard draws tooltips in, behind the tracker's own frames, in black with a
+    -- tooltip's border color, as it always was.
+    local border = { 1, 1, 1 }
+    if TOOLTIP_DEFAULT_COLOR then
+        border = { TOOLTIP_DEFAULT_COLOR:GetRGB() }
+    end
+    local b = ns.Frames.StyledBox(frame, { background = { 0, 0, 0 }, border = border })
     b:SetFrameLevel(max(0, frame:GetFrameLevel() - 1))
     b:Hide()
     return b
 end
 
+-- Its look, as Opacity, Border, Border Style, and Border Size say.
 local function setColors()
-    local alpha = module.db.opacity / 100
-    local borderAlpha = module.db.border and 1 or 0
-    local r, g, b = 1, 1, 1
-    if TOOLTIP_DEFAULT_COLOR then
-        r, g, b = TOOLTIP_DEFAULT_COLOR:GetRGB()
-    end
-    local slice = box.NineSlice
-    if slice and slice.SetCenterColor then
-        slice:SetCenterColor(0, 0, 0, alpha)
-        slice:SetBorderColor(r, g, b, borderAlpha)
-    elseif box.SetBackdropColor then
-        box:SetBackdropColor(0, 0, 0, alpha)
-        box:SetBackdropBorderColor(r, g, b, borderAlpha)
-    end
+    local db = module.db
+    ns.Frames.StyleBox(box, db.border, db.opacity, db.borderStyle, db.borderSize)
 end
 
 ---Whether a texture or font string is drawn now: shown, not see-through, not a mouseover

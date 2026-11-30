@@ -43,7 +43,7 @@ L.FONT_FACE_DEFAULT = "Standard"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
--- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)
+-- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button, and more)
 L.FRAMES_BORDER = "Rahmen"
 L.FRAMES_BORDER_DESC = "Zeichnet den dünnen Rahmen der Tooltips des Spiels darum."
 L.FRAMES_BORDER_ANY_DESC = "Zeichnet einen dünnen Rahmen darum, im Stil, den Rahmenstil wählt."
@@ -52,6 +52,9 @@ L.FRAMES_BORDER_STYLE_DESC = "Spielerrahmen: der dünne Bronzerand um die Leiste
     .. "Spielerrahmens und die Zauberleiste. Tooltip: der dünne Rahmen der Tooltips des Spiels."
 L.FRAMES_BORDER_STYLE_HUD = "Spielerrahmen"
 L.FRAMES_BORDER_STYLE_TOOLTIP = "Tooltip"
+L.FRAMES_BORDER_SIZE = "Rahmenstärke"
+L.FRAMES_BORDER_SIZE_DESC = "Wie dick der Rahmen ist. Ein dickerer wächst nach außen, sodass der "
+    .. "Inhalt darin seinen Platz behält."
 L.FRAMES_BACKGROUND = "Hintergrunddeckkraft"
 L.FRAMES_BACKGROUND_DESC = "Wie dunkel der Hintergrund dahinter ist. Bei niedrigeren Werten "
     .. "scheint das Spiel durch, bei 0 % gibt es keinen."

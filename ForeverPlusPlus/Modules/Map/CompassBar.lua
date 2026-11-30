@@ -31,6 +31,11 @@ local module = ns.NewModule("CompassBar", L.COMPASSBAR_DESC, {
     numbers = true,
     heading = false,
     background = "frame",
+    -- The Frame background's box: a tooltip's, solid, as it always was.
+    frameBorder = true,
+    frameBorderStyle = "tooltip", -- or "hud", the player frame's bronze rim
+    frameBorderSize = 100, -- percent: the border's thickness, the art's own at 100
+    frameBackground = 100, -- percent
     opacity = 100, -- percent
     fadeEdges = true,
     quests = "selected",
@@ -64,6 +69,10 @@ ns.Fonts.Follow(module, function(self)
 end)
 
 local PIXELS = L.ICONMARK_PIXELS
+
+local function isFrame(db)
+    return db.background == "frame"
+end
 
 module.options = {
     { key = "width", name = L.COMPASSBAR_WIDTH, description = L.COMPASSBAR_WIDTH_DESC, editMode = true,
@@ -150,6 +159,15 @@ module.options = {
             { "frame", L.COMPASSBAR_BACKGROUND_FRAME },
             { "none", L.COMPASSBAR_BACKGROUND_NONE },
         } },
+    -- The Frame background's look, shown only with it.
+    ns.Frames.BorderOption("frameBorder", L.COMPASSBAR_SECTION_BAR,
+        { shown = isFrame, added = "1.11.0", description = L.FRAMES_BORDER_ANY_DESC }),
+    ns.Frames.BorderStyleOption("frameBorderStyle", L.COMPASSBAR_SECTION_BAR,
+        { shown = isFrame, requires = "frameBorder", added = "1.11.0" }),
+    ns.Frames.BorderSizeOption("frameBorderSize", L.COMPASSBAR_SECTION_BAR,
+        { shown = isFrame, requires = "frameBorder", added = "1.11.0" }),
+    ns.Frames.BackgroundOption("frameBackground", L.COMPASSBAR_SECTION_BAR,
+        { shown = isFrame, added = "1.11.0" }),
     { key = "opacity", name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
         section = L.COMPASSBAR_SECTION_BAR, min = 10, max = 100, step = 5, format = "%d%%" },
     { key = "fadeEdges", name = L.COMPASSBAR_FADE_EDGES, description = L.COMPASSBAR_FADE_EDGES_DESC,
@@ -253,7 +271,7 @@ local function newBar()
 end
 
 -- The background: Shade is a dark band that fades out at both ends, Frame the box Blizzard draws
--- tooltips in.
+-- tooltips in, as its Border, Border Style, Border Size, and Background Opacity say.
 local function paintBackground()
     local kind = module.db.background
     if kind == "shade" and not backdrop.middle then
@@ -271,10 +289,15 @@ local function paintBackground()
             backdrop.right:SetGradient("HORIZONTAL", CreateColor(0, 0, 0, alpha), CreateColor(0, 0, 0, 0))
         end
     elseif kind == "frame" and not backdrop.box then
-        backdrop.box = ns.Frames.TooltipBox(content)
+        backdrop.box = ns.Frames.StyledBox(content)
         backdrop.box:SetPoint("TOPLEFT", -3, 3)
         backdrop.box:SetPoint("BOTTOMRIGHT", 3, -3)
         backdrop.box:SetFrameLevel(max(0, strip:GetFrameLevel() - 1))
+    end
+    if backdrop.box then
+        local db = module.db
+        ns.Frames.StyleBox(backdrop.box, db.frameBorder, db.frameBackground, db.frameBorderStyle,
+            db.frameBorderSize)
     end
     if backdrop.middle then
         local edge = floor(bar:GetWidth() * 0.18)
@@ -997,7 +1020,8 @@ end
 
 function module:OnOptionChanged(key)
     if key == "width" or key == "height" or key == "letters" or key == "ticks" or key == "numbers"
-        or key == "background" or key == "outline" or key == "smooth" then
+        or key == "background" or key == "frameBorder" or key == "frameBorderStyle"
+        or key == "frameBorderSize" or key == "frameBackground" or key == "outline" or key == "smooth" then
         place()
     end
     dirty = true

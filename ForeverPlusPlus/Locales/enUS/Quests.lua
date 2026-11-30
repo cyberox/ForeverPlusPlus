@@ -140,8 +140,6 @@ L.QUESTTRACKER_BACKGROUND_DESC = "Draw a dark box behind the tracker that grows 
     .. "with your quests."
 L.QUESTTRACKER_OPACITY = "Opacity"
 L.QUESTTRACKER_OPACITY_DESC = "How dark the box is."
-L.QUESTTRACKER_BORDER = "Border"
-L.QUESTTRACKER_BORDER_DESC = "Give the box a tooltip's border."
 L.QUESTTRACKER_PADDING = "Padding"
 L.QUESTTRACKER_PADDING_DESC = "How much room the box leaves around the text."
 L.QUESTTRACKER_FADE = "Fade in Combat"

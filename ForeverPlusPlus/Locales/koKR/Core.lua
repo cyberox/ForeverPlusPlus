@@ -43,7 +43,7 @@ L.FONT_FACE_DEFAULT = "기본"
 
 -- Lib/Frames.lua: our windows' titles
 L.FRAMES_WINDOW_TITLE = "%s %s" -- the addon's name (in gray), the window's title
--- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button)
+-- Lib/Frames.lua: a box's look (Flight Timer's bar, Smart Buff's Reminder Button, and more)
 L.FRAMES_BORDER = "테두리"
 L.FRAMES_BORDER_DESC = "게임 툴팁의 얇은 테두리를 둘레에 그립니다."
 L.FRAMES_BORDER_ANY_DESC = "테두리 모양에서 고른 모양으로 얇은 테두리를 둘레에 그립니다."
@@ -52,6 +52,9 @@ L.FRAMES_BORDER_STYLE_DESC = "플레이어 창: 플레이어 창의 바와 시�
     .. "툴팁: 게임 툴팁의 얇은 테두리."
 L.FRAMES_BORDER_STYLE_HUD = "플레이어 창"
 L.FRAMES_BORDER_STYLE_TOOLTIP = "툴팁"
+L.FRAMES_BORDER_SIZE = "테두리 두께"
+L.FRAMES_BORDER_SIZE_DESC = "테두리의 두께를 정합니다. 두꺼울수록 바깥쪽으로 커지므로 "
+    .. "안쪽 내용은 자리를 그대로 유지합니다."
 L.FRAMES_BACKGROUND = "배경 불투명도"
 L.FRAMES_BACKGROUND_DESC = "뒤쪽 배경이 얼마나 어두운지 정합니다. 낮을수록 게임 화면이 비쳐 보이며, "
     .. "0%면 배경이 없습니다."

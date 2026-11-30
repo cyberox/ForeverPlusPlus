@@ -306,17 +306,19 @@ local function valueText(setting, value)
 end
 
 -- A frame's own settings in its right-click menu, after the scale: a dropdown's or a slider's
--- values as a submenu of choices, a checkbox as one.
+-- values as a submenu of choices, a checkbox as one. One greyed out in the dialog is here too.
 local function addMenuSettings(root, info)
     for _, setting in ipairs(info.settings or {}) do
+        local entry
         if setting.kind == "checkbox" then
-            root:CreateCheckbox(setting.name, function() return setting.get() and true or false end,
+            entry = root:CreateCheckbox(setting.name, function() return setting.get() and true or false end,
                 function()
                     call(setting.set, not setting.get())
                     EditMode.Refresh()
                 end)
         else
             local sub = root:CreateButton(setting.name)
+            entry = sub
             local function add(label, value)
                 sub:CreateRadio(label, function() return setting.get() == value end, function()
                     call(setting.set, value)
@@ -332,6 +334,9 @@ local function addMenuSettings(root, info)
                     add(valueText(setting, value), value)
                 end
             end
+        end
+        if setting.enabled and entry and entry.SetEnabled then
+            entry:SetEnabled(setting.enabled() and true or false)
         end
     end
 end
@@ -523,6 +528,23 @@ local function sliderLabels(setting)
     return formatter and { [MinimalSliderWithSteppersMixin.Label.Right] = formatter } or nil
 end
 
+-- After `row.update`, the row greyed out while its setting's `enabled` says no: its name in the
+-- game's disabled gray and its control not taking clicks, as Blizzard's own Edit Mode settings.
+local function greysOut(row, setting, label, control)
+    if not setting.enabled then
+        return
+    end
+    local update = row.update
+    row.update = function()
+        update()
+        local on = setting.enabled() and true or false
+        label:SetFontObject(on and GameFontHighlight or GameFontDisable)
+        if control and control.SetEnabled then
+            control:SetEnabled(on)
+        end
+    end
+end
+
 -- A row of the dialog for one of a frame's settings: its name at the left and its control where
 -- the scale slider is, or a checkbox with its name after it. `row.update` shows the value now.
 local function newSettingRow(setting)
@@ -540,6 +562,7 @@ local function newSettingRow(setting)
             adjust(setting.set, self:GetChecked() and true or false)
         end)
         row.update = function() box:SetChecked(setting.get() and true or false) end
+        greysOut(row, setting, text, box)
         return row
     end
     local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -558,6 +581,7 @@ local function newSettingRow(setting)
                 end
             end)
             row.update = function() dropdown:GenerateMenu() end
+            greysOut(row, setting, label, dropdown)
         end
         return row
     end
@@ -577,6 +601,7 @@ local function newSettingRow(setting)
             slider:Init(setting.get(), setting.min, setting.max, (setting.max - setting.min) / setting.step,
                 sliderLabels(setting))
         end
+        greysOut(row, setting, label, slider)
     end
     return row
 end
@@ -793,7 +818,8 @@ end
 --- dialog a scale slider; reset gives it a Reset To Default Position button. settings are the
 --- frame's own, in the dialog under the scale and in the right-click menu: each { name, kind =
 --- "dropdown" (with choices, { value, label } each) or "slider" (with min, max, step, and format,
---- a pattern or a function) or "checkbox", get = fun(): any, set = fun(value) }.
+--- a pattern or a function) or "checkbox", get = fun(): any, set = fun(value), and optionally
+--- enabled = fun(): boolean, which greys it out while false }.
 function EditMode.Register(frame, label, onMove, options)
     options = options or {}
     local wasRegistered = registered[frame] ~= nil
@@ -830,6 +856,30 @@ local function settingsOf(module)
     if moduleSettings[module] then
         return moduleSettings[module]
     end
+    local byKey = {}
+    for _, option in ipairs(module.options or {}) do
+        byKey[option.key] = option
+    end
+    -- Greyed out, as Settings greys it, while what it `requires` is off (a dropdown "off"), all
+    -- the way up, or it isn't `available`. The dialog has no nesting, so this is how it shows.
+    local function usable(option)
+        local seen = {}
+        while option and not seen[option] do
+            seen[option] = true
+            if option.available and not option.available() then
+                return false
+            end
+            local parent = option.requires
+            if parent ~= nil then
+                local value = module.db[parent]
+                if not value or value == "off" then
+                    return false
+                end
+            end
+            option = parent ~= nil and byKey[parent] or nil
+        end
+        return true
+    end
     local list = {}
     for _, option in ipairs(module.options or {}) do
         if option.editMode then
@@ -841,6 +891,7 @@ local function settingsOf(module)
                 min = option.min, max = option.max, step = option.step, format = option.format,
                 get = function() return module.db[key] end,
                 set = function(value) ns.SetOption(module.name, key, value) end,
+                enabled = function() return usable(option) end,
             }
         end
     end

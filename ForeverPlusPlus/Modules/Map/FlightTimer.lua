@@ -23,7 +23,9 @@ local module = ns.NewModule("FlightTimer", L.FLIGHTTIMER_DESC, {
     landingSound = false,
     landingSoundKind = "readycheck", -- a key of ns.Sounds.CHOICES
     barColor = "gold", -- a key of BAR_COLORS, or "class" for the character's class color
-    barBorder = true, -- the thin tooltip border around the bar
+    barBorder = true, -- the thin border around the bar
+    barBorderStyle = "tooltip", -- that border's look: a tooltip's, or "hud", the player frame's bronze rim
+    barBorderSize = 100, -- percent: its thickness, the art's own at 100
     barBackground = 80, -- percent: the box's background, TooltipBorderedFrameTemplate's own 80%
     outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
@@ -77,7 +79,12 @@ module.options = {
             { "gray", L.FLIGHTTIMER_COLOR_GRAY },
         },
     },
-    ns.Frames.BorderOption("barBorder", nil, { editMode = true, added = "1.10.0" }),
+    ns.Frames.BorderOption("barBorder", nil,
+        { editMode = true, added = "1.10.0", description = L.FRAMES_BORDER_ANY_DESC }),
+    ns.Frames.BorderStyleOption("barBorderStyle", nil,
+        { editMode = true, requires = "barBorder", added = "1.11.0" }),
+    ns.Frames.BorderSizeOption("barBorderSize", nil,
+        { editMode = true, requires = "barBorder", added = "1.11.0" }),
     ns.Frames.BackgroundOption("barBackground", nil, { editMode = true, added = "1.10.0" }),
     ns.Fonts.OutlineOption("outline", nil, { requires = "bar", added = "1.11.0" }),
     ns.Fonts.SmoothOption("smooth", nil, { requires = "bar", added = "1.11.0" }),
@@ -196,8 +203,9 @@ local bar, watcher
 
 local function newBar()
     -- The box Smart Buff's Reminder Button is drawn in, with the fill inside it: Blizzard's
-    -- tooltip-style frame with the thin border and the dark, partly see-through background, each
-    -- as Border and Background Opacity say (paint). The bar's size is the same with or without.
+    -- tooltip-style frame with the thin border (a tooltip's or the player frame's rim) and the
+    -- dark, partly see-through background, each as Border, Border Style, Border Size, and
+    -- Background Opacity say (paint). The bar's size is the same with or without.
     local frame = ns.Frames.StyledBox(UIParent)
     frame:SetSize(WIDTH, HEIGHT)
     -- No strata of its own: MEDIUM like Blizzard's cast bar, so windows draw over it.
@@ -235,7 +243,8 @@ local function paint()
     color = color or BAR_COLORS.gold
     bar.fill:SetStatusBarColor(color[1], color[2], color[3])
     local background = module.db.barBackground
-    ns.Frames.StyleBox(bar, module.db.barBorder, background)
+    ns.Frames.StyleBox(bar, module.db.barBorder, background, module.db.barBorderStyle,
+        module.db.barBorderSize)
     local band = BAND * (1 - min(background, BAND_GONE) / BAND_GONE)
     bar.band:SetColorTexture(0, 0, 0, band)
     bar.band:SetShown(band > 0)
@@ -620,7 +629,8 @@ function module:OnOptionChanged(option)
     if option == "landingSoundKind" then
         playLanding() -- hear the one picked
     end
-    if (option == "barColor" or option == "barBorder" or option == "barBackground" or option == "outline"
+    if (option == "barColor" or option == "barBorder" or option == "barBorderStyle"
+        or option == "barBorderSize" or option == "barBackground" or option == "outline"
         or option == "smooth") and bar then
         paint()
     end

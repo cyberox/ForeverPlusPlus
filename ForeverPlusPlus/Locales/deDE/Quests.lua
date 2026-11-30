@@ -123,8 +123,6 @@ L.QUESTTRACKER_BACKGROUND_DESC = "Zeichnet einen dunklen Kasten hinter die Verfo
     .. "Quests wächst und schrumpft."
 L.QUESTTRACKER_OPACITY = "Deckkraft"
 L.QUESTTRACKER_OPACITY_DESC = "Wie dunkel der Kasten ist."
-L.QUESTTRACKER_BORDER = "Rand"
-L.QUESTTRACKER_BORDER_DESC = "Gibt dem Kasten den Rand eines Tooltips."
 L.QUESTTRACKER_PADDING = "Abstand"
 L.QUESTTRACKER_PADDING_DESC = "Wie viel Platz der Kasten um den Text lässt."
 L.QUESTTRACKER_FADE = "Im Kampf verblassen"

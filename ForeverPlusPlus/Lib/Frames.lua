@@ -1,6 +1,6 @@
 -- Small frame helpers modules share: probing for Blizzard art and templates, the box tooltips are
--- drawn in and a box of it whose border (the tooltip's, or the player frame's bronze rim) and
--- background a player sets, our portrait windows and Escape closing them, Blizzard's panel button, saving and
+-- drawn in and a box of it whose border (the tooltip's, or the player frame's bronze rim), its
+-- size, and background a player sets, our portrait windows and Escape closing them, Blizzard's panel button, saving and
 -- putting back a frame's anchors, red text in the error frame, running something once after a
 -- burst of calls, a throttled OnUpdate, a timer that waits for one run at a time, and whether the
 -- player is in combat or moving.
@@ -9,7 +9,7 @@ local _, ns = ...
 local select, ipairs, tinsert, CreateFrame, C_Timer = select, ipairs, table.insert, CreateFrame, C_Timer
 local pcall, UIParent, format = pcall, UIParent, string.format
 local setmetatable, type, unpack, InCombatLockdown = setmetatable, type, unpack, InCombatLockdown
-local pairs = pairs
+local pairs, min, max = pairs, math.min, math.max
 
 local L = ns.L
 
@@ -69,17 +69,23 @@ function Frames.TooltipBox(parent)
     return Frames.TemplateBox(parent, "TooltipBackdropTemplate")
 end
 
--- A styled box's own colors as its template drew them, to put back: box -> { r, g, b, br, bg, bb }.
-local boxColors = setmetatable({}, { __mode = "k" })
+-- A styled box's look: box -> { colors = { r, g, b, br, bg, bb } (its own colors, as its template
+-- drew them or the caller gave), style, size (as StyleBox last set them) }.
+local boxes = setmetatable({}, { __mode = "k" })
+
+local fitBorder -- below, with the looks
 
 ---A box whose look a player can change live (`Frames.StyleBox`): the thin tooltip border and dark,
 ---partly see-through background of TooltipBorderedFrameTemplate. That template is
 ---TooltipBackdropTemplate, the box regular tooltips are drawn in, with its background at 80%
 ---instead of 100% (SharedTooltipTemplates.xml, forever branch): the same art, so one box covers
 ---both looks. Its border and background are the NineSlice's own pieces, recolored, never replaced.
+---`colors` gives the box other colors than the template's: `background` and `border`, each
+---{ r, g, b }.
 ---@param parent table
+---@param colors? { background: number[]?, border: number[]? }
 ---@return table
-function Frames.StyledBox(parent)
+function Frames.StyledBox(parent, colors)
     local box = Frames.TemplateBox(parent, "TooltipBorderedFrameTemplate")
     local r, g, b, br, bg, bb = 0, 0, 0, 1, 1, 1
     if box.GetBackdropColor then
@@ -88,7 +94,17 @@ function Frames.StyledBox(parent)
     if box.GetBackdropBorderColor then
         br, bg, bb = box:GetBackdropBorderColor()
     end
-    boxColors[box] = { r or 0, g or 0, b or 0, br or 1, bg or 1, bb or 1 }
+    if colors and colors.background then
+        r, g, b = unpack(colors.background)
+    end
+    if colors and colors.border then
+        br, bg, bb = unpack(colors.border)
+    end
+    boxes[box] = { colors = { r or 0, g or 0, b or 0, br or 1, bg or 1, bb or 1 }, size = 100 }
+    -- Border Size's pieces are fitted to the box's size, which a module may set after styling it.
+    box:HookScript("OnSizeChanged", function(self)
+        fitBorder(self)
+    end)
     return box
 end
 
@@ -104,58 +120,94 @@ end
 -- rim, so it never shows past the cut corners.
 local HUD_RIM = "Professions-Slot-Frame"
 local HUD_MARGIN = 8 -- the square's pixels kept whole at a corner: rim, shadow, and cut corner
-local HUD_INSET = 3 -- the fill's distance in from the box's edge, under the rim
 -- The corners darkened to the edges' brightness: the top left corner is the square's lit one, its
 -- rim about 230 bright where the middle of its top edge, which the edges stretch, is about 184.
 local HUD_CORNER_SHADE = 0.8
 
--- box -> { rim, fill } once made, or false where this client can't draw the look.
+-- Border Size. In either look the border ends this far in from the box's edge: the rim's inner
+-- edge, where the fill under it starts, and the tooltip's, whose Center starts 3 px in (its 7 px
+-- corners less the 4 px Center reaches under them: TooltipDefaultLayout, NineSliceLayouts.lua,
+-- forever branch). A size keeps that edge where it is, so a thicker border grows out from the box
+-- and what a module put inside keeps its room, and 100% is the box as it always was.
+local BORDER_EDGE = 3
+local TOOLTIP_CORNER = 7 -- the tooltip's corner pieces, px (tooltip-nineslice-corner*, build 1.60.1.71139)
+
+-- box -> { rim, fill, pieces, info } once made, or false where this client can't draw the look.
 local hudArt = setmetatable({}, { __mode = "k" })
 
--- The rim's eight pieces on `rim` (a frame over the box), from the atlas `info`.
+-- The rim's eight pieces on `rim` (a frame over the box), from the atlas `info`, placed; their
+-- sizes and texture coordinates are layoutRim's.
 local function buildRim(rim, info)
-    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
-    local cu = (r - l) * HUD_MARGIN / info.width -- a corner's width in texture coordinates
-    local cv = (b - t) * HUD_MARGIN / info.height
-    local mu, mv = (l + r) / 2, (t + b) / 2 -- the middle of the top and left edges
-    local function piece(x1, x2, y1, y2)
+    local pieces = {}
+    for _, name in ipairs({ "tl", "tr", "bl", "br", "top", "bottom", "left", "right" }) do
         local tex = rim:CreateTexture(nil, "BORDER")
         tex:SetTexture(info.file or info.filename)
-        tex:SetTexCoord(x1, x2, y1, y2)
-        return tex
+        pieces[name] = tex
     end
-    -- The corners: the top left, and it mirrored (coordinates given right to left flip it).
-    local tl = piece(l, l + cu, t, t + cv)
-    local tr = piece(l + cu, l, t, t + cv)
-    local bl = piece(l, l + cu, t + cv, t)
-    local br = piece(l + cu, l, t + cv, t)
-    for _, corner in ipairs({ tl, tr, bl, br }) do
-        corner:SetSize(HUD_MARGIN, HUD_MARGIN)
+    for _, corner in ipairs({ pieces.tl, pieces.tr, pieces.bl, pieces.br }) do
         corner:SetVertexColor(HUD_CORNER_SHADE, HUD_CORNER_SHADE, HUD_CORNER_SHADE)
     end
-    tl:SetPoint("TOPLEFT")
-    tr:SetPoint("TOPRIGHT")
-    bl:SetPoint("BOTTOMLEFT")
-    br:SetPoint("BOTTOMRIGHT")
+    pieces.tl:SetPoint("TOPLEFT")
+    pieces.tr:SetPoint("TOPRIGHT")
+    pieces.bl:SetPoint("BOTTOMLEFT")
+    pieces.br:SetPoint("BOTTOMRIGHT")
+    -- The edges run between the corners.
+    pieces.top:SetPoint("TOPLEFT", pieces.tl, "TOPRIGHT")
+    pieces.top:SetPoint("BOTTOMRIGHT", pieces.tr, "BOTTOMLEFT")
+    pieces.bottom:SetPoint("TOPLEFT", pieces.bl, "TOPRIGHT")
+    pieces.bottom:SetPoint("BOTTOMRIGHT", pieces.br, "BOTTOMLEFT")
+    pieces.left:SetPoint("TOPLEFT", pieces.tl, "BOTTOMLEFT")
+    pieces.left:SetPoint("BOTTOMRIGHT", pieces.bl, "TOPRIGHT")
+    pieces.right:SetPoint("TOPLEFT", pieces.tr, "BOTTOMLEFT")
+    pieces.right:SetPoint("BOTTOMRIGHT", pieces.br, "TOPRIGHT")
+    return pieces
+end
+
+-- The rim at `scale` round `box`: its frame moved out so its inner edge stays BORDER_EDGE in, and
+-- its corners HUD_MARGIN * scale square. Where the box is too short (or narrow) for two corners
+-- that size, each is cut short on its inner side, the shadow and clear middle going first, as
+-- Blizzard's NineSliceUtil.UpdateCornerCropping does for a short tooltip: the rim keeps its
+-- thickness and the corners never overlap. At 100% on any box this is the rim as it always was.
+local function layoutRim(art, box, scale)
+    local out = BORDER_EDGE * (scale - 1)
+    art.rim:ClearAllPoints()
+    art.rim:SetPoint("TOPLEFT", box, "TOPLEFT", -out, out)
+    art.rim:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", out, -out)
+    local margin = HUD_MARGIN * scale
+    local width, height = box:GetSize()
+    local cw, ch = margin, margin
+    if width and width > 0 then
+        cw = max(0, min(margin, width / 2 + out))
+    end
+    if height and height > 0 then
+        ch = max(0, min(margin, height / 2 + out))
+    end
+    local info, p = art.info, art.pieces
+    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+    -- The corner's width and height in texture coordinates: the square's top left quarter's
+    -- HUD_MARGIN pixels, or what's left of them when cut short.
+    local cu = (r - l) * HUD_MARGIN / info.width * cw / margin
+    local cv = (b - t) * HUD_MARGIN / info.height * ch / margin
+    local mu, mv = (l + r) / 2, (t + b) / 2 -- the middle of the top and left edges
+    -- The corners: the top left, and it mirrored (coordinates given right to left flip it).
+    p.tl:SetTexCoord(l, l + cu, t, t + cv)
+    p.tr:SetTexCoord(l + cu, l, t, t + cv)
+    p.bl:SetTexCoord(l, l + cu, t + cv, t)
+    p.br:SetTexCoord(l + cu, l, t + cv, t)
+    for _, corner in ipairs({ p.tl, p.tr, p.bl, p.br }) do
+        corner:SetSize(cw, ch)
+    end
     -- The edges: a thin strip from the middle of the top and left edges, stretched.
-    local top = piece(mu, mu, t, t + cv)
-    top:SetPoint("TOPLEFT", tl, "TOPRIGHT")
-    top:SetPoint("BOTTOMRIGHT", tr, "BOTTOMLEFT")
-    local bottom = piece(mu, mu, t + cv, t)
-    bottom:SetPoint("TOPLEFT", bl, "TOPRIGHT")
-    bottom:SetPoint("BOTTOMRIGHT", br, "BOTTOMLEFT")
-    local left = piece(l, l + cu, mv, mv)
-    left:SetPoint("TOPLEFT", tl, "BOTTOMLEFT")
-    left:SetPoint("BOTTOMRIGHT", bl, "TOPRIGHT")
-    local right = piece(l + cu, l, mv, mv)
-    right:SetPoint("TOPLEFT", tr, "BOTTOMLEFT")
-    right:SetPoint("BOTTOMRIGHT", br, "TOPRIGHT")
+    p.top:SetTexCoord(mu, mu, t, t + cv)
+    p.bottom:SetTexCoord(mu, mu, t + cv, t)
+    p.left:SetTexCoord(l, l + cu, mv, mv)
+    p.right:SetTexCoord(l + cu, l, mv, mv)
 end
 
 local function hudParts(box)
-    local parts = hudArt[box]
-    if parts ~= nil then
-        return parts
+    local art = hudArt[box]
+    if art ~= nil then
+        return art
     end
     hudArt[box] = false
     local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(HUD_RIM)
@@ -163,29 +215,74 @@ local function hudParts(box)
         return false
     end
     local rim = CreateFrame("Frame", nil, box)
-    rim:SetAllPoints(box)
-    buildRim(rim, info)
     local fill = box:CreateTexture(nil, "BACKGROUND")
-    fill:SetPoint("TOPLEFT", HUD_INSET, -HUD_INSET)
-    fill:SetPoint("BOTTOMRIGHT", -HUD_INSET, HUD_INSET)
-    parts = { rim = rim, fill = fill }
-    hudArt[box] = parts
-    return parts
+    fill:SetPoint("TOPLEFT", BORDER_EDGE, -BORDER_EDGE)
+    fill:SetPoint("BOTTOMRIGHT", -BORDER_EDGE, BORDER_EDGE)
+    art = { rim = rim, fill = fill, info = info, pieces = buildRim(rim, info) }
+    hudArt[box] = art
+    return art
+end
+
+-- The tooltip's border at `scale`: the box's own NineSlice (the template's child of our frame)
+-- scaled, which sizes each piece by its atlas, and moved out so its inner edge stays BORDER_EDGE
+-- in. Its pieces are Blizzard's, left as they are, so a box too short for two corners that size
+-- gets the largest size that fits instead (never less than 100%).
+local function layoutTooltip(box, scale)
+    local slice = box.NineSlice
+    if not (slice and slice.SetScale) then
+        return -- the older backdrop, which has no pieces to scale
+    end
+    if scale > 1 then
+        local width, height = box:GetSize()
+        local least = min(width or 0, height or 0)
+        if least > 0 then
+            -- Two corners of TOOLTIP_CORNER * scale in the box grown by BORDER_EDGE * (scale - 1)
+            -- each side.
+            local fits = (least - 2 * BORDER_EDGE) / (2 * TOOLTIP_CORNER - 2 * BORDER_EDGE)
+            scale = max(1, min(scale, fits))
+        end
+    end
+    -- In the NineSlice's own units, which its scale divides.
+    local out = BORDER_EDGE * (scale - 1) / scale
+    slice:SetScale(scale)
+    slice:ClearAllPoints()
+    slice:SetPoint("TOPLEFT", box, "TOPLEFT", -out, out)
+    slice:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", out, -out)
+end
+
+-- Fits the border in use to the box's size and Border Size, after StyleBox or a change of size.
+function fitBorder(box)
+    local state = boxes[box]
+    if not state then
+        return
+    end
+    local scale = (state.size or 100) / 100
+    local art = state.style == "hud" and hudArt[box]
+    if art then
+        layoutRim(art, box, scale)
+    else
+        layoutTooltip(box, scale)
+    end
 end
 
 ---Shows a styled box's border or not, and its background at an opacity, in its template's colors.
 ---With `style` "hud" the border is the player frame's thin bronze rim instead of the tooltip's,
----where this client has the art; otherwise, and with any other style, the tooltip's.
+---where this client has the art; otherwise, and with any other style, the tooltip's. `size` makes
+---the border thicker or thinner; it grows out from the box, so what's inside keeps its room.
 ---@param box table from Frames.StyledBox
 ---@param border boolean
 ---@param opacity number percent, 0 to 100
 ---@param style? string "hud" or "tooltip" (the default), from Frames.BorderStyleOption
-function Frames.StyleBox(box, border, opacity, style)
-    local colors = boxColors[box]
-    if not colors then
+---@param size? number percent, 100 (the default) the border as the art draws it, from Frames.BorderSizeOption
+function Frames.StyleBox(box, border, opacity, style, size)
+    local state = boxes[box]
+    if not state then
         return
     end
+    local colors = state.colors
     local hud = style == "hud" and hudParts(box)
+    state.style = hud and "hud" or "tooltip"
+    state.size = size or 100
     local made = hudArt[box]
     if made then
         made.rim:SetShown(hud and border and true or false)
@@ -198,6 +295,7 @@ function Frames.StyleBox(box, border, opacity, style)
     if box.SetBackdropBorderColor then
         box:SetBackdropBorderColor(colors[4], colors[5], colors[6], not hud and border and 1 or 0)
     end
+    fitBorder(box)
 end
 
 local function withExtra(option, extra)
@@ -239,6 +337,19 @@ function Frames.BorderStyleOption(key, section, extra)
             return Frames.HasAtlas(HUD_RIM)
         end,
         needs = L.SETTINGS_NEEDS_CLIENT,
+    }, extra)
+end
+
+---A styled box's Border Size slider: 50 to 200 percent, in steps of 10, as Edit Mode's scale.
+---Default it to 100, the border as the art draws it, and nest it under the Border checkbox.
+---@param key string the module's option key
+---@param section? string
+---@param extra? table
+---@return table option
+function Frames.BorderSizeOption(key, section, extra)
+    return withExtra({
+        key = key, name = L.FRAMES_BORDER_SIZE, description = L.FRAMES_BORDER_SIZE_DESC,
+        section = section, min = 50, max = 200, step = 10, format = "%d%%",
     }, extra)
 end
 

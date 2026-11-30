@@ -119,8 +119,6 @@ L.QUESTTRACKER_BACKGROUND_DESC = "Рисовать за списком темн�
     .. "вместе с вашими заданиями."
 L.QUESTTRACKER_OPACITY = "Непрозрачность"
 L.QUESTTRACKER_OPACITY_DESC = "Насколько темный фон."
-L.QUESTTRACKER_BORDER = "Рамка"
-L.QUESTTRACKER_BORDER_DESC = "Дать фону рамку, как у подсказки."
 L.QUESTTRACKER_PADDING = "Отступ"
 L.QUESTTRACKER_PADDING_DESC = "Сколько места фон оставляет вокруг текста."
 L.QUESTTRACKER_FADE = "Затухание в бою"

@@ -1,4 +1,5 @@
--- Currency Bar: a small box, drawn like a Blizzard tooltip, that shows your gold and the
+-- Currency Bar: a small box, drawn like a Blizzard tooltip (or with the player frame's rim, as
+-- Border Style says), that shows your gold and the
 -- currencies you have ticked "Show on Backpack" in the Currency tab, so they are in view without
 -- opening a window. Hovering it lists your gold and currencies with what this session gained or
 -- spent. Which currencies show is Blizzard's own choice, not ours. Move it in Edit Mode.
@@ -22,6 +23,11 @@ local module = ns.NewModule("CurrencyBar", L.CURRENCYBAR_DESC, {
     vertical = false,
     mouseover = false, -- out of sight until the mouse is over it
     scale = 120, -- percent
+    -- The box: a tooltip's, solid, as it always was.
+    border = true,
+    borderStyle = "tooltip", -- or "hud", the player frame's bronze rim
+    borderSize = 100, -- percent: the border's thickness, the art's own at 100
+    background = 100, -- percent
     x = 977, -- the box's offset from the center of the screen (kept on screen on smaller ones)
     y = -462,
     outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the box's own
@@ -37,6 +43,12 @@ module.options = {
     { key = "currencies", name = L.CURRENCYBAR_CURRENCIES, description = L.CURRENCYBAR_CURRENCIES_DESC },
     { key = "vertical", name = L.CURRENCYBAR_VERTICAL, description = L.CURRENCYBAR_VERTICAL_DESC,
         editMode = true },
+    -- The box's look, in Edit Mode beside the box, as Flight Timer's and Loot Log's.
+    ns.Frames.BorderOption("border", nil,
+        { editMode = true, added = "1.11.0", description = L.FRAMES_BORDER_ANY_DESC }),
+    ns.Frames.BorderStyleOption("borderStyle", nil, { editMode = true, requires = "border", added = "1.11.0" }),
+    ns.Frames.BorderSizeOption("borderSize", nil, { editMode = true, requires = "border", added = "1.11.0" }),
+    ns.Frames.BackgroundOption("background", nil, { editMode = true, added = "1.11.0" }),
     { key = "mouseover", name = L.CURRENCYBAR_MOUSEOVER, description = L.CURRENCYBAR_MOUSEOVER_DESC,
         added = "1.8.0" },
     ns.Fonts.OutlineOption("outline", nil, { added = "1.11.0" }),
@@ -164,6 +176,8 @@ local function update()
     frame.inner:SetScale(scale)
     frame:SetSize(max(width, 24) * scale + PAD * 2,
         max(text:GetStringHeight(), 12) * scale + PAD * 2)
+    ns.Frames.StyleBox(frame, module.db.border, module.db.background, module.db.borderStyle,
+        module.db.borderSize)
 end
 
 local function place()
@@ -228,8 +242,9 @@ local function fade()
 end
 
 local function newFrame()
-    -- The same box Blizzard draws tooltips in.
-    local box = ns.Frames.TooltipBox(UIParent)
+    -- The same box Blizzard draws tooltips in, its look as Border, Border Style, Border Size, and
+    -- Background Opacity say (update).
+    local box = ns.Frames.StyledBox(UIParent)
     box:SetFrameStrata("MEDIUM")
     -- The text sits in a child that takes the scale, so the box's own position stays put in Edit Mode.
     box.inner = CreateFrame("Frame", nil, box)
