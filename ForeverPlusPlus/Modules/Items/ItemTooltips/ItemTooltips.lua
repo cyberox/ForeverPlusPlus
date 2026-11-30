@@ -69,9 +69,7 @@ module.options = {
         section = L.ITEMTOOLTIPS_SECTION_GENERAL,
         choices = { { "stack", L.PRICE_MODE_STACK }, { "one", L.PRICE_MODE_ONE } },
     },
-    {
-        key = "align", name = L.PRICE_ALIGN, description = L.PRICE_ALIGN_DESC,
-        section = L.ITEMTOOLTIPS_SECTION_GENERAL,
-        choices = { { "right", L.PRICE_ALIGN_RIGHT }, { "inline", L.PRICE_ALIGN_INLINE } },
-    },
+    ns.ItemTooltip.AlignOption("align", {
+        description = L.PRICE_ALIGN_DESC, section = L.ITEMTOOLTIPS_SECTION_GENERAL,
+    }),
 }

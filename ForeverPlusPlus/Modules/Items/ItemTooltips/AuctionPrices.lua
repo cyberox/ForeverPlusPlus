@@ -65,8 +65,8 @@ module:AddOptions({
         key = "scanAge", name = L.AUCTIONPRICES_SCAN_AGE, description = L.AUCTIONPRICES_SCAN_AGE_DESC,
         changed = "1.10.0",
         choices = {
-            { "right", L.PRICE_ALIGN_RIGHT },
-            { "inline", L.PRICE_ALIGN_INLINE },
+            { "right", L.TOOLTIP_ALIGN_RIGHT },
+            { "inline", L.TOOLTIP_ALIGN_INLINE },
             { "price", L.AUCTIONPRICES_SCAN_AGE_PRICE },
             { "off", L.AUCTIONPRICES_SCAN_AGE_OFF },
         },

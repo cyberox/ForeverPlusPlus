@@ -21,6 +21,20 @@ local money = ns.Money
 local ItemTooltip = {}
 ns.ItemTooltip = ItemTooltip
 
+---The Alignment dropdown of a module whose tooltip lines are a label and a value: "right", the
+---value at the tooltip's right edge as Blizzard's Sell Price line has it, or "inline", right after
+---the label, for a narrower tooltip. The same names in every module (Item Tooltips, Tooltips); give
+---it a `description` in `extra` saying which lines it moves.
+---@param key string the module's option key
+---@param extra table
+---@return table option
+function ItemTooltip.AlignOption(key, extra)
+    return ns.OptionWith({
+        key = key, name = L.TOOLTIP_ALIGN,
+        choices = { { "right", L.TOOLTIP_ALIGN_RIGHT }, { "inline", L.TOOLTIP_ALIGN_INLINE } },
+    }, extra)
+end
+
 local providers = {} -- fn(tooltip, data), in the order added
 local noteProviders = {} -- fn(tooltip, data) for lines about the prices, after every price line
 local lineReplacers = {} -- fn(tooltip, data, lineData) -> true when it drew the line itself

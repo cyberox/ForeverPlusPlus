@@ -129,6 +129,9 @@ L.MAPPINS_OPACITY_DESC = "Wie deckend die Symbole sind. Bei niedrigeren Werten s
 L.MAPPINS_CONTINENTS = "Auf Kontinentkarten"
 L.MAPPINS_CONTINENTS_DESC = "Zeigt sie auch auf den Kontinent- und Weltkarten an, nicht nur auf den "
     .. "Gebietskarten."
+L.TOOLTIP_ALIGN = "Ausrichtung"
+L.TOOLTIP_ALIGN_RIGHT = "Rechter Rand"
+L.TOOLTIP_ALIGN_INLINE = "Hinter der Beschriftung"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown
 L.SOUND_NAME = "Sound"
 L.SOUND_OFF = "Aus"

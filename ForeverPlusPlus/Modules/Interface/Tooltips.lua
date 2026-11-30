@@ -177,14 +177,9 @@ module.options = ns.Options({
     },
     { key = "shortLabels", name = L.TOOLTIPS_SHORT_LABELS, description = L.TOOLTIPS_SHORT_LABELS_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
-    {
-        key = "lineAlign", name = L.TOOLTIPS_LINE_ALIGN, description = L.TOOLTIPS_LINE_ALIGN_DESC,
-        section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0",
-        choices = {
-            { "right", L.TOOLTIPS_LINE_ALIGN_RIGHT },
-            { "inline", L.TOOLTIPS_LINE_ALIGN_INLINE },
-        },
-    },
+    ns.ItemTooltip.AlignOption("lineAlign", {
+        description = L.TOOLTIPS_LINE_ALIGN_DESC, section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0",
+    }),
     { key = "questCounts", name = L.TOOLTIPS_QUEST_COUNTS, description = L.TOOLTIPS_QUEST_COUNTS_DESC,
         section = L.TOOLTIPS_SECTION_TIDY, added = "1.10.0" },
     ns.Frames.ScaleOption("scale", { name = L.TOOLTIPS_SCALE, description = L.TOOLTIPS_SCALE_DESC,

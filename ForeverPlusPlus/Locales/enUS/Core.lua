@@ -164,6 +164,11 @@ L.MAPPINS_OPACITY = "Opacity"
 L.MAPPINS_OPACITY_DESC = "How solid the icons are. Lower lets the map show through."
 L.MAPPINS_CONTINENTS = "On Continent Maps"
 L.MAPPINS_CONTINENTS_DESC = "Also show them on the continent and world maps, not only on zone maps."
+-- Lib/ItemTooltip.lua: the Alignment dropdown of tooltip lines (Item Tooltips, Tooltips), and
+-- its two choices wherever else a tooltip line's value can go
+L.TOOLTIP_ALIGN = "Alignment"
+L.TOOLTIP_ALIGN_RIGHT = "Right Edge"
+L.TOOLTIP_ALIGN_INLINE = "After the Label"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown
 L.SOUND_NAME = "Sound"
 L.SOUND_OFF = "Off"
