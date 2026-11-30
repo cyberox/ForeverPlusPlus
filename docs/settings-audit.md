@@ -69,7 +69,7 @@ Pieces that were written out by hand in several modules, now one helper or strin
 6. `Keys.Choices` and `Keys.Name`: the key lists Square Minimap, Zone Info, and the Minimap Button built by hand.
 7. Shared strings: section headers (`SECTION_TOOLTIPS`, `_TEXT`, `_ICONS`, `_MINIMAP`, `_WORLDMAP`, `_CHAT`, `ICONMARK_SECTION_MARK`) for eleven module copies; no General headers (six modules); "Picking one plays it." added by `Sounds.Option` (Combat Alert now plays a picked sound, as the sentence says); `SWAP_CLICKS` for Quest Tracker's three rows and the Minimap Button (once "Click Opens Quick Toggles").
 
-Left for later: "Tooltip" and "Icon" singular headers (Appearance Icons', Upgrade Arrows', Disenchant Icons', Quest Nameplates') read differently from the shared plural ones, so they wait for the naming step; and a Name Colors header has no module that uses one yet.
+Left for later: "Tooltip" and "Icon" singular headers (Appearance Icons', Upgrade Arrows', Disenchant Icons', Quest Nameplates') read differently from the shared plural ones, so they wait for the naming step (done for the first three below); and a Name Colors header has no module that uses one yet.
 
 What to check in game: each converted module's Settings rows show as before (same names, order, nesting, greyed out under the same checkboxes, NEW marks); Currency Bar's, Loot Log's, and Flight Timer's box options under Frame in Settings (since the reversal above); Compass Bar's box options still only with its Frame background; Loot Log's lines taking Outline and Smooth Text, and Text Style's Global, live; and every Edit Mode frame's scale slider and right-click menu.
 
@@ -97,3 +97,36 @@ Moved:
 Looked at and left: Controller Mode's `gamepad` and `mkb` are headers on its own page, not options. Player Nameplates' Guild header is about the <Guild> line, not guildmates. Quest Tracker, Minimap Button, Square Minimap, and the World Map parts already follow the order rules.
 
 What to check in game: Player Nameplates' Name and Name Colors headers, with Lighter Rogue Yellow and Total RP 3 Name Colors still showing only when they should; Quest Pins' Icon Size and Opacity above both layer checkboxes, greyed out only while the module is off, and still sizing both the ! and ? pins; Quest Nameplates under Units on the Modules page and in the Minimap Button's Customize menu; Waypoints' Marker header; Flight Timer's Outline and Smooth Text under Frame, greyed out while Timer Bar is off; and on the Debug page, Taint Log under Diagnostics following the CVar (set it, `/reload`, see it stay), and Taint Watcher's rows under its title, greyed out while it's off.
+
+### Names and order (steps 3 and 4): Automation, Character, Chat, Interface, Items
+
+Strings, order, sections, and one category only: no option's key or default changed, so no migration. The naming rules applied:
+
+- **Tooltip** gives a frame of ours a tooltip; **Tooltip Line** adds a line to one. XP Bar Text's Detailed Tooltip and Loot Log's Tooltips are now Tooltip, as Reputation Bar Text's already was.
+- A checkbox that shows a thing is named for the thing, and under a header that already says what's shown, by the bare noun: XP Bar Text's Percent, Rested XP, Quest XP, XP per Hour; Reputation Bar Text's Percent, Standing, Reputation per Hour. Always Show Text keeps its verb, since it says when, not what.
+- Debug logging starts with Print: Auto Stow's Log Sheath State is Print Sheath Changes.
+- Guildmates, not Guild: Auto Decline's Allow Friends and Guild is Except Friends and Guildmates. One that widens another says Too: Hide Swing Timer's Hunters Too (was Hide on Hunters), Auto Screenshot's Your Own Screenshots Too.
+- Chat Messages keeps its name everywhere: Gathering Tracking's "Warning Messages" rename is gone (its description already says what it covers), and `GATHERINGTRACKING_CHAT` with it.
+- Two rows don't share a name: Chat Font's slider is Size beside its Text Size checkbox (`CHATFONT_SIZE_SLIDER`); Character Window's Text Size is Item Level Size; Whisper Window's Opacity slider under its Opacity header is Standing Still, beside While Moving and In Combat.
+- A name says what it picks: Hide Error Messages' Hide is Which Errors, Junk Delete Button's Button is Button Position, Upgrade Arrows' Threshold is Upgrade Threshold, Edit Mode Glow's Controls in Edit Mode is Edit Mode Controls, Smart Buff's Show Key is Key Label.
+- Module descriptions start with a verb: Fishing Key, Macros, and Chat Arrow Keys reworded (README and description too, for Fishing Key). Ones that start with a clause before the verb ("When you mount up, put on ...") were left.
+- Titles: Chat Tab Resizing is Resizable Chat Tabs.
+
+Sections and order:
+
+- Chat Messages last, under the shared Chat header where the module has other sections or more than five rows: Auto Screenshot (out of its general rows), Auto Decline, Mount Speed Gear, Gathering Tracking (whose Turn Back On and Say When Turned Back On now come before Swap).
+- Reputation Bar Text has XP Bar Text's sections, Text and Bar and Tooltip, with Watch Faction You Gain With first; the header is a shared string now, `SECTION_BAR_TOOLTIP`, in place of `XPBARTEXT_SECTION_BAR`.
+- New headers: Chat Filters' Game Messages over its six kinds of game noise; Character Window's Window over its first three rows; Tooltips' Health Bar, split from Behavior (Hide Health Bar, Health Text, If the Text Doesn't Fit, then the text's Outline and Smooth Text), Quest Lines staying under Behavior. Tooltips' Tidy is now Layout.
+- Text options last in the section with that text's other look: Currency Bar's Outline and Smooth Text move under Frame, after Scale.
+- Fishing Key's Show Button heads its Frame section.
+- The singular headers are the shared plural ones: Appearance Icons' and Upgrade Arrows' Tooltip are Tooltips, Disenchant Icons' Icon is Icons (their own strings dropped in every language). Upgrade Arrows keeps Arrow.
+- Gathering Skill Tooltips moves from Items to Character, beside Professions; its file stays in `Modules/Items/`.
+
+Left, and why:
+
+- **Movable Windows** (six dropdowns), **Chat Font** (five rows and a slider), **Chat Sounds** (four checkboxes, each with its Sound), **Spell Ranks** (its mark rows without a header, as `settings.md` says): more than five rows but each one thing; headers would split pairs or leave one row each.
+- **Gathering Tracking's Say When Turned Back On** stays under Turn Back On, not Chat Messages: it prints whatever Chat Messages says (`ns.Print`, not `module:Print`), and a row can nest under only one option, so greying it with Chat Messages would show it off while it still prints.
+- **Quest Item Button's Show Button** (Quests, not in this pass's folders) still sits with its general options above Frame, where Fishing Key's now heads Frame.
+- Translations of reworded names were written for this pass and haven't been read by a native speaker.
+
+What to check in game: every module above opens with the rows named and ordered as listed, nesting and greying as before; Tooltips' Health Text conflict row under Health Text, now with Hide Health Bar right above it (so no button); Gathering Skill Tooltips listed under Character; Resizable Chat Tabs sorting by its new title; and the Settings search finding the renamed rows.
