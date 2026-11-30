@@ -44,8 +44,8 @@ module.options = {
     { key = "combat", name = L.HIDEUNITFRAMES_COMBAT, description = L.HIDEUNITFRAMES_COMBAT_DESC },
     { key = "hurt", name = L.HIDEUNITFRAMES_HURT, description = L.HIDEUNITFRAMES_HURT_DESC,
         requires = "player" },
-    { key = "alpha", name = L.HIDEUNITFRAMES_ALPHA, description = L.HIDEUNITFRAMES_ALPHA_DESC,
-        min = 0, max = 90, step = 5, format = "%d%%" },
+    ns.Frames.OpacityOption("alpha", { name = L.HIDEUNITFRAMES_ALPHA, description = L.HIDEUNITFRAMES_ALPHA_DESC,
+        min = 0, max = 90 }),
 }
 
 -- Seconds to fade in and out, and to wait after the mouse leaves or the fight ends, as Hide Damage

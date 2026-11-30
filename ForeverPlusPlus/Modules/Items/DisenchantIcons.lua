@@ -103,13 +103,13 @@ module.options = {
         key = "icon", name = L.DISENCHANTICONS_ICON, description = L.DISENCHANTICONS_ICON_DESC,
         section = SECTION_ICON, choices = ICON_CHOICES,
     },
-    {
-        key = "opacity", name = L.DISENCHANTICONS_OPACITY, description = L.DISENCHANTICONS_OPACITY_DESC,
-        section = SECTION_ICON, min = 10, max = 100, step = 5, format = "%d%%",
+    ns.Frames.OpacityOption("opacity", {
+        name = L.DISENCHANTICONS_OPACITY, description = L.DISENCHANTICONS_OPACITY_DESC,
+        section = SECTION_ICON,
         shown = function(db)
             return db.icon ~= "none"
         end,
-    },
+    }),
     {
         key = "border", name = L.DISENCHANTICONS_BORDER, description = L.DISENCHANTICONS_BORDER_DESC,
         section = SECTION_ICON,

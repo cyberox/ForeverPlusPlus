@@ -149,8 +149,8 @@ module.options = {
         slider = "upcomingLevels", section = LEVELS },
     { key = "upcomingLevels", name = L.QUESTPINS_UPCOMING_LEVELS, description = L.QUESTPINS_UPCOMING_LEVELS_DESC,
         requires = "upcoming", section = LEVELS, min = 1, max = 10, step = 1, format = "%d" },
-    { key = "fadeAlpha", name = L.QUESTPINS_FADE_ALPHA, description = L.QUESTPINS_FADE_ALPHA_DESC,
-        section = LEVELS, min = 20, max = 100, step = 5, format = "%d%%" },
+    ns.Frames.OpacityOption("fadeAlpha", { name = L.QUESTPINS_FADE_ALPHA, description = L.QUESTPINS_FADE_ALPHA_DESC,
+        section = LEVELS, min = 20 }),
     { key = "reputation", name = L.QUESTPINS_REPUTATION, description = L.QUESTPINS_REPUTATION_DESC,
         section = LEVELS },
 

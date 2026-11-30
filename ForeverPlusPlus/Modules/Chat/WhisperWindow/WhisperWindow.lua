@@ -46,10 +46,8 @@ internal.MAX_TEXT = 1000 -- bytes the reply box takes, sent as several whispers 
 local WINDOW = L.WHISPERWINDOW_SECTION_WINDOW
 local OPACITY = L.WHISPERWINDOW_SECTION_OPACITY
 
-local function percent(option)
-    option.min, option.max, option.step, option.format = 10, 100, 5, "%d%%"
-    option.section = OPACITY
-    return option
+local function opacity(key, name, description)
+    return ns.Frames.OpacityOption(key, { name = name, description = description, section = OPACITY })
 end
 
 -- While another addon hides Blizzard's chat buttons, the Chat Button seemed to do nothing (issue #2).
@@ -63,11 +61,10 @@ module.options = {
         section = WINDOW },
     -- Changed: above Chat Copy's, and in the speech bubble's menu on a short chat window.
     { key = "chatButton", name = L.WHISPERWINDOW_BUTTON, description = L.WHISPERWINDOW_BUTTON_DESC,
-        section = WINDOW, changed = "1.4.0" },    percent({ key = "alpha", name = L.WHISPERWINDOW_ALPHA, description = L.WHISPERWINDOW_ALPHA_DESC }),
-    percent({ key = "movingAlpha", name = L.WHISPERWINDOW_MOVING,
-        description = L.WHISPERWINDOW_MOVING_DESC }),
-    percent({ key = "combatAlpha", name = L.WHISPERWINDOW_COMBAT,
-        description = L.WHISPERWINDOW_COMBAT_DESC }),
+        section = WINDOW, changed = "1.4.0" },
+    opacity("alpha", L.WHISPERWINDOW_ALPHA, L.WHISPERWINDOW_ALPHA_DESC),
+    opacity("movingAlpha", L.WHISPERWINDOW_MOVING, L.WHISPERWINDOW_MOVING_DESC),
+    opacity("combatAlpha", L.WHISPERWINDOW_COMBAT, L.WHISPERWINDOW_COMBAT_DESC),
 }
 
 -- Conversations ---------------------------------------------------------------------------------

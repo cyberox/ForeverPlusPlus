@@ -122,9 +122,9 @@ module.options = ns.Options({
             { "fade", L.COMPASSBAR_COMBAT_FADE },
             { "hide", L.COMPASSBAR_COMBAT_HIDE },
         } },
-    { key = "combatOpacity", name = L.COMPASSBAR_COMBAT_OPACITY, description = L.COMPASSBAR_COMBAT_OPACITY_DESC,
-        section = L.COMPASSBAR_SECTION_SHOW, shown = function(db) return db.combat == "fade" end,
-        min = 0, max = 80, step = 5, format = "%d%%" },
+    ns.Frames.OpacityOption("combatOpacity", { name = L.COMPASSBAR_COMBAT_OPACITY,
+        description = L.COMPASSBAR_COMBAT_OPACITY_DESC, section = L.COMPASSBAR_SECTION_SHOW,
+        shown = function(db) return db.combat == "fade" end, min = 0, max = 80 }),
     { key = "hideEmpty", name = L.COMPASSBAR_HIDE_EMPTY, description = L.COMPASSBAR_HIDE_EMPTY_DESC,
         section = L.COMPASSBAR_SECTION_SHOW },
     { key = "hideTaxi", name = L.COMPASSBAR_HIDE_TAXI, description = L.COMPASSBAR_HIDE_TAXI_DESC,
@@ -157,8 +157,8 @@ module.options = ns.Options({
         } },
     -- The Frame background's look, shown only with it.
     ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BAR, shown = isFrame, added = "1.11.0" }),
-    { key = "opacity", name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
-        section = L.COMPASSBAR_SECTION_BAR, min = 10, max = 100, step = 5, format = "%d%%" },
+    ns.Frames.OpacityOption("opacity", { name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
+        section = L.COMPASSBAR_SECTION_BAR }),
     { key = "fadeEdges", name = L.COMPASSBAR_FADE_EDGES, description = L.COMPASSBAR_FADE_EDGES_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
     -- The frame: its scale (Edit Mode's slider too) and size.

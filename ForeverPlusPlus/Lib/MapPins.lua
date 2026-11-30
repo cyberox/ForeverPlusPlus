@@ -38,10 +38,9 @@ end
 ---@param extra? table
 ---@return table option
 function MapPins.OpacityOption(key, extra)
-    return withExtra({
-        key = key, name = L.MAPPINS_OPACITY, description = L.MAPPINS_OPACITY_DESC,
-        min = 10, max = 100, step = 5, format = "%d%%",
-    }, extra)
+    return ns.Frames.OpacityOption(key, withExtra({
+        name = L.MAPPINS_OPACITY, description = L.MAPPINS_OPACITY_DESC,
+    }, extra))
 end
 
 ---The On Continent Maps checkbox: whether the icons show on maps above a zone's too.

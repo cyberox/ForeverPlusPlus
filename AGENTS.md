@@ -139,7 +139,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), all four as one group (`BoxOptions`), every percent size slider's range (`SCALE`, `ScaleOption`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
+| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim instead (`BorderStyleOption`) and thicker or thinner, growing out from the box (`BorderSizeOption`), all four as one group (`BoxOptions`), every percent size slider's range (`SCALE`, `ScaleOption`), every opacity slider (`OpacityOption`), Blizzard's panel button, saved anchors, our portrait windows, Escape to close, `Coalesce`, `Timer`, `Throttled`. |
 | `Menus.lua` | `Menus` | A context menu at the cursor (`Open`): Blizzard's, or a list of our own while the controller interface is on (`Gamepad.On`), where Blizzard's opened by an addon breaks the controller's focus. A dropdown's menu goes through `SetupDropdown`. Never `MenuUtil.CreateContextMenu` or a dropdown's `SetupMenu` directly. |
 | `Confirm.lua` | `Confirm`, `ConfirmChoice`, `ConfirmButtons`, `Prompt`, `PromptName`, `ClosePopup` | Yes/no popups, ones with two or three choices, and text popups: Blizzard's, or a frame of our own while the controller interface is on. `ClosePopup` closes one of Blizzard's own, and leaves it up with the controller interface on. Never `StaticPopup_Show` or `StaticPopup_Hide` directly. |
 | `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`, and the scale slider every one shares, `Scale`, with the same value's Scale on the Settings page, `ScaleOption`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings saved into the one in use (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |
@@ -456,7 +456,7 @@ Use the same units and steps for the same kind of thing.
 | Padding | px, `ItemButtons.PaddingOption` | 0 to 10, step 1 |
 | Nameplate parts, Edit Mode scale, any size in percent | `%d%%`, `Frames.ScaleOption`, `EditMode.Scale`, `EditMode.ScaleOption` | 50 to 200, step 10 (`Frames.SCALE`) |
 | Icons on the world map | `MapPins.SizeOption`, `OpacityOption`, `ContinentOption` | 50 to 200, step 10; opacity 10 to 100 |
-| Opacity | `%d%%` | step 5 |
+| Opacity | `%d%%`, `Frames.OpacityOption` | 10 to 100 unless the module stops it sooner, step 5 |
 | A box's border and background | `Frames.BorderOption`, `BackgroundOption` | 0 to 100, step 5, default 80 |
 | A box's border size | `%d%%`, `Frames.BorderSizeOption` | 50 to 200, step 10, default 100 |
 | Times | `ns.Text.Seconds`, `Minutes`, `Hours` | |

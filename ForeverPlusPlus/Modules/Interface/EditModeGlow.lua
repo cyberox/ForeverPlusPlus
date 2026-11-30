@@ -30,8 +30,8 @@ module.category = "interface"
 module.added = "1.10.0"
 
 module.options = {
-    { key = "opacity", name = L.EDITMODEGLOW_OPACITY, description = L.EDITMODEGLOW_OPACITY_DESC,
-        min = 0, max = 100, step = 5, format = "%d%%" },
+    ns.Frames.OpacityOption("opacity", { name = L.EDITMODEGLOW_OPACITY, description = L.EDITMODEGLOW_OPACITY_DESC,
+        min = 0 }),
     { key = "panel", name = L.EDITMODEGLOW_PANEL, description = L.EDITMODEGLOW_PANEL_DESC },
 }
 

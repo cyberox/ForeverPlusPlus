@@ -86,10 +86,9 @@ module:AddOptions({
         key = "scale", name = L.ZONEINFO_SIZE, description = L.ZONEINFO_SIZE_DESC,
         min = 70, max = 150, step = 10, format = "%d%%", section = GENERAL,
     },
-    {
-        key = "opacity", name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC,
-        min = 10, max = 100, step = 5, format = "%d%%", section = GENERAL, added = "1.5.0",
-    },
+    ns.Frames.OpacityOption("opacity", {
+        name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC, section = GENERAL, added = "1.5.0",
+    }),
     {
         key = "foldButton", name = L.ZONEINFO_FOLD_BUTTON_SHOW,
         description = L.ZONEINFO_FOLD_BUTTON_SHOW_DESC, section = GENERAL, added = "1.5.0",

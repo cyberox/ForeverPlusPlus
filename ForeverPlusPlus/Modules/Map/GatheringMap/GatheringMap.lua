@@ -138,13 +138,13 @@ end
 
 -- And how solid it is there, while it's faded or a ring.
 local function justAlphaOption(key, look, section, requires)
-    return {
-        key = key, name = L.GATHERINGMAP_JUST_ALPHA, description = L.GATHERINGMAP_JUST_ALPHA_DESC,
-        section = section, requires = requires, min = 10, max = 100, step = 5, format = "%d%%",
+    return ns.Frames.OpacityOption(key, {
+        name = L.GATHERINGMAP_JUST_ALPHA, description = L.GATHERINGMAP_JUST_ALPHA_DESC,
+        section = section, requires = requires,
         shown = function(db)
             return db[look] == "faded" or db[look] == "ring"
         end,
-    }
+    })
 end
 
 -- How a node shows by this character's skill: as usual, gray, or not at all.
@@ -216,13 +216,13 @@ module.options = {
             return db.nearby == "ring" or db.nearby == "hide"
         end,
     },
-    {
-        key = "ringAlpha", name = L.GATHERINGMAP_RING_ALPHA, description = L.GATHERINGMAP_RING_ALPHA_DESC,
-        section = MINIMAP, requires = "minimap", min = 10, max = 100, step = 5, format = "%d%%",
+    ns.Frames.OpacityOption("ringAlpha", {
+        name = L.GATHERINGMAP_RING_ALPHA, description = L.GATHERINGMAP_RING_ALPHA_DESC,
+        section = MINIMAP, requires = "minimap",
         shown = function(db)
             return db.nearby == "ring" or db.nearby == "all"
         end,
-    },
+    }),
     justOption("justMinimap", MINIMAP, "minimap"),
     justAlphaOption("justMinimapAlpha", "justMinimap", MINIMAP, "minimap"),
     {

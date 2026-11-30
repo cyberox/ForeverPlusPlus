@@ -195,15 +195,14 @@ module.options = ns.Options({
         slider = "dimOpacity",
         added = "1.9.0",
     },
-    {
-        key = "dimOpacity",
+    ns.Frames.OpacityOption("dimOpacity", {
         name = L.QUESTTRACKER_DIM_OPACITY,
         description = L.QUESTTRACKER_DIM_OPACITY_DESC,
         section = OBJECTIVES,
         requires = "dim",
         added = "1.9.0",
-        min = 10, max = 80, step = 5, format = "%d%%",
-    },
+        max = 80,
+    }),
     {
         key = "count",
         name = L.QUESTTRACKER_COUNT,
@@ -290,14 +289,8 @@ module.options = ns.Options({
         section = BOX,
         slider = "opacity",
     },
-    {
-        key = "opacity",
-        name = L.FRAMES_BACKGROUND, -- as every styled box's background
-        description = L.FRAMES_BACKGROUND_DESC,
-        section = BOX,
-        requires = "background",
-        min = 10, max = 100, step = 5, format = "%d%%", -- opacity steps by 5, as every opacity slider does
-    },
+    -- As every styled box's background, but never fully clear: the Background checkbox does that.
+    ns.Frames.BackgroundOption("opacity", { section = BOX, requires = "background", min = 10 }),
     -- Its background is the Background checkbox and its Opacity slider, above.
     ns.Frames.BoxOptions(nil, { section = BOX, requires = "background", style = { added = "1.11.0" },
         background = false }),
@@ -316,15 +309,14 @@ module.options = ns.Options({
         section = COMBAT,
         slider = "fadeOpacity",
     },
-    {
-        key = "fadeOpacity",
+    ns.Frames.OpacityOption("fadeOpacity", {
         name = L.QUESTTRACKER_FADE_OPACITY,
         description = L.QUESTTRACKER_FADE_OPACITY_DESC,
         section = COMBAT,
         requires = "fade",
         added = "0.9.0",
-        min = 0, max = 80, step = 5, format = "%d%%",
-    },
+        min = 0, max = 80,
+    }),
 })
 
 -- Font objects the tracker is known to use, set before its first layout when they exist. The

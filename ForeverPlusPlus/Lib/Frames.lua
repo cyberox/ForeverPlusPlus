@@ -352,10 +352,9 @@ end
 ---@param extra? table
 ---@return table option
 function Frames.BackgroundOption(key, extra)
-    return withExtra({
-        key = key, name = L.FRAMES_BACKGROUND, description = L.FRAMES_BACKGROUND_DESC,
-        min = 0, max = 100, step = 5, format = "%d%%",
-    }, extra)
+    return Frames.OpacityOption(key, withExtra({
+        name = L.FRAMES_BACKGROUND, description = L.FRAMES_BACKGROUND_DESC, min = 0,
+    }, extra))
 end
 
 -- A size that follows something the game or the player sizes (a nameplate part, a frame's scale,
@@ -370,6 +369,16 @@ Frames.SCALE = { min = 50, max = 200, step = 10, format = "%d%%" }
 ---@return table option
 function Frames.ScaleOption(key, extra)
     return withExtra(withExtra({ key = key }, Frames.SCALE), extra)
+end
+
+---An opacity slider: a percent in steps of 5, 10 to 100 unless `extra` gives its own `min` or `max`
+---(each stops where the thing would vanish or look unchanged), named for what it fades: give it a
+---`name` and `description` in `extra`.
+---@param key string the module's option key
+---@param extra table its `name` and `description`, and more fields (`section`, `requires`, `min`)
+---@return table option
+function Frames.OpacityOption(key, extra)
+    return withExtra({ key = key, min = 10, max = 100, step = 5, format = "%d%%" }, extra)
 end
 
 -- The fields of BoxOptions' `extra` that are for one of its options, not all.

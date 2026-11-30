@@ -113,25 +113,22 @@ module.options = {
         description = L.CHATBORDER_COLOR_DESC,
         choices = COLOR_CHOICES,
     },
-    {
-        key = "opacity",
+    ns.Frames.OpacityOption("opacity", {
         name = L.CHATBORDER_OPACITY,
         description = L.CHATBORDER_OPACITY_DESC,
-        min = 10, max = 100, step = 5, format = "%d%%",
-    },
+    }),
     {
         key = "fade",
         name = L.CHATBORDER_FADE,
         description = L.CHATBORDER_FADE_DESC,
         slider = "fadeOpacity",
     },
-    {
-        key = "fadeOpacity",
+    ns.Frames.OpacityOption("fadeOpacity", {
         name = L.CHATBORDER_FADE_OPACITY,
         description = L.CHATBORDER_FADE_OPACITY_DESC,
         requires = "fade",
-        min = 0, max = 100, step = 5, format = "%d%%",
-    },
+        min = 0,
+    }),
     {
         key = "editBox",
         name = L.CHATBORDER_EDITBOX,
