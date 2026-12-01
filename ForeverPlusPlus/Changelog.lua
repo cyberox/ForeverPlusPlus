@@ -74,6 +74,9 @@ ns.changelog = {
                 { L.QUESTNAMEPLATES_TITLE, "The count is outlined like the name on the same "
                     .. "nameplate while its Outline follows a Text Style left at Default. It had no "
                     .. "outline, the one text on the plate without one." },
+                { L.COMBATALERT_TITLE, "The box around the alert in Edit Mode fits its text, at any "
+                    .. "scale and in any language. It was far wider than the text. Thanks to xh43k "
+                    .. "for the report." },
             } },
         },
     },

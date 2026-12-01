@@ -66,6 +66,39 @@ function EditMode.Place(frame, x, y)
     frame:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
 end
 
+local FIT_PAD = 4 -- room around fitted text, in the frame's units
+
+---The size `EditMode.FitText` gives a frame: the text's measured size at `ratio` (the text's scale
+---over the frame's), with `pad` around it. Text measured before its font has loaded reads as 0 tall
+---on Forever, so the height is floored at the font's size; an empty string still leaves a box.
+---@param width number the string's width, in its own units
+---@param height number the string's height, in its own units
+---@param fontSize number? the font's size, the least height
+---@param ratio number the text's effective scale over the frame's
+---@param pad? number room on each side, FIT_PAD when nil
+---@return number width
+---@return number height
+function EditMode.FitSize(width, height, fontSize, ratio, pad)
+    pad = pad or FIT_PAD
+    width = max(width or 0, 1)
+    height = max(height or 0, fontSize or 12)
+    return width * ratio + pad * 2, height * ratio + pad * 2
+end
+
+---Sizes `frame` to hug `text`, one of its font strings (in a scaled child or not), with a little
+---room around it, as Blizzard's own text frames are boxed in Edit Mode: so the box is as big as
+---what shows, in any language, at any scale. Call it after the text, its font, or the scale
+---changes. A frame anchored by its CENTER stays where it is. Only for text of ours: a secret
+---string can't be measured.
+---@param frame table
+---@param text table a FontString
+---@param pad? number room on each side, 4 when nil
+function EditMode.FitText(frame, text, pad)
+    local ratio = text:GetEffectiveScale() / frame:GetEffectiveScale()
+    local _, size = text:GetFont()
+    frame:SetSize(EditMode.FitSize(text:GetStringWidth(), text:GetStringHeight(), size, ratio, pad))
+end
+
 -- A frame's box in screen units: center, width, and height. Nil until the frame has a place.
 local function box(frame)
     local cx, cy = frame:GetCenter()

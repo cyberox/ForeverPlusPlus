@@ -48,19 +48,18 @@ module.options = ns.Options({
     ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
 })
 
-local WIDTH, HEIGHT = 400, 50
 local RISE = 40 -- how far the text floats up, in pixels
 
 local frame, rise, fade
 
 local function newFrame()
     local f = CreateFrame("Frame", nil, UIParent)
-    f:SetSize(WIDTH, HEIGHT)
+    f:SetSize(1, 1) -- fitted to the text (fit), so its Edit Mode box is as big as what shows
     f:SetFrameStrata("HIGH")
     -- The text sits in a child that takes the scale, so the frame's own size and position stay
     -- in screen units for Edit Mode.
     f.inner = CreateFrame("Frame", nil, f)
-    f.inner:SetSize(WIDTH, HEIGHT)
+    f.inner:SetSize(1, 1)
     f.inner:SetPoint("CENTER") -- a scaled frame scales about its center, so keep it centered
     -- The big gold font Blizzard uses for zone names and the like.
     f.text = f.inner:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
@@ -84,10 +83,24 @@ local function newFrame()
     return f
 end
 
+-- The frame hugs its text at the scale now; anchored by its center, so the text doesn't move.
+local function fit()
+    ns.EditMode.FitText(frame, frame.text)
+end
+
 local function place()
     frame.inner:SetScale(module.db.scale / 100)
     frame:ClearAllPoints()
     frame:SetPoint("CENTER", UIParent, "CENTER", module.db.x, module.db.y)
+    fit()
+end
+
+-- The text styled as Outline and Smooth Text say, set, colored, and the frame fitted to it.
+local function show(text, color)
+    ns.Fonts.Apply(frame.text, nil, nil, module.db.outline, module.db.smooth)
+    frame.text:SetText(text)
+    frame.text:SetTextColor(color[1], color[2], color[3])
+    fit()
 end
 
 -- Shows `text` in a color, floating up for the set time and fading out over the second half,
@@ -98,9 +111,7 @@ local function alert(text, color, sound)
     end
     frame.group:Stop()
     -- Styled as each alert shows, so a change to these or to Text Style needs nothing else.
-    ns.Fonts.Apply(frame.text, nil, nil, module.db.outline, module.db.smooth)
-    frame.text:SetText(text)
-    frame.text:SetTextColor(color[1], color[2], color[3])
+    show(text, color)
     local duration = module.db.duration
     rise:SetDuration(duration)
     fade:SetStartDelay(duration / 2)
@@ -147,8 +158,7 @@ module.debugActions = {
 local function sample(active)
     frame.group:Stop()
     if active then
-        frame.text:SetText(L.COMBATALERT_ENTER_TEXT)
-        frame.text:SetTextColor(Colors.RED[1], Colors.RED[2], Colors.RED[3])
+        show(L.COMBATALERT_ENTER_TEXT, Colors.RED)
         frame:SetAlpha(1)
         frame:Show()
     else
@@ -172,9 +182,12 @@ function module:OnDisable()
     end
 end
 
--- Picking a sound plays it, as every Sound dropdown's description says.
+-- Picking a sound plays it, as every Sound dropdown's description says. A new look for the text
+-- redraws Edit Mode's sample, and its box with it.
 function module:OnOptionChanged(key)
     if key == "enterSound" or key == "leaveSound" then
         ns.Sounds.Play(self.db[key])
+    elseif (key == "outline" or key == "smooth") and self.enabled and frame and ns.EditMode.IsActive() then
+        sample(true)
     end
 end

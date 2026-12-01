@@ -70,3 +70,9 @@ eq(follow(layouts, nil, { mkb = "1:Raid" }, "mkb"), "1:Raid", "editmode: with no
 C_EditMode = nil
 layouts, active = EditMode.Layouts()
 eq(#layouts == 0 and active == nil, true, "editmode: none on a client without them")
+
+-- A frame fitted to its text (FitText): the text's size at its scale, with room around it.
+same({ EditMode.FitSize(100, 20, 16, 1) }, { 108, 28 }, "editmode: fit adds the room on each side")
+same({ EditMode.FitSize(100, 20, 16, 1.5, 0) }, { 150, 30 }, "editmode: fit follows the text's scale")
+same({ EditMode.FitSize(100, 0, 16, 1, 0) }, { 100, 16 }, "editmode: a font not loaded yet is its size tall")
+same({ EditMode.FitSize(0, 0, nil, 1, 0) }, { 1, 12 }, "editmode: an empty string still has a box")

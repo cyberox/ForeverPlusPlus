@@ -82,18 +82,17 @@ end
 -- that stays while the ammo is low (Keep on Screen), placed and scaled in Edit Mode: gold while
 -- low, red once out, as Blizzard's durability figure goes yellow and then red.
 
-local WIDTH, HEIGHT = 300, 24
 local frame
 local editing = false
 
 local function newFrame()
     local f = CreateFrame("Frame", nil, UIParent)
-    f:SetSize(WIDTH, HEIGHT)
+    f:SetSize(1, 1) -- fitted to the text, so its Edit Mode box is as big as what shows
     f:SetFrameStrata("MEDIUM")
     -- The text sits in a child that takes the scale, so the frame's own size and position stay
     -- in screen units for Edit Mode.
     f.inner = CreateFrame("Frame", nil, f)
-    f.inner:SetSize(WIDTH, HEIGHT)
+    f.inner:SetSize(1, 1)
     f.inner:SetPoint("CENTER")
     f.text = f.inner:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     f.text:SetPoint("CENTER")
@@ -101,10 +100,12 @@ local function newFrame()
     return f
 end
 
+-- Anchored by its center and fitted to its text at the scale now, so the text stays put.
 local function place()
     frame.inner:SetScale(module.db.scale / 100)
     frame:ClearAllPoints()
     frame:SetPoint("CENTER", UIParent, "CENTER", module.db.x, module.db.y)
+    ns.EditMode.FitText(frame, frame.text)
 end
 
 ---The line for `level` and `count`, or hidden at "ok" or with Keep on Screen off. In Edit Mode it
@@ -130,6 +131,7 @@ local function keep(level, count)
         frame.text:SetText(format(ns.Text.Plural(L.LOWAMMOWARNING_ALERT_LOW, count), count))
         frame.text:SetTextColor(1, 0.82, 0) -- NORMAL_FONT_COLOR
     end
+    ns.EditMode.FitText(frame, frame.text)
     frame:Show()
 end
 
