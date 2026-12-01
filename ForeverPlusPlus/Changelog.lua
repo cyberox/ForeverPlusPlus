@@ -30,6 +30,10 @@ ns.changelog = {
                     .. "over when combat ends, and a stone still cooling down is left out until it's "
                     .. "ready, so the potion comes first meanwhile. Thanks to Bisonsky65995 for the "
                     .. "idea." },
+                { L.FASTLOOT_TITLE, "Hide Loot Window, on by default, keeps the loot window from "
+                    .. "flashing on screen while everything is taken at once. It shows as soon as "
+                    .. "anything is left to loot by hand: a roll, master loot, a bind on pickup item "
+                    .. "to confirm, or bags too full for the rest." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.LOOTROLLS_TITLE, "The roll counts at the corners of the Need, Greed, and Pass "

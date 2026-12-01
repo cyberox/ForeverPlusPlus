@@ -16,6 +16,9 @@ L.FASTLOOT_BLIZZARD_OFF = "Auto Loot is off."
 -- [quotes: AUTO_LOOT_DEFAULT_TEXT]
 L.FASTLOOT_BLIZZARD_OFF_DESC = "Blizzard's Auto Loot is off, so only loot you take while holding "
     .. "the auto loot key (Shift) is fast."
+L.FASTLOOT_HIDE_WINDOW = "Hide Loot Window"
+L.FASTLOOT_HIDE_WINDOW_DESC = "Hide the loot window while everything is taken at once. It shows as "
+    .. "soon as anything is left to loot by hand."
 
 -- AutoRepair
 L.AUTOREPAIR_TITLE = "Auto Repair"

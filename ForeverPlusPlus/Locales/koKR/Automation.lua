@@ -10,6 +10,9 @@ L.FASTLOOT_DESC = "자동 전리품 획득이 켜져 있을 때 전리품창을 
 L.FASTLOOT_BLIZZARD_OFF = "자동 전리품 획득이 꺼져 있습니다." -- a gray row under the checkbox, with a button
 L.FASTLOOT_BLIZZARD_OFF_DESC = "블리자드 자동 전리품 획득이 꺼져 있어, 자동 전리품 획득 키(Shift)를 누른 "
     .. "채 가져오는 전리품만 빠르게 획득합니다."
+L.FASTLOOT_HIDE_WINDOW = "전리품창 숨기기"
+L.FASTLOOT_HIDE_WINDOW_DESC = "한 번에 모두 가져오는 동안 전리품창을 숨깁니다. 직접 가져와야 할 전리품이 "
+    .. "남으면 바로 표시됩니다."
 
 -- AutoRepair
 L.AUTOREPAIR_TITLE = "자동 수리"

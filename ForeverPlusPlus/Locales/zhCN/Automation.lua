@@ -9,6 +9,8 @@ L.FASTLOOT_TITLE = "快速拾取"
 L.FASTLOOT_DESC = "开启自动拾取时，一次拿走所有物品，而不必等待拾取窗口。"
 L.FASTLOOT_BLIZZARD_OFF = "自动拾取已关闭。" -- a gray row under the checkbox, with a button
 L.FASTLOOT_BLIZZARD_OFF_DESC = "暴雪的自动拾取已关闭，因此只有按住自动拾取按键（Shift）时拾取的物品才会快速拾取。"
+L.FASTLOOT_HIDE_WINDOW = "隐藏拾取窗口"
+L.FASTLOOT_HIDE_WINDOW_DESC = "一次拿走所有物品时隐藏拾取窗口。只要还有需要手动拾取的物品，窗口就会立即显示。"
 
 -- AutoRepair
 L.AUTOREPAIR_TITLE = "自动修理"

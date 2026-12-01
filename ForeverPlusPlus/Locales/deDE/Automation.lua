@@ -11,6 +11,9 @@ L.FASTLOOT_DESC = "Nimmt mit dem „Schnell-Plündern“ des Spiels alles auf ei
 L.FASTLOOT_BLIZZARD_OFF = "Schnell-Plündern ist aus." -- a gray row under the checkbox, with a button
 L.FASTLOOT_BLIZZARD_OFF_DESC = "Blizzards Schnell-Plündern ist aus, daher geht nur die Beute schnell, "
     .. "die Ihr mit gehaltener Plündertaste (Umschalt) nehmt."
+L.FASTLOOT_HIDE_WINDOW = "Beutefenster ausblenden"
+L.FASTLOOT_HIDE_WINDOW_DESC = "Blendet das Beutefenster aus, während alles auf einmal genommen wird. "
+    .. "Es erscheint, sobald etwas übrig bleibt, das Ihr von Hand plündern müsst."
 
 -- AutoRepair
 L.AUTOREPAIR_TITLE = "Automatisch reparieren"
