@@ -146,6 +146,11 @@ local NAMES = {
     -- load-on-demand Blizzard_LegacySystem (Blizzard_LegacySystemRegistration.lua), so it's here
     -- once that loads.
     "LegacySystemFrame",
+    -- The hunter's stables: Forever's is the Classic-style PetStableFrame (Camelot files of the
+    -- load-on-demand Blizzard_StableUI), not Retail's StableFrame. It registers itself as a left
+    -- panel in its own OnLoad (RegisterUIPanel), so it's in no UIPanelWindows list. Most of it is
+    -- the pet's model, which keeps its drag to turn the pet (see USED).
+    "PetStableFrame",
     -- The small zone map (Shift+M) hangs from its tab, which Blizzard drags only once it's
     -- unlocked from the tab's menu (Blizzard_BattlefieldMap.lua); the rest is map canvas, which
     -- keeps its clicks. So the tab is what moves, locked or not.
