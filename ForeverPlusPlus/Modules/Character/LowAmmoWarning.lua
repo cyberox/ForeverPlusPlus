@@ -15,6 +15,7 @@ local _, ns = ...
 
 local format, select = string.format, select
 local GetInventoryItemLink, CreateFrame, UIParent = GetInventoryItemLink, CreateFrame, UIParent
+local UnitClass = UnitClass
 
 local L = ns.L
 local Ammo = ns.Ammo
@@ -74,6 +75,12 @@ local function current()
         return "ok"
     end
     local count, itemID = Ammo.Count()
+    -- An empty ammo slot is news only to someone who shoots: a Hunter, or anyone who has had ammo
+    -- in the slot since logging in. A Warrior or Rogue wearing a gun for its stats never put any
+    -- in, and would otherwise read "Out of ammo" for good.
+    if itemID == nil and lastItem == nil and select(2, UnitClass("player")) ~= "HUNTER" then
+        return "ok"
+    end
     return Ammo.Level(count, module.db.threshold, module.db.out), count, itemID
 end
 
