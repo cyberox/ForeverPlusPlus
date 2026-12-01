@@ -1,7 +1,7 @@
 -- Blizzard's action buttons and what their slots hold, for modules that mark buttons with frames of
--- their own. The buttons are protected, so we only read them, and a mark is our own child frame,
--- made out of combat (a child of a protected button can't be made in combat; showing and hiding
--- one we already made is fine).
+-- their own or tint their icons. The buttons are protected, so we only read them, and a mark is our
+-- own child frame, made out of combat (a child of a protected button can't be made in combat;
+-- showing and hiding one we already made is fine). A tint is our own texture, made out of combat too.
 local _, ns = ...
 
 local _G, ipairs, pairs, setmetatable = _G, ipairs, pairs, setmetatable
@@ -249,4 +249,42 @@ function ActionButtons.Marks(build)
     end
 
     return marks
+end
+
+---A set of tints: one texture over each action button's icon that needs one, in the icon's own
+---shape (the bars round it with a mask) and just above it, so the frame art, cooldown, and key and
+---count text stay on top (`ItemButtons.Tint`). Never a mark's frame for a tint: a frame over the
+---button covers all of those, and a square over the rounded icon shows dark corners. A tint is a
+---texture on Blizzard's button, made the first time it's asked for out of combat; showing or
+---hiding it is fine in combat, as it isn't protected.
+---@param color number[] { r, g, b } multiplied in, or { r, g, b, a } laid over with "BLEND"
+---@param blend? string "MOD" (the default) or "BLEND"
+---@return table tints with `Set(button, on, make)` (shows or hides it, made if it can be when `on` or `make`, so it's there to show in combat; returns it while it shows) and `HideAll()`
+function ActionButtons.Tints(color, blend)
+    local made = setmetatable({}, { __mode = "k" }) -- button -> our texture
+    local tints = {}
+
+    function tints.Set(button, on, make)
+        local tint = made[button]
+        if not tint and (on or make) and not InCombatLockdown() then
+            local icon = button.icon or button.Icon
+            if icon then
+                tint = ns.ItemButtons.Tint(icon, color, blend)
+                made[button] = tint
+            end
+        end
+        if not tint then
+            return nil
+        end
+        tint:SetShown(on and true or false)
+        return on and tint or nil
+    end
+
+    function tints.HideAll()
+        for _, tint in pairs(made) do
+            tint:Hide()
+        end
+    end
+
+    return tints
 end

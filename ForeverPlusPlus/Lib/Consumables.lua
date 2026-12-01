@@ -4,7 +4,8 @@
 -- isn't one. What's in the bags (`InBags`), the strongest of a kind the character can use at its
 -- level (`Best`), and what a health or mana macro uses in and out of combat (`Plan`). `Best` and
 -- `Plan` are only rules, with no calls to the game, so the offline tests run them. And bandages:
--- which items are (`IsBandage`), and whether the player can't be bandaged again yet (`Bandaged`).
+-- which items are (`IsBandage`), whether a cast is one's (`IsBandageSpell`), and whether the
+-- player can't be bandaged again yet (`Bandaged`).
 local _, ns = ...
 
 local ipairs, type, select, sort, pcall = ipairs, type, select, table.sort, pcall
@@ -143,7 +144,31 @@ local BANDAGED = {
     ns.GameData.Spell(1305047, "Recently Bandaged"),
 }
 
+-- How long it lasts: 11196's duration (SpellMisc duration index 3, 60 seconds, build 1.60.1.71139),
+-- for timing it from the player's own bandage while combat keeps the debuff from being read.
+Consumables.BANDAGED_TIME = 60
+
 local bandages = {} -- item ID -> true or false
+local bandageSpells = {} -- spell ID -> true: the use spells of the bandages seen
+local spellRead = {} -- item ID -> true once its use spell was read
+
+-- Keeps a bandage's use spell (the cast a bandage makes), so the cast says a bandage was used.
+-- Tried again next time while the game hasn't the item's spell yet.
+local function learnSpell(itemID)
+    if spellRead[itemID] then
+        return
+    end
+    local get = C_Item and C_Item.GetItemSpell
+    if not get then
+        spellRead[itemID] = true
+        return
+    end
+    local _, spellID = get(itemID)
+    if ns.IsNumber(spellID) then
+        bandageSpells[spellID] = true
+        spellRead[itemID] = true
+    end
+end
 
 ---Whether an item (an ID or link) is a bandage, from its class. False for nothing, or a secret.
 ---@param item number|string|nil
@@ -165,7 +190,18 @@ function Consumables.IsBandage(item)
         known = classID == CONSUMABLE and subclassID == BANDAGE
         bandages[itemID] = known
     end
+    if known then
+        learnSpell(itemID)
+    end
     return known
+end
+
+---Whether a spell is the use spell of a bandage seen through `IsBandage` (on the bars or in the
+---bags), so a cast of it is a bandage used. False for one not seen yet, or a secret.
+---@param spellID any
+---@return boolean
+function Consumables.IsBandageSpell(spellID)
+    return ns.IsNumber(spellID) and bandageSpells[spellID] or false
 end
 
 ---Whether the player can't be bandaged again yet (Recently Bandaged): true and, when it can be

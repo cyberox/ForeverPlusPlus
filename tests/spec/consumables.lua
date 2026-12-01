@@ -125,9 +125,32 @@ local game = T.game
 -- GetItemInfoInstant's answer: ID, type, subtype, equip location, icon, class, subclass.
 game.cachedItems[14529] = { 14529, "Consumable", "Bandage", "", 1, 0, 7 } -- Runecloth Bandage
 game.cachedItems["item:14530::"] = { 14530, "Consumable", "Bandage", "", 1, 0, 7 } -- a link
+game.cachedItems[14530] = game.cachedItems["item:14530::"]
 game.cachedItems[13446] = { 13446, "Consumable", "Potion", "", 1, 0, 1 } -- Major Healing Potion
 game.cachedItems[2488] = { 2488, "Weapon", "Swords", "", 1, 2, 7 } -- subclass 7 of another class
+-- The bandages' use spells (C_Item.GetItemSpell: name, ID); 14530's isn't loaded yet at first.
+local itemSpells = { [14529] = 18610, [13446] = 17534 }
+C_Item.GetItemSpell = function(item)
+    local id = itemSpells[item]
+    if id then
+        return "First Aid", id
+    end
+end
+eq(C.IsBandageSpell(18610), false, "bandage spell: not before the bandage is seen")
 eq(C.IsBandage(14529), true, "bandage: by ID")
+eq(C.IsBandageSpell(18610), true, "bandage spell: a bandage seen gives its use spell")
+eq(C.IsBandage(13446), false, "bandage: a potion")
+eq(C.IsBandageSpell(17534), false, "bandage spell: a potion's spell isn't one")
+eq(C.IsBandage(14530), true, "bandage: its spell not loaded yet")
+itemSpells[14530] = 18608
+eq(C.IsBandageSpell(18608), false, "bandage spell: not while the game hasn't it")
+C.IsBandage(14530)
+eq(C.IsBandageSpell(18608), true, "bandage spell: read once the game has it")
+eq(C.IsBandageSpell(nil), false, "bandage spell: nothing")
+game.secret = 18610
+eq(C.IsBandageSpell(18610), false, "bandage spell: a secret isn't read")
+game.secret = nil
+C_Item.GetItemSpell = nil
 eq(C.IsBandage("item:14530::"), true, "bandage: by link")
 eq(C.IsBandage(13446), false, "bandage: a potion isn't one")
 eq(C.IsBandage(2488), false, "bandage: the same subclass of another class isn't one")

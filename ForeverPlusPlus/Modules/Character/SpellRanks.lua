@@ -1,8 +1,8 @@
 -- Spell Ranks: marks the spells on your action bars that have a higher rank you already know, so
 -- a rank 1 Fireball left on the bar after leveling stands out. A small warning badge (or a red
 -- tint) sits over the button, and spell tooltips say which rank is the best you know. /fpp ranks
--- lists them in chat. Action buttons are protected, so the marks are our own frames over them and
--- we only read which spell is in each slot. The game has no combat log for addons, and none is
+-- lists them in chat. Action buttons are protected, so the marks are our own frames and textures
+-- on them and we only read which spell is in each slot. The game has no combat log for addons, and none is
 -- needed: slots and spells change out of combat, and the marks refresh after a short wait.
 local _, ns = ...
 
@@ -145,12 +145,10 @@ local function slotSpell(button)
     return kind == "spell" and id or nil
 end
 
--- A mark is made out of combat only (Lib/ActionButtons.lua).
+-- A mark or tint is made out of combat only (Lib/ActionButtons.lua). The badge is a frame over the
+-- button, on top of everything; the tint is red laid over the icon in its rounded shape, under the
+-- button's frame, cooldown, and text.
 local marks = ActionButtons.Marks(function(frame)
-    frame.tint = frame:CreateTexture(nil, "OVERLAY")
-    frame.tint:SetPoint("TOPLEFT", 2, -2)
-    frame.tint:SetPoint("BOTTOMRIGHT", -2, 2)
-    frame.tint:SetColorTexture(1, 0.1, 0.1, 0.4)
     frame.badge = frame:CreateTexture(nil, "OVERLAY", nil, 2)
     if Frames.HasAtlas(ALERT_ATLAS) then
         frame.badge:SetAtlas(ALERT_ATLAS)
@@ -158,20 +156,20 @@ local marks = ActionButtons.Marks(function(frame)
         frame.badge:SetTexture(ALERT_FILE)
     end
 end)
+local tints = ActionButtons.Tints({ 1, 0.1, 0.1, 0.4 }, "BLEND")
 
 local function mark(button, on)
-    local frame = on and marks.Get(button) or marks.Find(button)
+    local tint = module.db.style == "tint"
+    tints.Set(button, on and tint)
+    local badge = on and not tint
+    local frame = badge and marks.Get(button) or marks.Find(button)
     if not frame then
         return
     end
-    frame:SetShown(on)
-    local db = module.db
-    local tint = db.style == "tint"
-    frame.tint:SetShown(tint)
-    frame.badge:SetShown(not tint)
+    frame:SetShown(badge)
     -- Inside the button's corner: past its edge, the next button over draws on top of it. Badge
     -- Size is a standard action button's; smaller or bigger bars get it in proportion.
-    ItemButtons.PlaceMark(frame.badge, frame, db, ACTION_BUTTON)
+    ItemButtons.PlaceMark(frame.badge, frame, module.db, ACTION_BUTTON)
 end
 
 -- Highest Rank on Bars: puts the best rank known in the button's slot in place of the lower one, as
@@ -315,6 +313,7 @@ end
 
 function module:OnDisable()
     marks.HideAll()
+    tints.HideAll()
     known, lowSlots, rankOf = nil, {}, {}
 end
 

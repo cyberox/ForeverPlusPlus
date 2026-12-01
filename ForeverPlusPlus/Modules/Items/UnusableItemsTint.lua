@@ -18,14 +18,16 @@
 -- Bandages option, bandages on the action bars (and in the bags, with Bags on) get the same red
 -- while the player has it. Only the player's own aura is read (Consumables.Bandaged), on
 -- UNIT_AURA for "player" when an aura was added or taken off, so it costs one aura lookup per
--- such change and nothing between. In combat, while auras are secret, the read gives nothing: the
--- tint stays as it was, comes off at the time it wears off when that was read, and is checked
+-- such change and nothing between. In combat, while auras are secret, the read gives nothing (it
+-- throws: "Auras cannot be accessed when secret while tainted"), so the player's own bandage cast
+-- (UNIT_SPELLCAST_SUCCEEDED with a bandage's use spell, Consumables.IsBandageSpell) puts the tint
+-- on for the debuff's minute, timed by us; it comes off at the time it wears off, and is checked
 -- again as combat ends. A bandage on a friendly target bandages them, not you; the tint only says
--- whether you can be.
+-- whether you can be, so a cast on someone else (UNIT_SPELLCAST_SENT's target) isn't counted.
 local _, ns = ...
 
 local _G, wipe, select, pairs, max = _G, wipe, select, pairs, math.max
-local C_Item, GetTime = C_Item, GetTime
+local C_Item, GetTime, UnitName = C_Item, GetTime, UnitName
 
 local L = ns.L
 local ItemButtons, ActionButtons, Consumables = ns.ItemButtons, ns.ActionButtons, ns.Consumables
@@ -176,17 +178,10 @@ end)
 
 -- Bandages on the action bars --------------------------------------------------------------------
 
--- The same red as the bags' over the button's icon, multiplying it. A mark is made out of combat
--- only (Lib/ActionButtons.lua), so every button holding a bandage gets one as the bars change, and
--- in combat only showing or hiding it is left.
-local marks = ActionButtons.Marks(function(frame)
-    local button = frame:GetParent()
-    local icon = button.icon or button.Icon
-    frame.tint = frame:CreateTexture(nil, "OVERLAY")
-    frame.tint:SetColorTexture(TINT[1], TINT[2], TINT[3])
-    frame.tint:SetBlendMode("MOD")
-    frame.tint:SetAllPoints(icon or frame)
-end)
+-- The same red as the bags' over the button's icon, in its rounded shape. A tint is made out of
+-- combat only (Lib/ActionButtons.lua), so every button holding a bandage gets one as the bars
+-- change, and in combat only showing or hiding it is left.
+local barTints = ActionButtons.Tints(TINT)
 
 -- Whether a button's slot holds a bandage: the item itself, or a macro showing it.
 local function holdsBandage(button)
@@ -197,12 +192,10 @@ local function holdsBandage(button)
     return kind == "item" and Consumables.IsBandage(id)
 end
 
+-- Made for every button holding a bandage, shown or not, so one is there to show in combat.
 local function markButton(button)
     local bandage = holdsBandage(button)
-    local frame = bandage and marks.Get(button) or marks.Find(button)
-    if frame then
-        frame:SetShown(bandage and bandagesTinted() or false)
-    end
+    barTints.Set(button, bandage and bandagesTinted() or false, bandage)
 end
 
 local listening -- whether the Bandages option's events are on (below)
@@ -267,6 +260,44 @@ local function onAura(_, _, info)
     end
 end
 
+-- The player's own bandage, for while the debuff can't be read. `onOther` is whether the bandage
+-- being cast is on someone else, from the cast's target name: none, or the player's own, is the
+-- player. A target that can't be read counts as the player, the usual case alone in combat.
+local onOther = false
+
+local function onSent(_, _, target, _, spellID)
+    if Consumables.IsBandageSpell(spellID) then
+        local me = UnitName("player")
+        onOther = ns.IsText(target, true) and ns.IsText(me) and target ~= me or false
+    end
+end
+
+local function onCast(_, _, _, spellID)
+    if not Consumables.IsBandageSpell(spellID) then
+        return
+    end
+    local other = onOther
+    onOther = false
+    if other then
+        return
+    end
+    -- When it can be read, UNIT_AURA says so itself.
+    if Consumables.Bandaged() == nil then
+        setBandaged(true, GetTime() + Consumables.BANDAGED_TIME)
+    end
+end
+
+-- The bandages in the bags, read so their use spells are known before one is used in combat (the
+-- bars' are read as they're marked).
+local learnBags = ns.Frames.Coalesce(function()
+    ns.Bags.Each(function(_, _, info)
+        local itemID = info and info.itemID
+        if itemID then
+            Consumables.IsBandage(itemID)
+        end
+    end)
+end, 1, module)
+
 -- Combat's end: the debuff can be read again, and a button paged in combat can get its mark.
 local function onCombatEnd()
     check()
@@ -279,8 +310,8 @@ local BAR_EVENTS = { "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE
 local function stopBandages()
     listening = false
     expiry:Cancel()
-    bandaged, bandagedUntil = false, nil
-    marks.HideAll()
+    bandaged, bandagedUntil, onOther = false, nil, false
+    barTints.HideAll()
 end
 
 -- Listens only while the Bandages option is on: the player's auras, the bars, and combat's end.
@@ -293,6 +324,9 @@ local function syncBandages()
     if on then
         listening = true
         module:OnUnit("UNIT_AURA", { "player" }, onAura)
+        module:OnUnit("UNIT_SPELLCAST_SENT", { "player" }, onSent)
+        module:OnUnit("UNIT_SPELLCAST_SUCCEEDED", { "player" }, onCast)
+        module:On("BAG_UPDATE_DELAYED", learnBags)
         for _, event in pairs(BAR_EVENTS) do
             if ns.HasEvent(event) then
                 module:On(event, markBars)
@@ -302,8 +336,12 @@ local function syncBandages()
         ActionButtons.Watch(module, markBars) -- the controller interface's bars changing page
         check()
         markBars()
+        learnBags()
     else
         module:Off("UNIT_AURA", onAura)
+        module:Off("UNIT_SPELLCAST_SENT", onSent)
+        module:Off("UNIT_SPELLCAST_SUCCEEDED", onCast)
+        module:Off("BAG_UPDATE_DELAYED", learnBags)
         for _, event in pairs(BAR_EVENTS) do
             module:Off(event, markBars)
         end

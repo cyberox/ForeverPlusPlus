@@ -724,18 +724,44 @@ function ItemButtons.Overlays(make)
     return setmetatable({ make = make, made = weak() }, Overlays)
 end
 
----A new texture just above an icon that multiplies it by a color (MOD blend), so it looks like a
----vertex color without touching the icon's own, which Blizzard sets itself. The caller keeps it.
+---Gives `texture`, laid over `icon`, the masks the icon has, so it takes the icon's shape: the
+---rounded IconMask of an action button (Blizzard_ActionBar's Mainline ActionButtonTemplate), none
+---on a square bag icon. Only a mask on the texture's own frame, which is where the icon's are, as
+---a texture is masked only by a mask of its own frame. The mask stays Blizzard's: adding it to our
+---texture writes nothing on it. Call it as the texture is made; masks put on the icon later aren't
+---followed.
+---@param texture table our Texture, on the icon's frame
+---@param icon table the icon Texture
+function ItemButtons.MatchShape(texture, icon)
+    if not (icon.GetNumMaskTextures and icon.GetMaskTexture and texture.AddMaskTexture) then
+        return
+    end
+    local parent = texture:GetParent()
+    for i = 1, icon:GetNumMaskTextures() do
+        local mask = icon:GetMaskTexture(i)
+        if mask and mask:GetParent() == parent then
+            texture:AddMaskTexture(mask)
+        end
+    end
+end
+
+---A new texture just above an icon, in the icon's shape (`MatchShape`), that multiplies it by a
+---color (MOD blend), so it looks like a vertex color without touching the icon's own, which
+---Blizzard sets itself. With `blend` "BLEND", `color` is { r, g, b, a } laid over the icon instead.
+---It's on the icon's own frame and layer, so the button's border, cooldown, and text stay above
+---it. The caller keeps it.
 ---@param icon table a Texture
----@param color number[] { r, g, b }
+---@param color number[] { r, g, b } or, with "BLEND", { r, g, b, a }
+---@param blend? string "MOD" (the default) or "BLEND"
 ---@return table texture
-function ItemButtons.Tint(icon, color)
+function ItemButtons.Tint(icon, color, blend)
     local layer, sublevel = icon:GetDrawLayer()
     sublevel = sublevel or 0
     local tint = icon:GetParent():CreateTexture(nil, layer, nil, sublevel < 7 and sublevel + 1 or 7)
-    tint:SetColorTexture(color[1], color[2], color[3])
-    tint:SetBlendMode("MOD")
+    tint:SetColorTexture(color[1], color[2], color[3], color[4] or 1)
+    tint:SetBlendMode(blend or "MOD")
     tint:SetAllPoints(icon)
+    ItemButtons.MatchShape(tint, icon)
     return tint
 end
 
