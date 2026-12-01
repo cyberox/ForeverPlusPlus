@@ -2,15 +2,18 @@
 -- they carry, for Low Ammo Warning, and the plain decision of when a warning is due.
 --
 -- Forever keeps Classic's ammo slot (inventory slot 0, INVSLOT_AMMO): its paper doll has
--- CharacterAmmoSlot, shown while UnitUsesAmmo("player"), whose count is
--- GetInventoryItemCount("player", 0), the bags' total of the ammo put there (Gethe/wow-ui-source
+-- CharacterAmmoSlot, shown while UnitUsesAmmo("player"), which holds an item only while
+-- GetInventoryItemTexture("player", 0) has one, and then shows GetInventoryItemCount("player", 0),
+-- the bags' total of the ammo put there (Gethe/wow-ui-source
 -- `forever` branch, Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua, read 2026-12-01). Counts
 -- of the player's own items aren't among the values the client makes secret, but each is checked
 -- with ns.IsNumber first, so one that ever comes back secret counts as unknown.
 local _, ns = ...
 
 local GetInventoryItemCount, GetInventoryItemID = GetInventoryItemCount, GetInventoryItemID
+local GetInventoryItemTexture, GetInventorySlotInfo = GetInventoryItemTexture, GetInventorySlotInfo
 local UnitUsesAmmo, C_Item, C_PaperDollInfo = UnitUsesAmmo, C_Item, C_PaperDollInfo
+local select, pcall, tostring = select, pcall, tostring
 
 local Ammo = {
     SLOT = 0, -- INVSLOT_AMMO
@@ -57,20 +60,81 @@ function Ammo.UsesAmmo()
     return fires == true
 end
 
+local PROJECTILE = 6 -- Enum.ItemClass.Projectile: arrows and bullets
+
 ---The ammo in the ammo slot: how many the bags hold, and its item ID. 0 and nil when the slot is
 ---empty; a count of nil when it can't be read.
+---
+---Empty is what Blizzard's paper doll calls empty: no texture (PaperDollItemSlotButton_Update shows
+---a count only when GetInventoryItemTexture has one, and 0 otherwise). An item ID alone isn't
+---enough: a Warrior with an empty ammo slot was told "1 shot left" (a player's report,
+---2026-12-01), so on this client the slot answered an item ID and GetInventoryItemCount 1 with
+---nothing in it, as Classic's GetInventoryItemCount does for an empty slot. Something in the slot
+---that the client says isn't a projectile is empty too. The count is the lower of the slot's and
+---the bags' total of its item, so one that answers 1 for nothing can't hide the other's 0.
 ---@return number? count
 ---@return number? itemID
 function Ammo.Count()
+    if GetInventoryItemTexture then
+        local texture = GetInventoryItemTexture("player", Ammo.SLOT)
+        if ns.IsReadable(texture) and not texture then
+            return 0, nil
+        end
+    end
     local itemID = GetInventoryItemID("player", Ammo.SLOT)
     if not ns.IsNumber(itemID) then
         return 0, nil
     end
-    local count = GetInventoryItemCount("player", Ammo.SLOT)
-    if not ns.IsNumber(count) and C_Item and C_Item.GetItemCount then
-        count = C_Item.GetItemCount(itemID)
+    if C_Item and C_Item.GetItemInfoInstant then
+        local classID = select(6, C_Item.GetItemInfoInstant(itemID))
+        if ns.IsNumber(classID) and classID ~= PROJECTILE then
+            return 0, nil
+        end
     end
-    return ns.IsNumber(count) and count or nil, itemID
+    local slotCount = GetInventoryItemCount("player", Ammo.SLOT)
+    local bagCount = C_Item and C_Item.GetItemCount and C_Item.GetItemCount(itemID)
+    slotCount = ns.IsNumber(slotCount) and slotCount or nil
+    bagCount = ns.IsNumber(bagCount) and bagCount or nil
+    if slotCount and bagCount then
+        return math.min(slotCount, bagCount), itemID
+    end
+    return slotCount or bagCount, itemID
+end
+
+---What each ammo API answers now, for Low Ammo Warning's Debug page: the ranged slot's item, the
+---ammo slot's ID, texture, item ID, and count, the bags' count of that item, its item class, and
+---UnitUsesAmmo and C_PaperDollInfo.AmmoNeeded, each as tostring gives it.
+---@return table
+function Ammo.Probe()
+    local function call(fn, ...)
+        if not fn then
+            return "none"
+        end
+        local ok, a = pcall(fn, ...)
+        if not ok then
+            return "error"
+        end
+        return ns.IsReadable(a) and tostring(a) or "secret"
+    end
+    local itemID = GetInventoryItemID("player", Ammo.SLOT)
+    local readableID = ns.IsNumber(itemID) and itemID or nil
+    local instant = C_Item and C_Item.GetItemInfoInstant
+    return {
+        ranged = call(GetInventoryItemID, "player", Ammo.RANGED_SLOT),
+        slot = Ammo.SLOT,
+        slotByName = call(GetInventorySlotInfo, "AmmoSlot"),
+        texture = call(GetInventoryItemTexture, "player", Ammo.SLOT),
+        itemID = call(GetInventoryItemID, "player", Ammo.SLOT),
+        slotCount = call(GetInventoryItemCount, "player", Ammo.SLOT),
+        bagCount = readableID and call(C_Item and C_Item.GetItemCount, readableID) or "none",
+        class = readableID and instant and call(function(id)
+            return select(6, instant(id))
+        end, readableID) or "none",
+        usesAmmo = call(UnitUsesAmmo, "player"),
+        ammoNeeded = call(C_PaperDollInfo and C_PaperDollInfo.AmmoNeeded),
+        count = tostring((Ammo.Count())),
+        uses = tostring(Ammo.UsesAmmo()),
+    }
 end
 
 -- The warning levels, from least to most urgent.

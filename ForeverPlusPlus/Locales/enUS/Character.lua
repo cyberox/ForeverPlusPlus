@@ -95,6 +95,13 @@ L.LOWAMMOWARNING_ALERT_OUT = "Out of ammo"
 L.LOWAMMOWARNING_TEST = "Preview Warning"
 L.LOWAMMOWARNING_TEST_BUTTON = "Test"
 L.LOWAMMOWARNING_TEST_DESC = "Give the low ammo warning now, in every way turned on."
+-- [english]
+L.LOWAMMOWARNING_PROBE = "Ammo APIs"
+L.LOWAMMOWARNING_PROBE_BUTTON = "Print"
+L.LOWAMMOWARNING_PROBE_DESC = "Print what the client answers for your ranged weapon and ammo slot, and the count the warning reads from them."
+L.LOWAMMOWARNING_PROBE_LINE = "Ammo: ranged item %s; ammo slot %s (by name %s), texture %s, item %s, class %s, slot count %s, bag count %s"
+L.LOWAMMOWARNING_PROBE_RESULT = "Ammo: UnitUsesAmmo %s, AmmoNeeded %s; uses ammo %s, count %s"
+-- [/english]
 
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "Talent Planner"

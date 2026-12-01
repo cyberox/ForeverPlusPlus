@@ -375,7 +375,7 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatTabResize", part = "hideTab
 
 ### `Ammo.lua`
 
-- `ns.Ammo`: whether the ranged weapon fires ammo (`UsesAmmo`: the client's `UnitUsesAmmo` and a bow, gun, or crossbow in the ranged slot, since `UnitUsesAmmo` alone was true for a Rogue's thrown weapon; without `UnitUsesAmmo` the weapon alone, and never while `C_PaperDollInfo.AmmoNeeded` is false), how much of the ammo in the ammo slot (`SLOT`, 0) the bags hold and its item (`Count`: `GetInventoryItemCount`, else `C_Item.GetItemCount`), and the warning level that makes and when a change of it should warn (`Level`, `ShouldWarn`), as `ns.Durability` has them.
+- `ns.Ammo`: whether the ranged weapon fires ammo (`UsesAmmo`: the client's `UnitUsesAmmo` and a bow, gun, or crossbow in the ranged slot, since `UnitUsesAmmo` alone was true for a Rogue's thrown weapon; without `UnitUsesAmmo` the weapon alone, and never while `C_PaperDollInfo.AmmoNeeded` is false), how much of the ammo in the ammo slot (`SLOT`, 0) the bags hold and its item (`Count`: none while the slot has no texture, as Blizzard's paper doll decides, or holds something that isn't a projectile; else the lower of `GetInventoryItemCount` and `C_Item.GetItemCount`, since an empty slot was read as 1), what each ammo API answers, for the Debug page (`Probe`), and the warning level that makes and when a change of it should warn (`Level`, `ShouldWarn`), as `ns.Durability` has them.
 
 ### `Talents.lua`
 

@@ -13,7 +13,7 @@
 -- warning once the world has loaded; a reload or a loading screen says nothing new.
 local _, ns = ...
 
-local format = string.format
+local format, select = string.format, select
 local GetInventoryItemLink, CreateFrame, UIParent = GetInventoryItemLink, CreateFrame, UIParent
 
 local L = ns.L
@@ -135,8 +135,12 @@ local function keep(level, count)
     frame:Show()
 end
 
--- The ammo's link, or the last one seen once the slot is empty.
+-- The ammo's link, or the last one seen once the slot is empty. Read only while ns.Ammo finds ammo
+-- in the slot, since an empty one may still answer an item.
 local function ammoLink()
+    if not select(2, Ammo.Count()) then
+        return lastLink
+    end
     local link = GetInventoryItemLink("player", Ammo.SLOT)
     if ns.IsText(link, true) then
         lastLink = link
@@ -272,6 +276,18 @@ module.debugActions = {
         fn = function()
             local count = Ammo.Count()
             warn("low", count and count > 0 and count or module.db.threshold - 1)
+        end,
+    },
+    -- What the client answers for the ammo, so a player can tell us when a count is wrong.
+    {
+        name = L.LOWAMMOWARNING_PROBE, button = L.LOWAMMOWARNING_PROBE_BUTTON,
+        description = L.LOWAMMOWARNING_PROBE_DESC, debugSection = L.DEBUG_SECTION_DIAGNOSTICS,
+        whileOff = true,
+        fn = function()
+            local p = Ammo.Probe()
+            ns.Print(format(L.LOWAMMOWARNING_PROBE_LINE, p.ranged, p.slot, p.slotByName, p.texture,
+                p.itemID, p.class, p.slotCount, p.bagCount))
+            ns.Print(format(L.LOWAMMOWARNING_PROBE_RESULT, p.usesAmmo, p.ammoNeeded, p.uses, p.count))
         end,
     },
 }
