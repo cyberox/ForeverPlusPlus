@@ -130,3 +130,35 @@ Left, and why:
 - Translations of reworded names were written for this pass and haven't been read by a native speaker.
 
 What to check in game: every module above opens with the rows named and ordered as listed, nesting and greying as before; Tooltips' Health Text conflict row under Health Text, now with Hide Health Bar right above it (so no button); Gathering Skill Tooltips listed under Character; Resizable Chat Tabs sorting by its new title; and the Settings search finding the renamed rows.
+
+### 2.0 before 2.0, phase 2b: Map, Quests, System, Units, Tools
+
+The style rules (descriptions say what the player sees; slider stems "How solid X is. Lower lets Y show through." and "How big X is, compared with the game's own size."; "the game's" for settings and art; Title Case with small words lowercase; "Only" first, "Max" not "Most"; when dropdowns Always to Never, what dropdowns None, the game's own look Default or Default Spot; notices one sentence with a period, limits in a notice; Clear for saved data, Forget for what was learned about the world) applied to the modules in those folders. No option key, default, or module name changed, so no migration.
+
+Titles (new title keys; the old `*_TITLE` strings stay for the changelog): Player Portrait → Portrait Dragons, Party Frames → Party Frame Text, Hide Player and Target Frames → Hide Unit Frames, Simplified Dungeon Nameplates → Dungeon Nameplates, Keep Audio Synced → Follow Sound Device.
+
+Renamed:
+
+- Map: Zone Under the Cursor → Zone under the Cursor; Fade With Distance → Fade with Distance; Tooltips Without a Dot → Tooltips without a Dot; Compass Bar's Selected Only → Only Selected (Quests and Distance Text); Flight Timer's Time After the Label → Time after the Label (and its Gray choice). Choices: Map From's The Game's Art → Default; Capital Cities' Blizzard → Default and Off → None; Square Minimap's Mail Icon Blizzard's Place → Default Spot; Zone Info's when dropdowns Off → Never (Territory keeps Off, its own string) and listed Always first; Compass Bar's Off → None. Buttons: Square Minimap's Day and Night Indicator Reset Position → Reset; Gathering Map's nodes Forget → Clear and Learned Herbs and Veins Clear → Forget, its page's Forget Spots → Clear Spots. Headers: Points of Interest's Cities and Travel → Cities and Travel, Other → Spirit Healers and Ley Lines.
+- Quests: Current Zone Only → Only Current Zone; Items With No Known Place → Items with No Known Place; Details Without Shift → Details without Shift; Most Pins per Quest Giver → Max Pins per Quest Giver; Most Quests Listed → Max Quests Listed; Quest Nameplates' Own Only → Only Own. Buttons: Show Hidden Items and Show Hidden Pins → Show (their rows already say Hidden Items and Hidden Pins).
+- Units: Names Only in Dungeons → Only Names in Dungeons; Target Level Size on Players Only → Target Level Size Only on Players; Mark What's Under the Mouse → Mark What's under the Mouse. Choices: Dragon's Off → None; Recent Allies' and the name colors' Off → None; Nameplate Colors' Off → None; Buffs' Blizzard's Spot → Default Spot.
+- System: the Minimap Button's Reset Position → Reset.
+
+Moved:
+
+- World Map: Icons Across OpenMap's Map is the first row of Points of Interest (still World Map's own `openMap`, greyed with that part). Points of Interest's subsections: Dungeons and Raids; Cities (Capital Cities); Travel (flight masters, boats, zeppelins, tram, crossings, Click for Next Stop, Other Faction); Spirit Healers and Ley Lines.
+- Zone Info: a Panel subsection over Position, Panel Size, Opacity, Fold Button, When Folded, Zone under the Cursor, Hide the Map's Zone Name, and Detail Key.
+- Compass Bar: Bar keeps the dial (Field of View, Letters, Ticks, Degree Numbers, Heading) then Outline and Smooth Text; a new Background section holds Background, the box options, Opacity, and Fade Edges.
+- Gathering Map: Share Nodes, Add Shared Nodes, Nodes in This Zone, All Nodes, and Learned Herbs and Veins left the Modules page for a Remembered Nodes block on its own page (the kind view); its Chat Messages moved under the shared Chat header.
+- Debug page: Error Catcher's Test Error under Tools (was Previews); Taint Watcher's Found This Session under Diagnostics.
+- Notices: Quest Tracker's five "Waits for combat to end." became one always-shown notice; Hide Unit Frames' Show When Hurt limit is a notice; Flight Timer's Sound in Background hint is a notice with a Turn On button, shown while Sound on Landing is on.
+
+Left for later:
+
+- Notices that should name the game's setting ("Enemy Nameplates is off.") need its GlobalStrings tag, and a new `[quotes]` tag needs the generator's download; these got their period only: Quest Nameplates' and Player Nameplates' enemy nameplates, Quest Pins' quest markers, Class Colors' three, the plates' and NPC Nameplates' Minions.
+- Module copies of shared labels for the Core.lua strings: `PLATES_LEVEL_BEFORE`/`_AFTER`, `PLATES_BUFFS_BEFORE`/`_AFTER`, `PLAYERNAMEPLATES_ICON_SIDE_BEFORE`/`_AFTER`, Zone Info's eight positions and Square Minimap's four corners, the "Reset" button strings (`SQUAREMINIMAP_SUN_RESET`, `MINIMAPBUTTON_PLACE_RESET`), and the Default/Default Spot/None choices above.
+- Long `[english]` descriptions (Gear Probe, Memory Test, Screenshots buttons) and the 3-sentence Slash Commands rows were left.
+
+Translations of the changed strings were written for this pass by a model and haven't been read by a native speaker.
+
+What to check in game: Points of Interest's four subsections and Icons Across OpenMap's Map at its top (with OpenMap installed); Zone Info's Panel header; Compass Bar's Background section, its box options still only with Frame; Gathering Map's page showing Remembered Nodes' five buttons in the kind view, each asking first where it did before, and nothing of them left on the Modules page; Flight Timer's Sound in Background notice (turn Sound on Landing on with the game's Sound in Background off); Quest Tracker's and Hide Unit Frames' new notices; the five new titles in the Modules list, the Minimap Button's Customize menu, and `/fpp`; and on the Debug page, Test Error under Tools and Found This Session under Diagnostics.
