@@ -5,7 +5,8 @@
 -- by clicking the map, or with Follow Selected Quest, for the quest selected on the map, or with
 -- Point to Corpse, for the player's corpse while they're a ghost. It reads only the player's own
 -- position and facing, never another unit's. Clear Pin on Arrival takes the pin away once the
--- arrow says the player has reached it. Time to Arrive adds the time left after the distance,
+-- player is within its distance (5 to 100 yards, 10 by default), where the arrow and the marker
+-- go too. Time to Arrive adds the time left after the distance,
 -- from how fast the distance is closing (Lib/Arrival). Text after /way's coordinates is the pin's
 -- note, shown under the arrow, and /way share puts the pin's link in the chat box.
 -- Show As Marker in the World swaps the arrow for a marker over the spot itself, where the game
@@ -42,6 +43,7 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
     questName = true,
     corpse = true,
     clearOnArrival = true,
+    arriveYards = 10, -- Clear Pin on Arrival's distance: closer than this the pin is reached
     eta = false,
     style = "arrow", -- "arrow" on screen, a marker "world" over the spot, or "both"
     markerScale = 100, -- percent, the marker in the world's
@@ -129,7 +131,14 @@ module.options = ns.Options({
         requires = "arrow", section = L.WAYPOINTS_SECTION_ARROW, added = "1.9.0" },
     { key = "clearOnArrival", name = L.WAYPOINTS_CLEAR_ON_ARRIVAL,
         description = L.WAYPOINTS_CLEAR_ON_ARRIVAL_DESC, requires = "arrow",
-        section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0", changed = "1.1.0" }, -- on by default
+        section = L.WAYPOINTS_SECTION_ARROW, added = "0.9.0", changed = "1.1.0", -- on by default
+        slider = "arriveYards" },
+    -- 5 yards at the least: the player's spot is read every twentieth of a second while moving
+    -- (Lib/WorldMap), under a yard at a mount's speed, so even the smallest circle can't be skipped
+    -- between reads; smaller is only harder to steer into.
+    { key = "arriveYards", name = L.WAYPOINTS_ARRIVE_YARDS, description = L.WAYPOINTS_ARRIVE_YARDS_DESC,
+        requires = "clearOnArrival", section = L.WAYPOINTS_SECTION_ARROW, added = "1.11.0",
+        min = 5, max = 100, step = 5, format = L.SLIDER_YARDS },
     -- Hiding the arrow and the marker for a while.
     { key = "dismiss", name = L.WAYPOINTS_DISMISS, description = L.WAYPOINTS_DISMISS_DESC,
         requires = "arrow", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0",
@@ -295,6 +304,18 @@ end
 local ARRIVED = 10 -- yards; closer than this the arrow goes away. 5 was easy to ride past.
 local QUEST_INTERVAL = 1 -- seconds between looking up where the selected quest is
 
+-- How close counts as there for `kind` ("pin", "quest", "corpse"): the map pin with Clear Pin on
+-- Arrival on is reached at its own distance, so the arrow and the marker go when the pin does, not
+-- before; anything else at ARRIVED.
+---@param kind string?
+---@return number
+local function arrivedAt(kind)
+    if kind == "pin" and module.db.clearOnArrival then
+        return module.db.arriveYards
+    end
+    return ARRIVED
+end
+
 -- The quest selected on the map (the super-tracked one) while Follow Selected Quest is on.
 local function selectedQuest()
     return module.db.quest and ns.Quests.Selected() or nil
@@ -438,13 +459,13 @@ end
 -- What the arrow's two lines say now, so they're only set when that changes.
 local shownYards, shownSeconds, shownTitle
 
--- Whether the arrow has pointed to the map pin from farther than ARRIVED since it was set, so
--- Clear Pin on Arrival doesn't take away a pin dropped where the player stands.
+-- Whether the arrow has pointed to the map pin from farther than its arrival distance since it was
+-- set, so Clear Pin on Arrival doesn't take away a pin dropped where the player stands.
 local headedToPin = false
 
 -- Clear Pin on Arrival, from how far the map pin is when it's what's being followed.
 local function checkArrival(yards)
-    if yards >= ARRIVED then
+    if yards >= arrivedAt("pin") then
         headedToPin = true
     elseif headedToPin and module.db.clearOnArrival then
         headedToPin = false
@@ -631,10 +652,11 @@ local function updateMarker(arrowShows)
     if arrowShows and arrowShows ~= (kind ~= nil and KIND_NAMES[kind] or nil) then
         return false
     end
-    if kind ~= nil and kind == TRACKING.UserWaypoint then
+    local isPin = kind ~= nil and kind == TRACKING.UserWaypoint
+    if isPin then
         checkArrival(yards)
     end
-    if yards < ARRIVED then
+    if yards < arrivedAt(isPin and "pin" or nil) then
         hideMarker()
         return true -- arrived: nothing shows, as the arrow shows nothing there
     end
@@ -710,7 +732,7 @@ local function updateArrow()
         checkArrival(yards)
     end
     local facing = GetPlayerFacing and GetPlayerFacing()
-    if not yards or yards < ARRIVED or not (facing and ns.IsReadable(facing)) then
+    if not yards or yards < arrivedAt(kind) or not (facing and ns.IsReadable(facing)) then
         frame:Hide()
         return nil
     end

@@ -401,6 +401,8 @@ L.WAYPOINTS_CORPSE_LABEL = "Your Corpse" -- shown under the arrow while it point
 L.WAYPOINTS_CLEAR_ON_ARRIVAL = "Clear Pin on Arrival"
 L.WAYPOINTS_CLEAR_ON_ARRIVAL_DESC = "Take your map pin away once you reach it. Quests and your "
     .. "corpse are left alone."
+L.WAYPOINTS_ARRIVE_YARDS = "Arrival Distance"
+L.WAYPOINTS_ARRIVE_YARDS_DESC = "How close to your map pin counts as reaching it."
 L.WAYPOINTS_ETA = "Time to Arrive"
 L.WAYPOINTS_ETA_DESC = "Show how long until you get there after the distance, like \"120 yds, "
     .. "0:45\", from how fast you're closing in."

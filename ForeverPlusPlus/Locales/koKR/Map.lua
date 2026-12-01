@@ -362,6 +362,8 @@ L.WAYPOINTS_CORPSE_DESC = "유령인 동안에는 퀘스트나 지도 핀 대신
 L.WAYPOINTS_CORPSE_LABEL = "내 시체" -- shown under the arrow while it points to the corpse
 L.WAYPOINTS_CLEAR_ON_ARRIVAL = "도착하면 핀 지우기"
 L.WAYPOINTS_CLEAR_ON_ARRIVAL_DESC = "지도 핀에 도착하면 핀을 지웁니다. 퀘스트와 시체는 그대로 둡니다."
+L.WAYPOINTS_ARRIVE_YARDS = "도착 거리"
+L.WAYPOINTS_ARRIVE_YARDS_DESC = "지도 핀에 얼마나 가까이 가야 도착한 것으로 볼지 정합니다."
 L.WAYPOINTS_ETA = "도착 시간"
 L.WAYPOINTS_ETA_DESC = "거리 뒤에 도착까지 걸리는 시간을 \"120미터, 0:45\"처럼, 가까워지는 속도로 계산해 "
     .. "표시합니다."
