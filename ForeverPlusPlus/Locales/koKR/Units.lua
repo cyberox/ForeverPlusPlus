@@ -385,8 +385,8 @@ L.NAMEPLATECOMBO_SIZE_DESC = "게임 자체 크기와 비교한 점의 크기입
 
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "이름표 강조"
-L.NAMEPLATEHIGHLIGHT_DESC = "마우스 아래에 있는 이름표의 생명력 막대를 조금 밝게 해서, 어느 것을 "
-    .. "가리키고 있는지 보이게 합니다."
+L.NAMEPLATEHIGHLIGHT_DESC = "마우스 아래에 있는 이름표의 생명력 막대를, 이름만 보일 때는 이름을 조금 밝게 "
+    .. "해서, 어느 것을 가리키고 있는지 보이게 합니다."
 L.NAMEPLATEHIGHLIGHT_STRENGTH = "강조 불투명도"
 L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "강조가 얼마나 진한지입니다. 낮을수록 막대 본래의 색이 비쳐 보입니다."
 L.NAMEPLATEHIGHLIGHT_NOTICE = "던전과 공격대에서는 우호적 이름표가 강조되지 않습니다."

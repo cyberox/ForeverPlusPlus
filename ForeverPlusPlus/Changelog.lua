@@ -45,7 +45,8 @@ ns.changelog = {
                     .. "to confirm, or bags too full for the rest." },
                 { L.NAMEPLATEHIGHLIGHT_TITLE, "A new module, off by default, that brightens the health "
                     .. "bar of the nameplate under the mouse a little, in the game's own highlight, over "
-                    .. "whatever color the bar has. Friendly nameplates in dungeons and raids aren't lit, "
+                    .. "whatever color the bar has. A nameplate showing only a name has its name brightened "
+                    .. "instead. Friendly nameplates in dungeons and raids aren't lit, "
                     .. "since the game keeps them from addons there. Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {

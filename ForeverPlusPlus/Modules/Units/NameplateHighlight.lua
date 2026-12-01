@@ -10,8 +10,8 @@
 -- Blizzard's is (Blizzard_NamePlates.xml; the `forever` UI source, read 2026-12-01). It brightens
 -- whatever color the bar has, so the modules that color bars (Nameplate Colors, Class Colors,
 -- Player Nameplates) are never touched. On the Classic style, set some other way, Blizzard's own
--- shows and ours stays out of its way. A plate showing only a name has no bar to light, so it gets
--- no highlight.
+-- shows and ours stays out of its way. A plate showing only a name (Player and NPC Nameplates) has
+-- no bar to light, so its name is brightened instead (ns.PlateLabel.Highlight).
 --
 -- Which plate the mouse is over: C_NamePlate.GetNamePlateForUnit("mouseover"), never
 -- UnitIsUnit(unit, "mouseover"), which the API notes mark SecretWhenUnitComparisonRestricted. A
@@ -91,14 +91,22 @@ local function light(frame)
     if lit == frame then
         return
     end
-    if lit and highlights[lit] then
-        highlights[lit]:Hide()
+    if lit then
+        if highlights[lit] then
+            highlights[lit]:Hide()
+        end
+        ns.PlateLabel.Highlight(lit, nil)
     end
     lit = frame
     local texture = frame and highlightOf(frame)
     if texture then
         texture:SetAlpha(module.db.strength / 100)
         texture:Show()
+    end
+    -- A plate showing only its name (Player and NPC Nameplates) has its name brightened instead:
+    -- the label fades out as the bar fades in, so each view shows its own highlight.
+    if frame then
+        ns.PlateLabel.Highlight(frame, module.db.strength / 100)
     end
     if watcher then
         watcher:SetShown(lit ~= nil)
@@ -132,5 +140,8 @@ end
 function module:OnOptionChanged()
     if lit and highlights[lit] then
         highlights[lit]:SetAlpha(self.db.strength / 100)
+    end
+    if lit then
+        ns.PlateLabel.Highlight(lit, self.db.strength / 100)
     end
 end

@@ -458,8 +458,8 @@ L.NAMEPLATECOMBO_PRINT_LINE = "Combo points %s, most %d, target has a nameplate:
 
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "Nameplate Highlight"
-L.NAMEPLATEHIGHLIGHT_DESC = "Brighten the health bar of the nameplate under the mouse a little, so you "
-    .. "can see which one you're pointing at."
+L.NAMEPLATEHIGHLIGHT_DESC = "Brighten the health bar of the nameplate under the mouse a little, or its "
+    .. "name while only the name shows, so you can see which one you're pointing at."
 L.NAMEPLATEHIGHLIGHT_STRENGTH = "Highlight Opacity"
 L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "How solid the highlight is. Lower lets the bar's own color show through."
 L.NAMEPLATEHIGHLIGHT_NOTICE = "Friendly nameplates in dungeons and raids aren't lit."

@@ -349,7 +349,7 @@ L.NAMEPLATECOMBO_SIZE_DESC = "圆点相对于游戏自己大小的尺寸。"
 
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "姓名板高亮"
-L.NAMEPLATEHIGHLIGHT_DESC = "让鼠标下方姓名板的生命条稍微变亮，方便看出你指着的是哪一个。"
+L.NAMEPLATEHIGHLIGHT_DESC = "让鼠标下方姓名板的生命条稍微变亮，只显示名字时则让名字变亮，方便看出你指着的是哪一个。"
 L.NAMEPLATEHIGHLIGHT_STRENGTH = "高亮不透明度"
 L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "高亮有多实。数值越低，越能透出生命条本身的颜色。"
 L.NAMEPLATEHIGHLIGHT_NOTICE = "地下城和团队副本中的友方姓名板不会高亮。"

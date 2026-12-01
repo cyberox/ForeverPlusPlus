@@ -438,6 +438,7 @@ end
 ---Hides a label as its plate goes back to the pool.
 ---@param label table
 function PlateLabel.Hide(label)
+    label.lit = nil -- the plate goes to another unit, which Layout colors afresh
     label:Hide()
     label.barFrame:Hide()
     label.debugFrame:Hide()
@@ -753,6 +754,35 @@ local function placeSubtitle(label, record, unit, style, shift)
     label.barSubtitle:SetShown(mode == "always")
 end
 
+-- The name in its color, moved toward white by `label.lit` (0 to 1) while the plate is highlighted.
+local function paintName(label)
+    local r, g, b, lit = label.nameR, label.nameG, label.nameB, label.lit
+    if not (ns.IsNumber(r) and ns.IsNumber(g) and ns.IsNumber(b)) then
+        return
+    end
+    if lit then
+        r, g, b = r + (1 - r) * lit, g + (1 - g) * lit, b + (1 - b) * lit
+    end
+    label.name:SetTextColor(r, g, b)
+end
+
+---Brightens the name of our label on a plate, for a highlight of the plate under the mouse: the
+---name's own color moved toward white. Only the name view's name; the bar view has the bar to light.
+---@param frame table plate.UnitFrame
+---@param amount number|nil 0 to 1, or nil to put the name's color back
+---@return boolean labelled whether the plate has a label of ours showing
+function PlateLabel.Highlight(frame, amount)
+    local label = labels[frame]
+    if not (label and label:IsShown()) then
+        return false
+    end
+    if label.lit ~= amount then
+        label.lit = amount
+        paintName(label)
+    end
+    return true
+end
+
 ---Lays the label out for this unit: name, color, level, icons, subtitle.
 ---@param label table from PlateLabel.Show
 ---@param record table the plate: container, name (Blizzard's), levelFrame, castBar
@@ -767,7 +797,8 @@ function PlateLabel.Layout(label, record, unit, style)
         label.name:SetText(record.name:GetText())
     end
     matchFont(label, record.name, (style.db.nameSize or 100) / 100, style.db.outline)
-    label.name:SetTextColor(style.NameColor(unit))
+    label.nameR, label.nameG, label.nameB = style.NameColor(unit)
+    paintName(label)
     -- Out from the name on each side: the class icon, then the level (or the other way round, with
     -- Icon and Level on Icon Past Level), then the other icons, on whichever side each one's
     -- setting puts it. The name then shifts by half the difference, so the whole row is centered

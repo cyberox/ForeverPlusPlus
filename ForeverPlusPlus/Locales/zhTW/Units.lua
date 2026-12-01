@@ -350,7 +350,7 @@ L.NAMEPLATECOMBO_SIZE_DESC = "圓點相對於遊戲本身大小的比例。"
 
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "名條高亮"
-L.NAMEPLATEHIGHLIGHT_DESC = "讓滑鼠下方名條的生命條稍微變亮，方便看出你指著的是哪一個。"
+L.NAMEPLATEHIGHLIGHT_DESC = "讓滑鼠下方名條的生命條稍微變亮，只顯示名字時則讓名字變亮，方便看出你指著的是哪一個。"
 L.NAMEPLATEHIGHLIGHT_STRENGTH = "高亮不透明度"
 L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "高亮有多實。數值越低，越能透出生命條本身的顏色。"
 L.NAMEPLATEHIGHLIGHT_NOTICE = "地城和團隊副本中的友方名條不會高亮。"

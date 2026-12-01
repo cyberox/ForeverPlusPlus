@@ -425,7 +425,7 @@ L.NAMEPLATECOMBO_SIZE_DESC = "Wie groß die Punkte sind, verglichen mit der eige
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "Namensplakettenhervorhebung"
 L.NAMEPLATEHIGHLIGHT_DESC = "Die Gesundheitsleiste der Namensplakette unter der Maus etwas aufhellen, "
-    .. "damit du siehst, auf welche du zeigst."
+    .. "oder ihren Namen, wenn nur der Name angezeigt wird, damit du siehst, auf welche du zeigst."
 L.NAMEPLATEHIGHLIGHT_STRENGTH = "Deckkraft der Hervorhebung"
 L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "Wie deckend die Hervorhebung ist. Weniger lässt die eigene Farbe "
     .. "der Leiste durchscheinen."
