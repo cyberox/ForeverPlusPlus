@@ -39,10 +39,18 @@ local A = ns.Ammo
 
 eq(A.UsesAmmo(), false, "uses: not while the client says no")
 usesAmmo = true
-eq(A.UsesAmmo(), true, "uses: as the client says")
+eq(A.UsesAmmo(), false, "uses: not with nothing in the ranged slot")
+wornIDs[18] = 100
+eq(A.UsesAmmo(), true, "uses: as the client says, with a bow")
+wornIDs[18] = 101
+eq(A.UsesAmmo(), false, "uses: not a thrown weapon, whatever the client says")
+wornIDs[18] = 102
+eq(A.UsesAmmo(), true, "uses: a weapon whose type can't be read leaves it to the client")
+wornIDs[18] = 100
 ammoNeeded = false
 eq(A.UsesAmmo(), false, "uses: never on a client without ammo")
 ammoNeeded = true
+wornIDs[18] = nil
 
 eq(select(1, A.Count()), 0, "count: an empty ammo slot is none")
 eq(select(2, A.Count()), nil, "count: and no item")

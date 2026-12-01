@@ -23,23 +23,38 @@ ns.Ammo = Ammo
 local FIRES_AMMO = { [2] = true, [3] = true, [18] = true }
 local WEAPON = 2 -- Enum.ItemClass.Weapon
 
----Whether the player's ranged weapon needs ammo to fire. The client's own UnitUsesAmmo, which
----Blizzard's paper doll shows the ammo slot by; without it, whether the ranged slot holds a bow,
----gun, or crossbow. False when the client has no ammo at all (C_PaperDollInfo.AmmoNeeded).
+-- Whether the ranged slot holds a bow, gun, or crossbow; nil when it can't be told.
+local function firesAmmo()
+    local itemID = GetInventoryItemID("player", Ammo.RANGED_SLOT)
+    if not ns.IsNumber(itemID) then
+        return false
+    end
+    if not (C_Item and C_Item.GetItemInfoInstant) then
+        return nil
+    end
+    local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    if not (ns.IsNumber(classID) and ns.IsNumber(subclassID)) then
+        return nil
+    end
+    return classID == WEAPON and FIRES_AMMO[subclassID] == true
+end
+
+---Whether the player's ranged weapon needs ammo to fire: the client's own UnitUsesAmmo, which
+---Blizzard's paper doll shows the ammo slot by, and a bow, gun, or crossbow in the ranged slot.
+---Both, since UnitUsesAmmo alone was true for a Rogue with a thrown weapon, who then got "1 shot
+---left" at every login (a player's report, 2026-12-01). Without UnitUsesAmmo the weapon decides.
+---False when the client has no ammo at all (C_PaperDollInfo.AmmoNeeded).
 ---@return boolean
 function Ammo.UsesAmmo()
     if C_PaperDollInfo and C_PaperDollInfo.AmmoNeeded and not ns.IsTrue(C_PaperDollInfo.AmmoNeeded()) then
         return false
     end
+    local fires = firesAmmo()
     if UnitUsesAmmo then
-        return ns.IsTrue(UnitUsesAmmo("player"))
+        -- A weapon whose type can't be read leaves it to the client.
+        return ns.IsTrue(UnitUsesAmmo("player")) and fires ~= false
     end
-    local itemID = GetInventoryItemID("player", Ammo.RANGED_SLOT)
-    if not (ns.IsNumber(itemID) and C_Item and C_Item.GetItemInfoInstant) then
-        return false
-    end
-    local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
-    return classID == WEAPON and FIRES_AMMO[subclassID] == true
+    return fires == true
 end
 
 ---The ammo in the ammo slot: how many the bags hold, and its item ID. 0 and nil when the slot is

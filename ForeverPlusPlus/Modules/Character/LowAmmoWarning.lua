@@ -2,7 +2,8 @@
 -- the count the player picks, and once more when it runs out, so they restock before a pull. It
 -- looks and works as Durability Warning does: a chat line naming the ammo, red text in the middle
 -- of the screen where the game says "Inventory is full" (ns.Frames.ErrorMessage), and a sound
--- from ns.Sounds, each its own option.
+-- from ns.Sounds, each its own option. And, since those are gone in a moment, a line of its own
+-- that stays on screen while the ammo is low (Keep on Screen), placed in Edit Mode.
 --
 -- It warns only when the level gets worse (ns.Ammo.ShouldWarn): low, then out. Buying or looting
 -- more brings the level back up, and the next drop warns again; putting other ammo in the slot
@@ -13,24 +14,31 @@
 local _, ns = ...
 
 local format = string.format
-local GetInventoryItemLink = GetInventoryItemLink
+local GetInventoryItemLink, CreateFrame, UIParent = GetInventoryItemLink, CreateFrame, UIParent
 
 local L = ns.L
 local Ammo = ns.Ammo
+local Colors = ns.Colors
 
 local module = ns.NewModule("LowAmmoWarning", L.LOWAMMOWARNING_DESC, {
     enabled = false,
     threshold = 200, -- a stack of arrows or bullets
     out = true,
     alert = true,
+    keep = true, -- the count stays on screen while the ammo is low
     sound = "off", -- a key of ns.Sounds.CHOICES
     chat = false,
+    scale = 100, -- percent, the kept line's
+    x = 0, -- its offset from the center of the screen
+    y = 200,
+    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the font's own
+    smooth = "global",
 })
 module.title = L.LOWAMMOWARNING_TITLE
 module.category = "character"
 module.added = "1.11.0"
 
-module.options = {
+module.options = ns.Options({
     {
         key = "threshold", name = L.LOWAMMOWARNING_THRESHOLD,
         description = L.LOWAMMOWARNING_THRESHOLD_DESC,
@@ -38,9 +46,13 @@ module.options = {
     },
     { key = "out", name = L.LOWAMMOWARNING_OUT, description = L.LOWAMMOWARNING_OUT_DESC },
     { key = "alert", name = L.LOWAMMOWARNING_ALERT, description = L.LOWAMMOWARNING_ALERT_DESC },
+    { key = "keep", name = L.LOWAMMOWARNING_KEEP, description = L.LOWAMMOWARNING_KEEP_DESC },
     ns.Sounds.Option("sound", { description = L.LOWAMMOWARNING_SOUND_DESC }),
     ns.ChatOption({ description = L.LOWAMMOWARNING_CHAT_DESC }),
-}
+    -- The kept line's frame: its scale (Edit Mode's slider too) and its text's look.
+    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION, requires = "keep" }),
+    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, requires = "keep" }),
+})
 
 local SETTLE = 1 -- seconds of quiet after a bag or gear change before looking
 local FIRST_LOOK = 5 -- seconds after loading in (or turning on) before the first look
@@ -58,6 +70,61 @@ local function current()
     end
     local count, itemID = Ammo.Count()
     return Ammo.Level(count, module.db.threshold, module.db.out), count, itemID
+end
+
+-- The kept line ---------------------------------------------------------------------------------
+-- The on-screen alert is the game's own error line, gone in a few seconds. This is a line of ours
+-- that stays while the ammo is low (Keep on Screen), placed and scaled in Edit Mode: gold while
+-- low, red once out, as Blizzard's durability figure goes yellow and then red.
+
+local WIDTH, HEIGHT = 300, 24
+local frame
+local editing = false
+
+local function newFrame()
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:SetSize(WIDTH, HEIGHT)
+    f:SetFrameStrata("MEDIUM")
+    -- The text sits in a child that takes the scale, so the frame's own size and position stay
+    -- in screen units for Edit Mode.
+    f.inner = CreateFrame("Frame", nil, f)
+    f.inner:SetSize(WIDTH, HEIGHT)
+    f.inner:SetPoint("CENTER")
+    f.text = f.inner:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    f.text:SetPoint("CENTER")
+    f:Hide()
+    return f
+end
+
+local function place()
+    frame.inner:SetScale(module.db.scale / 100)
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", UIParent, "CENTER", module.db.x, module.db.y)
+end
+
+---The line for `level` and `count`, or hidden at "ok" or with Keep on Screen off. In Edit Mode it
+---shows a sample, so it can be placed.
+local function keep(level, count)
+    if not frame then
+        return
+    end
+    local db = module.db
+    if editing and db.keep and level == "ok" then
+        level, count = "low", db.threshold - 1
+    end
+    if not db.keep or level == "ok" then
+        frame:Hide()
+        return
+    end
+    ns.Fonts.Apply(frame.text, nil, nil, db.outline, db.smooth)
+    if level == "out" or (count or 0) <= 0 then
+        frame.text:SetText(L.LOWAMMOWARNING_ALERT_OUT)
+        frame.text:SetTextColor(Colors.RED[1], Colors.RED[2], Colors.RED[3])
+    else
+        frame.text:SetText(format(ns.Text.Plural(L.LOWAMMOWARNING_ALERT_LOW, count), count))
+        frame.text:SetTextColor(1, 0.82, 0) -- NORMAL_FONT_COLOR
+    end
+    frame:Show()
 end
 
 -- The ammo's link, or the last one seen once the slot is empty.
@@ -114,6 +181,7 @@ local function look()
         warn(level, count)
     end
     last = level
+    keep(level, count)
 end
 
 local queueLook = ns.Frames.Coalesce(look, SETTLE, module)
@@ -126,6 +194,16 @@ local function firstLook()
         warn(level, count, true)
     end
     last = level
+    keep(level, count)
+end
+
+-- Edit Mode opened or closed: a sample while it's open, what's true once it closes.
+local function onEditMode(active)
+    editing = active
+    if last ~= nil or active then
+        local level, count = current()
+        keep(level, count)
+    end
 end
 
 -- At login and /reload the world loads after OnEnable: wait for it, so the item counts and links
@@ -140,6 +218,9 @@ end
 
 function module:OnEnable()
     last, lastItem, lastLink, reloading = nil, nil, nil, false
+    frame = frame or newFrame()
+    place()
+    ns.EditMode.RegisterModule(self, frame, L.LOWAMMOWARNING_TITLE, place, onEditMode)
     self:On("PLAYER_ENTERING_WORLD", onEnteringWorld)
     self:On("BAG_UPDATE_DELAYED", queueLook)
     self:On("PLAYER_EQUIPMENT_CHANGED", queueLook)
@@ -150,6 +231,10 @@ end
 
 function module:OnDisable()
     last, lastItem, lastLink = nil, nil, nil
+    if frame then
+        ns.EditMode.Unregister(frame)
+        frame:Hide()
+    end
 end
 
 -- Picking a sound plays it. A new threshold, or Warn when Out, takes the level as it is now
@@ -159,6 +244,14 @@ function module:OnOptionChanged(key)
         ns.Sounds.Play(self.db.sound)
     elseif (key == "threshold" or key == "out") and last ~= nil then
         last = current()
+    end
+    -- The kept line follows every option: on or off, the threshold, its scale, its text's look.
+    if frame then
+        place()
+        if last ~= nil or editing then
+            local level, count = current()
+            keep(level, count)
+        end
     end
 end
 
