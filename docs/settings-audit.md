@@ -210,3 +210,30 @@ Where the two passes met. No option key, default, or module name changed, so no 
 - **Docs:** AGENTS.md's list of module names that differ from their titles, checked against every module's title; settings.md and architecture.md lines naming old titles and places.
 
 What to check in game: the sidebar's order in a language other than English (Debug last); Zone Info's Position dropdown; Square Minimap's Mail Icon choices; the Minimap Button's menu side; the three Reset buttons; the renamed choices.
+
+### Text options sweep (1.11.0)
+
+After a player asked why Professions has no Smooth Text: every module and Lib file that draws text of its own was looked at for the shared Outline and Smooth Text pair (`Fonts.TextOptions`, both Global by default, so nothing looks different until the player picks). Every option is new and marked `added = "1.11.0"`; no key was renamed and no new string was needed (each uses the shared Outline, Smooth Text, and section strings), so no migration and nothing for the translations.
+
+| Module | Gained | Where in Settings |
+| --- | --- | --- |
+| Professions | One Outline and Smooth Text (`outline`, `smooth`) for every part's text: Skill-Ups Left's row numbers and line under the recipe's name, Skill Bar's levels and Show As numbers, Crafting Costs' totals and row profits, Unlearned Recipes' row numbers and line | A Text header after every part's section |
+| Smart Macros (Smart Buff) | `smartBuffOutline`, `smartBuffSmooth` for the Reminder Button's two lines (whom and the spell); the key label already follows Keybind Text | Frame, after Scale, under Reminder Button |
+| World Map (Coordinates) | `coordsOutline`, `coordsSmooth` for our two lines in the map's title bar | The Coordinates part, after its three game checkboxes |
+| World Map (Zone Info) | `zoneInfoOutline`, `zoneInfoSmooth` for the panel's title and rows | Panel, after Opacity |
+| Loot Rolls | `outline`, `smooth` for the seconds left and the roll counts it adds to each roll | Frame, after Scale |
+| Auction Totals | `outline`, `smooth` for its one line | Its only options |
+
+No size options were added: each of these either has a Scale already (Smart Buff, Loot Rolls, Zone Info's Panel Size) or sits in a row of a Blizzard window laid out for the game font's size (Professions' rows and form, Auction Totals beside Cancel Auction, the map's title bar), where a bigger font would push into Blizzard's own text. No box options either: the only boxes here already have them (Smart Buff) or are a tooltip's look that Opacity covers (Zone Info).
+
+Left as they are, and why:
+
+- **Already covered:** every module the first pass converted (Buff Timers, Character Window's item levels, XP and Reputation Bar Text, Chat Font, Combat Alert, Currency Bar, Keybind Text, Tooltips, Bag Slot Counter, Item Levels, Loot Log, Upgrade Arrows, Compass Bar, Flight Timer, Waypoints, Quest Nameplates, Quest Tracker, Movable Framerate, Druid Mana Bar, Target Markers), and the key labels on our buttons (Fishing's, Quest Item Button's, Smart Buff's), which follow Keybind Text through `Keys.Label`.
+- **Character Window's enchant mark:** a one-letter mark whose options would need its own pair beside the item level's, which nest under Item Levels; left.
+- **Nameplates:** as the first pass found, Smooth Text on the nameplate font is unchecked in game; Player and NPC Nameplates keep `PlateLabel.OutlineOption` alone.
+- **Our windows and dialogs drawn as Blizzard's** (Whisper Window, Chat Copy, Error Catcher, Bulk Buy's popup, Recipe Shopping's buy box, Talent Planner, the shared auction panel of Quick Post and Recipe Shopping, the tool and Settings pages, Confirm and Menus): their text is window chrome in Blizzard's fonts, as the window it copies has; the auction panel is also shared by several modules, so no one module's option could own it.
+- **Text that stands in for Blizzard's own:** Portrait Dragons' level number (a copy of the frame's level text, laid out on a secure frame out of combat only), Waylaid Crates' category row (a copy of the auction house's category buttons beside it), and Local Time's line in the create event window (form text under Blizzard's own time picker). Each should match the Blizzard text around it.
+- **Counts and badges:** Quest Item Button's count, the Minimap Button's and Chat Buttons' badges; they copy an action button's count and a micro button's badge.
+- **Blizzard's text recolored, not restyled:** Recipe Colors' list tint, Local Time's rewritten times.
+
+What to check in game: with Text Style off, every text above looks as it did (same face, outline, and no Slug). Then for each module, set Outline to Thick and Smooth Text to On and see it change live: Professions (a profession window open on a recipe: the row numbers, the bar's levels, the Show As numbers, the line under the name, Crafting Costs' totals, Unlearned Recipes' line, and the row still fitting its text), Smart Buff's Reminder Button (its width following the text, also after changing it in combat), the world map's title bar coordinates, Zone Info's panel (its width following the text, on a continent map too), a group loot roll's seconds and counts (Edit Mode's preview too), and Auction Totals on the Auctions tab. Then turn Text Style on with an outline and Smooth Text and see each one follow it while its own choices are Global.
