@@ -77,6 +77,10 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
 })
 module.title = L.TOOLTIPS_TITLE
 module.category = "interface"
+-- The tidy options of a player's lines (Level Line, Side Icon by Name, Hide Class Line, Class and
+-- Side on One Row) can't read lines the game makes secret in combat: one notice says so, so none
+-- of their descriptions has to.
+module.notice = { text = L.TOOLTIPS_COMBAT_NOTICE, description = L.TOOLTIPS_COMBAT_NOTICE_DESC }
 ns.Fonts.Follow(module, function(self)
     self:OnOptionChanged("healthOutline")
 end)

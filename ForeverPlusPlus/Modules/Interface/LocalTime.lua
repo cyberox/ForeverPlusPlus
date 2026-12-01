@@ -23,7 +23,7 @@ local module = ns.NewModule("LocalTime", L.LOCALTIME_DESC, {
     enabled = true, -- does nothing until the player turns the clock's Local Time on
     localTime = false,
 })
-module.title = L.LOCALTIME_TITLE
+module.title = L.LOCALCALENDAR_TITLE
 module.category = "interface"
 module.added = "1.3.0"
 

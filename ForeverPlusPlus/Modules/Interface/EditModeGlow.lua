@@ -24,7 +24,7 @@ local module = ns.NewModule("EditModeGlow", L.EDITMODEGLOW_DESC, {
     opacity = 40,
     panel = true,
 })
-module.title = L.EDITMODEGLOW_TITLE
+module.title = L.DIMEDITMODE_TITLE
 module.presets = { developer = { options = { opacity = 100 } } }
 module.category = "interface"
 module.added = "1.10.0"
