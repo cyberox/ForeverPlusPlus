@@ -540,8 +540,8 @@ L.REPBARTEXT_TIP_RATE = "시간당 평판:"
 L.REPBARTEXT_TIP_TIME = "%s까지 시간:" -- the next standing
 
 -- TrainerSpells
-L.TRAINERSPELLS_TITLE = "전문가 주문"
-L.TRAINERSPELLS_DESC = "주문책 옆 창에 직업 전문가가 가르치는 주문을 표시합니다. 지금 배울 수 있는 주문, "
+L.TRAINERSPELLS_TITLE = "상급자 주문"
+L.TRAINERSPELLS_DESC = "주문책 옆 창에 직업 상급자가 가르치는 주문을 표시합니다. 지금 배울 수 있는 주문, "
     .. "더 높은 레벨에 배울 주문, 이미 배운 주문을 각각의 레벨 및 비용과 함께 보여 줍니다."
 L.TRAINERSPELLS_AVAILABLE = "지금 배울 수 있음"
 L.TRAINERSPELLS_AVAILABLE_DESC = "지금 배울 수 있는 주문과 그 총 비용을 표시합니다."
@@ -554,8 +554,8 @@ L.TRAINERSPELLS_OUTRANKED_DESC = "더 높은 등급을 이미 아는 주문의 �
 L.TRAINERSPELLS_LEVEL = "레벨 %d"
 L.TRAINERSPELLS_QUEST = "퀘스트" -- in place of a cost: a quest teaches the spell
 L.TRAINERSPELLS_EMPTY = "지금은 배울 주문이 없습니다."
-L.TRAINERSPELLS_NOTICE_COSTS = "직업 전문가를 방문하면 비용이 표시됩니다."
-L.TRAINERSPELLS_NOTICE_COSTS_DESC = "비용은 전문가가 마지막으로 요구한 금액이며 평판 할인이 포함됩니다. "
+L.TRAINERSPELLS_NOTICE_COSTS = "직업 상급자를 방문하면 비용이 표시됩니다."
+L.TRAINERSPELLS_NOTICE_COSTS_DESC = "비용은 상급자가 마지막으로 요구한 금액이며 평판 할인이 포함됩니다. "
     .. "사냥꾼의 야수 조련사 기술은 표시되지 않습니다."
 L.TRAINERSPELLS_NOTICE_WHATSTRAINING = "What's Training도 같은 주문을 보여 줍니다." -- an addon's name
-L.TRAINERSPELLS_NOTICE_WHATSTRAINING_DESC = "둘 다 전문가가 가르치는 주문을 보여 주므로 하나만 켜면 됩니다."
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING_DESC = "둘 다 상급자가 가르치는 주문을 보여 주므로 하나만 켜면 됩니다."
