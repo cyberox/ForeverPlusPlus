@@ -99,7 +99,9 @@ local function showTooltip(row)
         return
     end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-    GameTooltip:SetSpellByID(element.entry.id)
+    -- isPet, showSubtext: the rank at the title's right, as the spellbook's own tooltip has it.
+    -- SetSpellByID alone leaves the subtext off (EmbeddedItemTooltip passes true the same way).
+    GameTooltip:SetSpellByID(element.entry.id, false, true)
     GameTooltip:Show()
 end
 
