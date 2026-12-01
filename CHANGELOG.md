@@ -6,6 +6,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Added
 
+- **Auto Summon Companion**: A new module, off by default, that brings out a companion pet whenever you have none: after logging in, coming back to life, leaving combat, dismounting, landing, or leaving stealth. Pick the last one you summoned, a random favorite, or any. It waits while you cast, eat, or drink, never summons in battlegrounds, and leaves a pet you dismissed yourself alone until you change zones.
 - **Smart Macros**: Health and Mana's Potion After the Stone, off by default, uses the Healthstone or mana gem on one press in combat and the potion on the next, and shows the potion on the button once the stone is used. The sequence starts over when combat ends, and a stone still cooling down is left out until it's ready, so the potion comes first meanwhile. Thanks to Bisonsky65995 for the idea.
 
 ### Fixed
