@@ -19,6 +19,24 @@ L.FASTLOOT_BLIZZARD_OFF_DESC = "Blizzard's Auto Loot is off, so only loot you ta
 L.FASTLOOT_HIDE_WINDOW = "Hide Loot Window"
 L.FASTLOOT_HIDE_WINDOW_DESC = "Hide the loot window while everything is taken at once. It shows as "
     .. "soon as anything is left to loot by hand."
+-- [english]
+L.FASTLOOT_LOG = "Print Loot Window Steps"
+L.FASTLOOT_LOG_DESC = "Print in chat, with timestamps, each loot event, when the loot window shows, "
+    .. "and when Hide Loot Window hides it, hides a piece again, or shows it again."
+L.FASTLOOT_LOG_LINE = "Fast Loot %.3f: %s" -- GetTime(), what happened
+L.FASTLOOT_LOG_READY = "LOOT_READY (auto loot %s): %d slots, %s" -- its flag, slots, what we did
+L.FASTLOOT_LOG_TOO_SOON = "skipped, too soon after the last"
+L.FASTLOOT_LOG_BY_HAND = "skipped, looting by hand"
+L.FASTLOOT_LOG_LOOTING = "looting every slot"
+L.FASTLOOT_LOG_OPENED = "LOOT_OPENED (auto loot %s): %d slots, window shown %s"
+L.FASTLOOT_LOG_SHOWN = "LootFrame OnShow, hidden %s"
+L.FASTLOOT_LOG_CLOSED = "LOOT_CLOSED"
+L.FASTLOOT_LOG_HIDE = "hid the window: %d pieces"
+L.FASTLOOT_LOG_AGAIN = "%s had alpha %.2f again: hid it" -- a piece's name, its alpha
+L.FASTLOOT_LOG_SHOW = "showed the window again: %s" -- why
+L.FASTLOOT_LOG_WHY_STALLED = "nothing taken for a while"
+L.FASTLOOT_LOG_WHY_OFF = "turned off"
+-- [/english]
 
 -- AutoRepair
 L.AUTOREPAIR_TITLE = "Auto Repair"

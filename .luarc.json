@@ -131,6 +131,7 @@
     "EquipPendingItem",
     "LootSlot",
     "LootFrame",
+    "GetNetStats",
     "ERR_INV_FULL",
     "ERR_ITEM_MAX_COUNT",
     "IsModifiedClick",
