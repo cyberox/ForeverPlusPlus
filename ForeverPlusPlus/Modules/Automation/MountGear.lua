@@ -171,13 +171,15 @@ local function takeOff(slot)
         module.db.worn[slot] = nil
         return false
     end
+    -- Locked first: the record is written as the swap is sent, so until it lands the slot still
+    -- reads what we replaced, which would look like the player's own change.
+    if ns.IsTrueOrSecret(IsInventoryItemLocked(slot)) then
+        return true
+    end
     local worn = ns.Equipment.Worn(slot)
     if not worn or itemKey(worn) ~= record.put then
         module.db.worn[slot] = nil -- changed since; what's worn now is the player's choice
         return false
-    end
-    if ns.IsTrueOrSecret(IsInventoryItemLocked(slot)) then
-        return true
     end
     if record.back == false then
         -- The slot was empty: the gear goes into the bags. Refused, it stays remembered for the
@@ -201,11 +203,12 @@ local function takeOff(slot)
     elseif locked then
         return true
     end
-    -- Refused, it stays remembered for the next try (the next mount, reload, or flight's end).
+    -- Refused (often just after getting off), it stays remembered and is tried again shortly.
     if swap(bag, bagSlot, slot) then
         module.db.worn[slot] = nil
+        return false
     end
-    return false
+    return true
 end
 
 -- Whether mount speed gear should be on now.

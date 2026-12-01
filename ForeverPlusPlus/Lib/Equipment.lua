@@ -139,7 +139,8 @@ end
 ---Swaps the item in a bag slot with what's worn in an inventory slot (or puts it in an empty one),
 ---as Blizzard's equipment manager does: pick up the bag item, then the inventory slot, so the worn
 ---item lands where the other came from and full bags don't matter. False when the client
----wouldn't (the item can't go there, or one of them is locked), with the cursor left empty. Not
+---wouldn't (the item can't go there, one of them is locked, or the item is still on the cursor
+---after the inventory slot's pick up, which the client refused), with the cursor left empty. Not
 ---in combat: the caller waits for it to end.
 ---@param bag number
 ---@param bagSlot number
@@ -158,7 +159,9 @@ function Equipment.Swap(bag, bagSlot, invSlot)
     end
     PickupInventoryItem(invSlot)
     if CursorHasItem() then
+        -- Still held: the client refused the swap, so nothing moved.
         ClearCursor()
+        return false
     end
     return true
 end

@@ -7,6 +7,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 ### Fixed
 
 - **Loot Rolls**: The roll counts at the corners of the Need, Greed, and Pass buttons are drawn over the buttons. They were drawn under them, so the buttons covered them.
+- **Mount Speed Gear**: Your own trinket, gloves, or boots go back on more reliably when you get off: a swap the game turned down right after dismounting is tried again, and getting off just as the mount gear was going on no longer leaves it on.
 
 ## 1.10.0 (2026-11-29)
 

@@ -426,3 +426,37 @@ same(Equipment.Rivals("newRing", "INVTYPE_FINGER"), byRules, "fallback: a client
 C_TooltipComparison = nil
 same(Equipment.Rivals("newRing", "INVTYPE_FINGER"), byRules, "fallback: a client without the comparison API")
 same(Equipment.Rivals("tabard", "INVTYPE_TABARD"), {}, "fallback: nothing for what isn't gear")
+
+-- Swap --------------------------------------------------------------------------------------------
+-- The cursor as the client keeps it: the bag item is picked up, then the inventory slot's pick up
+-- swaps it in and empties the cursor, unless the client refuses and leaves it held.
+local cursor, refuse, cleared = nil, false, 0
+C_Container = {
+    PickupContainerItem = function(bag, slot)
+        cursor = bag .. ":" .. slot
+    end,
+}
+CursorHasItem = function()
+    return cursor ~= nil
+end
+ClearCursor = function()
+    cursor = nil
+    cleared = cleared + 1
+end
+PickupInventoryItem = function()
+    if not refuse then
+        cursor = nil
+    end
+end
+IsInventoryItemLocked = function()
+    return false
+end
+C_PaperDollInfo = nil
+T.load("Lib/Equipment")
+Equipment = ns.Equipment
+
+eq(Equipment.Swap(0, 1, 13), true, "swap: the client takes it")
+eq(cleared, 0, "swap: nothing left on the cursor to clear")
+refuse = true
+eq(Equipment.Swap(0, 1, 13), false, "swap: refused, the item still held is no swap")
+eq(cursor, nil, "swap: a refused swap leaves the cursor empty")
