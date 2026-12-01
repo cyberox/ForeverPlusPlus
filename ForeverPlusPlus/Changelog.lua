@@ -30,6 +30,9 @@ ns.changelog = {
                     .. "it on." },
                 { L.ITEMTOOLTIPS_TITLE, "Sell Price no longer adds a second sell price line when "
                     .. "another addon has already drawn its own in place of the game's." },
+                { L.QUESTNAMEPLATES_TITLE, "The count beside the quest icon follows its Outline and "
+                    .. "Smooth Text options, and Text Style's font, as soon as you change them. It "
+                    .. "kept the look it had until a reload." },
             } },
         },
     },
