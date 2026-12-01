@@ -248,9 +248,11 @@ end
 -- Text on a plate in an outline ------------------------------------------------------------------
 -- Blizzard's nameplate fonts are font families: a font per alphabet, kept when only the height is
 -- set, so Chinese, Korean, and Cyrillic names still draw. SetFont with one file drops the rest, so
--- an Outline choice on a plate picks a family instead of setting a flag. `""` is the plates' own
--- (Slug, no outline) and `OUTLINE` the one Blizzard's plates switch to when the name sits on the
--- bar (Slug, outline NORMAL). No Slug family has a thick outline, so `THICKOUTLINE` is the FRIZQT
+-- an Outline choice on a plate picks a family instead of setting a flag. `""` is the plain one
+-- (Slug, no outline) and `OUTLINE` the one Blizzard's plates give the name (Slug, outline NORMAL):
+-- on Forever in every nameplate style, as its override useOutlinedFontWhenAboveHealthBar outlines
+-- a name above the bar too (GetNamePlateFontObject in Blizzard_NamePlateUnitFrame.lua). No Slug
+-- family has a thick outline, so `THICKOUTLINE` is the FRIZQT
 -- family with THICK (Blizzard_Fonts_Shared, the `forever` UI source, build 71139). Keyed by the
 -- shared Outline choices (ns.Fonts.OUTLINES).
 Nameplates.FONTS = {

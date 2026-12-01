@@ -67,6 +67,9 @@ ns.changelog = {
                 { L.QUESTNAMEPLATES_TITLE, "The count beside the quest icon follows its Outline and "
                     .. "Smooth Text options, and Text Style's font, as soon as you change them. It "
                     .. "kept the look it had until a reload." },
+                { L.QUESTNAMEPLATES_TITLE, "The count is outlined like the name on the same "
+                    .. "nameplate while its Outline follows a Text Style left at Default. It had no "
+                    .. "outline, the one text on the plate without one." },
             } },
         },
     },

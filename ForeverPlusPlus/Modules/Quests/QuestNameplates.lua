@@ -29,7 +29,7 @@ local module = ns.NewModule("QuestNameplates", L.QUESTNAMEPLATES_DESC, {
     size = 90, -- a percent, of ICON_SIZE; 90 since the icon grew with the nameplate size
     spacing = 8, -- px between the column and the bar (or the level badge beside it)
     color = "gold", -- the count's color: "gold" or "white"; a finished objective's is green either way
-    -- the count's outline: ns.Fonts.GLOBAL (Text Style's, and none at its Default), or an
+    -- the count's outline: ns.Fonts.GLOBAL (Text Style's, and the plate name's at its Default), or an
     -- ns.Fonts.OUTLINES key: "", "OUTLINE", or "THICKOUTLINE"
     outline = "global",
     smooth = "global", -- the count in Slug text: ns.Fonts.GLOBAL, "on", or "off"
@@ -63,7 +63,7 @@ local ATLASES = {
 }
 
 -- The count's font, by the Outline option: the file and flags of one of Blizzard's nameplate font
--- families (ns.Nameplates.FONTS), with None, the plates' own, at Global's Default too, then Text
+-- families (ns.Nameplates.FONTS), with the plate name's own at Global's Default (countFamily), then Text
 -- Style's font and Smooth Text on top. It's set with one SetFont of all three every time it's laid
 -- out, never SetFontObject and then SetFont only for some choices: a player saw the count keep one
 -- look whatever was picked, and a SetFontObject isn't known to clear an earlier SetFont's file and
@@ -510,10 +510,26 @@ local function plateScale(parts)
     return plateNameSize > 0 and plateNameSize / NAME_SIZE or 1
 end
 
+-- The family for the Outline choice. At Global with Text Style's Outline at Default (or Text Style
+-- off), the count's own look is the plate's: the family Blizzard gave the name beside it, which on
+-- Forever is the outlined one in every nameplate style (GetNamePlateFontObject in
+-- Blizzard_NamePlateUnitFrame.lua, with the Camelot override useOutlinedFontWhenAboveHealthBar;
+-- the `forever` UI source, build 71139). It was None's, the plain family, so the count was the one
+-- text on the plate with no outline.
+local function countFamily(db, name)
+    local outline = ns.Fonts.Outline(db.outline)
+    if outline == ns.Fonts.KEEP then
+        local own = name and name.GetFontObject and name:GetFontObject()
+        return own or _G[FONTS.OUTLINE] or _G[FONTS[""]]
+    end
+    return _G[FONTS[outline] or FONTS[""]] or _G[FONTS[""]]
+end
+
 -- The count's font at `height`, from the Outline, Smooth Text, and Text Style's font (see FONTS):
 -- one SetFont that sets the file, height, and flags each time, so no earlier choice stays on it.
-local function setCountFont(text, db, height)
-    local family = _G[FONTS[ns.Fonts.Outline(db.outline)] or FONTS[""]] or _G[FONTS[""]]
+-- `name` is Blizzard's name on the plate, whose family is the count's at Default.
+local function setCountFont(text, db, height, name)
+    local family = countFamily(db, name)
     local file, _, flags
     if family and family.GetFont then
         file, _, flags = family:GetFont()
@@ -562,7 +578,7 @@ local function place(box, frame, current, needed, kind, percent)
     end
     box.icon:SetSize(size, size)
     local text = box.text
-    setCountFont(text, db, TEXT_SIZE * scale)
+    setCountFont(text, db, TEXT_SIZE * scale, parts.name)
     local label
     if done then
         text:SetTextColor(0.1, 1, 0.1)
