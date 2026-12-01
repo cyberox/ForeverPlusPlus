@@ -10,7 +10,8 @@
 -- Blizzard's is (Blizzard_NamePlates.xml; the `forever` UI source, read 2026-12-01). It brightens
 -- whatever color the bar has, so the modules that color bars (Nameplate Colors, Class Colors,
 -- Player Nameplates) are never touched. On the Classic style, set some other way, Blizzard's own
--- shows and ours stays out of its way.
+-- shows and ours stays out of its way. A plate showing only a name has no bar to light, so it gets
+-- no highlight.
 --
 -- Which plate the mouse is over: C_NamePlate.GetNamePlateForUnit("mouseover"), never
 -- UnitIsUnit(unit, "mouseover"), which the API notes mark SecretWhenUnitComparisonRestricted. A
@@ -74,9 +75,9 @@ local function highlightOf(frame)
             texture:SetTexture(TEXTURE)
             texture:SetBlendMode("ADD")
             texture:SetVertexColor(1, 1, 1)
-            if texture.SetIgnoreParentAlpha then
-                texture:SetIgnoreParentAlpha(true)
-            end
+            -- It fades with the bar, never by itself: a plate whose bar is faded out (Player and
+            -- NPC Nameplates' name-only view, which fades the bar's container) has no highlight
+            -- either, where one drawn at its own alpha was a white bar under a lone name.
             texture:SetPoint("TOPLEFT", fill, "TOPLEFT")
             texture:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT")
             texture:Hide()
