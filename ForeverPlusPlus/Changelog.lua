@@ -20,6 +20,8 @@ ns.changelog = {
                     .. "you get off: a swap the game turned down right after dismounting is tried "
                     .. "again, and getting off just as the mount gear was going on no longer leaves "
                     .. "it on." },
+                { L.ITEMTOOLTIPS_TITLE, "Sell Price no longer adds a second sell price line when "
+                    .. "another addon has already drawn its own in place of the game's." },
             } },
         },
     },

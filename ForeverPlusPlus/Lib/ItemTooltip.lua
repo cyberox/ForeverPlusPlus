@@ -71,11 +71,30 @@ local function run(fn, ...)
     return ns.Call(fn, ...)
 end
 
+-- Whether the item's data has a sell price line. Our pre call can miss one that's there: pre
+-- calls for every line type run first, and one that returns true (another addon drawing its own
+-- sell price) stops the rest, so ours never sees the line.
+local function hasSellLine(data)
+    local lineType = Enum.TooltipDataLineType and Enum.TooltipDataLineType.SellPrice
+    local lines = data.lines
+    if not lineType or not ns.IsReadable(lines) or type(lines) ~= "table" then
+        return false
+    end
+    for i = 1, #lines do
+        local kind = lines[i].type
+        if ns.IsReadable(kind) and kind == lineType then
+            return true
+        end
+    end
+    return false
+end
+
 local function addPrices(tooltip, data)
     done[tooltip] = true
     -- Blizzard leaves the sell price off some tooltips, such as a quest's rewards: the module
-    -- that draws it puts it first, where the line would be.
-    if replacer and not sellLine[tooltip] then
+    -- that draws it puts it first, where the line would be. Only where the data has no sell
+    -- price line, so it's never a second one beside a line something else drew.
+    if replacer and not sellLine[tooltip] and not hasSellLine(data) then
         run(replacer, tooltip, data, NO_LINE)
     end
     for _, fn in ipairs(providers) do
