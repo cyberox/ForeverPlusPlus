@@ -1,7 +1,8 @@
 -- Trainer Spells' panel: Blizzard's framed window beside the spellbook, with a scrolling list of
 -- headers (Available Now with the total cost, each later level, Known) and a row per spell: its
--- icon, name, rank, the level it needs, and its cost or "Quest". Hovering or clicking a row shows
--- the spell's own tooltip.
+-- icon, name, rank, the level it needs, and its cost or "Quest". Hovering a row shows the spell's
+-- own tooltip. Until a class trainer's window has shown the costs, a note under Available Now says
+-- so, rather than a total of the few known.
 --
 -- Probes: ButtonFrameTemplate (else BasicFrameTemplateWithInset), the scroll box templates, and
 -- PlayerSpellsFrame.SpellBookFrame, as What's Training's Forever panel finds them; a client without
@@ -21,6 +22,7 @@ local WIDTH = 300
 local ROW_HEIGHT = 32
 local HEADER_HEIGHT = 26
 local SUBHEADER_HEIGHT = 20
+local NOTE_HEIGHT = 30 -- two lines of small text
 local ICON = 24
 
 internal.waiting = {} -- spell ID -> true while its name or rank is loading
@@ -42,6 +44,9 @@ local function elements()
             header = L.TRAINERSPELLS_AVAILABLE,
             total = complete and total > 0 and total or nil,
         }
+        if not complete then
+            out[#out + 1] = { note = L.TRAINERSPELLS_NOTICE_COSTS }
+        end
         for _, entry in ipairs(sets.available) do
             out[#out + 1] = { entry = entry, kind = "available" }
         end
@@ -139,7 +144,6 @@ local function buildRow(row)
     row.line:SetColorTexture(1, 0.82, 0, 0.3)
     row:SetScript("OnEnter", showTooltip)
     row:SetScript("OnLeave", hideTooltip)
-    row:SetScript("OnClick", showTooltip)
     row.built = true
 end
 
@@ -161,7 +165,8 @@ local function initRow(row, element)
     if not isSpell then
         local text = element.header or element.subheader or element.note
         row.title:SetFontObject(element.header and "GameFontNormalLarge"
-            or element.subheader and "GameFontHighlight" or "GameFontDisable")
+            or element.subheader and "GameFontHighlight" or "GameFontDisableSmall")
+        row.title:SetWordWrap(element.note ~= nil)
         row.title:SetText(text)
         if element.total then
             row.cost:SetText(ns.Money(element.total))
@@ -287,7 +292,7 @@ local function build(window)
         if element.entry then
             return ROW_HEIGHT
         end
-        return element.header and HEADER_HEIGHT or SUBHEADER_HEIGHT
+        return element.header and HEADER_HEIGHT or element.note and NOTE_HEIGHT or SUBHEADER_HEIGHT
     end)
     _G.ScrollUtil.InitScrollBoxListWithScrollBar(box, bar, view)
     scrollBox = box
