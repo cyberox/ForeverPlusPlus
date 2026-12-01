@@ -46,11 +46,13 @@ local DIM = 0.6 -- what the spellbook fades an unlearned spell's text to (unlear
 -- The paper inside the page atlas, in its own 810 x 682 pixels (UiTextureAtlasMember for build
 -- 1.60.1.71139, and the texture, file 8116698, read from wago.tools on 2026-12-01). Its top 56 px
 -- are the spellbook's dark tab bar and the rest is framed by the book's cover, so drawn whole the
--- page left a dark band under the title. The paper runs from 13 (the spine side) to 790 (the curled
--- outer edge) across and from 57 to 668 down, curls included; the panel shows a strip of it as tall
--- as the paper, taken from the curled edge, so nothing is stretched out of shape.
+-- page left a dark band under the title. The paper runs from 13 (the spine side) to 792 (the curled
+-- outer edge) across and from 64 to 673 down, its curled outline included (read pixel by pixel:
+-- above 64 the cover's dark blue shows between the curls);
+-- the panel shows a strip of it as tall as the paper, taken from the curled edge, so nothing is
+-- stretched out of shape.
 local ATLAS_WIDTH, ATLAS_HEIGHT = 810, 682
-local PAPER_LEFT, PAPER_RIGHT, PAPER_TOP, PAPER_BOTTOM = 13, 790, 57, 668
+local PAPER_LEFT, PAPER_RIGHT, PAPER_TOP, PAPER_BOTTOM = 13, 792, 64, 673
 
 local WIDTH = 320
 -- Inside the frame: Bg's own inset (ButtonFrameBaseTemplate: 2 at the sides, 21 under the title,
