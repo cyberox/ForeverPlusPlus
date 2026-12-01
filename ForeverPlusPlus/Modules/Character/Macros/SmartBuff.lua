@@ -117,28 +117,34 @@ module:AddOptions({
             { "everyone", L.MACROS_SMARTBUFF_TANKS_EVERYONE },
         },
     },
+    -- Who the macro buffs besides a target, under a Group subsection (a part's section is a
+    -- subsection).
     {
         key = "smartBuffGroup", name = L.MACROS_SMARTBUFF_GROUP,
-        description = L.MACROS_SMARTBUFF_GROUP_DESC, added = "1.10.0",
+        description = L.MACROS_SMARTBUFF_GROUP_DESC, section = L.MACROS_SMARTBUFF_SECTION_GROUP,
+        added = "1.10.0",
     },
     {
         key = "smartBuffWide", name = L.MACROS_SMARTBUFF_WIDE,
         description = L.MACROS_SMARTBUFF_WIDE_DESC, requires = "smartBuffGroup",
-        slider = "smartBuffWideMin", added = "1.10.0",
+        slider = "smartBuffWideMin", section = L.MACROS_SMARTBUFF_SECTION_GROUP, added = "1.10.0",
     },
     {
         key = "smartBuffWideMin", name = L.MACROS_SMARTBUFF_WIDE_MIN,
         description = L.MACROS_SMARTBUFF_WIDE_MIN_DESC, requires = "smartBuffWide",
-        min = 2, max = 10, step = 1, format = playersText, added = "1.10.0",
+        min = 2, max = 10, step = 1, format = playersText, section = L.MACROS_SMARTBUFF_SECTION_GROUP,
+        added = "1.10.0",
     },
+    -- The Reminder Button: its checkbox heads its own subsection, named as the checkbox is.
     {
         key = "smartBuffReminder", name = L.MACROS_SMARTBUFF_REMINDER,
-        description = L.MACROS_SMARTBUFF_REMINDER_DESC, added = "1.10.0",
+        description = L.MACROS_SMARTBUFF_REMINDER_DESC, section = L.MACROS_SMARTBUFF_REMINDER,
+        added = "1.10.0",
     },
     {
         key = "smartBuffReminderWhen", name = L.MACROS_SMARTBUFF_REMINDER_WHEN,
         description = L.MACROS_SMARTBUFF_REMINDER_WHEN_DESC, requires = "smartBuffReminder",
-        added = "1.11.0",
+        section = L.MACROS_SMARTBUFF_REMINDER, added = "1.11.0",
         choices = {
             { "always", L.MACROS_SMARTBUFF_REMINDER_ALWAYS },
             { "group", L.MACROS_SMARTBUFF_REMINDER_GROUP },
@@ -148,18 +154,23 @@ module:AddOptions({
     {
         key = "smartBuffKey", name = L.MACROS_SMARTBUFF_KEY,
         description = L.MACROS_SMARTBUFF_KEY_DESC, requires = "smartBuffReminder",
-        added = "1.10.0",
+        section = L.MACROS_SMARTBUFF_REMINDER, added = "1.10.0",
     },
-    ns.IconStyle.StyleOption("smartBuffIconStyle", { requires = "smartBuffReminder", added = "1.11.0" }),
-    ns.IconStyle.GlowOption("smartBuffGlow", { requires = "smartBuffReminder", added = "1.11.0" }),
     {
         key = "smartBuffDismiss", name = L.MACROS_SMARTBUFF_DISMISS,
         description = L.MACROS_SMARTBUFF_DISMISS_DESC, requires = "smartBuffReminder",
-        min = 1, max = 30, step = 1, format = ns.Text.Minutes, added = "1.10.0",
+        min = 1, max = 30, step = 1, format = ns.Text.Minutes, section = L.MACROS_SMARTBUFF_REMINDER,
+        added = "1.10.0",
     },
-    -- The Reminder Button's frame, last under its own Frame header (a part's section is a
-    -- subsection): its scale (Edit Mode's slider too) and its box.
+    -- The Reminder Button's frame, last under its own Frame header: its scale (Edit Mode's
+    -- slider too), its icon's look, and its box.
     ns.EditMode.ScaleOption("smartBuffScale", { requires = "smartBuffReminder", section = L.EDITMODE_SECTION }),
+    ns.IconStyle.StyleOption("smartBuffIconStyle", {
+        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "1.11.0",
+    }),
+    ns.IconStyle.GlowOption("smartBuffGlow", {
+        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "1.11.0",
+    }),
     {
         key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
         description = L.MACROS_SMARTBUFF_BACKGROUND_DESC, requires = "smartBuffReminder",

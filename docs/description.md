@@ -35,7 +35,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Hide Bag and Menu Bars**: Hides the bag bar and the micro menu until the mouse is over them, or always. Their keys still work. Off by default.
 - **Hide Stance Bar**: Hides the stance bar. Its keys still work, and Show on Mouseover brings it back under the mouse. Off by default.
 - **Keybind Text**: Writes the keys on your action buttons and Forever++'s own buttons in short, so they fit: SC for Shift-C, MMB for the middle mouse button, N1 for number pad 1. Can also change their size and give them an outline or Smooth Text. Off by default.
-- **Spell Ranks**: Marks action bar spells that have a higher rank you already know, and names the best rank in the tooltip. `/fpp ranks` lists them, and Use Highest Rank (off by default) swaps them for the best rank when you learn a spell.
+- **Spell Ranks**: Marks action bar spells that have a higher rank you already know, and names the best rank in the tooltip. `/fpp ranks` lists them, and Highest Rank on Bars (off by default) swaps them for the best rank when you learn a spell.
 
 ### Automation
 
@@ -61,7 +61,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 ### Character
 
 - **Buff Timers**: Shows the time left under buffs and debuffs as a clock (1:23) instead of rounded minutes. Can sort buffs by time left and hide tracking buffs.
-- **Macros**: Makes the macros you turn on and keeps them up to date. Smart Buff casts the right buff at the best rank for the player you target (Might for Warriors, Wisdom for mana users, and so on), skipping buffs they already have and keeping Thorns for tanks, and can buff your whole party or raid from one key, with a group version when enough are missing it, and show a button for the next buff. Health and Mana keep two macros on the best healthstone or potion in combat and the best conjured or plain food and drink out of it. Off by default.
+- **Smart Macros**: Makes the macros you turn on and keeps them up to date. Smart Buff casts the right buff at the best rank for the player you target (Might for Warriors, Wisdom for mana users, and so on), skipping buffs they already have and keeping Thorns for tanks, and can buff your whole party or raid from one key, with a group version when enough are missing it, and show a button for the next buff. Health and Mana keep two macros on the best healthstone or potion in combat and the best conjured or plain food and drink out of it. Off by default.
 - **XP Bar Text**: Shows your experience on the bar all the time, with the percent, rested XP, and the XP of quests ready to turn in. Its tooltip adds XP per hour and time to level.
 - **Reputation Bar Text**: Shows your reputation on the bar all the time, with the percent and your standing, and gives the bar a tooltip. Optionally moves the bar to the faction you last gained reputation with.
 - **Character Window**: Moves the Equipment, Titles, and Pet tabs to the side, shows your name in class color as the title, and puts a durability bar beside each item. Can show each item's level and whether it's enchanted, here and when you inspect someone, and color the weapon skills you have equipped.
@@ -224,7 +224,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - `/fpp cvar [search]`: Opens Console Variables.
 - `/fpp profiler`: Opens the CPU Profiler.
 - `/fpp taint`: Lists the values Taint Watcher found.
-- `/fpp buffs`: Shows how Macros' Smart Buff judges your target (while Macros is on).
+- `/fpp buffs`: Shows how Smart Macros' Smart Buff judges your target (while Smart Macros is on).
 
 ## Install
 

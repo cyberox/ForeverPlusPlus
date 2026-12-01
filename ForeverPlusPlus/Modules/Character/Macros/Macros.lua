@@ -19,7 +19,7 @@ local Frames, ActionButtons = ns.Frames, ns.ActionButtons
 local module = ns.NewModule("Macros", L.MACROS_DESC, {
     enabled = false,
 })
-module.title = L.MACROS_TITLE
+module.title = L.SMARTMACROS_TITLE
 module.category = "character"
 module.presets = { developer = { enabled = true } }
 module.added = "1.0.0-beta.1"

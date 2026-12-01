@@ -46,7 +46,7 @@ module.options = ns.Options({
     ItemButtons.MarkOptions(module, {
         section = false, shown = hasBadge, added = "1.2.0",
         corner = { description = L.SPELLRANKS_CORNER_DESC },
-        size = { name = L.SPELLRANKS_SIZE, description = L.SPELLRANKS_SIZE_DESC },
+        size = { name = L.SPELLRANKS_SIZE },
     }),
     { key = "tooltip", name = L.SPELLRANKS_TOOLTIP, description = L.SPELLRANKS_TOOLTIP_DESC },
     { key = "replace", name = L.SPELLRANKS_REPLACE, description = L.SPELLRANKS_REPLACE_DESC, added = "1.7.0" },
@@ -174,7 +174,7 @@ local function mark(button, on)
     ItemButtons.PlaceMark(frame.badge, frame, db, ACTION_BUTTON)
 end
 
--- Use Highest Rank: puts the best rank known in the button's slot in place of the lower one, as
+-- Highest Rank on Bars: puts the best rank known in the button's slot in place of the lower one, as
 -- dragging it there from the spellbook would. Only a slot that holds the spell itself: a macro
 -- names its own rank. The cursor has to be empty, since the spell goes through it, and the lower
 -- rank the slot hands back is dropped. True when the slot now holds the best rank.
@@ -221,7 +221,7 @@ local function refresh()
     end
     lowSlots = {}
     local replaced = 0
-    -- Use Highest Rank, once after a spell is learned; in combat it waits for the next refresh.
+    -- Highest Rank on Bars, once after a spell is learned; in combat it waits for the next refresh.
     local replacing = module.replace and module.db.replace and not InCombatLockdown()
     ActionButtons.Each(function(button, bar, slotNumber)
         local low = false
