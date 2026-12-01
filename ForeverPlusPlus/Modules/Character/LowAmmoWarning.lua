@@ -46,7 +46,12 @@ module.options = ns.Options({
     },
     { key = "out", name = L.LOWAMMOWARNING_OUT, description = L.LOWAMMOWARNING_OUT_DESC },
     { key = "alert", name = L.LOWAMMOWARNING_ALERT, description = L.LOWAMMOWARNING_ALERT_DESC },
-    { key = "keep", name = L.LOWAMMOWARNING_KEEP, description = L.LOWAMMOWARNING_KEEP_DESC },
+    -- Under On-Screen Alert: the alert is one or the other, the game's red line that fades or our
+    -- line that stays, never both at once (a player's report of the warning showing twice).
+    {
+        key = "keep", name = L.LOWAMMOWARNING_KEEP, description = L.LOWAMMOWARNING_KEEP_DESC,
+        requires = "alert",
+    },
     ns.Sounds.Option("sound", { description = L.LOWAMMOWARNING_SOUND_DESC }),
     ns.ChatOption({ description = L.LOWAMMOWARNING_CHAT_DESC }),
     -- The kept line's frame: its scale (Edit Mode's slider too) and its text's look.
@@ -109,10 +114,11 @@ local function keep(level, count)
         return
     end
     local db = module.db
-    if editing and db.keep and level == "ok" then
+    local kept = db.alert and db.keep
+    if editing and kept and level == "ok" then
         level, count = "low", db.threshold - 1
     end
-    if not db.keep or level == "ok" then
+    if not kept or level == "ok" then
         frame:Hide()
         return
     end
@@ -152,7 +158,8 @@ local function warn(level, count, quiet)
         alert = format(ns.Text.Plural(L.LOWAMMOWARNING_ALERT_LOW, count), count)
     end
     module:Print(chat) -- nothing while Chat Messages is off
-    if db.alert and not (quiet and db.chat) then
+    -- With Keep on Screen the kept line is the alert, so the game's red line isn't shown as well.
+    if db.alert and not db.keep and not (quiet and db.chat) then
         ns.Frames.ErrorMessage(alert)
     end
     if not quiet then
