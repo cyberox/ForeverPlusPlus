@@ -35,7 +35,7 @@ module.title = L.PARTYINVITES_TITLE
 module.category = "automation"
 module.quickToggle = "other"
 module.added = "1.10.0"
-module.notice = { text = L.AUTOACCEPT_NOTICE, description = L.AUTOACCEPT_NOTICE_DESC }
+module.notice = { text = L.NOTICE_WAITS_COMBAT, description = L.AUTOACCEPT_NOTICE_DESC }
 
 -- Decline.lua adds its part, then the Chat Messages checkbox last.
 module.options = {

@@ -18,7 +18,7 @@ local L = ns.L
 local readable = ns.IsReadable
 
 local module = ns.NewModule("AutoScreenshot", L.AUTOSCREENSHOT_DESC, {
-    enabled = true,
+    enabled = false, -- on by default up to 1.10.0; a player who chose it keeps their choice
     levelUp = true,
     achievement = true,
     loot = false,

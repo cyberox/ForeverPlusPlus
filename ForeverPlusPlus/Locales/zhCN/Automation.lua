@@ -7,7 +7,7 @@ end
 -- FastLoot
 L.FASTLOOT_TITLE = "快速拾取"
 L.FASTLOOT_DESC = "开启自动拾取时，一次拿走所有物品，而不必等待拾取窗口。"
-L.FASTLOOT_BLIZZARD_OFF = "暴雪的自动拾取已关闭" -- a gray row under the checkbox, with a button
+L.FASTLOOT_BLIZZARD_OFF = "自动拾取已关闭。" -- a gray row under the checkbox, with a button
 L.FASTLOOT_BLIZZARD_OFF_DESC = "暴雪的自动拾取已关闭，因此只有按住自动拾取按键（Shift）时拾取的物品才会快速拾取。"
 
 -- AutoRepair
@@ -30,8 +30,10 @@ L.AUTOREPAIR_NO_GUILD_MONEY = "公会银行无法支付修理费用（%s）。" 
 
 -- AutoOpen
 L.AUTOOPEN_TITLE = "自动打开容器"
-L.AUTOOPEN_DESC = "自动打开背包中的容器，例如蚌壳、袋子，以及已解锁的宝箱。在战斗、潜行、施法时，以及"
-    .. "拾取、商人、邮件、银行、交易或拍卖窗口打开时，会等待其结束。"
+L.AUTOOPEN_DESC = "自动打开背包中的蚌壳、袋子、已解锁的宝箱和其他容器。"
+L.AUTOOPEN_NOTICE = "会等战斗、潜行、施法和打开的窗口结束。"
+L.AUTOOPEN_NOTICE_DESC = "战斗、潜行或施法时，以及拾取、商人、邮件、银行、交易或拍卖窗口打开时，"
+    .. "不会打开任何东西。"
 L.AUTOOPEN_FREE_SLOTS = "保留空背包格"
 L.AUTOOPEN_FREE_SLOTS_DESC = "空背包格少于此数量时不打开任何容器，让里面的东西有地方放。"
 L.AUTOOPEN_SPECIAL = "打开特殊容器"
@@ -62,6 +64,7 @@ L.AUTOSELLJUNK_FULL = { -- count
 }
 
 -- GatheringTracking
+L.KEEPTRACKING_TITLE = "保持追踪开启"
 L.GATHERINGTRACKING_TITLE = "采集追踪"
 L.GATHERINGTRACKING_DESC = "保持寻找矿物或寻找草药开启：在登录、切换区域或死亡后重新开启，也可以在两者之间"
     .. "轮换。矮人还可以加上寻找财宝。"
@@ -71,9 +74,8 @@ L.GATHERINGTRACKING_TRACK_BOTH = "矿物和草药"
 L.GATHERINGTRACKING_TRACK_MINERALS = "仅矿物"
 L.GATHERINGTRACKING_TRACK_HERBS = "仅草药"
 L.GATHERINGTRACKING_REAPPLY = "重新开启"
-L.GATHERINGTRACKING_REAPPLY_DESC = "登录、切换区域或复活后，如果没有在追踪任何东西，就重新开启追踪：如果上次"
-    .. "开启的是另一个追踪法术（例如追踪野兽），就开启它，否则开启你在这里的选择。你自己关闭的追踪会"
-    .. "一直保持关闭，直到下一次这样的时刻。"
+L.GATHERINGTRACKING_REAPPLY_DESC = "登录、切换区域或复活后，如果没有在追踪任何东西，就重新开启追踪："
+    .. "上次开启的追踪，否则是你在这里的选择。"
 L.GATHERINGTRACKING_TREASURE = "寻找财宝"
 L.GATHERINGTRACKING_TREASURE_DESC = "也保持矮人的寻找财宝开启。它会与上面选择的追踪轮流开启；如果你两种都没"
     .. "学会，则只保持它开启。"
@@ -88,9 +90,9 @@ L.GATHERINGTRACKING_ANNOUNCE = "重新开启时提示"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "追踪被重新开启、且游戏显示其已开启时，在聊天中提示。隐藏追踪增益效果时"
     .. "很有用。"
 L.GATHERINGTRACKING_ANNOUNCED = "%s已重新开启。" -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT_DESC = "游戏阻止“采集追踪”更改追踪时，在聊天中提示。"
-L.GATHERINGTRACKING_FAILED = "“采集追踪”无法更改追踪：%s" -- error
-L.GATHERINGTRACKING_BLOCKED = "游戏阻止了“采集追踪”更改追踪。它会停止工作，直到/reload。"
+L.GATHERINGTRACKING_CHAT_DESC = "游戏阻止它更改追踪时，在聊天中提示。"
+L.GATHERINGTRACKING_FAILED = "“保持追踪开启”无法更改追踪：%s" -- error
+L.GATHERINGTRACKING_BLOCKED = "游戏阻止了“保持追踪开启”更改追踪。它会停止工作，直到/reload。"
 
 -- AutoStow
 L.AUTOSTOW_TITLE = "自动收起武器"
@@ -112,9 +114,7 @@ L.AUTODISMOUNT_UNSHIFT_DESC = "施放在变形形态（例如德鲁伊的熊形�
 
 -- MountGear
 L.MOUNTGEAR_TITLE = "坐骑速度装备"
-L.MOUNTGEAR_DESC = "上坐骑时，从背包中换上提高坐骑速度的装备，下坐骑时换回你原来的装备。"
-    .. "原来的装备在重载界面或登出后仍会记住。"
-L.MOUNTGEAR_NOTICE = "等待战斗结束"
+L.MOUNTGEAR_DESC = "上坐骑时从背包中换上提高坐骑速度的装备，下坐骑时换回你自己的装备。"
 L.MOUNTGEAR_NOTICE_DESC = "战斗中无法更换装备，所以如果你在战斗中下坐骑，原来的装备会在战斗结束后换回。"
     .. "重新装备的饰品在30秒内无法使用，和装备任何饰品时一样。只会换上已与你绑定的装备。"
 L.MOUNTGEAR_TRINKET = "饰品"
@@ -124,9 +124,8 @@ L.MOUNTGEAR_TRINKET_SLOT_DESC = "“棍子上的胡萝卜”替换你两个饰�
 L.MOUNTGEAR_TRINKET_UPPER = "上方"
 L.MOUNTGEAR_TRINKET_LOWER = "下方"
 L.MOUNTGEAR_TRINKET_NO_USE = "保留可使用的饰品"
-L.MOUNTGEAR_TRINKET_NO_USE_DESC = "“棍子上的胡萝卜”优先替换不能使用的饰品，而不是能使用的，"
-    .. "这样能使用的饰品不会在换回时进入冷却。空的饰品栏位最优先。两个饰品都能使用或都不能使用时，"
-    .. "由“饰品栏位”决定。"
+L.MOUNTGEAR_TRINKET_NO_USE_DESC = "先替换空的饰品栏位，再替换不能使用的饰品，而不是能使用的，"
+    .. "让能使用的饰品保留冷却。其余情况由“饰品栏位”决定。"
 L.MOUNTGEAR_GLOVES = "手套"
 L.MOUNTGEAR_GLOVES_DESC = "换上带有“附魔手套 - 骑乘”的手套。"
 L.MOUNTGEAR_BOOTS = "靴子"
@@ -139,8 +138,7 @@ L.MOUNTGEAR_BAGS_FULL = "背包已满，%s仍然穿在身上。" -- an item link
 
 -- AutoGossip
 L.AUTOGOSSIP_TITLE = "自动对话"
-L.AUTOGOSSIP_DESC = "当NPC只有一个对话选项，或者除了闲聊之外只有一项服务、且没有任务时，自动替你选择，"
-    .. "让银行、商店、训练师或飞行地图立即打开。"
+L.AUTOGOSSIP_DESC = "替你选择NPC唯一的对话选项，让银行、商店、训练师或飞行地图立即打开。"
 L.AUTOGOSSIP_SECTION_NPCS = "自动选择"
 L.AUTOGOSSIP_BANKER = "银行职员"
 L.AUTOGOSSIP_BANKER_DESC = "打开银行。"
@@ -180,8 +178,7 @@ L.AUTODECLINE_SOMEONE = "某人"
 
 -- AutoAcceptInvites (Party Invites)
 L.PARTYINVITES_TITLE = "组队邀请"
-L.PARTYINVITES_DESC = "替你回应组队邀请：好友或公会成员邀请你时自动加入队伍，邀请窗口不必等你点击；"
-    .. "也可选择拒绝其他所有人的邀请。"
+L.PARTYINVITES_DESC = "接受好友和公会成员的组队邀请，也可选择拒绝其他所有人的邀请。"
 L.PARTYINVITES_DECLINE = "拒绝其他邀请"
 L.PARTYINVITES_DECLINE_DESC = "收到时自动拒绝上面没有接受的组队邀请，让弹出窗口不再打扰你。"
 L.PARTYINVITES_SPARE_DESC = "上面没有接受时，把来自你的好友、战网好友和公会成员的邀请留给你处理。"
@@ -191,7 +188,6 @@ L.AUTOACCEPT_FRIENDS = "好友"
 L.AUTOACCEPT_FRIENDS_DESC = "接受好友名单中的好友和战网好友的邀请。"
 L.AUTOACCEPT_GUILD = "公会成员"
 L.AUTOACCEPT_GUILD_DESC = "接受你的公会成员的邀请。"
-L.AUTOACCEPT_NOTICE = "等待战斗结束"
 L.AUTOACCEPT_NOTICE_DESC = "战斗中收到的邀请会在战斗结束后接受。会让你退出队列（例如地下城或战场的队列）"
     .. "的邀请，以及需要选择职责的邀请，会留给你自己回应。"
 L.AUTOACCEPT_JOINED = "已接受%s的组队邀请。" -- player name
@@ -200,16 +196,14 @@ L.AUTOACCEPT_SOMEONE = "某人"
 
 -- WhisperInvite
 L.WHISPERINVITE_TITLE = "密语邀请"
-L.WHISPERINVITE_DESC = "玩家密语你“inv”或“invite”（不含其他内容），或你自己设定的关键词时，邀请其加入队伍。"
-    .. "仅在你能邀请时生效：不在队伍中、身为队长或团队助理。不会自动回复密语。"
+L.WHISPERINVITE_DESC = "玩家密语你“inv”、“invite”或你自己的关键词时，邀请其加入队伍。"
 L.WHISPERINVITE_FROM = "邀请"
 L.WHISPERINVITE_FROM_DESC = "谁的密语会收到邀请。好友指好友名单中的好友和战网好友。"
 L.WHISPERINVITE_FROM_KNOWN = "好友和公会成员"
 L.WHISPERINVITE_FROM_FRIENDS = "仅好友"
 L.WHISPERINVITE_FROM_ANYONE = "任何人"
 L.WHISPERINVITE_CONVERT = "满员时转为团队"
-L.WHISPERINVITE_CONVERT_DESC = "队伍已有五人时转为团队，让该玩家能加入。只有队长能这样做。"
-    .. "在团队中大多数任务不计算击杀和拾取，所以默认关闭，此时满员的队伍不会发出邀请。"
+L.WHISPERINVITE_CONVERT_DESC = "把满员的队伍转为团队，让该玩家能加入。在团队中大多数任务不计算击杀和拾取。"
 L.WHISPERINVITE_KEYWORD = "自定义关键词"
 L.WHISPERINVITE_KEYWORD_BUTTON = "设置关键词"
 L.WHISPERINVITE_KEYWORD_DESC = "除“inv”和“invite”之外也会收到邀请的词，例如“123”。不区分大小写。留空则不设。"
@@ -269,8 +263,7 @@ L.SKIPCINEMATICS_RESET_DONE = "已清除看过的过场动画。"
 
 -- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
 L.FISHING_TITLE = "钓鱼"
-L.FISHING_DESC = "两种钓鱼方式，各有自己的复选框：在世界中双击右键抛竿，或用一个按键开关钓鱼模式。"
-    .. "“突出鱼漂水声”对两者都有效。"
+L.FISHING_DESC = "在世界中双击右键，或用一个开关钓鱼模式的按键来钓鱼，并在音乐中听清鱼漂。"
 L.FISHING_DOUBLECLICK = "双击抛竿"
 L.FISHING_MODEKEY = "钓鱼模式按键"
 
@@ -292,33 +285,30 @@ L.FISHINGSOUND_MUSIC_DESC = "钓鱼时音乐播放的音量。如果你的音量
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "钓鱼按键"
-L.FISHINGKEY_DESC = "用你在“按键设置”中Forever++分类下设置的一个按键开启和关闭钓鱼模式。"
-    .. "开启时，从背包中装备鱼竿，在这里选择的按键会施放钓鱼并拾取鱼漂。关闭时，该按键恢复原来的功能，"
-    .. "并换回你自己的武器和装备。"
+L.FISHINGKEY_DESC = "用你在“按键设置”中Forever++分类下设置的按键开启和关闭钓鱼模式。"
+    .. "它会装备鱼竿，“抛竿和拾取按键”负责抛竿和拾取。"
 L.FISHINGKEY_BINDING = "钓鱼模式" -- in Blizzard's Key Bindings, and the button's tooltip
-L.FISHINGKEY_NO_KEY = "尚未绑定按键" -- a gray row atop the module, with a button
+L.FISHINGKEY_NO_KEY = "尚未绑定按键。" -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
 L.FISHINGKEY_NO_KEY_DESC = "钓鱼模式用你在“按键设置”中Forever++分类下选择的按键开启和关闭，"
     .. "也可以用“屏幕上的按钮”选项显示的按钮。"
-L.FISHINGKEY_SAME_KEY = "钓鱼模式绑定在抛竿按键上" -- a gray row atop the module, with a button
+L.FISHINGKEY_SAME_KEY = "钓鱼模式绑定在抛竿按键上。" -- a gray row atop the module, with a button
 L.FISHINGKEY_SAME_KEY_DESC = "“按键设置”中钓鱼模式的按键就是这里选择的抛竿和拾取按键，所以钓鱼模式不会占用它："
     .. "否则它会占用关闭该模式的按键。请在这里选择其他按键，或为钓鱼模式绑定其他按键。"
-L.FISHINGKEY_COMBAT = "只在非战斗状态下更换装备和按键"
+L.FISHINGKEY_COMBAT = "只在非战斗状态下更换装备和按键。"
 L.FISHINGKEY_COMBAT_DESC = "游戏只允许在非战斗状态下更换装备和更改按键。钓鱼模式中进入战斗时，抛竿按键在战斗结束前"
     .. "恢复你绑定的功能；在战斗中开启或关闭模式，会在战斗结束后更换装备。"
 L.FISHINGKEY_KEY = "抛竿和拾取按键"
 L.FISHINGKEY_KEY_DESC = "钓鱼模式开启时，用来施放钓鱼并拾取鱼漂的按键。只在这段时间借用它：模式结束后，"
     .. "该按键恢复你绑定的功能。"
 L.FISHINGKEY_INTERACT = "开启交互键"
-L.FISHINGKEY_INTERACT_DESC = "按键通过游戏的交互键拾取鱼漂，而交互键只在游戏的“开启交互按键”设置开启时有效。"
-    .. "如果你关闭了它，只在钓鱼模式开启时开启它（并让它能够到你的鱼漂），模式结束后恢复你自己的设置。"
-    .. "如果你已开启，则不做任何更改。"
+L.FISHINGKEY_INTERACT_DESC = "钓鱼模式开启时打开游戏的“开启交互按键”设置，让按键能拾取鱼漂。"
+    .. "之后恢复你自己的设置。"
 L.FISHINGKEY_GEAR = "钓鱼装备"
 L.FISHINGKEY_GEAR_DESC = "装备鱼竿时，也装备背包中为钓鱼加成而穿戴的装备，例如钓鱼帽。只限已与你绑定的装备。"
 L.FISHINGKEY_BUTTON = "屏幕上的按钮"
 L.FISHINGKEY_BUTTON_DESC = "显示一个开启和关闭钓鱼模式的按钮。可以在编辑模式中移动它。"
-L.FISHINGKEY_GLOW_DESC = "按钮如何表明钓鱼模式已开启。边缘：动作按钮亮起的金色边缘。法术警报：动作按钮的法术刚变为"
-    .. "可用时环绕它的动态光效。"
+L.FISHINGKEY_GLOW_DESC = "钓鱼模式开启时按钮上的光效。"
 L.FISHINGKEY_CHAT_DESC = "钓鱼模式开启或关闭、没有可装备的鱼竿，或无法换回你自己的装备时，在聊天中说明。"
 L.FISHINGKEY_TOOLTIP_KEY = "抛竿和拾取：" -- on the button's tooltip, before the key's name
 L.FISHINGKEY_HINT_ON = "<点击以开启钓鱼模式>"
@@ -334,7 +324,6 @@ L.FISHINGKEY_MISSING = "无法重新装备%s：它不在你的背包里。" -- a
 L.AUTOWEAPONBUFF_TITLE = "自动武器强化"
 L.AUTOWEAPONBUFF_DESC = "右键点击背包中的磨刀石、平衡石、油、毒药或鱼饵，或在动作条上使用它们，即可直接用在"
     .. "你的武器上：主手，或在只有副手适用时用于副手。"
-L.AUTOWEAPONBUFF_NOTICE = "仅在非战斗状态下有效。" -- a gray row atop the module
 L.AUTOWEAPONBUFF_NOTICE_DESC = "游戏不允许插件在战斗中更改点击背包或动作条的效果，因此在战斗结束前，它们的"
     .. "作用与暴雪默认的相同。"
 L.AUTOWEAPONBUFF_WARN = "没有适用武器时警告"
@@ -347,7 +336,6 @@ L.AUTOWEAPONBUFF_LEARNED_LINE = "已学会武器强化：%s用于%s。" -- item 
 -- ComprehendScrolls
 L.COMPREHENDSCROLLS_TITLE = "理解卷轴"
 L.COMPREHENDSCROLLS_DESC = "右键点击背包中的法师卷轴即可对它施放理解卷轴，无需先打开法术书。"
-L.COMPREHENDSCROLLS_NOTICE = "仅在非战斗状态下有效。" -- a gray row atop the module
 L.COMPREHENDSCROLLS_NOTICE_DESC = "游戏不允许插件在战斗中更改点击背包的效果，因此在战斗结束前，右键点击的"
     .. "作用与暴雪默认的相同。"
 
@@ -360,8 +348,7 @@ L.AUTOSCREENSHOT_HIDE_UI_DESC = "截图时像Alt+Z那样隐藏界面。战斗中
 L.AUTOSCREENSHOT_HIDE_OWN = "你自己的截图也一样"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "用截图键（Print Screen）自己截图时也隐藏界面，即使下面的时机都已关闭。战斗中无效。"
 L.AUTOSCREENSHOT_NO_HDR = "截图时关闭HDR"
-L.AUTOSCREENSHOT_NO_HDR_DESC = "开启HDR时，截图会显得发白。此选项在截图的瞬间关闭HDR，截完后重新开启。HDR关闭"
-    .. "时不起作用。战斗中无效。"
+L.AUTOSCREENSHOT_NO_HDR_DESC = "截图时关闭HDR，让截图不会发白。战斗中无效。"
 L.AUTOSCREENSHOT_CHAT_DESC = "在聊天中说明截图的原因。"
 L.AUTOSCREENSHOT_PLAYED_TIME = "升级时显示游戏时间"
 L.AUTOSCREENSHOT_PLAYED_TIME_DESC = "升级时在聊天中显示你的/played游戏时间，让它出现在截图中。"

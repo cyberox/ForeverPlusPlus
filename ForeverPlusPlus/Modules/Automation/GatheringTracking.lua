@@ -46,7 +46,7 @@ local module = ns.NewModule("GatheringTracking", L.GATHERINGTRACKING_DESC, {
     chat = true,
 })
 module.presets = { developer = { options = { announce = true } } }
-module.title = L.GATHERINGTRACKING_TITLE
+module.title = L.KEEPTRACKING_TITLE
 module.category = "professions"
 module.quickToggle = "gathering"
 

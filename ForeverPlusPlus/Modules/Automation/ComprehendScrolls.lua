@@ -26,7 +26,7 @@ module.category = "automation"
 module.added = "0.9.0"
 -- The game's rule, not ours, so say it where the player turns it on; a notice with no button.
 module.notice = {
-    { text = L.COMPREHENDSCROLLS_NOTICE, description = L.COMPREHENDSCROLLS_NOTICE_DESC },
+    { text = L.NOTICE_OUT_OF_COMBAT, description = L.COMPREHENDSCROLLS_NOTICE_DESC },
     ns.Gamepad.LimitedNotice(), -- the right click on a scroll in the bags (Lib/BagClicks.lua)
 }
 

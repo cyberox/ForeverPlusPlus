@@ -7,7 +7,7 @@ end
 -- FastLoot
 L.FASTLOOT_TITLE = "快速拾取"
 L.FASTLOOT_DESC = "開啟自動拾取時，不必等待拾取視窗，一次拿走所有物品。"
-L.FASTLOOT_BLIZZARD_OFF = "暴雪的自動拾取已關閉" -- a gray row under the checkbox, with a button
+L.FASTLOOT_BLIZZARD_OFF = "自動拾取已關閉。" -- a gray row under the checkbox, with a button
 L.FASTLOOT_BLIZZARD_OFF_DESC = "暴雪的自動拾取已關閉，因此只有按住自動拾取鍵（Shift）拾取時才會加快。"
 
 -- AutoRepair
@@ -31,8 +31,10 @@ L.AUTOREPAIR_NO_GUILD_MONEY = "公會銀行無法支付修理費（%s）。" -- 
 
 -- AutoOpen
 L.AUTOOPEN_TITLE = "自動開啟容器"
-L.AUTOOPEN_DESC = "自動打開背包中的容器，例如蚌殼、袋子，以及已解鎖的寶箱。"
-    .. "戰鬥中、潛行中、施法中，或開著拾取、商人、郵件、銀行、交易或拍賣視窗時，會等到結束後再打開。"
+L.AUTOOPEN_DESC = "自動打開背包中的蚌殼、袋子、已解鎖的寶箱和其他容器。"
+L.AUTOOPEN_NOTICE = "會等戰鬥、潛行、施法和開著的視窗結束。"
+L.AUTOOPEN_NOTICE_DESC = "戰鬥、潛行或施法時，或開著拾取、商人、郵件、銀行、交易或拍賣視窗時，"
+    .. "不會打開任何東西。"
 L.AUTOOPEN_FREE_SLOTS = "保留背包空格"
 L.AUTOOPEN_FREE_SLOTS_DESC = "背包空格少於這個數量時不打開任何容器，讓裡面的東西有地方放。"
 L.AUTOOPEN_SPECIAL = "打開特殊容器"
@@ -63,6 +65,7 @@ L.AUTOSELLJUNK_FULL = { -- count
 }
 
 -- GatheringTracking
+L.KEEPTRACKING_TITLE = "保持追蹤開啟"
 L.GATHERINGTRACKING_TITLE = "採集追蹤"
 L.GATHERINGTRACKING_DESC = "讓尋找礦物或尋找草藥保持開啟：在登入、切換區域或死亡後重新開啟，"
     .. "也可以在兩者之間輪流切換。矮人還可以加上尋找財寶。"
@@ -73,8 +76,7 @@ L.GATHERINGTRACKING_TRACK_MINERALS = "僅限礦物"
 L.GATHERINGTRACKING_TRACK_HERBS = "僅限草藥"
 L.GATHERINGTRACKING_REAPPLY = "重新開啟"
 L.GATHERINGTRACKING_REAPPLY_DESC = "登入、切換區域或復活後，若沒有任何追蹤，就重新開啟追蹤："
-    .. "若上次開啟的是其他追蹤法術（例如追蹤野獸）就開啟它，否則開啟你在這裡選擇的追蹤。"
-    .. "你自己關閉追蹤時，會維持關閉直到那時。"
+    .. "上次開啟的追蹤，否則是你在這裡選擇的追蹤。"
 L.GATHERINGTRACKING_TREASURE = "尋找財寶"
 L.GATHERINGTRACKING_TREASURE_DESC = "也讓矮人的尋找財寶保持開啟。它會和上方選擇的追蹤輪流，"
     .. "若你兩者都不會，就只保持它開啟。"
@@ -89,9 +91,9 @@ L.GATHERINGTRACKING_ANNOUNCE = "重新開啟時通知"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "追蹤被重新開啟，且遊戲顯示為開啟後，在聊天中通知你。"
     .. "隱藏追蹤增益效果時很有用。"
 L.GATHERINGTRACKING_ANNOUNCED = "%s已重新開啟。" -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT_DESC = "遊戲阻止「採集追蹤」變更追蹤時，在聊天中通知你。"
-L.GATHERINGTRACKING_FAILED = "「採集追蹤」無法變更追蹤：%s" -- error
-L.GATHERINGTRACKING_BLOCKED = "遊戲阻止「採集追蹤」變更追蹤。它會停止運作，直到/reload。"
+L.GATHERINGTRACKING_CHAT_DESC = "遊戲阻止它變更追蹤時，在聊天中通知你。"
+L.GATHERINGTRACKING_FAILED = "「保持追蹤開啟」無法變更追蹤：%s" -- error
+L.GATHERINGTRACKING_BLOCKED = "遊戲阻止「保持追蹤開啟」變更追蹤。它會停止運作，直到/reload。"
 
 -- AutoStow
 L.AUTOSTOW_TITLE = "自動收武器"
@@ -114,9 +116,7 @@ L.AUTODISMOUNT_UNSHIFT_DESC = "施放無法在變形形態（例如德魯伊的�
 
 -- MountGear
 L.MOUNTGEAR_TITLE = "坐騎速度裝備"
-L.MOUNTGEAR_DESC = "騎上坐騎時，從背包換上提高坐騎速度的裝備，下坐騎時換回你原本的裝備。"
-    .. "原本的裝備在重新載入或登出後仍會記住。"
-L.MOUNTGEAR_NOTICE = "等待戰鬥結束"
+L.MOUNTGEAR_DESC = "騎上坐騎時從背包換上提高坐騎速度的裝備，下坐騎時換回你自己的裝備。"
 L.MOUNTGEAR_NOTICE_DESC = "戰鬥中無法更換裝備，所以如果你在戰鬥中下坐騎，原本的裝備會在戰鬥結束後換回。"
     .. "重新裝備的飾品在30秒內無法使用，和裝備任何飾品時一樣。只會換上已與你綁定的裝備。"
 L.MOUNTGEAR_TRINKET = "飾品"
@@ -126,9 +126,8 @@ L.MOUNTGEAR_TRINKET_SLOT_DESC = "「棍子上的胡蘿蔔」取代你兩個飾�
 L.MOUNTGEAR_TRINKET_UPPER = "上方"
 L.MOUNTGEAR_TRINKET_LOWER = "下方"
 L.MOUNTGEAR_TRINKET_NO_USE = "保留可使用的飾品"
-L.MOUNTGEAR_TRINKET_NO_USE_DESC = "「棍子上的胡蘿蔔」優先取代不能使用的飾品，而不是能使用的，"
-    .. "這樣能使用的飾品不會在換回時進入冷卻。空的飾品欄位最優先。兩個飾品都能使用或都不能使用時，"
-    .. "由「飾品欄位」決定。"
+L.MOUNTGEAR_TRINKET_NO_USE_DESC = "先取代空的飾品欄位，再取代不能使用的飾品，而不是能使用的，"
+    .. "讓能使用的飾品保留冷卻。其餘情況由「飾品欄位」決定。"
 L.MOUNTGEAR_GLOVES = "手套"
 L.MOUNTGEAR_GLOVES_DESC = "換上帶有「附魔手套 - 騎乘」的手套。"
 L.MOUNTGEAR_BOOTS = "靴子"
@@ -141,8 +140,7 @@ L.MOUNTGEAR_BAGS_FULL = "背包已滿，%s仍穿在身上。" -- an item link
 
 -- AutoGossip
 L.AUTOGOSSIP_TITLE = "自動對話"
-L.AUTOGOSSIP_DESC = "當NPC只有一個對話選項，或除了閒聊之外只有一項服務，而且沒有任務時，"
-    .. "替你選擇它，讓銀行、商店、訓練師或飛行地圖直接開啟。"
+L.AUTOGOSSIP_DESC = "替你選擇NPC唯一的對話選項，讓銀行、商店、訓練師或飛行地圖直接開啟。"
 L.AUTOGOSSIP_SECTION_NPCS = "自動選擇"
 L.AUTOGOSSIP_BANKER = "銀行職員"
 L.AUTOGOSSIP_BANKER_DESC = "開啟銀行。"
@@ -178,8 +176,7 @@ L.AUTODECLINE_SOMEONE = "某人"
 
 -- AutoAcceptInvites (Party Invites)
 L.PARTYINVITES_TITLE = "隊伍邀請"
-L.PARTYINVITES_DESC = "替你回應隊伍邀請：好友或公會成員邀請你時自動加入隊伍，邀請視窗不必等你點擊；"
-    .. "也可以拒絕其他所有人的邀請。"
+L.PARTYINVITES_DESC = "接受好友和公會成員的隊伍邀請，也可以拒絕其他所有人的邀請。"
 L.PARTYINVITES_DECLINE = "拒絕其他邀請"
 L.PARTYINVITES_DECLINE_DESC = "收到時自動拒絕上面沒有接受的隊伍邀請，讓彈出視窗不再擋路。"
 L.PARTYINVITES_SPARE_DESC = "上面沒有接受時，把來自好友、Battle.net好友和公會成員的邀請留給你處理。"
@@ -189,7 +186,6 @@ L.AUTOACCEPT_FRIENDS = "好友"
 L.AUTOACCEPT_FRIENDS_DESC = "接受好友名單中的好友和Battle.net好友的邀請。"
 L.AUTOACCEPT_GUILD = "公會成員"
 L.AUTOACCEPT_GUILD_DESC = "接受你的公會成員的邀請。"
-L.AUTOACCEPT_NOTICE = "等待戰鬥結束"
 L.AUTOACCEPT_NOTICE_DESC = "戰鬥中收到的邀請會在戰鬥結束後接受。會讓你離開佇列（例如地城或戰場的佇列）"
     .. "的邀請，以及需要選擇角色職責的邀請，會留給你自己回應。"
 L.AUTOACCEPT_JOINED = "已接受%s的隊伍邀請。" -- player name
@@ -198,16 +194,14 @@ L.AUTOACCEPT_SOMEONE = "某人"
 
 -- WhisperInvite
 L.WHISPERINVITE_TITLE = "密語邀請"
-L.WHISPERINVITE_DESC = "玩家密語你「inv」或「invite」（不含其他內容），或你自己設定的關鍵字時，邀請對方加入隊伍。"
-    .. "僅在你能邀請時生效：不在隊伍中、身為隊長或團隊助理。不會自動回覆密語。"
+L.WHISPERINVITE_DESC = "玩家密語你「inv」、「invite」或你自己的關鍵字時，邀請對方加入隊伍。"
 L.WHISPERINVITE_FROM = "邀請"
 L.WHISPERINVITE_FROM_DESC = "誰的密語會收到邀請。好友指好友名單中的好友和Battle.net好友。"
 L.WHISPERINVITE_FROM_KNOWN = "好友和公會成員"
 L.WHISPERINVITE_FROM_FRIENDS = "僅好友"
 L.WHISPERINVITE_FROM_ANYONE = "任何人"
 L.WHISPERINVITE_CONVERT = "滿員時轉為團隊"
-L.WHISPERINVITE_CONVERT_DESC = "隊伍已有五人時轉為團隊，讓該玩家能加入。只有隊長能這樣做。"
-    .. "在團隊中大多數任務不計算擊殺和拾取，所以預設關閉，此時滿員的隊伍不會發出邀請。"
+L.WHISPERINVITE_CONVERT_DESC = "把滿員的隊伍轉為團隊，讓該玩家能加入。在團隊中大多數任務不計算擊殺和拾取。"
 L.WHISPERINVITE_KEYWORD = "自訂關鍵字"
 L.WHISPERINVITE_KEYWORD_BUTTON = "設定關鍵字"
 L.WHISPERINVITE_KEYWORD_DESC = "除「inv」和「invite」之外也會收到邀請的字，例如「123」。不分大小寫。留空則不設。"
@@ -268,8 +262,7 @@ L.SKIPCINEMATICS_RESET_DONE = "已清除看過的動畫紀錄。"
 
 -- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
 L.FISHING_TITLE = "釣魚"
-L.FISHING_DESC = "兩種釣魚方式，各有自己的核取方塊：在世界中雙擊右鍵拋竿，或用一個按鍵開關釣魚模式。"
-    .. "「加大浮標音量」對兩者都有效。"
+L.FISHING_DESC = "在世界中雙擊右鍵，或用一個開關釣魚模式的按鍵來釣魚，並在音樂中聽清浮標。"
 L.FISHING_DOUBLECLICK = "雙擊拋竿"
 L.FISHING_MODEKEY = "釣魚模式按鍵"
 
@@ -291,33 +284,30 @@ L.FISHINGSOUND_MUSIC_DESC = "釣魚時音樂播放的音量。如果你的音量
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "釣魚按鍵"
-L.FISHINGKEY_DESC = "用你在「按鍵設定」中Forever++底下設定的一個按鍵開啟和關閉釣魚模式。"
-    .. "開啟時，從背包裝備釣魚竿，在這裡選擇的按鍵會施放釣魚並拾取浮標。關閉時，該按鍵恢復原本的作用，"
-    .. "並換回你原本的武器和裝備。"
+L.FISHINGKEY_DESC = "用你在「按鍵設定」中Forever++底下設定的按鍵開啟和關閉釣魚模式。"
+    .. "它會裝備釣魚竿，「拋竿和拾取按鍵」負責拋竿和拾取。"
 L.FISHINGKEY_BINDING = "釣魚模式" -- in Blizzard's Key Bindings, and the button's tooltip
-L.FISHINGKEY_NO_KEY = "尚未設定按鍵" -- a gray row atop the module, with a button
+L.FISHINGKEY_NO_KEY = "尚未設定按鍵。" -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
 L.FISHINGKEY_NO_KEY_DESC = "釣魚模式用你在「按鍵設定」中Forever++底下選擇的按鍵開啟和關閉，"
     .. "也可以用「畫面上的按鈕」選項顯示的按鈕。"
-L.FISHINGKEY_SAME_KEY = "釣魚模式設定在拋竿按鍵上" -- a gray row atop the module, with a button
+L.FISHINGKEY_SAME_KEY = "釣魚模式設定在拋竿按鍵上。" -- a gray row atop the module, with a button
 L.FISHINGKEY_SAME_KEY_DESC = "「按鍵設定」中釣魚模式的按鍵就是這裡選擇的拋竿和拾取按鍵，所以釣魚模式不會佔用它："
     .. "否則它會佔用關閉該模式的按鍵。請在這裡選擇其他按鍵，或為釣魚模式設定其他按鍵。"
-L.FISHINGKEY_COMBAT = "只在非戰鬥中更換裝備和按鍵"
+L.FISHINGKEY_COMBAT = "只在非戰鬥中更換裝備和按鍵。"
 L.FISHINGKEY_COMBAT_DESC = "遊戲只允許在非戰鬥中更換裝備和變更按鍵。釣魚模式中進入戰鬥時，拋竿按鍵在戰鬥結束前"
     .. "恢復你設定的作用；在戰鬥中開啟或關閉模式，會在戰鬥結束後更換裝備。"
 L.FISHINGKEY_KEY = "拋竿和拾取按鍵"
 L.FISHINGKEY_KEY_DESC = "釣魚模式開啟時，用來施放釣魚並拾取浮標的按鍵。只在這段時間借用它：模式結束後，"
     .. "該按鍵恢復你設定的作用。"
 L.FISHINGKEY_INTERACT = "開啟互動鍵"
-L.FISHINGKEY_INTERACT_DESC = "按鍵透過遊戲的互動鍵拾取浮標，而互動鍵只在遊戲的「啟用互動鍵」設定開啟時有效。"
-    .. "如果你關閉了它，只在釣魚模式開啟時開啟它（並讓它能碰到你的浮標），模式結束後恢復你原本的設定。"
-    .. "如果你已開啟，則不做任何變更。"
+L.FISHINGKEY_INTERACT_DESC = "釣魚模式開啟時打開遊戲的「啟用互動鍵」設定，讓按鍵能拾取浮標。"
+    .. "之後恢復你原本的設定。"
 L.FISHINGKEY_GEAR = "釣魚裝備"
 L.FISHINGKEY_GEAR_DESC = "裝備釣魚竿時，也裝備背包中為了釣魚加成而穿戴的裝備，例如釣魚帽。只限已與你綁定的裝備。"
 L.FISHINGKEY_BUTTON = "畫面上的按鈕"
 L.FISHINGKEY_BUTTON_DESC = "顯示一個開啟和關閉釣魚模式的按鈕。可以在編輯模式中移動它。"
-L.FISHINGKEY_GLOW_DESC = "按鈕如何表明釣魚模式已開啟。邊緣：快捷列按鈕亮起的金色邊緣。法術警示：快捷列按鈕的法術剛"
-    .. "變為可用時環繞它的動態光效。"
+L.FISHINGKEY_GLOW_DESC = "釣魚模式開啟時按鈕上的光效。"
 L.FISHINGKEY_CHAT_DESC = "釣魚模式開啟或關閉、沒有可裝備的釣魚竿，或無法換回你原本的裝備時，在聊天中顯示。"
 L.FISHINGKEY_TOOLTIP_KEY = "拋竿和拾取：" -- on the button's tooltip, before the key's name
 L.FISHINGKEY_HINT_ON = "<點擊以開啟釣魚模式>"
@@ -334,7 +324,6 @@ L.FISHINGKEY_MISSING = "無法重新裝備%s：它不在你的背包裡。" -- a
 L.AUTOWEAPONBUFF_TITLE = "自動武器強化"
 L.AUTOWEAPONBUFF_DESC = "在背包中右鍵點擊磨刀石、平衡石、油、毒藥或魚餌，或從快捷列使用，"
     .. "就直接套用到你的武器上：主手，或只有副手適用時套用到副手。"
-L.AUTOWEAPONBUFF_NOTICE = "僅限非戰鬥狀態。" -- a gray row atop the module
 L.AUTOWEAPONBUFF_NOTICE_DESC = "遊戲不允許插件在戰鬥中變更點擊背包或快捷列的效果，"
     .. "因此戰鬥結束前，它們會和暴雪原本的功能一樣。"
 L.AUTOWEAPONBUFF_WARN = "沒有適用武器時警告"
@@ -347,7 +336,6 @@ L.AUTOWEAPONBUFF_LEARNED_LINE = "已學到武器強化：%s用於%s。" -- item 
 -- ComprehendScrolls
 L.COMPREHENDSCROLLS_TITLE = "理解卷軸"
 L.COMPREHENDSCROLLS_DESC = "在背包中右鍵點擊法師的卷軸，就會對它施放理解卷軸，不必先打開法術書。"
-L.COMPREHENDSCROLLS_NOTICE = "僅限非戰鬥狀態。" -- a gray row atop the module
 L.COMPREHENDSCROLLS_NOTICE_DESC = "遊戲不允許插件在戰鬥中變更點擊背包的效果，"
     .. "因此戰鬥結束前，右鍵點擊會和暴雪原本的功能一樣。"
 
@@ -361,8 +349,7 @@ L.AUTOSCREENSHOT_HIDE_OWN = "你自己的擷圖也一樣"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "以擷圖鍵（Print Screen）手動擷圖時也隱藏介面，"
     .. "即使下方的時機全部關閉也一樣。戰鬥中不會隱藏。"
 L.AUTOSCREENSHOT_NO_HDR = "擷圖時關閉HDR"
-L.AUTOSCREENSHOT_NO_HDR_DESC = "開啟HDR時，擷圖顏色會顯得泛白。這會在擷圖的瞬間關閉HDR，之後再開啟。"
-    .. "HDR關閉時沒有作用。戰鬥中不會套用。"
+L.AUTOSCREENSHOT_NO_HDR_DESC = "擷圖時關閉HDR，讓擷圖不會泛白。戰鬥中不會套用。"
 L.AUTOSCREENSHOT_CHAT_DESC = "在聊天中顯示擷圖的原因。"
 L.AUTOSCREENSHOT_PLAYED_TIME = "升級時顯示遊戲時間"
 L.AUTOSCREENSHOT_PLAYED_TIME_DESC = "升級時在聊天中顯示你的/played遊戲時間，讓它出現在擷圖中。"

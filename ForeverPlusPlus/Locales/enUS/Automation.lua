@@ -12,7 +12,7 @@ L.FASTLOOT_TITLE = "Fast Loot"
 L.FASTLOOT_DESC = "With the game's Auto Loot on, take everything at once instead of waiting for the "
     .. "loot window."
 -- A gray row under the checkbox, with a button. [quotes: AUTO_LOOT_DEFAULT_TEXT]
-L.FASTLOOT_BLIZZARD_OFF = "Blizzard's Auto Loot is off"
+L.FASTLOOT_BLIZZARD_OFF = "Auto Loot is off."
 -- [quotes: AUTO_LOOT_DEFAULT_TEXT]
 L.FASTLOOT_BLIZZARD_OFF_DESC = "Blizzard's Auto Loot is off, so only loot you take while holding "
     .. "the auto loot key (Shift) is fast."
@@ -39,9 +39,11 @@ L.AUTOREPAIR_NO_GUILD_MONEY = "The guild bank can't pay for repairs (%s)." -- co
 
 -- AutoOpen
 L.AUTOOPEN_TITLE = "Auto Open Containers"
-L.AUTOOPEN_DESC = "Open the containers in your bags, such as clams, sacks, and lockboxes once "
-    .. "they're unlocked, by themselves. It waits out combat, stealth, casting, and any loot, "
-    .. "merchant, mail, bank, trade, or auction window."
+L.AUTOOPEN_DESC = "Open clams, sacks, unlocked lockboxes, and the other containers in your bags by "
+    .. "themselves."
+L.AUTOOPEN_NOTICE = "Waits out combat, stealth, casting, and open windows." -- a gray row atop the module
+L.AUTOOPEN_NOTICE_DESC = "Nothing is opened while you fight, sneak, or cast, or while a loot, "
+    .. "merchant, mail, bank, trade, or auction window is open."
 L.AUTOOPEN_FREE_SLOTS = "Keep Bag Slots Free"
 L.AUTOOPEN_FREE_SLOTS_DESC = "Open nothing while fewer bag slots than this are free, so what's "
     .. "inside has somewhere to go."
@@ -78,7 +80,8 @@ L.AUTOSELLJUNK_FULL = { -- count
 }
 
 -- GatheringTracking
-L.GATHERINGTRACKING_TITLE = "Gathering Tracking"
+L.KEEPTRACKING_TITLE = "Keep Tracking On"
+L.GATHERINGTRACKING_TITLE = "Gathering Tracking" -- the module's title up to 1.10.0, for the changelog
 L.GATHERINGTRACKING_DESC = "Keep Find Minerals or Find Herbs on: turn it back on after logging in, "
     .. "zoning, or dying, and swap between the two if you like. A Dwarf can add Find Treasure."
 L.GATHERINGTRACKING_TRACK = "Track"
@@ -88,13 +91,12 @@ L.GATHERINGTRACKING_TRACK_BOTH = "Minerals and Herbs"
 L.GATHERINGTRACKING_TRACK_MINERALS = "Minerals Only"
 L.GATHERINGTRACKING_TRACK_HERBS = "Herbs Only"
 L.GATHERINGTRACKING_REAPPLY = "Turn Back On"
-L.GATHERINGTRACKING_REAPPLY_DESC = "After logging in, zoning, or coming back to life, turn tracking "
-    .. "back on if nothing is being tracked: another tracking spell such as Track Beasts if "
-    .. "that was on last, or else what you chose here. Turning it off yourself lasts until then."
+L.GATHERINGTRACKING_REAPPLY_DESC = "Turn tracking back on after logging in, zoning, or coming back "
+    .. "to life, if nothing is tracked: what was on last, or else what you chose here."
 L.GATHERINGTRACKING_TREASURE = "Find Treasure"
 L.GATHERINGTRACKING_TREASURE_DESC = "Keep the Dwarf's Find Treasure on too. It takes turns with the "
     .. "tracking chosen above, or is the one kept on if you know neither."
-L.GATHERINGTRACKING_SWAP = "Swap Between Them"
+L.GATHERINGTRACKING_SWAP = "Swap between Them"
 L.GATHERINGTRACKING_SWAP_DESC = "Swap between the tracking you chose while one of them is on. "
     .. "Waits during combat, casting, and flights."
 L.GATHERINGTRACKING_SWAP_EVERY_NAME = "Swap Every"
@@ -102,14 +104,13 @@ L.GATHERINGTRACKING_SWAP_EVERY_DESC = "How long to wait between swaps."
 L.GATHERINGTRACKING_MUTE_SWAP = "Mute Swap Sound"
 L.GATHERINGTRACKING_MUTE_SWAP_DESC = "Turn the game's sound effects off for the moment of each swap, so "
     .. "the tracking spell is silent. Another sound playing right then can be cut short."
-L.GATHERINGTRACKING_ANNOUNCE = "Say When Turned Back On"
+L.GATHERINGTRACKING_ANNOUNCE = "Say when Turned Back On"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "Say in chat when tracking has been turned back on for you, once "
     .. "the game shows it as on. Useful with the tracking buff hidden."
 L.GATHERINGTRACKING_ANNOUNCED = "%s is back on." -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT_DESC = "Say in chat when the game stops Gathering Tracking from changing "
-    .. "tracking."
-L.GATHERINGTRACKING_FAILED = "Gathering Tracking couldn't change tracking: %s" -- error
-L.GATHERINGTRACKING_BLOCKED = "The game blocked Gathering Tracking from changing tracking. It stops "
+L.GATHERINGTRACKING_CHAT_DESC = "Say in chat when the game stops it from changing tracking."
+L.GATHERINGTRACKING_FAILED = "Keep Tracking On couldn't change tracking: %s" -- error
+L.GATHERINGTRACKING_BLOCKED = "The game blocked Keep Tracking On from changing tracking. It stops "
     .. "until /reload."
 
 -- AutoStow
@@ -119,7 +120,7 @@ L.AUTOSTOW_DESC = "Put your weapons away once they've been out for a few seconds
 L.AUTOSTOW_DELAY = "Delay"
 L.AUTOSTOW_DELAY_DESC = "How long your weapons stay out, after combat or after you draw them, "
     .. "before they're put away."
-L.AUTOSTOW_OUTSIDE_ONLY = "Only Out of Instances"
+L.AUTOSTOW_OUTSIDE_ONLY = "Only out of Instances"
 L.AUTOSTOW_OUTSIDE_ONLY_DESC = "Leave your weapons out in dungeons, raids and battlegrounds, where "
     .. "the next pull is never far off."
 -- [english]
@@ -153,10 +154,8 @@ L.AUTODISMOUNT_UNSHIFT_DESC = "Leave a shapeshift form, like a druid's Bear or C
 
 -- MountGear
 L.MOUNTGEAR_TITLE = "Mount Speed Gear"
-L.MOUNTGEAR_DESC = "When you mount up, put on the gear in your bags that makes your mount faster, "
-    .. "and put your own gear back on when you get off. Your own gear is remembered through a "
-    .. "reload or logout."
-L.MOUNTGEAR_NOTICE = "Waits for combat to end"
+L.MOUNTGEAR_DESC = "Put on the gear in your bags that makes your mount faster when you mount up, "
+    .. "and your own gear back on when you get off."
 L.MOUNTGEAR_NOTICE_DESC = "Gear can't be changed in combat, so if you get off your mount in a "
     .. "fight, your own gear goes back on when the fight ends. A trinket put back on can't be used "
     .. "for 30 seconds, as with any trinket you put on. Only gear already bound to you is put on."
@@ -167,9 +166,8 @@ L.MOUNTGEAR_TRINKET_SLOT_DESC = "Which of your two trinkets Carrot on a Stick ta
 L.MOUNTGEAR_TRINKET_UPPER = "Upper"
 L.MOUNTGEAR_TRINKET_LOWER = "Lower"
 L.MOUNTGEAR_TRINKET_NO_USE = "Keep Trinkets You Can Use"
-L.MOUNTGEAR_TRINKET_NO_USE_DESC = "Carrot on a Stick takes the place of a trinket you can't use "
-    .. "before one you can, so that one doesn't come back on cooldown. An empty trinket slot comes "
-    .. "first. When both trinkets can be used, or neither, Trinket Slot decides."
+L.MOUNTGEAR_TRINKET_NO_USE_DESC = "Replace an empty slot, then a trinket you can't use, before "
+    .. "one you can, so that one keeps its cooldown. Otherwise Trinket Slot decides."
 L.MOUNTGEAR_GLOVES = "Gloves"
 L.MOUNTGEAR_GLOVES_DESC = "Put on gloves enchanted with Riding Skill."
 L.MOUNTGEAR_BOOTS = "Boots"
@@ -183,9 +181,8 @@ L.MOUNTGEAR_BAGS_FULL = "Your bags are full, so %s stays on." -- an item link
 
 -- AutoGossip
 L.AUTOGOSSIP_TITLE = "Auto Gossip"
-L.AUTOGOSSIP_DESC = "When an NPC has only one thing to say, or one service beside small talk, "
-    .. "and no quests, pick it for you, so the bank, shop, trainer, or flight map opens straight "
-    .. "away."
+L.AUTOGOSSIP_DESC = "Pick an NPC's only option for you, so the bank, shop, trainer, or flight map "
+    .. "opens straight away."
 L.AUTOGOSSIP_SECTION_NPCS = "Pick For"
 L.AUTOGOSSIP_BANKER = "Bankers"
 L.AUTOGOSSIP_BANKER_DESC = "Open the bank."
@@ -243,9 +240,8 @@ L.AUTODECLINE_SOMEONE = "someone"
 
 -- AutoAcceptInvites (Party Invites)
 L.PARTYINVITES_TITLE = "Party Invites"
-L.PARTYINVITES_DESC = "Answer party invites for you: join the party when a friend or a guildmate "
-    .. "invites you, so the invite popup never waits for a click, and if you like, turn down "
-    .. "everyone else's."
+L.PARTYINVITES_DESC = "Accept party invites from friends and guildmates, and turn down everyone "
+    .. "else's if you like."
 L.PARTYINVITES_DECLINE = "Decline Other Invites"
 L.PARTYINVITES_DECLINE_DESC = "Turn down the party invites that aren't accepted above, as they "
     .. "arrive, so the popup never gets in your way."
@@ -258,7 +254,6 @@ L.AUTOACCEPT_FRIENDS = "Friends"
 L.AUTOACCEPT_FRIENDS_DESC = "Accept invites from your friends list and your Battle.net friends."
 L.AUTOACCEPT_GUILD = "Guildmates"
 L.AUTOACCEPT_GUILD_DESC = "Accept invites from members of your guild."
-L.AUTOACCEPT_NOTICE = "Waits for combat to end"
 L.AUTOACCEPT_NOTICE_DESC = "An invite that comes in a fight is accepted when the fight ends. One "
     .. "that would take you out of a queue, such as for a dungeon or a battleground, or that asks "
     .. "for your role, is left for you to answer."
@@ -270,19 +265,17 @@ L.AUTOACCEPT_SOMEONE = "someone"
 -- WhisperInvite. "inv" and "invite" are what other players whisper, so they stay as they are in
 -- every language.
 L.WHISPERINVITE_TITLE = "Whisper Invite"
-L.WHISPERINVITE_DESC = "Invite a player to your group when they whisper you \"inv\" or \"invite\" "
-    .. "and nothing else, or a keyword of your own. Only while you can invite: out of a group, as "
-    .. "its leader, or as a raid assistant. Nothing is whispered back."
+L.WHISPERINVITE_DESC = "Invite players to your group when they whisper you \"inv\", \"invite\", or "
+    .. "a keyword of your own."
 L.WHISPERINVITE_FROM = "Invite"
 L.WHISPERINVITE_FROM_DESC = "Whose whispers get an invite. Friends are your friends list and your "
     .. "Battle.net friends."
 L.WHISPERINVITE_FROM_KNOWN = "Friends and Guildmates"
 L.WHISPERINVITE_FROM_FRIENDS = "Friends Only"
 L.WHISPERINVITE_FROM_ANYONE = "Anyone"
-L.WHISPERINVITE_CONVERT = "Convert to Raid When Full"
-L.WHISPERINVITE_CONVERT_DESC = "When your party already has five, make it a raid so the player "
-    .. "can join. Only the party's leader can. Most quests don't count kills or loot in a raid "
-    .. "group, so it's off by default, and then a full party gets no invite."
+L.WHISPERINVITE_CONVERT = "Convert to Raid when Full"
+L.WHISPERINVITE_CONVERT_DESC = "Make a full party a raid so the player can join. Most quests don't "
+    .. "count kills or loot in a raid."
 L.WHISPERINVITE_KEYWORD = "Your Own Keyword"
 L.WHISPERINVITE_KEYWORD_BUTTON = "Set Keyword"
 L.WHISPERINVITE_KEYWORD_DESC = "A word that gets an invite too, besides \"inv\" and \"invite\", "
@@ -309,7 +302,7 @@ L.AUTOCONFIRM_BIND_DESC = "Confirm an enchant that binds the item to you. The it
 L.AUTOCONFIRM_TRADEBIND = "Binding in a Trade"
 L.AUTOCONFIRM_TRADEBIND_DESC = "Close the warning that an enchant cast in the trade window may "
     .. "bind the item, so the trade can go on."
-L.AUTOCONFIRM_EQUIPBIND = "Equipping an Item That Binds"
+L.AUTOCONFIRM_EQUIPBIND = "Equipping an Item that Binds"
 L.AUTOCONFIRM_EQUIPBIND_DESC = "Confirm the warning that equipping an item will bind it to you, so "
     .. "it goes on at once. The item binds to you without asking: it can't be traded or sold at "
     .. "auction afterwards."
@@ -338,7 +331,7 @@ L.SKIPCINEMATICS_SKIP_SEEN = "Only Seen"
 L.SKIPCINEMATICS_SKIP_ALL = "All"
 L.SKIPCINEMATICS_KEY = "Watch Key"
 L.SKIPCINEMATICS_KEY_DESC = "Hold this key as a cinematic or movie starts to let it play."
-L.SKIPCINEMATICS_NOASK = "Skip Without Asking"
+L.SKIPCINEMATICS_NOASK = "Skip without Asking"
 L.SKIPCINEMATICS_NOASK_DESC = "When you press Escape (or Space in a movie) to skip what's playing, "
     .. "skip it at once, without the game asking if you're sure."
 L.SKIPCINEMATICS_CHAT_DESC = "Say in chat when a cinematic or movie is skipped."
@@ -360,8 +353,8 @@ L.SKIPCINEMATICS_PRINT_LINE = "Cinematic %s: seen=%s skip=%s" -- key (movie ID o
 
 -- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
 L.FISHING_TITLE = "Fishing"
-L.FISHING_DESC = "Two ways to fish, each with its own checkbox: double right-click in the world to "
-    .. "cast, or a key that turns a fishing mode on and off. Louder Bobber works with both."
+L.FISHING_DESC = "Cast Fishing with a double right-click in the world, or with a key that turns a "
+    .. "fishing mode on and off, and hear the bobber over the music."
 L.FISHING_DOUBLECLICK = "Double-Click Cast"
 L.FISHING_MODEKEY = "Fishing Mode Key"
 
@@ -385,22 +378,20 @@ L.FISHINGSOUND_MUSIC_DESC = "How loud the music plays while you fish. If yours i
 -- FishingKey
 L.FISHINGKEY_TITLE = "Fishing Key"
 -- [quotes: KEY_BINDINGS]
-L.FISHINGKEY_DESC = "Turn a fishing mode on and off with one key, set in Key Bindings under "
-    .. "Forever++. On, it puts a fishing pole from your bags in your hands, and the key picked here "
-    .. "casts Fishing and loots your bobber. Off, that key does what it did before, and your own "
-    .. "weapons and gear go back on."
+L.FISHINGKEY_DESC = "Turn a fishing mode on and off with a key set in Key Bindings, under "
+    .. "Forever++. It puts your fishing pole on, and Cast and Loot Key casts and loots."
 L.FISHINGKEY_BINDING = "Fishing Mode" -- in Blizzard's Key Bindings, and the button's tooltip
-L.FISHINGKEY_NO_KEY = "No key is bound yet" -- a gray row atop the module, with a button
+L.FISHINGKEY_NO_KEY = "No key is bound yet." -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
 L.FISHINGKEY_NO_KEY_DESC = "Fishing mode turns on and off with a key you choose in Key Bindings, "
     .. "under Forever++, or with the button Button on Screen puts on your screen."
 L.FISHINGKEY_BIND = "Key Bindings" -- [game: KEY_BINDINGS]
-L.FISHINGKEY_SAME_KEY = "Fishing Mode is bound to the cast key" -- a gray row atop the module, with a button
+L.FISHINGKEY_SAME_KEY = "Fishing Mode is bound to the cast key." -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
 L.FISHINGKEY_SAME_KEY_DESC = "Fishing Mode's key in Key Bindings is the key picked here to cast and "
     .. "loot, so fishing mode leaves it alone: it would take over the key that turns the mode off. "
     .. "Pick another key here, or bind Fishing Mode to another."
-L.FISHINGKEY_COMBAT = "Changes gear and keys only out of combat"
+L.FISHINGKEY_COMBAT = "Changes gear and keys only out of combat."
 L.FISHINGKEY_COMBAT_DESC = "The game lets gear and keys change only out of combat. When a fight "
     .. "starts in fishing mode, the cast key does what you bound it to until the fight is over, and "
     .. "turning the mode on or off in a fight changes your gear once it's over."
@@ -413,18 +404,14 @@ L.FISHINGKEY_KEY_BUTTON4 = "Mouse Button 4" -- [game: KEY_BUTTON4]
 L.FISHINGKEY_KEY_BUTTON5 = "Mouse Button 5" -- [game: KEY_BUTTON5]
 L.FISHINGKEY_INTERACT = "Turn On the Interact Key"
 -- [quotes: ENABLE_INTERACT_TEXT]
-L.FISHINGKEY_INTERACT_DESC = "The key loots your bobber through the game's interact key, which works "
-    .. "only while the game's Enable Interact Key setting is on. If yours is off, turn it on (and let "
-    .. "it reach as far as your bobber) only while fishing mode is on, and put your own setting back "
-    .. "when the mode ends. If yours is on, nothing is changed."
+L.FISHINGKEY_INTERACT_DESC = "Turn on the game's Enable Interact Key setting while fishing mode is "
+    .. "on, so the key can loot your bobber. Your own setting comes back after."
 L.FISHINGKEY_GEAR = "Fishing Gear"
 L.FISHINGKEY_GEAR_DESC = "Put on the gear in your bags that's worn for its Fishing bonus, such as a "
     .. "fishing hat, along with the pole. Only gear already bound to you."
 L.FISHINGKEY_BUTTON = "Button on Screen"
 L.FISHINGKEY_BUTTON_DESC = "Show a button that turns fishing mode on and off. Move it in Edit Mode."
-L.FISHINGKEY_GLOW_DESC = "How the button shows that fishing mode is on. Edge: the gold edge an "
-    .. "action button lights up. Spell Alert: the moving glow round an action button whose spell has "
-    .. "just become usable."
+L.FISHINGKEY_GLOW_DESC = "The glow on the button while fishing mode is on."
 L.FISHINGKEY_CHAT_DESC = "Say in chat when fishing mode turns on or off, when there's no fishing "
     .. "pole to put on, or when your own gear couldn't be put back on."
 L.FISHINGKEY_TOOLTIP_KEY = "Cast and Loot:" -- on the button's tooltip, before the key's name
@@ -443,10 +430,9 @@ L.AUTOWEAPONBUFF_TITLE = "Auto Weapon Buff"
 L.AUTOWEAPONBUFF_DESC = "Right-click a sharpening stone, weightstone, oil, poison, or lure in your bags, or use one from an "
     .. "action bar, to put it straight on your weapon: the main hand, or the off hand when only "
     .. "it fits."
-L.AUTOWEAPONBUFF_NOTICE = "Works only out of combat." -- a gray row atop the module
 L.AUTOWEAPONBUFF_NOTICE_DESC = "The game doesn't let addons change what a bag or action bar click "
     .. "does in combat, so until combat ends they work as Blizzard's do."
-L.AUTOWEAPONBUFF_WARN = "Warn When No Weapon Fits"
+L.AUTOWEAPONBUFF_WARN = "Warn when No Weapon Fits"
 L.AUTOWEAPONBUFF_WARN_DESC = "When no equipped weapon can take the item, like a weightstone with "
     .. "only blades, say so in red at the top of the screen instead of bringing up a cursor."
 L.AUTOWEAPONBUFF_WARN_TEXT = "No equipped weapon can take %s." -- item name
@@ -465,7 +451,6 @@ L.AUTOWEAPONBUFF_LEARNED_LINE = "Weapon buff learned: %s goes on %s." -- item na
 L.COMPREHENDSCROLLS_TITLE = "Comprehend Scrolls"
 L.COMPREHENDSCROLLS_DESC = "Right-click a Mage's scroll in your bags to cast Comprehend Scroll on "
     .. "it, without opening the spellbook first."
-L.COMPREHENDSCROLLS_NOTICE = "Works only out of combat." -- a gray row atop the module
 L.COMPREHENDSCROLLS_NOTICE_DESC = "The game doesn't let addons change what a bag click does in "
     .. "combat, so until combat ends a right-click works as Blizzard's does."
 
@@ -481,9 +466,8 @@ L.AUTOSCREENSHOT_HIDE_OWN = "Your Own Screenshots Too"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "Also hide the interface for the screenshots you take with the "
     .. "Screenshot key (Print Screen), even with every moment below off. Not in combat."
 L.AUTOSCREENSHOT_NO_HDR = "Turn Off HDR for the Shot"
-L.AUTOSCREENSHOT_NO_HDR_DESC = "With HDR on, screenshots come out washed out. This turns HDR off "
-    .. "for the moment a screenshot is taken and back on after. Does nothing with HDR off. Not in "
-    .. "combat."
+L.AUTOSCREENSHOT_NO_HDR_DESC = "Turn HDR off while a screenshot is taken, so it isn't washed out. "
+    .. "Not in combat."
 L.AUTOSCREENSHOT_CHAT_DESC = "Say in chat why a screenshot was taken."
 L.AUTOSCREENSHOT_PLAYED_TIME = "Played Time on Level Up"
 L.AUTOSCREENSHOT_PLAYED_TIME_DESC = "Show your /played time in chat when you level up, so it's in "

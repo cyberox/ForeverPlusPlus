@@ -7,7 +7,7 @@ end
 -- FastLoot
 L.FASTLOOT_TITLE = "빠른 전리품 획득"
 L.FASTLOOT_DESC = "자동 전리품 획득이 켜져 있을 때 전리품창을 기다리지 않고 한 번에 모두 가져옵니다."
-L.FASTLOOT_BLIZZARD_OFF = "블리자드 자동 전리품 획득이 꺼져 있습니다" -- a gray row under the checkbox, with a button
+L.FASTLOOT_BLIZZARD_OFF = "자동 전리품 획득이 꺼져 있습니다." -- a gray row under the checkbox, with a button
 L.FASTLOOT_BLIZZARD_OFF_DESC = "블리자드 자동 전리품 획득이 꺼져 있어, 자동 전리품 획득 키(Shift)를 누른 "
     .. "채 가져오는 전리품만 빠르게 획득합니다."
 
@@ -33,8 +33,10 @@ L.AUTOREPAIR_NO_GUILD_MONEY = "길드 은행으로 수리 비용을 낼 수 없�
 
 -- AutoOpen
 L.AUTOOPEN_TITLE = "용기 자동 열기"
-L.AUTOOPEN_DESC = "가방에 있는 대합, 자루, 잠금이 풀린 금고 같은 용기를 저절로 엽니다. 전투, 은신, "
-    .. "시전 중이거나 전리품, 상인, 우편, 은행, 거래, 경매 창이 열려 있으면 끝날 때까지 기다립니다."
+L.AUTOOPEN_DESC = "가방에 있는 대합, 자루, 잠금이 풀린 금고와 그 밖의 용기를 저절로 엽니다."
+L.AUTOOPEN_NOTICE = "전투, 은신, 시전, 열린 창이 끝날 때까지 기다립니다."
+L.AUTOOPEN_NOTICE_DESC = "전투, 은신, 시전 중이거나 전리품, 상인, 우편, 은행, 거래, 경매 창이 열려 "
+    .. "있는 동안에는 아무것도 열지 않습니다."
 L.AUTOOPEN_FREE_SLOTS = "빈 가방 칸 유지"
 L.AUTOOPEN_FREE_SLOTS_DESC = "빈 가방 칸이 이 수보다 적으면 아무것도 열지 않아, 안에 든 물건이 들어갈 자리를 "
     .. "남겨 둡니다."
@@ -68,6 +70,7 @@ L.AUTOSELLJUNK_FULL = { -- count
 }
 
 -- GatheringTracking
+L.KEEPTRACKING_TITLE = "추적 유지"
 L.GATHERINGTRACKING_TITLE = "채집 추적"
 L.GATHERINGTRACKING_DESC = "광물 찾기나 약초 찾기를 켜 둡니다. 접속하거나, 지역을 이동하거나, 죽은 뒤에 다시 "
     .. "켜고, 원하면 둘을 번갈아 씁니다. 드워프는 보물 찾기를 더할 수 있습니다."
@@ -79,8 +82,7 @@ L.GATHERINGTRACKING_TRACK_MINERALS = "광물만"
 L.GATHERINGTRACKING_TRACK_HERBS = "약초만"
 L.GATHERINGTRACKING_REAPPLY = "다시 켜기"
 L.GATHERINGTRACKING_REAPPLY_DESC = "접속하거나, 지역을 이동하거나, 되살아난 뒤 아무것도 추적하고 있지 않으면 "
-    .. "추적을 다시 켭니다. 마지막에 야수 추적 같은 다른 추적 주문이 켜져 있었다면 그것을, 아니면 여기서 "
-    .. "고른 추적을 켭니다. 직접 끄면 그때까지는 꺼진 채로 둡니다."
+    .. "추적을 다시 켭니다. 마지막에 켜져 있던 추적을, 아니면 여기서 고른 추적을 켭니다."
 L.GATHERINGTRACKING_TREASURE = "보물 찾기"
 L.GATHERINGTRACKING_TREASURE_DESC = "드워프의 보물 찾기도 켜 둡니다. 위에서 고른 추적과 번갈아 켜며, 둘 다 "
     .. "모르면 보물 찾기만 켜 둡니다."
@@ -96,9 +98,9 @@ L.GATHERINGTRACKING_ANNOUNCE = "다시 켜지면 알림"
 L.GATHERINGTRACKING_ANNOUNCE_DESC = "추적이 자동으로 다시 켜져 게임에 켜진 것으로 표시되면 대화창에 "
     .. "알립니다. 추적 강화 효과를 숨겨 두었을 때 유용합니다."
 L.GATHERINGTRACKING_ANNOUNCED = "다시 켜졌습니다: %s." -- a tracking spell's name
-L.GATHERINGTRACKING_CHAT_DESC = "게임이 '채집 추적'의 추적 변경을 막으면 대화창에 알립니다."
-L.GATHERINGTRACKING_FAILED = "'채집 추적'이 추적을 바꾸지 못했습니다: %s" -- error
-L.GATHERINGTRACKING_BLOCKED = "게임이 '채집 추적'의 추적 변경을 막았습니다. /reload 할 때까지 "
+L.GATHERINGTRACKING_CHAT_DESC = "게임이 추적 변경을 막으면 대화창에 알립니다."
+L.GATHERINGTRACKING_FAILED = "'추적 유지'가 추적을 바꾸지 못했습니다: %s" -- error
+L.GATHERINGTRACKING_BLOCKED = "게임이 '추적 유지'의 추적 변경을 막았습니다. /reload 할 때까지 "
     .. "멈춥니다."
 
 -- AutoStow
@@ -127,8 +129,7 @@ L.AUTODISMOUNT_UNSHIFT_DESC = "드루이드의 곰 변신이나 표범 변신 �
 -- MountGear
 L.MOUNTGEAR_TITLE = "탈것 속도 장비"
 L.MOUNTGEAR_DESC = "탈것에 오르면 가방에 있는 탈것 속도를 높이는 장비를 착용하고, 내리면 원래 "
-    .. "장비를 다시 착용합니다. 원래 장비는 UI 재시작이나 로그아웃 후에도 기억합니다."
-L.MOUNTGEAR_NOTICE = "전투가 끝날 때까지 기다림"
+    .. "장비를 다시 착용합니다."
 L.MOUNTGEAR_NOTICE_DESC = "전투 중에는 장비를 바꿀 수 없으므로, 전투 중에 탈것에서 내리면 전투가 "
     .. "끝난 뒤 원래 장비를 다시 착용합니다. 다시 착용한 장신구는 다른 장신구를 착용할 때처럼 "
     .. "30초 동안 사용할 수 없습니다. 이미 귀속된 장비만 착용합니다."
@@ -139,10 +140,8 @@ L.MOUNTGEAR_TRINKET_SLOT_DESC = "'당근 달린 지팡이' 아이템이 두 장�
 L.MOUNTGEAR_TRINKET_UPPER = "위"
 L.MOUNTGEAR_TRINKET_LOWER = "아래"
 L.MOUNTGEAR_TRINKET_NO_USE = "사용할 수 있는 장신구 지키기"
-L.MOUNTGEAR_TRINKET_NO_USE_DESC = "'당근 달린 지팡이' 아이템이 사용할 수 있는 장신구보다 사용할 수 "
-    .. "없는 장신구를 먼저 대신하므로, 사용할 수 있는 장신구가 재사용 대기시간인 채로 돌아오지 않습니다. "
-    .. "빈 장신구 칸이 가장 먼저입니다. 두 장신구를 모두 사용할 수 있거나 둘 다 사용할 수 없으면 "
-    .. "'장신구 칸' 설정이 정합니다."
+L.MOUNTGEAR_TRINKET_NO_USE_DESC = "빈 칸을 먼저, 그다음 사용할 수 없는 장신구를 사용할 수 있는 "
+    .. "장신구보다 먼저 대신해 재사용 대기시간을 지킵니다. 그 밖에는 '장신구 칸' 설정이 정합니다."
 L.MOUNTGEAR_GLOVES = "장갑"
 L.MOUNTGEAR_GLOVES_DESC = "'장갑 마법부여 - 숙련된 조련술' 마법이 부여된 장갑을 착용합니다."
 L.MOUNTGEAR_BOOTS = "장화"
@@ -156,8 +155,8 @@ L.MOUNTGEAR_BAGS_FULL = "가방이 가득 차서 %s 아이템을 그대로 착�
 
 -- AutoGossip
 L.AUTOGOSSIP_TITLE = "자동 대화"
-L.AUTOGOSSIP_DESC = "NPC에게 할 말이 하나뿐이거나 잡담 외에 서비스가 하나뿐이고 퀘스트가 없으면 대신 "
-    .. "골라, 은행, 상점, 기술 목록, 비행 지도가 바로 열리게 합니다."
+L.AUTOGOSSIP_DESC = "NPC의 유일한 선택지를 대신 골라 은행, 상점, 기술 목록, 비행 지도가 바로 "
+    .. "열리게 합니다."
 L.AUTOGOSSIP_SECTION_NPCS = "자동 선택 대상"
 L.AUTOGOSSIP_BANKER = "은행원"
 L.AUTOGOSSIP_BANKER_DESC = "은행을 엽니다."
@@ -197,8 +196,8 @@ L.AUTODECLINE_SOMEONE = "알 수 없음"
 
 -- AutoAcceptInvites (Party Invites)
 L.PARTYINVITES_TITLE = "파티 초대"
-L.PARTYINVITES_DESC = "파티 초대에 대신 답합니다: 친구나 길드원이 초대하면 파티에 들어가 초대 팝업이 "
-    .. "클릭을 기다리지 않게 하고, 원하면 그 밖의 사람이 보낸 초대는 거절합니다."
+L.PARTYINVITES_DESC = "친구와 길드원의 파티 초대를 수락하고, 원하면 그 밖의 사람이 보낸 초대는 "
+    .. "거절합니다."
 L.PARTYINVITES_DECLINE = "다른 초대 거절"
 L.PARTYINVITES_DECLINE_DESC = "위에서 수락하지 않는 파티 초대를 오는 즉시 거절해 팝업이 방해하지 않게 "
     .. "합니다."
@@ -211,7 +210,6 @@ L.AUTOACCEPT_FRIENDS = "친구"
 L.AUTOACCEPT_FRIENDS_DESC = "친구 목록의 친구와 Battle.net 친구가 보낸 초대를 수락합니다."
 L.AUTOACCEPT_GUILD = "길드원"
 L.AUTOACCEPT_GUILD_DESC = "길드원이 보낸 초대를 수락합니다."
-L.AUTOACCEPT_NOTICE = "전투가 끝날 때까지 기다림"
 L.AUTOACCEPT_NOTICE_DESC = "전투 중에 온 초대는 전투가 끝나면 수락합니다. 던전이나 전장 대기열처럼 "
     .. "대기열에서 빠지게 되는 초대나 역할을 묻는 초대는 직접 답하도록 남겨 둡니다."
 L.AUTOACCEPT_JOINED = "파티 초대를 수락했습니다: %s" -- player name
@@ -220,9 +218,8 @@ L.AUTOACCEPT_SOMEONE = "알 수 없음"
 
 -- WhisperInvite
 L.WHISPERINVITE_TITLE = "귓속말 초대"
-L.WHISPERINVITE_DESC = "플레이어가 다른 말 없이 \"inv\"나 \"invite\", 또는 직접 정한 키워드를 귓속말하면 "
-    .. "파티에 초대합니다. 초대할 수 있을 때만 작동합니다: 파티에 없거나, 파티장이거나, 공격대 "
-    .. "부공격대장일 때. 귓속말로 답하지는 않습니다."
+L.WHISPERINVITE_DESC = "플레이어가 \"inv\", \"invite\" 또는 직접 정한 키워드를 귓속말하면 파티에 "
+    .. "초대합니다."
 L.WHISPERINVITE_FROM = "초대 대상"
 L.WHISPERINVITE_FROM_DESC = "누구의 귓속말에 초대를 보낼지 정합니다. 친구는 친구 목록의 친구와 "
     .. "Battle.net 친구입니다."
@@ -230,9 +227,8 @@ L.WHISPERINVITE_FROM_KNOWN = "친구와 길드원"
 L.WHISPERINVITE_FROM_FRIENDS = "친구만"
 L.WHISPERINVITE_FROM_ANYONE = "누구나"
 L.WHISPERINVITE_CONVERT = "가득 차면 공격대로 전환"
-L.WHISPERINVITE_CONVERT_DESC = "파티가 이미 다섯 명이면 공격대로 바꿔 그 플레이어가 들어올 수 있게 "
-    .. "합니다. 파티장만 할 수 있습니다. 공격대에서는 대부분의 퀘스트가 처치와 전리품을 세지 않으므로 "
-    .. "기본값은 꺼짐이며, 이때 가득 찬 파티는 초대하지 않습니다."
+L.WHISPERINVITE_CONVERT_DESC = "가득 찬 파티를 공격대로 바꿔 그 플레이어가 들어올 수 있게 합니다. "
+    .. "공격대에서는 대부분의 퀘스트가 처치와 전리품을 세지 않습니다."
 L.WHISPERINVITE_KEYWORD = "직접 정한 키워드"
 L.WHISPERINVITE_KEYWORD_BUTTON = "키워드 설정"
 L.WHISPERINVITE_KEYWORD_DESC = "\"inv\"와 \"invite\" 말고도 초대를 받는 단어입니다(예: \"123\"). "
@@ -301,8 +297,8 @@ L.SKIPCINEMATICS_RESET_DONE = "본 영상 기록을 지웠습니다."
 
 -- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
 L.FISHING_TITLE = "낚시"
-L.FISHING_DESC = "낚시하는 두 가지 방법으로, 각각 확인란이 있습니다: 세상을 오른쪽 버튼으로 두 번 눌러 "
-    .. "던지거나, 키 하나로 낚시 모드를 켜고 끕니다. 찌 소리 키우기는 둘 다에 적용됩니다."
+L.FISHING_DESC = "세상을 오른쪽 버튼으로 두 번 누르거나, 낚시 모드를 켜고 끄는 키로 낚시를 하고, "
+    .. "음악 너머로 찌 소리를 듣습니다."
 L.FISHING_DOUBLECLICK = "두 번 클릭으로 던지기"
 L.FISHING_MODEKEY = "낚시 모드 키"
 
@@ -327,18 +323,17 @@ L.FISHINGSOUND_MUSIC_DESC = "낚시하는 동안 음악이 나오는 크기입�
 
 -- FishingKey
 L.FISHINGKEY_TITLE = "낚시 키"
-L.FISHINGKEY_DESC = "단축키 설정의 Forever++ 항목에서 정한 키 하나로 낚시 모드를 켜고 끕니다. 켜면 "
-    .. "가방에서 낚싯대를 꺼내 장착하고, 여기서 고른 키가 낚시를 시전하고 찌를 줍습니다. 끄면 그 키는 "
-    .. "원래 하던 동작으로 돌아가고, 원래 무기와 장비를 다시 착용합니다."
+L.FISHINGKEY_DESC = "단축키 설정의 Forever++ 항목에서 정한 키로 낚시 모드를 켜고 끕니다. 낚싯대를 "
+    .. "장착하고, '던지기·줍기 키'로 던지고 줍습니다."
 L.FISHINGKEY_BINDING = "낚시 모드" -- in Blizzard's Key Bindings, and the button's tooltip
-L.FISHINGKEY_NO_KEY = "아직 지정된 키가 없습니다" -- a gray row atop the module, with a button
+L.FISHINGKEY_NO_KEY = "아직 지정된 키가 없습니다." -- a gray row atop the module, with a button
 L.FISHINGKEY_NO_KEY_DESC = "낚시 모드는 단축키 설정의 Forever++ 항목에서 고른 키로 켜고 끄며, 화면 버튼이 "
     .. "화면에 띄우는 버튼으로도 켜고 끌 수 있습니다."
-L.FISHINGKEY_SAME_KEY = "낚시 모드가 던지기 키에 지정되어 있습니다" -- a gray row atop the module, with a button
+L.FISHINGKEY_SAME_KEY = "낚시 모드가 던지기 키에 지정되어 있습니다." -- a gray row atop the module, with a button
 L.FISHINGKEY_SAME_KEY_DESC = "단축키 설정의 낚시 모드 키가 여기서 고른 던지기·줍기 키와 같아서, 낚시 모드는 "
     .. "그 키를 건드리지 않습니다. 그러지 않으면 모드를 끄는 키를 차지하게 됩니다. 여기서 다른 키를 고르거나 "
     .. "낚시 모드에 다른 키를 지정하세요."
-L.FISHINGKEY_COMBAT = "장비와 키는 전투 중이 아닐 때만 바꿈"
+L.FISHINGKEY_COMBAT = "장비와 키는 전투 중이 아닐 때만 바꿉니다."
 L.FISHINGKEY_COMBAT_DESC = "게임은 전투 중이 아닐 때만 장비와 키를 바꿀 수 있게 합니다. 낚시 모드 중에 전투가 "
     .. "시작되면 전투가 끝날 때까지 던지기 키는 원래 지정한 동작을 하며, 전투 중에 모드를 켜거나 끄면 전투가 "
     .. "끝난 뒤 장비를 바꿉니다."
@@ -346,16 +341,14 @@ L.FISHINGKEY_KEY = "던지기·줍기 키"
 L.FISHINGKEY_KEY_DESC = "낚시 모드가 켜져 있는 동안 낚시를 시전하고 찌를 줍는 키입니다. 그동안만 빌려 쓰며, "
     .. "모드가 끝나면 키는 원래 지정한 동작으로 돌아갑니다."
 L.FISHINGKEY_INTERACT = "상호작용 키 켜기"
-L.FISHINGKEY_INTERACT_DESC = "키는 게임의 상호작용 키로 찌를 줍는데, 이 키는 게임의 상호작용 단축키 활성화 "
-    .. "설정이 켜져 있을 때만 작동합니다. 이 설정이 꺼져 있으면 낚시 모드가 켜져 있는 동안에만 켜고(찌까지 "
-    .. "닿게 하며), 모드가 끝나면 원래 설정으로 되돌립니다. 이미 켜져 있으면 아무것도 바꾸지 않습니다."
+L.FISHINGKEY_INTERACT_DESC = "낚시 모드가 켜져 있는 동안 게임의 상호작용 단축키 활성화 설정을 켜서 "
+    .. "키로 찌를 주울 수 있게 합니다. 그 뒤 원래 설정으로 되돌립니다."
 L.FISHINGKEY_GEAR = "낚시 장비"
 L.FISHINGKEY_GEAR_DESC = "낚싯대와 함께, 낚시 보너스 때문에 착용하는 가방 속 장비(낚시 모자 등)도 "
     .. "착용합니다. 이미 귀속된 장비만 착용합니다."
 L.FISHINGKEY_BUTTON = "화면 버튼"
 L.FISHINGKEY_BUTTON_DESC = "낚시 모드를 켜고 끄는 버튼을 표시합니다. 편집 모드에서 옮길 수 있습니다."
-L.FISHINGKEY_GLOW_DESC = "낚시 모드가 켜져 있음을 버튼이 보여 주는 방식입니다. 테두리: 행동 단축 버튼에 켜지는 "
-    .. "금색 테두리입니다. 주문 경보: 주문을 막 쓸 수 있게 된 행동 단축 버튼 둘레에서 움직이는 빛입니다."
+L.FISHINGKEY_GLOW_DESC = "낚시 모드가 켜져 있는 동안 버튼의 빛입니다."
 L.FISHINGKEY_CHAT_DESC = "낚시 모드가 켜지거나 꺼질 때, 착용할 낚싯대가 없을 때, 원래 장비를 다시 착용하지 "
     .. "못했을 때 대화창에 알립니다."
 L.FISHINGKEY_TOOLTIP_KEY = "던지기·줍기:" -- on the button's tooltip, before the key's name
@@ -373,7 +366,6 @@ L.FISHINGKEY_MISSING = "%s 아이템을 다시 착용하지 못했습니다: 가
 L.AUTOWEAPONBUFF_TITLE = "자동 무기 강화"
 L.AUTOWEAPONBUFF_DESC = "가방에서 숫돌, 무게추, 오일, 독, 미끼를 오른쪽 클릭하거나 행동 단축바에서 사용하면 "
     .. "바로 무기에 바릅니다. 주장비에 바르며, 보조장비에만 맞으면 보조장비에 바릅니다."
-L.AUTOWEAPONBUFF_NOTICE = "전투 중이 아닐 때만 작동합니다." -- a gray row atop the module
 L.AUTOWEAPONBUFF_NOTICE_DESC = "게임은 전투 중에 애드온이 가방이나 행동 단축바 클릭의 동작을 바꾸지 못하게 "
     .. "하므로, 전투가 끝날 때까지는 블리자드 기본 동작대로 작동합니다."
 L.AUTOWEAPONBUFF_WARN = "맞는 무기가 없으면 경고"
@@ -387,7 +379,6 @@ L.AUTOWEAPONBUFF_LEARNED_LINE = "무기 강화 학습: %s - %s에 사용." -- it
 L.COMPREHENDSCROLLS_TITLE = "두루마리 이해"
 L.COMPREHENDSCROLLS_DESC = "가방에 있는 마법사의 두루마리를 오른쪽 클릭하면, 마법책을 열지 않고 바로 두루마리 "
     .. "이해를 시전합니다."
-L.COMPREHENDSCROLLS_NOTICE = "전투 중이 아닐 때만 작동합니다." -- a gray row atop the module
 L.COMPREHENDSCROLLS_NOTICE_DESC = "게임은 전투 중에 애드온이 가방 클릭의 동작을 바꾸지 못하게 하므로, 전투가 "
     .. "끝날 때까지는 오른쪽 클릭이 블리자드 기본 동작대로 작동합니다."
 
@@ -403,8 +394,8 @@ L.AUTOSCREENSHOT_HIDE_OWN = "직접 찍는 스크린샷도"
 L.AUTOSCREENSHOT_HIDE_OWN_DESC = "아래 순간을 모두 꺼 두었더라도, 스크린샷 키(Print Screen)로 직접 찍는 "
     .. "스크린샷에서도 인터페이스를 숨깁니다. 전투 중에는 숨기지 않습니다."
 L.AUTOSCREENSHOT_NO_HDR = "찍을 때 HDR 끄기"
-L.AUTOSCREENSHOT_NO_HDR_DESC = "HDR이 켜져 있으면 스크린샷이 뿌옇게 나옵니다. 스크린샷을 찍는 순간에만 HDR을 "
-    .. "끄고 찍은 뒤 다시 켭니다. HDR이 꺼져 있으면 아무 효과가 없습니다. 전투 중에는 작동하지 않습니다."
+L.AUTOSCREENSHOT_NO_HDR_DESC = "스크린샷을 찍는 동안 HDR을 꺼서 뿌옇게 나오지 않게 합니다. 전투 중에는 "
+    .. "작동하지 않습니다."
 L.AUTOSCREENSHOT_CHAT_DESC = "스크린샷을 찍은 이유를 대화창에 알립니다."
 L.AUTOSCREENSHOT_PLAYED_TIME = "레벨업 시 플레이 시간"
 L.AUTOSCREENSHOT_PLAYED_TIME_DESC = "레벨이 오르면 /played 플레이 시간을 대화창에 표시해 스크린샷에 함께 "

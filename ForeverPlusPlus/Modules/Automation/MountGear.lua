@@ -46,7 +46,7 @@ module.title = L.MOUNTGEAR_TITLE
 module.category = "automation"
 module.added = "1.10.0"
 -- The game's rules, not ours; a notice with no button.
-module.notice = { text = L.MOUNTGEAR_NOTICE, description = L.MOUNTGEAR_NOTICE_DESC }
+module.notice = { text = L.NOTICE_WAITS_COMBAT, description = L.MOUNTGEAR_NOTICE_DESC }
 
 module.options = {
     { key = "trinket", name = L.MOUNTGEAR_TRINKET, description = L.MOUNTGEAR_TRINKET_DESC },

@@ -63,12 +63,16 @@ module.options = {
 
 -- The right click on a lockbox is a mouse click on an overlay, which the controller's cursor
 -- never presses (Lib/BagClicks.lua).
+-- What it waits out is a limit, so it's a notice, not the description.
 do
     local notice = ns.Gamepad.LimitedNotice()
     notice.shown = function()
         return ns.Gamepad.On() and module.db.pickLocks and rogue()
     end
-    module.notice = notice
+    module.notice = {
+        { text = L.AUTOOPEN_NOTICE, description = L.AUTOOPEN_NOTICE_DESC },
+        notice,
+    }
 end
 
 -- Containers left for the player to open, unless Open Special Containers is on: what's inside is
