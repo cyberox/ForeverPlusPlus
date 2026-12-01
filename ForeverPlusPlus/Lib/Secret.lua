@@ -107,3 +107,25 @@ function ns.HealthStepCurve(hurt, full)
     end
     return curve
 end
+
+---The same for a power that rests at empty, such as rage: a curve for
+---`UnitPowerPercent(unit, type, false, curve)` that gives `empty` with none of it and `some` with
+---any. Nil on a client without curves.
+---@param empty number
+---@param some number
+---@return table?
+function ns.EmptyStepCurve(empty, some)
+    if not (C_CurveUtil and C_CurveUtil.CreateCurve and UnitHealthPercent) then
+        return nil
+    end
+    local curve = C_CurveUtil.CreateCurve()
+    if Enum.LuaCurveType and Enum.LuaCurveType.Step and curve.SetType then
+        curve:SetType(Enum.LuaCurveType.Step)
+    end
+    -- Under one point of a hundred, the least a power shows; a ramp that short on a client
+    -- without step curves.
+    curve:AddPoint(0, empty)
+    curve:AddPoint(0.005, some)
+    curve:AddPoint(1, some)
+    return curve
+end

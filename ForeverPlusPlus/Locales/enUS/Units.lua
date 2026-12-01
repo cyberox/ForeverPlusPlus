@@ -95,7 +95,7 @@ L.HIDEUNITFRAMES_DESC = "Hide Blizzard's player and target frames until the mous
     .. "and fade them in and out."
 -- A gray row atop the module, always shown
 L.HIDEUNITFRAMES_NOTICE = "In combat, Show When Hurt goes by Show in Combat."
-L.HIDEUNITFRAMES_NOTICE_DESC = "The game can keep your health and mana from addons in a fight."
+L.HIDEUNITFRAMES_NOTICE_DESC = "The game can keep your health from addons in a fight."
 -- The two checkboxes use the client's own names for the frames (HUD_EDIT_MODE_PLAYER_FRAME_LABEL,
 -- HUD_EDIT_MODE_TARGET_FRAME_LABEL), as each translation does.
 L.HIDEUNITFRAMES_PLAYER = "Player Frame"
@@ -107,7 +107,10 @@ L.HIDEUNITFRAMES_COMBAT = "Show in Combat"
 L.HIDEUNITFRAMES_COMBAT_DESC = "Show the frames all through a fight, and hide them again a moment "
     .. "after the fight ends."
 L.HIDEUNITFRAMES_HURT = "Show When Hurt"
-L.HIDEUNITFRAMES_HURT_DESC = "Show the player frame while your health or mana isn't full."
+L.HIDEUNITFRAMES_HURT_DESC = "Show the player frame while your health isn't full."
+L.HIDEUNITFRAMES_POWER = "Show for Mana, Rage, or Energy"
+L.HIDEUNITFRAMES_POWER_DESC = "Show the player frame while your mana or energy isn't full, or while "
+    .. "you have any rage."
 L.HIDEUNITFRAMES_ALPHA = "Hidden Opacity"
 L.HIDEUNITFRAMES_ALPHA_DESC = "How solid a hidden frame is. Lower lets the world show through, and "
     .. "at 0% it's out of sight until the mouse is over it."

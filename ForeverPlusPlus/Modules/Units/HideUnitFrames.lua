@@ -15,21 +15,23 @@
 -- frame's. Where the mouse is gets checked a few times a second while the module is on, by each
 -- frame's box and its shown children's (IsMouseOver), and by the target's aura buttons. A frame
 -- shows in Edit Mode, where it's moved, and with the controller interface on, where no mouse can
--- bring it back. Health and mana are read only for Show When Hurt, and only when readable: in
--- combat they can be secret, and Show in Combat covers that time.
+-- bring it back. Health is read only for Show When Hurt, and only when readable: in combat it can
+-- be secret, and Show in Combat covers that time.
 --
--- The player's own mana is secret even out of combat on Forever (docs/forever-api.md), so Lua
--- can't tell whether it's full. Instead, while Show When Hurt is on and the player has mana, the
--- player frame's alpha goes through a step curve the client evaluates (UnitPowerPercent): 1 below
--- full mana, and the alpha we'd give it otherwise at full. A fade below 1 then never dims a frame
--- that mana is keeping shown. Only mana counts, never rage, energy, or focus, whose resting state
--- isn't full; a Druid's mana counts in any form. Asked for on GitHub (#73).
+-- Show for Mana, Rage, or Energy shows the player frame while a power is away from where it
+-- rests: mana or energy below full, or any rage. A Druid's mana counts in every form, beside the
+-- form's own rage or energy. The player's own mana is secret even out of combat on Forever
+-- (docs/forever-api.md), so Lua can't tell whether it's full. A power that reads is compared
+-- here; for one that's secret, the player frame's alpha goes through a step curve the client
+-- evaluates (UnitPowerPercent): 1 away from rest, and the alpha we'd give it otherwise at rest. A
+-- fade below 1 then never dims a frame the power is keeping shown. One alpha takes one curve, so
+-- with two secret powers (a Druid in a form) mana's is the one used. Asked for on GitHub (#73).
 local _, ns = ...
 
 local _G, ipairs, setmetatable, pcall, floor = _G, ipairs, setmetatable, pcall, math.floor
 local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
 local UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax = UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax
-local UnitPowerPercent = UnitPowerPercent
+local UnitPowerPercent, UnitPowerType = UnitPowerPercent, UnitPowerType
 
 local L = ns.L
 
@@ -38,7 +40,8 @@ local module = ns.NewModule("HideUnitFrames", L.HIDEUNITFRAMES_DESC, {
     player = true,
     target = true,
     combat = true, -- shown all through a fight
-    hurt = true, -- the player frame shown while health or mana isn't full
+    hurt = true, -- the player frame shown while health isn't full
+    power = true, -- and while mana or energy isn't full, or there's any rage
     alpha = 0, -- percent of a hidden frame that still shows
 })
 module.title = L.HIDEFRAMES_TITLE
@@ -56,6 +59,8 @@ module.options = {
     { key = "combat", name = L.HIDEUNITFRAMES_COMBAT, description = L.HIDEUNITFRAMES_COMBAT_DESC },
     { key = "hurt", name = L.HIDEUNITFRAMES_HURT, description = L.HIDEUNITFRAMES_HURT_DESC,
         requires = "player" },
+    { key = "power", name = L.HIDEUNITFRAMES_POWER, description = L.HIDEUNITFRAMES_POWER_DESC,
+        requires = "player", added = "1.11.0" },
     ns.Frames.OpacityOption("alpha", { name = L.HIDEUNITFRAMES_ALPHA, description = L.HIDEUNITFRAMES_ALPHA_DESC,
         min = 0, max = 90 }),
 }
@@ -64,7 +69,10 @@ module.options = {
 -- Meter does.
 local FADE_IN, FADE_OUT, HOLD = 0.15, 0.2, 1
 local POLL = 0.1 -- seconds between looks at where the mouse is
-local MANA = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
+local POWERS = Enum and Enum.PowerType or {}
+local MANA = POWERS.Mana or 0
+-- The powers that count, and whether each rests at empty (rage) or at full.
+local EMPTY = { [MANA] = false, [POWERS.Energy or 3] = false, [POWERS.Rage or 1] = true }
 
 -- The two frames, by the option that hides each. `alpha` is where it is now, `goal` where it's
 -- fading to, and `away` how long it has had no reason to show.
@@ -116,55 +124,95 @@ local function mouseOver(entry, frame)
     return false
 end
 
--- Whether the player's health or mana is known to be below full. A secret value counts as full.
+-- Whether the player's health is known to be below full. A secret value counts as full.
 local function hurt()
     local health, most = UnitHealth("player"), UnitHealthMax("player")
-    if ns.IsNumber(health) and ns.IsNumber(most) and health < most then
-        return true
+    return ns.IsNumber(health) and ns.IsNumber(most) and health < most
+end
+
+-- The powers that count now: mana when the player has any (a readable max above 0, which a
+-- Warrior's or Rogue's isn't), and the bar's own when that's rage or energy.
+local function powers()
+    local most = UnitPowerMax("player", MANA)
+    local mana = ns.IsNumber(most) and most > 0 and MANA or nil
+    local own = UnitPowerType and UnitPowerType("player")
+    if not ns.IsNumber(own) or own == MANA or EMPTY[own] == nil then
+        own = nil
     end
-    local mana, full = UnitPower("player", MANA), UnitPowerMax("player", MANA)
-    return ns.IsNumber(mana) and ns.IsNumber(full) and full > 0 and mana < full
+    return mana, own
+end
+
+-- Whether a power is away from where it rests, or nil when it's secret.
+local function away(kind)
+    local now, most = UnitPower("player", kind), UnitPowerMax("player", kind)
+    if ns.IsNumber(now) and ns.IsNumber(most) then
+        if EMPTY[kind] then
+            return now > 0
+        end
+        return most > 0 and now < most
+    end
+    return nil
+end
+
+-- Whether a power that reads is away from rest. A secret one goes through a curve instead.
+local function powerAway()
+    local mana, own = powers()
+    return (mana ~= nil and away(mana) == true) or (own ~= nil and away(own) == true)
 end
 
 local function hidden()
     return (module.db.alpha or 0) / 100
 end
 
--- Step curves for UnitPowerPercent, by the alpha at full mana in twentieths (the Hidden Opacity
--- slider's steps, and fine enough for a fade): false where this client has no curves.
-local manaCurves = {}
+-- Step curves for UnitPowerPercent, by where the power rests and the alpha at rest in twentieths
+-- (the Hidden Opacity slider's steps, and fine enough for a fade): false where this client has no
+-- curves.
+local curves = { [true] = {}, [false] = {} }
 local curvesFailed = false -- UnitPowerPercent or SetAlpha refused a curve once; numbers from then on
 
-local function manaCurve(full)
-    local step = floor(full * 20 + 0.5)
-    local curve = manaCurves[step]
+local function restCurve(kind, rest)
+    local empty = EMPTY[kind]
+    local step = floor(rest * 20 + 0.5)
+    local curve = curves[empty][step]
     if curve == nil then
-        curve = ns.HealthStepCurve(1, step / 20) or false
-        manaCurves[step] = curve
+        if empty then
+            curve = ns.EmptyStepCurve(step / 20, 1) or false
+        else
+            curve = ns.HealthStepCurve(1, step / 20) or false
+        end
+        curves[empty][step] = curve
     end
     return curve or nil
 end
 
--- Whether the player frame's alpha goes through mana: Show When Hurt is on and the player has
--- mana (a readable max above 0, which a Warrior's or Rogue's isn't).
-local function watchesMana(entry)
-    if entry.key ~= "player" or curvesFailed or not UnitPowerPercent or not module.db.hurt then
-        return false
+-- The power the player frame's alpha goes through: the first that counts now and is secret, mana
+-- before the bar's own. Nil when the option is off or every one reads.
+local function secretPower(entry)
+    if entry.key ~= "player" or curvesFailed or not UnitPowerPercent or not module.db.power then
+        return nil
     end
-    local most = UnitPowerMax("player", MANA)
-    return ns.IsNumber(most) and most > 0
+    local mana, own = powers()
+    if mana ~= nil and away(mana) == nil then
+        return mana
+    end
+    if own ~= nil and away(own) == nil then
+        return own
+    end
+    return nil
 end
 
-local function setManaAlpha(frame, curve)
-    frame:SetAlpha(UnitPowerPercent("player", MANA, false, curve))
+local function setPowerAlpha(frame, kind, curve)
+    frame:SetAlpha(UnitPowerPercent("player", kind, false, curve))
 end
 
--- Gives a frame `value`, or for the player frame watching mana, 1 while mana isn't full.
+-- Gives a frame `value`, or for the player frame watching a secret power, 1 while that power is
+-- away from rest.
 local function show(entry, frame, value)
-    if value < 1 and watchesMana(entry) then
-        local curve = manaCurve(value)
+    local kind = value < 1 and secretPower(entry)
+    if kind then
+        local curve = restCurve(kind, value)
         if curve then
-            if pcall(setManaAlpha, frame, curve) then
+            if pcall(setPowerAlpha, frame, kind, curve) then
                 return
             end
             curvesFailed = true
@@ -177,7 +225,7 @@ local function wanted(entry, frame)
     local db = module.db
     return ns.EditMode.IsActive() or ns.Gamepad.On()
         or (db.combat and InCombatLockdown())
-        or (entry.key == "player" and db.hurt and hurt())
+        or (entry.key == "player" and ((db.hurt and hurt()) or (db.power and powerAway())))
         or mouseOver(entry, frame)
 end
 
@@ -230,8 +278,8 @@ local function poll()
                     fadeTo(entry, hidden())
                 end
             end
-            -- Between fades, mana's curve is read again here, as often as the mouse is.
-            if entry.alpha == entry.goal and entry.alpha < 1 and watchesMana(entry) then
+            -- Between fades, a secret power's curve is read again here, as often as the mouse is.
+            if entry.alpha == entry.goal and entry.alpha < 1 and secretPower(entry) then
                 show(entry, frame, entry.alpha)
             end
         end
