@@ -35,7 +35,7 @@ module.options = {
         description = L.CHATLINKTOOLTIPS_POSITION_DESC,
         choices = {
             { "cursor", L.CHATLINKTOOLTIPS_AT_CURSOR },
-            { "default", L.CHATLINKTOOLTIPS_AT_DEFAULT },
+            { "default", L.POSITION_DEFAULT },
         },
     },
 }
