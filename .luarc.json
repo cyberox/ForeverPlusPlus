@@ -142,6 +142,7 @@
     "GetTrainerServiceInfo",
     "GetTrainerServiceCost",
     "BuyTrainerService",
+    "IsTradeskillTrainer",
     "C_Trainer",
     "PlaceAction",
     "ClearCursor",

@@ -170,6 +170,7 @@ Lib\Cooldowns.lua
 Lib\StatusBars.lua
 Lib\Spellbook.lua
 Lib\Generated\ClassSpells.lua
+Lib\TrainerSpells.lua
 Lib\Quests.lua
 Lib\QuestieDB.lua
 Lib\Plugins.lua

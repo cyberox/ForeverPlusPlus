@@ -401,6 +401,11 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatTabResize", part = "hideTab
 
 - `ns.Spellbook`: the spells the player knows by name, with every rank and its subtext, whether one is known (`IsKnown`), and the level a spell is learned at.
 
+### `TrainerSpells.lua`
+
+- `ns.TrainerSpells`: the class spells a trainer teaches, from the generated `ClassSpells.lua` with `Data/TrainerSpells.lua` laid over it. `Spells(class)` is the class's list in level order (left out, quests marked, levels fixed, extras added). `List(class, player, isKnown)` splits it for a player (`{ level, race, faction }`, from `Player()`) into `available`, `upcoming`, and `known`: another race's or faction's spells left out, a talent's ranks only once the talent is known, and a rank `outranked` once a later one (or the spell that replaces it) is known, left out when it isn't known itself. `Total(entries)` adds their costs and says whether each is known. `IsKnown(id)` asks `ns.Spellbook`.
+- Costs are learned, not shipped: `ReadTrainer()` reads an open class trainer's rows (`GetTrainerServiceInfo`, `GetTrainerServiceCost`, `C_TooltipInfo.GetTrainerService(i).id`) into `Record(class, rows)`, which keeps each of the class's own spells' cost in the `trainerCosts` GameData set (as the window shows it, reputation discount and all) and puts back a spell `trainerSpellsLeftOut` (the hand list's `notSold`, a GameData set Self Test checks) had left out. `Cost(id)` reads one.
+
 ### `Quests.lua`
 
 - `ns.Quests`: the quest the map and arrow follow (`Selected`), which quest Blizzard's quest windows show (`DetailsID`, `GiverID`, and `GreetingButton` with its level), a quest's level from the quest log, and quest text with the game's `$N`, `$C`, `$R`, `$B`, and `$G` tokens filled in for this character (`Text`).
