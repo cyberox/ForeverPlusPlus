@@ -8,8 +8,8 @@ end
 
 -- ErrorCatcher
 L.ERRORCATCHER_TITLE = "Error Catcher"
-L.ERRORCATCHER_DESC = "Catch Lua errors and blocked actions quietly instead of in Blizzard's error window, and "
-    .. "read them later in a window you can copy from, with /fpp errors or the minimap button."
+L.ERRORCATCHER_DESC = "Catch Lua errors and blocked actions quietly instead of in Blizzard's error "
+    .. "window, and read them later in a window you can copy from."
 L.ERRORCATCHER_CHAT_DESC = "Say in chat when an error is caught."
 L.ERRORCATCHER_SOUND_DESC = "Play a sound when an error is caught, at most every 10 seconds."
 L.ERRORCATCHER_SHOW = "Errors"
@@ -77,8 +77,7 @@ L.ERRORCATCHER_TAINT_HINT = "Turn on Taint Log on Forever++'s Debug page, and th
     .. "happens the game writes which addon's code caused it to Logs\\taint.log in the game folder."
 L.ERRORCATCHER_TAINT_LOG = "Taint Log"
 L.ERRORCATCHER_TAINT_LOG_DESC = "One of the game's own settings: it writes which addon's code was "
-    .. "behind each blocked action to Logs\\taint.log in the game folder. Turn it on while tracking "
-    .. "one down and off after, since the file grows quickly."
+    .. "behind each blocked action to Logs\\taint.log. Turn it off after, since the file grows quickly."
 L.ERRORCATCHER_COPY = "Copy Bug Report"
 L.ERRORCATCHER_COPY_HINT = "Selected. Press Ctrl+C to copy."
 -- [english]
@@ -107,8 +106,7 @@ L.ADDONSLIST_NOTES = "Search Notes"
 L.ADDONSLIST_NOTES_DESC = "Let the search box also find words in an addon's notes."
 L.ADDONSLIST_SETS = "AddOn Sets"
 L.ADDONSLIST_SETS_DESC = "Add a Sets dropdown beside Disable All, to save which addons are on "
-    .. "under a name and turn that set back on later, for the character the list shows. Forever++ "
-    .. "stays on. Press Okay to reload with the set."
+    .. "under a name and turn that set back on later."
 L.ADDONSLIST_SETS_BUTTON = "Sets"
 L.ADDONSLIST_SETS_NONE = "No saved sets"
 L.ADDONSLIST_SETS_SAVE = "Save Current Set..."
@@ -123,9 +121,8 @@ L.ADDONSLIST_CHAT_DESC = "Say in chat when a set is saved, and how many of a set
 
 -- MinimapButton
 L.MINIMAPBUTTON_TITLE = "Minimap Button"
-L.MINIMAPBUTTON_DESC = "Put a Forever++ button on the minimap, in the addon compartment, or both: "
-    .. "click it for quick toggles (Quick Toggles, below, picks which modules they offer), right-click it for "
-    .. "settings, and Shift+click it for caught errors."
+L.MINIMAPBUTTON_DESC = "Put a Forever++ button on the minimap or in the addon compartment, for "
+    .. "quick toggles, settings, and caught errors."
 L.MINIMAPBUTTON_SECTION_BUTTON = "Button"
 L.MINIMAPBUTTON_SECTION_TOGGLES = "Quick Toggles"
 L.MINIMAPBUTTON_SECTION_ERRORS = "Errors"
@@ -177,7 +174,7 @@ L.MINIMAPBUTTON_HINT_CLEAR = "Clear Session Errors"
 L.MINIMAPBUTTON_HINT_CLEAR_ALL = "Clear All Errors"
 L.MINIMAPBUTTON_HINT_MOVE = "Move Button"
 L.MINIMAPBUTTON_PLACE_NAME = "Button Position"
-L.MINIMAPBUTTON_PLACE_RESET = "Reset Position" -- [game: RESET_POSITION]
+L.MINIMAPBUTTON_PLACE_RESET = "Reset"
 L.MINIMAPBUTTON_PLACE_RESET_DESC = "Put the minimap button back on the minimap's edge, where it starts. "
     .. "Drag it to put it anywhere on or around the minimap."
 -- The tooltip's legend: what each click does, the click at the right in green. Named as Blizzard's
@@ -259,7 +256,7 @@ L.KEEPAUDIOSYNCED_TITLE = "Keep Audio Synced" -- the module's title up to 1.10.0
 L.KEEPAUDIOSYNCED_DESC = "Restart the game's sound when your computer's default sound device "
     .. "changes, as when you plug in headphones, so it plays on the new device instead of the old one."
 -- [quotes: AUDIO_OUTPUT_DEVICE]
-L.KEEPAUDIOSYNCED_NOT_DEFAULT = "Works only while \"Output Device\" is the system default"
+L.KEEPAUDIOSYNCED_NOT_DEFAULT = "Needs \"Output Device\" set to the system default."
 L.KEEPAUDIOSYNCED_NOT_DEFAULT_DESC = "Set to a device by name, the game's sound stays on that "
     .. "device, so there is nothing to follow."
 L.KEEPAUDIOSYNCED_USE_DEFAULT = "Use System Default"

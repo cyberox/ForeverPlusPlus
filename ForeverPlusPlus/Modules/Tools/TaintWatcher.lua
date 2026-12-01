@@ -148,6 +148,7 @@ module.debugActions = {
         button = L.TAINTWATCHER_LIST_BUTTON,
         description = L.TAINTWATCHER_LIST_DESC,
         fn = list,
+        debugSection = L.DEBUG_SECTION_DIAGNOSTICS, -- a look at what it has found
     },
 }
 

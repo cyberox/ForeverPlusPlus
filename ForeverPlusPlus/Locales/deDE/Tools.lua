@@ -257,10 +257,8 @@ L.CONTROLLERMODE_AND_MORE = "%s und %d weitere" -- addon names, number of addons
 -- Taint Watcher
 L.TAINTWATCHER_TITLE = "Taint-Wächter"
 L.TAINTWATCHER_DESC = "Überwacht Questverfolgung, Questlog, Weltkarte und die Fensterliste des Spiels "
-    .. "auf Werte, die ein Addon hineingeschrieben hat, was später das Spiel „Interface-Aktion auf "
-    .. "Grund eines Addons fehlgeschlagen“ melden lässt. Jeder Fund steht mit Uhrzeit in Fehlerfänger "
-    .. "und bei /fpp taint. Zum Finden dessen, was etwas kaputt gemacht hat. Seine Optionen sind "
-    .. "auf der Seite „Debug“."
+    .. "auf Werte, die ein Addon hineingeschrieben hat, und listet jeden Fund auf, um zu finden, was "
+    .. "etwas kaputt gemacht hat."
 -- Profiler
 L.PROFILER_TITLE = "CPU-Profiler"
 L.PROFILER_DESC = "Zeigt auf einer Seite in den Einstellungen, wie viel CPU jedes Modul braucht, um zu "

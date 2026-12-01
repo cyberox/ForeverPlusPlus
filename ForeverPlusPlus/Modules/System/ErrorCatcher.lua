@@ -1114,7 +1114,8 @@ module.debugActions = {
         description = L.ERRORCATCHER_TEST_DESC,
         fn = testError,
         whileOff = true,
-        debugSection = L.DEBUG_SECTION_PREVIEWS,
+        -- A check that runs: does an error reach the catcher (or Blizzard's window)?
+        debugSection = L.DEBUG_SECTION_TOOLS,
     },
 }
 

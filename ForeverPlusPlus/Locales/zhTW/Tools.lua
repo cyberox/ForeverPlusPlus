@@ -202,8 +202,7 @@ L.CONTROLLERMODE_AND_MORE = "%s，以及其他%d個" -- addon names, number of a
 -- Taint Watcher
 L.TAINTWATCHER_TITLE = "汙染監看器"
 L.TAINTWATCHER_DESC = "監看任務追蹤器、任務日誌、世界地圖和遊戲的視窗清單中是否有插件寫入的值，"
-    .. "這正是之後讓遊戲顯示「介面功能因插件而失效」的原因。每個發現的值都會連同時間"
-    .. "列在錯誤捕捉器和/fpp taint中。用來找出是什麼弄壞了東西。它的選項在「偵錯」頁面上。"
+    .. "並列出發現的值，用來找出是什麼弄壞了東西。"
 -- Profiler
 L.PROFILER_TITLE = "CPU分析器"
 L.PROFILER_DESC = "在設定中的頁面查看每個模組占用多少CPU，以找出哪裡變慢。"
