@@ -50,6 +50,10 @@ ns.changelog = {
                     .. "since the game keeps them from addons there. Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
+                "A box with the Player Frame border style (Smart Buff's Reminder Button by default, "
+                    .. "and any box you set to it) has a black background, as the player frame's bars "
+                    .. "do, so at Background Opacity 100% it matches the player frame. It was the "
+                    .. "tooltip's dark blue. The Tooltip style keeps the tooltip's color.",
                 { L.UNUSABLEITEMSTINT_TITLE, "A bandage's red on your action bars stays inside the "
                     .. "button's rounded frame. It filled the square corners outside the frame." },
                 { L.LOOTROLLS_TITLE, "The roll counts at the corners of the Need, Greed, and Pass "

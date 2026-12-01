@@ -80,8 +80,9 @@ local fitBorder -- below, with the looks
 ---TooltipBackdropTemplate, the box regular tooltips are drawn in, with its background at 80%
 ---instead of 100% (SharedTooltipTemplates.xml, forever branch): the same art, so one box covers
 ---both looks. Its border and background are the NineSlice's own pieces, recolored, never replaced.
+---The Player Frame look draws its own rim and a black fill instead (`Frames.StyleBox`).
 ---`colors` gives the box other colors than the template's: `background` and `border`, each
----{ r, g, b }.
+---{ r, g, b }; a `background` given is the fill's color in either look.
 ---@param parent table
 ---@param colors? { background: number[]?, border: number[]? }
 ---@return table
@@ -100,7 +101,10 @@ function Frames.StyledBox(parent, colors)
     if colors and colors.border then
         br, bg, bb = unpack(colors.border)
     end
-    boxes[box] = { colors = { r or 0, g or 0, b or 0, br or 1, bg or 1, bb or 1 }, size = 100 }
+    boxes[box] = {
+        colors = { r or 0, g or 0, b or 0, br or 1, bg or 1, bb or 1 }, size = 100,
+        ownBackground = colors and colors.background and true or false,
+    }
     -- Border Size's pieces are fitted to the box's size, which a module may set after styling it.
     box:HookScript("OnSizeChanged", function(self)
         fitBorder(self)
@@ -123,6 +127,28 @@ local HUD_MARGIN = 8 -- the square's pixels kept whole at a corner: rim, shadow,
 -- The corners darkened to the edges' brightness: the top left corner is the square's lit one, its
 -- rim about 230 bright where the middle of its top edge, which the edges stretch, is about 184.
 local HUD_CORNER_SHADE = 0.8
+-- The Player Frame look's background: black, what the player frame's bars sit on (its health bar's
+-- own Background is BLACK_FONT_COLOR, PlayerFrame.xml, forever branch; GlobalColor 35, 0xFF000000,
+-- wowf, wago.tools). The template's color is the tooltip's TOOLTIP_DEFAULT_BACKGROUND_COLOR
+-- (GlobalColor 79, 0xFF171730: 0.09, 0.09, 0.19), a dark blue that never matched the player frame
+-- however solid (a player's screenshot, 2026-12-01).
+local HUD_BACKGROUND = { 0, 0, 0 }
+
+---The background color of a styled box in a look: the caller's own when it gave one
+---(`Frames.StyledBox`'s `colors.background`), else black in the Player Frame look ("hud") and the
+---template's, the tooltip's dark blue, in the tooltip's.
+---@param style string "hud" or "tooltip", the look drawn
+---@param own boolean whether the caller gave the box its own background color
+---@param r number the box's color: the caller's, or the template's
+---@param g number
+---@param b number
+---@return number r, number g, number b
+function Frames.BoxBackground(style, own, r, g, b)
+    if style == "hud" and not own then
+        return HUD_BACKGROUND[1], HUD_BACKGROUND[2], HUD_BACKGROUND[3]
+    end
+    return r, g, b
+end
 
 -- Border Size. In either look the border ends this far in from the box's edge: the rim's inner
 -- edge, where the fill under it starts, and the tooltip's, whose Center starts 3 px in (its 7 px
@@ -267,7 +293,8 @@ end
 
 ---Shows a styled box's border or not, and its background at an opacity, in its template's colors.
 ---With `style` "hud" the border is the player frame's thin bronze rim instead of the tooltip's,
----where this client has the art; otherwise, and with any other style, the tooltip's. `size` makes
+---on a black background (`Frames.BoxBackground`), where this client has the art; otherwise, and
+---with any other style, the tooltip's. `size` makes
 ---the border thicker or thinner; it grows out from the box, so what's inside keeps its room.
 ---@param box table from Frames.StyledBox
 ---@param border boolean
@@ -286,7 +313,8 @@ function Frames.StyleBox(box, border, opacity, style, size)
     local made = hudArt[box]
     if made then
         made.rim:SetShown(hud and border and true or false)
-        made.fill:SetColorTexture(colors[1], colors[2], colors[3], opacity / 100)
+        local r, g, b = Frames.BoxBackground("hud", state.ownBackground, colors[1], colors[2], colors[3])
+        made.fill:SetColorTexture(r, g, b, opacity / 100)
         made.fill:SetShown(hud and true or false)
     end
     if box.SetBackdropColor then

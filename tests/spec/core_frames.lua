@@ -40,6 +40,16 @@ eq(tostring(box[1].added) .. box[2].added .. box[3].added, "nil2.0.02.0.0", "box
 eq(keys(Frames.BoxOptions("x", { background = false })), "xBorder xBorderStyle xBorderSize",
     "box: no background when the module has its own")
 
+-- A box's background: black in the Player Frame look, the template's in the tooltip's, and the
+-- module's own color in either.
+local NAVY = { 0.09, 0.09, 0.19 }
+eq(table.concat({ Frames.BoxBackground("hud", false, unpack(NAVY)) }, " "), "0 0 0",
+    "box: the Player Frame look is on black, not the tooltip's blue")
+eq(table.concat({ Frames.BoxBackground("tooltip", false, unpack(NAVY)) }, " "), "0.09 0.09 0.19",
+    "box: the tooltip look keeps the tooltip's color")
+eq(table.concat({ Frames.BoxBackground("hud", true, 0.2, 0.1, 0) }, " "), "0.2 0.1 0",
+    "box: a module's own background color wins in the Player Frame look")
+
 -- Every size slider (and Edit Mode's scale, EditMode.Scale): 50 to 200 percent in steps of 10.
 local size = Frames.ScaleOption("size", { name = "Size", description = "How big.", section = "S" })
 eq(("%s %d %d %d %s %s"):format(size.key, size.min, size.max, size.step, size.format, size.section),

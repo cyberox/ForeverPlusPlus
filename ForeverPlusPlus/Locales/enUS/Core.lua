@@ -85,7 +85,7 @@ L.FRAMES_BORDER = "Border"
 L.FRAMES_BORDER_ANY_DESC = "Draw a thin border around it, in the look Border Style picks."
 L.FRAMES_BORDER_STYLE = "Border Style"
 L.FRAMES_BORDER_STYLE_DESC = "Player Frame: the thin bronze rim round the player frame's bars and "
-    .. "the cast bar. Tooltip: the thin border of the game's tooltips."
+    .. "the cast bar, on black. Tooltip: the thin border of the game's tooltips, on their dark blue."
 L.FRAMES_BORDER_STYLE_HUD = "Player Frame" -- a Border Style choice: the player frame's look
 L.FRAMES_BORDER_STYLE_TOOLTIP = "Tooltip" -- a Border Style choice: a tooltip's look
 L.FRAMES_BORDER_SIZE = "Border Size"
