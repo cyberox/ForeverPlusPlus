@@ -155,6 +155,10 @@ local NAMES = {
     -- unlocked from the tab's menu (Blizzard_BattlefieldMap.lua); the rest is map canvas, which
     -- keeps its clicks. So the tab is what moves, locked or not.
     "BattlefieldMapTab",
+    -- Click Cast Bindings: a left panel of the load-on-demand Blizzard_ClickBindingUI, which puts
+    -- itself in UIPanelWindows as its file loads (Blizzard_ClickBindingUI.lua, `forever` branch,
+    -- checked 2026-12-01). It wasn't here, so it couldn't be moved (xh43k on Discord, 2026-12-01).
+    "ClickBindingFrame",
     -- Not the shop: CatalogShopFrame and StoreFrame load in Blizzard's secure environment
     -- (UseSecureEnvironment), out of addons' reach.
 }
