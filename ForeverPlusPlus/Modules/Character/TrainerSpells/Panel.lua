@@ -56,10 +56,11 @@ local PAPER_LEFT, PAPER_RIGHT, PAPER_TOP, PAPER_BOTTOM = 13, 792, 64, 673
 
 local WIDTH = 320
 -- Inside the frame: Bg's own inset (ButtonFrameBaseTemplate: 2 at the sides, 21 under the title,
--- 2 at the bottom). The list starts under the paper's curled top (about 17 px at this size) and
--- ends over its curled bottom; its scroll bar sits inside the curled side.
+-- 2 at the bottom). The list starts under the paper's curled top (about 17 px at this size) with
+-- some air, so the first header isn't cut by it, and ends just over its curled bottom; its scroll
+-- bar sits inside the curled side.
 local PAGE_LEFT, PAGE_TOP, PAGE_RIGHT, PAGE_BOTTOM = 2, -21, -2, 2
-local LIST_LEFT, LIST_TOP, LIST_RIGHT, LIST_BOTTOM = 16, -40, -30, 24
+local LIST_LEFT, LIST_TOP, LIST_RIGHT, LIST_BOTTOM = 16, -54, -30, 10
 local BAR_GAP = 8 -- the scroll bar's gap from the list, which leaves it inside the page's edge
 
 local HEADER_INSET = 4 -- headers' text from the list's left
