@@ -60,7 +60,7 @@ local WIDTH = 320
 -- some air, so the first header isn't cut by it, and ends just over its curled bottom; its scroll
 -- bar sits inside the curled side.
 local PAGE_LEFT, PAGE_TOP, PAGE_RIGHT, PAGE_BOTTOM = 2, -21, -2, 2
-local LIST_LEFT, LIST_TOP, LIST_RIGHT, LIST_BOTTOM = 16, -54, -30, 10
+local LIST_LEFT, LIST_TOP, LIST_RIGHT, LIST_BOTTOM = 16, -58, -30, 10
 local BAR_GAP = 8 -- the scroll bar's gap from the list, which leaves it inside the page's edge
 
 local HEADER_INSET = 4 -- headers' text from the list's left
