@@ -162,3 +162,39 @@ Left for later:
 Translations of the changed strings were written for this pass by a model and haven't been read by a native speaker.
 
 What to check in game: Points of Interest's four subsections and Icons Across OpenMap's Map at its top (with OpenMap installed); Zone Info's Panel header; Compass Bar's Background section, its box options still only with Frame; Gathering Map's page showing Remembered Nodes' five buttons in the kind view, each asking first where it did before, and nothing of them left on the Modules page; Flight Timer's Sound in Background notice (turn Sound on Landing on with the game's Sound in Background off); Quest Tracker's and Hide Unit Frames' new notices; the five new titles in the Modules list, the Minimap Button's Customize menu, and `/fpp`; and on the Debug page, Test Error under Tools and Found This Session under Diagnostics.
+
+### Text style (2.0 before 2.0, phase 2a): Automation, Character, Chat, Interface, Items, and the shared pieces
+
+The words of every row, measured against the Text style rules now in [settings.md](settings.md#text-style). The look stays the same, and no option's key or default changed but one (Auto Screenshot's `enabled`, approved), so no migration. Map, Quests, System, Units, and Tools are a parallel pass.
+
+Shared pieces:
+
+- **Positions:** `L.POSITION_TOPLEFT`, `_TOPRIGHT`, `_BOTTOMLEFT`, `_BOTTOMRIGHT`, `_TOP`, `_BOTTOM`, `_CENTER`, `_BEFORE_NAME`, `_AFTER_NAME`, `_DEFAULT` ("Default Spot") in `Locales/*/Core.lua`. Converted: every mark's Corner (`ItemButtons.CORNERS`), Bag Slot Counter's Text Position, Appearance Icons' Recipe Icon, Chat Link Tooltips' Position. Gone: `ICONMARK_CORNER_*`, `BAGSLOTCOUNTER_POSITION_*` (but `_DESC`), `APPEARANCEICONS_RECIPE_SPOT_BEFORE`/`_AFTER`, `CHATLINKTOOLTIPS_AT_DEFAULT`. Left for the other pass to convert: Zone Info's and Square Minimap's corner and side choices, and any "Usual Spot" or "Default Position" there. A side the set lacks (Left, Right) is added to it, not to a module.
+- **Notices:** `L.NOTICE_OUT_OF_COMBAT` (Auto Weapon Buff, Comprehend Scrolls, Delete Junk for Loot) and `L.NOTICE_WAITS_COMBAT` (Mount Speed Gear, Party Invites) replace five copies. Every notice in scope ends with a period; a game setting that's off reads "<Setting> is off." (Auto Loot, Swing Timer, the game's buff durations); a dependency reads "Needs ..." (`L.AUCTIONPRICES_NEEDED`, shared by Quick Post's notice and Disenchant Icons' greyed-out option).
+- **Go to:** a notice can give `goTo = { module, key }`; its button opens that module at the option, as a conflict row's does (Settings.lua, `goToModuleOption`). Used by Professions' Crafting Costs, Quick Post, and Waylaid Crates' Bundle Costs, toward Item Tooltips' Auction Prices.
+- **Slider stems:** one mark size description, `L.ICONMARK_SIZE_DESC`, given by `ItemButtons.SizeOption` unless a module passes its own (six copies gone). Opacity descriptions in scope follow "How solid X is. Lower lets Y show through." (Background Opacity, Chat Border's two, Whisper Window's Standing Still, Box Opacity). The opacity and scale helpers don't append a tail: the other pass's modules pass whole descriptions, and a tail added for them would double theirs.
+- `EDITMODE_SCALE_DESC`, `PROFILES_PRESET_DESC`, `PROFILES_EXPORT_DESC` shortened; the controller notices end with a period.
+
+Titles (old title strings kept where `Changelog.lua` names them): Gathering Tracking → Keep Tracking On (`KEEPTRACKING_TITLE`), Macros → Smart Macros (`SMARTMACROS_TITLE`, ours, no longer `[game: MACROS]`), Edit Mode Glow → Dim Edit Mode Boxes (`DIMEDITMODE_TITLE`), Local Time → Local Time in Calendar (`LOCALCALENDAR_TITLE`), Junk Delete Button → Delete Junk for Loot (`DELETEJUNK_TITLE`). Upgrade Arrows' sidebar page is named for the module (`UPGRADEARROWS_PAGE_TITLE` gone).
+
+Option names: Use Highest Rank → Highest Rank on Bars; Show Quest Levels → Quest Levels; Use Auctionator's Prices → Auctionator's Prices; List Vendor Materials → Vendor Materials; Show Downgrades → Downgrades; Show Scores → Scores; Glow Opacity → Box Opacity; Blizzard Default → Default (Tooltips' color choices); Upgrade Arrows' page button Defaults → Reset Weights. Debug previews: Test Warning, Test Chat, Test Conversation, Test Alerts → Preview Warning, Preview Chat Levels, Preview Conversation, Preview Alerts. Capitals only (short words lowercase): Swap between Them, Say when Turned Back On, Only out of Instances, Convert to Raid when Full, Equipping an Item that Binds, Skip without Asking, Warn when No Weapon Fits, Only when Worn, Warn when Broken, Green when Quests Level You, Chat Color while Typing, Scan when Opened, Only with Enchanting (both), Hide from List (both), Color when Low.
+
+Sections moved:
+
+- Smart Buff: a Group subsection (Buff Your Group, Group Buffs and its At slider), a Reminder Button subsection (the checkbox, Show When, Key Label, Dismiss For), then Frame (Scale, Icon Style, Glow, Background, box).
+- Bag Slot Counter: its Controller Interface header is the shared Frame; Bag Button on Screen's description says it's for the controller interface.
+- Upgrade Arrows: Downgrades into Arrow after the mark's Padding, Downgrade Corner nested under it with `requires` (was `shown`).
+- Tooltips: the in-combat sentence of Level Line, Side Icon by Name, Hide Class Line, and Class and Side on One Row is one notice instead.
+- Auto Open Containers: what it waits out is a notice, not its description.
+
+Descriptions: every one the plan named, and the module descriptions it named, are one or two imperative sentences; more than sixty others in scope lost how-it-works or limit sentences. Left over 200 characters: notice tooltips (Quick Post's and Recipe Shopping's limits, Mount Speed Gear's wait, Fishing Key's combat and same-key notices, Skill Bar's estimate, Unlearned Recipes' limits), where that detail now belongs; Pair Short Lines, Auto Confirm, and Professions (each about 210 to 230, a list of what they do); and Whisper Window's preview row, which only a debugger reads.
+
+Left, and why:
+
+- **Chat Copy's and Whisper Window's "chat buttons are hidden" notices** have no go-to button: they fire when another addon hides Blizzard's chat buttons (`Chat.ButtonsHidden`), not for Chat Buttons' Hide Chat Buttons part, which only fades them. There's no option of ours to go to.
+- **Opacity and scale tails in the helpers**: see Slider stems above.
+- **Bulk Buy's, Auto Weapon Buff's, and Comprehend Scrolls' descriptions** keep the click that uses them ("Shift+click", "right-click"): it's the feature, written as prose, not a click hint.
+- **New `[quotes]` tags** weren't added (buff durations has no tag in `GameText.lua`, and adding one needs the generator run): Buff Timers' notice says "The game's buff durations are off." in our own words.
+- Translations were written for this pass by a model and haven't been read by a native speaker; German button text (Gewichte zurücksetzen) is the longest and the Reset Weights button was widened to 150 for it.
+
+What to check in game: the Modules list sorting by the five new titles; Smart Buff's Group, Reminder Button, and Frame subsections, with Icon Style and Glow greyed out until Reminder Button is on; Upgrade Arrows' Downgrade Corner greyed out (not hidden) while Downgrades is off, its corner-conflict rows, its sidebar entry named Upgrade Arrows, and the Reset Weights button fitting its text in German and Russian; Bag Slot Counter's Frame header; the Go to Auction Prices button on Professions', Quick Post's, and Waylaid Crates' notices (with Auction Prices off) landing on Item Tooltips at that row; the Tooltips combat notice and Auto Open Containers' new notice; every corner and position dropdown reading as before; Auto Screenshot off on a fresh profile and still on for a player who had it on.
