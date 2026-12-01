@@ -31,6 +31,7 @@ local module = ns.modules.WaylaidCrates:NewPart({
 module.module.notice = {
     text = L.WAYLAIDCRATES_NO_PRICES,
     description = L.WAYLAIDCRATES_NO_PRICES_DESC,
+    goTo = { module = "ItemTooltips", key = "auction" },
     shown = function()
         return ns.PartOn(module.module, "costs") and not Prices.Available()
     end,

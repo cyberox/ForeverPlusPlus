@@ -97,7 +97,7 @@ module.options = ns.Options({
         available = function()
             return Prices.Available()
         end,
-        needs = L.DISENCHANTICONS_NEEDS_PRICES,
+        needs = L.AUCTIONPRICES_NEEDED,
     },
     {
         key = "icon", name = L.DISENCHANTICONS_ICON, description = L.DISENCHANTICONS_ICON_DESC,
@@ -134,7 +134,7 @@ module.options = ns.Options({
     ItemButtons.MarkOptions(module, {
         section = SECTION_ICON,
         corner = { description = L.DISENCHANTICONS_CORNER_DESC },
-        size = { name = L.DISENCHANTICONS_SIZE, description = L.DISENCHANTICONS_SIZE_DESC },
+        size = { name = L.DISENCHANTICONS_SIZE },
         mark = { marks = { gear = true }, text = L.DISENCHANTICONS_CONFLICT },
     }),
     ItemButtons.PlaceOption("bags", { description = L.DISENCHANTICONS_BAGS_DESC }),

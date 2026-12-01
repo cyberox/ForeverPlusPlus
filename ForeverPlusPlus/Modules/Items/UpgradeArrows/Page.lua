@@ -318,10 +318,11 @@ function module:BuildPage(frame)
     -- Blizzard's dropdowns fill their menus as soon as they're made, so the class they list for
     -- must be known before then.
     editingClass = editingClass or playerClass()
-    Kit.AddPageTitle(frame, module.pageTitle)
+    Kit.AddPageTitle(frame, module.title)
 
-    -- Defaults at the top right, as on the other pages, for the shown profile.
-    local reset = Kit.NewButton(frame, L.UPGRADEARROWS_PAGE_RESET, 96, function()
+    -- Reset Weights at the top right, where the other pages have Defaults: it resets only the shown
+    -- profile's weights, never a setting, so it's named for that.
+    local reset = Kit.NewButton(frame, L.UPGRADEARROWS_PAGE_RESET, 150, function()
         if not editing then
             return
         end

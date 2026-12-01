@@ -41,7 +41,7 @@ module.options = ns.Options({
     -- Gear only, so Already Known never shares its corner. Its text's look goes with the mark.
     ItemButtons.MarkOptions(module, {
         corner = { description = L.ITEMLEVELS_CORNER_DESC },
-        size = { name = L.ITEMLEVELS_SIZE, description = L.ITEMLEVELS_SIZE_DESC },
+        size = { name = L.ITEMLEVELS_SIZE },
         mark = { marks = { gear = true } },
     }),
     ns.Fonts.TextOptions(nil, { section = L.ICONMARK_SECTION_MARK }),

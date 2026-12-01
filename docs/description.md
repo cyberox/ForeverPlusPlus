@@ -123,7 +123,7 @@ Everything is on by default except where noted. Each module can be turned off, a
   - **Compare Crafted Gear**: a recipe that makes gear compares it with what you wear.
   - **Quests**: the quests an item is for, those in your quest log first and those you've done in gray, so old quest items stand out. Needs the QuestieDB addon.
   - **Repair Cost**, **Item Count** across bags and bank, **Disenchant** results and value, and **New in Forever** on items Classic never had: off by default.
-- **Junk Delete Button**: While your bags are full, shows a small button in the loot window's corner that destroys your gray stack worth least to a vendor (white junk too, if you choose), named with its value in the button's tooltip, to make room for the loot. Out of combat only. Off by default.
+- **Delete Junk for Loot**: While your bags are full, shows a small button in the loot window's corner that destroys your gray stack worth least to a vendor (white junk too, if you choose), named with its value in the button's tooltip, to make room for the loot. Out of combat only. Off by default.
 - **Loot Log**: Shows what you loot in a few lines on screen, like a small chat window of loot alone: each item with its icon and count, money with its coins, and currencies, each line fading out on its own. Move it in Edit Mode, and hide those lines from chat if you like. Off by default.
 - **Loot Rolls**: Place the Need, Greed, and Pass rolls in Edit Mode, and set their direction and spacing. Each roll shows the seconds left and what your group picked. Off by default.
 - **Quick Post**: Beside the auction house, lists the items in your bags that sell there for more than a vendor pays after the house's cut, each with a Post button that puts it up at the lowest price seen in the last day (prices from Item Tooltips' Auction Prices), or checks the price first and posts on the next click. Rescan checks every price on the list. Click an item to search the auction house for it, or right click to keep it off the list. Off by default.
@@ -215,7 +215,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - `/fpp reset`: Asks, then puts every setting back to its default, clears what Forever++ saved, and reloads.
 - `/fpp profiles [name]`: Lists the profiles, or with a name, switches this character to that profile (`/fpp profile` too).
 - `/fpp errors`: Shows the errors Error Catcher caught.
-- `/fpp weights`: Opens Upgrade Arrows' Stat Weights page.
+- `/fpp weights`: Opens Upgrade Arrows' page of stat weights.
 - `/fpp ranks`: Lists the action bar spells that have a higher rank you know (Spell Ranks).
 - `/fpp whispers [name]`: Opens the Whisper Window, on a conversation with that player if named.
 - `/fpp questpins [hidden | unhide <id|all> | why <id>]`: Lists the quest pins this character hid, brings them back, or says why a quest is pinned or not (Quest Pins).

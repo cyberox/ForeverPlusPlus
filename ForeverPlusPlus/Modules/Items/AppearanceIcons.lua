@@ -43,7 +43,7 @@ module.options = ns.Options({
     -- Its icon lands on gear, and on items Already Known marks too.
     ItemButtons.MarkOptions(module, {
         corner = { description = L.APPEARANCEICONS_CORNER_DESC },
-        size = { name = L.APPEARANCEICONS_SIZE, description = L.APPEARANCEICONS_SIZE_DESC },
+        size = { name = L.APPEARANCEICONS_SIZE },
         mark = { marks = { gear = true, known = true }, text = L.APPEARANCEICONS_CONFLICT },
     }),
     ItemButtons.PlaceOption("bags", { description = L.APPEARANCEICONS_BAGS_DESC }),
@@ -58,8 +58,8 @@ module.options = ns.Options({
         section = L.ICONMARK_SECTION_SHOW, requires = "professions",
         choices = {
             { "right", L.APPEARANCEICONS_RECIPE_SPOT_RIGHT },
-            { "before", L.APPEARANCEICONS_RECIPE_SPOT_BEFORE },
-            { "after", L.APPEARANCEICONS_RECIPE_SPOT_AFTER },
+            { "before", L.POSITION_BEFORE_NAME },
+            { "after", L.POSITION_AFTER_NAME },
         },
     },
     {

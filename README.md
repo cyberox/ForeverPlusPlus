@@ -88,7 +88,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Easy Delete | Types DELETE for you when you destroy a good item, so Yes is a single click. Off by default. |
 | Item Levels | Shows the level of weapons and armor on their icons, in their quality's color, in bags, the bank, merchants, and loot, and the auction house if you turn it on. Off by default. |
 | Item Tooltips | Adds lines to item tooltips, each with its own checkbox: **Sell Price** for the whole stack, **Auction Prices** from a scan of the auction house (or Auctionator's), **Stat Colors**, **Short Stat Text** ("+29 Spell Power" for an Equip: bonus), **Pair Short Lines** (binding with "Unique", armor with block, on one row), **Compare Crafted Gear** for recipes that make gear, **Quests** an item is for, done ones in gray (with QuestieDB), and, off by default, **Repair Cost**, **Item Count** across bags and bank, **Disenchant** results and value, and **New in Forever** on items Classic never had. |
-| Junk Delete Button | While your bags are full, shows a small button in the loot window's corner that destroys your gray stack worth least to a vendor (white junk too, if you choose), named with its value in the button's tooltip, to make room for the loot. Out of combat only. Off by default. |
+| Delete Junk for Loot | While your bags are full, shows a small button in the loot window's corner that destroys your gray stack worth least to a vendor (white junk too, if you choose), named with its value in the button's tooltip, to make room for the loot. Out of combat only. Off by default. |
 | Loot Log | Shows what you loot in a few lines on screen, like a small chat window of loot alone: each item with its icon and count, money with its coins, and currencies, each line fading out on its own. Move it in Edit Mode, and hide those lines from chat if you like. Off by default. |
 | Loot Rolls | Place the Need, Greed, and Pass rolls in Edit Mode, and set their direction and spacing. Each roll shows the seconds left and what your group picked. Off by default. |
 | Quick Post | Beside the auction house, lists the items in your bags that sell there for more than a vendor pays after the house's cut, each with a Post button that puts it up at the lowest price seen in the last day (prices from Item Tooltips' Auction Prices), or checks the price first and posts on the next click. Rescan checks every price on the list. Click an item to search the auction house for it, or right click to keep it off the list. Off by default. |
@@ -161,7 +161,7 @@ Open Game Menu > Options > AddOns > Forever++, or type `/fpp`. The pages:
 
 - **Modules**: every module with a checkbox, grouped by category. The search box narrows the list, and New shows only what's marked NEW. Click a module for what it does and its options.
 - **Profiles**: sets of settings for different characters. Everyone starts on Default. A profile holds which modules are on, their settings, where you put frames and windows, and the Minimap Button's quick toggles, but not collected data such as auction prices and gathering nodes. Pick the profile this character and new characters use, and Export or Import one as a line of text. Switching is live and waits for combat to end.
-- **Console Variables**, **Controller Mode**, **CPU Profiler**, **Debug**, **Gathering Map**, and Upgrade Arrows' **Stat Weights**: pages of their own, each while its module is on.
+- **Console Variables**, **Controller Mode**, **CPU Profiler**, **Debug**, **Gathering Map**, and **Upgrade Arrows** (its stat weights): pages of their own, each while its module is on.
 - **Changelog**: what changed in each release (also in [CHANGELOG.md](CHANGELOG.md)).
 - **About**: the version, links, commands, and the language Forever++'s text is in: English, German, Korean, Russian, or Simplified or Traditional Chinese, following the game's own unless you pick another.
 
@@ -179,7 +179,7 @@ A setting you change stays changed, even if a later update changes its default; 
 | `/fpp reset` | Asks, then puts every setting back to its default, clears what Forever++ saved, and reloads. |
 | `/fpp profiles [name]` | Lists the profiles, or with a name, switches this character to that profile (`/fpp profile` too). |
 | `/fpp errors` | Shows the errors Error Catcher caught. |
-| `/fpp weights` | Opens Upgrade Arrows' Stat Weights page. |
+| `/fpp weights` | Opens Upgrade Arrows' page of stat weights. |
 | `/fpp ranks` | Lists the action bar spells that have a higher rank you know (Spell Ranks). |
 | `/fpp whispers [name]` | Opens the Whisper Window, on a conversation with that player if named. |
 | `/fpp questpins [hidden \| unhide <id\|all> \| why <id>]` | Lists the quest pins this character hid, brings them back, or says why a quest is pinned or not (Quest Pins). |

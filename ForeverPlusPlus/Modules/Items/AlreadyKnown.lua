@@ -69,7 +69,7 @@ module.options = ns.Options({
     ItemButtons.MarkOptions(module, {
         shown = hasCheck, added = "1.2.0",
         corner = { description = L.ALREADYKNOWN_CORNER_DESC },
-        size = { name = L.ALREADYKNOWN_SIZE, description = L.ALREADYKNOWN_SIZE_DESC },
+        size = { name = L.ALREADYKNOWN_SIZE },
         mark = { marks = { known = true }, text = L.ALREADYKNOWN_CONFLICT, shows = hasCheck },
     }),
     ItemButtons.PlaceOption("bags", { description = L.ALREADYKNOWN_BAGS_DESC }),

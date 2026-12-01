@@ -83,8 +83,9 @@ end
 
 module.notice = {
     {
-        text = L.QUICKPOST_NO_PRICES,
+        text = L.AUCTIONPRICES_NEEDED,
         description = L.QUICKPOST_NO_PRICES_DESC,
+        goTo = { module = "ItemTooltips", key = "auction" },
         shown = function()
             return not Prices.Available()
         end,

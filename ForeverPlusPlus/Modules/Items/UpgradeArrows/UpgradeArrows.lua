@@ -52,7 +52,6 @@ local module = ns.NewModule("UpgradeArrows", L.UPGRADEARROWS_DESC, {
     trees = {},
 })
 module.title = L.UPGRADEARROWS_TITLE
-module.pageTitle = L.UPGRADEARROWS_PAGE_TITLE
 module.category = "items"
 module.presets = { developer = { enabled = true } }
 module.added = "1.0.0-beta.1"
@@ -102,9 +101,6 @@ module.options = ns.Options({
         min = 0, max = 25, step = 1, format = "%d%%",
     },
     {
-        key = "downgrades", name = L.UPGRADEARROWS_DOWNGRADES, description = L.UPGRADEARROWS_DOWNGRADES_DESC,
-    },
-    {
         key = "higher", name = L.UPGRADEARROWS_HIGHER, description = L.UPGRADEARROWS_HIGHER_DESC,
         slider = "ahead",
     },
@@ -144,13 +140,17 @@ module.options = ns.Options({
     ItemButtons.MarkOptions(module, {
         section = L.UPGRADEARROWS_SECTION_ARROW,
         corner = { description = L.UPGRADEARROWS_CORNER_DESC },
-        size = { name = L.UPGRADEARROWS_SIZE, description = L.UPGRADEARROWS_SIZE_DESC, min = 12, changed = "1.2.0" },
+        size = { name = L.UPGRADEARROWS_SIZE, min = 12, changed = "1.2.0" },
         mark = { marks = { gear = true, known = true }, text = L.ICONMARK_CONFLICT_ARROW },
     }),
+    -- The downgrade arrow is a second mark of the same section, its corner nested under it.
+    {
+        key = "downgrades", name = L.UPGRADEARROWS_DOWNGRADES, description = L.UPGRADEARROWS_DOWNGRADES_DESC,
+        section = L.UPGRADEARROWS_SECTION_ARROW,
+    },
     {
         key = "downCorner", name = L.UPGRADEARROWS_DOWNCORNER, description = L.UPGRADEARROWS_DOWNCORNER_DESC,
-        section = L.UPGRADEARROWS_SECTION_ARROW, choices = CORNERS,
-        shown = function(db) return db.downgrades end,
+        section = L.UPGRADEARROWS_SECTION_ARROW, choices = CORNERS, requires = "downgrades",
         conflicts = ItemButtons.MarkCorner(module, {
             key = "downCorner", marks = { gear = true, known = true }, text = L.ICONMARK_CONFLICT_DOWN,
             shows = function(db) return db.downgrades and db.downCorner ~= db.corner end,

@@ -34,13 +34,13 @@ local module = ns.NewModule("JunkDelete", L.JUNKDELETE_DESC, {
     onButton = false,
     chat = true,
 })
-module.title = L.JUNKDELETE_TITLE
+module.title = L.DELETEJUNK_TITLE
 module.presets = { developer = { enabled = true } }
 module.category = "items"
 module.added = "1.10.0"
 module.quickToggle = "loot"
 module.notice = {
-    { text = L.JUNKDELETE_NOTICE, description = L.JUNKDELETE_NOTICE_DESC },
+    { text = L.NOTICE_OUT_OF_COMBAT, description = L.JUNKDELETE_NOTICE_DESC },
     ns.Gamepad.LimitedNotice(), -- a plain button the controller's cursor doesn't reach
 }
 

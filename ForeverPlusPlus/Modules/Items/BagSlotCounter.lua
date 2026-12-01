@@ -71,13 +71,13 @@ module.options = ns.Options({
         key = "position", name = L.BAGSLOTCOUNTER_POSITION, description = L.BAGSLOTCOUNTER_POSITION_DESC,
         section = L.SECTION_TEXT,
         choices = {
-            { "bottomright", L.BAGSLOTCOUNTER_POSITION_BOTTOMRIGHT },
-            { "bottomleft", L.BAGSLOTCOUNTER_POSITION_BOTTOMLEFT },
-            { "topright", L.BAGSLOTCOUNTER_POSITION_TOPRIGHT },
-            { "topleft", L.BAGSLOTCOUNTER_POSITION_TOPLEFT },
-            { "bottom", L.BAGSLOTCOUNTER_POSITION_BOTTOM },
-            { "top", L.BAGSLOTCOUNTER_POSITION_TOP },
-            { "center", L.BAGSLOTCOUNTER_POSITION_CENTER },
+            { "bottomright", L.POSITION_BOTTOMRIGHT },
+            { "bottomleft", L.POSITION_BOTTOMLEFT },
+            { "topright", L.POSITION_TOPRIGHT },
+            { "topleft", L.POSITION_TOPLEFT },
+            { "bottom", L.POSITION_BOTTOM },
+            { "top", L.POSITION_TOP },
+            { "center", L.POSITION_CENTER },
         },
     },
     {
@@ -95,10 +95,11 @@ module.options = ns.Options({
     {
         key = "controller", name = L.BAGSLOTCOUNTER_CONTROLLER,
         description = L.BAGSLOTCOUNTER_CONTROLLER_DESC,
-        section = L.BAGSLOTCOUNTER_SECTION_CONTROLLER, added = "1.10.0",
+        section = L.EDITMODE_SECTION, added = "1.10.0",
     },
-    -- The button's scale, Edit Mode's slider too.
-    ns.EditMode.ScaleOption(nil, { section = L.BAGSLOTCOUNTER_SECTION_CONTROLLER, requires = "controller" }),
+    -- The button's scale, Edit Mode's slider too, under the shared Frame header with the checkbox
+    -- that shows it (its description says it's for the controller interface).
+    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION, requires = "controller" }),
 })
 
 -- Blizzard's number fonts, the ones stack counts use, smallest to largest.
