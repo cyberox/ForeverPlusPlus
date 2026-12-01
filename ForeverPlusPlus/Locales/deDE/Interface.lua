@@ -226,6 +226,18 @@ L.KEYBINDTEXT_DESC = "Schreibt die Tasten auf Euren Aktionsbuttons kurz, damit s
 L.KEYBINDTEXT_SIZE = "Textgröße"
 L.KEYBINDTEXT_SIZE_DESC = "Wie groß die Tasten sind, verglichen mit der Größe des Spiels."
 
+-- CooldownNumbers
+L.COOLDOWNNUMBERS_TITLE = "Abklingzeit-Zahlen"
+L.COOLDOWNNUMBERS_DESC = "Passt die Abklingzeit-Zahlen des Spiels an die Größe des Symbols an: auf Euren "
+    .. "Aktionsleisten, in Taschen und Bank und auf den eigenen Buttons von Forever++."
+L.COOLDOWNNUMBERS_FIT = "An Symbol anpassen"
+L.COOLDOWNNUMBERS_FIT_DESC = "Macht die Zahlen auf kleineren Symbolen kleiner, etwa in Euren Taschen. Auf "
+    .. "den Aktionsleisten behalten sie die Größe des Spiels."
+L.COOLDOWNNUMBERS_SIZE = "Textgröße"
+L.COOLDOWNNUMBERS_SIZE_DESC = "Wie groß die Zahlen sind, verglichen mit der Größe des Spiels."
+L.COOLDOWNNUMBERS_BLIZZARD_OFF = "Die Abklingzeit-Zahlen des Spiels sind aus." -- a gray row atop the module, with a button
+L.COOLDOWNNUMBERS_BLIZZARD_OFF_DESC = "Auf Abklingzeiten stehen keine Zahlen, also gibt es nichts anzupassen."
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE = "Taschen- und Menüleiste ausblenden"
 -- [quotes: KEY_BINDINGS]

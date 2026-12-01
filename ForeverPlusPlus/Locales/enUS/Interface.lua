@@ -228,6 +228,18 @@ L.KEYBINDTEXT_DESC = "Write the keys on your action buttons in short so they fit
 L.KEYBINDTEXT_SIZE = "Text Size"
 L.KEYBINDTEXT_SIZE_DESC = "How big the keys are, compared with the game's own size."
 
+-- CooldownNumbers
+L.COOLDOWNNUMBERS_TITLE = "Cooldown Numbers"
+L.COOLDOWNNUMBERS_DESC = "Size the game's own cooldown numbers to fit the icon, on your action bars, in your "
+    .. "bags and bank, and on Forever++'s own buttons."
+L.COOLDOWNNUMBERS_FIT = "Fit to Icon"
+L.COOLDOWNNUMBERS_FIT_DESC = "Make the numbers smaller on smaller icons, such as in your bags. On the action "
+    .. "bars they keep the game's size."
+L.COOLDOWNNUMBERS_SIZE = "Text Size"
+L.COOLDOWNNUMBERS_SIZE_DESC = "How big the numbers are, compared with the game's own size."
+L.COOLDOWNNUMBERS_BLIZZARD_OFF = "The game's cooldown numbers are off." -- a gray row atop the module, with a button
+L.COOLDOWNNUMBERS_BLIZZARD_OFF_DESC = "No numbers show on cooldowns, so there are none to size."
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE ="Hide Bag and Menu Bars"
 -- [quotes: KEY_BINDINGS]

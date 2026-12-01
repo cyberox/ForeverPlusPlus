@@ -179,6 +179,16 @@ L.KEYBINDTEXT_DESC = "把动作按钮上的按键文字写成简短形式以便�
 L.KEYBINDTEXT_SIZE = "文字大小"
 L.KEYBINDTEXT_SIZE_DESC = "按键文字相对于游戏自身大小的比例。"
 
+-- CooldownNumbers
+L.COOLDOWNNUMBERS_TITLE = "冷却数字"
+L.COOLDOWNNUMBERS_DESC = "让游戏自身的冷却数字适合图标大小：在动作条上、背包和银行里，以及Forever++自己的按钮上。"
+L.COOLDOWNNUMBERS_FIT = "适合图标"
+L.COOLDOWNNUMBERS_FIT_DESC = "在较小的图标上（例如背包里）把数字变小。动作条上的数字保持游戏自身的大小。"
+L.COOLDOWNNUMBERS_SIZE = "文字大小"
+L.COOLDOWNNUMBERS_SIZE_DESC = "冷却数字相对于游戏自身大小的比例。"
+L.COOLDOWNNUMBERS_BLIZZARD_OFF = "游戏的冷却数字已关闭。" -- a gray row atop the module, with a button
+L.COOLDOWNNUMBERS_BLIZZARD_OFF_DESC = "冷却上不显示数字，所以没有可调整的。"
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE = "隐藏背包栏和菜单栏"
 -- [quotes: KEY_BINDINGS]

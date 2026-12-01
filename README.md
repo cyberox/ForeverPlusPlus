@@ -80,6 +80,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Wide Vendor Window | Shows 20 items on each page of a vendor's window instead of 10, in a window about twice as wide. Not with the controller interface. Off by default. |
 | Text Style | One font, outline, and Smooth Text for the text Forever++ draws, set once instead of in each module. A module's own Font, Outline, or Smooth Text set to Global (its default) follows it. Off by default. |
 | Movable Framerate | Lets you move and resize the framerate text (Ctrl+R) in Edit Mode. Off by default. |
+| Cooldown Numbers | Sizes the game's own cooldown numbers to fit the icon, so they aren't cut off on small bag icons: on the action bars, in the bags and bank, and on Forever++'s own buttons. The numbers stay the game's. Off by default. |
 | **Items** | |
 | Already Known | Marks recipes, mounts, pets, toys, and other items you already know with a green check on their icon, a tint that can darken it, or both, at merchants, the auction house, bags, mail, and loot. |
 | Appearance Icons | Marks gear whose appearance you haven't collected with Blizzard's transmogrifier icon, in bags, the bank, merchants, the auction house, loot, and on recipes that make it. |

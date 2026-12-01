@@ -215,6 +215,18 @@ L.KEYBINDTEXT_DESC = "Писать клавиши на кнопках дейст
 L.KEYBINDTEXT_SIZE = "Размер текста"
 L.KEYBINDTEXT_SIZE_DESC = "Насколько крупны клавиши по сравнению с размером самой игры."
 
+-- CooldownNumbers
+L.COOLDOWNNUMBERS_TITLE = "Цифры восстановления"
+L.COOLDOWNNUMBERS_DESC = "Подгонять собственные цифры восстановления игры под размер значка: на панелях "
+    .. "команд, в сумках и банке и на собственных кнопках Forever++."
+L.COOLDOWNNUMBERS_FIT = "По размеру значка"
+L.COOLDOWNNUMBERS_FIT_DESC = "Делать цифры мельче на маленьких значках, например в сумках. На панелях команд "
+    .. "у них остается размер самой игры."
+L.COOLDOWNNUMBERS_SIZE = "Размер текста"
+L.COOLDOWNNUMBERS_SIZE_DESC = "Насколько крупны цифры по сравнению с размером самой игры."
+L.COOLDOWNNUMBERS_BLIZZARD_OFF = "Цифры восстановления в игре выключены." -- a gray row atop the module, with a button
+L.COOLDOWNNUMBERS_BLIZZARD_OFF_DESC = "На восстанавливающихся значках нет цифр, так что менять нечего."
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE = "Скрыть панели сумок и меню"
 L.HIDEMENUBARS_DESC = "Скрывать панель сумок и микроменю, пока над ними нет курсора. Их клавиши из "

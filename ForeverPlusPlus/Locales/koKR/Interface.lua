@@ -205,6 +205,18 @@ L.KEYBINDTEXT_DESC = "행동 단축 버튼의 단축키 글자를 들어가도�
 L.KEYBINDTEXT_SIZE = "글자 크기"
 L.KEYBINDTEXT_SIZE_DESC = "게임 기본 크기와 비교한 단축키 글자의 크기입니다."
 
+-- CooldownNumbers
+L.COOLDOWNNUMBERS_TITLE = "재사용 대기시간 숫자"
+L.COOLDOWNNUMBERS_DESC = "게임 자체의 재사용 대기시간 숫자를 아이콘에 맞게 조절합니다. 행동 단축바, 가방과 "
+    .. "은행, Forever++ 자체 버튼에 적용됩니다."
+L.COOLDOWNNUMBERS_FIT = "아이콘에 맞춤"
+L.COOLDOWNNUMBERS_FIT_DESC = "가방처럼 작은 아이콘에서는 숫자를 더 작게 합니다. 행동 단축바에서는 게임 기본 "
+    .. "크기를 유지합니다."
+L.COOLDOWNNUMBERS_SIZE = "글자 크기"
+L.COOLDOWNNUMBERS_SIZE_DESC = "게임 기본 크기와 비교한 숫자의 크기입니다."
+L.COOLDOWNNUMBERS_BLIZZARD_OFF = "게임의 재사용 대기시간 숫자가 꺼져 있습니다." -- a gray row atop the module, with a button
+L.COOLDOWNNUMBERS_BLIZZARD_OFF_DESC = "재사용 대기시간에 숫자가 표시되지 않아 조절할 것이 없습니다."
+
 -- HideMenuBars
 L.HIDEMENUBARS_TITLE = "가방 및 메뉴 막대 숨기기"
 L.HIDEMENUBARS_DESC = "마우스를 올리기 전까지 가방 막대와 메뉴를 숨깁니다. 단축키 설정의 키는 그대로 작동하며, "

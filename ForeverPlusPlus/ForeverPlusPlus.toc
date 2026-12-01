@@ -165,6 +165,7 @@ Lib\Talents.lua
 Lib\Inspect.lua
 Lib\ActionButtons.lua
 Lib\IconStyle.lua
+Lib\Cooldowns.lua
 Lib\StatusBars.lua
 Lib\Spellbook.lua
 Lib\Quests.lua
@@ -285,6 +286,7 @@ Modules\Interface\HideZoneText.lua
 Modules\Interface\HideErrors.lua
 Modules\Interface\EditModeGlow.lua
 Modules\Interface\KeybindText.lua
+Modules\Interface\CooldownNumbers.lua
 Modules\Interface\WideVendor.lua
 Modules\Interface\TextStyle.lua
 Modules\Interface\SharedEditModeLayout.lua

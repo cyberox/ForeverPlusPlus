@@ -531,7 +531,8 @@ local function build()
     button:RegisterForClicks("AnyUp", "AnyDown")
     button.icon = button:CreateTexture(nil, "BORDER")
     button.icon:SetAllPoints()
-    button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+    -- Its numbers sized as Cooldown Numbers says while it's on.
+    button.cooldown = ns.Cooldowns.New(button, ICON_SIZE)
     button.cooldown:SetAllPoints()
     -- The frame art, highlight, and glow; the count and key on its text frame, over the art, the
     -- glow, and the cooldown.
