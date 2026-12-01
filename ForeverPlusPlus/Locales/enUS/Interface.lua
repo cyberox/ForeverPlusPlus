@@ -330,7 +330,7 @@ L.MOVABLEWINDOWS_AREA = "Drag From"
 L.MOVABLEWINDOWS_AREA_DESC = "Where a window can be grabbed: anywhere in it that isn't a button, "
     .. "list, or model, or only its title bar at the top."
 L.MOVABLEWINDOWS_AREA_ANYWHERE = "Anywhere"
-L.MOVABLEWINDOWS_AREA_TITLE = "Title Bar Only"
+L.MOVABLEWINDOWS_AREA_TITLE = "Only the Title Bar"
 L.MOVABLEWINDOWS_REMEMBER = "Remember Position"
 L.MOVABLEWINDOWS_REMEMBER_DESC = "Where a window opens after you've moved it."
 L.MOVABLEWINDOWS_REMEMBER_ALWAYS = "Always" -- kept across sessions

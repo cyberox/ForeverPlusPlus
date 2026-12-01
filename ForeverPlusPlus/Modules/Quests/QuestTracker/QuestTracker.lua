@@ -79,7 +79,7 @@ ns.Fonts.Follow(module, function(self)
     self:OnOptionChanged("font")
 end)
 
--- With the controller interface on, At Login, Only the Button When Collapsed, and the Quests
+-- With the controller interface on, At Login, Only the Button when Collapsed, and the Quests
 -- header's Zone Menu do nothing, and the header's NPC Names button isn't shown (its key binding
 -- still works). And always: tracking and the game settings the header's buttons switch can't
 -- change in combat, so those wait for it to end.

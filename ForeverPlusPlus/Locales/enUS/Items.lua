@@ -254,7 +254,7 @@ L.JUNKDELETE_DELETED = "Deleted to make room: %s (%s)."
 L.JUNKDELETE_COMMON = "White Junk Too"
 L.JUNKDELETE_COMMON_DESC = "Also count white items the game files as junk, such as fishing trophies "
     .. "and ruined pelts. Never gear, trade goods, food, or reagents."
-L.JUNKDELETE_CONFIRM = "Confirm Before Deleting"
+L.JUNKDELETE_CONFIRM = "Confirm before Deleting"
 L.JUNKDELETE_CONFIRM_DESC = "Ask before the stack is destroyed. Turn it off to destroy it with one click."
 L.JUNKDELETE_CONFIRM_TEXT = "Destroy %s to make room?" -- %s: the item's link
 L.JUNKDELETE_PLACE = "Button Position"

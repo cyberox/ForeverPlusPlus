@@ -2,7 +2,7 @@
 -- button on it destroys the gray stack worth least to a vendor (ns.Bags.CheapestJunk), so there's
 -- room to take the loot. White Junk Too lets the pick be a white item the game files as junk
 -- (ns.Bags.IsJunk says which), cheapest across gray and white. It asks nothing more than for a
--- gray one: the rule is narrow, Confirm Before Deleting is on by default, and the stack's name is
+-- gray one: the rule is narrow, Confirm before Deleting is on by default, and the stack's name is
 -- in its quality's color in the tooltip and the popup, so a white one shows as white before
 -- the click. By default it's a small red button in the loot window's top left corner, the
 -- mirror of its close button, in Blizzard's own delete button art. Or a panel button below the
@@ -13,7 +13,7 @@
 --
 -- DeleteCursorItem has restrictions (Blizzard_APIDocumentationGenerated/GameCursorDocumentation.lua,
 -- wow-ui-source `forever` branch): it needs a click, so it runs only from the button's own OnClick,
--- or the Yes of the popup the Confirm Before Deleting option asks first, as Blizzard's own delete
+-- or the Yes of the popup the Confirm before Deleting option asks first, as Blizzard's own delete
 -- popup does. It isn't protected, so a plain button may call it. **Unverified** in game.
 local _, ns = ...
 
