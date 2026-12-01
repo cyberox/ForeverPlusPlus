@@ -2,8 +2,9 @@
 -- headers (Available Now with the total cost, each later level, Known) and a row per spell: its
 -- icon, name, rank, the level it needs, and its cost or "Quest". Hovering a row shows the spell's
 -- own tooltip. Until a class trainer's window has shown the costs, a note under Available Now says
--- so, rather than a total of the few known. A button of ours at the spellbook's bottom left shows
--- and hides the panel, and a character that closed it keeps it closed until that button.
+-- so, rather than a total of the few known. A tab of ours after the spellbook's own category tabs
+-- shows and hides the panel, lit while it's open, and a character that closed it keeps it closed
+-- until that tab.
 --
 -- It reads as another page of the book: the spellbook's own page art, its dark brown text, its
 -- divider under each section, and its framed icons, sized down for a narrow column. Measures are
@@ -42,9 +43,19 @@ local INK = { 0.15, 0.075, 0.027 }
 local PARCHMENT = { 0.80, 0.65, 0.41 } -- the page's color, where its art is missing
 local DIM = 0.6 -- what the spellbook fades an unlearned spell's text to (unlearnedTextAlpha)
 
+-- The paper inside the page atlas, in its own 810 x 682 pixels (UiTextureAtlasMember for build
+-- 1.60.1.71139, and the texture, file 8116698, read from wago.tools on 2026-12-01). Its top 56 px
+-- are the spellbook's dark tab bar and the rest is framed by the book's cover, so drawn whole the
+-- page left a dark band under the title. The paper runs from 13 (the spine side) to 790 (the curled
+-- outer edge) across and from 57 to 668 down, curls included; the panel shows a strip of it as tall
+-- as the paper, taken from the curled edge, so nothing is stretched out of shape.
+local ATLAS_WIDTH, ATLAS_HEIGHT = 810, 682
+local PAPER_LEFT, PAPER_RIGHT, PAPER_TOP, PAPER_BOTTOM = 13, 790, 57, 668
+
 local WIDTH = 320
 -- Inside the frame: Bg's own inset (ButtonFrameBaseTemplate: 2 at the sides, 21 under the title,
--- 2 at the bottom), then the page's curled edge before the list starts.
+-- 2 at the bottom). The list starts under the paper's curled top (about 17 px at this size) and
+-- ends over its curled bottom; its scroll bar sits inside the curled side.
 local PAGE_LEFT, PAGE_TOP, PAGE_RIGHT, PAGE_BOTTOM = 2, -21, -2, 2
 local LIST_LEFT, LIST_TOP, LIST_RIGHT, LIST_BOTTOM = 16, -40, -30, 24
 local BAR_GAP = 8 -- the scroll bar's gap from the list, which leaves it inside the page's edge
@@ -63,15 +74,28 @@ local NOTE_HEIGHT = 36 -- two lines of 12 px text
 
 internal.waiting = {} -- spell ID -> true while its name or rank is loading
 
--- The button that shows and hides the panel: in line with the spellbook's page arrows (Camelot's
--- PagingControls at the page's bottom right, 40 px up, about 32 tall, so centered near 56) and
--- level with its spell grid's left edge (PagedSpellsView1Template, 85 px in), on the page's empty
--- bottom left in both the one-page and two-page book.
-local TOGGLE_LEFT, TOGGLE_BOTTOM = 85, 45
-local TOGGLE_PADDING, TOGGLE_MIN_WIDTH = 24, 100
+-- The tab that shows and hides the panel, drawn as the spellbook's own category tabs are: a
+-- square icon tab (TabSystemButtonArtTemplate in square mode, shared TabSystemTemplates.xml and
+-- .lua, `forever` UI source): 32 tall, a 36 x 35 icon at the bottom in the SquareMask, the frame
+-- art over it 1 px up, and the glow art for the selected tab. 44 wide with 1 px between tabs
+-- (TabSystemTemplate's spacing), which is the 45 px pitch the tabs have in a screenshot.
+local TAB_ICON = 133739 -- Interface\Icons\INV_Misc_Book_07 (wowdev's listfile); What's Training's is _09
+local TAB_ART = "spellbook-Tab-Frame-C60"
+local TAB_ART_ACTIVE = "spellbook-Tab-Frame-Glow-C60"
+local TAB_ART_GLOW = "spellbook-Tab-Frame-glow-gradient-C60"
+local TAB_MASK = "SquareMask"
+local TAB_WIDTH, TAB_HEIGHT, TAB_ICON_WIDTH, TAB_ICON_HEIGHT = 44, 32, 36, 35
+local TAB_SPACING = 1
+-- The search box keeps 10 px from the tabs (SpellBookFrameMixin's SEARCH_BOX_LEFT_SPACING) and
+-- Camelot takes 60 more off it with a mouse, so a fifth tab fits beside four or five. Where it
+-- doesn't (a controller's wider box, or What's Training's launcher there first), the tab hangs
+-- under the tab row as a bookmark, upside down and smaller, as What's Training's own does.
+local TAB_ROOM = TAB_SPACING + TAB_WIDTH + 8
+local BOOKMARK_SCALE, BOOKMARK_GAP, BOOKMARK_RISE = 0.8, 8, 4
 
-local panel, scrollBox
-local holder, toggle -- the button's frame over the spellbook, and the button
+local panel, scrollBox, page
+local pageMirrored = false -- the panel is left of the window: the page's curled edge on the left
+local holder, tab -- our frame over the spellbook, and the tab on it
 
 -- Whether this character closed the panel: it stays closed, through a reload, until the
 -- spellbook's button opens it again.
@@ -343,19 +367,52 @@ local function initRow(row, element)
     end
 end
 
+-- The strip of paper the page shows: as tall as the paper, as wide as the panel's shape asks,
+-- from the curled outer edge (mirrored when the panel is on the window's left, so the curl is on
+-- the outside there too). Coordinates are the atlas file's, from its place in the file.
+local function fitPage()
+    if not page then
+        return
+    end
+    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(PAGE)
+    local width, height = page:GetSize()
+    if not (info and info.leftTexCoord and width and height and width > 0 and height > 0) then
+        return
+    end
+    local scale = height / (PAPER_BOTTOM - PAPER_TOP)
+    local span = width / scale
+    if span > PAPER_RIGHT - PAPER_LEFT then
+        span = PAPER_RIGHT - PAPER_LEFT
+    end
+    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+    local function u(x)
+        return l + (r - l) * x / ATLAS_WIDTH
+    end
+    local function v(y)
+        return t + (b - t) * y / ATLAS_HEIGHT
+    end
+    local left, right = u(PAPER_RIGHT - span), u(PAPER_RIGHT)
+    if pageMirrored then
+        left, right = right, left
+    end
+    page:SetTexCoord(left, right, v(PAPER_TOP), v(PAPER_BOTTOM))
+end
+
 -- Beside the window, on the side with room for it.
 local function place()
     local window = PlayerSpellsFrame
     panel:ClearAllPoints()
     local right, screen = window:GetRight(), UIParent:GetRight()
     local scale = window:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    if right and screen and (right + WIDTH) * scale > screen then
+    pageMirrored = right and screen and (right + WIDTH) * scale > screen or false
+    if pageMirrored then
         panel:SetPoint("TOPRIGHT", window, "TOPLEFT", -2, 0)
         panel:SetPoint("BOTTOMRIGHT", window, "BOTTOMLEFT", -2, 0)
     else
         panel:SetPoint("TOPLEFT", window, "TOPRIGHT", 2, 0)
         panel:SetPoint("BOTTOMLEFT", window, "BOTTOMRIGHT", 2, 0)
     end
+    fitPage()
 end
 
 ---Draws the list again, while the panel shows.
@@ -382,37 +439,141 @@ local function sync()
     end
     holder:SetShown(open)
     panel:SetShown(shown)
+    tab:SetLit(shown)
+    if open then
+        internal.queuePlaceTab()
+    end
     if shown then
         internal.Refresh()
     end
 end
 internal.Sync = sync
 
-local function showToggleTooltip(button)
-    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+-- One of the tab's art layers, set for the row (point at the bottom, as Blizzard's) or for a
+-- bookmark hanging under it (upside down, point at the top).
+local function setTabArt(texture, atlas, y, hanging)
+    texture:SetAtlas(atlas, true)
+    texture:ClearAllPoints()
+    if hanging then
+        local ulx, uly, llx, lly, urx, ury, lrx, lry = texture:GetTexCoord()
+        texture:SetTexCoord(llx, lly, ulx, uly, lrx, lry, urx, ury)
+        texture:SetPoint("TOP", 0, -y)
+    else
+        texture:SetPoint("BOTTOM", 0, y)
+    end
+end
+
+local function setTabHanging(hanging)
+    if tab.hanging == hanging then
+        return
+    end
+    tab.hanging = hanging
+    tab:SetScale(hanging and BOOKMARK_SCALE or 1)
+    tab.icon:ClearAllPoints()
+    tab.icon:SetPoint(hanging and "TOP" or "BOTTOM")
+    for _, art in ipairs(tab.art) do
+        setTabArt(art.texture, art.atlas, art.y, hanging)
+    end
+end
+
+-- After the spellbook's last category tab, read from where its tab row ends; after What's
+-- Training's launcher when that's there (it sits in the same place), and hanging under the row
+-- when the search box leaves no room. Only read: nothing of Blizzard's is moved or added to.
+local function placeTab()
+    local book = PlayerSpellsFrame and PlayerSpellsFrame.SpellBookFrame
+    local tabs = book and book.CategoryTabSystem
+    if not (tab and tabs) then
+        return
+    end
+    local launcher = _G.WhatsTrainingLauncher
+    local after = launcher and launcher.IsVisible and launcher:IsVisible() and launcher or tabs
+    local hanging
+    local afterTop, tabsBottom = after:GetTop(), tabs:GetBottom()
+    if after ~= tabs and afterTop and tabsBottom and afterTop <= tabsBottom then
+        hanging = true -- What's Training's launcher hangs as a bookmark: hang beside it
+    else
+        local right = after:GetRight()
+        local search = book.SearchBox and book.SearchBox:IsShown() and book.SearchBox:GetLeft()
+        hanging = right and search and search - right < TAB_ROOM or false
+    end
+    setTabHanging(hanging)
+    tab:ClearAllPoints()
+    if not hanging then
+        tab:SetPoint("BOTTOMLEFT", after, "BOTTOMRIGHT", TAB_SPACING, 0)
+    elseif after ~= tabs then
+        tab:SetPoint("TOPLEFT", after, "TOPRIGHT", TAB_SPACING, 0)
+    else
+        tab:SetPoint("TOPLEFT", tabs, "BOTTOMRIGHT", BOOKMARK_GAP, BOOKMARK_RISE)
+    end
+end
+-- Placed a moment after the spellbook shows or its tab row or search box resizes, so What's
+-- Training's launcher, which places itself on the same show, is where it ends up.
+internal.queuePlaceTab = ns.Frames.Coalesce(placeTab, 0.05, module)
+
+local function showTabTooltip(button)
+    GameTooltip:SetOwner(button, "ANCHOR_RIGHT", -12, -6) -- Blizzard's tabs' anchor
     GameTooltip:SetText(L.TRAINERSPELLS_TITLE, 1, 1, 1)
     GameTooltip:AddLine(L.TRAINERSPELLS_TOGGLE_DESC, nil, nil, nil, true)
     GameTooltip:Show()
 end
 
--- Our own frame over the spellbook, holding the button: never a field or child of Blizzard's.
--- Above the book's page (its frame level) so the button draws over the parchment.
-local function buildToggle(window, book)
+-- Our own frame over the spellbook, holding the tab: never a field or child of Blizzard's, and
+-- above the book (its frame level) so the tab draws over the tab bar and, hanging, the page.
+local function buildTab(window, book)
     holder = CreateFrame("Frame", nil, window)
     holder:SetAllPoints(book)
     holder:SetFrameLevel(book:GetFrameLevel() + 20)
     holder:Hide()
     internal.toggle = holder
-    toggle = ns.Frames.Button(holder, L.TRAINERSPELLS_TITLE, TOGGLE_MIN_WIDTH, function()
+    tab = CreateFrame("Button", nil, holder)
+    tab:SetSize(TAB_WIDTH, TAB_HEIGHT)
+    tab.icon = tab:CreateTexture(nil, "ARTWORK")
+    tab.icon:SetSize(TAB_ICON_WIDTH, TAB_ICON_HEIGHT)
+    tab.icon:SetPoint("BOTTOM")
+    tab.icon:SetTexture(TAB_ICON)
+    if HasAtlas(TAB_MASK) then
+        local mask = tab:CreateMaskTexture()
+        mask:SetAtlas(TAB_MASK)
+        mask:SetPoint("TOPLEFT", tab.icon, "TOPLEFT", 0, -2)
+        mask:SetPoint("BOTTOMRIGHT", tab.icon, "BOTTOMRIGHT", -2, 0)
+        tab.icon:AddMaskTexture(mask)
+    end
+    tab.art = {}
+    for _, art in ipairs({
+        { atlas = TAB_ART, y = 1, lit = false },
+        { atlas = TAB_ART_ACTIVE, y = 1, lit = true },
+        { atlas = TAB_ART_GLOW, y = 0, lit = true },
+    }) do
+        if HasAtlas(art.atlas) then
+            art.texture = tab:CreateTexture(nil, "ARTWORK", nil, 1)
+            setTabArt(art.texture, art.atlas, art.y, false)
+            tab.art[#tab.art + 1] = art
+        end
+    end
+    tab.hanging = false
+    -- Lit as a selected tab while the panel is open.
+    function tab:SetLit(on)
+        for _, art in ipairs(self.art) do
+            art.texture:SetShown(art.lit == (on and true or false))
+        end
+    end
+    tab:SetScript("OnClick", function()
         setClosed(not isClosed())
+        if _G.PlaySound and _G.SOUNDKIT and _G.SOUNDKIT.IG_CHARACTER_INFO_TAB then
+            _G.PlaySound(_G.SOUNDKIT.IG_CHARACTER_INFO_TAB) -- TabSystemTemplate's own sound
+        end
         sync()
     end)
-    local label = toggle:GetFontString()
-    local width = label and label:GetStringWidth() or 0
-    toggle:SetWidth(width + TOGGLE_PADDING > TOGGLE_MIN_WIDTH and width + TOGGLE_PADDING or TOGGLE_MIN_WIDTH)
-    toggle:SetPoint("BOTTOMLEFT", TOGGLE_LEFT, TOGGLE_BOTTOM)
-    toggle:SetScript("OnEnter", showToggleTooltip)
-    toggle:SetScript("OnLeave", hideTooltip)
+    tab:SetScript("OnEnter", showTabTooltip)
+    tab:SetScript("OnLeave", hideTooltip)
+    tab:SetLit(false)
+    local tabs = book.CategoryTabSystem
+    if tabs then
+        module:HookScript(tabs, "OnSizeChanged", internal.queuePlaceTab)
+    end
+    if book.SearchBox then
+        module:HookScript(book.SearchBox, "OnSizeChanged", internal.queuePlaceTab)
+    end
 end
 
 -- The spellbook's page in place of the template's dark ground and sunken inset, under the
@@ -424,18 +585,23 @@ local function paintPage(frame)
     if frame.TopTileStreaks then
         frame.TopTileStreaks:Hide() -- BORDER layer: it would draw over the page
     end
-    local page = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-    page:SetPoint("TOPLEFT", PAGE_LEFT, PAGE_TOP)
-    page:SetPoint("BOTTOMRIGHT", PAGE_RIGHT, PAGE_BOTTOM)
-    if HasAtlas(PAGE) then
-        page:SetAtlas(PAGE)
+    local texture = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+    texture:SetPoint("TOPLEFT", PAGE_LEFT, PAGE_TOP)
+    texture:SetPoint("BOTTOMRIGHT", PAGE_RIGHT, PAGE_BOTTOM)
+    if HasAtlas(PAGE) and C_Texture and C_Texture.GetAtlasInfo then
+        -- The atlas for its file, then coordinates of our own within that file (fitPage): an
+        -- atlas texture takes file coordinates from SetTexCoord, as What's Training's mirrored
+        -- tabs rely on.
+        texture:SetAtlas(PAGE)
+        page = texture
+        frame:SetScript("OnSizeChanged", fitPage) -- our own frame
     else
-        page:SetColorTexture(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3], 1)
+        texture:SetColorTexture(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3], 1)
     end
 end
 
 local function build(window, book)
-    buildToggle(window, book)
+    buildTab(window, book)
     local ok, frame = pcall(CreateFrame, "Frame", nil, window, "ButtonFrameTemplate")
     if not (ok and frame) then
         frame = CreateFrame("Frame", nil, window, "BasicFrameTemplateWithInset")

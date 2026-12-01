@@ -4,7 +4,7 @@
 -- Panel.lua draws them.
 --
 -- The panel is ours, parented to Blizzard's PlayerSpellsFrame and shown beside its spellbook, with
--- a button of ours at the spellbook's bottom left that shows and hides it. It is
+-- a tab of ours after the spellbook's category tabs that shows and hides it. It is
 -- never a tab inside that window: adding one is Blizzard's CategoryTabSystem:AddIconTab, which run
 -- from our code would taint the spellbook the player casts from.
 local _, ns = ...

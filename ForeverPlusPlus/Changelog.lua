@@ -30,10 +30,9 @@ ns.changelog = {
                     .. "already know, set out like another page of the book. Each spell shows its rank, "
                     .. "the level it needs, and its cost, or Quest for one a quest teaches, and its "
                     .. "tooltip has the rank too. Costs show once you've visited a class trainer, and "
-                    .. "are what that trainer asked, reputation discount and all. A Trainer Spells "
-                    .. "button at the spellbook's bottom left shows and hides the panel, and it stays "
-                    .. "closed on that character until you press it. A Hunter's pet trainer skills "
-                    .. "aren't listed." },
+                    .. "are what that trainer asked, reputation discount and all. A book tab after "
+                    .. "the spellbook's own tabs shows and hides the panel, and it stays closed on that "
+                    .. "character until you press it. A Hunter's pet trainer skills aren't listed." },
                 { L.SMARTMACROS_TITLE, "Health and Mana's Potion After the Stone, off by default, uses "
                     .. "the Healthstone or mana gem on one press in combat and the potion on the next, "
                     .. "and shows the potion on the button once the stone is used. The sequence starts "
