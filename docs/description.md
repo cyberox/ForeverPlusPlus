@@ -70,7 +70,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Low Ammo Warning**: Warns you once when the arrows or bullets in your ammo slot drop below a count you pick (200 by default), and again when they run out: red text, and optionally a chat line and a sound. Off by default.
 - **Talent Planner**: Plan your talents in the talent window: click talents in order into a saved plan, see the level each point comes at, and get the next one highlighted when you have a point to spend. Keeps several plans, shares them as text, and imports builds from talentsforever.com and wowforevertalents.com.
 - **Macro Icon Search**: Adds a search box to the macro icon picker, over the icons of the spells you know and the items you carry.
-- **Trainer Spells**: Shows the class spells your trainer teaches in a panel beside the spellbook: what you can learn now, what comes at later levels, and what you already know, with each one's level and, once you've visited a class trainer, its cost and the total for what's available. Off by default.
+- **Trainer Spells**: Shows the class spells your trainer teaches in a panel beside the spellbook: what you can learn now, what comes at later levels, and what you already know, with each one's level and, once you've visited a class trainer, its cost and the total for what's available. A button on the spellbook shows and hides it. Off by default.
 
 ### Chat
 

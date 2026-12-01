@@ -509,6 +509,7 @@ L.TRAINERSPELLS_OUTRANKED_DESC = "列出你已学会更高等级的法术的低�
 L.TRAINERSPELLS_LEVEL = "等级%d"
 L.TRAINERSPELLS_QUEST = "任务" -- in place of a cost: a quest teaches the spell
 L.TRAINERSPELLS_EMPTY = "现在没有可学的法术。"
+L.TRAINERSPELLS_TOGGLE_DESC = "显示或隐藏训练师所教的职业法术列表。"
 L.TRAINERSPELLS_NOTICE_COSTS = "拜访过职业训练师后才会显示价格。"
 L.TRAINERSPELLS_NOTICE_COSTS_DESC = "价格是训练师上次的要价，已包含你的声望折扣。猎人宠物训练师的技能不会列出。"
 L.TRAINERSPELLS_NOTICE_WHATSTRAINING = "What's Training显示的是同样的法术。" -- an addon's name

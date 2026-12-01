@@ -657,6 +657,8 @@ L.TRAINERSPELLS_OUTRANKED_DESC = "List the lower ranks of a spell you know a hig
 L.TRAINERSPELLS_LEVEL = "Level %d"
 L.TRAINERSPELLS_QUEST = "Quest" -- in place of a cost: a quest teaches the spell
 L.TRAINERSPELLS_EMPTY = "Nothing to learn right now."
+-- The tooltip of the spellbook's button that shows and hides the panel, under its title.
+L.TRAINERSPELLS_TOGGLE_DESC = "Show or hide the list of class spells your trainer teaches."
 L.TRAINERSPELLS_NOTICE_COSTS = "Costs show once you've visited a class trainer."
 L.TRAINERSPELLS_NOTICE_COSTS_DESC = "Each cost is what a trainer last asked, with any discount your "
     .. "reputation earns. A Hunter's pet trainer skills aren't listed."

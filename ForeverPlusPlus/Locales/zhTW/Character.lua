@@ -514,6 +514,7 @@ L.TRAINERSPELLS_OUTRANKED_DESC = "列出你已學會更高等級的法術的低�
 L.TRAINERSPELLS_LEVEL = "等級%d"
 L.TRAINERSPELLS_QUEST = "任務" -- in place of a cost: a quest teaches the spell
 L.TRAINERSPELLS_EMPTY = "現在沒有可學的法術。"
+L.TRAINERSPELLS_TOGGLE_DESC = "顯示或隱藏訓練師所教的職業法術列表。"
 L.TRAINERSPELLS_NOTICE_COSTS = "拜訪過職業訓練師後才會顯示價格。"
 L.TRAINERSPELLS_NOTICE_COSTS_DESC = "價格是訓練師上次的要價，已包含你的聲望折扣。獵人寵物訓練師的技能不會列出。"
 L.TRAINERSPELLS_NOTICE_WHATSTRAINING = "What's Training顯示的是同樣的法術。" -- an addon's name

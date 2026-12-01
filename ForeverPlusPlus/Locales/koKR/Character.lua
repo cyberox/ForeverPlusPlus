@@ -554,6 +554,7 @@ L.TRAINERSPELLS_OUTRANKED_DESC = "더 높은 등급을 이미 아는 주문의 �
 L.TRAINERSPELLS_LEVEL = "레벨 %d"
 L.TRAINERSPELLS_QUEST = "퀘스트" -- in place of a cost: a quest teaches the spell
 L.TRAINERSPELLS_EMPTY = "지금은 배울 주문이 없습니다."
+L.TRAINERSPELLS_TOGGLE_DESC = "직업 상급자가 가르치는 주문 목록을 표시하거나 숨깁니다."
 L.TRAINERSPELLS_NOTICE_COSTS = "직업 상급자를 방문하면 비용이 표시됩니다."
 L.TRAINERSPELLS_NOTICE_COSTS_DESC = "비용은 상급자가 마지막으로 요구한 금액이며 평판 할인이 포함됩니다. "
     .. "사냥꾼의 야수 조련사 기술은 표시되지 않습니다."

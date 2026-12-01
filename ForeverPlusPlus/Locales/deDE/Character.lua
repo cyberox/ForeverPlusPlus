@@ -611,6 +611,7 @@ L.TRAINERSPELLS_OUTRANKED_DESC = "Listet die niedrigeren Ränge eines Zaubers, v
 L.TRAINERSPELLS_LEVEL = "Stufe %d"
 L.TRAINERSPELLS_QUEST = "Quest" -- in place of a cost: a quest teaches the spell
 L.TRAINERSPELLS_EMPTY = "Gerade gibt es nichts zu erlernen."
+L.TRAINERSPELLS_TOGGLE_DESC = "Zeigt oder verbirgt die Liste der Klassenzauber, die Euer Lehrer beibringt."
 L.TRAINERSPELLS_NOTICE_COSTS = "Kosten erscheinen, sobald Ihr einen Klassenlehrer besucht habt."
 L.TRAINERSPELLS_NOTICE_COSTS_DESC = "Die Kosten sind, was ein Lehrer zuletzt verlangt hat, mit jedem "
     .. "Rabatt durch Euren Ruf. Fertigkeiten des Tierausbilders für Jäger werden nicht aufgeführt."

@@ -3,7 +3,8 @@
 -- class trainer's window has shown it, its cost. The spells and the rules are ns.TrainerSpells';
 -- Panel.lua draws them.
 --
--- The panel is ours, parented to Blizzard's PlayerSpellsFrame and shown beside its spellbook. It is
+-- The panel is ours, parented to Blizzard's PlayerSpellsFrame and shown beside its spellbook, with
+-- a button of ours at the spellbook's bottom left that shows and hides it. It is
 -- never a tab inside that window: adding one is Blizzard's CategoryTabSystem:AddIconTab, which run
 -- from our code would taint the spellbook the player casts from.
 local _, ns = ...
@@ -21,7 +22,9 @@ local module = ns.NewModule("TrainerSpells", L.TRAINERSPELLS_DESC, {
     upcoming = true,
     known = false,
     outranked = false,
+    closed = {}, -- `on` while this character has closed the panel, until the spellbook's button
 })
+module.perCharacter = { closed = true }
 module.title = L.TRAINERSPELLS_TITLE
 module.category = "character"
 module.added = "1.11.0"
@@ -94,6 +97,9 @@ function module:OnDisable()
     ns.AddOns.Cancel(ADDON, attach)
     if internal.panel then
         internal.panel:Hide()
+    end
+    if internal.toggle then
+        internal.toggle:Hide()
     end
 end
 

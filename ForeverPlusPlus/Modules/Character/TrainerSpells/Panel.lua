@@ -2,7 +2,8 @@
 -- headers (Available Now with the total cost, each later level, Known) and a row per spell: its
 -- icon, name, rank, the level it needs, and its cost or "Quest". Hovering a row shows the spell's
 -- own tooltip. Until a class trainer's window has shown the costs, a note under Available Now says
--- so, rather than a total of the few known.
+-- so, rather than a total of the few known. A button of ours at the spellbook's bottom left shows
+-- and hides the panel, and a character that closed it keeps it closed until that button.
 --
 -- It reads as another page of the book: the spellbook's own page art, its dark brown text, its
 -- divider under each section, and its framed icons, sized down for a narrow column. Measures are
@@ -62,8 +63,29 @@ local NOTE_HEIGHT = 36 -- two lines of 12 px text
 
 internal.waiting = {} -- spell ID -> true while its name or rank is loading
 
+-- The button that shows and hides the panel: in line with the spellbook's page arrows (Camelot's
+-- PagingControls at the page's bottom right, 40 px up, about 32 tall, so centered near 56) and
+-- level with its spell grid's left edge (PagedSpellsView1Template, 85 px in), on the page's empty
+-- bottom left in both the one-page and two-page book.
+local TOGGLE_LEFT, TOGGLE_BOTTOM = 85, 45
+local TOGGLE_PADDING, TOGGLE_MIN_WIDTH = 24, 100
+
 local panel, scrollBox
-local closed = false -- the player closed it; it comes back with the spellbook
+local holder, toggle -- the button's frame over the spellbook, and the button
+
+-- Whether this character closed the panel: it stays closed, through a reload, until the
+-- spellbook's button opens it again.
+local function isClosed()
+    local closed = module.db and module.db.closed
+    return type(closed) == "table" and closed.on == true
+end
+
+local function setClosed(on)
+    local closed = module.db and module.db.closed
+    if type(closed) == "table" then
+        closed.on = on or nil
+    end
+end
 
 local function ink()
     local color = _G.SPELLBOOK_FONT_COLOR
@@ -343,16 +365,19 @@ function internal.Refresh()
     scrollBox:SetDataProvider(provider, retain)
 end
 
--- Shows the panel while the spellbook does, unless the player closed it there.
+-- Shows the button while the spellbook does (not the talents), and the panel too unless the player
+-- closed it.
 local function sync()
     if not panel then
         return
     end
     local book = PlayerSpellsFrame and PlayerSpellsFrame.SpellBookFrame
-    local shown = module.enabled and book and book:IsVisible() and not closed and true or false
+    local open = module.enabled and book and book:IsVisible() and true or false
+    local shown = open and not isClosed()
     if shown and not panel:IsShown() then
         place()
     end
+    holder:SetShown(open)
     panel:SetShown(shown)
     if shown then
         internal.Refresh()
@@ -360,9 +385,31 @@ local function sync()
 end
 internal.Sync = sync
 
-local function onBookHidden()
-    closed = false
-    sync()
+local function showToggleTooltip(button)
+    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L.TRAINERSPELLS_TITLE, 1, 1, 1)
+    GameTooltip:AddLine(L.TRAINERSPELLS_TOGGLE_DESC, nil, nil, nil, true)
+    GameTooltip:Show()
+end
+
+-- Our own frame over the spellbook, holding the button: never a field or child of Blizzard's.
+-- Above the book's page (its frame level) so the button draws over the parchment.
+local function buildToggle(window, book)
+    holder = CreateFrame("Frame", nil, window)
+    holder:SetAllPoints(book)
+    holder:SetFrameLevel(book:GetFrameLevel() + 20)
+    holder:Hide()
+    internal.toggle = holder
+    toggle = ns.Frames.Button(holder, L.TRAINERSPELLS_TITLE, TOGGLE_MIN_WIDTH, function()
+        setClosed(not isClosed())
+        sync()
+    end)
+    local label = toggle:GetFontString()
+    local width = label and label:GetStringWidth() or 0
+    toggle:SetWidth(width + TOGGLE_PADDING > TOGGLE_MIN_WIDTH and width + TOGGLE_PADDING or TOGGLE_MIN_WIDTH)
+    toggle:SetPoint("BOTTOMLEFT", TOGGLE_LEFT, TOGGLE_BOTTOM)
+    toggle:SetScript("OnEnter", showToggleTooltip)
+    toggle:SetScript("OnLeave", hideTooltip)
 end
 
 -- The spellbook's page in place of the template's dark ground and sunken inset, under the
@@ -384,7 +431,8 @@ local function paintPage(frame)
     end
 end
 
-local function build(window)
+local function build(window, book)
+    buildToggle(window, book)
     local ok, frame = pcall(CreateFrame, "Frame", nil, window, "ButtonFrameTemplate")
     if not (ok and frame) then
         frame = CreateFrame("Frame", nil, window, "BasicFrameTemplateWithInset")
@@ -407,8 +455,8 @@ local function build(window)
     if panel.CloseButton then
         -- Ours to set: the template's own click goes through Blizzard's panel manager.
         panel.CloseButton:SetScript("OnClick", function()
-            closed = true
-            panel:Hide()
+            setClosed(true)
+            sync()
         end)
     end
     paintPage(panel)
@@ -450,10 +498,10 @@ function internal.Attach()
             return
         end
         if not panel then
-            build(window)
+            build(window, book)
         end
         module:HookScript(book, "OnShow", sync)
-        module:HookScript(book, "OnHide", onBookHidden)
+        module:HookScript(book, "OnHide", sync)
         sync()
     end)
 end

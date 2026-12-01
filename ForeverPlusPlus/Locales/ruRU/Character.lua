@@ -615,6 +615,7 @@ L.TRAINERSPELLS_OUTRANKED_DESC = "Показывать низшие ранги �
 L.TRAINERSPELLS_LEVEL = "Уровень %d"
 L.TRAINERSPELLS_QUEST = "Задание" -- in place of a cost: a quest teaches the spell
 L.TRAINERSPELLS_EMPTY = "Сейчас изучать нечего."
+L.TRAINERSPELLS_TOGGLE_DESC = "Показать или скрыть список классовых заклинаний, которым учит наставник."
 L.TRAINERSPELLS_NOTICE_COSTS = "Цены появятся, когда вы побываете у классового наставника."
 L.TRAINERSPELLS_NOTICE_COSTS_DESC = "Цена — то, что наставник просил в последний раз, со скидкой за "
     .. "вашу репутацию. Навыки наставника питомцев для охотников не показываются."
