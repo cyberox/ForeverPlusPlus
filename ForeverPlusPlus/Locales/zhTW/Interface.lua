@@ -289,7 +289,6 @@ L.MOVABLEWINDOWS_RESET_IS_MOVE = "按住移動鍵時左鍵點擊會拖曳視窗�
 L.MOVABLEWINDOWS_SCALE_KEY = "縮放鍵"
 L.MOVABLEWINDOWS_SCALE_KEY_DESC = "按住此鍵並在視窗上滾動滑鼠滾輪，即可將它放大或縮小。重置點擊會讓它恢復原狀。"
 L.MOVABLEWINDOWS_RESET = "視窗位置"
-L.MOVABLEWINDOWS_RESET_BUTTON = "重置"
 L.MOVABLEWINDOWS_RESET_DESC = "將所有移動過或調整過大小的視窗，恢復到暴雪原本的位置和大小。"
 L.MOVABLEWINDOWS_RESET_DONE = "所有視窗都已恢復原本的位置和大小。"
 

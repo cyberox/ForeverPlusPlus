@@ -67,14 +67,14 @@ module:AddOptions({
     {
         key = "corner", name = L.ZONEINFO_POSITION, description = L.ZONEINFO_POSITION_DESC, section = PANEL,
         choices = {
-            { "TOPLEFT", L.ZONEINFO_TOPLEFT },
-            { "TOP", L.ZONEINFO_TOP },
-            { "TOPRIGHT", L.ZONEINFO_TOPRIGHT },
-            { "LEFT", L.ZONEINFO_LEFT },
-            { "RIGHT", L.ZONEINFO_RIGHT },
-            { "BOTTOMLEFT", L.ZONEINFO_BOTTOMLEFT },
-            { "BOTTOM", L.ZONEINFO_BOTTOM },
-            { "BOTTOMRIGHT", L.ZONEINFO_BOTTOMRIGHT },
+            { "TOPLEFT", L.POSITION_TOPLEFT },
+            { "TOP", L.POSITION_TOP },
+            { "TOPRIGHT", L.POSITION_TOPRIGHT },
+            { "LEFT", L.POSITION_LEFT },
+            { "RIGHT", L.POSITION_RIGHT },
+            { "BOTTOMLEFT", L.POSITION_BOTTOMLEFT },
+            { "BOTTOM", L.POSITION_BOTTOM },
+            { "BOTTOMRIGHT", L.POSITION_BOTTOMRIGHT },
         },
         changed = "1.5.0", -- the middle of each edge
     },

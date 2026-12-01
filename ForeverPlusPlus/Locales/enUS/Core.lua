@@ -267,17 +267,21 @@ L.SETTINGS_OPTIONS = "Options" -- the header over its options
 L.SETTINGS_NO_OPTIONS = "This module has no options."
 L.SETTINGS_CONFLICT_GO = "Go to %s" -- an option's name
 -- Where something sits, the choices of every corner, side, or position dropdown (a mark's Corner,
--- Bag Slot Counter's Text Position, a recipe icon's place), so each place reads the same.
+-- Bag Slot Counter's Text Position, a recipe icon's place, Zone Info's panel, the Minimap Button's
+-- menu side), so each place reads the same.
 L.POSITION_TOPLEFT = "Top Left"
 L.POSITION_TOPRIGHT = "Top Right"
 L.POSITION_BOTTOMLEFT = "Bottom Left"
 L.POSITION_BOTTOMRIGHT = "Bottom Right"
 L.POSITION_TOP = "Top"
 L.POSITION_BOTTOM = "Bottom"
+L.POSITION_LEFT = "Left" -- a side, not a direction
+L.POSITION_RIGHT = "Right"
 L.POSITION_CENTER = "Center"
 L.POSITION_BEFORE_NAME = "Before Name"
 L.POSITION_AFTER_NAME = "After Name"
 L.POSITION_DEFAULT = "Default Spot" -- where the game itself puts it
+L.POSITION_RESET = "Reset" -- a button that puts something the player moved back where it starts
 -- Gray rows atop a module, the same words wherever they're true
 L.NOTICE_OUT_OF_COMBAT = "Works only out of combat."
 L.NOTICE_WAITS_COMBAT = "Waits for combat to end."

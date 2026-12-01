@@ -151,7 +151,6 @@ L.MINIMAPBUTTON_HINT_CLEAR = "清除本次登录的错误"
 L.MINIMAPBUTTON_HINT_CLEAR_ALL = "清除所有错误"
 L.MINIMAPBUTTON_HINT_MOVE = "移动按钮"
 L.MINIMAPBUTTON_PLACE_NAME = "按钮位置"
-L.MINIMAPBUTTON_PLACE_RESET = "重置"
 L.MINIMAPBUTTON_PLACE_RESET_DESC = "把小地图按钮放回小地图边缘的初始位置。拖动它可以放到小地图上或周围的任何地方。"
 -- The tooltip's legend: what each click does, the click at the right in green. Named as Blizzard's
 -- instruction lines name clicks ("Ctrl click", "Right click"): separate words, no hyphen.
@@ -166,8 +165,6 @@ L.MINIMAPBUTTON_KEYS_LEFT_DESC = "让错误相关的按键保留在点击上（�
 L.MINIMAPBUTTON_MENU_SIDE = "菜单方向"
 L.MINIMAPBUTTON_MENU_SIDE_DESC = "快捷开关从光标处向哪个方向打开：与暴雪的菜单相同，或在光标的左侧或右侧。"
 L.MINIMAPBUTTON_MENU_SIDE_AUTO = "自动"
-L.MINIMAPBUTTON_MENU_SIDE_LEFT = "左"
-L.MINIMAPBUTTON_MENU_SIDE_RIGHT = "右"
 L.MINIMAPBUTTON_MENU_ORDER = "菜单排列"
 L.MINIMAPBUTTON_MENU_ORDER_DESC = "快捷开关如何排列：按你正在做的事分组（商人和战利品、NPC和任务等），按模块页面的"
     .. "分类，或按字母顺序排成一个列表。"

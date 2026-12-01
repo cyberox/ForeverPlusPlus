@@ -188,7 +188,6 @@ L.PLATES_BUFFS_DESC = "Где показывать положительные э
 L.PLATES_BUFFS_ABOVE = "Над именем"
 L.PLATES_BUFFS_BEFORE = "Перед именем"
 L.PLATES_BUFFS_AFTER = "После имени"
-L.PLATES_BUFFS_BLIZZARD = "Стандартное положение"
 -- When a <Guild> or <Title> line shows.
 L.PLATES_SUBTITLE_ALWAYS = "Всегда"
 L.PLATES_SUBTITLE_HIDDEN = "Без полосы здоровья"

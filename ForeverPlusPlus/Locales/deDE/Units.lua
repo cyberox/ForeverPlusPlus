@@ -197,7 +197,6 @@ L.PLATES_BUFFS_DESC = "Wo die Stärkungszauber stehen, solange die Gesundheitsle
 L.PLATES_BUFFS_ABOVE = "Über dem Namen"
 L.PLATES_BUFFS_BEFORE = "Vor dem Namen"
 L.PLATES_BUFFS_AFTER = "Nach dem Namen"
-L.PLATES_BUFFS_BLIZZARD = "Standardplatz"
 -- When a <Guild> or <Title> line shows.
 L.PLATES_SUBTITLE_ALWAYS = "Immer"
 L.PLATES_SUBTITLE_HIDDEN = "Ohne Gesundheitsleiste"

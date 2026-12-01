@@ -202,7 +202,6 @@ L.PLATES_BUFFS_DESC = "Where the buffs show while the health bar is hidden. With
 L.PLATES_BUFFS_ABOVE = "Above Name"
 L.PLATES_BUFFS_BEFORE = "Before Name"
 L.PLATES_BUFFS_AFTER = "After Name"
-L.PLATES_BUFFS_BLIZZARD = "Default Spot"
 -- When a <Guild> or <Title> line shows.
 L.PLATES_SUBTITLE_ALWAYS = "Always"
 L.PLATES_SUBTITLE_HIDDEN = "Without Health Bar"

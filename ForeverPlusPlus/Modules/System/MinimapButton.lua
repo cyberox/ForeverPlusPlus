@@ -795,8 +795,8 @@ module.options = {
         description = L.MINIMAPBUTTON_MENU_SIDE_DESC,
         choices = {
             { "auto", L.MINIMAPBUTTON_MENU_SIDE_AUTO },
-            { "left", L.MINIMAPBUTTON_MENU_SIDE_LEFT },
-            { "right", L.MINIMAPBUTTON_MENU_SIDE_RIGHT },
+            { "left", L.POSITION_LEFT },
+            { "right", L.POSITION_RIGHT },
         },
         added = "1.0.0-beta.1",
     },
@@ -839,7 +839,7 @@ module.actions = {
     },
     {
         name = L.MINIMAPBUTTON_PLACE_NAME,
-        button = L.MINIMAPBUTTON_PLACE_RESET,
+        button = L.POSITION_RESET,
         description = L.MINIMAPBUTTON_PLACE_RESET_DESC,
         fn = resetPlace,
     },

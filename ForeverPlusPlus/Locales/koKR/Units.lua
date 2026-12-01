@@ -174,7 +174,6 @@ L.PLATES_BUFFS_DESC = "생명력 막대가 숨겨져 있을 때 강화 효과를
 L.PLATES_BUFFS_ABOVE = "이름 위"
 L.PLATES_BUFFS_BEFORE = "이름 앞"
 L.PLATES_BUFFS_AFTER = "이름 뒤"
-L.PLATES_BUFFS_BLIZZARD = "기본 위치"
 -- When a <Guild> or <Title> line shows.
 L.PLATES_SUBTITLE_ALWAYS = "항상"
 L.PLATES_SUBTITLE_HIDDEN = "생명력 막대가 없을 때"

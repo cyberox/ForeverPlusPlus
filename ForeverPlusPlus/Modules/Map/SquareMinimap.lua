@@ -139,11 +139,11 @@ module.options = {
         name = L.SQUAREMINIMAP_MAIL,
         description = L.SQUAREMINIMAP_MAIL_DESC,
         choices = {
-            { "topleft", L.SQUAREMINIMAP_MAIL_TOPLEFT },
-            { "topright", L.SQUAREMINIMAP_MAIL_TOPRIGHT },
-            { "bottomleft", L.SQUAREMINIMAP_MAIL_BOTTOMLEFT },
-            { "bottomright", L.SQUAREMINIMAP_MAIL_BOTTOMRIGHT },
-            { "blizzard", L.SQUAREMINIMAP_MAIL_BLIZZARD },
+            { "topleft", L.POSITION_TOPLEFT },
+            { "topright", L.POSITION_TOPRIGHT },
+            { "bottomleft", L.POSITION_BOTTOMLEFT },
+            { "bottomright", L.POSITION_BOTTOMRIGHT },
+            { "blizzard", L.POSITION_DEFAULT },
         },
         added = "1.6.0",
     },
@@ -152,7 +152,7 @@ module.options = {
 module.actions = {
     {
         name = L.SQUAREMINIMAP_SUN_RESET_NAME,
-        button = L.SQUAREMINIMAP_SUN_RESET,
+        button = L.POSITION_RESET,
         description = L.SQUAREMINIMAP_SUN_RESET_DESC,
         fn = function() module.internal.ResetSun() end,
     },

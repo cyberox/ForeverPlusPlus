@@ -158,7 +158,6 @@ L.PLATES_BUFFS_DESC = "隐藏生命条时增益效果显示的位置。显示生
 L.PLATES_BUFFS_ABOVE = "名字上方"
 L.PLATES_BUFFS_BEFORE = "名字前"
 L.PLATES_BUFFS_AFTER = "名字后"
-L.PLATES_BUFFS_BLIZZARD = "默认位置"
 -- When a <Guild> or <Title> line shows.
 L.PLATES_SUBTITLE_ALWAYS = "总是"
 L.PLATES_SUBTITLE_HIDDEN = "没有生命条时"

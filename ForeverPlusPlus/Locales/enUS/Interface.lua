@@ -352,7 +352,6 @@ L.MOVABLEWINDOWS_SCALE_KEY = "Resize Key"
 L.MOVABLEWINDOWS_SCALE_KEY_DESC = "Hold this key and scroll the mouse wheel over a window to make "
     .. "it bigger or smaller. The reset click puts it back."
 L.MOVABLEWINDOWS_RESET = "Window Positions"
-L.MOVABLEWINDOWS_RESET_BUTTON = "Reset"
 L.MOVABLEWINDOWS_RESET_DESC = "Put every moved or resized window back where Blizzard places it, at its usual size."
 L.MOVABLEWINDOWS_RESET_DONE = "Every window is back in its usual place, at its usual size."
 

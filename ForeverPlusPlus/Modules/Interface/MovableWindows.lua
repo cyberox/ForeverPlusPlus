@@ -679,7 +679,7 @@ end
 
 module.actions = {
     {
-        name = L.MOVABLEWINDOWS_RESET, button = L.MOVABLEWINDOWS_RESET_BUTTON,
+        name = L.MOVABLEWINDOWS_RESET, button = L.POSITION_RESET,
         description = L.MOVABLEWINDOWS_RESET_DESC,
         fn = function()
             module.db.positions = {}

@@ -66,7 +66,7 @@ PlateLabel.BUFF_CHOICES = {
     { "above", L.PLATES_BUFFS_ABOVE },
     { "before", L.PLATES_BUFFS_BEFORE },
     { "after", L.PLATES_BUFFS_AFTER },
-    { "blizzard", L.PLATES_BUFFS_BLIZZARD },
+    { "blizzard", L.POSITION_DEFAULT },
 }
 PlateLabel.SUBTITLE_CHOICES = {
     { "always", L.PLATES_SUBTITLE_ALWAYS },
