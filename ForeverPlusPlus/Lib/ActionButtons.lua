@@ -288,11 +288,24 @@ end
 ---or, when none reach it, a copy of the bar's mask of its own. A tint is a texture on Blizzard's
 ---button, made the first time it's asked for out of combat; showing or hiding it is fine in combat,
 ---as it isn't protected.
----@param color number[] { r, g, b, a } laid over the icon
+---
+---A color with no alpha, { r, g, b }, is multiplied in all the same, as the bags' tint is: the tint
+---is then a second copy of the icon's own picture in that vertex color, drawn over the icon. A
+---picture is laid over like any other, so the mask shapes it, and it looks as MOD would.
+---@param color number[] { r, g, b, a } laid over the icon, or { r, g, b } multiplied into it
 ---@return table tints with `Set(button, on, make)` (shows or hides it, made if it can be when `on` or `make`, so it's there to show in combat; returns it while it shows) and `HideAll()`
 function ActionButtons.Tints(color)
     local made = setmetatable({}, { __mode = "k" }) -- button -> our texture
     local tints = {}
+    local multiply = color[4] == nil
+
+    -- The icon's picture as it is now, in our color. Its file and coords go straight from the
+    -- icon to our texture, never read: with no picture ours draws nothing.
+    local function copyIcon(tint, icon)
+        tint:SetTexture(icon:GetTexture())
+        tint:SetTexCoord(icon:GetTexCoord())
+        tint:SetVertexColor(color[1], color[2], color[3])
+    end
 
     function tints.Set(button, on, make)
         local tint = made[button]
@@ -309,6 +322,12 @@ function ActionButtons.Tints(color)
         end
         if not tint then
             return nil
+        end
+        if on and multiply then
+            local icon = button.icon or button.Icon
+            if icon then
+                copyIcon(tint, icon)
+            end
         end
         tint:SetShown(on and true or false)
         return on and tint or nil
