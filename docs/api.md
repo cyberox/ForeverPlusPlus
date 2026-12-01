@@ -75,7 +75,7 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 
 ## Auction prices
 
-Prices come from Item Tooltips' Auction Prices: Forever++'s own scans of the auction house, or Auctionator's prices when the player picks Use Auctionator's Prices. While that part is off, there are no prices.
+Prices come from Item Tooltips' Auction Prices: Forever++'s own scans of the auction house, or Auctionator's prices when the player turns on Auctionator's Prices. While that part is off, there are no prices.
 
 | Function | Returns |
 | --- | --- |
