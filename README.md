@@ -24,6 +24,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Auto Confirm | Answers Yes when an enchant asks to replace the one an item has, and optionally when it would bind the item or when you equip an item that binds. Off by default. |
 | Auto Decline | Turns down duel requests, and optionally guild invites and guild charters, saying who asked. Friends and guildmates can be let through duels. Off by default. |
 | Auto Dismount | Dismounts or stands you up when a spell, flight, loot, or attack fails because you're mounted or sitting. Can also leave shapeshift forms. |
+| Auto Summon Companion | Summons a companion pet whenever none is out, such as after logging in, dying, a flight, or getting off your mount: the last one you had out, a random favorite, or any. Waits while you're busy, and one you dismiss stays away until you change zones. Off by default. |
 | Auto Gossip | Picks an NPC's only option for you, so the bank, shop, trainer, or flight map opens straight away. Hold the Skip Key to choose yourself. Off by default. |
 | Auto Release | Releases your spirit when you die in a battleground, unless you can be resurrected. Off by default. |
 | Auto Screenshot | Takes a screenshot when you level up, earn an achievement, or defeat a boss, and optionally for loot, reputation, PvP ranks, and more. Can hide the interface for the shot. Off by default. |

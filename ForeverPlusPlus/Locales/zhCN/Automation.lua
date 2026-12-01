@@ -112,6 +112,21 @@ L.AUTODISMOUNT_STAND_DESC = "坐着时施放法术、拾取或攻击时，自动
 L.AUTODISMOUNT_UNSHIFT = "取消变形"
 L.AUTODISMOUNT_UNSHIFT_DESC = "施放在变形形态（例如德鲁伊的熊形态或猎豹形态）下无法施放的法术时，自动取消变形。"
 
+-- AutoCompanion
+L.AUTOCOMPANION_TITLE = "自动召唤小伙伴"
+L.AUTOCOMPANION_DESC = "身边没有小伙伴时自动召唤一只，例如登录、死亡、飞行或下坐骑之后。你亲自解散的小伙伴在你切换区域前不会再出现。"
+L.AUTOCOMPANION_PET = "小伙伴"
+L.AUTOCOMPANION_PET_DESC = "选择召唤哪只小伙伴。“上次召唤”会召回你上次带出的那只；在此之前则随机召唤一只偏好宠物。"
+L.AUTOCOMPANION_PET_LAST = "上次召唤"
+L.AUTOCOMPANION_PET_FAVORITE = "随机偏好宠物"
+L.AUTOCOMPANION_PET_RANDOM = "随机"
+L.AUTOCOMPANION_INSTANCES = "在地下城和团队副本中"
+L.AUTOCOMPANION_INSTANCES_DESC = "在地下城和团队副本中也召唤。"
+L.AUTOCOMPANION_NOTICE = "在你战斗、骑乘、潜行、施法、进食或以敌人为目标时等待。"
+L.AUTOCOMPANION_NOTICE_DESC = "绝不在战场或竞技场中召唤，也不会在你亲自解散后立刻召唤。"
+L.AUTOCOMPANION_BLOCKED = "游戏阻止了“自动召唤小伙伴”召唤小伙伴。"
+L.AUTOCOMPANION_BLOCKED_DESC = "它会停止工作，直到/reload。"
+
 -- MountGear
 L.MOUNTGEAR_TITLE = "坐骑速度装备"
 L.MOUNTGEAR_DESC = "上坐骑时从背包中换上提高坐骑速度的装备，下坐骑时换回你自己的装备。"

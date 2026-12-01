@@ -114,6 +114,21 @@ L.AUTODISMOUNT_STAND_DESC = "坐著時施法、拾取或攻擊，就站起來。
 L.AUTODISMOUNT_UNSHIFT = "離開變形形態"
 L.AUTODISMOUNT_UNSHIFT_DESC = "施放無法在變形形態（例如德魯伊的熊形態或獵豹形態）中施放的法術時，離開該形態。"
 
+-- AutoCompanion
+L.AUTOCOMPANION_TITLE = "自動召喚小寵物"
+L.AUTOCOMPANION_DESC = "身邊沒有小寵物時自動召喚一隻，例如登入、死亡、飛行或下坐騎之後。你親自解散的小寵物在你切換區域前不會再出現。"
+L.AUTOCOMPANION_PET = "小寵物"
+L.AUTOCOMPANION_PET_DESC = "選擇要召喚哪隻小寵物。「上次召喚」會召回你上次帶出的那隻；在那之前則隨機召喚一隻最喜愛的寵物。"
+L.AUTOCOMPANION_PET_LAST = "上次召喚"
+L.AUTOCOMPANION_PET_FAVORITE = "隨機最喜愛的寵物"
+L.AUTOCOMPANION_PET_RANDOM = "隨機"
+L.AUTOCOMPANION_INSTANCES = "在地城和團隊副本中"
+L.AUTOCOMPANION_INSTANCES_DESC = "在地城和團隊副本中也召喚。"
+L.AUTOCOMPANION_NOTICE = "在你戰鬥、騎乘、潛行、施法、進食或以敵人為目標時等待。"
+L.AUTOCOMPANION_NOTICE_DESC = "絕不在戰場或競技場中召喚，也不會在你親自解散後立刻召喚。"
+L.AUTOCOMPANION_BLOCKED = "遊戲阻止「自動召喚小寵物」召喚小寵物。"
+L.AUTOCOMPANION_BLOCKED_DESC = "它會停止運作，直到/reload。"
+
 -- MountGear
 L.MOUNTGEAR_TITLE = "坐騎速度裝備"
 L.MOUNTGEAR_DESC = "騎上坐騎時從背包換上提高坐騎速度的裝備，下坐騎時換回你自己的裝備。"

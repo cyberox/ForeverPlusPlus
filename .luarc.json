@@ -231,6 +231,8 @@
     "UnitIsDeadOrGhost",
     "UnitIsDead",
     "UnitIsGhost",
+    "UnitIsFeignDeath",
+    "UnitInVehicle",
     "UnitHasIncomingResurrection",
     "HasNoReleaseAura",
     "RepopMe",

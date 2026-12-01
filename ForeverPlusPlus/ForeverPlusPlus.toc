@@ -248,6 +248,7 @@ Modules\Automation\AutoConfirm.lua
 Modules\Automation\AutoRelease.lua
 Modules\Automation\SkipCinematics.lua
 Modules\Automation\AutoDismount.lua
+Modules\Automation\AutoCompanion.lua
 Modules\Automation\MountGear.lua
 Modules\Automation\Fishing\Fishing.lua
 Modules\Automation\Fishing\DoubleClick.lua
