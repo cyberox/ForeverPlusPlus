@@ -81,8 +81,12 @@ end)
 
 -- With the controller interface on, At Login, Only the Button When Collapsed, and the Quests
 -- header's Zone Menu do nothing, and the header's NPC Names button isn't shown (its key binding
--- still works).
-module.notice = ns.Gamepad.LimitedNotice()
+-- still works). And always: tracking and the game settings the header's buttons switch can't
+-- change in combat, so those wait for it to end.
+module.notice = {
+    ns.Gamepad.LimitedNotice(),
+    { text = L.QUESTTRACKER_NOTICE, description = L.QUESTTRACKER_NOTICE_DESC },
+}
 
 -- 0.8.x saved every default as if the player chose it, so a 30% background from then is 0.8.4's
 -- default, not a choice: let it take today's.
