@@ -351,7 +351,7 @@ L.SKIPCINEMATICS_PRINT_LINE = "Cinematic %s: seen=%s skip=%s" -- key (movie ID o
 -- [/english]
 
 
--- FishingKey (Fishing): Fishing Cast and Fishing Key, its parts
+-- FishingKey (Fishing): Double-Click Cast and Fishing Mode Key, its parts
 L.FISHING_TITLE = "Fishing"
 L.FISHING_DESC = "Cast Fishing with a double right-click in the world, or with a key that turns a "
     .. "fishing mode on and off, and hear the bobber over the music."
@@ -368,7 +368,7 @@ L.FISHINGCAST_COMBAT = "Combat Warning"
 L.FISHINGCAST_COMBAT_DESC = "Warn once when combat starts while a fishing pole is equipped."
 L.FISHINGCAST_COMBAT_TEXT = "You have a fishing pole equipped."
 
--- FishingSound (Lib/FishingSound.lua): the sound options Fishing Cast and Fishing Key share
+-- FishingSound (Lib/FishingSound.lua): the sound options Double-Click Cast and Fishing Mode Key share
 L.FISHINGSOUND_LOUDER = "Louder Bobber"
 L.FISHINGSOUND_LOUDER_DESC = "While you fish, turn sound effects up and music down so the splash is easy to hear. Your own volumes come back after you stop."
 L.FISHINGSOUND_MUSIC = "Music Volume while Fishing"

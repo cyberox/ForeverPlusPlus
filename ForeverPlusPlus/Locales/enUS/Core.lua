@@ -95,7 +95,7 @@ L.FRAMES_BACKGROUND = "Background Opacity"
 L.FRAMES_BACKGROUND_DESC = "How solid the background is. Lower lets the game show through."
 
 -- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
--- Item Button, Fishing Key's button)
+-- Item Button, Fishing Mode Key's button)
 L.ICONSTYLE_STYLE = "Icon Style"
 L.ICONSTYLE_STYLE_DESC = "Action Button: rounded, in the frame the buttons on your main action bar "
     .. "have. Cropped: square, with the thin border of the icon's art trimmed off. Plain: the icon "

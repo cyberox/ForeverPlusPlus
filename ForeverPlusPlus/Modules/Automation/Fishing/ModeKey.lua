@@ -150,7 +150,7 @@ module:AddOptions({
 
 -- Classic's ID: Self Test on build 70338 found Mainline's 131474 isn't in Forever's data.
 local FISHING = ns.Data.Spell("FISHING")
-local GEAR = ns.GameData.New("fishingGear", ns.Data.fishingGear, { kind = "item", label = "Fishing Key gear" })
+local GEAR = ns.GameData.New("fishingGear", ns.Data.fishingGear, { kind = "item", label = "Fishing Mode Key gear" })
 
 local MAINHAND, OFFHAND = 16, 17
 -- The game's Enable Interact Key (Blizzard_SettingsDefinitions_Frame/Controls.lua, `forever`
@@ -609,7 +609,7 @@ local function onEditMode(active)
     drawToggle()
 end
 
--- The button is in Edit Mode only while Show Button is on.
+-- The button is in Edit Mode only while Button on Screen is on.
 local function updateToggle()
     if module.enabled and module.db.button then
         if not toggle then

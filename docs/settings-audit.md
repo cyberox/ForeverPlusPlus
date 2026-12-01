@@ -198,3 +198,14 @@ Left, and why:
 - Translations were written for this pass by a model and haven't been read by a native speaker; German button text (Gewichte zurücksetzen) is the longest and the Reset Weights button was widened to 150 for it.
 
 What to check in game: the Modules list sorting by the five new titles; Smart Buff's Group, Reminder Button, and Frame subsections, with Icon Style and Glow greyed out until Reminder Button is on; Upgrade Arrows' Downgrade Corner greyed out (not hidden) while Downgrades is off, its corner-conflict rows, its sidebar entry named Upgrade Arrows, and the Reset Weights button fitting its text in German and Russian; Bag Slot Counter's Frame header; the Go to Auction Prices button on Professions', Quick Post's, and Waylaid Crates' notices (with Auction Prices off) landing on Item Tooltips at that row; the Tooltips combat notice and Auto Open Containers' new notice; every corner and position dropdown reading as before; Auto Screenshot off on a fresh profile and still on for a player who had it on.
+
+### Loose ends of 2a and 2b
+
+Where the two passes met. No option key, default, or module name changed, so no migration.
+
+- **Sidebar:** tool pages are the players' by title, then the Developer category's by title, then Debug, in every language (`SettingsKit.PageOrder`, checked in the `modules` spec). They were by category, then title, which put Debug before Taint Watcher in some languages.
+- **Positions:** `L.POSITION_LEFT`, `_RIGHT`, and `_RESET` ("Reset", a moved thing put back) joined the shared set. Converted: Zone Info's eight positions (Top Center, Middle Left, Middle Right, Bottom Center became Top, Left, Right, Bottom), Square Minimap's Mail Icon corners and Default Spot, the Minimap Button's menu Left and Right, the nameplate buffs' Default Spot, and the Reset buttons of Square Minimap's day and night indicator, the Minimap Button, and Movable Windows. Kept: the nameplates' Before Name and After Name (`PLATES_LEVEL_*`, `PLATES_BUFFS_*`, `PLAYERNAMEPLATES_ICON_SIDE_*`), whose Russian and Traditional Chinese name a person where the shared one names an item, and Loot Rolls' grow Left and Right, a direction.
+- **Names:** "Only" first in the choices 2a left (Only Guild Bank, Only Your Own Money, Only Minerals, Only Herbs, Only Friends, Only the Title Bar, Quest Nameplates' Only the Icon; their translations already read that way), and small words lowercase in Music Volume while Fishing, Confirm before Deleting, Only while Tracking, Hide when Empty, and Only the Button when Collapsed.
+- **Docs:** AGENTS.md's list of module names that differ from their titles, checked against every module's title; settings.md and architecture.md lines naming old titles and places.
+
+What to check in game: the sidebar's order in a language other than English (Debug last); Zone Info's Position dropdown; Square Minimap's Mail Icon choices; the Minimap Button's menu side; the three Reset buttons; the renamed choices.
