@@ -87,6 +87,12 @@ ns.changelog = {
                 { L.COMBATALERT_TITLE, "The box around the alert in Edit Mode fits its text, at any "
                     .. "scale and in any language. It was far wider than the text. Thanks to xh43k "
                     .. "for the report." },
+                { L.MINIMAPBUTTON_TITLE, "The button no longer shows on ForeverFarmHUD's or FarmHud's "
+                    .. "map in the middle of the screen, and comes back on the minimap's edge when the "
+                    .. "HUD is turned off." },
+                { L.SQUAREMINIMAP_TITLE, "Leaves the minimap to ForeverFarmHUD or FarmHud while their "
+                    .. "HUD is on: no border around the HUD, and the map isn't pulled out of it. The "
+                    .. "square map comes back when the HUD is turned off." },
             } },
         },
     },

@@ -1,7 +1,8 @@
 -- MinimapPins: zone-map spots as minimap spots and back, what the minimap shows, whether icons
 -- could have moved, the tracking menu's entries, the minimap's shape
 -- (round, or square while GetMinimapShape says so), spots on and at its edge for each, and word to
--- listeners and LibDBIcon when the shape changes.
+-- listeners and LibDBIcon when the shape changes, and whether a farming HUD holds the minimap,
+-- with word to listeners when one takes it or lets go.
 local T = ...
 local ns, eq = T.ns, T.eq
 
@@ -169,4 +170,61 @@ do
     placed = nil
     Pins.ShapeChanged()
     eq(placed, nil, "minimappins: not without a radius to keep")
+end
+
+do
+    -- A farming HUD takes the minimap by parenting it to its own frame, hiding and showing it.
+    local home, hud, dummy = {}, {}, {}
+    local parent, scripts, queued = home, {}, nil
+    Minimap.GetParent = function() return parent end
+    Minimap.HookScript = function(_, script, fn) scripts[script] = fn end
+    C_Timer = { After = function(_, fn) queued = fn end }
+    local function move(to)
+        parent = to
+        scripts.OnHide()
+        scripts.OnShow()
+        local fn = queued
+        queued = nil
+        if fn then
+            fn()
+        end
+    end
+    local ours = { GetParent = function() return Minimap end }
+    local leftHome = { GetParent = function() return dummy end }
+
+    eq(Pins.InHUD(), false, "minimappins: no HUD holds the minimap at home")
+    ForeverFarmHUD_HUD = hud
+    eq(Pins.InHUD(), false, "minimappins: nor with ForeverFarmHUD loaded but its HUD off")
+    parent = hud
+    eq(Pins.InHUD(), true, "minimappins: ForeverFarmHUD's HUD holds it")
+    eq(Pins.InHUD(ours), true, "minimappins: and our child of the minimap goes along")
+    eq(Pins.InHUD(leftHome), false, "minimappins: but not one a HUD left at home")
+    parent = home
+
+    local heard = 0
+    local function listener()
+        heard = heard + 1
+    end
+    Pins.OnHUDChanged(listener, true)
+    move(hud)
+    eq(heard, 1, "minimappins: a listener hears a HUD take the minimap")
+    move(hud)
+    eq(heard, 1, "minimappins: not again while it still holds it")
+    move(home)
+    eq(heard, 2, "minimappins: and hears it let go")
+    Pins.OnHUDChanged(listener, false)
+    move(hud)
+    eq(heard, 2, "minimappins: not once it stops listening")
+    eq(queued, nil, "minimappins: nothing is checked while no one listens")
+    Pins.OnHUDChanged(listener, true)
+    move(home)
+    eq(heard, 3, "minimappins: listening again, it reads where the minimap is first")
+
+    ForeverFarmHUD_HUD = nil
+    FarmHud = hud
+    move(hud)
+    eq(heard, 4, "minimappins: FarmHud's HUD too")
+    Pins.OnHUDChanged(listener, false)
+    FarmHud, C_Timer = nil, nil
+    Minimap.GetParent, Minimap.HookScript = nil, nil
 end

@@ -747,7 +747,9 @@ local function update()
     if (where == "minimap" or where == "both") and Minimap then
         button = button or newMinimapButton()
         place()
-        button:Show()
+        -- Not on a farming HUD's map in the middle of the screen (ForeverFarmHUD leaves it on);
+        -- back on the edge when the HUD lets the minimap go.
+        button:SetShown(not ns.MinimapPins.InHUD(button))
         -- For Hide Minimap Buttons, which can't tell ours by where it is: it may sit anywhere.
         ns.Providers.Set("minimapButton", { frame = button })
     elseif button then
@@ -887,11 +889,13 @@ end
 
 function module:OnEnable()
     ns.MinimapPins.OnShapeChanged(onShapeChanged, true)
+    ns.MinimapPins.OnHUDChanged(update, true)
     update()
 end
 
 function module:OnDisable()
     ns.MinimapPins.OnShapeChanged(onShapeChanged, false)
+    ns.MinimapPins.OnHUDChanged(update, false)
     update()
 end
 

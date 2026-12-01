@@ -2,15 +2,16 @@
 -- player's spot, how far it sees, and how it's turned), and turning a spot on the map into a spot
 -- on the minimap and back. Exact through moving, turning, and zooming, since it's worked out from
 -- the player's own position rather than read from the minimap. And its shape: round, or square
--- while an addon says so, with word to whoever places buttons on its edge when that changes. Also
--- the tracking menu's entries and the gold ring around an icon. Nothing is listened to until a
--- module first asks.
+-- while an addon says so, with word to whoever places buttons on its edge when that changes. Whether
+-- a farming HUD (ForeverFarmHUD, FarmHud) has taken the minimap into the middle of the screen, with
+-- word when it does and lets go. Also the tracking menu's entries and the gold ring around an icon.
+-- Nothing is listened to until a module first asks.
 --
 -- The names of the game's dots under the mouse aren't readable: since build 70959 the minimap's
 -- mouseover (C_TooltipInfo.GetMinimapMouseover and the tooltip it fills) is secret.
 local _, ns = ...
 
-local sin, cos, pairs, next, type = math.sin, math.cos, pairs, next, type
+local sin, cos, pairs, ipairs, next, type = math.sin, math.cos, pairs, ipairs, next, type
 local abs, max, sqrt, _G = math.abs, math.max, math.sqrt, _G
 local Minimap, GetCVarBool, GetPlayerFacing, GetUnitSpeed = Minimap, GetCVarBool, GetPlayerFacing, GetUnitSpeed
 local C_Minimap, GetCursorPosition = C_Minimap, GetCursorPosition
@@ -195,6 +196,80 @@ function MinimapPins.EachTracking(fn)
         if type(info) == "table" then
             fn(info, i)
         end
+    end
+end
+
+-- Farming HUDs -----------------------------------------------------------------------------------
+-- ForeverFarmHUD and FarmHud take Blizzard's minimap itself into a big see-through map in the middle
+-- of the screen while their HUD is on: they make it a child of their own frame, size and center it
+-- there, and put it all back when it's turned off. Whatever is the minimap's child or anchored to
+-- it goes along. Icons on the map (our gathering nodes) belong there; buttons on its edge and art
+-- around it don't, and nothing of ours should move or mask the map while a HUD has it.
+-- - ForeverFarmHUD (1.2.21, UI.lua): its frame is ForeverFarmHUD_HUD. It hides Blizzard's frames
+--   around the map by name, and other addons' only with its "Hide third-party minimap overlays"
+--   option (off by default), by their names (LibDBIcon10_*, and a few addons'). Ours have none.
+-- - FarmHud (Hizuro's, which says it runs on Forever): its frame is FarmHud. It moves every other
+--   child of the minimap to a stand-in frame left where the map was, so those stay at home.
+-- Both call the minimap's methods from its metatable, so a hook on its SetParent never fires, but
+-- both hide the map before moving it and show it after, each way, so OnShow and OnHide say when.
+local HUDS = { "ForeverFarmHUD_HUD", "FarmHud" } -- the HUD frames' global names
+
+---Whether a farming HUD holds the minimap now. With `frame`, only while that frame of ours is
+---still the minimap's child, so goes with it into the HUD (FarmHud leaves the minimap's children at
+---home instead).
+---@param frame? table
+---@return boolean
+function MinimapPins.InHUD(frame)
+    local parent = Minimap:GetParent()
+    if not parent or (frame and frame:GetParent() ~= Minimap) then
+        return false
+    end
+    for _, name in ipairs(HUDS) do
+        local hud = _G[name]
+        if hud and parent == hud then
+            return true
+        end
+    end
+    return false
+end
+
+local hudListeners = {} -- fn -> true
+local inHUD = false
+local hooked, checking = false, false
+
+-- Whether a HUD took the minimap or let it go since the last look: word to the listeners if so.
+function MinimapPins.CheckHUD()
+    checking = false
+    local now = MinimapPins.InHUD()
+    if now ~= inHUD then
+        inHUD = now
+        for fn in pairs(hudListeners) do
+            fn()
+        end
+    end
+end
+
+---Calls `fn()` whenever a farming HUD takes the minimap or lets it go, while `on`. The minimap is
+---watched from the first call on; a hook can't come off, so it only checks while no one listens.
+---@param fn fun()
+---@param on boolean
+function MinimapPins.OnHUDChanged(fn, on)
+    if on and not next(hudListeners) then
+        -- Read again, since nothing kept it up to date while no one listened.
+        inHUD = MinimapPins.InHUD()
+    end
+    hudListeners[fn] = on and true or nil
+    if on and not hooked then
+        hooked = true
+        -- A frame later, once the HUD has finished moving the map.
+        local function changed()
+            if next(hudListeners) and not checking then
+                checking = true
+                C_Timer.After(0, MinimapPins.CheckHUD)
+            end
+        end
+        Minimap:HookScript("OnShow", changed)
+        Minimap:HookScript("OnHide", changed)
     end
 end
 

@@ -160,7 +160,16 @@ module.actions = {
 module.internal = {}
 
 local squared = false -- whether the minimap is square because of us
+-- Whether a farming HUD holds the minimap (Lib/MinimapPins.lua). Its mask, size, and place are the
+-- HUD's until it lets go, so nothing here touches the map meanwhile, and the border, the sun, and
+-- the mail icon, which would follow it to the middle of the screen, go back to Blizzard's.
+local held = false
 local border -- our frame around the minimap, made the first time it's needed
+
+-- Whether the border, the sun, and the mail icon go by the square map now.
+local function framed()
+    return squared and not held
+end
 
 -- Ours, the global GetMinimapShape while the minimap is square because of us.
 local function getShape()
@@ -234,7 +243,7 @@ local function drawBackdrop(style, scale)
 end
 
 local function drawBorder()
-    local style = squared and STYLES[module.db.border]
+    local style = framed() and STYLES[module.db.border]
     if border then
         border:Hide()
     end
@@ -413,7 +422,7 @@ end
 -- sun still pings the rest of the time.
 local function updateHandle()
     local sun = sunFrame()
-    if not (squared and sun and module.db.sunKey ~= "off") then
+    if not (framed() and sun and module.db.sunKey ~= "off") then
         if handle then
             handle:Hide()
         end
@@ -430,7 +439,7 @@ function placeSun()
         return
     end
     local saved = module.db.sun
-    if squared then
+    if framed() then
         local half = Minimap:GetWidth() / 2
         local x, y = saved.x or half + CORNER_X, saved.y or half + CORNER_Y
         local ratio = Minimap:GetEffectiveScale() / sun:GetEffectiveScale()
@@ -478,7 +487,7 @@ local function placeMail()
     if not frame then
         return
     end
-    local corner = squared and MAIL_CORNERS[module.db.mail]
+    local corner = framed() and MAIL_CORNERS[module.db.mail]
     if not corner then
         if mailHome then
             ns.Frames.SetPoints(frame, mailHome)
@@ -501,7 +510,20 @@ end
 -- Squares the minimap while the module is on (again after Blizzard set its own mask, as it does
 -- when Rotate Minimap changes), or puts Blizzard's round mask and frame back. Another addon that
 -- has taken over the shape is left to it.
+local refresh
+
 local function update()
+    held = ns.MinimapPins.InHUD()
+    if held then
+        drawBorder()
+        placeSun()
+        placeMail()
+        return
+    end
+    if not module.enabled then
+        -- Turned off while a HUD held the map: watched till now, to put the round map back here.
+        ns.MinimapPins.OnHUDChanged(refresh, false)
+    end
     local other = otherShape()
     local want = module.enabled and not other
     local was = squared
@@ -526,7 +548,7 @@ end
 
 -- Nothing here is Blizzard's code or a secure frame, but the minimap is part of the HUD, so a
 -- change waits out combat rather than risk it.
-local function refresh()
+function refresh()
     ns.AfterCombat(update)
 end
 
@@ -540,7 +562,7 @@ end
 -- Blizzard pings only inside the round minimap (MinimapMixin:OnClick); a click in a corner, on
 -- the map now too, pings there.
 local function onMouseUp()
-    if not squared then
+    if not framed() then
         return
     end
     local right, up = ns.MinimapPins.CursorOffset()
@@ -559,6 +581,7 @@ function module:OnEnable()
         self:Hook(MinimapCluster, "SetEditModeScale", refresh)
     end
     self:HookScript(Minimap, "OnMouseUp", onMouseUp)
+    ns.MinimapPins.OnHUDChanged(refresh, true)
     refresh()
 end
 

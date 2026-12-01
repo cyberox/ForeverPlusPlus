@@ -26,6 +26,8 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Quest Nameplates**: The count beside the quest icon follows its Outline and Smooth Text options, and Text Style's font, as soon as you change them. It kept the look it had until a reload.
 - **Quest Nameplates**: The count is outlined like the name on the same nameplate while its Outline follows a Text Style left at Default. It had no outline, the one text on the plate without one.
 - **Combat Alert**: The box around the alert in Edit Mode fits its text, at any scale and in any language. It was far wider than the text. Thanks to xh43k for the report.
+- **Minimap Button**: The button no longer shows on ForeverFarmHUD's or FarmHud's map in the middle of the screen, and comes back on the minimap's edge when the HUD is turned off.
+- **Square Minimap**: Leaves the minimap to ForeverFarmHUD or FarmHud while their HUD is on: no border around the HUD, and the map isn't pulled out of it. The square map comes back when the HUD is turned off.
 
 ## 1.10.0 (2026-11-29)
 
