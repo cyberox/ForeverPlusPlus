@@ -489,3 +489,23 @@ L.REPBARTEXT_TIP_LEFT = "距离%s：" -- the next standing
 L.REPBARTEXT_TIP_SESSION = "本次登录："
 L.REPBARTEXT_TIP_RATE = "每小时声望："
 L.REPBARTEXT_TIP_TIME = "达到%s所需时间：" -- the next standing
+
+-- TrainerSpells
+L.TRAINERSPELLS_TITLE = "训练师法术"
+L.TRAINERSPELLS_DESC = "在法术书旁的面板中显示训练师所教的职业法术：现在可学的、更高等级才能学的和已经学会的，"
+    .. "并附上每个法术的等级和价格。"
+L.TRAINERSPELLS_AVAILABLE = "现在可学"
+L.TRAINERSPELLS_AVAILABLE_DESC = "列出现在可以学习的法术，以及它们的总价。"
+L.TRAINERSPELLS_UPCOMING = "以后等级"
+L.TRAINERSPELLS_UPCOMING_DESC = "列出更高等级才能学习的法术，按各自所需的等级分组。"
+L.TRAINERSPELLS_KNOWN = "已学会"
+L.TRAINERSPELLS_KNOWN_DESC = "列出你已经学会的法术。"
+L.TRAINERSPELLS_OUTRANKED = "被取代的等级"
+L.TRAINERSPELLS_OUTRANKED_DESC = "列出你已学会更高等级的法术的低等级。"
+L.TRAINERSPELLS_LEVEL = "等级%d"
+L.TRAINERSPELLS_QUEST = "任务" -- in place of a cost: a quest teaches the spell
+L.TRAINERSPELLS_EMPTY = "现在没有可学的法术。"
+L.TRAINERSPELLS_NOTICE_COSTS = "拜访过职业训练师后才会显示价格。"
+L.TRAINERSPELLS_NOTICE_COSTS_DESC = "价格是训练师上次的要价，已包含你的声望折扣。猎人宠物训练师的技能不会列出。"
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING = "What's Training显示的是同样的法术。" -- an addon's name
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING_DESC = "两者都列出训练师所教的法术，只需开启其中一个。"

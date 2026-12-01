@@ -587,3 +587,28 @@ L.REPBARTEXT_TIP_LEFT = "Bis %s:" -- the next standing
 L.REPBARTEXT_TIP_SESSION = "Diese Sitzung:"
 L.REPBARTEXT_TIP_RATE = "Ruf pro Stunde:"
 L.REPBARTEXT_TIP_TIME = "Zeit bis %s:" -- the next standing
+
+-- TrainerSpells
+L.TRAINERSPELLS_TITLE = "Lehrerzauber"
+L.TRAINERSPELLS_DESC = "Zeigt neben dem Zauberbuch die Klassenzauber, die Euer Lehrer beibringt: was "
+    .. "Ihr jetzt, auf späteren Stufen und schon erlernt habt, jeweils mit Stufe und Kosten."
+L.TRAINERSPELLS_AVAILABLE = "Jetzt verfügbar"
+L.TRAINERSPELLS_AVAILABLE_DESC = "Listet die Zauber, die Ihr jetzt erlernen könnt, mit ihren "
+    .. "Gesamtkosten."
+L.TRAINERSPELLS_UPCOMING = "Spätere Stufen"
+L.TRAINERSPELLS_UPCOMING_DESC = "Listet die Zauber, die Ihr auf einer höheren Stufe erlernen könnt, "
+    .. "unter der jeweils nötigen Stufe."
+L.TRAINERSPELLS_KNOWN = "Bekannt"
+L.TRAINERSPELLS_KNOWN_DESC = "Listet die Zauber, die Ihr schon kennt."
+L.TRAINERSPELLS_OUTRANKED = "Ersetzte Ränge"
+L.TRAINERSPELLS_OUTRANKED_DESC = "Listet die niedrigeren Ränge eines Zaubers, von dem Ihr einen "
+    .. "höheren Rang kennt."
+L.TRAINERSPELLS_LEVEL = "Stufe %d"
+L.TRAINERSPELLS_QUEST = "Quest" -- in place of a cost: a quest teaches the spell
+L.TRAINERSPELLS_EMPTY = "Gerade gibt es nichts zu erlernen."
+L.TRAINERSPELLS_NOTICE_COSTS = "Kosten erscheinen, sobald Ihr einen Klassenlehrer besucht habt."
+L.TRAINERSPELLS_NOTICE_COSTS_DESC = "Die Kosten sind, was ein Lehrer zuletzt verlangt hat, mit jedem "
+    .. "Rabatt durch Euren Ruf. Fertigkeiten des Tierausbilders für Jäger werden nicht aufgeführt."
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING = "What's Training zeigt dieselben Zauber." -- an addon's name
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING_DESC = "Beide listen die Zauber Eures Lehrers auf, Ihr braucht "
+    .. "also nur eines davon."

@@ -112,6 +112,7 @@
     "CreateScrollBoxListLinearView",
     "ScrollUtil",
     "ScrollBoxConstants",
+    "ButtonFrameTemplate_HidePortrait",
     "Constants",
     "CreateTreeDataProvider",
     "geterrorhandler",

@@ -627,3 +627,26 @@ L.REPBARTEXT_TIP_LEFT = "To %s:" -- the next standing
 L.REPBARTEXT_TIP_SESSION = "This Session:"
 L.REPBARTEXT_TIP_RATE = "Reputation per Hour:"
 L.REPBARTEXT_TIP_TIME = "Time to %s:" -- the next standing
+
+-- TrainerSpells
+L.TRAINERSPELLS_TITLE = "Trainer Spells"
+L.TRAINERSPELLS_DESC = "Show the class spells your trainer teaches in a panel beside the spellbook: "
+    .. "what you can learn now, at later levels, and already know, with each one's level and cost."
+L.TRAINERSPELLS_AVAILABLE = "Available Now"
+L.TRAINERSPELLS_AVAILABLE_DESC = "List the spells you can learn now, with what they cost together."
+L.TRAINERSPELLS_UPCOMING = "Later Levels"
+L.TRAINERSPELLS_UPCOMING_DESC = "List the spells you can learn at a higher level, under the level "
+    .. "each needs."
+L.TRAINERSPELLS_KNOWN = "Known"
+L.TRAINERSPELLS_KNOWN_DESC = "List the spells you already know."
+L.TRAINERSPELLS_OUTRANKED = "Replaced Ranks"
+L.TRAINERSPELLS_OUTRANKED_DESC = "List the lower ranks of a spell you know a higher rank of."
+L.TRAINERSPELLS_LEVEL = "Level %d"
+L.TRAINERSPELLS_QUEST = "Quest" -- in place of a cost: a quest teaches the spell
+L.TRAINERSPELLS_EMPTY = "Nothing to learn right now."
+L.TRAINERSPELLS_NOTICE_COSTS = "Costs show once you've visited a class trainer."
+L.TRAINERSPELLS_NOTICE_COSTS_DESC = "Each cost is what a trainer last asked, with any discount your "
+    .. "reputation earns. A Hunter's pet trainer skills aren't listed."
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING = "What's Training shows the same spells." -- an addon's name
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING_DESC = "Both list the spells your trainer teaches, so you need "
+    .. "only one of them on."

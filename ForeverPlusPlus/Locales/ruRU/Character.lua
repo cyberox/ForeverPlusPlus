@@ -591,3 +591,28 @@ L.REPBARTEXT_TIP_LEFT = "До «%s»:" -- the next standing
 L.REPBARTEXT_TIP_SESSION = "За этот сеанс:"
 L.REPBARTEXT_TIP_RATE = "Репутация в час:"
 L.REPBARTEXT_TIP_TIME = "Время до «%s»:" -- the next standing
+
+-- TrainerSpells
+L.TRAINERSPELLS_TITLE = "Заклинания наставника"
+L.TRAINERSPELLS_DESC = "Показывать рядом с книгой заклинаний классовые заклинания, которым учит "
+    .. "наставник: что можно изучить сейчас, на следующих уровнях и что уже изучено, с уровнем и "
+    .. "ценой каждого."
+L.TRAINERSPELLS_AVAILABLE = "Доступно сейчас"
+L.TRAINERSPELLS_AVAILABLE_DESC = "Показывать заклинания, которые можно изучить сейчас, и их общую цену."
+L.TRAINERSPELLS_UPCOMING = "Следующие уровни"
+L.TRAINERSPELLS_UPCOMING_DESC = "Показывать заклинания, которые можно изучить на более высоком "
+    .. "уровне, под нужным для каждого уровнем."
+L.TRAINERSPELLS_KNOWN = "Изучено"
+L.TRAINERSPELLS_KNOWN_DESC = "Показывать уже изученные заклинания."
+L.TRAINERSPELLS_OUTRANKED = "Замененные ранги"
+L.TRAINERSPELLS_OUTRANKED_DESC = "Показывать низшие ранги заклинания, более высокий ранг которого "
+    .. "вы уже знаете."
+L.TRAINERSPELLS_LEVEL = "Уровень %d"
+L.TRAINERSPELLS_QUEST = "Задание" -- in place of a cost: a quest teaches the spell
+L.TRAINERSPELLS_EMPTY = "Сейчас изучать нечего."
+L.TRAINERSPELLS_NOTICE_COSTS = "Цены появятся, когда вы побываете у классового наставника."
+L.TRAINERSPELLS_NOTICE_COSTS_DESC = "Цена — то, что наставник просил в последний раз, со скидкой за "
+    .. "вашу репутацию. Навыки наставника питомцев для охотников не показываются."
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING = "What's Training показывает те же заклинания." -- an addon's name
+L.TRAINERSPELLS_NOTICE_WHATSTRAINING_DESC = "Оба показывают заклинания вашего наставника, так что "
+    .. "достаточно включить одно из них."

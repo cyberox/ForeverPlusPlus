@@ -47,6 +47,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Low Ammo Warning | Warns you once when the arrows or bullets in your ammo slot drop below a count you pick (200 by default), and again when they run out: red text, and optionally a chat line and a sound. Off by default. |
 | Talent Planner | Plan your talents in the talent window: click talents in order into a saved plan, see the level each point comes at, and get the next one highlighted when you have a point to spend. Keeps several plans, shares them as text, and imports builds from talentsforever.com and wowforevertalents.com. |
 | Macro Icon Search | Adds a search box to the macro icon picker, over the icons of the spells you know and the items you carry. |
+| Trainer Spells | Shows the class spells your trainer teaches in a panel beside the spellbook: what you can learn now, what comes at later levels, and what you already know, with each one's level and, once you've visited a class trainer, its cost and the total for what's available. Off by default. |
 | **Chat** | |
 | Chat Copy | Adds a button beside the chat window that opens the chat as text you can copy. Click Timestamps (off by default) copies a single line. |
 | Chat Levels | Shows each player's level before their name in chat, [60:Name], colored like a quest of that level. Uses the level the game gives for whoever wrote the line, or else the last one Forever++ saw, and a right click on a name can look it up. Off by default. |
