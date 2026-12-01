@@ -46,24 +46,26 @@ local module = ns.modules.WorldMap:NewPart({
 
 -- What a line can be: never, always, or only while holding the detail key, and for professions
 -- also only with the profession.
+-- Listed as every when dropdown is, Always first and Never last.
 local SHOW_ALWAYS = {
-    { "off", L.ZONEINFO_SHOW_OFF },
     { "always", L.ZONEINFO_SHOW_ALWAYS },
     { "key", L.ZONEINFO_SHOW_KEY },
+    { "off", L.ZONEINFO_SHOW_OFF },
 }
 local SHOW_KNOWN = {
-    { "off", L.ZONEINFO_SHOW_OFF },
-    { "known", L.ZONEINFO_SHOW_KNOWN },
     { "always", L.ZONEINFO_SHOW_ALWAYS },
+    { "known", L.ZONEINFO_SHOW_KNOWN },
     { "key", L.ZONEINFO_SHOW_KEY },
+    { "off", L.ZONEINFO_SHOW_OFF },
 }
 
--- Where the panel is first, with the detail key that some lines wait for; then the zone's own
--- lines, then the profession ones. The first are under the part's own header, with none of their own.
-local ZONE, PROFESSIONS = L.ZONEINFO_SECTION_ZONE, L.ZONEINFO_SECTION_PROFESSIONS
+-- The panel first, with the detail key that some lines wait for; then the zone's own lines,
+-- then the profession ones.
+local PANEL, ZONE, PROFESSIONS = L.ZONEINFO_SECTION_PANEL, L.ZONEINFO_SECTION_ZONE,
+    L.ZONEINFO_SECTION_PROFESSIONS
 module:AddOptions({
     {
-        key = "corner", name = L.ZONEINFO_POSITION, description = L.ZONEINFO_POSITION_DESC,
+        key = "corner", name = L.ZONEINFO_POSITION, description = L.ZONEINFO_POSITION_DESC, section = PANEL,
         choices = {
             { "TOPLEFT", L.ZONEINFO_TOPLEFT },
             { "TOP", L.ZONEINFO_TOP },
@@ -78,14 +80,14 @@ module:AddOptions({
     },
     {
         key = "scale", name = L.ZONEINFO_SIZE, description = L.ZONEINFO_SIZE_DESC,
-        min = 70, max = 150, step = 10, format = "%d%%",
+        min = 70, max = 150, step = 10, format = "%d%%", section = PANEL,
     },
     ns.Frames.OpacityOption("opacity", {
-        name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC, added = "1.5.0",
+        name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC, added = "1.5.0", section = PANEL,
     }),
     {
         key = "foldButton", name = L.ZONEINFO_FOLD_BUTTON_SHOW,
-        description = L.ZONEINFO_FOLD_BUTTON_SHOW_DESC, added = "1.5.0",
+        description = L.ZONEINFO_FOLD_BUTTON_SHOW_DESC, added = "1.5.0", section = PANEL,
     },
     {
         key = "foldTo", name = L.ZONEINFO_FOLD_TO, description = L.ZONEINFO_FOLD_TO_DESC,
@@ -93,16 +95,16 @@ module:AddOptions({
             { "title", L.ZONEINFO_FOLD_TITLE },
             { "button", L.ZONEINFO_FOLD_BUTTON },
         },
-        requires = "foldButton", added = "1.5.0",
+        requires = "foldButton", added = "1.5.0", section = PANEL,
     },
-    { key = "hover", name = L.ZONEINFO_HOVER, description = L.ZONEINFO_HOVER_DESC },
+    { key = "hover", name = L.ZONEINFO_HOVER, description = L.ZONEINFO_HOVER_DESC, section = PANEL },
     {
         key = "hideLabel", name = L.ZONEINFO_HIDE_LABEL, description = L.ZONEINFO_HIDE_LABEL_DESC,
-        requires = "hover",
+        requires = "hover", section = PANEL,
     },
     {
         key = "detailKey", name = L.ZONEINFO_DETAIL_KEY, description = L.ZONEINFO_DETAIL_KEY_DESC,
-        choices = DETAIL_KEYS,
+        choices = DETAIL_KEYS, section = PANEL,
         -- Only while a row waits for it.
         shown = function(db)
             return db.zoneDungeons == "key" or db.fishing == "key" or db.herbs == "key" or db.ore == "key"
@@ -113,7 +115,7 @@ module:AddOptions({
     {
         key = "faction", name = L.ZONEINFO_FACTION, description = L.ZONEINFO_FACTION_DESC,
         choices = {
-            { "off", L.ZONEINFO_SHOW_OFF },
+            { "off", L.ZONEINFO_FACTION_OFF },
             { "name", L.ZONEINFO_FACTION_NAME },
             { "line", L.ZONEINFO_FACTION_LINE },
         },

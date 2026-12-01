@@ -162,9 +162,20 @@ end
 
 -- Each row's options go under its `section`, a smaller header in the part's section in Settings.
 local options = {}
-local INSTANCES, TRAVEL, OTHER = L.POI_SECTION_INSTANCES, L.POI_SECTION_TRAVEL, L.POI_SECTION_OTHER
+local INSTANCES, CITIES, TRAVEL, OTHER = L.POI_SECTION_INSTANCES, L.POI_SECTION_CITIES,
+    L.POI_SECTION_TRAVEL, L.POI_SECTION_OTHER
 local chat = ns.ChatOption({ description = L.POI_CHAT_DESC, requires = "leyLines" })
+-- World Map's own setting (its default and its change are WorldMap.lua's), first in Points of
+-- Interest with no header of its own: it's about map icons, and alone it would be a section of one.
+-- It shows only with OpenMap installed.
+local openMap = {
+    key = "openMap", name = L.WORLDMAP_OPENMAP, description = L.WORLDMAP_OPENMAP_DESC, added = "1.10.0",
+    shown = function()
+        return ns.WorldMap.OpenMap() ~= nil
+    end,
+}
 for _, rows in ipairs({
+    { openMap },
     { section = INSTANCES, kind("dungeons", "dungeonSize", L.POI_DUNGEONS, L.POI_DUNGEONS_DESC) },
     { section = INSTANCES, kind("raids", "raidSize", L.POI_RAIDS, L.POI_RAIDS_DESC) },
     -- The client has no dungeon maps to open, so a click shows the dungeon's art in our own view,
@@ -186,7 +197,7 @@ for _, rows in ipairs({
         needs = format(L.SETTINGS_NEEDS_ADDON, "DungeonJournal"),
     } },
     -- Ours, Blizzard's, or none: ours hide Blizzard's city icons, so there's no checkbox.
-    { section = TRAVEL, {
+    { section = CITIES, {
         key = "capitals", name = L.POI_CAPITALS, description = L.POI_CAPITALS_DESC,
         choices = {
             { "ours", L.POI_CAPITALS_OURS },

@@ -158,10 +158,8 @@ local function skillOption(key, name, description)
     }
 end
 
--- Under Remembered Nodes, after its Share and Forget buttons (which sit at the top of the section):
--- what it says in chat is about forgetting them.
-local NODES = L.GATHERINGMAP_SECTION_NODES
-local chatOption = ns.ChatOption({ description = L.GATHERINGMAP_CHAT_DESC, section = NODES })
+-- Last, under the shared Chat header; sharing and clearing the nodes are on the module's page.
+local chatOption = ns.ChatOption({ description = L.GATHERINGMAP_CHAT_DESC, section = L.SECTION_CHAT })
 
 module.options = ns.Options({
     { key = "onlyMine", name = L.GATHERINGMAP_ONLY_MINE, description = L.GATHERINGMAP_ONLY_MINE_DESC },
@@ -331,19 +329,19 @@ local function importNodes(text)
     internal.NodesChanged(nil)
 end
 
-module.actions = {
+-- What can be done with the remembered nodes, as buttons under Remembered Nodes on the module's
+-- page (Page.lua), where its data is, as Console Variables keeps Save and Restore on its own.
+internal.actions = {
     {
         name = L.GATHERINGMAP_EXPORT,
         button = L.GATHERINGMAP_EXPORT_BUTTON,
         description = L.GATHERINGMAP_EXPORT_DESC,
-        section = NODES,
         fn = exportNodes,
     },
     {
         name = L.GATHERINGMAP_IMPORT,
         button = L.GATHERINGMAP_IMPORT_BUTTON,
         description = L.GATHERINGMAP_IMPORT_DESC,
-        section = NODES,
         fn = function()
             ns.Prompt("GATHERINGMAP_IMPORT", L.GATHERINGMAP_IMPORT_PROMPT, "", importNodes, true)
         end,
@@ -353,7 +351,6 @@ module.actions = {
         button = L.GATHERINGMAP_FORGET_BUTTON,
         description = L.GATHERINGMAP_FORGET_ZONE_DESC,
         confirm = L.GATHERINGMAP_FORGET_ZONE_CONFIRM,
-        section = NODES,
         fn = function()
             local zone = internal.ZoneMap()
             if zone then
@@ -366,7 +363,6 @@ module.actions = {
         button = L.GATHERINGMAP_FORGET_BUTTON,
         description = L.GATHERINGMAP_FORGET_ALL_DESC,
         confirm = L.GATHERINGMAP_FORGET_ALL_CONFIRM,
-        section = NODES,
         fn = function()
             forgetAll(nil)
         end,
@@ -378,7 +374,6 @@ module.actions = {
         button = L.GATHERINGMAP_CLEAR_LEARNED_BUTTON,
         description = L.GATHERINGMAP_CLEAR_LEARNED_DESC,
         confirm = L.GATHERINGMAP_CLEAR_LEARNED_CONFIRM,
-        section = NODES,
         fn = function()
             ns.Professions.ForgetNodes()
             ns.Print(L.GATHERINGMAP_CLEAR_LEARNED_DONE)

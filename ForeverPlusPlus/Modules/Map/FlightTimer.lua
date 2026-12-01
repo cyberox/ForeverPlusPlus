@@ -41,6 +41,17 @@ local module = ns.NewModule("FlightTimer", L.FLIGHTTIMER_DESC, {
 module.perCharacter = { resume = true }
 module.title = L.FLIGHTTIMER_TITLE
 module.category = "map"
+-- Sound on Landing is for tabbing out on a long flight, which the game keeps quiet unless its
+-- Sound in Background is on: a notice with its button while Sound on Landing is.
+do
+    local notice = ns.CVars.OffNotice(module, "Sound_EnableSoundWhenGameIsInBG", L.FLIGHTTIMER_BGSOUND_OFF,
+        L.FLIGHTTIMER_BGSOUND_OFF_DESC)
+    local shown = notice.shown
+    notice.shown = function()
+        return module.db.landingSound and shown()
+    end
+    module.notice = notice
+end
 module.presets = { developer = { options = { landingSound = true } } } -- Sound on Landing
 
 module.options = ns.Options({

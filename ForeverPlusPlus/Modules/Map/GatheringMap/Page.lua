@@ -7,8 +7,8 @@
 -- its checkbox, which shows or hides it on both maps for this character, the skill it takes, its
 -- icon, and how many spots are remembered. Selecting a node shows its skill, a checkbox for each
 -- map, how often and how lately it was gathered, the zones its spots are in, and a button that
--- forgets them. Selecting a kind shows Show All and Hide All for its nodes and its zones. The
--- search box narrows the list by name.
+-- clears them. Selecting a kind shows Show All and Hide All for its nodes, the Remembered Nodes
+-- buttons (share, add shared, clear), and its zones. The search box narrows the list by name.
 --
 -- Hiding forgets nothing: hidden nodes are kept, for every character, and come back when shown.
 local _, ns = ...
@@ -45,6 +45,9 @@ local TRIVIAL = 0.7 -- the list's gray for a skill that no longer gives skill-up
 local NO_SKILL, NO_SKILL_GRAY = "\226\128\147", 0.45 -- an en dash, for a row with no skill
 local ICON, INDENT = 14, 14 -- a node row's icon, and how far node rows sit in from their header
 local TIER_HEIGHT = 18
+local ACTION_ROW = 26 -- a Remembered Nodes button's row in the kind view
+-- Remembered Nodes' header and its rows, which the kind view's height makes room for.
+local ACTIONS_HEIGHT = 36 + #internal.actions * ACTION_ROW
 
 -- The trainer's ranks a kind's nodes are grouped under, by the skill a node takes (Classic's
 -- ranks, which Forever's trainers teach the same: up to 75, 150, 225, and 300).
@@ -578,10 +581,35 @@ local function newKindView(parent, width)
     view.note:SetJustifyH("LEFT")
     view.note:SetText(L.GATHERINGMAP_PAGE_NOTE)
 
+    -- Remembered Nodes: sharing, adding, and clearing them (GatheringMap.lua's actions), each its
+    -- name with its button at the right, as the Modules page lays out a module's buttons.
+    local nodesHeader = view:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    nodesHeader:SetPoint("TOPLEFT", view.note, "BOTTOMLEFT", 0, -16)
+    nodesHeader:SetText(L.GATHERINGMAP_SECTION_NODES)
+    local above = nodesHeader
+    for i, action in ipairs(internal.actions) do
+        local row = CreateFrame("Frame", nil, view)
+        row:SetSize(width, ACTION_ROW)
+        row:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -4 or 0)
+        local name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        name:SetPoint("LEFT")
+        name:SetText(action.name)
+        local button = Kit.NewButton(row, action.button, 110, function()
+            if action.confirm then
+                ns.Confirm("GATHERINGMAP_ACTION", action.confirm, action.fn)
+            else
+                action.fn()
+            end
+        end)
+        button:SetPoint("RIGHT")
+        Kit.AddTooltip(button, action.name, action.description)
+        above = row
+    end
+
     -- Every zone with spots of this kind and how many in each, with their total at the right of
     -- the Zones header.
     view.zonesHeader = view:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    view.zonesHeader:SetPoint("TOPLEFT", view.note, "BOTTOMLEFT", 0, -16)
+    view.zonesHeader:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -16)
     view.zonesHeader:SetText(L.GATHERINGMAP_PAGE_ZONES)
     view.total = view:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     view.total:SetPoint("TOP", view.zonesHeader, "TOP")
@@ -642,7 +670,7 @@ local function fillKindView(view, kind, list, listed)
     view.total:SetShown(shown)
     view.total:SetText(spotsText(spots))
     -- Tall enough for the zones, so the pane scrolls to the last.
-    view:SetHeight(330 + (shown and (#zones + 1) * ZONE_ROW + 24 or 0))
+    view:SetHeight(330 + ACTIONS_HEIGHT + (shown and (#zones + 1) * ZONE_ROW + 24 or 0))
 end
 
 -- Refreshing ------------------------------------------------------------------------------------

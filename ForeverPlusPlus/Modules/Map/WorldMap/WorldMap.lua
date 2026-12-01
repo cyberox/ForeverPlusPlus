@@ -74,16 +74,9 @@ module.internal = {}
 
 -- The OpenMap addon's map shows many zones at once, and ns.MapPins draws every layer's icons
 -- over all of them (Quest Pins', Gathering Map's, and Townsfolk's too, not only this module's).
--- The checkbox is here since this is the world map's module, and only shows with OpenMap
--- installed. With this module off, the icons are drawn as they are with it checked.
-module.options = {
-    {
-        key = "openMap", name = L.WORLDMAP_OPENMAP, description = L.WORLDMAP_OPENMAP_DESC, added = "1.10.0",
-        shown = function()
-            return ns.WorldMap.OpenMap() ~= nil
-        end,
-    },
-}
+-- The setting is the world map's module's; its checkbox sits in Points of Interest
+-- (PointsOfInterest.lua) and only shows with OpenMap installed. With this module off, the icons
+-- are drawn as they are with it checked.
 
 function module:OnEnable()
     ns.MapPins.SetSeamless(self.db.openMap)

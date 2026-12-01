@@ -145,22 +145,24 @@ module.options = ns.Options({
         } },
     { key = "numbers", name = L.COMPASSBAR_NUMBERS, description = L.COMPASSBAR_NUMBERS_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
-    -- The bar's letters and numbers, and the markers' names and distances.
-    ns.Fonts.TextOptions(nil, { section = L.COMPASSBAR_SECTION_BAR, added = "1.10.0" }),
     { key = "heading", name = L.COMPASSBAR_HEADING, description = L.COMPASSBAR_HEADING_DESC,
         section = L.COMPASSBAR_SECTION_BAR },
+    -- The bar's letters and numbers, and the markers' names and distances: last in Bar, after the
+    -- dial's own rows.
+    ns.Fonts.TextOptions(nil, { section = L.COMPASSBAR_SECTION_BAR, added = "1.10.0" }),
+    -- What's behind the bar, and how solid all of it is.
     { key = "background", name = L.COMPASSBAR_BACKGROUND, description = L.COMPASSBAR_BACKGROUND_DESC,
-        section = L.COMPASSBAR_SECTION_BAR, choices = {
+        section = L.COMPASSBAR_SECTION_BACKGROUND, choices = {
             { "shade", L.COMPASSBAR_BACKGROUND_SHADE },
             { "frame", L.COMPASSBAR_BACKGROUND_FRAME },
             { "none", L.COMPASSBAR_BACKGROUND_NONE },
         } },
     -- The Frame background's look, shown only with it.
-    ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BAR, shown = isFrame, added = "1.11.0" }),
+    ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BACKGROUND, shown = isFrame, added = "1.11.0" }),
     ns.Frames.OpacityOption("opacity", { name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
-        section = L.COMPASSBAR_SECTION_BAR }),
+        section = L.COMPASSBAR_SECTION_BACKGROUND }),
     { key = "fadeEdges", name = L.COMPASSBAR_FADE_EDGES, description = L.COMPASSBAR_FADE_EDGES_DESC,
-        section = L.COMPASSBAR_SECTION_BAR },
+        section = L.COMPASSBAR_SECTION_BACKGROUND },
     -- The frame: its scale (Edit Mode's slider too) and size.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
     { key = "width", name = L.COMPASSBAR_WIDTH, description = L.COMPASSBAR_WIDTH_DESC,
