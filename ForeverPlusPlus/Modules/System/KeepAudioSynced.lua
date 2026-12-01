@@ -1,4 +1,4 @@
--- Keep Audio Synced: when the computer's default sound device changes (headphones plugged in, a
+-- Follow Sound Device:when the computer's default sound device changes (headphones plugged in, a
 -- headset turned on), restarts the game's sound so it plays on the new device. Without it the
 -- game keeps playing on the device it started with.
 --
@@ -39,7 +39,7 @@ local COOLDOWN, WARMUP = 5, 15
 local module = ns.NewModule("KeepAudioSynced", L.KEEPAUDIOSYNCED_DESC, {
     enabled = true,
 })
-module.title = L.KEEPAUDIOSYNCED_TITLE
+module.title = L.FOLLOWSOUNDDEVICE_TITLE
 module.category = "system"
 module.added = "1.10.0"
 

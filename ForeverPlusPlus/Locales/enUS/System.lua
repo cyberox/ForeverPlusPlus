@@ -254,7 +254,8 @@ L.HIDEBETAFEEDBACK_QUEST = "Quest Feedback Buttons"
 L.HIDEBETAFEEDBACK_QUEST_DESC = "Hide the feedback buttons on quest windows."
 
 -- KeepAudioSynced
-L.KEEPAUDIOSYNCED_TITLE = "Keep Audio Synced"
+L.FOLLOWSOUNDDEVICE_TITLE = "Follow Sound Device"
+L.KEEPAUDIOSYNCED_TITLE = "Keep Audio Synced" -- the module's title up to 1.10.0, for the changelog
 L.KEEPAUDIOSYNCED_DESC = "Restart the game's sound when your computer's default sound device "
     .. "changes, as when you plug in headphones, so it plays on the new device instead of the old one."
 -- [quotes: AUDIO_OUTPUT_DEVICE]

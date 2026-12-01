@@ -234,6 +234,7 @@ L.HIDEBETAFEEDBACK_QUEST = "퀘스트 피드백 버튼"
 L.HIDEBETAFEEDBACK_QUEST_DESC = "퀘스트 창의 피드백 버튼을 숨깁니다."
 
 -- KeepAudioSynced
+L.FOLLOWSOUNDDEVICE_TITLE = "소리 장치 따라가기"
 L.KEEPAUDIOSYNCED_TITLE = "오디오 동기화 유지"
 L.KEEPAUDIOSYNCED_DESC = "게임 소리를 다시 시작해, 컴퓨터의 기본 소리 장치가 바뀌면(예: 헤드폰을 꽂을 때) "
     .. "이전 장치 대신 새 장치에서 재생되게 합니다."

@@ -1,4 +1,4 @@
--- Hide Player and Target Frames: Blizzard's player and target frames out of sight until the mouse
+-- Hide Unit Frames:Blizzard's player and target frames out of sight until the mouse
 -- is over them, fading in and out, for a player who watches the personal resource display and
 -- nameplates instead. Asked for on GitHub (#62), after Hide Bag and Menu Bars.
 --
@@ -33,10 +33,14 @@ local module = ns.NewModule("HideUnitFrames", L.HIDEUNITFRAMES_DESC, {
     hurt = true, -- the player frame shown while health or mana isn't full
     alpha = 0, -- percent of a hidden frame that still shows
 })
-module.title = L.HIDEUNITFRAMES_TITLE
+module.title = L.HIDEFRAMES_TITLE
 module.category = "units"
 module.added = "1.10.0"
-module.notice = ns.Gamepad.LimitedNotice()
+-- Show When Hurt's limit is always there: in combat the game can keep health from addons.
+module.notice = {
+    ns.Gamepad.LimitedNotice(),
+    { text = L.HIDEUNITFRAMES_NOTICE, description = L.HIDEUNITFRAMES_NOTICE_DESC },
+}
 
 module.options = {
     { key = "player", name = L.HIDEUNITFRAMES_PLAYER, description = L.HIDEUNITFRAMES_PLAYER_DESC },

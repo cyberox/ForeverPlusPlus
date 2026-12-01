@@ -247,6 +247,7 @@ L.HIDEBETAFEEDBACK_QUEST = "Quest-Feedbackknöpfe"
 L.HIDEBETAFEEDBACK_QUEST_DESC = "Blendet die Feedback-Knöpfe in Questfenstern aus."
 
 -- KeepAudioSynced
+L.FOLLOWSOUNDDEVICE_TITLE = "Audiogerät folgen"
 L.KEEPAUDIOSYNCED_TITLE = "Audio synchron halten"
 L.KEEPAUDIOSYNCED_DESC = "Startet den Spielsound neu, wenn sich das Standard-Audiogerät des Computers "
     .. "ändert, etwa beim Einstecken von Kopfhörern, damit er auf dem neuen Gerät statt dem alten läuft."

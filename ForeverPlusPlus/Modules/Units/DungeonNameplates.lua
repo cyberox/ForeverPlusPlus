@@ -1,4 +1,4 @@
--- Simplified Dungeon Nameplates: Blizzard's Simplified nameplates (its Options > Nameplates
+-- Dungeon Nameplates:Blizzard's Simplified nameplates (its Options > Nameplates
 -- dropdown: a small plate without the cast bar and auras, for minions, minor enemies, friendly
 -- players, and friendly NPCs) on only inside dungeons and raids, where the screen is crowded, and
 -- the player's own choice everywhere else. A feature request on CurseForge, 2026-11-11.
@@ -29,7 +29,7 @@ local module = ns.NewModule("DungeonNameplates", L.DUNGEONNAMEPLATES_DESC, {
     battlegrounds = false, -- battlegrounds and arenas too
     saved = {}, -- the player's own value, put back outside and when the module turns off
 })
-module.title = L.DUNGEONNAMEPLATES_TITLE
+module.title = L.DUNGEONPLATES_TITLE
 module.category = "units"
 module.added = "1.6.0"
 

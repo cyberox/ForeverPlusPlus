@@ -8,18 +8,16 @@ if not L then
 end
 
 -- DungeonNameplates
-L.DUNGEONNAMEPLATES_TITLE = "Simplified Dungeon Nameplates"
+L.DUNGEONPLATES_TITLE = "Dungeon Nameplates"
+L.DUNGEONNAMEPLATES_TITLE = "Simplified Dungeon Nameplates" -- the module's title up to 1.10.0, for the changelog
 -- [quotes: UNIT_NAMEPLATES_SIMPLIFIED]
 L.DUNGEONNAMEPLATES_DESC = "Turn on the game's Simplify Nameplates only inside dungeons and raids, "
-    .. "for the kinds you pick, so a crowded fight is easier to read. Everywhere else your own "
-    .. "nameplate settings apply."
+    .. "for the kinds you pick, so a crowded fight is easier to read."
 -- [quotes: UNIT_NAMEPLATES_SIMPLIFIED]
 L.DUNGEONNAMEPLATES_NOTICE = "This changes the game's Simplify Nameplates setting while you're inside."
 -- [quotes: UNIT_NAMEPLATES_SIMPLIFIED]
-L.DUNGEONNAMEPLATES_NOTICE_DESC = "The game's Simplify Nameplates dropdown (Options > Nameplates) "
-    .. "is one setting for everywhere. Inside a dungeon or raid the kinds ticked here are added to yours, and your "
-    .. "own choice comes back when you leave. A change you make to that dropdown while inside is "
-    .. "lost when you leave."
+L.DUNGEONNAMEPLATES_NOTICE_DESC = "The game's Simplify Nameplates is one setting for everywhere: the "
+    .. "kinds ticked here are added to yours inside, and yours comes back when you leave."
 -- Shown where the client lacks Blizzard's own names for these.
 L.DUNGEONNAMEPLATES_FRIENDLY_PLAYERS = "Friendly Players" -- [game: UNIT_NAMEPLATES_SIMPLIFIED_FRIENDLY_PLAYERS]
 L.DUNGEONNAMEPLATES_FRIENDLY_NPCS = "Friendly NPCs" -- [game: UNIT_NAMEPLATES_SIMPLIFIED_FRIENDLY_NPCS]
@@ -29,7 +27,7 @@ L.DUNGEONNAMEPLATES_FRIENDLY_PLAYERS_DESC = "Simplify friendly players' nameplat
 L.DUNGEONNAMEPLATES_FRIENDLY_NPCS_DESC = "Simplify friendly NPCs' nameplates inside."
 L.DUNGEONNAMEPLATES_MINIONS_DESC = "Simplify the nameplates of pets, totems, and other minions inside."
 L.DUNGEONNAMEPLATES_MINOR_ENEMIES_DESC = "Simplify the nameplates of minor enemies inside."
-L.DUNGEONNAMEPLATES_NAMES_ONLY = "Player Nameplates' Names Only in Dungeons already hides friendly "
+L.DUNGEONNAMEPLATES_NAMES_ONLY = "Player Nameplates' Only Names in Dungeons already hides friendly "
     .. "players' bars inside, so this adds nothing for them."
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "In Battlegrounds Too"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Also simplify them in battlegrounds and arenas."
@@ -37,9 +35,8 @@ L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Also simplify them in battlegrounds an
 -- DruidManaBar
 L.DRUIDMANABAR_TITLE = "Druid Mana Bar"
 -- [quotes: STATUS_TEXT]
-L.DRUIDMANABAR_DESC ="Show your mana under the energy or rage bar on the player frame while in "
-    .. "Cat or Bear Form, in the frame's own slot for a third bar. Its text follows the game's "
-    .. "Status Text setting, like the other bars."
+L.DRUIDMANABAR_DESC = "Show your mana under the energy or rage bar on the player frame while in "
+    .. "Cat or Bear Form. Its text follows the game's Status Text setting."
 L.DRUIDMANABAR_EVERY_FORM = "Show in Every Form"
 L.DRUIDMANABAR_EVERY_FORM_DESC = "Show the mana bar in caster, Travel, and Aquatic Form too, where "
     .. "the player frame's own bar is already mana, so your mana is always in the same place."
@@ -49,51 +46,56 @@ L.DRUIDMANABAR_TEXT_DESC ="Show your mana on the bar as the game's Status Text s
     .. "the other bars, and under the mouse. Off, the bar never shows text."
 L.DRUIDMANABAR_FORM_COLOR = "Lighter Blue"
 L.DRUIDMANABAR_FORM_COLOR_DESC = "Fill the mana bar a lighter blue, so it never looks like the "
-    .. "player frame's own dark blue mana bar, which sits right above it in caster form with Show "
-    .. "in Every Form on."
--- PlayerPortrait
-L.PLAYERPORTRAIT_TITLE = "Player Portrait"
+    .. "player frame's own mana bar above it."
+-- PlayerPortrait (Portrait Dragons)
+L.PORTRAITDRAGONS_TITLE = "Portrait Dragons"
+L.PLAYERPORTRAIT_TITLE = "Player Portrait" -- the module's title up to 1.10.0, for the changelog
 L.PLAYERPORTRAIT_DESC = "Put the dragon the target frame shows around an elite or rare enemy "
     .. "around your own portrait, and around a player you target, and draw the level circle on the "
     .. "player or target frame smaller."
 L.PLAYERPORTRAIT_CHAIN = "Dragon"
 L.PLAYERPORTRAIT_CHAIN_DESC = "Which of the target frame's dragons to show around your portrait. "
     .. "It isn't shown while you're in a vehicle."
-L.PLAYERPORTRAIT_CHAIN_OFF = "Off"
+L.PLAYERPORTRAIT_CHAIN_OFF = "None"
 L.PLAYERPORTRAIT_CHAIN_ELITE = "Elite" -- [game: ELITE]
 L.PLAYERPORTRAIT_CHAIN_RARE = "Rare" -- [game: MAP_LEGEND_RARE]
 L.PLAYERPORTRAIT_CHAIN_RAREELITE = "Rare Elite" -- [game: MAP_LEGEND_RAREELITE]
 L.PLAYERPORTRAIT_LEVEL_SIZE = "Level Size"
 L.PLAYERPORTRAIT_LEVEL_SIZE_DESC = "How big the level circle and number on the player frame are, "
-    .. "against the size Blizzard draws them. At 100% they're left as Blizzard draws them."
+    .. "compared with the game's own size."
 L.PLAYERPORTRAIT_TARGET_CHAIN = "Target Dragon"
 L.PLAYERPORTRAIT_TARGET_CHAIN_DESC = "Which of the dragons to show around the portrait of a player "
     .. "you target. A creature keeps the dragon the game gives it."
 L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE = "Target Level Size"
 L.PLAYERPORTRAIT_TARGET_LEVEL_SIZE_DESC = "How big the level circle and number on the target frame "
-    .. "are, against the size Blizzard draws them. At 100% they're left as Blizzard draws them."
-L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "Target Level Size on Players Only"
+    .. "are, compared with the game's own size."
+L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS = "Target Level Size Only on Players"
 L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC = "Use Target Level Size only while your target is a "
-    .. "player. A creature's level is left as Blizzard draws it."
--- PartyFrames
-L.PARTYFRAMES_TITLE = "Party Frames"
+    .. "player. A creature's level keeps the game's own size."
+-- PartyFrames (Party Frame Text)
+L.PARTYFRAMETEXT_TITLE = "Party Frame Text"
+L.PARTYFRAMES_TITLE = "Party Frames" -- the module's title up to 1.10.0, for the changelog
 L.PARTYFRAMES_DESC = "Resize the text on the health and mana bars of Blizzard's own party frames, "
     .. "the regular ones with portraits."
 L.PARTYFRAMES_TEXT_SIZE = "Bar Text Size"
 L.PARTYFRAMES_TEXT_SIZE_DESC = "How big the numbers on each party member's health and mana bars "
-    .. "are, against the size Blizzard draws them. At 100% they're left as Blizzard draws them."
+    .. "are, compared with the game's own size."
 -- [quotes: STATUS_TEXT]
-L.PARTYFRAMES_STATUS_TEXT_OFF = "Status Text is off" -- a gray row atop the module, with a button
+L.PARTYFRAMES_STATUS_TEXT_OFF = "Status Text is off." -- a gray row atop the module, with a button
 -- [quotes: STATUS_TEXT]
 L.PARTYFRAMES_STATUS_TEXT_OFF_DESC = "The game's Status Text setting is off, so the bars show "
     .. "their numbers only under the mouse."
-L.PARTYFRAMES_NOTICE = "Changes wait for combat to end" -- a gray row atop the module, always shown
+L.PARTYFRAMES_NOTICE = "Changes wait for combat to end." -- a gray row atop the module, always shown
 L.PARTYFRAMES_NOTICE_DESC = "The text sits on Blizzard's secure party frames, so a change made in "
     .. "combat shows once combat ends. Raid-style party frames aren't changed."
 -- HideUnitFrames
-L.HIDEUNITFRAMES_TITLE = "Hide Player and Target Frames"
+L.HIDEFRAMES_TITLE = "Hide Unit Frames"
+L.HIDEUNITFRAMES_TITLE = "Hide Player and Target Frames" -- the module's title up to 1.10.0, for the changelog
 L.HIDEUNITFRAMES_DESC = "Hide Blizzard's player and target frames until the mouse is over them, "
-    .. "and fade them in and out. A hidden frame can still be clicked, and both show in Edit Mode."
+    .. "and fade them in and out."
+-- A gray row atop the module, always shown
+L.HIDEUNITFRAMES_NOTICE = "In combat, Show When Hurt goes by Show in Combat."
+L.HIDEUNITFRAMES_NOTICE_DESC = "The game can keep your health and mana from addons in a fight."
 -- The two checkboxes use the client's own names for the frames (HUD_EDIT_MODE_PLAYER_FRAME_LABEL,
 -- HUD_EDIT_MODE_TARGET_FRAME_LABEL), as each translation does.
 L.HIDEUNITFRAMES_PLAYER = "Player Frame"
@@ -105,23 +107,22 @@ L.HIDEUNITFRAMES_COMBAT = "Show in Combat"
 L.HIDEUNITFRAMES_COMBAT_DESC = "Show the frames all through a fight, and hide them again a moment "
     .. "after the fight ends."
 L.HIDEUNITFRAMES_HURT = "Show When Hurt"
-L.HIDEUNITFRAMES_HURT_DESC = "Show the player frame while your health or mana isn't full. In a "
-    .. "fight the game can keep them from addons, so there it goes by Show in Combat."
+L.HIDEUNITFRAMES_HURT_DESC = "Show the player frame while your health or mana isn't full."
 L.HIDEUNITFRAMES_ALPHA = "Hidden Opacity"
-L.HIDEUNITFRAMES_ALPHA_DESC = "How much of a hidden frame still shows. At 0% it's out of sight "
-    .. "until the mouse is over it."
+L.HIDEUNITFRAMES_ALPHA_DESC = "How solid a hidden frame is. Lower lets the world show through, and "
+    .. "at 0% it's out of sight until the mouse is over it."
 -- ClassColors
 L.CLASSCOLORS_TITLE = "Class Colors" -- [game: CLASS_COLORS]
 L.CLASSCOLORS_DESC = "Show players' health bars and names in their class color on the player, "
     .. "target, focus, party, and target-of-target frames, NPCs' bars by reaction, and names in "
     .. "the friends and who lists."
-L.CLASSCOLORS_FRIENDLY_BARS_OFF = "Friendly nameplate bars aren't in class colors" -- a gray row, with a button
+L.CLASSCOLORS_FRIENDLY_BARS_OFF = "Friendly nameplate bars aren't in class colors." -- a gray row, with a button
 L.CLASSCOLORS_FRIENDLY_BARS_OFF_DESC = "Blizzard's nameplates show friendly players' health bars in "
     .. "blue, not their class color."
-L.CLASSCOLORS_ENEMY_BARS_OFF = "Enemy nameplate bars aren't in class colors" -- a gray row, with a button
+L.CLASSCOLORS_ENEMY_BARS_OFF = "Enemy nameplate bars aren't in class colors." -- a gray row, with a button
 L.CLASSCOLORS_ENEMY_BARS_OFF_DESC = "Blizzard's nameplates show enemy players' health bars in red or "
     .. "blue, not their class color."
-L.CLASSCOLORS_PLATE_NAMES_OFF ="Blizzard's nameplate names aren't in class colors" -- a gray row, with a button
+L.CLASSCOLORS_PLATE_NAMES_OFF = "Blizzard's nameplate names aren't in class colors." -- a gray row, with a button
 L.CLASSCOLORS_PLATE_NAMES_OFF_DESC = "Blizzard's nameplates show friendly players' names in white, "
     .. "not their class color. (Player Nameplates colors its own names, so this doesn't show "
     .. "while it's on.)"
@@ -133,9 +134,8 @@ L.CLASSCOLORS_NPC_BARS = "NPC Health Bars"
 L.CLASSCOLORS_NPC_BARS_DESC = "Color an NPC's health bar red when it's hostile, yellow when it's "
     .. "neutral, and gray when someone else has tagged it. Friendly NPCs stay green."
 L.CLASSCOLORS_BRIGHT_FILL = "Bright Fill"
-L.CLASSCOLORS_BRIGHT_FILL_DESC = "Color health bars on Blizzard's plain bar art, the kind it colors "
-    .. "its own bars on. Off, the green art is grayed and colored, which draws every color much "
-    .. "darker and makes a dark one hard to tell from the empty part of the bar."
+L.CLASSCOLORS_BRIGHT_FILL_DESC = "Color health bars on the game's plain bar art. Off, the green art "
+    .. "is grayed and colored, which draws every color much darker."
 L.CLASSCOLORS_LIFT = "Brighten Dark Colors"
 L.CLASSCOLORS_LIFT_DESC = "Make a dark class color brighter on health bars, keeping its hue, so "
     .. "the filled part stands out from the empty part. Light class colors stay as they are."
@@ -167,7 +167,7 @@ L.CLASSCOLORS_TOT = "Target of Target" -- [game: SHOW_TARGET_OF_TARGET_TEXT]
 L.CLASSCOLORS_TOT_DESC = "The small frames for your target's target and your focus's target."
 
 -- Friendly nameplates (Lib/PlateLabel.lua and both plate modules)
-L.PLATES_BLIZZARD_OFF = "Blizzard's nameplates are off" -- a gray row atop the module's options, with a button
+L.PLATES_BLIZZARD_OFF = "Blizzard's nameplates are off." -- a gray row atop the module's options, with a button
 -- Headers over the plate modules' options in Settings
 L.PLATES_SECTION_NAME = "Name"
 L.PLAYERNAMEPLATES_SECTION_GUILD = "Guild"
@@ -180,8 +180,8 @@ L.PLATES_HEALTH_BAR_COMBAT = "Only in Combat"
 L.PLATES_HEALTH_BAR_NEVER = "Never"
 L.PLATES_NAME_COLOR = "Name Color"
 L.PLATES_NAME_SIZE = "Name Size"
-L.PLATES_NAME_SIZE_DESC = "How big names are, against the size Blizzard draws them. The line under "
-    .. "the name grows with it, and so does the space beside it."
+L.PLATES_NAME_SIZE_DESC = "How big names are, compared with the game's own size. The line under "
+    .. "the name grows with it."
 L.PLATES_LEVEL = "Level"
 L.PLATES_LEVEL_DESC = "Where the level shows while the health bar is hidden."
 L.PLATES_LEVEL_BEFORE = "Before Name"
@@ -194,7 +194,7 @@ L.PLATES_LEVEL_FRAME_NONE = "None"
 L.PLATES_LEVEL_FRAME_BADGE = "Badge"
 L.PLATES_LEVEL_FRAME_ROUND = "Round Badge"
 L.PLATES_LEVEL_SIZE = "Level Size"
-L.PLATES_LEVEL_SIZE_DESC = "How big the level is, against the size Blizzard draws it. Its frame "
+L.PLATES_LEVEL_SIZE_DESC = "How big the level is, compared with the game's own size. Its frame "
     .. "grows with it."
 L.PLATES_BUFFS = "Buffs"
 L.PLATES_BUFFS_DESC = "Where the buffs show while the health bar is hidden. With the bar up, Above "
@@ -202,7 +202,7 @@ L.PLATES_BUFFS_DESC = "Where the buffs show while the health bar is hidden. With
 L.PLATES_BUFFS_ABOVE = "Above Name"
 L.PLATES_BUFFS_BEFORE = "Before Name"
 L.PLATES_BUFFS_AFTER = "After Name"
-L.PLATES_BUFFS_BLIZZARD = "Blizzard's Spot"
+L.PLATES_BUFFS_BLIZZARD = "Default Spot"
 -- When a <Guild> or <Title> line shows.
 L.PLATES_SUBTITLE_ALWAYS = "Always"
 L.PLATES_SUBTITLE_HIDDEN = "Without Health Bar"
@@ -232,15 +232,14 @@ L.PLAYERNAMEPLATES_DESC = "Always show friendly players' names, with their guild
     .. "appears only when they're hurt or in combat, unless you change Health Bar."
 L.PLAYERNAMEPLATES_HEALTH_BAR_DESC = "When a player's health bar shows: always, while they're "
     .. "missing health or in combat, only in combat, or never. Without it, only their name shows."
-L.PLAYERNAMEPLATES_INSTANCE_NAMES = "Names Only in Dungeons"
+L.PLAYERNAMEPLATES_INSTANCE_NAMES = "Only Names in Dungeons"
 -- [quotes: UNIT_NAMEPLATES_FRIENDLY_PLAYER_SHOW_ONLY_NAME]
-L.PLAYERNAMEPLATES_INSTANCE_NAMES_DESC = "In dungeons and raids, show only friendly players' names "
-    .. "on Blizzard's plates there, without their health bars, using Blizzard's Only Show Names. "
-    .. "Your own Only Show Names setting comes back when you leave, and when this module is off."
+L.PLAYERNAMEPLATES_INSTANCE_NAMES_DESC = "In dungeons and raids, show only friendly players' names, "
+    .. "with the game's Only Show Names. Yours comes back when you leave."
 -- A gray row atop the module's options, always shown.
 L.PLAYERNAMEPLATES_INSTANCES = "Blizzard draws these plates in dungeons and raids."
 L.PLAYERNAMEPLATES_INSTANCES_DESC = "The game doesn't let addons change friendly nameplates in "
-    .. "dungeons and raids, so there they're Blizzard's own, and only Names Only in Dungeons "
+    .. "dungeons and raids, so there they're Blizzard's own, and Only Names in Dungeons is all that "
     .. "reaches them."
 L.PLAYERNAMEPLATES_NAME_COLOR_DESC ="The color of a player's name while the health bar is hidden."
 L.PLAYERNAMEPLATES_NAME_COLOR_CLASS = "Class"
@@ -248,9 +247,8 @@ L.PLAYERNAMEPLATES_TITLES = "Earned Titles"
 L.PLAYERNAMEPLATES_TITLES_DESC = "Write a player's name with the title they chose, as the game does, "
     .. "like \"Name, Master Angler\". A name from Total RP 3 Names is used over it."
 L.PLAYERNAMEPLATES_ROLEPLAY_NAME = "Total RP 3 Names"
-L.PLAYERNAMEPLATES_ROLEPLAY_NAME_DESC = "Write a player's name as the Total RP 3 addon does: the "
-    .. "name on their roleplay profile, with its out of character mark, as its own nameplate "
-    .. "settings say. Its Blizzard Nameplates module doesn't need to be on."
+L.PLAYERNAMEPLATES_ROLEPLAY_NAME_DESC = "Write a player's name as the Total RP 3 addon does, from "
+    .. "their roleplay profile, as its own nameplate settings say."
 L.PLAYERNAMEPLATES_ROLEPLAY_COLOR = "Total RP 3 Name Colors"
 L.PLAYERNAMEPLATES_ROLEPLAY_COLOR_DESC = "Color a player's name as the Total RP 3 addon does, with "
     .. "the color on their roleplay profile, where its own name color setting is on. Other "
@@ -269,14 +267,14 @@ L.PLAYERNAMEPLATES_DIM_AMOUNT = "Dim Amount"
 L.PLAYERNAMEPLATES_DIM_AMOUNT_DESC = "How much fainter other players' names are."
 L.PLAYERNAMEPLATES_ICON_SIZE = "Icon Size"
 L.PLAYERNAMEPLATES_ICON_SIZE_DESC = "How big the class, group, friend, and recent ally icons are, "
-    .. "against the size Blizzard draws names."
+    .. "compared with the game's own size of names."
 L.PLAYERNAMEPLATES_CLASS_ICON = "Class Icon"
 L.PLAYERNAMEPLATES_CLASS_ICON_DESC = "Show a player's class icon before or after their name, next "
     .. "to it, inside the level and the other icons."
 L.PLAYERNAMEPLATES_CLASS_ICON_OFF = "Off"
 L.PLAYERNAMEPLATES_CLASS_ICON_STYLE = "Icon Shape"
 L.PLAYERNAMEPLATES_CLASS_ICON_STYLE_DESC = "How the class icon looks: the group finder's icon in a "
-    .. "ring, Blizzard's class art cut round, or the same art square."
+    .. "ring, the game's class art cut round, or the same art square."
 L.PLAYERNAMEPLATES_CLASS_ICON_SQUARE = "Square"
 L.PLAYERNAMEPLATES_CLASS_ICON_ROUND = "Round"
 L.PLAYERNAMEPLATES_CLASS_ICON_RING = "Ring"
@@ -289,10 +287,10 @@ L.PLAYERNAMEPLATES_RECENT_ALLIES = "Recent Allies" -- [game: SOCIAL_UI_RECENT_AL
 L.PLAYERNAMEPLATES_RECENT_ALLIES_DESC = "How to mark players on your Recent Allies list: the "
     .. "Recent Allies icon beside their name, or their name in the game's light blue instead of "
     .. "the Name Color."
-L.PLAYERNAMEPLATES_RECENT_ALLIES_OFF = "Off"
+L.PLAYERNAMEPLATES_RECENT_ALLIES_OFF = "None"
 L.PLAYERNAMEPLATES_RECENT_ALLIES_COLOR = "Colored Name"
 L.PLAYERNAMEPLATES_RECENT_ALLIES_ICON = "Icon"
-L.PLAYERNAMEPLATES_COLOR_OFF = "Off"
+L.PLAYERNAMEPLATES_COLOR_OFF = "None"
 L.PLAYERNAMEPLATES_GROUP_COLOR = "Group Member Names"
 L.PLAYERNAMEPLATES_GROUP_COLOR_DESC = "Show the names of players in your party or raid in a color "
     .. "you pick, or their class color, instead of the Name Color."
@@ -314,11 +312,11 @@ L.PLAYERNAMEPLATES_ENEMY_FLAGGED_DESC = "Color only enemy players who are flagge
 L.PLAYERNAMEPLATES_ENEMY_CLASS_ICON = "On Enemy Players Too"
 L.PLAYERNAMEPLATES_ENEMY_CLASS_ICON_DESC = "Show the class icon beside enemy players' names on "
     .. "their nameplates too."
-L.PLAYERNAMEPLATES_ENEMY_OFF = "Blizzard's enemy nameplates are off" -- a gray row, with a button
+L.PLAYERNAMEPLATES_ENEMY_OFF = "Blizzard's enemy nameplates are off." -- a gray row, with a button
 L.PLAYERNAMEPLATES_ENEMY_OFF_DESC = "Blizzard's enemy nameplates are off, so enemy players have no "
     .. "name, health bar, or class icon to change."
-L.PLAYERNAMEPLATES_ENEMY_CLASS_BARS = "Blizzard already colors enemy bars by class" -- a gray row
-L.PLAYERNAMEPLATES_ENEMY_CLASS_BARS_DESC = "Blizzard's own nameplate setting shows enemy players' "
+L.PLAYERNAMEPLATES_ENEMY_CLASS_BARS = "Blizzard already colors enemy bars by class." -- a gray row
+L.PLAYERNAMEPLATES_ENEMY_CLASS_BARS_DESC = "The game's own nameplate setting shows enemy players' "
     .. "health bars in their class color, so Health Bar Too changes nothing for them while Enemy "
     .. "Player Names is on Class."
 L.PLAYERNAMEPLATES_COLOR_BAR = "Health Bar Too"
@@ -333,8 +331,8 @@ L.PLAYERNAMEPLATES_SOCIAL_ICONS = "Group and Friend Icons"
 L.PLAYERNAMEPLATES_SOCIAL_ICONS_DESC = "Show an icon beside the names of your group members, and "
     .. "the Battle.net logo beside your friends."
 L.PLAYERNAMEPLATES_ICON_SIDE = "Icon Position"
-L.PLAYERNAMEPLATES_ICON_SIDE_DESC = "Whether the group role, friend, and recent ally icons sit "
-    .. "before or after a player's name."
+L.PLAYERNAMEPLATES_ICON_SIDE_DESC = "Which side of a name the group, friend, and recent ally icons "
+    .. "sit on."
 L.PLAYERNAMEPLATES_ICON_SIDE_AFTER = "After Name"
 L.PLAYERNAMEPLATES_ICON_SIDE_BEFORE = "Before Name"
 L.PLAYERNAMEPLATES_GROUP_ICON = "Group Icon"
@@ -353,8 +351,8 @@ L.PLAYERNAMEPLATES_TEST_ICONS_FRIEND = "Everyone a Friend"
 L.NPCNAMEPLATES_TITLE = "NPC Nameplates"
 L.NPCNAMEPLATES_BLIZZARD_OFF_DESC = "Blizzard's friendly NPC nameplates are off, so there's nothing "
     .. "to show."
-L.NPCNAMEPLATES_MINIONS_OFF = "Blizzard's nameplates for pets are off"
-L.NPCNAMEPLATES_MINIONS_OFF_DESC = "Blizzard's Minions setting under Friendly Player Nameplates is "
+L.NPCNAMEPLATES_MINIONS_OFF = "Blizzard's nameplates for pets are off."
+L.NPCNAMEPLATES_MINIONS_OFF_DESC = "The game's Minions setting under Friendly Player Nameplates is "
     .. "off, so players' pets, minions, and guardians have no nameplate to show."
 L.NPCNAMEPLATES_DESC ="Always show friendly NPCs' names, with their title. Their health bar appears "
     .. "only when they're hurt or in combat, unless you change Health Bar."
@@ -369,9 +367,8 @@ L.NPCNAMEPLATES_SKIP_TOTEMS_DESC = "Leave totems with Blizzard's own nameplate i
 L.NPCNAMEPLATES_SKIP_COMPANIONS = "Skip Companions"
 L.NPCNAMEPLATES_SKIP_COMPANIONS_DESC = "Leave players' companion pets with Blizzard's own nameplate "
     .. "instead of a name and title."
-L.NPCNAMEPLATES_NAME_COLOR_DESC = "The color of an NPC's name while the health bar is hidden. Green "
-    .. "matches friendly NPC names in the world. Reaction colors it as the NPC's tooltip does, by how "
-    .. "it regards you: green, yellow, orange, or red."
+L.NPCNAMEPLATES_NAME_COLOR_DESC = "The color of an NPC's name while the health bar is hidden. "
+    .. "Reaction colors it by how the NPC regards you, as its tooltip does."
 L.NPCNAMEPLATES_TITLES = "Titles"
 L.NPCNAMEPLATES_TITLES_DESC = "When to show an NPC's title, like <Innkeeper>, under its name."
 L.NPCNAMEPLATES_TITLE_COLOR = "Title Color"
@@ -408,7 +405,7 @@ L.NAMEPLATECOLORS_ELITE_DESC = "The color for elite mobs. A dungeon's bosses are
 L.NAMEPLATECOLORS_CASTER = "Casters"
 L.NAMEPLATECOLORS_CASTER_DESC = "The color for mobs with mana that are none of the above. Some that only "
     .. "fight in melee have mana too."
-L.NAMEPLATECOLORS_OFF = "Off" -- a kind that isn't colored
+L.NAMEPLATECOLORS_OFF = "None" -- a kind that isn't colored
 L.NAMEPLATECOLORS_LIGHT_BLUE = "Light Blue"
 -- A gray row atop the module
 L.NAMEPLATECOLORS_THREAT = "The game's own colors come first."
@@ -419,7 +416,7 @@ L.NAMEPLATECOLORS_THREAT_DESC = "A mob another player tapped stays gray, and a m
 -- [english]
 L.NAMEPLATECOLORS_PREVIEW = "Preview All Mobs As"
 L.NAMEPLATECOLORS_PREVIEW_DESC = "Color every enemy NPC's nameplate as the one kind picked here, whatever "
-    .. "it is, to see that kind's color without finding one. A kind set to Off shows in the color it "
+    .. "it is, to see that kind's color without finding one. A kind set to None shows in the color it "
     .. "starts with."
 L.NAMEPLATECOLORS_PRINT = "Mob Type of Target"
 L.NAMEPLATECOLORS_PRINT_BUTTON = "Print"
@@ -446,7 +443,7 @@ L.NAMEPLATECOMBO_POSITION_DESC = "Where the dots sit on the nameplate."
 L.NAMEPLATECOMBO_POSITION_ABOVE = "Above the Name"
 L.NAMEPLATECOMBO_POSITION_BELOW = "Below the Health Bar"
 L.NAMEPLATECOMBO_SIZE = "Point Size"
-L.NAMEPLATECOMBO_SIZE_DESC = "How big the dots are."
+L.NAMEPLATECOMBO_SIZE_DESC = "How big the dots are, compared with the game's own size."
 -- [english]
 L.NAMEPLATECOMBO_PREVIEW = "Preview Combo Points"
 L.NAMEPLATECOMBO_PREVIEW_DESC = "Count made-up combo points up on your target's nameplate, one more each "
@@ -461,19 +458,18 @@ L.NAMEPLATECOMBO_PRINT_LINE = "Combo points %s, most %d, target has a nameplate:
 
 -- TargetMarkers
 L.TARGETMARKERS_TITLE = "Target Markers"
-L.TARGETMARKERS_DESC = "Hold a key and a ring of the raid icons opens at your mouse. Point toward one "
-    .. "and let go to mark your target, or let go in the middle to clear it. Hold Shift as you let "
-    .. "go to place a world marker instead. Works in combat."
+L.TARGETMARKERS_DESC = "Open a ring of the raid icons at your mouse with a key, and mark your target "
+    .. "or the ground by pointing at one. Works in combat."
 L.TARGETMARKERS_BINDING = "Marker Ring" -- in Blizzard's Key Bindings
-L.TARGETMARKERS_NO_KEY = "No key is bound yet" -- a gray row atop the module, with a button
+L.TARGETMARKERS_NO_KEY = "No key is bound yet." -- a gray row atop the module, with a button
 -- [quotes: KEY_BINDINGS]
 L.TARGETMARKERS_NO_KEY_DESC = "The ring opens with a key you choose in Key Bindings, under Forever++."
 L.TARGETMARKERS_BIND = "Key Bindings" -- [game: KEY_BINDINGS]
-L.TARGETMARKERS_MOUSEOVER = "Mark What's Under the Mouse"
+L.TARGETMARKERS_MOUSEOVER = "Mark What's under the Mouse"
 L.TARGETMARKERS_MOUSEOVER_DESC = "When your mouse is over a unit as you press the key, target it, so "
     .. "it's the one marked. Off, the ring always marks your current target."
 L.TARGETMARKERS_SCALE = "Ring Size"
-L.TARGETMARKERS_SCALE_DESC = "The size of the ring."
+L.TARGETMARKERS_SCALE_DESC = "How big the ring is, compared with the game's own size."
 L.TARGETMARKERS_CLEAR_ALL = "Clear All World Markers"
 L.TARGETMARKERS_ON_GROUND = "%s on the Ground" -- a raid icon's name, with Shift held: a world marker
 L.TARGETMARKERS_SHIFT_HINT = "Hold Shift to place a world marker" -- under the ring, in a group

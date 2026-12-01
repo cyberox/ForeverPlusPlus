@@ -1,4 +1,4 @@
--- Party Frames: options for Blizzard's own party frames (the regular ones, not raid-style). Today
+-- Party Frame Text:options for Blizzard's own party frames (the regular ones, not raid-style). Today
 -- that's the size of the text on their health and mana bars.
 --
 -- Forever's party frames are Mainline's (Blizzard_UnitFrame/Shared/PartyFrame.lua and
@@ -27,7 +27,7 @@ local module = ns.NewModule("PartyFrames", L.PARTYFRAMES_DESC, {
     enabled = false,
     textSize = 100, -- percent of Blizzard's text on the bars; 100 leaves Blizzard's alone
 })
-module.title = L.PARTYFRAMES_TITLE
+module.title = L.PARTYFRAMETEXT_TITLE
 module.category = "units"
 module.added = "1.10.0"
 

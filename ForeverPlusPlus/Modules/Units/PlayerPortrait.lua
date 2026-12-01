@@ -1,4 +1,4 @@
--- Player Portrait: the dragon the target frame puts around an elite or rare mob's portrait,
+-- Portrait Dragons:the dragon the target frame puts around an elite or rare mob's portrait,
 -- around your own and around a player you target, and a smaller level circle on either frame.
 --
 -- Forever's player frame is Mainline's (Blizzard_UnitFrame/Mainline/PlayerFrame.xml) with
@@ -35,7 +35,7 @@ local module = ns.NewModule("PlayerPortrait", L.PLAYERPORTRAIT_DESC, {
     targetLevelSize = 100, -- the target frame's
     targetLevelPlayers = false, -- that size only while the target is a player
 })
-module.title = L.PLAYERPORTRAIT_TITLE
+module.title = L.PORTRAITDRAGONS_TITLE
 module.category = "units"
 module.added = "1.10.0"
 

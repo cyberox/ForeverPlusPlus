@@ -217,6 +217,7 @@ L.HIDEBETAFEEDBACK_QUEST = "任務意見回饋按鈕"
 L.HIDEBETAFEEDBACK_QUEST_DESC = "隱藏任務視窗上的意見回饋按鈕。"
 
 -- KeepAudioSynced
+L.FOLLOWSOUNDDEVICE_TITLE = "跟隨音效裝置"
 L.KEEPAUDIOSYNCED_TITLE = "保持音訊同步"
 L.KEEPAUDIOSYNCED_DESC = "在電腦的預設音效裝置改變時（例如插上耳機）重新啟動遊戲音效，"
     .. "讓它在新裝置上播放，而不是留在舊裝置上。"

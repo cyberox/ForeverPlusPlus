@@ -124,7 +124,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Quest Item Button | A key that uses the item of the quest you're closest to, set in Key Bindings under Forever++, and a button showing which item it is, moved in Edit Mode. Off by default. |
 | **System** | |
 | Hide Beta Feedback | Hides the beta's "Press F6 to submit an issue" tooltip line and feedback buttons. Off by default, and only on beta and PTR clients. |
-| Keep Audio Synced | When your computer's default sound device changes, as when you plug in headphones, restarts the game's sound so it follows. Works while the game's Output Device is the system default. |
+| Follow Sound Device | When your computer's default sound device changes, as when you plug in headphones, restarts the game's sound so it follows. Works while the game's Output Device is the system default. |
 | AddOns List | Shows the AddOns list without category headers, enabled addons first. Can search notes and save addon sets. |
 | Error Catcher | Catches Lua errors, blocked actions, and warnings quietly instead of in Blizzard's popup. `/fpp errors` lists them, with a Copy Bug Report button. Leaves Lua errors to BugGrabber when it's installed. |
 | Minimap Button | A Forever++ button on the minimap or in the addon compartment. Click it for a menu of quick toggles you can customize, with game settings such as NPC Names and Enable Interact Key, or right-click for settings. It shows how many errors Error Catcher caught. |
@@ -133,15 +133,15 @@ Everything is on by default except where noted. Each module can be turned off, a
 | **Units** | |
 | Class Colors | Colors players' health bars, and optionally names, by class on the unit frames, NPCs' bars by reaction, and names in the friends and who lists by class. |
 | Druid Mana Bar | Druids only: shows your mana under the energy or rage bar while in Cat or Bear Form. |
-| Hide Player and Target Frames | Hides the game's player and target frames until the mouse is over them, and fades them in and out, for playing by the personal resource display and nameplates. A hidden frame can still be clicked. Off by default. |
+| Dungeon Nameplates | Turns on the game's Simplified nameplates only inside dungeons and raids, for the kinds you pick. Off by default. |
+| Hide Unit Frames | Hides the game's player and target frames until the mouse is over them, and fades them in and out, for playing by the personal resource display and nameplates. A hidden frame can still be clicked. Off by default. |
 | Nameplate Colors | Colors an enemy NPC's nameplate health bar by what it is: a boss, a rare, an elite, or a caster, each in a color you pick. The game's gray for a tapped mob and its threat colors come first. Off by default. |
 | Nameplate Combo Points | Rogues and Druids only: shows your combo points on your target's nameplate, above its name or below its health bar, in the game's own combo point art, and nothing with none. |
 | NPC Nameplates | Always shows friendly NPCs' names and titles, with the health bar only when they're hurt or in combat. Options for sizes, a level badge, and where buffs sit. A key in Key Bindings, under Forever++, shows and hides the game's friendly NPC nameplates. |
-| Party Frames | Sizes the text on the health and mana bars of Blizzard's own party frames. Off by default. |
+| Party Frame Text | Sizes the text on the health and mana bars of Blizzard's own party frames. Off by default. |
 | Player Nameplates | Always shows friendly players' names and guilds, with the health bar only when they're hurt or in combat. Options for sizes, a level badge, class icons, dimming players outside your group, guild, and friends, and a name and health bar color for group members, friends, and enemy players. In dungeons and raids the game keeps Blizzard's own friendly plates. |
-| Player Portrait | Puts the target frame's elite or rare dragon around your own portrait, and around a player you target if you pick one for them, and draws the level circle on the player or target frame smaller. Off by default. |
+| Portrait Dragons | Puts the target frame's elite or rare dragon around your own portrait, and around a player you target if you pick one for them, and draws the level circle on the player or target frame smaller. Off by default. |
 | Quest Nameplates | Shows a quest icon and your progress (3/8) beside the health bar of creatures you need for a quest, counting your party's progress if you like. With the QuestieDB addon, creatures that drop a quest's item are marked too. |
-| Simplified Dungeon Nameplates | Turns on the game's Simplified nameplates only inside dungeons and raids, for the kinds you pick. Off by default. |
 | Target Markers | Hold a key and a ring of raid icons opens at your mouse, like the ping wheel: point at one and let go to mark your target, or hold Shift for a world marker. Works in combat. Off by default. |
 | **Developer** | |
 | Console Variables | A Settings page to browse and change the game's console variables, with a Popular group, favorites, a padlock that keeps one at its value, and Save and Restore to roll them all back. Off by default. |

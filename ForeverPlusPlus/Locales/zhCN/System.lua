@@ -215,6 +215,7 @@ L.HIDEBETAFEEDBACK_QUEST = "任务反馈按钮"
 L.HIDEBETAFEEDBACK_QUEST_DESC = "隐藏任务窗口上的反馈按钮。"
 
 -- KeepAudioSynced
+L.FOLLOWSOUNDDEVICE_TITLE = "跟随声音设备"
 L.KEEPAUDIOSYNCED_TITLE = "保持音频同步"
 L.KEEPAUDIOSYNCED_DESC = "在电脑的默认声音设备改变时（例如插入耳机）重新启动游戏声音，"
     .. "让它在新设备上播放，而不是留在旧设备上。"
