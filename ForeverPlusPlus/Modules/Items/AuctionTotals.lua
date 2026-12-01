@@ -12,10 +12,16 @@ local GAP = 12 -- between our text and the button
 
 local module = ns.NewModule("AuctionTotals", L.AUCTIONTOTALS_DESC, {
     enabled = true,
+    outline = "global", -- our line: ns.Fonts.GLOBAL, Text Style's, else the game font's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.AUCTIONTOTALS_TITLE
 module.category = "items"
 module.added = "1.9.0"
+
+module.options = ns.Options({
+    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
+})
 
 -- Probe: the owned auctions list is Mainline's auction house, which Forever has.
 function module:IsAvailable()
@@ -52,6 +58,7 @@ local function refresh()
     if not label then
         return
     end
+    ns.Fonts.Apply(label, nil, nil, module.db.outline, module.db.smooth)
     local listed, sold = totals()
     local white = HIGHLIGHT_FONT_COLOR
     local text = format(L.AUCTIONTOTALS_FORMAT,
@@ -86,6 +93,12 @@ local function onLoaded()
         holder:Show()
         refresh()
     end
+end
+
+ns.Fonts.Follow(module, refresh)
+
+function module:OnOptionChanged()
+    refresh()
 end
 
 function module:OnEnable()

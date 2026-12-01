@@ -30,18 +30,22 @@ local module = ns.NewModule("LootRolls", L.LOOTROLLS_DESC, {
     timer = true,
     counts = true,
     names = true,
+    outline = "global", -- the seconds and counts: ns.Fonts.GLOBAL, Text Style's, else their own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.LOOTROLLS_TITLE
 module.category = "items"
 module.presets = { developer = { enabled = true } }
 module.added = "1.4.0"
 
--- What each roll shows, then the frame: its scale (Edit Mode's slider too) and how the rolls stack.
-module.options = {
+-- What each roll shows, then the frame: its scale (Edit Mode's slider too), the look of our text
+-- on the rolls, and how the rolls stack.
+module.options = ns.Options({
     { key = "timer", name = L.LOOTROLLS_TIMER, description = L.LOOTROLLS_TIMER_DESC },
     { key = "counts", name = L.LOOTROLLS_COUNTS, description = L.LOOTROLLS_COUNTS_DESC },
     { key = "names", name = L.LOOTROLLS_NAMES, description = L.LOOTROLLS_NAMES_DESC, added = "1.10.0" },
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
     {
         key = "grow", name = L.LOOTROLLS_GROW, description = L.LOOTROLLS_GROW_DESC,
         section = L.EDITMODE_SECTION,
@@ -60,7 +64,7 @@ module.options = {
         key = "preview", name = L.LOOTROLLS_PREVIEW, description = L.LOOTROLLS_PREVIEW_DESC,
         section = L.EDITMODE_SECTION, min = 1, max = 4, step = 1, format = "%d",
     },
-}
+})
 
 local ROLLS = _G.NUM_GROUP_LOOT_FRAMES or 4
 local ROLL_WIDTH, ROLL_HEIGHT = 277, 67 -- GroupLootFrameBaseTemplate's size
@@ -130,12 +134,18 @@ end
 
 local timers = setmetatable({}, weak) -- a timer bar -> our seconds beside it
 
+-- Our text on a roll (its seconds and counts) in the module's Outline and Smooth Text.
+local function style(text)
+    ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
+end
+
 local function timerText(bar)
     local text = timers[bar]
     if not text then
         -- Above the bar's right end, under the item's name: Greed's button is past the bar's end.
         text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         text:SetPoint("BOTTOMRIGHT", bar, "TOPRIGHT", 0, 1)
+        style(text)
         timers[bar] = text
     end
     return text
@@ -193,6 +203,7 @@ local function countTexts(frame)
         for i, button in ipairs({ need, greed, pass }) do
             local text = holder:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
             text:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 2, -2)
+            style(text)
             texts[i] = text
         end
         tallies[holder] = texts
@@ -604,7 +615,21 @@ local function refreshRolls()
     end
 end
 
+-- Every text of ours on a roll, in the look set now.
+local function restyle()
+    for _, text in pairs(timers) do
+        style(text)
+    end
+    for _, texts in pairs(tallies) do
+        for _, text in ipairs(texts) do
+            style(text)
+        end
+    end
+end
+ns.Fonts.Follow(module, restyle)
+
 function module:OnEnable()
+    restyle() -- what Text Style or a profile changed while it was off
     if not anchor then
         anchor = CreateFrame("Frame", nil, UIParent)
         anchor:SetSize(ROLL_WIDTH, ROLL_HEIGHT)
@@ -640,7 +665,11 @@ function module:OnDisable()
     end
 end
 
-function module:OnOptionChanged()
+function module:OnOptionChanged(key)
+    if key == "outline" or key == "smooth" then
+        restyle()
+        return
+    end
     apply()
     refreshRolls()
 end

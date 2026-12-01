@@ -41,6 +41,8 @@ local module = ns.modules.WorldMap:NewPart({
     ore = "known",
     skinning = "known",
     scale = 100, -- percent of the panel's normal size
+    zoneInfoOutline = "global", -- the panel's text: ns.Fonts.GLOBAL, Text Style's, else a tooltip's own
+    zoneInfoSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     folded = false, -- down to its title, from the panel's minus button; not an option
 })
 
@@ -85,6 +87,7 @@ module:AddOptions({
     ns.Frames.OpacityOption("opacity", {
         name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC, added = "1.5.0", section = PANEL,
     }),
+    ns.Fonts.TextOptions("zoneInfo", { section = PANEL, added = "1.11.0" }),
     {
         key = "foldButton", name = L.ZONEINFO_FOLD_BUTTON_SHOW,
         description = L.ZONEINFO_FOLD_BUTTON_SHOW_DESC, added = "1.5.0", section = PANEL,
@@ -615,12 +618,18 @@ local function draw(mapID)
     -- As wide as the longest line, up to MAX_WIDTH; longer lines wrap. The title leaves room for
     -- the button beside it.
     local beside = hasButton and BUTTON + BUTTON_GAP or 0
-    panel.title:SetWidth(0)
-    panel.title:SetText(title)
-    local width = textWidth(panel.title) + beside
     for i = #panel.rows + 1, #list do
         rowAt(i)
     end
+    -- The text's look before it's measured.
+    local outline, smooth = module.db.zoneInfoOutline, module.db.zoneInfoSmooth
+    ns.Fonts.Apply(panel.title, nil, nil, outline, smooth)
+    for _, row in ipairs(panel.rows) do
+        ns.Fonts.Apply(row, nil, nil, outline, smooth)
+    end
+    panel.title:SetWidth(0)
+    panel.title:SetText(title)
+    local width = textWidth(panel.title) + beside
     for i, row in ipairs(panel.rows) do
         local entry = list[i]
         row:SetWidth(0)
@@ -748,6 +757,8 @@ local onUpdate = ns.Frames.Throttled(THROTTLE, ns.Profiler.Wrap(module, look))
 local function redraw()
     shown = nil
 end
+-- Text Style's change: drawn again in its look.
+ns.Fonts.Follow(module, redraw)
 
 -- Makes the panel on the world map, once the map has loaded. The driver looks at the map a few
 -- times a second while it's open; it's the map's child, so it stops while the map is closed.

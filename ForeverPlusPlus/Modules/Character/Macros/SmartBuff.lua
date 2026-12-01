@@ -75,6 +75,8 @@ local module = macros:NewPart({
     smartBuffKey = true, -- the macro's key on the button's icon
     smartBuffIconStyle = "action", -- how that icon is drawn (Lib/IconStyle.lua)
     smartBuffGlow = "none", -- a glow on it while the button shows
+    smartBuffOutline = "global", -- its text: ns.Fonts.GLOBAL, Text Style's, else the game font's own
+    smartBuffSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     smartBuffDismiss = 5, -- minutes a right click hides the button's buff for
     smartBuffX = 0, -- the Reminder Button's offset from the center of the screen
     smartBuffY = -180,
@@ -165,6 +167,9 @@ module:AddOptions({
     -- The Reminder Button's frame, last under its own Frame header: its scale (Edit Mode's
     -- slider too), its icon's look, and its box.
     ns.EditMode.ScaleOption("smartBuffScale", { requires = "smartBuffReminder", section = L.EDITMODE_SECTION }),
+    ns.Fonts.TextOptions("smartBuff", {
+        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "1.11.0",
+    }),
     ns.IconStyle.StyleOption("smartBuffIconStyle", {
         requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "1.11.0",
     }),
@@ -820,6 +825,9 @@ local function drawReminder()
     face.who:SetText(choice and unitText(choice.unit) or L.MACROS_SMARTBUFF_YOU)
     face.spell:SetText(choice and nameOf(choice.id) or L.MACROS_SMARTBUFF)
     face.key:SetText(keyText())
+    for _, text in ipairs({ face.who, face.spell }) do
+        ns.Fonts.Apply(text, nil, nil, module.db.smartBuffOutline, module.db.smartBuffSmooth)
+    end
     -- It shows only with a buff to cast (or in Edit Mode), so its glow is on whenever it is.
     face.style:Set(module.db.smartBuffIconStyle, module.db.smartBuffGlow)
     face.style:Glow(true)
@@ -920,6 +928,13 @@ local function syncReminder()
         reminder:SetShown(reminderOn() and (editing or choice ~= nil and reminderWanted()))
     end)
 end
+
+-- Text Style's change restyles the button's text, and its width follows (out of combat).
+ns.Fonts.Follow(module, function()
+    if reminder then
+        syncReminder()
+    end
+end)
 
 -- Edit Mode shows the button, with a question mark while nobody needs a buff, so it can be placed.
 local function onEditMode(active)
@@ -1226,7 +1241,8 @@ function module:OnOptionChanged(key)
     elseif key == "smartBuffBackground" or key == "smartBuffBorder" or key == "smartBuffOpacity"
         or key == "smartBuffBorderStyle" or key == "smartBuffBorderSize"
         or key == "smartBuffKey" or key == "smartBuffReminderWhen"
-        or key == "smartBuffIconStyle" or key == "smartBuffGlow" then
+        or key == "smartBuffIconStyle" or key == "smartBuffGlow"
+        or key == "smartBuffOutline" or key == "smartBuffSmooth" then
         if reminder then
             syncReminder()
         end

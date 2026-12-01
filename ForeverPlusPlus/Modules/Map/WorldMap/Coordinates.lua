@@ -6,7 +6,7 @@
 -- its code.
 local _, ns = ...
 
-local max, min = math.max, math.min
+local ipairs, max, min = ipairs, math.max, math.min
 local CreateFrame = CreateFrame
 
 local L = ns.L
@@ -22,6 +22,8 @@ local module = ns.modules.WorldMap:NewPart({
     coordsPlayer = true,
     coordsCursor = true,
     coordsTenths = false,
+    coordsOutline = "global", -- our lines: ns.Fonts.GLOBAL, Text Style's, else the game font's own
+    coordsSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 
 -- Blizzard's own checkboxes, here too: each reads and sets the CVar (`cvar`), so this part's rows
@@ -33,6 +35,8 @@ module:AddOptions({
         cvar = MAP_CVARS[2], added = "1.0.0" },
     { key = "coordsTenths", name = L.COORDS_TENTHS, description = L.COORDS_TENTHS_DESC,
         cvar = "coordsByTenths", added = "1.0.0" },
+    -- The look of our lines in the title bar, which are ours, not Blizzard's.
+    ns.Fonts.TextOptions("coords", { added = "1.11.0" }),
 })
 
 local INSET = 8 -- from the title bar's ends
@@ -120,7 +124,23 @@ local function restyle()
     bar:SetShown(on)
     bar:SetScript("OnUpdate", on and onUpdate or nil)
     if on then
+        for _, line in ipairs({ bar.player, bar.cursor }) do
+            ns.Fonts.Apply(line, nil, nil, module.db.coordsOutline, module.db.coordsSmooth)
+            shownText[line] = nil -- measured again in its new look
+        end
         update()
+    end
+end
+
+ns.Fonts.Follow(module, function()
+    if bar then
+        restyle()
+    end
+end)
+
+function module:OnOptionChanged(key)
+    if bar and (key == "coordsOutline" or key == "coordsSmooth") then
+        restyle()
     end
 end
 
