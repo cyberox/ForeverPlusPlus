@@ -54,6 +54,15 @@ ns.changelog = {
                     .. "same count sits beside Track Recipe in your professions window while the recipe is "
                     .. "tracked. Each recipe starts at one, and its count is forgotten when you stop "
                     .. "tracking it. Thanks to xh43k for the idea." },
+                { L.CLICKCAST_TITLE, "A new module, off by default, that leaves the unit frames you "
+                    .. "pick out of Blizzard's click casting, the player and target frames to start "
+                    .. "with, so a plain left click targets and a right click opens the menu there while "
+                    .. "your party and raid frames keep their healing clicks. Clicks with Shift, Ctrl, or "
+                    .. "Alt, and the other mouse buttons, still cast on them. Pick the frames in Settings "
+                    .. "or in a panel beside the click casting window; a change made in combat waits for "
+                    .. "it to end. Thanks to xh43k for the idea." },
+                { L.MOVABLEWINDOWS_TITLE, "The click casting window can be moved too. Thanks to xh43k "
+                    .. "for the report." },
             } },
             { L.CHANGELOG_FIXED, {
                 "A box with the Player Frame border style (Smart Buff's Reminder Button by default, "

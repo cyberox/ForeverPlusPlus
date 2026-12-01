@@ -352,6 +352,7 @@ Modules\Chat\ChatTabs\CombatLog.lua
 Modules\Chat\WhisperWindow\WhisperWindow.lua
 Modules\Chat\WhisperWindow\Window.lua
 Modules\Units\ClassColors.lua
+Modules\Units\ClickCastExceptions.lua
 Modules\Units\DruidManaBar.lua
 Modules\Units\DungeonNameplates.lua
 Modules\Units\HideUnitFrames.lua

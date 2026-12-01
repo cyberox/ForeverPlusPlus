@@ -23,6 +23,28 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "「玩家名條」的「地城中僅顯示名�
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "戰場中也套用"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "在戰場和競技場中也簡化名條。"
 
+-- ClickCastExceptions
+L.CLICKCAST_TITLE = "點擊施放例外"
+L.CLICKCAST_DESC = "讓你選擇的框架（例如你自己和目標的框架）不使用暴雪的點擊施放，"
+    .. "在這些框架上左鍵點擊選取目標，右鍵點擊開啟選單。可在這裡或點擊施放視窗旁的面板中選擇。"
+L.CLICKCAST_NOTICE = "變更會等到戰鬥結束。"
+L.CLICKCAST_NOTICE_DESC = "暴雪的單位框架受到保護，因此戰鬥中的變更會在戰鬥結束後生效。"
+    .. "在這些框架上，按住Shift、Ctrl或Alt的點擊以及其他滑鼠按鍵仍會施放法術。團隊框架和團隊風格的隊伍框架不受影響。"
+L.CLICKCAST_PLAYER = "玩家框架"
+L.CLICKCAST_PLAYER_DESC = "左鍵點擊玩家框架選取你自己，右鍵點擊開啟你的選單。"
+L.CLICKCAST_PET = "寵物框架"
+L.CLICKCAST_PET_DESC = "左鍵點擊寵物框架選取你的寵物，右鍵點擊開啟牠的選單。"
+L.CLICKCAST_TARGET = "目標框架"
+L.CLICKCAST_TARGET_DESC = "左鍵點擊目標框架再次選取它，右鍵點擊開啟它的選單。"
+L.CLICKCAST_TOT_DESC = "對你的目標的目標，以及專注目標的目標的小框架同樣有效。"
+L.CLICKCAST_FOCUS = "專注目標框架"
+L.CLICKCAST_FOCUS_DESC = "左鍵點擊專注目標框架選取你的專注目標，右鍵點擊開啟它的選單。"
+L.CLICKCAST_PARTY = "隊伍框架"
+L.CLICKCAST_PARTY_DESC = "對隊伍框架同樣有效。團隊風格的隊伍框架不受影響。"
+L.CLICKCAST_PANEL_HEADER = "以下框架不使用點擊施放："
+L.CLICKCAST_PANEL_NOTE = "在這些框架上，左鍵點擊選取目標，右鍵點擊開啟選單。"
+    .. "按住輔助鍵的點擊以及其他滑鼠按鍵仍會施放法術。戰鬥中的變更會等到戰鬥結束。"
+
 -- DruidManaBar
 L.DRUIDMANABAR_TITLE = "德魯伊法力條"
 -- [quotes: STATUS_TEXT]

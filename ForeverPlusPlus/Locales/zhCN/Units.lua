@@ -23,6 +23,28 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "“玩家姓名板”的“地下城中仅显�
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "在战场中也生效"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "在战场和竞技场中也简化它们。"
 
+-- ClickCastExceptions
+L.CLICKCAST_TITLE = "点击施法例外"
+L.CLICKCAST_DESC = "让你选择的框体（例如你自己和目标的框体）不使用暴雪的点击施法，"
+    .. "在这些框体上左键点击选中目标，右键点击打开菜单。可在此处或点击施法窗口旁的面板中选择。"
+L.CLICKCAST_NOTICE = "更改会等到战斗结束。"
+L.CLICKCAST_NOTICE_DESC = "暴雪的单位框体受保护，因此战斗中的更改会在战斗结束后生效。"
+    .. "在这些框体上，按住Shift、Ctrl或Alt的点击以及其他鼠标按键仍会施法。团队框体和团队风格的小队框体不受影响。"
+L.CLICKCAST_PLAYER = "玩家框体"
+L.CLICKCAST_PLAYER_DESC = "左键点击玩家框体选中你自己，右键点击打开你的菜单。"
+L.CLICKCAST_PET = "宠物框体"
+L.CLICKCAST_PET_DESC = "左键点击宠物框体选中你的宠物，右键点击打开它的菜单。"
+L.CLICKCAST_TARGET = "目标框体"
+L.CLICKCAST_TARGET_DESC = "左键点击目标框体再次选中它，右键点击打开它的菜单。"
+L.CLICKCAST_TOT_DESC = "对你的目标的目标，以及你的焦点的目标所用的小框体同样生效。"
+L.CLICKCAST_FOCUS = "焦点框体"
+L.CLICKCAST_FOCUS_DESC = "左键点击焦点框体选中你的焦点，右键点击打开它的菜单。"
+L.CLICKCAST_PARTY = "小队框体"
+L.CLICKCAST_PARTY_DESC = "对小队框体同样生效。团队风格的小队框体不受影响。"
+L.CLICKCAST_PANEL_HEADER = "以下框体不使用点击施法："
+L.CLICKCAST_PANEL_NOTE = "在这些框体上，左键点击选中目标，右键点击打开菜单。"
+    .. "按住修饰键的点击以及其他鼠标按键仍会施法。战斗中的更改会等到战斗结束。"
+
 -- DruidManaBar
 L.DRUIDMANABAR_TITLE = "德鲁伊法力条"
 -- [quotes: STATUS_TEXT]

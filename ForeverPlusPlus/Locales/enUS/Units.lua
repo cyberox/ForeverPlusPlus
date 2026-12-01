@@ -32,6 +32,38 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "Player Nameplates' Only Names in Dungeons alre
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "In Battlegrounds Too"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Also simplify them in battlegrounds and arenas."
 
+-- ClickCastExceptions
+L.CLICKCAST_TITLE = "Click Cast Exceptions"
+L.CLICKCAST_DESC = "Leave the frames you pick, such as your own and your target's, out of Blizzard's "
+    .. "click casting, so a left click targets and a right click opens the menu there. Pick them here "
+    .. "or in a panel beside the click casting window."
+-- A gray row atop the module, always shown
+L.CLICKCAST_NOTICE = "Changes wait for combat to end."
+L.CLICKCAST_NOTICE_DESC = "Blizzard's unit frames are secure, so a change made in combat takes hold "
+    .. "once combat ends. On these frames, clicks with Shift, Ctrl, or Alt and the other mouse buttons "
+    .. "still cast. Raid frames and raid-style party frames aren't changed."
+-- The checkboxes use the client's own names for the frames (HUD_EDIT_MODE_PLAYER_FRAME_LABEL,
+-- _PET_FRAME_, _TARGET_FRAME_, _FOCUS_FRAME_, _PARTY_FRAMES_LABEL), as each translation does.
+L.CLICKCAST_PLAYER = "Player Frame"
+L.CLICKCAST_PLAYER_DESC = "Make a left click on the player frame target you, and a right click open "
+    .. "your menu."
+L.CLICKCAST_PET = "Pet Frame"
+L.CLICKCAST_PET_DESC = "Make a left click on your pet's frame target it, and a right click open its menu."
+L.CLICKCAST_TARGET = "Target Frame"
+L.CLICKCAST_TARGET_DESC = "Make a left click on the target frame target again, and a right click open "
+    .. "its menu."
+L.CLICKCAST_TOT = "Target of Target" -- [game: SHOW_TARGET_OF_TARGET_TEXT]
+L.CLICKCAST_TOT_DESC = "The same for the small frames of your target's target and your focus's target."
+L.CLICKCAST_FOCUS = "Focus Frame"
+L.CLICKCAST_FOCUS_DESC = "Make a left click on the focus frame target your focus, and a right click "
+    .. "open its menu."
+L.CLICKCAST_PARTY = "Party Frames"
+L.CLICKCAST_PARTY_DESC = "The same for the party frames. Raid-style party frames aren't changed."
+L.CLICKCAST_PANEL_HEADER = "Ignore click casting on:" -- above the checkboxes in our panel
+L.CLICKCAST_PANEL_NOTE = "On these frames, left click targets and right click opens the menu. Clicks "
+    .. "with a modifier key and the other mouse buttons still cast. A change made in combat waits for "
+    .. "it to end."
+
 -- DruidManaBar
 L.DRUIDMANABAR_TITLE = "Druid Mana Bar"
 -- [quotes: STATUS_TEXT]
