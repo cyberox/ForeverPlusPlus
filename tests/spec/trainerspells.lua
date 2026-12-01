@@ -11,17 +11,19 @@ T.load("Data/TrainerSpells", shipped)
 local classes = 0
 for class, lists in pairs(shipped.Data.TrainerSpells) do
     classes = classes + 1
-    local listed = {}
+    local listed, extras = {}, {}
     for _, row in ipairs(shipped.TableData.classSpells[class] or {}) do
         listed[row[1]] = true
     end
-    for _, name in ipairs({ "notSold", "quest", "level" }) do
-        for id in pairs(lists[name] or {}) do
-            ok(listed[id], ("trainerspells: %s %s %d is a generated spell"):format(class, name, id))
-        end
-    end
     for _, extra in ipairs(lists.extra or {}) do
         eq(listed[extra[1]], nil, ("trainerspells: %s extra %d isn't generated already"):format(class, extra[1]))
+        extras[extra[1]] = true
+    end
+    for _, name in ipairs({ "notSold", "quest", "level" }) do
+        for id in pairs(lists[name] or {}) do
+            ok(listed[id] or name == "quest" and extras[id],
+                ("trainerspells: %s %s %d is a generated spell (or a quest's extra)"):format(class, name, id))
+        end
     end
 end
 eq(classes, 9, "trainerspells: hand lists for all nine classes")
@@ -45,7 +47,7 @@ ns.TableData = { classSpells = { TEST = {
     { 21, 8, rank = 1 },
     { 22, 8, rank = 1, after = 21 }, -- the effect, left out
     { 23, 16, rank = 2, after = 22 },
-} } }
+}, MOUNT = {} } }
 ns.Data = { TrainerSpells = { TEST = {
     notSold = { [10] = true },
     quest = { [7] = true },
@@ -54,6 +56,9 @@ ns.Data = { TrainerSpells = { TEST = {
     follows = { [9] = 8 },
 }, SHIELD = {
     notSold = { [22] = true },
+}, MOUNT = { -- a quest's spell from a line of its own, as a Warlock's Felsteed
+    quest = { [31] = true },
+    extra = { { 31, 40 } },
 } } }
 T.load("Lib/Spellbook")
 T.load("Lib/TrainerSpells")
@@ -80,6 +85,7 @@ same(TS.Spells("NOBODY"), {}, "trainerspells: a class with no data has no spells
 eq(TS.Spells("SHIELD")[2].after, 21, "trainerspells: a rank follows the one before a left-out one")
 local shield = TS.List("SHIELD", { level = 20 }, knowing({ [23] = true }))
 same(ids(shield.available), {}, "trainerspells: rank 1 is outranked through a left-out rank between")
+eq(TS.Spells("MOUNT")[1].quest, true, "trainerspells: an extra a quest teaches is marked")
 
 local human = { level = 10, race = 1, faction = "Alliance" }
 local sets = TS.List("TEST", human, knowing({ [1] = true }))

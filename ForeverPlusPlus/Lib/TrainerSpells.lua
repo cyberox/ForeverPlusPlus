@@ -77,7 +77,7 @@ function TrainerSpells.Spells(class)
         end
     end
     for _, extra in ipairs(lists.extra or {}) do
-        list[#list + 1] = { id = extra[1], level = extra[2] }
+        list[#list + 1] = { id = extra[1], level = extra[2], quest = quest[extra[1]] or nil }
     end
     sort(list, function(a, b)
         if a.level ~= b.level then

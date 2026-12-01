@@ -17,7 +17,11 @@
 -- time a trainer window lists it.
 --   notSold: spell ID -> true, left out
 --   quest: spell ID -> true, taught by a quest: listed with "Quest" for its cost
---   extra: { spell ID, level } a class trainer sells from a weapon, armor, or Defense line
+--   extra: { spell ID, level } a class trainer sells from a weapon, armor, or Defense line, or a
+--     class quest teaches from a line of its own (marked in quest too)
+-- A Paladin's mount quests and Sense Undead aren't extras: their SkillLineAbility rows give them to
+-- some races only (Summon Warhorse's mask has a third race beside What's Training's Human and
+-- Dwarf; Sense Undead's has no level), so which Paladins get them here is unclear.
 --   level: spell ID -> the level a trainer sells it at, where the tables say otherwise
 --   follows: spell ID -> the spell it replaces under another name
 local _, ns = ...
@@ -87,8 +91,10 @@ ns.Data.TrainerSpells = {
             [2641] = true, -- Dismiss Pet
             [6991] = true, -- Feed Pet
             [982] = true, -- Revive Pet
+            [5149] = true, -- Beast Training
         },
         extra = {
+            { 5149, 10 }, -- Beast Training: the Beast Training line (SpellLevels says 10)
             { 3127, 8 }, -- Parry
             { 674, 20 }, -- Dual Wield
             { 8737, 40 }, -- Mail
@@ -249,6 +255,12 @@ ns.Data.TrainerSpells = {
             [691] = true, -- Summon Felhunter
             [1122] = true, -- Inferno
             [18540] = true, -- Ritual of Doom
+            [5784] = true, -- Summon Felsteed
+            [23161] = true, -- Summon Dreadsteed
+        },
+        extra = {
+            { 5784, 40 }, -- Summon Felsteed: the Mounts line, every race (SpellLevels says 40)
+            { 23161, 60 }, -- Summon Dreadsteed: the same (SpellLevels says 60)
         },
     },
     WARRIOR = {
