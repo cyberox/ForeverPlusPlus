@@ -10,6 +10,16 @@ local L = ns.L
 
 ns.changelog = {
     {
+        version = L.CHANGELOG_UNRELEASED,
+        sections = {
+            { L.CHANGELOG_FIXED, {
+                { L.LOOTROLLS_TITLE, "The roll counts at the corners of the Need, Greed, and Pass "
+                    .. "buttons are drawn over the buttons. They were drawn under them, so the "
+                    .. "buttons covered them." },
+            } },
+        },
+    },
+    {
         version = "1.10.0", date = "2026-11-29",
         sections = {
             { L.CHANGELOG_ADDED, {

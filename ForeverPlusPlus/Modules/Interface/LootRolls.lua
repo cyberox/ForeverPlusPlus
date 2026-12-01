@@ -193,15 +193,18 @@ local function wantsHistory(db)
     return db.counts or db.names
 end
 
--- Each count at its button's corner, on the buttons' holder: a cosmetic roll shows Transmog where
--- Greed is, and its count goes there.
+-- Each count at its button's corner: a cosmetic roll shows Transmog where Greed is, and its count
+-- goes there. The text is on a frame of ours over each button, a child of it so it always draws
+-- above the button's art: on the holder, the buttons (its child frames) covered it.
 local function countTexts(frame)
     local holder, need, greed, pass = buttonsOf(frame)
     local texts = tallies[holder]
     if not texts and need and greed and pass then
         texts = {}
         for i, button in ipairs({ need, greed, pass }) do
-            local text = holder:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+            local over = CreateFrame("Frame", nil, button)
+            over:SetAllPoints(button)
+            local text = over:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
             text:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 2, -2)
             style(text)
             texts[i] = text
