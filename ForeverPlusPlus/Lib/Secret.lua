@@ -84,7 +84,9 @@ end
 
 ---A curve for `UnitHealthPercent(unit, true, curve)` that gives `hurt` below full health and
 ---`full` at full health. Use the result as an alpha (or other widget value): the client does the
----math, so it works while health is secret. Nil on a client without curves.
+---math, so it works while health is secret. `UnitPowerPercent(unit, type, false, curve)` takes the
+---same curve for a power, such as mana, which is secret even out of combat. Nil on a client without
+---curves.
 ---@param hurt number
 ---@param full number
 ---@return table?

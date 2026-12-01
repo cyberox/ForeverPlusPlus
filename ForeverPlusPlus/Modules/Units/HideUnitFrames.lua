@@ -17,11 +17,19 @@
 -- shows in Edit Mode, where it's moved, and with the controller interface on, where no mouse can
 -- bring it back. Health and mana are read only for Show When Hurt, and only when readable: in
 -- combat they can be secret, and Show in Combat covers that time.
+--
+-- The player's own mana is secret even out of combat on Forever (docs/forever-api.md), so Lua
+-- can't tell whether it's full. Instead, while Show When Hurt is on and the player has mana, the
+-- player frame's alpha goes through a step curve the client evaluates (UnitPowerPercent): 1 below
+-- full mana, and the alpha we'd give it otherwise at full. A fade below 1 then never dims a frame
+-- that mana is keeping shown. Only mana counts, never rage, energy, or focus, whose resting state
+-- isn't full; a Druid's mana counts in any form. Asked for on GitHub (#73).
 local _, ns = ...
 
-local _G, ipairs, setmetatable = _G, ipairs, setmetatable
+local _G, ipairs, setmetatable, pcall, floor = _G, ipairs, setmetatable, pcall, math.floor
 local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
 local UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax = UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax
+local UnitPowerPercent = UnitPowerPercent
 
 local L = ns.L
 
@@ -122,6 +130,49 @@ local function hidden()
     return (module.db.alpha or 0) / 100
 end
 
+-- Step curves for UnitPowerPercent, by the alpha at full mana in twentieths (the Hidden Opacity
+-- slider's steps, and fine enough for a fade): false where this client has no curves.
+local manaCurves = {}
+local curvesFailed = false -- UnitPowerPercent or SetAlpha refused a curve once; numbers from then on
+
+local function manaCurve(full)
+    local step = floor(full * 20 + 0.5)
+    local curve = manaCurves[step]
+    if curve == nil then
+        curve = ns.HealthStepCurve(1, step / 20) or false
+        manaCurves[step] = curve
+    end
+    return curve or nil
+end
+
+-- Whether the player frame's alpha goes through mana: Show When Hurt is on and the player has
+-- mana (a readable max above 0, which a Warrior's or Rogue's isn't).
+local function watchesMana(entry)
+    if entry.key ~= "player" or curvesFailed or not UnitPowerPercent or not module.db.hurt then
+        return false
+    end
+    local most = UnitPowerMax("player", MANA)
+    return ns.IsNumber(most) and most > 0
+end
+
+local function setManaAlpha(frame, curve)
+    frame:SetAlpha(UnitPowerPercent("player", MANA, false, curve))
+end
+
+-- Gives a frame `value`, or for the player frame watching mana, 1 while mana isn't full.
+local function show(entry, frame, value)
+    if value < 1 and watchesMana(entry) then
+        local curve = manaCurve(value)
+        if curve then
+            if pcall(setManaAlpha, frame, curve) then
+                return
+            end
+            curvesFailed = true
+        end
+    end
+    frame:SetAlpha(value)
+end
+
 local function wanted(entry, frame)
     local db = module.db
     return ns.EditMode.IsActive() or ns.Gamepad.On()
@@ -134,7 +185,7 @@ local function set(entry, value)
     entry.alpha = value
     local frame = entry.frame()
     if frame and saved[frame] ~= nil then
-        frame:SetAlpha(value)
+        show(entry, frame, value)
     end
 end
 
@@ -179,6 +230,10 @@ local function poll()
                     fadeTo(entry, hidden())
                 end
             end
+            -- Between fades, mana's curve is read again here, as often as the mouse is.
+            if entry.alpha == entry.goal and entry.alpha < 1 and watchesMana(entry) then
+                show(entry, frame, entry.alpha)
+            end
         end
     end
 end
@@ -201,10 +256,10 @@ local function apply()
             if saved[frame] == nil then
                 saved[frame] = frame:GetAlpha()
             end
-            local show = wanted(entry, frame)
-            local value = show and 1 or hidden()
-            entry.alpha, entry.goal, entry.away = value, value, show and 0 or HOLD
-            frame:SetAlpha(value)
+            local shown = wanted(entry, frame)
+            local value = shown and 1 or hidden()
+            entry.alpha, entry.goal, entry.away = value, value, shown and 0 or HOLD
+            show(entry, frame, value)
         else
             release(entry)
         end
