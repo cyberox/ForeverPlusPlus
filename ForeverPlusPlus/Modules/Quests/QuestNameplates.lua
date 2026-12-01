@@ -62,11 +62,14 @@ local ATLASES = {
     exclamation = { "QuestNormal", "smallquestbang" },
 }
 
--- The count's font, by the Outline option: Blizzard's nameplate font families
--- (ns.Nameplates.FONTS), with None, the plates' own, at Global's Default too. Smooth Text and Text
--- Style's font SetFont the count after the family is set: that drops the family's other
--- alphabets, but the count is only digits, "/", and "%", which every font has. A player found the
--- count not smooth with the family alone. With Smooth Text, Thick's family draws thin (ns.Fonts.Flags).
+-- The count's font, by the Outline option: the file and flags of one of Blizzard's nameplate font
+-- families (ns.Nameplates.FONTS), with None, the plates' own, at Global's Default too, then Text
+-- Style's font and Smooth Text on top. It's set with one SetFont of all three every time it's laid
+-- out, never SetFontObject and then SetFont only for some choices: a player saw the count keep one
+-- look whatever was picked, and a SetFontObject isn't known to clear an earlier SetFont's file and
+-- flags (Smooth Text off set nothing, so a string that once had it could keep it). One file drops the family's other alphabets, but the count is
+-- only digits, "/", and "%", which every font has. With Smooth Text, Thick's family draws thin
+-- (ns.Fonts.Flags).
 local FONTS = ns.Nameplates.FONTS
 
 local COLORS = {
@@ -507,6 +510,26 @@ local function plateScale(parts)
     return plateNameSize > 0 and plateNameSize / NAME_SIZE or 1
 end
 
+-- The count's font at `height`, from the Outline, Smooth Text, and Text Style's font (see FONTS):
+-- one SetFont that sets the file, height, and flags each time, so no earlier choice stays on it.
+local function setCountFont(text, db, height)
+    local family = _G[FONTS[ns.Fonts.Outline(db.outline)] or FONTS[""]] or _G[FONTS[""]]
+    local file, _, flags
+    if family and family.GetFont then
+        file, _, flags = family:GetFont()
+    end
+    if not file then
+        -- A family that reads back nothing: the family itself, sized as Blizzard's plates size it.
+        text:SetFontObject(family or FONTS[""])
+        if text.SetFontHeight then
+            text:SetFontHeight(height)
+        end
+        return
+    end
+    local face = ns.Fonts.Face(ns.Fonts.GLOBAL)
+    text:SetFont(face or file, height, ns.Fonts.Flags(flags, ns.Fonts.KEEP, db.smooth))
+end
+
 local function place(box, frame, current, needed, kind, percent)
     local db = module.db
     local parts = Nameplates.Parts(frame)
@@ -539,22 +562,7 @@ local function place(box, frame, current, needed, kind, percent)
     end
     box.icon:SetSize(size, size)
     local text = box.text
-    -- The nameplate font family (a font per alphabet), sized the way Blizzard's plates are: the
-    -- font object first, since setting one puts its own height back.
-    local outline = ns.Fonts.Outline(db.outline)
-    local font = FONTS[outline]
-    text:SetFontObject(font and _G[font] and font or FONTS[""])
-    if text.SetFontHeight then
-        text:SetFontHeight(TEXT_SIZE * scale)
-    end
-    -- Smooth Text and Text Style's font on top of the family (see FONTS).
-    local smooth, face = ns.Fonts.Smooth(db.smooth), ns.Fonts.Face(ns.Fonts.GLOBAL)
-    if smooth or face then
-        local file, height, flags = text:GetFont()
-        if file and height then
-            text:SetFont(face or file, height, ns.Fonts.Flags(flags, ns.Fonts.KEEP, smooth))
-        end
-    end
+    setCountFont(text, db, TEXT_SIZE * scale)
     local label
     if done then
         text:SetTextColor(0.1, 1, 0.1)
