@@ -307,7 +307,12 @@ L.MACROS_RESTORE_STONES = "Healthstones and Mana Gems First"
 -- [quotes: COOLDOWN_VIEWER_TOOLTIP_POTION_HEALTHSTONE_TITLE]
 L.MACROS_RESTORE_STONES_DESC = "In combat, use a Healthstone or mana gem before a potion. Off, only "
     .. "potions."
-L.MACROS_RESTORE_CONJURED = "Conjured Food First"
+L.MACROS_RESTORE_SEQUENCE = "Potion After the Stone"
+-- [quotes: COOLDOWN_VIEWER_TOOLTIP_POTION_HEALTHSTONE_TITLE]
+L.MACROS_RESTORE_SEQUENCE_DESC = "In combat, use the Healthstone or mana gem on one press and the "
+    .. "potion on the next, and show the potion on the button once the stone is used. Off, each press "
+    .. "tries the stone first and the button keeps showing it."
+L.MACROS_RESTORE_CONJURED ="Conjured Food First"
 L.MACROS_RESTORE_CONJURED_DESC = "Out of combat, use a Mage's conjured food or water before food or "
     .. "drink you bought or cooked. Off, whichever gives back the most."
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "Put the Health macro on your cursor, to drop on an action bar."

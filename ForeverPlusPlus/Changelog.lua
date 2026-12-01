@@ -22,6 +22,13 @@ ns.changelog = {
                     .. "it on." },
                 { L.ITEMTOOLTIPS_TITLE, "Sell Price no longer adds a second sell price line when "
                     .. "another addon has already drawn its own in place of the game's." },
+            { L.CHANGELOG_ADDED, {
+                { L.SMARTMACROS_TITLE, "Health and Mana's Potion After the Stone, off by default, uses "
+                    .. "the Healthstone or mana gem on one press in combat and the potion on the next, "
+                    .. "and shows the potion on the button once the stone is used. The sequence starts "
+                    .. "over when combat ends, and a stone still cooling down is left out until it's "
+                    .. "ready, so the potion comes first meanwhile. Thanks to Bisonsky65995 for the "
+                    .. "idea." },
             } },
         },
     },

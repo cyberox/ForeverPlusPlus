@@ -9,6 +9,9 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Loot Rolls**: The roll counts at the corners of the Need, Greed, and Pass buttons are drawn over the buttons. They were drawn under them, so the buttons covered them.
 - **Mount Speed Gear**: Your own trinket, gloves, or boots go back on more reliably when you get off: a swap the game turned down right after dismounting is tried again, and getting off just as the mount gear was going on no longer leaves it on.
 - **Item Tooltips**: Sell Price no longer adds a second sell price line when another addon has already drawn its own in place of the game's.
+### Added
+
+- **Smart Macros**: Health and Mana's Potion After the Stone, off by default, uses the Healthstone or mana gem on one press in combat and the potion on the next, and shows the potion on the button once the stone is used. The sequence starts over when combat ends, and a stone still cooling down is left out until it's ready, so the potion comes first meanwhile. Thanks to Bisonsky65995 for the idea.
 
 ## 1.10.0 (2026-11-29)
 

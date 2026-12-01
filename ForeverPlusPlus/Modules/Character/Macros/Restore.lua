@@ -12,13 +12,28 @@
 -- A press in combat tries the stone, then the potion. The two are on cooldowns of their own (the
 -- client's tables give potions one category and healthstones, mana gems, and a few roots
 -- another), so a stone used up or cooling down leaves the potion to the second line. #showtooltip
--- shows the first line's item. The macro is rewritten out of combat whenever the bags or your
--- level change; a change in combat waits for it to end. With nothing to use, its buttons show a
--- red X. The Mana macro uses nothing on a character without mana.
+-- shows the first line's item, so the button keeps showing the stone after it's used. Whether one
+-- press of the two lines uses a ready stone and a ready potion together is Unverified.
+--
+-- Potion After the Stone (off by default) writes the two as a sequence instead:
+--
+--   #showtooltip
+--   /castsequence [combat] reset=combat item:STONE, item:POTION
+--   /use [nocombat] item:FOOD
+--
+-- One press uses the stone, the next the potion, and the button shows the one the next press
+-- uses; the sequence starts over when combat ends. A sequence only moves on when its item is
+-- used, so a stone still cooling down (another gem on the shared cooldown) would hold it up: a
+-- rewrite while the stone cools leaves it out, potion alone, and writes it back once it's ready.
+--
+-- The macro is rewritten out of combat whenever the bags or your level change; a change in
+-- combat waits for it to end. With nothing to use, its buttons show a red X. The Mana macro uses
+-- nothing on a character without mana.
 local _, ns = ...
 
 local ipairs, format, concat = ipairs, string.format, table.concat
-local UnitLevel, UnitPowerMax, Enum = UnitLevel, UnitPowerMax, Enum
+local UnitLevel, UnitPowerMax, Enum, GetTime = UnitLevel, UnitPowerMax, Enum, GetTime
+local C_Container = C_Container
 
 local L = ns.L
 local Consumables = ns.Consumables
@@ -33,6 +48,7 @@ local module = macros:NewPart({
     restoreHealth = true, -- keep the Health macro
     restoreMana = true, -- keep the Mana macro
     restoreStones = true, -- a healthstone or mana gem before a potion in combat
+    restoreSequence = false, -- the stone on one press, the potion on the next
     restoreConjured = true, -- a Mage's food or water before any other out of combat
 })
 
@@ -40,6 +56,10 @@ module:AddOptions({
     { key = "restoreHealth", name = L.MACROS_RESTORE_HEALTH, description = L.MACROS_RESTORE_HEALTH_DESC },
     { key = "restoreMana", name = L.MACROS_RESTORE_MANA, description = L.MACROS_RESTORE_MANA_DESC },
     { key = "restoreStones", name = L.MACROS_RESTORE_STONES, description = L.MACROS_RESTORE_STONES_DESC },
+    {
+        key = "restoreSequence", name = L.MACROS_RESTORE_SEQUENCE,
+        description = L.MACROS_RESTORE_SEQUENCE_DESC, requires = "restoreStones", added = "1.11.0",
+    },
     {
         key = "restoreConjured", name = L.MACROS_RESTORE_CONJURED,
         description = L.MACROS_RESTORE_CONJURED_DESC,
@@ -53,8 +73,25 @@ local MACROS = {
     { stat = "mana", name = L.MACROS_RESTORE_MANA_MACRO, key = "restoreMana" },
 }
 
+local MIN_COOLDOWN = 2 -- seconds; shorter is the global cooldown, not the stone's own
 local written = {} -- macro name -> the text refresh last wrote, so our own edit's UPDATE_MACROS passes
 local levelSeen = 0 -- PLAYER_LEVEL_UP's level, which UnitLevel can lag behind
+local ready = ns.Frames.Timer(module) -- a rewrite once a cooling stone is ready
+
+-- The seconds until an item's cooldown is over, or nil when it isn't cooling down (or can't be
+-- read).
+local function cooldownLeft(itemID)
+    if not (C_Container and C_Container.GetItemCooldown) then
+        return nil
+    end
+    local start, duration, enable = C_Container.GetItemCooldown(itemID)
+    if not (ns.IsNumber(start) and ns.IsNumber(duration) and ns.IsReadable(enable))
+        or enable == 0 or enable == false or start <= 0 or duration <= MIN_COOLDOWN then
+        return nil
+    end
+    local left = start + duration - GetTime()
+    return left > 0 and left or nil
+end
 
 -- Whether you have mana at all. A Druid in a form still has it. Unknown (secret) counts as yes:
 -- the macro then only finds nothing to use.
@@ -74,10 +111,17 @@ local function use(entry)
     return "item:" .. entry.id
 end
 
--- The macro's text: in combat `first` then `second`, out of combat `rest`. Well under the game's
--- 255 letters: three IDs and the conditions.
-local function body(first, second, rest)
+-- The macro's text: in combat `first` then `second` (with `sequence`, one a press), out of combat
+-- `rest`. Well under the game's 255 letters: three IDs and the conditions.
+local function body(first, second, rest, sequence)
     local lines = { "#showtooltip" }
+    if sequence and first and second then
+        lines[#lines + 1] = format("/castsequence [combat] reset=combat %s, %s", use(first), use(second))
+        if rest then
+            lines[#lines + 1] = "/use [nocombat] " .. use(rest)
+        end
+        return concat(lines, "\n")
+    end
     if first and rest then
         lines[#lines + 1] = format("/use [combat] %s; %s", use(first), use(rest))
     elseif first then
@@ -98,6 +142,8 @@ local function refresh()
     local db = module.db
     local items = Consumables.InBags()
     local options = { stones = db.restoreStones, conjured = db.restoreConjured }
+    local sequence = db.restoreStones and db.restoreSequence
+    local soonest
     for _, macro in ipairs(MACROS) do
         if db[macro.key] then
             internal.Want(macro.name)
@@ -105,12 +151,21 @@ local function refresh()
             if macro.stat == "health" or hasMana() then
                 first, second, rest = Consumables.Plan(items, macro.stat, level(), options)
             end
-            local text = body(first, second, rest)
+            -- A cooling stone would hold the sequence up: the potion alone until it's ready.
+            local wait = sequence and first and first.kind == "stone" and cooldownLeft(first.id)
+            if wait then
+                first, second = second, nil
+                soonest = soonest and soonest < wait and soonest or wait
+            end
+            local text = body(first, second, rest, sequence)
             if internal.Write(macro.name, text) then
                 written[macro.name] = text
                 internal.Mark(macro.name, not (first or second or rest) and "none" or nil)
             end
         end
+    end
+    if soonest then
+        ready:Start(soonest + 0.5, refresh)
     end
 end
 
