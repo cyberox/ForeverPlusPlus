@@ -43,6 +43,8 @@ ns.changelog = {
                     .. "to confirm, or bags too full for the rest." },
             } },
             { L.CHANGELOG_FIXED, {
+                { L.UNUSABLEITEMSTINT_TITLE, "A bandage's red on your action bars stays inside the "
+                    .. "button's rounded frame. It filled the square corners outside the frame." },
                 { L.LOOTROLLS_TITLE, "The roll counts at the corners of the Need, Greed, and Pass "
                     .. "buttons are drawn over the buttons. They were drawn under them, so the "
                     .. "buttons covered them." },

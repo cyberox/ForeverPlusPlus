@@ -251,16 +251,46 @@ function ActionButtons.Marks(build)
     return marks
 end
 
+-- The bars' rounded icon: Blizzard's IconMask, `UI-HUD-ActionBar-IconFrame-Mask`, 64 wide for a
+-- 45 icon and centered on it (Mainline ActionButtonTemplate.xml), and the cooldown swipe's inset
+-- from the icon, Blizzard's own square that stays inside the frame (the same file).
+local MASK_ATLAS = "UI-HUD-ActionBar-IconFrame-Mask"
+local MASK, ICON, INSET = 64, 45, 3
+
+-- Shapes a tint the icon's masks didn't reach: our own copy of the bar's mask on the button, sized
+-- to the icon as Blizzard's is, or, on a client without the mask, the swipe's square inside the
+-- frame's edge. Made out of combat with the tint.
+local function shapeTint(tint, button, icon)
+    local size = icon:GetWidth()
+    if not (ns.IsNumber(size) and size > 0) then
+        size = ICON
+    end
+    if tint.AddMaskTexture and button.CreateMaskTexture and ns.Frames.HasAtlas(MASK_ATLAS) then
+        local mask = button:CreateMaskTexture()
+        mask:SetAtlas(MASK_ATLAS)
+        mask:SetSize(MASK * size / ICON, MASK * size / ICON)
+        mask:SetPoint("CENTER", icon, "CENTER", 0, 0)
+        tint:AddMaskTexture(mask)
+        return
+    end
+    local inset = INSET * size / ICON
+    tint:ClearAllPoints()
+    tint:SetPoint("TOPLEFT", icon, "TOPLEFT", inset, -inset)
+    tint:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -inset, inset)
+end
+
 ---A set of tints: one texture over each action button's icon that needs one, in the icon's own
----shape (the bars round it with a mask) and just above it, so the frame art, cooldown, and key and
----count text stay on top (`ItemButtons.Tint`). Never a mark's frame for a tint: a frame over the
----button covers all of those, and a square over the rounded icon shows dark corners. A tint is a
----texture on Blizzard's button, made the first time it's asked for out of combat; showing or
----hiding it is fine in combat, as it isn't protected.
----@param color number[] { r, g, b } multiplied in, or { r, g, b, a } laid over with "BLEND"
----@param blend? string "MOD" (the default) or "BLEND"
+---rounded shape and just above it, so the frame art, cooldown, and key and count text stay on top
+---(`ItemButtons.Tint`). Never a mark's frame for a tint: a frame over the button covers all of
+---those. A tint is a color laid over the icon ("BLEND") and never multiplied in ("MOD"): a mask
+---only takes away alpha, which MOD ignores, so a MOD tint fills the icon's whole square and colors
+---the corners outside the rounded frame. It takes the icon's own masks (`ItemButtons.MatchShape`),
+---or, when none reach it, a copy of the bar's mask of its own. A tint is a texture on Blizzard's
+---button, made the first time it's asked for out of combat; showing or hiding it is fine in combat,
+---as it isn't protected.
+---@param color number[] { r, g, b, a } laid over the icon
 ---@return table tints with `Set(button, on, make)` (shows or hides it, made if it can be when `on` or `make`, so it's there to show in combat; returns it while it shows) and `HideAll()`
-function ActionButtons.Tints(color, blend)
+function ActionButtons.Tints(color)
     local made = setmetatable({}, { __mode = "k" }) -- button -> our texture
     local tints = {}
 
@@ -269,7 +299,11 @@ function ActionButtons.Tints(color, blend)
         if not tint and (on or make) and not InCombatLockdown() then
             local icon = button.icon or button.Icon
             if icon then
-                tint = ns.ItemButtons.Tint(icon, color, blend)
+                local masks
+                tint, masks = ns.ItemButtons.Tint(icon, color, "BLEND")
+                if masks == 0 then
+                    shapeTint(tint, button, icon)
+                end
                 made[button] = tint
             end
         end

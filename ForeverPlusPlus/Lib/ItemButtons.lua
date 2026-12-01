@@ -725,35 +725,46 @@ function ItemButtons.Overlays(make)
 end
 
 ---Gives `texture`, laid over `icon`, the masks the icon has, so it takes the icon's shape: the
----rounded IconMask of an action button (Blizzard_ActionBar's Mainline ActionButtonTemplate), none
----on a square bag icon. Only a mask on the texture's own frame, which is where the icon's are, as
----a texture is masked only by a mask of its own frame. The mask stays Blizzard's: adding it to our
----texture writes nothing on it. Call it as the texture is made; masks put on the icon later aren't
----followed.
+---rounded IconMask of an action button (Blizzard_ActionBar's Mainline ActionButtonTemplate), the
+---near-square `common-iconmask` of a bag item button. Only a mask on the texture's own frame, which
+---is where the icon's are, as a texture is masked only by a mask of its own frame. The mask stays
+---Blizzard's: adding it to our texture writes nothing on it. Call it as the texture is made; masks
+---put on the icon later aren't followed. A mask only takes away alpha, so it shapes a "BLEND"
+---texture and never a "MOD" one, which multiplies by its color whatever its alpha.
 ---@param texture table our Texture, on the icon's frame
 ---@param icon table the icon Texture
+---@return number masks how many masks the texture has now
 function ItemButtons.MatchShape(texture, icon)
     if not (icon.GetNumMaskTextures and icon.GetMaskTexture and texture.AddMaskTexture) then
-        return
+        return 0
     end
     local parent = texture:GetParent()
+    local added = 0
     for i = 1, icon:GetNumMaskTextures() do
         local mask = icon:GetMaskTexture(i)
         if mask and mask:GetParent() == parent then
             texture:AddMaskTexture(mask)
+            added = added + 1
         end
     end
+    if texture.GetNumMaskTextures then
+        return texture:GetNumMaskTextures()
+    end
+    return added
 end
 
 ---A new texture just above an icon, in the icon's shape (`MatchShape`), that multiplies it by a
 ---color (MOD blend), so it looks like a vertex color without touching the icon's own, which
 ---Blizzard sets itself. With `blend` "BLEND", `color` is { r, g, b, a } laid over the icon instead.
 ---It's on the icon's own frame and layer, so the button's border, cooldown, and text stay above
----it. The caller keeps it.
+---it. The caller keeps it. A MOD tint fills the icon's whole square, masks or not (`MatchShape`),
+---so it's for a square icon: a bag item's, whose frame covers its slightly rounded corners. A
+---rounded icon takes a "BLEND" tint (`ActionButtons.Tints`).
 ---@param icon table a Texture
 ---@param color number[] { r, g, b } or, with "BLEND", { r, g, b, a }
 ---@param blend? string "MOD" (the default) or "BLEND"
 ---@return table texture
+---@return number masks how many of the icon's masks it took
 function ItemButtons.Tint(icon, color, blend)
     local layer, sublevel = icon:GetDrawLayer()
     sublevel = sublevel or 0
@@ -761,8 +772,7 @@ function ItemButtons.Tint(icon, color, blend)
     tint:SetColorTexture(color[1], color[2], color[3], color[4] or 1)
     tint:SetBlendMode(blend or "MOD")
     tint:SetAllPoints(icon)
-    ItemButtons.MatchShape(tint, icon)
-    return tint
+    return tint, ItemButtons.MatchShape(tint, icon)
 end
 
 -- Every place at once ----------------------------------------------------------------------------

@@ -156,7 +156,7 @@ local marks = ActionButtons.Marks(function(frame)
         frame.badge:SetTexture(ALERT_FILE)
     end
 end)
-local tints = ActionButtons.Tints({ 1, 0.1, 0.1, 0.4 }, "BLEND")
+local tints = ActionButtons.Tints({ 1, 0.1, 0.1, 0.4 })
 
 local function mark(button, on)
     local tint = module.db.style == "tint"
