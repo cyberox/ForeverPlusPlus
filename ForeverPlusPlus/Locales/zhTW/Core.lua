@@ -53,7 +53,7 @@ L.FRAMES_BORDER_STYLE_TOOLTIP = "滑鼠提示"
 L.FRAMES_BORDER_SIZE = "邊框粗細"
 L.FRAMES_BORDER_SIZE_DESC = "邊框有多粗。較粗的邊框向外延伸，裡面的內容不會被擠壓。"
 L.FRAMES_BACKGROUND = "背景不透明度"
-L.FRAMES_BACKGROUND_DESC = "後方的背景有多暗。數值越低，越能透過它看見遊戲畫面；為0%時沒有背景。"
+L.FRAMES_BACKGROUND_DESC = "背景有多不透明。數值越低，越能透過它看見遊戲畫面。"
 
 -- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
 -- Item Button, Fishing Key's button)
@@ -201,11 +201,11 @@ L.SETTINGS_NEEDS_MODULE = "需要開啟「%s」模組。"
 L.SETTINGS_NEEDS_CLIENT = "這個版本的遊戲缺少它所需的功能。"
 L.SETTINGS_NEEDS_LANGUAGE = "不適用於你的遊戲語言：只有遊戲自己的字型包含它的全部文字。"
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
-L.SETTINGS_CONTROLLER_HIDDEN = "在控制器介面下無作用"
+L.SETTINGS_CONTROLLER_HIDDEN = "在控制器介面下無作用。"
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "控制器介面會隱藏這個模組所變更的內容，並以自己的介面取代，"
     .. "因此控制器介面開啟時，這個模組沒有作用。"
 -- And on one that needs a mouse, a held key, or a window its cursor can't reach (LimitedNotice).
-L.SETTINGS_CONTROLLER_LIMITED = "在控制器介面下功能受限"
+L.SETTINGS_CONTROLLER_LIMITED = "在控制器介面下功能受限。"
 L.SETTINGS_CONTROLLER_LIMITED_DESC = "這個模組的部分或全部功能需要滑鼠點擊、拖曳、按住按鍵，"
     .. "或是控制器游標無法觸及的視窗，因此控制器介面開啟時無作用。"
 -- An option XP Bar Text and Reputation Bar Text share (Lib/StatusBars.lua)
@@ -218,12 +218,21 @@ L.SETTINGS_NO_OPTIONS = "這個模組沒有選項。"
 L.SETTINGS_CONFLICT_GO = "前往%s" -- an option's name
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
+L.POSITION_TOPLEFT = "左上"
+L.POSITION_TOPRIGHT = "右上"
+L.POSITION_BOTTOMLEFT = "左下"
+L.POSITION_BOTTOMRIGHT = "右下"
+L.POSITION_TOP = "上方"
+L.POSITION_BOTTOM = "下方"
+L.POSITION_CENTER = "中央"
+L.POSITION_BEFORE_NAME = "名稱前"
+L.POSITION_AFTER_NAME = "名稱後"
+L.POSITION_DEFAULT = "預設位置"
+L.NOTICE_OUT_OF_COMBAT = "只在非戰鬥中有作用。"
+L.NOTICE_WAITS_COMBAT = "等到戰鬥結束。"
 L.ICONMARK_CORNER = "角落"
-L.ICONMARK_CORNER_TOPLEFT = "左上"
-L.ICONMARK_CORNER_TOPRIGHT = "右上"
-L.ICONMARK_CORNER_BOTTOMLEFT = "左下"
-L.ICONMARK_CORNER_BOTTOMRIGHT = "右下"
 L.ICONMARK_PIXELS = "%d像素" -- a size or padding slider's value
+L.ICONMARK_SIZE_DESC = "標示在全尺寸圖示上的大小。較小的圖示上（例如拍賣場的）會更小。"
 L.ICONMARK_PADDING = "內邊距"
 L.ICONMARK_PADDING_DESC = "標示與所在角落的距離：設為2時，左上角的標示會向右移2像素、向下移2像素。"
 -- Under a mark's Corner option while Upgrade Arrows has an arrow in the same corner
@@ -263,9 +272,7 @@ L.PROFILES_NEW_ASK = "為新設定檔命名。"
 L.PROFILES_NEW_FROM = "要將%s建立為%s的複本、從預設值建立，還是從%s建立？" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
 L.PROFILES_PRESET = "基於" -- beside the dropdown of the preset a profile follows
 L.PROFILES_PRESET_NONE = "無" -- a profile based on no preset
-L.PROFILES_PRESET_DESC = "%s所依循的範本：你沒有自行設定的部分會讀取範本的值，"
-    .. "因此日後版本更新範本時會跟著更新，而復原箭頭會將設定恢復為範本的值。"
-    .. "選擇範本會保留你自行選擇的所有設定。選擇「無」會將設定檔目前的內容保留為你自己的設定，"
+L.PROFILES_PRESET_DESC = "%s在你沒有變更的每項設定上依循的範本。選擇「無」會保留目前的設定，"
     .. "並不再依循範本。" -- profile
 L.PROFILES_PRESET_AFTER_COMBAT = "戰鬥結束後將變更%s所基於的範本。" -- profile
 L.PRESETS_A_PRESET = "範本" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, with more than one
@@ -305,7 +312,7 @@ L.PROFILES_NOTE = "設定檔包含哪些模組開啟、模組的設定、你在�
     .. "拍賣價格、採集點、見過的玩家，以及每個角色各自保存的內容（例如天賦規劃）不包含在內。"
 L.PROFILES_SHARE = "分享"
 L.PROFILES_EXPORT = "匯出"
-L.PROFILES_EXPORT_DESC = "將%s顯示為一行文字，可複製後傳給別人，或保存作為備份。" -- profile
+L.PROFILES_EXPORT_DESC = "將%s顯示為一行文字，複製後可分享或保存。" -- profile
 L.PROFILES_EXPORT_ASK = "%s的文字內容。按Ctrl+C複製後傳給別人，或保存作為備份。" -- profile
 L.PROFILES_IMPORT = "匯入"
 L.PROFILES_IMPORT_DESC = "貼上別人匯出的設定檔，作為新設定檔，或覆蓋%s。" -- profile
@@ -380,8 +387,7 @@ L.HOME_COMMANDS_HINT = "<點擊以在聊天中輸入指令>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "比例"
-L.EDITMODE_SCALE_DESC = "它在畫面上的大小。編輯模式設定對話框中的比例滑桿設定的是同一個大小，"
-    .. "移動它則在編輯模式中進行。" -- a frame's Scale on its Settings page
+L.EDITMODE_SCALE_DESC = "它在畫面上的大小，與編輯模式中的比例相同。" -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "框架" -- the section with a frame's scale, layout, and look on its Settings page
 L.SECTION_TOOLTIPS = "提示資訊"
 L.SECTION_TEXT = "文字"

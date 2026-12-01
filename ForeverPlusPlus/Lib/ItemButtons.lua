@@ -23,12 +23,12 @@ end
 
 local L = ns.L
 
----The corners a mark can sit in, as a dropdown's choices.
+---The corners a mark can sit in, as a dropdown's choices, named as every position dropdown names them.
 ItemButtons.CORNERS = {
-    { "TOPLEFT", L.ICONMARK_CORNER_TOPLEFT },
-    { "TOPRIGHT", L.ICONMARK_CORNER_TOPRIGHT },
-    { "BOTTOMLEFT", L.ICONMARK_CORNER_BOTTOMLEFT },
-    { "BOTTOMRIGHT", L.ICONMARK_CORNER_BOTTOMRIGHT },
+    { "TOPLEFT", L.POSITION_TOPLEFT },
+    { "TOPRIGHT", L.POSITION_TOPRIGHT },
+    { "BOTTOMLEFT", L.POSITION_BOTTOMLEFT },
+    { "BOTTOMRIGHT", L.POSITION_BOTTOMRIGHT },
 }
 
 -- Each option here has a fixed key and takes `extra`, fields laid over it (`section`, `added`,
@@ -46,12 +46,14 @@ function ItemButtons.CornerOption(extra)
 end
 
 ---The mark's size slider (key `size`): 8 to 32 pixels in steps of 2 unless `extra` says otherwise.
----Give it a `name` ("Arrow Size", "Check Size") and `description` in `extra`.
+---Give it a `name` ("Arrow Size", "Check Size") in `extra`. Its description is the same for every
+---mark (the size on a full-size icon, smaller on smaller ones), unless `extra` gives its own.
 ---@param extra table
 ---@return table option
 function ItemButtons.SizeOption(extra)
     return withExtra({
         key = "size", min = 8, max = 32, step = 2, format = L.ICONMARK_PIXELS,
+        description = L.ICONMARK_SIZE_DESC,
     }, extra)
 end
 

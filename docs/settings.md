@@ -78,6 +78,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - Give each thing one way in: a notice's tooltip says what doesn't work, not where else to turn it on, and a description doesn't repeat a notice.
 - A notice with no `button` only says why the module does less (Error Catcher while another addon catches errors), or, with no `shown`, is always there: put a module's warnings and limits (out of combat only, an estimate) in one, not in its description, as Macros does.
 - `module.notice` can be a list of notices. Core makes a lone one a list at login (`ns.Start`), so whatever reads it reads a list.
+- A notice about another module's option being off (Professions' Crafting Costs, Quick Post, and Waylaid Crates' Bundle Costs without Item Tooltips' Auction Prices) sets `goTo = { module = "Name", key = "option" }` instead of a `button`: its button is "Go to" that option, and opens that module there, as a conflict row's does. Where the two are options side by side, a `conflicts` row on the option is the better fit.
 - A module that has found it can't work (the game stops answering what it asks) gives `module:Problem()`, true while that lasts: its name shows red in the Modules list, on or off, a notice says why, and it calls `ns.RefreshSetting(module.name)` when that changes.
 - It may turn itself off then.
 - A module the game has broken outright sets `module.locked = true`: Core keeps it off whatever was saved and `ns.SetEnabled` won't turn it on, its checkbox is a padlock, and Settings shows only its description and notices, none of its options or buttons, until a fix or its removal.
@@ -118,6 +119,20 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - A part with no options of its own is one row and nothing more: it draws no header of its own. Such rows sit together after every part with options, and a `section` they share draws one header over them (Item Tooltips' Repair Cost, Pair Short Lines, Color Stats, New in Forever, and Compare Crafted Gear under More Lines, `L.SECTION_MORE_LINES`). A lone one with a section of its own sits under the header before it.
 - A part's name is the thing it adds ("Sell Price", "Auction Prices"), never "Show X": it's both the header and the checkbox's row.
 - A button with the part's `section` (`section = part.section`) sits at the top of the part, right after its checkbox (Macros' Pick Up buttons, World Map's ley line button).
+
+## Text style
+
+How every name, description, choice, and notice is worded, so the pages read as one voice. A row's English is checked against these when it's added or changed; translations follow the English's shape.
+
+1. **Descriptions** say what the player sees, in one or two imperative sentences ("Show ...", "Hide ...", "Put ..."); a slider's starts "How ...". Limits and how it works (waits for combat, an estimate, what the game hides in combat) go in a notice, not the tooltip. A module's description is the same, four lines at most in every language, its verb first: no click hints, no "each has its own checkbox", no "turning this off gives X back", no how it works.
+2. **One stem per slider kind.** Opacity: "How solid X is. Lower lets Y show through." Size: "How big X is, compared with the game's own size." A mark's size is one shared description, `L.ICONMARK_SIZE_DESC`, given by `ItemButtons.SizeOption` itself; a module passes its own only for something that isn't a mark.
+3. **"The game's"** for the game's settings and art; **"Blizzard's"** for the frames themselves. A game setting is named in its own words, with a `[quotes]` tag ("Swing Timer is off.").
+4. **Other options:** another option of the same module by its bare name ("Show Downgrades"), another module's as "Module's Option" ("Item Tooltips' Auction Prices").
+5. **Clicks in prose:** "click", "right-click", "Shift+click", "Ctrl+click". Click hints on tooltips keep Blizzard's own form (AGENTS.md).
+6. **Names:** Title Case, with articles, short prepositions, and conjunctions lowercase unless first or last ("Details without Shift", "Fade with Distance", "Hide from List", "Sell At"); `[game]` strings stay the game's. Name the thing, not "Show", "Use", or "Enable" ("Downgrades", "Auctionator's Prices"), but keep a Show that says when, where, or how ("Show on Mouseover", "Show in Combat", "Show As", "Show For", "Show When"). "Only" goes first ("Only with Enchanting"). "Max", not "Most".
+7. **Choices:** a when-dropdown reads Always, ..., Never; a what-dropdown's nothing is None; a feature switch's is Off; the game's own look is Default, and the game's own place "Default Spot". Corners, sides, and places beside a name are the shared `L.POSITION_*` strings in `Locales/enUS/Core.lua` (Top Left, Top Right, Bottom Left, Bottom Right, Top, Bottom, Center, Before Name, After Name, Default Spot), never a module's own copy.
+8. **Notices:** one sentence, ending with a period. A game setting that's off reads "<Setting> is off." with a Turn On button. A dependency reads "Needs ..." ("Needs Item Tooltips' Auction Prices."). Wordings that are truly the same are one shared string: `L.NOTICE_OUT_OF_COMBAT` ("Works only out of combat."), `L.NOTICE_WAITS_COMBAT` ("Waits for combat to end.").
+9. **Buttons:** "Clear" for saved data and history, "Forget" only for something learned about the world (a gathering node), "Reset" for positions and weights. A Debug page preview row starts "Preview".
 
 ## Search
 

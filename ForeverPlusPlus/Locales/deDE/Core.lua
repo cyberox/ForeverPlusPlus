@@ -57,8 +57,8 @@ L.FRAMES_BORDER_SIZE = "Rahmenstärke"
 L.FRAMES_BORDER_SIZE_DESC = "Wie dick der Rahmen ist. Ein dickerer wächst nach außen, sodass der "
     .. "Inhalt darin seinen Platz behält."
 L.FRAMES_BACKGROUND = "Hintergrunddeckkraft"
-L.FRAMES_BACKGROUND_DESC = "Wie dunkel der Hintergrund dahinter ist. Bei niedrigeren Werten "
-    .. "scheint das Spiel durch, bei 0 % gibt es keinen."
+L.FRAMES_BACKGROUND_DESC = "Wie deckend der Hintergrund ist. Bei niedrigeren Werten scheint das "
+    .. "Spiel durch."
 
 -- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
 -- Item Button, Fishing Key's button)
@@ -211,11 +211,11 @@ L.SETTINGS_NEEDS_MODULE = "Benötigt das eingeschaltete Modul „%s“."
 L.SETTINGS_NEEDS_CLIENT = "Dieser Version des Spiels fehlt, was dafür nötig ist."
 L.SETTINGS_NEEDS_LANGUAGE = "Nicht in der Sprache Eures Spiels: Nur die eigene Schrift des Spiels hat all ihre Buchstaben."
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
-L.SETTINGS_CONTROLLER_HIDDEN = "Wirkungslos mit der Controller-Oberfläche"
+L.SETTINGS_CONTROLLER_HIDDEN = "Wirkungslos mit der Controller-Oberfläche."
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "Die Controller-Oberfläche blendet aus, was dies ändert, und zeigt "
     .. "stattdessen ihr eigenes an. Solange sie an ist, bewirkt dies nichts."
 -- And on one that needs a mouse, a held key, or a window its cursor can't reach (LimitedNotice).
-L.SETTINGS_CONTROLLER_LIMITED = "Eingeschränkt mit der Controller-Oberfläche"
+L.SETTINGS_CONTROLLER_LIMITED = "Eingeschränkt mit der Controller-Oberfläche."
 L.SETTINGS_CONTROLLER_LIMITED_DESC = "Manches oder alles hiervon braucht einen Mausklick, ein Ziehen, "
     .. "eine gehaltene Taste oder ein Fenster, das der Cursor des Controllers nicht erreicht, und "
     .. "bewirkt nichts, solange die Controller-Oberfläche an ist."
@@ -230,12 +230,22 @@ L.SETTINGS_NO_OPTIONS = "Dieses Modul hat keine Optionen."
 L.SETTINGS_CONFLICT_GO = "Zu: %s" -- an option's name
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
+L.POSITION_TOPLEFT = "Oben links"
+L.POSITION_TOPRIGHT = "Oben rechts"
+L.POSITION_BOTTOMLEFT = "Unten links"
+L.POSITION_BOTTOMRIGHT = "Unten rechts"
+L.POSITION_TOP = "Oben"
+L.POSITION_BOTTOM = "Unten"
+L.POSITION_CENTER = "Mitte"
+L.POSITION_BEFORE_NAME = "Vor dem Namen"
+L.POSITION_AFTER_NAME = "Nach dem Namen"
+L.POSITION_DEFAULT = "Standardstelle"
+L.NOTICE_OUT_OF_COMBAT = "Wirkt nur außerhalb des Kampfes."
+L.NOTICE_WAITS_COMBAT = "Wartet auf das Ende des Kampfes."
 L.ICONMARK_CORNER = "Ecke"
-L.ICONMARK_CORNER_TOPLEFT = "Oben links"
-L.ICONMARK_CORNER_TOPRIGHT = "Oben rechts"
-L.ICONMARK_CORNER_BOTTOMLEFT = "Unten links"
-L.ICONMARK_CORNER_BOTTOMRIGHT = "Unten rechts"
 L.ICONMARK_PIXELS = "%d px" -- a size or padding slider's value
+L.ICONMARK_SIZE_DESC = "Wie groß die Markierung auf einem Symbol voller Größe ist. Kleinere Symbole, "
+    .. "etwa die des Auktionshauses, bekommen sie kleiner."
 L.ICONMARK_PADDING = "Abstand"
 L.ICONMARK_PADDING_DESC = "Wie weit die Markierung von ihrer Ecke nach innen rückt: Bei 2 rückt "
     .. "eine Markierung oben links 2 Pixel nach rechts und 2 nach unten."
@@ -283,11 +293,8 @@ L.PROFILES_NEW_FROM = "Neues Profil: %s\nAls Kopie von %s, aus den Standardwerte
     .. "Vorlage: %s?" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
 L.PROFILES_PRESET = "Basiert auf" -- beside the dropdown of the preset a profile follows
 L.PROFILES_PRESET_NONE = "Keiner" -- a profile based on no preset
-L.PROFILES_PRESET_DESC = "Die Vorlage, der %s folgt: Was Ihr nicht selbst festgelegt habt, kommt "
-    .. "aus der Vorlage und geht mit, wenn spätere Versionen sie ändern, und ein Rückgängig-Pfeil "
-    .. "setzt eine Einstellung auf den Wert der Vorlage zurück. Bei einem Wechsel bleibt jede "
-    .. "Einstellung, die Ihr gewählt habt. „Keiner“ übernimmt den jetzigen Stand des Profils als "
-    .. "Eure eigenen Einstellungen und folgt der Vorlage nicht mehr." -- profile
+L.PROFILES_PRESET_DESC = "Die Vorlage, der %s bei jeder Einstellung folgt, die Ihr nicht geändert "
+    .. "habt. „Keiner“ behält die Einstellungen, wie sie sind, und folgt keiner mehr." -- profile
 L.PROFILES_PRESET_AFTER_COMBAT = "Die Grundlage von %s wird nach dem Kampf geändert." -- profile
 L.PRESETS_A_PRESET = "eine Vorlage" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, with more than one
 L.PRESETS_MORE = "Vorlagen ..." -- a popup button that opens a menu of every preset
@@ -330,8 +337,7 @@ L.PROFILES_NOTE = "Ein Profil umfasst, welche Module an sind, ihre Einstellungen
     .. "und was jeder Charakter für sich behält, etwa Talentpläne, gehören nicht dazu."
 L.PROFILES_SHARE = "Teilen"
 L.PROFILES_EXPORT = "Exportieren"
-L.PROFILES_EXPORT_DESC = "Zeigt %s als eine Textzeile, die Ihr kopieren und jemandem schicken oder "
-    .. "als Sicherung behalten könnt." -- profile
+L.PROFILES_EXPORT_DESC = "Zeigt %s als Textzeile zum Kopieren, zum Teilen oder Aufbewahren." -- profile
 L.PROFILES_EXPORT_ASK = "%s als Text. Kopiert es mit Strg+C und schickt es jemandem oder behaltet "
     .. "es als Sicherung." -- profile
 L.PROFILES_IMPORT = "Importieren"
@@ -416,8 +422,8 @@ L.HOME_COMMANDS_HINT = "<Klicken, um einen Befehl in den Chat zu schreiben>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "Skalierung"
-L.EDITMODE_SCALE_DESC = "Wie groß es auf dem Bildschirm ist. Der Regler „Skalierung“ in seinem Dialog im "
-    .. "Bearbeitungsmodus stellt dieselbe Größe ein, und verschoben wird es im Bearbeitungsmodus." -- a frame's Scale on its Settings page
+L.EDITMODE_SCALE_DESC = "Wie groß es auf dem Bildschirm ist, dieselbe wie seine „Skalierung“ im "
+    .. "Bearbeitungsmodus." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "Rahmen" -- the section with a frame's scale, layout, and look on its Settings page
 L.SECTION_TOOLTIPS = "Tooltips"
 L.SECTION_TEXT = "Text"

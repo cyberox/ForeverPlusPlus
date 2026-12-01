@@ -57,8 +57,7 @@ L.FRAMES_BORDER_SIZE = "테두리 두께"
 L.FRAMES_BORDER_SIZE_DESC = "테두리의 두께를 정합니다. 두꺼울수록 바깥쪽으로 커지므로 "
     .. "안쪽 내용은 자리를 그대로 유지합니다."
 L.FRAMES_BACKGROUND = "배경 불투명도"
-L.FRAMES_BACKGROUND_DESC = "뒤쪽 배경이 얼마나 어두운지 정합니다. 낮을수록 게임 화면이 비쳐 보이며, "
-    .. "0%면 배경이 없습니다."
+L.FRAMES_BACKGROUND_DESC = "배경이 얼마나 불투명한지 정합니다. 낮을수록 게임 화면이 비쳐 보입니다."
 
 -- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
 -- Item Button, Fishing Key's button)
@@ -204,11 +203,11 @@ L.SETTINGS_NEEDS_MODULE = "%s 모듈을 켜야 합니다."
 L.SETTINGS_NEEDS_CLIENT = "이 버전의 게임에는 필요한 기능이 없습니다."
 L.SETTINGS_NEEDS_LANGUAGE = "게임 언어에서는 쓸 수 없습니다. 그 언어의 글자는 게임 자체 글꼴에만 모두 들어 있습니다."
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
-L.SETTINGS_CONTROLLER_HIDDEN = "게임패드 인터페이스에서는 효과 없음"
+L.SETTINGS_CONTROLLER_HIDDEN = "게임패드 인터페이스에서는 효과가 없습니다."
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "게임패드 인터페이스는 이 모듈이 바꾸는 부분을 숨기고 자체 화면을 대신 "
     .. "보여 주므로, 게임패드 인터페이스가 켜져 있는 동안에는 이 모듈이 아무것도 하지 않습니다."
 -- And on one that needs a mouse, a held key, or a window its cursor can't reach (LimitedNotice).
-L.SETTINGS_CONTROLLER_LIMITED = "게임패드 인터페이스에서는 일부 제한"
+L.SETTINGS_CONTROLLER_LIMITED = "게임패드 인터페이스에서는 일부가 제한됩니다."
 L.SETTINGS_CONTROLLER_LIMITED_DESC = "이 모듈의 일부 또는 전부는 마우스 클릭, 끌기, 키 누르고 있기, 또는 "
     .. "게임패드 커서가 닿지 않는 창이 필요하므로, 게임패드 인터페이스가 켜져 있는 동안에는 작동하지 "
     .. "않습니다."
@@ -223,12 +222,21 @@ L.SETTINGS_NO_OPTIONS = "이 모듈에는 설정이 없습니다."
 L.SETTINGS_CONFLICT_GO = "'%s' 설정으로 이동" -- an option's name
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
+L.POSITION_TOPLEFT = "왼쪽 위"
+L.POSITION_TOPRIGHT = "오른쪽 위"
+L.POSITION_BOTTOMLEFT = "왼쪽 아래"
+L.POSITION_BOTTOMRIGHT = "오른쪽 아래"
+L.POSITION_TOP = "상단"
+L.POSITION_BOTTOM = "하단"
+L.POSITION_CENTER = "가운데"
+L.POSITION_BEFORE_NAME = "이름 앞"
+L.POSITION_AFTER_NAME = "이름 뒤"
+L.POSITION_DEFAULT = "기본 자리"
+L.NOTICE_OUT_OF_COMBAT = "전투 중이 아닐 때만 작동합니다."
+L.NOTICE_WAITS_COMBAT = "전투가 끝날 때까지 기다립니다."
 L.ICONMARK_CORNER = "모서리"
-L.ICONMARK_CORNER_TOPLEFT = "왼쪽 위"
-L.ICONMARK_CORNER_TOPRIGHT = "오른쪽 위"
-L.ICONMARK_CORNER_BOTTOMLEFT = "왼쪽 아래"
-L.ICONMARK_CORNER_BOTTOMRIGHT = "오른쪽 아래"
 L.ICONMARK_PIXELS = "%d픽셀" -- a size or padding slider's value
+L.ICONMARK_SIZE_DESC = "원래 크기의 아이콘에서 표시의 크기입니다. 경매장처럼 작은 아이콘에서는 더 작아집니다."
 L.ICONMARK_PADDING = "여백"
 L.ICONMARK_PADDING_DESC = "표시가 모서리에서 얼마나 안쪽에 놓일지 정합니다. 2로 설정하면 왼쪽 위의 표시가 "
     .. "오른쪽으로 2픽셀, 아래로 2픽셀 이동합니다."
@@ -271,10 +279,8 @@ L.PROFILES_NEW_ASK = "새 프로필의 이름을 입력하십시오."
 L.PROFILES_NEW_FROM = "'%s' 프로필을 '%s' 프로필의 복사본으로, 기본값에서, 또는 %s에서 만드시겠습니까?" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
 L.PROFILES_PRESET = "기반" -- beside the dropdown of the preset a profile follows
 L.PROFILES_PRESET_NONE = "없음" -- a profile based on no preset
-L.PROFILES_PRESET_DESC = "'%s' 프로필이 따르는 프리셋입니다. 직접 정하지 않은 설정은 프리셋의 값을 읽으므로 "
-    .. "이후 버전에서 프리셋이 바뀌면 함께 바뀌며, 되돌리기 화살표는 설정을 프리셋의 값으로 되돌립니다. "
-    .. "프리셋을 골라도 직접 정한 설정은 모두 유지됩니다. '없음'을 고르면 프로필의 현재 내용을 직접 정한 "
-    .. "설정으로 남기고 더 이상 프리셋을 따르지 않습니다." -- profile
+L.PROFILES_PRESET_DESC = "'%s' 프로필이 바꾸지 않은 모든 설정에서 따르는 프리셋입니다. '없음'은 "
+    .. "지금 설정을 그대로 두고 더 이상 프리셋을 따르지 않습니다." -- profile
 L.PROFILES_PRESET_AFTER_COMBAT = "전투가 끝나면 '%s' 프로필의 기반을 바꿉니다." -- profile
 L.PRESETS_A_PRESET = "프리셋" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, with more than one
 L.PRESETS_MORE = "프리셋..." -- a popup button that opens a menu of every preset
@@ -314,8 +320,7 @@ L.PROFILES_NOTE = "프로필에는 켜 둔 모듈과 그 설정, 편집 모드�
     .. "캐릭터마다 따로 보관하는 내용은 포함되지 않습니다."
 L.PROFILES_SHARE = "공유"
 L.PROFILES_EXPORT = "내보내기"
-L.PROFILES_EXPORT_DESC = "'%s' 프로필을 한 줄의 텍스트로 보여 줍니다. 복사해서 다른 사람에게 보내거나 백업으로 "
-    .. "보관할 수 있습니다." -- profile
+L.PROFILES_EXPORT_DESC = "'%s' 프로필을 복사할 한 줄의 텍스트로 보여 줍니다. 공유하거나 보관하십시오." -- profile
 L.PROFILES_EXPORT_ASK = "'%s' 프로필 텍스트입니다. Ctrl+C로 복사해서 다른 사람에게 보내거나 백업으로 "
     .. "보관하십시오." -- profile
 L.PROFILES_IMPORT = "가져오기"
@@ -395,8 +400,7 @@ L.HOME_COMMANDS_HINT = "<대화창에 명령어를 입력하려면 클릭>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "크기"
-L.EDITMODE_SCALE_DESC = "화면에서의 크기입니다. 편집 모드 대화 상자의 크기 슬라이더도 같은 크기를 정하며, "
-    .. "위치는 편집 모드에서 옮깁니다." -- a frame's Scale on its Settings page
+L.EDITMODE_SCALE_DESC = "화면에서의 크기로, 편집 모드의 크기와 같은 설정입니다." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "개체창" -- the section with a frame's scale, layout, and look on its Settings page
 L.SECTION_TOOLTIPS = "툴팁"
 L.SECTION_TEXT = "텍스트"

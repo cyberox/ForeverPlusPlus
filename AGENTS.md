@@ -444,6 +444,8 @@ An option is `{ key, name, description }` in `module.options`, with its default 
 - **Notice:** a module that silently depends on a Blizzard setting sets `module.notice`, a gray row with a button that turns the setting on. For a CVar, use `ns.CVars.OffNotice`, one notice per CVar. `module.notice` can be a list.
 - A notice with no `button` only says why the module does less. One with no `shown` is always there: put a module's warnings and limits (out of combat only, an estimate) in one, not in its description.
 - Give each thing one way in: a notice's tooltip says what doesn't work, not where else to turn it on, and a description doesn't repeat a notice.
+- A notice about another module's option being off gives `goTo = { module, key }` in place of a `button`: a "Go to" button that opens that module at the option.
+- **Words:** names, descriptions, choices, notices, and buttons follow the Text style rules in [docs/settings.md](docs/settings.md#text-style): imperative one- or two-sentence descriptions, the shared `L.POSITION_*` choices and notice strings, a notice as one sentence with a period.
 - **Problem:** a module that has found it can't work gives `module:Problem()`, with a notice saying why, and calls `ns.RefreshSetting(module.name)` when that changes.
 - **Locked:** `module.locked = true` keeps it off whatever was saved. Settings shows only its description and notices. It says nothing in chat about it.
 - **QuestieDB:** a module that needs it calls `ns.QuestieDB.Require(module)` as its file loads instead of setting these itself.

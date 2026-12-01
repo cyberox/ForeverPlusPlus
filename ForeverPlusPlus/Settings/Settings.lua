@@ -873,6 +873,25 @@ local function goToOption(view, key)
     end
 end
 
+-- Opens another module and goes to its option `key`: a conflict's button, or a notice's `goTo`.
+local function goToModuleOption(name, key)
+    selectModule(name)
+    local otherView = page and page.views[name]
+    if otherView then
+        goToOption(otherView, key)
+    end
+end
+
+-- The option `key` of module `name`, for a button's "Go to" name.
+local function findOption(name, key)
+    local other = ns.modules[name]
+    for _, each in ipairs(other and other.options or {}) do
+        if each.key == key then
+            return each
+        end
+    end
+end
+
 -- Under an option, a gray row for each of its `conflicts` ({ key, when = fn(db), text }) while
 -- `when` is true: it and the option `key` can't both work as set. A button goes to that one,
 -- unless it's within two rows above or below (`options` in the order they're drawn, with this one
@@ -896,11 +915,7 @@ local function addConflictRows(view, module, options, index)
                     and conflict.when(module.db, otherModule.db) and true or false
             end
             addGrayRow(view, conflict.text, shown, format(L.SETTINGS_CONFLICT_GO, other.name), function()
-                selectModule(conflict.module)
-                local otherView = page and page.views[conflict.module]
-                if otherView then
-                    goToOption(otherView, conflict.key)
-                end
+                goToModuleOption(conflict.module, conflict.key)
             end)
         elseif other then
             local function shown()
@@ -948,14 +963,25 @@ local function addModuleRows(view, module)
         notices = list
     end
     for _, notice in ipairs(notices or {}) do
-        local row = addGrayRow(view, notice.text, notice.shown, notice.button, function()
-            notice.fn()
-            refreshModule(name)
-            -- A CVar can change a moment later (ns.CVars waits out combat).
-            if C_Timer then
-                C_Timer.After(0.2, function() refreshModule(name) end)
-            end
-        end, notice.description)
+        -- A notice about another module's option being off ({ module, key } in `goTo`) gets a
+        -- button that opens that module at the option, as a conflict row's does.
+        local target = notice.goTo and not notice.button and findOption(notice.goTo.module, notice.goTo.key)
+        local row
+        if target then
+            row = addGrayRow(view, notice.text, notice.shown, format(L.SETTINGS_CONFLICT_GO, target.name),
+                function()
+                    goToModuleOption(notice.goTo.module, notice.goTo.key)
+                end, notice.description)
+        else
+            row = addGrayRow(view, notice.text, notice.shown, notice.button, function()
+                notice.fn()
+                refreshModule(name)
+                -- A CVar can change a moment later (ns.CVars waits out combat).
+                if C_Timer then
+                    C_Timer.After(0.2, function() refreshModule(name) end)
+                end
+            end, notice.description)
+        end
         -- Highlighted while the search finds it, as an option's row is.
         addFound(view, row, noticeText(notice))
     end

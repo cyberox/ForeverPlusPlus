@@ -57,8 +57,7 @@ L.FRAMES_BORDER_SIZE = "Толщина рамки"
 L.FRAMES_BORDER_SIZE_DESC = "Насколько толстая рамка. Более толстая растёт наружу, так что "
     .. "содержимому внутри хватает места."
 L.FRAMES_BACKGROUND = "Непрозрачность фона"
-L.FRAMES_BACKGROUND_DESC = "Насколько тёмный фон позади. Чем меньше значение, тем лучше видна "
-    .. "игра под ним, а при 0% фона нет."
+L.FRAMES_BACKGROUND_DESC = "Насколько плотный фон. Чем меньше значение, тем лучше сквозь него видна игра."
 
 -- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
 -- Item Button, Fishing Key's button)
@@ -210,11 +209,11 @@ L.SETTINGS_NEEDS_MODULE = "Требуется включенный модуль 
 L.SETTINGS_NEEDS_CLIENT = "В этой версии игры нет того, что для этого нужно."
 L.SETTINGS_NEEDS_LANGUAGE = "Недоступно на языке вашей игры: все его буквы есть только в собственном шрифте игры."
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
-L.SETTINGS_CONTROLLER_HIDDEN = "Не работает с интерфейсом контроллера"
+L.SETTINGS_CONTROLLER_HIDDEN = "Не работает с интерфейсом контроллера."
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "Интерфейс контроллера скрывает то, что меняет этот модуль, и "
     .. "показывает вместо этого свое, поэтому, пока он включен, модуль ничего не делает."
 -- And on one that needs a mouse, a held key, or a window its cursor can't reach (LimitedNotice).
-L.SETTINGS_CONTROLLER_LIMITED = "Ограничен с интерфейсом контроллера"
+L.SETTINGS_CONTROLLER_LIMITED = "Ограничен с интерфейсом контроллера."
 L.SETTINGS_CONTROLLER_LIMITED_DESC = "Частично или полностью этот модуль требует щелчка мышью, "
     .. "перетаскивания, удержания клавиши или окна, до которого не дотянуться курсором контроллера, "
     .. "и при включенном интерфейсе контроллера ничего не делает."
@@ -229,12 +228,22 @@ L.SETTINGS_NO_OPTIONS = "У этого модуля нет параметров.
 L.SETTINGS_CONFLICT_GO = "Перейти: %s" -- an option's name
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
+L.POSITION_TOPLEFT = "Слева вверху"
+L.POSITION_TOPRIGHT = "Справа вверху"
+L.POSITION_BOTTOMLEFT = "Слева внизу"
+L.POSITION_BOTTOMRIGHT = "Справа внизу"
+L.POSITION_TOP = "Вверху"
+L.POSITION_BOTTOM = "Внизу"
+L.POSITION_CENTER = "По центру"
+L.POSITION_BEFORE_NAME = "Перед названием"
+L.POSITION_AFTER_NAME = "После названия"
+L.POSITION_DEFAULT = "Обычное место"
+L.NOTICE_OUT_OF_COMBAT = "Работает только вне боя."
+L.NOTICE_WAITS_COMBAT = "Ждет окончания боя."
 L.ICONMARK_CORNER = "Угол"
-L.ICONMARK_CORNER_TOPLEFT = "Верхний левый"
-L.ICONMARK_CORNER_TOPRIGHT = "Верхний правый"
-L.ICONMARK_CORNER_BOTTOMLEFT = "Нижний левый"
-L.ICONMARK_CORNER_BOTTOMRIGHT = "Нижний правый"
 L.ICONMARK_PIXELS = "%d пикс." -- a size or padding slider's value
+L.ICONMARK_SIZE_DESC = "Размер метки на значке полного размера. На меньших значках, например в "
+    .. "аукционе, она меньше."
 L.ICONMARK_PADDING = "Отступ"
 L.ICONMARK_PADDING_DESC = "На каком расстоянии от своего угла стоит метка: при значении 2 метка в левом "
     .. "верхнем углу сдвигается на 2 пикселя вправо и на 2 вниз."
@@ -277,10 +286,8 @@ L.PROFILES_NEW_ASK = "Название нового профиля:"
 L.PROFILES_NEW_FROM = "Создать «%s» как копию «%s», из настроек по умолчанию или из набора «%s»?" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
 L.PROFILES_PRESET = "Основан на" -- beside the dropdown of the preset a profile follows
 L.PROFILES_PRESET_NONE = "Нет" -- a profile based on no preset
-L.PROFILES_PRESET_DESC = "Набор, которому следует профиль «%s»: все, что вы не задали сами, берется "
-    .. "из набора и меняется вместе с ним в новых версиях, а стрелка отмены возвращает значение из "
-    .. "набора. При выборе набора все заданные вами настройки сохраняются. «Нет» оставляет текущие "
-    .. "значения профиля как ваши собственные и перестает следовать набору." -- profile
+L.PROFILES_PRESET_DESC = "Набор, которому профиль «%s» следует во всем, что вы не меняли. «Нет» "
+    .. "оставляет настройки как есть и больше не следует набору." -- profile
 L.PROFILES_PRESET_AFTER_COMBAT = "Основа профиля «%s» сменится после боя." -- profile
 L.PRESETS_A_PRESET = "набор" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, with more than one
 L.PRESETS_MORE = "Наборы..." -- a popup button that opens a menu of every preset
@@ -322,8 +329,8 @@ L.PROFILES_NOTE = "Профиль – это то, какие модули вк�
     .. "данные каждого персонажа, например планы талантов, в него не входят."
 L.PROFILES_SHARE = "Поделиться"
 L.PROFILES_EXPORT = "Экспорт"
-L.PROFILES_EXPORT_DESC = "Показывает профиль «%s» строкой текста, чтобы скопировать и отправить "
-    .. "кому-нибудь или сохранить как резервную копию." -- profile
+L.PROFILES_EXPORT_DESC = "Показать профиль «%s» строкой текста, чтобы скопировать, поделиться или "
+    .. "сохранить." -- profile
 L.PROFILES_EXPORT_ASK = "Профиль «%s» в виде текста. Скопируйте его (Ctrl+C) и отправьте кому-нибудь "
     .. "или сохраните как резервную копию." -- profile
 L.PROFILES_IMPORT = "Импорт"
@@ -404,8 +411,7 @@ L.HOME_COMMANDS_HINT = "<Щелкните, чтобы ввести команд�
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "Масштаб"
-L.EDITMODE_SCALE_DESC = "Размер на экране. Ползунок «Масштаб» в окне режима редактирования задает тот же "
-    .. "размер, а перемещается рамка в режиме редактирования." -- a frame's Scale on its Settings page
+L.EDITMODE_SCALE_DESC = "Размер на экране, тот же, что и «Масштаб» в режиме редактирования." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "Рамка" -- the section with a frame's scale, layout, and look on its Settings page
 L.SECTION_TOOLTIPS = "Подсказки"
 L.SECTION_TEXT = "Текст"

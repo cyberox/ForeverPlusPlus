@@ -92,8 +92,7 @@ L.FRAMES_BORDER_SIZE = "Border Size"
 L.FRAMES_BORDER_SIZE_DESC = "How thick the border is. A thicker one grows out from the box, so "
     .. "what's inside keeps its room."
 L.FRAMES_BACKGROUND = "Background Opacity"
-L.FRAMES_BACKGROUND_DESC = "How dark the background behind it is. Lower lets the game show "
-    .. "through, and at 0% there is none."
+L.FRAMES_BACKGROUND_DESC = "How solid the background is. Lower lets the game show through."
 
 -- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
 -- Item Button, Fishing Key's button)
@@ -251,11 +250,11 @@ L.SETTINGS_NEEDS_MODULE = "Needs the %s module turned on."
 L.SETTINGS_NEEDS_CLIENT = "This version of the game doesn't have what it needs."
 L.SETTINGS_NEEDS_LANGUAGE = "Not in your game's language: only the game's own font has all its letters."
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
-L.SETTINGS_CONTROLLER_HIDDEN = "Does nothing with the controller interface"
+L.SETTINGS_CONTROLLER_HIDDEN = "Does nothing with the controller interface."
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "The controller interface hides what this changes and shows "
     .. "its own in its place, so this does nothing while it's on."
 -- And on one that needs a mouse, a held key, or a window its cursor can't reach (LimitedNotice).
-L.SETTINGS_CONTROLLER_LIMITED = "Limited with the controller interface"
+L.SETTINGS_CONTROLLER_LIMITED = "Limited with the controller interface."
 L.SETTINGS_CONTROLLER_LIMITED_DESC = "Some or all of this needs a mouse click, a drag, a held key, "
     .. "or a window the controller's cursor can't reach, and does nothing while the controller "
     .. "interface is on."
@@ -267,14 +266,27 @@ L.SETTINGS_LOCKED ="Turned off and locked: the game broke what this module does.
 L.SETTINGS_OPTIONS = "Options" -- the header over its options
 L.SETTINGS_NO_OPTIONS = "This module has no options."
 L.SETTINGS_CONFLICT_GO = "Go to %s" -- an option's name
+-- Where something sits, the choices of every corner, side, or position dropdown (a mark's Corner,
+-- Bag Slot Counter's Text Position, a recipe icon's place), so each place reads the same.
+L.POSITION_TOPLEFT = "Top Left"
+L.POSITION_TOPRIGHT = "Top Right"
+L.POSITION_BOTTOMLEFT = "Bottom Left"
+L.POSITION_BOTTOMRIGHT = "Bottom Right"
+L.POSITION_TOP = "Top"
+L.POSITION_BOTTOM = "Bottom"
+L.POSITION_CENTER = "Center"
+L.POSITION_BEFORE_NAME = "Before Name"
+L.POSITION_AFTER_NAME = "After Name"
+L.POSITION_DEFAULT = "Default Spot" -- where the game itself puts it
+-- Gray rows atop a module, the same words wherever they're true
+L.NOTICE_OUT_OF_COMBAT = "Works only out of combat."
+L.NOTICE_WAITS_COMBAT = "Waits for combat to end."
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.ICONMARK_CORNER = "Corner"
-L.ICONMARK_CORNER_TOPLEFT = "Top Left"
-L.ICONMARK_CORNER_TOPRIGHT = "Top Right"
-L.ICONMARK_CORNER_BOTTOMLEFT = "Bottom Left"
-L.ICONMARK_CORNER_BOTTOMRIGHT = "Bottom Right"
 L.ICONMARK_PIXELS = "%d px" -- a size or padding slider's value
+L.ICONMARK_SIZE_DESC = "How big the mark is on a full-size icon. Smaller icons, such as the auction "
+    .. "house's, get it smaller."
 L.ICONMARK_PADDING = "Padding"
 L.ICONMARK_PADDING_DESC = "How far in from its corner the mark sits: at 2, a mark in the top left "
     .. "moves 2 pixels right and 2 down."
@@ -359,10 +371,8 @@ L.PROFILES_NEW_ASK = "Name the new profile."
 L.PROFILES_NEW_FROM = "Make %s as a copy of %s, from the defaults, or from %s?" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
 L.PROFILES_PRESET = "Based On" -- beside the dropdown of the preset a profile follows
 L.PROFILES_PRESET_NONE = "None" -- a profile based on no preset
-L.PROFILES_PRESET_DESC = "The preset %s follows: what you haven't set yourself reads the preset, "
-    .. "so it keeps up as later versions change it, and an undo arrow puts a setting back to the "
-    .. "preset's value. Picking one keeps every setting you chose. None keeps what the profile "
-    .. "has now as your own settings, and stops following the preset." -- profile
+L.PROFILES_PRESET_DESC = "The preset %s follows for every setting you haven't changed. None keeps "
+    .. "its settings as they are now and stops following one." -- profile
 L.PROFILES_PRESET_AFTER_COMBAT = "Changing what %s is based on once combat ends." -- profile
 L.PRESETS_A_PRESET = "a preset" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, with more than one
 L.PRESETS_MORE = "Presets..." -- a popup button that opens a menu of every preset
@@ -404,8 +414,7 @@ L.PROFILES_NOTE = "A profile is which modules are on, their settings, where you 
     .. "such as talent plans, aren't part of it."
 L.PROFILES_SHARE = "Share"
 L.PROFILES_EXPORT = "Export"
-L.PROFILES_EXPORT_DESC = "Shows %s as a line of text to copy and send to someone, or to keep as a "
-    .. "backup." -- profile
+L.PROFILES_EXPORT_DESC = "Show %s as a line of text to copy, to share or keep." -- profile
 L.PROFILES_EXPORT_ASK = "%s as text. Copy it with Ctrl+C and send it to someone, or keep it as a "
     .. "backup." -- profile
 L.PROFILES_IMPORT = "Import"
@@ -486,8 +495,7 @@ L.HOME_COMMANDS_HINT = "<Click to type a command in chat>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "Scale"
-L.EDITMODE_SCALE_DESC = "How big it is on the screen. The Scale slider in its Edit Mode dialog sets "
-    .. "the same size, and Edit Mode is where you move it." -- a frame's Scale on its Settings page
+L.EDITMODE_SCALE_DESC = "How big it is on the screen, the same as its Scale in Edit Mode." -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "Frame" -- the section with a frame's scale, layout, and look on its Settings page
 -- Section headers more than one module's options sit under, on its Settings page
 L.SECTION_TOOLTIPS = "Tooltips" -- what the module adds to tooltips

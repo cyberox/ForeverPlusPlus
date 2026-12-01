@@ -53,7 +53,7 @@ L.FRAMES_BORDER_STYLE_TOOLTIP = "鼠标提示"
 L.FRAMES_BORDER_SIZE = "边框粗细"
 L.FRAMES_BORDER_SIZE_DESC = "边框有多粗。更粗的边框向外扩展，里面的内容不会被挤占。"
 L.FRAMES_BACKGROUND = "背景不透明度"
-L.FRAMES_BACKGROUND_DESC = "后面的背景有多暗。数值越低，越能透过它看到游戏画面；为0%时没有背景。"
+L.FRAMES_BACKGROUND_DESC = "背景有多不透明。数值越低，越能透过它看到游戏画面。"
 
 -- Lib/IconStyle.lua: how a module's own icon button looks (Smart Buff's Reminder Button, Quest
 -- Item Button, Fishing Key's button)
@@ -201,11 +201,11 @@ L.SETTINGS_NEEDS_MODULE = "需要开启%s模块。"
 L.SETTINGS_NEEDS_CLIENT = "当前版本的游戏缺少它所需的功能。"
 L.SETTINGS_NEEDS_LANGUAGE = "不适用于你的游戏语言：只有游戏自己的字体包含它的全部文字。"
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
-L.SETTINGS_CONTROLLER_HIDDEN = "在手柄界面下无效"
+L.SETTINGS_CONTROLLER_HIDDEN = "在手柄界面下无效。"
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "手柄界面会隐藏此模块改动的内容，并以自己的界面代替，因此开启手柄界面时"
     .. "此模块不起作用。"
 -- And on one that needs a mouse, a held key, or a window its cursor can't reach (LimitedNotice).
-L.SETTINGS_CONTROLLER_LIMITED = "在手柄界面下受限"
+L.SETTINGS_CONTROLLER_LIMITED = "在手柄界面下受限。"
 L.SETTINGS_CONTROLLER_LIMITED_DESC = "此模块的部分或全部功能需要鼠标点击、拖曳、按住某个键，或是手柄光标"
     .. "无法到达的窗口，因此开启手柄界面时这些功能不起作用。"
 -- An option XP Bar Text and Reputation Bar Text share (Lib/StatusBars.lua)
@@ -218,12 +218,21 @@ L.SETTINGS_NO_OPTIONS = "此模块没有选项。"
 L.SETTINGS_CONFLICT_GO = "前往%s" -- an option's name
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
+L.POSITION_TOPLEFT = "左上"
+L.POSITION_TOPRIGHT = "右上"
+L.POSITION_BOTTOMLEFT = "左下"
+L.POSITION_BOTTOMRIGHT = "右下"
+L.POSITION_TOP = "顶部"
+L.POSITION_BOTTOM = "底部"
+L.POSITION_CENTER = "中央"
+L.POSITION_BEFORE_NAME = "名字前"
+L.POSITION_AFTER_NAME = "名字后"
+L.POSITION_DEFAULT = "默认位置"
+L.NOTICE_OUT_OF_COMBAT = "只在非战斗状态下生效。"
+L.NOTICE_WAITS_COMBAT = "等到战斗结束。"
 L.ICONMARK_CORNER = "角落"
-L.ICONMARK_CORNER_TOPLEFT = "左上"
-L.ICONMARK_CORNER_TOPRIGHT = "右上"
-L.ICONMARK_CORNER_BOTTOMLEFT = "左下"
-L.ICONMARK_CORNER_BOTTOMRIGHT = "右下"
 L.ICONMARK_PIXELS = "%d像素" -- a size or padding slider's value
+L.ICONMARK_SIZE_DESC = "标记在全尺寸图标上的大小。较小的图标上（例如拍卖行的）会更小。"
 L.ICONMARK_PADDING = "内边距"
 L.ICONMARK_PADDING_DESC = "标记离所在角落的距离：设为2时，左上角的标记会向右、向下各移动2像素。"
 -- Under a mark's Corner option while Upgrade Arrows has an arrow in the same corner
@@ -263,9 +272,8 @@ L.PROFILES_NEW_ASK = "为新配置命名。"
 L.PROFILES_NEW_FROM = "将%s创建为%s的副本、使用默认设置，还是基于%s？" -- new name, selected profile, a preset's name or PRESETS_A_PRESET
 L.PROFILES_PRESET = "基于" -- beside the dropdown of the preset a profile follows
 L.PROFILES_PRESET_NONE = "无" -- a profile based on no preset
-L.PROFILES_PRESET_DESC = "%s所跟随的预设：你没有自己设置的内容都读取预设，因此会随以后的版本对预设的"
-    .. "改动而更新，撤销箭头会把设置恢复为预设的数值。选择预设会保留你设置过的每一项。选择“无”则"
-    .. "把配置当前的内容保留为你自己的设置，并不再跟随预设。" -- profile
+L.PROFILES_PRESET_DESC = "%s在你没有改过的每项设置上跟随的预设。选择“无”会保留现在的设置，"
+    .. "并不再跟随预设。" -- profile
 L.PROFILES_PRESET_AFTER_COMBAT = "战斗结束后将更改%s所基于的预设。" -- profile
 L.PRESETS_A_PRESET = "一个预设" -- in PROFILES_NEW_DESC and PROFILES_NEW_FROM, with more than one
 L.PRESETS_MORE = "预设……" -- a popup button that opens a menu of every preset
@@ -303,7 +311,7 @@ L.PROFILES_NOTE = "一个配置包括：开启了哪些模块、它们的设置�
     .. "角色自己保存的内容（例如天赋规划）不包括在内。"
 L.PROFILES_SHARE = "分享"
 L.PROFILES_EXPORT = "导出"
-L.PROFILES_EXPORT_DESC = "将%s显示为一行文本，可以复制后发给别人，或留作备份。" -- profile
+L.PROFILES_EXPORT_DESC = "将%s显示为一行文本，复制后可以分享或保存。" -- profile
 L.PROFILES_EXPORT_ASK = "%s的文本。按Ctrl+C复制后发给别人，或留作备份。" -- profile
 L.PROFILES_IMPORT = "导入"
 L.PROFILES_IMPORT_DESC = "粘贴别人导出的配置，作为新配置导入，或覆盖%s。" -- profile
@@ -378,7 +386,7 @@ L.HOME_COMMANDS_HINT = "<点击以在聊天中输入命令>"
 
 -- Edit Mode dialog for our own frames (Lib/EditMode.lua)
 L.EDITMODE_SCALE = "缩放"
-L.EDITMODE_SCALE_DESC = "它在屏幕上的大小。编辑模式对话框中的缩放滑块设置的是同一个大小，移动它则在编辑模式中进行。" -- a frame's Scale on its Settings page
+L.EDITMODE_SCALE_DESC = "它在屏幕上的大小，与编辑模式中的缩放相同。" -- a frame's Scale on its Settings page
 L.EDITMODE_SECTION = "框体" -- the section with a frame's scale, layout, and look on its Settings page
 L.SECTION_TOOLTIPS = "提示信息"
 L.SECTION_TEXT = "文本"
