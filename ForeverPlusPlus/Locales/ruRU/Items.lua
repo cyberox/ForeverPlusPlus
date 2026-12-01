@@ -463,11 +463,20 @@ L.RECIPESHOPPING_HIDDEN_SUMMARY = { "%d материал убран из спи�
     "%d материалов убраны из списка" }
 L.RECIPESHOPPING_EMPTY_UNTRACKED = "Нет отслеживаемых рецептов. Отслеживайте рецепт в окне профессий, и "
     .. "здесь появится то, чего для него не хватает."
-L.RECIPESHOPPING_EMPTY_DONE = "У вас есть все, что нужно для отслеживаемых рецептов."
+L.RECIPESHOPPING_EMPTY_DONE = "У вас есть все, что нужно для отслеживаемых рецептов. Чтобы купить больше, "
+    .. "укажите, сколько раз изготовить, в разделе «Рецепты»."
 L.RECIPESHOPPING_HIDDEN_EMPTY = "Из списка ничего не убрано. Щелкните материал в списке правой кнопкой "
     .. "мыши, чтобы убрать его."
 L.RECIPESHOPPING_HIDDEN = "Скрытые (%d)"
 L.RECIPESHOPPING_BACK = "Назад"
+L.RECIPESHOPPING_RECIPES = "Рецепты (%d)" -- the tracked recipes
+L.RECIPESHOPPING_RECIPES_SUMMARY = { "%d отслеживаемый рецепт", "%d отслеживаемых рецепта",
+    "%d отслеживаемых рецептов" }
+L.RECIPESHOPPING_CRAFTS = "Количество" -- beside a number: how many times to make a recipe
+L.RECIPESHOPPING_CRAFTS_DESC = "Сколько раз вы хотите это изготовить. Список покупок рядом с аукционом "
+    .. "показывает, чего еще не хватает на столько раз."
+L.RECIPESHOPPING_CRAFTS_INFO = { "Материалы на %d изготовление", "Материалы на %d изготовления",
+    "Материалы на %d изготовлений" }
 L.RECIPESHOPPING_ROW_INFO = "Нужно %d   %s за штуку" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Нужно %d   Цены пока нет"
 L.RECIPESHOPPING_ROW_NONE = "Нужно %d   Нет в продаже"

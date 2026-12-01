@@ -470,11 +470,18 @@ L.RECIPESHOPPING_SUMMARY_TOTAL = "Insgesamt etwa %s"
 L.RECIPESHOPPING_HIDDEN_SUMMARY = { "%d Material aus der Liste genommen", "%d Materialien aus der Liste genommen" }
 L.RECIPESHOPPING_EMPTY_UNTRACKED = "Keine verfolgten Rezepte. Verfolgt ein Rezept im Berufefenster, und "
     .. "was ihm noch fehlt, erscheint hier."
-L.RECIPESHOPPING_EMPTY_DONE = "Ihr habt alles, was Eure verfolgten Rezepte brauchen."
+L.RECIPESHOPPING_EMPTY_DONE = "Ihr habt alles, was Eure verfolgten Rezepte brauchen. Um mehr zu kaufen, "
+    .. "legt unter Rezepte fest, wie oft Ihr sie herstellen wollt."
 L.RECIPESHOPPING_HIDDEN_EMPTY = "Keine Materialien aus der Liste genommen. Rechtsklickt eines in der "
     .. "Liste, um es herauszunehmen."
 L.RECIPESHOPPING_HIDDEN = "Ausgeblendet (%d)"
 L.RECIPESHOPPING_BACK = "Zurück"
+L.RECIPESHOPPING_RECIPES = "Rezepte (%d)" -- the tracked recipes
+L.RECIPESHOPPING_RECIPES_SUMMARY = { "%d verfolgtes Rezept", "%d verfolgte Rezepte" }
+L.RECIPESHOPPING_CRAFTS = "Anzahl" -- beside a number: how many times to make a recipe
+L.RECIPESHOPPING_CRAFTS_DESC = "Wie oft Ihr es herstellen wollt. Die Einkaufsliste neben dem Auktionshaus "
+    .. "zeigt, was dafür noch fehlt."
+L.RECIPESHOPPING_CRAFTS_INFO = { "Materialien für %d Herstellung", "Materialien für %d Herstellungen" }
 L.RECIPESHOPPING_ROW_INFO = "Noch %d   je %s" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Noch %d   Noch kein Preis"
 L.RECIPESHOPPING_ROW_NONE = "Noch %d   Nichts angeboten"

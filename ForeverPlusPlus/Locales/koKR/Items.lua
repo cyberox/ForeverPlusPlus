@@ -436,10 +436,17 @@ L.RECIPESHOPPING_SUMMARY_TOTAL = "합계 약 %s"
 L.RECIPESHOPPING_HIDDEN_SUMMARY = { "목록에서 뺀 재료: %d개" }
 L.RECIPESHOPPING_EMPTY_UNTRACKED = "추적하는 제조법이 없습니다. 전문 기술 창에서 제조법을 추적하면 아직 "
     .. "모자란 재료가 여기에 나타납니다."
-L.RECIPESHOPPING_EMPTY_DONE = "추적하는 제조법에 필요한 것을 모두 가지고 있습니다."
+L.RECIPESHOPPING_EMPTY_DONE = "추적하는 제조법에 필요한 것을 모두 가지고 있습니다. 더 사려면 제조법에서 "
+    .. "만들 횟수를 정하세요."
 L.RECIPESHOPPING_HIDDEN_EMPTY = "목록에서 뺀 재료가 없습니다. 목록의 재료를 오른쪽 클릭하면 뺄 수 있습니다."
 L.RECIPESHOPPING_HIDDEN = "숨김 (%d)"
 L.RECIPESHOPPING_BACK = "뒤로"
+L.RECIPESHOPPING_RECIPES = "제조법 (%d)" -- the tracked recipes
+L.RECIPESHOPPING_RECIPES_SUMMARY = { "추적하는 제조법: %d개" }
+L.RECIPESHOPPING_CRAFTS = "제작 횟수" -- beside a number: how many times to make a recipe
+L.RECIPESHOPPING_CRAFTS_DESC = "만들고 싶은 횟수입니다. 경매장 옆의 장보기 목록에 그만큼 만들 때 아직 "
+    .. "모자란 재료가 나옵니다."
+L.RECIPESHOPPING_CRAFTS_INFO = { "%d회 제작에 필요한 재료" }
 L.RECIPESHOPPING_ROW_INFO = "필요 %d   개당 %s" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "필요 %d   아직 가격 없음"
 L.RECIPESHOPPING_ROW_NONE = "필요 %d   판매 중인 것 없음"

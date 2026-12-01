@@ -22,12 +22,17 @@
 -- Materials a vendor sells (QuestieDB's item data, when it's installed) have Blizzard's vendor bag
 -- on their icon's corner, out of the way of the name, price, and button, and a line saying so in
 -- their tooltips; an option leaves them out.
+--
+-- The Recipes button lists the tracked recipes, each with Blizzard's number spinner (the one by
+-- the professions window's Create All) for how many crafts to shop for: the list is what that many
+-- still need. One craft is the default, so with nothing set the list is the tracker's. A count is
+-- the player's own, kept per character, and forgotten when the recipe is untracked.
 local _, ns = ...
 
 local L = ns.L
 
-local ipairs, pairs, sort, format, time, min, concat, wipe = ipairs, pairs, table.sort, string.format, time,
-    math.min, table.concat, wipe
+local ipairs, pairs, next, sort, format, time, min, concat, wipe = ipairs, pairs, next, table.sort,
+    string.format, time, math.min, table.concat, wipe
 local C_AuctionHouse, C_Item = C_AuctionHouse, C_Item
 local CreateFrame, GetMoney, GameTooltip = CreateFrame, GetMoney, GameTooltip
 local GREEN_FONT_COLOR, RED_FONT_COLOR = GREEN_FONT_COLOR, RED_FONT_COLOR
@@ -45,18 +50,21 @@ local CHECK_ATLAS = "common-icon-checkmark" -- Blizzard's check mark, beside a c
 -- merchant atlas; its "banker" money bag would read as the bank.
 local VENDOR_ICON = 132060
 local VENDOR_SIZE = 16
+local SPINNER = "NumericInputSpinnerTemplate" -- the professions window's Create All count
 
 local module = ns.NewModule("RecipeShopping", L.RECIPESHOPPING_DESC, {
     enabled = false,
     vendor = true, -- list materials a vendor sells (marked); false leaves them out
     -- Data, not settings: [itemID] = true for each material kept off the list, per character.
     hidden = {},
+    -- Data, not settings: [recipeID] = how many crafts to shop for, per character; none is one.
+    crafts = {},
 })
 module.title = L.RECIPESHOPPING_TITLE
 module.category = "professions"
 module.presets = { developer = { enabled = true } }
 module.added = "1.10.0"
-module.perCharacter = { hidden = true }
+module.perCharacter = { hidden = true, crafts = true }
 
 module.options = {
     { key = "vendor", name = L.RECIPESHOPPING_VENDOR, description = L.RECIPESHOPPING_VENDOR_DESC,
@@ -84,7 +92,7 @@ local panel -- our view's content in the shared panel, once it's built
 local parts = {} -- its summary, list, buttons, and buy box
 local view -- our view of the shared panel
 local open = false -- the auction house is open
-local showingHidden = false
+local showing -- nil for the shopping list, or "hidden" or "recipes"
 local checked = {} -- [itemID] = { at, price (false for none listed), available, commodity, results }
 local failed = {} -- [itemID] = true when its last check got no answer
 local rescan -- { done, total, items } while a rescan runs
@@ -137,9 +145,10 @@ end
 
 local tracked = 0 -- reagent slots of tracked recipes when last read
 
--- Every material still short, by name, less those kept off the list (and vendor ones, by option).
+-- Every material still short for the crafts asked for, by name, less those kept off the list (and
+-- vendor ones, by option).
 local function shoppingList()
-    local slots = Professions.TrackedReagents()
+    local slots = Professions.TrackedReagents(module.db.crafts)
     tracked = #slots
     local list, now, hidden = {}, time(), module.db.hidden
     for _, entry in ipairs(Professions.Missing(slots, Professions.ReagentCount)) do
@@ -173,6 +182,132 @@ local function hiddenList()
     end
     sort(list, byName)
     return list
+end
+
+-- The tracked recipes, each with how many crafts to shop for. Counts of recipes no longer tracked
+-- go here too, in case one was untracked while the module was off.
+local function recipeList()
+    local recipes, crafts = Professions.TrackedRecipes(), module.db.crafts
+    if next(crafts) then
+        Professions.ForgetUntracked(crafts, recipes)
+    end
+    for _, recipe in ipairs(recipes) do
+        recipe.crafts = Professions.CraftCount(crafts[recipe.recipeID]) or 1
+    end
+    return recipes
+end
+
+-- How many crafts -------------------------------------------------------------------------------
+-- Blizzard's number spinner: the box with arrows either side that the professions window's Create
+-- All count is (InputBoxTemplates.xml, `forever` branch). The box is 31 px wide, its left arrow 23
+-- px and 6 px off its left edge, its right arrow 23 px against its right edge.
+
+local SPINNER_LEFT, SPINNER_RIGHT = 29, 23 -- how far the arrows reach past the box's edges
+
+local drawing = false -- a spinner is being set from what's saved, not by the player
+local updateForm
+
+local function craftsOf(recipeID)
+    return Professions.CraftCount(module.db.crafts[recipeID]) or 1
+end
+
+-- One craft, the default, is kept as nothing.
+local function setCrafts(recipeID, value)
+    local count = Professions.CraftCount(value) or 1
+    module.db.crafts[recipeID] = count > 1 and count or nil
+end
+
+local function showSpinnerTooltip(owner)
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L.RECIPESHOPPING_CRAFTS)
+    GameTooltip:AddLine(L.RECIPESHOPPING_CRAFTS_DESC, 1, 1, 1, true)
+    GameTooltip:Show()
+end
+
+-- A spinner from 1 to MAX_CRAFTS, or nil on a client without the template. `onChange(value)` hears
+-- only the player's changes: typing, the arrows, or the mouse wheel over it.
+local function newSpinner(parent, onChange)
+    if not ns.Frames.HasTemplate(SPINNER) then
+        return nil
+    end
+    local spinner = CreateFrame("EditBox", nil, parent, SPINNER)
+    spinner:SetMinMaxValues(1, Professions.MAX_CRAFTS)
+    spinner:SetOnValueChangedCallback(function(_, value)
+        if not drawing then
+            onChange(value)
+        end
+    end)
+    -- Our own frame's scripts: the box, and the template's frame over the arrows for the wheel.
+    for _, part in ipairs({ spinner, spinner.MouseWheelCatcher, spinner.IncrementButton, spinner.DecrementButton }) do
+        part:HookScript("OnEnter", function() showSpinnerTooltip(spinner) end)
+        part:HookScript("OnLeave", GameTooltip_Hide)
+    end
+    return spinner
+end
+
+local function showSpinner(spinner, value)
+    drawing = true
+    spinner:SetValue(value)
+    drawing = false
+end
+
+-- A recipe untracked, anywhere: its count goes, so tracking it again starts at one craft.
+local function onTrackedChanged(_, recipeID, isTracked)
+    if isTracked == false and recipeID then
+        module.db.crafts[recipeID] = nil
+    end
+    updateForm()
+end
+
+-- The professions window: the count beside Blizzard's Track Recipe checkbox, while the recipe the
+-- window shows is tracked. A child of the checkbox, so it goes wherever Blizzard hides the box
+-- (the controller interface, a recipe that can't be tracked, someone else's recipes).
+local formSpinner -- nil until the window has loaded, false on a client without the template
+local formRecipeID -- the recipe Blizzard's form last showed
+
+function updateForm()
+    if not formSpinner then
+        return
+    end
+    local tradeSkill = _G.C_TradeSkillUI
+    local id = formRecipeID
+    local tracked = module.enabled and id and tradeSkill and tradeSkill.IsRecipeTracked
+        and (tradeSkill.IsRecipeTracked(id, false) or tradeSkill.IsRecipeTracked(id, true)) or false
+    formSpinner:SetShown(tracked)
+    if tracked then
+        showSpinner(formSpinner, craftsOf(id))
+    end
+end
+
+local function onFormInit(_, recipeInfo)
+    formRecipeID = recipeInfo and recipeInfo.recipeID
+    updateForm()
+end
+
+local function onProfessionsLoaded()
+    local form = Professions.RecipeForm()
+    local box = form and form.TrackRecipeCheckbox
+    if not box then
+        return
+    end
+    if formSpinner == nil then
+        formSpinner = newSpinner(box, function(value)
+            if formRecipeID then
+                setCrafts(formRecipeID, value)
+                queueRefresh()
+            end
+        end) or false
+        if formSpinner then
+            formSpinner:SetPoint("RIGHT", box, "LEFT", -(SPINNER_RIGHT + 10), 0)
+            local label = formSpinner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            label:SetPoint("RIGHT", formSpinner, "LEFT", -(SPINNER_LEFT + 4), 0)
+            label:SetTextColor((_G.LIGHTGRAY_FONT_COLOR or _G.GRAY_FONT_COLOR):GetRGB()) -- as Track Recipe's
+            label:SetText(L.RECIPESHOPPING_CRAFTS)
+            formSpinner:Hide()
+        end
+    end
+    module:Hook(form, "Init", onFormInit)
+    updateForm()
 end
 
 -- Whether an item is a commodity: what a check found, or the item key's info once it's loaded.
@@ -240,7 +375,7 @@ local function toggleRescan()
         queueRefresh()
         return
     end
-    if not open or showingHidden then
+    if not open or showing then
         return
     end
     rescan = { done = 0, total = 0, items = {} }
@@ -687,6 +822,16 @@ local function onRowEnter(row)
         return
     end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    if entry.recipeID then
+        if entry.itemID then
+            GameTooltip:SetItemByID(entry.itemID)
+        else
+            GameTooltip:SetText(entry.name)
+        end
+        GameTooltip:AddLine(L.RECIPESHOPPING_CRAFTS_DESC, 1, 1, 1, true)
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:SetItemByID(entry.itemID)
     if entry.vendor and not entry.hidden then
         GameTooltip:AddLine(L.RECIPESHOPPING_VENDOR_NOTE, 1, 1, 1, true)
@@ -701,7 +846,7 @@ end
 
 local function onRowClick(row, button)
     local entry = row.entry
-    if not entry then
+    if not entry or entry.recipeID then
         return
     end
     if button ~= "RightButton" then
@@ -753,11 +898,26 @@ local function buildRow(row)
     row.button:SetScript("OnClick", onBuyClick)
     row.button:SetScript("OnEnter", showBuyTooltip)
     row.button:SetScript("OnLeave", GameTooltip_Hide)
+    -- A recipe's count, in the button column: centered on it, the arrows reaching a little past.
+    row.count = newSpinner(row, function(value)
+        local entry = row.entry
+        if entry and entry.recipeID then
+            setCrafts(entry.recipeID, value)
+            entry.crafts = craftsOf(entry.recipeID)
+            row.info:SetText(format(ns.Text.Plural(L.RECIPESHOPPING_CRAFTS_INFO, entry.crafts), entry.crafts))
+            updateForm()
+        end
+    end)
+    if row.count then
+        row.count:SetPoint("CENTER", row, "RIGHT",
+            -4 - AuctionPanel.BUTTON_WIDTH / 2 + (SPINNER_LEFT - SPINNER_RIGHT) / 2, 0)
+        row.count:Hide()
+    end
 end
 
 local function updateBuyButton(row)
     local entry = row.entry
-    if not entry then
+    if not entry or entry.recipeID then
         return
     end
     if entry.hidden then
@@ -779,6 +939,21 @@ local function initRow(row, entry)
     row.entry = entry
     row.icon:SetTexture(entry.icon or 134400) -- the question mark, while the item loads
     row.name:SetText(entry.name)
+    if entry.recipeID then
+        row.name:SetTextColor(_G.NORMAL_FONT_COLOR:GetRGB())
+        row.vendor:Hide()
+        row.button:Hide()
+        row.info:SetText(format(ns.Text.Plural(L.RECIPESHOPPING_CRAFTS_INFO, entry.crafts), entry.crafts))
+        if row.count then
+            row.count:Show()
+            showSpinner(row.count, entry.crafts)
+        end
+        return
+    end
+    row.button:Show()
+    if row.count then
+        row.count:Hide()
+    end
     local color = ns.Colors.Quality(entry.quality)
     row.name:SetTextColor(color.r, color.g, color.b)
     row.vendor:SetShown(entry.vendor and not entry.hidden or false)
@@ -807,7 +982,7 @@ end
 local function updateRescan()
     local button = parts.rescan
     AuctionPanel.FitButton(button, rescan and L.RECIPESHOPPING_STOP or L.RECIPESHOPPING_RESCAN, 72)
-    button:SetEnabled(rescan ~= nil or not showingHidden)
+    button:SetEnabled(rescan ~= nil or not showing)
 end
 
 function refreshButtons()
@@ -822,17 +997,19 @@ local function refresh()
     if not (panel and open and AuctionPanel.Shows(view)) then
         return
     end
-    local list = showingHidden and hiddenList() or shoppingList()
+    local recipes = recipeList()
+    local list = showing == "hidden" and hiddenList() or showing == "recipes" and recipes or shoppingList()
     parts.scrollBox:SetDataProvider(_G.CreateDataProvider(list), _G.ScrollBoxConstants.RetainScrollPosition)
     local count = 0
     for _ in pairs(module.db.hidden) do
         count = count + 1
     end
-    local toggleText
-    if showingHidden then
+    if showing == "hidden" then
         parts.setSummary(format(ns.Text.Plural(L.RECIPESHOPPING_HIDDEN_SUMMARY, #list), #list))
         parts.empty:SetText(#list == 0 and L.RECIPESHOPPING_HIDDEN_EMPTY or "")
-        toggleText = L.RECIPESHOPPING_BACK
+    elseif showing == "recipes" then
+        parts.setSummary(#list > 0 and format(ns.Text.Plural(L.RECIPESHOPPING_RECIPES_SUMMARY, #list), #list) or nil)
+        parts.empty:SetText(#list == 0 and L.RECIPESHOPPING_EMPTY_UNTRACKED or "")
     else
         local total, priced, soonest, now = 0, 0, nil, time()
         for _, entry in ipairs(list) do
@@ -865,9 +1042,16 @@ local function refresh()
         else
             parts.empty:SetText(L.RECIPESHOPPING_EMPTY_DONE)
         end
-        toggleText = format(L.RECIPESHOPPING_HIDDEN, count)
     end
-    AuctionPanel.FitButton(parts.toggle, toggleText, 80)
+    -- The bottom row: Recipes and Hidden on the list, Back on the others.
+    if showing then
+        AuctionPanel.FitButton(parts.recipes, L.RECIPESHOPPING_BACK, 80)
+        parts.toggle:Hide()
+    else
+        AuctionPanel.FitButton(parts.recipes, format(L.RECIPESHOPPING_RECIPES, #recipes), 80)
+        AuctionPanel.FitButton(parts.toggle, format(L.RECIPESHOPPING_HIDDEN, count), 80)
+        parts.toggle:Show()
+    end
     updateRescan()
 end
 queueRefresh = ns.Frames.Coalesce(refresh, 0.1, module)
@@ -889,12 +1073,19 @@ local function build(content)
     parts.rescan, parts.setSummary = rescanButton, setTop
     parts.scrollBox, parts.empty = AuctionPanel.List(content, initRow)
 
-    -- The bottom row: the Hidden button, in line with the top row, clear of the border.
-    local toggle = ns.Frames.Button(content, nil, 80, function()
-        showingHidden = not showingHidden
+    -- The bottom row, in line with the top row, clear of the border: Recipes (Back off the list)
+    -- and Hidden beside it.
+    local recipes = ns.Frames.Button(content, nil, 80, function()
+        showing = not showing and "recipes" or nil
         refresh()
     end)
-    toggle:SetPoint("BOTTOMLEFT", 11, 7)
+    recipes:SetPoint("BOTTOMLEFT", 11, 7)
+    parts.recipes = recipes
+    local toggle = ns.Frames.Button(content, nil, 80, function()
+        showing = "hidden"
+        refresh()
+    end)
+    toggle:SetPoint("LEFT", recipes, "RIGHT", 4, 0)
     parts.toggle = toggle
 
     buildBox(content)
@@ -925,7 +1116,7 @@ end
 
 local function onOpen()
     open = true
-    showingHidden = false
+    showing = nil
     for event, fn in pairs(OPEN_EVENTS) do
         module:On(event, fn)
     end
@@ -972,11 +1163,17 @@ end
 
 function module:OnEnable()
     ns.AddOns.WhenLoaded("Blizzard_AuctionHouseUI", onLoaded)
+    ns.AddOns.WhenLoaded("Blizzard_Professions", onProfessionsLoaded)
+    self:On("TRACKED_RECIPE_UPDATE", onTrackedChanged)
     AuctionPanel.Add(view)
 end
 
 function module:OnDisable()
     ns.AddOns.Cancel("Blizzard_AuctionHouseUI", onLoaded)
+    ns.AddOns.Cancel("Blizzard_Professions", onProfessionsLoaded)
+    if formSpinner then
+        formSpinner:Hide()
+    end
     QuestieDB.Cancel(onQuestieReady)
     AuctionPanel.Remove(view)
     onClose()

@@ -1234,10 +1234,73 @@ end
 
 local BASIC_REAGENT = 1 -- Enum.CraftingReagentType.Basic (ProfessionConstantsDocumentation)
 
+Professions.MAX_CRAFTS = 999 -- the most crafts of one tracked recipe a shopping list is for
+
+---How many crafts a count the player typed stands for: a whole number from 1 to MAX_CRAFTS, or
+---nil (one, as an untouched recipe) for anything that isn't a number.
+---@param value any
+---@return number|nil
+function Professions.CraftCount(value)
+    value = tonumber(value)
+    if not value or value ~= value then
+        return nil
+    end
+    value = floor(value)
+    if value < 1 then
+        return 1
+    end
+    return value > Professions.MAX_CRAFTS and Professions.MAX_CRAFTS or value
+end
+
+---Every tracked recipe and recraft, once each by recipe ID, in the tracker's order:
+---`{ recipeID, isRecraft, name, icon, itemID }`, `itemID` what it makes when that's an item.
+---@return table[]
+function Professions.TrackedRecipes()
+    local tradeSkill = _G.C_TradeSkillUI
+    if not (tradeSkill and tradeSkill.GetRecipesTracked and tradeSkill.GetRecipeSchematic) then
+        return {}
+    end
+    local list, seen = {}, {}
+    for _, isRecraft in ipairs({ false, true }) do
+        for _, recipeID in ipairs(tradeSkill.GetRecipesTracked(isRecraft) or {}) do
+            if not seen[recipeID] then
+                seen[recipeID] = true
+                local schematic = tradeSkill.GetRecipeSchematic(recipeID, isRecraft)
+                local itemID = schematic and schematic.outputItemID
+                if itemID == 0 then
+                    itemID = nil
+                end
+                list[#list + 1] = { recipeID = recipeID, isRecraft = isRecraft,
+                    name = schematic and schematic.name or tostring(recipeID),
+                    icon = schematic and schematic.icon, itemID = itemID }
+            end
+        end
+    end
+    return list
+end
+
+---Takes out of `crafts` ([recipeID] = count) every recipe not in `recipes` (from TrackedRecipes),
+---so a recipe tracked again later starts at one craft.
+---@param crafts table
+---@param recipes table[]
+function Professions.ForgetUntracked(crafts, recipes)
+    local tracked = {}
+    for _, recipe in ipairs(recipes) do
+        tracked[recipe.recipeID] = true
+    end
+    for recipeID in pairs(crafts) do
+        if not tracked[recipeID] then
+            crafts[recipeID] = nil
+        end
+    end
+end
+
 ---Each required basic reagent slot of every tracked recipe: `{ itemIDs, quantity, recipe }`, with
 ---`itemIDs` every item the slot takes (the first is the one to buy) and `recipe` its name.
+---`quantity` is for one craft, or for `crafts[recipeID]` crafts when that's given.
+---@param crafts? table [recipeID] = how many crafts of it to shop for
 ---@return table[] slots
-function Professions.TrackedReagents()
+function Professions.TrackedReagents(crafts)
     local tradeSkill = _G.C_TradeSkillUI
     if not (tradeSkill and tradeSkill.GetRecipesTracked and tradeSkill.GetRecipeSchematic) then
         return {}
@@ -1247,6 +1310,7 @@ function Professions.TrackedReagents()
     for _, isRecraft in ipairs({ false, true }) do
         for _, recipeID in ipairs(tradeSkill.GetRecipesTracked(isRecraft) or {}) do
             local schematic = tradeSkill.GetRecipeSchematic(recipeID, isRecraft)
+            local times = crafts and Professions.CraftCount(crafts[recipeID]) or 1
             for _, slot in ipairs(schematic and schematic.reagentSlotSchematics or {}) do
                 if slot.required and slot.reagentType == basic
                     and not (slot.variableQuantities and #slot.variableQuantities > 0) then
@@ -1257,8 +1321,8 @@ function Professions.TrackedReagents()
                         end
                     end
                     if #itemIDs > 0 then
-                        slots[#slots + 1] = { itemIDs = itemIDs, quantity = slot.quantityRequired or 1,
-                            recipe = schematic.name }
+                        slots[#slots + 1] = { itemIDs = itemIDs,
+                            quantity = (slot.quantityRequired or 1) * times, recipe = schematic.name }
                     end
                 end
             end

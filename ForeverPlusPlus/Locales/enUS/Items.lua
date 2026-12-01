@@ -468,10 +468,17 @@ L.RECIPESHOPPING_SUMMARY_TOTAL = "About %s in all"
 L.RECIPESHOPPING_HIDDEN_SUMMARY = { "%d material kept off the list", "%d materials kept off the list" }
 L.RECIPESHOPPING_EMPTY_UNTRACKED = "No tracked recipes. Track a recipe in your professions window, and "
     .. "what it still needs shows here."
-L.RECIPESHOPPING_EMPTY_DONE = "You have everything your tracked recipes need."
+L.RECIPESHOPPING_EMPTY_DONE = "You have everything your tracked recipes need. To buy more, set how many "
+    .. "to make under Recipes."
 L.RECIPESHOPPING_HIDDEN_EMPTY = "No materials are kept off the list. Right-click one in it to keep it off."
 L.RECIPESHOPPING_HIDDEN = "Hidden (%d)"
 L.RECIPESHOPPING_BACK = "Back"
+L.RECIPESHOPPING_RECIPES = "Recipes (%d)" -- the tracked recipes
+L.RECIPESHOPPING_RECIPES_SUMMARY = { "%d tracked recipe", "%d tracked recipes" }
+L.RECIPESHOPPING_CRAFTS = "Crafts" -- beside a number: how many times to make a recipe
+L.RECIPESHOPPING_CRAFTS_DESC = "How many times you want to make it. The shopping list beside the "
+    .. "auction house is what's still missing for that many."
+L.RECIPESHOPPING_CRAFTS_INFO = { "Materials for %d craft", "Materials for %d crafts" }
 L.RECIPESHOPPING_ROW_INFO = "Need %d   %s each" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Need %d   No price yet"
 L.RECIPESHOPPING_ROW_NONE = "Need %d   None listed"

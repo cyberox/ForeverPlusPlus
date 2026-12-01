@@ -48,6 +48,12 @@ ns.changelog = {
                     .. "whatever color the bar has. A nameplate showing only a name has its name brightened "
                     .. "instead. Friendly nameplates in dungeons and raids aren't lit, "
                     .. "since the game keeps them from addons there. Thanks to xh43k for the idea." },
+                { L.RECIPESHOPPING_TITLE, "Shop for more than one craft of a recipe. The Recipes button "
+                    .. "under the list shows your tracked recipes, each with a count to set how many times "
+                    .. "you want to make it, and the list shows what's still missing for that many. The "
+                    .. "same count sits beside Track Recipe in your professions window while the recipe is "
+                    .. "tracked. Each recipe starts at one, and its count is forgotten when you stop "
+                    .. "tracking it. Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
                 "A box with the Player Frame border style (Smart Buff's Reminder Button by default, "
