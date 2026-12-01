@@ -329,7 +329,7 @@ L.QUESTPINS_DESC = "Ставить на карте мира «!» там, где
 L.QUESTPINS_SECTION_PINS = "Значки"
 L.QUESTPINS_SECTION_KINDS = "Показывать задания"
 L.QUESTPINS_SECTION_LEVELS = "Уровни"
-L.QUESTPINS_PINS = "Значки заданий"
+L.QUESTPINS_PINS = "Значки доступных заданий"
 L.QUESTPINS_PINS_DESC = "Показывать значки на карте мира. В меню фильтров карты мира есть такой же "
     .. "переключатель."
 L.QUESTPINS_CLUSTERS = "Объединять соседние места"

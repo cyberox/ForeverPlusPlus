@@ -156,7 +156,8 @@ Moved:
 Left for later:
 
 - Notices that should name the game's setting ("Enemy Nameplates is off.") need its GlobalStrings tag, and a new `[quotes]` tag needs the generator's download; these got their period only: Quest Nameplates' and Player Nameplates' enemy nameplates, Quest Pins' quest markers, Class Colors' three, the plates' and NPC Nameplates' Minions.
-- Module copies of shared labels for the Core.lua strings: `PLATES_LEVEL_BEFORE`/`_AFTER`, `PLATES_BUFFS_BEFORE`/`_AFTER`, `PLAYERNAMEPLATES_ICON_SIDE_BEFORE`/`_AFTER`, Zone Info's eight positions and Square Minimap's four corners, the "Reset" button strings (`SQUAREMINIMAP_SUN_RESET`, `MINIMAPBUTTON_PLACE_RESET`), and the Default/Default Spot/None choices above.
+- The nameplates' three Before Name/After Name pairs (Level, Buffs, Player Nameplates' Icon Position) are one, `PLATES_BEFORE_NAME`/`_AFTER_NAME`, and stay apart from `POSITION_BEFORE_NAME`/`_AFTER_NAME`: that one is an item's name, a different word from a character's in Russian and Traditional Chinese. Quest Pins' ! layer checkbox is Available Quest Pins, no longer the module's own name.
+- Module copies of shared labels for the Core.lua strings: Zone Info's eight positions and Square Minimap's four corners, the "Reset" button strings (`SQUAREMINIMAP_SUN_RESET`, `MINIMAPBUTTON_PLACE_RESET`), and the Default/Default Spot/None choices above.
 - Long `[english]` descriptions (Gear Probe, Memory Test, Screenshots buttons) and the 3-sentence Slash Commands rows were left.
 
 Translations of the changed strings were written for this pass by a model and haven't been read by a native speaker.

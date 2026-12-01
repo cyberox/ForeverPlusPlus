@@ -51,8 +51,8 @@ ns.PlateLabel = PlateLabel
 
 -- Dropdown choices for the settings every plate module has.
 PlateLabel.LEVEL_CHOICES = {
-    { "before", L.PLATES_LEVEL_BEFORE },
-    { "after", L.PLATES_LEVEL_AFTER },
+    { "before", L.PLATES_BEFORE_NAME },
+    { "after", L.PLATES_AFTER_NAME },
     { "off", L.PLATES_LEVEL_OFF },
 }
 -- What the level sits in (placeLevel draws them).
@@ -64,8 +64,8 @@ PlateLabel.LEVEL_FRAME_CHOICES = {
 -- Where Blizzard's buff row sits while the bar is hidden (FriendlyPlates places it).
 PlateLabel.BUFF_CHOICES = {
     { "above", L.PLATES_BUFFS_ABOVE },
-    { "before", L.PLATES_BUFFS_BEFORE },
-    { "after", L.PLATES_BUFFS_AFTER },
+    { "before", L.PLATES_BEFORE_NAME },
+    { "after", L.PLATES_AFTER_NAME },
     { "blizzard", L.POSITION_DEFAULT },
 }
 PlateLabel.SUBTITLE_CHOICES = {

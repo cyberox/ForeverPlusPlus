@@ -205,8 +205,8 @@ module.options = ns.Options({
     {
         key = "classIcon", name = L.PLAYERNAMEPLATES_CLASS_ICON, description = L.PLAYERNAMEPLATES_CLASS_ICON_DESC,
         choices = {
-            { "before", L.PLAYERNAMEPLATES_ICON_SIDE_BEFORE },
-            { "after", L.PLAYERNAMEPLATES_ICON_SIDE_AFTER },
+            { "before", L.PLATES_BEFORE_NAME },
+            { "after", L.PLATES_AFTER_NAME },
             { "off", L.PLAYERNAMEPLATES_CLASS_ICON_OFF },
         },
         -- Sharing a side with the level or the other icons is fine: the class icon sits next to
@@ -263,8 +263,8 @@ module.options = ns.Options({
         -- Also the recent ally icon, so not under Group and Friend Icons.
         key = "iconSide", name = L.PLAYERNAMEPLATES_ICON_SIDE, description = L.PLAYERNAMEPLATES_ICON_SIDE_DESC,
         choices = {
-            { "before", L.PLAYERNAMEPLATES_ICON_SIDE_BEFORE },
-            { "after", L.PLAYERNAMEPLATES_ICON_SIDE_AFTER },
+            { "before", L.PLATES_BEFORE_NAME },
+            { "after", L.PLATES_AFTER_NAME },
         },
         section = L.SECTION_ICONS,
     },

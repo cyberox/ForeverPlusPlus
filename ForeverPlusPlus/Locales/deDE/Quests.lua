@@ -336,7 +336,7 @@ L.QUESTPINS_DESC = "Setzt ein ! auf die Weltkarte, wo jede Quest beginnt, die Ih
 L.QUESTPINS_SECTION_PINS = "Nadeln"
 L.QUESTPINS_SECTION_KINDS = "Quests einblenden"
 L.QUESTPINS_SECTION_LEVELS = "Stufen"
-L.QUESTPINS_PINS = "Questnadeln"
+L.QUESTPINS_PINS = "Nadeln für verfügbare Quests"
 L.QUESTPINS_PINS_DESC = "Zeigt die Nadeln auf der Weltkarte. Das Filtermenü der Weltkarte hat "
     .. "denselben Schalter."
 L.QUESTPINS_CLUSTERS = "Nahe Fundorte zusammenfassen"
