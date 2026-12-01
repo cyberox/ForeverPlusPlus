@@ -30,6 +30,13 @@ ns.changelog = {
                     .. "it on." },
                 { L.ITEMTOOLTIPS_TITLE, "Sell Price no longer adds a second sell price line when "
                     .. "another addon has already drawn its own in place of the game's." },
+                { L.QUESTITEMBUTTON_TITLE, "The button shows range and use as an action button does: "
+                    .. "its key goes red while your target is out of the item's range, and the icon "
+                    .. "goes gray when you can't use the item or blue without the mana. With Action "
+                    .. "Bar Colors on, the whole icon takes that module's tints too." },
+                { L.QUESTITEMBUTTON_TITLE, "An item in your bags is no longer offered once its quest "
+                    .. "is ready to hand in. Skip Finished Quests, on by default, turns that off for "
+                    .. "a quest that needs its item at the hand-in." },
                 { L.QUESTNAMEPLATES_TITLE, "The count beside the quest icon follows its Outline and "
                     .. "Smooth Text options, and Text Style's font, as soon as you change them. It "
                     .. "kept the look it had until a reload." },
