@@ -4,13 +4,20 @@
 --   Flight points: TaxiNodes placed on their zone with UiMapAssignment, in /way percent, as
 --   Data/PointsOfInterest.lua has them.
 --   Transport stops: the stops (a Delay) of TaxiPathNode's paths, placed the same way.
+--   Class spells: how many spells Lib/Generated/ClassSpells.lua lists for each class, and the
+--   passive ones among them and the spells Data/TrainerSpells.lua names that the list lacks, to
+--   check by hand.
 local CSV = require("csv")
 local Lua = require("luaout")
+local ClassSpells = require("classspells")
 
 local M = {
     path = "tools/datagen/Reference.txt",
     tables = { "Map", "TaxiNodes", "TaxiPathNode", "UiMapAssignment", "UiMap" },
 }
+for _, name in ipairs(ClassSpells.tables) do
+    M.tables[#M.tables + 1] = name
+end
 
 local Int, Number = CSV.Int, CSV.Number
 
@@ -171,6 +178,52 @@ function M.Build(t, build, script, root)
             text[#text + 1] = place(zones, stop.continent, stop.x, stop.y)
         end
         out[#out + 1] = ("%5d: %s"):format(id, table.concat(text, "; "))
+    end
+
+    out[#out + 1] = ""
+    out[#out + 1] = "Class spells (Lib/Generated/ClassSpells.lua): spells listed, and how many"
+    out[#out + 1] = "ForeverPlusPlus/Data/TrainerSpells.lua leaves out or marks as quests; then each passive"
+    out[#out + 1] = "spell (* when the hand data doesn't name it), and each spell the hand data names that"
+    out[#out + 1] = "the list lacks (stale)"
+    local hand = readFile(root .. "/ForeverPlusPlus/Data/TrainerSpells.lua")
+    local named = {}
+    for class, body in hand:gmatch("\n    (%u+) = (%b{})") do
+        named[class] = {}
+        for id in body:gmatch("%[(%d+)%] = ") do
+            named[class][tonumber(id)] = true
+        end
+        for id in body:gmatch("{ (%d+), %d+ }") do
+            named[class][tonumber(id)] = true
+        end
+    end
+    local byClass, order = ClassSpells.Collect(t)
+    for _, class in ipairs(order) do
+        local hands = named[class] or {}
+        local count = 0
+        for _ in pairs(hands) do
+            count = count + 1
+        end
+        out[#out + 1] = ("%-7s %4d listed, %3d named by hand"):format(class, #byClass[class], count)
+    end
+    for _, class in ipairs(order) do
+        local hands, listed = named[class] or {}, {}
+        for _, spell in ipairs(byClass[class]) do
+            listed[spell.id] = true
+            if spell.passive then
+                out[#out + 1] = ("%s %7d %s lv%d %s (passive)"):format(hands[spell.id] and " " or "*",
+                    spell.id, class, spell.level, Lua.Comment(spell.name))
+            end
+        end
+        local stale = {}
+        for id in pairs(hands) do
+            if not listed[id] then
+                stale[#stale + 1] = id
+            end
+        end
+        table.sort(stale)
+        for _, id in ipairs(stale) do
+            out[#out + 1] = ("  %7d %s (stale, or another skill line's)"):format(id, class)
+        end
     end
     return table.concat(out, "\n") .. "\n"
 end

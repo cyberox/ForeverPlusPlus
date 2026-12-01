@@ -177,3 +177,32 @@ Transport stops (TaxiPathNode rows with a Delay): path, then each stop in order
 11398: Silverpine Forest (1421) 72.0, 40.1 | Alterac Mountains (1416) 12.8, 51.2; Zephras Isle (2521) 65.8, 83.8
 11457: Mulgore (1412) 34.3, 26.1 | The Barrens (1413) 22.3, 35.7 | Desolace (1443) 86.0, 41.8; Zephras Isle (2521) 57.8, 81.0
 11616: Darkshore (1439) 30.5, 40.9 | Felwood (1448) 12.2, 15.3; Stormwind City (1453) 21.8, 56.9 | Elwynn Forest (1429) 5.5, 30.9
+
+Class spells (Lib/Generated/ClassSpells.lua): spells listed, and how many
+ForeverPlusPlus/Data/TrainerSpells.lua leaves out or marks as quests; then each passive
+spell (* when the hand data doesn't name it), and each spell the hand data names that
+the list lacks (stale)
+DRUID    206 listed,   0 named by hand
+HUNTER   148 listed,   0 named by hand
+MAGE     189 listed,   0 named by hand
+PALADIN  153 listed,   0 named by hand
+PRIEST   246 listed,   0 named by hand
+ROGUE    121 listed,   0 named by hand
+SHAMAN   179 listed,   0 named by hand
+WARLOCK  161 listed,   0 named by hand
+WARRIOR  108 listed,   0 named by hand
+*    3025 DRUID lv6 Cat Form (Passive) (passive)
+*    1178 DRUID lv10 Bear Form (Passive) (passive)
+*   21178 DRUID lv10 Bear Form (Passive2) (passive)
+*    5421 DRUID lv16 Aquatic Form (Passive) (passive)
+*   16864 DRUID lv20 Omen of Clarity (passive)
+* 1328829 DRUID lv32 Poised (passive)
+*    9635 DRUID lv40 Dire Bear Form (Passive) (passive)
+*   20719 DRUID lv40 Feline Grace (passive)
+* 1328825 ROGUE lv18 Poised (passive)
+*    2836 ROGUE lv24 Detect Traps (passive)
+*    1860 ROGUE lv40 Safe Fall (passive)
+*   20608 SHAMAN lv30 Reincarnation (passive)
+*    7376 WARRIOR lv10 Defensive Stance Passive (passive)
+* 1310185 WARRIOR lv14 Tactical Mastery (passive)
+*    7381 WARRIOR lv30 Berserker Stance Passive (passive)

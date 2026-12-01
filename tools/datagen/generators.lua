@@ -19,4 +19,5 @@ return {
     require("gametext"),
     require("gamekeys"),
     require("zonecrossings"),
+    require("classspells"),
 }
