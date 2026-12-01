@@ -97,7 +97,7 @@ end
 
 -- A font string in one of the spellbook's fonts and its ink.
 local function setFont(text, font, alpha)
-    text:SetFontObject(font)
+    text:SetFontObject(_G[font] or _G.GameFontNormal)
     text:SetTextColor(ink())
     text:SetShadowColor(0, 0, 0, 0)
     text:SetAlpha(alpha or 1)
@@ -227,25 +227,28 @@ local function buildRow(row)
     end
     row.frame = row.iconBox:CreateTexture(nil, "OVERLAY")
 
-    row.cost = row:CreateFontString(nil, "OVERLAY")
+    -- Every font string is made with a font: one with none errors on its first SetText ("Font
+    -- not set"), which a row's setup calls before it picks the row's own fonts, and that error
+    -- left every row blank. setFont gives each its real font and the page's ink after.
+    row.cost = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     row.cost:SetJustifyH("RIGHT")
     -- The name and the rank and level under it, centered on the icon as one block: the name's
     -- bottom 1 px over the row's middle, the line under it 1 px below. Every point of a line is
     -- on that same edge, so none pulls it to another height.
-    row.name = row:CreateFontString(nil, "OVERLAY")
+    row.name = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     row.name:SetPoint("BOTTOMLEFT", row.iconBox, "RIGHT", TEXT_GAP, 1)
     row.name:SetPoint("BOTTOMRIGHT", row.cost, "LEFT", -TEXT_GAP, 1)
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
-    row.rank = row:CreateFontString(nil, "OVERLAY")
+    row.rank = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     row.rank:SetPoint("TOPLEFT", row.iconBox, "RIGHT", TEXT_GAP, -1)
     row.rank:SetJustifyH("LEFT")
     row.rank:SetWordWrap(false)
-    row.info = row:CreateFontString(nil, "OVERLAY")
+    row.info = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     row.info:SetJustifyH("LEFT")
     row.info:SetWordWrap(false)
     -- A header's or note's words, and a header's divider.
-    row.title = row:CreateFontString(nil, "OVERLAY")
+    row.title = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     row.title:SetJustifyH("LEFT")
     row.line = row:CreateTexture(nil, "ARTWORK")
     row.line:SetPoint("BOTTOMLEFT", 0, 0)
