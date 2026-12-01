@@ -347,6 +347,14 @@ L.NAMEPLATECOMBO_POSITION_BELOW = "生命条下方"
 L.NAMEPLATECOMBO_SIZE = "连击点尺寸"
 L.NAMEPLATECOMBO_SIZE_DESC = "圆点相对于游戏自己大小的尺寸。"
 
+-- NameplateHighlight
+L.NAMEPLATEHIGHLIGHT_TITLE = "姓名板高亮"
+L.NAMEPLATEHIGHLIGHT_DESC = "让鼠标下方姓名板的生命条稍微变亮，方便看出你指着的是哪一个。"
+L.NAMEPLATEHIGHLIGHT_STRENGTH = "高亮不透明度"
+L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "高亮有多实。数值越低，越能透出生命条本身的颜色。"
+L.NAMEPLATEHIGHLIGHT_NOTICE = "地下城和团队副本中的友方姓名板不会高亮。"
+L.NAMEPLATEHIGHLIGHT_NOTICE_DESC = "游戏在那里不让插件接触它们，所以副本内只有敌方姓名板会高亮。"
+
 -- TargetMarkers
 L.TARGETMARKERS_TITLE = "队伍标记"
 L.TARGETMARKERS_DESC = "用一个键在鼠标处打开一圈团队标记图标，指向其中一个即可标记你的目标或地面。战斗中也可使用。"

@@ -140,6 +140,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Dungeon Nameplates | Turns on the game's Simplified nameplates only inside dungeons and raids, for the kinds you pick. Off by default. |
 | Hide Unit Frames | Hides the game's player and target frames until the mouse is over them, and fades them in and out, for playing by the personal resource display and nameplates. A hidden frame can still be clicked. Off by default. |
 | Nameplate Colors | Colors an enemy NPC's nameplate health bar by what it is: a boss, a rare, an elite, or a caster, each in a color you pick. The game's gray for a tapped mob and its threat colors come first. Off by default. |
+| Nameplate Highlight | Brightens the health bar of the nameplate under the mouse a little, as the game's own target highlight does, over whatever color the bar has. Off by default. |
 | Nameplate Combo Points | Rogues and Druids only: shows your combo points on your target's nameplate, above its name or below its health bar, in the game's own combo point art, and nothing with none. |
 | NPC Nameplates | Always shows friendly NPCs' names and titles, with the health bar only when they're hurt or in combat. Options for sizes, a level badge, and where buffs sit. A key in Key Bindings, under Forever++, shows and hides the game's friendly NPC nameplates. |
 | Party Frame Text | Sizes the text on the health and mana bars of Blizzard's own party frames. Off by default. |

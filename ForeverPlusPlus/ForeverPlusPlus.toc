@@ -357,6 +357,7 @@ Modules\Units\DungeonNameplates.lua
 Modules\Units\HideUnitFrames.lua
 Modules\Units\NameplateColors.lua
 Modules\Units\NameplateComboPoints.lua
+Modules\Units\NameplateHighlight.lua
 Modules\Units\PartyFrames.lua
 Modules\Units\PlayerPortrait.lua
 Modules\Units\TargetMarkers.lua

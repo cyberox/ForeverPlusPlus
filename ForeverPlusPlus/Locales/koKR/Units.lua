@@ -383,6 +383,16 @@ L.NAMEPLATECOMBO_POSITION_BELOW = "생명력 막대 아래"
 L.NAMEPLATECOMBO_SIZE = "점 크기"
 L.NAMEPLATECOMBO_SIZE_DESC = "게임 자체 크기와 비교한 점의 크기입니다."
 
+-- NameplateHighlight
+L.NAMEPLATEHIGHLIGHT_TITLE = "이름표 강조"
+L.NAMEPLATEHIGHLIGHT_DESC = "마우스 아래에 있는 이름표의 생명력 막대를 조금 밝게 해서, 어느 것을 "
+    .. "가리키고 있는지 보이게 합니다."
+L.NAMEPLATEHIGHLIGHT_STRENGTH = "강조 불투명도"
+L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "강조가 얼마나 진한지입니다. 낮을수록 막대 본래의 색이 비쳐 보입니다."
+L.NAMEPLATEHIGHLIGHT_NOTICE = "던전과 공격대에서는 우호적 이름표가 강조되지 않습니다."
+L.NAMEPLATEHIGHLIGHT_NOTICE_DESC = "그곳에서는 게임이 애드온의 접근을 막으므로, 안에서는 적의 이름표만 "
+    .. "강조됩니다."
+
 -- TargetMarkers
 L.TARGETMARKERS_TITLE = "대상 표시기"
 L.TARGETMARKERS_DESC = "키 하나로 마우스 위치에 공격대 아이콘 고리를 열고, 하나를 가리켜 대상이나 바닥에 "

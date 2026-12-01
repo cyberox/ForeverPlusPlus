@@ -1,0 +1,135 @@
+-- Nameplate Highlight: the health bar of the nameplate under the mouse a little brighter. A
+-- player's request (xh43k, 2026-12-01).
+--
+-- Blizzard already does this, but only for the Classic nameplate style, which Forever's Options
+-- don't offer (Camelot's GetNameplateStyleOptions lists Thin, the default, Large, Block, and Cast
+-- Focus): CompactUnitFrame_UpdateSelectionHighlight shows the plate's `selectionHighlight` for the
+-- target and the mouseover only while `displaySelectionHighlight` is on, which Blizzard_NamePlates
+-- sets for Classic alone. So this draws that same texture of ours, on the same bar, the same way:
+-- UI-TargetingFrame-BarFill added over the bar's fill in OVERLAY, white, at 25% by default as
+-- Blizzard's is (Blizzard_NamePlates.xml; the `forever` UI source, read 2026-12-01). It brightens
+-- whatever color the bar has, so the modules that color bars (Nameplate Colors, Class Colors,
+-- Player Nameplates) are never touched. On the Classic style, set some other way, Blizzard's own
+-- shows and ours stays out of its way.
+--
+-- Which plate the mouse is over: C_NamePlate.GetNamePlateForUnit("mouseover"), never
+-- UnitIsUnit(unit, "mouseover"), which the API notes mark SecretWhenUnitComparisonRestricted. A
+-- frame is compared with a frame, never a secret value. Forbidden plates (friendly ones in
+-- instances) aren't returned, so they're never lit. The game says when the mouse comes onto a unit
+-- (UPDATE_MOUSEOVER_UNIT) but not when it leaves, so while a plate is lit a watcher looks again ten
+-- times a second; nothing runs while none is.
+local _, ns = ...
+
+local setmetatable, tonumber, C_NamePlate, C_CVar = setmetatable, tonumber, C_NamePlate, C_CVar
+
+local L = ns.L
+
+local module = ns.NewModule("NameplateHighlight", L.NAMEPLATEHIGHLIGHT_DESC, {
+    enabled = false,
+    strength = 25, -- the highlight's alpha, a percent; Blizzard's own is 25
+})
+module.title = L.NAMEPLATEHIGHLIGHT_TITLE
+module.category = "units"
+module.added = "1.11.0"
+module.quickToggle = "nameplates"
+module.notice = { text = L.NAMEPLATEHIGHLIGHT_NOTICE, description = L.NAMEPLATEHIGHLIGHT_NOTICE_DESC }
+
+module.options = {
+    ns.Frames.OpacityOption("strength", {
+        name = L.NAMEPLATEHIGHLIGHT_STRENGTH, description = L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC,
+    }),
+}
+
+local TEXTURE = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
+-- The Classic style, whose plates Blizzard highlights itself (NamePlateConstantsDocumentation).
+local CLASSIC_STYLE = Enum and Enum.NamePlateStyle and Enum.NamePlateStyle.Classic or 6
+local INTERVAL = 0.1
+
+local highlights = setmetatable({}, { __mode = "k" }) -- Blizzard UnitFrame -> our texture
+local lit -- the UnitFrame lit now, or nil
+local watcher -- made the first time the module turns on
+
+-- Blizzard's health bar on a plate, or nil on a build without it.
+local function barOf(frame)
+    local container = ns.Nameplates.Parts(frame).container
+    local bar = frame.healthBar or container and container.healthBar
+    return bar and bar.GetStatusBarTexture and bar or nil
+end
+
+-- Whether Blizzard draws its own mouseover highlight: only with the Classic style.
+local function blizzardHighlights()
+    return C_CVar and tonumber(C_CVar.GetCVar("nameplateStyle")) == CLASSIC_STYLE
+end
+
+-- Our texture on a plate's bar, made the first time it's lit: a region of ours on Blizzard's bar,
+-- over its fill as Blizzard's selectionHighlight is, so it covers the health there is.
+local function highlightOf(frame)
+    local texture = highlights[frame]
+    if texture == nil then
+        local bar = barOf(frame)
+        local fill = bar and bar:GetStatusBarTexture()
+        texture = false
+        if fill then
+            texture = bar:CreateTexture(nil, "OVERLAY")
+            texture:SetTexture(TEXTURE)
+            texture:SetBlendMode("ADD")
+            texture:SetVertexColor(1, 1, 1)
+            if texture.SetIgnoreParentAlpha then
+                texture:SetIgnoreParentAlpha(true)
+            end
+            texture:SetPoint("TOPLEFT", fill, "TOPLEFT")
+            texture:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT")
+            texture:Hide()
+        end
+        highlights[frame] = texture
+    end
+    return texture or nil
+end
+
+local function light(frame)
+    if lit == frame then
+        return
+    end
+    if lit and highlights[lit] then
+        highlights[lit]:Hide()
+    end
+    lit = frame
+    local texture = frame and highlightOf(frame)
+    if texture then
+        texture:SetAlpha(module.db.strength / 100)
+        texture:Show()
+    end
+    if watcher then
+        watcher:SetShown(lit ~= nil)
+    end
+end
+
+-- The plate of the unit under the mouse, lit, and any other one put out.
+local function update()
+    local frame
+    if not blizzardHighlights() then
+        local plate = C_NamePlate.GetNamePlateForUnit("mouseover")
+        frame = plate and plate.UnitFrame or nil
+    end
+    light(frame)
+end
+
+function module:OnEnable()
+    if not watcher then
+        watcher = ns.Frames.Watcher(self, INTERVAL, update)
+    end
+    self:On("UPDATE_MOUSEOVER_UNIT", update)
+    -- A plate going away may be the lit one, which goes back to Blizzard's pool for another unit.
+    self:On("NAME_PLATE_UNIT_REMOVED", update)
+    update()
+end
+
+function module:OnDisable()
+    light(nil)
+end
+
+function module:OnOptionChanged()
+    if lit and highlights[lit] then
+        highlights[lit]:SetAlpha(self.db.strength / 100)
+    end
+end

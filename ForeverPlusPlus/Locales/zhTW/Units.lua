@@ -348,6 +348,14 @@ L.NAMEPLATECOMBO_POSITION_BELOW = "生命條下方"
 L.NAMEPLATECOMBO_SIZE = "連擊點大小"
 L.NAMEPLATECOMBO_SIZE_DESC = "圓點相對於遊戲本身大小的比例。"
 
+-- NameplateHighlight
+L.NAMEPLATEHIGHLIGHT_TITLE = "名條高亮"
+L.NAMEPLATEHIGHLIGHT_DESC = "讓滑鼠下方名條的生命條稍微變亮，方便看出你指著的是哪一個。"
+L.NAMEPLATEHIGHLIGHT_STRENGTH = "高亮不透明度"
+L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "高亮有多實。數值越低，越能透出生命條本身的顏色。"
+L.NAMEPLATEHIGHLIGHT_NOTICE = "地城和團隊副本中的友方名條不會高亮。"
+L.NAMEPLATEHIGHLIGHT_NOTICE_DESC = "遊戲在那裡不讓插件接觸它們，所以副本內只有敵方名條會高亮。"
+
 -- TargetMarkers
 L.TARGETMARKERS_TITLE = "目標標記"
 L.TARGETMARKERS_DESC = "用按鍵在滑鼠位置開啟一圈團隊圖示，指向其中一個即可標記你的目標或地面。戰鬥中也能使用。"

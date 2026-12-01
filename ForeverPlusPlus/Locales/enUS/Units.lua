@@ -456,6 +456,16 @@ L.NAMEPLATECOMBO_PRINT_DESC = "Print what the game gives for your combo points o
 L.NAMEPLATECOMBO_PRINT_LINE = "Combo points %s, most %d, target has a nameplate: %s" -- count, most, true or false
 -- [/english]
 
+-- NameplateHighlight
+L.NAMEPLATEHIGHLIGHT_TITLE = "Nameplate Highlight"
+L.NAMEPLATEHIGHLIGHT_DESC = "Brighten the health bar of the nameplate under the mouse a little, so you "
+    .. "can see which one you're pointing at."
+L.NAMEPLATEHIGHLIGHT_STRENGTH = "Highlight Opacity"
+L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "How solid the highlight is. Lower lets the bar's own color show through."
+L.NAMEPLATEHIGHLIGHT_NOTICE = "Friendly nameplates in dungeons and raids aren't lit."
+L.NAMEPLATEHIGHLIGHT_NOTICE_DESC = "The game keeps them from addons there, so only enemies' nameplates "
+    .. "light up inside."
+
 -- TargetMarkers
 L.TARGETMARKERS_TITLE = "Target Markers"
 L.TARGETMARKERS_DESC = "Open a ring of the raid icons at your mouse with a key, and mark your target "

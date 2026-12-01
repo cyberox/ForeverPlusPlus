@@ -409,6 +409,17 @@ L.NAMEPLATECOMBO_POSITION_BELOW = "Под полосой здоровья"
 L.NAMEPLATECOMBO_SIZE = "Размер приемов серии"
 L.NAMEPLATECOMBO_SIZE_DESC = "Размер точек по сравнению с собственным размером игры."
 
+-- NameplateHighlight
+L.NAMEPLATEHIGHLIGHT_TITLE = "Подсветка индикатора"
+L.NAMEPLATEHIGHLIGHT_DESC = "Немного осветлять полосу здоровья индикатора под курсором, чтобы было "
+    .. "видно, на какой вы указываете."
+L.NAMEPLATEHIGHLIGHT_STRENGTH = "Непрозрачность подсветки"
+L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "Насколько плотная подсветка. Чем ниже, тем больше виден собственный "
+    .. "цвет полосы."
+L.NAMEPLATEHIGHLIGHT_NOTICE = "Дружественные индикаторы в подземельях и рейдах не подсвечиваются."
+L.NAMEPLATEHIGHLIGHT_NOTICE_DESC = "Там игра закрывает их от модификаций, поэтому внутри подсвечиваются "
+    .. "только индикаторы противников."
+
 -- TargetMarkers
 L.TARGETMARKERS_TITLE = "Метки целей"
 L.TARGETMARKERS_DESC = "Открывать клавишей кольцо рейдовых меток у курсора и помечать цель или "

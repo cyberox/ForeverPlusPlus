@@ -422,6 +422,18 @@ L.NAMEPLATECOMBO_POSITION_BELOW = "Unter der Gesundheitsleiste"
 L.NAMEPLATECOMBO_SIZE = "Punktgröße"
 L.NAMEPLATECOMBO_SIZE_DESC = "Wie groß die Punkte sind, verglichen mit der eigenen Größe des Spiels."
 
+-- NameplateHighlight
+L.NAMEPLATEHIGHLIGHT_TITLE = "Namensplakettenhervorhebung"
+L.NAMEPLATEHIGHLIGHT_DESC = "Die Gesundheitsleiste der Namensplakette unter der Maus etwas aufhellen, "
+    .. "damit du siehst, auf welche du zeigst."
+L.NAMEPLATEHIGHLIGHT_STRENGTH = "Deckkraft der Hervorhebung"
+L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC = "Wie deckend die Hervorhebung ist. Weniger lässt die eigene Farbe "
+    .. "der Leiste durchscheinen."
+L.NAMEPLATEHIGHLIGHT_NOTICE = "Freundliche Namensplaketten in Dungeons und Schlachtzügen werden nicht "
+    .. "hervorgehoben."
+L.NAMEPLATEHIGHLIGHT_NOTICE_DESC = "Das Spiel hält sie dort von Addons fern, daher leuchten drinnen nur "
+    .. "die Namensplaketten von Feinden auf."
+
 -- TargetMarkers
 L.TARGETMARKERS_TITLE = "Zielmarkierungen"
 L.TARGETMARKERS_DESC = "Öffnet mit einer Taste einen Ring der Schlachtzugssymbole an Eurer Maus und "

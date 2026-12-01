@@ -44,6 +44,10 @@ ns.changelog = {
                     .. "flashing on screen while everything is taken at once. It shows as soon as "
                     .. "anything is left to loot by hand: a roll, master loot, a bind on pickup item "
                     .. "to confirm, or bags too full for the rest." },
+                { L.NAMEPLATEHIGHLIGHT_TITLE, "A new module, off by default, that brightens the health "
+                    .. "bar of the nameplate under the mouse a little, in the game's own highlight, over "
+                    .. "whatever color the bar has. Friendly nameplates in dungeons and raids aren't lit, "
+                    .. "since the game keeps them from addons there. Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.UNUSABLEITEMSTINT_TITLE, "A bandage's red on your action bars stays inside the "
