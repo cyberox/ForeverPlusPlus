@@ -178,11 +178,13 @@ end)
 
 -- Bandages on the action bars --------------------------------------------------------------------
 
--- The bags' red laid over the button's icon, in its rounded shape: a bar's tint is laid over, not
--- multiplied in as the bags' is, since only that can be kept inside the rounded frame. A tint is
--- made out of combat only (Lib/ActionButtons.lua), so every button holding a bandage gets one as
--- the bars change, and in combat only showing or hiding it is left.
-local barTints = ActionButtons.Tints({ TINT[1], TINT[2], TINT[3], 0.5 })
+-- A dark red laid over the button's icon, in its rounded shape: a bar's tint is laid over, not
+-- multiplied in as the bags' is, since only that can be kept inside the rounded frame. Laying the
+-- bags' bright red over at half strength hid the icon under a flat wash, so this is darker and the
+-- icon keeps its detail, closer to how the multiplied red looks in the bags. A tint is made out of
+-- combat only (Lib/ActionButtons.lua), so every button holding a bandage gets one as the bars
+-- change, and in combat only showing or hiding it is left.
+local barTints = ActionButtons.Tints({ 0.45, 0, 0, 0.55 })
 
 -- Whether a button's slot holds a bandage: the item itself, or a macro showing it.
 local function holdsBandage(button)
