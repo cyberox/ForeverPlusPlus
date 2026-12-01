@@ -54,6 +54,35 @@ function Kit.CategoryOf(module)
     return CATEGORY_NAMES[module.category] and module.category or "other"
 end
 
+---Modules with a page of their own in sidebar order: the players' pages by title, then the
+---Developer category's by title, and Debug last of all, whatever its title sorts as in the
+---player's language (it holds every module's debug rows, so it closes the list).
+---@param modules table[] the modules, each with `name`, and `pageTitle` or `title`
+---@return table[] sorted a new list
+function Kit.PageOrder(modules)
+    local function rank(module)
+        if module.name == "Debug" then
+            return 3
+        end
+        return Kit.CategoryOf(module) == "developer" and 2 or 1
+    end
+    local function title(module)
+        return ns.Text.Lower(module.pageTitle or module.title or module.name)
+    end
+    local sorted = {}
+    for i, module in ipairs(modules) do
+        sorted[i] = module
+    end
+    table.sort(sorted, function(a, b)
+        local ra, rb = rank(a), rank(b)
+        if ra ~= rb then
+            return ra < rb
+        end
+        return title(a) < title(b)
+    end)
+    return sorted
+end
+
 ---Puts a page's title and the divider under it at the top of a drawn page, like Blizzard's own
 ---Settings pages.
 ---@param frame table the page

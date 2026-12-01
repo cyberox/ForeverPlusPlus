@@ -7,6 +7,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 ## The sidebar
 
 - Keep the sidebar short: the top Forever++ entry is the Modules page, then Profiles, then tool pages (`BuildPage`, named by `module.pageTitle` or the title), Changelog, and About.
+- The tool pages are in `SettingsKit.PageOrder`'s order: the players' pages by title in the player's language, then the Developer category's by title, and Debug last of those whatever its title sorts as, since it holds every module's debug rows.
 - A module never gets a sidebar entry for its options, and a page of a module the player turns on and off is in the sidebar only while it's on.
 
 ## The Modules page and categories

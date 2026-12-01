@@ -341,6 +341,24 @@ eq(Kit.CategoryOf({ category = "units" }), "units", "modules: a module's own cat
 eq(Kit.CategoryOf({ category = "nonsense" }), "other", "modules: an unknown category is Other")
 eq(Kit.CategoryOf({}), "other", "modules: no category is Other")
 
+-- The sidebar's tool pages: the players' by title, then the developers' by title, Debug last even
+-- where its title sorts first.
+do
+    local sorted = Kit.PageOrder({
+        { name = "Debug", title = "Aaa", category = "developer" },
+        { name = "Profiler", title = "Zed", category = "developer" },
+        { name = "Console", title = "Bee", category = "developer" },
+        { name = "Arrows", title = "Yak", pageTitle = "Cow", category = "items" },
+        { name = "Gather", title = "Ant", category = "map" },
+    })
+    local names = {}
+    for i, module in ipairs(sorted) do
+        names[i] = module.name
+    end
+    eq(table.concat(names, " "), "Gather Arrows Console Profiler Debug",
+        "modules: tool pages are the players' by title, the developers' by title, then Debug")
+end
+
 -- Zone Info lists a zone's dungeons from where Data/PointsOfInterest.lua places their entrances:
 -- a place of several as each, an instance of several entrances once, the ones only
 -- Data/ZoneInfo.lua names too, and the lowest level first.

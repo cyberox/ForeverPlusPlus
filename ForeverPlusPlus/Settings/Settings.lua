@@ -1607,15 +1607,20 @@ function ns.RegisterSettings()
 
     -- Profiles first, right after the Modules entry.
     pagesBefore[1] = addCanvasPage(category, L.PROFILES, S.BuildProfiles)
-    -- Pages modules draw themselves (tools such as Console Variables).
-    for _, name in ipairs(grouped) do
-        local module = ns.modules[name]
-        if module.BuildPage then
-            pages[name] = addCanvasPage(category, module.pageTitle or module.title or name, function(frame)
-                module:BuildPage(frame)
-            end)
-            pageOrder[#pageOrder + 1] = name
+    -- Pages modules draw themselves (tools such as Console Variables): the players' by title, then
+    -- the developers', Debug last (Kit.PageOrder).
+    local withPage = {}
+    for _, name in ipairs(order) do
+        if ns.modules[name].BuildPage then
+            withPage[#withPage + 1] = ns.modules[name]
         end
+    end
+    for _, module in ipairs(Kit.PageOrder(withPage)) do
+        local name = module.name
+        pages[name] = addCanvasPage(category, module.pageTitle or module.title or name, function(frame)
+            module:BuildPage(frame)
+        end)
+        pageOrder[#pageOrder + 1] = name
     end
     for _, name in ipairs(pageOrder) do
         updatePage(name)
