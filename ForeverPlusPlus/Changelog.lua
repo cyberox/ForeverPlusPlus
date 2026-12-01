@@ -24,6 +24,13 @@ ns.changelog = {
                     .. "Button cast: Call Pet, Revive Pet once the pet is dead, or the demon you "
                     .. "summoned last (the Imp when you have no Soul Shard). It never asks while "
                     .. "you're mounted or flying, or after you dismissed the pet yourself." },
+                { L.TRAINERSPELLS_TITLE, "A new module, off by default, that shows the class spells "
+                    .. "your trainer teaches in a panel beside the spellbook: what you can learn now, "
+                    .. "with what it costs together, what comes at each later level, and what you "
+                    .. "already know. Each spell shows its rank, the level it needs, and its cost, or "
+                    .. "Quest for one a quest teaches. Costs show once you've visited a class trainer, "
+                    .. "and are what that trainer asked, reputation discount and all. A Hunter's pet "
+                    .. "trainer skills aren't listed." },
                 { L.SMARTMACROS_TITLE, "Health and Mana's Potion After the Stone, off by default, uses "
                     .. "the Healthstone or mana gem on one press in combat and the potion on the next, "
                     .. "and shows the potion on the button once the stone is used. The sequence starts "
