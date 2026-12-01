@@ -22,6 +22,20 @@
 -- well (an item used anywhere, an item matched to no quest), but never the selected quest's, and
 -- never where your own place can't be read, where every item would have none.
 --
+-- A quest ready to hand in keeps its log item only while the log says to show it then, as
+-- Blizzard's tracker does (GetQuestLogSpecialItemInfo's showItemWhenComplete). With Skip Finished
+-- Quests, a bag item matched to a quest ready to hand in is left out too, as the game says
+-- nothing about those; a bag item that matches a finished quest and an unfinished one goes with
+-- the unfinished one.
+--
+-- The button looks as an action button does: its key label red while the target is out of the
+-- item's range (or the action bar's dot, with no key bound), and its icon gray while the item
+-- can't be used, or blue while there isn't the mana for it; with Action Bar Colors on, its icon
+-- takes that module's red and blue too (its "actionBarColors" provider). Range is the quest log's
+-- (IsQuestLogSpecialItemInRange) for a log item, as the tracker's button reads it, else
+-- C_Item.IsItemInRange. In combat neither is asked about a unit you can't attack: the client
+-- blocks an addon's item range check on one then (LibRangeCheck-3.0's InCombatLockdownRestriction).
+--
 -- An item the player hid (Shift right click on the button) is never a candidate, so the key and
 -- the button go to the next one. The game can't say that an item used anywhere (an Arcane
 -- Censer) isn't wanted up all the time, so the player says it. Hidden items are kept for each
@@ -41,11 +55,12 @@ local min, sqrt, sort = math.min, math.sqrt, table.sort
 local CreateFrame, UIParent = CreateFrame, UIParent
 local GetBindingKey, GetBindingText = GetBindingKey, GetBindingText
 local InCombatLockdown, IsShiftKeyDown, GameTooltip = InCombatLockdown, IsShiftKeyDown, GameTooltip
+local UnitExists, UnitCanAttack = UnitExists, UnitCanAttack
 local C_QuestLog, C_Item, C_Container = C_QuestLog, C_Item, C_Container
 
 local L = ns.L
 local WorldMap, QuestieDB = ns.WorldMap, ns.QuestieDB
-local isNumber = ns.IsNumber
+local isNumber, readable, isTrue = ns.IsNumber, ns.IsReadable, ns.IsTrue
 
 local module = ns.NewModule("QuestItemButton", L.QUESTITEMBUTTON_DESC, {
     enabled = false,
@@ -57,6 +72,7 @@ local module = ns.NewModule("QuestItemButton", L.QUESTITEMBUTTON_DESC, {
     near = true, -- leave out a quest known to be further than nearYards, or in another zone
     nearYards = 500,
     nowhere = true, -- with near, still use an item whose quest has no known place
+    finished = true, -- leave out a bag item whose quest is ready to hand in
     scale = 100, -- percent
     x = 0, -- the button's offset from the center of the screen
     y = -150,
@@ -82,6 +98,12 @@ local MAX_SPOTS = 400 -- the most QuestieDB spawns kept for one quest
 local MAX_SOURCES = 8 -- the most creatures or objects read for one item objective
 local ICON_SIZE = 36 -- drawn as Icon Style and Glow say (Lib/IconStyle.lua)
 local SAMPLE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+local RANGE_TICK = 0.2 -- seconds between range looks, as the tracker's button (TOOLTIP_UPDATE_TIME)
+-- Blizzard's action button colors (ActionButton.lua): the key label's, red out of range, and the
+-- icon's while it can't be used (ActionBarActionButtonMixin:UpdateUsable).
+local USABLE = { 1, 1, 1 }
+local NO_MANA = { 0.5, 0.5, 1 }
+local UNUSABLE = { 0.4, 0.4, 0.4 }
 
 module.notice = {
     {
@@ -96,6 +118,10 @@ module.options = {
     { key = "button", name = L.QUESTITEMBUTTON_BUTTON, description = L.QUESTITEMBUTTON_BUTTON_DESC },
     { key = "selected", name = L.QUESTITEMBUTTON_SELECTED, description = L.QUESTITEMBUTTON_SELECTED_DESC },
     { key = "bags", name = L.QUESTITEMBUTTON_BAGS, description = L.QUESTITEMBUTTON_BAGS_DESC },
+    {
+        key = "finished", name = L.QUESTITEMBUTTON_FINISHED, description = L.QUESTITEMBUTTON_FINISHED_DESC,
+        requires = "bags", added = "1.11.0",
+    },
     {
         key = "near", name = L.QUESTITEMBUTTON_NEAR, description = L.QUESTITEMBUTTON_NEAR_DESC,
         slider = "nearYards",
@@ -118,8 +144,10 @@ module.options = {
 local button -- the secure button, made once
 local current -- the item ID the button uses now, or nil
 local currentQuest -- the quest it's for, or nil
+local currentFromLog -- whether the quest log gave it
 local wanted -- what the last choice picked, set on the button once out of combat
-local wantedQuest
+local wantedQuest, wantedFromLog
+local keyText = "" -- the key label as last drawn, "" with no key bound
 local candidates = {} -- { itemID, questID? } in the order found: the quest log's, then the bags'
 local quests = {} -- quest ID -> QuestieDB's quest, or false: read once while the module is on
 local points = {} -- quest ID -> its map point (WorldMap.QuestPoint), or false
@@ -152,9 +180,10 @@ local function questOf(questID)
     return quest or nil
 end
 
--- The quests in the log, quest ID -> its place, and the log's own items added as candidates.
+-- The quests in the log, quest ID -> its place, and the log's own items added as candidates. And
+-- the quests ready to hand in, quest ID -> true.
 local function readLog(add)
-    local log = {}
+    local log, done = {}, {}
     local count = C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetNumQuestLogEntries() or 0
     local special = GetQuestLogSpecialItemInfo
     for index = 1, count do
@@ -162,21 +191,32 @@ local function readLog(add)
         local questID = info and not info.isHeader and not info.isHidden and info.questID or nil
         if questID and isNumber(questID) and questID > 0 then
             log[questID] = index
+            local complete = isTrue(C_QuestLog.IsComplete(questID))
+            done[questID] = complete or nil
             if special then
                 -- As Blizzard's tracker: a finished quest's item only when it says to keep showing it.
                 local link, _, _, whenComplete = special(index)
-                if ns.IsText(link, true) and (whenComplete or not C_QuestLog.IsComplete(questID)) then
-                    add(itemOf(link), questID)
+                if ns.IsText(link, true) and (isTrue(whenComplete) or not complete) then
+                    add(itemOf(link), questID, true)
                 end
             end
         end
     end
-    return log
+    return log, done
+end
+
+-- Keeps `questID` as the item's quest unless it already has one, or the one it has is finished
+-- and this one isn't.
+local function match(found, itemID, questID, done)
+    local had = found[itemID]
+    if not had or (done[had] and not done[questID]) then
+        found[itemID] = questID
+    end
 end
 
 -- Item ID -> the quest in the log QuestieDB says gives it (its source item) or has you use it (a
--- spell objective's item).
-local function questieItems(log)
+-- spell objective's item), an unfinished one first.
+local function questieItems(log, done)
     local found = {}
     if not QuestieDB.IsReady() then
         return found
@@ -185,11 +225,11 @@ local function questieItems(log)
         local quest = questOf(questID)
         if quest then
             if quest.sourceItemID then
-                found[quest.sourceItemID] = found[quest.sourceItemID] or questID
+                match(found, quest.sourceItemID, questID, done)
             end
             for _, objective in ipairs(quest.objectives) do
                 if objective.kind == "spell" and objective.itemID then
-                    found[objective.itemID] = found[objective.itemID] or questID
+                    match(found, objective.itemID, questID, done)
                 end
             end
         end
@@ -197,20 +237,25 @@ local function questieItems(log)
     return found
 end
 
--- A quest in the log that QuestieDB lists the item as part of.
-local function relatedQuest(itemID, log)
+-- A quest in the log that QuestieDB lists the item as part of, an unfinished one first.
+local function relatedQuest(itemID, log, done)
     local item = QuestieDB.IsReady() and QuestieDB.Item(itemID)
+    local found = {}
     for _, questID in ipairs(item and item.relatedQuests or {}) do
         if log[questID] then
-            return questID
+            match(found, itemID, questID, done)
         end
     end
-    return nil
+    return found[itemID]
 end
 
 -- Each item is looked at once, in its first stack; `add` leaves out what the log already gave.
-local function readBags(log, add)
-    local given = questieItems(log)
+-- With Skip Finished Quests, an item whose quest is ready to hand in is left out.
+local function readBags(log, done, add)
+    if not module.db.finished then
+        done = {}
+    end
+    local given = questieItems(log, done)
     local questInfo = C_Container.GetContainerItemQuestInfo
     local looked = {}
     ns.Bags.Each(function(bag, slot, info)
@@ -225,8 +270,15 @@ local function readBags(log, add)
         local quest = questInfo and questInfo(bag, slot)
         local classID = select(6, C_Item.GetItemInfoInstant(itemID))
         local isQuest = (quest and quest.isQuestItem == true) or classID == QUEST_CLASS
-        local questID = quest and isNumber(quest.questID) and log[quest.questID] and quest.questID
-            or given[itemID] or (isQuest and relatedQuest(itemID, log)) or nil
+        -- The game's quest for it, else QuestieDB's: also when the game's is finished, as the
+        -- item may be another quest's too.
+        local questID = quest and isNumber(quest.questID) and log[quest.questID] and quest.questID or nil
+        if not questID or done[questID] then
+            questID = given[itemID] or (isQuest and relatedQuest(itemID, log, done)) or questID
+        end
+        if questID and done[questID] then
+            return
+        end
         if questID or isQuest then
             add(itemID, questID)
         end
@@ -237,15 +289,16 @@ local function collect()
     wipe(candidates)
     local seen = {}
     local hidden = module.db.hidden
-    local function add(itemID, questID)
+    -- `fromLog`: the quest log gave it, so its range is the log's.
+    local function add(itemID, questID, fromLog)
         if itemID and not seen[itemID] and not hidden[itemID] then
             seen[itemID] = true
-            candidates[#candidates + 1] = { itemID = itemID, questID = questID }
+            candidates[#candidates + 1] = { itemID = itemID, questID = questID, fromLog = fromLog }
         end
     end
-    local log = readLog(add)
+    local log, done = readLog(add)
     if module.db.bags then
-        readBags(log, add)
+        readBags(log, done, add)
     end
     wipe(points)
 end
@@ -457,6 +510,77 @@ local function shownAlpha()
     return (module.enabled and module.db.button and current) and 1 or 0
 end
 
+-- Whether the target is out of the item's range: true or false, or nil when there's no range to
+-- tell (no target, an item with no range, a result the game keeps secret, or a unit the client
+-- won't let an addon check in combat).
+local function outOfRange()
+    if not (current and isTrue(UnitExists("target"))) then
+        return nil
+    end
+    if InCombatLockdown() and not isTrue(UnitCanAttack("player", "target")) then
+        return nil
+    end
+    -- The log's own check for its item, as the tracker's button: 1 in range, 0 out of it.
+    local index = currentFromLog and currentQuest and C_QuestLog.GetLogIndexForQuestID
+        and C_QuestLog.GetLogIndexForQuestID(currentQuest)
+    if isNumber(index) and IsQuestLogSpecialItemInRange then
+        local valid = IsQuestLogSpecialItemInRange(index)
+        if not isNumber(valid) then
+            return nil
+        end
+        return valid == 0
+    end
+    if not C_Item.IsItemInRange then
+        return nil
+    end
+    local inRange = C_Item.IsItemInRange(current, "target")
+    if inRange == nil or not readable(inRange) then
+        return nil
+    end
+    return not inRange
+end
+
+local function colorOf(global, fallback)
+    local color = _G[global]
+    if color and color.GetRGB then
+        return color:GetRGB()
+    end
+    return fallback[1], fallback[2], fallback[3]
+end
+
+-- The key label and icon colors an action button would have: the label red out of range, and the
+-- icon gray while the item can't be used, blue short of mana, or Action Bar Colors' tints while
+-- it's on. Looked at every RANGE_TICK while the button shows an item, in combat too.
+local function drawState()
+    if not button then
+        return
+    end
+    local out = outOfRange()
+    local label = button.HotKey
+    if keyText == "" then
+        -- With no key, the action bar's dot, shown only while there's a range to tell.
+        label:SetText(out ~= nil and (_G.RANGE_INDICATOR or "") or "")
+    end
+    if out then
+        label:SetVertexColor(colorOf("RED_FONT_COLOR", { 1, 0.1, 0.1 }))
+    else
+        label:SetVertexColor(colorOf("ACTIONBAR_HOTKEY_FONT_COLOR", { 0.6, 0.6, 0.6 }))
+    end
+    local usable, noMana
+    if current and C_Item.IsUsableItem then
+        usable, noMana = C_Item.IsUsableItem(current)
+    end
+    if not (readable(usable) and readable(noMana)) then
+        usable, noMana = nil, nil
+    end
+    local tints = ns.Providers.Get("actionBarColors")
+    local color = (out and tints and tints.Range())
+        or (current and usable == false and noMana and tints and tints.Resource())
+        or (current and usable == false and (noMana and NO_MANA or UNUSABLE))
+        or USABLE
+    button.icon:SetVertexColor(color[1], color[2], color[3])
+end
+
 -- What the button shows: the item it uses, its count, cooldown, and key. Plain textures and text,
 -- which may change in combat.
 local function draw()
@@ -479,11 +603,15 @@ local function draw()
     else
         button.cooldown:Clear()
     end
-    button.HotKey:SetText(bindingText())
+    keyText = bindingText()
+    button.HotKey:SetText(keyText)
     local alpha = shownAlpha()
     button:SetAlpha(alpha)
     button.style:Set(module.db.iconStyle, module.db.glow)
     button.style:Glow(alpha > 0)
+    -- Range and usable looked at while it shows an item.
+    button.watcher:SetShown(module.enabled and current ~= nil and alpha > 0)
+    drawState()
 end
 
 local function onEnter(self)
@@ -547,6 +675,8 @@ local function build()
     button.HotKey:SetJustifyH("RIGHT")
     button.HotKey:SetWordWrap(false)
     ns.Keys.Label(button.HotKey, 10) -- Keybind Text's size and look, or Text Style's
+    -- Not the secure button's own OnUpdate: a plain frame of ours, shown while there's an item.
+    button.watcher = ns.Frames.Watcher(module, RANGE_TICK, drawState)
     button:SetScript("OnEnter", onEnter)
     button:SetScript("OnLeave", onLeave)
     button:SetScript("PostClick", onPostClick)
@@ -576,6 +706,7 @@ local function apply()
             button:SetAttribute("item", itemID and ("item:" .. itemID) or nil)
         end
         current, currentQuest = itemID, on and wantedQuest or nil
+        currentFromLog = on and wantedFromLog or nil
         button:EnableMouse(shownAlpha() > 0)
         button:SetShown(on)
         draw()
@@ -588,7 +719,8 @@ local function update()
     end
     local best = choose()
     wanted, wantedQuest = best and best.itemID, best and best.questID
-    if wanted ~= current or wantedQuest ~= currentQuest then
+    wantedFromLog = best and best.fromLog or nil
+    if wanted ~= current or wantedQuest ~= currentQuest or wantedFromLog ~= currentFromLog then
         apply()
     end
     if moves() then
@@ -734,6 +866,13 @@ ns.Providers.OnChanged("shortKeybinds", function()
     end
 end)
 
+-- Action Bar Colors turned on or off, or its options changed: the icon's tint follows it.
+ns.Providers.OnChanged("actionBarColors", function()
+    if module.enabled then
+        drawState()
+    end
+end)
+
 function module:OnEnable()
     self:On("QUEST_LOG_UPDATE", queue)
     self:On("BAG_UPDATE_DELAYED", queue)
@@ -742,6 +881,7 @@ function module:OnEnable()
     self:On("PLAYER_REGEN_ENABLED", update)
     self:On("BAG_UPDATE_COOLDOWN", draw)
     self:On("UPDATE_BINDINGS", draw)
+    self:On("PLAYER_TARGET_CHANGED", drawState)
     wantQuestie()
     -- The button is secure: made, placed, and given to Edit Mode out of combat.
     ns.AfterCombat(function()
@@ -765,9 +905,10 @@ function module:OnDisable()
     wipe(points)
     wipe(spots)
     wipe(elsewhere)
-    spotsMap, wanted, wantedQuest, editing = nil, nil, nil, false
+    spotsMap, wanted, wantedQuest, wantedFromLog, editing = nil, nil, nil, nil, false
     if button then
         button:SetAlpha(0)
+        button.watcher:Hide()
     end
     ns.AfterCombat(function()
         if button and not module.enabled then
@@ -784,6 +925,8 @@ function module:OnOptionChanged(key)
     elseif key == "near" then
         wantQuestie()
         update()
+    elseif key == "finished" then
+        queue()
     elseif key == "selected" or key == "nearYards" or key == "nowhere" then
         update()
     else

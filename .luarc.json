@@ -255,6 +255,7 @@
     "CharacterFrame",
     "GetBindingText",
     "GetQuestLogSpecialItemInfo",
+    "IsQuestLogSpecialItemInRange",
     "SkillsFrame",
     "ContainerFrame1",
     "ActionStatus",

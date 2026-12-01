@@ -20,6 +20,9 @@
 -- color Blizzard would have set, by the same rule. IsUsableAction, IsActionInRange, and the range
 -- event aren't marked secret in this build's API docs (ActionBarFrameDocumentation.lua, build
 -- 70205), but each value is still checked before it's tested.
+--
+-- While it's on, its two tints are offered as the "actionBarColors" provider, for Quest Item
+-- Button's own button to look the same.
 local _, ns = ...
 
 local pairs, ipairs, select, setmetatable = pairs, ipairs, select, setmetatable
@@ -56,6 +59,18 @@ local NO_MANA = { 0.5, 0.5, 1 }
 local UNUSABLE = { 0.4, 0.4, 0.4 }
 
 local readable, isTrue, trueOrSecret = ns.IsReadable, ns.IsTrue, ns.IsTrueOrSecret
+
+-- Our tints for a button of another module's that acts like an action button (Quest Item
+-- Button's), offered as the "actionBarColors" provider while this is on: each the color while
+-- its option is on, else nil.
+local provider = {
+    Range = function()
+        return module.db.range and RANGE or nil
+    end,
+    Resource = function()
+        return module.db.resource and RESOURCE or nil
+    end,
+}
 
 local kinds = setmetatable({}, { __mode = "k" }) -- button -> "action" or "pet"
 local applied = setmetatable({}, { __mode = "k" }) -- button -> "range" or "resource" while tinted
@@ -237,9 +252,11 @@ function module:OnEnable()
     ns.ActionButtons.Watch(self, queue) -- the controller interface's bars, made or paged later
     hookButtons()
     refreshAll()
+    ns.Providers.Set("actionBarColors", provider)
 end
 
 function module:OnDisable()
+    ns.Providers.Set("actionBarColors", nil)
     for button, tint in pairs(applied) do
         if tint then
             local usable, noMana
@@ -255,4 +272,5 @@ end
 
 function module:OnOptionChanged()
     refreshAll()
+    ns.Providers.Changed("actionBarColors")
 end
