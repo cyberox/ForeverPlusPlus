@@ -19,6 +19,11 @@ ns.changelog = {
                     .. "summoned, a random favorite, or any. It waits while you cast, eat, or drink, "
                     .. "never summons in battlegrounds, and leaves a pet you dismissed yourself alone "
                     .. "until you change zones." },
+                { L.SMARTMACROS_TITLE, "Smart Buff's Summon Your Pet, on by default for Hunters and "
+                    .. "Warlocks, makes a missing pet one more thing the macro and its Reminder "
+                    .. "Button cast: Call Pet, Revive Pet once the pet is dead, or the demon you "
+                    .. "summoned last (the Imp when you have no Soul Shard). It never asks while "
+                    .. "you're mounted or flying, or after you dismissed the pet yourself." },
                 { L.SMARTMACROS_TITLE, "Health and Mana's Potion After the Stone, off by default, uses "
                     .. "the Healthstone or mana gem on one press in combat and the potion on the next, "
                     .. "and shows the potion on the button once the stone is used. The sequence starts "

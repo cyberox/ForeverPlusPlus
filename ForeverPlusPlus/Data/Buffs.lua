@@ -67,6 +67,32 @@ ns.Data.smartBuffStronger = {
     [21849] = "Gift of the Wild",
 }
 
+-- The spells that bring back a class pet, for Smart Buff's Summon Your Pet (Classic's IDs, in the
+-- wowf client's SpellName table, build 1.60.1.71139; SpellReagents gives Summon Voidwalker,
+-- Succubus, and Felhunter one Soul Shard, item 6265, and the Imp none). Forever's Hunter has one
+-- Call Pet, as in Classic: Mainline's Call Pet 2 to 5 (83242-83245) aren't in that table, and its
+-- stables are Classic's, a current pet and stabled ones (Blizzard_StableUI/Camelot). Incubus (713)
+-- is listed by the WhatsTraining addon's Forever (Camelot) data.
+--   call, revive, dismiss: the Hunter's Call Pet, Revive Pet, and Dismiss Pet.
+--   demons: the Warlock's summons, a remembered one used when known and affordable.
+--   free: the summon that costs no reagent, for a Warlock out of Soul Shards.
+ns.Data.smartBuffPets = {
+    HUNTER = { call = 883, revive = 982, dismiss = 2641 },
+    WARLOCK = { demons = { 688, 697, 712, 713, 691 }, free = 688 },
+}
+
+-- Their names as of that build, for Self Test.
+ns.Data.smartBuffPetNames = {
+    [883] = "Call Pet",
+    [982] = "Revive Pet",
+    [2641] = "Dismiss Pet",
+    [688] = "Summon Imp",
+    [697] = "Summon Voidwalker",
+    [712] = "Summon Succubus",
+    [713] = "Summon Incubus",
+    [691] = "Summon Felhunter",
+}
+
 -- The level of buffs the game doesn't give a learned level for, since a talent isn't learned from
 -- a trainer (Classic's spell levels; Forever refused Kings on a level 7 on 2026-10-20).
 ns.Data.smartBuffLevels = {

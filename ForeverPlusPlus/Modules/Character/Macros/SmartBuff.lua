@@ -31,6 +31,14 @@
 -- say, at Background Opacity (Frames.StyledBox). A right click on it hides the buff it shows, for everyone, for Dismiss For's
 -- minutes: it shows the next buff the macro would cast that isn't hidden, while the macro itself
 -- still casts what it always would. Only the left button casts (its `*type2` is the no-op "").
+--
+-- With Summon Your Pet on, a Hunter or Warlock whose pet isn't out gets the spell that brings it
+-- back as the macro's fallback, before their own buffs and the group's (SmartBuffPet.lua's rules):
+-- the game lets only the player's press cast it. What's learned of the pet is kept for each
+-- character: the demon summoned last, whether a Hunter has a pet (seen out, or the stables say so,
+-- until it's abandoned or the game says there's none to call), and a dismiss on purpose (Dismiss
+-- Pet, or the pet frame's Dismiss), which holds until the pet is out again. A Hunter's pet is known
+-- dead from the game's own error when Call Pet fails, or when it reads dead while still out.
 local _, ns = ...
 
 local ipairs, pairs, format, huge = ipairs, pairs, string.format, math.huge
@@ -47,6 +55,8 @@ local UnitIsConnected, UnitIsVisible = UnitIsConnected, UnitIsVisible
 local RegisterStateDriver, UIParent, GameTooltip = RegisterStateDriver, UIParent, GameTooltip
 local UnitGroupRolesAssigned, GetPartyAssignment = UnitGroupRolesAssigned, GetPartyAssignment
 local GREEN_FONT_COLOR = GREEN_FONT_COLOR
+local IsMounted, UnitOnTaxi, UnitInVehicle, UnitIsDead = IsMounted, UnitOnTaxi, UnitInVehicle, UnitIsDead
+local C_StableInfo, pcall, type = C_StableInfo, pcall, type
 
 local L = ns.L
 local Frames, Spellbook, Talents = ns.Frames, ns.Spellbook, ns.Talents
@@ -62,6 +72,10 @@ local module = macros:NewPart({
     smartBuffRecast = 50, -- percent of a buff's full length left below which it counts as missing
     smartBuffNPCs = false, -- a targeted NPC or pet is buffed, not skipped
     smartBuffTanks = "tanksOrYou", -- who gets a buff only worth casting on a tank (Thorns)
+    smartBuffPet = true, -- a Hunter's or Warlock's missing pet is brought back first
+    -- What's learned of the pet, for each character: { demon = the summon cast last, hasPet =
+    -- a Hunter has one (true, false, or nil unknown), dismissed = dismissed on purpose }.
+    smartBuffPetState = {},
     smartBuffGroup = false, -- the fallback buffs your party or raid too, not only you
     smartBuffWide = true, -- a buff's group version when enough in the group would get it
     smartBuffWideMin = 3, -- how many
@@ -98,6 +112,16 @@ local function hasTankBuffs()
     return false
 end
 
+-- Whether your class has a pet Summon Your Pet brings back.
+local function hasPetClass()
+    local _, class = UnitClass("player")
+    return readable(class) and ns.Data.smartBuffPets[class] ~= nil or false
+end
+
+-- Kept for each character: another's pet isn't yours.
+macros.perCharacter = macros.perCharacter or {}
+macros.perCharacter.smartBuffPetState = true
+
 module:AddOptions({
     {
         key = "smartBuffRecast", name = L.MACROS_SMARTBUFF_RECAST,
@@ -118,6 +142,10 @@ module:AddOptions({
             { "you", L.MACROS_SMARTBUFF_TANKS_YOU },
             { "everyone", L.MACROS_SMARTBUFF_TANKS_EVERYONE },
         },
+    },
+    {
+        key = "smartBuffPet", name = L.MACROS_SMARTBUFF_PET,
+        description = L.MACROS_SMARTBUFF_PET_DESC, shown = hasPetClass, added = "1.11.0",
     },
     -- Who the macro buffs besides a target, under a Group subsection (a part's section is a
     -- subsection).
@@ -211,6 +239,9 @@ do
         end
     end
     for id, name in pairs(ns.Data.smartBuffStronger) do
+        spells[id] = name
+    end
+    for id, name in pairs(ns.Data.smartBuffPetNames) do
         spells[id] = name
     end
     ns.GameData.New("smartBuffSpells", spells, { kind = "spell", label = L.MACROS_SMARTBUFF })
@@ -570,13 +601,9 @@ local function wideName(entry)
     return id and nameOf(id) or nil, id
 end
 
--- Whether you can cast an entry's group version now: you know it, and the game doesn't refuse it
--- for anything but mana, which the single buff needs too (a missing reagent, mostly).
-local function canWide(entry)
-    local name = wideName(entry)
-    if not (name and ranks and ranks[name]) then
-        return false
-    end
+-- Whether the game lets you cast a spell you know now, or refuses it only for mana: false when a
+-- reagent is missing, mostly.
+local function affordable(name)
     if not C_Spell.IsSpellUsable then
         return true
     end
@@ -585,6 +612,16 @@ local function canWide(entry)
         return true
     end
     return readable(noMana) and noMana == true
+end
+
+-- Whether you can cast an entry's group version now: you know it, and the game doesn't refuse it
+-- for anything but mana, which the single buff needs too.
+local function canWide(entry)
+    local name = wideName(entry)
+    if not (name and ranks and ranks[name]) then
+        return false
+    end
+    return affordable(name)
 end
 
 -- Whether the unit is in range of the spell. Unknown counts as in range: the game says if not.
@@ -664,6 +701,79 @@ local function wideForTarget(entry, members, wideFor)
         end
     end
     return nil
+end
+
+-- The pet ----------------------------------------------------------------------------------------
+
+local PETS = ns.Data.smartBuffPets
+-- A Hunter's pet is known dead: the game said so when Call Pet failed, or it read dead while out.
+-- Not saved: after a reload, the next Call Pet's error says it again.
+local petDead = false
+-- Until when (GetTime) a pet that just went away isn't asked for: a mount, a flight, or a vehicle
+-- ended, and a Hunter's pet may come back by itself.
+local petSettle = 0
+local PET_SETTLE = 2 -- seconds
+
+local function petState()
+    return module.db.smartBuffPetState
+end
+
+local function knows(id)
+    local name = nameOf(id)
+    return name and ranks and ranks[name] and true or false
+end
+
+local function canPay(id)
+    local name = nameOf(id)
+    return name and affordable(name) or false
+end
+
+-- Whether no pet can be out now: you're dead, mounted, on a flight, or in a vehicle. Unknown
+-- counts as yes, so it never asks for a pet it can't be sure of.
+local function petBusy()
+    return ns.IsTrueOrSecret(UnitIsDeadOrGhost("player")) or ns.IsTrueOrSecret(IsMounted())
+        or ns.IsTrueOrSecret(UnitOnTaxi("player"))
+        or (UnitInVehicle and ns.IsTrueOrSecret(UnitInVehicle("player"))) or false
+end
+
+-- Whether a Hunter has a pet: as learned, else whether the stables' current pet slot holds one
+-- (CURRENT_PET_SLOT, 1, in Blizzard_StableUI/Camelot). Whether that answers away from a stable
+-- master on Forever is unverified; when it doesn't, a pet seen out teaches it.
+local function hunterHasPet(state)
+    if state.hasPet ~= nil then
+        return state.hasPet
+    end
+    if C_StableInfo and C_StableInfo.GetStablePetInfo then
+        local ok, info = pcall(C_StableInfo.GetStablePetInfo, 1)
+        if ok and readable(info) and type(info) == "table" then
+            state.hasPet = true
+            return true
+        end
+    end
+    return false
+end
+
+-- What brings your pet back, as { cast, unit, id, buff }, or nil and why not (SmartBuffPet.lua's
+-- reasons, or "off"). Out of combat only, where the pet and you can be read. `skip` as pick's.
+local function petChoice(skip)
+    if not (module.db.smartBuffPet and PETS[playerClass]) then
+        return nil, "off"
+    end
+    local state = petState()
+    local out = ns.IsTrueOrSecret(UnitExists("pet"))
+    if out and playerClass == "HUNTER" then
+        petDead = isTrue(UnitIsDead("pet"))
+    end
+    local id, why = internal.PetSpell(PETS, {
+        class = playerClass, busy = petBusy() or GetTime() < petSettle, out = out, dead = petDead,
+        dismissed = state.dismissed, hasPet = playerClass == "HUNTER" and hunterHasPet(state),
+        demon = state.demon, known = knows, usable = canPay,
+    })
+    if not id or (skip and skip[id]) then
+        return nil, why
+    end
+    local cast = castText(nameOf(id), "player")
+    return cast and { cast = cast, unit = "player", id = id, buff = id } or nil, why
 end
 
 -- Whether the target is a friendly unit other than you, alive: one the macro's
@@ -1014,8 +1124,8 @@ local function checkInCombat()
 end
 
 -- What a press casts, as { cast, unit, id, buff }: the target's buff (or nil) and the fallback's
--- (yours, or with Buff Your Group the group's), the target's single cast, and when the soonest buff
--- runs low. `skip` as pick's, for the Reminder Button's hidden buffs.
+-- (your missing pet, else yours, or with Buff Your Group the group's), the target's single cast,
+-- and when the soonest buff runs low. `skip` as pick's, for the Reminder Button's hidden buffs.
 local function choose(skip)
     local target, soonTarget, targetEntry = nil, huge, nil
     if givesOthers() and friendlyTarget() then
@@ -1033,6 +1143,8 @@ local function choose(skip)
         fallback, soonGroup, members, wideFor = planGroup(own, ownEntry, skip)
         targetChoice = target and wideForTarget(targetEntry, members, wideFor) or targetChoice
     end
+    -- A missing pet comes before your buffs and the group's: a friendly target still goes first.
+    fallback = petChoice(skip) or fallback
     return targetChoice, fallback, target, min(soonTarget or huge, soonOwn or huge, soonGroup)
 end
 
@@ -1162,6 +1274,112 @@ local function onLoaded()
     end
 end
 
+-- Summon Your Pet: what the game tells of your pet.
+
+-- A pet came out or went away. Out: whatever was learned of it being gone is over.
+local function onPet()
+    if isTrue(UnitExists("pet")) then
+        local state = petState()
+        state.dismissed = nil
+        if playerClass == "HUNTER" then
+            state.hasPet = true
+            petDead = isTrue(UnitIsDead("pet"))
+        end
+    end
+    queue()
+end
+
+-- The summon you cast is the one remembered; Dismiss Pet is a dismiss on purpose.
+local function onPetCast(_, _, _, spellID)
+    if not ns.IsNumber(spellID) then
+        return
+    end
+    local class, state = PETS[playerClass], petState()
+    if spellID == class.dismiss then
+        state.dismissed = true
+    elseif spellID == class.revive then
+        petDead = false
+    else
+        for _, id in ipairs(class.demons or {}) do
+            if id == spellID then
+                state.demon = id
+            end
+        end
+    end
+    queue()
+end
+
+-- The pet frame's Dismiss for a Warlock's demon (UnitPopupPetDismissButtonMixin: PetDismiss, or
+-- Dismiss Pet's cast for a Hunter, heard above).
+local function onPetDismiss()
+    petState().dismissed = true
+    queue()
+end
+
+-- Abandoned: a Hunter has no pet until one is seen out again.
+local function onPetAbandon()
+    local state = petState()
+    state.dismissed = nil
+    if playerClass == "HUNTER" then
+        state.hasPet = false
+    end
+    queue()
+end
+
+-- The game's own red errors when Call Pet or Revive Pet fails, in the player's language
+-- (GlobalStrings, wowf build 1.60.1.71139): the pet is dead, there's none to call, or it isn't dead.
+local function onPetError(_, _, message)
+    if playerClass ~= "HUNTER" or not (ns.IsText(message, true)) then
+        return
+    end
+    if message == PETTAME_DEAD or message == ERR_PET_SPELL_DEAD
+        or message == SPELL_FAILED_CUSTOM_ERROR_63 then
+        petDead = true
+    elseif message == PETTAME_NOTDEAD then
+        petDead = false
+    elseif message == PETTAME_NOPETAVAILABLE then
+        petState().hasPet = false
+    else
+        return
+    end
+    queue()
+end
+
+-- When you can't have a pet out: dead, mounted, on a flight, in a vehicle. And a Warlock's Soul
+-- Shards, which pay for a demon.
+local PET_EVENTS = { "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "PLAYER_MOUNT_DISPLAY_CHANGED",
+    "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE",
+    "PLAYER_ENTERING_WORLD" }
+local settleTimer = Frames.Timer(module)
+
+-- Each of those gives the pet a moment to come back by itself before it's asked for, and looks
+-- again once that's over.
+local function onPetBusy()
+    petSettle = GetTime() + PET_SETTLE
+    settleTimer:Start(PET_SETTLE + 0.1, function() refresh() end)
+    queue()
+end
+
+local function watchPet(self)
+    if not PETS[playerClass] then
+        return
+    end
+    onPetBusy() -- at login, the pet comes out a moment after you
+    self:OnUnit("UNIT_PET", { "player" }, onPet)
+    self:OnUnit("UNIT_SPELLCAST_SUCCEEDED", { "player" }, onPetCast)
+    self:On("UI_ERROR_MESSAGE", onPetError)
+    self:Hook("PetDismiss", onPetDismiss)
+    self:Hook("PetAbandon", onPetAbandon)
+    for _, event in ipairs(PET_EVENTS) do
+        if ns.HasEvent(event) then
+            self:On(event, onPetBusy)
+        end
+    end
+    if playerClass == "WARLOCK" then
+        self:On("BAG_UPDATE_DELAYED", queue)
+    end
+end
+
 -- With Buff Your Group: the group's auras and members coming back online. Slower to settle than
 -- your own, since a raid's auras change all the time. Members joining and leaving, and who is
 -- marked a tank, are heard either way: Tank Buffs' "you with no tank" hangs on them.
@@ -1222,6 +1440,7 @@ function module:OnEnable()
     if ns.HasEvent("PLAYER_ROLES_ASSIGNED") then
         self:On("PLAYER_ROLES_ASSIGNED", onRoster)
     end
+    watchPet(self)
     wantReminder()
     queue()
 end
@@ -1252,10 +1471,21 @@ function module:OnOptionChanged(key)
             placeReminder()
         end
     elseif key == "smartBuffRecast" or key == "smartBuffGroup" or key == "smartBuffWide"
-        or key == "smartBuffWideMin" or key == "smartBuffTanks" or key == "smartBuffNPCs" then
+        or key == "smartBuffWideMin" or key == "smartBuffTanks" or key == "smartBuffNPCs"
+        or key == "smartBuffPet" then
         queue()
     end
 end
+
+-- Why Summon Your Pet casts nothing, for /fpp buffs.
+local PET_WHY = {
+    off = L.MACROS_SMARTBUFF_DIAG_PET_OFF,
+    out = L.MACROS_SMARTBUFF_DIAG_PET_OUT,
+    busy = L.MACROS_SMARTBUFF_DIAG_PET_BUSY,
+    dismissed = L.MACROS_SMARTBUFF_DIAG_PET_DISMISSED,
+    none = L.MACROS_SMARTBUFF_DIAG_PET_NONE,
+    unknown = L.MACROS_SMARTBUFF_DIAG_PET_UNKNOWN,
+}
 
 -- /fpp buffs: how Smart Buff judges your friendly target (or you), to find why it picks what it does.
 ns.AddCommand("buffs", "", L.MACROS_SMARTBUFF_COMMAND, function()
@@ -1295,6 +1525,10 @@ ns.AddCommand("buffs", "", L.MACROS_SMARTBUFF_COMMAND, function()
         ns.Print(format(text, group, held.name))
     end
     ns.Print(format(L.MACROS_SMARTBUFF_DIAG_CASTS, trace.cast or L.MACROS_SMARTBUFF_DIAG_NOTHING))
+    if PETS[playerClass] then
+        local pet, why = petChoice(nil)
+        ns.Print(format(L.MACROS_SMARTBUFF_DIAG_PET, pet and pet.cast or PET_WHY[why] or tostring(why)))
+    end
     if not auras then
         ns.Print(L.MACROS_SMARTBUFF_DIAG_NO_AURAS)
         return
