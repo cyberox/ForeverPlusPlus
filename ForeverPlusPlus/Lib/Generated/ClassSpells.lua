@@ -234,7 +234,7 @@ ns.TableData.classSpells = {
         { 2641, 10 }, -- Dismiss Pet
         { 6991, 10 }, -- Feed Pet
         { 13165, 10, rank = 1 }, -- Aspect of the Hawk
-        { 13481, 10, after = 1515 }, -- Tame Beast
+        { 13481, 10 }, -- Tame Beast
         { 13549, 10, rank = 2, after = 1978 }, -- Serpent Sting
         { 19883, 10 }, -- Track Humanoids
         { 136, 12, rank = 1 }, -- Mend Pet
@@ -378,7 +378,7 @@ ns.TableData.classSpells = {
         { 2136, 6, rank = 1 }, -- Fire Blast
         { 1296017, 6 }, -- Comprehend Scroll
         { 1302508, 6 }, -- Study
-        { 118, 8, rank = 1, after = 28272 }, -- Polymorph
+        { 118, 8, rank = 1 }, -- Polymorph
         { 205, 8, rank = 2, after = 116 }, -- Frostbolt
         { 5143, 8, rank = 1 }, -- Arcane Missiles
         { 122, 10, rank = 1 }, -- Frost Nova
@@ -551,7 +551,7 @@ ns.TableData.classSpells = {
         { 25306, 60, rank = 12, after = 10151 }, -- Fireball
         { 28270, 60 }, -- Polymorph: Cow
         { 28271, 60 }, -- Polymorph
-        { 28272, 60, after = 28271 }, -- Polymorph
+        { 28272, 60 }, -- Polymorph
         { 28609, 60, rank = 5, after = 10177 }, -- Frost Ward
         { 28612, 60, rank = 7, after = 10145 }, -- Conjure Food
         { 468766, 60, rank = 8, after = 10140 }, -- Conjure Water
@@ -1159,7 +1159,7 @@ ns.TableData.classSpells = {
         { 8232, 30, rank = 1 }, -- Windfury Weapon
         { 10595, 30, rank = 1 }, -- Nature Resistance Totem
         { 20608, 30 }, -- Reincarnation
-        { 21169, 30, after = 20608 }, -- Reincarnation
+        { 21169, 30 }, -- Reincarnation
         { 66843, 30 }, -- Call of the Ancestors
         { 421, 32, rank = 1 }, -- Chain Lightning
         { 945, 32, rank = 4, after = 26366 }, -- Lightning Shield

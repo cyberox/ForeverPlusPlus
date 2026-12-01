@@ -240,7 +240,8 @@ function M.Collect(t)
             end
             -- Each rank follows the one before it among the spells of its own races, talents
             -- included (Blast Wave's rank 2 follows the talent's rank 1); a spell that isn't
-            -- trained (no level) is skipped over.
+            -- trained (no level) is skipped over. Only ranked spells chain: Forever names
+            -- Polymorph: Pig and Turtle plain "Polymorph", with no rank, and they replace nothing.
             local last = {}
             for _, spell in ipairs(group) do
                 local key = type(spell.races) == "table" and table.concat(spell.races, ",")
@@ -251,7 +252,7 @@ function M.Collect(t)
                 local trained = not spell.gate and spell.level and spell.level > 0
                     and not (spell.passive and spell.level <= 1)
                     and not (talent and (not spell.rank or spell.passive))
-                if trained or spell.gate then
+                if spell.order and (trained or spell.gate) then
                     spell.after = last[key] or last[""]
                     last[key] = spell.id
                 end
