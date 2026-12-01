@@ -52,12 +52,26 @@ function TrainerSpells.Spells(class)
     end
     local lists = hand[class] or {}
     local quest, levels, follows = lists.quest or {}, lists.level or {}, lists.follows or {}
+    local rows = generated[class] or {}
+    local afterOf = {}
+    for _, row in ipairs(rows) do
+        afterOf[row[1]] = row.after
+    end
+    -- The rank a spell follows, passing over left-out ones: Lightning Shield's effect ranks sit
+    -- between its own, and knowing rank 4 must still outrank 1 to 3.
+    local function previous(id)
+        local after, steps = afterOf[id], 0
+        while after and LEFT_OUT:Get(after) and steps < 50 do
+            after, steps = afterOf[after], steps + 1
+        end
+        return after
+    end
     local list = {}
-    for _, row in ipairs(generated[class] or {}) do
+    for _, row in ipairs(rows) do
         local id = row[1]
         if not LEFT_OUT:Get(id) then
             list[#list + 1] = {
-                id = id, level = levels[id] or row[2], rank = row.rank, after = row.after or follows[id],
+                id = id, level = levels[id] or row[2], rank = row.rank, after = previous(id) or follows[id],
                 talent = row.talent, faction = row.faction, races = row.races, quest = quest[id] or nil,
             }
         end

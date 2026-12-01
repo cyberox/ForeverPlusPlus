@@ -41,6 +41,10 @@ ns.TableData = { classSpells = { TEST = {
     { 9, 40 }, -- Dire Bear
     { 10, 60, rank = 3, after = 2 }, -- Bolt rank 3, a book's
     { 11, 30 }, -- Sold under a wrong level
+}, SHIELD = { -- a spell whose effect's ranks sit between its own, as Lightning Shield's do
+    { 21, 8, rank = 1 },
+    { 22, 8, rank = 1, after = 21 }, -- the effect, left out
+    { 23, 16, rank = 2, after = 22 },
 } } }
 ns.Data = { TrainerSpells = { TEST = {
     notSold = { [10] = true },
@@ -48,6 +52,8 @@ ns.Data = { TrainerSpells = { TEST = {
     extra = { { 12, 8 } },
     level = { [11] = 24 },
     follows = { [9] = 8 },
+}, SHIELD = {
+    notSold = { [22] = true },
 } } }
 T.load("Lib/Spellbook")
 T.load("Lib/TrainerSpells")
@@ -71,6 +77,9 @@ same(ids(spells), { 1, 12, 2, 6, 7, 8, 3, 4, 5, 11, 9 },"trainerspells: spells i
 eq(spells[10].level, 24, "trainerspells: a hand level wins over the table's")
 eq(spells[11].after, 8, "trainerspells: Dire Bear follows Bear")
 same(TS.Spells("NOBODY"), {}, "trainerspells: a class with no data has no spells")
+eq(TS.Spells("SHIELD")[2].after, 21, "trainerspells: a rank follows the one before a left-out one")
+local shield = TS.List("SHIELD", { level = 20 }, knowing({ [23] = true }))
+same(ids(shield.available), {}, "trainerspells: rank 1 is outranked through a left-out rank between")
 
 local human = { level = 10, race = 1, faction = "Alliance" }
 local sets = TS.List("TEST", human, knowing({ [1] = true }))
