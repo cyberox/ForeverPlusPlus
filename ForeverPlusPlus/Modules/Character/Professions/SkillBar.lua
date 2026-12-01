@@ -217,7 +217,7 @@ local function build(form)
     for _, difficulty in pairs(DIFFICULTY) do
         local texture = bar:CreateTexture(nil, "ARTWORK", nil, 2)
         texture:SetTexture(TEXTURE)
-        local label = bar:CreateFontString(nil, "OVERLAY", font)
+        local label = internal.StyleText(bar:CreateFontString(nil, "OVERLAY", font))
         label:SetJustifyH("LEFT")
         -- A dark line where one color meets the one before it.
         local divider = bar:CreateTexture(nil, "ARTWORK", nil, 3)
@@ -307,7 +307,7 @@ local function buildNumbers(form)
     numbers:SetScript("OnLeave", onLeave)
     -- The font of Skill-Ups Left's line, the row's other text.
     local font = _G.GameFontHighlightSmall2 and "GameFontHighlightSmall2" or "GameFontHighlightSmall"
-    numbersText = numbers:CreateFontString(nil, "OVERLAY", font)
+    numbersText = internal.StyleText(numbers:CreateFontString(nil, "OVERLAY", font))
     numbersText:SetPoint("LEFT")
 end
 
@@ -404,6 +404,8 @@ end
 
 -- Once for a burst: the list update comes many times as the window fills.
 local catchUpSoon = ns.Frames.Coalesce(catchUp, nil, module)
+-- Which levels fit on the bar, and the numbers' size, follow the text's width.
+internal.OnTextStyle(module, catchUp)
 
 function module:OnEnable()
     Professions.WatchWindow(self, hook, catchUpSoon)

@@ -23,6 +23,7 @@ local L = ns.L
 local Professions = ns.Professions -- ours; Blizzard's global of the same name is _G.Professions
 
 local professions = ns.modules.Professions
+local internal = professions.internal
 local module = professions:NewPart({
     key = "crafting", name = L.PROFESSIONS_CRAFTING, description = L.PROFESSIONS_CRAFTING_DESC,
     section = L.PROFESSIONS_CRAFTING,
@@ -431,8 +432,8 @@ local function setRow(i, y, label, value)
     local row = panel.rows[i]
     if not row then
         row = {
-            left = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"),
-            right = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"),
+            left = internal.StyleText(panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")),
+            right = internal.StyleText(panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")),
         }
         row.left:SetJustifyH("LEFT")
         row.left:SetWordWrap(false)
@@ -559,7 +560,7 @@ local profitColumn = Professions.NewRowColumn(30, 0, 4) -- as wide as each row's
 local rowTexts = ns.ItemButtons.Overlays(function(row)
     local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     text:SetJustifyH("RIGHT")
-    return text
+    return internal.StyleText(text)
 end)
 
 local waiting = {} -- itemIDs made by a recipe whose item data is loading: { [itemID] = true }

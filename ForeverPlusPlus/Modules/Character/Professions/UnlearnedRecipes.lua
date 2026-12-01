@@ -323,7 +323,7 @@ learnColumn = Professions.NewRowColumn(40, 20, 2) -- up to three digits
 local numbers = ns.ItemButtons.Overlays(function(row)
     local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     text:SetJustifyH("RIGHT")
-    return text
+    return internal.StyleText(text)
 end)
 
 local function rowNumber(row, node)
@@ -395,7 +395,7 @@ end
 local function buildLine(form)
     local b = CreateFrame("Button", nil, form)
     local font = _G.GameFontHighlightSmall2 and "GameFontHighlightSmall2" or "GameFontHighlightSmall"
-    b.text = b:CreateFontString(nil, "OVERLAY", font)
+    b.text = internal.StyleText(b:CreateFontString(nil, "OVERLAY", font))
     b.text:SetPoint("LEFT")
     b.text:SetJustifyH("LEFT")
     b.text:SetWordWrap(false)
@@ -474,6 +474,8 @@ local function redrawLine()
         drawLine(form, form.currentRecipeInfo)
     end
 end
+-- The line's width, and whether its price fits, follow the text's width.
+internal.OnTextStyle(module, redrawLine)
 
 ns.Prices.OnChanged(function()
     if module.enabled and line and line:IsShown() then
@@ -691,6 +693,14 @@ local function dumpSources()
     local filter = T.GetSourceTypeFilter and T.GetSourceTypeFilter()
     ns.Print(format(L.PROFESSIONS_UNLEARNED_DUMP_TYPES, #from > 0 and concat(from, ", ") or "-", tostring(filter)))
     ns.Print(format(L.PROFESSIONS_UNLEARNED_DUMP_COUNT, typed, texted, total))
+end
+
+-- The module's Outline and Smooth Text, which every part's text takes (internal.StyleText): after
+-- every part's options, since this is the part file loaded last.
+for _, option in ipairs(ns.Options({
+    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
+})) do
+    professions.options[#professions.options + 1] = option
 end
 
 professions.debugActions = professions.debugActions or {}

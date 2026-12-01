@@ -65,7 +65,7 @@ local numbers = ns.ItemButtons.Overlays(function(row)
     local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     text:SetJustifyH("RIGHT")
     text:SetTextColor(GRAY_FONT_COLOR:GetRGB())
-    return text
+    return internal.StyleText(text)
 end)
 
 local function numbersOn()
@@ -143,6 +143,7 @@ local function drawDetail(form, info)
         local font = _G.GameFontHighlightSmall2 and "GameFontHighlightSmall2" or "GameFontHighlightSmall"
         detail = form:CreateFontString(nil, "OVERLAY", font)
         detail:SetJustifyH("LEFT")
+        internal.StyleText(detail)
     end
     detail:SetText(text)
     detail:Show()
@@ -168,6 +169,8 @@ end
 
 -- Once for a burst: the list update comes many times as the window fills.
 local catchUpSoon = ns.Frames.Coalesce(catchUp, nil, module)
+-- The line's place on the row follows its width.
+internal.OnTextStyle(module, catchUp)
 
 function module:OnEnable()
     Professions.WatchWindow(self, hook, catchUpSoon)

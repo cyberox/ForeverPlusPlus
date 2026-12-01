@@ -7,13 +7,15 @@
 -- in Settings, works without the others, and shares only `module.internal` with them.
 local _, ns = ...
 
-local type, ipairs, pairs, sort = type, ipairs, pairs, table.sort
+local type, ipairs, pairs, sort, setmetatable = type, ipairs, pairs, table.sort, setmetatable
 local C_TradeSkillUI = C_TradeSkillUI
 
 local L = ns.L
 
 local module = ns.NewModule("Professions", L.PROFESSIONS_DESC, {
     enabled = true,
+    outline = "global", -- every part's text: ns.Fonts.GLOBAL, Text Style's, else each text's own
+    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.PROFESSIONS_TITLE
 -- Crafting Costs' Sort Recipe List Without Categories, once a sort is picked.
@@ -99,6 +101,56 @@ end)
 
 local internal = {}
 module.internal = internal
+
+-- Text -----------------------------------------------------------------------------------------
+-- Every font string the parts make (the row numbers, Skill Bar's levels, the line under the
+-- recipe's name, Crafting Costs' totals, Unlearned Recipes' line) takes the module's one Outline
+-- and Smooth Text, listed after every part's options (UnlearnedRecipes.lua, the last part file).
+
+local texts = setmetatable({}, { __mode = "k" }) -- font string -> true
+
+local function styleText(region)
+    ns.Fonts.Apply(region, nil, nil, module.db.outline, module.db.smooth)
+end
+
+---Styles a font string a part made with the module's Outline and Smooth Text, now and whenever
+---they or Text Style change. Returns it.
+---@param region table
+---@return table region
+function internal.StyleText(region)
+    texts[region] = true
+    styleText(region)
+    return region
+end
+
+local redraws = {} -- part -> fn(), to lay out again what it measured
+
+---Calls `fn()` after the text look changes while `part` is on, for a part that sizes or places
+---something by its text's width.
+---@param part table
+---@param fn function
+function internal.OnTextStyle(part, fn)
+    redraws[part] = fn
+end
+
+-- Every text styled again, then laid out again by the parts that measure it.
+local function restyleTexts()
+    for region in pairs(texts) do
+        styleText(region)
+    end
+    for part, fn in pairs(redraws) do
+        if part.enabled then
+            fn()
+        end
+    end
+end
+ns.Fonts.Follow(module, restyleTexts)
+
+function module:OnOptionChanged(key)
+    if key == "outline" or key == "smooth" then
+        restyleTexts()
+    end
+end
 
 -- Guild, NPC, and runeforging lists have no skill-ups, so neither colors nor counts. Probe: each
 -- call is Mainline's.
@@ -230,6 +282,10 @@ local provider = {
 
 function module:OnEnable()
     ns.Providers.Set("recipeLevels", provider)
+    -- Text made before it was turned off takes what was set while it was.
+    for region in pairs(texts) do
+        styleText(region)
+    end
 end
 
 function module:OnDisable()

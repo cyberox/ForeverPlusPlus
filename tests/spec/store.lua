@@ -189,6 +189,7 @@ do
             end
         end,
         NewModule = function() return {} end,
+        Fonts = { Follow = function() end }, -- the parts' text look, which this spec doesn't use
     }
     T.load("Modules/Character/Professions/Professions", into)
 
