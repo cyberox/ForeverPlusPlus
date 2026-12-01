@@ -44,6 +44,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | Reputation Bar Text | Shows your reputation on the bar all the time, with the percent and your standing, and gives the bar a tooltip. Optionally moves the bar to the faction you last gained reputation with. |
 | Character Window | Moves the Equipment, Titles, and Pet tabs to the side, shows your name in class color as the title, and puts a durability bar beside each item. Can show each item's level and whether it's enchanted, here and when you inspect someone, and color the weapon skills you have equipped. |
 | Durability Warning | Warns you once when worn gear drops below a durability you pick (25% by default), and again when it breaks: red text, and optionally a chat line and a sound. |
+| Low Ammo Warning | Warns you once when the arrows or bullets in your ammo slot drop below a count you pick (200 by default), and again when they run out: red text, and optionally a chat line and a sound. Off by default. |
 | Talent Planner | Plan your talents in the talent window: click talents in order into a saved plan, see the level each point comes at, and get the next one highlighted when you have a point to spend. Keeps several plans, shares them as text, and imports builds from talentsforever.com and wowforevertalents.com. |
 | Macro Icon Search | Adds a search box to the macro icon picker, over the icons of the spells you know and the items you carry. |
 | **Chat** | |

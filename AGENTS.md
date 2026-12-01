@@ -162,6 +162,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `ItemStats.lua` | `ItemStats` | An item's stats in short keys, and a stat weight score. |
 | `Equipment.lua` | `Equipment` | A piece of gear's level (`ItemLevel`), slots, what's worn, which item a link is (`ItemKey`), putting gear on from the bags and taking it off (`Swap`, `Unequip`), whether the character can use an item, whether it has a Use: effect (`HasUse`), and what an item would replace. |
 | `Durability.lua` | `Durability` | How whole each equipped item is, and when a drop should warn. |
+| `Ammo.lua` | `Ammo` | Whether the ranged weapon fires ammo, how much of the ammo slot's ammo the bags hold, and when a drop should warn. |
 | `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value, and whether an item's tooltip says it can't be (`TooltipAllows`). |
 | `NewItems.lua` | `NewItems` | Which items Classic never had (`Has`). |
 | `Loot.lua` | `Loot` | Chat's loot, currency, and money lines read back into the item link, count, and whose it is, or the copper (`Parse`, `Copper`), with the client's own format strings in any language. |

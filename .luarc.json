@@ -210,6 +210,8 @@
     "ITEM_SPELL_TRIGGER_ONEQUIP",
     "GetInventorySlotInfo",
     "GetInventoryItemDurability",
+    "GetInventoryItemCount",
+    "UnitUsesAmmo",
     "PaperDollItemsFrame",
     "GetBuildInfo",
     "GetChatTypeIndex",

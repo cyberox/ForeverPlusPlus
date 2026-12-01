@@ -372,6 +372,10 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatTabResize", part = "hideTab
 
 - `ns.Durability`: how whole each equipped item is (`Fraction`) and the most worn one (`Lowest`), and the warning level that makes and when a change of it should warn (`Level`, `ShouldWarn`).
 
+### `Ammo.lua`
+
+- `ns.Ammo`: whether the ranged weapon fires ammo (`UsesAmmo`: the client's `UnitUsesAmmo`, else a bow, gun, or crossbow in the ranged slot, and never while `C_PaperDollInfo.AmmoNeeded` is false), how much of the ammo in the ammo slot (`SLOT`, 0) the bags hold and its item (`Count`: `GetInventoryItemCount`, else `C_Item.GetItemCount`), and the warning level that makes and when a change of it should warn (`Level`, `ShouldWarn`), as `ns.Durability` has them.
+
 ### `Talents.lua`
 
 - `ns.Talents`: the talent tabs with the points in each and each one's icon, and the dominant one. `Tabs(Talents.INSPECT)` reads the inspect trait config instead: the player last inspected. `Points(tabs)` writes the points in each tab, in order, as "17/26/8", and `Icon(tab)` a tab's icon at text height, for Tooltips' Specialization line.
@@ -535,6 +539,7 @@ What each module is, in the code's terms (what it does for players is in `README
 - **Currency Bar**: a `Frames.StyledBox`, solid with a tooltip's border by default, with its scale, Vertical, and box options under Frame in Settings.
 - **Character Window**: a folder: the module, its durability bars, item details (each slot's item level from `ns.Equipment.ItemLevel`, as Item Levels shows it, and an enchant mark read from the link's enchant field, against `ns.Data.enchantable` as an `ns.GameData` set; the Inspect window's slots too, through a hook on `InspectPaperDollItemSlotButton_Update` once `Blizzard_InspectUI` loads), and equipped weapon skill colors. The slots by the side facing the character, `internal.SIDES`, are shared by the bars and the details.
 - **Durability Warning**: once when worn gear drops below a durability the player picks and again when it breaks: a chat line, red error-frame text, and a sound, each an option.
+- **Low Ammo Warning** (`LowAmmoWarning`): off by default. Durability Warning's pattern over `ns.Ammo`: once when the ammo slot's count drops below the threshold and again when it runs out, after the bags settle (`BAG_UPDATE_DELAYED`, `PLAYER_EQUIPMENT_CHANGED`, `UNIT_INVENTORY_CHANGED` for the player, coalesced), again when other ammo that's low goes in the slot, and never while the ranged weapon fires none.
 - **Quest Names**: `ForeverQuestIcons` (its name as Forever Quest Icons up to 1.10.0), a folder of parts. Up to 1.10.0 Quest Levels was a module of its own; layout 18 moves it in, its `color` checkbox as `levelColor` (the icons' `color` is a dropdown).
   - `ForeverIcons.lua`, Forever Quest Icons.
   - `QuestLevels.lua`, Quest Levels.

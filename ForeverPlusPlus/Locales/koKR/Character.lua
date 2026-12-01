@@ -63,6 +63,30 @@ L.DURABILITYWARNING_TEST = "경고 미리 보기"
 L.DURABILITYWARNING_TEST_BUTTON = "시험"
 L.DURABILITYWARNING_TEST_DESC = "켜 둔 모든 방식으로 지금 낮은 내구도 경고를 보냅니다."
 
+-- Low Ammo Warning
+L.LOWAMMOWARNING_TITLE = "탄약 부족 경고"
+L.LOWAMMOWARNING_DESC = "탄약 칸의 화살이나 탄환이 정한 개수 아래로 떨어질 때와 다 떨어졌을 때 경고해 "
+    .. "제때 보충하게 합니다."
+L.LOWAMMOWARNING_THRESHOLD = "경고 기준"
+L.LOWAMMOWARNING_THRESHOLD_DESC = "탄약 칸의 탄약이 모든 가방을 합쳐 이 개수 아래로 떨어지면 경고합니다."
+L.LOWAMMOWARNING_OUT = "다 떨어지면 경고"
+L.LOWAMMOWARNING_OUT_DESC = "탄약이 다 떨어져 원거리 무기를 쏠 수 없게 되면 한 번 더 경고합니다."
+L.LOWAMMOWARNING_ALERT = "화면 알림"
+L.LOWAMMOWARNING_ALERT_DESC = "게임이 \"소지품이 가득 찼습니다.\"라고 알리는 화면 가운데에 붉은색으로 경고를 "
+    .. "표시합니다."
+L.LOWAMMOWARNING_SOUND_DESC = "경고와 함께 소리를 재생합니다."
+L.LOWAMMOWARNING_CHAT_DESC = "부족한 탄약과 남은 개수를 대화창에 표시합니다. 접속 시 이미 탄약이 부족하면 "
+    .. "접속이 완료된 후 대화창에서만 알립니다."
+L.LOWAMMOWARNING_LOW_ITEM = { "%s: %d개 남음. 곧 보충하십시오." } -- item link, count
+L.LOWAMMOWARNING_LOW_AMMO = { "탄약이 %d개 남았습니다. 곧 보충하십시오." } -- count
+L.LOWAMMOWARNING_OUT_ITEM = "%s: 다 떨어졌습니다. 원거리 무기를 쏠 수 없습니다." -- item link
+L.LOWAMMOWARNING_OUT_AMMO = "탄약이 다 떨어졌습니다. 원거리 무기를 쏠 수 없습니다."
+L.LOWAMMOWARNING_ALERT_LOW = { "탄약 부족: %d개 남음" } -- count
+L.LOWAMMOWARNING_ALERT_OUT = "탄약이 다 떨어졌습니다"
+L.LOWAMMOWARNING_TEST = "경고 미리 보기"
+L.LOWAMMOWARNING_TEST_BUTTON = "시험"
+L.LOWAMMOWARNING_TEST_DESC = "켜 둔 모든 방식으로 지금 탄약 부족 경고를 보냅니다."
+
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "특성 계획"
 L.TALENTPLANNER_DESC = "특성 창에 '특성 계획' 버튼을 더합니다. 고른 레벨에서 가진 포인트만큼 특성을 순서대로 "

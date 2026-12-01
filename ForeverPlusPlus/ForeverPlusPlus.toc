@@ -160,6 +160,7 @@ Lib\SettingsKit.lua
 Lib\ItemStats.lua
 Lib\Equipment.lua
 Lib\Durability.lua
+Lib\Ammo.lua
 Lib\Talents.lua
 Lib\Inspect.lua
 Lib\ActionButtons.lua
@@ -292,6 +293,7 @@ Modules\Character\CharacterWindow\Durability.lua
 Modules\Character\CharacterWindow\Details.lua
 Modules\Character\CharacterWindow\Skills.lua
 Modules\Character\DurabilityWarning.lua
+Modules\Character\LowAmmoWarning.lua
 Modules\Quests\QuestNames\QuestNames.lua
 Modules\Quests\QuestNames\ForeverIcons.lua
 Modules\Quests\QuestNames\QuestLevels.lua

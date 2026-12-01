@@ -67,6 +67,32 @@ L.DURABILITYWARNING_TEST = "Preview Warning"
 L.DURABILITYWARNING_TEST_BUTTON = "Test"
 L.DURABILITYWARNING_TEST_DESC = "Give the low durability warning now, in every way turned on."
 
+-- Low Ammo Warning
+L.LOWAMMOWARNING_TITLE = "Low Ammo Warning"
+L.LOWAMMOWARNING_DESC = "Warn you when the arrows or bullets in your ammo slot drop below the "
+    .. "count you pick, and when they run out, so you restock in time."
+L.LOWAMMOWARNING_THRESHOLD = "Warn Below"
+L.LOWAMMOWARNING_THRESHOLD_DESC = "Warn when the ammo in your ammo slot, counted across your bags, "
+    .. "drops below this many."
+L.LOWAMMOWARNING_OUT = "Warn when Out"
+L.LOWAMMOWARNING_OUT_DESC = "Warn once more when you run out and your ranged weapon can't fire."
+L.LOWAMMOWARNING_ALERT = "On-Screen Alert"
+L.LOWAMMOWARNING_ALERT_DESC = "Show the warning in red in the middle of the screen, where the game "
+    .. "says \"Inventory is full\"."
+L.LOWAMMOWARNING_SOUND_DESC = "Play a sound with the warning."
+L.LOWAMMOWARNING_CHAT_DESC = "Say in chat which ammo is low and how much is left. Ammo that's "
+    .. "already low when you log in gets only this line, once you've loaded in."
+L.LOWAMMOWARNING_LOW_ITEM = { "%s: %d left. Buy more soon.", "%s: %d left. Buy more soon." } -- item link, count
+L.LOWAMMOWARNING_LOW_AMMO = { "You have %d shot of ammo left. Buy more soon.",
+    "You have %d shots of ammo left. Buy more soon." } -- count
+L.LOWAMMOWARNING_OUT_ITEM = "You're out of %s. Your ranged weapon can't fire." -- item link
+L.LOWAMMOWARNING_OUT_AMMO = "You're out of ammo. Your ranged weapon can't fire."
+L.LOWAMMOWARNING_ALERT_LOW = { "Ammo low: %d shot left", "Ammo low: %d shots left" } -- count
+L.LOWAMMOWARNING_ALERT_OUT = "Out of ammo"
+L.LOWAMMOWARNING_TEST = "Preview Warning"
+L.LOWAMMOWARNING_TEST_BUTTON = "Test"
+L.LOWAMMOWARNING_TEST_DESC = "Give the low ammo warning now, in every way turned on."
+
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "Talent Planner"
 L.TALENTPLANNER_DESC = "Add a Plan Talents button to the talent window: place talents freely, in "

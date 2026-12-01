@@ -58,6 +58,28 @@ L.DURABILITYWARNING_TEST = "預覽警告"
 L.DURABILITYWARNING_TEST_BUTTON = "測試"
 L.DURABILITYWARNING_TEST_DESC = "立即以所有已開啟的方式發出耐久度過低警告。"
 
+-- Low Ammo Warning
+L.LOWAMMOWARNING_TITLE = "彈藥不足警告"
+L.LOWAMMOWARNING_DESC = "當彈藥欄裡的箭或子彈低於你選擇的數量時，以及用完時警告你，讓你及時補充。"
+L.LOWAMMOWARNING_THRESHOLD = "警告門檻"
+L.LOWAMMOWARNING_THRESHOLD_DESC = "當彈藥欄裡的彈藥（以所有背包合計）低於這個數量時警告。"
+L.LOWAMMOWARNING_OUT = "用完時警告"
+L.LOWAMMOWARNING_OUT_DESC = "當彈藥用完、遠程武器無法射擊時，再警告一次。"
+L.LOWAMMOWARNING_ALERT = "畫面提示"
+L.LOWAMMOWARNING_ALERT_DESC = "在畫面中央以紅字顯示警告，也就是遊戲顯示「物品欄已滿。」的位置。"
+L.LOWAMMOWARNING_SOUND_DESC = "警告時播放音效。"
+L.LOWAMMOWARNING_CHAT_DESC = "在聊天中顯示哪種彈藥不足以及剩餘多少。登入時彈藥已經不足的，"
+    .. "在載入完成後只會顯示這一行。"
+L.LOWAMMOWARNING_LOW_ITEM = { "%s：剩下%d發。請盡快補充。" } -- item link, count
+L.LOWAMMOWARNING_LOW_AMMO = { "你的彈藥剩下%d發。請盡快補充。" } -- count
+L.LOWAMMOWARNING_OUT_ITEM = "%s已用完。你的遠程武器無法射擊。" -- item link
+L.LOWAMMOWARNING_OUT_AMMO = "彈藥已用完。你的遠程武器無法射擊。"
+L.LOWAMMOWARNING_ALERT_LOW = { "彈藥不足：剩下%d發" } -- count
+L.LOWAMMOWARNING_ALERT_OUT = "彈藥已用完"
+L.LOWAMMOWARNING_TEST = "預覽警告"
+L.LOWAMMOWARNING_TEST_BUTTON = "測試"
+L.LOWAMMOWARNING_TEST_DESC = "立即以所有已開啟的方式發出彈藥不足警告。"
+
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "天賦規劃"
 L.TALENTPLANNER_DESC = "在天賦視窗加入「規劃天賦」按鈕：依順序自由配置天賦，"

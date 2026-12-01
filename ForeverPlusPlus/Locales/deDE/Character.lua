@@ -71,6 +71,34 @@ L.DURABILITYWARNING_TEST_BUTTON = "Test"
 L.DURABILITYWARNING_TEST_DESC = "Gibt jetzt die Warnung bei niedriger Haltbarkeit aus, auf jede "
     .. "eingeschaltete Art."
 
+-- Low Ammo Warning
+L.LOWAMMOWARNING_TITLE = "Munitionswarnung"
+L.LOWAMMOWARNING_DESC = "Warnt Euch, wenn die Pfeile oder Kugeln in Eurem Munitionsplatz unter die "
+    .. "gewählte Anzahl fallen und wenn sie ausgehen, damit Ihr rechtzeitig nachkauft."
+L.LOWAMMOWARNING_THRESHOLD = "Warnen unter"
+L.LOWAMMOWARNING_THRESHOLD_DESC = "Warnt, wenn die Munition in Eurem Munitionsplatz, über alle "
+    .. "Taschen gezählt, unter diese Anzahl fällt."
+L.LOWAMMOWARNING_OUT = "Warnen, wenn leer"
+L.LOWAMMOWARNING_OUT_DESC = "Warnt noch einmal, wenn Euch die Munition ausgeht und Eure "
+    .. "Distanzwaffe nicht mehr schießen kann."
+L.LOWAMMOWARNING_ALERT = "Hinweis auf dem Bildschirm"
+L.LOWAMMOWARNING_ALERT_DESC = "Zeigt die Warnung rot in der Bildschirmmitte, wo das Spiel "
+    .. "„Inventar ist voll.“ meldet."
+L.LOWAMMOWARNING_SOUND_DESC = "Spielt mit der Warnung einen Sound ab."
+L.LOWAMMOWARNING_CHAT_DESC = "Nennt im Chat, welche Munition knapp ist und wie viel übrig ist. "
+    .. "Munition, die beim Einloggen schon knapp ist, bekommt nur diese Zeile, sobald Ihr geladen seid."
+L.LOWAMMOWARNING_LOW_ITEM = { "%s: noch %d übrig. Bald nachkaufen.", "%s: noch %d übrig. Bald nachkaufen." } -- item link, count
+L.LOWAMMOWARNING_LOW_AMMO = { "Ihr habt noch %d Schuss Munition. Kauft bald nach.",
+    "Ihr habt noch %d Schuss Munition. Kauft bald nach." } -- count
+L.LOWAMMOWARNING_OUT_ITEM = "Euch ist %s ausgegangen. Eure Distanzwaffe kann nicht schießen." -- item link
+L.LOWAMMOWARNING_OUT_AMMO = "Euch ist die Munition ausgegangen. Eure Distanzwaffe kann nicht schießen."
+L.LOWAMMOWARNING_ALERT_LOW = { "Munition knapp: noch %d Schuss", "Munition knapp: noch %d Schuss" } -- count
+L.LOWAMMOWARNING_ALERT_OUT = "Keine Munition mehr"
+L.LOWAMMOWARNING_TEST = "Vorschau der Warnung"
+L.LOWAMMOWARNING_TEST_BUTTON = "Test"
+L.LOWAMMOWARNING_TEST_DESC = "Gibt jetzt die Warnung bei knapper Munition aus, auf jede "
+    .. "eingeschaltete Art."
+
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "Talentplaner"
 L.TALENTPLANNER_DESC = "Fügt dem Talentfenster einen Knopf „Talente planen“ hinzu: Setzt Talente frei "

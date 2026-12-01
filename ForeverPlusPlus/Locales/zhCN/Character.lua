@@ -58,6 +58,28 @@ L.DURABILITYWARNING_TEST = "预览警告"
 L.DURABILITYWARNING_TEST_BUTTON = "测试"
 L.DURABILITYWARNING_TEST_DESC = "立即以所有已开启的方式发出低耐久度警告。"
 
+-- Low Ammo Warning
+L.LOWAMMOWARNING_TITLE = "弹药不足警告"
+L.LOWAMMOWARNING_DESC = "当弹药栏里的箭或子弹低于你选择的数量时，以及用完时提醒你，让你及时补充。"
+L.LOWAMMOWARNING_THRESHOLD = "低于此值时警告"
+L.LOWAMMOWARNING_THRESHOLD_DESC = "弹药栏里的弹药（按所有背包合计）低于此数量时警告。"
+L.LOWAMMOWARNING_OUT = "用完时警告"
+L.LOWAMMOWARNING_OUT_DESC = "弹药用完、远程武器无法射击时，再警告一次。"
+L.LOWAMMOWARNING_ALERT = "屏幕提示"
+L.LOWAMMOWARNING_ALERT_DESC = "在屏幕中央以红字显示警告，即游戏提示“物品栏已满”的位置。"
+L.LOWAMMOWARNING_SOUND_DESC = "警告时播放声音。"
+L.LOWAMMOWARNING_CHAT_DESC = "在聊天中说明哪种弹药不足，还剩多少。登录时弹药就已不足的，在载入完成后只会收到"
+    .. "这一行提示。"
+L.LOWAMMOWARNING_LOW_ITEM = { "%s：还剩%d发。请尽快补充。" } -- item link, count
+L.LOWAMMOWARNING_LOW_AMMO = { "你的弹药还剩%d发。请尽快补充。" } -- count
+L.LOWAMMOWARNING_OUT_ITEM = "%s已用完。你的远程武器无法射击。" -- item link
+L.LOWAMMOWARNING_OUT_AMMO = "弹药已用完。你的远程武器无法射击。"
+L.LOWAMMOWARNING_ALERT_LOW = { "弹药不足：还剩%d发" } -- count
+L.LOWAMMOWARNING_ALERT_OUT = "弹药已用完"
+L.LOWAMMOWARNING_TEST = "预览警告"
+L.LOWAMMOWARNING_TEST_BUTTON = "测试"
+L.LOWAMMOWARNING_TEST_DESC = "立即以所有已开启的方式发出弹药不足警告。"
+
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "天赋规划"
 L.TALENTPLANNER_DESC = "在天赋窗口中加入“规划天赋”按钮：按顺序自由放置天赋，最多到你所选等级拥有的点数，"
