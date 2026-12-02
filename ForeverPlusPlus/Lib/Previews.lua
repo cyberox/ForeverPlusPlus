@@ -704,11 +704,28 @@ local function tooltipBuilder(name)
         -- Its level is fixed, over the shelf's box, and the box's isn't: the Settings panel
         -- rises when clicked and takes the box with it, which left the tooltip under the box
         -- (in game, 2026-12-02). So it follows the stage's level while the stage shows.
-        frame:SetScript("OnUpdate", function()
-            local level = frame:GetFrameLevel() + TIP_LEVEL
-            if tooltip:IsShown() and tooltip:GetFrameLevel() ~= level then
-                tooltip:SetFrameLevel(level)
+        -- The frames it is a child of come up with it: following the stage's level alone, it
+        -- was still drawn under a box raised over the page's rows, as if drawn at the level of
+        -- the clipping frames it's in.
+        local function lift(region, level)
+            if region and region:GetFrameLevel() ~= level then
+                if region.SetFixedFrameLevel then
+                    region:SetFixedFrameLevel(true)
+                end
+                region:SetFrameLevel(level)
             end
+        end
+        frame:SetScript("OnUpdate", function()
+            if not tooltip:IsShown() then
+                return
+            end
+            local base = (frame:GetParent() or frame):GetFrameLevel() + TIP_LEVEL
+            local window = windows[frame]
+            if window then
+                lift(window:GetParent(), base)
+                lift(window, base + 1)
+            end
+            lift(tooltip, base + 2)
         end)
     end
 end
