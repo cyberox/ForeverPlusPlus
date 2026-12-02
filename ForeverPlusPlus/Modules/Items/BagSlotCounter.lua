@@ -203,20 +203,26 @@ local function build()
     end
 end
 
+-- A bag's free slots if the options count it, else nil: the reagent bag by its own setting, and a
+-- `special` bag (one whose slots only take some items) only with Special Bags on.
+local function counted(bag, free, special)
+    if bag.id == REAGENT then
+        if module.db.reagent == "off" then
+            return nil
+        end
+    elseif special and not module.db.special then
+        return nil
+    end
+    return free or 0
+end
+
 -- Free slots in a bag, or nil when there's no bag there or it doesn't count.
 local function freeSlots(bag)
     if C_Container.GetContainerNumSlots(bag.id) == 0 then
         return nil
     end
     local free, family = C_Container.GetContainerNumFreeSlots(bag.id)
-    if bag.id == REAGENT then
-        if module.db.reagent == "off" then
-            return nil
-        end
-    elseif family and family ~= 0 and not module.db.special then
-        return nil
-    end
-    return free or 0
+    return counted(bag, free, family and family ~= 0)
 end
 
 local function setCount(text, free)
@@ -236,13 +242,15 @@ local function setCount(text, free)
     end
 end
 
-local function update()
+-- The count each bag's button shows (bag id -> count), and every counted bag's free slots in all
+-- (nil with none), from `freeOf(bag)`: the character's bags, or the sample ones on our page.
+local function tally(freeOf)
     local each = module.db.show == "each"
     local shown = {} -- bag id -> the count on its button
     local total, any = 0, false
     local all, anyBag = 0, false -- every bag that counts, for our controller button
     for _, bag in ipairs(BAGS) do
-        local free = freeSlots(bag)
+        local free = freeOf(bag)
         if free then
             all, anyBag = all + free, true
         end
@@ -260,13 +268,71 @@ local function update()
     if any then
         shown[BACKPACK] = (shown[BACKPACK] or 0) + total
     end
+    return shown, anyBag and all or nil
+end
+
+local function update()
+    local shown, all = tally(freeSlots)
     for _, bag in ipairs(BAGS) do
         setCount(counts[bag.id], shown[bag.id])
     end
     if hud then
-        setCount(hud.count, anyBag and all or nil)
+        setCount(hud.count, all)
     end
 end
+
+-- The module's page: a look-alike of the bag bar (the reagent bag, four bags, and the backpack, as
+-- Blizzard's bar has them from left to right) with made-up free slots, one bag full, one nearly,
+-- and one a special bag, counted and written by the functions that do the real buttons.
+local SAMPLE_BAG, SAMPLE_GAP = 30, 4 -- a bag slot button's size; the backpack is HUD_SIZE
+local ICONS = "Interface\\Icons\\"
+local SAMPLE_BAGS = {
+    [REAGENT] = { icon = ICONS .. "INV_Misc_Bag_11", free = 20 },
+    [4] = { icon = ICONS .. "INV_Misc_Quiver_03", free = 14, special = true },
+    [3] = { icon = ICONS .. "INV_Misc_Bag_10", free = 3 },
+    [2] = { icon = ICONS .. "INV_Misc_Bag_08", free = 0 },
+    [1] = { icon = ICONS .. "INV_Misc_Bag_07", free = 12 },
+    [BACKPACK] = { icon = HUD_ICON, free = 5 },
+}
+
+local function sampleFree(bag)
+    local sample = SAMPLE_BAGS[bag.id]
+    return counted(bag, sample.free, sample.special)
+end
+
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        ---@type table
+        local bar = CreateFrame("Frame", nil, parent)
+        bar.counts = {}
+        local x = 0
+        -- Blizzard's bar from the left: the reagent bag, the bags from the last, the backpack.
+        for index = #BAGS, 1, -1 do
+            local id = BAGS[index].id
+            local size = id == BACKPACK and HUD_SIZE or SAMPLE_BAG
+            local button = CreateFrame("Frame", nil, bar)
+            button:SetSize(size, size)
+            button:SetPoint("BOTTOMLEFT", x, 0)
+            x = x + size + SAMPLE_GAP
+            local icon = button:CreateTexture(nil, "ARTWORK")
+            icon:SetAllPoints()
+            icon:SetTexture(SAMPLE_BAGS[id].icon)
+            bar.counts[id] = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+        end
+        bar:SetSize(x - SAMPLE_GAP, HUD_SIZE)
+        return bar
+    end,
+    paint = function(stage)
+        local font = _G[SIZES[module.db.size] or SIZES.normal] or _G.NumberFontNormal
+        local position = POSITIONS[module.db.position] or POSITIONS.bottomright
+        local shown = tally(sampleFree)
+        for id, text in pairs(stage.sample.counts) do
+            styleText(text, font, position)
+            setCount(text, shown[id])
+        end
+    end,
+}
 
 -- The controller button ---------------------------------------------------------------------------
 

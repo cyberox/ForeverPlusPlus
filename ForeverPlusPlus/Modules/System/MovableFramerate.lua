@@ -138,6 +138,39 @@ local function newHolder()
     return f
 end
 
+-- The module's page: the framerate text as it would read, at the Scale and in the Outline and
+-- Smooth Text set, showing the framerate the game runs at now.
+local PAGE_EVERY = 0.5 -- seconds between reading the framerate again
+
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        ---@type table
+        local f = CreateFrame("Frame", nil, parent)
+        f.text = f:CreateFontString(nil, "ARTWORK", "SystemFont_Shadow_Med1")
+        f.text:SetPoint("CENTER")
+        local wait = 0
+        -- Ours, and only while the page shows it.
+        f:SetScript("OnUpdate", function(self, elapsed)
+            wait = wait - elapsed
+            if wait <= 0 then
+                wait = PAGE_EVERY
+                local rate = _G.GetFramerate and _G.GetFramerate()
+                self.text:SetText((FRAMERATE_LABEL or "") .. format("%.1f", ns.IsNumber(rate) and rate or SAMPLE))
+            end
+        end)
+        return f
+    end,
+    paint = function(stage)
+        local f, db = stage.sample, module.db
+        ns.Fonts.Set(f.text, nil, nil, db.outline, db.smooth)
+        f.text:SetText((FRAMERATE_LABEL or "") .. format("%.1f", SAMPLE))
+        local _, size = f.text:GetFont()
+        f:SetSize(max(f.text:GetStringWidth(), 1), max(f.text:GetStringHeight(), size or 12))
+        f:SetScale(db.scale / 100)
+    end,
+}
+
 -- Edit Mode ---------------------------------------------------------------------------------------
 
 local function moved(x, y)
