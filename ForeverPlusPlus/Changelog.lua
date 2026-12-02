@@ -62,6 +62,19 @@ ns.changelog = {
                     .. "combat waits for it to end. Thanks to xh43k for the idea." },
                 { L.MOVABLEWINDOWS_TITLE, "The click casting window can be moved too. Thanks to xh43k "
                     .. "for the report." },
+                { L.PROFESSIONS_TITLE, "Sort Recipe List can sort by Kind: recipes that do the same "
+                    .. "thing stand together, strongest first, so every Mana Potion is in one run and "
+                    .. "the Elixirs of Defense sit by the Stoneshield Potions. With Without Categories, "
+                    .. "it's one list by kind. Kinds come from what each recipe does in the game's own "
+                    .. "data, so they work in every language, for Alchemy, Enchanting (by slot and "
+                    .. "stat), Cooking, First Aid, Engineering's explosives, and Blacksmithing's "
+                    .. "stones. Thanks to justggman for the idea." },
+                { L.PROFESSIONS_TITLE, "Hide Outdated Ranks, off by default, hides a recipe that can't "
+                    .. "raise your skill any more once you know a stronger rank of it, and its Filter "
+                    .. "menu checkbox says how many it hides. A potion and an elixir aren't ranks of "
+                    .. "each other, Fire Protection doesn't replace Frost Protection, a stronger but "
+                    .. "shorter elixir replaces nothing, and favorites always show. Thanks to justggman "
+                    .. "for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
                 "A box with the Player Frame border style (Smart Buff's Reminder Button by default, "

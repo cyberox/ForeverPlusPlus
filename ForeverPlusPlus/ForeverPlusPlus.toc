@@ -129,6 +129,7 @@ Lib\AuctionPanel.lua
 Lib\Providers.lua
 Lib\Generated\DisenchantBrackets.lua
 Lib\Disenchant.lua
+Lib\Generated\RecipeKinds.lua
 Lib\Professions.lua
 Lib\Generated\LockboxSkills.lua
 Lib\Generated\ComprehendScrolls.lua

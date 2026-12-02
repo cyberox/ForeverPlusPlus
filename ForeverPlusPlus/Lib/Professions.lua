@@ -881,6 +881,102 @@ function Professions.OrderAmong(items, recipeOf, order)
     return out
 end
 
+-- Recipe kinds ------------------------------------------------------------------------------------
+-- The recipes that do the same thing, from the game's tables (Lib/Generated/RecipeKinds.lua, made
+-- by tools/datagen/recipekinds.lua, whose header has the rules): each recipe spell in a group of
+-- two or more is `{ group, place, outclassed by... }`. Sort Recipe List's By Kind keeps a group
+-- together, and Hide Outdated Ranks hides a rank another known one outclasses.
+
+local RECIPE_KINDS = ns.TableData and ns.TableData.recipeKinds or {}
+
+---The group of recipes that do what this one does, and its place there (1 first: by form, then
+---strongest first), or nil for a recipe that shares what it does with no other.
+---@param recipeID number a recipe info's recipeID (its spell)
+---@param kinds? table the kinds to read, for tests (default the generated ones)
+---@return number|nil group
+---@return number|nil place
+function Professions.RecipeKind(recipeID, kinds)
+    local entry = type(recipeID) == "number" and (kinds or RECIPE_KINDS)[recipeID]
+    if entry then
+        return entry[1], entry[2]
+    end
+    return nil
+end
+
+---Whether a recipe is an outdated rank: it can't raise the skill any more (gray), it isn't a
+---favorite, and the player knows a recipe of its kind that's stronger in every way (`known`). One
+---that still gives skill-ups is never outdated.
+---@param info table a recipe's info: `{ recipeID, relativeDifficulty, favorite? }`
+---@param known fun(recipeID: number): boolean whether the player knows that recipe
+---@param kinds? table the kinds to read, for tests (default the generated ones)
+---@return boolean
+function Professions.IsOutdatedRank(info, known, kinds)
+    local entry = info and type(info.recipeID) == "number" and (kinds or RECIPE_KINDS)[info.recipeID]
+    if not entry or info.relativeDifficulty ~= DIFFICULTY.TRIVIAL or info.favorite then
+        return false
+    end
+    for i = 3, #entry do
+        if known(entry[i]) then
+            return true
+        end
+    end
+    return false
+end
+
+---A comparator for recipe infos that keeps each group of `kindOf` together, in its place order,
+---where the group's first recipe falls in Blizzard's order among `recipes`; a recipe with no group
+---keeps its own place. Made for one list: give it every recipe the list may sort (a recipe not in
+---`recipes` goes after those that are, in Blizzard's order).
+---@param recipes table[] recipe infos
+---@param kindOf fun(info: table): number|nil, number|nil a recipe's group and place (Professions.RecipeKind)
+---@return fun(a: table, b: table): boolean
+function Professions.KindOrder(recipes, kindOf)
+    local sorted = {}
+    for i, info in ipairs(recipes) do
+        sorted[i] = info
+    end
+    table.sort(sorted, byRecipe)
+    local runs, members = {}, {} -- each group, or a lone recipe, in order; group -> its run
+    for i, info in ipairs(sorted) do
+        local group, place = kindOf(info)
+        local member = { info = info, place = place or 0, index = i }
+        if group then
+            local run = members[group]
+            if not run then
+                run = {}
+                members[group] = run
+                runs[#runs + 1] = run
+            end
+            run[#run + 1] = member
+        else
+            runs[#runs + 1] = { member }
+        end
+    end
+    local position, n = {}, 0 -- info -> its place in the whole list
+    local function byPlace(a, b)
+        if a.place ~= b.place then
+            return a.place < b.place
+        end
+        return a.index < b.index
+    end
+    for _, run in ipairs(runs) do
+        table.sort(run, byPlace)
+        for _, member in ipairs(run) do
+            n = n + 1
+            position[member.info] = n
+        end
+    end
+    return function(a, b)
+        local pa, pb = position[a], position[b]
+        if pa and pb then
+            return pa < pb
+        elseif pa or pb then
+            return pa ~= nil
+        end
+        return byRecipe(a, b)
+    end
+end
+
 local known -- skill line -> { rank, name, icon }, or nil until read
 local listening = false
 

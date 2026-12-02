@@ -156,7 +156,7 @@ Everything is on by default except where noted. Each module can be turned off, a
   - **Recipe Colors**: recipes colored by skill-up chance.
   - **Skill-Ups Left**: how many skill-ups before a recipe turns gray.
   - **Skill Bar**: the levels a recipe turns yellow, green, and gray at, with your skill marked.
-  - **Crafting Costs**: reagent cost, value, and profit, from auction prices, the recipe list sorted by profit or cost if you like, what a recipe costs to craft on its tooltip, and what a Craftsman's Writ costs to fill on its own.
+  - **Crafting Costs**: reagent cost, value, and profit, from auction prices, the recipe list sorted by profit, cost, or kind (recipes that do the same thing together, strongest first) if you like, outdated gray ranks hidden if you like, what a recipe costs to craft on its tooltip, and what a Craftsman's Writ costs to fill on its own.
   - **Unlearned Recipes**: the recipes you don't know yet in the list, with the skill each takes and the item that teaches it.
 - **Gathering Skill Tooltips**: Shows the skill a herb, ore, skinnable beast, or locked box needs in its tooltip, colored against your skill.
 - **Gathering Map**: Remembers every herb, vein, chest, and fishing pool you gather, for all your characters, and shows them on the world map and minimap. Near you on the minimap a node becomes an empty ring, so the game's tracking dot shows inside it when the node is up. Pick which nodes show on its own Settings page, forget one with Shift+right-click, and share them as text with Export and Import.

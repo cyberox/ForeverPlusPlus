@@ -20,4 +20,5 @@ return {
     require("gamekeys"),
     require("zonecrossings"),
     require("classspells"),
+    require("recipekinds"),
 }

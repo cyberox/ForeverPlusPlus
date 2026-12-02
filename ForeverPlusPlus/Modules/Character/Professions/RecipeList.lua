@@ -1,8 +1,8 @@
 -- Professions' recipe list: the one place that gives Blizzard's recipe list a tree of our own, for
 -- the parts that change what it holds or its order. Unlearned Recipes adds the recipes not known yet
--- (`List.adder`); Crafting Costs' Sort Recipe List orders each category's recipes by profit or cost
--- (`List.order`), or every recipe in one list with no categories (`List.flat`). Either works
--- alone, and both at once build one tree.
+-- (`List.adder`); Crafting Costs' Sort Recipe List orders each category's recipes by profit, cost,
+-- or kind (`List.order`), or every recipe in one list with no categories (`List.flat`); Hide
+-- Outdated Ranks leaves some out (`List.hide`). Each works alone, and together they build one tree.
 --
 -- How: Blizzard's list code already draws, sorts, collapses, and selects whatever its tree holds
 -- (Professions.GenerateCraftingDataProvider, Blizzard_ProfessionsTemplates). After Blizzard sets the
@@ -27,11 +27,17 @@ local List = {
     -- `{ learned = keep Blizzard's learned recipes, recipes = infos to add, searching = bool }`.
     -- `clear` is called whenever a build adds nothing of its.
     adder = nil,
-    -- Set by Crafting Costs: fn() -> a comparator of recipe infos (Professions.RecipeOrder), or nil
-    -- for Blizzard's order.
+    -- Set by Crafting Costs: fn(recipes) -> a comparator of recipe infos (Professions.RecipeOrder,
+    -- Professions.KindOrder), or nil for Blizzard's order. `recipes` is every recipe the tree will
+    -- hold, for an order made over the whole list.
     order = nil,
     -- Set by Crafting Costs: fn() -> true for one list in `order` with no categories under it.
     flat = nil,
+    -- Set by Hide Outdated Ranks: fn() -> a test of a recipe info, true to leave it out, or nil to
+    -- leave nothing out.
+    hide = nil,
+    -- How many recipes the last build left out, for the Filter menu.
+    hidden = 0,
 }
 internal.RecipeList = List
 
@@ -97,9 +103,30 @@ local function recipeOf(node)
     return data and data.recipeInfo
 end
 
+-- How many recipes are under a node of Blizzard's tree, and how many of them `hidden` leaves.
+local function tally(node, hidden)
+    local info = recipeOf(node)
+    if info then
+        return 1, hidden[info.recipeID] and 0 or 1
+    end
+    local total, left = 0, 0
+    for _, child in ipairs(node:GetNodes()) do
+        local t, l = tally(child, hidden)
+        total, left = total + t, left + l
+    end
+    return total, left
+end
+
 -- A node of Blizzard's tree and what's under it, again in ours, with the same data: its recipes
--- in `order` when there is one, everything else where it was.
-local function copyNode(parent, source, order)
+-- in `order` when there is one, everything else where it was. A recipe in `hidden` is left out,
+-- and so is a category it leaves with no recipes.
+local function copyNode(parent, source, order, hidden)
+    if hidden then
+        local total, left = tally(source, hidden)
+        if total > 0 and left == 0 then
+            return
+        end
+    end
     local node = parent:Insert(source:GetData())
     if source:IsCollapsed() then
         node:SetCollapsed(true, false, true)
@@ -109,7 +136,7 @@ local function copyNode(parent, source, order)
         children = Professions.OrderAmong(children, recipeOf, order)
     end
     for _, child in ipairs(children) do
-        copyNode(node, child, order)
+        copyNode(node, child, order, hidden)
     end
 end
 
@@ -212,14 +239,48 @@ local function give(box, provider, retain)
     swapping = false
 end
 
+-- Every recipe the tree will hold, each once: Blizzard's (Favorites too) unless Unlearned Recipes'
+-- `spec` leaves its learned ones out, and the ones `spec` adds.
+local function everyRecipe(spec)
+    local recipes, seen = {}, {}
+    if not spec or spec.learned then
+        gather(theirs:GetRootNode(), recipes, seen)
+    end
+    for _, info in ipairs(spec and spec.recipes or {}) do
+        if not seen[info.recipeID] then
+            seen[info.recipeID] = true
+            recipes[#recipes + 1] = info
+        end
+    end
+    return recipes
+end
+
+-- The recipe IDs `hide` leaves out of `recipes`, with their `count`, or nil for none.
+local function hiddenOf(recipes, hide)
+    if not hide then
+        return nil
+    end
+    local hidden, count = {}, 0
+    for _, info in ipairs(recipes) do
+        if hide(info) then
+            hidden[info.recipeID] = true
+            count = count + 1
+        end
+    end
+    if count == 0 then
+        return nil
+    end
+    return hidden, count
+end
+
 -- The list as the parts ask for it: Blizzard's own while nothing of ours applies; a copy of
--- Blizzard's tree with each category's recipes in our order while only a sort does; and a tree
--- built from its learned recipes and the added ones while Unlearned Recipes adds some.
+-- Blizzard's tree with each category's recipes in our order, less the hidden ones, while only a
+-- sort or Hide Outdated Ranks does; and a tree built from its learned recipes and the added ones
+-- while Unlearned Recipes adds some.
 local function build(box, retain)
     local was = ours
     ours = nil
     local own = theirs and List.OwnList()
-    local order = own and List.order and List.order() or nil
     local adder = List.adder
     local spec, has
     if own and adder and adder.wants() then
@@ -229,28 +290,37 @@ local function build(box, retain)
     if adder and not spec then
         adder.clear()
     end
-    if not (own and (spec or order)) then
+    local all, order, hidden, count
+    if own and (List.order or List.hide) then
+        all = everyRecipe(spec)
+        order = List.order and List.order(all) or nil
+        hidden, count = hiddenOf(all, List.hide and List.hide())
+    end
+    List.hidden = count or 0
+    if not (own and (spec or order or hidden)) then
         if was and theirs and box:GetDataProvider() == was then
             give(box, theirs, retain) -- back to Blizzard's
             noResults()
         end
         return
     end
+    local function shown(list)
+        if not hidden then
+            return list
+        end
+        local out = {}
+        for _, info in ipairs(list) do
+            if not hidden[info.recipeID] then
+                out[#out + 1] = info
+            end
+        end
+        return out
+    end
     local provider = CreateTreeDataProvider()
     local root = provider:GetRootNode()
     if order and List.flat and List.flat() then
         -- Favorites too: sorted with the rest, each recipe once.
-        local recipes, seen = {}, {}
-        if not spec or spec.learned then
-            gather(theirs:GetRootNode(), recipes, seen)
-        end
-        for _, info in ipairs(spec and spec.recipes or {}) do
-            if not seen[info.recipeID] then
-                seen[info.recipeID] = true
-                recipes[#recipes + 1] = info
-            end
-        end
-        attachFlat(root, recipes, order)
+        attachFlat(root, shown(all), order)
     elseif spec then
         local recipes = {}
         if spec.learned then
@@ -258,12 +328,13 @@ local function build(box, retain)
                 recipes[i] = info
             end
             for _, favorite in ipairs(has.favorites) do
-                copyNode(root, favorite, order)
+                copyNode(root, favorite, order, hidden)
             end
         end
         for _, info in ipairs(spec.recipes) do
             recipes[#recipes + 1] = info
         end
+        recipes = shown(recipes)
         local page = craftingPage()
         local collapses = page.GetCollapses and page:GetCollapses()
         -- Not searching, Blizzard leaves out categories without recipes of their own; searching it
@@ -273,7 +344,7 @@ local function build(box, retain)
         end
     else
         for _, top in ipairs(theirs:GetRootNode():GetNodes()) do
-            copyNode(root, top, order)
+            copyNode(root, top, order, hidden)
         end
     end
     ours = provider

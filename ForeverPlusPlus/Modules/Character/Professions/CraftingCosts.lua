@@ -2,7 +2,8 @@
 -- reagents cost in all (each one's price times the count the recipe takes), what the crafted items
 -- are worth, the profit after the auction house's cut, and how old the oldest auction price in
 -- them is; and, with Profit in Recipe List, each recipe's profit on its row. Sort Recipe List
--- orders each category of the recipe list by that profit or by the cost, from Settings or the
+-- orders each category of the recipe list by that profit, by the cost, or by kind, and Hide
+-- Outdated Ranks leaves out the ranks a stronger known one outclasses, each from Settings or the
 -- window's Filter menu. On tooltips: what a recipe item's recipe costs to craft, and what filling a
 -- Craftsman's Writ costs.
 --
@@ -29,10 +30,11 @@ local module = professions:NewPart({
     section = L.PROFESSIONS_CRAFTING,
 }, {
     craftingRows = true, -- each recipe's profit on its row of the recipe list
-    -- The recipe list's order in each category: "off" (Blizzard's), "profit" (highest first), or
-    -- "cost" (lowest first).
+    -- The recipe list's order in each category: "off" (Blizzard's), "profit" (highest first),
+    -- "cost" (lowest first), or "kind" (recipes that do the same thing together, strongest first).
     craftingSort = "off",
     craftingFlat = false, -- sorted as one list, without Blizzard's categories
+    craftingOutdated = false, -- the recipe list leaves out a gray rank a stronger known one outclasses
     craftingTooltip = true, -- a recipe item's tooltip says what crafting it costs
     craftingWrits = true, -- a Craftsman's Writ's tooltip says what filling it costs
     -- Where the crafted item is sold: "auction" (a merchant only when it has no auction price),
@@ -48,6 +50,7 @@ local SORT_CHOICES = {
     { "off", L.PROFESSIONS_CRAFTING_SORT_DEFAULT },
     { "profit", L.PROFESSIONS_CRAFT_PROFIT },
     { "cost", L.PROFESSIONS_CRAFT_COST },
+    { "kind", L.PROFESSIONS_CRAFTING_SORT_KIND },
 }
 
 module:AddOptions({
@@ -57,11 +60,15 @@ module:AddOptions({
     },
     {
         key = "craftingSort", name = L.PROFESSIONS_CRAFTING_SORT, description = L.PROFESSIONS_CRAFTING_SORT_DESC,
-        added = "1.10.0", choices = SORT_CHOICES,
+        added = "1.10.0", changed = "1.11.0", choices = SORT_CHOICES,
     },
     {
         key = "craftingFlat", name = L.PROFESSIONS_CRAFTING_FLAT, description = L.PROFESSIONS_CRAFTING_FLAT_DESC,
         added = "1.10.0", requires = "craftingSort",
+    },
+    {
+        key = "craftingOutdated", name = L.PROFESSIONS_OUTDATED, description = L.PROFESSIONS_OUTDATED_DESC,
+        added = "1.11.0",
     },
     {
         key = "craftingTooltip", name = L.PROFESSIONS_CRAFTING_TOOLTIP,
@@ -565,10 +572,16 @@ end)
 
 local waiting = {} -- itemIDs made by a recipe whose item data is loading: { [itemID] = true }
 
--- What the list is sorted by: "profit", "cost", or nil for Blizzard's order.
-local function sorting()
+-- What the list is sorted by: "profit", "cost", "kind", or nil for Blizzard's order.
+local function ordering()
     local by = module.enabled and module.db.craftingSort
-    return (by == "profit" or by == "cost") and by or nil
+    return (by == "profit" or by == "cost" or by == "kind") and by or nil
+end
+
+-- The number the list is sorted by, which the rows then show: "profit", "cost", or nil.
+local function sorting()
+    local by = ordering()
+    return by ~= "kind" and by or nil
 end
 
 local function rowsOn()
@@ -635,24 +648,70 @@ end
 -- rows show, through RecipeList.lua, which gives Blizzard's list a copy of its own tree in that
 -- order: the categories, Favorites, and collapsed headers stay as Blizzard has them. A recipe
 -- without a number (a price missing, an enchant's profit, an unlearned recipe) goes after those
--- with one, in Blizzard's order.
+-- with one, in Blizzard's order. By kind, the recipes that do the same thing stand together
+-- (Professions.KindOrder, from the game's tables), each group where its first recipe was in
+-- Blizzard's order, and a recipe like no other stays where it was. Kinds have no headers: a name
+-- for each group would need a list of names kept by hand in every language.
 
 local List = professions.internal.RecipeList
 
-List.order = function()
-    local by = sorting()
+-- A ranked recipe's group: the list holds its first rank, and its row shows the best rank known.
+local function kindOf(info)
+    return Professions.RecipeKind(Professions.BestRank(info).recipeID)
+end
+
+List.order = function(recipes)
+    local by = ordering()
     if not by then
         return nil
+    elseif by == "kind" then
+        return Professions.KindOrder(recipes, kindOf)
     end
     return Professions.RecipeOrder(function(info)
-        -- The list holds a ranked recipe's first rank; its row shows the best rank known.
         return rowValue(Professions.BestRank(info), by)
     end, by == "profit")
 end
 
 -- Without Categories: one list of every recipe, Favorites among them, so the best is at the top.
 List.flat = function()
-    return sorting() ~= nil and module.db.craftingFlat
+    return ordering() ~= nil and module.db.craftingFlat
+end
+
+-- Hide Outdated Ranks ----------------------------------------------------------------------------
+-- A recipe that can't raise the skill any more, once the player knows a stronger one of its kind
+-- (Professions.IsOutdatedRank, from the game's tables): Minor Mana Potion, gray, once Lesser Mana
+-- Potion is known. A potion and an elixir of one effect aren't ranks of each other, nor are Fire
+-- and Frost Protection, a recipe stronger but shorter outclasses nothing, and a favorite shows.
+
+local function hiding()
+    return module.enabled and module.db.craftingOutdated
+end
+
+-- Whether the player knows a recipe, asked once each per build of the list. Probe: GetRecipeInfo
+-- is Mainline's; on Forever it gives `learned` for any recipe of the open profession (Unlearned
+-- Recipes reads it the same way).
+local function knownCheck()
+    local known = {}
+    return function(recipeID)
+        local is = known[recipeID]
+        if is == nil then
+            local T = C_TradeSkillUI
+            local info = T and T.GetRecipeInfo and T.GetRecipeInfo(recipeID)
+            is = type(info) == "table" and info.learned == true
+            known[recipeID] = is
+        end
+        return is
+    end
+end
+
+List.hide = function()
+    if not hiding() then
+        return nil
+    end
+    local known = knownCheck()
+    return function(info)
+        return Professions.IsOutdatedRank(Professions.BestRank(info), known)
+    end
 end
 
 local ROW_HOOKS = { Init = profitRow }
@@ -679,7 +738,7 @@ local function hookRows()
     if rowsOn() then
         Professions.HookRecipeRows(module, ROW_HOOKS)
     end
-    if sorting() then
+    if ordering() or hiding() then
         List.Hook()
     end
 end
@@ -708,7 +767,7 @@ local function onItemInfo(_, itemID)
 end
 
 module:OnWhile(function(db)
-    return db.craftingRows or db.craftingSort ~= "off"
+    return db.craftingRows or db.craftingSort ~= "off" or db.craftingOutdated
 end, {
     TRADE_SKILL_SHOW = onTradeSkillShow,
     GET_ITEM_INFO_RECEIVED = onItemInfo,
@@ -716,8 +775,9 @@ end, {
 
 -- The Filter menu ------------------------------------------------------------------------------------
 -- Sort Recipe List at the bottom of the window's Filter menu, under a divider, as a submenu of the
--- same choices as its Settings dropdown. Only on the crafting page's own list of one of the
--- player's professions; the crafting orders page's filter menu has the same tag.
+-- same choices as its Settings dropdown, and Hide Outdated Ranks after it, with how many recipes it
+-- hides while it's on. Only on the crafting page's own list of one of the player's professions;
+-- the crafting orders page's filter menu has the same tag.
 
 local TAG = "MENU_PROFESSIONS_FILTER" -- Professions.SetupFilterMenu, Camelot/Blizzard_Professions.lua
 
@@ -744,7 +804,16 @@ local function addSort(owner, root)
         ns.SetOption(module.name, "craftingFlat", not module.db.craftingFlat)
     end)
     flat:SetEnabled(function()
-        return sorting() ~= nil
+        return ordering() ~= nil
+    end)
+    local label = L.PROFESSIONS_OUTDATED
+    if hiding() and List.hidden > 0 then
+        label = format(L.PROFESSIONS_OUTDATED_COUNT, List.hidden)
+    end
+    root:CreateCheckbox(label, function()
+        return module.db.craftingOutdated
+    end, function()
+        ns.SetOption(module.name, "craftingOutdated", not module.db.craftingOutdated)
     end)
 end
 
@@ -797,7 +866,7 @@ function module:OnOptionChanged(key)
         wipe(waiting)
         hookRows()
         redrawRows() -- hides every row's profit when they're off
-    elseif key == "craftingSort" or key == "craftingFlat" then
+    elseif key == "craftingSort" or key == "craftingFlat" or key == "craftingOutdated" then
         hookRows()
         List.Refresh() -- sorted, or in Blizzard's order again
         redrawRows() -- the rows show what the list is sorted by

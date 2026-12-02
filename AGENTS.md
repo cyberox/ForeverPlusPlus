@@ -174,7 +174,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Professions.lua` | `Professions` | Profession skills, gathering nodes by name, recipe levels and their bar, a sort order for the recipe list, the professions window's recipe rows, and what the tracked recipes still need for as many crafts as asked (`TrackedRecipes`, `TrackedReagents`, `CraftCount`, `ForgetUntracked`, `ReagentCount`, `Missing`). |
+| `Professions.lua` | `Professions` | Profession skills, gathering nodes by name, recipe levels and their bar, a sort order for the recipe list, the recipes that do the same thing kept together and a rank a stronger known one outclasses (`RecipeKind`, `KindOrder`, `IsOutdatedRank`, from the generated `RecipeKinds.lua`), the professions window's recipe rows, and what the tracked recipes still need for as many crafts as asked (`TrackedRecipes`, `TrackedReagents`, `CraftCount`, `ForgetUntracked`, `ReagentCount`, `Missing`). |
 | `Spellbook.lua` | `Spellbook` | The spells the player knows, with every rank. |
 | `TrainerSpells.lua` | `TrainerSpells` | The class spells a trainer teaches, for the player as available, upcoming, and known (`List`), with their costs learned at a class trainer's window (`ReadTrainer`). |
 | `Talents.lua` | `Talents` | The talent tabs and the points in each, the player's or the player last inspected (`INSPECT`), the split as text (`Points`), and a tab's icon (`Icon`). |
@@ -206,7 +206,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Quests.lua` | `Quests` | Which quest Blizzard's quest windows show, a quest's level and tag, whether it's a group quest or a dungeon or raid one (`IsInstance`), and quest text with its tokens filled in (`Text`). |
 | `QuestieDB.lua` | `QuestieDB` | The one place we read the separate QuestieDB addon, at run time (`Require` for a module that needs it), with the quests an item is for (`ItemQuests`) and a quest's race and class masks (`HasRace`, `HasClass`). |
 
-**Generated**, in `Lib/Generated/` (never edit by hand): `InstanceLevels.lua`, `DisenchantBrackets.lua`, `LockboxSkills.lua`, `ComprehendScrolls.lua`, `WeaponBuffs.lua`, `Restores.lua`, `TaxiRoutes.lua`, `NewItems.lua`, `ExplorableMaps.lua`, `ZoneCrossings.lua`, `ClassSpells.lua`.
+**Generated**, in `Lib/Generated/` (never edit by hand): `InstanceLevels.lua`, `DisenchantBrackets.lua`, `LockboxSkills.lua`, `ComprehendScrolls.lua`, `WeaponBuffs.lua`, `Restores.lua`, `TaxiRoutes.lua`, `NewItems.lua`, `ExplorableMaps.lua`, `ZoneCrossings.lua`, `ClassSpells.lua`, `RecipeKinds.lua`.
 
 ### Modules
 
@@ -234,7 +234,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 ### Generated data
 
-`lua5.1 tools/datagen/generate.lua [build]` downloads the tables a `wowf` build needs from wago.tools and writes every generated file: Unexplored Areas' and Professions' `Data.lua`, the ten files in `Lib/Generated/` made from tables (with `--terrain`, also `ZoneCrossings.lua`, worked out from the continents' map files), `tests/data/GameText.lua` (the client's own text in each language we ship, for the locales spec), `Locales/Game.lua` (the keys read from the game at run time), and `Reference.txt` (what the tables say about data kept by hand, so a new build's diff shows what to check). [docs/architecture.md](docs/architecture.md#generated-data-toolsdatagen) has what each comes from, `summary.lua` and `survey.lua`, and the `table-data.yml` workflow that regenerates for a new build and opens a pull request.
+`lua5.1 tools/datagen/generate.lua [build]` downloads the tables a `wowf` build needs from wago.tools and writes every generated file: Unexplored Areas' and Professions' `Data.lua`, the eleven files in `Lib/Generated/` made from tables (with `--terrain`, also `ZoneCrossings.lua`, worked out from the continents' map files), `tests/data/GameText.lua` (the client's own text in each language we ship, for the locales spec), `Locales/Game.lua` (the keys read from the game at run time), and `Reference.txt` (what the tables say about data kept by hand, so a new build's diff shows what to check). [docs/architecture.md](docs/architecture.md#generated-data-toolsdatagen) has what each comes from, `summary.lua` and `survey.lua`, and the `table-data.yml` workflow that regenerates for a new build and opens a pull request.
 
 - **Never edit a generated file by hand.** Change the generator (one module per file, listed in `generators.lua`) and run it again.
 - `BUILD` is the build they came from. Output is sorted, so the same build gives the same bytes.
