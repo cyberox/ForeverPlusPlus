@@ -317,26 +317,41 @@ L.SHAREDEDITMODE_BY_PROFILE_DESC = "Remember the layout for each Forever++ profi
 -- in chat after switching to another Forever++ profile; %s is the layout's name
 L.SHAREDEDITMODE_SWITCHED_PROFILE = "Switched to the Edit Mode layout %s, the one this profile uses."
 
--- Game Settings by Profile
-L.PROFILESETTINGS_TITLE = "Game Settings by Profile"
-L.PROFILESETTINGS_DESC = "Keep some of the game's own settings for each Forever++ profile, and switch them "
-    .. "when you switch profile. A profile remembers each as you last set it while using that profile."
--- the settings it can keep, each a checkbox named as the game names the setting
-L.PROFILESETTINGS_PERSONAL_RESOURCE = "Personal Resource Display" -- [game: HUD_EDIT_MODE_PERSONAL_RESOURCE_DISPLAY_LABEL]
-L.PROFILESETTINGS_COOLDOWN_MANAGER = "Cooldown Manager" -- [game: COOLDOWN_VIEWER_LABEL]
-L.PROFILESETTINGS_DAMAGE_METER = "Damage Meter" -- [game: DAMAGE_METER_LABEL]
-L.PROFILESETTINGS_SWING_TIMER = "Swing Timer" -- [game: SWING_TIMER_LABEL]
-L.PROFILESETTINGS_ENEMY_NAMEPLATES = "Enemy Unit Nameplate" -- [game: UNIT_NAMEPLATES_SHOW_ENEMIES]
-L.PROFILESETTINGS_FRIENDLY_PLAYER_NAMEPLATES = "Friendly Player Nameplates" -- [game: UNIT_NAMEPLATES_SHOW_FRIENDS]
-L.PROFILESETTINGS_FRIENDLY_NPC_NAMEPLATES = "Friendly NPC Nameplates" -- [game: UNIT_NAMEPLATES_SHOW_FRIENDLY_NPCS]
-L.PROFILESETTINGS_COMBAT_TEXT = "Scrolling Combat Text for Self" -- [game: SHOW_COMBAT_TEXT_TEXT]
-L.PROFILESETTINGS_COOLDOWN_NUMBERS = "Show Numbers for Cooldowns" -- [game: COUNTDOWN_FOR_COOLDOWNS_TEXT]
--- the description of each of those checkboxes
-L.PROFILESETTINGS_SETTING_DESC = "Keep whether this setting of the game's is on for each profile."
-L.PROFILESETTINGS_CHAT_DESC = "Say in chat when it turns a setting on or off for the profile."
--- in chat after a profile's value was set; %s is the setting's name
-L.PROFILESETTINGS_SET_ON = "%s: on, as this profile keeps it."
-L.PROFILESETTINGS_SET_OFF = "%s: off, as this profile keeps it."
+-- Layout Visibility
+L.LAYOUTVIS_TITLE = "Layout Visibility"
+L.LAYOUTVIS_DESC = "Choose what shows in the Edit Mode layout in use, in one list. Each layout keeps "
+    .. "its own choices, so switching layout switches them too."
+-- the gray rows over the options
+L.LAYOUTVIS_NOTICE = "Everything here is for the Edit Mode layout in use."
+L.LAYOUTVIS_NOTICE_DESC = "Switch layout in Edit Mode to set another one's. A layout you've set "
+    .. "nothing for keeps what's showing."
+L.LAYOUTVIS_PRESET = "This layout is one of the game's own, which can't be changed."
+L.LAYOUTVIS_PRESET_DESC = "Copy it in Edit Mode to set Edit Mode's own settings here. The first four "
+    .. "can be set in any layout."
+-- the header over the rows that are Edit Mode's own Visible settings
+L.LAYOUTVIS_SECTION_EDITMODE = "Edit Mode's Own Settings"
+-- those rows, each named as the game names the frame; %d is an action bar's number
+L.LAYOUTVIS_ACTION_BAR = "Action Bar %d" -- [game: HUD_EDIT_MODE_ACTION_BAR_LABEL]
+L.LAYOUTVIS_COOLDOWN_MANAGER = "Cooldown Manager" -- [game: COOLDOWN_VIEWER_LABEL]
+L.LAYOUTVIS_PERSONAL_RESOURCE = "Personal Resource Display" -- [game: HUD_EDIT_MODE_PERSONAL_RESOURCE_DISPLAY_LABEL]
+L.LAYOUTVIS_SWING_TIMER = "Swing Timer" -- [game: SWING_TIMER_LABEL]
+L.LAYOUTVIS_DAMAGE_METER = "Damage Meter" -- [game: DAMAGE_METER_LABEL]
+-- their choices, as Edit Mode's Visible dropdown names them
+L.LAYOUTVIS_ALWAYS = "Always Visible" -- [game: HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_ALWAYS]
+L.LAYOUTVIS_IN_COMBAT = "In Combat" -- [game: HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_IN_COMBAT]
+L.LAYOUTVIS_OUT_OF_COMBAT = "Out of Combat" -- [game: HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_OUT_OF_COMBAT]
+L.LAYOUTVIS_IN_GROUP = "In Group" -- [game: HUD_EDIT_MODE_SETTING_DAMAGE_METER_VISIBILITY_IN_GROUP]
+L.LAYOUTVIS_HIDDEN = "Hidden" -- [game: HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_HIDDEN]
+L.LAYOUTVIS_EDITMODE_DESC = "When this shows in the layout in use. It's Edit Mode's own setting, "
+    .. "saved in the layout, so changing it here or in Edit Mode is the same."
+-- for a row that stands for several frames: the Cooldown Manager's parts, the swing timer bars
+L.LAYOUTVIS_PARTS_DESC = "When this shows in the layout in use, every part of it at once. It's "
+    .. "Edit Mode's own setting, saved in the layout; Edit Mode can set each part by itself."
+-- in red in a greyed-out row's tooltip
+L.LAYOUTVIS_NEEDS = "Needs a layout of your own, with Edit Mode closed."
+-- a row for a frame another module hides; %s is that module's name
+L.LAYOUTVIS_OURS_DESC = "Hide this in the layout in use. Its own module does the hiding, as that "
+    .. "module's options say, and is turned on when a layout needs it. Module: %s."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Combat Alert"

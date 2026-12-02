@@ -90,7 +90,7 @@ end
 -- Every field an option may have (AGENTS.md's Options table, and what Core adds to a part's).
 local OPTION_FIELDS = {}
 for field in ([[key name description choices min max step format requires slider shown available
-    needs section subsection added changed cvar debug debugSection conflicts part toggle]]):gmatch("%S+") do
+    needs section subsection added changed cvar linked debug debugSection conflicts part toggle]]):gmatch("%S+") do
     OPTION_FIELDS[field] = true
 end
 
@@ -281,7 +281,7 @@ for _, name in ipairs(ns.order or {}) do
             local where = ("preset %s's %s"):format(tostring(preset), tostring(key))
             if not option then
                 problem("%s isn't an option", where)
-            elseif option.cvar or type(module.defaults[key]) == "table" then
+            elseif option.cvar or option.linked or type(module.defaults[key]) == "table" then
                 problem("%s is one presets don't set", where)
             elseif option.choices then
                 local found = false

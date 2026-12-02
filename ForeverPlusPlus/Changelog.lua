@@ -123,13 +123,14 @@ ns.changelog = {
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
                     .. "when you switch to that profile, so one switch changes the whole setup. "
                     .. "Characters on the same profile share its layout. Thanks to xh43k for the idea." },
-                { L.PROFILESETTINGS_TITLE, "A new module, off by default, that keeps some of the game's "
-                    .. "own settings for each Forever++ profile and switches them when you switch "
-                    .. "profile: whether the Personal Resource Display and the Cooldown Manager are "
-                    .. "on, and, each if you tick it, the Damage Meter, the Swing Timer, enemy and "
-                    .. "friendly nameplates, scrolling combat text, and cooldown numbers. "
-                    .. "A profile remembers each as you last set it while using that profile. "
-                    .. "Thanks to xh43k for the idea." },
+                { L.LAYOUTVIS_TITLE, "A new module, off by default, that puts what shows in the Edit "
+                    .. "Mode layout in use in one list, each layout with its own choices. The menu, "
+                    .. "the bags, and the player and target frames are hidden for a layout through "
+                    .. "Hide Bag and Menu Bars and Hide Unit Frames, and come back when you switch to "
+                    .. "a layout that shows them. Action bars 2 to 8, the Cooldown Manager, the "
+                    .. "Personal Resource Display, the Swing Timer, and the Damage Meter are Edit "
+                    .. "Mode's own Visible settings, which the game already keeps in each layout, "
+                    .. "set here without opening Edit Mode. Thanks to xh43k for the idea." },
                 { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank to "
                     .. "their guild's line: in brackets, after a dash, or before the guild's name, in "
                     .. "the name's color, gray, or white, and for everyone or only your own guild. "

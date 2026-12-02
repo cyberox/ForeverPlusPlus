@@ -21,7 +21,7 @@ local L = ns.L
 -- those in `enable`. What it puts back is forgotten, not saved as a choice, so a later release's
 -- better default, or a preset that grew, reaches it; what it sets otherwise (an override, a module
 -- in `enable`) is saved like the player's own choice. Modules that are always on, data, and
--- options that are one of Blizzard's settings (`cvar`) are left as they are.
+-- options kept somewhere else (`cvar`, one of Blizzard's settings, and `linked`) are left as they are.
 local function reset(preset, enable, options)
     local before = {}
     for _, name in ipairs(ns.order) do
@@ -29,7 +29,7 @@ local function reset(preset, enable, options)
         if not (module.alwaysOn or module.unavailable) then
             for _, option in ipairs(module.options or {}) do
                 local key = option.key
-                if type(module.defaults[key]) ~= "table" and not option.cvar then
+                if type(module.defaults[key]) ~= "table" and not (option.cvar or option.linked) then
                     before[#before + 1] = { module, key, module.db[key] }
                 end
             end

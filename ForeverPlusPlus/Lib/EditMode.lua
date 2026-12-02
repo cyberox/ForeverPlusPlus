@@ -869,17 +869,64 @@ function EditMode.OwnLayout()
     return layout ~= nil
 end
 
+-- A layout's entry for one of Blizzard's systems: the first of that system, or with `index` the
+-- one of that number (an action bar, one of the Cooldown Manager's parts).
+local function systemEntry(layout, system, index)
+    for _, candidate in ipairs(type(layout) == "table" and type(layout.systems) == "table" and layout.systems or {}) do
+        if candidate.system == system and (index == nil or candidate.systemIndex == index)
+            and type(candidate.settings) == "table" then
+            return candidate
+        end
+    end
+end
+
+---The Edit Mode layout in use as the game holds it, a copy that's ours to read, and whether it's
+---one the player made, which `SaveSettings` can change. Nil on a client without layouts, or before
+---the game has them.
+---@return table? layout
+---@return boolean? own
+function EditMode.ActiveLayout()
+    local saved, preset, layout = savedLayouts()
+    if not saved then
+        return nil
+    end
+    if layout then
+        return layout, true
+    end
+    layout = preset[saved.activeLayout]
+    if layout then
+        return layout, false
+    end
+end
+
+---The raw value a layout has for a setting of one of Blizzard's systems, or nil when it has no
+---such system or setting.
+---@param layout table? from EditMode.ActiveLayout
+---@param system number an Enum.EditModeSystem
+---@param index number? the system's number, for one there's more than one of
+---@param setting number
+---@return number?
+function EditMode.Setting(layout, system, index, setting)
+    local entry = systemEntry(layout, system, index)
+    for _, info in ipairs(entry and entry.settings or {}) do
+        if info.setting == setting then
+            return info.value
+        end
+    end
+end
+
 ---Writes settings of one of Blizzard's Edit Mode systems into the layout in use and saves it, as
 ---changing them in Edit Mode and pressing Save does. Through the game's own calls only
 ---(C_EditMode.SaveLayouts, then SetActiveLayout so Edit Mode reads the layout again from its own
 ---event), never through EditModeManagerFrame, whose code ours would taint. Out of combat and
 ---with Edit Mode closed. True when saved; false when it can't be now (combat, Edit Mode open) or
 ---the layout in use is one of Blizzard's presets; nil when the client or the layout hasn't the
----system or its settings.
+---system or its settings, and then nothing is written.
 ---@param system number an Enum.EditModeSystem
 ---@param values table<number, number> setting -> raw value
+---@param indices? number|number[] the system's number, or several to write the same into each
 ---@return boolean?
-function EditMode.SaveSettings(system, values)
+function EditMode.SaveSettings(system, values, indices)
     local C = _G.C_EditMode
     local saved, preset, layout = savedLayouts()
     if not (saved and C.SaveLayouts and C.SetActiveLayout) then
@@ -888,29 +935,35 @@ function EditMode.SaveSettings(system, values)
     if InCombatLockdown() or EditMode.IsActive() or not layout then
         return false
     end
-    local entry
-    for _, candidate in ipairs(type(layout.systems) == "table" and layout.systems or {}) do
-        if candidate.system == system then
-            entry = candidate
-            break
-        end
+    if type(indices) ~= "table" then
+        indices = { indices } -- one, or none: the first of the system
     end
-    if not (entry and type(entry.settings) == "table") then
-        return nil
-    end
-    local wanted, written = 0, 0
+    local wanted = 0
     for _ in pairs(values) do
         wanted = wanted + 1
     end
-    for _, setting in ipairs(entry.settings) do
-        local value = values[setting.setting]
-        if value ~= nil then
-            setting.value = value
-            written = written + 1
+    -- Found first, so a layout missing one of them is left as it was.
+    local found = {}
+    for i = 1, max(#indices, 1) do
+        local entry = systemEntry(layout, system, indices[i])
+        local has = 0
+        for _, setting in ipairs(entry and entry.settings or {}) do
+            if values[setting.setting] ~= nil then
+                has = has + 1
+            end
         end
+        if not entry or has < wanted then
+            return nil
+        end
+        found[i] = entry
     end
-    if written < wanted then
-        return nil
+    for _, entry in ipairs(found) do
+        for _, setting in ipairs(entry.settings) do
+            local value = values[setting.setting]
+            if value ~= nil then
+                setting.value = value
+            end
+        end
     end
     -- The list as Blizzard saves it, its presets before the saved ones
     -- (EditModeManagerFrameMixin:UpdateLayoutInfo and SaveLayouts).

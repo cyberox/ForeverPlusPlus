@@ -122,7 +122,7 @@ local function settable(module, key)
     local fine = default ~= nil and type(default) ~= "table"
     for _, option in ipairs(fine and module.options or {}) do
         if option.key == key then
-            fine = not option.cvar
+            fine = not (option.cvar or option.linked)
         end
     end
     known = known or {}

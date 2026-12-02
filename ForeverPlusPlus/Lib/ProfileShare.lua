@@ -327,7 +327,7 @@ function Share.Validate(raw, modules)
                         own.enabled = value
                     end
                 elseif option then
-                    if not option.cvar and fits(option, value) then
+                    if not (option.cvar or option.linked) and fits(option, value) then
                         own[key] = value
                     end
                 elseif default ~= nil and type(default) ~= "table" and type(value) == type(default)

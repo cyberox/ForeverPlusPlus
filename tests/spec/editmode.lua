@@ -4,6 +4,7 @@ local T = ...
 local ns, eq, same = T.ns, T.eq, T.same
 
 NORMAL_FONT_COLOR = { GetRGB = function() return 1, 0.82, 0 end }
+InCombatLockdown = function() return false end
 ns.Call = function(fn, ...) return fn(...) end
 Enum = {
     EditModeLayoutType = { Preset = 0, Account = 1, Character = 2, Server = 3 },
@@ -22,7 +23,13 @@ local game = {
     },
     active = 4,
 }
-EditModePresetLayoutManager = { GetCopyOfPresetLayouts = function() return game.presets end }
+EditModePresetLayoutManager = { GetCopyOfPresetLayouts = function()
+    local copy = {} -- a new list each time, as the game's is: SaveSettings adds to it
+    for i, layout in ipairs(game.presets) do
+        copy[i] = layout
+    end
+    return copy
+end }
 C_EditMode = {
     GetLayouts = function() return { layouts = game.saved, activeLayout = game.active } end,
 }
@@ -65,6 +72,41 @@ eq(follow(layouts, "0:Gamepad", { mkb = "1:Raid", gamepad = "1:Pad" }, "gamepad"
 eq(follow(layouts, "0:Modern", { mkb = "1:Pad" }, "mkb"), nil,
     "editmode: nor to a layout made for the other interface")
 eq(follow(layouts, nil, { mkb = "1:Raid" }, "mkb"), "1:Raid", "editmode: with none known in use")
+
+-- A layout's settings, read and written by system and by a system's number.
+game.presets[1].systems = { { system = 20, systemIndex = 1, settings = { { setting = 6, value = 2 } } } }
+game.saved[1].systems = {
+    { system = 0, systemIndex = 2, settings = { { setting = 5, value = 0 }, { setting = 1, value = 4 } } },
+    { system = 0, systemIndex = 3, settings = { { setting = 5, value = 1 } } },
+    { system = 23, settings = { { setting = 0, value = 3 } } },
+}
+local layout, own = EditMode.ActiveLayout()
+eq(layout == game.saved[1] and own, true, "editmode: the layout in use, the player's own")
+eq(EditMode.Setting(layout, 0, 3, 5), 1, "editmode: a setting of one of a system's frames")
+eq(EditMode.Setting(layout, 0, nil, 5), 0, "editmode: with no number, the system's first")
+eq(EditMode.Setting(layout, 23, nil, 0), 3, "editmode: a system with one frame has no number")
+eq(EditMode.Setting(layout, 0, 4, 5), nil, "editmode: no such frame")
+eq(EditMode.Setting(layout, 0, 2, 9), nil, "editmode: no such setting")
+eq(EditMode.Setting(nil, 0, 2, 5), nil, "editmode: no layout")
+local savedWith, activated
+C_EditMode.SaveLayouts = function(info) savedWith = info end
+C_EditMode.SetActiveLayout = function(index) activated = index end
+eq(EditMode.SaveSettings(0, { [5] = 3 }, { 2, 3 }), true, "editmode: one value written into two frames")
+eq(EditMode.Setting(layout, 0, 2, 5) == 3 and EditMode.Setting(layout, 0, 3, 5) == 3, true,
+    "editmode: both have it")
+eq(EditMode.Setting(layout, 0, 2, 1), 4, "editmode: a setting not named is left")
+eq(#savedWith.layouts == 6 and activated == 4, true, "editmode: saved with the presets first, then made active")
+savedWith = nil
+eq(EditMode.SaveSettings(0, { [5] = 0 }, { 2, 4 }), nil, "editmode: a frame the layout hasn't")
+eq(savedWith == nil and EditMode.Setting(layout, 0, 2, 5) == 3, true, "editmode: and then nothing is written")
+eq(EditMode.SaveSettings(23, { [0] = 2 }), true, "editmode: a system by itself")
+eq(EditMode.Setting(layout, 23, nil, 0), 2, "editmode: is written")
+game.active = 1
+layout, own = EditMode.ActiveLayout()
+eq(layout == game.presets[1] and own, false, "editmode: a preset in use isn't the player's")
+eq(EditMode.Setting(layout, 20, 1, 6), 2, "editmode: a preset's settings read too")
+eq(EditMode.SaveSettings(20, { [6] = 0 }, 1), false, "editmode: but a preset can't be written")
+game.active = 4
 
 -- A client without layouts.
 C_EditMode = nil

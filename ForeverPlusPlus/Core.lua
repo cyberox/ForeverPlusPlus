@@ -398,7 +398,8 @@ end
 local function checkValues(module)
     for _, option in pairs(module.options or {}) do
         local value = module.db[option.key]
-        local kind = ns.OptionKind(option)
+        -- A `linked` value isn't ours to mend: a reset would write wherever it's kept.
+        local kind = not option.linked and ns.OptionKind(option)
         if kind == "dropdown" then
             local valid = false
             for _, choice in pairs(option.choices) do
@@ -1091,6 +1092,8 @@ end
 -- Checkbox options with `cvar` are one of Blizzard's own settings shown among the module's: they
 -- read and set the CVar, not saved settings, and their default is the client's. Store.Load links
 -- them. Not on a client without the CVar, where the option reads its declared default.
+-- An option with `linked = { get, set }` is linked the same way to wherever its module keeps the
+-- value (a setting in Blizzard's Edit Mode layout, another module's): `set(nil)` is a reset.
 -- In combat the choice waits in pendingCVars; once the CVar is set after it, the module and the
 -- page hear about it, if it now reads differently from before the click or from the choice (the
 -- client refused it).
@@ -1099,7 +1102,11 @@ local function cvarOptions(module)
     local C_CVar = _G.C_CVar
     for _, option in ipairs(module.options or {}) do
         local name, key = option.cvar, option.key
-        if name and C_CVar and C_CVar.GetCVar(name) ~= nil then
+        if type(option.linked) == "table" then
+            -- A value the module keeps somewhere else itself: its own get and set.
+            linked = linked or {}
+            linked[key] = option.linked
+        elseif name and C_CVar and C_CVar.GetCVar(name) ~= nil then
             local default = C_CVar.GetCVarDefault and C_CVar.GetCVarDefault(name)
             if default ~= nil then
                 module.defaults[key] = default == "1"
