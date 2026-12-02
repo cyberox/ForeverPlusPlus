@@ -663,12 +663,10 @@ local function place()
     ns.EditMode.Place(button, module.db.x, module.db.y)
 end
 
-local function build()
-    button = CreateFrame("Button", BUTTON, UIParent, "SecureActionButtonTemplate")
+-- What a button is drawn with: its icon, cooldown, art, count, and key label. The real button's,
+-- and the sample's on the module's page.
+local function dress(button)
     button:SetSize(ICON_SIZE, ICON_SIZE)
-    button:SetFrameStrata("MEDIUM")
-    -- Down and up, so it acts on whichever the player's "Cast action keybinds on key down" says.
-    button:RegisterForClicks("AnyUp", "AnyDown")
     button.icon = button:CreateTexture(nil, "BORDER")
     button.icon:SetAllPoints()
     -- Its numbers sized as Cooldown Numbers says while it's on.
@@ -687,6 +685,34 @@ local function build()
     button.HotKey:SetJustifyH("RIGHT")
     button.HotKey:SetWordWrap(false)
     ns.Keys.Label(button.HotKey, 10) -- Keybind Text's size and look, or Text Style's
+end
+
+-- The button on the module's page: the item it would use now, or a sample one, with its key and
+-- the look Icon Style and Glow give it. It takes no clicks.
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local sample = CreateFrame("Button", nil, parent)
+        sample:EnableMouse(false)
+        dress(sample)
+        return sample
+    end,
+    paint = function(stage)
+        local sample, db = stage.sample, module.db
+        sample:SetScale(db.scale / 100)
+        sample.icon:SetTexture(current and C_Item.GetItemIconByID(current) or SAMPLE_ICON)
+        sample.HotKey:SetText(bindingText())
+        sample.style:Set(db.iconStyle, db.glow)
+        sample.style:Glow(true)
+    end,
+}
+
+local function build()
+    button = CreateFrame("Button", BUTTON, UIParent, "SecureActionButtonTemplate")
+    button:SetFrameStrata("MEDIUM")
+    -- Down and up, so it acts on whichever the player's "Cast action keybinds on key down" says.
+    button:RegisterForClicks("AnyUp", "AnyDown")
+    dress(button)
     -- Not the secure button's own OnUpdate: a plain frame of ours, shown while there's an item.
     button.watcher = ns.Frames.Watcher(module, RANGE_TICK, drawState)
     button:SetScript("OnEnter", onEnter)

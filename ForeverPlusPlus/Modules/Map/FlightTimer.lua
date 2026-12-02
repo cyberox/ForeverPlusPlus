@@ -206,12 +206,12 @@ local lastFlight -- { from, to, seconds } of the flight that last landed, for th
 
 local bar, watcher
 
-local function newBar()
+local function newBar(parent)
     -- The box Smart Buff's Reminder Button is drawn in, with the fill inside it: Blizzard's
     -- tooltip-style frame with the thin border (a tooltip's or the player frame's rim) and the
     -- dark, partly see-through background, each as Border, Border Style, Border Size, and
     -- Background Opacity say (paint). The bar's size is the same with or without.
-    local frame = ns.Frames.StyledBox(UIParent)
+    local frame = ns.Frames.StyledBox(parent)
     frame:SetSize(WIDTH, HEIGHT)
     -- No strata of its own: MEDIUM like Blizzard's cast bar, so windows draw over it.
     local fill = CreateFrame("StatusBar", nil, frame)
@@ -239,7 +239,9 @@ local function newBar()
     return frame
 end
 
-local function paint()
+-- A bar's color, box, and text as the options say: the real one's, or the sample's on the
+-- module's page.
+local function style(bar)
     local color = BAR_COLORS[module.db.barColor]
     if module.db.barColor == "class" then
         local class = ns.Colors.Class("player")
@@ -257,6 +259,29 @@ local function paint()
         ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
     end
 end
+
+-- A bar as it looks part way through a flight, for Edit Mode and the module's page.
+local function fillSample(f)
+    f.name:SetText(L.FLIGHTTIMER_TITLE)
+    f.fill:SetValue(0.6)
+    f.time:SetText(clock(45))
+    f.mark:Hide()
+end
+
+local function paint()
+    style(bar)
+end
+
+module.preview = {
+    stage = "frame",
+    build = newBar,
+    paint = function(stage)
+        local sample = stage.sample
+        sample:SetScale(module.db.scale / 100)
+        style(sample)
+        fillSample(sample)
+    end,
+}
 ns.Fonts.Follow(module, function()
     if bar then
         paint()
@@ -520,10 +545,7 @@ local function sample(active)
         return
     end
     if active then
-        bar.name:SetText(L.FLIGHTTIMER_TITLE)
-        fillTo(0.6)
-        bar.time:SetText(clock(45))
-        bar.mark:Hide()
+        fillSample(bar)
         bar:Show()
     else
         bar:Hide()
@@ -607,7 +629,7 @@ local provider = {
 function module:OnEnable()
     ns.Providers.Set("flights", provider)
     if not bar then
-        bar = newBar()
+        bar = newBar(UIParent)
         watcher = ns.Frames.Watcher(self, 0.1, tick)
     end
     place()

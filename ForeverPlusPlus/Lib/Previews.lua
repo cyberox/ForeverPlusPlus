@@ -1236,7 +1236,12 @@ local function layoutFrameStage(stage)
     if not (ns.IsNumber(width) and ns.IsNumber(height)) then
         return
     end
-    local scale = 1
+    -- The scale its module's paint gave it (one whose Scale is the frame's own), and less where
+    -- it wouldn't fit at that.
+    local scale = sample:GetScale()
+    if not (ns.IsNumber(scale) and scale > 0) then
+        scale = 1
+    end
     if width > 0 then
         scale = min(scale, (FRAME_WIDTH - 2 * FRAME_PAD) / width)
     end

@@ -927,7 +927,7 @@ end
 -- What the button shows: the spell's icon, whom it's for over the spell's name, and with
 -- Background on, the tooltip's box around them. It also sizes the secure button to the text, so
 -- it runs only out of combat, from syncReminder.
-local function drawReminder()
+local function drawFace(reminder)
     local choice = shown
     local face = reminder.face
     local icon = choice and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(choice.id)
@@ -946,6 +946,10 @@ local function drawReminder()
         module.db.smartBuffBorderStyle, module.db.smartBuffBorderSize)
     local width = max(face.who:GetStringWidth(), face.spell:GetStringWidth())
     reminder:SetWidth(PAD + ICON_SIZE + GAP + width + PAD + 2)
+end
+
+local function drawReminder()
+    drawFace(reminder)
 end
 
 local function placeReminder()
@@ -975,6 +979,7 @@ local function onReminderLeave(self)
 end
 
 local onReminderClick -- after refresh, which it calls
+local dressReminder -- under buildReminder, which it draws for
 
 -- The secure button, with two plain frames on it that take no clicks: the styled box
 -- (Frames.StyledBox, drawn as Border Style says), and above it the face with the icon and text, since a child frame draws over its parent's regions.
@@ -982,7 +987,6 @@ local function buildReminder()
     holder = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
     RegisterStateDriver(holder, "visibility", "[combat] hide; show")
     reminder = CreateFrame("Button", nil, holder, "SecureActionButtonTemplate")
-    reminder:SetSize(160, ICON_SIZE + 2 * PAD)
     reminder:SetFrameStrata("MEDIUM")
     -- Down and up, so it acts on whichever the player's "Cast action keybinds on key down" says.
     reminder:RegisterForClicks("AnyUp", "AnyDown")
@@ -992,6 +996,16 @@ local function buildReminder()
     reminder:SetScript("PostClick", function(self, button, down)
         onReminderClick(self, button, down)
     end)
+    dressReminder(reminder)
+    reminder:SetScript("OnEnter", onReminderEnter)
+    reminder:SetScript("OnLeave", onReminderLeave)
+    reminder:Hide()
+end
+
+-- What a button is drawn with: the styled box, and above it the face with the icon and text. The
+-- real button's, and the sample's on the module's page.
+function dressReminder(reminder)
+    reminder:SetSize(160, ICON_SIZE + 2 * PAD)
     local box = Frames.StyledBox(reminder)
     box:SetAllPoints(reminder)
     reminder.box = box
@@ -1018,10 +1032,22 @@ local function buildReminder()
     face.spell = face:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     face.spell:SetPoint("BOTTOMLEFT", face.icon, "BOTTOMRIGHT", GAP, 2)
     face.spell:SetTextColor(unpack(ns.Colors.GRAY))
-    reminder:SetScript("OnEnter", onReminderEnter)
-    reminder:SetScript("OnLeave", onReminderLeave)
-    reminder:Hide()
 end
+
+-- Smart Macros' preview: Smart Buff's Reminder Button, with the buff it would cast now or a
+-- sample one, in the look its options give it. It takes no clicks.
+macros.preview = {
+    stage = "frame",
+    build = function(parent)
+        local sample = CreateFrame("Frame", nil, parent)
+        dressReminder(sample)
+        return sample
+    end,
+    paint = function(stage)
+        stage.sample:SetScale(module.db.smartBuffScale / 100)
+        drawFace(stage.sample)
+    end,
+}
 
 -- Puts what a press casts now on the button, out of combat: a macro of one /cast, as the Smart
 -- Buff macro's, so its ranks read the same.

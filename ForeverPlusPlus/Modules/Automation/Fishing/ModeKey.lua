@@ -174,6 +174,7 @@ local BUTTON_SIZE = 45
 
 local button -- the secure button, made on first enable (a frame can't be removed)
 local owner -- the frame that owns the override bindings
+---@type table
 local toggle -- the button on screen, made the first time it's shown
 local mode = false -- fishing mode is on
 local fishing = false -- the player's Fishing channel is up: the bobber is out
@@ -578,11 +579,10 @@ end
 -- A plain button, not a secure one: turning the mode on and off is nothing protected, so it shows,
 -- hides, and works in combat too. Its art is Lib/IconStyle.lua's; the checked state is its Glow,
 -- which drawToggle shows while the mode is on.
-local function buildToggle()
-    toggle = CreateFrame("CheckButton", nil, UIParent)
+-- What a button is drawn with: its icon, art, and key label. The real button's, and the sample's
+-- on the module's page.
+local function dress(toggle)
     toggle:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-    toggle:SetFrameStrata("MEDIUM")
-    toggle:RegisterForClicks("LeftButtonUp")
     toggle.icon = toggle:CreateTexture(nil, "BACKGROUND")
     toggle.icon:SetAllPoints()
     toggle.style = ns.IconStyle.New(toggle, toggle.icon, BUTTON_SIZE)
@@ -593,6 +593,33 @@ local function buildToggle()
     toggle.HotKey:SetJustifyH("RIGHT")
     toggle.HotKey:SetWordWrap(false)
     ns.Keys.Label(toggle.HotKey, 10) -- Keybind Text's size and look, or Text Style's
+end
+
+-- Fishing's preview: Fishing Mode Key's button with its key, glowing as it does while the mode
+-- is on. It takes no clicks.
+parent.preview = {
+    stage = "frame",
+    build = function(frame)
+        local sample = CreateFrame("Button", nil, frame)
+        sample:EnableMouse(false)
+        dress(sample)
+        return sample
+    end,
+    paint = function(stage)
+        local sample, db = stage.sample, module.db
+        sample:SetScale(db.scale / 100)
+        sample.icon:SetTexture(C_Spell.GetSpellTexture(FISHING) or ICON)
+        sample.HotKey:SetText(bindingText())
+        sample.style:Set(db.iconStyle, db.glow)
+        sample.style:Glow(true)
+    end,
+}
+
+local function buildToggle()
+    toggle = CreateFrame("CheckButton", nil, UIParent)
+    toggle:SetFrameStrata("MEDIUM")
+    toggle:RegisterForClicks("LeftButtonUp")
+    dress(toggle)
     toggle:SetScript("OnClick", function(self)
         setMode(not mode)
         if self:IsMouseOver() then
