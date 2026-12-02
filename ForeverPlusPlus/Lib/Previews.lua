@@ -503,12 +503,17 @@ local function fillTooltip(stage, set)
     tooltip:SetOwner(frame, "ANCHOR_PRESERVE")
     -- In the page's strata, not the tooltips': under the panel's menus and real tooltips.
     tooltip:SetFrameStrata(frame:GetFrameStrata())
-    tooltip:SetFrameLevel(frame:GetFrameLevel() + 5)
     set(tooltip)
     -- A picture only: the mouse and its wheel go through it to the page, which scrolls under it.
     tooltip:EnableMouse(false)
     tooltip:EnableMouseWheel(false)
     tooltip:Show()
+    -- Over the shelf's box, which it is no child of: set last, since a new parent, strata, and
+    -- owner each give it a level again, and fixed, so the clipping frame's doesn't move it.
+    if tooltip.SetFixedFrameLevel then
+        tooltip:SetFixedFrameLevel(true)
+    end
+    tooltip:SetFrameLevel(frame:GetFrameLevel() + 20)
     fitTooltip(stage)
     -- Lines added after the game's (an inspect's, a price's) size it again on the next frame.
     C_Timer.After(0, function()
