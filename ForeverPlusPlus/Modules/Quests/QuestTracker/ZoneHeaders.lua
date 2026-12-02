@@ -36,7 +36,9 @@ local Quests = ns.Quests
 local module = ns.modules.QuestTracker
 local internal = module.internal
 
-local GAP_BELOW = 4 -- pixels between a header and its zone's first quest
+-- Pixels between a header and its zone's first quest: the quest's map button rises 5 above the
+-- quest (see The look), and the name clears that by 4.
+local GAP_BELOW = 9
 local MAX_BLOCKS = 200 -- a walk down the blocks stops here, whatever their links say
 
 local holder -- our frame on the section's contents, for the headers' text
@@ -123,6 +125,11 @@ end
 -- titles' difficulty colors, at the tracker's left edge, in line with the quest names, or
 -- centered with a line either side.
 
+-- A quest's map button sits left of its title and a little above it (its TOPRIGHT 7 px left of
+-- the title's TOPLEFT and 5 px up, Blizzard_ObjectiveTrackerQuestPOIBlock.lua on the `forever`
+-- branch, checked 2026-12-02; the button about 22 px wide, measured on a screenshot). So a name at the left starts where the
+-- buttons do, and the room under a name (GAP_BELOW) clears the button's top.
+local ICON_REACH = 29 -- how far left of a quest's title its map button starts
 local LINE_GAP = 6 -- pixels between a name and its line
 local LINE_ALPHA = 0.3 -- the line, in the name's color
 local EDGE = 4 -- pixels a line stops short of the tracker's right edge
@@ -188,7 +195,7 @@ local function placeHeader(text, block, inset)
         leftRoom = (width - name) / 2 - LINE_GAP
         rightRoom = leftRoom - EDGE
     else
-        local at = align == "quest" and inset or 0
+        local at = align == "quest" and inset or inset - ICON_REACH
         text:SetPoint("BOTTOMLEFT", block, "TOPLEFT", at - inset, GAP_BELOW)
         rightRoom = width - at - name - LINE_GAP - EDGE
     end
