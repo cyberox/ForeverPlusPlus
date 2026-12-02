@@ -643,8 +643,16 @@ end
 
 -- Nothing here is Blizzard's code or a secure frame, but the minimap is part of the HUD, so a
 -- change waits out combat rather than risk it.
+-- A second pass a moment later: the hooks run inside Blizzard's own change (the header's side,
+-- Edit Mode's size), before the minimap's frame and Edit Mode's box have taken their new places,
+-- which the map's place with the header underneath is measured from.
+local settle = ns.Frames.Coalesce(function()
+    ns.AfterCombat(update)
+end, 0.1, module)
+
 function refresh()
     ns.AfterCombat(update)
+    settle()
 end
 
 -- After Blizzard put the header and the mail icon in their own places again
@@ -675,6 +683,9 @@ function module:OnEnable()
         self:Hook(MinimapCluster, "SetHeaderUnderneath", onHeaderMoved)
         self:Hook(MinimapCluster, "SetEditModeScale", refresh)
     end
+    -- Edit Mode anchors its box for the minimap as it opens, and a layout picked there moves it.
+    self:Hook(EditModeManagerFrame, "EnterEditMode", refresh)
+    self:Hook(EditModeManagerFrame, "ExitEditMode", refresh)
     self:HookScript(Minimap, "OnMouseUp", onMouseUp)
     ns.MinimapPins.OnHUDChanged(refresh, true)
     refresh()
