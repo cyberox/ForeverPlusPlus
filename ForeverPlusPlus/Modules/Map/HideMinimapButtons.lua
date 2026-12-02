@@ -28,7 +28,7 @@ local module = ns.NewModule("HideMinimapButtons", L.HIDEMINIMAPBUTTONS_DESC, {
     enabled = false,
     blizzard = false, -- Blizzard's calendar, tracking, addon compartment, and expansion buttons too
     own = false, -- Forever++'s own minimap button too
-    sun = false, -- Forever's day and night indicator too
+    sun = "off", -- Forever's day and night indicator: "fade" with the buttons, or "hide" for good
 })
 module.title = L.HIDEMINIMAPBUTTONS_TITLE
 module.presets = { developer = { enabled = true } }
@@ -46,6 +46,11 @@ module.options = {
         name = L.HIDEMINIMAPBUTTONS_SUN,
         description = L.HIDEMINIMAPBUTTONS_SUN_DESC,
         added = "1.11.0",
+        choices = {
+            { "off", L.HIDEMINIMAPBUTTONS_SUN_SHOW },
+            { "fade", L.HIDEMINIMAPBUTTONS_SUN_FADE },
+            { "hide", L.HIDEMINIMAPBUTTONS_SUN_HIDE },
+        },
     },
     {
         key = "own",
@@ -93,6 +98,17 @@ end
 local function sunFrame()
     local cluster = _G.MinimapCluster
     return cluster and cluster.DielFrame
+end
+
+local sunWas -- the sun's alpha before Always Hidden took it, while it's hidden
+
+-- Gives the sun the alpha it had before Always Hidden.
+local function showSun()
+    local sun = sunFrame()
+    if sun and sunWas then
+        sun:SetAlpha(sunWas)
+    end
+    sunWas = nil
 end
 
 local watcher -- our Frames.Watcher, shown while the module is on
@@ -185,14 +201,22 @@ local function scan()
             end
         end
     end
-    local sun = module.db.sun and sunFrame()
-    if sun then
+    local sun, mode = sunFrame(), module.db.sun
+    if sun and mode == "fade" then
         found[sun] = true
     end
     for button in pairs(tracked) do
         if not found[button] then
             release(button)
         end
+    end
+    -- Always Hidden: the sun alone, whatever the mouse is over. After the release above and
+    -- before the tracking below, so each reads the alpha the other left.
+    if sun and mode == "hide" then
+        sunWas = sunWas or sun:GetAlpha()
+        sun:SetAlpha(0)
+    else
+        showSun()
     end
     for button in pairs(found) do
         track(button)
@@ -286,6 +310,7 @@ function module:OnDisable()
     for _, button in ipairs(list) do
         release(button)
     end
+    showSun()
     alpha, goal = 1, 1
 end
 

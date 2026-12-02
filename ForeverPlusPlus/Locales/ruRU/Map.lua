@@ -252,7 +252,11 @@ L.HIDEMINIMAPBUTTONS_BLIZZARD = "Кнопки Blizzard"
 L.HIDEMINIMAPBUTTONS_BLIZZARD_DESC = "Так же скрывать кнопки календаря, отслеживания и отсека "
     .. "модификаций. Значок почты виден всегда."
 L.HIDEMINIMAPBUTTONS_SUN = "Индикатор дня и ночи"
-L.HIDEMINIMAPBUTTONS_SUN_DESC = "Так же скрывать индикатор дня и ночи у мини-карты."
+L.HIDEMINIMAPBUTTONS_SUN_DESC = "Скрывать индикатор дня и ночи у мини-карты: вместе с кнопками, пока "
+    .. "указатель не окажется над мини-картой, или всегда."
+L.HIDEMINIMAPBUTTONS_SUN_SHOW = "Показан"
+L.HIDEMINIMAPBUTTONS_SUN_FADE = "Скрыт вместе с кнопками"
+L.HIDEMINIMAPBUTTONS_SUN_HIDE = "Всегда скрыт"
 
 -- SquareMinimap
 L.SQUAREMINIMAP_TITLE = "Квадратная мини-карта"

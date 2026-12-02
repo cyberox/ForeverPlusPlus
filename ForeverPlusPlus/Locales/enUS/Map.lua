@@ -269,7 +269,11 @@ L.HIDEMINIMAPBUTTONS_BLIZZARD = "Blizzard's Buttons"
 L.HIDEMINIMAPBUTTONS_BLIZZARD_DESC = "Hide the calendar, tracking, and addon compartment buttons "
     .. "the same way. The mail icon always shows."
 L.HIDEMINIMAPBUTTONS_SUN = "Day and Night Indicator" -- the sun and moon indicator on the minimap
-L.HIDEMINIMAPBUTTONS_SUN_DESC = "Hide the day and night indicator by the minimap the same way."
+L.HIDEMINIMAPBUTTONS_SUN_DESC = "Hide the day and night indicator by the minimap: with the buttons, "
+    .. "until the mouse is over the minimap, or always."
+L.HIDEMINIMAPBUTTONS_SUN_SHOW = "Shown"
+L.HIDEMINIMAPBUTTONS_SUN_FADE = "Hidden With the Buttons"
+L.HIDEMINIMAPBUTTONS_SUN_HIDE = "Always Hidden"
 
 -- SquareMinimap
 L.SQUAREMINIMAP_TITLE = "Square Minimap"

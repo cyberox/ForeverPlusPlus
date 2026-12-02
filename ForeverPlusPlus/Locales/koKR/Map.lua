@@ -241,7 +241,11 @@ L.HIDEMINIMAPBUTTONS_BLIZZARD = "블리자드 버튼"
 L.HIDEMINIMAPBUTTONS_BLIZZARD_DESC = "달력, 추적, 애드온 보관함 버튼도 같은 방식으로 숨깁니다. 우편 아이콘은 "
     .. "항상 보입니다."
 L.HIDEMINIMAPBUTTONS_SUN = "낮과 밤 표시기"
-L.HIDEMINIMAPBUTTONS_SUN_DESC = "미니맵 옆의 낮과 밤 표시기도 같은 방식으로 숨깁니다."
+L.HIDEMINIMAPBUTTONS_SUN_DESC = "미니맵 옆의 낮과 밤 표시기를 숨깁니다. 버튼과 함께 숨겼다가 마우스를 "
+    .. "미니맵에 올리면 보이게 하거나, 항상 숨깁니다."
+L.HIDEMINIMAPBUTTONS_SUN_SHOW = "표시"
+L.HIDEMINIMAPBUTTONS_SUN_FADE = "버튼과 함께 숨김"
+L.HIDEMINIMAPBUTTONS_SUN_HIDE = "항상 숨김"
 
 -- SquareMinimap
 L.SQUAREMINIMAP_TITLE = "사각형 미니맵"

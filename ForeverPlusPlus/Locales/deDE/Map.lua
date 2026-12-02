@@ -253,7 +253,11 @@ L.HIDEMINIMAPBUTTONS_BLIZZARD = "Knöpfe von Blizzard"
 L.HIDEMINIMAPBUTTONS_BLIZZARD_DESC = "Blendet die Knöpfe für Kalender, Aufspüren und das Addon-Fach "
     .. "ebenso aus. Das Postsymbol bleibt immer sichtbar."
 L.HIDEMINIMAPBUTTONS_SUN = "Tag-und-Nacht-Anzeige"
-L.HIDEMINIMAPBUTTONS_SUN_DESC = "Blendet die Tag-und-Nacht-Anzeige an der Minikarte ebenso aus."
+L.HIDEMINIMAPBUTTONS_SUN_DESC = "Blendet die Tag-und-Nacht-Anzeige an der Minikarte aus: mit den Knöpfen, "
+    .. "bis die Maus über der Minikarte ist, oder immer."
+L.HIDEMINIMAPBUTTONS_SUN_SHOW = "Sichtbar"
+L.HIDEMINIMAPBUTTONS_SUN_FADE = "Mit den Knöpfen ausgeblendet"
+L.HIDEMINIMAPBUTTONS_SUN_HIDE = "Immer ausgeblendet"
 
 -- SquareMinimap
 L.SQUAREMINIMAP_TITLE = "Quadratische Minikarte"
