@@ -362,7 +362,8 @@ local function initRow(row, element)
         row.info:SetPoint("TOPLEFT", row.iconBox, "RIGHT", TEXT_GAP, -1)
     end
     row.info:SetPoint("TOPRIGHT", row.cost, "LEFT", -TEXT_GAP, -1)
-    row.info:SetText(format(L.TRAINERSPELLS_LEVEL, entry.level))
+    -- An upcoming spell sits under its level's header, which already says it.
+    row.info:SetText(element.kind == "upcoming" and "" or format(L.TRAINERSPELLS_LEVEL, entry.level))
     if entry.quest then
         row.cost:SetText(L.TRAINERSPELLS_QUEST)
     elseif entry.cost then
