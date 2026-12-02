@@ -416,8 +416,10 @@ local onArrowClick, onArrowEnter -- with the dismissal, below
 -- "120 yds", like Blizzard's own marker.
 local distanceText = ns.Text.Yards
 
-local function newFrame()
-    local f = CreateFrame("Frame", nil, UIParent)
+-- The arrow with its two lines of text: the one on screen, and a second on the module's page.
+local function newFrame(parent)
+    ---@type table
+    local f = CreateFrame("Frame", nil, parent or UIParent)
     f:SetSize(SIZE, SIZE)
     -- Takes the mouse only with Right Click to Dismiss on (syncMouse).
     f:SetScript("OnMouseUp", function(self, button) onArrowClick(self, button) end)
@@ -1014,6 +1016,54 @@ ns.Fonts.Follow(module, function()
         styleText()
     end
 end)
+
+-- The arrow on the module's page: a second one, made by the function that makes the real one,
+-- looking from side to side at a made-up quest that comes nearer, so the distance counts down,
+-- with Time to Arrive the time does too, and the quest's name is under it as the options say.
+local SAMPLE_FAR, SAMPLE_NEAR = 320, 20 -- yards it comes in from and starts again at
+local SAMPLE_SPEED = 7 -- yards a second: running
+local SAMPLE_TURN, SAMPLE_TURN_SECONDS = 0.8, 6 -- radians to each side, and seconds there and back
+local SAMPLE_BELOW = 34 -- room under the arrow for its two lines
+
+local sampleArrow
+local sampleYards, sampleSeconds -- what its distance line says now, so it's set only on a change
+
+local function drawSample()
+    local f, now = sampleArrow, GetTime()
+    f.arrow:SetRotation(SAMPLE_TURN * math.sin(now / SAMPLE_TURN_SECONDS * 2 * math.pi))
+    local yards = SAMPLE_FAR - (now * SAMPLE_SPEED) % (SAMPLE_FAR - SAMPLE_NEAR)
+    local rounded = floor(yards + 0.5)
+    local seconds = module.db.eta and floor(yards / SAMPLE_SPEED) or nil
+    if rounded ~= sampleYards or seconds ~= sampleSeconds then
+        sampleYards, sampleSeconds = rounded, seconds
+        f.distance:SetText(distanceLine(yards, seconds))
+    end
+end
+
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        -- The arrow in a taller frame, so its text has room on the page.
+        local holder = CreateFrame("Frame", nil, parent)
+        holder:SetSize(SIZE * 4, SIZE + SAMPLE_BELOW)
+        sampleArrow = newFrame(holder)
+        sampleArrow:SetPoint("TOP")
+        sampleArrow:EnableMouse(false) -- a click on the real one dismisses the waypoint
+        -- Ours, and only while the page shows it.
+        holder:SetScript("OnUpdate", drawSample)
+        return holder
+    end,
+    paint = function(stage)
+        local db, f = module.db, sampleArrow
+        stage.sample:SetScale(db.scale / 100)
+        f:SetShown(db.arrow)
+        ns.Fonts.Apply(f.distance, nil, nil, db.outline, db.smooth)
+        ns.Fonts.Apply(f.quest, nil, nil, db.outline, db.smooth)
+        f.quest:SetText(db.quest and db.questName and L.WAYPOINTS_QUEST_NAME_SAMPLE or "")
+        sampleYards, sampleSeconds = nil, nil
+        drawSample()
+    end,
+}
 
 local function syncArrow()
     if module.enabled and module.db.arrow then
