@@ -25,6 +25,7 @@
 local _, ns = ...
 
 local ipairs, pairs, floor, min, CreateFrame, GetTime = ipairs, pairs, math.floor, math.min, CreateFrame, GetTime
+local max = math.max
 local C_Item, GetBindingText, UnitExists = C_Item, GetBindingText, UnitExists
 local UnitLevel = UnitLevel
 
@@ -689,18 +690,38 @@ end
 -- so this is asked every frame it shows (tooltipBuilder): lines come to it for several frames
 -- after it's filled (a price, an inspect), and one fitted only on the next frame was cut off at
 -- the stage's edges (in game, 2026-12-02). A size the game keeps secret leaves it at full size.
+-- The height of a tooltip's lines as its font strings say, with its padding: its own GetHeight
+-- stayed short of a tooltip that lines were added to after the game's (in game, 2026-12-02: a
+-- recipe's ran off the stage unscaled), so the taller of the two is what it's fitted by. 0 when
+-- the lines can't be read.
+local TIP_PADDING, TIP_LINE_GAP = 20, 2
+local function linesHeight(tooltip)
+    local name, count = tooltip:GetName(), tooltip:NumLines()
+    if not (name and ns.IsNumber(count)) then
+        return 0
+    end
+    local total = TIP_PADDING
+    for index = 1, count do
+        local line = _G[name .. "TextLeft" .. index]
+        local height = line and line:IsShown() and line:GetStringHeight()
+        if ns.IsNumber(height) then
+            total = total + height + TIP_LINE_GAP
+        end
+    end
+    return total
+end
+
 local function fitTooltip(stage)
     local tooltip, def = stage.tooltip, stage.def
     local width, height = tooltip:GetWidth(), tooltip:GetHeight()
+    local scale = 1
     if ns.IsNumber(width) and ns.IsNumber(height) and width > 0 and height > 0 then
-        local scale = min(1, def.width / width, def.height / height)
-        if stage.tipScale ~= scale then
-            stage.tipScale = scale
-            tooltip:SetScale(scale)
-        end
-    elseif stage.tipScale ~= 1 then
-        stage.tipScale = 1
-        tooltip:SetScale(1)
+        scale = min(1, def.width / width, def.height / max(height, linesHeight(tooltip)))
+    end
+    -- Asked of the tooltip, not remembered: showing it again can put its scale back.
+    local now = tooltip:GetScale()
+    if not ns.IsNumber(now) or now - scale > 0.005 or scale - now > 0.005 then
+        tooltip:SetScale(scale)
     end
 end
 
