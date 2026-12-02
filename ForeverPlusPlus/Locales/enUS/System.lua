@@ -257,6 +257,21 @@ L.KEEPAUDIOSYNCED_NOT_DEFAULT = "Needs \"Output Device\" set to the system defau
 L.KEEPAUDIOSYNCED_NOT_DEFAULT_DESC = "Set to a device by name, the game's sound stays on that "
     .. "device, so there is nothing to follow."
 L.KEEPAUDIOSYNCED_USE_DEFAULT = "Use System Default"
+-- [english]
+L.KEEPAUDIOSYNCED_LOG = "Log Device Events"
+L.KEEPAUDIOSYNCED_LOG_DESC = "Print in chat, with timestamps, each sound device event the game sends, "
+    .. "whether a device list changed, and whether Follow Sound Device restarted the sound."
+L.KEEPAUDIOSYNCED_LOG_LINE = "Follow Sound Device %.3f: %s" -- GetTime(), what happened
+-- Whether each event was in the burst, whether a list changed, and whether each list exists.
+L.KEEPAUDIOSYNCED_LOG_EVENTS = "SOUND_DEVICE_UPDATE %s, VOICE_CHAT_OUTPUT_DEVICES_UPDATED %s, "
+    .. "list changed %s (voice list %s, game list %s)"
+L.KEEPAUDIOSYNCED_LOG_OWN = "ignored, just after our own restart"
+L.KEEPAUDIOSYNCED_LOG_WARMUP = "ignored, nothing changed and the module only just turned on"
+L.KEEPAUDIOSYNCED_LOG_SAME = "ignored, the lists are the same"
+L.KEEPAUDIOSYNCED_LOG_WAITING = "restart waits for the cinematic, movie, or loading screen to end"
+L.KEEPAUDIOSYNCED_LOG_NOT_DEFAULT = "no restart, Sound_OutputDriverIndex is %s" -- the CVar's value
+L.KEEPAUDIOSYNCED_LOG_RESTART = "restarting the sound"
+-- [/english]
 
 -- MovableFramerate
 L.MOVABLEFRAMERATE_TITLE = "Movable Framerate"
