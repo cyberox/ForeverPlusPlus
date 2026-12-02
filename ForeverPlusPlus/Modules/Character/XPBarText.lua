@@ -182,18 +182,26 @@ local function xpPerHour()
     return session.gained / elapsed * 3600
 end
 
--- Our lines under Blizzard's tooltip for the bar, which it builds on every mouseover: Blizzard's
--- has your XP and rested state, ours what's left, rested XP, quest XP, and the pace.
-local function addTooltip()
-    if not module.db.tooltip then
-        return
-    end
-    local tooltip = GetAppropriateTooltip and GetAppropriateTooltip() or GameTooltip
+-- What the bar, its text, and its tooltip are drawn from: `current` of `max`, the `rested` XP (nil
+-- for none), the quest XP the text counts (`quests`), that `ready` to turn in and in `all` the
+-- log, and the XP per hour (`rate`, nil before there is one). The character's (`liveXP`), or the
+-- made-up one's on the module's page.
+local live = {}
+
+-- The character's, in one table used again each time, or nil when the XP can't be read.
+local function liveXP()
     local current, max = readXP()
-    -- Blizzard's builds nothing without a rest state; then there's nothing to add to.
-    if not (tooltip:IsShown() and tooltip:GetOwner() == UIParent and current) then
-        return
+    if not current then
+        return nil
     end
+    live.current, live.max, live.rested = current, max, readRested()
+    live.quests, live.ready, live.all, live.rate = questXP, readyXP, allXP, xpPerHour()
+    return live
+end
+
+-- Our lines for the bar's tooltip: what's left, rested XP, quest XP, and the pace.
+local function addLines(tooltip, xp)
+    local current, max = xp.current, xp.max
     -- A value's color, when it has one, is its color on the bar.
     local function line(label, value, color)
         local r, g, b = 1, 1, 1
@@ -204,17 +212,16 @@ local function addTooltip()
     end
     GameTooltip_AddBlankLineToTooltip(tooltip)
     line(L.XPBARTEXT_TIP_LEFT, amount(max - current, max))
-    local rested = readRested()
-    if rested then
-        line(L.XPBARTEXT_TIP_RESTED, amount(rested, max), RESTED_COLOR)
+    if xp.rested then
+        line(L.XPBARTEXT_TIP_RESTED, amount(xp.rested, max), RESTED_COLOR)
     end
-    if readyXP > 0 then
-        line(L.XPBARTEXT_TIP_READY, amount(readyXP, max), READY_COLOR)
+    if xp.ready > 0 then
+        line(L.XPBARTEXT_TIP_READY, amount(xp.ready, max), READY_COLOR)
     end
-    if allXP > readyXP then
-        line(L.XPBARTEXT_TIP_ALL, amount(allXP, max))
+    if xp.all > xp.ready then
+        line(L.XPBARTEXT_TIP_ALL, amount(xp.all, max))
     end
-    local rate = xpPerHour()
+    local rate = xp.rate
     if rate then
         line(L.XPBARTEXT_TIP_RATE, number(floor(rate)))
         line(L.XPBARTEXT_TIP_TIME, ns.Text.Clock((max - current) / rate * 3600))
@@ -222,16 +229,29 @@ local function addTooltip()
     tooltip:Show()
 end
 
--- Our text, or nil when the XP can't be read (then Blizzard's own text stays).
-local function barText(current, max)
-    if not current then
-        return nil
+-- Our lines under Blizzard's tooltip for the bar, which it builds on every mouseover: Blizzard's
+-- has your XP and rested state.
+local function addTooltip()
+    if not module.db.tooltip then
+        return
     end
+    local tooltip = GetAppropriateTooltip and GetAppropriateTooltip() or GameTooltip
+    local xp = liveXP()
+    -- Blizzard's builds nothing without a rest state; then there's nothing to add to.
+    if not (tooltip:IsShown() and tooltip:GetOwner() == UIParent and xp) then
+        return
+    end
+    addLines(tooltip, xp)
+end
+
+-- Our text for the bar.
+local function barText(xp)
+    local current, max, questXP = xp.current, xp.max, xp.quests
     local text = format(L.XPBARTEXT_XP, number(current), number(max))
     if module.db.percent then
         text = format(L.XPBARTEXT_WITH_PERCENT, text, floor(current / max * 100))
     end
-    local rested = module.db.rested and readRested()
+    local rested = module.db.rested and xp.rested
     if rested then
         text = text .. "    " .. format(L.XPBARTEXT_RESTED_TEXT, amount(rested, max))
     end
@@ -243,7 +263,7 @@ local function barText(current, max)
         end
         text = text .. "    " .. quests
     end
-    local rate = module.db.rate and xpPerHour()
+    local rate = module.db.rate and xp.rate
     if rate then
         text = text .. "    " .. format(L.XPBARTEXT_RATE_TEXT, number(floor(rate)),
             ns.Text.Clock((max - current) / rate * 3600))
@@ -252,17 +272,18 @@ local function barText(current, max)
 end
 
 -- Our green fill from the end of Blizzard's XP fill, as long as the ready quests' XP, up to the
--- bar's end. It follows Blizzard's fill as that grows, and hides where the XP can't be read.
-local function updateFill(bar, current, max)
+-- bar's end. It follows Blizzard's fill as that grows, and hides with nothing to draw from.
+local function updateFill(bar, xp)
     local fill = fills[bar]
     local xpFill = bar.StatusBar:GetStatusBarTexture()
-    if not (module.enabled and module.db.questBar and readyXP > 0 and xpFill and current
-        and current < max and not (IsXPUserDisabled and IsXPUserDisabled())) then
+    if not (xp and module.db.questBar and xp.ready > 0 and xpFill and xp.current < xp.max
+        and not (IsXPUserDisabled and IsXPUserDisabled())) then
         fill:Hide()
         return
     end
+    local current, max = xp.current, xp.max
     local width = bar.StatusBar:GetWidth()
-    local gain = min(readyXP, max - current)
+    local gain = min(xp.ready, max - current)
     fill:ClearAllPoints()
     fill:SetPoint("TOPLEFT", xpFill, "TOPRIGHT")
     fill:SetPoint("BOTTOMLEFT", xpFill, "BOTTOMRIGHT")
@@ -272,25 +293,30 @@ local function updateFill(bar, current, max)
     fill:Show()
 end
 
-local function update(bar)
-    local ours = texts[bar]
+local sampleTexts = setmetatable({}, { __mode = "k" }) -- a sample bar on our page -> our font string
+
+-- Draws a bar from `xp`: the quest fill and our text. With nil (the module off, or XP that can't
+-- be read) ours go and Blizzard's own text stays.
+local function draw(bar, xp)
+    local ours = texts[bar] or sampleTexts[bar]
     if not ours then
         return
     end
-    -- Read once for the fill and the text.
-    local current, max = readXP()
-    updateFill(bar, current, max)
-    local text = module.enabled and barText(current, max)
-    if not text then
+    updateFill(bar, xp)
+    if not xp then
         ours:Hide()
         bar.OverlayFrame:Show()
         return
     end
     bar.OverlayFrame:Hide()
     ns.Fonts.Apply(ours, nil, nil, module.db.outline, module.db.smooth)
-    ours:SetText(text)
+    ours:SetText(barText(xp))
     ours:SetShown(module.db.always or (bar.ShouldBarTextBeDisplayed
         and bar:ShouldBarTextBeDisplayed()) or false)
+end
+
+local function update(bar)
+    draw(bar, module.enabled and liveXP() or nil)
 end
 
 local function updateAll()
@@ -352,6 +378,38 @@ end
 local function addFill(bar)
     fills[bar] = newFill(bar)
 end
+
+-- The sample experience bar on the module's page, drawn as the real ones are from the stage's
+-- made-up character, with our lines as its tooltip under a title of its own (Blizzard's tooltip
+-- for the bar isn't made there).
+local function sampleXP()
+    local xp = ns.Previews.STATUS.experience
+    local which = module.db.quests
+    return {
+        current = xp.current, max = xp.max, rested = xp.rested, ready = xp.ready, all = xp.all,
+        rate = xp.rate, quests = (which == "all" and xp.all) or (which == "complete" and xp.ready) or 0,
+    }
+end
+
+local function sampleTooltip(bar)
+    GameTooltip_SetDefaultAnchor(GameTooltip, bar)
+    GameTooltip:SetText(_G.COMBAT_XP_GAIN or L.XPBARTEXT_TITLE, 1, 1, 1)
+    addLines(GameTooltip, sampleXP())
+end
+
+module.preview = {
+    stage = "statusbar",
+    paint = function(stage, on)
+        local bar = stage.experience
+        if not sampleTexts[bar] then
+            sampleTexts[bar] = ns.StatusBars.NewText(bar, true)
+            addFill(bar)
+        end
+        draw(bar, on and sampleXP() or nil)
+        ns.StatusBars.SampleSolid(module, bar, on)
+        bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
+    end,
+}
 
 -- Finds each container's experience bar and gives it our text, once.
 local function setUp()

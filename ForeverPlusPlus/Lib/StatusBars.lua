@@ -101,6 +101,41 @@ end
 
 local textsOf = {} -- bar kind -> { bars = the bars found, in order, texts = bar -> our font string }
 
+---A font string of ours over one bar, hidden, in Blizzard's bar text's font and spot: for a bar of
+---Blizzard's (`Texts` makes them) and for a sample of one (`Lib/Previews.lua`'s status bar stage).
+---@param bar table a bar with `OverlayFrame`
+---@param sample? boolean a sample on a Settings page, which stays in the page's strata
+---@return table text
+function StatusBars.NewText(bar, sample)
+    -- Our own frame like Blizzard's OverlayFrame, so that one (holding only Blizzard's
+    -- text) can be hidden while ours shows. Hidden, not alpha 0: on Forever something
+    -- outside Lua put its alpha back to 1 just after login (2026-10-13).
+    local holder = CreateFrame("Frame", nil, bar)
+    if not sample then
+        holder:SetFrameStrata("MEDIUM") -- Blizzard's bar text's
+    end
+    holder:SetAllPoints(bar.OverlayFrame)
+    -- Above the bar's divider lines and border, as Blizzard's text is.
+    holder:SetFrameLevel(bar.OverlayFrame:GetFrameLevel() + 1)
+    local ours = holder:CreateFontString(nil, "ARTWORK", "TextStatusBarText")
+    ours:SetDrawLayer("ARTWORK", 5)
+    ours:SetPoint("CENTER", holder, "CENTER", 0, 0)
+    ours:Hide()
+    return ours
+end
+
+---A sample bar's divider lines off while `module` is `on` with Solid Bar, and on otherwise: the
+---status bar stage's bars, in a module's `preview.paint`.
+---@param module table
+---@param bar table a sample bar with `dividers`
+---@param on any whether the module's drawing shows
+function StatusBars.SampleSolid(module, bar, on)
+    local alpha = on and module.db.solid and 0 or 1
+    for _, line in ipairs(bar.dividers) do
+        line:SetAlpha(alpha)
+    end
+end
+
 ---Our font string over each container's bar of `kind`, made the first time a bar is found, so
 ---calling it again makes only what's missing. Nil when the bars can't be found yet (before
 ---Blizzard_StatusTrackingBar has loaded). The tables are the same on every call: the module hooks
@@ -128,19 +163,7 @@ function StatusBars.Texts(kind, needs, made)
         local bar = container.bars and container.bars[index]
         if bar and bar.OverlayFrame and bar.OverlayFrame.Text and not texts[bar]
             and (not needs or needs(bar)) then
-            -- Our own frame like Blizzard's OverlayFrame, so that one (holding only Blizzard's
-            -- text) can be hidden while ours shows. Hidden, not alpha 0: on Forever something
-            -- outside Lua put its alpha back to 1 just after login (2026-10-13).
-            local holder = CreateFrame("Frame", nil, bar)
-            holder:SetFrameStrata("MEDIUM")
-            holder:SetAllPoints(bar.OverlayFrame)
-            -- Above the bar's divider lines and border, as Blizzard's text is.
-            holder:SetFrameLevel(bar.OverlayFrame:GetFrameLevel() + 1)
-            local ours = holder:CreateFontString(nil, "ARTWORK", "TextStatusBarText")
-            ours:SetDrawLayer("ARTWORK", 5)
-            ours:SetPoint("CENTER", holder, "CENTER", 0, 0)
-            ours:Hide()
-            texts[bar] = ours
+            texts[bar] = StatusBars.NewText(bar)
             if made then
                 made(bar)
             end

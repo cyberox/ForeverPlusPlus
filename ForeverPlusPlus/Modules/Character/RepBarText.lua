@@ -168,11 +168,18 @@ end
 
 -- The text and tooltip -------------------------------------------------------------------------
 
--- Our text, or nil when there's nothing of ours to show (then Blizzard's own text stays).
-local function barText(info)
-    if not info then
-        return nil
+-- The watched faction with what the session gained and its pace (`gained`, `rate`): what the text
+-- and tooltip are drawn from, as the made-up faction on the module's page is.
+local function liveInfo()
+    local info = read()
+    if info then
+        info.gained, info.rate = pace(info)
     end
+    return info
+end
+
+-- Our text for the bar.
+local function barText(info)
     local db = module.db
     local text = info.name
     local standing = db.standing and standingName(info.reaction)
@@ -186,7 +193,7 @@ local function barText(info)
     if db.percent then
         text = format(L.REPBARTEXT_WITH_PERCENT, text, floor(info.value / info.max * 100))
     end
-    local _, rate = pace(info)
+    local rate = info.rate
     local nextName = db.rate and rate and standingName(info.reaction + 1)
     if nextName then
         text = text .. "    " .. format(L.REPBARTEXT_RATE_TEXT, number(floor(rate)),
@@ -197,11 +204,7 @@ end
 
 -- Blizzard's bar has a tooltip only for a paragon reward, so this one is ours alone: the
 -- standing, what's left to the next, and what the session gained and at what pace.
-local function showTooltip(bar)
-    local info = module.db.tooltip and read()
-    if not info then
-        return
-    end
+local function fillTooltip(bar, info)
     GameTooltip_SetDefaultAnchor(GameTooltip, bar)
     GameTooltip:SetText(info.name, 1, 1, 1)
     local function line(label, value)
@@ -215,7 +218,7 @@ local function showTooltip(bar)
     if nextName then
         line(format(L.REPBARTEXT_TIP_LEFT, nextName), amount(info.max - info.value, info.max))
     end
-    local gained, rate = pace(info)
+    local gained, rate = info.gained, info.rate
     if gained ~= 0 then
         local sign = gained > 0 and "+" or "-"
         line(L.REPBARTEXT_TIP_SESSION, sign .. number(gained > 0 and gained or -gained))
@@ -230,31 +233,64 @@ local function showTooltip(bar)
     GameTooltip:Show()
 end
 
+local function showTooltip(bar)
+    local info = module.db.tooltip and liveInfo()
+    if info then
+        fillTooltip(bar, info)
+    end
+end
+
 local function hideTooltip(bar)
     if GameTooltip:GetOwner() == bar then
         GameTooltip:Hide()
     end
 end
 
-local function update(bar)
-    local ours = texts[bar]
+local sampleTexts = setmetatable({}, { __mode = "k" }) -- a sample bar on our page -> our font string
+
+-- Draws a bar's text from `info`. With nil (the module off, or nothing of ours to show) ours goes
+-- and Blizzard's own text stays.
+local function draw(bar, info)
+    local ours = texts[bar] or sampleTexts[bar]
     if not ours then
         return
     end
-    local info = module.enabled and read()
-    local text = barText(info)
-    if not text then
+    if not info then
         ours:Hide()
         bar.OverlayFrame:Show()
         return
     end
-    note(info.id, info.total)
     bar.OverlayFrame:Hide()
     ns.Fonts.Apply(ours, nil, nil, module.db.outline, module.db.smooth)
-    ours:SetText(text)
+    ours:SetText(barText(info))
     ours:SetShown(module.db.always or (bar.ShouldBarTextBeDisplayed
         and bar:ShouldBarTextBeDisplayed()) or false)
 end
+
+local function update(bar)
+    local info = module.enabled and liveInfo() or nil
+    draw(bar, info)
+    if info and texts[bar] then
+        note(info.id, info.total)
+    end
+end
+
+-- The sample reputation bar on the module's page, drawn as the real ones are from the stage's
+-- made-up faction.
+local function sampleTooltip(bar)
+    fillTooltip(bar, ns.Previews.STATUS.reputation)
+end
+
+module.preview = {
+    stage = "statusbar",
+    paint = function(stage, on)
+        local bar = stage.reputation
+        sampleTexts[bar] = sampleTexts[bar] or ns.StatusBars.NewText(bar, true)
+        draw(bar, on and ns.Previews.STATUS.reputation or nil)
+        ns.StatusBars.SampleSolid(module, bar, on)
+        bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
+    end,
+}
 
 local function updateAll()
     for _, bar in ipairs(bars) do
