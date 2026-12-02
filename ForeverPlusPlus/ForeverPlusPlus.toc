@@ -297,6 +297,7 @@ Modules\Interface\CooldownNumbers.lua
 Modules\Interface\WideVendor.lua
 Modules\Interface\TextStyle.lua
 Modules\Interface\SharedEditModeLayout.lua
+Modules\Interface\ProfileGameSettings.lua
 Modules\Character\CharacterWindow\CharacterWindow.lua
 Modules\Character\CharacterWindow\Durability.lua
 Modules\Character\CharacterWindow\Details.lua

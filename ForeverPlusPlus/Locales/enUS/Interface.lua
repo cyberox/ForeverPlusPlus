@@ -317,6 +317,21 @@ L.SHAREDEDITMODE_BY_PROFILE_DESC = "Remember the layout for each Forever++ profi
 -- in chat after switching to another Forever++ profile; %s is the layout's name
 L.SHAREDEDITMODE_SWITCHED_PROFILE = "Switched to the Edit Mode layout %s, the one this profile uses."
 
+-- Game Settings by Profile
+L.PROFILESETTINGS_TITLE = "Game Settings by Profile"
+L.PROFILESETTINGS_DESC = "Keep some of the game's own settings for each Forever++ profile, and switch them "
+    .. "when you switch profile. A profile remembers each as you last set it while using that profile."
+L.PROFILESETTINGS_PERSONAL_RESOURCE = "Personal Resource Display" -- [game: HUD_EDIT_MODE_PERSONAL_RESOURCE_DISPLAY_LABEL]
+-- [quotes: HUD_EDIT_MODE_PERSONAL_RESOURCE_DISPLAY_LABEL]
+L.PROFILESETTINGS_PERSONAL_RESOURCE_DESC = "Keep whether the game's Personal Resource Display is on for each profile."
+L.PROFILESETTINGS_COOLDOWN_MANAGER = "Cooldown Manager" -- [game: COOLDOWN_VIEWER_LABEL]
+-- [quotes: COOLDOWN_VIEWER_LABEL]
+L.PROFILESETTINGS_COOLDOWN_MANAGER_DESC = "Keep whether the game's Cooldown Manager is on for each profile."
+L.PROFILESETTINGS_CHAT_DESC = "Say in chat when it turns a setting on or off for the profile."
+-- in chat after a profile's value was set; %s is the setting's name
+L.PROFILESETTINGS_SET_ON = "%s: on, as this profile keeps it."
+L.PROFILESETTINGS_SET_OFF = "%s: off, as this profile keeps it."
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "Combat Alert"
 L.COMBATALERT_DESC = "Show a line of text that floats up and fades when you enter or leave "

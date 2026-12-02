@@ -183,13 +183,13 @@ ForeverPlusPlus/Data/TrainerSpells.lua leaves out or marks as quests; then each 
 spell (* when the hand data doesn't name it), and each spell the hand data names that
 the list lacks (stale)
 DRUID    206 listed,  23 named by hand
-HUNTER   148 listed,  30 named by hand
+HUNTER   148 listed,  31 named by hand
 MAGE     189 listed,  16 named by hand
 PALADIN  153 listed,  10 named by hand
 PRIEST   246 listed,  43 named by hand
 ROGUE    121 listed,  14 named by hand
 SHAMAN   179 listed,  16 named by hand
-WARLOCK  161 listed,  14 named by hand
+WARLOCK  161 listed,  16 named by hand
 WARRIOR  108 listed,  13 named by hand
      3025 DRUID lv6 Cat Form (Passive) (passive)
      1178 DRUID lv10 Bear Form (Passive) (passive)
@@ -201,6 +201,7 @@ WARRIOR  108 listed,  13 named by hand
 *   20719 DRUID lv40 Feline Grace (passive)
       674 HUNTER (stale, or another skill line's)
      3127 HUNTER (stale, or another skill line's)
+     5149 HUNTER (stale, or another skill line's)
      8737 HUNTER (stale, or another skill line's)
       750 PALADIN (stale, or another skill line's)
      3127 PALADIN (stale, or another skill line's)
@@ -211,6 +212,8 @@ WARRIOR  108 listed,  13 named by hand
      3127 ROGUE (stale, or another skill line's)
 *   20608 SHAMAN lv30 Reincarnation (passive)
      8737 SHAMAN (stale, or another skill line's)
+     5784 WARLOCK (stale, or another skill line's)
+    23161 WARLOCK (stale, or another skill line's)
      7376 WARRIOR lv10 Defensive Stance Passive (passive)
 * 1310185 WARRIOR lv14 Tactical Mastery (passive)
      7381 WARRIOR lv30 Berserker Stance Passive (passive)

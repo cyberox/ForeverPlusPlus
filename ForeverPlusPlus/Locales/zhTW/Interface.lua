@@ -258,6 +258,17 @@ L.SHAREDEDITMODE_BY_PROFILE = "每個設定檔一個版面"
 L.SHAREDEDITMODE_BY_PROFILE_DESC = "為每個 Forever++ 設定檔記住版面，切換到某個設定檔時也切換到它的版面。使用同一設定檔的角色共用它的版面。"
 L.SHAREDEDITMODE_SWITCHED_PROFILE = "已切換到編輯模式版面「%s」，即此設定檔使用的版面。"
 
+-- Game Settings by Profile
+L.PROFILESETTINGS_TITLE = "依設定檔儲存遊戲設定"
+L.PROFILESETTINGS_DESC = "為每個 Forever++ 設定檔儲存遊戲本身的部分設定，並在切換設定檔時一併切換。設定檔會記住你在使用它時最後設定的值。"
+L.PROFILESETTINGS_PERSONAL_RESOURCE = "顯示個人資源"
+L.PROFILESETTINGS_PERSONAL_RESOURCE_DESC = "為每個設定檔儲存遊戲的「顯示個人資源」是否開啟。"
+L.PROFILESETTINGS_COOLDOWN_MANAGER = "技能監控"
+L.PROFILESETTINGS_COOLDOWN_MANAGER_DESC = "為每個設定檔儲存遊戲的「技能監控」是否開啟。"
+L.PROFILESETTINGS_CHAT_DESC = "為設定檔開啟或關閉某項設定時在聊天框中提示。"
+L.PROFILESETTINGS_SET_ON = "%s：已開啟，與此設定檔儲存的一致。"
+L.PROFILESETTINGS_SET_OFF = "%s：已關閉，與此設定檔儲存的一致。"
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "戰鬥提示"
 L.COMBATALERT_DESC = "進入或離開戰鬥時，顯示一行向上飄動並淡出的文字。可在編輯模式中移動和調整大小。"

@@ -287,6 +287,18 @@ L.SHAREDEDITMODE_BY_PROFILE_DESC = "Forever++ 프로필마다 구성을 기억�
     .. "전환합니다. 같은 프로필을 쓰는 캐릭터는 그 구성을 함께 씁니다."
 L.SHAREDEDITMODE_SWITCHED_PROFILE = "이 프로필이 사용하는 편집 모드 구성 %s(으)로 전환했습니다."
 
+-- Game Settings by Profile
+L.PROFILESETTINGS_TITLE = "프로필별 게임 설정"
+L.PROFILESETTINGS_DESC = "게임 자체의 일부 설정을 Forever++ 프로필마다 기억하고, 프로필을 바꾸면 함께 바꿉니다. "
+    .. "프로필은 그 프로필을 쓰는 동안 마지막으로 정한 값을 기억합니다."
+L.PROFILESETTINGS_PERSONAL_RESOURCE = "개인 자원 표시"
+L.PROFILESETTINGS_PERSONAL_RESOURCE_DESC = "게임의 개인 자원 표시가 켜져 있는지를 프로필마다 기억합니다."
+L.PROFILESETTINGS_COOLDOWN_MANAGER = "재사용 대기시간 관리자"
+L.PROFILESETTINGS_COOLDOWN_MANAGER_DESC = "게임의 재사용 대기시간 관리자가 켜져 있는지를 프로필마다 기억합니다."
+L.PROFILESETTINGS_CHAT_DESC = "프로필에 맞춰 설정을 켜거나 끄면 대화창에 알립니다."
+L.PROFILESETTINGS_SET_ON = "%s: 켬, 이 프로필에 기억된 대로."
+L.PROFILESETTINGS_SET_OFF = "%s: 끔, 이 프로필에 기억된 대로."
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "전투 알림"
 L.COMBATALERT_DESC = "전투를 시작하거나 끝낼 때 위로 떠오르며 사라지는 글자를 표시합니다. 편집 모드에서 위치와 "

@@ -314,6 +314,18 @@ L.SHAREDEDITMODE_BY_PROFILE_DESC = "Das Layout für jedes Forever++-Profil merke
     .. "wechseln, wenn du zu diesem Profil wechselst. Charaktere mit demselben Profil teilen sich sein Layout."
 L.SHAREDEDITMODE_SWITCHED_PROFILE = "Zum Layout %s des Bearbeitungsmodus gewechselt, dem dieses Profils."
 
+-- Game Settings by Profile
+L.PROFILESETTINGS_TITLE = "Spieleinstellungen pro Profil"
+L.PROFILESETTINGS_DESC = "Merkt sich einige Einstellungen des Spiels für jedes Forever++-Profil und stellt sie um, "
+    .. "wenn Ihr das Profil wechselt. Ein Profil behält jede so, wie Ihr sie zuletzt mit diesem Profil eingestellt habt."
+L.PROFILESETTINGS_PERSONAL_RESOURCE = "Persönliche Ressourcenanzeige"
+L.PROFILESETTINGS_PERSONAL_RESOURCE_DESC = "Für jedes Profil merken, ob die Persönliche Ressourcenanzeige des Spiels an ist."
+L.PROFILESETTINGS_COOLDOWN_MANAGER = "Abklingzeitmanager"
+L.PROFILESETTINGS_COOLDOWN_MANAGER_DESC = "Für jedes Profil merken, ob der Abklingzeitmanager des Spiels an ist."
+L.PROFILESETTINGS_CHAT_DESC = "Im Chat melden, wenn eine Einstellung für das Profil ein- oder ausgeschaltet wird."
+L.PROFILESETTINGS_SET_ON = "%s: an, wie in diesem Profil gemerkt."
+L.PROFILESETTINGS_SET_OFF = "%s: aus, wie in diesem Profil gemerkt."
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "Kampfhinweis"
 L.COMBATALERT_DESC = "Zeigt eine Textzeile, die aufsteigt und verblasst, wenn Ihr einen Kampf beginnt "

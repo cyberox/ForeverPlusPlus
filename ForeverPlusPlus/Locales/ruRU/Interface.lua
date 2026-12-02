@@ -300,6 +300,18 @@ L.SHAREDEDITMODE_BY_PROFILE_DESC = "Запоминать макет для ка�
     .. "когда вы переключаетесь на этот профиль. Персонажи с одним профилем используют его макет."
 L.SHAREDEDITMODE_SWITCHED_PROFILE = "Включен макет режима редактирования %s, который использует этот профиль."
 
+-- Game Settings by Profile
+L.PROFILESETTINGS_TITLE = "Настройки игры по профилям"
+L.PROFILESETTINGS_DESC = "Хранить некоторые настройки самой игры для каждого профиля Forever++ и переключать их "
+    .. "при смене профиля. Профиль запоминает каждую такой, какой вы задали ее последней, пока использовали его."
+L.PROFILESETTINGS_PERSONAL_RESOURCE = "Индикатор личного ресурса"
+L.PROFILESETTINGS_PERSONAL_RESOURCE_DESC = "Хранить для каждого профиля, включен ли игровой «Индикатор личного ресурса»."
+L.PROFILESETTINGS_COOLDOWN_MANAGER = "Трекер восстановления"
+L.PROFILESETTINGS_COOLDOWN_MANAGER_DESC = "Хранить для каждого профиля, включен ли игровой «Трекер восстановления»."
+L.PROFILESETTINGS_CHAT_DESC = "Сообщать в чате, когда настройка включается или выключается для профиля."
+L.PROFILESETTINGS_SET_ON = "%s: вкл., как в этом профиле."
+L.PROFILESETTINGS_SET_OFF = "%s: выкл., как в этом профиле."
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "Оповещение о бое"
 L.COMBATALERT_DESC = "Показывать строку текста, которая всплывает и тает, когда вы вступаете в бой "

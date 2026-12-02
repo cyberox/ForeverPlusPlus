@@ -98,6 +98,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Currency Bar**: Shows your gold, and optionally currencies, in a small box, with this session's gains and gold per hour in its tooltip. Placed in Edit Mode. Off by default.
 - **Dim Edit Mode Boxes**: Dims the blue and gold boxes Edit Mode draws over each frame, so their edges are easier to see and line up. A Show Glow checkbox and slider under the Edit Mode window hide or dim them while you edit. Off by default.
 - **Shared Edit Mode Layout**: Every character uses the Edit Mode layout you last picked, made, or renamed on any of them, switched to as you log in. Account wide layouts and the presets are shared; a character on a character specific layout keeps it. It can keep a layout for each Forever++ profile instead, switched to as you switch profiles. Off by default.
+- **Game Settings by Profile**: Keeps some of the game's own settings for each Forever++ profile and switches them when you switch profile: whether the Personal Resource Display and the Cooldown Manager are on. Off by default.
 - **Hide Damage Meter**: Hides the game's Damage Meter until the mouse is over it, and fades it in and out. Show in Combat keeps it in sight all through a fight. Off by default.
 - **Hide Zone Text**: Hides the zone and area names that appear at the top of the screen when you enter one. Off by default.
 - **Hide Error Messages**: Keeps the red errors that repeat while you fight (Out of range, Not enough energy) off the screen, along with their sounds. Off by default.

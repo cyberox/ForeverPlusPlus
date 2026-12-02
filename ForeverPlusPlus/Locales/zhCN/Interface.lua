@@ -255,6 +255,17 @@ L.SHAREDEDITMODE_BY_PROFILE = "每个配置文件一个布局"
 L.SHAREDEDITMODE_BY_PROFILE_DESC = "为每个 Forever++ 配置文件记住布局，切换到某个配置文件时也切换到它的布局。使用同一配置文件的角色共用它的布局。"
 L.SHAREDEDITMODE_SWITCHED_PROFILE = "已切换到编辑模式布局%s，即此配置文件使用的布局。"
 
+-- Game Settings by Profile
+L.PROFILESETTINGS_TITLE = "按配置文件保存游戏设置"
+L.PROFILESETTINGS_DESC = "为每个 Forever++ 配置文件保存游戏自身的部分设置，并在切换配置文件时一并切换。配置文件会记住你在使用它时最后设定的值。"
+L.PROFILESETTINGS_PERSONAL_RESOURCE = "显示个人资源"
+L.PROFILESETTINGS_PERSONAL_RESOURCE_DESC = "为每个配置文件保存游戏的“显示个人资源”是否开启。"
+L.PROFILESETTINGS_COOLDOWN_MANAGER = "冷却管理器"
+L.PROFILESETTINGS_COOLDOWN_MANAGER_DESC = "为每个配置文件保存游戏的“冷却管理器”是否开启。"
+L.PROFILESETTINGS_CHAT_DESC = "为配置文件开启或关闭某项设置时在聊天框中提示。"
+L.PROFILESETTINGS_SET_ON = "%s：已开启，与此配置文件保存的一致。"
+L.PROFILESETTINGS_SET_OFF = "%s：已关闭，与此配置文件保存的一致。"
+
 -- CombatAlert
 L.COMBATALERT_TITLE = "战斗提示"
 L.COMBATALERT_DESC = "进入或脱离战斗时显示一行向上飘起并淡出的文字。可在编辑模式中移动和调整大小。"
