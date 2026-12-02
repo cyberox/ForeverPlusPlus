@@ -463,21 +463,33 @@ local function fitTooltip(stage)
     if ns.IsNumber(width) and ns.IsNumber(height) and width > 0 and height > 0 then
         tooltip:SetScale(min(1, def.width / width, def.height / height))
     end
+    -- A scroll frame measures what it scrolls by everything inside it, the tooltip too, and may
+    -- have measured while the tooltip was being filled: the page's is asked to measure again.
+    local parent = stage.frame:GetParent()
+    while parent do
+        if parent.UpdateScrollChildRect then
+            parent:UpdateScrollChildRect()
+            break
+        end
+        parent = parent:GetParent()
+    end
 end
 
 -- Fills the stage's tooltip again: `set(tooltip)` gives it its unit or item.
 local function fillTooltip(stage, set)
     local tooltip, frame = stage.tooltip, stage.frame
     bare[tooltip] = stage.compare or nil
-    tooltip:SetOwner(frame, "ANCHOR_NONE")
+    -- Its place is kept through every fill (ANCHOR_PRESERVE), so it is never without one inside
+    -- the page's scroll frame.
+    tooltip:ClearAllPoints()
+    tooltip:SetPoint("TOP", frame, "TOP")
+    tooltip:SetOwner(frame, "ANCHOR_PRESERVE")
     -- In the page's strata, not the tooltips': under the panel's menus and real tooltips.
     tooltip:SetFrameStrata(frame:GetFrameStrata())
     set(tooltip)
     -- A picture only: the mouse and its wheel go through it to the page, which scrolls under it.
     tooltip:EnableMouse(false)
     tooltip:EnableMouseWheel(false)
-    tooltip:ClearAllPoints()
-    tooltip:SetPoint("TOP", frame, "TOP")
     tooltip:Show()
     fitTooltip(stage)
     -- Lines added after the game's (an inspect's, a price's) size it again on the next frame.
