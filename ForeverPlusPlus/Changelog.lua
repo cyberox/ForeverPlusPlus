@@ -67,6 +67,8 @@ ns.changelog = {
                     .. "combat waits for it to end. Thanks to xh43k for the idea." },
                 { L.MOVABLEWINDOWS_TITLE, "The click casting window can be moved too. Thanks to xh43k "
                     .. "for the report." },
+                { L.MOVABLEWINDOWS_TITLE, "The Cooldown Settings window can be moved and resized "
+                    .. "too." },
                 { L.PROFESSIONS_TITLE, "Sort Recipe List can sort by Kind: recipes that do the same "
                     .. "thing stand together, strongest first, so every Mana Potion is in one run and "
                     .. "the Elixirs of Defense sit by the Stoneshield Potions. With Without Categories, "

@@ -159,6 +159,12 @@ local NAMES = {
     -- itself in UIPanelWindows as its file loads (Blizzard_ClickBindingUI.lua, `forever` branch,
     -- checked 2026-12-01). It wasn't here, so it couldn't be moved (xh43k on Discord, 2026-12-01).
     "ClickBindingFrame",
+    -- Cooldown Settings (the Cooldown Manager's, from Edit Mode or its slash command): a left panel
+    -- of Blizzard_CooldownViewer, which loads on Forever, registered in its own OnLoad
+    -- (CooldownViewerSettingsMixin:OnLoad, RegisterUIPanel; `forever` branch, checked 2026-12-01).
+    -- Its cooldowns are frames dragged to reorder them, so they move the window only with the
+    -- move key held, as anywhere else in it.
+    "CooldownViewerSettings",
     -- Not the shop: CatalogShopFrame and StoreFrame load in Blizzard's secure environment
     -- (UseSecureEnvironment), out of addons' reach.
 }
