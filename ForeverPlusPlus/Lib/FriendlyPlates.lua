@@ -808,6 +808,49 @@ function Plates:Refresh()
     end
 end
 
+---A plate module's `module.preview`: its label drawn on the nameplate stage's friendly samples
+---(Lib/Previews.lua) of its kind, by PlateLabel.Layout as on a real plate. The character stands
+---in for the unit, so the class, level, guild, and icons are the player's own; a sample's `title`
+---is its subtitle (an NPC's). The bar shows as Health Bar says for the sample's health.
+---@return table preview
+function Plates:PreviewSpec()
+    local plates = self
+    local kind = self.spec.players and "player" or "npc"
+    local function paint(stage, on)
+        if not on then
+            return -- the stage has already drawn every sample as Blizzard would
+        end
+        local style = plates.style
+        local mode = plates.module.db.healthBar
+        for _, plate in ipairs(stage.plates) do
+            local sample = plate.sample
+            if sample.friendly == kind then
+                local shown = style
+                if sample.title then
+                    shown = setmetatable({
+                        Subtitle = function(unit)
+                            local _, when = style.Subtitle(unit)
+                            return sample.title, when
+                        end,
+                    }, { __index = style })
+                end
+                local label = PlateLabel.Show(plate)
+                PlateLabel.Layout(label, {
+                    container = plate.HealthBarsContainer, name = plate.name,
+                    levelFrame = plate.LevelFrame, sample = true,
+                }, "player", shown)
+                local bar = (mode == "always" or mode == "hurt" and sample.health < 1) and 1 or 0
+                plate.HealthBarsContainer:SetAlpha(bar)
+                plate.LevelFrame:SetAlpha(bar)
+                plate.name:SetAlpha(0)
+                label.barFrame:SetAlpha(bar)
+                label:SetAlpha(1 - bar)
+            end
+        end
+    end
+    return { stage = "nameplate", situations = {}, paint = paint }
+end
+
 ---Sets the module's CVars (the player's own values kept in `db.saved`). A CVar whose `value` is a
 ---function, of the module's settings, depends on them or on where the player is: `changing` sets
 ---only those again, after a setting changed or the player moved, and leaves the fixed ones as the

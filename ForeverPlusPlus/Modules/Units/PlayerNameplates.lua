@@ -797,6 +797,8 @@ plates = ns.FriendlyPlates.New(module, {
         syncColors(true)
     end,
 })
+-- The sample friendly players' plates, labelled as a real one is (ns.FriendlyPlates).
+module.preview = plates:PreviewSpec()
 
 -- Names Only in Dungeons: into or out of an instance (a loading screen), or a forbidden plate
 -- somewhere this didn't expect one. Set out of combat, as every nameplate CVar is (ns.CVars).

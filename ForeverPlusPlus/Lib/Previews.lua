@@ -26,6 +26,7 @@ local _, ns = ...
 
 local ipairs, pairs, floor, min, CreateFrame, GetTime = ipairs, pairs, math.floor, math.min, CreateFrame, GetTime
 local C_Item, C_Timer, GetBindingText, UnitExists = C_Item, C_Timer, GetBindingText, UnitExists
+local UnitLevel = UnitLevel
 
 local L = ns.L
 local Frames, Kit = ns.Frames, ns.SettingsKit
@@ -473,9 +474,11 @@ Previews.NewStage("actionbar", {
 })
 
 -- The nameplate stage -------------------------------------------------------------------------------
--- Six enemy NPCs' plates, each shaped as Blizzard's UnitFrame is where Nameplates.Parts and our
--- modules look: `name`, `HealthBarsContainer` with its `healthBar` (on the plate too), and
--- `classificationIndicator`, the dragon at the bar's left end of an elite, rare, or boss.
+-- Six enemy NPCs' plates and three friendly ones (`sample.friendly`: two players, one hurt, and
+-- an NPC with a `title`), each shaped as Blizzard's UnitFrame is where Nameplates.Parts and our
+-- modules look: `name`, `HealthBarsContainer` with its `healthBar` (on the plate too),
+-- `classificationIndicator`, the dragon at the bar's left end of an elite, rare, or boss, and on
+-- a friendly one `LevelFrame` with its `LevelText`. `sample.target` is the one targeted.
 -- `stage.plates` lists them, each with `sample`: `classification` (as UnitClassification gives
 -- it), `caster`, `quest` ({ current, needed, kind, percent }, an objective's progress), and
 -- `hover` (the one under the mouse while Mouse Over is ticked).
@@ -491,9 +494,14 @@ local PLATES = {
     { name = L.PREVIEW_PLATE_ENEMY, health = 0.7, hover = true },
     { name = L.PREVIEW_PLATE_CASTER, health = 1, caster = true, quest = { 8, 8, "done" } },
     { name = L.PREVIEW_PLATE_ELITE, health = 0.85, classification = "elite", quest = { 5, 10, "item" } },
-    { name = L.PREVIEW_PLATE_RARE, health = 1, classification = "rare" },
+    { name = L.PREVIEW_PLATE_RARE, health = 1, classification = "rare", target = true },
     { name = L.PREVIEW_PLATE_BOSS, health = 0.55, classification = "worldboss" },
+    { name = L.PREVIEW_PLATE_PLAYER, health = 1, friendly = "player" },
+    { name = L.PREVIEW_PLATE_HURT, health = 0.6, friendly = "player" },
+    { name = L.PREVIEW_PLATE_NPC, health = 1, friendly = "npc", title = L.TOWNSFOLK_INNKEEPER },
 }
+-- Blizzard's bar colors: a hostile NPC's red, a friendly player's blue, a friendly NPC's green.
+local PLATE_COLORS = { player = { 0, 0, 1 }, npc = { 0, 1, 0 } }
 
 local function buildPlates(stage, frame)
     stage.plates = {}
@@ -524,6 +532,15 @@ local function buildPlates(stage, frame)
         name:SetPoint("BOTTOM", container, "TOP", 0, 3)
         name:SetText(sample.name)
         plate.name = name
+        if sample.friendly then
+            -- The level at the bar's end, which a friendly plate module draws beside the name.
+            local level = CreateFrame("Frame", nil, plate)
+            level:SetSize(16, PLATE_BAR_HEIGHT)
+            level:SetPoint("LEFT", container, "RIGHT", 3, 0)
+            level.LevelText = level:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            level.LevelText:SetPoint("LEFT")
+            plate.LevelFrame = level
+        end
         local dragon = DRAGONS[sample.classification]
         if dragon and Frames.HasAtlas(dragon) then
             local mark = container:CreateTexture(nil, "OVERLAY")
@@ -536,17 +553,28 @@ local function buildPlates(stage, frame)
     end
 end
 
--- An enemy NPC's bar in Blizzard's hostile red, and its name white.
+-- An enemy NPC's bar in Blizzard's hostile red, and its name white. A friendly one's in its own
+-- color with the character's level at its end, and without the label a plate module gave it.
 local function resetPlates(stage)
     for _, plate in ipairs(stage.plates) do
-        plate.healthBar:SetStatusBarColor(1, 0, 0)
+        local color = PLATE_COLORS[plate.sample.friendly]
+        if color then
+            plate.healthBar:SetStatusBarColor(color[1], color[2], color[3])
+            ns.PlateLabel.Clear(plate)
+            plate.HealthBarsContainer:SetAlpha(1)
+            plate.name:SetAlpha(1)
+            plate.LevelFrame:SetAlpha(1)
+            plate.LevelFrame.LevelText:SetText(UnitLevel("player"))
+        else
+            plate.healthBar:SetStatusBarColor(1, 0, 0)
+        end
         plate.name:SetTextColor(1, 1, 1)
     end
 end
 
 Previews.NewStage("nameplate", {
     width = PLATE_COLUMNS * PLATE_WIDTH,
-    height = 2 * PLATE_HEIGHT,
+    height = 3 * PLATE_HEIGHT,
     situations = {
         { "mouseover", L.PREVIEW_MOUSEOVER },
     },

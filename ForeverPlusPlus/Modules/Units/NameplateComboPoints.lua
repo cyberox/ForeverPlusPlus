@@ -260,12 +260,18 @@ local function applyLook()
     holder:SetScale(BAR_SCALE * module.db.size / 100)
 end
 
+-- The points held on Settings' sample plate (module.preview), or nil on a real one.
+local sampleCount
+local SAMPLE_COUNT = 3
+
 local function update()
     if not holder or not holder:IsShown() then
         return
     end
     local count
-    if module.db.preview then
+    if sampleCount then
+        count = sampleCount
+    elseif module.db.preview then
         -- Debug's preview: none, then one more each second up to them all, and round again.
         count = floor(GetTime()) % (#points + 1)
     else
@@ -286,9 +292,29 @@ local function onUpdate(_, elapsed)
     end
 end
 
+-- Puts the points on a plate's frame, by its health bar's `container` and its `name`.
+local function place(frame, container, name)
+    build()
+    -- On the plate's own frame, beside its health bar: never the plate above it (Lib/Nameplates).
+    holder:SetParent(frame)
+    holder:ClearAllPoints()
+    if module.db.position == "below" then
+        holder:SetPoint("TOP", container, "BOTTOM", 0, -OFFSET_BELOW)
+    else
+        -- Over the name, which sits on the bar: straight on the bar they'd cover it.
+        holder:SetPoint("BOTTOM", name or container, "TOP", 0, OFFSET)
+    end
+    applyLook()
+    holder:SetFrameLevel(frame:GetFrameLevel() + 5)
+    holder:SetScript("OnUpdate", not sampleCount and module.db.preview and onUpdate or nil)
+    holder:Show()
+    update()
+end
+
 -- Puts the points on the target's plate, or hides them without one (no target, a plate off
 -- screen, or a friendly plate the game forbids addons).
 local function attach()
+    sampleCount = nil
     local plate = C_NamePlate.GetNamePlateForUnit("target")
     local frame = plate and plate.UnitFrame
     local parts = frame and ns.Nameplates.Parts(frame)
@@ -299,22 +325,42 @@ local function attach()
         end
         return
     end
-    build()
-    -- On the plate's own frame, beside its health bar: never the plate above it (Lib/Nameplates).
-    holder:SetParent(frame)
-    holder:ClearAllPoints()
-    if module.db.position == "below" then
-        holder:SetPoint("TOP", container, "BOTTOM", 0, -OFFSET_BELOW)
-    else
-        -- Over the name, which sits on the bar: straight on the bar they'd cover it.
-        holder:SetPoint("BOTTOM", parts.name or container, "TOP", 0, OFFSET)
-    end
-    applyLook()
-    holder:SetFrameLevel(frame:GetFrameLevel() + 5)
-    holder:SetScript("OnUpdate", module.db.preview and onUpdate or nil)
-    holder:Show()
-    update()
+    place(frame, container, parts.name)
 end
+
+-- Settings' sample plates (Lib/Previews.lua): the one set of points moves to the targeted sample
+-- with three held, and goes back to the real target's plate when the sample stops showing them.
+local watched = setmetatable({}, { __mode = "k" }) -- stage frames whose hiding gives the points back
+local function giveBack()
+    if sampleCount then
+        sampleCount = nil
+        if module.enabled then
+            attach()
+        elseif holder then
+            holder:Hide()
+        end
+    end
+end
+module.preview = {
+    stage = "nameplate",
+    situations = {},
+    paint = function(stage, on)
+        if not on then
+            giveBack()
+            return
+        end
+        if not watched[stage.frame] then
+            watched[stage.frame] = true
+            stage.frame:HookScript("OnHide", giveBack)
+        end
+        for _, plate in ipairs(stage.plates) do
+            if plate.sample.target then
+                sampleCount = SAMPLE_COUNT
+                place(plate, plate.HealthBarsContainer, plate.name)
+            end
+        end
+    end,
+}
 
 -- Debug's button: what the client gives for the target's combo points, and whether it can be read.
 local function printPoints()

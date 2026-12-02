@@ -246,6 +246,9 @@ L.PREVIEW_PLATE_CASTER = "Zauberwirker"
 L.PREVIEW_PLATE_ELITE = "Elite"
 L.PREVIEW_PLATE_RARE = "Rar"
 L.PREVIEW_PLATE_BOSS = "Boss"
+L.PREVIEW_PLATE_PLAYER = "Spieler"
+L.PREVIEW_PLATE_HURT = "Verletzter Spieler"
+L.PREVIEW_PLATE_NPC = "Freundlicher NSC"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Oben links"

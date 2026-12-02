@@ -109,7 +109,8 @@ ns.changelog = {
                     .. "mana, and on cooldown, and Hold to Compare shows the sample without Forever++. "
                     .. "Tooltips shows a real tooltip, your own or your target's, and Item Tooltips a "
                     .. "real item's, a weapon or a crafting material. Nameplate Colors, Quest "
-                    .. "Nameplates, and Nameplate Highlight show sample enemy nameplates. The "
+                    .. "Nameplates, Nameplate Highlight, and Nameplate Combo Points show sample enemy "
+                    .. "nameplates, and Player Nameplates and NPC Nameplates sample friendly ones. The "
                     .. "preview stays at the top of the page while you scroll its options." },
                 { L.SHAREDEDITMODE_TITLE, "A Layout for Each Profile, off by default, remembers the "
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "

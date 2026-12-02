@@ -237,6 +237,9 @@ L.PREVIEW_PLATE_CASTER = "시전자"
 L.PREVIEW_PLATE_ELITE = "정예"
 L.PREVIEW_PLATE_RARE = "희귀"
 L.PREVIEW_PLATE_BOSS = "우두머리"
+L.PREVIEW_PLATE_PLAYER = "플레이어"
+L.PREVIEW_PLATE_HURT = "다친 플레이어"
+L.PREVIEW_PLATE_NPC = "우호적 NPC"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "왼쪽 위"

@@ -144,7 +144,7 @@ module.preview = {
     paint = function(stage, on)
         for _, plate in ipairs(stage.plates) do
             local sample = plate.sample
-            local kind = on and kindFor(sample.classification or "normal", false, function()
+            local kind = on and not sample.friendly and kindFor(sample.classification or "normal", false, function()
                 return sample.caster
             end)
             local color = kind and COLORS[module.db[kind]]

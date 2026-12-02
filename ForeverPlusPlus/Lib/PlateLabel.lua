@@ -444,6 +444,16 @@ function PlateLabel.Hide(label)
     label.debugFrame:Hide()
 end
 
+---Hides the label on a frame, if it has one: a sample plate's (Lib/Previews.lua) as its stage is
+---drawn again.
+---@param frame table
+function PlateLabel.Clear(frame)
+    local label = labels[frame]
+    if label then
+        PlateLabel.Hide(label)
+    end
+end
+
 -- Use the size Blizzard's name is drawn at, not its font object's (nameplates set the size on the
 -- string). Blizzard shrinks a long name's font to fit its plate, so every label uses the largest
 -- size seen: the normal one. A nameplate CVar change (plate size among them) measures it again,
@@ -476,20 +486,26 @@ end
 -- `scale` is the module's Name Size (1 = Blizzard's name size). Icons and the subtitle size from
 -- this too, and the layout measures the text, so they fit around whatever size it is. `outline`
 -- is the module's Outline choice: its family, or Blizzard's at Default.
-local function matchFont(label, name, scale, outline)
+local function matchFont(label, name, scale, outline, sample)
     local _, size = name:GetFont()
     local base = Nameplates.OutlineFont(outline) or name:GetFontObject() or _G.SystemFont_NamePlate
     if not (size and base) then
         return
     end
-    if not watchingSize then
-        watchingSize = true
-        ns.On("CVAR_UPDATE", onCVarUpdate)
+    if sample then
+        -- A sample plate's name (Lib/Previews.lua) is no measure of Blizzard's: it's sized from
+        -- the largest seen on a real plate, or its own before any was.
+        size = floor((fullSize > 0 and fullSize or size) * scale * 10 + 0.5) / 10
+    else
+        if not watchingSize then
+            watchingSize = true
+            ns.On("CVAR_UPDATE", onCVarUpdate)
+        end
+        if size > fullSize then
+            fullSize = size
+        end
+        size = floor(fullSize * scale * 10 + 0.5) / 10
     end
-    if size > fullSize then
-        fullSize = size
-    end
-    size = floor(fullSize * scale * 10 + 0.5) / 10
     if label.nameSize == size and label.fontBase == base then
         return
     end
@@ -503,12 +519,12 @@ end
 -- The level's number in Blizzard's level font (UnitFrame.LevelFrame.LevelText, which has no art
 -- of its own on Forever) at `scale` of the size Blizzard draws it, or the Outline choice's family;
 -- returns that size.
-local function matchLevelFont(label, levelFrame, scale, outline)
+local function matchLevelFont(label, levelFrame, scale, outline, sample)
     local text = label.level.text
     local blizzard = levelFrame.LevelText
     local base = Nameplates.OutlineFont(outline)
         or blizzard and blizzard:GetFontObject() or _G.SystemFont_NamePlateLevel
-    if blizzard then
+    if blizzard and not sample then
         local _, blizzardSize = blizzard:GetFont()
         if readable(blizzardSize) and blizzardSize and blizzardSize > levelSize then
             levelSize = blizzardSize
@@ -652,7 +668,8 @@ local function placeLevel(label, record, unit, db, where, anchor, gap)
         badge:Hide()
         return 0, false
     end
-    local fontSize = matchLevelFont(label, record.levelFrame, (db.levelSize or 100) / 100, db.outline)
+    local fontSize = matchLevelFont(label, record.levelFrame, (db.levelSize or 100) / 100, db.outline,
+        record.sample)
     local level = UnitLevel(unit)
     if readable(level) and level <= 0 then
         badge.text:SetText("??")
@@ -796,7 +813,7 @@ function PlateLabel.Layout(label, record, unit, style)
     else
         label.name:SetText(record.name:GetText())
     end
-    matchFont(label, record.name, (style.db.nameSize or 100) / 100, style.db.outline)
+    matchFont(label, record.name, (style.db.nameSize or 100) / 100, style.db.outline, record.sample)
     label.nameR, label.nameG, label.nameB = style.NameColor(unit)
     paintName(label)
     -- Out from the name on each side: the class icon, then the level (or the other way round, with

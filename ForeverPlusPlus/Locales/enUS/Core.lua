@@ -287,6 +287,10 @@ L.PREVIEW_PLATE_CASTER = "Caster"
 L.PREVIEW_PLATE_ELITE = "Elite"
 L.PREVIEW_PLATE_RARE = "Rare"
 L.PREVIEW_PLATE_BOSS = "Boss"
+-- and the friendly ones: a player at full health, a player who has lost health, and an NPC
+L.PREVIEW_PLATE_PLAYER = "Player"
+L.PREVIEW_PLATE_HURT = "Hurt Player"
+L.PREVIEW_PLATE_NPC = "Friendly NPC"
 -- Where something sits, the choices of every corner, side, or position dropdown (a mark's Corner,
 -- Bag Slot Counter's Text Position, a recipe icon's place, Zone Info's panel, the Minimap Button's
 -- menu side), so each place reads the same.

@@ -142,6 +142,9 @@ local plates = ns.FriendlyPlates.New(module, {
     end,
 })
 
+-- The sample friendly NPC's plate, labelled as a real one is (ns.FriendlyPlates).
+module.preview = plates:PreviewSpec()
+
 -- A reputation that crosses into another standing changes the reaction of every NPC of that
 -- faction on screen. A single unit's reaction changing (UNIT_FACTION) lays its plate out again in
 -- ns.FriendlyPlates.

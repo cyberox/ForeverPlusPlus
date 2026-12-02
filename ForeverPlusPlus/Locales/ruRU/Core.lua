@@ -244,6 +244,9 @@ L.PREVIEW_PLATE_CASTER = "Заклинатель"
 L.PREVIEW_PLATE_ELITE = "Элитный"
 L.PREVIEW_PLATE_RARE = "Редкий"
 L.PREVIEW_PLATE_BOSS = "Босс"
+L.PREVIEW_PLATE_PLAYER = "Игрок"
+L.PREVIEW_PLATE_HURT = "Раненый игрок"
+L.PREVIEW_PLATE_NPC = "Дружественный NPC"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Слева вверху"
