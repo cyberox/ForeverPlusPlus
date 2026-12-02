@@ -596,13 +596,15 @@ local function dress(toggle)
 end
 
 -- Fishing's preview: Fishing Mode Key's button with its key, glowing as it does while the mode
--- is on. It takes no clicks.
+-- is on. A click on it does nothing.
 parent.preview = {
     stage = "frame",
     build = function(frame)
         local sample = CreateFrame("Button", nil, frame)
-        sample:EnableMouse(false)
         dress(sample)
+        -- Hovered as the real one is: its highlight and its tooltip.
+        sample:SetScript("OnEnter", onEnter)
+        sample:SetScript("OnLeave", onLeave)
         return sample
     end,
     paint = function(stage)

@@ -962,11 +962,16 @@ end
 
 local function onReminderEnter(self)
     self.face.style:SetHover(true)
-    if not shown then
+    -- The sample on the module's page, with no buff to cast, has the button's name for the spell.
+    if not shown and self == reminder then
         return
     end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:SetSpellByID(shown.id)
+    if shown then
+        GameTooltip:SetSpellByID(shown.id)
+    else
+        GameTooltip:SetText(L.MACROS_SMARTBUFF)
+    end
     local minutes = module.db.smartBuffDismiss
     GameTooltip:AddLine(format(ns.Text.Plural(L.MACROS_SMARTBUFF_DISMISS_HINT, minutes), minutes),
         GREEN_FONT_COLOR:GetRGB())
@@ -1035,12 +1040,16 @@ function dressReminder(reminder)
 end
 
 -- Smart Macros' preview: Smart Buff's Reminder Button, with the buff it would cast now or a
--- sample one, in the look its options give it. It takes no clicks.
+-- sample one, in the look its options give it. A click on it does nothing.
 macros.preview = {
     stage = "frame",
     build = function(parent)
         local sample = CreateFrame("Frame", nil, parent)
         dressReminder(sample)
+        -- Hovered as the real one is: its highlight and its tooltip.
+        sample:EnableMouse(true)
+        sample:SetScript("OnEnter", onReminderEnter)
+        sample:SetScript("OnLeave", onReminderLeave)
         return sample
     end,
     paint = function(stage)

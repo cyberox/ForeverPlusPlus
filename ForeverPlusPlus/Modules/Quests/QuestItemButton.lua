@@ -626,13 +626,19 @@ local function draw()
     drawState()
 end
 
+-- The real button's tooltip, and the sample's on the module's page, which with no quest item to
+-- show has the module's name for the item's.
 local function onEnter(self)
-    if not current or self:GetAlpha() == 0 then
+    if self == button and (not current or self:GetAlpha() == 0) then
         return
     end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:SetItemByID(current)
-    local title = currentQuest and ns.Quests.Title(currentQuest)
+    if current then
+        GameTooltip:SetItemByID(current)
+    else
+        GameTooltip:SetText(module.title)
+    end
+    local title = current and currentQuest and ns.Quests.Title(currentQuest)
     if title then
         GameTooltip:AddDoubleLine(L.QUESTITEMBUTTON_FOR, title, 1, 1, 1, 1, 1, 1)
     end
@@ -688,13 +694,15 @@ local function dress(button)
 end
 
 -- The button on the module's page: the item it would use now, or a sample one, with its key and
--- the look Icon Style and Glow give it. It takes no clicks.
+-- the look Icon Style and Glow give it. A click on it does nothing.
 module.preview = {
     stage = "frame",
     build = function(parent)
         local sample = CreateFrame("Button", nil, parent)
-        sample:EnableMouse(false)
         dress(sample)
+        -- Hovered as the real one is: its highlight and its tooltip.
+        sample:SetScript("OnEnter", onEnter)
+        sample:SetScript("OnLeave", onLeave)
         return sample
     end,
     paint = function(stage)
