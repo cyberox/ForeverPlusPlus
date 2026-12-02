@@ -43,6 +43,12 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     sort = "off", -- or "low" / "high": which level comes first
     zone = false,
     zoneHeaders = false, -- the Quests section's quests under a header per quest log zone (ZoneHeaders.lua)
+    zoneSize = 110, -- percent of the quests' text size a zone's name is drawn at
+    zoneColor = "white", -- or "gold" / "gray": the name and its line
+    zoneAlign = "left", -- or "quest" (in line with the quest names) / "center"
+    zoneLine = true, -- a thin line beside the name, across the tracker
+    zoneCount = false, -- how many of the zone's quests are tracked, after its name
+    zoneSpace = 8, -- pixels above a zone's name, past Blizzard's own space between two quests
     completed = false, -- untrack quests once they're ready to turn in
     dim = false, -- fade the text of finished objectives
     dimOpacity = 40, -- percent: how visible a finished objective stays with Dim Finished Objectives
@@ -145,6 +151,58 @@ module.options = ns.Options({
         description = L.QUESTTRACKER_ZONE_HEADERS_DESC,
         section = QUESTS,
         added = "1.11.0",
+    },
+    ns.Frames.ScaleOption("zoneSize", {
+        name = L.QUESTTRACKER_ZONE_SIZE,
+        description = L.QUESTTRACKER_ZONE_SIZE_DESC,
+        section = QUESTS,
+        requires = "zoneHeaders",
+    }),
+    {
+        key = "zoneColor",
+        name = L.QUESTTRACKER_ZONE_COLOR,
+        description = L.QUESTTRACKER_ZONE_COLOR_DESC,
+        section = QUESTS,
+        requires = "zoneHeaders",
+        choices = {
+            { "white", L.QUESTTRACKER_ZONE_COLOR_WHITE },
+            { "gold", L.QUESTTRACKER_ZONE_COLOR_GOLD },
+            { "gray", L.QUESTTRACKER_ZONE_COLOR_GRAY },
+        },
+    },
+    {
+        key = "zoneAlign",
+        name = L.QUESTTRACKER_ZONE_ALIGN,
+        description = L.QUESTTRACKER_ZONE_ALIGN_DESC,
+        section = QUESTS,
+        requires = "zoneHeaders",
+        choices = {
+            { "left", L.POSITION_LEFT },
+            { "quest", L.QUESTTRACKER_ZONE_ALIGN_QUEST },
+            { "center", L.POSITION_CENTER },
+        },
+    },
+    {
+        key = "zoneLine",
+        name = L.QUESTTRACKER_ZONE_LINE,
+        description = L.QUESTTRACKER_ZONE_LINE_DESC,
+        section = QUESTS,
+        requires = "zoneHeaders",
+    },
+    {
+        key = "zoneCount",
+        name = L.QUESTTRACKER_ZONE_COUNT,
+        description = L.QUESTTRACKER_ZONE_COUNT_DESC,
+        section = QUESTS,
+        requires = "zoneHeaders",
+    },
+    {
+        key = "zoneSpace",
+        name = L.QUESTTRACKER_ZONE_SPACE,
+        description = L.QUESTTRACKER_ZONE_SPACE_DESC,
+        section = QUESTS,
+        requires = "zoneHeaders",
+        min = 0, max = 20, step = 1, format = L.ICONMARK_PIXELS,
     },
     {
         key = "zone",
@@ -1786,6 +1844,8 @@ function module:OnOptionChanged(key)
         setSorting(sorting(self.db))
     elseif key == "zoneHeaders" then
         setSorting(sorting(self.db))
+        internal.updateZoneHeaders()
+    elseif key:find("^zone%u") then -- the headers' look
         internal.updateZoneHeaders()
     elseif key == "zone" then
         setZoneFilter(self.db.zone)

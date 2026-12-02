@@ -28,15 +28,14 @@
 -- untracking its quests, the only way to make a block go without laying the tracker out ourselves.
 local _, ns = ...
 
-local type, pairs, ceil, setmetatable, wipe = type, pairs, math.ceil, setmetatable, wipe
+local type, pairs, ceil, format, setmetatable, wipe = type, pairs, math.ceil, string.format, setmetatable, wipe
 local CreateFrame = CreateFrame
-
+local HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR = HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR
 local L = ns.L
 local Quests = ns.Quests
 local module = ns.modules.QuestTracker
 local internal = module.internal
 
-local GAP_ABOVE = 4 -- pixels a header adds above it, past Blizzard's own space between two quests
 local GAP_BELOW = 4 -- pixels between a header and its zone's first quest
 local MAX_BLOCKS = 200 -- a walk down the blocks stops here, whatever their links say
 
@@ -117,12 +116,28 @@ local function roomBelow(frame)
     return below
 end
 
----Our nth header text, made the first time it's needed. In the font of the quests' titles
----(ObjectiveTrackerLineFont, which the module styles and Edit Mode's Text Size sizes), in white,
----apart from the titles' gold and the objectives' gray.
+-- The look ---------------------------------------------------------------------------------------
+-- A header is the zone's name with a thin line beside it across the tracker, as a list's group
+-- title is drawn: the name in the quests' own font (ObjectiveTrackerLineFont, which the module
+-- styles and Edit Mode's Text Size sizes) at a percent of its size, in a color apart from the
+-- titles' difficulty colors, at the tracker's left edge, in line with the quest names, or
+-- centered with a line either side.
+
+local LINE_GAP = 6 -- pixels between a name and its line
+local LINE_ALPHA = 0.3 -- the line, in the name's color
+local EDGE = 4 -- pixels a line stops short of the tracker's right edge
+
+local COLORS = {
+    white = HIGHLIGHT_FONT_COLOR,
+    gold = NORMAL_FONT_COLOR,
+    gray = { r = 0.7, g = 0.7, b = 0.7 }, -- between the objectives' two grays, so it reads as neither
+}
+
+---Our nth header, made the first time it's needed, styled as the options say: its text, and a
+---line for each side of it.
 ---@param frame table the section
 ---@param n number
----@return table
+---@return table text
 local function headerText(frame, n)
     if not holder then
         holder = CreateFrame("Frame", nil, frame.ContentsFrame)
@@ -134,10 +149,67 @@ local function headerText(frame, n)
         text:SetJustifyH("LEFT")
         text:SetWordWrap(false)
         text:SetMaxLines(1)
-        text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+        text.left = holder:CreateTexture(nil, "ARTWORK")
+        text.right = holder:CreateTexture(nil, "ARTWORK")
         texts[n] = text
     end
+    local db = module.db
+    -- The quests' font as it is now, then our size of it: the font object again first, so a
+    -- change of its face or outline since reaches a header at 100% too.
+    local font = _G.ObjectiveTrackerLineFont
+    text:SetFontObject(font)
+    local file, size, flags = font:GetFont()
+    if file and size and db.zoneSize ~= 100 then
+        text:SetFont(file, size * db.zoneSize / 100, flags)
+    end
+    local color = COLORS[db.zoneColor] or COLORS.white
+    text:SetTextColor(color.r, color.g, color.b)
+    text.left:SetColorTexture(color.r, color.g, color.b, LINE_ALPHA)
+    text.right:SetColorTexture(color.r, color.g, color.b, LINE_ALPHA)
     return text
+end
+
+---Puts a header over the first quest of its zone, `inset` pixels in from the section's left edge
+---for the quests' own, and draws its lines in the room the name leaves.
+---@param text table from headerText, its text already set
+---@param block table the zone's first quest
+---@param inset number how far the quests sit from the section's left edge
+local function placeHeader(text, block, inset)
+    local db = module.db
+    local align = db.zoneAlign
+    local width, name = holder:GetWidth(), text:GetStringWidth()
+    local left, right = text.left, text.right
+    text:ClearAllPoints()
+    left:ClearAllPoints()
+    right:ClearAllPoints()
+    local leftRoom, rightRoom = 0, 0
+    if align == "center" then
+        text:SetPoint("BOTTOM", block, "TOP", -inset / 2, GAP_BELOW)
+        leftRoom = (width - name) / 2 - LINE_GAP
+        rightRoom = leftRoom - EDGE
+    else
+        local at = align == "quest" and inset or 0
+        text:SetPoint("BOTTOMLEFT", block, "TOPLEFT", at - inset, GAP_BELOW)
+        rightRoom = width - at - name - LINE_GAP - EDGE
+    end
+    text:Show()
+    local lines = db.zoneLine
+    left:SetShown(lines and leftRoom >= LINE_GAP)
+    if left:IsShown() then
+        left:SetSize(leftRoom, 1)
+        left:SetPoint("RIGHT", text, "LEFT", -LINE_GAP, 0)
+    end
+    right:SetShown(lines and rightRoom >= LINE_GAP)
+    if right:IsShown() then
+        right:SetSize(rightRoom, 1)
+        right:SetPoint("LEFT", text, "RIGHT", LINE_GAP, 0)
+    end
+end
+
+local function hideHeader(text)
+    text:Hide()
+    text.left:Hide()
+    text.right:Hide()
 end
 
 -- One pass's blocks in order, their zones, and the blocks it saw, reused.
@@ -176,9 +248,25 @@ local function layout(available)
         if room == 0 then
             local text = headerText(frame, 1)
             text:SetText(title)
-            room = ceil(text:GetStringHeight()) + GAP_ABOVE + GAP_BELOW
+            room = ceil(text:GetStringHeight()) + module.db.zoneSpace + GAP_BELOW
         end
         used = used + 1
+    end
+    -- How many quests each header stands over, for Zone Quest Count: the entries with a zone
+    -- from its start to the next.
+    local counts
+    if used > 0 and module.db.zoneCount then
+        counts = {}
+        local start
+        for i = 1, count do
+            if starts[i] then
+                start = i
+                counts[start] = 0
+            end
+            if start and zones[i] then
+                counts[start] = counts[start] + 1
+            end
+        end
     end
     if used > 0 then
         available = available or frame.availableHeight or 0
@@ -197,13 +285,8 @@ local function layout(available)
             shifted[current] = true
             n = n + 1
             local text = headerText(frame, n)
-            text:SetText(title)
-            text:ClearAllPoints()
-            -- Its left edge at the section's, left of the quests' map buttons, as the quest log
-            -- sets a zone left of its quests.
-            text:SetPoint("BOTTOMLEFT", current, "TOPLEFT", -(current.offsetX or frame.blockOffsetX or 20), GAP_BELOW)
-            text:SetPoint("RIGHT", frame.ContentsFrame, "RIGHT")
-            text:Show()
+            text:SetText(counts and format(L.QUESTTRACKER_ZONE_COUNT_FORMAT, title, counts[i]) or title)
+            placeHeader(text, current, current.offsetX or frame.blockOffsetX or 20)
         elseif shifted[current] then
             anchor(frame, current, above, 0)
             shifted[current] = nil
@@ -220,7 +303,7 @@ local function layout(available)
     end
     wipe(seen)
     for i = n + 1, #texts do
-        texts[i]:Hide()
+        hideHeader(texts[i])
     end
     if n > 0 then
         frame:SetHeight(blizzardHeight(frame) + n * room)

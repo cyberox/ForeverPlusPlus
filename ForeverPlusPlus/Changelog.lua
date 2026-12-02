@@ -95,8 +95,10 @@ ns.changelog = {
                 { L.QUESTTRACKER_TITLE, "Zone Headers, off by default, groups your tracked quests by "
                     .. "zone, each zone under its name as the quest log shows it, so you can see which "
                     .. "quests belong where. Sort Quests orders the quests within each zone, and Current "
-                    .. "Zone First puts the zone you're in at the top. The headers show while the "
-                    .. "tracker has room for all of them." },
+                    .. "Zone First puts the zone you're in at the top. Each name has a thin line beside "
+                    .. "it, and you can set its size, color, alignment (left, in line with the quest "
+                    .. "names, or centered), the space above it, and a count of the zone's tracked "
+                    .. "quests. The headers show while the tracker has room for all of them." },
             } },
             { L.CHANGELOG_FIXED, {
                 "A box with the Player Frame border style (Smart Buff's Reminder Button by default, "
