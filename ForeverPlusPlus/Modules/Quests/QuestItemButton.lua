@@ -163,10 +163,22 @@ local function itemOf(link)
     return isNumber(id) and id or nil
 end
 
--- Whether an item does something when used: it has a use spell.
+-- Whether an item does something when used: its tooltip has a "Use:" line (Equipment.HasUse).
+-- The item's spell alone isn't enough: the game names one for some quest items that nothing
+-- sets off (Ancient Moonstone Seal, which you only carry to the Ancient Flame). An answer is kept,
+-- since it's the item's; no answer yet (not cached) is asked again next time.
+local uses = {} -- item ID -> true or false
+
 local function usable(itemID)
-    local name = C_Item.GetItemSpell(itemID)
-    return ns.IsText(name, true)
+    local use = uses[itemID]
+    if use == nil then
+        use = ns.Equipment.HasUse("item:" .. itemID)
+        if use == nil then
+            return false
+        end
+        uses[itemID] = use
+    end
+    return use
 end
 
 local function questOf(questID)

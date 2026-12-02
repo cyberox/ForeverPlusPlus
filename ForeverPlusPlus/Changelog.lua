@@ -109,6 +109,9 @@ ns.changelog = {
                     .. "mana, and on cooldown, and Hold to Compare shows the sample without Forever++." },
             } },
             { L.CHANGELOG_FIXED, {
+                { L.QUESTITEMBUTTON_TITLE, "A quest item in your bags that can't be used, such as "
+                    .. "Ancient Moonstone Seal, no longer shows on the button. Thanks to xh43k for "
+                    .. "the report." },
                 "Right-clicking a potion or other usable item in your bags works when Auto Weapon "
                     .. "Buff, Quick Disenchant, Comprehend Scrolls, or Auto Open Containers' lock "
                     .. "picking has that item marked for its own right-click. The game could refuse "
