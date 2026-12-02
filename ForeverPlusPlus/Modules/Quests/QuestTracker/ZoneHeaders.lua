@@ -14,22 +14,29 @@
 -- quest above's bottom, or to the section's contents at the top) with that much more offset; the
 -- quests after it follow, each anchored to the one above. The section's frame is then made that
 -- much taller than Blizzard's UpdateHeight made it, so the sections below and the tracker's own
--- background move down with it. These are widget calls on frames that aren't protected, and
--- every layout of Blizzard's anchors the blocks and sizes the section again from its own fields,
--- so nothing of ours lasts past the next update without this putting it back.
+-- background move down with it. These are widget calls on frames that aren't protected (the quest
+-- item button is a plain Button on this client), and every layout of Blizzard's anchors the
+-- blocks and sizes the section again from its own fields, so nothing of ours lasts past the next
+-- update without this putting it back.
 -- Blizzard decides how many quests fit from its own sums, without our headers, so the headers
 -- show only while the room it has left under the section, less what the sections below take
 -- (roomBelow), holds them all; otherwise there are none, and the tracker looks as Blizzard lays
 -- it out. While the section slides open, Blizzard anchors its first quest itself each frame
--- (AdjustSlideAnchor), so the first header sits over the section's title until the slide's update. Turning the option off puts the blocks back
--- where AnchorBlock puts them and the section's height back to what UpdateHeight sets.
+-- (AdjustSlideAnchor), so the first header sits over the section's title until the slide's
+-- update. Turning the option off puts the blocks back where AnchorBlock puts them and the
+-- section's height back to what UpdateHeight sets.
 -- A quest leaving with its turn-in animation, and the quest popups above the quests, join the run
--- above them and never start a header. Headers aren't clickable: collapsing a zone would mean
--- untracking its quests, the only way to make a block go without laying the tracker out ourselves.
+-- above them and never start a header.
+--
+-- Collapsing a zone (Collapse Zones) goes the same way, the other direction: the zone's quests
+-- stay tracked, their blocks are hidden (Blizzard shows each again at its next layout, and this
+-- hides it again after), the next zone's first quest is anchored up under the collapsed header,
+-- and the section is made that much shorter. Which zones are collapsed is kept per character, by
+-- the zone's name.
 local _, ns = ...
 
 local type, pairs, ceil, format, setmetatable, wipe = type, pairs, math.ceil, string.format, setmetatable, wipe
-local CreateFrame = CreateFrame
+local CreateFrame, PlaySound, SOUNDKIT = CreateFrame, PlaySound, SOUNDKIT
 local HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR = HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR
 local L = ns.L
 local Quests = ns.Quests
@@ -39,17 +46,19 @@ local internal = module.internal
 -- Pixels between a header and its zone's first quest before Space Below Zones: the quest's map
 -- button rises 5 above the quest (see The look), and 3 more keep a name off the button's art.
 local BUTTON_RISE = 8
+local MAX_BLOCKS = 200 -- a walk down the blocks stops here, whatever their links say
 
 -- The room under a name, down to its zone's first quest.
 local function gapBelow()
     return BUTTON_RISE + module.db.zoneBelow
 end
-local MAX_BLOCKS = 200 -- a walk down the blocks stops here, whatever their links say
 
-local holder -- our frame on the section's contents, for the headers' text
-local texts = {} -- our header font strings, reused in order
+local holder -- our frame on the section's contents, for the headers
+local texts = {} -- our headers (each its name's font string, with its other parts on it), reused in order
 local shifted = setmetatable({}, { __mode = "k" }) -- block -> true: one we anchored lower
-local extended = false -- we made the section taller than Blizzard did
+local hiddenBlocks = setmetatable({}, { __mode = "k" }) -- block -> true: one of a collapsed zone we hid
+local extended = false -- we gave the section a height other than Blizzard's
+local layout
 
 ---The Quests section, or nil on a client whose tracker isn't built this way.
 ---@return table?
@@ -61,20 +70,20 @@ local function section()
     return nil
 end
 
----Anchors a block as ObjectiveTrackerModuleMixin:AnchorBlock does, `extra` pixels lower.
+---Anchors a block as ObjectiveTrackerModuleMixin:AnchorBlock does, `extra` pixels lower: under
+---`relative`'s `point` by `base`, or under the section's contents at the top with no `relative`.
 ---@param frame table the section
 ---@param block table
----@param above table? the block above it, nil for the first
+---@param relative table? what it hangs from, nil for the first block
+---@param point string? `relative`'s point
+---@param base number? the offset from that point, before `extra`
 ---@param extra number
-local function anchor(frame, block, above, extra)
-    local relative, point, offsetY
-    if above then
-        relative, point, offsetY = above, "BOTTOM", frame.fromBlockOffsetY or -10
-    else
-        relative, point, offsetY = frame.ContentsFrame, "TOP", frame.fromHeaderOffsetY or -10
+local function anchor(frame, block, relative, point, base, extra)
+    if not relative then
+        relative, point, base = frame.ContentsFrame, "TOP", frame.fromHeaderOffsetY or -10
     end
     block:ClearAllPoints()
-    block:SetPoint("TOP", relative, point, 0, offsetY - extra)
+    block:SetPoint("TOP", relative, point, 0, base - extra)
     block:SetPoint("LEFT", block.offsetX or frame.blockOffsetX or 20, 0)
     if not block.fixedWidth then
         block:SetPoint("RIGHT")
@@ -128,17 +137,23 @@ end
 -- title is drawn: the name in the quests' own font (ObjectiveTrackerLineFont, which the module
 -- styles and Edit Mode's Text Size sizes) at a percent of its size, in a color apart from the
 -- titles' difficulty colors, at the tracker's left edge, in line with the quest names, or
--- centered with a line either side.
+-- centered with a line either side. At its right end, from the edge in: the collapse button
+-- (the art of the section's own, Blizzard_ObjectiveTrackerModule.xml), then the count of the
+-- zone's tracked quests when that's set to the right.
 
 -- A quest's map button sits left of its title and a little above it (its TOPRIGHT 7 px left of
 -- the title's TOPLEFT and 5 px up, Blizzard_ObjectiveTrackerQuestPOIBlock.lua on the `forever`
--- branch, checked 2026-12-02; the button about 22 px wide, measured on a screenshot). So a name at the left starts where the
--- buttons' art does (a few pixels inside the button), and the room under a name (BUTTON_RISE)
--- clears the button's top.
+-- branch, checked 2026-12-02; the button about 22 px wide, measured on a screenshot). So a name
+-- at the left starts where the buttons' art does (a few pixels inside the button), and the room
+-- under a name (BUTTON_RISE) clears the button's top.
 local ICON_REACH = 25 -- how far left of a quest's title its map button's art starts
-local LINE_GAP = 6 -- pixels between a name and its line
+local LINE_GAP = 6 -- pixels between a name and its line, and between the parts at the right
 local LINE_ALPHA = 0.3 -- the line, in the name's color
-local EDGE = 4 -- pixels a line stops short of the tracker's right edge
+local EDGE = 4 -- pixels the header stops short of the tracker's right edge
+local TOGGLE = 14 -- the collapse button's art, a little under the section's own 16
+local ATLAS_OPEN = "ui-questtrackerbutton-secondary-collapse" -- shown while the zone is open
+local ATLAS_SHUT = "ui-questtrackerbutton-secondary-expand"
+local ATLAS_GLOW = "ui-questtrackerbutton-yellow-highlight"
 
 local COLORS = {
     white = HIGHLIGHT_FONT_COLOR,
@@ -146,8 +161,22 @@ local COLORS = {
     gray = { r = 0.7, g = 0.7, b = 0.7 }, -- between the objectives' two grays, so it reads as neither
 }
 
----Our nth header, made the first time it's needed, styled as the options say: its text, and a
----line for each side of it.
+-- A click on a header: its zone collapses or opens again.
+local function onHeaderClick(button)
+    local zone = button.zone
+    if not zone then
+        return
+    end
+    local shut = module.db.zoneCollapsed
+    shut[zone] = not shut[zone] or nil
+    if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) -- as the section's own button
+    end
+    layout(nil)
+end
+
+---Our nth header, made the first time it's needed, styled as the options say: its name, a line
+---for each side of it, the count for the right, and the button over the row that collapses it.
 ---@param frame table the section
 ---@param n number
 ---@return table text
@@ -164,49 +193,96 @@ local function headerText(frame, n)
         text:SetMaxLines(1)
         text.left = holder:CreateTexture(nil, "ARTWORK")
         text.right = holder:CreateTexture(nil, "ARTWORK")
+        text.count = holder:CreateFontString(nil, "ARTWORK", "ObjectiveTrackerLineFont")
+        local button = CreateFrame("Button", nil, holder)
+        button:SetScript("OnClick", onHeaderClick)
+        button.art = button:CreateTexture(nil, "ARTWORK")
+        button.art:SetSize(TOGGLE, TOGGLE)
+        if ns.Frames.HasAtlas(ATLAS_GLOW) then
+            local glow = button:CreateTexture(nil, "HIGHLIGHT")
+            glow:SetAtlas(ATLAS_GLOW)
+            glow:SetBlendMode("ADD")
+            glow:SetAllPoints(button.art)
+        end
+        text.button = button
         texts[n] = text
     end
     local db = module.db
-    -- The quests' font as it is now, then our size of it: the font object again first, so a
-    -- change of its face or outline since reaches a header at 100% too.
+    -- The quests' font as it is now (the font object again first, for its shadow), then our size
+    -- of it with the headers' own Outline and Smooth Text over the tracker text's, which the
+    -- font object's flags already carry: so Global here is the tracker's own look.
     local font = _G.ObjectiveTrackerLineFont
-    text:SetFontObject(font)
     local file, size, flags = font:GetFont()
-    if file and size and db.zoneSize ~= 100 then
-        text:SetFont(file, size * db.zoneSize / 100, flags)
-    end
     local color = COLORS[db.zoneColor] or COLORS.white
-    text:SetTextColor(color.r, color.g, color.b)
+    for _, part in pairs({ text, text.count }) do
+        part:SetFontObject(font)
+        if file and size then
+            part:SetFont(file, size * db.zoneSize / 100, ns.Fonts.Flags(flags, db.zoneOutline, db.zoneSmooth))
+        end
+        part:SetTextColor(color.r, color.g, color.b)
+    end
     text.left:SetColorTexture(color.r, color.g, color.b, LINE_ALPHA)
     text.right:SetColorTexture(color.r, color.g, color.b, LINE_ALPHA)
     return text
 end
 
----Puts a header over the first quest of its zone, `inset` pixels in from the section's left edge
----for the quests' own, and draws its lines in the room the name leaves.
----@param text table from headerText, its text already set
+---Puts a header over the first quest of its zone and draws the rest of it in the room the name
+---leaves.
+---@param text table from headerText
 ---@param block table the zone's first quest
 ---@param inset number how far the quests sit from the section's left edge
-local function placeHeader(text, block, inset)
+---@param title string the zone's name
+---@param quests number? how many of its quests are tracked, when the count shows
+---@param shut boolean the zone is collapsed
+local function placeHeader(text, block, inset, title, quests, shut)
     local db = module.db
-    local align = db.zoneAlign
+    local align, counting = db.zoneAlign, quests and db.zoneCount
+    local left, right, count, button = text.left, text.right, text.count, text.button
+    text:SetText(counting == "name" and format(L.QUESTTRACKER_ZONE_COUNT_FORMAT, title, quests) or title)
     local width, name = holder:GetWidth(), text:GetStringWidth()
-    local left, right = text.left, text.right
     text:ClearAllPoints()
     left:ClearAllPoints()
     right:ClearAllPoints()
-    local leftRoom, rightRoom = 0, 0
+    count:ClearAllPoints()
+    button:ClearAllPoints()
+    -- Everything else hangs from the name by one point each, a distance along the row worked
+    -- out from where the name's left edge is in the section.
+    local textLeft
     if align == "center" then
         text:SetPoint("BOTTOM", block, "TOP", -inset / 2, gapBelow())
-        leftRoom = (width - name) / 2 - LINE_GAP
-        rightRoom = leftRoom - EDGE
+        textLeft = (width - name) / 2
     else
-        local at = align == "quest" and inset or inset - ICON_REACH
-        text:SetPoint("BOTTOMLEFT", block, "TOPLEFT", at - inset, gapBelow())
-        rightRoom = width - at - name - LINE_GAP - EDGE
+        textLeft = align == "quest" and inset or inset - ICON_REACH
+        text:SetPoint("BOTTOMLEFT", block, "TOPLEFT", textLeft - inset, gapBelow())
     end
     text:Show()
+    -- The right end, from the edge in.
+    local rightEnd = width - EDGE
+    local collapsible = db.zoneCollapse
+    button:SetShown(collapsible)
+    if collapsible then
+        button.zone = title
+        button:SetPoint("LEFT", text, "LEFT", -textLeft, 0)
+        button:SetSize(width, text:GetStringHeight() + 6)
+        local atlas = shut and ATLAS_SHUT or ATLAS_OPEN
+        local art = button.art
+        art:SetShown(ns.Frames.HasAtlas(atlas))
+        if art:IsShown() then
+            art:SetAtlas(atlas)
+            art:ClearAllPoints()
+            art:SetPoint("RIGHT", text, "LEFT", rightEnd - textLeft, 0)
+            rightEnd = rightEnd - TOGGLE - LINE_GAP
+        end
+    end
+    count:SetShown(counting == "right")
+    if count:IsShown() then
+        count:SetText(quests)
+        count:SetPoint("RIGHT", text, "LEFT", rightEnd - textLeft, 0)
+        rightEnd = rightEnd - count:GetStringWidth() - LINE_GAP
+    end
     local lines = db.zoneLine
+    local leftRoom = align == "center" and textLeft - LINE_GAP or 0
+    local rightRoom = rightEnd - (textLeft + name) - LINE_GAP
     left:SetShown(lines and leftRoom >= LINE_GAP)
     if left:IsShown() then
         left:SetSize(leftRoom, 1)
@@ -223,21 +299,24 @@ local function hideHeader(text)
     text:Hide()
     text.left:Hide()
     text.right:Hide()
+    text.count:Hide()
+    text.button:Hide()
 end
 
 -- One pass's blocks in order, their zones, and the blocks it saw, reused.
 local blocks, zones, seen = {}, {}, {}
 
----Lays the headers out, or takes them away, as the option and the section are now.
+---Lays the headers out, or takes them away, as the options and the section are now.
 ---@param available number? the room Blizzard gave the section at this update
-local function layout(available)
+function layout(available)
     local frame = section()
     if not frame then
         return
     end
-    -- Every block is walked, off too, so the ones moved before go back.
+    local db = module.db
+    -- Every block is walked, off too, so the ones moved or hidden before go back.
     local count = 0
-    local on = module.enabled and module.db.zoneHeaders and not frame.isCollapsed
+    local on = module.enabled and db.zoneHeaders and not frame.isCollapsed
     local headers = on and Quests.LogHeaders()
     local template = frame.blockTemplate
     local block = frame.firstBlock
@@ -261,14 +340,21 @@ local function layout(available)
         if room == 0 then
             local text = headerText(frame, 1)
             text:SetText(title)
-            room = ceil(text:GetStringHeight()) + module.db.zoneSpace + gapBelow()
+            room = ceil(text:GetStringHeight()) + db.zoneSpace + gapBelow()
         end
         used = used + 1
+    end
+    if used > 0 then
+        available = available or frame.availableHeight or 0
+        if frame.hasSkippedBlocks
+            or used * room > available - (frame.contentsHeight or 0) - roomBelow(frame) then
+            starts, used = {}, 0
+        end
     end
     -- How many quests each header stands over, for Zone Quest Count: the entries with a zone
     -- from its start to the next.
     local counts
-    if used > 0 and module.db.zoneCount then
+    if used > 0 and db.zoneCount ~= "off" then
         counts = {}
         local start
         for i = 1, count do
@@ -281,37 +367,59 @@ local function layout(available)
             end
         end
     end
-    if used > 0 then
-        available = available or frame.availableHeight or 0
-        if frame.hasSkippedBlocks
-            or used * room > available - (frame.contentsHeight or 0) - roomBelow(frame) then
-            starts, used = {}, 0
-        end
-    end
-    -- Each zone's first quest lower, and any block moved before and not a first now put back.
-    local n, above = 0, nil
+    -- Each zone's first quest lower, any block moved before and not a first now put back, and a
+    -- collapsed zone's blocks hidden with the next zone brought up under its header. What the
+    -- next block hangs from: the block above's bottom, or a collapsed zone's first block's top,
+    -- which is where that zone's quests would have started.
+    local shutZones = used > 0 and db.zoneCollapse and db.zoneCollapsed or nil
+    local between = -(frame.fromBlockOffsetY or -10)
+    local n, saved = 0, 0
+    local relative, point, base
+    local shut = false
     for i = 1, count do
         local current = blocks[i]
         local title = starts[i]
         if title then
-            anchor(frame, current, above, room)
+            anchor(frame, current, relative, point, base, room)
             shifted[current] = true
             n = n + 1
-            local text = headerText(frame, n)
-            text:SetText(counts and format(L.QUESTTRACKER_ZONE_COUNT_FORMAT, title, counts[i]) or title)
-            placeHeader(text, current, current.offsetX or frame.blockOffsetX or 20)
+            shut = shutZones and shutZones[title] and true or false
+            placeHeader(headerText(frame, n), current, current.offsetX or frame.blockOffsetX or 20, title,
+                counts and counts[i], shut)
+            if shut then
+                relative, point, base = current, "TOP", 0
+            end
         elseif shifted[current] then
-            anchor(frame, current, above, 0)
+            anchor(frame, current, relative, point, base, 0)
             shifted[current] = nil
         end
+        if shut then
+            saved = saved + current:GetHeight() + between
+            current:Hide()
+            hiddenBlocks[current] = true
+        else
+            if hiddenBlocks[current] then
+                current:Show()
+                hiddenBlocks[current] = nil
+            end
+            relative, point, base = current, "BOTTOM", -between
+        end
         seen[current] = true
-        above = current
         blocks[i], zones[i] = nil, nil
     end
-    -- A block no longer in the list was let go: Blizzard anchors it again when it's used.
-    for block in pairs(shifted) do
-        if not seen[block] then
-            shifted[block] = nil
+    -- The last zone collapsed: nothing comes up under it, so the section ends at its header.
+    if shut and saved > 0 then
+        saved = saved - between
+    end
+    -- A block no longer in the list was let go: Blizzard anchors and shows it again when it's used.
+    for old in pairs(shifted) do
+        if not seen[old] then
+            shifted[old] = nil
+        end
+    end
+    for old in pairs(hiddenBlocks) do
+        if not seen[old] then
+            hiddenBlocks[old] = nil
         end
     end
     wipe(seen)
@@ -319,7 +427,7 @@ local function layout(available)
         hideHeader(texts[i])
     end
     if n > 0 then
-        frame:SetHeight(blizzardHeight(frame) + n * room)
+        frame:SetHeight(blizzardHeight(frame) + n * room - saved)
         extended = true
     elseif extended then
         frame:SetHeight(blizzardHeight(frame))

@@ -47,7 +47,12 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     zoneColor = "white", -- or "gold" / "gray": the name and its line
     zoneAlign = "left", -- or "quest" (in line with the quest names) / "center"
     zoneLine = true, -- a thin line beside the name, across the tracker
-    zoneCount = false, -- how many of the zone's quests are tracked, after its name
+    zoneCount = "off", -- how many of the zone's quests are tracked: after its "name", or at the "right"
+    zoneCollapse = true, -- a click on a zone's header hides its quests, and shows them again
+    zoneOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the tracker text's own
+    zoneSmooth = "global",
+    -- Data, not settings: [zone's name] = true for each zone collapsed, per character.
+    zoneCollapsed = {},
     zoneSpace = 4, -- pixels above a zone's name, past Blizzard's own space between two quests
     zoneBelow = 4, -- pixels under a zone's name, down to its first quest's map button
     completed = false, -- untrack quests once they're ready to turn in
@@ -81,7 +86,7 @@ module.category = "quests"
 module.presets = { developer = { options = {
     sort = "low", completed = true, count = true, dimOpacity = 80, progress = true, tooltip = true, zones = true,
 } } }
-module.perCharacter = { hidden = true, done = true, state = true }
+module.perCharacter = { hidden = true, done = true, state = true, zoneCollapsed = true }
 module.internal = {} -- what this folder's files share
 local internal = module.internal
 ns.Fonts.MigrateSmooth("QuestTracker", "smooth")
@@ -130,6 +135,7 @@ end)
 local QUESTS, TEXT, BOX, COMBAT = L.QUESTTRACKER_SECTION_QUESTS, L.SECTION_TEXT,
     L.QUESTTRACKER_SECTION_BOX, L.QUESTTRACKER_SECTION_COMBAT
 local HEADER, OBJECTIVES = L.QUESTTRACKER_SECTION_HEADER, L.QUESTTRACKER_SECTION_OBJECTIVES
+local ZONES = L.QUESTTRACKER_ZONE_HEADERS -- headed by the checkbox's own name
 local DIFFICULTY_CVAR = "showQuestDifficultyColor"
 module.options = ns.Options({
     {
@@ -145,73 +151,6 @@ module.options = ns.Options({
             { "high", L.QUESTTRACKER_SORT_HIGH },
             { "zone", L.QUESTTRACKER_SORT_ZONE },
         },
-    },
-    {
-        key = "zoneHeaders",
-        name = L.QUESTTRACKER_ZONE_HEADERS,
-        description = L.QUESTTRACKER_ZONE_HEADERS_DESC,
-        section = QUESTS,
-        added = "1.11.0",
-    },
-    ns.Frames.ScaleOption("zoneSize", {
-        name = L.QUESTTRACKER_ZONE_SIZE,
-        description = L.QUESTTRACKER_ZONE_SIZE_DESC,
-        section = QUESTS,
-        requires = "zoneHeaders",
-    }),
-    {
-        key = "zoneColor",
-        name = L.QUESTTRACKER_ZONE_COLOR,
-        description = L.QUESTTRACKER_ZONE_COLOR_DESC,
-        section = QUESTS,
-        requires = "zoneHeaders",
-        choices = {
-            { "white", L.QUESTTRACKER_ZONE_COLOR_WHITE },
-            { "gold", L.QUESTTRACKER_ZONE_COLOR_GOLD },
-            { "gray", L.QUESTTRACKER_ZONE_COLOR_GRAY },
-        },
-    },
-    {
-        key = "zoneAlign",
-        name = L.QUESTTRACKER_ZONE_ALIGN,
-        description = L.QUESTTRACKER_ZONE_ALIGN_DESC,
-        section = QUESTS,
-        requires = "zoneHeaders",
-        choices = {
-            { "left", L.POSITION_LEFT },
-            { "quest", L.QUESTTRACKER_ZONE_ALIGN_QUEST },
-            { "center", L.POSITION_CENTER },
-        },
-    },
-    {
-        key = "zoneLine",
-        name = L.QUESTTRACKER_ZONE_LINE,
-        description = L.QUESTTRACKER_ZONE_LINE_DESC,
-        section = QUESTS,
-        requires = "zoneHeaders",
-    },
-    {
-        key = "zoneCount",
-        name = L.QUESTTRACKER_ZONE_COUNT,
-        description = L.QUESTTRACKER_ZONE_COUNT_DESC,
-        section = QUESTS,
-        requires = "zoneHeaders",
-    },
-    {
-        key = "zoneSpace",
-        name = L.QUESTTRACKER_ZONE_SPACE,
-        description = L.QUESTTRACKER_ZONE_SPACE_DESC,
-        section = QUESTS,
-        requires = "zoneHeaders",
-        min = 0, max = 20, step = 1, format = L.ICONMARK_PIXELS,
-    },
-    {
-        key = "zoneBelow",
-        name = L.QUESTTRACKER_ZONE_BELOW,
-        description = L.QUESTTRACKER_ZONE_BELOW_DESC,
-        section = QUESTS,
-        requires = "zoneHeaders",
-        min = 0, max = 20, step = 1, format = L.ICONMARK_PIXELS,
     },
     {
         key = "zone",
@@ -267,6 +206,89 @@ module.options = ns.Options({
         section = QUESTS,
         added = "1.10.0",
     },
+    -- Zone Headers (ZoneHeaders.lua): the checkbox under a header of its own name, then what the
+    -- headers do, how they're placed, and their text.
+    {
+        key = "zoneHeaders",
+        name = L.QUESTTRACKER_ZONE_HEADERS,
+        description = L.QUESTTRACKER_ZONE_HEADERS_DESC,
+        section = ZONES,
+        added = "1.11.0",
+    },
+    {
+        key = "zoneCollapse",
+        name = L.QUESTTRACKER_ZONE_COLLAPSE,
+        description = L.QUESTTRACKER_ZONE_COLLAPSE_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+    },
+    {
+        key = "zoneCount",
+        name = L.QUESTTRACKER_ZONE_COUNT,
+        description = L.QUESTTRACKER_ZONE_COUNT_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+        choices = {
+            { "off", L.QUESTTRACKER_SORT_OFF },
+            { "name", L.QUESTTRACKER_ZONE_COUNT_NAME },
+            { "right", L.POSITION_RIGHT },
+        },
+    },
+    {
+        key = "zoneAlign",
+        name = L.QUESTTRACKER_ZONE_ALIGN,
+        description = L.QUESTTRACKER_ZONE_ALIGN_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+        choices = {
+            { "left", L.POSITION_LEFT },
+            { "quest", L.QUESTTRACKER_ZONE_ALIGN_QUEST },
+            { "center", L.POSITION_CENTER },
+        },
+    },
+    {
+        key = "zoneLine",
+        name = L.QUESTTRACKER_ZONE_LINE,
+        description = L.QUESTTRACKER_ZONE_LINE_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+    },
+    {
+        key = "zoneSpace",
+        name = L.QUESTTRACKER_ZONE_SPACE,
+        description = L.QUESTTRACKER_ZONE_SPACE_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+        min = 0, max = 20, step = 1, format = L.ICONMARK_PIXELS,
+    },
+    {
+        key = "zoneBelow",
+        name = L.QUESTTRACKER_ZONE_BELOW,
+        description = L.QUESTTRACKER_ZONE_BELOW_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+        min = 0, max = 20, step = 1, format = L.ICONMARK_PIXELS,
+    },
+    ns.Frames.ScaleOption("zoneSize", {
+        name = L.QUESTTRACKER_ZONE_SIZE,
+        description = L.QUESTTRACKER_ZONE_SIZE_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+    }),
+    {
+        key = "zoneColor",
+        name = L.QUESTTRACKER_ZONE_COLOR,
+        description = L.QUESTTRACKER_ZONE_COLOR_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
+        choices = {
+            { "white", L.QUESTTRACKER_ZONE_COLOR_WHITE },
+            { "gold", L.QUESTTRACKER_ZONE_COLOR_GOLD },
+            { "gray", L.QUESTTRACKER_ZONE_COLOR_GRAY },
+        },
+    },
+    -- Global follows the tracker's own Outline and Smooth Text, which its font already carries.
+    ns.Fonts.TextOptions("zone", { section = ZONES, requires = "zoneHeaders" }),
     {
         key = "progress",
         name = L.QUESTTRACKER_PROGRESS,
@@ -1843,6 +1865,7 @@ function module:OnOptionChanged(key)
             restoreFonts()
         end
         fitBox()
+        internal.updateZoneHeaders() -- drawn in the same font
     elseif key == "fade" then
         setFaded(InCombatLockdown())
     elseif key == "fadeOpacity" then
