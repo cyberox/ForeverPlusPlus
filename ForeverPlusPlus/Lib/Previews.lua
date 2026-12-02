@@ -39,7 +39,9 @@ local stages = {} -- name -> stage
 ---Adds a stage. `def.build(stage, frame)` makes its samples in `frame` (`def.width` by
 ---`def.height`) the first time a shelf shows it; `def.reset(stage)` draws them as Blizzard would in
 ---`stage.situation` (a set of the keys in `def.situations`, a list of { key, name, on }, on at
----first unless `on` is false); `def.events` are the events that paint it again while it shows.
+---first unless `on` is false; one with `choices`, a function giving { value, text } each, is a
+---dropdown `width` wide whose value is the situation's, `default` at first); `def.events` are the
+---events that paint it again while it shows.
 ---`def.live` is a stage the game fills in, which no module paints, and `def.description` its
 ---tooltip in place of the shared one.
 ---@param name string
@@ -48,7 +50,11 @@ function Previews.NewStage(name, def)
     -- `chosen` is what the player ticked; `situation` is that, for the situations the page shows.
     local stage = { name = name, def = def, situation = {}, chosen = {} }
     for _, situation in ipairs(def.situations or {}) do
-        stage.chosen[situation[1]] = situation[3] ~= false
+        if situation.choices then
+            stage.chosen[situation[1]] = situation.default
+        else
+            stage.chosen[situation[1]] = situation[3] ~= false
+        end
         stage.situation[situation[1]] = stage.chosen[situation[1]]
     end
     stages[name] = stage
@@ -91,7 +97,11 @@ function Previews.Paint(name)
 end
 
 local function paintShown()
-    for name in pairs(stages) do
+    for name, stage in pairs(stages) do
+        -- A dropdown's text may be an item's name that has only now loaded.
+        if stage.sync and stage.frame and stage.frame:IsVisible() then
+            stage.sync()
+        end
         Previews.Paint(name)
     end
 end
@@ -104,10 +114,29 @@ ns.Fonts.OnGlobalChanged(paintSoon)
 local PAD = 10
 local CHECK = 22
 
--- A situation's checkbox with its name after it, as one frame.
+-- A situation's checkbox with its name after it, as one frame, or its dropdown.
 local function newSituation(parent, stage, situation, apply)
     local key = situation[1]
     local holder = CreateFrame("Frame", nil, parent)
+    if situation.choices then
+        local width = situation.width or 180
+        local dropdown = Kit.NewDropdown(holder, width, situation.choices, function()
+            return stage.chosen[key]
+        end, function(value)
+            stage.chosen[key] = value
+            apply()
+            Previews.Paint(stage.name)
+        end)
+        holder:SetSize(width, CHECK)
+        if dropdown then
+            dropdown:SetPoint("LEFT")
+            -- Its text may be a name the game had still to load when the menu was made.
+            function holder.Sync()
+                dropdown:GenerateMenu()
+            end
+        end
+        return holder
+    end
     local box = Kit.NewCheckbox(holder, CHECK, function(checked)
         stage.chosen[key] = checked
         apply()
@@ -256,11 +285,14 @@ function Previews.NewShelf(parent, module, width)
         stage.frame:ClearAllPoints()
         stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD)
         stage.frame:Show()
-        for _, control in ipairs(controls) do
-            if control.Sync then
-                control.Sync()
+        function stage.sync()
+            for _, control in ipairs(controls) do
+                if control.Sync then
+                    control.Sync()
+                end
             end
         end
+        stage.sync()
         for _, event in ipairs(def.events or {}) do
             ns.On(event, paintSoon)
         end
@@ -750,20 +782,49 @@ Previews.NewStage("unittooltip", {
     events = { "PLAYER_TARGET_CHANGED" },
 })
 
+-- The items the item tooltip stage offers, one of each kind our tooltip lines differ on: gear with
+-- stats, a crafted piece, a legendary, a recipe, a potion, cloth and an essence (stacks with
+-- auction prices), a bag, and one that sells for nothing. Each is in the client's ItemSparse
+-- (build 1.60.1.71139, wago.tools). The dropdown names each as the game does, in its language.
+local TIP_ITEMS = {
+    Item(12784, "Arcanite Reaper"),
+    Item(12640, "Lionheart Helm"),
+    Item(19019, "Thunderfury, Blessed Blade of the Windseeker"),
+    Item(6325, "Recipe: Brilliant Smallfish"),
+    Item(13446, "Major Healing Potion"),
+    Item(2589, "Linen Cloth"),
+    Item(16203, "Greater Eternal Essence"),
+    Item(14155, "Mooncloth Bag"),
+    Item(6948, "Hearthstone"),
+}
+
+-- The dropdown's choices: each item by its name, or the game's own "Retrieving item information"
+-- until it has loaded (GET_ITEM_INFO_RECEIVED draws the dropdown again).
+local function tipItems()
+    local list = {}
+    for index, id in ipairs(TIP_ITEMS) do
+        local name = C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+        if not name and C_Item.RequestLoadItemDataByID then
+            C_Item.RequestLoadItemDataByID(id)
+        end
+        list[index] = { id, name or RETRIEVING_ITEM_INFO }
+    end
+    return list
+end
+
 Previews.NewStage("itemtooltip", {
     live = true,
     description = L.PREVIEW_LIVE_DESC,
     width = TIP_WIDTH,
     height = 240,
     situations = {
-        { "material", L.PREVIEW_MATERIAL, false },
+        { "item", choices = tipItems, default = TIP_ITEMS[1], width = 220 },
     },
     build = tooltipBuilder("ForeverPlusPlusItemPreview"),
     reset = function(stage)
-        -- Arcanite Reaper, or Linen Cloth: a stack with auction prices and no stats.
-        local item = BAG_ITEMS[stage.situation.material and 7 or 1]
+        local item = stage.situation.item or TIP_ITEMS[1]
         fillTooltip(stage, function(tooltip)
-            tooltip:SetHyperlink("item:" .. item.id)
+            tooltip:SetHyperlink("item:" .. item)
         end)
     end,
     events = { "GET_ITEM_INFO_RECEIVED" },

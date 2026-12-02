@@ -225,7 +225,6 @@ L.PREVIEW_MANA = "法力不足" -- a checkbox: the sample spell costs more mana 
 L.PREVIEW_COOLDOWN = "冷卻中" -- a checkbox: the sample spells are on cooldown
 L.PREVIEW_LIVE_DESC = "一個真實的滑鼠提示，依你目前的設定繪製。"
 L.PREVIEW_TARGET = "你的目標" -- a checkbox: the tooltip is your target's while you have one, else your own
-L.PREVIEW_MATERIAL = "製造材料" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
 L.PREVIEW_MOUSEOVER = "滑鼠指向" -- a checkbox: the mouse is over one of the sample nameplates
 L.PREVIEW_PLATE_QUEST = "任務怪"
 L.PREVIEW_PLATE_ENEMY = "敵人"

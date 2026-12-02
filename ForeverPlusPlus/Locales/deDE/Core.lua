@@ -238,7 +238,6 @@ L.PREVIEW_MANA = "Nicht genug Mana" -- a checkbox: the sample spell costs more m
 L.PREVIEW_COOLDOWN = "Abklingzeit läuft" -- a checkbox: the sample spells are on cooldown
 L.PREVIEW_LIVE_DESC = "Ein echter Tooltip, so gezeichnet, wie Eure Einstellungen gerade sind."
 L.PREVIEW_TARGET = "Euer Ziel" -- a checkbox: the tooltip is your target's while you have one, else your own
-L.PREVIEW_MATERIAL = "Ein Handwerksmaterial" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
 L.PREVIEW_MOUSEOVER = "Unter dem Mauszeiger" -- a checkbox: the mouse is over one of the sample nameplates
 L.PREVIEW_PLATE_QUEST = "Questgegner"
 L.PREVIEW_PLATE_ENEMY = "Gegner"
