@@ -220,6 +220,13 @@ L.SETTINGS_LOCKED = "꺼짐 및 잠김: 게임이 바뀌어 이 모듈의 기능
 L.SETTINGS_OPTIONS = "설정" -- the header over its options
 L.SETTINGS_NO_OPTIONS = "이 모듈에는 설정이 없습니다."
 L.SETTINGS_CONFLICT_GO = "'%s' 설정으로 이동" -- an option's name
+L.PREVIEW_TITLE = "미리 보기" -- the header over it
+L.PREVIEW_DESC = "지금 설정대로 그린, 꾸며 낸 내용의 예시입니다. 실제 인터페이스는 그대로 둡니다."
+L.PREVIEW_COMPARE = "길게 눌러 비교" -- a button
+L.PREVIEW_COMPARE_DESC = "누르고 있는 동안 Forever++ 없이 예시가 어떻게 보이는지 보여 줍니다."
+L.PREVIEW_RANGE = "사거리 밖" -- a checkbox: the sample target is too far away
+L.PREVIEW_MANA = "마나 부족" -- a checkbox: the sample spell costs more mana than you have
+L.PREVIEW_COOLDOWN = "재사용 대기 중" -- a checkbox: the sample spells are on cooldown
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "왼쪽 위"

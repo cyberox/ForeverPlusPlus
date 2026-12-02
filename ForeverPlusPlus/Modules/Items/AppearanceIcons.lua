@@ -175,12 +175,18 @@ end
 -- Bags, bank, merchants, the auction house, loot, and loot rolls -----------------------------------
 
 local walk = ItemButtons.Walk(module, function(icon, link, place, itemID)
+    if place == "preview" then
+        -- A sample item (Lib/Previews.lua) says whether its look is new; the character isn't asked.
+        setMark(icon, link and itemID.appearance)
+        return
+    end
     if place == "auction" then
         -- The appearance is the item's, whatever its random suffix.
         link = link and itemID and "item:" .. itemID
     end
     setMark(icon, link and uncollected(link))
 end)
+module.preview = walk:Preview()
 
 -- Professions -------------------------------------------------------------------------------------
 -- The recipe list's rows have no item icon, so the mark goes on the row at text height, where the

@@ -216,6 +216,13 @@ L.SETTINGS_LOCKED = "已關閉並鎖定：遊戲使這個模組的功能失效�
 L.SETTINGS_OPTIONS = "選項" -- the header over its options
 L.SETTINGS_NO_OPTIONS = "這個模組沒有選項。"
 L.SETTINGS_CONFLICT_GO = "前往%s" -- an option's name
+L.PREVIEW_TITLE = "預覽" -- the header over it
+L.PREVIEW_DESC = "一個內容虛構的範例，依你目前的設定繪製。你自己的介面保持不變。"
+L.PREVIEW_COMPARE = "按住比較" -- a button
+L.PREVIEW_COMPARE_DESC = "按住可查看沒有 Forever++ 時的範例。"
+L.PREVIEW_RANGE = "超出範圍" -- a checkbox: the sample target is too far away
+L.PREVIEW_MANA = "法力不足" -- a checkbox: the sample spell costs more mana than you have
+L.PREVIEW_COOLDOWN = "冷卻中" -- a checkbox: the sample spells are on cooldown
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "左上"

@@ -67,6 +67,12 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - Marks on item icons never write those by hand: each registers its corner with `ItemButtons.MarkCorner` (`MarkOptions` does it for the Corner it makes), saying what kinds of item it marks, the one place it marks if only one (Best Quest Reward's quest rewards), whether it's shown as set (Already Known's check, not its tint), and its row's words, and of two marks that can meet the Corner of the one that shipped later gets the row (Appearance Icons' Corner against Upgrade Arrows' and Already Known's marks). A new mark gets its rows, and gives the older marks' Corners theirs, just by registering.
 - A mark's Corner, size, and Padding are one group, `ItemButtons.MarkOptions(module, extra)`, in that order, under the Mark header (`L.ICONMARK_SECTION_MARK`) unless the module passes its own section (Upgrade Arrows' Arrow, Disenchant Icons' Icon) or `false` (Spell Ranks, whose few options have no sections). A mark's style comes before it in the same section.
 - Settings reads the other module, so the module itself still doesn't.
+- A module that changes one of Blizzard's frames can show a sample of it over its options: `module.preview = { stage = "actionbar", paint = function(stage, on) ... end }` (`Lib/Previews.lua`; the stages are `bag` and `actionbar`).
+  - `paint` draws on the stage's samples with the functions that draw on the real frames, never a copy of them, so the sample can't show what the game won't. With `on` false (the module is off, or Hold to Compare is held) it takes its drawing off.
+  - What the module would ask the character (is this item known, is this spell in range) it reads off the sample instead, so the sample shows the same on every character.
+  - The stage has drawn each sample as Blizzard would before `paint` runs, so a module only adds its own.
+  - A module marking items through `ItemButtons.Walk` sets `module.preview = walk:Preview()` and handles the place `"preview"` in its `mark`, where `a` is the sample.
+  - A module with nothing to show on a stage declares nothing: no preview is better than one that isn't the module's own drawing.
 - Buttons go in `module.actions`, after the options.
 - One with a `section` sits at the top of that section instead, under its header (a part's buttons, as under Parts below).
 - Buttons that work on what a module has collected, more than a row or two of them, belong on its own page instead (Gathering Map's Remembered Nodes: share, add, and clear nodes, and forget learned herbs and veins).

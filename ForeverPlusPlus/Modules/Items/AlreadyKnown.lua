@@ -223,12 +223,18 @@ end
 -- A loot roll is marked as its frame shows, before the player picks Need.
 
 local walk = ItemButtons.Walk(module, function(icon, link, place, itemID)
+    if place == "preview" then
+        -- A sample item (Lib/Previews.lua) says whether it's known; the character isn't asked.
+        setMark(icon, link and itemID.known)
+        return
+    end
     if place == "auction" then
         -- Known is the item's, whatever its random suffix.
         link = link and itemID and "item:" .. itemID
     end
     setMark(icon, link and itemKnown(link))
 end, { places = { "merchant", "auction", "bags", "loot" } })
+module.preview = walk:Preview()
 
 -- Mail ------------------------------------------------------------------------------------------
 

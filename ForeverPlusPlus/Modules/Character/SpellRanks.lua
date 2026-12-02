@@ -172,6 +172,16 @@ local function mark(button, on)
     ItemButtons.PlaceMark(frame.badge, frame, module.db, ACTION_BUTTON)
 end
 
+-- The sample bar (Lib/Previews.lua): the mark on the one button that stands for a lower rank.
+module.preview = {
+    stage = "actionbar",
+    paint = function(stage, on)
+        for _, button in ipairs(stage.buttons) do
+            mark(button, on and button.sample.lowRank or false)
+        end
+    end,
+}
+
 -- Highest Rank on Bars: puts the best rank known in the button's slot in place of the lower one, as
 -- dragging it there from the spellbook would. Only a slot that holds the spell itself: a macro
 -- names its own rank. The cursor has to be empty, since the spell goes through it, and the lower

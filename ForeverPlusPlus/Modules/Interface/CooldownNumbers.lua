@@ -14,6 +14,8 @@
 -- each window draws its items (ItemButtons.Walk), in combat too.
 local _, ns = ...
 
+local ipairs = ipairs
+
 local L = ns.L
 local Cooldowns, ActionButtons, ItemButtons = ns.Cooldowns, ns.ActionButtons, ns.ItemButtons
 
@@ -68,6 +70,16 @@ local function sizeBars()
         end
     end)
 end
+
+-- The sample bar (Lib/Previews.lua): its buttons aren't protected, so their numbers are sized now.
+module.preview = {
+    stage = "actionbar",
+    paint = function(stage, on)
+        for _, button in ipairs(stage.buttons) do
+            Cooldowns.SetTextScale(Cooldowns.Of(button), on and Cooldowns.ScaleFor(module.db, button) or nil)
+        end
+    end,
+}
 
 -- Module ----------------------------------------------------------------------------------------
 

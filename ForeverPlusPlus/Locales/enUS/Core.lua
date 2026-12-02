@@ -266,6 +266,15 @@ L.SETTINGS_LOCKED ="Turned off and locked: the game broke what this module does.
 L.SETTINGS_OPTIONS = "Options" -- the header over its options
 L.SETTINGS_NO_OPTIONS = "This module has no options."
 L.SETTINGS_CONFLICT_GO = "Go to %s" -- an option's name
+-- A module's preview on its Settings page (Lib/Previews.lua): a sample bag or action bar that the
+-- module draws on, and the states a sample can be shown in.
+L.PREVIEW_TITLE = "Preview" -- the header over it
+L.PREVIEW_DESC = "A sample with made-up content, drawn as your settings are now. Your own interface stays as it is."
+L.PREVIEW_COMPARE = "Hold to Compare" -- a button
+L.PREVIEW_COMPARE_DESC = "Hold to see the sample without Forever++."
+L.PREVIEW_RANGE = "Out of Range" -- a checkbox: the sample target is too far away
+L.PREVIEW_MANA = "Out of Mana" -- a checkbox: the sample spell costs more mana than you have
+L.PREVIEW_COOLDOWN = "On Cooldown" -- a checkbox: the sample spells are on cooldown
 -- Where something sits, the choices of every corner, side, or position dropdown (a mark's Corner,
 -- Bag Slot Counter's Text Position, a recipe icon's place, Zone Info's panel, the Minimap Button's
 -- menu side), so each place reads the same.

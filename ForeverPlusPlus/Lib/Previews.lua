@@ -1,0 +1,407 @@
+-- Previews: a sample of one of Blizzard's frames on a module's Settings page, which the module's
+-- own code draws on, so the player sees what an option does without finding the real thing. A
+-- stage is a look-alike of our own with made-up content (a row of action buttons, a bag's item
+-- buttons): plain frames in Blizzard's art, never Blizzard's templates, whose scripts would run in
+-- our tainted call, and nothing protected, so it draws in combat too. The player's own interface
+-- is never touched.
+--
+-- A module paints a stage by declaring `module.preview = { stage = "actionbar", paint = fn }`.
+-- `paint(stage, on)` draws on the stage's samples with the same functions that draw on the real
+-- frames, never a copy of them, so the sample can't show what the game won't; with `on` false it
+-- takes its drawing off. Only what the module decides from the character (whether an item is
+-- known, whether a spell is in range) comes from the sample instead. Every module of a stage
+-- paints it, on or off, so a module's page shows the sample as the game would with all of them.
+--
+-- A stage's situations are the states an option only shows in (out of range, on cooldown), each a
+-- checkbox under the sample. Before each pass the stage puts every sample back as Blizzard would
+-- draw it in those situations (`reset`), then the modules paint.
+local _, ns = ...
+
+local ipairs, pairs, floor, CreateFrame, GetTime = ipairs, pairs, math.floor, CreateFrame, GetTime
+local C_Item, GetBindingText = C_Item, GetBindingText
+
+local L = ns.L
+local Frames, Kit = ns.Frames, ns.SettingsKit
+
+local Previews = {}
+ns.Previews = Previews
+
+local stages = {} -- name -> stage
+
+---Adds a stage. `def.build(stage, frame)` makes its samples in `frame` (`def.width` by
+---`def.height`) the first time a shelf shows it; `def.reset(stage)` draws them as Blizzard would in
+---`stage.situation` (a set of the keys in `def.situations`, a list of { key, name }, all on at
+---first); `def.events` are the events that paint it again while it shows.
+---@param name string
+---@param def table
+function Previews.NewStage(name, def)
+    local stage = { name = name, def = def, situation = {} }
+    for _, situation in ipairs(def.situations or {}) do
+        stage.situation[situation[1]] = true
+    end
+    stages[name] = stage
+end
+
+---Whether `module` paints a stage there is.
+---@param module table
+---@return boolean
+function Previews.Has(module)
+    local preview = module.preview
+    return preview and stages[preview.stage] and preview.paint and true or false
+end
+
+---Draws a stage again while it shows: as Blizzard would have it, then each module's part.
+---@param name string
+function Previews.Paint(name)
+    local stage = stages[name]
+    if not (stage and stage.frame and stage.frame:IsVisible()) then
+        return
+    end
+    stage.def.reset(stage)
+    for _, key in ipairs(ns.order) do
+        local module = ns.modules[key]
+        local preview = module.preview
+        if preview and preview.stage == name and preview.paint then
+            ns.Call(preview.paint, stage, not stage.compare and module.enabled and true or false)
+        end
+    end
+end
+
+local function paintShown()
+    for name in pairs(stages) do
+        Previews.Paint(name)
+    end
+end
+-- An item's data arriving, or Text Style changing, after the modules drew.
+local paintSoon = Frames.Coalesce(paintShown, 0.3)
+ns.Fonts.OnGlobalChanged(paintSoon)
+
+-- The shelf ---------------------------------------------------------------------------------------
+
+local PAD = 10
+local CHECK = 22
+
+-- A situation's checkbox with its name after it, as one frame.
+local function newSituation(parent, stage, situation)
+    local key = situation[1]
+    local holder = CreateFrame("Frame", nil, parent)
+    local box = Kit.NewCheckbox(holder, CHECK, function(checked)
+        stage.situation[key] = checked
+        Previews.Paint(stage.name)
+    end)
+    box:SetPoint("LEFT")
+    local label = holder:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("LEFT", box, "RIGHT", 2, 0)
+    label:SetText(situation[2])
+    local width = ns.Text.Width(label)
+    box:SetHitRectInsets(0, -(width + 2), 0, 0)
+    holder:SetSize(CHECK + 2 + width, CHECK)
+    function holder.Sync()
+        box:SetChecked(stage.situation[key] and true or false)
+    end
+    return holder
+end
+
+-- The frames left to right from the top left, `top` down, on as many lines as they need. Returns
+-- how far down they end.
+local function flow(box, frames, top, width)
+    local x, y = PAD, top
+    for _, frame in ipairs(frames) do
+        local w = frame:GetWidth()
+        if x > PAD and x + w > width - PAD then
+            x, y = PAD, y + CHECK + 4
+        end
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", box, "TOPLEFT", x, -y)
+        x = x + w + 12
+    end
+    return y + CHECK
+end
+
+---A module's preview for its Settings page: a box `width` wide with the stage it paints, the
+---stage's situations as checkboxes under it, and a button that shows the sample without us while
+---it's held. The stage's frame is one, moved to whichever shelf shows. `shelf.Refresh()` draws it
+---again, after an option changed.
+---@param parent table
+---@param module table one `Previews.Has` is true for
+---@param width number
+---@return table shelf
+function Previews.NewShelf(parent, module, width)
+    local stage = stages[module.preview.stage]
+    local def = stage.def
+    local shelf = CreateFrame("Frame", nil, parent)
+    local box = Frames.StyledBox(shelf)
+    Frames.StyleBox(box, true, 80)
+    box:SetPoint("TOPLEFT", 4, 0)
+    box:SetPoint("BOTTOMRIGHT", -4, 0)
+    box:EnableMouse(true)
+    Kit.AddTooltip(box, L.PREVIEW_TITLE, L.PREVIEW_DESC)
+
+    local controls = {}
+    for _, situation in ipairs(def.situations or {}) do
+        controls[#controls + 1] = newSituation(box, stage, situation)
+    end
+    local compare = Frames.Button(box, L.PREVIEW_COMPARE, 120)
+    compare:SetWidth(compare:GetTextWidth() + 24)
+    local function setCompare(on)
+        if stage.compare ~= on then
+            stage.compare = on
+            Previews.Paint(stage.name)
+        end
+    end
+    compare:HookScript("OnMouseDown", function() setCompare(true) end)
+    compare:HookScript("OnMouseUp", function() setCompare(false) end)
+    compare:HookScript("OnHide", function() setCompare(false) end)
+    Kit.AddTooltip(compare, L.PREVIEW_COMPARE, L.PREVIEW_COMPARE_DESC)
+    controls[#controls + 1] = compare
+
+    local bottom = flow(box, controls, PAD + def.height + PAD, width - 8)
+    shelf:SetSize(width, bottom + PAD)
+
+    -- The one stage frame comes to the shelf that shows.
+    local function attach()
+        if not stage.frame then
+            stage.frame = CreateFrame("Frame", nil, box)
+            stage.frame:SetSize(def.width, def.height)
+            def.build(stage, stage.frame)
+        end
+        stage.shelf = shelf
+        stage.frame:SetParent(box)
+        stage.frame:ClearAllPoints()
+        stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD)
+        stage.frame:Show()
+        for _, control in ipairs(controls) do
+            if control.Sync then
+                control.Sync()
+            end
+        end
+        for _, event in ipairs(def.events or {}) do
+            ns.On(event, paintSoon)
+        end
+        Previews.Paint(stage.name)
+    end
+
+    -- A shelf made while its page shows gets no OnShow, so the first refresh brings the stage.
+    function shelf.Refresh()
+        if not shelf:IsVisible() then
+            return
+        end
+        if stage.shelf == shelf and stage.frame then
+            Previews.Paint(stage.name)
+        else
+            attach()
+        end
+    end
+
+    shelf:HookScript("OnShow", attach)
+    shelf:HookScript("OnHide", function()
+        if stage.shelf == shelf then
+            stage.shelf = nil
+            for _, event in ipairs(def.events or {}) do
+                ns.Off(event, paintSoon)
+            end
+        end
+    end)
+    return shelf
+end
+
+-- The bag stage -----------------------------------------------------------------------------------
+-- Twelve bag slots, ten with an item. `stage.items` lists them: `icon` (the texture a mark goes
+-- on), `link`, and what a module would otherwise ask the character: `known` (a recipe you know),
+-- `upgrade`, `unusable`, `appearance` (a look you haven't collected), `disenchant`. A module that
+-- marks items through ItemButtons.Walk paints them with `walk:Preview()`.
+
+local BAG_ICON = ns.ItemButtons.BAG_ICON
+local BAG_GAP, BAG_COLUMNS = 4, 6
+local SLOT_ATLAS = "bags-item-slot64" -- the empty slot of Mainline's bags
+local SLOT_FILE = "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
+local BORDER_FILE = "Interface\\Common\\WhiteIconFrame" -- an item button's quality border
+
+local Item = ns.GameData.Item
+-- Classic items every Forever build has had (the same ones Loot Rolls' and Loot Log's examples
+-- use, checked by Self Test), with the quality their border shows. False is an empty slot.
+local BAG_ITEMS = {
+    { id = Item(18832, "Brutality Blade"), quality = 4, upgrade = true, disenchant = true },
+    { id = Item(12640, "Lionheart Helm"), quality = 4, unusable = true },
+    { id = Item(11684, "Ironfoe"), quality = 4, appearance = true },
+    { id = Item(19019, "Thunderfury, Blessed Blade of the Windseeker"), quality = 5 },
+    { id = Item(6325, "Recipe: Brilliant Smallfish"), quality = 1, known = true },
+    { id = Item(6948, "Hearthstone"), quality = 1 },
+    { id = Item(2589, "Linen Cloth"), quality = 1, count = 20 },
+    { id = Item(2770, "Copper Ore"), quality = 1, count = 8 },
+    { id = Item(2318, "Light Leather"), quality = 1, count = 12 },
+    false,
+    false,
+    false,
+}
+
+local function buildBag(stage, frame)
+    stage.items = {}
+    for index, item in ipairs(BAG_ITEMS) do
+        local button = CreateFrame("Frame", nil, frame)
+        button:SetSize(BAG_ICON, BAG_ICON)
+        local column, row = (index - 1) % BAG_COLUMNS, floor((index - 1) / BAG_COLUMNS)
+        button:SetPoint("TOPLEFT", column * (BAG_ICON + BAG_GAP), -row * (BAG_ICON + BAG_GAP))
+        local slot = button:CreateTexture(nil, "BACKGROUND")
+        slot:SetAllPoints()
+        if Frames.HasAtlas(SLOT_ATLAS) then
+            slot:SetAtlas(SLOT_ATLAS)
+        else
+            slot:SetTexture(SLOT_FILE)
+        end
+        local icon = button:CreateTexture(nil, "BORDER")
+        icon:SetAllPoints()
+        local sample = { icon = icon }
+        if item then
+            for key, value in pairs(item) do
+                sample[key] = value
+            end
+            sample.link = "item:" .. item.id
+            icon:SetTexture(C_Item.GetItemIconByID(item.id))
+            -- Asked for now, so its level is there to read; GET_ITEM_INFO_RECEIVED paints again.
+            if C_Item.RequestLoadItemDataByID then
+                C_Item.RequestLoadItemDataByID(item.id)
+            end
+            local border = button:CreateTexture(nil, "OVERLAY")
+            border:SetAllPoints()
+            border:SetTexture(BORDER_FILE)
+            local color = ns.Colors.Quality(item.quality)
+            border:SetVertexColor(color.r, color.g, color.b)
+            if item.count then
+                local count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+                count:SetPoint("BOTTOMRIGHT", -5, 2)
+                count:SetText(tostring(item.count))
+            end
+        end
+        stage.items[index] = sample
+    end
+end
+
+Previews.NewStage("bag", {
+    width = BAG_COLUMNS * BAG_ICON + (BAG_COLUMNS - 1) * BAG_GAP,
+    height = 2 * BAG_ICON + BAG_GAP,
+    build = buildBag,
+    reset = function() end, -- nothing of Blizzard's changes on a bag's icons
+    events = { "GET_ITEM_INFO_RECEIVED" },
+})
+
+-- The action bar stage ----------------------------------------------------------------------------
+-- Six action buttons, laid out as ActionButtonTemplate lays its own (Blizzard_ActionBar's
+-- Mainline ActionButtonTemplate.xml, forever branch, read 2026-12-02): a 45 square icon in the
+-- bar's rounded mask, the frame art over it, the cooldown 3 pixels inside the icon, and the key
+-- label at the top right. `stage.buttons` lists them, each with what our modules read off a real
+-- button (`icon`, `HotKey`, `cooldown`) and `sample`: `key` (the raw key its label stands for,
+-- which ActionButtons.LabelKey answers with), and which situation it is in while that one is on
+-- (`range`, `mana`, `cooldown` with its seconds), and `lowRank` (a higher rank is known).
+
+local ACTION = 45
+local ACTION_GAP = 4
+local MASK_ATLAS, MASK = "UI-HUD-ActionBar-IconFrame-Mask", 64
+local FRAME_ATLAS = "UI-HUD-ActionBar-IconFrame"
+local BACK_ATLAS = "UI-HUD-ActionBar-IconFrame-Background"
+local ICONS = "Interface\\Icons\\"
+
+local ACTIONS = {
+    { key = "1", icon = "Spell_Fire_FlameBolt" },
+    { key = "2", icon = "Spell_Frost_FrostBolt02", range = true },
+    { key = "SHIFT-3", icon = "Spell_Frost_FrostNova", cooldown = 25 },
+    { key = "BUTTON4", icon = "Spell_Nature_Polymorph", mana = true },
+    { key = "NUMPAD1", icon = "Spell_Fire_Fireball", lowRank = true },
+    { key = "CTRL-F", icon = "Spell_Holy_MagicalSentry", cooldown = 90 },
+}
+
+-- Blizzard's own colors: the key label's gray, its red out of range (ActionButton_
+-- UpdateRangeIndicator), and the icon's blue short of mana (UpdateUsable).
+local KEY_GRAY, KEY_RED = { 0.6, 0.6, 0.6 }, { 1, 0.1, 0.1 }
+local NO_MANA = { 0.5, 0.5, 1 }
+
+local function buildBar(stage, frame)
+    stage.buttons = {}
+    for index, sample in ipairs(ACTIONS) do
+        local button = CreateFrame("Frame", nil, frame)
+        button:SetSize(ACTION, ACTION)
+        button:SetPoint("TOPLEFT", (index - 1) * (ACTION + ACTION_GAP), 0)
+        button.sample = sample
+        if Frames.HasAtlas(BACK_ATLAS) then
+            local back = button:CreateTexture(nil, "BACKGROUND", nil, -1)
+            back:SetAllPoints()
+            back:SetAtlas(BACK_ATLAS)
+        end
+        local icon = button:CreateTexture(nil, "BACKGROUND")
+        icon:SetAllPoints()
+        icon:SetTexture(ICONS .. sample.icon)
+        button.icon = icon
+        if button.CreateMaskTexture and Frames.HasAtlas(MASK_ATLAS) then
+            local mask = button:CreateMaskTexture()
+            mask:SetAtlas(MASK_ATLAS)
+            mask:SetSize(MASK, MASK)
+            mask:SetPoint("CENTER", icon)
+            icon:AddMaskTexture(mask)
+        end
+        if Frames.HasAtlas(FRAME_ATLAS) then
+            local art = button:CreateTexture(nil, "ARTWORK")
+            art:SetAtlas(FRAME_ATLAS)
+            art:SetSize(ACTION + 1, ACTION)
+            art:SetPoint("TOPLEFT")
+        end
+        local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+        cooldown:SetPoint("TOPLEFT", icon, "TOPLEFT", 3, -3)
+        cooldown:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -3, 3)
+        cooldown:SetDrawBling(false)
+        cooldown:SetDrawEdge(false)
+        cooldown:SetSwipeColor(0, 0, 0, 0.64)
+        -- Ours, so it has no script to replace: the sample's cooldown starts over as it ends.
+        cooldown:SetScript("OnCooldownDone", function()
+            if stage.situation.cooldown then
+                cooldown:SetCooldown(GetTime(), sample.cooldown)
+            end
+        end)
+        button.cooldown = cooldown
+        -- The key label, above the cooldown and a mark's frame, as Blizzard's text overlay is.
+        local overlay = CreateFrame("Frame", nil, button)
+        overlay:SetAllPoints()
+        overlay:SetFrameLevel(button:GetFrameLevel() + 30)
+        local hotkey = overlay:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+        hotkey:SetSize(32, 10)
+        hotkey:SetJustifyH("RIGHT")
+        hotkey:SetPoint("TOPRIGHT", -4, -5)
+        button.HotKey = hotkey
+        ns.ActionButtons.SampleKey(button, sample.key)
+        stage.buttons[index] = button
+    end
+end
+
+local function resetBar(stage)
+    local situation = stage.situation
+    for _, button in ipairs(stage.buttons) do
+        local sample = button.sample
+        local color = situation.mana and sample.mana and NO_MANA
+        button.icon:SetVertexColor(color and color[1] or 1, color and color[2] or 1, color and color[3] or 1)
+        local key = situation.range and sample.range and KEY_RED or KEY_GRAY
+        -- With 1, as Blizzard's UpdateHotkeys asks for the short text ("s-3"); wowlua-ls expects
+        -- a string there.
+        button.HotKey:SetText(GetBindingText(sample.key, 1))
+        button.HotKey:SetVertexColor(key[1], key[2], key[3])
+        local running = situation.cooldown and sample.cooldown and true or false
+        if running ~= (button.running or false) then
+            button.running = running
+            if running then
+                button.cooldown:SetCooldown(GetTime(), sample.cooldown)
+            else
+                button.cooldown:Clear()
+            end
+        end
+    end
+end
+
+Previews.NewStage("actionbar", {
+    width = #ACTIONS * ACTION + (#ACTIONS - 1) * ACTION_GAP,
+    height = ACTION,
+    situations = {
+        { "range", L.PREVIEW_RANGE },
+        { "mana", L.PREVIEW_MANA },
+        { "cooldown", L.PREVIEW_COOLDOWN },
+    },
+    build = buildBar,
+    reset = resetBar,
+})

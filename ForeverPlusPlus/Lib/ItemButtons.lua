@@ -908,6 +908,22 @@ function ItemButtons.Walk(module, mark, opts)
         ItemButtons.CancelAuction(updateAuction)
     end
 
+    ---The module's `preview` on the bag stage (Lib/Previews.lua): each sample item marked by
+    ---`mark` as a real one is, with the place "preview", whatever the Show On checkboxes say,
+    ---and the sample itself as `a`. What the module would ask the character it reads off the
+    ---sample instead (`known`, `upgrade`, `unusable`, `appearance`, `disenchant`).
+    ---@return table preview
+    function walk:Preview()
+        return {
+            stage = "bag",
+            paint = function(stage, on)
+                for _, sample in ipairs(stage.items) do
+                    mark(sample.icon, on and sample.link, "preview", sample)
+                end
+            end,
+        }
+    end
+
     return walk
 end
 

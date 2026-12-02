@@ -184,11 +184,24 @@ function ActionButtons.EachLabeled(fn)
     end
 end
 
+local sampleKeys = setmetatable({}, { __mode = "k" }) -- a preview's sample button -> its raw key
+
+---Says which raw key a sample button of a preview (Lib/Previews.lua) stands for, so `LabelKey`
+---answers for it as for a real button and a module labels it with the code that labels those.
+---@param button table our own frame, with a `HotKey` font string
+---@param key string
+function ActionButtons.SampleKey(button, key)
+    sampleKeys[button] = key
+end
+
 ---The raw key a labeled button's label shows ("SHIFT-C"), looked up as Blizzard looks it up for
 ---the label, or nil for none.
 ---@param button table
 ---@return string?
 function ActionButtons.LabelKey(button)
+    if sampleKeys[button] then
+        return sampleKeys[button]
+    end
     if pet[button] then
         return GetBindingKey("BONUSACTIONBUTTON" .. button:GetID())
     end

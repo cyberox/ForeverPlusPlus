@@ -503,12 +503,20 @@ local REAGENT_BAG = ns.Bags.REAGENT
 
 -- An auction row's link has its random suffix ("of the Bear"), whose stats are most of what such
 -- an item gives: judged without it, an upgrade showed as a downgrade.
+local SAMPLE_UPGRADE = { upgrade = true, percent = 12 }
+
 local walk = ItemButtons.Walk(module, function(icon, link, place, bag)
+    if place == "preview" then
+        -- A sample item (Lib/Previews.lua) says whether it's an upgrade; nothing is scored.
+        setArrow(arrows, icon, link and bag.upgrade and SAMPLE_UPGRADE or false)
+        return
+    end
     if place == "bags" and bag == REAGENT_BAG and module.db.reagentBag then
         link = false
     end
     setArrow(arrows, icon, link and markOf(link))
 end)
+module.preview = walk:Preview()
 
 -- Quest rewards ---------------------------------------------------------------------------------
 

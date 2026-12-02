@@ -168,6 +168,7 @@ Lib\Inspect.lua
 Lib\ActionButtons.lua
 Lib\IconStyle.lua
 Lib\Cooldowns.lua
+Lib\Previews.lua
 Lib\StatusBars.lua
 Lib\Spellbook.lua
 Lib\Generated\ClassSpells.lua

@@ -1146,6 +1146,13 @@ local function buildView(name)
     local row = addRow(view, L.SETTINGS_ENABLED, 0)
     local box = newModuleCheck(row, name, 30)
     box:SetPoint("LEFT", CONTROL_LEFT, 0)
+    -- A sample of what the module changes, drawn by its own code (Lib/Previews.lua), over its rows.
+    if ns.Previews.Has(module) and not module.locked then
+        addLine(view, "GameFontHighlightLarge", L.PREVIEW_TITLE)
+        local shelf = ns.Previews.NewShelf(view, module, width)
+        addEntry(view, shelf)
+        view.updates[#view.updates + 1] = shelf.Refresh
+    end
     addModuleRows(view, module)
     bind(name, view.Refresh)
     return view

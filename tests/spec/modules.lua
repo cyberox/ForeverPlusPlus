@@ -238,6 +238,15 @@ for _, name in ipairs(ns.order or {}) do
             problem("action %d needs a name, a button, and fn", i)
         end
     end
+    -- A preview (`module.preview`) paints a stage Lib/Previews.lua has.
+    if module.preview ~= nil then
+        local preview = module.preview
+        if type(preview) ~= "table" or type(preview.paint) ~= "function" then
+            problem("preview needs a stage and a paint function")
+        elseif not ns.Previews.Has(module) then
+            problem("preview's stage %s isn't one of Lib/Previews.lua's", tostring(preview.stage))
+        end
+    end
     -- A preset (`module.presets`) is one Lib/Presets.lua registered, turns the module on or off with
     -- a boolean, and sets options the module has (a part's included, as byKey has them) to values
     -- that fit them, and not data or one of Blizzard's settings, which presets never touch.

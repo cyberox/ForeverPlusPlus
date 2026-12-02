@@ -219,6 +219,23 @@ local function onRange(button, checksRange, inRange)
     end
 end
 
+-- The sample bar (Lib/Previews.lua), whose icons the stage has just colored as Blizzard would:
+-- the same tint by the same rule, with the range and cost the sample's situation gives a button.
+module.preview = {
+    stage = "actionbar",
+    paint = function(stage, on)
+        for _, button in ipairs(stage.buttons) do
+            local sample, situation = button.sample, stage.situation
+            local noMana = situation.mana and sample.mana and true or false
+            applied[button] = nil
+            local want = on and wanted(situation.range and sample.range, not noMana, noMana)
+            if want then
+                paint(button, want, not noMana, noMana)
+            end
+        end
+    end,
+}
+
 local function hookButtons()
     ns.ActionButtons.Each(function(button)
         if button.UpdateUsable and not kinds[button] then

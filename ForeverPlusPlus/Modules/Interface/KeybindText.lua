@@ -28,7 +28,7 @@
 -- no outline or Smooth Text to give (Global with Text Style off), the font isn't touched at all.
 local _, ns = ...
 
-local _G, pairs, setmetatable, max, ceil = _G, pairs, setmetatable, math.max, math.ceil
+local _G, pairs, ipairs, setmetatable, max, ceil = _G, pairs, ipairs, setmetatable, math.max, math.ceil
 local GetBindingText, InCombatLockdown = GetBindingText, InCombatLockdown
 
 local L = ns.L
@@ -201,6 +201,21 @@ local function update(button)
     end
     style(button)
 end
+
+-- The sample bar (Lib/Previews.lua), whose labels the stage has just written as Blizzard would:
+-- ours over them as over a real button's, or the font back while this is off.
+module.preview = {
+    stage = "actionbar",
+    paint = function(stage, on)
+        for _, button in ipairs(stage.buttons) do
+            if on then
+                update(button)
+            else
+                unstyle(button.HotKey, true)
+            end
+        end
+    end,
+}
 
 function module:OnEnable()
     ActionButtons.EachLabeled(function(button, method)

@@ -101,6 +101,12 @@ ns.changelog = {
                     .. "Settings you can set its size, color, outline, alignment (left, in line with "
                     .. "the quest names, or centered), the space above and below it, and a count of "
                     .. "the zone's tracked quests after the name or at the right. The headers show while the tracker has room for all of them." },
+                { L.CHANGELOG_SETTINGS, "A Preview at the top of a module's page shows a sample of "
+                    .. "what it changes, drawn as your settings are now: a sample bag for Item Levels, "
+                    .. "Upgrade Arrows, Already Known, Appearance Icons, Disenchant Icons, and Unusable "
+                    .. "Items Tint, and a sample action bar for Keybind Text, Cooldown Numbers, Action "
+                    .. "Bar Colors, and Spell Ranks. The action bar can be shown out of range, out of "
+                    .. "mana, and on cooldown, and Hold to Compare shows the sample without Forever++." },
             } },
             { L.CHANGELOG_FIXED, {
                 "Right-clicking a potion or other usable item in your bags works when Auto Weapon "

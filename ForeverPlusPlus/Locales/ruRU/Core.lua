@@ -227,6 +227,13 @@ L.SETTINGS_LOCKED = "Выключен и заблокирован: игра сл
 L.SETTINGS_OPTIONS = "Параметры" -- the header over its options
 L.SETTINGS_NO_OPTIONS = "У этого модуля нет параметров."
 L.SETTINGS_CONFLICT_GO = "Перейти: %s" -- an option's name
+L.PREVIEW_TITLE = "Предпросмотр" -- the header over it
+L.PREVIEW_DESC = "Образец с выдуманным содержимым, нарисованный по вашим текущим настройкам. Ваш собственный интерфейс остаётся как есть."
+L.PREVIEW_COMPARE = "Удерживайте для сравнения" -- a button
+L.PREVIEW_COMPARE_DESC = "Удерживайте, чтобы увидеть образец без Forever++."
+L.PREVIEW_RANGE = "Вне радиуса действия" -- a checkbox: the sample target is too far away
+L.PREVIEW_MANA = "Не хватает маны" -- a checkbox: the sample spell costs more mana than you have
+L.PREVIEW_COOLDOWN = "Восстанавливается" -- a checkbox: the sample spells are on cooldown
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Слева вверху"

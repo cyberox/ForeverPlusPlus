@@ -160,6 +160,11 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a)
         tints:Set(icon, false)
         return
     end
+    if place == "preview" then
+        -- A sample item (Lib/Previews.lua) says whether it's unusable; the character isn't asked.
+        tints:Set(icon, a.unusable)
+        return
+    end
     if place == "bags" and bandagesTinted() and Consumables.IsBandage(link) then
         tints:Set(icon, true)
         return
@@ -175,6 +180,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a)
     end
     tints:Set(icon, link and unusable(link))
 end)
+module.preview = walk:Preview()
 
 -- Bandages on the action bars --------------------------------------------------------------------
 

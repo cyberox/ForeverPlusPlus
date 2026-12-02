@@ -265,7 +265,13 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a)
         link = link and a and "item:" .. a
     end
     local db = module.db
-    local can = link and disenchantable(link) or false
+    local can
+    if place == "preview" then
+        -- A sample item (Lib/Previews.lua) says whether it disenchants; nothing is looked up.
+        can = link and a.disenchant or false
+    else
+        can = link and disenchantable(link) or false
+    end
     local mark = marks:Set(icon, can and db.icon ~= "none")
     if mark then
         style(mark)
@@ -283,6 +289,7 @@ end, {
         return db[place] and (knowsEnchanting or not db.enchanter)
     end,
 })
+module.preview = walk:Preview()
 
 -- The tooltip's border in the border's color: Tooltips draws item tooltips' borders (its Item
 -- Quality Border) and asks Lib/ItemTooltip for a color first. Added once; nothing while off.

@@ -110,6 +110,7 @@ end, {
         return module.db.overAddon or not ns.BagAddons.ShowsItemLevels()
     end,
 })
+module.preview = walk:Preview()
 
 -- Module ----------------------------------------------------------------------------------------
 
