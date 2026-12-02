@@ -25,7 +25,7 @@
 local _, ns = ...
 
 local ipairs, pairs, floor, min, CreateFrame, GetTime = ipairs, pairs, math.floor, math.min, CreateFrame, GetTime
-local C_Item, C_Timer, GetBindingText, UnitExists = C_Item, C_Timer, GetBindingText, UnitExists
+local C_Item, GetBindingText, UnitExists = C_Item, GetBindingText, UnitExists
 local UnitLevel = UnitLevel
 
 local L = ns.L
@@ -648,7 +648,7 @@ Previews.NewStage("nameplate", {
 -- It is a child of a clipping frame over the scroll frame instead, anchored to the stage, so it
 -- moves and is cut off with the page without being measured.
 
-local TIP_WIDTH = 320
+local TIP_WIDTH = 400 -- a legendary's long name is wider than most tooltips
 local TIP_LEVEL = 20 -- how far over the stage's frame level the tooltip draws
 
 local clips = setmetatable({}, { __mode = "k" }) -- scroll frame -> our clipping frame over it
@@ -685,13 +685,22 @@ local function tooltipParent(frame)
     return frame
 end
 
--- Sizes the tooltip to the stage. A size the game keeps secret leaves it at full size.
+-- Scales the tooltip down to fit the stage. Its width and height are its own, whatever its scale,
+-- so this is asked every frame it shows (tooltipBuilder): lines come to it for several frames
+-- after it's filled (a price, an inspect), and one fitted only on the next frame was cut off at
+-- the stage's edges (in game, 2026-12-02). A size the game keeps secret leaves it at full size.
 local function fitTooltip(stage)
     local tooltip, def = stage.tooltip, stage.def
-    tooltip:SetScale(1)
     local width, height = tooltip:GetWidth(), tooltip:GetHeight()
     if ns.IsNumber(width) and ns.IsNumber(height) and width > 0 and height > 0 then
-        tooltip:SetScale(min(1, def.width / width, def.height / height))
+        local scale = min(1, def.width / width, def.height / height)
+        if stage.tipScale ~= scale then
+            stage.tipScale = scale
+            tooltip:SetScale(scale)
+        end
+    elseif stage.tipScale ~= 1 then
+        stage.tipScale = 1
+        tooltip:SetScale(1)
     end
 end
 
@@ -717,12 +726,6 @@ local function fillTooltip(stage, set)
     end
     tooltip:SetFrameLevel(frame:GetFrameLevel() + TIP_LEVEL)
     fitTooltip(stage)
-    -- Lines added after the game's (an inspect's, a price's) size it again on the next frame.
-    C_Timer.After(0, function()
-        if frame:IsVisible() and tooltip:IsShown() then
-            fitTooltip(stage)
-        end
-    end)
 end
 
 local function tooltipBuilder(name)
@@ -758,6 +761,7 @@ local function tooltipBuilder(name)
                 lift(window, base + 1)
             end
             lift(tooltip, base + 2)
+            fitTooltip(stage)
         end)
     end
 end
