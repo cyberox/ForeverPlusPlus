@@ -724,6 +724,99 @@ Previews.NewStage("actionbar", {
     reset = resetBar,
 })
 
+-- The buff stage --------------------------------------------------------------------------------
+-- A row of the player's buffs as Blizzard's buff frame lays them out: growing leftward from the
+-- right end, each icon with Blizzard's rounded time left under it ("2 m"), counting down. One
+-- runs out soon and starts over, one has hours left, and one is a tracking buff with no end.
+-- `stage.buffs` lists the buttons in Blizzard's order, each with what our module reads off a real
+-- one (`Duration`, `timeLeft`: nil for no end) and `sample` (`tracking` for the tracking buff);
+-- `stage.place(button, slot)` puts one in a slot, the first at the right end.
+
+local BUFF, BUFF_GAP, BUFF_TEXT = 30, 5, 14
+local BUFF_EVERY = 0.25 -- seconds between drawing the row again, for the countdown
+
+-- `spell` is the spell a buff's tooltip is of (SpellName, build 1.60.1.71139, wago.tools); `left`
+-- the seconds it starts with, and `loop` the seconds after which a short one starts over.
+local BUFFS = {
+    { icon = "INV_Potion_62", spell = Spell(17626, "Flask of the Titans"), left = 6720 },
+    { icon = "Spell_Holy_Renew", spell = Spell(139, "Renew"), left = 12, loop = 15 },
+    { icon = "INV_Misc_Flower_02", spell = Spell(2383, "Find Herbs"), tracking = true },
+    { icon = "Spell_Nature_Regeneration", spell = Spell(1126, "Mark of the Wild"), left = 1650 },
+    { icon = "Spell_Holy_FistOfJustice", spell = Spell(19740, "Blessing of Might"), left = 250 },
+}
+
+local function buildBuffs(stage, frame)
+    stage.buffs = {}
+    stage.buffsSince = GetTime()
+    local width = #BUFFS * BUFF + (#BUFFS - 1) * BUFF_GAP
+    function stage.place(button, slot)
+        button:ClearAllPoints()
+        button:SetPoint("TOPLEFT", frame, "TOPLEFT", width - slot * BUFF - (slot - 1) * BUFF_GAP, 0)
+    end
+    for index, sample in ipairs(BUFFS) do
+        ---@type table
+        local button = CreateFrame("Frame", nil, frame)
+        button:SetSize(BUFF, BUFF)
+        button.sample = sample
+        local icon = button:CreateTexture(nil, "BACKGROUND")
+        icon:SetAllPoints()
+        icon:SetTexture(ICONS .. sample.icon)
+        button.Duration = button:CreateFontString(nil, "BACKGROUND", "GameFontNormalSmall")
+        button.Duration:SetPoint("TOP", button, "BOTTOM")
+        hoverable(stage, button, function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+            GameTooltip:SetSpellByID(sample.spell)
+            GameTooltip:Show()
+        end)
+        stage.buffs[index] = button
+    end
+    -- Ours, and only while a page shows the stage.
+    local wait = 0
+    frame:SetScript("OnUpdate", function(_, elapsed)
+        wait = wait - elapsed
+        if wait <= 0 then
+            wait = BUFF_EVERY
+            Previews.Paint(stage.name)
+        end
+    end)
+end
+
+-- Each buff in Blizzard's place with Blizzard's text: gold, and white in its last half minute.
+local function resetBuffs(stage)
+    local elapsed = GetTime() - stage.buffsSince
+    local abbreviate = _G.SecondsToTimeAbbrev
+    for index, button in ipairs(stage.buffs) do
+        local sample = button.sample
+        local left
+        if sample.loop then
+            left = (sample.left - elapsed) % sample.loop
+        elseif sample.left then
+            left = max(1, sample.left - elapsed % 120)
+        end
+        button.timeLeft = left
+        stage.place(button, index)
+        button:SetAlpha(1)
+        button:EnableMouse(true)
+        local duration = button.Duration
+        duration:SetAlpha(1)
+        if left and abbreviate then
+            duration:SetFormattedText(abbreviate(left))
+            local color = left < (_G.BUFF_DURATION_WARNING_TIME or 31) and HIGHLIGHT_FONT_COLOR
+                or NORMAL_FONT_COLOR
+            duration:SetVertexColor(color.r, color.g, color.b)
+        else
+            duration:SetText("")
+        end
+    end
+end
+
+Previews.NewStage("buffs", {
+    width = #BUFFS * BUFF + (#BUFFS - 1) * BUFF_GAP,
+    height = BUFF + BUFF_TEXT,
+    build = buildBuffs,
+    reset = resetBuffs,
+})
+
 -- The nameplate stage -------------------------------------------------------------------------------
 -- Six enemy NPCs' plates and three friendly ones (`sample.friendly`: two players, one hurt, and
 -- an NPC with a `title`), each shaped as Blizzard's UnitFrame is where Nameplates.Parts and our

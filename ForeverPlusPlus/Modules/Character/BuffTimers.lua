@@ -95,10 +95,12 @@ local function restore(button)
 end
 
 -- Sets a button's clock from the time left Blizzard keeps on it. Blizzard shows its Duration text
--- only with the "buffDurations" CVar on, so we do too.
-local function update(button, timeLeft)
+-- only with the "buffDurations" CVar on, so we do too; a `sample` on the module's page shows its
+-- time whatever the CVar says.
+local function update(button, timeLeft, sample)
     local limit = LIMITS[module.db.limit]
-    if not (readable(timeLeft) and timeLeft and durationsOn and (not limit or timeLeft < limit)) then
+    if not (readable(timeLeft) and timeLeft and (durationsOn or sample)
+        and (not limit or timeLeft < limit)) then
         if showing[button] then
             restore(button)
         end
@@ -386,6 +388,40 @@ local function endsAt(info)
     return expires
 end
 
+-- Which slot each of `all` (the buttons in Blizzard's order, `order[button]` its place there) goes
+-- to: those shown from slot 1, sorted by when they end (`ends`) with a `side` to sort to ("left"
+-- or "right", else Blizzard's order), and with `hiding` the tracking ones (`tracked`) after them.
+-- Returns button -> slot, the shown buttons, and the hidden. For Blizzard's buttons and for the
+-- sample ones on the module's page.
+local function slotsFor(all, ends, tracked, order, side, hiding, leftFirst)
+    local list, rest = {}, {}
+    for _, button in ipairs(all) do
+        if hiding and tracked[button] then
+            rest[#rest + 1] = button
+        else
+            list[#list + 1] = button
+        end
+    end
+    if side then
+        sort(list, function(a, b)
+            if ends[a] ~= ends[b] then
+                return ends[a] < ends[b]
+            end
+            return order[a] < order[b]
+        end)
+    end
+    local n = #list
+    local reverse = side and (side == "left") ~= leftFirst
+    local target = {} -- button -> its slot; the buttons past Blizzard's shown ones keep their own
+    for k, button in ipairs(list) do
+        target[button] = reverse and n + 1 - k or k
+    end
+    for k, button in ipairs(rest) do
+        target[button] = n + k
+    end
+    return target, list, rest
+end
+
 -- Lays out the buff buttons: sorted with Sort Buffs, and without tracking buffs with Hide Tracking
 -- Buffs, in the places Blizzard laid them out, the shown ones from slot 1 and the hidden after.
 local function layout()
@@ -421,24 +457,6 @@ local function layout()
         unsort()
         return
     end
-    local list, rest = {}, {}
-    for _, button in ipairs(all) do
-        if hiding and tracked[button] then
-            rest[#rest + 1] = button
-            hide(button)
-        else
-            list[#list + 1] = button
-            unhide(button)
-        end
-    end
-    if sorting then
-        sort(list, function(a, b)
-            if ends[a] ~= ends[b] then
-                return ends[a] < ends[b]
-            end
-            return order[a] < order[b]
-        end)
-    end
     -- Slot 1 is the corner the buffs grow from: the right end unless Edit Mode's Icon Direction
     -- says right, and the top of a vertical bar unless it says up.
     local leftFirst
@@ -447,14 +465,12 @@ local function layout()
     else
         leftFirst = not container.addIconsToTop
     end
-    local n = #list
-    local reverse = sorting and (side == "left") ~= leftFirst
-    local target = {} -- button -> its slot; the buttons past Blizzard's shown ones keep their own
-    for k, button in ipairs(list) do
-        target[button] = reverse and n + 1 - k or k
+    local target, list, rest = slotsFor(all, ends, tracked, order, sorting and side, hiding, leftFirst)
+    for _, button in ipairs(list) do
+        unhide(button)
     end
-    for k, button in ipairs(rest) do
-        target[button] = n + k
+    for _, button in ipairs(rest) do
+        hide(button)
     end
     for i = #all + 1, #frames do
         unhide(frames[i])
@@ -474,6 +490,39 @@ local function afterGridLayout()
     readSlots()
     layout()
 end
+
+-- The sample buffs on the module's page: each one's clock set by `update` from the time the stage
+-- counts down, and with Sort Buffs or Hide Tracking Buffs the row put in the order `slotsFor`
+-- gives, the hidden ones at no alpha.
+module.preview = {
+    stage = "buffs",
+    paint = function(stage, on)
+        local db = module.db
+        local all, ends, tracked, order = {}, {}, {}, {}
+        for index, button in ipairs(stage.buffs) do
+            if on then
+                update(button, button.timeLeft, true)
+            else
+                restore(button)
+            end
+            all[index], order[button] = button, index
+            ends[button] = button.timeLeft or huge
+            tracked[button] = button.sample.tracking or false
+        end
+        local side = db.sort ~= "off" and db.sort
+        if not on or not (side or db.hideTracking) then
+            return
+        end
+        local target, _, rest = slotsFor(all, ends, tracked, order, side, db.hideTracking, false)
+        for button, slot in pairs(target) do
+            stage.place(button, slot)
+        end
+        for _, button in ipairs(rest) do
+            button:SetAlpha(0)
+            button:EnableMouse(false) -- no tooltip for a buff that isn't seen
+        end
+    end,
+}
 
 function module:OnEnable()
     readCVar()
