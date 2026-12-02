@@ -3,7 +3,8 @@
 -- down the zone map, as the game's /way coordinates. Leatrix Maps' point list was the reference
 -- for them; Forever's flight masters, boats, and zeppelins are worked out from the client's own
 -- tables for build 70009 (TaxiNodes, and the stops of TaxiPathNode's transport paths, placed with
--- UiMapAssignment), which agree with the Classic ones here to 0.5%. Kept by hand:
+-- UiMapAssignment), which agree with the Classic ones here to 0.5% everywhere but Eastern Plaguelands, whose map
+-- is bigger on Forever (see it below). Kept by hand:
 -- tools/datagen/Reference.txt lists those tables' points for a newer build to check these against
 -- (still the same in 70888). The tables have no spirit healers, and their dungeon entrances are
 -- where a ghost appears, not the door (docs/table-survey.md). The flight points are a seed: where
@@ -99,16 +100,21 @@ ns.Data.poiPoints = {
         { "spirit", 65.8, 74.2 },
         { "spirit", 45.0, 86.0 },
     },
+    -- Forever's map of the zone takes in more land than Classic's (UiMapAssignment, build
+    -- 1.60.1.71139: 4302 by 2867 yards against Classic's 3871 by 2581), so Classic's coordinates
+    -- are off by up to 10% here. The flight masters are TaxiNodes' (Reference.txt), and the
+    -- spirit healers Classic's spots moved onto Forever's map through the two maps' edges.
+    -- They were Classic's own up to 1.10.0 (seen in game, 2026-12-02).
     [1423] = { -- Eastern Plaguelands
         { "dungeon", 27.8, 11.6, "stratholmeMain" },
         { "dungeon", 43.6, 19.5, "stratholmeService" },
         { "raid", 33.7, 20.7, "naxxramas" },
-        { "flight", 81.6, 59.2, "A", "Light's Hope Chapel" },
-        { "flight", 80.2, 57.0, "H", "Light's Hope Chapel" },
-        { "spirit", 47.2, 44.2 },
-        { "spirit", 38.2, 70.4 },
-        { "spirit", 39.0, 92.4 },
-        { "spirit", 80.0, 64.4 },
+        { "flight", 71.7, 49.6, "A", "Light's Hope Chapel" },
+        { "flight", 70.4, 47.6, "H", "Light's Hope Chapel" },
+        { "spirit", 40.8, 36.0 },
+        { "spirit", 32.7, 59.6 },
+        { "spirit", 33.4, 79.4 },
+        { "spirit", 70.3, 54.2 },
     },
     [1424] = { -- Hillsbrad Foothills
         { "flight", 49.3, 52.3, "A", "Southshore" },
