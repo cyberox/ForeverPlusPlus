@@ -54,6 +54,8 @@ L.QUESTTRACKER_ZONE_COUNT_FORMAT = "%s (%d)" -- a zone's name, how many of its q
 L.QUESTTRACKER_ZONE_SPACE = "Space Above Zones"
 L.QUESTTRACKER_ZONE_SPACE_DESC = "How much room sits above each zone's name, past the usual space "
     .. "between two quests."
+L.QUESTTRACKER_ZONE_BELOW = "Space Below Zones"
+L.QUESTTRACKER_ZONE_BELOW_DESC = "How much room sits between each zone's name and its first quest."
 -- A zone header over tracked quests the quest log files under no header
 L.QUESTTRACKER_ZONE_HEADERS_OTHER = "Other"
 -- A gray row atop the module while Zone Headers is on

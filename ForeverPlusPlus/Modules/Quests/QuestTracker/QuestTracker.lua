@@ -48,7 +48,8 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     zoneAlign = "left", -- or "quest" (in line with the quest names) / "center"
     zoneLine = true, -- a thin line beside the name, across the tracker
     zoneCount = false, -- how many of the zone's quests are tracked, after its name
-    zoneSpace = 8, -- pixels above a zone's name, past Blizzard's own space between two quests
+    zoneSpace = 4, -- pixels above a zone's name, past Blizzard's own space between two quests
+    zoneBelow = 4, -- pixels under a zone's name, down to its first quest's map button
     completed = false, -- untrack quests once they're ready to turn in
     dim = false, -- fade the text of finished objectives
     dimOpacity = 40, -- percent: how visible a finished objective stays with Dim Finished Objectives
@@ -200,6 +201,14 @@ module.options = ns.Options({
         key = "zoneSpace",
         name = L.QUESTTRACKER_ZONE_SPACE,
         description = L.QUESTTRACKER_ZONE_SPACE_DESC,
+        section = QUESTS,
+        requires = "zoneHeaders",
+        min = 0, max = 20, step = 1, format = L.ICONMARK_PIXELS,
+    },
+    {
+        key = "zoneBelow",
+        name = L.QUESTTRACKER_ZONE_BELOW,
+        description = L.QUESTTRACKER_ZONE_BELOW_DESC,
         section = QUESTS,
         requires = "zoneHeaders",
         min = 0, max = 20, step = 1, format = L.ICONMARK_PIXELS,
