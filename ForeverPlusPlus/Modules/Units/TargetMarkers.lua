@@ -162,6 +162,8 @@ local SNIPPET = [[
 ]]
 
 local ring -- { frame, button, icons, names, angles, closePicked, glow, pointer, label, hint, wheel }
+-- A ring's frame -> the ring: the real one's, and the sample's on the module's page.
+local rings = setmetatable({}, { __mode = "k" })
 
 -- What the line under the wheel says: only with Shift, which makes it a world marker (the ping
 -- wheel has no line, and each icon's own name is beside it).
@@ -179,6 +181,7 @@ end
 -- glow (the others at 90%, as the wheel's own), or the middle's ring. Plain code on our own
 -- frames' textures, which it may change in combat.
 local function drawPicked(frame)
+    local ring = rings[frame]
     local scale = frame:GetEffectiveScale()
     local x, y = GetCursorPosition()
     local cx, cy = frame:GetCenter()
@@ -251,12 +254,15 @@ local function drawDividers(art, wheel)
     end
 end
 
-local function buildRing()
-    local frame = CreateFrame("Frame", nil, UIParent, "SecureHandlerBaseTemplate")
-    frame:SetSize(REACH, REACH)
+-- Makes a ring: the real one, secure and with the key's button, or with `parent` a sample of it
+-- for the module's page, `size` across, which only follows the mouse.
+local function buildRing(parent, size)
+    local frame = CreateFrame("Frame", nil, parent or UIParent, not parent and "SecureHandlerBaseTemplate" or nil)
+    frame:SetSize(size or REACH, size or REACH)
     frame:SetFrameStrata("DIALOG")
     frame:Hide()
-    ring = { frame = frame, icons = {}, names = {}, angles = {} }
+    local ring = { frame = frame, icons = {}, names = {}, angles = {} }
+    rings[frame] = ring
 
     -- The wheel's art, at its own size; the ring frame around it is only the area read.
     local art = CreateFrame("Frame", nil, frame)
@@ -362,19 +368,18 @@ local function buildRing()
     frame:SetScript("OnUpdate", drawPicked)
 
     -- The key's button. Its action is set by the snippet on each press.
-    local button = CreateFrame("Button", BUTTON, UIParent, "SecureActionButtonTemplate")
-    button:RegisterForClicks("AnyDown", "AnyUp")
-    frame:WrapScript(button, "OnClick", format(SNIPPET, REACH, MIDDLE, WORLD_IDS))
-    ring.button = button
+    if not parent then
+        local button = CreateFrame("Button", BUTTON, UIParent, "SecureActionButtonTemplate")
+        button:RegisterForClicks("AnyDown", "AnyUp")
+        frame:WrapScript(button, "OnClick", format(SNIPPET, REACH, MIDDLE, WORLD_IDS))
+        ring.button = button
+    end
+    return ring
 end
 
--- Settings into the secure frames, which only happens out of combat.
--- The ring's text, its icons' names and what's under it, in the outline and Smooth Text set. Not
+-- A ring's text, its icons' names and what's under it, in the outline and Smooth Text set. Not
 -- secure, so any time.
-local function styleText()
-    if not ring then
-        return
-    end
+local function styleRing(ring)
     local db = module.db
     for _, name in ipairs(ring.names) do
         ns.Fonts.Apply(name, nil, nil, db.outline, db.smooth)
@@ -382,13 +387,36 @@ local function styleText()
     ns.Fonts.Apply(ring.label, nil, nil, db.outline, db.smooth)
     ns.Fonts.Apply(ring.hint, nil, nil, db.outline, db.smooth)
 end
+
+local function styleText()
+    if ring then
+        styleRing(ring)
+    end
+end
 ns.Fonts.Follow(module, styleText)
 
+-- The ring on the module's page, open: it follows the mouse as the real one does, lighting the
+-- icon the mouse is toward, and marks nothing. The wheel with room for the names beside it.
+local SAMPLE_SIZE = 1.5 -- of the wheel
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local sample = buildRing(parent, SIZE)
+        sample.frame:SetSize(sample.wheel * SAMPLE_SIZE, sample.wheel * SAMPLE_SIZE)
+        return sample.frame
+    end,
+    paint = function(stage)
+        stage.sample:SetScale(module.db.scale / 100)
+        styleRing(rings[stage.sample])
+    end,
+}
+
+-- Settings into the secure frames, which only happens out of combat.
 local function apply()
     ns.AfterCombat(function()
         local on = module.enabled
         if on and not ring then
-            buildRing()
+            ring = buildRing()
         end
         if not ring then
             return

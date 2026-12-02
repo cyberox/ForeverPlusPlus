@@ -12,7 +12,7 @@
 local _, ns = ...
 
 local format, floor = string.format, math.floor
-local GetInventoryItemLink = GetInventoryItemLink
+local GetInventoryItemLink, CreateFrame = GetInventoryItemLink, CreateFrame
 
 local L = ns.L
 local Durability = ns.Durability
@@ -138,6 +138,35 @@ function module:OnOptionChanged(key)
         last = current()
     end
 end
+
+-- The warning on the module's page, as it would come at the percent Warn Below is set to: the
+-- red line the game's error text shows with On Screen, in that text's own font, or else the chat
+-- line with Chat Messages. Neither on, there is nothing to show.
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local sample = CreateFrame("Frame", nil, parent)
+        sample.text = sample:CreateFontString(nil, "OVERLAY")
+        sample.text:SetPoint("CENTER")
+        return sample
+    end,
+    paint = function(stage)
+        local sample, db = stage.sample, module.db
+        local text = sample.text
+        if db.alert then
+            text:SetFontObject(_G.ErrorFont or _G.GameFontNormalLarge)
+            text:SetTextColor(1, 0.1, 0.1)
+            text:SetText(format(L.DURABILITYWARNING_ALERT_LOW, db.threshold))
+        elseif db.chat then
+            text:SetFontObject(_G.ChatFontNormal)
+            text:SetTextColor(1, 1, 0)
+            text:SetText(format(L.DURABILITYWARNING_LOW_GEAR, db.threshold))
+        else
+            text:SetText("")
+        end
+        sample:SetSize(math.max(text:GetStringWidth(), 1), math.max(text:GetStringHeight(), 16))
+    end,
+}
 
 -- Debug's Test Warning: the low warning as it would come now, in every way turned on.
 module.debugActions = {

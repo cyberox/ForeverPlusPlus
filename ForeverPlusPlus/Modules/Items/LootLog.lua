@@ -9,6 +9,7 @@
 local _, ns = ...
 
 local ipairs, format, tremove, GetTime = ipairs, string.format, table.remove, GetTime
+local max = math.max
 local CreateFrame, UIParent, C_Item, C_CurrencyInfo = CreateFrame, UIParent, C_Item, C_CurrencyInfo
 local GameTooltip, IsModifiedClick = GameTooltip, IsModifiedClick
 
@@ -221,12 +222,9 @@ local function onMouseUp(line, button)
     end
 end
 
-local function newLine()
-    local line = CreateFrame("Frame", nil, frame)
-    line:SetScript("OnEnter", onEnter)
-    line:SetScript("OnLeave", onLeave)
-    line:SetScript("OnMouseUp", onMouseUp)
-    line:EnableMouse(false) -- until setMouse, with Tooltips on
+-- What a line is drawn with: its icon and its text. A real line's, and a sample's on the
+-- module's page.
+local function dressLine(line)
     line:SetSize(WIDTH - PAD * 2, LINE_HEIGHT)
     line.icon = line:CreateTexture(nil, "ARTWORK")
     line.icon:SetSize(ICON, ICON)
@@ -237,6 +235,16 @@ local function newLine()
     line.text:SetPoint("RIGHT")
     line.text:SetJustifyH("LEFT")
     line.text:SetWordWrap(false)
+end
+
+local function newLine()
+    ---@type table
+    local line = CreateFrame("Frame", nil, frame)
+    line:SetScript("OnEnter", onEnter)
+    line:SetScript("OnLeave", onLeave)
+    line:SetScript("OnMouseUp", onMouseUp)
+    line:EnableMouse(false) -- until setMouse, with Tooltips on
+    dressLine(line)
     -- The fade: an alpha animation that waits Show For, then fades, then gives the line back. The
     -- game runs it, so nothing of ours ticks while lines are up.
     local group = line:CreateAnimationGroup()
@@ -292,6 +300,25 @@ local function sameLine(entry)
     end
 end
 
+-- A line's own copy of a loot entry, with the icon it shows.
+local function lineEntry(entry)
+    local own = {
+        kind = entry.kind, link = entry.link, count = entry.count, who = entry.who,
+        copper = entry.copper, money = entry.money,
+    }
+    if entry.kind == "item" then
+        local _, icon = itemInfo(entry.link)
+        own.icon = icon
+    elseif entry.kind == "currency" then
+        local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfoFromLink
+            and C_CurrencyInfo.GetCurrencyInfoFromLink(entry.link)
+        own.icon = info and info.iconFileID
+    else
+        own.icon = COIN_ICON
+    end
+    return own
+end
+
 local function add(entry, sample)
     local line = not sample and sameLine(entry)
     if line then
@@ -314,20 +341,7 @@ local function add(entry, sample)
         end
     else
         line = tremove(pool) or newLine()
-        line.entry = {
-            kind = entry.kind, link = entry.link, count = entry.count, who = entry.who,
-            copper = entry.copper, money = entry.money,
-        }
-        if entry.kind == "item" then
-            local _, icon = itemInfo(entry.link)
-            line.entry.icon = icon
-        elseif entry.kind == "currency" then
-            local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfoFromLink
-                and C_CurrencyInfo.GetCurrencyInfoFromLink(entry.link)
-            line.entry.icon = info and info.iconFileID
-        else
-            line.entry.icon = COIN_ICON
-        end
+        line.entry = lineEntry(entry)
     end
     line.sample = sample
     line.at = GetTime()
@@ -396,15 +410,24 @@ local SAMPLES = {
 }
 local SAMPLE_COPPER = 12345 -- 1 gold, 23 silver, 45 copper
 
-local function showSamples()
-    clear()
+-- The made-up loot as entries, oldest first: the items the client has by now, then the coin.
+local function sampleEntries()
+    local entries = {}
     for _, sample in ipairs(SAMPLES) do
         local _, link = C_Item.GetItemInfo(sample.id)
         if link then
-            add({ kind = "item", link = link, count = sample.count }, true)
+            entries[#entries + 1] = { kind = "item", link = link, count = sample.count }
         end
     end
-    add({ kind = "money", copper = SAMPLE_COPPER }, true)
+    entries[#entries + 1] = { kind = "money", copper = SAMPLE_COPPER }
+    return entries
+end
+
+local function showSamples()
+    clear()
+    for _, entry in ipairs(sampleEntries()) do
+        add(entry, true)
+    end
 end
 
 -- Asks the client for the samples' items, so they're there by the time Edit Mode opens.
@@ -415,6 +438,62 @@ local function loadSamples()
         end
     end
 end
+
+-- The log on the module's page: a second box with the made-up loot in it, as many lines as
+-- Lines allows, in the look the options give it. Its lines don't fade, and with Tooltips on one
+-- shows its item's tooltip under the mouse as a real line does.
+local function sampleEnter(line)
+    local link = module.db.mouse and lineLink(line)
+    if link and ns.Chat.HasTooltip(link) then
+        GameTooltip:SetOwner(line, "ANCHOR_RIGHT")
+        GameTooltip:SetHyperlink(link)
+    end
+end
+
+local function sampleLeave(line)
+    if GameTooltip:GetOwner() == line then
+        GameTooltip:Hide()
+    end
+end
+
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local box = ns.Frames.StyledBox(parent)
+        box.lines = {}
+        loadSamples()
+        return box
+    end,
+    paint = function(stage)
+        local box, db = stage.sample, module.db
+        box:SetScale(db.scale / 100)
+        box:SetSize(WIDTH, db.lines * LINE_HEIGHT + PAD * 2)
+        ns.Frames.StyleBox(box, db.border, db.background, db.borderStyle, db.borderSize)
+        local entries = sampleEntries()
+        local first = max(1, #entries - db.lines + 1) -- the newest, where there are more than fit
+        local count = #entries - first + 1
+        for index = 1, max(count, #box.lines) do
+            local line = box.lines[index]
+            if index > count then
+                line:Hide()
+            else
+                if not line then
+                    line = CreateFrame("Frame", nil, box)
+                    dressLine(line)
+                    line:EnableMouse(true)
+                    line:SetScript("OnEnter", sampleEnter)
+                    line:SetScript("OnLeave", sampleLeave)
+                    box.lines[index] = line
+                end
+                line.entry = lineEntry(entries[first + index - 1])
+                paint(line)
+                line:ClearAllPoints()
+                line:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", PAD, PAD + (count - index) * LINE_HEIGHT)
+                line:Show()
+            end
+        end
+    end,
+}
 
 -- In Edit Mode the log shows made-up loot, so it can be placed.
 local function editMode(active)

@@ -1425,6 +1425,8 @@ Previews.NewStage("frame", {
     build = function() end,
     reset = resetFrameStage,
     after = layoutFrameStage,
+    -- An item a sample shows arriving (Loot Log's made-up loot).
+    events = { "GET_ITEM_INFO_RECEIVED" },
 })
 
 -- The quest tracker stage -------------------------------------------------------------------------

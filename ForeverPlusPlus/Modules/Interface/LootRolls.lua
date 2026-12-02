@@ -139,6 +139,10 @@ local function style(text)
     ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
 end
 
+-- True while the module's page draws its sample roll, which shows the seconds and counts as the
+-- options say whether the module is on or off.
+local sampling = false
+
 local function timerText(bar)
     local text = timers[bar]
     if not text then
@@ -153,7 +157,7 @@ end
 
 local function showSeconds(bar, seconds)
     local text = timerText(bar)
-    if not (module.enabled and module.db.timer and seconds) then
+    if not ((module.enabled or sampling) and module.db.timer and seconds) then
         text:Hide()
         return
     end
@@ -219,7 +223,7 @@ local function showCounts(frame, need, greed, pass)
     if not texts then
         return
     end
-    local on = module.enabled and module.db.counts
+    local on = (module.enabled or sampling) and module.db.counts
     for i, count in ipairs({ need or 0, greed or 0, pass or 0 }) do
         texts[i]:SetText(count)
         texts[i]:SetShown(on and count > 0 or false)
@@ -486,10 +490,11 @@ end
 
 -- One example roll, laid out as GroupLootFrameBaseTemplate and MKBGroupLootFrameTemplate lay
 -- theirs, from their art, but a frame of our own with no roll behind it.
-local function newExample()
-    local ok, frame = pcall(CreateFrame, "Frame", nil, UIParent, "DefaultDialogPanelTemplate")
+local function newExample(parent)
+    parent = parent or UIParent
+    local ok, frame = pcall(CreateFrame, "Frame", nil, parent, "DefaultDialogPanelTemplate")
     if not ok or not frame then
-        frame = CreateFrame("Frame", nil, UIParent)
+        frame = CreateFrame("Frame", nil, parent)
     end
     frame:SetSize(ROLL_WIDTH, ROLL_HEIGHT)
     -- Under Blizzard's Edit Mode window, as the frames it moves are: an example only shows there.
@@ -569,6 +574,19 @@ local function fillExample(frame, example)
     -- The marks Upgrade Arrows, Appearance Icons, and the others put on a real roll's icon.
     ItemButtons.MarkExampleRoll(frame.Icon, link)
 end
+
+-- The roll on the module's page: one example, with the seconds and counts the options show, at
+-- the frame's scale. Where the rolls go and how they stack is Edit Mode's to show.
+module.preview = {
+    stage = "frame",
+    build = newExample,
+    paint = function(stage)
+        stage.sample:SetScale(module.db.scale / 100)
+        sampling = true
+        fillExample(stage.sample, EXAMPLES[1])
+        sampling = false
+    end,
+}
 
 local editing = false -- Edit Mode is open
 

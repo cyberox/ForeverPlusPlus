@@ -653,13 +653,10 @@ end
 
 -- The usual round minimap button: Blizzard's tracking border around a small icon, laid out as
 -- LibDBIcon does on Mainline clients like Forever's (the Classic offsets sit up and to the left).
-local function newMinimapButton()
-    local b = CreateFrame("Button", nil, Minimap)
+-- What a button is drawn with: its art and its count. The real button's, and the sample's on the
+-- module's page.
+local function dressButton(b)
     b:SetSize(31, 31)
-    b:SetFrameStrata("MEDIUM")
-    b:SetFrameLevel(Minimap:GetFrameLevel() + 8)
-    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    b:RegisterForDrag("LeftButton")
     b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 
     local background = b:CreateTexture(nil, "BACKGROUND")
@@ -677,6 +674,30 @@ local function newMinimapButton()
     border:SetPoint("TOPLEFT")
     b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
     b.count:SetPoint("BOTTOMRIGHT", 2, 1)
+end
+
+-- The button on the module's page: lit under the mouse with the real one's tooltip, the list of
+-- what each click does. A click on it does nothing.
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local sample = CreateFrame("Button", nil, parent)
+        dressButton(sample)
+        sample:SetScript("OnEnter", onEnter)
+        sample:SetScript("OnLeave", GameTooltip_Hide)
+        return sample
+    end,
+    paint = function() end,
+}
+
+local function newMinimapButton()
+    ---@type table
+    local b = CreateFrame("Button", nil, Minimap)
+    b:SetFrameStrata("MEDIUM")
+    b:SetFrameLevel(Minimap:GetFrameLevel() + 8)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:RegisterForDrag("LeftButton")
+    dressButton(b)
 
     b:SetScript("OnClick", onClick)
     b:SetScript("OnDragStart", startDrag)
