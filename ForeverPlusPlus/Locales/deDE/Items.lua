@@ -432,6 +432,9 @@ L.QUICKPOST_PRICE_DESC = "Woher der Knopf seinen Preis nimmt: der niedrigste des
     .. "der erste Klick prüft den jetzt niedrigsten Preis und der nächste stellt ein."
 L.QUICKPOST_PRICE_SEEN = "Zuletzt gesehener Preis"
 L.QUICKPOST_PRICE_CHECK = "Erst Preis prüfen"
+L.QUICKPOST_QUEST = "Questgegenstände"
+L.QUICKPOST_QUEST_DESC = "Auch Questgegenstände listen, die sich im Auktionshaus verkaufen lassen. Aus "
+    .. "blendet sie aus, damit einer, den eine Quest noch braucht, nie nur einen Klick vom Verkauf entfernt ist."
 L.QUICKPOST_CHECK = "Prüfen"
 L.QUICKPOST_CHECKED = "Preis geprüft"
 L.QUICKPOST_CHECKING = "Der Preis wird geprüft."
@@ -480,7 +483,7 @@ L.RECIPESHOPPING_RECIPES = "Rezepte (%d)" -- the tracked recipes
 L.RECIPESHOPPING_RECIPES_SUMMARY = { "%d verfolgtes Rezept", "%d verfolgte Rezepte" }
 L.RECIPESHOPPING_CRAFTS = "Anzahl" -- beside a number: how many times to make a recipe
 L.RECIPESHOPPING_CRAFTS_DESC = "Wie oft Ihr es herstellen wollt. Die Einkaufsliste neben dem Auktionshaus "
-    .. "zeigt, was dafür noch fehlt."
+    .. "zeigt, was dafür noch fehlt, und die Rezeptverfolgung zählt bis zur selben Menge."
 L.RECIPESHOPPING_CRAFTS_INFO = { "Materialien für %d Herstellung", "Materialien für %d Herstellungen" }
 L.RECIPESHOPPING_ROW_INFO = "Noch %d   je %s" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Noch %d   Noch kein Preis"

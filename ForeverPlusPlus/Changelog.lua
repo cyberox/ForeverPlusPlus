@@ -54,6 +54,11 @@ ns.changelog = {
                     .. "same count sits beside Track Recipe in your professions window while the recipe is "
                     .. "tracked. Each recipe starts at one, and its count is forgotten when you stop "
                     .. "tracking it. Thanks to xh43k for the idea." },
+                { L.RECIPESHOPPING_TITLE, "The recipe tracker under your quests counts a recipe's "
+                    .. "materials for as many crafts as you set, \"3/50 Linen Cloth\" for ten, and ticks "
+                    .. "one off only once you have enough for all of them." },
+                { L.QUICKPOST_TITLE, "Quest Items, off by default, lists quest items that can be sold "
+                    .. "at auction too, for the ones you no longer need. They were always left out." },
                 { L.CLICKCAST_TITLE, "A new module, off by default, that leaves the unit frames you "
                     .. "pick out of Blizzard's click casting, the player and target frames to start "
                     .. "with, so a plain left click targets and a right click opens the menu there while "

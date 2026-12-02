@@ -399,6 +399,9 @@ L.QUICKPOST_PRICE_DESC = "버튼이 가격을 정하는 방법입니다. 지난 
     .. "지금 최저가를 확인하고 다음 클릭으로 등록합니다."
 L.QUICKPOST_PRICE_SEEN = "마지막으로 본 가격"
 L.QUICKPOST_PRICE_CHECK = "먼저 가격 확인"
+L.QUICKPOST_QUEST = "퀘스트 아이템"
+L.QUICKPOST_QUEST_DESC = "경매장에 팔 수 있는 퀘스트 아이템도 나열합니다. 끄면 빼고 보여 주어, 퀘스트에 "
+    .. "아직 필요한 아이템이 클릭 한 번에 팔리는 일이 없습니다."
 L.QUICKPOST_CHECK = "확인"
 L.QUICKPOST_CHECKED = "가격을 확인한 때"
 L.QUICKPOST_CHECKING = "가격을 확인하는 중입니다."
@@ -445,7 +448,7 @@ L.RECIPESHOPPING_RECIPES = "제조법 (%d)" -- the tracked recipes
 L.RECIPESHOPPING_RECIPES_SUMMARY = { "추적하는 제조법: %d개" }
 L.RECIPESHOPPING_CRAFTS = "제작 횟수" -- beside a number: how many times to make a recipe
 L.RECIPESHOPPING_CRAFTS_DESC = "만들고 싶은 횟수입니다. 경매장 옆의 장보기 목록에 그만큼 만들 때 아직 "
-    .. "모자란 재료가 나옵니다."
+    .. "모자란 재료가 나오고, 제조법 추적도 같은 수량까지 셉니다."
 L.RECIPESHOPPING_CRAFTS_INFO = { "%d회 제작에 필요한 재료" }
 L.RECIPESHOPPING_ROW_INFO = "필요 %d   개당 %s" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "필요 %d   아직 가격 없음"

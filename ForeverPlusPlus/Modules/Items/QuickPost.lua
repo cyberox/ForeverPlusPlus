@@ -3,7 +3,9 @@
 -- it up at the lowest price seen. A click or Shift click on a row searches Blizzard's Buy tab for
 -- the item, to see every listing (a Shift click links it in a chat box being typed in instead:
 -- AuctionSearch.Click, as Recipe Shopping's rows). A right click keeps an item off the list (for
--- this character), and the Hidden button at the bottom lists those to bring one back.
+-- this character), and the Hidden button at the bottom lists those to bring one back. Quest items
+-- are left out unless the Quest Items option is on: one a quest still needs shouldn't be a click
+-- from sold, but a player keeping a quest may have no more use for what it gave.
 --
 -- Posting goes straight through C_AuctionHouse.PostItem / PostCommodity from our own button's
 -- click. Both are restricted to a hardware event, and the click is one, so one click posts one
@@ -55,6 +57,7 @@ local PRICE_CHOICES = {
 local module = ns.NewModule("QuickPost", L.QUICKPOST_DESC, {
     enabled = false,
     price = "seen", -- "seen": post at the price last seen; "check": check it first
+    quest = false, -- list quest items too; off, one a quest may still need never shows
     -- Data, not settings: [itemID] = true for each item kept off the list. Per character, since
     -- what's kept depends on that character's professions and gear.
     hidden = {},
@@ -67,6 +70,7 @@ module.perCharacter = { hidden = true }
 
 module.options = {
     { key = "price", name = L.QUICKPOST_PRICE, description = L.QUICKPOST_PRICE_DESC, choices = PRICE_CHOICES },
+    { key = "quest", name = L.QUICKPOST_QUEST, description = L.QUICKPOST_QUEST_DESC, added = "1.11.0" },
 }
 
 -- Probe: Mainline's auction house API, which Forever has.
@@ -190,7 +194,7 @@ local function worthPosting()
     local byItem, list, stale = {}, {}, {}
     local copperAllowed = not C_AuctionHouse.SupportsCopperValues or C_AuctionHouse.SupportsCopperValues()
     local now = time()
-    local hidden = module.db.hidden
+    local hidden, listQuest = module.db.hidden, module.db.quest
     local commodity = Enum.ItemCommodityStatus
     ns.Bags.Each(function(bag, slot, info)
         local itemID = info and info.itemID
@@ -208,7 +212,7 @@ local function worthPosting()
         if not hidden[itemID] then
             price, seenAt, check, old = itemPrice(itemID, vendor, now, copperAllowed)
         end
-        if not (price or old) or isQuestItem(bag, slot, itemID) then
+        if not (price or old) or (not listQuest and isQuestItem(bag, slot, itemID)) then
             byItem[itemID] = false
             return
         end
@@ -929,5 +933,7 @@ function module:OnOptionChanged(key)
         if open then
             queueRefresh()
         end
+    elseif key == "quest" and open then
+        queueRefresh()
     end
 end

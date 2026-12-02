@@ -420,6 +420,9 @@ L.QUICKPOST_PRICE_DESC = "How Post gets its price: the lowest seen in the last d
     .. "lowest price now with the first click, then a post with the next."
 L.QUICKPOST_PRICE_SEEN = "Last Seen Price"
 L.QUICKPOST_PRICE_CHECK = "Check Price First"
+L.QUICKPOST_QUEST = "Quest Items"
+L.QUICKPOST_QUEST_DESC = "List quest items that can be sold at auction too. Off leaves them out, so one "
+    .. "a quest still needs is never a click from sold."
 L.QUICKPOST_CHECK = "Check"
 L.QUICKPOST_CHECKED = "Price Checked"
 L.QUICKPOST_CHECKING = "Checking the price."
@@ -477,7 +480,7 @@ L.RECIPESHOPPING_RECIPES = "Recipes (%d)" -- the tracked recipes
 L.RECIPESHOPPING_RECIPES_SUMMARY = { "%d tracked recipe", "%d tracked recipes" }
 L.RECIPESHOPPING_CRAFTS = "Crafts" -- beside a number: how many times to make a recipe
 L.RECIPESHOPPING_CRAFTS_DESC = "How many times you want to make it. The shopping list beside the "
-    .. "auction house is what's still missing for that many."
+    .. "auction house is what's still missing for that many, and the recipe tracker counts to the same."
 L.RECIPESHOPPING_CRAFTS_INFO = { "Materials for %d craft", "Materials for %d crafts" }
 L.RECIPESHOPPING_ROW_INFO = "Need %d   %s each" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Need %d   No price yet"

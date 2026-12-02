@@ -26,13 +26,14 @@
 -- The Recipes button lists the tracked recipes, each with Blizzard's number spinner (the one by
 -- the professions window's Create All) for how many crafts to shop for: the list is what that many
 -- still need. One craft is the default, so with nothing set the list is the tracker's. A count is
--- the player's own, kept per character, and forgotten when the recipe is untracked.
+-- the player's own, kept per character, and forgotten when the recipe is untracked. Blizzard's
+-- recipe tracker under the quest tracker counts to the same number (see The tracker).
 local _, ns = ...
 
 local L = ns.L
 
-local ipairs, pairs, next, sort, format, time, min, concat, wipe = ipairs, pairs, next, table.sort,
-    string.format, time, math.min, table.concat, wipe
+local ipairs, pairs, next, sort, format, time, min, abs, concat, wipe = ipairs, pairs, next, table.sort,
+    string.format, time, math.min, math.abs, table.concat, wipe
 local C_AuctionHouse, C_Item = C_AuctionHouse, C_Item
 local CreateFrame, GetMoney, GameTooltip = CreateFrame, GetMoney, GameTooltip
 local GREEN_FONT_COLOR, RED_FONT_COLOR = GREEN_FONT_COLOR, RED_FONT_COLOR
@@ -205,7 +206,7 @@ end
 local SPINNER_LEFT, SPINNER_RIGHT = 29, 23 -- how far the arrows reach past the box's edges
 
 local drawing = false -- a spinner is being set from what's saved, not by the player
-local updateForm
+local updateForm, rewriteTracker
 
 local function craftsOf(recipeID)
     return Professions.CraftCount(module.db.crafts[recipeID]) or 1
@@ -215,6 +216,7 @@ end
 local function setCrafts(recipeID, value)
     local count = Professions.CraftCount(value) or 1
     module.db.crafts[recipeID] = count > 1 and count or nil
+    rewriteTracker()
 end
 
 local function showSpinnerTooltip(owner)
@@ -308,6 +310,134 @@ local function onProfessionsLoaded()
     end
     module:Hook(form, "Init", onFormInit)
     updateForm()
+end
+
+-- The tracker ----------------------------------------------------------------------------------
+-- Blizzard's recipe tracker under the quest tracker (ProfessionsRecipeTracker,
+-- Blizzard_ProfessionsRecipeTracker.lua on the `forever` branch) writes each tracked recipe's
+-- materials for one craft, "3/5 Linen Cloth". For a recipe with a count above one, the same lines
+-- say what that many crafts need, "3/50 Linen Cloth", so the tracker and the shopping list agree.
+--
+-- When: after each of the section's own updates (a hook on its Update, which the container
+-- calls), and when a count changes. How: its blocks are keyed by recipe ID (negative for a
+-- recraft) and a block's lines by the reagent slot's index in the recipe's schematic, so a line's
+-- slot is read straight from the schematic and its text written again in Blizzard's own format
+-- strings. Only slots the shopping list counts are touched (required, basic, an item, a fixed
+-- quantity); the rest stay Blizzard's.
+--
+-- A material Blizzard ticked off for one craft but still short for the count gets the unfinished
+-- look back: the dash for the check mark, the normal gray for the finished one. Blizzard sets a
+-- line's dash and color only when its own style for the line changes, so those are put back from
+-- the styles it keeps (line.dashStyle, Text.colorStyle) once we let go of a line. The text is
+-- never made taller than the line Blizzard laid out: one that would wrap keeps Blizzard's.
+
+local TRACKER_ADDON = "Blizzard_ObjectiveTracker"
+local DASH_SHOWN = 1 -- OBJECTIVE_DASH_STYLE_SHOW (Blizzard_ObjectiveTrackerShared.lua)
+local BASIC_REAGENT = Enum and Enum.CraftingReagentType and Enum.CraftingReagentType.Basic or 1
+local trackerOn = false -- the tracker's lines follow the counts
+local rewritten = setmetatable({}, { __mode = "k" }) -- line -> true: one whose text is ours
+local passed = {} -- line -> true: the lines of the pass under way
+
+-- The dash and color Blizzard's own styles for the line say.
+local function restoreLine(line)
+    local text, dash = line.Text, line.Dash
+    local style = text and text.colorStyle
+    if type(style) == "table" and style.r then
+        text:SetTextColor(style.r, style.g, style.b)
+    end
+    if dash then
+        dash:SetShown(line.dashStyle == DASH_SHOWN)
+    end
+end
+
+---Writes one tracker line for `times` crafts. False for a slot the shopping list doesn't count.
+---@param line table one of a recipe block's lines
+---@param slot table|nil its reagent slot's schematic
+---@param times number
+---@return boolean written
+local function writeLine(line, slot, times)
+    local text = line.Text
+    local countFormat, lineFormat = _G.PROFESSIONS_TRACKER_REAGENT_COUNT_FORMAT, _G.PROFESSIONS_TRACKER_REAGENT_FORMAT
+    if not (text and countFormat and lineFormat and type(slot) == "table" and slot.required
+        and slot.reagentType == BASIC_REAGENT and not (slot.variableQuantities and #slot.variableQuantities > 0)) then
+        return false
+    end
+    local first = slot.reagents and slot.reagents[1]
+    local name = first and first.itemID and first.itemID ~= 0 and C_Item.GetItemNameByID(first.itemID)
+    if not name then
+        return false
+    end
+    local have = 0
+    for _, reagent in ipairs(slot.reagents) do
+        if reagent.itemID and reagent.itemID ~= 0 then
+            have = have + Professions.ReagentCount(reagent.itemID)
+        end
+    end
+    local one = slot.quantityRequired or 1
+    local need = one * times
+    text:SetText(format(lineFormat, format(countFormat, have, need), name))
+    if times > 1 and text:GetStringHeight() > line:GetHeight() + 1 then
+        need = one
+        text:SetText(format(lineFormat, format(countFormat, have, need), name))
+    end
+    restoreLine(line)
+    local done = have >= need
+    if have >= one then -- Blizzard's look is the finished one
+        if line.Icon then
+            line.Icon:SetShown(done)
+        end
+        if not done then
+            local normal = _G.OBJECTIVE_TRACKER_COLOR and _G.OBJECTIVE_TRACKER_COLOR.Normal
+            if normal then
+                text:SetTextColor(normal.r, normal.g, normal.b)
+            end
+            if line.Dash then
+                line.Dash:Show()
+            end
+        end
+    end
+    return true
+end
+
+function rewriteTracker()
+    local tracker, tradeSkill = _G.ProfessionsRecipeTracker, _G.C_TradeSkillUI
+    if not (tracker and tracker.EnumerateActiveBlocks and tradeSkill and tradeSkill.GetRecipeSchematic) then
+        return
+    end
+    tracker:EnumerateActiveBlocks(function(block)
+        local id, lines = block.id, block.usedLines
+        if type(id) ~= "number" or type(lines) ~= "table" then
+            return
+        end
+        local recipeID, isRecraft = abs(id), id < 0
+        local times = trackerOn and craftsOf(recipeID) or 1
+        local schematic
+        for key, line in pairs(lines) do
+            -- A line of ours whose count went back to one is written once more, as Blizzard's.
+            if times > 1 or rewritten[line] then
+                schematic = schematic or tradeSkill.GetRecipeSchematic(recipeID, isRecraft)
+                local slots = schematic and schematic.reagentSlotSchematics
+                if writeLine(line, slots and slots[key], times) then
+                    passed[line] = true
+                    rewritten[line] = times > 1 or nil
+                end
+            end
+        end
+    end)
+    -- A line the section freed, or one no longer ours to write, keeps our dash and color until
+    -- something else styles it.
+    for line in pairs(rewritten) do
+        if not passed[line] then
+            restoreLine(line)
+            rewritten[line] = nil
+        end
+    end
+    wipe(passed)
+end
+
+local function onTrackerLoaded()
+    module:Hook(_G.ProfessionsRecipeTracker, "Update", rewriteTracker)
+    rewriteTracker()
 end
 
 -- Whether an item is a commodity: what a check found, or the item key's info once it's loaded.
@@ -1164,6 +1294,8 @@ end
 function module:OnEnable()
     ns.AddOns.WhenLoaded("Blizzard_AuctionHouseUI", onLoaded)
     ns.AddOns.WhenLoaded("Blizzard_Professions", onProfessionsLoaded)
+    trackerOn = true
+    ns.AddOns.WhenLoaded(TRACKER_ADDON, onTrackerLoaded)
     self:On("TRACKED_RECIPE_UPDATE", onTrackedChanged)
     AuctionPanel.Add(view)
 end
@@ -1171,6 +1303,9 @@ end
 function module:OnDisable()
     ns.AddOns.Cancel("Blizzard_AuctionHouseUI", onLoaded)
     ns.AddOns.Cancel("Blizzard_Professions", onProfessionsLoaded)
+    ns.AddOns.Cancel(TRACKER_ADDON, onTrackerLoaded)
+    trackerOn = false
+    rewriteTracker() -- the lines go back to one craft
     if formSpinner then
         formSpinner:Hide()
     end
