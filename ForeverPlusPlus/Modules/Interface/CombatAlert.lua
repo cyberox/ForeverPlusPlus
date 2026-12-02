@@ -50,10 +50,11 @@ module.options = ns.Options({
 
 local RISE = 40 -- how far the text floats up, in pixels
 
-local frame, rise, fade
+local frame
 
-local function newFrame()
-    local f = CreateFrame("Frame", nil, UIParent)
+-- The alert's frame, with `text`, `inner`, and its `group` of two animations, `rise` and `fade`.
+local function newFrame(parent)
+    local f = CreateFrame("Frame", nil, parent)
     f:SetSize(1, 1) -- fitted to the text (fit), so its Edit Mode box is as big as what shows
     f:SetFrameStrata("HIGH")
     -- The text sits in a child that takes the scale, so the frame's own size and position stay
@@ -66,13 +67,14 @@ local function newFrame()
     f.text:SetPoint("CENTER")
     f.text:SetShadowOffset(1, -1)
     local group = f:CreateAnimationGroup()
-    rise = group:CreateAnimation("Translation")
+    local rise = group:CreateAnimation("Translation")
     rise:SetOffset(0, RISE)
     rise:SetOrder(1)
-    fade = group:CreateAnimation("Alpha")
+    local fade = group:CreateAnimation("Alpha")
     fade:SetFromAlpha(1)
     fade:SetToAlpha(0)
     fade:SetOrder(1)
+    f.rise, f.fade = rise, fade
     group:SetScript("OnFinished", function()
         if not ns.EditMode.IsActive() then
             f:Hide()
@@ -83,25 +85,47 @@ local function newFrame()
     return f
 end
 
--- The frame hugs its text at the scale now; anchored by its center, so the text doesn't move.
-local function fit()
-    ns.EditMode.FitText(frame, frame.text)
+-- A frame hugs its text at the scale now; anchored by its center, so the text doesn't move.
+local function fit(f)
+    ns.EditMode.FitText(f, f.text)
 end
 
 local function place()
     frame.inner:SetScale(module.db.scale / 100)
     frame:ClearAllPoints()
     frame:SetPoint("CENTER", UIParent, "CENTER", module.db.x, module.db.y)
-    fit()
+    fit(frame)
 end
 
--- The text styled as Outline and Smooth Text say, set, colored, and the frame fitted to it.
-local function show(text, color)
-    ns.Fonts.Apply(frame.text, nil, nil, module.db.outline, module.db.smooth)
-    frame.text:SetText(text)
-    frame.text:SetTextColor(color[1], color[2], color[3])
-    fit()
+-- A frame's text styled as Outline and Smooth Text say, set, colored, and the frame fitted to it.
+local function draw(f, text, color)
+    ns.Fonts.Apply(f.text, nil, nil, module.db.outline, module.db.smooth)
+    f.text:SetText(text)
+    f.text:SetTextColor(color[1], color[2], color[3])
+    fit(f)
 end
+
+local function show(text, color)
+    draw(frame, text, color)
+end
+
+-- The alert on the module's page, standing still: the entering one, or the leaving one when
+-- that's the only one on.
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        return newFrame(parent)
+    end,
+    paint = function(stage)
+        local sample, db = stage.sample, module.db
+        sample.inner:SetScale(db.scale / 100)
+        if db.leaving and not db.entering then
+            draw(sample, L.COMBATALERT_LEAVE_TEXT, Colors.GUILD_GREEN)
+        else
+            draw(sample, L.COMBATALERT_ENTER_TEXT, Colors.RED)
+        end
+    end,
+}
 
 -- Shows `text` in a color, floating up for the set time and fading out over the second half,
 -- with the sound picked for it when Play Sound is on.
@@ -113,9 +137,9 @@ local function alert(text, color, sound)
     -- Styled as each alert shows, so a change to these or to Text Style needs nothing else.
     show(text, color)
     local duration = module.db.duration
-    rise:SetDuration(duration)
-    fade:SetStartDelay(duration / 2)
-    fade:SetDuration(duration / 2)
+    frame.rise:SetDuration(duration)
+    frame.fade:SetStartDelay(duration / 2)
+    frame.fade:SetDuration(duration / 2)
     frame:SetAlpha(1)
     frame:Show()
     frame.group:Play()
@@ -167,7 +191,7 @@ local function sample(active)
 end
 
 function module:OnEnable()
-    frame = frame or newFrame()
+    frame = frame or newFrame(UIParent)
     place()
     self:On("PLAYER_REGEN_DISABLED", entering)
     self:On("PLAYER_REGEN_ENABLED", leaving)

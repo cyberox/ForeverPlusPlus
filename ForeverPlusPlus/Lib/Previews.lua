@@ -93,8 +93,10 @@ function Previews.Paint(name)
     for _, key in ipairs(ns.order) do
         local module = ns.modules[key]
         local preview = module.preview
-        if preview and preview.stage == name and preview.paint then
-            ns.Call(preview.paint, stage, not stage.compare and module.enabled and true or false)
+        -- A stage of the page's module alone (`def.own`) is painted by that one, on or off.
+        if preview and preview.stage == name and preview.paint
+            and (not stage.def.own or module == stage.module) then
+            ns.Call(preview.paint, stage, stage.def.own or not stage.compare and module.enabled and true or false)
         end
     end
     -- What a stage draws from the modules' work, once they have all had their turn.
@@ -325,7 +327,12 @@ function Previews.NewShelf(parent, module, width)
         GameTooltip:Show()
     end)
     compare:HookScript("OnLeave", Kit.HideTooltip)
-    controls[#controls + 1] = compare
+    -- Not under a frame that is all ours: there is nothing of the game's to compare it with.
+    if def.own then
+        compare:Hide()
+    else
+        controls[#controls + 1] = compare
+    end
 
     -- The shelf and its box as tall as the stage is now (`stage.height`: a live stage grows and
     -- shrinks to what it shows, stage.resize), with the controls under it. Returns whether the
@@ -337,7 +344,7 @@ function Previews.NewShelf(parent, module, width)
             return false
         end
         laidOut = height
-        local bottom = flow(box, controls, PAD + height + PAD, width - 8)
+        local bottom = controls[1] and flow(box, controls, PAD + height + PAD, width - 8) or PAD + height
         shelf:SetSize(width, bottom + PAD)
         if overlay then
             box:SetSize(width - 8, bottom + PAD)
@@ -364,7 +371,7 @@ function Previews.NewShelf(parent, module, width)
                 end
             end
         end
-        stage.shelf = shelf
+        stage.shelf, stage.module = shelf, module
         apply()
         -- The stage's height is the stage's, and this shelf may have last shown it at another.
         ---Makes the stage `height` tall, and the shelf with it; `shelf.OnResize` (Settings') lays
@@ -1173,6 +1180,83 @@ Previews.NewStage("chat", {
     after = layoutChat,
     -- A quest's level arriving, for Quest Links' Show Quest Levels.
     events = ns.HasEvent("QUEST_DATA_LOAD_RESULT") and { "QUEST_DATA_LOAD_RESULT" } or nil,
+})
+
+-- The frame stage ---------------------------------------------------------------------------------
+-- A frame a module puts on the screen itself (Combat Alert's text, Currency Bar's box), shown on
+-- its own page: `preview.build(parent)` makes a second one of it, with the function that makes the
+-- real one, and `preview.paint(stage)` draws `stage.sample` as the settings are now, with the
+-- function that draws the real one. The frame is all ours, so the stage is the page's module's
+-- alone (`def.own`): only that module paints, whether it's on or off, since what it would add is
+-- the thing to see, and there is no Hold to Compare. The sample is kept for the next time, sits in
+-- the middle of the stage in the page's strata, scaled down if it's wider than the stage, and the
+-- stage is as tall as it is.
+
+local FRAME_WIDTH, FRAME_PAD = 400, 12
+local FRAME_MIN, FRAME_MAX = 40, 260 -- the stage's least and greatest height
+
+local function resetFrameStage(stage)
+    stage.samples = stage.samples or {}
+    for _, sample in pairs(stage.samples) do
+        sample:Hide()
+    end
+    local module = stage.module
+    local preview = module and module.preview
+    stage.sample = nil
+    if not (preview and preview.build) then
+        return
+    end
+    local sample = stage.samples[module.name]
+    if not sample then
+        sample = preview.build(stage.frame)
+        if not sample then
+            return
+        end
+        stage.samples[module.name] = sample
+    end
+    -- In the page, whatever strata and place its module gives the real one.
+    sample:SetParent(stage.frame)
+    sample:SetFrameStrata(stage.frame:GetFrameStrata())
+    sample:SetFrameLevel(stage.frame:GetFrameLevel() + 1)
+    sample:SetClampedToScreen(false)
+    sample:SetScale(1)
+    sample:SetAlpha(1)
+    sample:Show()
+    stage.sample = sample
+end
+
+local function layoutFrameStage(stage)
+    local sample = stage.sample
+    if not sample then
+        return
+    end
+    sample:ClearAllPoints()
+    sample:SetPoint("CENTER", stage.frame, "CENTER")
+    local width, height = sample:GetWidth(), sample:GetHeight()
+    if not (ns.IsNumber(width) and ns.IsNumber(height)) then
+        return
+    end
+    local scale = 1
+    if width > 0 then
+        scale = min(scale, (FRAME_WIDTH - 2 * FRAME_PAD) / width)
+    end
+    if height > 0 then
+        scale = min(scale, (FRAME_MAX - 2 * FRAME_PAD) / height)
+    end
+    sample:SetScale(scale)
+    local want = max(FRAME_MIN, ceil(height * scale) + 2 * FRAME_PAD)
+    if stage.resize and want ~= stage.height then
+        stage.resize(want)
+    end
+end
+
+Previews.NewStage("frame", {
+    own = true,
+    width = FRAME_WIDTH,
+    height = 60,
+    build = function() end,
+    reset = resetFrameStage,
+    after = layoutFrameStage,
 })
 
 -- The quest tracker stage -------------------------------------------------------------------------

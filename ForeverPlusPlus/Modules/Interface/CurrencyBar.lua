@@ -152,10 +152,8 @@ local function parts()
     return list
 end
 
-local function update()
-    if not frame then
-        return
-    end
+-- Draws a box: the real one, or the sample on the module's page.
+local function draw(frame)
     local list = parts()
     local text = frame.text
     ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
@@ -174,6 +172,12 @@ local function update()
         max(text:GetStringHeight(), 12) * scale + PAD * 2)
     ns.Frames.StyleBox(frame, module.db.border, module.db.background, module.db.borderStyle,
         module.db.borderSize)
+end
+
+local function update()
+    if frame then
+        draw(frame)
+    end
 end
 
 local function place()
@@ -237,10 +241,10 @@ local function fade()
     frame:SetAlpha(hide and 0 or 1)
 end
 
-local function newFrame()
+local function newFrame(parent)
     -- The same box Blizzard draws tooltips in, its look as Border, Border Style, Border Size, and
-    -- Background Opacity say (update).
-    local box = ns.Frames.StyledBox(UIParent)
+    -- Background Opacity say (draw).
+    local box = ns.Frames.StyledBox(parent)
     box:SetFrameStrata("MEDIUM")
     -- The text sits in a child that takes the scale, so the box's own position stays put in Edit Mode.
     box.inner = CreateFrame("Frame", nil, box)
@@ -266,6 +270,15 @@ local function newFrame()
     return box
 end
 
+-- The box on the module's page, with your own gold and currencies, always in sight there.
+module.preview = {
+    stage = "frame",
+    build = newFrame,
+    paint = function(stage)
+        draw(stage.sample)
+    end,
+}
+
 -- Edit Mode ---------------------------------------------------------------------------------------
 
 -- Edit Mode's reset moves the box and its scale slider resizes it; doing both covers either.
@@ -281,7 +294,7 @@ end
 
 function module:OnEnable()
     if not frame then
-        frame = newFrame()
+        frame = newFrame(UIParent)
     end
     startMoney = startMoney or GetMoney()
     startTime = startTime or GetTime()
