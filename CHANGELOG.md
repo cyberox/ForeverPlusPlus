@@ -29,6 +29,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Layout Visibility**: A new module, off by default, that puts what shows in the Edit Mode layout in use in one list, each layout with its own choices. The menu, the bags, and the player and target frames are hidden for a layout through Hide Bag and Menu Bars and Hide Unit Frames, and come back when you switch to a layout that shows them. Action bars 2 to 8, the Cooldown Manager, the Personal Resource Display, the Swing Timer, and the Damage Meter are Edit Mode's own Visible settings, which the game already keeps in each layout, set here without opening Edit Mode. Thanks to xh43k for the idea.
 - **Tooltips**: Guild Rank, off by default, adds a player's guild rank to their guild's line: in brackets, after a dash, or before the guild's name, in the name's color, gray, or white, and for everyone or only your own guild. Thanks to xh43k for the idea.
 - **World Map**: Fade Map When Moving, the game's own setting, is on the World Map page too, with Faded Opacity under it to set how solid the map stays while you move: the game always fades it to 50%.
+- **Movable Windows**: Opacity While Dragging makes a window see-through while you drag it, so you can see what's behind it as you place it. At 100%, the default, it doesn't fade.
 
 ### Fixed
 

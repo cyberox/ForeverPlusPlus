@@ -10,6 +10,7 @@ local select, ipairs, tinsert, CreateFrame, C_Timer = select, ipairs, table.inse
 local pcall, UIParent, format = pcall, UIParent, string.format
 local setmetatable, type, unpack, InCombatLockdown = setmetatable, type, unpack, InCombatLockdown
 local pairs, min, max = pairs, math.min, math.max
+local getmetatable, hooksecurefunc = getmetatable, hooksecurefunc
 
 local L = ns.L
 
@@ -843,4 +844,59 @@ function Frames.Timer(module)
     local timer = setmetatable({ module = module }, Timer)
     own(module, timer)
     return timer
+end
+
+-- An alpha held on a frame ----------------------------------------------------------------------
+-- A frame kept at an alpha for a while (a window while it's dragged), whoever else sets its alpha
+-- meanwhile: Blizzard's movement fader sets the world map's every frame it shows. The frame's
+-- SetAlpha is followed (a hook, once for a frame), and the held alpha set again right after each
+-- call, through the widget's own SetAlpha under the hook.
+
+local held = setmetatable({}, { __mode = "k" }) -- frame -> the alpha held on it
+local before = setmetatable({}, { __mode = "k" }) -- frame -> its alpha before the hold
+local followed = setmetatable({}, { __mode = "k" }) -- frame -> its own SetAlpha, once hooked
+
+---Keeps a frame at `alpha` until `ReleaseAlpha`, whatever else sets its alpha meanwhile.
+---@param frame table
+---@param alpha number 0 to 1
+function Frames.HoldAlpha(frame, alpha)
+    local raw = followed[frame]
+    if not raw then
+        local meta = getmetatable(frame)
+        local methods = meta and meta.__index
+        raw = type(methods) == "table" and methods.SetAlpha or nil
+        if not raw then
+            return
+        end
+        followed[frame] = raw
+        hooksecurefunc(frame, "SetAlpha", function(self)
+            local keep = held[self]
+            if keep then
+                raw(self, keep)
+            end
+        end)
+    end
+    if held[frame] == nil then
+        before[frame] = frame:GetAlpha()
+    end
+    held[frame] = alpha
+    raw(frame, alpha)
+end
+
+---Lets a frame held by `HoldAlpha` go, back at the alpha it had.
+---@param frame table
+function Frames.ReleaseAlpha(frame)
+    if held[frame] == nil then
+        return
+    end
+    held[frame] = nil
+    followed[frame](frame, before[frame] or 1)
+    before[frame] = nil
+end
+
+---The alpha held on a frame, or nil: for code that sets the frame's alpha itself, to stand back.
+---@param frame table
+---@return number?
+function Frames.HeldAlpha(frame)
+    return held[frame]
 end

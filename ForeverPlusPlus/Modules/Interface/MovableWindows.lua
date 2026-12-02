@@ -38,6 +38,7 @@ local module = ns.NewModule("MovableWindows", L.MOVABLEWINDOWS_DESC, {
     positions = {}, -- window name -> { point, relativePoint, x, y }, for "always"
     scaleKey = "ctrl", -- held while the mouse wheel resizes the window under it; "off" for never
     scales = {}, -- window name -> its size as a percent of Blizzard's, for "always"
+    dragOpacity = 100, -- percent of a window that shows while it's dragged
 })
 module.title = L.MOVABLEWINDOWS_TITLE
 module.category = "interface"
@@ -85,9 +86,12 @@ module.options = {
         },
         added = "1.6.0",
     },
+    -- 100 leaves a dragged window as it is.
+    ns.Frames.OpacityOption("dragOpacity", { name = L.MOVABLEWINDOWS_DRAG_OPACITY,
+        description = L.MOVABLEWINDOWS_DRAG_OPACITY_DESC, added = "1.11.0" }),
 }
 
-local resetKeyOption = module.options[#module.options - 1]
+local resetKeyOption = module.options[#module.options - 2]
 
 -- The key only matters while a click resets.
 resetKeyOption.shown = function(db) return db.resetClick ~= "off" end
@@ -423,6 +427,11 @@ local function startDrag(frame, button)
     frame:SetClampedToScreen(true)
     frame:StartMoving()
     dragging = frame
+    -- Seen through while it's dragged, to place it over what's behind. Held, since the game sets
+    -- the world map's alpha every frame it shows.
+    if db.dragOpacity < 100 then
+        ns.Frames.HoldAlpha(frame, db.dragOpacity / 100)
+    end
 end
 
 local function stopDrag(frame)
@@ -430,6 +439,7 @@ local function stopDrag(frame)
         return
     end
     dragging = nil
+    ns.Frames.ReleaseAlpha(frame)
     frame:StopMovingOrSizing()
     -- StartMoving marks the window user-placed, which the client would save in its layout cache
     -- and use over Blizzard's own place; the place is ours to keep, so it goes back to what it was.

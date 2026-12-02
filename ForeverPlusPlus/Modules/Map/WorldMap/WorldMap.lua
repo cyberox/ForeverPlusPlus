@@ -106,7 +106,8 @@ local alpha, last -- our fade's alpha, and when it was last set
 
 local function onSetAlpha(map)
     local want = module.db.fadeOpacity
-    if want == GAME_FADE or not map:IsShown() then
+    -- Held at an alpha by someone else (Movable Windows, while the map is dragged): theirs.
+    if want == GAME_FADE or not map:IsShown() or ns.Frames.HeldAlpha(map) then
         alpha = nil
         return
     end

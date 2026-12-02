@@ -138,6 +138,9 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Fade Map When Moving, the game's own setting, is on the World "
                     .. "Map page too, with Faded Opacity under it to set how solid the map stays "
                     .. "while you move: the game always fades it to 50%." },
+                { L.MOVABLEWINDOWS_TITLE, "Opacity While Dragging makes a window see-through while "
+                    .. "you drag it, so you can see what's behind it as you place it. At 100%, the "
+                    .. "default, it doesn't fade." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.WORLDMAP_TITLE, "Points of Interest shows Light's Hope Chapel's flight masters "
