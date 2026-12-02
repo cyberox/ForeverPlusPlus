@@ -103,7 +103,10 @@ local function paintShown()
         if stage.sync and stage.frame and stage.frame:IsVisible() then
             stage.sync()
         end
+        -- The same content drawn again as its data comes in: a live stage keeps its fit.
+        stage.again = true
         Previews.Paint(name)
+        stage.again = nil
     end
 end
 -- An item's data arriving, or Text Style changing, after the modules drew.
@@ -735,6 +738,11 @@ local function fitTooltip(stage)
         -- A little short of the stage: the last line was still cut at an exact fit.
         scale = min(1, def.width / width, (def.height - TIP_MARGIN) / max(height, linesHeight(tooltip)))
     end
+    -- Only ever smaller for the same content (fillTooltip): filled again as an item's data comes
+    -- in, it is short for a frame before our lines are back on it, and it flickered between the
+    -- two sizes (in game, 2026-12-02).
+    scale = min(scale, stage.tipFloor or 1)
+    stage.tipFloor = scale
     -- Asked of the tooltip, not remembered: showing it again can put its scale back.
     local now = tooltip:GetScale()
     if not ns.IsNumber(now) or now - scale > 0.005 or scale - now > 0.005 then
@@ -742,9 +750,14 @@ local function fitTooltip(stage)
     end
 end
 
--- Fills the stage's tooltip again: `set(tooltip)` gives it its unit or item.
-local function fillTooltip(stage, set)
+-- Fills the stage's tooltip again: `set(tooltip)` gives it its unit or item, and `key` says which,
+-- so the same one filled again as its data arrives keeps the size it was fitted to.
+local function fillTooltip(stage, set, key)
     local tooltip, frame = stage.tooltip, stage.frame
+    key = tostring(key) .. (stage.compare and "/bare" or "")
+    if not stage.again or stage.tipKey ~= key then
+        stage.tipKey, stage.tipFloor = key, 1
+    end
     bare[tooltip] = stage.compare or nil
     tooltip:SetParent(tooltipParent(frame))
     tooltip:ClearAllPoints()
@@ -802,7 +815,7 @@ Previews.NewStage("unittooltip", {
         local unit = stage.situation.target and ns.IsTrue(UnitExists("target")) and "target" or "player"
         fillTooltip(stage, function(tooltip)
             tooltip:SetUnit(unit)
-        end)
+        end, unit)
     end,
     events = { "PLAYER_TARGET_CHANGED" },
 })
@@ -850,7 +863,7 @@ Previews.NewStage("itemtooltip", {
         local item = stage.situation.item or TIP_ITEMS[1]
         fillTooltip(stage, function(tooltip)
             tooltip:SetHyperlink("item:" .. item)
-        end)
+        end, item)
     end,
     events = { "GET_ITEM_INFO_RECEIVED" },
 })
