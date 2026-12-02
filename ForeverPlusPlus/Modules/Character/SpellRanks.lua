@@ -175,6 +175,7 @@ end
 -- The sample bar (Lib/Previews.lua): the mark on the one button that stands for a lower rank.
 module.preview = {
     stage = "actionbar",
+    situations = {}, -- a rank is the same in or out of range, so the mark shows alone
     paint = function(stage, on)
         for _, button in ipairs(stage.buttons) do
             mark(button, on and button.sample.lowRank or false)

@@ -236,6 +236,9 @@ L.PREVIEW_COMPARE_DESC = "Haltet die Taste gedrückt, um das Beispiel ohne Forev
 L.PREVIEW_RANGE = "Außer Reichweite" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "Nicht genug Mana" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "Abklingzeit läuft" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_LIVE_DESC = "Ein echter Tooltip, so gezeichnet, wie Eure Einstellungen gerade sind."
+L.PREVIEW_TARGET = "Euer Ziel" -- a checkbox: the tooltip is your target's while you have one, else your own
+L.PREVIEW_MATERIAL = "Ein Handwerksmaterial" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Oben links"

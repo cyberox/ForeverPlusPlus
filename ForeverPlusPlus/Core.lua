@@ -721,6 +721,13 @@ function Module:HookScript(frame, script, fn)
     end)
 end
 
+-- Whether a tooltip is a preview's shown without us (Lib/Previews.lua's Hold to Compare), which a
+-- tooltip hook leaves as the game drew it.
+local function bareTooltip(tooltip)
+    local previews = ns.Previews
+    return previews and previews.Bare(tooltip) or false
+end
+
 ---Like `module:Hook`, for every tooltip of one kind (`TooltipDataProcessor.AddTooltipPostCall`):
 ---`fn(tooltip, data)` runs after the game fills one in, while the module is on. Does nothing on a
 ---client without TooltipDataProcessor.
@@ -731,7 +738,11 @@ function Module:TooltipPostCall(kind, fn)
         return
     end
     hookOnce(self, TooltipDataProcessor, kind, fn, function(hook)
-        TooltipDataProcessor.AddTooltipPostCall(kind, hook)
+        TooltipDataProcessor.AddTooltipPostCall(kind, function(tooltip, ...)
+            if not bareTooltip(tooltip) then
+                return hook(tooltip, ...)
+            end
+        end)
     end)
 end
 
@@ -746,7 +757,11 @@ function Module:TooltipLinePreCall(kind, fn)
         return
     end
     hookOnce(self, LINE_PRE_CALLS, kind, fn, function(hook)
-        TooltipDataProcessor.AddLinePreCall(kind, hook)
+        TooltipDataProcessor.AddLinePreCall(kind, function(tooltip, ...)
+            if not bareTooltip(tooltip) then
+                return hook(tooltip, ...)
+            end
+        end)
     end)
 end
 

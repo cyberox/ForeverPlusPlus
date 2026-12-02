@@ -106,7 +106,9 @@ ns.changelog = {
                     .. "Upgrade Arrows, Already Known, Appearance Icons, Disenchant Icons, and Unusable "
                     .. "Items Tint, and a sample action bar for Keybind Text, Cooldown Numbers, Action "
                     .. "Bar Colors, and Spell Ranks. The action bar can be shown out of range, out of "
-                    .. "mana, and on cooldown, and Hold to Compare shows the sample without Forever++." },
+                    .. "mana, and on cooldown, and Hold to Compare shows the sample without Forever++. "
+                    .. "Tooltips shows a real tooltip, your own or your target's, and Item Tooltips a "
+                    .. "real item's, a weapon or a crafting material." },
                 { L.SHAREDEDITMODE_TITLE, "A Layout for Each Profile, off by default, remembers the "
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
                     .. "when you switch to that profile, so one switch changes the whole setup. "

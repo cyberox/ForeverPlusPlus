@@ -81,6 +81,9 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
 })
 module.title = L.TOOLTIPS_TITLE
 module.category = "interface"
+-- Your own tooltip, or your target's, which the hooks below draw on as on any other
+-- (Lib/Previews.lua). What is GameTooltip's alone isn't on it: the health bar and its text, Scale.
+module.preview = { stage = "unittooltip" }
 -- The tidy options of a player's lines (Level Line, Side Icon by Name, Hide Class Line, Class and
 -- Side on One Row) can't read lines the game makes secret in combat: one notice says so, so none
 -- of their descriptions has to.

@@ -223,6 +223,9 @@ L.PREVIEW_COMPARE_DESC = "按住可查看没有 Forever++ 时的示例。"
 L.PREVIEW_RANGE = "超出范围" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "法力不足" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "冷却中" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_LIVE_DESC = "一个真实的鼠标提示，按你当前的设置绘制。"
+L.PREVIEW_TARGET = "你的目标" -- a checkbox: the tooltip is your target's while you have one, else your own
+L.PREVIEW_MATERIAL = "制造材料" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "左上"

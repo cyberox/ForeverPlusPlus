@@ -74,6 +74,7 @@ end
 -- The sample bar (Lib/Previews.lua): its buttons aren't protected, so their numbers are sized now.
 module.preview = {
     stage = "actionbar",
+    situations = { "cooldown" },
     paint = function(stage, on)
         for _, button in ipairs(stage.buttons) do
             Cooldowns.SetTextScale(Cooldowns.Of(button), on and Cooldowns.ScaleFor(module.db, button) or nil)

@@ -223,6 +223,7 @@ end
 -- the same tint by the same rule, with the range and cost the sample's situation gives a button.
 module.preview = {
     stage = "actionbar",
+    situations = { "range", "mana" },
     paint = function(stage, on)
         for _, button in ipairs(stage.buttons) do
             local sample, situation = button.sample, stage.situation

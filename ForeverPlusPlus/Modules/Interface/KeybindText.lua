@@ -206,6 +206,7 @@ end
 -- ours over them as over a real button's, or the font back while this is off.
 module.preview = {
     stage = "actionbar",
+    situations = { "range" }, -- the label turns red out of range
     paint = function(stage, on)
         for _, button in ipairs(stage.buttons) do
             if on then

@@ -241,10 +241,13 @@ for _, name in ipairs(ns.order or {}) do
     -- A preview (`module.preview`) paints a stage Lib/Previews.lua has.
     if module.preview ~= nil then
         local preview = module.preview
-        if type(preview) ~= "table" or type(preview.paint) ~= "function" then
-            problem("preview needs a stage and a paint function")
+        if type(preview) ~= "table" or (preview.paint ~= nil and type(preview.paint) ~= "function") then
+            problem("preview needs a stage, and a paint that is a function")
         elseif not ns.Previews.Has(module) then
-            problem("preview's stage %s isn't one of Lib/Previews.lua's", tostring(preview.stage))
+            problem("preview's stage %s isn't one of Lib/Previews.lua's, or needs a paint function",
+                tostring(preview.stage))
+        elseif preview.situations ~= nil and type(preview.situations) ~= "table" then
+            problem("preview's situations are a list of the stage's situation keys")
         end
     end
     -- A preset (`module.presets`) is one Lib/Presets.lua registered, turns the module on or off with

@@ -62,13 +62,18 @@ end
 local owners = setmetatable({}, { __mode = "k" }) -- a module's fn -> the module, for the Profiler
 
 -- Calls one module's fn, timed for the Profiler page while it records. Through ns.Call, so one
--- module's error is reported and the other modules' lines still show.
-local function run(fn, ...)
+-- module's error is reported and the other modules' lines still show. Not on a preview's tooltip
+-- shown without us (Lib/Previews.lua's Hold to Compare).
+local function run(fn, tooltip, ...)
+    local previews = ns.Previews
+    if previews and previews.Bare(tooltip) then
+        return nil
+    end
     local profiler = ns.Profiler
     if profiler and profiler.recording then
-        return profiler.CallFrom(owners[fn], profiler.SOURCE_TOOLTIP, ns.Call, fn, ...)
+        return profiler.CallFrom(owners[fn], profiler.SOURCE_TOOLTIP, ns.Call, fn, tooltip, ...)
     end
-    return ns.Call(fn, ...)
+    return ns.Call(fn, tooltip, ...)
 end
 
 -- Whether the item's data has a sell price line. Our pre call can miss one that's there: pre

@@ -234,6 +234,9 @@ L.PREVIEW_COMPARE_DESC = "Удерживайте, чтобы увидеть об
 L.PREVIEW_RANGE = "Вне радиуса действия" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "Не хватает маны" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "Восстанавливается" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_LIVE_DESC = "Настоящая подсказка, нарисованная по вашим текущим настройкам."
+L.PREVIEW_TARGET = "Ваша цель" -- a checkbox: the tooltip is your target's while you have one, else your own
+L.PREVIEW_MATERIAL = "Материал для ремесла" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Слева вверху"

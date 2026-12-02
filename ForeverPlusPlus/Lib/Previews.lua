@@ -14,11 +14,18 @@
 --
 -- A stage's situations are the states an option only shows in (out of range, on cooldown), each a
 -- checkbox under the sample. Before each pass the stage puts every sample back as Blizzard would
--- draw it in those situations (`reset`), then the modules paint.
+-- draw it in those situations (`reset`), then the modules paint. A module's page shows only the
+-- situations its preview lists (`preview.situations`, a list of their keys; all of them without
+-- one), and the sample is in none of the others there, so a page shows what its module changes.
+--
+-- A live stage (`def.live`) is the real thing instead: a tooltip of our own that the game fills in,
+-- so every module's tooltip hooks draw on it as on any tooltip, with nothing to paint. A module
+-- declares only `preview = { stage = "unittooltip" }`. While Hold to Compare is held the stage is
+-- bare (`Previews.Bare`), which Core's tooltip hooks and Lib/ItemTooltip.lua's leave alone.
 local _, ns = ...
 
-local ipairs, pairs, floor, CreateFrame, GetTime = ipairs, pairs, math.floor, CreateFrame, GetTime
-local C_Item, GetBindingText = C_Item, GetBindingText
+local ipairs, pairs, floor, min, CreateFrame, GetTime = ipairs, pairs, math.floor, math.min, CreateFrame, GetTime
+local C_Item, C_Timer, GetBindingText, UnitExists = C_Item, C_Timer, GetBindingText, UnitExists
 
 local L = ns.L
 local Frames, Kit = ns.Frames, ns.SettingsKit
@@ -30,24 +37,39 @@ local stages = {} -- name -> stage
 
 ---Adds a stage. `def.build(stage, frame)` makes its samples in `frame` (`def.width` by
 ---`def.height`) the first time a shelf shows it; `def.reset(stage)` draws them as Blizzard would in
----`stage.situation` (a set of the keys in `def.situations`, a list of { key, name }, all on at
----first); `def.events` are the events that paint it again while it shows.
+---`stage.situation` (a set of the keys in `def.situations`, a list of { key, name, on }, on at
+---first unless `on` is false); `def.events` are the events that paint it again while it shows.
+---`def.live` is a stage the game fills in, which no module paints, and `def.description` its
+---tooltip in place of the shared one.
 ---@param name string
 ---@param def table
 function Previews.NewStage(name, def)
-    local stage = { name = name, def = def, situation = {} }
+    -- `chosen` is what the player ticked; `situation` is that, for the situations the page shows.
+    local stage = { name = name, def = def, situation = {}, chosen = {} }
     for _, situation in ipairs(def.situations or {}) do
-        stage.situation[situation[1]] = true
+        stage.chosen[situation[1]] = situation[3] ~= false
+        stage.situation[situation[1]] = stage.chosen[situation[1]]
     end
     stages[name] = stage
 end
 
----Whether `module` paints a stage there is.
+---Whether `module` has a preview on a stage there is: one it paints, or a live one.
 ---@param module table
 ---@return boolean
 function Previews.Has(module)
     local preview = module.preview
-    return preview and stages[preview.stage] and preview.paint and true or false
+    local stage = preview and stages[preview.stage]
+    return stage and (preview.paint or stage.def.live) and true or false
+end
+
+local bare = setmetatable({}, { __mode = "k" }) -- a live stage's tooltip -> true while compared
+
+---Whether a tooltip is a live stage's shown without us (Hold to Compare), so a tooltip hook of ours
+---leaves it as the game drew it.
+---@param tooltip table
+---@return boolean
+function Previews.Bare(tooltip)
+    return bare[tooltip] or false
 end
 
 ---Draws a stage again while it shows: as Blizzard would have it, then each module's part.
@@ -82,11 +104,12 @@ local PAD = 10
 local CHECK = 22
 
 -- A situation's checkbox with its name after it, as one frame.
-local function newSituation(parent, stage, situation)
+local function newSituation(parent, stage, situation, apply)
     local key = situation[1]
     local holder = CreateFrame("Frame", nil, parent)
     local box = Kit.NewCheckbox(holder, CHECK, function(checked)
-        stage.situation[key] = checked
+        stage.chosen[key] = checked
+        apply()
         Previews.Paint(stage.name)
     end)
     box:SetPoint("LEFT")
@@ -97,7 +120,7 @@ local function newSituation(parent, stage, situation)
     box:SetHitRectInsets(0, -(width + 2), 0, 0)
     holder:SetSize(CHECK + 2 + width, CHECK)
     function holder.Sync()
-        box:SetChecked(stage.situation[key] and true or false)
+        box:SetChecked(stage.chosen[key] and true or false)
     end
     return holder
 end
@@ -135,11 +158,28 @@ function Previews.NewShelf(parent, module, width)
     box:SetPoint("TOPLEFT", 4, 0)
     box:SetPoint("BOTTOMRIGHT", -4, 0)
     box:EnableMouse(true)
-    Kit.AddTooltip(box, L.PREVIEW_TITLE, L.PREVIEW_DESC)
+    Kit.AddTooltip(box, L.PREVIEW_TITLE, def.description or L.PREVIEW_DESC)
+
+    -- The situations this module's page shows: those its preview lists, or all of them.
+    local listed = module.preview.situations
+    local shows = {}
+    for _, situation in ipairs(def.situations or {}) do
+        shows[situation[1]] = not listed
+    end
+    for _, key in ipairs(listed or {}) do
+        shows[key] = true
+    end
+    local function apply()
+        for key, shown in pairs(shows) do
+            stage.situation[key] = shown and stage.chosen[key] or false
+        end
+    end
 
     local controls = {}
     for _, situation in ipairs(def.situations or {}) do
-        controls[#controls + 1] = newSituation(box, stage, situation)
+        if shows[situation[1]] then
+            controls[#controls + 1] = newSituation(box, stage, situation, apply)
+        end
     end
     local compare = Frames.Button(box, L.PREVIEW_COMPARE, 120)
     compare:SetWidth(compare:GetTextWidth() + 24)
@@ -166,6 +206,7 @@ function Previews.NewShelf(parent, module, width)
             def.build(stage, stage.frame)
         end
         stage.shelf = shelf
+        apply()
         stage.frame:SetParent(box)
         stage.frame:ClearAllPoints()
         stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD)
@@ -404,4 +445,85 @@ Previews.NewStage("actionbar", {
     },
     build = buildBar,
     reset = resetBar,
+})
+
+-- The tooltip stages --------------------------------------------------------------------------------
+-- Live stages: a GameTooltip of our own on the shelf, filled by the game with a real unit or item,
+-- so the tooltip modules' hooks (and another addon's) draw on it as on any tooltip. It is named,
+-- since a tooltip's lines are found by its name. It has no health bar, which is GameTooltip's own.
+-- A tooltip taller or wider than the stage is scaled down to fit it.
+
+local TIP_WIDTH = 320
+
+-- Sizes the tooltip to the stage. A size the game keeps secret leaves it at full size.
+local function fitTooltip(stage)
+    local tooltip, def = stage.tooltip, stage.def
+    tooltip:SetScale(1)
+    local width, height = tooltip:GetWidth(), tooltip:GetHeight()
+    if ns.IsNumber(width) and ns.IsNumber(height) and width > 0 and height > 0 then
+        tooltip:SetScale(min(1, def.width / width, def.height / height))
+    end
+end
+
+-- Fills the stage's tooltip again: `set(tooltip)` gives it its unit or item.
+local function fillTooltip(stage, set)
+    local tooltip, frame = stage.tooltip, stage.frame
+    bare[tooltip] = stage.compare or nil
+    tooltip:SetOwner(frame, "ANCHOR_NONE")
+    -- In the page's strata, not the tooltips': under the panel's menus and real tooltips.
+    tooltip:SetFrameStrata(frame:GetFrameStrata())
+    set(tooltip)
+    tooltip:ClearAllPoints()
+    tooltip:SetPoint("TOP", frame, "TOP")
+    tooltip:Show()
+    fitTooltip(stage)
+    -- Lines added after the game's (an inspect's, a price's) size it again on the next frame.
+    C_Timer.After(0, function()
+        if frame:IsVisible() then
+            fitTooltip(stage)
+        end
+    end)
+end
+
+local function tooltipBuilder(name)
+    return function(stage, frame)
+        stage.tooltip = CreateFrame("GameTooltip", name, frame, "GameTooltipTemplate")
+    end
+end
+
+Previews.NewStage("unittooltip", {
+    live = true,
+    description = L.PREVIEW_LIVE_DESC,
+    width = TIP_WIDTH,
+    height = 150,
+    situations = {
+        { "target", L.PREVIEW_TARGET },
+    },
+    build = tooltipBuilder("ForeverPlusPlusUnitPreview"),
+    reset = function(stage)
+        local unit = stage.situation.target and ns.IsTrue(UnitExists("target")) and "target" or "player"
+        fillTooltip(stage, function(tooltip)
+            tooltip:SetUnit(unit)
+        end)
+    end,
+    events = { "PLAYER_TARGET_CHANGED" },
+})
+
+Previews.NewStage("itemtooltip", {
+    live = true,
+    description = L.PREVIEW_LIVE_DESC,
+    width = TIP_WIDTH,
+    height = 240,
+    situations = {
+        { "material", L.PREVIEW_MATERIAL, false },
+    },
+    build = tooltipBuilder("ForeverPlusPlusItemPreview"),
+    reset = function(stage)
+        -- Brutality Blade, or Linen Cloth: a stack with auction prices and no stats.
+        local item = BAG_ITEMS[stage.situation.material and 7 or 1]
+        fillTooltip(stage, function(tooltip)
+            tooltip:SetHyperlink("item:" .. item.id)
+        end)
+    end,
+    events = { "GET_ITEM_INFO_RECEIVED" },
 })

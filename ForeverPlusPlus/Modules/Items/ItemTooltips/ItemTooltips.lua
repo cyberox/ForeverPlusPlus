@@ -17,6 +17,8 @@ local module = ns.NewModule("ItemTooltips", L.ITEMTOOLTIPS_DESC, {
 })
 module.title = L.ITEMTOOLTIPS_TITLE
 module.category = "items"
+-- A real item's tooltip, which every part's lines go on as on any other (Lib/Previews.lua).
+module.preview = { stage = "itemtooltip" }
 -- Auction Prices' Hide on Junk, and Quests without the ones already done.
 module.presets = { developer = { options = { hideJunk = true, questsDone = false } } }
 
