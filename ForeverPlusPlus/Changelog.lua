@@ -151,6 +151,11 @@ ns.changelog = {
                     .. "landmarks, rares and treasures, and your corpse and graveyards. Player "
                     .. "Arrow and Group Members size your arrow and your group's dots. Everything "
                     .. "starts at 100%, as the game draws it." },
+                { L.LOOTLOG_TITLE, "Bag Total shows how many of an item you carry now after its "
+                    .. "line, and Sound plays one for an item of a quality you pick or better "
+                    .. "(both off by default). Under Frame, Width sets how wide the log is, New "
+                    .. "Lines At brings new lines in at the top, and Alignment starts the lines "
+                    .. "from the right." },
                 { L.MOVABLEWINDOWS_TITLE, "Opacity While Dragging makes a window see-through while "
                     .. "you drag it, so you can see what's behind it as you place it. At 100%, the "
                     .. "default, it doesn't fade." },

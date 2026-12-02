@@ -26,6 +26,12 @@ local module = ns.NewModule("LootLog", L.LOOTLOG_DESC, {
     duration = 10, -- seconds a line shows before it fades
     lines = 8,
     mouse = false, -- the lines take the mouse, for tooltips and Shift click
+    total = false, -- how many of the item the bags hold now, after its line
+    sound = "off", -- a key of ns.Sounds.CHOICES, for an item of soundQuality or better
+    soundQuality = 3, -- Enum.ItemQuality: Rare
+    width = 300, -- pixels
+    grow = "up", -- where a new line comes in: "up" from the bottom, or "down" from the top
+    align = "left", -- the side the lines start from: "left", or "right" with the icon last
     hideInChat = false,
     outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the chat font's own
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
@@ -44,19 +50,20 @@ module.category = "items"
 module.quickToggle = "loot"
 module.added = "1.10.0"
 
+local QUALITIES = {
+    { 0, L.LOOTLOG_QUALITY_POOR },
+    { 1, L.LOOTLOG_QUALITY_COMMON },
+    { 2, L.LOOTLOG_QUALITY_UNCOMMON },
+    { 3, L.LOOTLOG_QUALITY_RARE },
+    { 4, L.LOOTLOG_QUALITY_EPIC },
+}
+
 module.options = ns.Options({
     { key = "items", name = L.LOOTLOG_ITEMS, description = L.LOOTLOG_ITEMS_DESC,
         section = L.LOOTLOG_SECTION_SHOW },
     {
         key = "quality", name = L.LOOTLOG_QUALITY, description = L.LOOTLOG_QUALITY_DESC,
-        requires = "items", section = L.LOOTLOG_SECTION_SHOW,
-        choices = {
-            { 0, L.LOOTLOG_QUALITY_POOR },
-            { 1, L.LOOTLOG_QUALITY_COMMON },
-            { 2, L.LOOTLOG_QUALITY_UNCOMMON },
-            { 3, L.LOOTLOG_QUALITY_RARE },
-            { 4, L.LOOTLOG_QUALITY_EPIC },
-        },
+        requires = "items", section = L.LOOTLOG_SECTION_SHOW, choices = QUALITIES,
     },
     { key = "group", name = L.LOOTLOG_GROUP, description = L.LOOTLOG_GROUP_DESC,
         requires = "items", section = L.LOOTLOG_SECTION_SHOW },
@@ -75,15 +82,29 @@ module.options = ns.Options({
         min = 3, max = 20, step = 1, format = "%d", section = L.LOOTLOG_SECTION_LINES },
     { key = "mouse", name = L.LOOTLOG_MOUSE, description = L.LOOTLOG_MOUSE_DESC,
         section = L.LOOTLOG_SECTION_LINES },
+    { key = "total", name = L.LOOTLOG_TOTAL, description = L.LOOTLOG_TOTAL_DESC,
+        section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" },
     ns.Fonts.TextOptions(nil, { section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" }),
-    -- The frame: its scale (Edit Mode's slider too) and the box's look.
+    ns.Sounds.Option("sound", { description = L.LOOTLOG_SOUND_DESC,
+        section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" }),
+    { key = "soundQuality", name = L.LOOTLOG_SOUND_QUALITY, description = L.LOOTLOG_SOUND_QUALITY_DESC,
+        requires = "sound", section = L.LOOTLOG_SECTION_LINES, choices = QUALITIES, added = "1.11.0" },
+    -- The frame: its scale (Edit Mode's slider too), its shape, and the box's look.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    { key = "width", name = L.COMPASSBAR_WIDTH, description = L.LOOTLOG_WIDTH_DESC,
+        min = 150, max = 500, step = 10, format = L.ICONMARK_PIXELS,
+        section = L.EDITMODE_SECTION, added = "1.11.0" },
+    { key = "grow", name = L.LOOTLOG_GROW, description = L.LOOTLOG_GROW_DESC,
+        section = L.EDITMODE_SECTION, added = "1.11.0",
+        choices = { { "up", L.POSITION_BOTTOM }, { "down", L.POSITION_TOP } } },
+    { key = "align", name = L.TOOLTIP_ALIGN, description = L.LOOTLOG_ALIGN_DESC,
+        section = L.EDITMODE_SECTION, added = "1.11.0",
+        choices = { { "left", L.POSITION_LEFT }, { "right", L.POSITION_RIGHT } } },
     ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, style = { added = "1.11.0" } }),
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
         section = L.SECTION_CHAT },
 })
 
-local WIDTH = 300
 local LINE_HEIGHT, ICON = 16, 14
 local PAD = 6 -- inside the box, so a border doesn't touch the lines
 local FADE = 2 -- seconds a line takes to fade out
@@ -124,15 +145,32 @@ local shown = {} -- the lines up, oldest first
 local pool = {}
 local hovered -- the line under the mouse, with Tooltips on: held up, unfaded, until it leaves
 
-local function layout()
-    for i, line in ipairs(shown) do
-        line:ClearAllPoints()
-        line:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD + (#shown - i) * LINE_HEIGHT)
+-- Puts a line in a box, `back` lines from the newest: up from the bottom, or down from the top
+-- with New Lines At on Top, and as wide as the box is inside.
+local function anchor(line, box, back)
+    local db = module.db
+    line:SetWidth(db.width - PAD * 2)
+    line:ClearAllPoints()
+    if db.grow == "down" then
+        line:SetPoint("TOPLEFT", box, "TOPLEFT", PAD, -(PAD + back * LINE_HEIGHT))
+    else
+        line:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", PAD, PAD + back * LINE_HEIGHT)
     end
 end
 
+local function layout()
+    for i, line in ipairs(shown) do
+        anchor(line, frame, #shown - i)
+    end
+end
+
+-- A box's size for the settings: the real log's, and the sample's.
+local function boxSize()
+    return module.db.width, module.db.lines * LINE_HEIGHT + PAD * 2
+end
+
 local function size()
-    frame:SetSize(WIDTH, module.db.lines * LINE_HEIGHT + PAD * 2)
+    frame:SetSize(boxSize())
 end
 
 -- The mouse is off a line, or the line is going: our tooltip on it goes too.
@@ -225,16 +263,35 @@ end
 -- What a line is drawn with: its icon and its text. A real line's, and a sample's on the
 -- module's page.
 local function dressLine(line)
-    line:SetSize(WIDTH - PAD * 2, LINE_HEIGHT)
+    line:SetSize(1, LINE_HEIGHT) -- as wide as its box, once it's put in one (anchor)
     line.icon = line:CreateTexture(nil, "ARTWORK")
     line.icon:SetSize(ICON, ICON)
-    line.icon:SetPoint("LEFT")
     line.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) -- the icon's own edge trimmed, as the bags do
     line.text = line:CreateFontString(nil, "OVERLAY", "ChatFontNormal")
-    line.text:SetPoint("LEFT", line.icon, "RIGHT", 4, 0)
-    line.text:SetPoint("RIGHT")
-    line.text:SetJustifyH("LEFT")
     line.text:SetWordWrap(false)
+end
+
+-- The icon and text on the side Alignment says: the icon first on the left, last on the right.
+local function alignLine(line)
+    local right = module.db.align == "right"
+    if line.right == right then
+        return
+    end
+    line.right = right
+    local icon, text = line.icon, line.text
+    icon:ClearAllPoints()
+    text:ClearAllPoints()
+    if right then
+        icon:SetPoint("RIGHT")
+        text:SetPoint("RIGHT", icon, "LEFT", -4, 0)
+        text:SetPoint("LEFT")
+        text:SetJustifyH("RIGHT")
+    else
+        icon:SetPoint("LEFT")
+        text:SetPoint("LEFT", icon, "RIGHT", 4, 0)
+        text:SetPoint("RIGHT")
+        text:SetJustifyH("LEFT")
+    end
 end
 
 local function newLine()
@@ -272,8 +329,16 @@ local function paint(line)
         end
         if entry.who then
             text = format(L.LOOTLOG_WHO, entry.who, text)
+        elseif module.db.total and entry.kind == "item" then
+            -- Bag Total: what the bags hold now (a made-up line brings its own). A line
+            -- written before the loot reached the bags is written again as it does.
+            local total = entry.total or C_Item.GetItemCount(entry.link)
+            if ns.IsNumber(total) and total > 0 then
+                text = format(L.LOOTLOG_TOTAL_TEXT, text, total)
+            end
         end
     end
+    alignLine(line)
     ns.Fonts.Apply(line.text, nil, nil, module.db.outline, module.db.smooth)
     line.text:SetText(text)
     line.icon:SetTexture(entry.icon or 134400) -- the question mark icon, INV_Misc_QuestionMark
@@ -287,6 +352,15 @@ local function restyle()
     end
 end
 ns.Fonts.Follow(module, restyle)
+
+-- Every line up written again: its side, and with Bag Total what the bags hold now.
+local function repaint()
+    for _, line in ipairs(shown) do
+        paint(line)
+    end
+end
+-- Loot reaches the bags after the chat line that tells of it.
+module:OnWhile("total", { BAG_UPDATE_DELAYED = repaint })
 
 -- The line already up for the same loot, added to within MERGE seconds.
 local function sameLine(entry)
@@ -304,7 +378,7 @@ end
 local function lineEntry(entry)
     local own = {
         kind = entry.kind, link = entry.link, count = entry.count, who = entry.who,
-        copper = entry.copper, money = entry.money,
+        copper = entry.copper, money = entry.money, total = entry.total,
     }
     if entry.kind == "item" then
         local _, icon = itemInfo(entry.link)
@@ -342,6 +416,13 @@ local function add(entry, sample)
     else
         line = tremove(pool) or newLine()
         line.entry = lineEntry(entry)
+    end
+    -- The sound, for your own item of Sound From's quality or better.
+    if not sample and entry.kind == "item" and not entry.who and module.db.sound ~= "off" then
+        local quality = itemInfo(entry.link)
+        if ns.IsNumber(quality) and quality >= module.db.soundQuality then
+            ns.Sounds.Play(module.db.sound)
+        end
     end
     line.sample = sample
     line.at = GetTime()
@@ -399,6 +480,7 @@ local function place()
     while #shown > module.db.lines do
         release(shown[1])
     end
+    repaint()
     layout()
 end
 
@@ -464,8 +546,12 @@ local function feedEntry(sample)
     if not link then
         return nil
     end
-    return { kind = "item", link = link, count = sample.count or 1,
-        who = sample.who and ns.Previews.SPEAKERS[2].name or nil }
+    local count = sample.count or 1
+    local held = C_Item.GetItemCount(sample.id)
+    return { kind = "item", link = link, count = count,
+        who = sample.who and ns.Previews.SPEAKERS[2].name or nil,
+        -- Bag Total as it would read had this just been looted.
+        total = (ns.IsNumber(held) and held or 0) + count }
 end
 
 local function sampleEnter(line)
@@ -515,8 +601,7 @@ local function drawSample(box)
                 paint(line)
             end
             line:EnableMouse(db.mouse)
-            line:ClearAllPoints()
-            line:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", PAD, PAD + (count - index) * LINE_HEIGHT)
+            anchor(line, box, count - index)
             local late = db.fade and now - loot.at - db.duration or 0
             line:SetAlpha(late > 0 and max(0, 1 - late / FADE) or 1)
             line:Show()
@@ -564,7 +649,7 @@ module.preview = {
     paint = function(stage)
         local box, db = stage.sample, module.db
         box:SetScale(db.scale / 100)
-        box:SetSize(WIDTH, db.lines * LINE_HEIGHT + PAD * 2)
+        box:SetSize(boxSize())
         ns.Frames.StyleBox(box, db.border, db.background, db.borderStyle, db.borderSize)
         -- What Show no longer lets through leaves at once.
         for index = #box.up, 1, -1 do
@@ -620,6 +705,8 @@ end
 function module:OnOptionChanged(option)
     if option == "hideInChat" then
         setChatFilter(self.db.hideInChat)
+    elseif option == "sound" then
+        ns.Sounds.Play(self.db.sound)
     elseif option == "mouse" then
         for _, line in ipairs(shown) do
             setMouse(line)

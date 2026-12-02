@@ -30,6 +30,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Tooltips**: Guild Rank, off by default, adds a player's guild rank to their guild's line: in brackets, after a dash, or before the guild's name, in the name's color, gray, or white, and for everyone or only your own guild. Thanks to xh43k for the idea.
 - **World Map**: Fade Map When Moving, the game's own setting, is on the World Map page too, with Faded Opacity under it to set how solid the map stays while you move: the game always fades it to 50%.
 - **World Map**: Game Icons, a new part, sets how big and how solid the game's own icons on the world map are, with a slider for each kind: quests, quest givers, the map pin, flight masters, dungeon entrances, towns and landmarks, rares and treasures, and your corpse and graveyards. Player Arrow and Group Members size your arrow and your group's dots. Everything starts at 100%, as the game draws it.
+- **Loot Log**: Bag Total shows how many of an item you carry now after its line, and Sound plays one for an item of a quality you pick or better (both off by default). Under Frame, Width sets how wide the log is, New Lines At brings new lines in at the top, and Alignment starts the lines from the right.
 - **Movable Windows**: Opacity While Dragging makes a window see-through while you drag it, so you can see what's behind it as you place it. At 100%, the default, it doesn't fade.
 
 ### Fixed

@@ -872,3 +872,15 @@ L.LOOTLOG_HIDE_CHAT_DESC = "Take the lines the log shows out of the chat windows
     .. "leaves out still shows there."
 L.LOOTLOG_COUNT = "%s x%d" -- an item and how many, such as "[Linen Cloth] x4"
 L.LOOTLOG_WHO = "%s: %s" -- a group member's name, then the item they looted
+L.LOOTLOG_TOTAL = "Bag Total"
+L.LOOTLOG_TOTAL_DESC = "Show how many of an item you carry now, in brackets after the line."
+L.LOOTLOG_TOTAL_TEXT = "%s (%d)" -- a line, then how many of the item are in the bags
+L.LOOTLOG_SOUND_DESC = "Play a sound when you loot an item of the quality under Sound From, or better."
+L.LOOTLOG_SOUND_QUALITY = "Sound From"
+L.LOOTLOG_SOUND_QUALITY_DESC = "The lowest quality of item that plays the sound."
+L.LOOTLOG_WIDTH_DESC = "How wide the log is. A line longer than that is cut short."
+L.LOOTLOG_GROW = "New Lines At"
+L.LOOTLOG_GROW_DESC = "Where a new line comes in: at the bottom, pushing the older ones up, or at "
+    .. "the top, pushing them down."
+L.LOOTLOG_ALIGN_DESC = "Which side of the log the lines start from. On the right, the icon comes "
+    .. "last."
