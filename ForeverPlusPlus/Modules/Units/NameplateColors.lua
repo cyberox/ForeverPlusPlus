@@ -104,8 +104,25 @@ end
 
 -- The kind of mob a unit is, as an option's key, or nil for one we don't color: a player, a unit
 -- that can't be attacked, or anything the client won't say.
-local function kindOf(unit)
+-- `hasMana()` is asked only when no other kind fits.
+local function kindFor(classification, isBoss, hasMana)
     local db = module.db
+    -- A kind set to Off isn't colored, and the mob counts as the next kind it also is.
+    local boss, rare, elite, caster = COLORS[db.boss], COLORS[db.rare], COLORS[db.elite], COLORS[db.caster]
+    if boss and (classification == "worldboss" or isBoss) then
+        return "boss"
+    elseif rare and (classification == "rare" or classification == "rareelite") then
+        return "rare"
+    elseif elite and (classification == "elite" or classification == "rareelite") then
+        return "elite"
+    end
+    if caster and hasMana() then
+        return "caster"
+    end
+    return nil
+end
+
+local function kindOf(unit)
     if not isEnemyNpc(unit) then
         return nil
     end
@@ -113,21 +130,30 @@ local function kindOf(unit)
     if type(classification) ~= "string" then
         return nil
     end
-    -- A kind set to Off isn't colored, and the mob counts as the next kind it also is.
-    local boss, rare, elite, caster = COLORS[db.boss], COLORS[db.rare], COLORS[db.elite], COLORS[db.caster]
-    if boss and (classification == "worldboss" or UnitIsBossMob and read(UnitIsBossMob(unit)) == true) then
-        return "boss"
-    elseif rare and (classification == "rare" or classification == "rareelite") then
-        return "rare"
-    elseif elite and (classification == "elite" or classification == "rareelite") then
-        return "elite"
-    end
-    local mana = Enum and Enum.PowerType and Enum.PowerType.Mana
-    if caster and UnitHasPowerType and mana and read(UnitHasPowerType(unit, mana)) == true then
-        return "caster"
-    end
-    return nil
+    return kindFor(classification, UnitIsBossMob and read(UnitIsBossMob(unit)) == true, function()
+        local mana = Enum and Enum.PowerType and Enum.PowerType.Mana
+        return UnitHasPowerType and mana and read(UnitHasPowerType(unit, mana)) == true
+    end)
 end
+
+-- The sample plates (Lib/Previews.lua), whose bars the stage has just colored as Blizzard would:
+-- each in its kind's color, by the same rule, from the kind its sample says it is.
+module.preview = {
+    stage = "nameplate",
+    situations = {},
+    paint = function(stage, on)
+        for _, plate in ipairs(stage.plates) do
+            local sample = plate.sample
+            local kind = on and kindFor(sample.classification or "normal", false, function()
+                return sample.caster
+            end)
+            local color = kind and COLORS[module.db[kind]]
+            if color then
+                plate.healthBar:SetStatusBarColor(color[1], color[2], color[3])
+            end
+        end
+    end,
+}
 
 -- Whether a threat reading means a threat color: any threat above none, or one we can't read.
 local function isThreat(situation)

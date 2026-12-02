@@ -226,6 +226,13 @@ L.PREVIEW_COOLDOWN = "冷却中" -- a checkbox: the sample spells are on cooldow
 L.PREVIEW_LIVE_DESC = "一个真实的鼠标提示，按你当前的设置绘制。"
 L.PREVIEW_TARGET = "你的目标" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MATERIAL = "制造材料" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
+L.PREVIEW_MOUSEOVER = "鼠标悬停" -- a checkbox: the mouse is over one of the sample nameplates
+L.PREVIEW_PLATE_QUEST = "任务怪"
+L.PREVIEW_PLATE_ENEMY = "敌人"
+L.PREVIEW_PLATE_CASTER = "施法者"
+L.PREVIEW_PLATE_ELITE = "精英"
+L.PREVIEW_PLATE_RARE = "稀有"
+L.PREVIEW_PLATE_BOSS = "首领"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "左上"

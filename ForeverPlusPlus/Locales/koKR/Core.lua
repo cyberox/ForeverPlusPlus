@@ -230,6 +230,13 @@ L.PREVIEW_COOLDOWN = "재사용 대기 중" -- a checkbox: the sample spells are
 L.PREVIEW_LIVE_DESC = "지금 설정대로 그린 실제 툴팁입니다."
 L.PREVIEW_TARGET = "내 대상" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MATERIAL = "제작 재료" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
+L.PREVIEW_MOUSEOVER = "마우스 오버" -- a checkbox: the mouse is over one of the sample nameplates
+L.PREVIEW_PLATE_QUEST = "퀘스트 몹"
+L.PREVIEW_PLATE_ENEMY = "적"
+L.PREVIEW_PLATE_CASTER = "시전자"
+L.PREVIEW_PLATE_ELITE = "정예"
+L.PREVIEW_PLATE_RARE = "희귀"
+L.PREVIEW_PLATE_BOSS = "우두머리"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "왼쪽 위"

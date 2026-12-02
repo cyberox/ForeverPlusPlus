@@ -239,6 +239,13 @@ L.PREVIEW_COOLDOWN = "Abklingzeit läuft" -- a checkbox: the sample spells are o
 L.PREVIEW_LIVE_DESC = "Ein echter Tooltip, so gezeichnet, wie Eure Einstellungen gerade sind."
 L.PREVIEW_TARGET = "Euer Ziel" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MATERIAL = "Ein Handwerksmaterial" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
+L.PREVIEW_MOUSEOVER = "Unter dem Mauszeiger" -- a checkbox: the mouse is over one of the sample nameplates
+L.PREVIEW_PLATE_QUEST = "Questgegner"
+L.PREVIEW_PLATE_ENEMY = "Gegner"
+L.PREVIEW_PLATE_CASTER = "Zauberwirker"
+L.PREVIEW_PLATE_ELITE = "Elite"
+L.PREVIEW_PLATE_RARE = "Rar"
+L.PREVIEW_PLATE_BOSS = "Boss"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Oben links"

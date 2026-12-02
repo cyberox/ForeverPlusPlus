@@ -279,6 +279,14 @@ L.PREVIEW_COOLDOWN = "On Cooldown" -- a checkbox: the sample spells are on coold
 L.PREVIEW_LIVE_DESC = "A real tooltip, drawn as your settings are now."
 L.PREVIEW_TARGET = "Your Target" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MATERIAL = "A Crafting Material" -- a checkbox: the tooltip is a stack of cloth's, else a weapon's
+L.PREVIEW_MOUSEOVER = "Mouse Over" -- a checkbox: the mouse is over one of the sample nameplates
+-- the names on the sample nameplates, each the kind of enemy it stands for
+L.PREVIEW_PLATE_QUEST = "Quest Mob"
+L.PREVIEW_PLATE_ENEMY = "Enemy"
+L.PREVIEW_PLATE_CASTER = "Caster"
+L.PREVIEW_PLATE_ELITE = "Elite"
+L.PREVIEW_PLATE_RARE = "Rare"
+L.PREVIEW_PLATE_BOSS = "Boss"
 -- Where something sits, the choices of every corner, side, or position dropdown (a mark's Corner,
 -- Bag Slot Counter's Text Position, a recipe icon's place, Zone Info's panel, the Minimap Button's
 -- menu side), so each place reads the same.

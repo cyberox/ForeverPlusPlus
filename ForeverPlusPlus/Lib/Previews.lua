@@ -447,6 +447,88 @@ Previews.NewStage("actionbar", {
     reset = resetBar,
 })
 
+-- The nameplate stage -------------------------------------------------------------------------------
+-- Six enemy NPCs' plates, each shaped as Blizzard's UnitFrame is where Nameplates.Parts and our
+-- modules look: `name`, `HealthBarsContainer` with its `healthBar` (on the plate too), and
+-- `classificationIndicator`, the dragon at the bar's left end of an elite, rare, or boss.
+-- `stage.plates` lists them, each with `sample`: `classification` (as UnitClassification gives
+-- it), `caster`, `quest` ({ current, needed, kind, percent }, an objective's progress), and
+-- `hover` (the one under the mouse while Mouse Over is ticked).
+
+local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 110, 46, 3
+local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 60, 10
+local PLATE_BAR = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
+local DRAGONS = { elite = "nameplates-icon-elite-gold", worldboss = "nameplates-icon-elite-gold",
+    rare = "nameplates-icon-elite-silver" }
+
+local PLATES = {
+    { name = L.PREVIEW_PLATE_QUEST, health = 1, quest = { 3, 8, "monster" } },
+    { name = L.PREVIEW_PLATE_ENEMY, health = 0.7, hover = true },
+    { name = L.PREVIEW_PLATE_CASTER, health = 1, caster = true, quest = { 8, 8, "done" } },
+    { name = L.PREVIEW_PLATE_ELITE, health = 0.85, classification = "elite", quest = { 5, 10, "item" } },
+    { name = L.PREVIEW_PLATE_RARE, health = 1, classification = "rare" },
+    { name = L.PREVIEW_PLATE_BOSS, health = 0.55, classification = "worldboss" },
+}
+
+local function buildPlates(stage, frame)
+    stage.plates = {}
+    for index, sample in ipairs(PLATES) do
+        local plate = CreateFrame("Frame", nil, frame)
+        plate:SetSize(PLATE_WIDTH, PLATE_HEIGHT)
+        local column, row = (index - 1) % PLATE_COLUMNS, floor((index - 1) / PLATE_COLUMNS)
+        plate:SetPoint("TOPLEFT", column * PLATE_WIDTH, -row * PLATE_HEIGHT)
+        plate.sample = sample
+        local container = CreateFrame("Frame", nil, plate)
+        container:SetSize(PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT)
+        container:SetPoint("CENTER", 0, -7)
+        local back = container:CreateTexture(nil, "BACKGROUND")
+        back:SetPoint("TOPLEFT", -1, 1)
+        back:SetPoint("BOTTOMRIGHT", 1, -1)
+        back:SetColorTexture(0, 0, 0, 0.7)
+        local bar = CreateFrame("StatusBar", nil, container)
+        bar:SetAllPoints()
+        bar:SetStatusBarTexture(PLATE_BAR)
+        bar:SetMinMaxValues(0, 1)
+        bar:SetValue(sample.health)
+        container.healthBar = bar
+        plate.healthBar = bar
+        plate.HealthBarsContainer = container
+        local name = plate:CreateFontString(nil, "OVERLAY")
+        -- The family Blizzard's plates give a name on Forever (Lib/Nameplates.lua).
+        name:SetFontObject(ns.Nameplates.FONTS.OUTLINE)
+        name:SetPoint("BOTTOM", container, "TOP", 0, 3)
+        name:SetText(sample.name)
+        plate.name = name
+        local dragon = DRAGONS[sample.classification]
+        if dragon and Frames.HasAtlas(dragon) then
+            local mark = container:CreateTexture(nil, "OVERLAY")
+            mark:SetAtlas(dragon)
+            mark:SetSize(16, 16)
+            mark:SetPoint("RIGHT", container, "LEFT", 3, 0)
+            plate.classificationIndicator = mark
+        end
+        stage.plates[index] = plate
+    end
+end
+
+-- An enemy NPC's bar in Blizzard's hostile red, and its name white.
+local function resetPlates(stage)
+    for _, plate in ipairs(stage.plates) do
+        plate.healthBar:SetStatusBarColor(1, 0, 0)
+        plate.name:SetTextColor(1, 1, 1)
+    end
+end
+
+Previews.NewStage("nameplate", {
+    width = PLATE_COLUMNS * PLATE_WIDTH,
+    height = 2 * PLATE_HEIGHT,
+    situations = {
+        { "mouseover", L.PREVIEW_MOUSEOVER },
+    },
+    build = buildPlates,
+    reset = resetPlates,
+})
+
 -- The tooltip stages --------------------------------------------------------------------------------
 -- Live stages: a GameTooltip of our own on the shelf, filled by the game with a real unit or item,
 -- so the tooltip modules' hooks (and another addon's) draw on it as on any tooltip. It is named,
@@ -538,7 +620,7 @@ Previews.NewStage("unittooltip", {
     live = true,
     description = L.PREVIEW_LIVE_DESC,
     width = TIP_WIDTH,
-    height = 150,
+    height = 190, -- room for a tall one: its size is secret, so it can't be scaled to fit
     situations = {
         { "target", L.PREVIEW_TARGET },
     },

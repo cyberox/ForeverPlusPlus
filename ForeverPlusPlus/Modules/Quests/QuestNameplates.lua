@@ -645,13 +645,9 @@ local function scanInto(unit)
     return scanned
 end
 
-local function update(unit, frame)
+-- A plate's indicator for an objective's progress, or none with `current` false.
+local function show(frame, current, needed, kind, percent)
     local box = indicators[frame]
-    local read = Profiler.Call(PART_SCAN, scanInto, unit)
-    local current, needed, kind, percent = read[1], read[2], read[3], read[4]
-    if current == nil then
-        return
-    end
     if kind == "done" and not module.db.completed then
         current = false
     end
@@ -679,6 +675,35 @@ local function update(unit, frame)
     box.shows = shows
     place(box, frame, current, needed, kind, percent)
 end
+
+local function update(unit, frame)
+    local read = Profiler.Call(PART_SCAN, scanInto, unit)
+    if read[1] == nil then
+        return
+    end
+    show(frame, read[1], read[2], read[3], read[4])
+end
+
+-- The sample plates (Lib/Previews.lua): the indicator the same way, with a sample's made-up
+-- progress in place of a unit's quests. Laid out again each time, since an option changed.
+module.preview = {
+    stage = "nameplate",
+    situations = {},
+    paint = function(stage, on)
+        for _, plate in ipairs(stage.plates) do
+            local box = indicators[plate]
+            if box then
+                box.shows = nil
+            end
+            local quest = on and plate.sample.quest
+            if quest then
+                show(plate, quest[1], quest[2], quest[3], quest[4])
+            else
+                show(plate, false)
+            end
+        end
+    end,
+}
 
 -- Quest events come in bursts, so the plates are refreshed once after they settle.
 local refreshSoon = ns.Frames.Coalesce(function()
