@@ -138,6 +138,12 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Fade Map When Moving, the game's own setting, is on the World "
                     .. "Map page too, with Faded Opacity under it to set how solid the map stays "
                     .. "while you move: the game always fades it to 50%." },
+                { L.WORLDMAP_TITLE, "Game Icons, a new part, sets how big and how solid the game's "
+                    .. "own icons on the world map are, with a slider for each kind: quests, quest "
+                    .. "givers, the map pin, flight masters, dungeon entrances, towns and "
+                    .. "landmarks, rares and treasures, and your corpse and graveyards. Player "
+                    .. "Arrow and Group Members size your arrow and your group's dots. Everything "
+                    .. "starts at 100%, as the game draws it." },
                 { L.MOVABLEWINDOWS_TITLE, "Opacity While Dragging makes a window see-through while "
                     .. "you drag it, so you can see what's behind it as you place it. At 100%, the "
                     .. "default, it doesn't fade." },

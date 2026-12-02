@@ -28,6 +28,22 @@ L.WORLDMAP_FADE_OPACITY = "Faded Opacity"
 L.WORLDMAP_FADE_OPACITY_DESC = "How solid the map is while it's faded. Lower lets the world show "
     .. "through more; the game's own fade is 50%."
 
+-- Game Icons, a part of World Map: a size and an opacity slider for each kind of the game's own
+-- icons on the world map. The names below are the sliders', one per kind.
+L.GAMEICONS_TITLE = "Game Icons"
+L.GAMEICONS_DESC = "Set how big and how solid the game's own icons on the world map are, for each "
+    .. "kind."
+L.GAMEICONS_QUESTS = "Quests"
+L.GAMEICONS_GIVERS = "Quest Givers"
+L.GAMEICONS_PIN = "Map Pin" -- [game: MAP_PIN]
+L.GAMEICONS_FLIGHTS = "Flight Masters"
+L.GAMEICONS_DUNGEONS = "Dungeon Entrances"
+L.GAMEICONS_TOWNS = "Towns and Landmarks"
+L.GAMEICONS_RARES = "Rares and Treasures"
+L.GAMEICONS_CORPSE = "Corpse and Graveyards"
+L.GAMEICONS_PLAYER = "Player Arrow"
+L.GAMEICONS_GROUP = "Group Members"
+
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "Boats and Zeppelins" -- one checkbox for both, in the world map's filter menu
 L.POI_TITLE = "Points of Interest"

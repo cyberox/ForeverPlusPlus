@@ -24,6 +24,22 @@ L.WORLDMAP_FADE_OPACITY = "Непрозрачность в движении"
 L.WORLDMAP_FADE_OPACITY_DESC = "Насколько плотной выглядит карта, пока она прозрачна. Чем меньше, тем "
     .. "лучше виден мир; сама игра делает ее прозрачной до 50%."
 
+-- Game Icons, a part of World Map: a size and an opacity slider for each kind of the game's own
+-- icons on the world map. The names below are the sliders', one per kind.
+L.GAMEICONS_TITLE = "Значки игры"
+L.GAMEICONS_DESC = "Задать размер и плотность собственных значков игры на карте мира, для каждого "
+    .. "вида отдельно."
+L.GAMEICONS_QUESTS = "Задания"
+L.GAMEICONS_GIVERS = "Выдающие задания"
+L.GAMEICONS_PIN = "Точка на карте" -- [game: MAP_PIN]
+L.GAMEICONS_FLIGHTS = "Распорядители полетов"
+L.GAMEICONS_DUNGEONS = "Входы в подземелья"
+L.GAMEICONS_TOWNS = "Города и ориентиры"
+L.GAMEICONS_RARES = "Редкие существа и сокровища"
+L.GAMEICONS_CORPSE = "Тело и кладбища"
+L.GAMEICONS_PLAYER = "Стрелка игрока"
+L.GAMEICONS_GROUP = "Участники группы"
+
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "Корабли и дирижабли" -- one checkbox for both, in the world map's filter menu
 L.POI_TITLE = "Достопримечательности"

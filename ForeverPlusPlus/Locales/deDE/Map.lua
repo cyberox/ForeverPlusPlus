@@ -24,6 +24,22 @@ L.WORLDMAP_FADE_OPACITY = "Deckkraft beim Bewegen"
 L.WORLDMAP_FADE_OPACITY_DESC = "Wie deckend die Karte ist, solange sie durchsichtiger ist. Niedriger lässt "
     .. "die Welt stärker durchscheinen; das Spiel selbst nimmt 50 %."
 
+-- Game Icons, a part of World Map: a size and an opacity slider for each kind of the game's own
+-- icons on the world map. The names below are the sliders', one per kind.
+L.GAMEICONS_TITLE = "Symbole des Spiels"
+L.GAMEICONS_DESC = "Legt für jede Art fest, wie groß und wie deckend die spieleigenen Symbole auf "
+    .. "der Weltkarte sind."
+L.GAMEICONS_QUESTS = "Quests"
+L.GAMEICONS_GIVERS = "Questgeber"
+L.GAMEICONS_PIN = "Kartenmarkierung" -- [game: MAP_PIN]
+L.GAMEICONS_FLIGHTS = "Flugmeister"
+L.GAMEICONS_DUNGEONS = "Dungeoneingänge"
+L.GAMEICONS_TOWNS = "Städte und Orientierungspunkte"
+L.GAMEICONS_RARES = "Seltene Gegner und Schätze"
+L.GAMEICONS_CORPSE = "Leichnam und Friedhöfe"
+L.GAMEICONS_PLAYER = "Spielerpfeil"
+L.GAMEICONS_GROUP = "Gruppenmitglieder"
+
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "Schiffe und Zeppeline" -- one checkbox for both, in the world map's filter menu
 L.POI_TITLE = "Interessante Orte"

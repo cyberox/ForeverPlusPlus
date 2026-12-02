@@ -22,6 +22,21 @@ L.WORLDMAP_FADE_OPACITY = "투명할 때 불투명도"
 L.WORLDMAP_FADE_OPACITY_DESC = "지도가 투명해졌을 때 얼마나 불투명한지입니다. 낮을수록 월드가 더 비쳐 "
     .. "보이며, 게임 자체의 효과는 50%입니다."
 
+-- Game Icons, a part of World Map: a size and an opacity slider for each kind of the game's own
+-- icons on the world map. The names below are the sliders', one per kind.
+L.GAMEICONS_TITLE = "게임 아이콘"
+L.GAMEICONS_DESC = "세계 지도에 있는 게임 자체 아이콘의 크기와 불투명도를 종류별로 설정합니다."
+L.GAMEICONS_QUESTS = "퀘스트"
+L.GAMEICONS_GIVERS = "퀘스트 제공자"
+L.GAMEICONS_PIN = "지도 핀" -- [game: MAP_PIN]
+L.GAMEICONS_FLIGHTS = "비행 조련사"
+L.GAMEICONS_DUNGEONS = "던전 입구"
+L.GAMEICONS_TOWNS = "마을과 명소"
+L.GAMEICONS_RARES = "희귀 몬스터와 보물"
+L.GAMEICONS_CORPSE = "시체와 무덤"
+L.GAMEICONS_PLAYER = "플레이어 화살표"
+L.GAMEICONS_GROUP = "파티원"
+
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "배와 비행선" -- one checkbox for both, in the world map's filter menu
 L.POI_TITLE = "관심 지점"

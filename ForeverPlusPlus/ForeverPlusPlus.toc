@@ -368,6 +368,7 @@ Modules\Units\PlayerPortrait.lua
 Modules\Units\TargetMarkers.lua
 Modules\Map\WorldMap\WorldMap.lua
 Modules\Map\WorldMap\Coordinates.lua
+Modules\Map\WorldMap\GameIcons.lua
 Modules\Map\WorldMap\ZoneInfo\ZoneInfo.lua
 Modules\Map\WorldMap\UnexploredAreas\UnexploredAreas.lua
 Modules\Map\WorldMap\UnexploredAreas\Data.lua

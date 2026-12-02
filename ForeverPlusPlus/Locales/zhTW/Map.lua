@@ -20,6 +20,21 @@ L.WORLDMAP_FADE_DESC = "開著世界地圖移動時讓它淡化，滑鼠指向�
 L.WORLDMAP_FADE_OPACITY = "淡化時的不透明度"
 L.WORLDMAP_FADE_OPACITY_DESC = "地圖淡化時的不透明程度。數值越低，越能透出遊戲世界；遊戲本身的效果是50%。"
 
+-- Game Icons, a part of World Map: a size and an opacity slider for each kind of the game's own
+-- icons on the world map. The names below are the sliders', one per kind.
+L.GAMEICONS_TITLE = "遊戲圖示"
+L.GAMEICONS_DESC = "依種類設定遊戲內建的世界地圖圖示的大小和不透明度。"
+L.GAMEICONS_QUESTS = "任務"
+L.GAMEICONS_GIVERS = "任務給予者"
+L.GAMEICONS_PIN = "地圖標記" -- [game: MAP_PIN]
+L.GAMEICONS_FLIGHTS = "飛行管理員"
+L.GAMEICONS_DUNGEONS = "地城入口"
+L.GAMEICONS_TOWNS = "城鎮和地標"
+L.GAMEICONS_RARES = "稀有生物和寶藏"
+L.GAMEICONS_CORPSE = "屍體和墓地"
+L.GAMEICONS_PLAYER = "玩家箭頭"
+L.GAMEICONS_GROUP = "隊伍成員"
+
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "船和飛艇" -- one checkbox for both, in the world map's filter menu
 L.POI_TITLE = "地標"

@@ -138,11 +138,12 @@ Everything is on by default except where noted. Each module can be turned off, a
 
 ### Map
 
-- **World Map**: Adds to the world map in four parts, each with its own checkbox, and sets how faded the map gets while you move.
+- **World Map**: Adds to the world map in five parts, each with its own checkbox, and sets how faded the map gets while you move.
   - **Points of Interest**: dungeons, raids, capital cities, flight masters, boats, zeppelins, the Deeprun Tram, spirit healers, and Skyborne ley lines, and arrows where you can walk into the next zone (off by default). Clicking a dungeon or raid shows its map, and clicking a boat, zeppelin, the tram, or an arrow the map of where it goes.
   - **Zone Info**: a panel with the zone's level range, faction, dungeons, and what can be gathered and fished there.
   - **Unexplored Areas**: shows the parts of a zone you haven't explored, tinted.
   - **Coordinates**: your and the cursor's coordinates in the map's title bar.
+  - **Game Icons**: a size and an opacity for each kind of the game's own icons (quests, the map pin, flight masters, and more), and a size for your arrow and your group's dots.
 - **Flight Timer**: Times your flights and shows a countdown bar (placed in Edit Mode) and the time on the flight map. A route you haven't flown shows an estimate, marked as one.
 - **Hide Filter Reset**: Hides the reset button on the world map's filter dropdown.
 - **Hide Minimap Buttons**: Hides the buttons addons put around the minimap until the mouse is over it, and fades them in and out; optionally Blizzard's calendar, tracking, and addon compartment buttons, the day and night indicator, and Forever++'s own button, too. Off by default.
