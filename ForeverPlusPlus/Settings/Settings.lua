@@ -578,7 +578,7 @@ local function scrollTo(scroll, content, frame, onlyIfHidden, shelf)
             return
         end
         local held = shelf and shelf:GetTop()
-        if held and held > inner then
+        if held and held > inner and shelf.Holds() then
             inner = inner + shelf:GetHeight() + 4
         end
         if onlyIfHidden then
@@ -1157,6 +1157,13 @@ local function buildView(name)
         local shelf = ns.Previews.NewShelf(view, module, width)
         addEntry(view, shelf)
         view.shelf = shelf
+        -- A live preview grows and shrinks to what it shows: the rows under it move with it.
+        function shelf.OnResize()
+            if page.views[selected] == view then
+                layoutStack(view)
+                page.paneContent:SetHeight(view:GetHeight())
+            end
+        end
         view.updates[#view.updates + 1] = shelf.Refresh
     end
     addModuleRows(view, module)

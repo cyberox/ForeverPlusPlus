@@ -25,7 +25,7 @@
 local _, ns = ...
 
 local ipairs, pairs, floor, min, CreateFrame, GetTime = ipairs, pairs, math.floor, math.min, CreateFrame, GetTime
-local max = math.max
+local max, ceil = math.max, math.ceil
 local C_Item, GetBindingText, UnitExists = C_Item, GetBindingText, UnitExists
 local UnitLevel = UnitLevel
 
@@ -117,6 +117,8 @@ ns.Fonts.OnGlobalChanged(paintSoon)
 
 local PAD = 10
 local CHECK = 22
+-- The most of the page's height a box may take and still stay at its top (shelf.Holds).
+local HOLD_SHARE = 0.5
 
 -- A situation's checkbox with its name after it, as one frame, or its dropdown.
 local function newSituation(parent, stage, situation, apply)
@@ -235,14 +237,26 @@ function Previews.NewShelf(parent, module, width)
             return
         end
         local below = top - at -- how far under the page's top the shelf is: less than 0, past it
-        local y = below > 0 and below or 0
+        local held = below < 0 and shelf.Holds()
+        local y = held and 0 or below
         x = x - left + 4
         if x ~= placedX or y ~= placedY then
             placedX, placedY = x, y
             box:ClearAllPoints()
             box:SetPoint("TOPLEFT", overlay, "TOPLEFT", x, -y)
         end
-        backing:SetShown(below < 0)
+        backing:SetShown(held)
+    end
+    ---Whether the box stays at the top of the page once the shelf scrolls past it. Not a box
+    ---that would take most of the page (a tall tooltip's): that one scrolls away with its shelf,
+    ---or there would be no room left for the options it shows.
+    ---@return boolean
+    function shelf.Holds()
+        if not overlay then
+            return false
+        end
+        local room, height = overlay:GetHeight(), box:GetHeight()
+        return room ~= nil and height ~= nil and height <= room * HOLD_SHARE
     end
     if overlay then
         box:Hide()
@@ -285,7 +299,11 @@ function Previews.NewShelf(parent, module, width)
     local function setCompare(on)
         if stage.compare ~= on then
             stage.compare = on
+            -- The same content with and without us: a live stage keeps its size, so the box
+            -- and this button don't move under the mouse while it's held.
+            stage.again = true
             Previews.Paint(stage.name)
+            stage.again = nil
         end
     end
     compare:HookScript("OnMouseDown", function() setCompare(true) end)
@@ -303,21 +321,47 @@ function Previews.NewShelf(parent, module, width)
     compare:HookScript("OnLeave", Kit.HideTooltip)
     controls[#controls + 1] = compare
 
-    local bottom = flow(box, controls, PAD + def.height + PAD, width - 8)
-    shelf:SetSize(width, bottom + PAD)
-    if overlay then
-        box:SetSize(width - 8, bottom + PAD)
+    -- The shelf and its box as tall as the stage is now (`stage.height`: a live stage grows and
+    -- shrinks to what it shows, stage.resize), with the controls under it. Returns whether the
+    -- height changed.
+    local laidOut
+    local function layout()
+        local height = stage.height or def.height
+        if height == laidOut then
+            return false
+        end
+        laidOut = height
+        local bottom = flow(box, controls, PAD + height + PAD, width - 8)
+        shelf:SetSize(width, bottom + PAD)
+        if overlay then
+            box:SetSize(width - 8, bottom + PAD)
+        end
+        return true
     end
+    layout()
 
     -- The one stage frame comes to the shelf that shows.
     local function attach()
         if not stage.frame then
             stage.frame = CreateFrame("Frame", nil, box)
-            stage.frame:SetSize(def.width, def.height)
+            stage.frame:SetSize(def.width, stage.height or def.height)
             def.build(stage, stage.frame)
         end
         stage.shelf = shelf
         apply()
+        -- The stage's height is the stage's, and this shelf may have last shown it at another.
+        ---Makes the stage `height` tall, and the shelf with it; `shelf.OnResize` (Settings') lays
+        ---the page out again around it.
+        function stage.resize(height)
+            stage.height = height
+            stage.frame:SetHeight(height)
+            if layout() and shelf.OnResize then
+                shelf.OnResize()
+            end
+        end
+        if layout() and shelf.OnResize then
+            shelf.OnResize()
+        end
         stage.frame:SetParent(box)
         stage.frame:ClearAllPoints()
         stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD)
@@ -705,15 +749,14 @@ local function tooltipParent(frame)
     return window
 end
 
--- Scales the tooltip down to fit the stage. Its width and height are its own, whatever its scale,
--- so this is asked every frame it shows (tooltipBuilder): lines come to it for several frames
--- after it's filled (a price, an inspect), and one fitted only on the next frame was cut off at
--- the stage's edges (in game, 2026-12-02). A size the game keeps secret leaves it at full size.
 -- The height of a tooltip's lines as its font strings say, with its padding: its own GetHeight
 -- stayed short of a tooltip that lines were added to after the game's (in game, 2026-12-02: a
 -- recipe's ran off the stage unscaled), so the taller of the two is what it's fitted by. 0 when
 -- the lines can't be read.
 local TIP_PADDING, TIP_LINE_GAP, TIP_MARGIN = 24, 2, 8
+-- How short and how tall a tooltip's stage gets: room for a name and a line, and no more of the
+-- page than leaves its options a few rows.
+local TIP_MIN, TIP_MAX = 60, 380
 local function linesHeight(tooltip)
     local name, count = tooltip:GetName(), tooltip:NumLines()
     if not (name and ns.IsNumber(count)) then
@@ -730,19 +773,38 @@ local function linesHeight(tooltip)
     return total
 end
 
+-- Fits the stage to its tooltip, not the tooltip to the stage: the stage, and the shelf's box
+-- with it, is as tall as the tooltip, between TIP_MIN and TIP_MAX, and the page is laid out
+-- again around it (stage.resize). Only a tooltip taller than TIP_MAX or wider than the stage is
+-- scaled down. Asked every frame it shows (tooltipBuilder), since lines come to it for several
+-- frames after it's filled (a price, an inspect).
+--
+-- The height it needs only ever grows for the same content (fillTooltip): filled again as an
+-- item's data comes in, it is short for a frame before our lines are back on it, and fitted to
+-- that it flickered between two sizes (in game, 2026-12-02). A tooltip whose size and lines are
+-- both secret (a unit's can be) leaves the stage at its own `def.height`.
 local function fitTooltip(stage)
     local tooltip, def = stage.tooltip, stage.def
     local width, height = tooltip:GetWidth(), tooltip:GetHeight()
-    local scale = 1
-    if ns.IsNumber(width) and ns.IsNumber(height) and width > 0 and height > 0 then
-        -- A little short of the stage: the last line was still cut at an exact fit.
-        scale = min(1, def.width / width, (def.height - TIP_MARGIN) / max(height, linesHeight(tooltip)))
+    local need = linesHeight(tooltip)
+    if ns.IsNumber(height) and height > need then
+        need = height
     end
-    -- Only ever smaller for the same content (fillTooltip): filled again as an item's data comes
-    -- in, it is short for a frame before our lines are back on it, and it flickered between the
-    -- two sizes (in game, 2026-12-02).
-    scale = min(scale, stage.tipFloor or 1)
-    stage.tipFloor = scale
+    local scale, want = 1, def.height
+    if need > 0 then
+        need = max(need, stage.tipNeed or 0)
+        stage.tipNeed = need
+        local spare = TIP_MARGIN + (def.below or 0)
+        want = min(TIP_MAX, max(TIP_MIN, ceil(need) + spare))
+        scale = min(1, (TIP_MAX - spare) / need)
+    end
+    if ns.IsNumber(width) and width > 0 then
+        scale = min(scale, def.width / width)
+    end
+    local tall = stage.height or def.height
+    if stage.resize and (want - tall > 1 or tall - want > 1) then
+        stage.resize(want)
+    end
     -- Asked of the tooltip, not remembered: showing it again can put its scale back.
     local now = tooltip:GetScale()
     if not ns.IsNumber(now) or now - scale > 0.005 or scale - now > 0.005 then
@@ -754,9 +816,9 @@ end
 -- so the same one filled again as its data arrives keeps the size it was fitted to.
 local function fillTooltip(stage, set, key)
     local tooltip, frame = stage.tooltip, stage.frame
-    key = tostring(key) .. (stage.compare and "/bare" or "")
+    key = tostring(key)
     if not stage.again or stage.tipKey ~= key then
-        stage.tipKey, stage.tipFloor = key, 1
+        stage.tipKey, stage.tipNeed = key, nil
     end
     bare[tooltip] = stage.compare or nil
     tooltip:SetParent(tooltipParent(frame))
@@ -804,9 +866,11 @@ Previews.NewStage("unittooltip", {
     live = true,
     description = L.PREVIEW_LIVE_DESC,
     width = TIP_WIDTH,
-    -- Its size is secret, so it can't be scaled to fit or the box sized to it: room for a player's
-    -- with our lines, and a taller one is cut off at the stage's edge (tooltipParent).
+    -- Its size is secret, so the stage is fitted to its lines where those can be read
+    -- (fitTooltip). Where they can't, this: room for a player's with our lines, and a taller one
+    -- is cut off at the stage's edge (tooltipParent).
     height = 140,
+    below = 14, -- its health bar, which hangs under the tooltip's own frame
     situations = {
         { "target", L.PREVIEW_TARGET },
     },
