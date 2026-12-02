@@ -239,7 +239,8 @@ local function placeHeader(text, block, inset, title, quests, shut)
     local db = module.db
     local align, counting = db.zoneAlign, quests and db.zoneCount
     local left, right, count, button = text.left, text.right, text.count, text.button
-    text:SetText(counting == "name" and format(L.QUESTTRACKER_ZONE_COUNT_FORMAT, title, quests) or title)
+    text:SetText(counting == "name" and format(L.QUESTTRACKER_ZONE_COUNT_FORMAT, title, quests)
+        or counting == "before" and format(L.QUESTTRACKER_ZONE_COUNT_BEFORE_FORMAT, quests, title) or title)
     local width, name = holder:GetWidth(), text:GetStringWidth()
     text:ClearAllPoints()
     left:ClearAllPoints()

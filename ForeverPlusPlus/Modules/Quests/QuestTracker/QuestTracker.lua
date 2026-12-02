@@ -237,6 +237,7 @@ module.options = ns.Options({
         requires = "zoneHeaders",
         choices = {
             { "off", L.QUESTTRACKER_SORT_OFF },
+            { "before", L.QUESTTRACKER_ZONE_COUNT_BEFORE },
             { "name", L.QUESTTRACKER_ZONE_COUNT_NAME },
             { "right", L.POSITION_RIGHT },
         },
