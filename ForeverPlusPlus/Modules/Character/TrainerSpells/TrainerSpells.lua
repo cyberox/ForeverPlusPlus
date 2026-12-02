@@ -90,6 +90,14 @@ function module:OnEnable()
     self:On("SPELLS_CHANGED", queueRefresh)
     self:On("PLAYER_LEVEL_UP", queueRefresh)
     self:On("SPELL_DATA_LOAD_RESULT", onSpellData)
+    -- A spell's text (its rank) can arrive after its data; Blizzard's spellbook redraws on this.
+    if ns.HasEvent("SPELL_TEXT_UPDATE") then
+        self:On("SPELL_TEXT_UPDATE", function(_, spellID)
+            if internal.askedRank and ns.IsNumber(spellID) and internal.askedRank[spellID] then
+                queueRefresh()
+            end
+        end)
+    end
     ns.AddOns.WhenLoaded(ADDON, attach)
 end
 

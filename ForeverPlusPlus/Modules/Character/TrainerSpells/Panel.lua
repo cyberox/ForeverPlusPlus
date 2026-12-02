@@ -182,11 +182,23 @@ local function elements()
     return out
 end
 
--- A spell's name and rank, asking the game to load them when it hasn't yet.
-local function spellText(id)
+-- Spells whose rank text was asked for once it came back empty, so one the game has no rank
+-- text for is asked for once and never again.
+local askedRank = {}
+internal.askedRank = askedRank
+
+-- A spell's name and rank, asking the game to load them when it hasn't yet. The rank text of a
+-- spell not seen this session comes back empty, not nil, while its name is already there
+-- (higher ranks showed no rank, seen 2026-12-02), so a spell the tables give a rank is asked for
+-- on an empty one too.
+local function spellText(id, ranked)
     local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)
     local rank = C_Spell and C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(id)
-    if (not name or rank == nil) and C_Spell and C_Spell.RequestLoadSpellData then
+    local empty = ranked and rank == "" and not askedRank[id]
+    if (not name or rank == nil or empty) and C_Spell and C_Spell.RequestLoadSpellData then
+        if empty then
+            askedRank[id] = true
+        end
         internal.waiting[id] = true
         C_Spell.RequestLoadSpellData(id)
     end
@@ -342,7 +354,7 @@ local function initRow(row, element)
     -- Known spells fade as the spellbook fades what it can't cast yet: there's nothing to do.
     local known = element.kind == "known"
     local alpha = known and DIM or 1
-    local name, rank = spellText(entry.id)
+    local name, rank = spellText(entry.id, entry.rank ~= nil)
     row.icon:SetTexture(C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(entry.id) or nil)
     row.icon:SetDesaturated(known)
     row.icon:SetAlpha(alpha)
