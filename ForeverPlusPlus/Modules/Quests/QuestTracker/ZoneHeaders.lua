@@ -53,12 +53,30 @@ local function gapBelow()
     return BUTTON_RISE + module.db.zoneBelow
 end
 
-local holder -- our frame on the section's contents, for the headers
-local texts = {} -- our headers (each its name's font string, with its other parts on it), reused in order
-local shifted = setmetatable({}, { __mode = "k" }) -- block -> true: one we anchored lower
-local hiddenBlocks = setmetatable({}, { __mode = "k" }) -- block -> true: one of a collapsed zone we hid
-local extended = false -- we gave the section a height other than Blizzard's
+-- What we keep for a section, apart from its frame: Blizzard's Quests section, and the sample of
+-- it a Settings preview shows (Lib/Previews.lua's questtracker stage), which is laid out by the
+-- same code. `holder` is our frame on the section's contents, for the headers; `texts` our
+-- headers (each its name's font string, with its other parts on it), reused in order; `shifted`
+-- the blocks we anchored lower and `hidden` those of a collapsed zone we hid; `extended` whether
+-- we gave the section a height other than Blizzard's. A sample's also has `headers` (each
+-- quest's zone, in place of the quest log's), `collapsed` (its own collapsed zones, so a click
+-- on it changes nothing of the character's), `off` (drawn without us), and `onChange`.
+local views = setmetatable({}, { __mode = "k" })
 local layout
+
+local function viewOf(frame)
+    local view = views[frame]
+    if not view then
+        view = {
+            texts = {},
+            shifted = setmetatable({}, { __mode = "k" }),
+            hidden = setmetatable({}, { __mode = "k" }),
+            extended = false,
+        }
+        views[frame] = view
+    end
+    return view
+end
 
 ---The Quests section, or nil on a client whose tracker isn't built this way.
 ---@return table?
@@ -168,24 +186,33 @@ local function onHeaderClick(button)
     if not zone then
         return
     end
-    local shut = module.db.zoneCollapsed
+    local view = button.view
+    local shut = view.collapsed or module.db.zoneCollapsed
     shut[zone] = not shut[zone] or nil
     if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) -- as the section's own button
     end
-    layout(nil)
+    if view.onChange then
+        view.onChange()
+    else
+        layout(nil)
+    end
 end
 
 ---Our nth header, made the first time it's needed, styled as the options say: its name, a line
 ---for each side of it, the count for the right, and the button over the row that collapses it.
 ---@param frame table the section
+---@param view table the section's, from viewOf
 ---@param n number
 ---@return table text
-local function headerText(frame, n)
+local function headerText(frame, view, n)
+    local holder = view.holder
     if not holder then
         holder = CreateFrame("Frame", nil, frame.ContentsFrame)
         holder:SetAllPoints()
+        view.holder = holder
     end
+    local texts = view.texts
     local text = texts[n]
     if not text then
         text = holder:CreateFontString(nil, "ARTWORK", "ObjectiveTrackerLineFont")
@@ -197,6 +224,7 @@ local function headerText(frame, n)
         text.count = holder:CreateFontString(nil, "ARTWORK", "ObjectiveTrackerLineFont")
         local button = CreateFrame("Button", nil, holder)
         button:SetScript("OnClick", onHeaderClick)
+        button.view = view
         button.art = button:CreateTexture(nil, "ARTWORK")
         button.art:SetSize(TOGGLE, TOGGLE)
         if ns.Frames.HasAtlas(ATLAS_GLOW) then
@@ -229,13 +257,14 @@ end
 
 ---Puts a header over the first quest of its zone and draws the rest of it in the room the name
 ---leaves.
+---@param holder table the frame the headers are on
 ---@param text table from headerText
 ---@param block table the zone's first quest
 ---@param inset number how far the quests sit from the section's left edge
 ---@param title string the zone's name
 ---@param quests number? how many of its quests are tracked, when the count shows
 ---@param shut boolean the zone is collapsed
-local function placeHeader(text, block, inset, title, quests, shut)
+local function placeHeader(holder, text, block, inset, title, quests, shut)
     local db = module.db
     local align, counting = db.zoneAlign, quests and db.zoneCount
     local left, right, count, button = text.left, text.right, text.count, text.button
@@ -318,16 +347,19 @@ local blocks, zones, seen = {}, {}, {}
 
 ---Lays the headers out, or takes them away, as the options and the section are now.
 ---@param available number? the room Blizzard gave the section at this update
-function layout(available)
-    local frame = section()
+---@param sample table? a preview's sample section, in place of Blizzard's
+function layout(available, sample)
+    local frame = sample or section()
     if not frame then
         return
     end
+    local view = viewOf(frame)
+    local shifted, hiddenBlocks = view.shifted, view.hidden
     local db = module.db
     -- Every block is walked, off too, so the ones moved or hidden before go back.
     local count = 0
-    local on = module.enabled and db.zoneHeaders and not frame.isCollapsed
-    local headers = on and Quests.LogHeaders()
+    local on = module.enabled and db.zoneHeaders and not frame.isCollapsed and not view.off
+    local headers = on and (view.headers or Quests.LogHeaders())
     local template = frame.blockTemplate
     local block = frame.firstBlock
     while type(block) == "table" and count < MAX_BLOCKS do
@@ -348,7 +380,7 @@ function layout(available)
     local room, used = 0, 0
     for _, title in pairs(starts) do
         if room == 0 then
-            local text = headerText(frame, 1)
+            local text = headerText(frame, view, 1)
             text:SetText(title)
             room = ceil(text:GetStringHeight()) + db.zoneSpace + gapBelow()
         end
@@ -385,7 +417,7 @@ function layout(available)
     -- collapsed zone's blocks hidden with the next zone brought up under its header. What the
     -- next block hangs from: the block above's bottom, or a collapsed zone's first block's top,
     -- which is where that zone's quests would have started.
-    local shutZones = used > 0 and db.zoneCollapse ~= "off" and db.zoneCollapsed or nil
+    local shutZones = used > 0 and db.zoneCollapse ~= "off" and (view.collapsed or db.zoneCollapsed) or nil
     local between = -(frame.fromBlockOffsetY or -10)
     local n, saved = 0, 0
     local relative, point, base
@@ -398,7 +430,8 @@ function layout(available)
             shifted[current] = true
             n = n + 1
             shut = shutZones and shutZones[title] and true or false
-            placeHeader(headerText(frame, n), current, current.offsetX or frame.blockOffsetX or 20, title,
+            local text = headerText(frame, view, n) -- first: it makes the holder
+            placeHeader(view.holder, text, current, current.offsetX or frame.blockOffsetX or 20, title,
                 counts and counts[i], shut)
             if shut then
                 relative, point, base = current, "TOP", 0
@@ -437,24 +470,37 @@ function layout(available)
         end
     end
     wipe(seen)
+    local texts = view.texts
     for i = n + 1, #texts do
         hideHeader(texts[i])
     end
     if n > 0 then
         frame:SetHeight(blizzardHeight(frame) + n * room - saved)
-        extended = true
-    elseif extended then
+        view.extended = true
+    elseif view.extended then
         frame:SetHeight(blizzardHeight(frame))
-        extended = false
+        view.extended = false
     end
     internal.requestFit()
 end
 
 -- After each update of the section, with the room it was given.
-local function onSectionUpdate(_, available)
-    if module.db.zoneHeaders or extended then
+local function onSectionUpdate(frame, available)
+    if module.db.zoneHeaders or viewOf(frame).extended then
         layout(type(available) == "number" and available or nil)
     end
+end
+
+---Lays the headers out on a preview's sample section, with the code that lays out Blizzard's.
+---@param frame table the sample section, shaped as Blizzard's
+---@param headers table<number, string> each sample quest's zone, by its ID
+---@param on boolean false to draw the sample without us
+---@param onChange fun() called after a click on a header collapsed or opened its zone
+function internal.previewZoneHeaders(frame, headers, on, onChange)
+    local view = viewOf(frame)
+    view.headers, view.off, view.onChange = headers, not on, onChange
+    view.collapsed = view.collapsed or {}
+    layout(nil, frame)
 end
 
 ---Lays the headers out or takes them away, as the module or Zone Headers turns on or off.

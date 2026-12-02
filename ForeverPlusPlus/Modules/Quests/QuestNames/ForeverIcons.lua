@@ -193,7 +193,8 @@ end
 ---@param fontString table the title's font string
 ---@param questID number|nil
 ---@param place string "log", "tracker", "givers", or "details": its checkbox and size
-local function mark(fontString, questID, place)
+---@param bare? boolean true takes it off whatever is on (a preview shown without us)
+local function mark(fontString, questID, place, bare)
     if not fontString then
         return
     end
@@ -203,7 +204,7 @@ local function mark(fontString, questID, place)
     end
     text = plain(fontString, text)
     local db = module.db
-    local icon = module.enabled and db[place] and isNew(questID)
+    local icon = not bare and module.enabled and db[place] and isNew(questID)
         and iconFor(fontString, db[place .. "Size"], place)
     local suffix = icon and " " .. icon or nil
     local wanted = suffix and text .. suffix or text
@@ -258,6 +259,18 @@ local function markTracker()
         end
     end
 end
+
+-- Quest Names' preview: the sample tracker's titles (Lib/Previews.lua's questtracker stage), one
+-- of them a quest new to Forever. The module's other places are quest givers' windows.
+ns.modules.ForeverQuestIcons.preview = {
+    stage = "questtracker",
+    situations = {},
+    paint = function(stage, on)
+        for _, block in ipairs(stage.blocks) do
+            mark(block.HeaderText, block.id, "tracker", not on)
+        end
+    end,
+}
 
 -- A quest giver's list, the gossip way (most NPCs).
 local function markGossip()

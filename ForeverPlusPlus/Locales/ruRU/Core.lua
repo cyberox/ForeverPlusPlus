@@ -246,6 +246,15 @@ L.PREVIEW_PLATE_BOSS = "Босс"
 L.PREVIEW_PLATE_PLAYER = "Игрок"
 L.PREVIEW_PLATE_HURT = "Раненый игрок"
 L.PREVIEW_PLATE_NPC = "Дружественный NPC"
+L.PREVIEW_COMBAT = "В бою" -- a checkbox: the sample is shown as it looks while you're in combat
+L.PREVIEW_QUEST_1 = "Волки у порога"
+L.PREVIEW_QUEST_1_A = "Убито волков: %d/%d"
+L.PREVIEW_QUEST_1_B = "Волчьи шкуры: %d/%d"
+L.PREVIEW_QUEST_2 = "Пропавший груз"
+L.PREVIEW_QUEST_2_A = "Найдено ящиков: %d/%d"
+L.PREVIEW_QUEST_3 = "Доставить письмо"
+L.PREVIEW_QUEST_4 = "Зачистка рудника"
+L.PREVIEW_QUEST_4_A = "Убито кобольдов: %d/%d"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Слева вверху"

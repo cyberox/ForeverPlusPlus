@@ -290,6 +290,16 @@ L.PREVIEW_PLATE_BOSS = "Boss"
 L.PREVIEW_PLATE_PLAYER = "Player"
 L.PREVIEW_PLATE_HURT = "Hurt Player"
 L.PREVIEW_PLATE_NPC = "Friendly NPC"
+L.PREVIEW_COMBAT = "In Combat" -- a checkbox: the sample is shown as it looks while you're in combat
+-- the sample quest tracker's quests, made up, and their objectives as the tracker writes them
+L.PREVIEW_QUEST_1 = "Wolves at the Door"
+L.PREVIEW_QUEST_1_A = "%d/%d Wolves slain"
+L.PREVIEW_QUEST_1_B = "%d/%d Wolf Pelts"
+L.PREVIEW_QUEST_2 = "The Lost Shipment"
+L.PREVIEW_QUEST_2_A = "%d/%d Crates recovered"
+L.PREVIEW_QUEST_3 = "A Letter to Deliver"
+L.PREVIEW_QUEST_4 = "Clearing the Mine"
+L.PREVIEW_QUEST_4_A = "%d/%d Kobolds slain"
 -- Where something sits, the choices of every corner, side, or position dropdown (a mark's Corner,
 -- Bag Slot Counter's Text Position, a recipe icon's place, Zone Info's panel, the Minimap Button's
 -- menu side), so each place reads the same.

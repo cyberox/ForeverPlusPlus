@@ -336,7 +336,9 @@ end)
 -- (KNOWN_FONTS), so the count takes the module's Font, Outline, and Smooth Text with the header.
 
 local COUNT_GAP = 6 -- pixels between the count and the collapse button
-local count -- our font string on the header, made the first time it's needed
+-- Our font string on each header, made the first time it's needed: the Quests section's, and a
+-- Settings preview's sample of it.
+local counts = setmetatable({}, { __mode = "k" })
 
 -- How many quests the log holds: Blizzard's constant, as the quest log reads it.
 local function questLimit()
@@ -348,16 +350,17 @@ local function questLimit()
     return type(limit) == "number" and limit > 0 and limit or nil
 end
 
-local function updateCount()
-    local frame = header()
-    if not (module.enabled and module.db.count and frame) then
-        if count then
-            count:Hide()
-        end
-        return
+---Writes the count on a header, or takes it off.
+---@param frame table the header
+---@param on boolean whether it shows
+---@param beside table? what it sits to the left of, the header's right edge without one
+local function drawCount(frame, on, beside)
+    local count = counts[frame]
+    local quests, limit
+    if on then
+        local _, inLog = C_QuestLog.GetNumQuestLogEntries()
+        quests, limit = inLog, questLimit()
     end
-    local _, quests = C_QuestLog.GetNumQuestLogEntries()
-    local limit = questLimit()
     if type(quests) ~= "number" or not limit then
         if count then
             count:Hide()
@@ -367,9 +370,8 @@ local function updateCount()
     if not count then
         count = frame:CreateFontString(nil, "ARTWORK", "ObjectiveTrackerHeaderFont")
         count:SetJustifyH("RIGHT")
+        counts[frame] = count
     end
-    -- Left of the toggle buttons that show, so it moves as they come and go.
-    local beside = rightmost(frame)
     count:ClearAllPoints()
     if beside then
         count:SetPoint("RIGHT", beside, "LEFT", -COUNT_GAP, 0)
@@ -383,6 +385,22 @@ local function updateCount()
         count:SetTextColor(frame.Text:GetTextColor()) -- the header's own color, whatever it is
     end
     count:Show()
+end
+
+local function updateCount()
+    local frame = header()
+    if frame then
+        -- Left of the toggle buttons that show, so it moves as they come and go.
+        drawCount(frame, module.enabled and module.db.count and true or false, rightmost(frame))
+    end
+end
+
+---The count on a preview's sample header, beside its collapse button: the character's own
+---numbers. The header's buttons and zone menu switch real settings, and aren't on a sample.
+---@param frame table the sample header, shaped as Blizzard's
+---@param on boolean false to draw the sample without us
+function internal.previewHeader(frame, on)
+    drawCount(frame, on and module.db.count and true or false, frame.MinimizeButton)
 end
 
 local requestCount = ns.Frames.Coalesce(updateCount, nil, module)

@@ -239,6 +239,15 @@ L.PREVIEW_PLATE_BOSS = "우두머리"
 L.PREVIEW_PLATE_PLAYER = "플레이어"
 L.PREVIEW_PLATE_HURT = "다친 플레이어"
 L.PREVIEW_PLATE_NPC = "우호적 NPC"
+L.PREVIEW_COMBAT = "전투 중" -- a checkbox: the sample is shown as it looks while you're in combat
+L.PREVIEW_QUEST_1 = "문 앞의 늑대"
+L.PREVIEW_QUEST_1_A = "늑대 처치: %d/%d"
+L.PREVIEW_QUEST_1_B = "늑대 가죽: %d/%d"
+L.PREVIEW_QUEST_2 = "사라진 화물"
+L.PREVIEW_QUEST_2_A = "상자 회수: %d/%d"
+L.PREVIEW_QUEST_3 = "편지 전달"
+L.PREVIEW_QUEST_4 = "광산 소탕"
+L.PREVIEW_QUEST_4_A = "코볼트 처치: %d/%d"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "왼쪽 위"

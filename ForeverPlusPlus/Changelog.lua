@@ -112,7 +112,8 @@ ns.changelog = {
                     .. "Nameplates, Nameplate Highlight, and Nameplate Combo Points show sample enemy "
                     .. "nameplates, and Player Nameplates and NPC Nameplates sample friendly ones. Chat "
                     .. "Levels, Short Channel Names, Quest Links, Chat Filters, Chat Font, and Chat "
-                    .. "Border show a sample chat window. The preview stays at the top of the page while you scroll its options." },
+                    .. "Border show a sample chat window, and Quest Tracker and Quest Names a sample "
+                    .. "quest tracker. The preview stays at the top of the page while you scroll its options." },
                 { L.SHAREDEDITMODE_TITLE, "A Layout for Each Profile, off by default, remembers the "
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
                     .. "when you switch to that profile, so one switch changes the whole setup. "

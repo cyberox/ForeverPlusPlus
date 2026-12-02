@@ -538,8 +538,8 @@ end
 
 -- Background --------------------------------------------------------------------------------------
 
-local function newBox()
-    local frame = tracker()
+---@param frame table the tracker, or a preview's sample of it
+local function newBox(frame)
     -- The same box Blizzard draws tooltips in, behind the tracker's own frames, in black with a
     -- tooltip's border color, as it always was.
     local border = { 1, 1, 1 }
@@ -552,10 +552,24 @@ local function newBox()
     return b
 end
 
--- Its look, as Opacity, Border, Border Style, and Border Size say.
-local function setColors()
+-- How far the header art and the quests' map buttons reach past the tracker's left edge (about
+-- 5 pixels in game), so the padding on the left measures from them whether sections are open or
+-- not. Measured from what's drawn, the buttons' glow made it jump.
+local OVERHANG = 6
+
+---Puts a box around `frame` from its top down to `drop` pixels under it, past both by Padding,
+---in the look Opacity, Border, Border Style, and Border Size say.
+---@param b table from newBox
+---@param frame table the tracker, or a preview's sample of it
+---@param drop number how far under the frame's top the last thing it draws ends
+local function drawBox(b, frame, drop)
     local db = module.db
-    ns.Frames.StyleBox(box, db.border, db.opacity, db.borderStyle, db.borderSize)
+    local pad = db.padding -- how far the box reaches past what the tracker shows
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", frame, "TOPLEFT", -OVERHANG - pad, pad)
+    b:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", pad, -drop - pad)
+    ns.Frames.StyleBox(b, db.border, db.opacity, db.borderStyle, db.borderSize)
+    b:Show()
 end
 
 ---Whether a texture or font string is drawn now: shown, not see-through, not a mouseover
@@ -586,10 +600,6 @@ local PART_SORT = Profiler.Part(module, L.QUESTTRACKER_PART_SORT)
 
 local fitSoon = ns.Frames.Coalesce(function() Profiler.Call(PART_FIT, fitBox) end)
 local fitSettled = ns.Frames.Coalesce(function() Profiler.Call(PART_FIT, fitBox) end, SETTLE)
--- How far the header art and the quests' map buttons reach past the tracker's left edge (about
--- 5 pixels in game), so the padding on the left measures from them whether sections are open or
--- not. Measured from what's drawn, the buttons' glow made it jump.
-local OVERHANG = 6
 
 -- Fits the box on the next frame, once, however many of the tracker's frames changed. Opening a
 -- section shows its quests a moment before Blizzard has moved them all into place, which fires
@@ -668,7 +678,7 @@ function fitBox()
         end
         return
     end
-    box = box or newBox()
+    box = box or newBox(frame)
     local bounds = {}
     for _, child in ipairs({ frame:GetChildren() }) do
         if child ~= box and child ~= frame.NineSlice and child ~= frame.Selection then
@@ -680,13 +690,7 @@ function fitBox()
         box:Hide()
         return
     end
-    local frameTop = frameBottom + frameHeight
-    local pad = module.db.padding -- how far the box reaches past what the tracker shows
-    box:ClearAllPoints()
-    box:SetPoint("TOPLEFT", frame, "TOPLEFT", -OVERHANG - pad, pad)
-    box:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", pad, bounds.bottom - frameTop - pad)
-    setColors()
-    box:Show()
+    drawBox(box, frame, frameBottom + frameHeight - bounds.bottom)
 end
 
 -- Dim finished objectives -------------------------------------------------------------------------
@@ -787,7 +791,8 @@ local QUEST_TRACKERS = { "QuestObjectiveTracker", "CampaignQuestObjectiveTracker
 ---`seen`.
 ---@param block table one of a quest section's blocks
 ---@param section table the section it's in
-local function styleBlock(block, section)
+---@param sample? table the quest's objectives, in place of the quest log's (a preview's)
+local function styleBlock(block, section, sample)
     local lines = block.usedLines
     if type(lines) ~= "table" then
         return
@@ -797,7 +802,7 @@ local function styleBlock(block, section)
     -- Blizzard's highlight has the lines while the mouse is on the quest's title.
     local color = db.progress and not block.isHighlighted
     local questID = block.id
-    local objectives = type(questID) == "number" and C_QuestLog.GetQuestObjectives
+    local objectives = sample or type(questID) == "number" and C_QuestLog.GetQuestObjectives
         and C_QuestLog.GetQuestObjectives(questID) or nil
     for _, line in pairs(lines) do
         local text = line.Text
@@ -1104,6 +1109,48 @@ local function sorting(db)
     return db.sort ~= "off" or db.zoneHeaders and true or false
 end
 
+---The group a quest sorts in, from its quest log header: 0 for the zone the character is in (or
+---with no grouping at all), the other zones in the quest log's order, and last a quest under none.
+---@param headers table<number, string>? each quest's header, nil for no grouping
+---@param zoneOrder table<string, number>? each header's place
+---@param here string? the zone the character is in, lowercase, for Current Zone First
+---@param questID number
+---@return number
+local function groupOf(headers, zoneOrder, here, questID)
+    if not headers then
+        return 0
+    end
+    local header = headers[questID]
+    if not header then
+        return huge
+    elseif header:lower() ~= here then
+        return zoneOrder[header] or huge
+    end
+    return 0
+end
+
+---Sorts a list of { id, level, index, group } as Sort Quests' choice says: by group, then by
+---level for "low" and "high". Same level keeps the order they were tracked in, and so does a
+---zone's quests with Sort Quests off.
+---@param sorted table[]
+---@param order string the Sort Quests choice
+local function sortQuests(sorted, order)
+    local highFirst = order == "high"
+    local byLevel = order ~= "off"
+    sort(sorted, function(a, b)
+        if a.group ~= b.group then
+            return a.group < b.group
+        end
+        if byLevel and a.level ~= b.level then
+            if highFirst then
+                return a.level > b.level
+            end
+            return a.level < b.level
+        end
+        return a.index < b.index
+    end)
+end
+
 local function sortWatches()
     local order = module.db.sort
     local grouped = module.db.zoneHeaders
@@ -1145,37 +1192,14 @@ local function sortWatches()
         if not level then
             return -- the quest log isn't ready; its next update sorts again
         end
-        local group = 0
-        if headers then
-            local header = headers[questID]
-            if not header then
-                group = huge
-            elseif header:lower() ~= here then
-                group = zoneOrder[header] or huge
-            end
-        end
-        watched[i] = { id = questID, level = level, index = i, group = group }
+        watched[i] = { id = questID, level = level, index = i,
+            group = groupOf(headers, zoneOrder, here, questID) }
     end
     local sorted = {}
     for i, quest in ipairs(watched) do
         sorted[i] = quest
     end
-    -- Same level keeps the order they were tracked in, and so does a zone's quests with Sort
-    -- Quests off.
-    local highFirst = order == "high"
-    local byLevel = order ~= "off"
-    sort(sorted, function(a, b)
-        if a.group ~= b.group then
-            return a.group < b.group
-        end
-        if byLevel and a.level ~= b.level then
-            if highFirst then
-                return a.level > b.level
-            end
-            return a.level < b.level
-        end
-        return a.index < b.index
-    end)
+    sortQuests(sorted, order)
     -- The quests already in place at the end they're added at stay; the rest are tracked again.
     -- Adding to the top, they go in from the last out of place to the first.
     local from, to, step
@@ -1793,6 +1817,77 @@ local function setTooltip()
         EventRegistry:RegisterCallback("OnQuestBlockHeader.OnEnter", onBlockEnter, module)
     end
 end
+
+-- Preview -----------------------------------------------------------------------------------------
+-- The sample tracker on the Settings page (Lib/Previews.lua's questtracker stage) is shaped as
+-- Blizzard's Quests section, so what draws on the real one draws on it: the box, the objective
+-- lines' dimming and colors, the zone headers (ZoneHeaders.lua), and the quest count (Header.lua).
+-- Which quests it lists, and in what order, is worked out here from the sample's quests with the
+-- sort's own comparison, since the real ones are tracked and untracked on the watch list. Its
+-- texts are in the tracker's own font objects, which are ours while the module is on.
+
+local sampleBoxes = setmetatable({}, { __mode = "k" }) -- a sample section -> its box
+
+module.preview = {
+    stage = "questtracker",
+    paint = function(stage, on)
+        local section, db = stage.section, module.db
+        if on then
+            -- Current Zone Only and Hide Completed Quests untrack theirs, and the rest are sorted.
+            local grouped = db.sort == "zone" or db.zoneHeaders
+            local here = db.sort == "zone" and stage.here:lower() or nil
+            local list = {}
+            for index, block in ipairs(stage.blocks) do
+                local sample = block.sample
+                if not (db.zone and sample.zone ~= stage.here) and not (db.completed and sample.complete) then
+                    list[#list + 1] = { id = block.id, level = sample.level, index = index, block = block,
+                        group = groupOf(grouped and stage.headers or nil, stage.zoneOrder, here, block.id) }
+                end
+            end
+            if sorting(db) then
+                sortQuests(list, db.sort)
+            end
+            local blocks = {}
+            for index, quest in ipairs(list) do
+                blocks[index] = quest.block
+            end
+            stage.Arrange(blocks)
+        else
+            -- Shown without us while the module is on: each text in the font its object had.
+            for _, text in ipairs(stage.texts) do
+                local saved = original[_G[text.font]]
+                if saved then
+                    local _, size = text:GetFont()
+                    text:SetFont(saved[1], size or saved[2], saved[3])
+                end
+            end
+        end
+        internal.previewZoneHeaders(section, stage.headers, on, function()
+            ns.Previews.Paint(stage.name)
+        end)
+        internal.previewHeader(section.Header, on)
+        if on and stylesLines() then
+            for _, block in ipairs(stage.blocks) do
+                styleBlock(block, section, block.sample.objectives)
+            end
+            clearSeen()
+        end
+        local sampleBox = sampleBoxes[section]
+        if on and db.background then
+            if not sampleBox then
+                sampleBox = newBox(section)
+                sampleBoxes[section] = sampleBox
+            end
+            drawBox(sampleBox, section, section:GetHeight())
+        elseif sampleBox then
+            sampleBox:Hide()
+        end
+        -- Fade in Combat, while the stage's In Combat is ticked.
+        if on and db.fade and stage.situation.combat then
+            section:SetAlpha(db.fadeOpacity / 100)
+        end
+    end,
+}
 
 -- Module ------------------------------------------------------------------------------------------
 

@@ -235,6 +235,15 @@ L.PREVIEW_PLATE_BOSS = "首领"
 L.PREVIEW_PLATE_PLAYER = "玩家"
 L.PREVIEW_PLATE_HURT = "受伤的玩家"
 L.PREVIEW_PLATE_NPC = "友方NPC"
+L.PREVIEW_COMBAT = "战斗中" -- a checkbox: the sample is shown as it looks while you're in combat
+L.PREVIEW_QUEST_1 = "狼群逼近"
+L.PREVIEW_QUEST_1_A = "消灭野狼：%d/%d"
+L.PREVIEW_QUEST_1_B = "狼皮：%d/%d"
+L.PREVIEW_QUEST_2 = "丢失的货物"
+L.PREVIEW_QUEST_2_A = "找回货箱：%d/%d"
+L.PREVIEW_QUEST_3 = "送一封信"
+L.PREVIEW_QUEST_4 = "清理矿洞"
+L.PREVIEW_QUEST_4_A = "消灭狗头人：%d/%d"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "左上"

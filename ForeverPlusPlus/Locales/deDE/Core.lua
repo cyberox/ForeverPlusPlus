@@ -248,6 +248,15 @@ L.PREVIEW_PLATE_BOSS = "Boss"
 L.PREVIEW_PLATE_PLAYER = "Spieler"
 L.PREVIEW_PLATE_HURT = "Verletzter Spieler"
 L.PREVIEW_PLATE_NPC = "Freundlicher NSC"
+L.PREVIEW_COMBAT = "Im Kampf" -- a checkbox: the sample is shown as it looks while you're in combat
+L.PREVIEW_QUEST_1 = "Wölfe vor der Tür"
+L.PREVIEW_QUEST_1_A = "%d/%d Wölfe getötet"
+L.PREVIEW_QUEST_1_B = "%d/%d Wolfspelze"
+L.PREVIEW_QUEST_2 = "Die verlorene Lieferung"
+L.PREVIEW_QUEST_2_A = "%d/%d Kisten geborgen"
+L.PREVIEW_QUEST_3 = "Ein Brief zum Überbringen"
+L.PREVIEW_QUEST_4 = "Die Mine säubern"
+L.PREVIEW_QUEST_4_A = "%d/%d Kobolde getötet"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Oben links"
