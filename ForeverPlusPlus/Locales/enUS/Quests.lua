@@ -54,7 +54,8 @@ L.QUESTTRACKER_ZONE_COUNT_DESC = "Show how many of the zone's quests are tracked
 L.QUESTTRACKER_ZONE_COUNT_NAME = "After the Name"
 L.QUESTTRACKER_ZONE_COLLAPSE = "Collapse Zones"
 L.QUESTTRACKER_ZONE_COLLAPSE_DESC = "Click a zone's header to hide its quests, and again to show "
-    .. "them. They stay tracked, and each character remembers which zones are collapsed."
+    .. "them, with its button at the header's left or right end. They stay tracked, and each "
+    .. "character remembers which zones are collapsed."
 L.QUESTTRACKER_ZONE_COUNT_FORMAT = "%s (%d)" -- a zone's name, how many of its quests are tracked
 L.QUESTTRACKER_ZONE_SPACE = "Space Above Zones"
 L.QUESTTRACKER_ZONE_SPACE_DESC = "How much room sits above each zone's name, past the usual space "

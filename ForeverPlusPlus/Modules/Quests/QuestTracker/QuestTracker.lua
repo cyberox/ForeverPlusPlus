@@ -44,17 +44,19 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     zone = false,
     zoneHeaders = false, -- the Quests section's quests under a header per quest log zone (ZoneHeaders.lua)
     zoneSize = 110, -- percent of the quests' text size a zone's name is drawn at
-    zoneColor = "white", -- or "gold" / "gray": the name and its line
+    zoneColor = "gold", -- or "white" / "gray": the name and its line
     zoneAlign = "left", -- or "quest" (in line with the quest names) / "center"
     zoneLine = true, -- a thin line beside the name, across the tracker
-    zoneCount = "off", -- how many of the zone's quests are tracked: after its "name", or at the "right"
-    zoneCollapse = true, -- a click on a zone's header hides its quests, and shows them again
+    zoneCount = "name", -- how many of the zone's quests are tracked: "off", after its "name", or at the "right"
+    -- A click on a zone's header hides its quests, and shows them again: "off", or the side of
+    -- the header its button is drawn at, "left" or "right".
+    zoneCollapse = "right",
     zoneOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the tracker text's own
     zoneSmooth = "global",
     -- Data, not settings: [zone's name] = true for each zone collapsed, per character.
     zoneCollapsed = {},
-    zoneSpace = 4, -- pixels above a zone's name, past Blizzard's own space between two quests
-    zoneBelow = 4, -- pixels under a zone's name, down to its first quest's map button
+    zoneSpace = 2, -- pixels above a zone's name, past Blizzard's own space between two quests
+    zoneBelow = 5, -- pixels under a zone's name, down to its first quest's map button
     completed = false, -- untrack quests once they're ready to turn in
     dim = false, -- fade the text of finished objectives
     dimOpacity = 40, -- percent: how visible a finished objective stays with Dim Finished Objectives
@@ -221,6 +223,11 @@ module.options = ns.Options({
         description = L.QUESTTRACKER_ZONE_COLLAPSE_DESC,
         section = ZONES,
         requires = "zoneHeaders",
+        choices = {
+            { "off", L.QUESTTRACKER_SORT_OFF },
+            { "left", L.POSITION_LEFT },
+            { "right", L.POSITION_RIGHT },
+        },
     },
     {
         key = "zoneCount",

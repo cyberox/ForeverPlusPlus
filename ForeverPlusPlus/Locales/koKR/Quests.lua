@@ -47,7 +47,7 @@ L.QUESTTRACKER_ZONE_COUNT_DESC = "그 지역에서 추적하는 퀘스트 수를
     .. "오른쪽 끝에 둡니다."
 L.QUESTTRACKER_ZONE_COUNT_NAME = "이름 뒤"
 L.QUESTTRACKER_ZONE_COLLAPSE = "지역 접기"
-L.QUESTTRACKER_ZONE_COLLAPSE_DESC = "지역 제목을 클릭하면 그 지역의 퀘스트를 숨기고, 다시 클릭하면 보여 줍니다. "
+L.QUESTTRACKER_ZONE_COLLAPSE_DESC = "지역 제목을 클릭하면 그 지역의 퀘스트를 숨기고, 다시 클릭하면 보여 줍니다. 버튼은 제목의 왼쪽 또는 오른쪽 끝에 둡니다. "
     .. "퀘스트는 계속 추적되며, 접은 지역은 캐릭터마다 기억합니다."
 L.QUESTTRACKER_ZONE_COUNT_FORMAT = "%s (%d)"
 L.QUESTTRACKER_ZONE_SPACE = "지역 위 간격"

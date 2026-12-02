@@ -151,6 +151,7 @@ local LINE_GAP = 6 -- pixels between a name and its line, and between the parts 
 local LINE_ALPHA = 0.3 -- the line, in the name's color
 local EDGE = 4 -- pixels the header stops short of the tracker's right edge
 local TOGGLE = 14 -- the collapse button's art, a little under the section's own 16
+local ART_GAP = 4 -- pixels between that art and the name, when it's at the left
 local ATLAS_OPEN = "ui-questtrackerbutton-secondary-collapse" -- shown while the zone is open
 local ATLAS_SHUT = "ui-questtrackerbutton-secondary-expand"
 local ATLAS_GLOW = "ui-questtrackerbutton-yellow-highlight"
@@ -213,7 +214,7 @@ local function headerText(frame, n)
     -- font object's flags already carry: so Global here is the tracker's own look.
     local font = _G.ObjectiveTrackerLineFont
     local file, size, flags = font:GetFont()
-    local color = COLORS[db.zoneColor] or COLORS.white
+    local color = COLORS[db.zoneColor] or COLORS.gold
     for _, part in pairs({ text, text.count }) do
         part:SetFontObject(font)
         if file and size then
@@ -247,31 +248,39 @@ local function placeHeader(text, block, inset, title, quests, shut)
     button:ClearAllPoints()
     -- Everything else hangs from the name by one point each, a distance along the row worked
     -- out from where the name's left edge is in the section.
+    -- The collapse button's art: at the row's right end, or just left of the name, which makes
+    -- room for it (`lead`).
+    local side = db.zoneCollapse
+    local atlas = shut and ATLAS_SHUT or ATLAS_OPEN
+    local art = button.art
+    local drawn = side ~= "off" and ns.Frames.HasAtlas(atlas)
+    local lead = drawn and side == "left" and TOGGLE + ART_GAP or 0
     local textLeft
     if align == "center" then
-        text:SetPoint("BOTTOM", block, "TOP", -inset / 2, gapBelow())
-        textLeft = (width - name) / 2
+        text:SetPoint("BOTTOM", block, "TOP", (lead - inset) / 2, gapBelow())
+        textLeft = (width - name + lead) / 2
     else
-        textLeft = align == "quest" and inset or inset - ICON_REACH
+        textLeft = (align == "quest" and inset or inset - ICON_REACH) + lead
         text:SetPoint("BOTTOMLEFT", block, "TOPLEFT", textLeft - inset, gapBelow())
     end
     text:Show()
     -- The right end, from the edge in.
     local rightEnd = width - EDGE
-    local collapsible = db.zoneCollapse
-    button:SetShown(collapsible)
-    if collapsible then
+    button:SetShown(side ~= "off")
+    if side ~= "off" then
         button.zone = title
         button:SetPoint("LEFT", text, "LEFT", -textLeft, 0)
         button:SetSize(width, text:GetStringHeight() + 6)
-        local atlas = shut and ATLAS_SHUT or ATLAS_OPEN
-        local art = button.art
-        art:SetShown(ns.Frames.HasAtlas(atlas))
-        if art:IsShown() then
+        art:SetShown(drawn)
+        if drawn then
             art:SetAtlas(atlas)
             art:ClearAllPoints()
-            art:SetPoint("RIGHT", text, "LEFT", rightEnd - textLeft, 0)
-            rightEnd = rightEnd - TOGGLE - LINE_GAP
+            if side == "left" then
+                art:SetPoint("RIGHT", text, "LEFT", -ART_GAP, 0)
+            else
+                art:SetPoint("RIGHT", text, "LEFT", rightEnd - textLeft, 0)
+                rightEnd = rightEnd - TOGGLE - LINE_GAP
+            end
         end
     end
     count:SetShown(counting == "right")
@@ -281,12 +290,12 @@ local function placeHeader(text, block, inset, title, quests, shut)
         rightEnd = rightEnd - count:GetStringWidth() - LINE_GAP
     end
     local lines = db.zoneLine
-    local leftRoom = align == "center" and textLeft - LINE_GAP or 0
+    local leftRoom = align == "center" and textLeft - lead - LINE_GAP or 0
     local rightRoom = rightEnd - (textLeft + name) - LINE_GAP
     left:SetShown(lines and leftRoom >= LINE_GAP)
     if left:IsShown() then
         left:SetSize(leftRoom, 1)
-        left:SetPoint("RIGHT", text, "LEFT", -LINE_GAP, 0)
+        left:SetPoint("RIGHT", text, "LEFT", -LINE_GAP - lead, 0)
     end
     right:SetShown(lines and rightRoom >= LINE_GAP)
     if right:IsShown() then
@@ -371,7 +380,7 @@ function layout(available)
     -- collapsed zone's blocks hidden with the next zone brought up under its header. What the
     -- next block hangs from: the block above's bottom, or a collapsed zone's first block's top,
     -- which is where that zone's quests would have started.
-    local shutZones = used > 0 and db.zoneCollapse and db.zoneCollapsed or nil
+    local shutZones = used > 0 and db.zoneCollapse ~= "off" and db.zoneCollapsed or nil
     local between = -(frame.fromBlockOffsetY or -10)
     local n, saved = 0, 0
     local relative, point, base
