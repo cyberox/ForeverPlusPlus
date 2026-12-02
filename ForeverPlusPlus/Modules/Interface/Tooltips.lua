@@ -443,16 +443,22 @@ local RANK_CODES = {
 local function withRank(text, rank)
     local db = module.db
     local code = RANK_CODES[db.guildRankColor]
-    if code then
-        rank = code .. rank .. "|r"
-    end
     local style = db.guildRankStyle
-    if style == "before" then
-        return format(L.TOOLTIPS_GUILD_RANK_FORMAT_BEFORE, rank, text)
-    elseif style == "dash" then
-        return format(L.TOOLTIPS_GUILD_RANK_FORMAT_DASH, text, rank)
+    if not code then
+        if style == "before" then
+            return format(L.TOOLTIPS_GUILD_RANK_FORMAT_BEFORE, rank, text)
+        end
+        return format(style == "dash" and L.TOOLTIPS_GUILD_RANK_FORMAT_DASH or L.TOOLTIPS_GUILD_RANK_FORMAT,
+            text, rank)
     end
-    return format(L.TOOLTIPS_GUILD_RANK_FORMAT, text, rank)
+    -- Rank Color covers the brackets or the dash too: the format with no guild in it is the
+    -- rank's whole part, which every language's format keeps at one end of the line.
+    if style == "before" then
+        return code .. format(L.TOOLTIPS_GUILD_RANK_FORMAT_BEFORE, rank, "") .. "|r" .. text
+    end
+    return text .. code
+        .. format(style == "dash" and L.TOOLTIPS_GUILD_RANK_FORMAT_DASH or L.TOOLTIPS_GUILD_RANK_FORMAT, "", rank)
+        .. "|r"
 end
 
 -- Colors the <Guild> line and returns its number, so the level search skips it.
