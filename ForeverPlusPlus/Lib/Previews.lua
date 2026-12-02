@@ -597,9 +597,12 @@ Previews.NewStage("nameplate", {
 local TIP_WIDTH = 320
 
 local clips = setmetatable({}, { __mode = "k" }) -- scroll frame -> our clipping frame over it
+local windows = setmetatable({}, { __mode = "k" }) -- stage frame -> the clipping frame over it
 
 -- The frame the tooltip is a child of: over the scroll frame the stage is in, clipping to it, or
--- the stage itself on a page that doesn't scroll.
+-- the stage itself on a page that doesn't scroll. Inside that, a second one the stage's own size:
+-- a tooltip taller than the stage that can't be scaled to fit (a secret size) is cut off at the
+-- stage's edge, and never lies over the checkboxes and Hold to Compare under it.
 local function tooltipParent(frame)
     local parent = frame:GetParent()
     while parent do
@@ -611,7 +614,16 @@ local function tooltipParent(frame)
                 clip:SetClipsChildren(true)
                 clips[parent] = clip
             end
-            return clip
+            local window = windows[frame]
+            if not window then
+                window = CreateFrame("Frame", nil, clip)
+                window:SetClipsChildren(true)
+                windows[frame] = window
+            end
+            window:SetParent(clip)
+            window:ClearAllPoints()
+            window:SetAllPoints(frame)
+            return window
         end
         parent = parent:GetParent()
     end
