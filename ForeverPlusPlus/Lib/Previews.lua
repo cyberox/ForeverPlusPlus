@@ -172,6 +172,27 @@ local function flow(box, frames, top, width)
     return y + CHECK
 end
 
+local overlays = setmetatable({}, { __mode = "k" }) -- scroll frame -> our frame over it
+
+-- A frame over the scroll frame `frame` is in, over its rows and cut off at its edges, for a
+-- shelf's box; nil on a page that doesn't scroll.
+local function overlayOf(frame)
+    while frame do
+        if frame.SetScrollChild then
+            local overlay = overlays[frame]
+            if not overlay then
+                overlay = CreateFrame("Frame", nil, frame)
+                overlay:SetAllPoints(frame)
+                overlay:SetClipsChildren(true)
+                overlay:SetFrameLevel(frame:GetFrameLevel() + 60)
+                overlays[frame] = overlay
+            end
+            return overlay
+        end
+        frame = frame:GetParent()
+    end
+end
+
 ---A module's preview for its Settings page: a box `width` wide with the stage it paints, the
 ---stage's situations as checkboxes under it, and a button that shows the sample without us while
 ---it's held. The stage's frame is one, moved to whichever shelf shows. `shelf.Refresh()` draws it
@@ -183,47 +204,56 @@ end
 function Previews.NewShelf(parent, module, width)
     local stage = stages[module.preview.stage]
     local def = stage.def
+    -- The shelf is only the box's place in the page. The box itself is over the page, a child of
+    -- a frame over the scroll frame (overlayOf) and not of anything that scrolls: it follows the
+    -- shelf down to the top of the page and stays there (shelf.Place), over the rows that go on
+    -- scrolling under it, and a live stage's tooltip can be its child, since nothing measures it
+    -- there. On a page that doesn't scroll it is the shelf's own child.
     local shelf = CreateFrame("Frame", nil, parent)
-    local box = Frames.StyledBox(shelf)
+    local overlay = overlayOf(parent)
+    local box = Frames.StyledBox(overlay or shelf)
     Frames.StyleBox(box, true, 80)
-    box:SetPoint("TOPLEFT", 4, 0)
-    box:SetPoint("BOTTOMRIGHT", -4, 0)
     box:EnableMouse(true)
     Kit.AddTooltip(box, L.PREVIEW_TITLE, def.description or L.PREVIEW_DESC)
-    -- Over the page's rows and their controls, which pass under the box while it's held at the
-    -- top (shelf.Pin). Set as it's pinned, from the level the shelf has then, and never fixed:
-    -- a level fixed as the page was built stayed behind when the panel's own rose, and the
-    -- rows' dropdowns and checkboxes drew over the box (in game, 2026-12-02).
-    local function raise()
-        box:SetFrameLevel(shelf:GetFrameLevel() + 40)
-    end
-    raise()
+    -- Solid while it's held at the top, so the rows under it don't show through.
     local backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
     backing:SetAllPoints()
     backing:SetColorTexture(0, 0, 0, 1)
     backing:Hide()
-    local pinned = 0
-    ---Holds the box `offset` below the shelf's own place, where the page has scrolled to, so it
-    ---stays at the top of the page; 0 or less puts it back. Solid while held, so the rows under
-    ---it don't show through.
-    ---@param offset number
-    function shelf.Pin(offset)
-        offset = offset > 0 and offset or 0
-        if offset == pinned then
+    local placedX, placedY
+    ---Puts the box where the shelf is, or at the top of the page once the shelf has scrolled
+    ---past it. Asked every frame the shelf shows, and by Settings as the page scrolls.
+    function shelf.Place()
+        if not overlay then
             return
         end
-        if pinned == 0 then
-            raise()
-            -- A live stage's tooltip takes its level from the stage's as it's filled.
-            if def.live and stage.shelf == shelf then
-                Previews.Paint(stage.name)
-            end
+        local top, left, at, x = overlay:GetTop(), overlay:GetLeft(), shelf:GetTop(), shelf:GetLeft()
+        if not (top and left and at and x) then
+            return
         end
-        pinned = offset
-        box:ClearAllPoints()
-        box:SetPoint("TOPLEFT", 4, -offset)
-        box:SetPoint("BOTTOMRIGHT", -4, -offset)
-        backing:SetShown(offset > 0)
+        local below = top - at -- how far under the page's top the shelf is: less than 0, past it
+        local y = below > 0 and below or 0
+        x = x - left + 4
+        if x ~= placedX or y ~= placedY then
+            placedX, placedY = x, y
+            box:ClearAllPoints()
+            box:SetPoint("TOPLEFT", overlay, "TOPLEFT", x, -y)
+        end
+        backing:SetShown(below < 0)
+    end
+    if overlay then
+        box:Hide()
+        shelf:SetScript("OnUpdate", shelf.Place)
+        shelf:HookScript("OnShow", function()
+            shelf.Place()
+            box:Show()
+        end)
+        shelf:HookScript("OnHide", function()
+            box:Hide()
+        end)
+    else
+        box:SetPoint("TOPLEFT", 4, 0)
+        box:SetPoint("BOTTOMRIGHT", -4, 0)
     end
 
     -- The situations this module's page shows: those its preview lists, or all of them.
@@ -272,6 +302,9 @@ function Previews.NewShelf(parent, module, width)
 
     local bottom = flow(box, controls, PAD + def.height + PAD, width - 8)
     shelf:SetSize(width, bottom + PAD)
+    if overlay then
+        box:SetSize(width - 8, bottom + PAD)
+    end
 
     -- The one stage frame comes to the shelf that shows.
     local function attach()
@@ -305,6 +338,8 @@ function Previews.NewShelf(parent, module, width)
         if not shelf:IsVisible() then
             return
         end
+        shelf.Place()
+        box:Show()
         if stage.shelf == shelf and stage.frame then
             Previews.Paint(stage.name)
         else
@@ -643,47 +678,28 @@ Previews.NewStage("nameplate", {
 -- since a tooltip's lines are found by its name. A tooltip taller or wider than the stage is
 -- scaled down to fit it, when its size can be read.
 --
--- The tooltip is never inside what the page scrolls. A unit tooltip's size is secret (Forever
+-- The tooltip must never be inside what a page scrolls. A unit tooltip's size is secret (Forever
 -- 1.60.1, seen 2026-12-02), and a scroll frame measures its range by everything in its scroll
 -- child, so one in there made the page's range secret and Blizzard's scroll code failed on it.
--- It is a child of a clipping frame over the scroll frame instead, anchored to the stage, so it
--- moves and is cut off with the page without being measured.
+-- The shelf's box, and so the stage, is over the page and no part of what scrolls (NewShelf), so
+-- the tooltip is the stage's own child, through a frame the stage's size that cuts it off: one
+-- taller than the stage that can't be scaled to fit (a secret size) never lies over the
+-- checkboxes and Hold to Compare under it. Kept outside the scroll child as a child of a frame
+-- of its own with a level set by hand, it went under the box each time the box's level moved.
 
 local TIP_WIDTH = 400 -- a legendary's long name is wider than most tooltips
-local TIP_LEVEL = 20 -- how far over the stage's frame level the tooltip draws
 
-local clips = setmetatable({}, { __mode = "k" }) -- scroll frame -> our clipping frame over it
-local windows = setmetatable({}, { __mode = "k" }) -- stage frame -> the clipping frame over it
+local windows = setmetatable({}, { __mode = "k" }) -- stage frame -> the clipping frame on it
 
--- The frame the tooltip is a child of: over the scroll frame the stage is in, clipping to it, or
--- the stage itself on a page that doesn't scroll. Inside that, a second one the stage's own size:
--- a tooltip taller than the stage that can't be scaled to fit (a secret size) is cut off at the
--- stage's edge, and never lies over the checkboxes and Hold to Compare under it.
 local function tooltipParent(frame)
-    local parent = frame:GetParent()
-    while parent do
-        if parent.SetScrollChild then
-            local clip = clips[parent]
-            if not clip then
-                clip = CreateFrame("Frame", nil, parent)
-                clip:SetAllPoints(parent)
-                clip:SetClipsChildren(true)
-                clips[parent] = clip
-            end
-            local window = windows[frame]
-            if not window then
-                window = CreateFrame("Frame", nil, clip)
-                window:SetClipsChildren(true)
-                windows[frame] = window
-            end
-            window:SetParent(clip)
-            window:ClearAllPoints()
-            window:SetAllPoints(frame)
-            return window
-        end
-        parent = parent:GetParent()
+    local window = windows[frame]
+    if not window then
+        window = CreateFrame("Frame", nil, frame)
+        window:SetAllPoints(frame)
+        window:SetClipsChildren(true)
+        windows[frame] = window
     end
-    return frame
+    return window
 end
 
 -- Scales the tooltip down to fit the stage. Its width and height are its own, whatever its scale,
@@ -694,7 +710,7 @@ end
 -- stayed short of a tooltip that lines were added to after the game's (in game, 2026-12-02: a
 -- recipe's ran off the stage unscaled), so the taller of the two is what it's fitted by. 0 when
 -- the lines can't be read.
-local TIP_PADDING, TIP_LINE_GAP = 20, 2
+local TIP_PADDING, TIP_LINE_GAP, TIP_MARGIN = 24, 2, 8
 local function linesHeight(tooltip)
     local name, count = tooltip:GetName(), tooltip:NumLines()
     if not (name and ns.IsNumber(count)) then
@@ -716,7 +732,8 @@ local function fitTooltip(stage)
     local width, height = tooltip:GetWidth(), tooltip:GetHeight()
     local scale = 1
     if ns.IsNumber(width) and ns.IsNumber(height) and width > 0 and height > 0 then
-        scale = min(1, def.width / width, def.height / max(height, linesHeight(tooltip)))
+        -- A little short of the stage: the last line was still cut at an exact fit.
+        scale = min(1, def.width / width, (def.height - TIP_MARGIN) / max(height, linesHeight(tooltip)))
     end
     -- Asked of the tooltip, not remembered: showing it again can put its scale back.
     local now = tooltip:GetScale()
@@ -740,12 +757,11 @@ local function fillTooltip(stage, set)
     tooltip:EnableMouse(false)
     tooltip:EnableMouseWheel(false)
     tooltip:Show()
-    -- Over the shelf's box, which it is no child of: set last, since a new parent, strata, and
-    -- owner each give it a level again, and fixed, so the clipping frame's doesn't move it.
+    -- Its parent's child in level too: a new owner or strata can give it a level of its own.
     if tooltip.SetFixedFrameLevel then
-        tooltip:SetFixedFrameLevel(true)
+        tooltip:SetFixedFrameLevel(false)
     end
-    tooltip:SetFrameLevel(frame:GetFrameLevel() + TIP_LEVEL)
+    tooltip:SetFrameLevel(tooltip:GetParent():GetFrameLevel() + 1)
     fitTooltip(stage)
 end
 
@@ -753,35 +769,19 @@ local function tooltipBuilder(name)
     return function(stage, frame)
         local tooltip = CreateFrame("GameTooltip", name, frame, "GameTooltipTemplate")
         stage.tooltip = tooltip
-        -- Not the stage's child while it shows, so it goes when the stage does.
         frame:SetScript("OnHide", function()
             tooltip:Hide()
         end)
-        -- Its level is fixed, over the shelf's box, and the box's isn't: the Settings panel
-        -- rises when clicked and takes the box with it, which left the tooltip under the box
-        -- (in game, 2026-12-02). So it follows the stage's level while the stage shows.
-        -- The frames it is a child of come up with it: following the stage's level alone, it
-        -- was still drawn under a box raised over the page's rows, as if drawn at the level of
-        -- the clipping frames it's in.
-        local function lift(region, level)
-            if region and region:GetFrameLevel() ~= level then
-                if region.SetFixedFrameLevel then
-                    region:SetFixedFrameLevel(true)
-                end
-                region:SetFrameLevel(level)
-            end
-        end
+        -- Fitted again every frame it shows (fitTooltip), and kept just over its parent: the
+        -- game can give a tooltip a level of its own as it's shown.
         frame:SetScript("OnUpdate", function()
             if not tooltip:IsShown() then
                 return
             end
-            local base = (frame:GetParent() or frame):GetFrameLevel() + TIP_LEVEL
-            local window = windows[frame]
-            if window then
-                lift(window:GetParent(), base)
-                lift(window, base + 1)
+            local level = tooltip:GetParent():GetFrameLevel() + 1
+            if tooltip:GetFrameLevel() ~= level then
+                tooltip:SetFrameLevel(level)
             end
-            lift(tooltip, base + 2)
             fitTooltip(stage)
         end)
     end

@@ -1216,8 +1216,7 @@ local function pinShelf()
     local view = selected and page.views[selected]
     local shelf = view and view.shelf
     if shelf then
-        local top, at = page.pane:GetTop(), shelf:GetTop()
-        shelf.Pin(top and at and at - top or 0)
+        shelf.Place()
     end
 end
 
