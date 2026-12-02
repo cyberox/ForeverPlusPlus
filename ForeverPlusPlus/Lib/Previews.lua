@@ -159,6 +159,31 @@ function Previews.NewShelf(parent, module, width)
     box:SetPoint("BOTTOMRIGHT", -4, 0)
     box:EnableMouse(true)
     Kit.AddTooltip(box, L.PREVIEW_TITLE, def.description or L.PREVIEW_DESC)
+    -- Over the page's rows, which pass under the box while it's held at the top (shelf.Pin).
+    if box.SetFixedFrameLevel then
+        box:SetFixedFrameLevel(true)
+    end
+    box:SetFrameLevel(shelf:GetFrameLevel() + 30)
+    local backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
+    backing:SetAllPoints()
+    backing:SetColorTexture(0, 0, 0, 1)
+    backing:Hide()
+    local pinned = 0
+    ---Holds the box `offset` below the shelf's own place, where the page has scrolled to, so it
+    ---stays at the top of the page; 0 or less puts it back. Solid while held, so the rows under
+    ---it don't show through.
+    ---@param offset number
+    function shelf.Pin(offset)
+        offset = offset > 0 and offset or 0
+        if offset == pinned then
+            return
+        end
+        pinned = offset
+        box:ClearAllPoints()
+        box:SetPoint("TOPLEFT", 4, -offset)
+        box:SetPoint("BOTTOMRIGHT", -4, -offset)
+        backing:SetShown(offset > 0)
+    end
 
     -- The situations this module's page shows: those its preview lists, or all of them.
     local listed = module.preview.situations

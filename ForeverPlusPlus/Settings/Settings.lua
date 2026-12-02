@@ -565,9 +565,10 @@ local function newDropdown(parent, module, option, width)
     end)
 end
 
--- Moves `scroll` so `frame`, in its `content`, is at the top. With `onlyIfHidden`, only when the
--- frame is below what shows. After a frame, once the new layout's sizes are known.
-local function scrollTo(scroll, content, frame, onlyIfHidden)
+-- Moves `scroll` so `frame`, in its `content`, is at the top, or under `shelf`, a preview that
+-- stays at the top while the page scrolls past it. With `onlyIfHidden`, only when the frame is
+-- below what shows. After a frame, once the new layout's sizes are known.
+local function scrollTo(scroll, content, frame, onlyIfHidden, shelf)
     if not (C_Timer and frame) then
         return
     end
@@ -575,6 +576,10 @@ local function scrollTo(scroll, content, frame, onlyIfHidden)
         local top, inner = content:GetTop(), frame:GetTop()
         if not (top and inner) then
             return
+        end
+        local held = shelf and shelf:GetTop()
+        if held and held > inner then
+            inner = inner + shelf:GetHeight() + 4
         end
         if onlyIfHidden then
             local bottom, height = frame:GetBottom(), scroll:GetHeight()
@@ -864,7 +869,7 @@ local function goToOption(view, key)
     if not (entry and page) then
         return
     end
-    scrollTo(page.pane, page.paneContent, entry.row)
+    scrollTo(page.pane, page.paneContent, entry.row, nil, view.shelf)
     entry.highlight:Show()
     if C_Timer then
         C_Timer.After(FLASH, function()
@@ -1151,6 +1156,7 @@ local function buildView(name)
         addLine(view, "GameFontHighlightLarge", L.PREVIEW_TITLE)
         local shelf = ns.Previews.NewShelf(view, module, width)
         addEntry(view, shelf)
+        view.shelf = shelf
         view.updates[#view.updates + 1] = shelf.Refresh
     end
     addModuleRows(view, module)
@@ -1200,7 +1206,18 @@ local function markFound(view, reveal)
         first = first or found and entry.row
     end
     if reveal then
-        scrollTo(page.pane, page.paneContent, first, true)
+        scrollTo(page.pane, page.paneContent, first, true, view.shelf)
+    end
+end
+
+-- Keeps the shown module's preview at the top of the pane once the page scrolls past it, so it
+-- stays in view beside the options it shows.
+local function pinShelf()
+    local view = selected and page.views[selected]
+    local shelf = view and view.shelf
+    if shelf then
+        local top, at = page.pane:GetTop(), shelf:GetTop()
+        shelf.Pin(top and at and at - top or 0)
     end
 end
 
@@ -1222,6 +1239,7 @@ local function choose(name)
         layoutStack(view)
         page.paneContent:SetHeight(view:GetHeight())
         page.pane:SetVerticalScroll(0)
+        pinShelf()
         markFound(view, true)
     end
     -- Last, since moving on from a module with labels redraws the page.
@@ -1489,6 +1507,7 @@ local function buildModules(frame)
     addProfileNote(frame, Kit.AddPageTitle(frame, L.MODULES))
     page = newSplit(frame, LIST_WIDTH)
     page.rows, page.views = {}, {}
+    page.pane:HookScript("OnVerticalScroll", pinShelf)
 
     local defaults = addPageDefaults(frame)
     page.search = addSearchBox(frame, defaults, L.SETTINGS_SEARCH, searchModules)
