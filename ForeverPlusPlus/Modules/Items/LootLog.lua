@@ -439,9 +439,35 @@ local function loadSamples()
     end
 end
 
--- The log on the module's page: a second box with the made-up loot in it, as many lines as
--- Lines allows, in the look the options give it. Its lines don't fade, and with Tooltips on one
--- shows its item's tooltip under the mouse as a real line does.
+-- The log on the module's page: a second box that made-up loot keeps coming into, a line every
+-- FEED_EVERY seconds, as the options have it: only what Show lets through, as many lines as
+-- Lines allows, each fading after Show For, and with Tooltips on a line shows its item's tooltip
+-- under the mouse. Loot of every kind the options tell apart: a gray item, common ones, a rare
+-- and an epic, a group member's, and coin.
+local FEED = {
+    { id = ns.GameData.Item(7074, "Chipped Claw"), count = 3 },
+    { id = SAMPLES[1].id, count = 4 },
+    { copper = SAMPLE_COPPER },
+    { id = ns.GameData.Item(12784, "Arcanite Reaper") },
+    { id = SAMPLES[3].id, count = 2, who = true },
+    { id = ns.GameData.Item(12640, "Lionheart Helm") },
+    { id = SAMPLES[2].id, count = 2 },
+}
+local FEED_EVERY = 1.5
+
+-- One of FEED as a loot entry, or nil while the client hasn't its item yet.
+local function feedEntry(sample)
+    if sample.copper then
+        return { kind = "money", copper = sample.copper }
+    end
+    local _, link = C_Item.GetItemInfo(sample.id)
+    if not link then
+        return nil
+    end
+    return { kind = "item", link = link, count = sample.count or 1,
+        who = sample.who and ns.Previews.SPEAKERS[2].name or nil }
+end
+
 local function sampleEnter(line)
     local link = module.db.mouse and lineLink(line)
     if link and ns.Chat.HasTooltip(link) then
@@ -456,12 +482,83 @@ local function sampleLeave(line)
     end
 end
 
+-- The sample box's lines for what's up in it now (`box.up`, oldest first, each { entry, at }):
+-- those past their fade and those more than Lines allows go, and each is as faded as its age.
+local function drawSample(box)
+    local db, now = module.db, GetTime()
+    local up = box.up
+    for index = #up, 1, -1 do
+        if db.fade and now - up[index].at >= db.duration + FADE then
+            tremove(up, index)
+        end
+    end
+    while #up > db.lines do
+        tremove(up, 1)
+    end
+    local count = #up
+    for index = 1, max(count, #box.lines) do
+        local line = box.lines[index]
+        local loot = up[index]
+        if not loot then
+            line:Hide()
+        else
+            if not line then
+                line = CreateFrame("Frame", nil, box)
+                dressLine(line)
+                line:SetScript("OnEnter", sampleEnter)
+                line:SetScript("OnLeave", sampleLeave)
+                box.lines[index] = line
+            end
+            -- Written again only when it's another loot's line now, or the look changed.
+            if line.entry ~= loot.entry or box.restyle then
+                line.entry = loot.entry
+                paint(line)
+            end
+            line:EnableMouse(db.mouse)
+            line:ClearAllPoints()
+            line:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", PAD, PAD + (count - index) * LINE_HEIGHT)
+            local late = db.fade and now - loot.at - db.duration or 0
+            line:SetAlpha(late > 0 and max(0, 1 - late / FADE) or 1)
+            line:Show()
+        end
+    end
+    box.restyle = nil
+end
+
+-- The next of FEED the options let through comes into the box, if any does.
+local function feed(box)
+    for _ = 1, #FEED do
+        box.next = (box.next or 0) % #FEED + 1
+        local entry = feedEntry(FEED[box.next])
+        if entry and wanted(entry) then
+            box.up[#box.up + 1] = { entry = lineEntry(entry), at = GetTime() }
+            return
+        end
+    end
+end
+
 module.preview = {
     stage = "frame",
     build = function(parent)
         local box = ns.Frames.StyledBox(parent)
-        box.lines = {}
+        box.lines, box.up, box.wait = {}, {}, 0
         loadSamples()
+        if C_Item.RequestLoadItemDataByID then
+            for _, sample in ipairs(FEED) do
+                if sample.id then
+                    C_Item.RequestLoadItemDataByID(sample.id)
+                end
+            end
+        end
+        -- Ours, and only while the page shows it.
+        box:SetScript("OnUpdate", function(self, elapsed)
+            self.wait = self.wait - elapsed
+            if self.wait <= 0 then
+                self.wait = FEED_EVERY
+                feed(self)
+            end
+            drawSample(self)
+        end)
         return box
     end,
     paint = function(stage)
@@ -469,29 +566,14 @@ module.preview = {
         box:SetScale(db.scale / 100)
         box:SetSize(WIDTH, db.lines * LINE_HEIGHT + PAD * 2)
         ns.Frames.StyleBox(box, db.border, db.background, db.borderStyle, db.borderSize)
-        local entries = sampleEntries()
-        local first = max(1, #entries - db.lines + 1) -- the newest, where there are more than fit
-        local count = #entries - first + 1
-        for index = 1, max(count, #box.lines) do
-            local line = box.lines[index]
-            if index > count then
-                line:Hide()
-            else
-                if not line then
-                    line = CreateFrame("Frame", nil, box)
-                    dressLine(line)
-                    line:EnableMouse(true)
-                    line:SetScript("OnEnter", sampleEnter)
-                    line:SetScript("OnLeave", sampleLeave)
-                    box.lines[index] = line
-                end
-                line.entry = lineEntry(entries[first + index - 1])
-                paint(line)
-                line:ClearAllPoints()
-                line:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", PAD, PAD + (count - index) * LINE_HEIGHT)
-                line:Show()
+        -- What Show no longer lets through leaves at once.
+        for index = #box.up, 1, -1 do
+            if not wanted(box.up[index].entry) then
+                tremove(box.up, index)
             end
         end
+        box.restyle = true
+        drawSample(box)
     end,
 }
 

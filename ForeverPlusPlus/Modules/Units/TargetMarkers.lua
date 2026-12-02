@@ -398,6 +398,7 @@ ns.Fonts.Follow(module, styleText)
 -- The ring on the module's page, open: it follows the mouse as the real one does, lighting the
 -- icon the mouse is toward, and marks nothing. The wheel with room for the names beside it.
 local SAMPLE_SIZE = 1.5 -- of the wheel
+local SAMPLE_SCALE = 0.7 -- of the ring's own scale: smaller on the page than at the cursor
 module.preview = {
     stage = "frame",
     build = function(parent)
@@ -406,7 +407,7 @@ module.preview = {
         return sample.frame
     end,
     paint = function(stage)
-        stage.sample:SetScale(module.db.scale / 100)
+        stage.sample:SetScale(module.db.scale / 100 * SAMPLE_SCALE)
         styleRing(rings[stage.sample])
     end,
 }
