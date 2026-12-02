@@ -450,10 +450,38 @@ Previews.NewStage("actionbar", {
 -- The tooltip stages --------------------------------------------------------------------------------
 -- Live stages: a GameTooltip of our own on the shelf, filled by the game with a real unit or item,
 -- so the tooltip modules' hooks (and another addon's) draw on it as on any tooltip. It is named,
--- since a tooltip's lines are found by its name. It has no health bar, which is GameTooltip's own.
--- A tooltip taller or wider than the stage is scaled down to fit it.
+-- since a tooltip's lines are found by its name. A tooltip taller or wider than the stage is
+-- scaled down to fit it, when its size can be read.
+--
+-- The tooltip is never inside what the page scrolls. A unit tooltip's size is secret (Forever
+-- 1.60.1, seen 2026-12-02), and a scroll frame measures its range by everything in its scroll
+-- child, so one in there made the page's range secret and Blizzard's scroll code failed on it.
+-- It is a child of a clipping frame over the scroll frame instead, anchored to the stage, so it
+-- moves and is cut off with the page without being measured.
 
 local TIP_WIDTH = 320
+
+local clips = setmetatable({}, { __mode = "k" }) -- scroll frame -> our clipping frame over it
+
+-- The frame the tooltip is a child of: over the scroll frame the stage is in, clipping to it, or
+-- the stage itself on a page that doesn't scroll.
+local function tooltipParent(frame)
+    local parent = frame:GetParent()
+    while parent do
+        if parent.SetScrollChild then
+            local clip = clips[parent]
+            if not clip then
+                clip = CreateFrame("Frame", nil, parent)
+                clip:SetAllPoints(parent)
+                clip:SetClipsChildren(true)
+                clips[parent] = clip
+            end
+            return clip
+        end
+        parent = parent:GetParent()
+    end
+    return frame
+end
 
 -- Sizes the tooltip to the stage. A size the game keeps secret leaves it at full size.
 local function fitTooltip(stage)
@@ -463,29 +491,19 @@ local function fitTooltip(stage)
     if ns.IsNumber(width) and ns.IsNumber(height) and width > 0 and height > 0 then
         tooltip:SetScale(min(1, def.width / width, def.height / height))
     end
-    -- A scroll frame measures what it scrolls by everything inside it, the tooltip too, and may
-    -- have measured while the tooltip was being filled: the page's is asked to measure again.
-    local parent = stage.frame:GetParent()
-    while parent do
-        if parent.UpdateScrollChildRect then
-            parent:UpdateScrollChildRect()
-            break
-        end
-        parent = parent:GetParent()
-    end
 end
 
 -- Fills the stage's tooltip again: `set(tooltip)` gives it its unit or item.
 local function fillTooltip(stage, set)
     local tooltip, frame = stage.tooltip, stage.frame
     bare[tooltip] = stage.compare or nil
-    -- Its place is kept through every fill (ANCHOR_PRESERVE), so it is never without one inside
-    -- the page's scroll frame.
+    tooltip:SetParent(tooltipParent(frame))
     tooltip:ClearAllPoints()
     tooltip:SetPoint("TOP", frame, "TOP")
     tooltip:SetOwner(frame, "ANCHOR_PRESERVE")
     -- In the page's strata, not the tooltips': under the panel's menus and real tooltips.
     tooltip:SetFrameStrata(frame:GetFrameStrata())
+    tooltip:SetFrameLevel(frame:GetFrameLevel() + 5)
     set(tooltip)
     -- A picture only: the mouse and its wheel go through it to the page, which scrolls under it.
     tooltip:EnableMouse(false)
@@ -494,7 +512,7 @@ local function fillTooltip(stage, set)
     fitTooltip(stage)
     -- Lines added after the game's (an inspect's, a price's) size it again on the next frame.
     C_Timer.After(0, function()
-        if frame:IsVisible() then
+        if frame:IsVisible() and tooltip:IsShown() then
             fitTooltip(stage)
         end
     end)
@@ -502,7 +520,12 @@ end
 
 local function tooltipBuilder(name)
     return function(stage, frame)
-        stage.tooltip = CreateFrame("GameTooltip", name, frame, "GameTooltipTemplate")
+        local tooltip = CreateFrame("GameTooltip", name, frame, "GameTooltipTemplate")
+        stage.tooltip = tooltip
+        -- Not the stage's child while it shows, so it goes when the stage does.
+        frame:SetScript("OnHide", function()
+            tooltip:Hide()
+        end)
     end
 end
 
