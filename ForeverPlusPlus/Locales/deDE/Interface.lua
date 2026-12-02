@@ -33,6 +33,9 @@ L.TOOLTIPS_GUILD_COLOR_DESC = "Färbt die Zeile <Gilde> eines Spielers: Eure eig
     .. "Gildenchats und auf Wunsch andere Gilden grau."
 L.TOOLTIPS_GUILD_COLOR_MINE = "Eigene Gilde grün"
 L.TOOLTIPS_GUILD_COLOR_ALL = "Eigene Gilde grün, andere grau"
+L.TOOLTIPS_GUILD_RANK = "Gildenrang"
+L.TOOLTIPS_GUILD_RANK_DESC = "Den Gildenrang eines Spielers in Klammern hinter dem Namen seiner Gilde anzeigen."
+L.TOOLTIPS_GUILD_RANK_FORMAT = "%s (%s)" -- the <Guild> line, then the rank
 L.TOOLTIPS_LEVEL_COLOR = "Stufenfarbe"
 L.TOOLTIPS_LEVEL_COLOR_DESC = "Färbt die Stufe danach, wie schwer die Einheit für Euch ist, wie "
     .. "Queststufen gefärbt werden."
@@ -292,6 +295,10 @@ L.SHAREDEDITMODE_DESC = "Nutzt auf jedem Charakter dasselbe Layout des Bearbeitu
     .. "auf einem von ihnen gewählte, erstellte oder umbenannte."
 L.SHAREDEDITMODE_CHAT_DESC = "Im Chat melden, wenn zum Layout deiner anderen Charaktere gewechselt wird."
 L.SHAREDEDITMODE_SWITCHED = "Zum Layout %s des Bearbeitungsmodus gewechselt, dem deiner anderen Charaktere."
+L.SHAREDEDITMODE_BY_PROFILE = "Ein Layout pro Profil"
+L.SHAREDEDITMODE_BY_PROFILE_DESC = "Das Layout für jedes Forever++-Profil merken und zum Layout eines Profils "
+    .. "wechseln, wenn du zu diesem Profil wechselst. Charaktere mit demselben Profil teilen sich sein Layout."
+L.SHAREDEDITMODE_SWITCHED_PROFILE = "Zum Layout %s des Bearbeitungsmodus gewechselt, dem dieses Profils."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Kampfhinweis"

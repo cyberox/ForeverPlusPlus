@@ -43,6 +43,7 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     itemBorder = true,
     nameColor = "class", -- unit names, same choices as border
     guildColor = "all", -- "mine" (your guild green), "all" (yours green, others gray), "off"
+    guildRank = false, -- a player's guild rank after the guild's name
     levelColor = true,
     classColor = true,
     factionColor = true,
@@ -112,6 +113,8 @@ module.options = ns.Options({
             { "off", L.TOOLTIPS_COLOR_OFF },
         },
     },
+    { key = "guildRank", name = L.TOOLTIPS_GUILD_RANK, description = L.TOOLTIPS_GUILD_RANK_DESC,
+        section = L.TOOLTIPS_SECTION_TEXT, added = "1.11.0" },
     { key = "levelColor", name = L.TOOLTIPS_LEVEL_COLOR, description = L.TOOLTIPS_LEVEL_COLOR_DESC,
         section = L.TOOLTIPS_SECTION_TEXT },
     { key = "classColor", name = L.TOOLTIPS_CLASS_COLOR, description = L.TOOLTIPS_CLASS_COLOR_DESC,
@@ -406,7 +409,7 @@ end
 
 -- Colors the <Guild> line and returns its number, so the level search skips it.
 local function colorGuild(tooltip, data, unit)
-    local guild = GetGuildInfo(unit)
+    local guild, rank = GetGuildInfo(unit)
     if not (readable(guild) and guild) then
         return nil
     end
@@ -419,9 +422,14 @@ local function colorGuild(tooltip, data, unit)
             elseif mode == "all" then
                 color = GUILD_COLOR
             end
-            local line = color and dataLine(tooltip, data, i)
-            if line then
+            -- Guild Rank: the player's rank after the guild's name, on Blizzard's own line.
+            local ranked = module.db.guildRank and ns.IsText(rank, true)
+            local line = (color or ranked) and dataLine(tooltip, data, i)
+            if line and color then
                 line:SetTextColor(color[1], color[2], color[3])
+            end
+            if line and ranked then
+                line:SetText(format(L.TOOLTIPS_GUILD_RANK_FORMAT, text, rank))
             end
             return i
         end

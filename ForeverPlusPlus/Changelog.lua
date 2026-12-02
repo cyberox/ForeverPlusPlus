@@ -107,6 +107,12 @@ ns.changelog = {
                     .. "Items Tint, and a sample action bar for Keybind Text, Cooldown Numbers, Action "
                     .. "Bar Colors, and Spell Ranks. The action bar can be shown out of range, out of "
                     .. "mana, and on cooldown, and Hold to Compare shows the sample without Forever++." },
+                { L.SHAREDEDITMODE_TITLE, "A Layout for Each Profile, off by default, remembers the "
+                    .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
+                    .. "when you switch to that profile, so one switch changes the whole setup. "
+                    .. "Characters on the same profile share its layout. Thanks to xh43k for the idea." },
+                { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank after "
+                    .. "their guild's name, in brackets. Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.QUESTITEMBUTTON_TITLE, "A quest item in your bags that can't be used, such as "

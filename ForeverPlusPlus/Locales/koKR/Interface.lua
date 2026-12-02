@@ -30,6 +30,9 @@ L.TOOLTIPS_GUILD_COLOR_DESC = "플레이어의 <길드> 줄을 칠합니다. 내
     .. "길드는 회색으로 표시합니다."
 L.TOOLTIPS_GUILD_COLOR_MINE = "내 길드 녹색"
 L.TOOLTIPS_GUILD_COLOR_ALL = "내 길드 녹색, 다른 길드 회색"
+L.TOOLTIPS_GUILD_RANK = "길드 등급"
+L.TOOLTIPS_GUILD_RANK_DESC = "길드 이름 뒤에 플레이어의 길드 등급을 괄호 안에 표시합니다."
+L.TOOLTIPS_GUILD_RANK_FORMAT = "%s (%s)" -- the <Guild> line, then the rank
 L.TOOLTIPS_LEVEL_COLOR = "레벨 색상"
 L.TOOLTIPS_LEVEL_COLOR_DESC = "퀘스트 레벨처럼, 그 개체가 내게 얼마나 어려운지에 따라 레벨을 칠합니다."
 L.TOOLTIPS_CLASS_COLOR = "직업 이름 색상"
@@ -265,6 +268,10 @@ L.SHAREDEDITMODE_DESC = "모든 캐릭터에서 같은 편집 모드 구성을 �
     .. "선택, 생성 또는 이름을 바꾼 구성입니다."
 L.SHAREDEDITMODE_CHAT_DESC = "다른 캐릭터가 사용하는 구성으로 전환하면 대화창에 알립니다."
 L.SHAREDEDITMODE_SWITCHED = "다른 캐릭터와 같은 편집 모드 구성 %s(으)로 전환했습니다."
+L.SHAREDEDITMODE_BY_PROFILE = "프로필마다 구성 따로"
+L.SHAREDEDITMODE_BY_PROFILE_DESC = "Forever++ 프로필마다 구성을 기억하고, 프로필을 바꾸면 그 프로필의 구성으로 "
+    .. "전환합니다. 같은 프로필을 쓰는 캐릭터는 그 구성을 함께 씁니다."
+L.SHAREDEDITMODE_SWITCHED_PROFILE = "이 프로필이 사용하는 편집 모드 구성 %s(으)로 전환했습니다."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "전투 알림"

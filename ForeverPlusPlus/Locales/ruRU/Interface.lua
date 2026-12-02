@@ -31,6 +31,9 @@ L.TOOLTIPS_GUILD_COLOR_DESC = "Окрашивать строку <Гильдия
     .. "чата гильдии, а по желанию другие гильдии – серым."
 L.TOOLTIPS_GUILD_COLOR_MINE = "Своя гильдия зеленым"
 L.TOOLTIPS_GUILD_COLOR_ALL = "Своя зеленым, чужие серым"
+L.TOOLTIPS_GUILD_RANK = "Звание в гильдии"
+L.TOOLTIPS_GUILD_RANK_DESC = "Добавлять звание игрока в гильдии после ее названия, в скобках."
+L.TOOLTIPS_GUILD_RANK_FORMAT = "%s (%s)" -- the <Guild> line, then the rank
 L.TOOLTIPS_LEVEL_COLOR = "Цвет уровня"
 L.TOOLTIPS_LEVEL_COLOR_DESC = "Окрашивать уровень по тому, насколько юнит сложен для вас, как "
     .. "окрашиваются уровни заданий."
@@ -278,6 +281,10 @@ L.SHAREDEDITMODE_DESC = "Использовать один макет режим
     .. "вы последним выбрали, создали или переименовали на любом из них."
 L.SHAREDEDITMODE_CHAT_DESC = "Сообщать в чате, когда включается макет ваших других персонажей."
 L.SHAREDEDITMODE_SWITCHED = "Включен макет режима редактирования %s, как у ваших других персонажей."
+L.SHAREDEDITMODE_BY_PROFILE = "Свой макет у каждого профиля"
+L.SHAREDEDITMODE_BY_PROFILE_DESC = "Запоминать макет для каждого профиля Forever++ и включать макет профиля, "
+    .. "когда вы переключаетесь на этот профиль. Персонажи с одним профилем используют его макет."
+L.SHAREDEDITMODE_SWITCHED_PROFILE = "Включен макет режима редактирования %s, который использует этот профиль."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Оповещение о бое"

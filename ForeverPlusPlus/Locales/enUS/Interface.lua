@@ -33,6 +33,9 @@ L.TOOLTIPS_GUILD_COLOR_DESC = "Color a player's <Guild> line: your own guild in 
     .. "of guild chat, and optionally other guilds gray."
 L.TOOLTIPS_GUILD_COLOR_MINE = "Your Guild Green"
 L.TOOLTIPS_GUILD_COLOR_ALL = "Your Guild Green, Others Gray"
+L.TOOLTIPS_GUILD_RANK = "Guild Rank"
+L.TOOLTIPS_GUILD_RANK_DESC = "Add a player's guild rank after their guild's name, in brackets."
+L.TOOLTIPS_GUILD_RANK_FORMAT = "%s (%s)" -- the <Guild> line, then the rank
 L.TOOLTIPS_LEVEL_COLOR = "Level Color"
 L.TOOLTIPS_LEVEL_COLOR_DESC = "Color the level by how hard the unit is for you, as quest levels "
     .. "are colored."
@@ -294,6 +297,11 @@ L.SHAREDEDITMODE_DESC = "Use the same Edit Mode layout on every character: the o
 L.SHAREDEDITMODE_CHAT_DESC = "Say in chat when it switches to the layout your other characters use."
 -- in chat as a character logs in; %s is the layout's name
 L.SHAREDEDITMODE_SWITCHED = "Switched to the Edit Mode layout %s, the one your other characters use."
+L.SHAREDEDITMODE_BY_PROFILE = "A Layout for Each Profile"
+L.SHAREDEDITMODE_BY_PROFILE_DESC = "Remember the layout for each Forever++ profile, and switch to a profile's "
+    .. "layout when you switch to that profile. Characters on the same profile share its layout."
+-- in chat after switching to another Forever++ profile; %s is the layout's name
+L.SHAREDEDITMODE_SWITCHED_PROFILE = "Switched to the Edit Mode layout %s, the one this profile uses."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Combat Alert"

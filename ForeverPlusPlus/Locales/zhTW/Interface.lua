@@ -29,6 +29,9 @@ L.TOOLTIPS_GUILD_COLOR_DESC = "為玩家的<公會>那一行著色：你自己�
     .. "也可以讓其他公會顯示為灰色。"
 L.TOOLTIPS_GUILD_COLOR_MINE = "你的公會綠色"
 L.TOOLTIPS_GUILD_COLOR_ALL = "你的公會綠色，其他灰色"
+L.TOOLTIPS_GUILD_RANK = "公會階級"
+L.TOOLTIPS_GUILD_RANK_DESC = "在公會名稱後的括號中顯示玩家的公會階級。"
+L.TOOLTIPS_GUILD_RANK_FORMAT = "%s（%s）" -- the <Guild> line, then the rank
 L.TOOLTIPS_LEVEL_COLOR = "等級顏色"
 L.TOOLTIPS_LEVEL_COLOR_DESC = "像任務等級一樣，依該單位對你的難度為等級著色。"
 L.TOOLTIPS_CLASS_COLOR = "職業名稱顏色"
@@ -237,6 +240,9 @@ L.SHAREDEDITMODE_TITLE = "共用編輯模式版面"
 L.SHAREDEDITMODE_DESC = "所有角色使用同一個編輯模式版面：你最後在任一角色上選擇、建立或重新命名的版面。"
 L.SHAREDEDITMODE_CHAT_DESC = "切換到你其他角色使用的版面時在聊天框中提示。"
 L.SHAREDEDITMODE_SWITCHED = "已切換到編輯模式版面「%s」，與你的其他角色相同。"
+L.SHAREDEDITMODE_BY_PROFILE = "每個設定檔一個版面"
+L.SHAREDEDITMODE_BY_PROFILE_DESC = "為每個 Forever++ 設定檔記住版面，切換到某個設定檔時也切換到它的版面。使用同一設定檔的角色共用它的版面。"
+L.SHAREDEDITMODE_SWITCHED_PROFILE = "已切換到編輯模式版面「%s」，即此設定檔使用的版面。"
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "戰鬥提示"

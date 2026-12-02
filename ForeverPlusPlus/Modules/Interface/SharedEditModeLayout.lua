@@ -10,6 +10,10 @@
 -- is picked. A choice is kept for each interface (Lib/EditMode.lua's `ToFollow`), as Blizzard
 -- offers a layout only on the one it was made for.
 --
+-- A Layout for Each Profile, off by default, remembers the layout for the Forever++ profile in use
+-- instead, so characters on one profile share a layout, and switching profile switches to the
+-- layout last in use on that one: a profile and its layout become one setup.
+--
 -- What's in use is read from EDIT_MODE_LAYOUTS_UPDATED, which the game sends whenever the layouts
 -- or the one in use change: a pick in Edit Mode, a new layout (Blizzard makes it the one in use in
 -- C code, not through SetActiveLayout), a rename, a deletion. The switch is C_EditMode's own
@@ -23,16 +27,22 @@ local EditMode, Gamepad = ns.EditMode, ns.Gamepad
 
 local module = ns.NewModule("SharedEditModeLayout", L.SHAREDEDITMODE_DESC, {
     enabled = false,
+    byProfile = false, -- a layout for each Forever++ profile, switched to with the profile
     chat = true,
     -- Interface ("gamepad" or "mkb") -> the key of the layout last in use on it. Data, for the
     -- account, since the point is every character.
     shared = {},
+    -- The same for each profile, by its id, while A Layout for Each Profile is on. For the account
+    -- too, not `perProfile`: a profile's layout is the same on every character that uses it.
+    profiles = {},
 })
 module.title = L.SHAREDEDITMODE_TITLE
 module.category = "interface"
 module.added = "1.11.0"
 
 module.options = {
+    { key = "byProfile", name = L.SHAREDEDITMODE_BY_PROFILE, description = L.SHAREDEDITMODE_BY_PROFILE_DESC,
+        added = "1.11.0" },
     ns.ChatOption({ description = L.SHAREDEDITMODE_CHAT_DESC }),
 }
 
@@ -42,9 +52,26 @@ function module:IsAvailable()
 end
 
 local seen -- the key of the layout in use when last looked, this session; nil until the first look
+local remembered
 
 local function style()
     return Gamepad.On() and "gamepad" or "mkb"
+end
+
+-- Where the layout in use is remembered: for the account, or with A Layout for Each Profile, for
+-- the profile in use.
+function remembered()
+    local db = module.db
+    if not db.byProfile then
+        return db.shared
+    end
+    local id = ns.Profiles.Current()
+    local own = db.profiles[id]
+    if not own then
+        own = {}
+        db.profiles[id] = own
+    end
+    return own
 end
 
 -- The layout in use, remembered when it can be shared and it changed since the last look: a
@@ -56,24 +83,26 @@ local function remember(layouts, active)
     seen = active
     local kind, key = EditMode.ToShare(layouts, active)
     if kind then
-        module.db.shared[kind] = key
+        remembered()[kind] = key
     end
 end
 
--- The first look this session: switch to the shared layout when this character uses another.
-local function follow(layouts, active)
+-- Switch to the remembered layout when this character uses another, saying so with `text`. True
+-- when one was remembered and is in use or switched to.
+local function follow(layouts, active, text)
     seen = active
-    local key = EditMode.ToFollow(layouts, active, module.db.shared, style())
+    local key = EditMode.ToFollow(layouts, active, remembered(), style())
     if not key then
-        return
+        return false
     end
     EditMode.SetLayout(key)
     for _, layout in ipairs(layouts) do
         if layout.key == key then
-            module:Print(format(L.SHAREDEDITMODE_SWITCHED, layout.name))
+            module:Print(format(text, layout.name))
             break
         end
     end
+    return true
 end
 
 local function onLayouts()
@@ -82,7 +111,7 @@ local function onLayouts()
         return
     end
     if seen == nil then
-        follow(layouts, active)
+        follow(layouts, active, L.SHAREDEDITMODE_SWITCHED)
     else
         remember(layouts, active)
     end
@@ -100,14 +129,39 @@ function module:OnEnable()
     look()
 end
 
+-- The layout in use counts as picked just now, for wherever it's remembered.
+local function rememberNow()
+    seen = false -- anything but a key, so the layout in use counts as a change
+    local layouts, active = EditMode.Layouts()
+    if #layouts > 0 then
+        remember(layouts, active)
+    end
+end
+
+-- With A Layout for Each Profile, this character switching to another profile switches to that
+-- profile's layout. A profile with none yet takes the one in use. The modules are back on by now
+-- (Profiles.Switch), so `enabled` and the option are the new profile's.
+ns.Profiles.OnChanged(function(switched)
+    if not (switched and module.enabled and module.db.byProfile and seen ~= nil) then
+        return
+    end
+    local layouts, active = EditMode.Layouts()
+    if #layouts > 0 and not follow(layouts, active, L.SHAREDEDITMODE_SWITCHED_PROFILE) then
+        rememberNow()
+    end
+end)
+
+function module:OnOptionChanged(key)
+    -- Either way it's turned, the layout in use is the one to remember where it now goes.
+    if key == "byProfile" and self.enabled then
+        rememberNow()
+    end
+end
+
 -- Turned on while playing, not at login (this comes before the look above): the layout this
 -- character uses now is the one to share, rather than one remembered from before.
 ns.OnModuleChanged(function(name, key)
     if name == module.name and key == nil and module.enabled then
-        seen = false -- anything but a key, so the layout in use counts as a change
-        local layouts, active = EditMode.Layouts()
-        if #layouts > 0 then
-            remember(layouts, active)
-        end
+        rememberNow()
     end
 end)
