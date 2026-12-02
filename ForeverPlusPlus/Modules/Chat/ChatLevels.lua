@@ -53,10 +53,11 @@ end
 
 ---A chat line with a level put in each player link that has none yet, when it's known.
 ---@param text string
+---@param levelFor? fun(data: string): number? a link's level, in place of the player's own (a preview's)
 ---@return string
-local function rewrite(text)
+local function rewrite(text, levelFor)
     return (gsub(text, LINK, function(open, data)
-        local level = levelOf(data)
+        local level = (levelFor or levelOf)(data)
         if level then
             return open .. tag(level)
         end
@@ -143,12 +144,7 @@ end
 -- Debug's Test Chat: a few made-up trade chat lines from made-up players, in their class colors
 -- with their level, to see (or record) the look without busy chat. Only the first chat window
 -- gets them, and nothing is said to anyone.
-local TEST_LINES = {
-    { "Testy Moonwhisper", "DRUID", 60, L.CHATLEVELS_TEST_1 },
-    { "Brannoc Stonefist", "WARRIOR", 24, L.CHATLEVELS_TEST_2 },
-    { "Mirelle Dawnbrook", "PRIEST", 8, L.CHATLEVELS_TEST_3 },
-    { "Gorrik Ashpaw", "HUNTER", 41, L.CHATLEVELS_TEST_4 },
-}
+local TEST_TEXT = { L.CHATLEVELS_TEST_1, L.CHATLEVELS_TEST_2, L.CHATLEVELS_TEST_3, L.CHATLEVELS_TEST_4 }
 
 local function testChat()
     local frame = _G.DEFAULT_CHAT_FRAME or _G.ChatFrame1
@@ -160,8 +156,9 @@ local function testChat()
     if info then
         r, g, b = info.r, info.g, info.b
     end
-    for _, line in ipairs(TEST_LINES) do
-        local name, class, level, text = line[1], line[2], line[3], line[4]
+    -- The same made-up players as the Settings preview's.
+    for index, speaker in ipairs(ns.Previews.SPEAKERS) do
+        local name, class, level, text = speaker.name, speaker.class, speaker.level, TEST_TEXT[index]
         local color = ns.Colors.ClassToken(class)
         local shown = color and ns.Colors.Text(color, name) or name
         frame:AddMessage(format(L.CHATLEVELS_TEST_LINE, "|Hplayer:" .. name .. "|h["
@@ -174,6 +171,26 @@ module.debugActions = {
         name = L.CHATLEVELS_TEST, button = L.CHATLEVELS_TEST_BUTTON,
         description = L.CHATLEVELS_TEST_DESC, debugSection = L.DEBUG_SECTION_PREVIEWS, fn = testChat,
     },
+}
+
+-- The sample speakers' levels come from the stage: a real line's come from its sender.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if not on then
+            return
+        end
+        local function levelFor(data)
+            return stage.levels[match(data, "^([^:]*)")]
+        end
+        for _, line in ipairs(stage.lines) do
+            -- Only a line someone said, as in a real window: it has a line ID.
+            if match(line.text, "|Hplayer:[^:|]*:%d+") then
+                line.text = rewrite(line.text, levelFor)
+            end
+        end
+    end,
 }
 
 function module:IsAvailable()

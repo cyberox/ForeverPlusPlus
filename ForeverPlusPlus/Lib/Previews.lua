@@ -42,7 +42,8 @@ local stages = {} -- name -> stage
 ---`stage.situation` (a set of the keys in `def.situations`, a list of { key, name, on }, on at
 ---first unless `on` is false; one with `choices`, a function giving { value, text } each, is a
 ---dropdown `width` wide whose value is the situation's, `default` at first); `def.events` are the
----events that paint it again while it shows.
+---events that paint it again while it shows, and `def.after(stage)` runs once the modules have
+---painted, for a stage that draws from what they left (the chat stage's lines).
 ---`def.live` is a stage the game fills in, which no module paints, and `def.description` its
 ---tooltip in place of the shared one.
 ---@param name string
@@ -94,6 +95,10 @@ function Previews.Paint(name)
         if preview and preview.stage == name and preview.paint then
             ns.Call(preview.paint, stage, not stage.compare and module.enabled and true or false)
         end
+    end
+    -- What a stage draws from the modules' work, once they have all had their turn.
+    if stage.def.after then
+        stage.def.after(stage)
     end
 end
 
@@ -717,6 +722,170 @@ Previews.NewStage("nameplate", {
     },
     build = buildPlates,
     reset = resetPlates,
+})
+
+-- The chat stage ----------------------------------------------------------------------------------
+-- A chat window with a few lines from made-up players. `stage.lines` lists them: `text`, the line
+-- as the game writes it into a window (its links and color codes in it), which a module rewrites
+-- in place with the function that rewrites a real window's lines; `kind` ("notice", "channel",
+-- "guild", "party", "system"); `hidden`, set by a module that takes the line out; and `fontString`,
+-- for one that styles the text. `stage.levels` has the speakers' levels by name, which a real line
+-- gives through its sender, and `stage.window` is the window, with the `Background` a real one has.
+-- Each line is the client's own format string filled in, so the modules' patterns find it in any
+-- language. The lines are laid out once every module has painted (`after`), and the stage is as
+-- tall as they are.
+
+local CHAT_WIDTH = 400
+local CHAT_INSET = 8 -- around the window, room for a border around it
+local CHAT_PAD, CHAT_LINE_GAP = 6, 1
+local CHAT_BACKGROUND = 0.25 -- a chat window's background as it comes (DEFAULT_CHATFRAME_ALPHA)
+
+---The made-up players who speak in sample chat.
+---@type { name: string, class: string, level: number }[]
+Previews.SPEAKERS = {
+    { name = "Testy Moonwhisper", class = "DRUID", level = 60 },
+    { name = "Brannoc Stonefist", class = "WARRIOR", level = 24 },
+    { name = "Mirelle Dawnbrook", class = "PRIEST", level = 8 },
+    { name = "Gorrik Ashpaw", class = "HUNTER", level = 41 },
+}
+local SPEAKERS = Previews.SPEAKERS
+
+-- A quest a line links, as Questie writes one and as the game does. The name is read from the
+-- game, with the English behind it.
+local CHAT_QUEST, CHAT_QUEST_NAME, CHAT_QUEST_LEVEL = 304, "A Grim Task", 34
+local CHAT_SPELL = ns.GameData.Spell(116, "Frostbolt")
+
+-- One of the client's strings, or `fallback` (its English, build 1.60.1.71139) without it.
+local function clientText(name, fallback)
+    local text = _G[name]
+    return type(text) == "string" and text ~= "" and text or fallback
+end
+
+-- A speaker's name link as chat writes it: the name in its class color, and a line ID after it.
+local function speakerLink(index, chatType)
+    local speaker = SPEAKERS[index]
+    local color = ns.Colors.ClassToken(speaker.class)
+    local shown = color and ns.Colors.Text(color, speaker.name) or speaker.name
+    return "|Hplayer:" .. speaker.name .. ":" .. index .. ":" .. chatType .. "|h[" .. shown .. "]|h"
+end
+
+-- The sample lines: { kind, the chat type its color is ChatTypeInfo's for, text }.
+local function chatLines()
+    local zone = GetRealZoneText and GetRealZoneText()
+    local general = clientText("GENERAL", "General")
+    if ns.IsText(zone, true) then
+        general = general .. " - " .. zone
+    end
+    local trade = clientText("TRADE", "Trade")
+    local said = clientText("CHAT_CHANNEL_GET", "%s: ")
+    local log = C_QuestLog
+    local quest = log and log.GetTitleForQuestID and log.GetTitleForQuestID(CHAT_QUEST)
+    if not ns.IsText(quest, true) then
+        quest = CHAT_QUEST_NAME
+    end
+    local spell = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(CHAT_SPELL)
+    if not ns.IsText(spell, true) then
+        spell = "Frostbolt"
+    end
+    local function channel(number, name, speaker, text)
+        return "|Hchannel:channel:" .. number .. "|h[" .. number .. ". " .. name .. "]|h "
+            .. format(said, speakerLink(speaker, "CHANNEL:" .. number)) .. text
+    end
+    return {
+        { "notice", "CHANNEL_NOTICE", format(clientText("CHAT_YOU_JOINED_NOTICE",
+            "Joined Channel: |Hchannel:%d|h[%s]|h"), 1, "1. " .. general) },
+        { "channel", "CHANNEL1", channel(1, general, 1, L.CHATLEVELS_TEST_1) },
+        { "channel", "CHANNEL2", channel(2, trade, 2, L.CHATLEVELS_TEST_2) },
+        { "guild", "GUILD", format(clientText("CHAT_GUILD_GET", "|Hchannel:GUILD|h[Guild]|h %s: "),
+            speakerLink(3, "GUILD")) .. L.CHATLEVELS_TEST_3 },
+        -- The quest twice: as Questie's plain text, and as the game's own link.
+        { "party", "PARTY", format(clientText("CHAT_PARTY_GET", "|Hchannel:PARTY|h[Party]|h %s: "),
+            speakerLink(4, "PARTY")) .. format("[[%d] %s (%d)] |cffffff00|Hquest:%d:0|h[%s]|h|r",
+            CHAT_QUEST_LEVEL, quest, CHAT_QUEST, CHAT_QUEST, quest) },
+        { "system", "SYSTEM", format(clientText("ERR_LEARN_SPELL_S", "You have learned a new spell: %s."),
+            spell) },
+        { "system", "SYSTEM", format(clientText("DUEL_WINNER_KNOCKOUT", "%1$s has defeated %2$s in a duel"),
+            SPEAKERS[2].name, SPEAKERS[4].name) },
+        { "system", "SYSTEM", format(clientText("ERR_FRIEND_ONLINE_SS", "|Hplayer:%s|h[%s]|h has come online."),
+            SPEAKERS[3].name, SPEAKERS[3].name) },
+    }
+end
+
+local function buildChat(stage, frame)
+    local window = CreateFrame("Frame", nil, frame)
+    window:SetPoint("TOPLEFT", CHAT_INSET, -CHAT_INSET)
+    window:SetPoint("BOTTOMRIGHT", -CHAT_INSET, CHAT_INSET)
+    local background = window:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints()
+    background:SetColorTexture(0, 0, 0, CHAT_BACKGROUND)
+    window.Background = background
+    stage.window = window
+    stage.levels = {}
+    for _, speaker in ipairs(SPEAKERS) do
+        stage.levels[speaker.name] = speaker.level
+    end
+    stage.lines = {}
+    local colors = ChatTypeInfo
+    for index, sample in ipairs(chatLines()) do
+        local region = window:CreateFontString(nil, "ARTWORK", "ChatFontNormal")
+        region:SetJustifyH("LEFT")
+        region:SetWidth(CHAT_WIDTH - 2 * (CHAT_INSET + CHAT_PAD))
+        local color = colors and colors[sample[2]]
+        if color then
+            region:SetTextColor(color.r, color.g, color.b)
+        end
+        stage.lines[index] = { kind = sample[1], base = sample[3], text = sample[3], fontString = region }
+    end
+end
+
+-- Every line as the game wrote it, in the chat font at the size the main chat window has.
+local function resetChat(stage)
+    local file, size, flags = ChatFontNormal:GetFont()
+    local main = DEFAULT_CHAT_FRAME
+    if main and main.GetFont then
+        local _, mainSize = main:GetFont()
+        if ns.IsNumber(mainSize) then
+            size = mainSize
+        end
+    end
+    for _, line in ipairs(stage.lines) do
+        line.text, line.hidden = line.base, false
+        if file and size then
+            line.fontString:SetFont(file, size, flags)
+        end
+    end
+end
+
+-- The lines the modules left, top to bottom, and the stage as tall as they are.
+local function layoutChat(stage)
+    local y = CHAT_PAD
+    for _, line in ipairs(stage.lines) do
+        local region = line.fontString
+        region:SetShown(not line.hidden)
+        if not line.hidden then
+            region:SetText(line.text)
+            region:ClearAllPoints()
+            region:SetPoint("TOPLEFT", stage.window, "TOPLEFT", CHAT_PAD, -y)
+            y = y + region:GetStringHeight() + CHAT_LINE_GAP
+        end
+    end
+    local height = ceil(y + CHAT_PAD) + 2 * CHAT_INSET
+    if stage.resize and height ~= stage.height then
+        stage.resize(height)
+    end
+end
+
+Previews.NewStage("chat", {
+    width = CHAT_WIDTH,
+    height = 150,
+    situations = {
+        { "mouseover", L.PREVIEW_MOUSEOVER },
+    },
+    build = buildChat,
+    reset = resetChat,
+    after = layoutChat,
+    -- A quest's level arriving, for Quest Links' Show Quest Levels.
+    events = ns.HasEvent("QUEST_DATA_LOAD_RESULT") and { "QUEST_DATA_LOAD_RESULT" } or nil,
 })
 
 -- The tooltip stages --------------------------------------------------------------------------------

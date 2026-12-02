@@ -202,6 +202,20 @@ local function apply(frame)
     border:Show()
 end
 
+-- The sample window's border, faded as a real one is while the mouse is away (Mouse Over).
+module.preview = {
+    stage = "chat",
+    paint = function(stage, on)
+        local window = stage.window
+        if on then
+            apply(window)
+            fade(window, stage.situation.mouseover and 1 or 0)
+        elseif borders[window] then
+            borders[window]:Hide()
+        end
+    end,
+}
+
 -- The edit box -------------------------------------------------------------------------------------
 -- The box a window's chat is typed in (`frame.editBox`, ChatFrameEditBoxTemplate) is 32 high and
 -- hangs under its window: its top 2 under the window's bottom, its left 5 left of the window's,

@@ -167,6 +167,19 @@ local function rewrite(text)
     return text
 end
 
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if not on then
+            return
+        end
+        for _, line in ipairs(stage.lines) do
+            line.text = rewrite(line.text)
+        end
+    end,
+}
+
 local function onMessage(frame, text)
     local short = rewrite(text)
     if short == text then

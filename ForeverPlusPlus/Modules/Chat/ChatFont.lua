@@ -242,6 +242,33 @@ local function applyAll()
     end
 end
 
+-- The sample's lines in the font, size, and style a window's get. The stage gives each its own
+-- font back before every pass, so nothing is kept to restore.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if not on then
+            return
+        end
+        for _, line in ipairs(stage.lines) do
+            local region = line.fontString
+            if ns.Fonts.CanChange() then
+                local _, size, flags = region:GetFont()
+                if size then
+                    region:SetFont(module.db.font, size, flags)
+                end
+            end
+            if module.db.size then
+                setSize(region, module.db.fontSize)
+            end
+            if styled() then
+                ns.Fonts.Set(region, nil, nil, module.db.outline, module.db.smooth)
+            end
+        end
+    end,
+}
+
 function module:IsAvailable()
     return ChatFrame1 ~= nil
 end

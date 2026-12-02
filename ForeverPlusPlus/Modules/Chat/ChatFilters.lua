@@ -166,6 +166,26 @@ function module:OnEnable()
     ns.QuietModules(self.db.addon)
 end
 
+-- The sample's system lines and channel notice go as a real window's would. The patterns are
+-- made when the module turns on, and the sample is only painted on while it is.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if not on then
+            return
+        end
+        for _, line in ipairs(stage.lines) do
+            if line.kind == "system" then
+                line.hidden = line.hidden or systemFilter(nil, nil, line.text)
+            elseif line.kind == "notice" and module.db.channels
+                and Chat.MatchLine(line.text, noticePatterns) then
+                line.hidden = true
+            end
+        end
+    end,
+}
+
 function module:OnDisable()
     setFilters(false)
     for frame in pairs(pending) do
