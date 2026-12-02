@@ -246,6 +246,8 @@ L.SQUAREMINIMAP_GAP = "上方間距"
 -- [quotes: HUD_EDIT_MODE_SETTING_MINIMAP_HEADER_UNDERNEATH]
 L.SQUAREMINIMAP_GAP_DESC = "地圖與上方區域名稱、追蹤和行事曆之間的距離"
     .. "（開啟編輯模式的「標題顯示於下方」時則為下方）。"
+L.SQUAREMINIMAP_HEADER_SCALE = "標題隨地圖放大"
+L.SQUAREMINIMAP_HEADER_SCALE_DESC = "在編輯模式中放大小地圖時，區域名稱、追蹤和行事曆也隨之放大。否則只有地圖會放大。"
 L.SQUAREMINIMAP_SUN = "日夜" -- the sun and moon indicator on the minimap
 L.SQUAREMINIMAP_SUN_KEY = "移動太陽"
 L.SQUAREMINIMAP_SUN_KEY_DESC = "按住此鍵並拖曳日夜指示器即可移動它。按住此鍵右鍵點擊即可讓它恢復原位。"

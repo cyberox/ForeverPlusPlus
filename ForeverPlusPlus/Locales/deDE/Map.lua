@@ -281,6 +281,9 @@ L.SQUAREMINIMAP_GAP = "Abstand oben"
 -- [quotes: HUD_EDIT_MODE_SETTING_MINIMAP_HEADER_UNDERNEATH]
 L.SQUAREMINIMAP_GAP_DESC = "Wie weit die Karte vom Zonennamen, Aufspüren und Kalender darüber entfernt "
     .. "ist (darunter mit „Überschrift darunter“ im Bearbeitungsmodus)."
+L.SQUAREMINIMAP_HEADER_SCALE = "Überschrift mit der Karte vergrößern"
+L.SQUAREMINIMAP_HEADER_SCALE_DESC = "Vergrößert Zonennamen, Aufspüren und Kalender mit der Minikarte, "
+    .. "wenn der Bearbeitungsmodus sie größer macht. Ohne dies wächst nur die Karte."
 L.SQUAREMINIMAP_SUN = "Tag und Nacht" -- the sun and moon indicator on the minimap
 L.SQUAREMINIMAP_SUN_KEY = "Sonne verschieben"
 L.SQUAREMINIMAP_SUN_KEY_DESC = "Haltet diese Taste und zieht die Tag-und-Nacht-Anzeige, um sie zu "

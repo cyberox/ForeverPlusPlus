@@ -19,6 +19,7 @@ local module = ns.NewModule("SquareMinimap", L.SQUAREMINIMAP_DESC, {
     border = "gold", -- a BORDERS key, or none; set below to one this client has
     borderScale = 100, -- the border art's size, in percent
     gap = 6, -- pixels between the map and the header row (zone name, tracking, calendar)
+    headerScale = false, -- the header row grows with the map's Edit Mode size
     sunKey = "shift", -- the key held to drag the day and night indicator, or off
     mail = "topleft", -- the map's corner the mail icon sits in, or blizzard for Blizzard's place
     -- Data, not settings: where the player dragged the sun, from the map's middle, in its pixels.
@@ -128,6 +129,12 @@ module.options = {
         name = L.SQUAREMINIMAP_GAP,
         description = L.SQUAREMINIMAP_GAP_DESC,
         min = 0, max = 40, step = 1, format = L.ICONMARK_PIXELS,
+    },
+    {
+        key = "headerScale",
+        name = L.SQUAREMINIMAP_HEADER_SCALE,
+        description = L.SQUAREMINIMAP_HEADER_SCALE_DESC,
+        added = "1.11.0",
     },
     {
         key = "sunKey",
@@ -267,6 +274,37 @@ local function drawBorder()
         drawLayout(style.layout, style.atlas, style.outset, scale)
     else
         drawBackdrop(style, scale)
+    end
+end
+
+-- The header's size -----------------------------------------------------------------------------
+-- Edit Mode's size for the minimap scales only the map's container (MinimapClusterMixin:
+-- SetEditModeScale). Blizzard's own code can scale the zone name with it, by the map's scale but
+-- never below its own, behind a flag Blizzard leaves off (`scaleMinimapHeader`, Mainline's
+-- Minimap.xml and Minimap.lua, wow-ui-source `forever` branch, checked 2026-12-01). With Grow
+-- Header With Map the row does so: the zone name and the buttons hung beside it too, which have
+-- sizes of their own and would stay small. Each one's scale from before is kept to put back.
+
+local headerScales = {} -- frame -> its scale before ours, while we scale it
+
+local function rowFrames()
+    local cluster = MinimapCluster
+    return { cluster.ZoneTextButton or false, cluster.Tracking or false, _G.GameTimeFrame or false,
+        _G.AddonCompartmentFrame or false }
+end
+
+local function scaleHeader()
+    local container = MinimapCluster and MinimapCluster.MinimapContainer
+    local scale = container and container:GetScale()
+    local grow = squared and module.db.headerScale and ns.IsNumber(scale) and scale > 1 and scale
+    for _, frame in ipairs(rowFrames()) do
+        if frame and grow then
+            headerScales[frame] = headerScales[frame] or frame:GetScale()
+            frame:SetScale(headerScales[frame] * grow)
+        elseif frame and headerScales[frame] then
+            frame:SetScale(headerScales[frame])
+            headerScales[frame] = nil
+        end
     end
 end
 
@@ -583,6 +621,7 @@ local function update()
     end
     squared = want
     drawBorder()
+    scaleHeader() -- before the map's place, which goes by the row
     placeMap()
     placeSun()
     placeMail()
@@ -640,6 +679,8 @@ function module:OnOptionChanged(key)
         ns.AfterCombat(placeMap) -- with the header underneath, the map's place goes by the border
     elseif key == "gap" then
         ns.AfterCombat(placeMap)
+    elseif key == "headerScale" then
+        refresh()
     elseif key == "sunKey" then
         updateHandle()
     elseif key == "mail" then

@@ -244,6 +244,8 @@ L.SQUAREMINIMAP_BORDER_SCALE_DESC = "边框美术的大小，相对于游戏自�
 L.SQUAREMINIMAP_GAP = "上方间距"
 -- [quotes: HUD_EDIT_MODE_SETTING_MINIMAP_HEADER_UNDERNEATH]
 L.SQUAREMINIMAP_GAP_DESC = "地图与其上方的区域名称、追踪和日历之间的距离（开启编辑模式的“底部标题”时则在下方）。"
+L.SQUAREMINIMAP_HEADER_SCALE = "标题随地图放大"
+L.SQUAREMINIMAP_HEADER_SCALE_DESC = "在编辑模式中放大小地图时，区域名称、追踪和日历也随之放大。否则只有地图会放大。"
 L.SQUAREMINIMAP_SUN = "昼夜" -- the sun and moon indicator on the minimap
 L.SQUAREMINIMAP_SUN_KEY = "移动太阳"
 L.SQUAREMINIMAP_SUN_KEY_DESC = "按住此键并拖动昼夜指示器即可移动它。按住此键右键点击它可将其放回原处。"

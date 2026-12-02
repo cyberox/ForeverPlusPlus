@@ -277,6 +277,9 @@ L.SQUAREMINIMAP_BORDER_SCALE_DESC = "Размер графики рамки по
 L.SQUAREMINIMAP_GAP = "Отступ сверху"
 L.SQUAREMINIMAP_GAP_DESC = "Насколько карта отстоит от названия зоны, отслеживания и календаря над "
     .. "ней (под ней, если в режиме редактирования включена «Шапка внизу»)."
+L.SQUAREMINIMAP_HEADER_SCALE = "Шапка растёт с картой"
+L.SQUAREMINIMAP_HEADER_SCALE_DESC = "Увеличивать название зоны, отслеживание и календарь вместе с "
+    .. "мини-картой, когда режим редактирования делает её больше. Без этого растёт только карта."
 L.SQUAREMINIMAP_SUN = "День и ночь" -- the sun and moon indicator on the minimap
 L.SQUAREMINIMAP_SUN_KEY = "Перемещать солнце"
 L.SQUAREMINIMAP_SUN_KEY_DESC = "Удерживайте эту клавишу и перетаскивайте индикатор дня и ночи, чтобы "

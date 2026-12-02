@@ -266,6 +266,9 @@ L.SQUAREMINIMAP_BORDER_SCALE_DESC = "게임 자체 크기와 비교한 테두리
 L.SQUAREMINIMAP_GAP = "위쪽 간격"
 L.SQUAREMINIMAP_GAP_DESC = "지도와 그 위의 지역 이름, 추적, 달력 사이의 간격입니다(편집 모드의 '제목 하단 "
     .. "표시'를 쓰면 아래쪽)."
+L.SQUAREMINIMAP_HEADER_SCALE = "지도와 함께 제목 키우기"
+L.SQUAREMINIMAP_HEADER_SCALE_DESC = "편집 모드에서 미니맵을 키우면 지역 이름, 추적, 달력도 함께 커집니다. "
+    .. "끄면 지도만 커집니다."
 L.SQUAREMINIMAP_SUN = "낮과 밤" -- the sun and moon indicator on the minimap
 L.SQUAREMINIMAP_SUN_KEY = "해 옮기기"
 L.SQUAREMINIMAP_SUN_KEY_DESC = "이 키를 누른 채 낮과 밤 표시기를 끌면 옮겨집니다. 키를 누른 채 오른쪽 클릭하면 "

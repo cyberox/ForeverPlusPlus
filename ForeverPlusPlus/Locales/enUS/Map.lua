@@ -295,6 +295,9 @@ L.SQUAREMINIMAP_GAP = "Space Above"
 -- [quotes: HUD_EDIT_MODE_SETTING_MINIMAP_HEADER_UNDERNEATH]
 L.SQUAREMINIMAP_GAP_DESC ="How far the map sits from the zone name, tracking, and calendar above it "
     .. "(below it, with Edit Mode's Header Underneath)."
+L.SQUAREMINIMAP_HEADER_SCALE = "Grow Header With Map"
+L.SQUAREMINIMAP_HEADER_SCALE_DESC = "Make the zone name, tracking, and calendar grow with the minimap "
+    .. "when Edit Mode makes it bigger. Without it, only the map grows."
 L.SQUAREMINIMAP_SUN = "Day and Night" -- the sun and moon indicator on the minimap
 L.SQUAREMINIMAP_SUN_KEY = "Move the Sun"
 L.SQUAREMINIMAP_SUN_KEY_DESC = "Hold this key and drag the day and night indicator to move it. "
