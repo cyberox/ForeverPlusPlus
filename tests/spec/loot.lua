@@ -20,6 +20,9 @@ YOU_LOOT_MONEY_MOD = "You loot %s (+%s)"
 LOOT_MONEY_SPLIT = "Your share of the loot is %s."
 LOOT_MONEY = "%s loots %s."
 GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "%d Gold", "%d Silver", "%d Copper"
+FACTION_STANDING_INCREASED = "Reputation with %s increased by %d."
+FACTION_STANDING_DECREASED = "Reputation with %s decreased by %d."
+FACTION_STANDING_INCREASED_ACCOUNT_WIDE = "Your Account's reputation with %s increased by %d."
 T.load("Lib/Loot")
 local Loot = ns.Loot
 
@@ -53,6 +56,19 @@ eq(Loot.Parse("CHAT_MSG_MONEY", "Thrall loots 2 Silver."), nil, "loot: someone e
 eq(Loot.Copper("3|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 7|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t"),
     307, "loot: money drawn with coin icons")
 eq(Loot.Copper("nothing"), nil, "loot: text with no coins")
+
+-- Reputation: the faction and how much, below zero for a loss.
+local FACTION = "CHAT_MSG_COMBAT_FACTION_CHANGE"
+same(Loot.Parse(FACTION, "Reputation with Argent Dawn increased by 25."),
+    { kind = "reputation", name = "Argent Dawn", count = 25 }, "loot: reputation gained")
+same(Loot.Parse(FACTION, "Reputation with Booty Bay decreased by 125."),
+    { kind = "reputation", name = "Booty Bay", count = -125 }, "loot: reputation lost")
+same(Loot.Parse(FACTION, "Your Account's reputation with Argent Dawn increased by 10."),
+    { kind = "reputation", name = "Argent Dawn", count = 10 }, "loot: reputation for the account")
+same(Loot.Parse(FACTION, "Reputation with Argent Dawn increased by 27. (+2.5 bonus)"),
+    { kind = "reputation", name = "Argent Dawn", count = 27 }, "loot: reputation with a bonus after it")
+eq(Loot.Parse(FACTION, "Reputation with Argent Dawn increased."), nil, "loot: reputation with no amount")
+eq(Loot.Parse(FACTION, "You are now Honored with Argent Dawn."), nil, "loot: a new standing")
 
 -- A secret line is never read.
 T.game.secret = "secret"

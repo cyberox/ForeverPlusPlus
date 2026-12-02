@@ -6,12 +6,17 @@
 -- it never catches a click meant for the world behind it. Tooltips makes its lines, and only its
 -- lines, take the mouse: pointing at one shows its item's or currency's tooltip and holds it up
 -- until the mouse leaves, and a Shift click links it in chat.
+--
+-- Reputation and Experience add lines that aren't loot: reputation from its own chat lines
+-- (CHAT_MSG_COMBAT_FACTION_CHANGE, ns.Loot too), and experience from how much the player's own
+-- changed (PLAYER_XP_UPDATE), so no chat text is read for it.
 local _, ns = ...
 
 local ipairs, format, tremove, GetTime = ipairs, string.format, table.remove, GetTime
-local max = math.max
+local max, abs = math.max, math.abs
 local CreateFrame, UIParent, C_Item, C_CurrencyInfo = CreateFrame, UIParent, C_Item, C_CurrencyInfo
-local GameTooltip, IsModifiedClick = GameTooltip, IsModifiedClick
+local GameTooltip, IsModifiedClick, GRAY_FONT_COLOR = GameTooltip, IsModifiedClick, GRAY_FONT_COLOR
+local UnitXP, UnitXPMax = UnitXP, UnitXPMax
 
 local L = ns.L
 
@@ -22,11 +27,17 @@ local module = ns.NewModule("LootLog", L.LOOTLOG_DESC, {
     currency = true,
     money = true,
     group = false, -- party and raid members' items too
+    reputation = false,
+    experience = false,
     fade = true,
     duration = 10, -- seconds a line shows before it fades
+    keep = false, -- an item of keepQuality or better shows for keepDuration instead
+    keepDuration = 30, -- seconds
+    keepQuality = 3, -- Enum.ItemQuality: Rare
     lines = 8,
     mouse = false, -- the lines take the mouse, for tooltips and Shift click
     total = false, -- how many of the item the bags hold now, after its line
+    value = "off", -- what your own item is worth, at the line's far side: "vendor" or "auction"
     sound = "off", -- a key of ns.Sounds.CHOICES, for an item of soundQuality or better
     soundQuality = 3, -- Enum.ItemQuality: Rare
     width = 300, -- pixels
@@ -71,6 +82,10 @@ module.options = ns.Options({
         section = L.LOOTLOG_SECTION_SHOW },
     { key = "money", name = L.LOOTLOG_MONEY, description = L.LOOTLOG_MONEY_DESC,
         section = L.LOOTLOG_SECTION_SHOW },
+    { key = "reputation", name = L.LOOTLOG_REPUTATION, description = L.LOOTLOG_REPUTATION_DESC,
+        section = L.LOOTLOG_SECTION_SHOW, added = "1.11.0" },
+    { key = "experience", name = L.LOOTLOG_EXPERIENCE, description = L.LOOTLOG_EXPERIENCE_DESC,
+        section = L.LOOTLOG_SECTION_SHOW, added = "1.11.0" },
     { key = "fade", name = L.LOOTLOG_FADE, description = L.LOOTLOG_FADE_DESC, slider = "duration",
         section = L.LOOTLOG_SECTION_LINES },
     {
@@ -78,12 +93,25 @@ module.options = ns.Options({
         requires = "fade", min = 5, max = 60, step = 5, format = ns.Text.Seconds,
         section = L.LOOTLOG_SECTION_LINES,
     },
+    { key = "keep", name = L.LOOTLOG_KEEP, description = L.LOOTLOG_KEEP_DESC, slider = "keepDuration",
+        requires = "fade", section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" },
+    {
+        key = "keepDuration", name = L.LOOTLOG_KEEP, description = L.LOOTLOG_KEEP_DESC,
+        requires = "keep", min = 15, max = 300, step = 15, format = ns.Text.Seconds,
+        section = L.LOOTLOG_SECTION_LINES, added = "1.11.0",
+    },
+    { key = "keepQuality", name = L.LOOTLOG_KEEP_QUALITY, description = L.LOOTLOG_KEEP_QUALITY_DESC,
+        requires = "keep", section = L.LOOTLOG_SECTION_LINES, choices = QUALITIES, added = "1.11.0" },
     { key = "lines", name = L.LOOTLOG_LINES, description = L.LOOTLOG_LINES_DESC,
         min = 3, max = 20, step = 1, format = "%d", section = L.LOOTLOG_SECTION_LINES },
     { key = "mouse", name = L.LOOTLOG_MOUSE, description = L.LOOTLOG_MOUSE_DESC,
         section = L.LOOTLOG_SECTION_LINES },
     { key = "total", name = L.LOOTLOG_TOTAL, description = L.LOOTLOG_TOTAL_DESC,
         section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" },
+    { key = "value", name = L.LOOTLOG_VALUE, description = L.LOOTLOG_VALUE_DESC,
+        section = L.LOOTLOG_SECTION_LINES, added = "1.11.0",
+        choices = { { "off", L.LOOTLOG_VALUE_OFF }, { "vendor", L.LOOTLOG_VALUE_VENDOR },
+            { "auction", L.LOOTLOG_VALUE_AUCTION } } },
     ns.Fonts.TextOptions(nil, { section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" }),
     ns.Sounds.Option("sound", { description = L.LOOTLOG_SOUND_DESC,
         section = L.LOOTLOG_SECTION_LINES, added = "1.11.0" }),
@@ -110,8 +138,24 @@ local PAD = 6 -- inside the box, so a border doesn't touch the lines
 local FADE = 2 -- seconds a line takes to fade out
 local MERGE = 10 -- seconds: the same loot again within this adds to its line instead
 local COIN_ICON = "Interface\\Icons\\INV_Misc_Coin_01"
+-- The icons of a reputation line and an experience line, which have none of their own.
+local REPUTATION_ICON = "Interface\\Icons\\Achievement_Reputation_01"
+local EXPERIENCE_ICON = "Interface\\Icons\\XP_Icon"
+-- The chat line each of those would be, for its colour (ChatTypeInfo).
+local CHAT_TYPE = { reputation = "COMBAT_FACTION_CHANGE", experience = "COMBAT_XP_GAIN" }
 
-local EVENTS = { "CHAT_MSG_LOOT", "CHAT_MSG_CURRENCY", "CHAT_MSG_MONEY" }
+local EVENTS = { "CHAT_MSG_LOOT", "CHAT_MSG_CURRENCY", "CHAT_MSG_MONEY", "CHAT_MSG_COMBAT_FACTION_CHANGE" }
+local XP_CHAT = "CHAT_MSG_COMBAT_XP_GAIN" -- hidden with Hide Loot in Chat while Experience is on
+
+-- Value needs prices only for the auction's.
+module.notice = {
+    text = L.AUCTIONPRICES_NEEDED,
+    description = L.LOOTLOG_NO_PRICES_DESC,
+    goTo = { module = "ItemTooltips", key = "auction" },
+    shown = function()
+        return module.db.value == "auction" and not ns.Prices.Available()
+    end,
+}
 
 -- What the log shows ----------------------------------------------------------------------------
 
@@ -129,6 +173,10 @@ local function wanted(entry)
         return db.money
     elseif entry.kind == "currency" then
         return db.currency
+    elseif entry.kind == "reputation" then
+        return db.reputation
+    elseif entry.kind == "experience" then
+        return db.experience
     end
     if not db.items or (entry.who and not db.group) then
         return false
@@ -136,6 +184,33 @@ local function wanted(entry)
     local quality = itemInfo(entry.link)
     -- Not known yet: shown, rather than lost.
     return not (ns.IsNumber(quality) and quality < (db.quality or 0))
+end
+
+-- How long a line of this loot shows before it fades: Show For, or Keep Good Items' longer time
+-- for an item of its quality or better.
+local function showFor(entry)
+    local db = module.db
+    if db.keep and ns.IsNumber(entry.quality) and entry.quality >= db.keepQuality then
+        return max(db.duration, db.keepDuration)
+    end
+    return db.duration
+end
+
+-- What your own item's line is worth by Value, in copper: one's price times how many. Nil for
+-- anything else, and for an item with no price.
+local function worth(entry)
+    local how = module.db.value
+    if how == "off" or entry.kind ~= "item" or entry.who then
+        return nil
+    end
+    local each
+    if how == "vendor" then
+        each = ns.Prices.Vendor(entry.link)
+    else
+        local id = C_Item.GetItemInfoInstant(entry.link)
+        each = id and ns.Prices.Auction(id)
+    end
+    return ns.IsNumber(each) and each > 0 and each * entry.count or nil
 end
 
 -- The lines ---------------------------------------------------------------------------------------
@@ -209,7 +284,7 @@ local function restart(line)
     line.fade:Stop()
     line:SetAlpha(1)
     if module.db.fade and not line.sample and hovered ~= line then
-        line.alpha:SetStartDelay(module.db.duration)
+        line.alpha:SetStartDelay(showFor(line.entry))
         line.fade:Play()
     end
 end
@@ -269,27 +344,40 @@ local function dressLine(line)
     line.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) -- the icon's own edge trimmed, as the bags do
     line.text = line:CreateFontString(nil, "OVERLAY", "ChatFontNormal")
     line.text:SetWordWrap(false)
+    -- Value: what the item is worth, at the far side. As wide as its text, so nothing when empty.
+    line.value = line:CreateFontString(nil, "OVERLAY", "ChatFontNormal")
+    line.value:SetWordWrap(false)
 end
 
--- The icon and text on the side Alignment says: the icon first on the left, last on the right.
+-- A line's two texts in Outline and Smooth Text as set.
+local function styleLine(line)
+    ns.Fonts.Apply(line.text, nil, nil, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(line.value, nil, nil, module.db.outline, module.db.smooth)
+end
+
+-- The icon and text on the side Alignment says: the icon first on the left, last on the right,
+-- and the value at the other side, the text stopping short of it.
 local function alignLine(line)
     local right = module.db.align == "right"
     if line.right == right then
         return
     end
     line.right = right
-    local icon, text = line.icon, line.text
+    local icon, text, value = line.icon, line.text, line.value
     icon:ClearAllPoints()
     text:ClearAllPoints()
+    value:ClearAllPoints()
     if right then
         icon:SetPoint("RIGHT")
+        value:SetPoint("LEFT")
         text:SetPoint("RIGHT", icon, "LEFT", -4, 0)
-        text:SetPoint("LEFT")
+        text:SetPoint("LEFT", value, "RIGHT", 6, 0)
         text:SetJustifyH("RIGHT")
     else
         icon:SetPoint("LEFT")
+        value:SetPoint("RIGHT")
         text:SetPoint("LEFT", icon, "RIGHT", 4, 0)
-        text:SetPoint("RIGHT")
+        text:SetPoint("RIGHT", value, "LEFT", -6, 0)
         text:SetJustifyH("LEFT")
     end
 end
@@ -322,6 +410,17 @@ local function paint(line)
     local text
     if entry.kind == "money" then
         text = entry.copper and ns.Money(entry.copper) or entry.money
+    elseif CHAT_TYPE[entry.kind] then
+        -- Reputation by its faction, experience by the word, then how much, in the colour chat
+        -- writes that line in.
+        local label = entry.kind == "experience" and L.LOOTLOG_EXPERIENCE or entry.name
+        text = format(entry.count < 0 and L.LOOTLOG_LOSS or L.LOOTLOG_GAIN, label,
+            ns.Text.Number(abs(entry.count)))
+        local types = _G.ChatTypeInfo
+        local color = types and types[CHAT_TYPE[entry.kind]]
+        if color and color.r then
+            text = ns.Colors.Text(color, text)
+        end
     else
         text = entry.link
         if entry.count > 1 then
@@ -339,8 +438,10 @@ local function paint(line)
         end
     end
     alignLine(line)
-    ns.Fonts.Apply(line.text, nil, nil, module.db.outline, module.db.smooth)
+    styleLine(line)
     line.text:SetText(text)
+    local copper = worth(entry)
+    line.value:SetText(copper and ns.Colors.Text(GRAY_FONT_COLOR, ns.Money(copper)) or "")
     line.icon:SetTexture(entry.icon or 134400) -- the question mark icon, INV_Misc_QuestionMark
 end
 
@@ -348,7 +449,7 @@ end
 -- painted).
 local function restyle()
     for _, line in ipairs(shown) do
-        ns.Fonts.Apply(line.text, nil, nil, module.db.outline, module.db.smooth)
+        styleLine(line)
     end
 end
 ns.Fonts.Follow(module, restyle)
@@ -368,7 +469,7 @@ local function sameLine(entry)
         local line = shown[i]
         local other = line.entry
         if other.kind == entry.kind and other.link == entry.link and other.who == entry.who
-            and GetTime() - line.at <= MERGE and not line.sample then
+            and other.name == entry.name and GetTime() - line.at <= MERGE and not line.sample then
             return line
         end
     end
@@ -378,11 +479,14 @@ end
 local function lineEntry(entry)
     local own = {
         kind = entry.kind, link = entry.link, count = entry.count, who = entry.who,
-        copper = entry.copper, money = entry.money, total = entry.total,
+        copper = entry.copper, money = entry.money, total = entry.total, name = entry.name,
     }
     if entry.kind == "item" then
-        local _, icon = itemInfo(entry.link)
-        own.icon = icon
+        own.quality, own.icon = itemInfo(entry.link)
+    elseif entry.kind == "reputation" then
+        own.icon = REPUTATION_ICON
+    elseif entry.kind == "experience" then
+        own.icon = EXPERIENCE_ICON
     elseif entry.kind == "currency" then
         local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfoFromLink
             and C_CurrencyInfo.GetCurrencyInfoFromLink(entry.link)
@@ -450,6 +554,11 @@ local function chatFilter(_, event, text)
     return entry ~= nil and wanted(entry) and true or false
 end
 
+-- Experience counts what was gained, not chat's lines of it, so with it on they all go.
+local function xpFilter()
+    return module.db.experience and true or false
+end
+
 local function setChatFilter(on)
     for _, event in ipairs(EVENTS) do
         if on then
@@ -458,7 +567,39 @@ local function setChatFilter(on)
             ns.Chat.RemoveFilter(event, chatFilter)
         end
     end
+    if on then
+        ns.Chat.AddFilter(XP_CHAT, xpFilter)
+    else
+        ns.Chat.RemoveFilter(XP_CHAT, xpFilter)
+    end
 end
+
+-- Experience: how much the player's own went up since it was last read. Across a level it starts
+-- again from nothing, so what was left of the old level counts too.
+local lastXP, lastTop
+
+local function readXP()
+    local now, top = UnitXP("player"), UnitXPMax("player")
+    if ns.IsNumber(now) and ns.IsNumber(top) then
+        return now, top
+    end
+end
+
+local function onXP()
+    local now, top = readXP()
+    if not now then
+        return
+    end
+    local gain = lastXP and now - lastXP or 0
+    if gain < 0 then
+        gain = gain + lastTop
+    end
+    lastXP, lastTop = now, top
+    if gain > 0 then
+        add({ kind = "experience", count = gain })
+    end
+end
+module:OnWhile("experience", { PLAYER_XP_UPDATE = onXP })
 
 -- The look ----------------------------------------------------------------------------------------
 
@@ -525,13 +666,17 @@ end
 -- FEED_EVERY seconds, as the options have it: only what Show lets through, as many lines as
 -- Lines allows, each fading after Show For, and with Tooltips on a line shows its item's tooltip
 -- under the mouse. Loot of every kind the options tell apart: a gray item, common ones, a rare
--- and an epic, a group member's, and coin.
+-- and an epic, a group member's, coin, reputation, and experience.
 local FEED = {
     { id = ns.GameData.Item(7074, "Chipped Claw"), count = 3 },
     { id = SAMPLES[1].id, count = 4 },
     { copper = SAMPLE_COPPER },
+    { experience = 340 },
     { id = ns.GameData.Item(12784, "Arcanite Reaper") },
     { id = SAMPLES[3].id, count = 2, who = true },
+    -- Argent Dawn, faction 529 (Faction table, build 1.60.1.71139). Left out if the client
+    -- hasn't it.
+    { faction = 529, count = 25 },
     { id = ns.GameData.Item(12640, "Lionheart Helm") },
     { id = SAMPLES[2].id, count = 2 },
 }
@@ -541,6 +686,14 @@ local FEED_EVERY = 1.5
 local function feedEntry(sample)
     if sample.copper then
         return { kind = "money", copper = sample.copper }
+    elseif sample.experience then
+        return { kind = "experience", count = sample.experience }
+    elseif sample.faction then
+        local reputation = _G.C_Reputation
+        local data = reputation and reputation.GetFactionDataByID
+            and reputation.GetFactionDataByID(sample.faction)
+        local name = data and data.name
+        return ns.IsText(name, true) and { kind = "reputation", name = name, count = sample.count } or nil
     end
     local _, link = C_Item.GetItemInfo(sample.id)
     if not link then
@@ -574,7 +727,7 @@ local function drawSample(box)
     local db, now = module.db, GetTime()
     local up = box.up
     for index = #up, 1, -1 do
-        if db.fade and now - up[index].at >= db.duration + FADE then
+        if db.fade and now - up[index].at >= showFor(up[index].entry) + FADE then
             tremove(up, index)
         end
     end
@@ -602,7 +755,7 @@ local function drawSample(box)
             end
             line:EnableMouse(db.mouse)
             anchor(line, box, count - index)
-            local late = db.fade and now - loot.at - db.duration or 0
+            local late = db.fade and now - loot.at - showFor(loot.entry) or 0
             line:SetAlpha(late > 0 and max(0, 1 - late / FADE) or 1)
             line:Show()
         end
@@ -684,6 +837,7 @@ function module:OnEnable()
     place()
     frame:Show()
     loadSamples()
+    lastXP, lastTop = readXP()
     for _, event in ipairs(EVENTS) do
         if ns.HasEvent(event) then
             self:On(event, onLoot)
@@ -717,7 +871,10 @@ function module:OnOptionChanged(option)
             unhover(held)
             restart(held)
         end
-    elseif option == "fade" or option == "duration" then
+    elseif option == "experience" then
+        lastXP, lastTop = readXP() -- counted from now
+    elseif option == "fade" or option == "duration" or option == "keep" or option == "keepDuration"
+        or option == "keepQuality" then
         for _, line in ipairs(shown) do
             restart(line)
         end

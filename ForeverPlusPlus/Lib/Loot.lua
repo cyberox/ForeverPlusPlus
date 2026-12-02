@@ -1,5 +1,6 @@
 -- Loot as the game says it in chat: the lines of CHAT_MSG_LOOT, CHAT_MSG_CURRENCY, and
--- CHAT_MSG_MONEY read back into what was got, by whom, and how many. They're read with the
+-- CHAT_MSG_MONEY read back into what was got, by whom, and how many, and those of
+-- CHAT_MSG_COMBAT_FACTION_CHANGE into the reputation gained or lost. They're read with the
 -- client's own format strings (LOOT_ITEM_SELF and the rest, GlobalStrings), so this works in any
 -- language the client is in and never matches English text. Pure logic: nothing here makes a
 -- frame or listens to an event.
@@ -50,6 +51,16 @@ local MONEY = {
     { "LOOT_MONEY_SPLIT_GUILD", { "money", "guild" } },
     { "LOOT_MONEY_SPLIT_MOD", { "money", "bonus" } },
     { "LOOT_MONEY_SPLIT", { "money" } },
+}
+-- Reputation gained and lost, with how much. The lines without an amount ("Reputation with %s
+-- increased.") aren't read: there's nothing to count.
+local REPUTATION_UP = {
+    { "FACTION_STANDING_INCREASED", { "name", "count" } },
+    { "FACTION_STANDING_INCREASED_ACCOUNT_WIDE", { "name", "count" } },
+}
+local REPUTATION_DOWN = {
+    { "FACTION_STANDING_DECREASED", { "name", "count" } },
+    { "FACTION_STANDING_DECREASED_ACCOUNT_WIDE", { "name", "count" } },
 }
 -- A coin's name in money text ("12 Silver"), and the copper it's worth.
 local COINS = { { "GOLD_AMOUNT", 10000 }, { "SILVER_AMOUNT", 100 }, { "COPPER_AMOUNT", 1 } }
@@ -187,7 +198,9 @@ end
 ---What a loot line in chat says, or nil when it isn't one this reads (or can't be read). For
 ---CHAT_MSG_LOOT: `{ kind = "item", link, count }`, with `who` when it's someone else's. For
 ---CHAT_MSG_CURRENCY: `{ kind = "currency", link, count }`. For CHAT_MSG_MONEY, the player's own
----only: `{ kind = "money", money (the text), copper (nil when its coins can't be read) }`.
+---only: `{ kind = "money", money (the text), copper (nil when its coins can't be read) }`. For
+---CHAT_MSG_COMBAT_FACTION_CHANGE: `{ kind = "reputation", name (the faction), count }`, `count`
+---below zero for reputation lost.
 ---@param event string
 ---@param text any the event's first argument, which may be secret
 ---@return table?
@@ -196,7 +209,25 @@ function Loot.Parse(event, text)
         return nil
     end
     local result, kind
-    if event == "CHAT_MSG_LOOT" then
+    if event == "CHAT_MSG_COMBAT_FACTION_CHANGE" then
+        -- A bonus is written after the line in brackets ("(+2.5 bonus)",
+        -- FACTION_STANDING_INCREASED_ACH_PART and the rest): read without them. The amount is the
+        -- whole gain, bonus and all.
+        local line, cut = text, 1
+        while cut > 0 do
+            line, cut = gsub(line, "%s*%([^()]*%)$", "")
+        end
+        local sign = 1
+        result = read(REPUTATION_UP, line)
+        if not result then
+            result, sign = read(REPUTATION_DOWN, line), -1
+        end
+        local amount = result and tonumber(result.count)
+        if not (amount and result.name) then
+            return nil
+        end
+        return { kind = "reputation", name = result.name, count = amount * sign }
+    elseif event == "CHAT_MSG_LOOT" then
         kind = "item"
         result = read(SELF_ITEMS, text) or read(GROUP_ITEMS, text)
     elseif event == "CHAT_MSG_CURRENCY" then

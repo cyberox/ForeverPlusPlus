@@ -155,7 +155,10 @@ ns.changelog = {
                     .. "line, and Sound plays one for an item of a quality you pick or better "
                     .. "(both off by default). Under Frame, Width sets how wide the log is, New "
                     .. "Lines At brings new lines in at the top, and Alignment starts the lines "
-                    .. "from the right." },
+                    .. "from the right. Reputation and Experience add a line for what you gain, "
+                    .. "Value shows what your items are worth to a vendor or at auction at the "
+                    .. "other end of the line, and Keep Good Items Longer holds an item of a "
+                    .. "quality you pick up for longer than the rest (all off by default)." },
                 { L.MOVABLEWINDOWS_TITLE, "Opacity While Dragging makes a window see-through while "
                     .. "you drag it, so you can see what's behind it as you place it. At 100%, the "
                     .. "default, it doesn't fade." },

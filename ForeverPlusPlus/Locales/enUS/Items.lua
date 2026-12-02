@@ -884,3 +884,20 @@ L.LOOTLOG_GROW_DESC = "Where a new line comes in: at the bottom, pushing the old
     .. "the top, pushing them down."
 L.LOOTLOG_ALIGN_DESC = "Which side of the log the lines start from. On the right, the icon comes "
     .. "last."
+L.LOOTLOG_REPUTATION = "Reputation"
+L.LOOTLOG_REPUTATION_DESC = "Show the reputation you gain and lose, by faction."
+L.LOOTLOG_EXPERIENCE = "Experience" -- [game: COMBAT_XP_GAIN]
+L.LOOTLOG_EXPERIENCE_DESC = "Show the experience you gain."
+L.LOOTLOG_GAIN = "%s +%s" -- a faction or "Experience", then how much was gained
+L.LOOTLOG_LOSS = "%s -%s" -- a faction, then how much reputation was lost
+L.LOOTLOG_KEEP = "Keep Good Items Longer"
+L.LOOTLOG_KEEP_DESC = "Show an item of the quality under Keep From, or better, for this long instead."
+L.LOOTLOG_KEEP_QUALITY = "Keep From"
+L.LOOTLOG_KEEP_QUALITY_DESC = "The lowest quality of item that stays longer."
+L.LOOTLOG_VALUE = "Value"
+L.LOOTLOG_VALUE_DESC = "Show what the items you loot are worth, at the other end of the line: what a "
+    .. "vendor pays for them, or their lowest auction price."
+L.LOOTLOG_VALUE_OFF = "Off"
+L.LOOTLOG_VALUE_VENDOR = "Vendor Price"
+L.LOOTLOG_VALUE_AUCTION = "Auction Price"
+L.LOOTLOG_NO_PRICES_DESC = "Without auction prices, Value has nothing to show."
