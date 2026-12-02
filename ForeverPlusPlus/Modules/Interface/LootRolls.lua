@@ -462,12 +462,14 @@ end
 
 -- Preview --------------------------------------------------------------------------------------------
 
--- Example items for the preview, from the game (ids from the original game's loot, kept in Forever).
+-- Example items for the preview, from the game: ids from the original game's loot that Forever
+-- has in ItemSparse (build 1.60.1.71139, wago.tools). Brutality Blade and Ironfoe, here before,
+-- aren't in it.
 local EXAMPLES = {
     { id = ns.GameData.Item(19019, "Thunderfury, Blessed Blade of the Windseeker"), quality = 5 },
-    { id = ns.GameData.Item(18832, "Brutality Blade"), quality = 4 },
+    { id = ns.GameData.Item(12784, "Arcanite Reaper"), quality = 3 }, -- rare on Forever
     { id = ns.GameData.Item(12640, "Lionheart Helm"), quality = 4 },
-    { id = ns.GameData.Item(11684, "Ironfoe"), quality = 4 },
+    { id = ns.GameData.Item(810, "Hammer of the Northern Wind"), quality = 4 },
 }
 local LOOT_TOAST = "Interface\\LootFrame\\LootToast"
 local examples = {} -- our example roll frames, made when first shown

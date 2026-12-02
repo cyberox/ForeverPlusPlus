@@ -304,12 +304,15 @@ local SLOT_FILE = "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
 local BORDER_FILE = "Interface\\Common\\WhiteIconFrame" -- an item button's quality border
 
 local Item = ns.GameData.Item
--- Classic items every Forever build has had (the same ones Loot Rolls' and Loot Log's examples
--- use, checked by Self Test), with the quality their border shows. False is an empty slot.
+-- Classic items Forever has (the same ones Loot Rolls' examples use, checked by Self Test), with
+-- the quality their border shows. False is an empty slot. Each is in the client's ItemSparse
+-- (build 1.60.1.71139, wago.tools): Brutality Blade and Ironfoe, here before, have an Item row
+-- but none there, so the item tooltip stage stayed at "Retrieving item information" (in game,
+-- 2026-12-02).
 local BAG_ITEMS = {
-    { id = Item(18832, "Brutality Blade"), quality = 4, upgrade = true, disenchant = true },
+    { id = Item(12784, "Arcanite Reaper"), quality = 3, upgrade = true, disenchant = true }, -- rare on Forever
     { id = Item(12640, "Lionheart Helm"), quality = 4, unusable = true },
-    { id = Item(11684, "Ironfoe"), quality = 4, appearance = true },
+    { id = Item(810, "Hammer of the Northern Wind"), quality = 4, appearance = true },
     { id = Item(19019, "Thunderfury, Blessed Blade of the Windseeker"), quality = 5 },
     { id = Item(6325, "Recipe: Brilliant Smallfish"), quality = 1, known = true },
     { id = Item(6948, "Hearthstone"), quality = 1 },
@@ -740,7 +743,7 @@ Previews.NewStage("itemtooltip", {
     },
     build = tooltipBuilder("ForeverPlusPlusItemPreview"),
     reset = function(stage)
-        -- Brutality Blade, or Linen Cloth: a stack with auction prices and no stats.
+        -- Arcanite Reaper, or Linen Cloth: a stack with auction prices and no stats.
         local item = BAG_ITEMS[stage.situation.material and 7 or 1]
         fillTooltip(stage, function(tooltip)
             tooltip:SetHyperlink("item:" .. item.id)
