@@ -118,7 +118,12 @@ ns.changelog = {
                     .. "you type in, and Quest Tracker and Quest Names a sample "
                     .. "quest tracker. Combat Alert, Currency Bar, Low Ammo Warning, Flight Timer, "
                     .. "Quest Item Button, Fishing, and Smart Macros show their own text, box, bar, or button. "
-                    .. "The preview stays at the top of the page while you scroll its options." },
+                    .. "The preview stays at the top of the page while you scroll its options. "
+                    .. "A sample answers the mouse as the real thing does: icons and buttons "
+                    .. "light up and show their tooltip, a sample nameplate is highlighted and "
+                    .. "a click targets it, the sample chat counts your mouse as Mouse Over "
+                    .. "and a click on a tab brings it to the front, and a quest in the sample "
+                    .. "tracker brightens." },
                 { L.SHAREDEDITMODE_TITLE, "A Layout for Each Profile, off by default, remembers the "
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
                     .. "when you switch to that profile, so one switch changes the whole setup. "

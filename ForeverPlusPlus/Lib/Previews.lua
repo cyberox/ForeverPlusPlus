@@ -86,10 +86,13 @@ end
 ---@param name string
 function Previews.Paint(name)
     local stage = stages[name]
-    if not (stage and stage.frame and stage.frame:IsVisible()) then
+    -- Not from inside itself: a sample moved or hidden under the mouse as the stage is drawn
+    -- tells of the mouse leaving it, which would paint again.
+    if not (stage and stage.frame and stage.frame:IsVisible()) or stage.painting then
         return
     end
-    stage.def.reset(stage)
+    stage.painting = true
+    ns.Call(stage.def.reset, stage) -- through Call, so an error can't leave `painting` set
     for _, key in ipairs(ns.order) do
         local module = ns.modules[key]
         local preview = module.preview
@@ -101,8 +104,54 @@ function Previews.Paint(name)
     end
     -- What a stage draws from the modules' work, once they have all had their turn.
     if stage.def.after then
-        stage.def.after(stage)
+        ns.Call(stage.def.after, stage)
     end
+    stage.painting = nil
+end
+
+-- The mouse on a sample -----------------------------------------------------------------------
+-- A sample answers the mouse as the real thing does, so a page's preview is a demo of it: its
+-- highlight, its tooltip, and what a click does where that shows something. `stage.hovered` is the
+-- sample under the mouse, for a module that draws by it (Nameplate Highlight).
+
+-- Has `frame` tell the stage of the mouse over it. `tooltip(frame)` fills GameTooltip for it,
+-- and with `repaint` the stage is drawn again as the mouse comes and goes.
+local function hoverable(stage, frame, tooltip, repaint)
+    frame:EnableMouse(true)
+    frame:SetScript("OnEnter", function(self)
+        stage.hovered = self
+        if repaint then
+            Previews.Paint(stage.name)
+        end
+        if tooltip then
+            tooltip(self)
+        end
+    end)
+    frame:SetScript("OnLeave", function(self)
+        if stage.hovered == self then
+            stage.hovered = nil
+        end
+        GameTooltip:Hide()
+        if repaint then
+            Previews.Paint(stage.name)
+        end
+    end)
+end
+
+-- Follows the mouse over the whole stage (`stage.mouse`), for one whose Mouse Over situation is
+-- about all of it (the chat's). The frames on it take the mouse themselves, so the stage's own
+-- OnEnter would end at each of them: its rectangle is asked every frame instead.
+local function followMouse(stage, frame)
+    frame:SetScript("OnUpdate", function(self)
+        local over = self:IsMouseOver() and true or false
+        if over ~= (stage.mouse or false) then
+            stage.mouse = over
+            if stage.apply then
+                stage.apply()
+            end
+            Previews.Paint(stage.name)
+        end
+    end)
 end
 
 local function paintShown()
@@ -294,6 +343,10 @@ function Previews.NewShelf(parent, module, width)
         for key, shown in pairs(shows) do
             stage.situation[key] = shown and stage.chosen[key] or false
         end
+        -- The real mouse over the stage is Mouse Over on any page, ticked or not.
+        if stage.mouse then
+            stage.situation.mouseover = true
+        end
     end
 
     local controls = {}
@@ -372,6 +425,7 @@ function Previews.NewShelf(parent, module, width)
             end
         end
         stage.shelf, stage.module = shelf, module
+        stage.apply = apply
         apply()
         -- The stage's height is the stage's, and this shelf may have last shown it at another.
         ---Makes the stage `height` tall, and the shelf with it; `shelf.OnResize` (Settings') lays
@@ -441,6 +495,9 @@ local BAG_GAP, BAG_COLUMNS = 4, 6
 local SLOT_ATLAS = "bags-item-slot64" -- the empty slot of Mainline's bags
 local SLOT_FILE = "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
 local BORDER_FILE = "Interface\\Common\\WhiteIconFrame" -- an item button's quality border
+-- An item button's art under the mouse and while pressed (ItemButtonTemplate).
+local BAG_HIGHLIGHT = "Interface\\Buttons\\ButtonHilight-Square"
+local BAG_PUSHED = "Interface\\Buttons\\UI-Quickslot-Depress"
 
 local Item = ns.GameData.Item
 -- Classic items Forever has (the same ones Loot Rolls' examples use, checked by Self Test), with
@@ -466,7 +523,10 @@ local BAG_ITEMS = {
 local function buildBag(stage, frame)
     stage.items = {}
     for index, item in ipairs(BAG_ITEMS) do
-        local button = CreateFrame("Frame", nil, frame)
+        -- A button for its highlight and pressed art, as an item button has; a click does nothing.
+        local button = CreateFrame("Button", nil, frame)
+        button:SetHighlightTexture(BAG_HIGHLIGHT, "ADD")
+        button:SetPushedTexture(BAG_PUSHED)
         button:SetSize(BAG_ICON, BAG_ICON)
         local column, row = (index - 1) % BAG_COLUMNS, floor((index - 1) / BAG_COLUMNS)
         button:SetPoint("TOPLEFT", column * (BAG_ICON + BAG_GAP), -row * (BAG_ICON + BAG_GAP))
@@ -502,6 +562,12 @@ local function buildBag(stage, frame)
             end
         end
         stage.items[index] = sample
+        -- The item's own tooltip, which our tooltip modules add to as to any.
+        hoverable(stage, button, sample.link and function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetHyperlink(sample.link)
+            GameTooltip:Show()
+        end)
     end
 end
 
@@ -529,13 +595,20 @@ local FRAME_ATLAS = "UI-HUD-ActionBar-IconFrame"
 local BACK_ATLAS = "UI-HUD-ActionBar-IconFrame-Background"
 local ICONS = "Interface\\Icons\\"
 
+-- The frame art under the mouse and while pressed (ActionButtonTemplate's HighlightTexture and
+-- PushedTexture).
+local HOVER_ATLAS, DOWN_ATLAS = "UI-HUD-ActionBar-IconFrame-Mouseover", "UI-HUD-ActionBar-IconFrame-Down"
+
+-- `spell` is the spell a button's tooltip is of (SpellName, build 1.60.1.71139, wago.tools).
+local Spell = ns.GameData.Spell
 local ACTIONS = {
-    { key = "1", icon = "Spell_Fire_FlameBolt" },
-    { key = "2", icon = "Spell_Frost_FrostBolt02", range = true },
-    { key = "SHIFT-3", icon = "Spell_Frost_FrostNova", cooldown = 25 },
-    { key = "BUTTON4", icon = "Spell_Nature_Polymorph", mana = true },
-    { key = "NUMPAD1", icon = "Spell_Fire_Fireball", lowRank = true },
-    { key = "CTRL-F", icon = "Spell_Holy_MagicalSentry", cooldown = 90 },
+    { key = "1", icon = "Spell_Fire_FlameBolt", spell = Spell(133, "Fireball") },
+    { key = "2", icon = "Spell_Frost_FrostBolt02", spell = Spell(116, "Frostbolt"), range = true },
+    { key = "SHIFT-3", icon = "Spell_Frost_FrostNova", spell = Spell(122, "Frost Nova"), cooldown = 25 },
+    { key = "BUTTON4", icon = "Spell_Nature_Polymorph", spell = Spell(118, "Polymorph"), mana = true },
+    { key = "NUMPAD1", icon = "Spell_Fire_Fireball", spell = Spell(2136, "Fire Blast"), lowRank = true },
+    { key = "CTRL-F", icon = "Spell_Holy_MagicalSentry", spell = Spell(1459, "Arcane Intellect"),
+        cooldown = 90 },
 }
 
 -- Blizzard's own colors: the key label's gray, its red out of range (ActionButton_
@@ -546,10 +619,21 @@ local NO_MANA = { 0.5, 0.5, 1 }
 local function buildBar(stage, frame)
     stage.buttons = {}
     for index, sample in ipairs(ACTIONS) do
-        local button = CreateFrame("Frame", nil, frame)
+        local button = CreateFrame("Button", nil, frame)
         button:SetSize(ACTION, ACTION)
         button:SetPoint("TOPLEFT", (index - 1) * (ACTION + ACTION_GAP), 0)
         button.sample = sample
+        if Frames.HasAtlas(HOVER_ATLAS) then
+            button:SetHighlightAtlas(HOVER_ATLAS)
+        end
+        if Frames.HasAtlas(DOWN_ATLAS) then
+            button:SetPushedAtlas(DOWN_ATLAS)
+        end
+        hoverable(stage, button, function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetSpellByID(sample.spell)
+            GameTooltip:Show()
+        end)
         if Frames.HasAtlas(BACK_ATLAS) then
             local back = button:CreateTexture(nil, "BACKGROUND", nil, -1)
             back:SetAllPoints()
@@ -585,6 +669,12 @@ local function buildBar(stage, frame)
             end
         end)
         button.cooldown = cooldown
+        -- A click casts nothing, but a spell with a cooldown starts it, once.
+        if sample.cooldown then
+            button:SetScript("OnClick", function()
+                cooldown:SetCooldown(GetTime(), sample.cooldown)
+            end)
+        end
         -- The key label, above the cooldown and a mark's frame, as Blizzard's text overlay is.
         local overlay = CreateFrame("Frame", nil, button)
         overlay:SetAllPoints()
@@ -639,10 +729,12 @@ Previews.NewStage("actionbar", {
 -- an NPC with a `title`), each shaped as Blizzard's UnitFrame is where Nameplates.Parts and our
 -- modules look: `name`, `HealthBarsContainer` with its `healthBar` (on the plate too),
 -- `classificationIndicator`, the dragon at the bar's left end of an elite, rare, or boss, and on
--- a friendly one `LevelFrame` with its `LevelText`. `sample.target` is the one targeted.
+-- a friendly one `LevelFrame` with its `LevelText`. `stage.target` is the one targeted: the
+-- sample's `target` at first, then whichever the player clicks.
 -- `stage.plates` lists them, each with `sample`: `classification` (as UnitClassification gives
 -- it), `caster`, `quest` ({ current, needed, kind, percent }, an objective's progress), and
--- `hover` (the one under the mouse while Mouse Over is ticked).
+-- `hover` (the one under the mouse while Mouse Over is ticked). `Previews.PlateHovered` says
+-- whether a plate is under the mouse: the real mouse, or else that one.
 
 local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 110, 46, 3
 local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 60, 10
@@ -710,6 +802,15 @@ local function buildPlates(stage, frame)
             mark:SetPoint("RIGHT", container, "LEFT", 3, 0)
             plate.classificationIndicator = mark
         end
+        -- The plate under the real mouse is `stage.hovered`, and a click targets one.
+        hoverable(stage, plate, nil, true)
+        plate:SetScript("OnMouseUp", function(self)
+            stage.target = self
+            Previews.Paint(stage.name)
+        end)
+        if sample.target then
+            stage.target = plate
+        end
         stage.plates[index] = plate
     end
 end
@@ -731,6 +832,18 @@ local function resetPlates(stage)
         end
         plate.name:SetTextColor(1, 1, 1)
     end
+end
+
+---Whether a sample plate is the one under the mouse: the one the real mouse is over, or with it
+---on none of them the sample's own while Mouse Over is ticked.
+---@param stage table the nameplate stage
+---@param plate table one of `stage.plates`
+---@return boolean
+function Previews.PlateHovered(stage, plate)
+    if stage.hovered then
+        return stage.hovered == plate
+    end
+    return stage.situation.mouseover and plate.sample.hover or false
 end
 
 Previews.NewStage("nameplate", {
@@ -863,7 +976,14 @@ end
 local function newChatTab(window, text)
     local tab = CreateFrame("Button", nil, window,
         Frames.HasTemplate("ChatTabArtTemplate") and "ChatTabArtTemplate" or nil)
-    tab:EnableMouse(false)
+    -- Lit under the mouse as a real tab is (ChatTabTemplate's HighlightTexture).
+    tab:SetHighlightTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight", "ADD")
+    local light = tab:GetHighlightTexture()
+    if light then
+        light:ClearAllPoints()
+        light:SetPoint("TOPLEFT", 0, -7)
+        light:SetPoint("BOTTOMRIGHT", 0, -7)
+    end
     if not tab.Text then
         local name = tab:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
         name:SetPoint("CENTER", 0, -5)
@@ -874,18 +994,29 @@ local function newChatTab(window, text)
     return tab
 end
 
--- A button of the column, which takes no clicks.
+-- A button of the column: lit under the mouse and pressed in as a real one, and a click does
+-- nothing.
 local function newChatButton(window)
     local button = CreateFrame("Button", nil, window)
     button:SetSize(CHAT_BUTTON, CHAT_BUTTON)
-    button:EnableMouse(false)
     return button
+end
+
+-- The art the channel button and ours share (ChatFrameChannelButton, Chat.NewButton).
+local function chatButtonArt(button)
+    button:SetNormalAtlas("chatframe-button-up")
+    if Frames.HasAtlas("chatframe-button-down") then
+        button:SetPushedAtlas("chatframe-button-down")
+    end
+    if Frames.HasAtlas("chatframe-button-highlight") then
+        button:SetHighlightAtlas("chatframe-button-highlight", "ADD")
+    end
 end
 
 -- One of ours, as Chat.NewButton draws it: the chat buttons' art with an icon on it.
 local function newOwnButton(window, texture)
     local button = newChatButton(window)
-    button:SetNormalAtlas("chatframe-button-up")
+    chatButtonArt(button)
     local icon = button:CreateTexture(nil, "OVERLAY")
     icon:SetTexture(texture)
     icon:SetSize(16, 16)
@@ -897,7 +1028,7 @@ end
 -- Blizzard's channel button: the same art, with the icon the real one has now.
 local function newChannelButton(window)
     local button = newChatButton(window)
-    button:SetNormalAtlas("chatframe-button-up")
+    chatButtonArt(button)
     local real = _G.ChatFrameChannelButton
     local atlas = real and real.Icon and real.Icon.GetAtlas and real.Icon:GetAtlas()
     if not ns.IsText(atlas, true) then
@@ -985,11 +1116,38 @@ local function buildChat(stage, frame)
     window.editBox = newChatEditBox(window)
 
     local channel, menu, social = newChannelButton(window), newChatButton(window), newChatButton(window)
+    -- Each with the pressed and lit art its real one has (ChatFrameMenuButton, QuickJoinToastButton).
+    local glow = "Interface\\Buttons\\UI-Common-MouseHilight"
     menu:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-Chat-Up")
+    menu:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-Chat-Down")
+    menu:SetHighlightTexture(glow, "ADD")
     if Frames.HasAtlas("quickjoin-button-friendslist-up") then
         social:SetNormalAtlas("quickjoin-button-friendslist-up")
     end
+    if Frames.HasAtlas("quickjoin-button-friendslist-down") then
+        social:SetPushedAtlas("quickjoin-button-friendslist-down")
+    end
+    social:SetHighlightTexture(glow, "ADD")
     local toggle = newChatButton(window)
+    toggle:SetHighlightTexture(glow, "ADD")
+
+    -- A click on a tab brings it to the front, as Another Tab in Front does for Trade.
+    for _, entry in ipairs(stage.tabs) do
+        entry.tab:SetScript("OnClick", function()
+            stage.front = entry.key
+            stage.chosen.othertab = entry.key ~= "general"
+            if stage.apply then
+                stage.apply()
+            end
+            stage.other = stage.situation.othertab
+            if stage.sync then
+                stage.sync()
+            end
+            Previews.Paint(stage.name)
+        end)
+    end
+    -- The real mouse over the chat is Mouse Over.
+    followMouse(stage, frame)
     stage.column = { channel = channel, menu = menu, social = social, toggle = toggle, own = {} }
 
     function stage.ShowButton(key, order, texture)
@@ -1028,7 +1186,12 @@ local function resetChat(stage)
 
     -- The tabs as Blizzard dims them, the one in front lit.
     local window, mouse = stage.window, stage.situation.mouseover and true or false
-    local front = stage.situation.othertab and "trade" or "general"
+    -- The tab in front: the one clicked, or Trade or General as Another Tab in Front was last set.
+    local other = stage.situation.othertab and true or false
+    if other ~= (stage.other or false) then
+        stage.other, stage.front = other, other and "trade" or "general"
+    end
+    local front = stage.front or "general"
     for _, entry in ipairs(stage.tabs) do
         local selected = entry.key == front
         entry.hidden = false
@@ -1054,7 +1217,7 @@ local function resetChat(stage)
         entry.shown = false
     end
     stage.socialInColumn, stage.buttonAlpha, stage.toggleArt = false, 1, nil
-    stage.columnShown = not stage.situation.othertab
+    stage.columnShown = front == "general"
 end
 
 -- How far `part`'s edge is past the window's, by the screen: what a module that moved the edit
@@ -1317,6 +1480,38 @@ local function trackerText(parent, font)
     return text
 end
 
+-- A quest under the mouse has its title and objectives brighter, by as much as the tracker's
+-- highlight colors are over its plain ones (OBJECTIVE_TRACKER_COLOR's HeaderHighlight over
+-- Header, a third more), whatever color a module gave them. `block.lit` keeps the colors to put
+-- back; a paint forgets it, having put every color back itself.
+local TRACKER_LIFT = 4 / 3
+
+local function lightBlock(block, on)
+    if on == (block.lit ~= nil) then
+        return
+    end
+    if not on then
+        for text, color in pairs(block.lit) do
+            text:SetTextColor(color[1], color[2], color[3])
+        end
+        block.lit = nil
+        return
+    end
+    block.lit = {}
+    local function lift(text)
+        local r, g, b = text:GetTextColor()
+        block.lit[text] = { r, g, b }
+        text:SetTextColor(min(1, r * TRACKER_LIFT), min(1, g * TRACKER_LIFT), min(1, b * TRACKER_LIFT))
+    end
+    lift(block.HeaderText)
+    for _, line in ipairs(block.usedLines) do
+        lift(line.Text)
+        if line.Dash then
+            lift(line.Dash)
+        end
+    end
+end
+
 local function buildTracker(stage, frame)
     local section = CreateFrame("Frame", nil, frame)
     section:SetPoint("TOP", 0, -TRACKER_INSET)
@@ -1369,6 +1564,13 @@ local function buildTracker(stage, frame)
     for index, quest in ipairs(TRACKER_QUESTS) do
         local block = CreateFrame("Frame", nil, contents)
         block.id = quest.id
+        block:EnableMouse(true)
+        block:SetScript("OnEnter", function(self)
+            lightBlock(self, true)
+        end)
+        block:SetScript("OnLeave", function(self)
+            lightBlock(self, false)
+        end)
         local level = base + quest.level
         local sample = { level = level, zone = zones[quest.zone], complete = not quest.objectives,
             title = ns.Quests.LevelTag(nil, level) .. " " .. quest.title, objectives = {} }
@@ -1455,6 +1657,7 @@ local function resetTracker(stage)
     for _, block in ipairs(stage.blocks) do
         local sample = block.sample
         local title = block.HeaderText
+        block.lit = nil
         title:SetText(sample.title)
         local color = byDifficulty and GetQuestDifficultyColor(sample.level)
         if color then
@@ -1489,6 +1692,12 @@ Previews.NewStage("questtracker", {
         local height = ceil(stage.section:GetHeight()) + 2 * TRACKER_INSET
         if stage.resize and height ~= stage.height then
             stage.resize(height)
+        end
+        -- The quest under the mouse is lit again, over whatever colors the modules left.
+        for _, block in ipairs(stage.blocks) do
+            if block:IsShown() and block:IsMouseOver() then
+                lightBlock(block, true)
+            end
         end
     end,
 })

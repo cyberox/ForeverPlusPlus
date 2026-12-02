@@ -113,17 +113,19 @@ local function light(frame)
     end
 end
 
--- The sample plates (Lib/Previews.lua): the one its sample puts under the mouse gets the same
--- texture at the same strength, while Mouse Over is ticked. Not through `light`, which keeps the
+-- The sample plates (Lib/Previews.lua): the one under the mouse, or with the mouse on none the
+-- one its sample puts there while Mouse Over is ticked, gets the same texture at the same strength. Not through `light`, which keeps the
 -- one real plate that is lit.
 module.preview = {
     stage = "nameplate",
     paint = function(stage, on)
         for _, plate in ipairs(stage.plates) do
-            local texture = plate.sample.hover and highlightOf(plate)
+            -- Made only for a plate that is lit, or was.
+            local hovered = on and ns.Previews.PlateHovered(stage, plate)
+            local texture = (hovered or highlights[plate]) and highlightOf(plate)
             if texture then
                 texture:SetAlpha(module.db.strength / 100)
-                texture:SetShown(on and stage.situation.mouseover or false)
+                texture:SetShown(hovered and true or false)
             end
         end
     end,

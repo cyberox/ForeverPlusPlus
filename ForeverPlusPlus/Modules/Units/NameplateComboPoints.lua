@@ -354,7 +354,7 @@ module.preview = {
             stage.frame:HookScript("OnHide", giveBack)
         end
         for _, plate in ipairs(stage.plates) do
-            if plate.sample.target then
+            if plate == stage.target then
                 sampleCount = SAMPLE_COUNT
                 place(plate, plate.HealthBarsContainer, plate.name)
             end
