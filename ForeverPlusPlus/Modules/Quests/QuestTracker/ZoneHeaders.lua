@@ -18,8 +18,10 @@
 -- every layout of Blizzard's anchors the blocks and sizes the section again from its own fields,
 -- so nothing of ours lasts past the next update without this putting it back.
 -- Blizzard decides how many quests fit from its own sums, without our headers, so the headers
--- show only while the room it has left under the section holds them all; otherwise there are
--- none, and the tracker looks as Blizzard lays it out. Turning the option off puts the blocks back
+-- show only while the room it has left under the section, less what the sections below take
+-- (roomBelow), holds them all; otherwise there are none, and the tracker looks as Blizzard lays
+-- it out. While the section slides open, Blizzard anchors its first quest itself each frame
+-- (AdjustSlideAnchor), so the first header sits over the section's title until the slide's update. Turning the option off puts the blocks back
 -- where AnchorBlock puts them and the section's height back to what UpdateHeight sets.
 -- A quest leaving with its turn-in animation, and the quest popups above the quests, join the run
 -- above them and never start a header. Headers aren't clickable: collapsing a zone would mean
@@ -88,6 +90,33 @@ local function blizzardHeight(frame)
     return height
 end
 
+---The room the sections under this one take, as they were last laid out. The container gives
+---them what this section's own sum leaves (ObjectiveTrackerContainerMixin:Update), which doesn't
+---count our headers, so the headers must fit in what those sections leave too, or the last of
+---them would run past the tracker's bottom. Sections with display priority are laid out first
+---and already out of the room this one is given.
+---@param frame table the section
+---@return number
+local function roomBelow(frame)
+    local container = frame.parentContainer
+    local modules = type(container) == "table" and container.modules
+    if type(modules) ~= "table" then
+        return 0
+    end
+    local spacing = type(container.moduleSpacing) == "number" and container.moduleSpacing or 0
+    local below, past = 0, false
+    for i = 1, #modules do
+        local other = modules[i]
+        if other == frame then
+            past = true
+        elseif past and type(other) == "table" and not other.hasDisplayPriority
+            and other.IsShown and other:IsShown() and type(other.contentsHeight) == "number" then
+            below = below + other.contentsHeight + spacing
+        end
+    end
+    return below
+end
+
 ---Our nth header text, made the first time it's needed. In the font of the quests' titles
 ---(ObjectiveTrackerLineFont, which the module styles and Edit Mode's Text Size sizes), in white,
 ---apart from the titles' gold and the objectives' gray.
@@ -153,7 +182,8 @@ local function layout(available)
     end
     if used > 0 then
         available = available or frame.availableHeight or 0
-        if frame.hasSkippedBlocks or used * room > available - (frame.contentsHeight or 0) then
+        if frame.hasSkippedBlocks
+            or used * room > available - (frame.contentsHeight or 0) - roomBelow(frame) then
             starts, used = {}, 0
         end
     end
