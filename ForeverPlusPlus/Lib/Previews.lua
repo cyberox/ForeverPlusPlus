@@ -614,6 +614,7 @@ Previews.NewStage("nameplate", {
 -- moves and is cut off with the page without being measured.
 
 local TIP_WIDTH = 320
+local TIP_LEVEL = 20 -- how far over the stage's frame level the tooltip draws
 
 local clips = setmetatable({}, { __mode = "k" }) -- scroll frame -> our clipping frame over it
 local windows = setmetatable({}, { __mode = "k" }) -- stage frame -> the clipping frame over it
@@ -679,7 +680,7 @@ local function fillTooltip(stage, set)
     if tooltip.SetFixedFrameLevel then
         tooltip:SetFixedFrameLevel(true)
     end
-    tooltip:SetFrameLevel(frame:GetFrameLevel() + 20)
+    tooltip:SetFrameLevel(frame:GetFrameLevel() + TIP_LEVEL)
     fitTooltip(stage)
     -- Lines added after the game's (an inspect's, a price's) size it again on the next frame.
     C_Timer.After(0, function()
@@ -696,6 +697,15 @@ local function tooltipBuilder(name)
         -- Not the stage's child while it shows, so it goes when the stage does.
         frame:SetScript("OnHide", function()
             tooltip:Hide()
+        end)
+        -- Its level is fixed, over the shelf's box, and the box's isn't: the Settings panel
+        -- rises when clicked and takes the box with it, which left the tooltip under the box
+        -- (in game, 2026-12-02). So it follows the stage's level while the stage shows.
+        frame:SetScript("OnUpdate", function()
+            local level = frame:GetFrameLevel() + TIP_LEVEL
+            if tooltip:IsShown() and tooltip:GetFrameLevel() ~= level then
+                tooltip:SetFrameLevel(level)
+            end
         end)
     end
 end
