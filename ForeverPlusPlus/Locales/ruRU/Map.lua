@@ -17,6 +17,12 @@ L.WORLDMAP_OPENMAP = "Значки по всей карте OpenMap"
 L.WORLDMAP_OPENMAP_DESC = "С модификацией OpenMap показывать все значки Forever++ и из зон рядом с той, "
     .. "что в середине ее карты, а не только из нее: задания, места сбора, горожан и "
     .. "достопримечательности."
+L.WORLDMAP_FADE = "Прозрачность карты в движении"
+L.WORLDMAP_FADE_DESC = "Делать карту мира прозрачнее, пока вы двигаетесь с открытой картой, если над ней "
+    .. "нет курсора. Это собственная настройка игры, поэтому изменение здесь меняет ее и там."
+L.WORLDMAP_FADE_OPACITY = "Непрозрачность в движении"
+L.WORLDMAP_FADE_OPACITY_DESC = "Насколько плотной выглядит карта, пока она прозрачна. Чем меньше, тем "
+    .. "лучше виден мир; сама игра делает ее прозрачной до 50%."
 
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "Корабли и дирижабли" -- one checkbox for both, in the world map's filter menu

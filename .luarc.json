@@ -68,6 +68,7 @@
     "UnitIsUnit",
     "UnitAffectingCombat",
     "IsMounted",
+    "IsPlayerMoving",
     "Dismount",
     "IsFlying",
     "C_ChatInfo",

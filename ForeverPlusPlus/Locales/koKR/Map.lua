@@ -15,6 +15,12 @@ L.WORLDMAP_DESC = "세계 지도에 관심 지점, 지역 정보 창, 미탐험 
 L.WORLDMAP_OPENMAP = "OpenMap 지도 전체에 아이콘"
 L.WORLDMAP_OPENMAP_DESC = "OpenMap 애드온을 쓸 때, 지도 가운데 지역뿐 아니라 그 옆 지역들의 Forever++ 아이콘도 "
     .. "모두 표시합니다: 퀘스트, 채집 지점, 마을 주민, 관심 지점."
+L.WORLDMAP_FADE = "이동 시 지도 투명화"
+L.WORLDMAP_FADE_DESC = "세계 지도를 연 채로 이동하는 동안 지도를 투명하게 합니다. 마우스를 올리면 그대로 "
+    .. "보입니다. 게임 자체의 설정이므로, 여기서 바꾸면 그곳에서도 바뀝니다."
+L.WORLDMAP_FADE_OPACITY = "투명할 때 불투명도"
+L.WORLDMAP_FADE_OPACITY_DESC = "지도가 투명해졌을 때 얼마나 불투명한지입니다. 낮을수록 월드가 더 비쳐 "
+    .. "보이며, 게임 자체의 효과는 50%입니다."
 
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "배와 비행선" -- one checkbox for both, in the world map's filter menu

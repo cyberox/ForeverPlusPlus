@@ -3,16 +3,27 @@
 -- own checkbox heading its section in Settings; they share nothing but this module.
 local _, ns = ...
 
-local ipairs = ipairs
+local ipairs, type, getmetatable = ipairs, type, getmetatable
+local GetTime, IsPlayerMoving, GetCVarBool = GetTime, IsPlayerMoving, GetCVarBool
 
 local L = ns.L
 
 local module = ns.NewModule("WorldMap", L.WORLDMAP_DESC, {
     enabled = true,
     openMap = true, -- with the OpenMap addon, every Forever++ icon from the zones beside the view's too
+    fadeOpacity = 50, -- percent of the map that shows while it's faded for moving; 50 is the game's
 })
 module.title = L.WORLDMAP_TITLE
 module.category = "map"
+
+-- Before the parts' own, so they sit under Options at the top. Fade Map When Moving is the game's
+-- own checkbox (its CVar `mapFade`); how faded is ours.
+module.options = {
+    { key = "mapFade", name = L.WORLDMAP_FADE, description = L.WORLDMAP_FADE_DESC, cvar = "mapFade",
+        added = "1.11.0" },
+    ns.Frames.OpacityOption("fadeOpacity", { name = L.WORLDMAP_FADE_OPACITY,
+        description = L.WORLDMAP_FADE_OPACITY_DESC, requires = "mapFade", max = 90, added = "1.11.0" }),
+}
 -- Zone Info's dungeons and all four professions only while the detail key is held, and Points of
 -- Interest's zone crossings.
 module.presets = { developer = { options = {
@@ -78,12 +89,56 @@ module.internal = {}
 -- (PointsOfInterest.lua) and only shows with OpenMap installed. With this module off, the icons
 -- are drawn as they are with it checked.
 
+-- Faded Opacity ------------------------------------------------------------------------------------
+-- The game fades the map to half while the player moves with it open (WorldMapMixin:OnShow gives
+-- it to PlayerMovementFrameFader with .5, wow-ui-source `forever`, read 2026-12-02), and that
+-- fader sets the map's alpha every frame it shows, faded or not. So no fade of ours can run beside
+-- it, and giving it another number means calling Blizzard's fader from our code, which the map's
+-- own OnShow would then read tainted. Instead we follow its SetAlpha: right after each one, the
+-- map gets our own alpha, moving at the fader's pace toward Faded Opacity while the game would
+-- fade it and toward 1 otherwise. Ours is always the last one set in a frame, so nothing flickers,
+-- and at 50% the game's fade is left as it is.
+local GAME_FADE = 50
+local PACE = 6 -- of the way there each second: the fader's DeltaLerp of .1 a frame at 60
+local STALE = 0.5 -- seconds without a SetAlpha after which the map counts as opened again
+local rawSetAlpha -- the widget's own SetAlpha, under our hook
+local alpha, last -- our fade's alpha, and when it was last set
+
+local function onSetAlpha(map)
+    local want = module.db.fadeOpacity
+    if want == GAME_FADE or not map:IsShown() then
+        alpha = nil
+        return
+    end
+    local now = GetTime()
+    local elapsed = last and now - last or 0
+    if alpha == nil or elapsed > STALE then
+        alpha, elapsed = 1, 0
+    end
+    last = now
+    local fade = IsPlayerMoving() and GetCVarBool("mapFade") and not map:IsMouseOver()
+    local step = elapsed * PACE
+    alpha = alpha + ((fade and want / 100 or 1) - alpha) * (step < 1 and step or 1)
+    rawSetAlpha(map, alpha)
+end
+
+local function follow(map)
+    local meta = getmetatable(map)
+    local methods = meta and meta.__index
+    rawSetAlpha = type(methods) == "table" and methods.SetAlpha or nil
+    if rawSetAlpha then
+        module:Hook(map, "SetAlpha", onSetAlpha)
+    end
+end
+
 function module:OnEnable()
     ns.MapPins.SetSeamless(self.db.openMap)
+    ns.WorldMap.WhenLoaded(follow)
 end
 
 function module:OnDisable()
     ns.MapPins.SetSeamless(true)
+    ns.WorldMap.Cancel(follow)
 end
 
 function module:OnOptionChanged(key)

@@ -17,6 +17,12 @@ L.WORLDMAP_OPENMAP = "Symbole auf der ganzen OpenMap-Karte"
 L.WORLDMAP_OPENMAP_DESC = "Zeigt mit dem Addon OpenMap alle Symbole von Forever++ auch aus den Zonen "
     .. "neben der in der Mitte seiner Karte, nicht nur aus dieser: Quests, Sammelstellen, "
     .. "Stadtbewohner und interessante Orte."
+L.WORLDMAP_FADE = "Kartentransparenz beim Bewegen"
+L.WORLDMAP_FADE_DESC = "Macht die Weltkarte durchsichtiger, solange sie beim Bewegen offen ist, außer die "
+    .. "Maus ist darüber. Dies ist die eigene Einstellung des Spiels, daher ändert eine Änderung hier sie auch dort."
+L.WORLDMAP_FADE_OPACITY = "Deckkraft beim Bewegen"
+L.WORLDMAP_FADE_OPACITY_DESC = "Wie deckend die Karte ist, solange sie durchsichtiger ist. Niedriger lässt "
+    .. "die Welt stärker durchscheinen; das Spiel selbst nimmt 50 %."
 
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "Schiffe und Zeppeline" -- one checkbox for both, in the world map's filter menu

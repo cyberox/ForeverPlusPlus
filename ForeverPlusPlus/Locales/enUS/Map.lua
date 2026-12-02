@@ -21,6 +21,12 @@ L.WORLDMAP_OPENMAP = "Icons Across OpenMap's Map"
 L.WORLDMAP_OPENMAP_DESC = "With the OpenMap addon, show every Forever++ icon from the zones beside "
     .. "the one in the middle of its map too, not only that zone's: quests, gathering nodes, "
     .. "townsfolk, and points of interest."
+L.WORLDMAP_FADE = "Fade Map When Moving" -- [game: MAP_FADE_TEXT]
+L.WORLDMAP_FADE_DESC = "Fade the world map while you move with it open, unless the mouse is over it. "
+    .. "This is the game's own setting, so changing it here changes it there too."
+L.WORLDMAP_FADE_OPACITY = "Faded Opacity"
+L.WORLDMAP_FADE_OPACITY_DESC = "How solid the map is while it's faded. Lower lets the world show "
+    .. "through more; the game's own fade is 50%."
 
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "Boats and Zeppelins" -- one checkbox for both, in the world map's filter menu

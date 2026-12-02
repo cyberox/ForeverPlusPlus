@@ -135,6 +135,9 @@ ns.changelog = {
                     .. "their guild's line: in brackets, after a dash, or before the guild's name, in "
                     .. "the name's color, gray, or white, and for everyone or only your own guild. "
                     .. "Thanks to xh43k for the idea." },
+                { L.WORLDMAP_TITLE, "Fade Map When Moving, the game's own setting, is on the World "
+                    .. "Map page too, with Faded Opacity under it to set how solid the map stays "
+                    .. "while you move: the game always fades it to 50%." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.WORLDMAP_TITLE, "Points of Interest shows Light's Hope Chapel's flight masters "

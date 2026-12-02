@@ -15,6 +15,10 @@ L.WORLDMAP_DESC = "在世界地图上添加关注点、区域信息面板、未�
 L.WORLDMAP_OPENMAP = "图标遍布OpenMap地图"
 L.WORLDMAP_OPENMAP_DESC = "使用OpenMap插件时，除了其地图中央的区域，也显示周围区域的所有Forever++图标：任务、"
     .. "采集点、城镇居民和关注点。"
+L.WORLDMAP_FADE = "移动时地图透明"
+L.WORLDMAP_FADE_DESC = "打开世界地图移动时让它变透明，鼠标指向它时除外。这是游戏自己的设置，因此在这里更改，那里也会随之更改。"
+L.WORLDMAP_FADE_OPACITY = "透明时的不透明度"
+L.WORLDMAP_FADE_OPACITY_DESC = "地图变透明时的不透明程度。数值越低，越能透出游戏世界；游戏自身的效果是50%。"
 
 -- PointsOfInterest. Place names on the map come from the game, or from Data/PointsOfInterest.lua.
 L.WORLDMAP_FILTER_TRAVEL = "船只和飞艇" -- one checkbox for both, in the world map's filter menu
