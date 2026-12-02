@@ -473,6 +473,9 @@ local function fillTooltip(stage, set)
     -- In the page's strata, not the tooltips': under the panel's menus and real tooltips.
     tooltip:SetFrameStrata(frame:GetFrameStrata())
     set(tooltip)
+    -- A picture only: the mouse and its wheel go through it to the page, which scrolls under it.
+    tooltip:EnableMouse(false)
+    tooltip:EnableMouseWheel(false)
     tooltip:ClearAllPoints()
     tooltip:SetPoint("TOP", frame, "TOP")
     tooltip:Show()
