@@ -92,8 +92,8 @@ end
 local frame
 local editing = false
 
-local function newFrame()
-    local f = CreateFrame("Frame", nil, UIParent)
+local function newFrame(parent)
+    local f = CreateFrame("Frame", nil, parent)
     f:SetSize(1, 1) -- fitted to the text, so its Edit Mode box is as big as what shows
     f:SetFrameStrata("MEDIUM")
     -- The text sits in a child that takes the scale, so the frame's own size and position stay
@@ -115,6 +115,20 @@ local function place()
     ns.EditMode.FitText(frame, frame.text)
 end
 
+-- Writes the line for `level` and `count` on a frame, and fits the frame to it.
+local function draw(f, level, count)
+    local db = module.db
+    ns.Fonts.Apply(f.text, nil, nil, db.outline, db.smooth)
+    if level == "out" or (count or 0) <= 0 then
+        f.text:SetText(L.LOWAMMOWARNING_ALERT_OUT)
+        f.text:SetTextColor(Colors.RED[1], Colors.RED[2], Colors.RED[3])
+    else
+        f.text:SetText(format(ns.Text.Plural(L.LOWAMMOWARNING_ALERT_LOW, count), count))
+        f.text:SetTextColor(1, 0.82, 0) -- NORMAL_FONT_COLOR
+    end
+    ns.EditMode.FitText(f, f.text)
+end
+
 ---The line for `level` and `count`, or hidden at "ok" or with Keep on Screen off. In Edit Mode it
 ---shows a sample, so it can be placed.
 local function keep(level, count)
@@ -130,17 +144,20 @@ local function keep(level, count)
         frame:Hide()
         return
     end
-    ns.Fonts.Apply(frame.text, nil, nil, db.outline, db.smooth)
-    if level == "out" or (count or 0) <= 0 then
-        frame.text:SetText(L.LOWAMMOWARNING_ALERT_OUT)
-        frame.text:SetTextColor(Colors.RED[1], Colors.RED[2], Colors.RED[3])
-    else
-        frame.text:SetText(format(ns.Text.Plural(L.LOWAMMOWARNING_ALERT_LOW, count), count))
-        frame.text:SetTextColor(1, 0.82, 0) -- NORMAL_FONT_COLOR
-    end
-    ns.EditMode.FitText(frame, frame.text)
+    draw(frame, level, count)
     frame:Show()
 end
+
+-- The line Keep on Screen keeps, on the module's page: one under the count it warns at, as Edit
+-- Mode's sample is.
+module.preview = {
+    stage = "frame",
+    build = newFrame,
+    paint = function(stage)
+        stage.sample.inner:SetScale(module.db.scale / 100)
+        draw(stage.sample, "low", module.db.threshold - 1)
+    end,
+}
 
 -- The ammo's link, or the last one seen once the slot is empty. Read only while ns.Ammo finds ammo
 -- in the slot, since an empty one may still answer an item.
@@ -238,7 +255,7 @@ end
 
 function module:OnEnable()
     last, lastItem, lastLink, reloading = nil, nil, nil, false
-    frame = frame or newFrame()
+    frame = frame or newFrame(UIParent)
     place()
     ns.EditMode.RegisterModule(self, frame, L.LOWAMMOWARNING_TITLE, place, onEditMode)
     self:On("PLAYER_ENTERING_WORLD", onEnteringWorld)

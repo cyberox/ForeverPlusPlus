@@ -116,7 +116,7 @@ ns.changelog = {
                     .. "Border, Chat Tabs, Chat Buttons, Chat Edit Box, Chat Copy, Chat Toggle, and "
                     .. "Whisper Window show a sample chat window with its tabs, buttons, and the box "
                     .. "you type in, and Quest Tracker and Quest Names a sample "
-                    .. "quest tracker. Combat Alert and Currency Bar show their own text and box. "
+                    .. "quest tracker. Combat Alert, Currency Bar, and Low Ammo Warning show their own text and box. "
                     .. "The preview stays at the top of the page while you scroll its options." },
                 { L.SHAREDEDITMODE_TITLE, "A Layout for Each Profile, off by default, remembers the "
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
