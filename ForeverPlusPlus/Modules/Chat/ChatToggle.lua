@@ -238,6 +238,17 @@ function module:IsAvailable()
     return _G.ChatFrame1 ~= nil
 end
 
+-- Its button under the sample window's chat menu button, as it is while the chat shows.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if on then
+            stage.toggleArt = HIDE_ART .. "Up"
+        end
+    end,
+}
+
 function module:OnEnable()
     if not button then
         makeButton()

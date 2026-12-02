@@ -213,10 +213,23 @@ local function toggle()
     end
 end
 
+local BUTTON_ICON = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up"
+local BUTTON_ORDER = 20 -- its place in the column of chat buttons
+
 local function newButton()
-    return Chat.NewButton("Interface\\Buttons\\UI-GuildButton-PublicNote-Up", toggle,
-        L.CHATCOPY_TOOLTIP, L.CHATCOPY_TOOLTIP_DESC)
+    return Chat.NewButton(BUTTON_ICON, toggle, L.CHATCOPY_TOOLTIP, L.CHATCOPY_TOOLTIP_DESC)
 end
+
+-- Its button in the sample window's column.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if on then
+            stage.ShowButton(module.name, BUTTON_ORDER, BUTTON_ICON)
+        end
+    end,
+}
 
 -- Click Timestamps ----------------------------------------------------------------------------
 
@@ -340,7 +353,7 @@ end
 function module:OnEnable()
     button = button or newButton()
     button:Show()
-    Chat.AddButton(self.name, button, 20)
+    Chat.AddButton(self.name, button, BUTTON_ORDER)
     updateStamps()
     self:On("UPDATE_CHAT_WINDOWS", onWindows)
     self:On("UPDATE_FLOATING_CHAT_WINDOWS", onWindows)

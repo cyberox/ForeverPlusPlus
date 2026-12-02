@@ -35,14 +35,10 @@ local function tabOf(frame)
     return name and _G[name .. "Tab"]
 end
 
----Sets how much of a window's tab shows.
----@param frame table a chat window
+---Sets how much of a tab shows.
+---@param tab table a chat window's tab
 ---@param amount number 0 for none of it to 1 for all
-local function set(frame, amount)
-    local tab = tabOf(frame)
-    if not tab then
-        return
-    end
+local function setTab(tab, amount)
     for _, key in ipairs(PARTS) do
         local region = tab[key]
         if region and region.SetAlpha then
@@ -50,6 +46,34 @@ local function set(frame, amount)
         end
     end
 end
+
+---Sets how much of a window's tab shows.
+---@param frame table a chat window
+---@param amount number 0 for none of it to 1 for all
+local function set(frame, amount)
+    local tab = tabOf(frame)
+    if tab then
+        setTab(tab, amount)
+    end
+end
+
+-- Chat Tabs' preview, here since this part draws most of it: the sample tabs out of sight while
+-- the mouse is away (Mouse Over), and the Combat Log's gone with Combat Log Tab on Hidden.
+-- Dragging a tab, the other parts' work, has nothing to show.
+local chatTabs = ns.modules.ChatTabResize
+chatTabs.preview = {
+    stage = "chat",
+    situations = { "mouseover" },
+    paint = function(stage, on)
+        local hide = on and ns.PartOn(chatTabs, "hideTabs") and not stage.situation.mouseover
+        for _, entry in ipairs(stage.tabs) do
+            setTab(entry.tab, hide and 0 or 1)
+            if on and entry.key == "combatlog" and chatTabs.db.combatLog == "hidden" then
+                entry.hidden = true
+            end
+        end
+    end,
+}
 
 function module:OnEnable()
     Chat.OnFade(self, set)

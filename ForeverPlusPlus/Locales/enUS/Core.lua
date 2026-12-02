@@ -279,6 +279,7 @@ L.PREVIEW_COOLDOWN = "On Cooldown" -- a checkbox: the sample spells are on coold
 L.PREVIEW_LIVE_DESC = "A real tooltip, drawn as your settings are now."
 L.PREVIEW_TARGET = "Your Target" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "Mouse Over" -- a checkbox: the mouse is over one of the sample nameplates
+L.PREVIEW_OTHER_TAB = "Another Tab in Front" -- a checkbox: the sample chat window is shown with a tab other than General selected
 -- the names on the sample nameplates, each the kind of enemy it stands for
 L.PREVIEW_PLATE_QUEST = "Quest Mob"
 L.PREVIEW_PLATE_ENEMY = "Enemy"

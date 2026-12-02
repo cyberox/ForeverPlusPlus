@@ -202,16 +202,24 @@ local function apply(frame)
     border:Show()
 end
 
--- The sample window's border, faded as a real one is while the mouse is away (Mouse Over).
+local applyBox, clearBox
+
+-- The sample window's border, faded as a real one is while the mouse is away (Mouse Over), and
+-- its edit box's with Include Edit Box.
 module.preview = {
     stage = "chat",
+    situations = { "mouseover" },
     paint = function(stage, on)
         local window = stage.window
         if on then
             apply(window)
             fade(window, stage.situation.mouseover and 1 or 0)
-        elseif borders[window] then
-            borders[window]:Hide()
+            applyBox(window)
+        else
+            if borders[window] then
+                borders[window]:Hide()
+            end
+            clearBox(window.editBox)
         end
     end,
 }
@@ -238,6 +246,10 @@ local FILL_ALPHA = 0.5
 ---@return table[]
 local function boxArt(box)
     local art = { box.focusLeft, box.focusMid, box.focusRight }
+    -- A sample box (Lib/Previews.lua) has no name, and lists its art.
+    for _, region in ipairs(box.art or {}) do
+        art[#art + 1] = region
+    end
     local name = box.GetName and box:GetName()
     if name then
         art[#art + 1] = _G[name .. "Left"]
@@ -283,7 +295,7 @@ end
 
 ---Takes our border off an edit box and gives Blizzard's art back.
 ---@param box table
-local function clearBox(box)
+function clearBox(box)
     local state = boxes[box]
     if not (state and state.shown) then
         return
@@ -299,7 +311,7 @@ end
 
 ---Draws a window's edit box in the chosen style, or gives Blizzard's back without the option.
 ---@param frame table a chat window
-local function applyBox(frame)
+function applyBox(frame)
     local box = frame.editBox
     if not (box and box.CreateTexture) then
         return

@@ -25,6 +25,26 @@ function module:IsAvailable()
     return _G.ChatFrame1 ~= nil and ns.Chat.Anchor() ~= nil
 end
 
+-- The sample window's column of buttons as each part leaves the real one: still there with
+-- another tab in front, out of sight while the mouse is away, and the social button in it.
+module.preview = {
+    stage = "chat",
+    paint = function(stage, on)
+        if not on then
+            return
+        end
+        if ns.PartOn(module, "everyTab") then
+            stage.columnShown = true
+        end
+        if ns.PartOn(module, "hideButtons") and not stage.situation.mouseover then
+            stage.buttonAlpha = 0
+        end
+        if ns.PartOn(module, "socialButton") then
+            stage.socialInColumn = true
+        end
+    end,
+}
+
 -- Layout 13: the three modules become this one's parts. The module is on when any of them was,
 -- and each part is on as its old module was, so nothing the player had off turns on.
 Store.Move(13, function(root, db)

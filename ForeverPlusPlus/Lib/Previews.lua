@@ -734,11 +734,39 @@ Previews.NewStage("nameplate", {
 -- Each line is the client's own format string filled in, so the modules' patterns find it in any
 -- language. The lines are laid out once every module has painted (`after`), and the stage is as
 -- tall as they are.
+--
+-- Around the window is what a real one has (FloatingChatFrame.xml, ChatFrameEditBox.xml, and
+-- QuickJoinToast.xml on wow-ui-source's `forever` branch, read 2026-12-02):
+--   * `stage.tabs`, each { key ("general", "combatlog", "trade"), tab, hidden }: a tab in
+--     Blizzard's own tab art with the regions a real one has (`Left`, `ActiveLeft`, `Text`, ...),
+--     dimmed as Blizzard dims them while the mouse is away. A module sets `hidden` to take one out.
+--   * `window.editBox`, the box chat is typed in, under the window where Blizzard anchors it, with
+--     its `focusLeft`, `focusMid`, and `focusRight`, and its other art listed in `art`, a real
+--     one's being found by name. A module moves it as it moves a real one; the stage makes room
+--     wherever it ends up.
+--   * The column of buttons beside it: Blizzard's channel and chat menu buttons, and the social
+--     button over them. `stage.ShowButton(key, order, texture)` adds one of ours under Blizzard's,
+--     lowest order first, as Chat.AddButton does, and returns it (with `icon`).
+--     `stage.socialInColumn` puts the social button there too, `stage.buttonAlpha` is how much of
+--     them all shows, `stage.columnShown` whether they're there at all (Blizzard's go with the
+--     main window while another tab is in front, the Another Tab in Front situation), and
+--     `stage.toggleArt` the texture of a button under the chat menu button.
+-- Each of those is put back before the modules paint.
 
 local CHAT_WIDTH = 400
 local CHAT_INSET = 8 -- around the window, room for a border around it
 local CHAT_PAD, CHAT_LINE_GAP = 6, 1
 local CHAT_BACKGROUND = 0.25 -- a chat window's background as it comes (DEFAULT_CHATFRAME_ALPHA)
+local CHAT_BUTTON, CHAT_BUTTON_GAP = 32, 2 -- a chat button's size, and the gap between two
+local CHAT_COLUMN = CHAT_BUTTON + CHAT_BUTTON_GAP -- the room the column takes beside the window
+local CHAT_TABS = CHAT_BUTTON + CHAT_BUTTON_GAP -- over the window: the tabs, and the social button
+-- How much of a tab shows: the one in front and the others, with the mouse over the chat and
+-- away (CHAT_FRAME_TAB_SELECTED_MOUSEOVER_ALPHA and the three beside it, ChatFrameUtil).
+local TAB_ALPHA = { [true] = { [true] = 1, [false] = 0.6 }, [false] = { [true] = 0.4, [false] = 0.2 } }
+local TAB_ACTIVE = { "ActiveLeft", "ActiveMiddle", "ActiveRight" }
+-- An edit box left on screen while nothing is typed, with Chat Style on IM Style
+-- (ChatFrameEditBoxMixin:Deactivate).
+local CHAT_BOX_DIMMED = 0.35
 
 ---The made-up players who speak in sample chat.
 ---@type { name: string, class: string, level: number }[]
@@ -811,10 +839,103 @@ local function chatLines()
     }
 end
 
+-- A chat tab: Blizzard's art alone (ChatTabArtTemplate has no scripts), and the name a real tab
+-- has as its button text.
+local function newChatTab(window, text)
+    local tab = CreateFrame("Button", nil, window,
+        Frames.HasTemplate("ChatTabArtTemplate") and "ChatTabArtTemplate" or nil)
+    tab:EnableMouse(false)
+    if not tab.Text then
+        local name = tab:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+        name:SetPoint("CENTER", 0, -5)
+        tab.Text = name
+    end
+    tab.Text:SetText(text)
+    tab:SetSize(ceil(tab.Text:GetStringWidth()) + 34, 32)
+    return tab
+end
+
+-- A button of the column, which takes no clicks.
+local function newChatButton(window)
+    local button = CreateFrame("Button", nil, window)
+    button:SetSize(CHAT_BUTTON, CHAT_BUTTON)
+    button:EnableMouse(false)
+    return button
+end
+
+-- One of ours, as Chat.NewButton draws it: the chat buttons' art with an icon on it.
+local function newOwnButton(window, texture)
+    local button = newChatButton(window)
+    button:SetNormalAtlas("chatframe-button-up")
+    local icon = button:CreateTexture(nil, "OVERLAY")
+    icon:SetTexture(texture)
+    icon:SetSize(16, 16)
+    icon:SetPoint("CENTER")
+    button.icon = icon
+    return button
+end
+
+-- Blizzard's channel button: the same art, with the icon the real one has now.
+local function newChannelButton(window)
+    local button = newChatButton(window)
+    button:SetNormalAtlas("chatframe-button-up")
+    local real = _G.ChatFrameChannelButton
+    local atlas = real and real.Icon and real.Icon.GetAtlas and real.Icon:GetAtlas()
+    if not ns.IsText(atlas, true) then
+        atlas = "chatframe-button-icon-voicechat"
+    end
+    if Frames.HasAtlas(atlas) then
+        local icon = button:CreateTexture(nil, "OVERLAY")
+        icon:SetAtlas(atlas, true)
+        icon:SetPoint("CENTER")
+    end
+    return button
+end
+
+-- The box chat is typed in: its three pieces of art, the three that light up with focus (never
+-- here), and the chat it's set to before the text.
+local function newChatEditBox(window)
+    local box = CreateFrame("Frame", nil, window)
+    box:SetHeight(32)
+    local function piece(side, shown)
+        local texture = box:CreateTexture(nil, "BACKGROUND")
+        texture:SetTexture("Interface\\ChatFrame\\UI-ChatInputBorder" .. side)
+        texture:SetShown(shown)
+        return texture
+    end
+    local function place(left, right, mid)
+        left:SetSize(32, 32)
+        left:SetPoint("LEFT")
+        right:SetSize(32, 32)
+        right:SetPoint("RIGHT")
+        mid:SetHeight(32)
+        mid:SetPoint("TOPLEFT", left, "TOPRIGHT")
+        mid:SetPoint("TOPRIGHT", right, "TOPLEFT")
+        mid:SetHorizTile(true)
+    end
+    local left, right, mid = piece("-Left2", true), piece("-Right2", true), piece("-Mid2", true)
+    place(left, right, mid)
+    box.art = { left, mid, right }
+    box.focusLeft, box.focusRight = piece("Focus-Left", false), piece("Focus-Right", false)
+    box.focusMid = piece("Focus-Mid", false)
+    place(box.focusLeft, box.focusRight, box.focusMid)
+    local header = box:CreateFontString(nil, "ARTWORK", "ChatFontNormal")
+    header:SetPoint("LEFT", 15, 0)
+    header:SetText(clientText("CHAT_SAY_SEND", "Say: "))
+    local color = ChatTypeInfo and ChatTypeInfo.SAY
+    if color then
+        header:SetTextColor(color.r, color.g, color.b)
+    end
+    box.header = header
+    return box
+end
+
 local function buildChat(stage, frame)
     local window = CreateFrame("Frame", nil, frame)
-    window:SetPoint("TOPLEFT", CHAT_INSET, -CHAT_INSET)
-    window:SetPoint("BOTTOMRIGHT", -CHAT_INSET, CHAT_INSET)
+    -- A place from the start, which the layout moves: what hangs off it is measured from it.
+    window:SetPoint("TOPLEFT", frame, "TOPLEFT", CHAT_INSET + CHAT_COLUMN, -(CHAT_INSET + CHAT_TABS))
+    window:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -CHAT_INSET, -(CHAT_INSET + CHAT_TABS))
+    window:SetHeight(100)
     local background = window:CreateTexture(nil, "BACKGROUND")
     background:SetAllPoints()
     background:SetColorTexture(0, 0, 0, CHAT_BACKGROUND)
@@ -829,12 +950,43 @@ local function buildChat(stage, frame)
     for index, sample in ipairs(chatLines()) do
         local region = window:CreateFontString(nil, "ARTWORK", "ChatFontNormal")
         region:SetJustifyH("LEFT")
-        region:SetWidth(CHAT_WIDTH - 2 * (CHAT_INSET + CHAT_PAD))
+        region:SetWidth(CHAT_WIDTH - 2 * (CHAT_INSET + CHAT_PAD) - CHAT_COLUMN)
         local color = colors and colors[sample[2]]
         if color then
             region:SetTextColor(color.r, color.g, color.b)
         end
         stage.lines[index] = { kind = sample[1], base = sample[3], text = sample[3], fontString = region }
+    end
+
+    stage.tabs = {
+        { key = "general", tab = newChatTab(window, clientText("GENERAL", "General")) },
+        { key = "combatlog", tab = newChatTab(window, clientText("COMBAT_LOG", "Combat Log")) },
+        { key = "trade", tab = newChatTab(window, clientText("TRADE", "Trade")) },
+    }
+    window.editBox = newChatEditBox(window)
+
+    local channel, menu, social = newChannelButton(window), newChatButton(window), newChatButton(window)
+    menu:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-Chat-Up")
+    if Frames.HasAtlas("quickjoin-button-friendslist-up") then
+        social:SetNormalAtlas("quickjoin-button-friendslist-up")
+    end
+    local toggle = newChatButton(window)
+    stage.column = { channel = channel, menu = menu, social = social, toggle = toggle, own = {} }
+
+    function stage.ShowButton(key, order, texture)
+        local own = stage.column.own
+        local entry
+        for _, known in ipairs(own) do
+            if known.key == key then
+                entry = known
+            end
+        end
+        if not entry then
+            entry = { key = key, button = newOwnButton(window, texture) }
+            own[#own + 1] = entry
+        end
+        entry.order, entry.shown = order, true
+        return entry.button
     end
 end
 
@@ -854,10 +1006,107 @@ local function resetChat(stage)
             line.fontString:SetFont(file, size, flags)
         end
     end
+
+    -- The tabs as Blizzard dims them, the one in front lit.
+    local window, mouse = stage.window, stage.situation.mouseover and true or false
+    local front = stage.situation.othertab and "trade" or "general"
+    for _, entry in ipairs(stage.tabs) do
+        local selected = entry.key == front
+        entry.hidden = false
+        entry.tab:SetAlpha(TAB_ALPHA[mouse][selected])
+        for _, key in ipairs(TAB_ACTIVE) do
+            if entry.tab[key] then
+                entry.tab[key]:SetShown(selected)
+            end
+        end
+    end
+
+    -- The edit box under the window, where FloatingChatFrame.xml anchors it: two under, and as
+    -- wide as the window's background and one more to the right. Dimmed as one left on screen is.
+    local box = window.editBox
+    box:ClearAllPoints()
+    box:SetPoint("TOPLEFT", window, "BOTTOMLEFT", -3, -2)
+    box:SetPoint("TOPRIGHT", window, "BOTTOMRIGHT", 1, -2)
+    local style = C_CVar and C_CVar.GetCVar and C_CVar.GetCVar("chatStyle")
+    box:SetAlpha(style == "im" and CHAT_BOX_DIMMED or 1)
+
+    local column = stage.column
+    for _, entry in ipairs(column.own) do
+        entry.shown = false
+    end
+    stage.socialInColumn, stage.buttonAlpha, stage.toggleArt = false, 1, nil
+    stage.columnShown = not stage.situation.othertab
 end
 
--- The lines the modules left, top to bottom, and the stage as tall as they are.
+-- How far `part`'s edge is past the window's, by the screen: what a module that moved the edit
+-- box left. Nil while either has no place yet.
+local function chatOverhang(window, part, top)
+    local a, b
+    if top then
+        a, b = part:GetTop(), window:GetTop()
+    else
+        a, b = window:GetBottom(), part:GetBottom()
+    end
+    return ns.IsNumber(a) and ns.IsNumber(b) and a - b or nil
+end
+
+local function byOrder(a, b)
+    return a.order < b.order
+end
+
+-- The column of buttons as the modules left it. Returns the window height it needs.
+local function layoutChatColumn(stage)
+    local window, column = stage.window, stage.column
+    local shown, alpha = stage.columnShown, stage.buttonAlpha
+    local function draw(button, visible)
+        button:SetShown(visible)
+        button:SetAlpha(alpha)
+    end
+    column.channel:ClearAllPoints()
+    column.channel:SetPoint("TOPRIGHT", window, "TOPLEFT", -CHAT_BUTTON_GAP, 0)
+    draw(column.channel, shown)
+    column.menu:ClearAllPoints()
+    column.menu:SetPoint("BOTTOMRIGHT", window, "BOTTOMLEFT", -CHAT_BUTTON_GAP, 0)
+    draw(column.menu, shown)
+
+    local previous, count = column.channel, 2
+    local function under(button)
+        button:ClearAllPoints()
+        button:SetPoint("TOP", previous, "BOTTOM", 0, -CHAT_BUTTON_GAP)
+        previous, count = button, count + 1
+    end
+    column.social:ClearAllPoints()
+    if stage.socialInColumn then
+        under(column.social)
+        draw(column.social, shown)
+    else
+        -- Over the column on its own, where it stays whichever tab is in front.
+        column.social:SetPoint("BOTTOM", column.channel, "TOP", 0, CHAT_BUTTON_GAP)
+        draw(column.social, true)
+    end
+    table.sort(column.own, byOrder)
+    for _, entry in ipairs(column.own) do
+        if entry.shown then
+            under(entry.button)
+        end
+        draw(entry.button, entry.shown and shown)
+    end
+
+    -- Chat Toggle's, under the chat menu button and never faded with the others.
+    local toggle = column.toggle
+    toggle:SetShown(stage.toggleArt ~= nil)
+    if stage.toggleArt then
+        toggle:SetNormalTexture(stage.toggleArt)
+        toggle:ClearAllPoints()
+        toggle:SetPoint("TOP", column.menu, "BOTTOM", 0, 2)
+    end
+    return count * CHAT_BUTTON + (count - 1) * CHAT_BUTTON_GAP
+end
+
+-- The lines the modules left, top to bottom, with the tabs, buttons, and edit box around them, and
+-- the stage as tall as it all is.
 local function layoutChat(stage)
+    local window = stage.window
     local y = CHAT_PAD
     for _, line in ipairs(stage.lines) do
         local region = line.fontString
@@ -865,11 +1114,36 @@ local function layoutChat(stage)
         if not line.hidden then
             region:SetText(line.text)
             region:ClearAllPoints()
-            region:SetPoint("TOPLEFT", stage.window, "TOPLEFT", CHAT_PAD, -y)
+            region:SetPoint("TOPLEFT", window, "TOPLEFT", CHAT_PAD, -y)
             y = y + region:GetStringHeight() + CHAT_LINE_GAP
         end
     end
-    local height = ceil(y + CHAT_PAD) + 2 * CHAT_INSET
+
+    local x = 2
+    for _, entry in ipairs(stage.tabs) do
+        local tab = entry.tab
+        tab:SetShown(not entry.hidden)
+        if not entry.hidden then
+            tab:ClearAllPoints()
+            tab:SetPoint("BOTTOMLEFT", window, "TOPLEFT", x, 0)
+            x = x + tab:GetWidth() + 1
+        end
+    end
+
+    local tall = max(ceil(y + CHAT_PAD), layoutChatColumn(stage))
+    -- Room over and under the window for what hangs there: the tabs and the social button, the
+    -- edit box wherever a module left it, and Chat Toggle's button.
+    local box = window.editBox
+    local over = max(CHAT_TABS, ceil(chatOverhang(window, box, true) or 0))
+    local under = max(0, ceil(chatOverhang(window, box, false) or CHAT_BUTTON + CHAT_BUTTON_GAP))
+    if stage.toggleArt then
+        under = max(under, CHAT_BUTTON)
+    end
+    window:ClearAllPoints()
+    window:SetPoint("TOPLEFT", stage.frame, "TOPLEFT", CHAT_INSET + CHAT_COLUMN, -(CHAT_INSET + over))
+    window:SetPoint("TOPRIGHT", stage.frame, "TOPRIGHT", -CHAT_INSET, -(CHAT_INSET + over))
+    window:SetHeight(tall)
+    local height = tall + over + under + 2 * CHAT_INSET
     if stage.resize and height ~= stage.height then
         stage.resize(height)
     end
@@ -880,6 +1154,7 @@ Previews.NewStage("chat", {
     height = 150,
     situations = {
         { "mouseover", L.PREVIEW_MOUSEOVER },
+        { "othertab", L.PREVIEW_OTHER_TAB, false },
     },
     build = buildChat,
     reset = resetChat,

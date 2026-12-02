@@ -792,19 +792,36 @@ local function updateButton()
     end
 end
 
+local BUTTON_ORDER = 15 -- its place in the column of chat buttons
+
+-- The button's icon in Blizzard's gold, as its own chat buttons' icons are.
+local function goldIcon(icon)
+    local gold = NORMAL_FONT_COLOR
+    if gold then
+        icon:SetVertexColor(gold.r, gold.g, gold.b)
+    else
+        icon:SetVertexColor(1, 0.82, 0)
+    end
+end
+
+-- Its button in the sample window's column, with Chat Button on.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if on and module.db.chatButton then
+            goldIcon(stage.ShowButton(module.name, BUTTON_ORDER, ICON).icon)
+        end
+    end,
+}
+
 local function showButton()
     local on = module.enabled and module.db.chatButton and ns.Chat.Anchor() ~= nil
     if on then
         if not button then
             button = ns.Chat.NewButton(ICON, internal.Toggle, L.WHISPERWINDOW_TOOLTIP,
                 L.WHISPERWINDOW_TOOLTIP_DESC)
-            -- In Blizzard's gold, as its own chat buttons' icons are.
-            local gold = NORMAL_FONT_COLOR
-            if gold then
-                button.icon:SetVertexColor(gold.r, gold.g, gold.b)
-            else
-                button.icon:SetVertexColor(1, 0.82, 0)
-            end
+            goldIcon(button.icon)
             -- The whispers waiting, at the corner like the minimap button's error count.
             button.count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
             button.count:SetPoint("BOTTOMRIGHT", 0, 0)
@@ -826,7 +843,7 @@ local function showButton()
         button:Show()
         -- Before Chat Copy's (20), so on a short chat window whispers keep their button and
         -- copying is the one that goes in the chat menu.
-        ns.Chat.AddButton(module.name, button, 15)
+        ns.Chat.AddButton(module.name, button, BUTTON_ORDER)
         updateButton()
     elseif button then
         ns.Chat.RemoveButton(module.name)

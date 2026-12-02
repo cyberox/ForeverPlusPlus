@@ -239,6 +239,7 @@ L.PREVIEW_COOLDOWN = "Abklingzeit läuft" -- a checkbox: the sample spells are o
 L.PREVIEW_LIVE_DESC = "Ein echter Tooltip, so gezeichnet, wie Eure Einstellungen gerade sind."
 L.PREVIEW_TARGET = "Euer Ziel" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "Unter dem Mauszeiger" -- a checkbox: the mouse is over one of the sample nameplates
+L.PREVIEW_OTHER_TAB = "Anderer Reiter vorn" -- a checkbox: the sample chat window is shown with a tab other than General selected
 L.PREVIEW_PLATE_QUEST = "Questgegner"
 L.PREVIEW_PLATE_ENEMY = "Gegner"
 L.PREVIEW_PLATE_CASTER = "Zauberwirker"

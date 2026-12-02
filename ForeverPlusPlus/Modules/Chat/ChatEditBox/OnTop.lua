@@ -47,6 +47,25 @@ local function apply(frame)
     box:SetPoint("BOTTOMRIGHT", background, "TOPRIGHT", 1, ABOVE)
 end
 
+-- Chat Edit Box's preview, here since this part moves the box: the sample window's box above its
+-- tabs, and at full strength with Undimmed Edit Box. The stage puts it back before each paint.
+local chatEditBox = ns.modules.EditBoxOnTop
+chatEditBox.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if not on then
+            return
+        end
+        if ns.PartOn(chatEditBox, "onTop") then
+            apply(stage.window)
+        end
+        if ns.PartOn(chatEditBox, "undimmed") then
+            stage.window.editBox:SetAlpha(1)
+        end
+    end,
+}
+
 function module:OnEnable()
     -- Also a window added later: one made for a whisper, or one a reset brings back.
     Chat.EachWindow(self, apply)

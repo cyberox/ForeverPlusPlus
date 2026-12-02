@@ -237,6 +237,7 @@ L.PREVIEW_COOLDOWN = "Восстанавливается" -- a checkbox: the sam
 L.PREVIEW_LIVE_DESC = "Настоящая подсказка, нарисованная по вашим текущим настройкам."
 L.PREVIEW_TARGET = "Ваша цель" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "Под курсором" -- a checkbox: the mouse is over one of the sample nameplates
+L.PREVIEW_OTHER_TAB = "Открыта другая вкладка" -- a checkbox: the sample chat window is shown with a tab other than General selected
 L.PREVIEW_PLATE_QUEST = "Цель задания"
 L.PREVIEW_PLATE_ENEMY = "Враг"
 L.PREVIEW_PLATE_CASTER = "Заклинатель"

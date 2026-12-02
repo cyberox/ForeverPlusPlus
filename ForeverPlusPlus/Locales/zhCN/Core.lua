@@ -226,6 +226,7 @@ L.PREVIEW_COOLDOWN = "冷却中" -- a checkbox: the sample spells are on cooldow
 L.PREVIEW_LIVE_DESC = "一个真实的鼠标提示，按你当前的设置绘制。"
 L.PREVIEW_TARGET = "你的目标" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "鼠标悬停" -- a checkbox: the mouse is over one of the sample nameplates
+L.PREVIEW_OTHER_TAB = "当前是其他标签" -- a checkbox: the sample chat window is shown with a tab other than General selected
 L.PREVIEW_PLATE_QUEST = "任务怪"
 L.PREVIEW_PLATE_ENEMY = "敌人"
 L.PREVIEW_PLATE_CASTER = "施法者"
