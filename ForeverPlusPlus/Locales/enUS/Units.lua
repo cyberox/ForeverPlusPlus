@@ -35,8 +35,7 @@ L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Also simplify them in battlegrounds an
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "Click Cast Exceptions"
 L.CLICKCAST_DESC = "Leave the frames you pick, such as your own and your target's, out of Blizzard's "
-    .. "click casting, so a left click targets and a right click opens the menu there. Pick them here "
-    .. "or in a panel beside the click casting window."
+    .. "click casting, so a left click targets and a right click opens the menu there."
 -- A gray row atop the module, always shown
 L.CLICKCAST_NOTICE = "Changes wait for combat to end."
 L.CLICKCAST_NOTICE_DESC = "Blizzard's unit frames are secure, so a change made in combat takes hold "
@@ -59,10 +58,6 @@ L.CLICKCAST_FOCUS_DESC = "Make a left click on the focus frame target your focus
     .. "open its menu."
 L.CLICKCAST_PARTY = "Party Frames"
 L.CLICKCAST_PARTY_DESC = "The same for the party frames. Raid-style party frames aren't changed."
-L.CLICKCAST_PANEL_HEADER = "Ignore click casting on:" -- above the checkboxes in our panel
-L.CLICKCAST_PANEL_NOTE = "On these frames, left click targets and right click opens the menu. Clicks "
-    .. "with a modifier key and the other mouse buttons still cast. A change made in combat waits for "
-    .. "it to end."
 
 -- DruidManaBar
 L.DRUIDMANABAR_TITLE = "Druid Mana Bar"

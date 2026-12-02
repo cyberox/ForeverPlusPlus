@@ -190,7 +190,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 ### Units
 
 - **Class Colors**: Colors players' health bars, and optionally names, by class on the unit frames, NPCs' bars by reaction, and names in the friends and who lists by class.
-- **Click Cast Exceptions**: Leaves the unit frames you pick (the player and target frames by default) out of Blizzard's click casting, so a plain left click targets and a right click opens the menu there while your party and raid frames keep their healing clicks. Pick them in Settings or in a panel beside the click casting window. Off by default.
+- **Click Cast Exceptions**: Leaves the unit frames you pick (the player and target frames by default) out of Blizzard's click casting, so a plain left click targets and a right click opens the menu there while your party and raid frames keep their healing clicks. Off by default.
 - **Druid Mana Bar**: Druids only: shows your mana under the energy or rage bar while in Cat or Bear Form.
 - **Dungeon Nameplates**: Turns on the game's Simplified nameplates only inside dungeons and raids, for the kinds you pick. Off by default.
 - **Hide Unit Frames**: Hides the game's player and target frames until the mouse is over them, and fades them in and out, for playing by the personal resource display and nameplates. A hidden frame can still be clicked. Off by default.

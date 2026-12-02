@@ -30,8 +30,7 @@ L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Vereinfacht sie auch auf Schlachtfelde
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "Ausnahmen der Klickbelegung"
 L.CLICKCAST_DESC = "Nimmt die gewählten Fenster, etwa Euer eigenes und das Eures Ziels, von Blizzards "
-    .. "Klickbelegung aus, sodass dort ein Linksklick anvisiert und ein Rechtsklick das Menü öffnet. "
-    .. "Wählt sie hier oder in einer Leiste neben dem Fenster der Klickbelegung."
+    .. "Klickbelegung aus, sodass dort ein Linksklick anvisiert und ein Rechtsklick das Menü öffnet."
 L.CLICKCAST_NOTICE = "Änderungen warten auf das Ende des Kampfes."
 L.CLICKCAST_NOTICE_DESC = "Blizzards Einheitenfenster sind geschützt, daher gilt eine Änderung im "
     .. "Kampf erst nach dem Kampf. Auf diesen Fenstern wirken Klicks mit Umschalt, Strg oder Alt und die "
@@ -53,10 +52,6 @@ L.CLICKCAST_FOCUS_DESC = "Ein Linksklick auf das Fokusfenster visiert Euren Foku
 L.CLICKCAST_PARTY = "Gruppenrahmen"
 L.CLICKCAST_PARTY_DESC = "Ebenso für die Gruppenfenster. Gruppenfenster im Schlachtzugsstil bleiben "
     .. "unverändert."
-L.CLICKCAST_PANEL_HEADER = "Klickbelegung hier aus:"
-L.CLICKCAST_PANEL_NOTE = "Auf diesen Fenstern visiert ein Linksklick an und ein Rechtsklick öffnet das "
-    .. "Menü. Klicks mit einer Zusatztaste und die übrigen Maustasten wirken weiter Zauber. Eine "
-    .. "Änderung im Kampf wartet auf sein Ende."
 
 -- DruidManaBar
 L.DRUIDMANABAR_TITLE = "Druiden-Manaleiste"

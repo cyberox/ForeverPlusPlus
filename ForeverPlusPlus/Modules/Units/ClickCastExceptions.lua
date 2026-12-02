@@ -1,8 +1,7 @@
 -- Click Cast Exceptions: Blizzard's unit frames the player picks (the player frame and the target
 -- frame by default) leave Blizzard's click casting out, so a plain left click targets and a plain
--- right click opens the menu there, while the party and raid frames keep their healing clicks. A
--- panel of ours beside Blizzard's click casting window has a checkbox per frame, the same as the
--- options in Settings. Asked for on Discord by xh43k (2026-12-01).
+-- right click opens the menu there, while the party and raid frames keep their healing clicks.
+-- Asked for on Discord by xh43k (2026-12-01).
 --
 -- How click casting reaches a frame (wow-ui-source `forever` branch, checked 2026-12-01): there is
 -- no list of frames. Every frame made from SecureUnitButtonTemplate runs SecureUnitButton_OnClick
@@ -25,14 +24,15 @@
 -- and dragged. A frame inside another (the pet frame in the player frame's, the target of target
 -- in the target frame's) gets a button of ours whenever the outer one has, passing every click on
 -- when it isn't ignored itself, so the outer frame's button never covers it.
+--
+-- The frames are picked in Settings only. A panel of ours beside Blizzard's click casting window
+-- held the same six checkboxes at first, and was taken out: a whole second window for that.
 local _, ns = ...
 
-local _G, ipairs, pairs, pcall, format, setmetatable = _G, ipairs, pairs, pcall, string.format, setmetatable
-local CreateFrame, UIParent = CreateFrame, UIParent
+local _G, ipairs, setmetatable = _G, ipairs, setmetatable
+local CreateFrame = CreateFrame
 
 local L = ns.L
-
-local ADDON = "Blizzard_ClickBindingUI" -- the click casting window's load-on-demand addon
 
 local module = ns.NewModule("ClickCastExceptions", L.CLICKCAST_DESC, {
     enabled = false,
@@ -51,29 +51,14 @@ module.notice = {
     { text = L.CLICKCAST_NOTICE, description = L.CLICKCAST_NOTICE_DESC },
 }
 
--- The checkboxes, in the order the panel and Settings list them.
-local KEYS = { "player", "pet", "target", "tot", "focus", "party" }
-local NAMES = {
-    player = L.CLICKCAST_PLAYER,
-    pet = L.CLICKCAST_PET,
-    target = L.CLICKCAST_TARGET,
-    tot = L.CLICKCAST_TOT,
-    focus = L.CLICKCAST_FOCUS,
-    party = L.CLICKCAST_PARTY,
+module.options = {
+    { key = "player", name = L.CLICKCAST_PLAYER, description = L.CLICKCAST_PLAYER_DESC },
+    { key = "pet", name = L.CLICKCAST_PET, description = L.CLICKCAST_PET_DESC },
+    { key = "target", name = L.CLICKCAST_TARGET, description = L.CLICKCAST_TARGET_DESC },
+    { key = "tot", name = L.CLICKCAST_TOT, description = L.CLICKCAST_TOT_DESC },
+    { key = "focus", name = L.CLICKCAST_FOCUS, description = L.CLICKCAST_FOCUS_DESC },
+    { key = "party", name = L.CLICKCAST_PARTY, description = L.CLICKCAST_PARTY_DESC },
 }
-local DESCRIPTIONS = {
-    player = L.CLICKCAST_PLAYER_DESC,
-    pet = L.CLICKCAST_PET_DESC,
-    target = L.CLICKCAST_TARGET_DESC,
-    tot = L.CLICKCAST_TOT_DESC,
-    focus = L.CLICKCAST_FOCUS_DESC,
-    party = L.CLICKCAST_PARTY_DESC,
-}
-
-module.options = {}
-for _, key in ipairs(KEYS) do
-    module.options[#module.options + 1] = { key = key, name = NAMES[key], description = DESCRIPTIONS[key] }
-end
 
 -- Blizzard's frames, by global name (the `forever` branch's Blizzard_UnitFrame: PlayerFrame.xml,
 -- PetFrame.xml, TargetFrame.xml, and TargetFrameMixin:CreateTargetofTarget's "<name>ToT"), each
@@ -176,153 +161,6 @@ local function queueApply()
     ns.AfterCombat(applyAll)
 end
 
--- The panel beside Blizzard's click casting window -------------------------------------------
-
-local WIDTH = 220
-local PAD = 16 -- the content's inset from the panel's sides
-local ROW = 28 -- a checkbox row's height
-
-local panel
-local checks = {} -- option key -> its checkbox in the panel
-local window -- ClickBindingFrame, once its addon has loaded
-
-local function refreshPanel()
-    if not panel then
-        return
-    end
-    for key, box in pairs(checks) do
-        box:SetChecked(module.db[key] == true)
-    end
-end
-
--- Beside the window, or beside the spellbook or macro window Blizzard opens next to it (its
--- focusedFrame, read only), on the right where there's room and else on the window's left.
-local function place()
-    if not (panel and window) then
-        return
-    end
-    local beside = window
-    local focused = window.focusedFrame
-    if focused and focused.IsShown and focused:IsShown() then
-        local wRight, fLeft = window:GetRight(), focused:GetLeft()
-        if ns.IsNumber(wRight) and ns.IsNumber(fLeft) and fLeft >= wRight - 1 then
-            beside = focused
-        end
-    end
-    panel:ClearAllPoints()
-    local right, screen = beside:GetRight(), UIParent:GetRight()
-    local scale = beside:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    if ns.IsNumber(right) and ns.IsNumber(screen) and (right + WIDTH) * scale > screen then
-        panel:SetPoint("TOPRIGHT", window, "TOPLEFT", -2, 0)
-        panel:SetPoint("BOTTOMRIGHT", window, "BOTTOMLEFT", -2, 0)
-    else
-        panel:SetPoint("TOPLEFT", beside, "TOPRIGHT", 2, 0)
-        panel:SetPoint("BOTTOMLEFT", beside, "BOTTOMRIGHT", 2, 0)
-    end
-end
-
--- Blizzard lays its panels out as they open, so the place is worked out a moment after.
-local queuePlace = ns.Frames.Coalesce(place, 0.05, module)
-
-local function newCheck(parent, key, y)
-    local box = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    box:SetSize(26, 26)
-    box:SetPoint("TOPLEFT", PAD, y)
-    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    label:SetPoint("LEFT", box, "RIGHT", 2, 1)
-    label:SetPoint("RIGHT", parent, "RIGHT", -PAD, 0)
-    label:SetJustifyH("LEFT")
-    label:SetText(NAMES[key])
-    box:SetHitRectInsets(0, -(WIDTH - PAD * 2 - 26), 0, 0) -- the label clicks it too
-    box:SetScript("OnClick", function(self)
-        local checked = self:GetChecked() and true or false
-        if _G.PlaySound and _G.SOUNDKIT then
-            _G.PlaySound(checked and _G.SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
-                or _G.SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
-        end
-        ns.SetOption(module.name, key, checked)
-    end)
-    box:SetScript("OnEnter", function(self)
-        local tip = _G.GameTooltip
-        tip:SetOwner(self, "ANCHOR_RIGHT")
-        tip:SetText(NAMES[key], 1, 1, 1)
-        tip:AddLine(DESCRIPTIONS[key], nil, nil, nil, true)
-        tip:Show()
-    end)
-    box:SetScript("OnLeave", function()
-        _G.GameTooltip:Hide()
-    end)
-    checks[key] = box
-end
-
-local function build()
-    local ok, frame = pcall(CreateFrame, "Frame", nil, window, "ButtonFrameTemplate")
-    if not (ok and frame) then
-        frame = CreateFrame("Frame", nil, window, "BasicFrameTemplateWithInset")
-    end
-    panel = frame
-    panel:SetWidth(WIDTH)
-    if _G.ButtonFrameTemplate_HidePortrait then
-        pcall(_G.ButtonFrameTemplate_HidePortrait, panel)
-    end
-    local gray = ns.Colors.GRAY
-    local title = format(L.FRAMES_WINDOW_TITLE, ns.Colors.Code(gray[1], gray[2], gray[3]) .. ns.title .. "|r",
-        L.CLICKCAST_TITLE)
-    if panel.SetTitle then
-        panel:SetTitle(title)
-    elseif panel.TitleText then
-        panel.TitleText:SetText(title)
-    end
-    -- The panel opens and closes with Blizzard's window; its own close button would go through the
-    -- panel manager.
-    if panel.CloseButton then
-        panel.CloseButton:Hide()
-    end
-
-    local header = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    header:SetPoint("TOPLEFT", PAD, -36)
-    header:SetPoint("RIGHT", panel, "RIGHT", -PAD, 0)
-    header:SetJustifyH("LEFT")
-    header:SetText(L.CLICKCAST_PANEL_HEADER)
-
-    local y = -58
-    for _, key in ipairs(KEYS) do
-        newCheck(panel, key, y)
-        y = y - ROW
-    end
-
-    local note = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    note:SetPoint("TOPLEFT", PAD, y - 12)
-    note:SetPoint("RIGHT", panel, "RIGHT", -PAD, 0)
-    note:SetJustifyH("LEFT")
-    note:SetJustifyV("TOP")
-    note:SetTextColor(gray[1], gray[2], gray[3])
-    note:SetText(L.CLICKCAST_PANEL_NOTE)
-
-    panel:SetScript("OnShow", function() -- our own frame
-        refreshPanel()
-        queuePlace()
-    end)
-end
-
--- Builds the panel once Blizzard's click casting window has loaded.
-local function attach()
-    window = _G.ClickBindingFrame
-    if not window or not module.enabled then
-        return
-    end
-    if not panel then
-        build()
-    end
-    panel:Show()
-    -- The spellbook or macro window Blizzard opens beside it moves the panel along.
-    module:Hook(window, "SetFocusedFrame", queuePlace)
-    module:Hook(window, "ClearFocusedFrame", queuePlace)
-    module:HookScript(window, "OnShow", queuePlace)
-    refreshPanel()
-    queuePlace()
-end
-
 function module:OnEnable()
     if _G.EditModeManagerFrame then
         self:Hook(_G.EditModeManagerFrame, "EnterEditMode", queueApply)
@@ -331,18 +169,12 @@ function module:OnEnable()
     -- PartyFrame makes its member frames again when the group's layout changes.
     self:On("GROUP_ROSTER_UPDATE", queueApply)
     queueApply()
-    ns.AddOns.WhenLoaded(ADDON, attach)
 end
 
 function module:OnDisable()
-    ns.AddOns.Cancel(ADDON, attach)
     queueApply()
-    if panel then
-        panel:Hide()
-    end
 end
 
 function module:OnOptionChanged()
     queueApply()
-    refreshPanel()
 end

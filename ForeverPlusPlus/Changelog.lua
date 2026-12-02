@@ -58,9 +58,8 @@ ns.changelog = {
                     .. "pick out of Blizzard's click casting, the player and target frames to start "
                     .. "with, so a plain left click targets and a right click opens the menu there while "
                     .. "your party and raid frames keep their healing clicks. Clicks with Shift, Ctrl, or "
-                    .. "Alt, and the other mouse buttons, still cast on them. Pick the frames in Settings "
-                    .. "or in a panel beside the click casting window; a change made in combat waits for "
-                    .. "it to end. Thanks to xh43k for the idea." },
+                    .. "Alt, and the other mouse buttons, still cast on them. A change made in "
+                    .. "combat waits for it to end. Thanks to xh43k for the idea." },
                 { L.MOVABLEWINDOWS_TITLE, "The click casting window can be moved too. Thanks to xh43k "
                     .. "for the report." },
             } },

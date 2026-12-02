@@ -26,8 +26,7 @@ L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "전장과 투기장에서도 간소화
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "클릭 시전 예외"
 L.CLICKCAST_DESC = "고른 개체창(예: 내 개체창과 대상 개체창)을 블리자드의 클릭 시전에서 빼서, "
-    .. "그곳에서는 왼쪽 클릭으로 대상을 잡고 오른쪽 클릭으로 메뉴를 엽니다. 여기나 클릭 시전 창 옆의 "
-    .. "패널에서 고릅니다."
+    .. "그곳에서는 왼쪽 클릭으로 대상을 잡고 오른쪽 클릭으로 메뉴를 엽니다."
 L.CLICKCAST_NOTICE = "변경 사항은 전투가 끝난 뒤 적용됩니다."
 L.CLICKCAST_NOTICE_DESC = "블리자드의 유닛 개체창은 보호되어 있어 전투 중에 바꾼 설정은 전투가 끝난 "
     .. "뒤 적용됩니다. 이 개체창에서도 Shift, Ctrl, Alt를 누른 클릭과 다른 마우스 버튼은 그대로 "
@@ -46,10 +45,6 @@ L.CLICKCAST_FOCUS_DESC = "주시 개체창을 왼쪽 클릭하면 주시 대상�
     .. "메뉴를 엽니다."
 L.CLICKCAST_PARTY = "파티 개체창"
 L.CLICKCAST_PARTY_DESC = "파티 개체창에도 똑같이 적용합니다. 공격대 형태의 파티 개체창은 바뀌지 않습니다."
-L.CLICKCAST_PANEL_HEADER = "클릭 시전을 하지 않을 개체창:"
-L.CLICKCAST_PANEL_NOTE = "이 개체창에서는 왼쪽 클릭으로 대상을 잡고 오른쪽 클릭으로 메뉴를 엽니다. "
-    .. "보조 키를 누른 클릭과 다른 마우스 버튼은 그대로 시전합니다. 전투 중에 바꾼 설정은 전투가 "
-    .. "끝난 뒤 적용됩니다."
 
 -- DruidManaBar
 L.DRUIDMANABAR_TITLE = "드루이드 마나 막대"
