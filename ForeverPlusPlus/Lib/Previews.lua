@@ -160,11 +160,14 @@ function Previews.NewShelf(parent, module, width)
     box:SetPoint("BOTTOMRIGHT", -4, 0)
     box:EnableMouse(true)
     Kit.AddTooltip(box, L.PREVIEW_TITLE, def.description or L.PREVIEW_DESC)
-    -- Over the page's rows, which pass under the box while it's held at the top (shelf.Pin).
-    if box.SetFixedFrameLevel then
-        box:SetFixedFrameLevel(true)
+    -- Over the page's rows and their controls, which pass under the box while it's held at the
+    -- top (shelf.Pin). Set as it's pinned, from the level the shelf has then, and never fixed:
+    -- a level fixed as the page was built stayed behind when the panel's own rose, and the
+    -- rows' dropdowns and checkboxes drew over the box (in game, 2026-12-02).
+    local function raise()
+        box:SetFrameLevel(shelf:GetFrameLevel() + 40)
     end
-    box:SetFrameLevel(shelf:GetFrameLevel() + 30)
+    raise()
     local backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
     backing:SetAllPoints()
     backing:SetColorTexture(0, 0, 0, 1)
@@ -178,6 +181,13 @@ function Previews.NewShelf(parent, module, width)
         offset = offset > 0 and offset or 0
         if offset == pinned then
             return
+        end
+        if pinned == 0 then
+            raise()
+            -- A live stage's tooltip takes its level from the stage's as it's filled.
+            if def.live and stage.shelf == shelf then
+                Previews.Paint(stage.name)
+            end
         end
         pinned = offset
         box:ClearAllPoints()
@@ -218,7 +228,16 @@ function Previews.NewShelf(parent, module, width)
     compare:HookScript("OnMouseDown", function() setCompare(true) end)
     compare:HookScript("OnMouseUp", function() setCompare(false) end)
     compare:HookScript("OnHide", function() setCompare(false) end)
-    Kit.AddTooltip(compare, L.PREVIEW_COMPARE, L.PREVIEW_COMPARE_DESC)
+    -- Its tooltip under it, not up and to the right as a row's is: there it covered the sample
+    -- the button is held to look at.
+    compare:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:SetText(L.PREVIEW_COMPARE, 1, 1, 1)
+        local gold = NORMAL_FONT_COLOR
+        GameTooltip:AddLine(L.PREVIEW_COMPARE_DESC, gold.r, gold.g, gold.b, true)
+        GameTooltip:Show()
+    end)
+    compare:HookScript("OnLeave", Kit.HideTooltip)
     controls[#controls + 1] = compare
 
     local bottom = flow(box, controls, PAD + def.height + PAD, width - 8)
@@ -685,7 +704,9 @@ Previews.NewStage("unittooltip", {
     live = true,
     description = L.PREVIEW_LIVE_DESC,
     width = TIP_WIDTH,
-    height = 190, -- room for a tall one: its size is secret, so it can't be scaled to fit
+    -- Its size is secret, so it can't be scaled to fit or the box sized to it: room for a player's
+    -- with our lines, and a taller one is cut off at the stage's edge (tooltipParent).
+    height = 140,
     situations = {
         { "target", L.PREVIEW_TARGET },
     },
