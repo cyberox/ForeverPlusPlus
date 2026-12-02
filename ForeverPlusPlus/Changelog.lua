@@ -72,6 +72,10 @@ ns.changelog = {
                 { L.HIDEMINIMAPBUTTONS_TITLE, "Day and Night Indicator, off by default, hides the sun "
                     .. "or moon by the minimap with the buttons, until the mouse is over the "
                     .. "minimap." },
+                { L.CHATSOUNDS_TITLE, "Whispers, off by default, plays the sound you pick when someone "
+                    .. "whispers you, in place of the game's own whisper sound, which is muted while "
+                    .. "it's on. So guild chat can keep the Whisper sound and still sound different "
+                    .. "from a whisper." },
                 { L.SQUAREMINIMAP_TITLE, "Grow Header With Map, off by default, makes the zone name, "
                     .. "tracking, and calendar bigger along with the minimap when Edit Mode makes it "
                     .. "bigger. The game grows only the map." },

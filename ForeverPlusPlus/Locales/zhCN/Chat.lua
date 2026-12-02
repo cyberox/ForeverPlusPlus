@@ -22,9 +22,7 @@ L.CHATCOPY_SELECT_HINT = "按Ctrl+C复制。"
 
 -- ChatSounds
 L.CHATSOUNDS_TITLE = "聊天声音"
-L.CHATSOUNDS_DESC = "其他人在公会、官员、小队或团队聊天中发言时播放声音。"
-L.CHATSOUNDS_NOTICE = "悄悄话已经会播放游戏自己的声音。"
-L.CHATSOUNDS_NOTICE_DESC = "游戏本身就会为悄悄话播放声音，因此这里没有悄悄话的选项。"
+L.CHATSOUNDS_DESC = "其他人在公会、官员、小队或团队聊天中发言，或对你说悄悄话时播放声音。"
 L.CHATSOUNDS_GUILD = "公会"
 L.CHATSOUNDS_GUILD_DESC = "有人在公会聊天中发言时播放声音。"
 L.CHATSOUNDS_OFFICER = "官员"
@@ -33,6 +31,8 @@ L.CHATSOUNDS_PARTY = "小队"
 L.CHATSOUNDS_PARTY_DESC = "有人在小队聊天中发言时播放声音。"
 L.CHATSOUNDS_RAID = "团队"
 L.CHATSOUNDS_RAID_DESC = "有人在团队聊天中发言时播放声音。团队通知已经会播放游戏自己的声音。"
+L.CHATSOUNDS_WHISPER = "悄悄话"
+L.CHATSOUNDS_WHISPER_DESC = "有人对你说悄悄话时播放声音，代替游戏自己的悄悄话声音；开启时游戏的声音会被静音。"
 L.CHATSOUNDS_SOUND_DESC = "播放的声音。在一次声音后两秒内出现的消息不会播放声音。"
 
 -- ChatLevels

@@ -23,9 +23,8 @@ L.CHATCOPY_SELECT_HINT = "Ctrl+C를 눌러 복사하십시오."
 
 -- ChatSounds
 L.CHATSOUNDS_TITLE = "대화 소리"
-L.CHATSOUNDS_DESC = "다른 사람이 길드, 길드관리자, 파티, 공격대 대화에 글을 쓰면 소리를 재생합니다."
-L.CHATSOUNDS_NOTICE = "귓속말에는 이미 게임 자체의 소리가 납니다."
-L.CHATSOUNDS_NOTICE_DESC = "게임이 귓속말에 직접 소리를 내므로 여기에는 귓속말 옵션이 없습니다."
+L.CHATSOUNDS_DESC = "다른 사람이 길드, 길드관리자, 파티, 공격대 대화에 글을 쓰거나 귓속말을 보내면 "
+    .. "소리를 재생합니다."
 L.CHATSOUNDS_GUILD = "길드"
 L.CHATSOUNDS_GUILD_DESC = "누군가 길드 대화에 글을 쓰면 소리를 재생합니다."
 L.CHATSOUNDS_OFFICER = "길드관리자"
@@ -35,6 +34,9 @@ L.CHATSOUNDS_PARTY_DESC = "누군가 파티 대화에 글을 쓰면 소리를 �
 L.CHATSOUNDS_RAID = "공격대"
 L.CHATSOUNDS_RAID_DESC = "누군가 공격대 대화에 글을 쓰면 소리를 재생합니다. 공격대 경보에는 이미 게임 자체의 "
     .. "소리가 납니다."
+L.CHATSOUNDS_WHISPER = "귓속말"
+L.CHATSOUNDS_WHISPER_DESC = "누군가 귓속말을 보내면 게임 자체의 귓속말 소리 대신 소리를 재생합니다. 켜져 "
+    .. "있는 동안 게임의 소리는 음소거됩니다."
 L.CHATSOUNDS_SOUND_DESC = "재생할 소리입니다. 소리가 난 뒤 2초 안에 오는 줄에는 소리가 나지 않습니다."
 
 -- ChatLevels

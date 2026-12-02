@@ -22,9 +22,7 @@ L.CHATCOPY_SELECT_HINT = "按Ctrl+C複製。"
 
 -- ChatSounds
 L.CHATSOUNDS_TITLE = "聊天音效"
-L.CHATSOUNDS_DESC = "其他人在公會、幹部、隊伍或團隊頻道發言時播放音效。"
-L.CHATSOUNDS_NOTICE = "悄悄話已經會播放遊戲本身的音效。"
-L.CHATSOUNDS_NOTICE_DESC = "遊戲本身就會為悄悄話播放音效，因此這裡沒有悄悄話的選項。"
+L.CHATSOUNDS_DESC = "其他人在公會、幹部、隊伍或團隊頻道發言，或對你說悄悄話時播放音效。"
 L.CHATSOUNDS_GUILD = "公會"
 L.CHATSOUNDS_GUILD_DESC = "有人在公會頻道發言時播放音效。"
 L.CHATSOUNDS_OFFICER = "幹部"
@@ -33,6 +31,8 @@ L.CHATSOUNDS_PARTY = "隊伍"
 L.CHATSOUNDS_PARTY_DESC = "有人在隊伍頻道發言時播放音效。"
 L.CHATSOUNDS_RAID = "團隊"
 L.CHATSOUNDS_RAID_DESC = "有人在團隊頻道發言時播放音效。團隊警告已經會播放遊戲本身的音效。"
+L.CHATSOUNDS_WHISPER = "悄悄話"
+L.CHATSOUNDS_WHISPER_DESC = "有人對你說悄悄話時播放音效，取代遊戲本身的悄悄話音效；開啟時遊戲的音效會被靜音。"
 L.CHATSOUNDS_SOUND_DESC = "播放的音效。在音效後兩秒內出現的訊息不會再播放。"
 
 -- ChatLevels

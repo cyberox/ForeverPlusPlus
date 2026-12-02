@@ -34,3 +34,23 @@ Sounds.Play("off")
 Sounds.Play("gm") -- not in this client's SOUNDKIT
 Sounds.Play(nil)
 eq(#played, 1, "sounds: nothing for off, a missing kit, or nil")
+
+-- The game's whisper sound, muted while any module asks.
+local calls = {}
+MuteSoundFile = function(file) calls[#calls + 1] = "mute:" .. file end
+UnmuteSoundFile = function(file) calls[#calls + 1] = "unmute:" .. file end
+SOUNDKIT.TELL_MESSAGE = 3081
+Sounds.MuteWhisper("A", true)
+Sounds.MuteWhisper("B", true)
+eq(table.concat(calls, ","), "mute:567421", "whisper: muted once, however many ask")
+Sounds.MuteWhisper("A", false)
+eq(#calls, 1, "whisper: stays muted while one still asks")
+Sounds.Play("whisper")
+eq(table.concat(calls, ",", 2), "unmute:567421,mute:567421", "whisper: our own Whisper unmuted to play")
+eq(played[#played], "3081:Master", "whisper: and played")
+Sounds.Play("raidwarning")
+eq(#calls, 3, "whisper: other sounds leave the mute alone")
+Sounds.MuteWhisper("B", false)
+eq(calls[#calls], "unmute:567421", "whisper: unmuted when the last lets go")
+Sounds.MuteWhisper("B", false)
+eq(#calls, 4, "whisper: letting go twice does nothing")

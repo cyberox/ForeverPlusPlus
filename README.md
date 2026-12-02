@@ -52,7 +52,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 | **Chat** | |
 | Chat Copy | Adds a button beside the chat window that opens the chat as text you can copy. Click Timestamps (off by default) copies a single line. |
 | Chat Levels | Shows each player's level before their name in chat, [60:Name], colored like a quest of that level. Uses the level the game gives for whoever wrote the line, or else the last one Forever++ saw, and a right click on a name can look it up. Off by default. |
-| Chat Sounds | Plays a sound when someone writes in guild, officer, party, or raid chat, each with its own checkbox and sound. Off by default. |
+| Chat Sounds | Plays a sound when someone writes in guild, officer, party, or raid chat, or whispers you (in place of the game's whisper sound), each with its own checkbox and sound. Off by default. |
 | Chat Filters | Keeps the game's chat noise out of your chat windows, each kind with its own checkbox: learned spells, other players' duels, channel notices as you change zones, other players drinking, friends coming online, and away and busy. Forever++ Messages quiets everything Forever++'s own modules say in chat at once. Off by default. |
 | Quest Links | Turns the plain-text quests Questie users link in chat into clickable Blizzard quest links, and can show each quest link's level before it, like [60+]. |
 | Short Channel Names | Shortens chat channels to [1], [G], or [LFG], and [Guild], [Party], [Raid] to [GD], [P], [R]. Off by default. |

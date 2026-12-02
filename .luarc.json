@@ -8,6 +8,8 @@
     "GetTimePreciseSec",
     "PlaySoundFile",
     "StopSound",
+    "MuteSoundFile",
+    "UnmuteSoundFile",
     "SLASH_FOREVERPLUSPLUS1",
     "SLASH_FOREVERPLUSPLUS2",
     "BINDING_HEADER_FOREVERPLUSPLUS",

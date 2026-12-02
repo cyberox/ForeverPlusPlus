@@ -589,6 +589,12 @@ What `Lib/IconStyle.lua` draws our own icon buttons with:
 - `SOUND_DEVICE_UPDATE` is in `SoundDocumentation.lua` (synchronous, no payload), but nothing in Blizzard's source registers it, and what fires it is Unverified (it may be the game's own restart), so Keep Audio Synced doesn't use it. **[web]**
 - EnhanceQoL's Forever port and TurboFace both do this the same way: on `VOICE_CHAT_OUTPUT_DEVICES_UPDATED`, restart unless `CinematicFrame` or `MovieFrame` is showing. They also set `Sound_OutputDriverIndex` to 0 themselves; Forever++ leaves that to the player with a notice. **[web]** (their source on GitHub, read 2026-11-27)
 
+## The whisper sound
+
+- Blizzard's chat plays `SOUNDKIT.TELL_MESSAGE` (3081) for every `WHISPER` and `BN_WHISPER` line, at most once per `ChatFrameConstants.WhisperSoundAlertCooldown`, with no CVar or setting to stop it (`ChatFrameMixin`'s message handler in `Blizzard_ChatFrameBase/Mainline/ChatFrameOverrides.lua`). **[source]** (Gethe/wow-ui-source `forever`, read 2026-12-01)
+- That kit is one file, FileDataID 567421, and no other kit uses that file. **[web]** (wago.tools `SoundKitEntry`, build 1.60.1.71139)
+- `MuteSoundFile(fileID)` and `UnmuteSoundFile(fileID)` are Mainline globals not in the generated API documentation, so nothing in Blizzard's source shows them on Forever, and no installed Forever addon calls them. Chat Sounds' Whispers probes for both. That they exist and silence the whisper sound on Forever, and whether unmuting the file for the moment `PlaySound` is called (Lib/Sounds' `Play("whisper")` while it's muted) lets that sound be heard, are **Unverified**.
+
 ## Screenshots and milestone events
 
 - `Screenshot()` and the `SCREENSHOT_SUCCEEDED` / `SCREENSHOT_FAILED` events are there, and hiding `UIParent` out of combat for a shot works. **[addon]** (Memento v2.30 `core/Capture.lua`, which lists 16001 in its TOC)
