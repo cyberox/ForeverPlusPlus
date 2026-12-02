@@ -261,7 +261,7 @@ L.LAYOUTVIS_DESC = "在一个列表中选择当前编辑模式布局里显示什
 L.LAYOUTVIS_NOTICE = "这里的所有内容都针对当前使用的编辑模式布局。"
 L.LAYOUTVIS_NOTICE_DESC = "要设置另一个布局，请在编辑模式中切换到它。尚未设置过的布局保持当前显示的内容。"
 L.LAYOUTVIS_PRESET = "这是游戏自带的布局，无法更改。"
-L.LAYOUTVIS_PRESET_DESC = "在编辑模式中复制它，才能在这里设置编辑模式自身的设置。前四项在任何布局中都可以设置。"
+L.LAYOUTVIS_PRESET_DESC = "在编辑模式中复制它，才能在这里设置编辑模式自身的设置。前五项在任何布局中都可以设置。"
 L.LAYOUTVIS_SECTION_EDITMODE = "编辑模式自身的设置"
 L.LAYOUTVIS_ACTION_BAR = "动作条 %d"
 L.LAYOUTVIS_COOLDOWN_MANAGER = "冷却管理器"
@@ -277,6 +277,8 @@ L.LAYOUTVIS_EDITMODE_DESC = "它在当前布局中何时显示。这是编辑模
 L.LAYOUTVIS_PARTS_DESC = "它在当前布局中何时显示，所有部分一起设置。这是编辑模式自身的设置，保存在布局中；在编辑模式中可以单独设置每个部分。"
 L.LAYOUTVIS_NEEDS = "需要你自己的布局，并且编辑模式已关闭。"
 L.LAYOUTVIS_OURS_DESC = "在当前布局中隐藏它。由它自己的模块按该模块的选项来隐藏，布局需要时会开启该模块。模块：%s。"
+L.LAYOUTVIS_MAIN_BAR_DESC = "它在当前布局中何时显示。编辑模式没有这根动作条的这项设置，所以改由这里将它淡出隐藏，"
+    .. "它在“按键设置”中的按键仍然有效。"
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "战斗提示"

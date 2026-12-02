@@ -323,7 +323,7 @@ L.LAYOUTVIS_NOTICE_DESC = "Für ein anderes Layout im Bearbeitungsmodus zu diese
     .. "für das nichts festgelegt ist, behält, was gerade zu sehen ist."
 L.LAYOUTVIS_PRESET = "Dieses Layout gehört zum Spiel und lässt sich nicht ändern."
 L.LAYOUTVIS_PRESET_DESC = "Im Bearbeitungsmodus kopieren, um hier die eigenen Einstellungen des "
-    .. "Bearbeitungsmodus festzulegen. Die ersten vier lassen sich in jedem Layout festlegen."
+    .. "Bearbeitungsmodus festzulegen. Die ersten fünf lassen sich in jedem Layout festlegen."
 L.LAYOUTVIS_SECTION_EDITMODE = "Eigene Einstellungen des Bearbeitungsmodus"
 L.LAYOUTVIS_ACTION_BAR = "Aktionsleiste %d"
 L.LAYOUTVIS_COOLDOWN_MANAGER = "Abklingzeitmanager"
@@ -342,6 +342,9 @@ L.LAYOUTVIS_PARTS_DESC = "Wann dies im verwendeten Layout zu sehen ist, alle Tei
 L.LAYOUTVIS_NEEDS = "Benötigt ein eigenes Layout und einen geschlossenen Bearbeitungsmodus."
 L.LAYOUTVIS_OURS_DESC = "Blendet dies im verwendeten Layout aus. Das Ausblenden übernimmt das eigene Modul, "
     .. "wie dessen Optionen es sagen, und es wird eingeschaltet, wenn ein Layout es braucht. Modul: %s."
+L.LAYOUTVIS_MAIN_BAR_DESC = "Wann dies im verwendeten Layout zu sehen ist. Der Bearbeitungsmodus hat für "
+    .. "diese Leiste keine solche Einstellung, daher wird sie hier ausgeblendet, und ihre Tasten aus der "
+    .. "„Tastaturbelegung“ funktionieren weiter."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Kampfhinweis"

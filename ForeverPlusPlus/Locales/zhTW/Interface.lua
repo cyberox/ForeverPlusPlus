@@ -264,7 +264,7 @@ L.LAYOUTVIS_DESC = "在一個清單中選擇目前編輯模式版面裡顯示什
 L.LAYOUTVIS_NOTICE = "這裡的所有內容都針對目前使用的編輯模式版面。"
 L.LAYOUTVIS_NOTICE_DESC = "要設定另一個版面，請在編輯模式中切換到它。尚未設定過的版面維持目前顯示的內容。"
 L.LAYOUTVIS_PRESET = "這是遊戲內建的版面，無法變更。"
-L.LAYOUTVIS_PRESET_DESC = "在編輯模式中複製它，才能在這裡設定編輯模式本身的設定。前四項在任何版面中都可以設定。"
+L.LAYOUTVIS_PRESET_DESC = "在編輯模式中複製它，才能在這裡設定編輯模式本身的設定。前五項在任何版面中都可以設定。"
 L.LAYOUTVIS_SECTION_EDITMODE = "編輯模式本身的設定"
 L.LAYOUTVIS_ACTION_BAR = "快捷列 %d"
 L.LAYOUTVIS_COOLDOWN_MANAGER = "技能監控"
@@ -280,6 +280,8 @@ L.LAYOUTVIS_EDITMODE_DESC = "它在目前版面中何時顯示。這是編輯模
 L.LAYOUTVIS_PARTS_DESC = "它在目前版面中何時顯示，所有部分一起設定。這是編輯模式本身的設定，儲存在版面中；在編輯模式中可以個別設定每個部分。"
 L.LAYOUTVIS_NEEDS = "需要你自己的版面，而且編輯模式已關閉。"
 L.LAYOUTVIS_OURS_DESC = "在目前版面中隱藏它。由它自己的模組依該模組的選項來隱藏，版面需要時會開啟該模組。模組：%s。"
+L.LAYOUTVIS_MAIN_BAR_DESC = "它在目前版面中何時顯示。編輯模式沒有這條快捷列的這項設定，所以改由這裡將它淡出隱藏，"
+    .. "它在「按鍵設定」中的按鍵仍可使用。"
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "戰鬥提示"

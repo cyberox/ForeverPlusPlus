@@ -141,7 +141,9 @@ ns.changelog = {
                     .. "Mode layout in use in one list, each layout with its own choices. The menu, "
                     .. "the bags, and the player and target frames are hidden for a layout through "
                     .. "Hide Bag and Menu Bars and Hide Unit Frames, and come back when you switch to "
-                    .. "a layout that shows them. Action bars 2 to 8, the Cooldown Manager, the "
+                    .. "a layout that shows them. Action Bar 1, which Edit Mode can't hide, is "
+                    .. "faded out for a layout here, always, in or out of combat, with its keys still "
+                    .. "working. Action bars 2 to 8, the Cooldown Manager, the "
                     .. "Personal Resource Display, the Swing Timer, and the Damage Meter are Edit "
                     .. "Mode's own Visible settings, which the game already keeps in each layout, "
                     .. "set here without opening Edit Mode. Thanks to xh43k for the idea." },

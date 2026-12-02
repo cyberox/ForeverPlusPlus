@@ -296,7 +296,7 @@ L.LAYOUTVIS_NOTICE_DESC = "다른 구성을 설정하려면 편집 모드에서 
     .. "아무것도 설정하지 않은 구성은 지금 표시되는 대로 유지합니다."
 L.LAYOUTVIS_PRESET = "이 구성은 게임 기본 구성이라 변경할 수 없습니다."
 L.LAYOUTVIS_PRESET_DESC = "편집 모드에서 복사하면 여기서 편집 모드 자체의 설정을 정할 수 있습니다. "
-    .. "처음 네 항목은 어느 구성에서든 설정할 수 있습니다."
+    .. "처음 다섯 항목은 어느 구성에서든 설정할 수 있습니다."
 L.LAYOUTVIS_SECTION_EDITMODE = "편집 모드 자체의 설정"
 L.LAYOUTVIS_ACTION_BAR = "행동 단축바 %d"
 L.LAYOUTVIS_COOLDOWN_MANAGER = "재사용 대기시간 관리자"
@@ -315,6 +315,8 @@ L.LAYOUTVIS_PARTS_DESC = "사용 중인 구성에서 이것이 언제 표시되�
 L.LAYOUTVIS_NEEDS = "직접 만든 구성이 필요하며, 편집 모드가 닫혀 있어야 합니다."
 L.LAYOUTVIS_OURS_DESC = "사용 중인 구성에서 이것을 숨깁니다. 해당 모듈이 그 모듈의 설정대로 숨기며, "
     .. "구성에 필요할 때 켜집니다. 모듈: %s."
+L.LAYOUTVIS_MAIN_BAR_DESC = "사용 중인 구성에서 이것이 언제 표시되는지입니다. 편집 모드에는 이 단축바에 대한 "
+    .. "그런 설정이 없어 여기서 대신 숨기며, 단축키 설정의 키는 그대로 작동합니다."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "전투 알림"

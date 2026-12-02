@@ -326,7 +326,7 @@ L.LAYOUTVIS_NOTICE = "Everything here is for the Edit Mode layout in use."
 L.LAYOUTVIS_NOTICE_DESC = "Switch layout in Edit Mode to set another one's. A layout you've set "
     .. "nothing for keeps what's showing."
 L.LAYOUTVIS_PRESET = "This layout is one of the game's own, which can't be changed."
-L.LAYOUTVIS_PRESET_DESC = "Copy it in Edit Mode to set Edit Mode's own settings here. The first four "
+L.LAYOUTVIS_PRESET_DESC = "Copy it in Edit Mode to set Edit Mode's own settings here. The first five "
     .. "can be set in any layout."
 -- the header over the rows that are Edit Mode's own Visible settings
 L.LAYOUTVIS_SECTION_EDITMODE = "Edit Mode's Own Settings"
@@ -352,6 +352,9 @@ L.LAYOUTVIS_NEEDS = "Needs a layout of your own, with Edit Mode closed."
 -- a row for a frame another module hides; %s is that module's name
 L.LAYOUTVIS_OURS_DESC = "Hide this in the layout in use. Its own module does the hiding, as that "
     .. "module's options say, and is turned on when a layout needs it. Module: %s."
+-- the row for the main action bar, which Edit Mode has no Visible setting for
+L.LAYOUTVIS_MAIN_BAR_DESC = "When this shows in the layout in use. Edit Mode has no such setting for "
+    .. "this bar, so it's faded out here instead, and its keys in Key Bindings still work."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Combat Alert"
