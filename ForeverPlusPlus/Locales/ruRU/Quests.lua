@@ -50,6 +50,8 @@ L.QUESTTRACKER_ZONE_COUNT_DESC = "Показывать, сколько зада�
 L.QUESTTRACKER_ZONE_COUNT_BEFORE = "Перед названием"
 L.QUESTTRACKER_ZONE_COUNT_BEFORE_FORMAT = "(%d) %s"
 L.QUESTTRACKER_ZONE_COUNT_NAME = "После названия"
+L.QUESTTRACKER_ZONE_LONE = "Скрывать единственный заголовок зоны"
+L.QUESTTRACKER_ZONE_LONE_DESC = "Не показывать заголовок, пока все отслеживаемые задания относятся к одной зоне."
 L.QUESTTRACKER_ZONE_COLLAPSE = "Сворачивать зоны"
 L.QUESTTRACKER_ZONE_COLLAPSE_DESC = "Щелкните по заголовку зоны, чтобы скрыть ее задания, и еще раз, "
     .. "чтобы показать их; кнопка стоит у левого или правого края заголовка. Они остаются отслеживаемыми, и каждый персонаж помнит, какие зоны свернуты."

@@ -44,6 +44,7 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     zone = false,
     zoneHeaders = false, -- the Quests section's quests under a header per quest log zone (ZoneHeaders.lua)
     zoneSize = 110, -- percent of the quests' text size a zone's name is drawn at
+    zoneLone = false, -- no header while every tracked quest is under the same one
     zoneColor = "gold", -- or "white" / "gray": the name and its line
     zoneAlign = "left", -- or "quest" (in line with the quest names) / "center"
     zoneLine = true, -- a thin line beside the name, across the tracker
@@ -216,6 +217,13 @@ module.options = ns.Options({
         description = L.QUESTTRACKER_ZONE_HEADERS_DESC,
         section = ZONES,
         added = "1.11.0",
+    },
+    {
+        key = "zoneLone",
+        name = L.QUESTTRACKER_ZONE_LONE,
+        description = L.QUESTTRACKER_ZONE_LONE_DESC,
+        section = ZONES,
+        requires = "zoneHeaders",
     },
     {
         key = "zoneCollapse",

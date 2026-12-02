@@ -354,6 +354,10 @@ function layout(available)
         end
         used = used + 1
     end
+    -- Hide a Lone Zone: one header over everything tracked says nothing the quests don't.
+    if used == 1 and db.zoneLone then
+        starts, used = {}, 0
+    end
     if used > 0 then
         available = available or frame.availableHeight or 0
         if frame.hasSkippedBlocks

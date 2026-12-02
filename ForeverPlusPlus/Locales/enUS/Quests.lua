@@ -54,6 +54,8 @@ L.QUESTTRACKER_ZONE_COUNT_DESC = "Show how many of the zone's quests are tracked
 L.QUESTTRACKER_ZONE_COUNT_BEFORE = "Before the Name"
 L.QUESTTRACKER_ZONE_COUNT_BEFORE_FORMAT = "(%d) %s" -- how many of its quests are tracked, a zone's name
 L.QUESTTRACKER_ZONE_COUNT_NAME = "After the Name"
+L.QUESTTRACKER_ZONE_LONE = "Hide a Lone Zone Header"
+L.QUESTTRACKER_ZONE_LONE_DESC = "Show no header while every tracked quest is in the same zone."
 L.QUESTTRACKER_ZONE_COLLAPSE = "Collapse Zones"
 L.QUESTTRACKER_ZONE_COLLAPSE_DESC = "Click a zone's header to hide its quests, and again to show "
     .. "them, with its button at the header's left or right end. They stay tracked, and each "

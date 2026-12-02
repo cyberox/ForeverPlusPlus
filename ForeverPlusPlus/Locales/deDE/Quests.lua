@@ -52,6 +52,8 @@ L.QUESTTRACKER_ZONE_COUNT_DESC = "Zeigt, wie viele Quests der Zone verfolgt werd
 L.QUESTTRACKER_ZONE_COUNT_BEFORE = "Vor dem Namen"
 L.QUESTTRACKER_ZONE_COUNT_BEFORE_FORMAT = "(%d) %s"
 L.QUESTTRACKER_ZONE_COUNT_NAME = "Hinter dem Namen"
+L.QUESTTRACKER_ZONE_LONE = "Einzelne Zonenüberschrift ausblenden"
+L.QUESTTRACKER_ZONE_LONE_DESC = "Zeigt keine Überschrift, solange alle verfolgten Quests in derselben Zone liegen."
 L.QUESTTRACKER_ZONE_COLLAPSE = "Zonen einklappen"
 L.QUESTTRACKER_ZONE_COLLAPSE_DESC = "Klickt auf die Überschrift einer Zone, um ihre Quests auszublenden, "
     .. "und erneut, um sie zu zeigen, mit dem Knopf am linken oder rechten Ende der Überschrift. Sie bleiben verfolgt, und jeder Charakter merkt sich, welche Zonen "
