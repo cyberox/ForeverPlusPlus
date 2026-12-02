@@ -927,14 +927,44 @@ function ItemButtons.Walk(module, mark, opts)
     return walk
 end
 
----An item's tooltip lines, or nil while the game has no tooltip for it yet (not cached), so that
----isn't taken for an answer.
+-- Whether the client has an item's data yet, asking for it when not, so GET_ITEM_INFO_RECEIVED
+-- follows. An item the player hasn't seen this session (the bank's, before it first opens) isn't
+-- loaded, and its tooltip then is "Retrieving item information" or the name alone: no line says
+-- what it needs, which would read as "nothing red", and a module that keeps answers would keep
+-- that one until a /reload. True when the client can't say (IsItemDataCachedByID is Mainline's).
+local function itemLoaded(link)
+    local C_Item = _G.C_Item
+    if not (C_Item and C_Item.IsItemDataCachedByID and C_Item.GetItemInfoInstant) then
+        return true
+    end
+    local itemID = C_Item.GetItemInfoInstant(link)
+    if not itemID or C_Item.IsItemDataCachedByID(itemID) then
+        return true
+    end
+    if C_Item.RequestLoadItemDataByID then
+        C_Item.RequestLoadItemDataByID(itemID)
+    end
+    return false
+end
+
+---An item's tooltip lines, or nil while the game has no tooltip for it yet (its data isn't
+---loaded, or the tooltip is still "Retrieving item information"), so that isn't taken for an
+---answer. GET_ITEM_INFO_RECEIVED fires for the item once its data is in.
 ---@param link string
 ---@return table[]?
 function ItemButtons.TooltipLines(link)
+    if not itemLoaded(link) then
+        return nil
+    end
     local data = C_TooltipInfo and C_TooltipInfo.GetHyperlink(link)
     local lines = data and ns.IsReadable(data) and data.lines
     if type(lines) ~= "table" or #lines == 0 then
+        return nil
+    end
+    local first = lines[1]
+    local text = ns.IsReadable(first) and first.leftText
+    local retrieving = _G.RETRIEVING_ITEM_INFO
+    if retrieving and ns.IsText(text) and text == retrieving then
         return nil
     end
     return lines

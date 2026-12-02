@@ -254,6 +254,28 @@ tooltips["item:5"] = tooltip(level31)
 eq(Equipment.CanUse("item:5", 30, 5), false, "can use: not ahead, the client's no stands")
 usable[5], tooltips["item:5"] = nil, nil
 
+-- An item whose data isn't loaded yet (the bank's, the first time it opens) has no tooltip to
+-- read, whatever lines the client hands back meanwhile, and is asked for so its data comes.
+local TooltipLines = ns.ItemButtons.TooltipLines
+local loaded, requested = {}, {}
+C_Item.IsItemDataCachedByID = function(itemID)
+    return loaded[itemID] or false
+end
+C_Item.RequestLoadItemDataByID = function(itemID)
+    requested[itemID] = true
+end
+tooltips["item:5"] = tooltip({ leftText = "Classes: Paladin", leftColor = RED })
+eq(TooltipLines("item:5"), nil, "tooltip lines: an item not loaded has none")
+eq(requested[5], true, "tooltip lines: and it's asked for")
+loaded[5] = true
+eq(#(TooltipLines("item:5") or {}), 2, "tooltip lines: once loaded, its lines")
+RETRIEVING_ITEM_INFO = "Retrieving item information"
+tooltips["item:5"] = { lines = { { leftText = RETRIEVING_ITEM_INFO, leftColor = RED } } }
+eq(TooltipLines("item:5"), nil, "tooltip lines: still retrieving is none")
+eq(TooltipLines("item:nothing"), nil, "tooltip lines: an item the client can't name has none")
+C_Item.IsItemDataCachedByID, C_Item.RequestLoadItemDataByID, RETRIEVING_ITEM_INFO = nil, nil, nil
+tooltips["item:5"] = nil
+
 -- The slot rules -------------------------------------------------------------------------------------
 
 game.cachedItems.sword = item(110, "INVTYPE_WEAPON", WEAPON, 7)

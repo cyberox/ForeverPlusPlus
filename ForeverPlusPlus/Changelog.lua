@@ -189,6 +189,9 @@ ns.changelog = {
                     .. "tooltip's dark blue. The Tooltip style keeps the tooltip's color.",
                 { L.UNUSABLEITEMSTINT_TITLE, "A bandage's red on your action bars stays inside the "
                     .. "button's rounded frame. It filled the square corners outside the frame." },
+                { L.UNUSABLEITEMSTINT_TITLE, "Items in your bank are tinted the first time you open "
+                    .. "it. An item the game hadn't loaded yet was taken as usable until a reload. "
+                    .. "Thanks to xh43k for the report." },
                 { L.LOOTROLLS_TITLE, "The roll counts at the corners of the Need, Greed, and Pass "
                     .. "buttons are drawn over the buttons. They were drawn under them, so the "
                     .. "buttons covered them." },
