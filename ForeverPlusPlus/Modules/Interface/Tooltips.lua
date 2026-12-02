@@ -43,7 +43,10 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     itemBorder = true,
     nameColor = "class", -- unit names, same choices as border
     guildColor = "all", -- "mine" (your guild green), "all" (yours green, others gray), "off"
-    guildRank = false, -- a player's guild rank after the guild's name
+    guildRank = false, -- a player's guild rank on the guild's line
+    guildRankStyle = "brackets", -- "brackets", "dash", or "before" the guild's name
+    guildRankColor = "same", -- "same" as the guild's name, "gray", or "white"
+    guildRankMine = false, -- only for players in the player's own guild
     levelColor = true,
     classColor = true,
     factionColor = true,
@@ -115,6 +118,26 @@ module.options = ns.Options({
     },
     { key = "guildRank", name = L.TOOLTIPS_GUILD_RANK, description = L.TOOLTIPS_GUILD_RANK_DESC,
         section = L.TOOLTIPS_SECTION_TEXT, added = "1.11.0" },
+    {
+        key = "guildRankStyle", name = L.TOOLTIPS_GUILD_RANK_STYLE, description = L.TOOLTIPS_GUILD_RANK_STYLE_DESC,
+        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "1.11.0",
+        choices = {
+            { "brackets", L.TOOLTIPS_GUILD_RANK_BRACKETS },
+            { "dash", L.TOOLTIPS_GUILD_RANK_DASH },
+            { "before", L.TOOLTIPS_GUILD_RANK_BEFORE },
+        },
+    },
+    {
+        key = "guildRankColor", name = L.TOOLTIPS_GUILD_RANK_COLOR, description = L.TOOLTIPS_GUILD_RANK_COLOR_DESC,
+        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "1.11.0",
+        choices = {
+            { "same", L.TOOLTIPS_GUILD_RANK_COLOR_SAME },
+            { "gray", L.TOOLTIPS_GUILD_RANK_COLOR_GRAY },
+            { "white", L.TOOLTIPS_GUILD_RANK_COLOR_WHITE },
+        },
+    },
+    { key = "guildRankMine", name = L.TOOLTIPS_GUILD_RANK_MINE, description = L.TOOLTIPS_GUILD_RANK_MINE_DESC,
+        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "1.11.0" },
     { key = "levelColor", name = L.TOOLTIPS_LEVEL_COLOR, description = L.TOOLTIPS_LEVEL_COLOR_DESC,
         section = L.TOOLTIPS_SECTION_TEXT },
     { key = "classColor", name = L.TOOLTIPS_CLASS_COLOR, description = L.TOOLTIPS_CLASS_COLOR_DESC,
@@ -407,6 +430,28 @@ local function addTitle(tooltip, data, unit)
     return shown
 end
 
+-- Rank Color's choices as color codes. "same" has none: the rank takes the line's color.
+local RANK_CODES = {
+    gray = ns.Colors.Code(GUILD_COLOR[1], GUILD_COLOR[2], GUILD_COLOR[3]),
+    white = ns.Colors.Code(1, 1, 1),
+}
+
+-- The <Guild> line's text with the rank on it, as Rank Style and Rank Color say.
+local function withRank(text, rank)
+    local db = module.db
+    local code = RANK_CODES[db.guildRankColor]
+    if code then
+        rank = code .. rank .. "|r"
+    end
+    local style = db.guildRankStyle
+    if style == "before" then
+        return format(L.TOOLTIPS_GUILD_RANK_FORMAT_BEFORE, rank, text)
+    elseif style == "dash" then
+        return format(L.TOOLTIPS_GUILD_RANK_FORMAT_DASH, text, rank)
+    end
+    return format(L.TOOLTIPS_GUILD_RANK_FORMAT, text, rank)
+end
+
 -- Colors the <Guild> line and returns its number, so the level search skips it.
 local function colorGuild(tooltip, data, unit)
     local guild, rank = GetGuildInfo(unit)
@@ -416,20 +461,22 @@ local function colorGuild(tooltip, data, unit)
     for i = 2, 4 do
         local text = lineText(data, i)
         if text and find(text, guild, 1, true) then
-            local mode, color = module.db.guildColor, nil
-            if mode ~= "off" and Units.IsGuildmate(unit) then
+            local db = module.db
+            local mode, color = db.guildColor, nil
+            local mate = Units.IsGuildmate(unit)
+            if mode ~= "off" and mate then
                 color = GUILDMATE_COLOR
             elseif mode == "all" then
                 color = GUILD_COLOR
             end
-            -- Guild Rank: the player's rank after the guild's name, on Blizzard's own line.
-            local ranked = module.db.guildRank and ns.IsText(rank, true)
+            -- Guild Rank: the player's rank beside the guild's name, on Blizzard's own line.
+            local ranked = db.guildRank and (mate or not db.guildRankMine) and ns.IsText(rank, true)
             local line = (color or ranked) and dataLine(tooltip, data, i)
             if line and color then
                 line:SetTextColor(color[1], color[2], color[3])
             end
             if line and ranked then
-                line:SetText(format(L.TOOLTIPS_GUILD_RANK_FORMAT, text, rank))
+                line:SetText(withRank(text, rank))
             end
             return i
         end

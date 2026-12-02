@@ -111,8 +111,10 @@ ns.changelog = {
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
                     .. "when you switch to that profile, so one switch changes the whole setup. "
                     .. "Characters on the same profile share its layout. Thanks to xh43k for the idea." },
-                { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank after "
-                    .. "their guild's name, in brackets. Thanks to xh43k for the idea." },
+                { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank to "
+                    .. "their guild's line: in brackets, after a dash, or before the guild's name, in "
+                    .. "the name's color, gray, or white, and for everyone or only your own guild. "
+                    .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.QUESTITEMBUTTON_TITLE, "A quest item in your bags that can't be used, such as "
