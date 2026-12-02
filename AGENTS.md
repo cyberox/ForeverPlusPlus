@@ -418,7 +418,7 @@ The goal is to add to Blizzard frames without tainting or breaking them.
 | `module:Problem()` | True while it can't work: its name shows red. |
 | `module.locked = true` | The game broke it outright: kept off, a padlock for a checkbox. |
 | `module.actions` | Buttons after the options. One with a `section` sits at the top of that section. |
-| `module.preview = { stage, paint }` | A sample of what it changes, over its options (`ns.Previews`): `paint(stage, on)` draws on the stage's samples with the code that draws on the real frames. An item mark's is `walk:Preview()`. `situations` lists the stage's situations its page shows (all without it, none with `{}`). A live stage (`unittooltip`, `itemtooltip`) needs no `paint`. |
+| `module.preview = { stage, paint }` | A sample of what it changes, over its options (`ns.Previews`): `paint(stage, on)` draws on the stage's samples with the code that draws on the real frames. An item mark's is `walk:Preview()`. `situations` lists the stage's situations its page shows (all without it, none with `{}`). A live stage (`unittooltip`, `itemtooltip`) needs no `paint`; `start = { item = ns.Previews.ITEM.lockbox }` is the item its page starts on. |
 | `module:OnOptionChanged(key)` | Called when an option changes. |
 
 A profile based on a preset reads the preset's values for whatever the player hasn't set. So anything asking whether a setting is "at its default" compares with `ns.BaseValue(module, key)`, never `module.defaults[key]`.

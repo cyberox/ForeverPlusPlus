@@ -15,6 +15,8 @@ local L = ns.L
 local module = ns.NewModule("WaylaidCrates", L.WAYLAIDCRATES_DESC, { enabled = true })
 module.title = L.WAYLAIDCRATES_TITLE
 module.category = "items"
+-- A real crate's tooltip, for Bundle Costs' prices beside each bundle.
+module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.crate } }
 module.added = "0.9.0"
 
 -- Before 0.9.0, Bundle Costs was Item Tooltips' Waylaid Crate Costs option.

@@ -47,6 +47,8 @@ local module = ns.NewModule("ProfessionTooltips", L.PROFTOOLTIPS_DESC, {
 })
 module.title = L.PROFTOOLTIPS_TITLE
 module.category = "professions" -- beside Professions, though its file is with the item modules
+-- A real item's tooltip, starting on a locked box: its skill line is ours. The list has a herb too.
+module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.lockbox } }
 
 -- Gathering in the world, then locks, then the same skills on items in your bags.
 local GATHERING, LOCKS = L.PROFTOOLTIPS_SECTION_GATHERING, L.PROFTOOLTIPS_SECTION_LOCKS

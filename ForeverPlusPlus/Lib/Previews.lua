@@ -20,7 +20,8 @@
 --
 -- A live stage (`def.live`) is the real thing instead: a tooltip of our own that the game fills in,
 -- so every module's tooltip hooks draw on it as on any tooltip, with nothing to paint. A module
--- declares only `preview = { stage = "unittooltip" }`. While Hold to Compare is held the stage is
+-- declares only `preview = { stage = "unittooltip" }`, and with `start = { item = id }` the item
+-- its page starts on (one of `Previews.ITEM`). While Hold to Compare is held the stage is
 -- bare (`Previews.Bare`), which Core's tooltip hooks and Lib/ItemTooltip.lua's leave alone.
 local _, ns = ...
 
@@ -351,6 +352,17 @@ function Previews.NewShelf(parent, module, width)
             stage.frame = CreateFrame("Frame", nil, box)
             stage.frame:SetSize(def.width, stage.height or def.height)
             def.build(stage, stage.frame)
+        end
+        -- A dropdown starts each page on what that page's module asks for (`preview.start`), or
+        -- its own default: an item the module's lines are about.
+        if stage.shelf ~= shelf then
+            local start = module.preview.start
+            for _, situation in ipairs(def.situations or {}) do
+                if situation.choices then
+                    local key = situation[1]
+                    stage.chosen[key] = start and start[key] or situation.default
+                end
+            end
         end
         stage.shelf = shelf
         apply()
@@ -1572,6 +1584,18 @@ local TIP_ITEMS = {
     Item(14155, "Mooncloth Bag"),
     Item(6948, "Hearthstone"),
 }
+
+---Items of the list that one module's lines are about, for its preview to start on
+---(`preview.start = { item = ... }`): a locked box and a herb, for Gathering Skill Tooltips, and
+---a Waylaid Crate.
+Previews.ITEM = {
+    lockbox = Item(4633, "Heavy Bronze Lockbox"),
+    herb = Item(2447, "Peacebloom"),
+    crate = Item(210771, "Waylaid Supplies: Copper Bars"),
+}
+for _, key in ipairs({ "lockbox", "herb", "crate" }) do
+    TIP_ITEMS[#TIP_ITEMS + 1] = Previews.ITEM[key]
+end
 
 -- The dropdown's choices: each item by its name, or the game's own "Retrieving item information"
 -- until it has loaded (GET_ITEM_INFO_RECEIVED draws the dropdown again).
