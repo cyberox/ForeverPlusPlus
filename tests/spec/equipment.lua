@@ -482,3 +482,52 @@ eq(cleared, 0, "swap: nothing left on the cursor to clear")
 refuse = true
 eq(Equipment.Swap(0, 1, 13), false, "swap: refused, the item still held is no swap")
 eq(cursor, nil, "swap: a refused swap leaves the cursor empty")
+
+-- Armor types ------------------------------------------------------------------------------------
+
+local CLOTH, LEATHER, MAIL, PLATE = 1, 2, 3, 4
+eq(Equipment.ArmorType("INVTYPE_CHEST", ARMOR, LEATHER), LEATHER, "armor type: a leather chest")
+eq(Equipment.ArmorType("INVTYPE_ROBE", ARMOR, CLOTH), CLOTH, "armor type: a robe is a chest")
+eq(Equipment.ArmorType("INVTYPE_WRIST", ARMOR, PLATE), PLATE, "armor type: plate bracers")
+eq(Equipment.ArmorType("INVTYPE_CLOAK", ARMOR, CLOTH), nil, "armor type: a cloak is cloth for everyone")
+eq(Equipment.ArmorType("INVTYPE_FINGER", ARMOR, 0), nil, "armor type: a ring has none")
+eq(Equipment.ArmorType("INVTYPE_SHIELD", ARMOR, 6), nil, "armor type: a shield has none")
+eq(Equipment.ArmorType("INVTYPE_HEAD", ARMOR, 0), nil, "armor type: a Miscellaneous hat has none")
+eq(Equipment.ArmorType("INVTYPE_WEAPON", WEAPON, 2), nil, "armor type: a weapon has none")
+eq(Equipment.ArmorType(nil, ARMOR, LEATHER), nil, "armor type: no slot")
+
+-- The proficiencies a character knows, by spell: Cloth 9078, Leather 9077, Mail 8737, Plate 750.
+local function knowing(...)
+    local set = {}
+    for _, id in ipairs({ ... }) do
+        set[id] = true
+    end
+    return function(id)
+        return set[id] == true
+    end
+end
+eq(Equipment.HeaviestArmor(knowing(9078)), CLOTH, "heaviest: a Mage wears cloth")
+eq(Equipment.HeaviestArmor(knowing(9078, 9077)), LEATHER, "heaviest: a Rogue, or a Hunter before 40")
+eq(Equipment.HeaviestArmor(knowing(9078, 9077, 8737)), MAIL, "heaviest: a Warrior before 40")
+eq(Equipment.HeaviestArmor(knowing(9078, 9077, 8737, 750)), PLATE, "heaviest: a Warrior who learned Plate Mail")
+eq(Equipment.HeaviestArmor(knowing()), nil, "heaviest: nothing known means the client can't say")
+
+-- The client's answer: the spell book's, or IsPlayerSpell's for a passive it leaves out.
+local book, playerSpells = {}, {}
+C_SpellBook = { IsSpellKnown = function(id) return book[id] end }
+IsPlayerSpell = function(id) return playerSpells[id] end
+book[9078], book[9077] = true, true
+eq(Equipment.HeaviestArmor(), LEATHER, "heaviest: by the spell book")
+playerSpells[8737] = true
+eq(Equipment.HeaviestArmor(), MAIL, "heaviest: IsPlayerSpell counts too")
+C_SpellBook.IsSpellKnown = function() error("no spell book") end
+eq(Equipment.HeaviestArmor(), MAIL, "heaviest: a spell book that errors leaves IsPlayerSpell")
+C_SpellBook, IsPlayerSpell = nil, nil
+eq(Equipment.HeaviestArmor(), nil, "heaviest: no client answer")
+
+eq(Equipment.IsLighterArmor("INVTYPE_LEGS", ARMOR, LEATHER, MAIL), true, "lighter: leather legs for a Warrior")
+eq(Equipment.IsLighterArmor("INVTYPE_LEGS", ARMOR, MAIL, MAIL), false, "lighter: mail legs for a Warrior")
+eq(Equipment.IsLighterArmor("INVTYPE_LEGS", ARMOR, MAIL, PLATE), true, "lighter: mail after Plate Mail")
+eq(Equipment.IsLighterArmor("INVTYPE_CLOAK", ARMOR, CLOTH, PLATE), false, "lighter: never a cloak")
+eq(Equipment.IsLighterArmor("INVTYPE_FINGER", ARMOR, 0, PLATE), false, "lighter: never a ring")
+eq(Equipment.IsLighterArmor("INVTYPE_LEGS", ARMOR, LEATHER, nil), false, "lighter: nothing when the heaviest is unknown")

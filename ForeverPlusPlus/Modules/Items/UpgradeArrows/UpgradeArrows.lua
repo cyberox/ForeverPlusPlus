@@ -6,7 +6,9 @@
 -- An item's score is its stats (Lib/ItemStats.lua) times the profile's weights; what it would
 -- replace comes from the client's own item comparison (Lib/Equipment.lua), so a ring is judged
 -- against the weaker ring and a two-hander against both hands. Scores are kept per item link
--- and forgotten when what you wear, your level, your talents, or the weights change.
+-- and forgotten when what you wear, your level, your talents, or the weights change. Only My
+-- Armor Type leaves armor lighter than the heaviest type the character knows unmarked
+-- (Equipment.HeaviestArmor, by the armor proficiency spells).
 --
 -- The arrow is our own texture over the icon, with the atlas Blizzard's bag buttons keep in a
 -- hidden UpgradeIcon region, in the corner and at the size the Arrow options pick, with the
@@ -38,6 +40,7 @@ local module = ns.NewModule("UpgradeArrows", L.UPGRADEARROWS_DESC, {
     ahead = 5,
     later = "gray", -- gear you can't wear yet: a "gray" arrow, or the "same" as an upgrade's
     tools = true, -- leave profession tools (fishing poles, the Mining Pick) unmarked
+    armorType = true, -- leave armor lighter than the heaviest type the character can wear unmarked
     bags = true,
     reagentBag = true, -- leave the reagent bag unmarked: it holds profession tools, not gear to wear
     bank = true,
@@ -116,6 +119,10 @@ module.options = ns.Options({
             { "gray", L.UPGRADEARROWS_LATER_GRAY },
             { "same", L.UPGRADEARROWS_LATER_SAME },
         },
+    },
+    {
+        key = "armorType", name = L.UPGRADEARROWS_ARMOR, description = L.UPGRADEARROWS_ARMOR_DESC,
+        added = "1.11.0",
     },
     {
         key = "tools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,
@@ -272,9 +279,14 @@ local function scoreOf(info)
     return ItemStats.Score(ItemStats.Slotted(info.stats, info.slot), profile.weights)
 end
 
+-- The heaviest armor type the character can wear (Equipment.HeaviestArmor), read at enable and
+-- again when their spells change, for Only My Armor Type.
+local heaviestArmor
+
 -- What an item is worth against what it would replace, or nil while an item involved isn't
 -- cached (noted in `waiting`). False for something that can't be an upgrade: not gear, can't be
--- used, or worn already.
+-- used, worn already, or (Only My Armor Type) armor lighter than the character's heaviest. Such
+-- armor is left out everywhere the arrows go, the tooltip and the quest rewards too.
 local function compute(link)
     local info, itemID = ItemStats.Get(link)
     if not info then
@@ -286,6 +298,8 @@ local function compute(link)
     local ahead = module.db.higher and module.db.ahead or 0
     if not Equipment.Slots(info.slot) or not Equipment.CanUse(link, info.minLevel, ahead)
         or module.db.tools and ns.Professions.IsTool(info.id, info.classID, info.subclassID)
+        or module.db.armorType
+            and Equipment.IsLighterArmor(info.slot, info.classID, info.subclassID, heaviestArmor)
         or Equipment.IsWorn(link) then
         return false
     end
@@ -777,6 +791,20 @@ local function onPlayerChanged()
     refreshSoon()
 end
 
+-- Learning an armor proficiency (Plate Mail or Mail at 40) changes which armor is too light, for
+-- items that were candidates as much as for those that weren't, so every score goes.
+local function onSpellsChanged()
+    local heaviest = Equipment.HeaviestArmor()
+    if heaviest == heaviestArmor then
+        return
+    end
+    heaviestArmor = heaviest
+    if module.db.armorType then
+        forgetScores()
+        refreshSoon()
+    end
+end
+
 -- Talents may change the profile; when they do, every score goes with it.
 local function onTalentsChanged()
     local before = profile and profile.key
@@ -795,6 +823,7 @@ function module:OnEnable()
         return getFileID and getFileID(DOWN_FILE)
     end)
     hasDownFile = ok and ns.IsNumber(fileID) and fileID > 0
+    heaviestArmor = Equipment.HeaviestArmor()
     updateProfile()
     walk:Hook()
     self:Hook("QuestInfo_Display", onQuestDisplay)
@@ -805,6 +834,7 @@ function module:OnEnable()
     self:On("BAG_UPDATE_DELAYED", onBagsChanged)
     self:On("PLAYER_LEVEL_UP", onLevelUp)
     self:On("SKILL_LINES_CHANGED", onPlayerChanged)
+    self:On("SPELLS_CHANGED", onSpellsChanged)
     self:On("PLAYER_ENTERING_WORLD", onTalentsChanged)
     for _, event in ipairs({ "TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE" }) do
         if ns.HasEvent(event) then
@@ -830,7 +860,7 @@ function module:OnOptionChanged(key)
     end
     -- The profile isn't an option: it changes through internal.SetProfile. Gear for Later only
     -- changes how a mark looks.
-    if key == "threshold" or key == "higher" or key == "ahead" or key == "tools" then
+    if key == "threshold" or key == "higher" or key == "ahead" or key == "tools" or key == "armorType" then
         forgetScores()
     end
     refreshSoon()

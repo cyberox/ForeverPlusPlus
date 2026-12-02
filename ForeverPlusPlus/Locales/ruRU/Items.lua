@@ -662,6 +662,9 @@ L.UPGRADEARROWS_LATER_LINE = "Доступно с" -- the tooltip line's label f
 L.UPGRADEARROWS_LATER_LEVEL = "%d-го уровня" -- the level an upgrade for later is usable at
 -- the tooltip line's label for the bag item a hand item is judged with, against a worn two-hander
 L.UPGRADEARROWS_PAIRED_LINE = "В паре с"
+L.UPGRADEARROWS_ARMOR = "Только мой тип брони"
+L.UPGRADEARROWS_ARMOR_DESC = "Не отмечать броню легче самой тяжелой, которую вы можете носить, чтобы "
+    .. "по мере роста уровня оставаться в броне своего класса. Плащей, украшений и оружия это не касается."
 L.UPGRADEARROWS_TOOLS = "Без инструментов профессий"
 L.UPGRADEARROWS_TOOLS_DESC = "Не отмечать удочки и инструменты вроде шахтерской кирки, кузнечного "
     .. "молота и ножа для снятия шкур: их носят ради профессии, а не для боя."

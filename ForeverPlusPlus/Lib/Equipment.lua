@@ -1,7 +1,8 @@
 -- What the player wears, and what a piece of gear would replace: a piece of gear's level, the
 -- inventory slots an item's type goes in, the worn item in each, which item a link is (ItemKey),
 -- putting gear on from the bags and taking it off (Swap, Unequip), whether the character can use
--- an item, whether an item has a Use: effect (HasUse), and the worn items
+-- an item, an armor piece's type and the heaviest the character can wear (ArmorType,
+-- HeaviestArmor, IsLighterArmor), whether an item has a Use: effect (HasUse), and the worn items
 -- an item competes with (rings and trinkets against the weaker, a two-hander against both hands,
 -- a one-hander against either hand when dual wielding), asked of the client's own item
 -- comparison first (C_TooltipComparison, the "Equipped" tooltips' source; it answers addon code
@@ -299,6 +300,92 @@ function Equipment.CanUse(link, minLevel, ahead)
         end
     end
     return true
+end
+
+-- Armor types --------------------------------------------------------------------------------------
+-- The armor proficiencies, lightest first, each with the armor subclass it lets the character wear
+-- (Enum.ItemArmorSubclass: Cloth 1, Leather 2, Mail 3, Plate 4). Their spells are the ones on the
+-- armor skill lines, Cloth 415, Leather 414, Mail 413, and Plate Mail 293 (SkillLineAbility, build
+-- 1.60.1.71139). Warriors and Paladins learn Plate Mail at 40, and Hunters and Shamans Mail, from
+-- their class trainer (Data/TrainerSpells.lua), so the heaviest a character wears changes with it.
+local PROFICIENCIES = {
+    { ns.GameData.Spell(9078, "Cloth"), 1 },
+    { ns.GameData.Spell(9077, "Leather"), 2 },
+    { ns.GameData.Spell(8737, "Mail"), 3 },
+    { ns.GameData.Spell(750, "Plate Mail"), 4 },
+}
+
+-- The item types whose armor has a type that matters. A cloak is cloth for every class, and a
+-- shirt, a tabard, a ring, a neck, a trinket, a shield, and an off-hand item have none.
+local TYPED_SLOTS = {
+    INVTYPE_HEAD = true, INVTYPE_SHOULDER = true, INVTYPE_CHEST = true, INVTYPE_ROBE = true,
+    INVTYPE_WAIST = true, INVTYPE_LEGS = true, INVTYPE_FEET = true, INVTYPE_WRIST = true,
+    INVTYPE_HAND = true,
+}
+
+---An item's armor type (1 Cloth, 2 Leather, 3 Mail, 4 Plate) when it's worn in a slot where the
+---type matters (head, shoulders, chest, wrists, hands, waist, legs, feet), else nil: a cloak, a
+---ring, a weapon, a shield, or armor of another subclass (Miscellaneous).
+---@param equipLoc string? the item's INVTYPE_*
+---@param classID number? the item's class (Enum.ItemClass)
+---@param subclassID number? the item's subclass
+---@return number?
+function Equipment.ArmorType(equipLoc, classID, subclassID)
+    if classID ~= Equipment.ARMOR or not (equipLoc and TYPED_SLOTS[equipLoc]) then
+        return nil
+    end
+    if subclassID == 1 or subclassID == 2 or subclassID == 3 or subclassID == 4 then
+        return subclassID
+    end
+    return nil
+end
+
+-- Whether the character knows a spell, by either of the client's answers: the spell book's, and
+-- IsPlayerSpell, which also counts a passive the spell book may leave out.
+local function knows(spellID)
+    local C_SpellBook, IsPlayerSpell = _G.C_SpellBook, _G.IsPlayerSpell
+    if C_SpellBook and C_SpellBook.IsSpellKnown then
+        local ok, known = pcall(C_SpellBook.IsSpellKnown, spellID)
+        if ok and ns.IsTrue(known) then
+            return true
+        end
+    end
+    if IsPlayerSpell then
+        local ok, known = pcall(IsPlayerSpell, spellID)
+        if ok and ns.IsTrue(known) then
+            return true
+        end
+    end
+    return false
+end
+
+---The heaviest armor type the character can wear now (1 Cloth to 4 Plate), by the armor
+---proficiencies they know, or nil when the client says they know none (every class knows Cloth,
+---so the client couldn't say).
+---@param known? fun(spellID: number): boolean whether the character knows a spell (the client by default)
+---@return number?
+function Equipment.HeaviestArmor(known)
+    known = known or knows
+    for i = #PROFICIENCIES, 1, -1 do
+        local entry = PROFICIENCIES[i]
+        if known(entry[1]) then
+            return entry[2]
+        end
+    end
+    return nil
+end
+
+---Whether an item is armor lighter than `heaviest`, the heaviest type the character can wear
+---(Equipment.HeaviestArmor): leather for a Warrior, say. False for an item whose type doesn't
+---matter (Equipment.ArmorType), and when `heaviest` is nil.
+---@param equipLoc string?
+---@param classID number?
+---@param subclassID number?
+---@param heaviest number?
+---@return boolean
+function Equipment.IsLighterArmor(equipLoc, classID, subclassID, heaviest)
+    local armorType = Equipment.ArmorType(equipLoc, classID, subclassID)
+    return armorType ~= nil and heaviest ~= nil and armorType < heaviest
 end
 
 ---Whether an item has a "Use:" effect, the kind a click sets off and that starts a cooldown when

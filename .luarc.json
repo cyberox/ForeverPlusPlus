@@ -337,6 +337,7 @@
     "RequestTimePlayed",
     "GetNumTitles",
     "IsTitleKnown",
+    "IsPlayerSpell",
     "LOOT_ITEM_SELF",
     "LOOT_ITEM_SELF_MULTIPLE",
     "LOOT_ITEM_PUSHED_SELF",

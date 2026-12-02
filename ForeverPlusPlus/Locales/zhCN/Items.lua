@@ -557,6 +557,9 @@ L.UPGRADEARROWS_LATER_LINE = "可用等级" -- the tooltip line's label for an u
 L.UPGRADEARROWS_LATER_LEVEL = "等级%d" -- the level an upgrade for later is usable at
 -- the tooltip line's label for the bag item a hand item is judged with, against a worn two-hander
 L.UPGRADEARROWS_PAIRED_LINE = "搭配"
+L.UPGRADEARROWS_ARMOR = "仅限我的护甲类型"
+L.UPGRADEARROWS_ARMOR_DESC = "不标记比你能穿戴的最重护甲更轻的护甲，让你在升级过程中始终穿着本职业的护甲。"
+    .. "披风、首饰和武器不受影响。"
 L.UPGRADEARROWS_TOOLS = "忽略专业工具"
 L.UPGRADEARROWS_TOOLS_DESC = "不标记鱼竿以及矿工锄、铁匠之锤和剥皮小刀等工具，因为你携带它们是为了专业，而不是"
     .. "为了战斗。"

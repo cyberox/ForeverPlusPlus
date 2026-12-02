@@ -619,6 +619,9 @@ L.UPGRADEARROWS_LATER_LINE = "사용 가능" -- the tooltip line's label for an 
 L.UPGRADEARROWS_LATER_LEVEL = "레벨 %d" -- the level an upgrade for later is usable at
 -- the tooltip line's label for the bag item a hand item is judged with, against a worn two-hander
 L.UPGRADEARROWS_PAIRED_LINE = "함께 비교"
+L.UPGRADEARROWS_ARMOR = "내 방어구 유형만"
+L.UPGRADEARROWS_ARMOR_DESC = "착용할 수 있는 가장 무거운 방어구보다 가벼운 방어구는 표시하지 않아, 레벨을 올리는 "
+    .. "동안 직업에 맞는 방어구를 입도록 합니다. 망토, 장신구, 무기에는 영향을 주지 않습니다."
 L.UPGRADEARROWS_TOOLS = "전문 기술 도구 제외"
 L.UPGRADEARROWS_TOOLS_DESC = "낚싯대와 채광용 곡괭이, 대장장이 망치, 무두질용 손칼 같은 도구는 싸우려고가 아니라 "
     .. "전문 기술 때문에 가지고 다니므로 표시하지 않습니다."

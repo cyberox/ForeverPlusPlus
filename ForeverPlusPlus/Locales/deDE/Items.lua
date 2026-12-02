@@ -669,6 +669,10 @@ L.UPGRADEARROWS_LATER_LINE = "Benutzbar ab" -- the tooltip line's label for an u
 L.UPGRADEARROWS_LATER_LEVEL = "Stufe %d" -- the level an upgrade for later is usable at
 -- the tooltip line's label for the bag item a hand item is judged with, against a worn two-hander
 L.UPGRADEARROWS_PAIRED_LINE = "Gepaart mit"
+L.UPGRADEARROWS_ARMOR = "Nur mein Rüstungstyp"
+L.UPGRADEARROWS_ARMOR_DESC = "Lässt Rüstung unmarkiert, die leichter ist als die schwerste, die Ihr tragen "
+    .. "könnt, damit Ihr beim Leveln in der Rüstung Eurer Klasse bleibt. Umhänge, Schmuck und Waffen "
+    .. "sind nicht betroffen."
 L.UPGRADEARROWS_TOOLS = "Berufswerkzeuge ignorieren"
 L.UPGRADEARROWS_TOOLS_DESC = "Lässt Angelruten und Werkzeuge wie Spitzhacke, Schmiedehammer und "
     .. "Kürschnermesser unmarkiert, da Ihr sie für einen Beruf tragt, nicht zum Kämpfen."

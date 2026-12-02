@@ -665,6 +665,9 @@ L.UPGRADEARROWS_LATER_LINE = "Usable At" -- the tooltip line's label for an upgr
 L.UPGRADEARROWS_LATER_LEVEL = "Level %d" -- the level an upgrade for later is usable at
 -- the tooltip line's label for the bag item a hand item is judged with, against a worn two-hander
 L.UPGRADEARROWS_PAIRED_LINE = "Paired With"
+L.UPGRADEARROWS_ARMOR = "Only My Armor Type"
+L.UPGRADEARROWS_ARMOR_DESC = "Leave armor lighter than the heaviest kind you can wear unmarked, so you "
+    .. "stay in your class's armor as you level. Cloaks, jewelry, and weapons aren't affected."
 L.UPGRADEARROWS_TOOLS = "Ignore Profession Tools"
 L.UPGRADEARROWS_TOOLS_DESC = "Leave fishing poles and tools like the Mining Pick, Blacksmith "
     .. "Hammer, and Skinning Knife unmarked, since you carry them for a profession, not to fight with."

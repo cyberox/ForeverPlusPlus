@@ -171,6 +171,12 @@ ns.changelog = {
                 { L.MOVABLEWINDOWS_TITLE, "Opacity While Dragging makes a window see-through while "
                     .. "you drag it, so you can see what's behind it as you place it. At 100%, the "
                     .. "default, it doesn't fade." },
+                { L.UPGRADEARROWS_TITLE, "Only My Armor Type, on by default, keeps the arrows off "
+                    .. "armor lighter than the heaviest your class can wear now, so a Warrior following "
+                    .. "them stays in mail, then plate once they learn it at 40, instead of ending up "
+                    .. "in leather. Cloaks, rings, necks, trinkets, weapons, and shields are judged as "
+                    .. "before. Turn it off to have any armor you can wear judged by its stats alone. "
+                    .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.WORLDMAP_TITLE, "Points of Interest shows Light's Hope Chapel's flight masters "
