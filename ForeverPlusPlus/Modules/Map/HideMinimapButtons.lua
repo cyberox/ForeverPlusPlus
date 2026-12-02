@@ -1,7 +1,8 @@
 -- Hide Minimap Buttons: the buttons other addons put around the minimap (LibDBIcon's and the rest)
 -- can't be seen until the mouse is over the minimap or one of them, and fade in and out. With an
 -- option, Blizzard's own buttons by the minimap fade too: the calendar, tracking, the addon
--- compartment, and the expansion button. The mail and crafting order icons never do, since they
+-- compartment, and the expansion button. With another, Forever's day and night indicator (the sun
+-- or moon by the map) fades too. The mail and crafting order icons never do, since they
 -- say something arrived. Forever++'s own button (Minimap Button offers it through ns.Providers)
 -- stays, and the mouse over it brings the rest back, unless its option fades it with them.
 --
@@ -27,6 +28,7 @@ local module = ns.NewModule("HideMinimapButtons", L.HIDEMINIMAPBUTTONS_DESC, {
     enabled = false,
     blizzard = false, -- Blizzard's calendar, tracking, addon compartment, and expansion buttons too
     own = false, -- Forever++'s own minimap button too
+    sun = false, -- Forever's day and night indicator too
 })
 module.title = L.HIDEMINIMAPBUTTONS_TITLE
 module.presets = { developer = { enabled = true } }
@@ -38,6 +40,12 @@ module.options = {
         key = "blizzard",
         name = L.HIDEMINIMAPBUTTONS_BLIZZARD,
         description = L.HIDEMINIMAPBUTTONS_BLIZZARD_DESC,
+    },
+    {
+        key = "sun",
+        name = L.HIDEMINIMAPBUTTONS_SUN,
+        description = L.HIDEMINIMAPBUTTONS_SUN_DESC,
+        added = "1.11.0",
     },
     {
         key = "own",
@@ -77,6 +85,14 @@ local function blizzardButtons()
         _G.AddonCompartmentFrame,
         _G.ExpansionLandingPageMinimapButton,
     }
+end
+
+-- Forever's day and night indicator: a frame Camelot's Diel.lua makes in the minimap's container
+-- (MinimapCluster.DielFrame, wow-ui-source `forever` branch, checked 2026-12-01), so not a child the
+-- scan finds. Blizzard never sets its alpha; Square Minimap only moves it.
+local function sunFrame()
+    local cluster = _G.MinimapCluster
+    return cluster and cluster.DielFrame
 end
 
 local watcher -- our Frames.Watcher, shown while the module is on
@@ -168,6 +184,10 @@ local function scan()
                 found[button] = true
             end
         end
+    end
+    local sun = module.db.sun and sunFrame()
+    if sun then
+        found[sun] = true
     end
     for button in pairs(tracked) do
         if not found[button] then
@@ -270,7 +290,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if (key == "blizzard" or key == "own") and self.enabled then
+    if (key == "blizzard" or key == "own" or key == "sun") and self.enabled then
         scan()
     end
 end

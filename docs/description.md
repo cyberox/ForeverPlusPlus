@@ -144,7 +144,7 @@ Everything is on by default except where noted. Each module can be turned off, a
   - **Coordinates**: your and the cursor's coordinates in the map's title bar.
 - **Flight Timer**: Times your flights and shows a countdown bar (placed in Edit Mode) and the time on the flight map. A route you haven't flown shows an estimate, marked as one.
 - **Hide Filter Reset**: Hides the reset button on the world map's filter dropdown.
-- **Hide Minimap Buttons**: Hides the buttons addons put around the minimap until the mouse is over it, and fades them in and out; optionally Blizzard's calendar, tracking, and addon compartment buttons, and Forever++'s own button, too. Off by default.
+- **Hide Minimap Buttons**: Hides the buttons addons put around the minimap until the mouse is over it, and fades them in and out; optionally Blizzard's calendar, tracking, and addon compartment buttons, the day and night indicator, and Forever++'s own button, too. Off by default.
 - **Square Minimap**: Makes the minimap square, with a border in Blizzard's art (a dozen styles, or none). Minimap buttons and icons follow the square edge. Off by default.
 - **Waypoints**: `/way [zone] x y [note]` puts the game's map pin on a spot (`/way 45.2 67.8`, `/way clear`, `/way share`), with an arrow on screen that points to it, your selected quest, or your corpse, or a marker in the world over the spot itself where the game puts its own, or both. TomTom's `/way` wins if it's installed.
 - **Compass Bar**: A compass across the top of the screen with your selected quest, map pin, corpse, and group on it, and optionally every quest, flight masters, gathering nodes, and rares. Placed in Edit Mode. Off by default.

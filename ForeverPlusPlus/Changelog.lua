@@ -69,6 +69,9 @@ ns.changelog = {
                     .. "for the report." },
                 { L.MOVABLEWINDOWS_TITLE, "The Cooldown Settings window can be moved and resized "
                     .. "too." },
+                { L.HIDEMINIMAPBUTTONS_TITLE, "Day and Night Indicator, off by default, hides the sun "
+                    .. "or moon by the minimap with the buttons, until the mouse is over the "
+                    .. "minimap." },
                 { L.PROFESSIONS_TITLE, "Sort Recipe List can sort by Kind: recipes that do the same "
                     .. "thing stand together, strongest first, so every Mana Potion is in one run and "
                     .. "the Elixirs of Defense sit by the Stoneshield Potions. With Without Categories, "

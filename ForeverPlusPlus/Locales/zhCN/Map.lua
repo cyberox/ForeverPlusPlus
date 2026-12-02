@@ -220,6 +220,8 @@ L.HIDEMINIMAPBUTTONS_OWN = "Forever++的按钮"
 L.HIDEMINIMAPBUTTONS_OWN_DESC = "以同样方式隐藏Forever++自己的小地图按钮。它保持显示时，鼠标指向它也会显示其他按钮。"
 L.HIDEMINIMAPBUTTONS_BLIZZARD = "暴雪的按钮"
 L.HIDEMINIMAPBUTTONS_BLIZZARD_DESC = "以同样方式隐藏日历、追踪和插件收纳栏按钮。邮件图标始终显示。"
+L.HIDEMINIMAPBUTTONS_SUN = "昼夜指示器"
+L.HIDEMINIMAPBUTTONS_SUN_DESC = "以同样方式隐藏小地图旁的昼夜指示器。"
 
 -- SquareMinimap
 L.SQUAREMINIMAP_TITLE = "方形小地图"
