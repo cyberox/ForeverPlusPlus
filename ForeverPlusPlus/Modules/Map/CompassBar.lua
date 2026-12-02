@@ -237,34 +237,62 @@ end
 
 -- The bar ------------------------------------------------------------------------------------------
 
+-- There are two bars: the one on screen, and a second on the module's Settings page. Each is a
+-- view: its frames and what was made for it. Everything below draws on the view in use, whose
+-- parts these locals are (`switch`): the one on screen, but for the moment the page's is drawn,
+-- so nothing here needs a bar handed to it.
 local bar, content, strip, layer, notch, headingText, watcher
-local backdrop = {} -- the Shade's three parts, and the Frame's box
-local marks = {} -- { angle, region } for each letter, number, dot, or line on the bar
-local fontStrings, textures = {}, {} -- made for marks, kept for the next build
+local backdrop -- the Shade's three parts, and the Frame's box
+local marks -- { angle, region } for each letter, number, dot, or line on the bar
+local fontStrings, textures -- made for marks, kept for the next build
+local markers -- frames, one per target shown
+local shownHeading -- the heading text shown, as letters * 1000 + degrees, so it's set only on a change
 
-local function newBar()
-    bar = CreateFrame("Frame", nil, UIParent)
-    bar:SetFrameStrata("LOW")
+local screen, inUse -- the view on screen (made as the module first turns on), and the one in use
+
+-- Makes `view` (or none) the one everything draws on.
+local function switch(view)
+    if inUse then
+        inUse.shownHeading = shownHeading
+    end
+    inUse = view
+    view = view or {}
+    bar, content, strip, layer, notch, headingText = view.bar, view.content, view.strip, view.layer,
+        view.notch, view.headingText
+    backdrop, marks, fontStrings, textures, markers = view.backdrop, view.marks, view.fontStrings,
+        view.textures, view.markers
+    shownHeading = view.shownHeading
+end
+
+-- A bar in `parent`, hidden, as a view.
+local function newBar(parent)
+    local view = { backdrop = {}, marks = {}, fontStrings = {}, textures = {}, markers = {} }
+    local frame = CreateFrame("Frame", nil, parent)
+    if parent == UIParent then
+        frame:SetFrameStrata("LOW") -- the page's stays in its page's strata
+    end
     -- Everything the bar draws, so Opacity fades it and not Edit Mode's selection box on the bar.
-    content = CreateFrame("Frame", nil, bar)
-    content:SetAllPoints()
+    local all = CreateFrame("Frame", nil, frame)
+    all:SetAllPoints()
     -- The marks, cut off at the bar's ends.
-    strip = CreateFrame("Frame", nil, content)
-    strip:SetAllPoints()
-    if strip.SetClipsChildren then
-        strip:SetClipsChildren(true)
+    local cut = CreateFrame("Frame", nil, all)
+    cut:SetAllPoints()
+    if cut.SetClipsChildren then
+        cut:SetClipsChildren(true)
     end
     -- The markers, above the marks and free to reach past the bar (edge arrows, distances).
-    layer = CreateFrame("Frame", nil, content)
-    layer:SetAllPoints()
-    layer:SetFrameLevel(strip:GetFrameLevel() + 2)
-    notch = layer:CreateTexture(nil, "OVERLAY")
-    notch:SetColorTexture(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 0.85)
-    notch:SetPoint("TOP", bar, "TOP")
-    notch:SetWidth(2)
-    headingText = layer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    headingText:SetPoint("TOP", bar, "BOTTOM", 0, -3)
-    bar:Hide()
+    local over = CreateFrame("Frame", nil, all)
+    over:SetAllPoints()
+    over:SetFrameLevel(cut:GetFrameLevel() + 2)
+    view.notch = over:CreateTexture(nil, "OVERLAY")
+    view.notch:SetColorTexture(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 0.85)
+    view.notch:SetPoint("TOP", frame, "TOP")
+    view.notch:SetWidth(2)
+    view.headingText = over:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    view.headingText:SetPoint("TOP", frame, "BOTTOM", 0, -3)
+    frame:Hide()
+    view.bar, view.content, view.strip, view.layer = frame, all, cut, over
+    return view
 end
 
 -- The background: Shade is a dark band that fades out at both ends, Frame the box Blizzard draws
@@ -643,8 +671,7 @@ end
 
 -- Markers ----------------------------------------------------------------------------------------------
 
-local markers = {} -- frames, one per target shown
-local used = 0
+local used = 0 -- how many of the view's markers this redraw shows
 
 local function onEnter(self)
     local target = self.target
@@ -833,7 +860,6 @@ end
 
 local shownList = {} -- { target, delta, yards, edge } this redraw, before sorting
 local shownPool = {} -- the entries of shownList, kept and filled again each redraw
-local shownHeading -- the heading text shown, as letters * 1000 + degrees, so it's set only on a change
 local function byWeight(a, b)
     if a.target.important ~= b.target.important then
         return b.target.important and true or false -- important ones last, on top
@@ -968,17 +994,22 @@ local function place()
     build()
 end
 
--- In Edit Mode the bar shows facing north with two example markers, so it can be placed.
+-- The example markers, made at first use: a quest and a map pin, which show at any distance, and
+-- a flight master nearby.
+local function loadSamples()
+    SAMPLES = SAMPLES or {
+        { kind = L.COMPASSBAR_KIND_SELECTED, title = L.COMPASSBAR_SAMPLE_QUEST, art = artOf("quest"),
+            important = true, yards = 312, angle = 2 * pi - rad(35) }, -- 35 to the right
+        { kind = L.COMPASSBAR_KIND_PIN, title = L.COMPASSBAR_PIN_TITLE, art = artOf("pin"),
+            important = true, yards = 520, angle = rad(60) }, -- 60 to the left
+        { kind = L.COMPASSBAR_KIND_FLIGHT, art = artOf("flight"), yards = 140, angle = rad(15) },
+    }
+end
+
+-- In Edit Mode the bar shows facing north with the example markers, so it can be placed.
 local function sample(active)
     if active then
-        if not SAMPLES then
-            SAMPLES = {
-                { kind = L.COMPASSBAR_KIND_SELECTED, title = L.COMPASSBAR_SAMPLE_QUEST, art = artOf("quest"),
-                    important = true, yards = 312, angle = 2 * pi - rad(35) }, -- 35 to the right
-                { kind = L.COMPASSBAR_KIND_PIN, title = L.COMPASSBAR_PIN_TITLE, art = artOf("pin"),
-                    important = true, yards = 520, angle = rad(60) }, -- 60 to the left
-            }
-        end
+        loadSamples()
         draw(0, 0, true)
         content:SetAlpha(module.db.opacity / 100)
         bar:Show()
@@ -989,11 +1020,57 @@ local function sample(active)
     end
 end
 
+-- The module's page --------------------------------------------------------------------------------
+-- A second bar with the example markers, turning slowly from side to side as if the player looked
+-- around, so the marks slide, a marker crosses the bar and waits at its edge, and the heading
+-- counts. It's drawn by the functions that draw the one on screen, on its own view.
+
+local SWAY, SWAY_SECONDS = 70, 14 -- degrees to each side of north, and seconds for there and back
+local BELOW = 34 -- room under the bar for a marker's name and distance, and the heading
+
+local page -- the page's view
+
+local function drawPage()
+    local db = module.db
+    switch(page)
+    loadSamples()
+    local heading = (SWAY * math.sin(GetTime() / SWAY_SECONDS * 2 * pi)) % 360
+    -- Through Call, so an error can't leave the page's view the one in use.
+    ns.Call(draw, heading, rad((360 - heading) % 360), true)
+    content:SetAlpha(db.opacity / 100)
+    switch(screen)
+end
+
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        -- The bar in a taller frame, so what hangs under it has room on the page.
+        local holder = CreateFrame("Frame", nil, parent)
+        page = newBar(holder)
+        page.bar:SetPoint("TOP")
+        page.bar:Show()
+        -- Ours, and only while the page shows it.
+        holder:SetScript("OnUpdate", drawPage)
+        return holder
+    end,
+    paint = function(stage)
+        local db = module.db
+        stage.sample:SetScale(db.scale / 100)
+        stage.sample:SetSize(db.width, db.height + BELOW)
+        switch(page)
+        bar:SetSize(db.width, db.height)
+        ns.Call(build)
+        switch(screen)
+        drawPage()
+    end,
+}
+
 -- Turning on and off ------------------------------------------------------------------------------------
 
 function module:OnEnable()
-    if not bar then
-        newBar()
+    if not screen then
+        screen = newBar(UIParent)
+        switch(screen)
         watcher = ns.Frames.Watcher(module, INTERVAL, update)
     end
     place()
