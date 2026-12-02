@@ -106,3 +106,43 @@ do
     eq(Quests.Text("Thank you, $gsir:madam;."), "Thank you, madam.", "quest text: the female word")
     eq(Quests.Text("100% done"), "100% done", "quest text: a percent sign stays")
 end
+
+do
+    -- The quest log's headers, and where a list's zones start.
+    local Quests = ns.Quests
+    local entries = {
+        { isHeader = true, title = "Elwynn Forest" },
+        { questID = 1 },
+        { questID = 2 },
+        { isHeader = true, title = "Warrior" },
+        { questID = 3 },
+        { isHeader = true, title = "" },
+        { questID = 4 },
+        { isHeader = true, title = "Elwynn Forest" },
+        { questID = 5 },
+    }
+    C_QuestLog = {
+        GetNumQuestLogEntries = function() return #entries, 5 end,
+        GetInfo = function(i) return entries[i] end,
+    }
+    local headers, order = Quests.LogHeaders()
+    eq(headers[1], "Elwynn Forest", "log headers: a quest's header")
+    eq(headers[3], "Warrior", "log headers: a class header counts too")
+    eq(headers[4], nil, "log headers: an empty header is none")
+    eq(headers[5], "Elwynn Forest", "log headers: a header seen again")
+    eq(order["Elwynn Forest"], 1, "log headers: in the log's order")
+    eq(order["Warrior"], 2, "log headers: the next place")
+    C_QuestLog = {}
+    headers, order = Quests.LogHeaders()
+    eq(next(headers) == nil and next(order) == nil, true, "log headers: none without the quest log")
+
+    local starts = Quests.ZoneStarts({ "A", "A", false, "B", "A", false }, 6)
+    eq(starts[1], "A", "zone starts: the first entry")
+    eq(starts[2], nil, "zone starts: the same zone has no header")
+    eq(starts[3], nil, "zone starts: an entry joining the run above")
+    eq(starts[4], "B", "zone starts: a new zone")
+    eq(starts[5], "A", "zone starts: a zone again after another")
+    starts = Quests.ZoneStarts({ false, "A" }, 2)
+    eq(starts[1] == nil and starts[2] == "A", true, "zone starts: a leading entry with no zone has no header")
+    eq(next(Quests.ZoneStarts({}, 0)), nil, "zone starts: an empty list")
+end

@@ -6,13 +6,15 @@
 -- lines it can dim the finished objectives and color the others by progress, and it can show the
 -- quest's tooltip on its title. Header.lua adds the quest count, the zone menu, and the NPC Names
 -- and Interact Key buttons to the Quests header, and declares those two game settings' toggles.
+-- ZoneHeaders.lua puts each zone's quests under the zone's name, by anchoring the first quest of
+-- each zone lower and the Quests section's frame taller (see it for why that's safe).
 -- It never calls the tracker's update or layout itself: that would run Blizzard's layout as
 -- addon code and could taint the quest item buttons. A font change the tracker has already laid
 -- out settles at its next update (any quest progress, or collapsing and expanding it).
 -- The one exception is At Login's collapse, off by default, which has no other way (see it below).
 -- It writes no field on Blizzard's frames either: what it changes there is a font string's or the
--- header's alpha and color, through the widget's own setters, and which quests are tracked,
--- through C_QuestLog.
+-- header's alpha and color, through the widget's own setters, which quests are tracked, through
+-- C_QuestLog, and with Zone Headers a quest block's anchor and the Quests section's height.
 local _, ns = ...
 
 local pairs, ipairs, next, type, min, max = pairs, ipairs, next, type, math.min, math.max
@@ -40,6 +42,7 @@ local module = ns.NewModule("QuestTracker", L.QUESTTRACKER_DESC, {
     fadeOpacity = 30, -- percent: the tracker's alpha in combat with Fade in Combat
     sort = "off", -- or "low" / "high": which level comes first
     zone = false,
+    zoneHeaders = false, -- the Quests section's quests under a header per quest log zone (ZoneHeaders.lua)
     completed = false, -- untrack quests once they're ready to turn in
     dim = false, -- fade the text of finished objectives
     dimOpacity = 40, -- percent: how visible a finished objective stays with Dim Finished Objectives
@@ -86,6 +89,12 @@ end)
 module.notice = {
     ns.Gamepad.LimitedNotice(),
     { text = L.QUESTTRACKER_NOTICE, description = L.QUESTTRACKER_NOTICE_DESC },
+    -- Blizzard counts what fits without them (ZoneHeaders.lua).
+    {
+        text = L.QUESTTRACKER_ZONE_HEADERS_NOTICE,
+        description = L.QUESTTRACKER_ZONE_HEADERS_NOTICE_DESC,
+        shown = function() return module.db.zoneHeaders and true or false end,
+    },
 }
 
 -- 0.8.x saved every default as if the player chose it, so a 30% background from then is 0.8.4's
@@ -129,6 +138,13 @@ module.options = ns.Options({
             { "high", L.QUESTTRACKER_SORT_HIGH },
             { "zone", L.QUESTTRACKER_SORT_ZONE },
         },
+    },
+    {
+        key = "zoneHeaders",
+        name = L.QUESTTRACKER_ZONE_HEADERS,
+        description = L.QUESTTRACKER_ZONE_HEADERS_DESC,
+        section = QUESTS,
+        added = "1.11.0",
     },
     {
         key = "zone",
@@ -480,6 +496,7 @@ local function requestFit()
     fitSoon()
     fitSettled()
 end
+internal.requestFit = requestFit
 
 -- Collapsing a section, or a quest coming or going, shows, hides or resizes one of the tracker's
 -- frames without always going through an update we can hook, so every frame measured refits the
@@ -975,11 +992,17 @@ local function blocksLeaving()
 end
 
 local requestSort
-local questHeaders -- under Current zone, below
+
+-- Whether the watch list is kept in order at all: Sort Quests, or Zone Headers, which keeps each
+-- zone's quests together so one header can stand above them.
+local function sorting(db)
+    return db.sort ~= "off" or db.zoneHeaders and true or false
+end
 
 local function sortWatches()
     local order = module.db.sort
-    if not module.enabled or order == "off" or sortGaveUp then
+    local grouped = module.db.zoneHeaders
+    if not module.enabled or not sorting(module.db) or sortGaveUp then
         return
     end
     if InCombatLockdown() then
@@ -1000,10 +1023,13 @@ local function sortWatches()
     leavingSince = nil
     -- Current Zone First: each quest's zone is its quest log header, as Current Zone Only reads
     -- it. The zone you're in is group 0, the rest follow in the quest log's order, and a quest
-    -- under no header (or a collapsed one) goes last.
+    -- under no header (or a collapsed one) goes last. Zone Headers groups the same way, the zones
+    -- in the quest log's order, with the zone you're in first only under Current Zone First.
     local headers, zoneOrder, here
+    if order == "zone" or grouped then
+        headers, zoneOrder = Quests.LogHeaders()
+    end
     if order == "zone" then
-        headers, zoneOrder = questHeaders()
         here = GetRealZoneText()
         here = type(here) == "string" and here:lower() or nil
     end
@@ -1029,13 +1055,15 @@ local function sortWatches()
     for i, quest in ipairs(watched) do
         sorted[i] = quest
     end
-    -- Same level keeps the order they were tracked in.
+    -- Same level keeps the order they were tracked in, and so does a zone's quests with Sort
+    -- Quests off.
     local highFirst = order == "high"
+    local byLevel = order ~= "off"
     sort(sorted, function(a, b)
         if a.group ~= b.group then
             return a.group < b.group
         end
-        if a.level ~= b.level then
+        if byLevel and a.level ~= b.level then
             if highFirst then
                 return a.level > b.level
             end
@@ -1101,10 +1129,10 @@ local function onCombatEnd()
     end
 end
 
--- Listens for new quests and tracking only while Sort Quests is on. A new zone matters to Current
--- Zone First, and Blizzard's tracker reorders the watch list itself then
+-- Listens for new quests and tracking only while Sort Quests or Zone Headers is on. A new zone
+-- matters to Current Zone First, and Blizzard's tracker reorders the watch list itself then
 -- (ObjectiveTrackerFrameMixin:OnEvent, C_QuestLog.SortQuestWatches).
-module:OnWhile("sort", {
+module:OnWhile(sorting, {
     QUEST_WATCH_LIST_CHANGED = requestSort,
     QUEST_LOG_UPDATE = requestSort,
     ZONE_CHANGED_NEW_AREA = requestSort,
@@ -1236,25 +1264,6 @@ local function zoneMap(mapID)
     return info and info.mapType == ZONE_MAP and info.mapID or nil
 end
 
--- Each quest in the log by ID -> the title of the header it's under, and each header's title ->
--- its place among the headers.
-function questHeaders()
-    local headers, order, header, count = {}, {}, nil, 0
-    for i = 1, (C_QuestLog.GetNumQuestLogEntries()) do
-        local info = C_QuestLog.GetInfo(i)
-        if info and info.isHeader then
-            header = info.title
-            if type(header) == "string" and not order[header] then
-                count = count + 1
-                order[header] = count
-            end
-        elseif info and info.questID and type(header) == "string" then
-            headers[info.questID] = header
-        end
-    end
-    return headers, order
-end
-
 -- Whether a quest in the log is ready to turn in.
 local function questComplete(questID)
     return C_QuestLog.IsComplete and C_QuestLog.IsComplete(questID) and true or false
@@ -1292,7 +1301,7 @@ local function filterZone()
     end
     filteredZone = zone
     zone = zone:lower()
-    local headers = questHeaders()
+    local headers = Quests.LogHeaders()
     local super = ns.Quests.Selected()
     -- A quest not under any header (or under a collapsed one) shows, rather than going unseen.
     local here = C_Map and C_Map.GetBestMapForUnit and zoneMap(C_Map.GetBestMapForUnit("player"))
@@ -1716,10 +1725,11 @@ function module:OnEnable()
     self:On("QUEST_WATCH_LIST_CHANGED", onTurnedInChange)
     self:On("PLAYER_REGEN_ENABLED", onTurnedInChange)
     setFaded(InCombatLockdown())
-    setSorting(self.db.sort ~= "off")
+    setSorting(sorting(self.db))
     setZoneFilter(self.db.zone)
     setDoneFilter(self.db.completed)
     internal.updateHeader()
+    internal.updateZoneHeaders()
     setTooltip()
     setRemember()
     setButtonOnly()
@@ -1728,6 +1738,7 @@ end
 
 function module:OnDisable()
     internal.updateHeader()
+    internal.updateZoneHeaders()
     updateButtonOnly()
     wipe(turnedIn)
     restoreFonts()
@@ -1772,7 +1783,10 @@ function module:OnOptionChanged(key)
             tracker():SetAlpha(self.db.fadeOpacity / 100)
         end
     elseif key == "sort" then
-        setSorting(self.db.sort ~= "off")
+        setSorting(sorting(self.db))
+    elseif key == "zoneHeaders" then
+        setSorting(sorting(self.db))
+        internal.updateZoneHeaders()
     elseif key == "zone" then
         setZoneFilter(self.db.zone)
     elseif key == "completed" then

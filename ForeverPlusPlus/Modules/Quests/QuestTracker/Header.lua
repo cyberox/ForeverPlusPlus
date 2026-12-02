@@ -393,11 +393,10 @@ module:OnWhile("count", { QUEST_LOG_UPDATE = requestCount })
 -- Zone Menu makes the header a dropdown: a click on it opens a menu of the zones in the quest log
 -- (its headers), each a checkbox that tracks or untracks every quest of that zone, with Track All
 -- and Untrack All under them. Above them, Current Zone Only and Hide Completed Quests are checkboxes
--- for the module's own options, so they're a click away. Real zone headers inside the list aren't possible without laying
--- the tracker out ourselves: a block's place is the sum of the heights before it
--- (ObjectiveTrackerModuleMixin:InternalAddBlock), so room for a header means writing Blizzard's
--- layout fields, which the quest item buttons' layout then reads as ours. This only changes what
--- is tracked, through C_QuestLog, the way the tracker's own right click menu does.
+-- for the module's own options, so they're a click away. This only changes what is tracked,
+-- through C_QuestLog, the way the tracker's own right click menu does. The zones as headers in
+-- the list are Zone Headers (ZoneHeaders.lua), which makes room for them without writing
+-- Blizzard's layout fields.
 -- The click goes to a button of our own over the header's title, which Blizzard gives no click.
 -- Not with the controller interface on, where the header is one of the controller's stops.
 

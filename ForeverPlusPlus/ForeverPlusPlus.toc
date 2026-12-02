@@ -308,6 +308,7 @@ Modules\Quests\QuestNames\QuestLevels.lua
 Modules\Quests\QuestNames\GrayIcons.lua
 Modules\Quests\QuestTracker\QuestTracker.lua
 Modules\Quests\QuestTracker\Header.lua
+Modules\Quests\QuestTracker\ZoneHeaders.lua
 Modules\Quests\QuestReputation.lua
 Modules\Quests\QuestItemSparkles.lua
 Modules\Quests\QuestItemButton.lua

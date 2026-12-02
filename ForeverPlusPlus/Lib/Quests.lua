@@ -40,6 +40,57 @@ function Quests.Level(questID)
     end
 end
 
+---The quest log's headers, as its own list groups quests: each quest in the log by ID -> the title
+---of the header it's under (a zone, or a class, profession, or holiday the log files it under),
+---and each header's title -> its place among the headers, from 1. The game's own text, in the
+---player's language. A quest the log lists under no header isn't in the first.
+---@return table<number, string> headers
+---@return table<string, number> order
+function Quests.LogHeaders()
+    local headers, order = {}, {}
+    local log = C_QuestLog
+    if not (log and log.GetNumQuestLogEntries and log.GetInfo) then
+        return headers, order
+    end
+    local header, count = nil, 0
+    for i = 1, (log.GetNumQuestLogEntries()) do
+        local info = log.GetInfo(i)
+        if info and info.isHeader then
+            header = info.title
+            if type(header) == "string" and header ~= "" then
+                if not order[header] then
+                    count = count + 1
+                    order[header] = count
+                end
+            else
+                header = nil
+            end
+        elseif info and info.questID and header then
+            headers[info.questID] = header
+        end
+    end
+    return headers, order
+end
+
+---Where the zones of a list start, for a header above each: the first entry, and each entry whose
+---zone differs from the run above it. `zones[i]` is an entry's zone title, or false for an entry
+---that joins the run above it without a header of its own (a quest leaving with its turn-in, an
+---entry that isn't a quest). Returns position -> title.
+---@param zones (string|false)[]
+---@param count number how many entries, since a false can be the last
+---@return table<number, string>
+function Quests.ZoneStarts(zones, count)
+    local starts, current = {}, nil
+    for i = 1, count do
+        local zone = zones[i]
+        if type(zone) == "string" and zone ~= current then
+            starts[i] = zone
+            current = zone
+        end
+    end
+    return starts
+end
+
 ---The level a quest counts as, for its tag and its difficulty color: the game's own for a quest it
 ---knows, then the quest log's, then `fallback` (what another source says, such as QuestieDB).
 ---@param questID number?
