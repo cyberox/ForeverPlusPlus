@@ -395,9 +395,16 @@ local function placeMap()
     if under then
         -- How far the row comes up to sit `gap` under the map at the frame's top. With no room
         -- for that (a gap bigger than the band), the map sits `gap` above the row where it is.
-        local up = cTop * cScale - (reach + Minimap:GetHeight()) * mScale - gap - edge
+        -- The top is the round frame's, or the whole minimap frame's when that is lower: the
+        -- frame Edit Mode draws its box around, which the map and its border stay inside.
+        local top = cTop * cScale
+        local boxTop = MinimapCluster:GetTop()
+        if boxTop and boxTop * MinimapCluster:GetEffectiveScale() < top then
+            top = boxTop * MinimapCluster:GetEffectiveScale()
+        end
+        local up = top - (reach + Minimap:GetHeight()) * mScale - gap - edge
         if up > 0 then
-            Minimap:SetPoint("TOP", container, "TOP", 0, -reach)
+            Minimap:SetPoint("TOP", container, "TOP", 0, (top - cTop * cScale) / mScale - reach)
             liftHeader(zone, up)
             return
         end
