@@ -69,6 +69,24 @@ local function scaleText(text, scale)
     end
 end
 
+-- The six texts of one member frame, at `scale` or back as they were.
+local function scaleMember(member, scale)
+    for _, barKey in ipairs(BARS) do
+        local bar = member[barKey]
+        if bar then
+            for _, textKey in ipairs(TEXTS) do
+                scaleText(bar[textKey], scale)
+            end
+        end
+    end
+end
+
+-- The scale the Text Size set gives, or nil for Blizzard's own.
+local function wantedScale(on)
+    local size = module.db.textSize
+    return on and size ~= 100 and size / 100 or nil
+end
+
 -- Every member frame Blizzard has made so far. They come from a pool on the party frame's first
 -- show, and the same four are used again after that.
 local function apply()
@@ -76,22 +94,26 @@ local function apply()
     if not party then
         return
     end
-    local size = module.db.textSize
-    local scale = module.enabled and size ~= 100 and size / 100 or nil
+    local scale = wantedScale(module.enabled)
     for i = 1, MAX_PARTY do
         local member = party["MemberFrame" .. i]
         if member then
-            for _, barKey in ipairs(BARS) do
-                local bar = member[barKey]
-                if bar then
-                    for _, textKey in ipairs(TEXTS) do
-                        scaleText(bar[textKey], scale)
-                    end
-                end
-            end
+            scaleMember(member, scale)
         end
     end
 end
+
+-- The module's page: the sample party members' bar text at the size set. It shows as Blizzard's
+-- does, always with Status Text on and else under the mouse.
+module.preview = {
+    stage = "unitframes",
+    situations = {},
+    paint = function(stage, on)
+        for _, member in ipairs(stage.party) do
+            scaleMember(member, wantedScale(on))
+        end
+    end,
+}
 
 local function applySoon()
     ns.AfterCombat(apply)

@@ -146,16 +146,11 @@ end
 
 -- Blizzard's status text (TextStatusBarMixin:UpdateTextStringWithValues, for a mana bar): always
 -- with Status Text on (the statusText CVar), else under the mouse; numbers by statusTextDisplay.
-local function updateText()
-    if not (bar and bar:IsShown()) then
-        return -- the player frame's hover comes in caster form too
-    end
-    local value, max = mana()
+local function writeText(value, max, shown)
     bar.Text:SetText("")
     bar.LeftText:SetText("")
     bar.RightText:SetText("")
-    if not (module.db.text and (hovered or C_CVar.GetCVar("statusText") == "1") and ns.IsNumber(max)
-        and max > 0) then
+    if not (module.db.text and shown and ns.IsNumber(max) and max > 0) then
         return
     end
     local mode = C_CVar.GetCVar("statusTextDisplay")
@@ -167,6 +162,14 @@ local function updateText()
     else
         secretText(value, max, mode)
     end
+end
+
+local function updateText()
+    if not (bar and bar:IsShown()) then
+        return -- the player frame's hover comes in caster form too
+    end
+    local value, max = mana()
+    writeText(value, max, hovered or C_CVar.GetCVar("statusText") == "1")
 end
 
 -- The mana goes straight to the bar, which takes a secret value too.
@@ -239,45 +242,96 @@ local function onLeave()
     updateText()
 end
 
-local function newText(point, x)
-    local text = bar:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
+local function newText(owner, point, x)
+    local text = owner:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
     text:SetDrawLayer("OVERLAY", 2)
-    text:SetPoint(point, bar, point, x, 0)
+    text:SetPoint(point, owner, point, x, 0)
     return text
 end
 
--- Our bar and frame art, once. They're ours: added to Blizzard's frame, never set on it.
-local function build()
-    local _, container, main = playerFrame()
+-- A bar and its frame art on a player frame's `container` and `main`: Blizzard's, or the sample
+-- one of the module's page. They're ours: added to the frame, never set on it. Nil on a client
+-- without the art.
+local function newBar(container, main)
     local frameArt, fillArt = ns.Frames.FirstAtlas(FRAME_ART[1], FRAME_ART[2]), ns.Frames.FirstAtlas(FILL[1], FILL[2])
-    if bar or not (main and frameArt and fillArt) then
+    if not (main and frameArt and fillArt) then
         return
     end
-    art = container:CreateTexture(nil, "BACKGROUND", nil, 2) -- Blizzard's frame art's layer
-    art:SetAtlas(frameArt, true)
-    art:SetPoint("CENTER", container, "CENTER", 0, -1.5) -- where Blizzard puts its own
-    art:SetTexelSnappingBias(0)
-    art:SetSnapToPixelGrid(false)
-    art:Hide()
+    local newArt = container:CreateTexture(nil, "BACKGROUND", nil, 2) -- Blizzard's frame art's layer
+    newArt:SetAtlas(frameArt, true)
+    newArt:SetPoint("CENTER", container, "CENTER", 0, -1.5) -- where Blizzard puts its own
+    newArt:SetTexelSnappingBias(0)
+    newArt:SetSnapToPixelGrid(false)
+    newArt:Hide()
 
     -- PlayerFrameAlternatePowerBarBaseTemplate's size, at Forever's mana bar's left edge
     -- (Camelot's PlayerFrame_UpdateManaBarVisuals: x 87, where Mainline's is 85) and Blizzard's
     -- third bar's height below it.
-    bar = CreateFrame("StatusBar", nil, main)
-    bar:SetSize(124, 9)
-    bar:SetPoint("TOPLEFT", main, "TOPLEFT", 87, -73)
+    ---@type table
+    local new = CreateFrame("StatusBar", nil, main)
+    new:SetSize(124, 9)
+    new:SetPoint("TOPLEFT", main, "TOPLEFT", 87, -73)
     fillAtlas, tintedAtlas = fillArt, ns.Frames.FirstAtlas(TINTED[1], TINTED[2])
-    bar:SetStatusBarTexture(fillArt)
-    local fill = bar:GetStatusBarTexture()
+    new:SetStatusBarTexture(fillArt)
+    local fill = new:GetStatusBarTexture()
     fill:SetTexelSnappingBias(0)
     fill:SetSnapToPixelGrid(false)
     if ns.Frames.HasAtlas(MASK) then
-        local mask = bar:CreateMaskTexture()
+        local mask = new:CreateMaskTexture()
         mask:SetAtlas(MASK, true)
-        mask:SetPoint("TOPLEFT", bar, "TOPLEFT", -2, 3)
+        mask:SetPoint("TOPLEFT", new, "TOPLEFT", -2, 3)
         fill:AddMaskTexture(mask)
     end
-    bar.Text, bar.LeftText, bar.RightText = newText("CENTER", 0), newText("LEFT", 2), newText("RIGHT", -2)
+    new.Text, new.LeftText, new.RightText = newText(new, "CENTER", 0), newText(new, "LEFT", 2),
+        newText(new, "RIGHT", -2)
+    new:Hide()
+    return new, newArt
+end
+
+-- The module's page: a second bar on the sample player frame (ns.Previews' unit frames stage),
+-- which is in Cat Form for a druid, drawn by the same code with made-up mana. `bar` and `art` are
+-- the sample's while it draws.
+local pageBar, pageArt
+
+module.preview = {
+    stage = "unitframes",
+    situations = {},
+    paint = function(stage, on)
+        local frame = stage.player
+        local container = frame.PlayerFrameContainer
+        if not pageBar then
+            pageBar, pageArt = newBar(container, frame.PlayerFrameContent.PlayerFrameContentMain)
+            if not pageBar then
+                return
+            end
+        end
+        local realBar, realArt = bar, art
+        bar, art = pageBar, pageArt
+        bar:SetShown(on)
+        art:SetShown(on)
+        container.FrameTexture:SetAlpha(on and 0 or 1)
+        if on then
+            local sample = frame.sample
+            styleText()
+            updateFill()
+            bar:SetMinMaxValues(0, sample.manaMax)
+            bar:SetValue(sample.mana)
+            writeText(sample.mana, sample.manaMax, stage.TextShown(frame))
+        end
+        bar, art = realBar, realArt
+    end,
+}
+
+-- Our bar and frame art on Blizzard's player frame, once.
+local function build()
+    local _, container, main = playerFrame()
+    if bar or not main then
+        return
+    end
+    bar, art = newBar(container, main)
+    if not bar then
+        return
+    end
     -- Mouse motion only, so clicks still reach the player frame under it (to target yourself),
     -- as on Blizzard's mana bar.
     bar:SetMouseMotionEnabled(true)

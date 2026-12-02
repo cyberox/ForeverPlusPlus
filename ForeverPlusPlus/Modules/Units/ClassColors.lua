@@ -20,7 +20,7 @@
 local _, ns = ...
 
 local _G, setmetatable = _G, setmetatable
-local pairs, format, wipe, unpack = pairs, string.format, wipe, unpack
+local pairs, ipairs, format, wipe, unpack = pairs, ipairs, string.format, wipe, unpack
 local C_FriendList, GetPlayerInfoByGUID = C_FriendList, GetPlayerInfoByGUID
 local UnitIsPlayer, UnitIsConnected, UnitReaction = UnitIsPlayer, UnitIsConnected, UnitReaction
 local UnitIsTapDenied, UnitPlayerControlled, CreateColor = UnitIsTapDenied, UnitPlayerControlled, CreateColor
@@ -133,10 +133,21 @@ local plainFill = {} -- part -> the atlas this client has, or false
 local LIFT = 0.5
 local REACTION = { [HOSTILE] = true, [NEUTRAL] = true, [TAPPED] = true }
 
+-- The sample frames of the module's page (ns.Previews' unit frames stage): frame -> its `sample`,
+-- which says what the frame stands for and who is on it, in place of a unit. They're colored
+-- while `sampleOn`, whether or not the module is on.
+local samples = setmetatable({}, weak)
+local sampleOn = false
+local SAMPLE_REACTION = { hostile = HOSTILE, neutral = NEUTRAL, tapped = TAPPED }
+
 -- Which of the module's frame settings a Blizzard unit frame falls under, or nil.
 local function partOf(frame)
     if not frame then
         return nil
+    end
+    local sample = samples[frame]
+    if sample then
+        return sample.part
     end
     local target, focus = _G.TargetFrame, _G.FocusFrame
     if frame == _G.PlayerFrame then
@@ -155,7 +166,11 @@ end
 -- Whether the module colors this frame at all.
 local function frameOn(frame, unit)
     local part = partOf(frame)
-    return module.enabled and part and module.db[part] and unit and true or false
+    local on = module.enabled
+    if samples[frame] then
+        on = sampleOn
+    end
+    return on and part and module.db[part] and unit and true or false
 end
 
 -- The NPC's reaction color, or nil for friendly NPCs and ones we can't read.
@@ -183,6 +198,15 @@ end
 local function wanted(frame, unit, setting)
     if not frameOn(frame, unit) then
         return nil
+    end
+    local sample = samples[frame]
+    if sample then
+        if not sample.class then
+            return setting == "healthBars" and module.db.npcBars and SAMPLE_REACTION[sample.reaction] or nil
+        elseif setting ~= "names" and not module.db[setting] then
+            return nil
+        end
+        return classColorOf(sample.class)
     end
     local player = UnitIsPlayer(unit)
     if not readable(player) then
@@ -461,6 +485,20 @@ local function updateAll()
         update(party and party["MemberFrame" .. i])
     end
 end
+
+-- The module's page: the sample player, target, and party members, colored by the same code as
+-- the real frames. The target is whichever the page's dropdown picks, so an NPC's bar shows too.
+module.preview = {
+    stage = "unitframes",
+    paint = function(stage, on)
+        sampleOn = on
+        for _, frame in ipairs(stage.frames) do
+            samples[frame] = frame.sample
+            update(frame)
+        end
+    end,
+}
+
 -- UNIT_FACTION comes for every unit the client tracks, nameplates too, often several at once; one
 -- pass a frame later covers a burst. (No unit filter: the target's target gets no event of its own.)
 local updateSoon, cancelUpdate = ns.Frames.Coalesce(updateAll, nil, module)

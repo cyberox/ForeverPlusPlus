@@ -23,6 +23,7 @@
 -- change text, color, and alpha, which is all a new target needs.
 local _, ns = ...
 
+local ipairs = ipairs
 local C_Texture, UnitIsPlayer = C_Texture, UnitIsPlayer
 
 local L = ns.L
@@ -169,6 +170,18 @@ local function atlasInfo(atlas)
     return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas)
 end
 
+-- The module's page draws on two sample frames (ns.Previews' unit frames stage), each a side
+-- like the two above with `sample` set. They show while `sampleOn`, whether or not the module is
+-- on, and the real ones while it is.
+local sampleOn = false
+
+local function sideOn(side)
+    if side.sample then
+        return sampleOn
+    end
+    return module.enabled
+end
+
 -- Draws one of the dragons on a frame's own texture. The target's as Blizzard's code does, at the
 -- atlas's size. The player's left to right, through the atlas's file and coordinates, so it
 -- doesn't depend on how this client treats tex coords set over an atlas. False when the client
@@ -199,11 +212,11 @@ local function updateShown(side)
         return
     end
     if side.chain then
-        local wanted = module.enabled and side.chainStyle ~= nil
+        local wanted = sideOn(side) and side.chainStyle ~= nil
             and side.chainStyle == module.db[side.chainKey] and side.wanted()
         side.chain:SetAlpha(wanted and 1 or 0)
     end
-    local on = module.enabled and side.circle ~= nil and module.db[side.sizeKey] ~= 100
+    local on = sideOn(side) and side.circle ~= nil and module.db[side.sizeKey] ~= 100
         and side.levelSize == module.db[side.sizeKey] and side.levelWanted()
     if side.circle then
         side.circle:SetAlpha(on and side.circleShown and 1 or 0)
@@ -273,7 +286,7 @@ end
 -- secure frame.
 local function layout(side)
     local container, main, blizzCircle, _, blizzSkull = side.parts()
-    if not (module.enabled and container) then
+    if not (sideOn(side) and container) then
         return
     end
     build(side, container, main, blizzCircle, blizzSkull)
@@ -370,6 +383,52 @@ end
 local function updatePlayer()
     updateShown(player)
 end
+
+-- The module's page: the dragons and level circles on the sample player and target frames, laid
+-- out by the same code as the real ones. Each is a side as `player` and `target` are, with the
+-- sample's parts for Blizzard's; nothing here is secure, so they're laid out at once.
+local samplePlayer, sampleTarget
+
+local function sampleSide(base, frame, containerKey, contentKey, mainKey)
+    local side = { sample = true, follows = {}, textShown = true, circleShown = true, skullShown = false }
+    for _, key in ipairs({ "chainKey", "sizeKey", "offsets", "point", "mirrored", "layer", "sublevel" }) do
+        side[key] = base[key]
+    end
+    function side.parts()
+        local main = frame[contentKey][mainKey]
+        return frame[containerKey], main, main.LevelBackgroundCircle, main.LevelText
+    end
+    return side
+end
+
+module.preview = {
+    stage = "unitframes",
+    paint = function(stage, on)
+        if not samplePlayer then
+            samplePlayer = sampleSide(player, stage.player, "PlayerFrameContainer", "PlayerFrameContent",
+                "PlayerFrameContentMain")
+            sampleTarget = sampleSide(target, stage.target, "TargetFrameContainer", "TargetFrameContent",
+                "TargetFrameContentMain")
+            function samplePlayer.wanted()
+                return true
+            end
+            samplePlayer.levelWanted = samplePlayer.wanted
+            -- A sample with a class is a player, as only a targeted player gets our dragon.
+            function sampleTarget.wanted()
+                return stage.target.sample.class ~= nil
+            end
+            function sampleTarget.levelWanted()
+                return stage.target.sample.class ~= nil or not module.db.targetLevelPlayers
+            end
+        end
+        sampleOn = on
+        for _, side in ipairs({ samplePlayer, sampleTarget }) do
+            layout(side)
+            copyLevel(side) -- the stage wrote the level again, with no hook of ours to hear it
+            updateShown(side)
+        end
+    end,
+}
 
 local function onTarget()
     targetPlayer = ns.IsTrue(UnitIsPlayer("target"))

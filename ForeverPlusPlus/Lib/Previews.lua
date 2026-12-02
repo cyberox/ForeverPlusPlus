@@ -1647,6 +1647,445 @@ Previews.NewStage("statusbar", {
     reset = resetStatus,
 })
 
+-- The unit frames stage ---------------------------------------------------------------------------
+-- Blizzard's player and target frames and two party members, at the sizes and places of
+-- Blizzard_UnitFrame's Mainline/PlayerFrame.xml, TargetFrame.xml, and PartyFrameTemplates.xml with
+-- Camelot's PlayerFrame.lua and TargetFrame.lua over them (wow-ui-source's `forever` branch, read
+-- 2026-12-02), and with the parts our modules reach into under the names the real frames have:
+--   * `stage.player`: `PlayerFrameContainer` (`PlayerPortrait`, `FrameTexture`) and
+--     `PlayerFrameContent.PlayerFrameContentMain` (`LevelBackgroundCircle`, `LevelText`, which
+--     the real frame has as the global PlayerLevelText, `HealthBarsContainer`, and
+--     `ManaBarArea.ManaBar`).
+--   * `stage.target`: `TargetFrameContainer` (`Portrait`, `FrameTexture`) and
+--     `TargetFrameContent.TargetFrameContentMain` (`ReputationColor`, `Name`,
+--     `LevelBackgroundCircle`, `LevelText`, `HealthBarsContainer`, `ManaBar`).
+--   * `stage.party`, two members: `Portrait`, `Texture`, `Name`, `HealthBarContainer` and
+--     `ManaBar`, each with `CenterText`, `LeftText`, and `RightText`.
+-- Each also has what UnitFrame_Initialize gives a real one (`name`, `healthbar`, with the bar's
+-- `unitFrame`), a `unit` that is nobody's, and `sample`: `part` (the frame it stands for:
+-- "player", "target", "party"), `name`, `level`, and `class`, or for an NPC `reaction` ("hostile",
+-- or none for a friendly one). `stage.frames` lists all four. The player is the character, and a
+-- druid is in Cat Form, with `mana` and `manaMax` to show; the others are made up, the target
+-- whichever the one situation picks: a player, an enemy, or a friendly NPC.
+-- The bars' text follows the game's Status Text settings as Blizzard's does: always with it on,
+-- else under the mouse (`stage.TextShown(frame)`).
+
+local UNIT_SCALE = 0.85 -- of Blizzard's own size, so the player and target fit side by side
+local UNIT_WIDTH, UNIT_HEIGHT = 232, 100 -- PlayerFrame's and TargetFrame's
+local PARTY_WIDTH, PARTY_HEIGHT, PARTY_GAP = 120, 53, 12 -- a PartyMemberFrameTemplate's
+local UNIT_ROW = 92 -- how far down the party members start: under the big frames' art
+local UNIT_FILL = "Interface\\TargetingFrame\\UI-StatusBar" -- a bar's fill without its atlas
+local UNIT_ART = "UI-HUD-UnitFrame-"
+local UNIT_CIRCLE = "UI-HUD-UnitFrame-SmallCircle"
+-- A power's fill art by name, and Blizzard's color for it (PowerBarColor) without the art.
+local POWER = {
+    MANA = { "Mana", 0, 0, 1 },
+    RAGE = { "Rage", 1, 0, 0 },
+    ENERGY = { "Energy", 1, 1, 0 },
+}
+-- The power a class's bar shows; a druid's as in Cat Form. Mana for the rest.
+local CLASS_POWER = { WARRIOR = "RAGE", ROGUE = "ENERGY", DRUID = "ENERGY" }
+-- UnitSelectionColor's, for the strip behind the target's name.
+local SELECTION = { player = { 0, 0, 1 }, hostile = { 1, 0, 0 }, friendly = { 0, 1, 0 } }
+
+-- Forever draws its unit frames from its own sheet, through the `-c60` atlases
+-- (docs/forever-api.md, "Unit frames"); Mainline's are behind in case a patch drops one.
+local function unitAtlas(name)
+    return Frames.FirstAtlas((UNIT_ART .. name):lower() .. "-c60", UNIT_ART .. name)
+end
+
+local function unitArt(texture, name)
+    local atlas = unitAtlas(name)
+    if atlas then
+        texture:SetAtlas(atlas, true)
+    end
+end
+
+-- A bar with Blizzard's fill, or a plain one in its color on a client without the art.
+local function newUnitBar(parent, width, height, art, r, g, b)
+    local bar = CreateFrame("StatusBar", nil, parent)
+    bar:SetSize(width, height)
+    local atlas = unitAtlas(art)
+    bar:SetStatusBarTexture(atlas or UNIT_FILL)
+    if not atlas then
+        bar:SetStatusBarColor(r, g, b)
+    end
+    bar:SetMinMaxValues(0, 1)
+    return bar
+end
+
+local function newPowerBar(parent, width, height, art, power)
+    local info = POWER[power] or POWER.MANA
+    return newUnitBar(parent, width, height, art .. "-Bar-" .. info[1], info[2], info[3], info[4])
+end
+
+-- Blizzard's mask over a bar's fill, which rounds its ends into the frame art.
+local function maskUnitBar(bar, owner, art, anchor, x, y, width, height)
+    local atlas = unitAtlas(art)
+    if not atlas then
+        return
+    end
+    local mask = owner:CreateMaskTexture()
+    mask:SetAtlas(atlas, true)
+    if width then
+        mask:SetWidth(width)
+    end
+    if height then
+        mask:SetHeight(height)
+    end
+    mask:SetPoint("TOPLEFT", anchor, "TOPLEFT", x, y)
+    bar:GetStatusBarTexture():AddMaskTexture(mask)
+end
+
+-- A bar's three texts, named on `holder` as Blizzard's are (a health bar's container, a mana bar
+-- itself) and placed on it, but made on the frame's overlay so they draw over the fill
+-- (Blizzard's bars are at their parent's frame level, which gives the same), and listed for the
+-- stage to write.
+local function unitTexts(frame, bar, holder, keys, value, top, leftX, rightX, centerX)
+    local texts = {}
+    for index, point in ipairs({ "CENTER", "LEFT", "RIGHT" }) do
+        local text = frame.overlay:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
+        text:SetPoint(point, holder, point, index == 1 and (centerX or 0) or index == 2 and leftX or rightX, 0)
+        holder[keys[index]] = text
+        texts[index] = text
+    end
+    frame.bars[#frame.bars + 1] = { bar = bar, texts = texts, value = value, max = top }
+    bar:SetValue(value / top)
+end
+
+local function newUnitPortrait(owner, size, point, x, y)
+    local portrait = owner:CreateTexture(nil, "BACKGROUND", nil, 1)
+    portrait:SetSize(size, size)
+    portrait:SetPoint(point, x, y)
+    local mask = owner:CreateMaskTexture()
+    if Frames.HasAtlas("CircleMask") then
+        mask:SetAtlas("CircleMask")
+    else
+        mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+    end
+    mask:SetAllPoints(portrait)
+    portrait:AddMaskTexture(mask)
+    return portrait
+end
+
+-- The character's own portrait, a made-up player's class icon, or the silhouette for an NPC.
+local function setUnitPortrait(texture, sample)
+    local icon = sample.class and "classicon-" .. sample.class:lower()
+    texture:SetTexCoord(0, 1, 0, 1)
+    if sample.unit then
+        _G.SetPortraitTexture(texture, sample.unit)
+    elseif icon and Frames.HasAtlas(icon) then
+        texture:SetAtlas(icon)
+    else
+        texture:SetTexture("Interface\\CharacterFrame\\TempPortrait")
+    end
+end
+
+local function newUnitFrame(stage, parent, width, height, sample)
+    ---@type table
+    local frame = CreateFrame("Frame", nil, parent)
+    frame:SetSize(width, height)
+    frame.sample, frame.unit, frame.bars = sample, "none", {}
+    frame.overlay = CreateFrame("Frame", nil, frame)
+    frame.overlay:SetAllPoints()
+    frame.overlay:SetFrameLevel(frame:GetFrameLevel() + 6)
+    -- The mouse over a frame shows its bars' text, as on Blizzard's.
+    hoverable(stage, frame, nil, true)
+    return frame
+end
+
+-- The two frames a big unit frame is made of: its art, and over it its content.
+local function unitLayers(frame)
+    local level = frame:GetFrameLevel()
+    local container = CreateFrame("Frame", nil, frame)
+    container:SetAllPoints()
+    container:SetFrameLevel(level + 1)
+    local content = CreateFrame("Frame", nil, frame)
+    content:SetAllPoints()
+    content:SetFrameLevel(level + 2)
+    local main = CreateFrame("Frame", nil, content)
+    main:SetAllPoints()
+    main:SetFrameLevel(level + 3)
+    return container, content, main
+end
+
+-- The level in its circle, as Camelot's PlayerFrame_OnLoad and TargetFrameMixin:OnLoad place it.
+local function unitLevel(main, point, x, y)
+    local circle = main:CreateTexture(nil, "OVERLAY", nil, 3)
+    if Frames.HasAtlas(UNIT_CIRCLE) then
+        circle:SetAtlas(UNIT_CIRCLE, true)
+    else
+        circle:SetSize(39, 39)
+    end
+    circle:SetPoint(point, x, y)
+    main.LevelBackgroundCircle = circle
+    local text = main:CreateFontString(nil, "OVERLAY",
+        _G.WhiteLargeNumberFont and "WhiteLargeNumberFont" or "GameFontNormalSmall")
+    text:SetDrawLayer("OVERLAY", 4)
+    text:SetPoint("CENTER", circle, "CENTER", 0, -0.5)
+    main.LevelText = text
+end
+
+local function buildPlayerFrame(stage, parent, sample)
+    local frame = newUnitFrame(stage, parent, UNIT_WIDTH, UNIT_HEIGHT, sample)
+    local container, content, main = unitLayers(frame)
+    frame.PlayerFrameContainer, frame.PlayerFrameContent = container, content
+    content.PlayerFrameContentMain = main
+    container.PlayerPortrait = newUnitPortrait(container, 60, "TOPLEFT", 24, -19)
+    container.FrameTexture = container:CreateTexture(nil, "BACKGROUND", nil, 2)
+    container.FrameTexture:SetPoint("CENTER")
+    unitArt(container.FrameTexture, "Player-PortraitOn")
+
+    frame.name = main:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    frame.name:SetSize(116, 12)
+    frame.name:SetJustifyH("CENTER")
+    frame.name:SetPoint("CENTER", main, "TOPLEFT", 149, -37)
+    unitLevel(main, "BOTTOMLEFT", 13, 7)
+
+    -- Camelot's PlayerFrame_UpdateHealthBarVisuals and PlayerFrame_UpdateManaBarVisuals.
+    ---@type table
+    local health = CreateFrame("Frame", nil, main)
+    health:SetSize(124, 15)
+    health:SetPoint("TOPLEFT", 87, -46)
+    local bar = newUnitBar(health, 124, 20, "Player-PortraitOn-Bar-Health", 0, 1, 0)
+    bar:SetPoint("TOPLEFT", health, "TOPLEFT", 0, 3)
+    maskUnitBar(bar, health, "Player-PortraitOn-Bar-Health-Mask", bar, -2, 6, nil, 32)
+    health.HealthBar, main.HealthBarsContainer = bar, health
+    frame.healthbar, bar.unitFrame, bar.unit = bar, frame, frame.unit
+    unitTexts(frame, bar, health,{ "HealthBarText", "LeftText", "RightText" },
+        sample.health, sample.healthMax, 2, -2)
+    ---@type table
+    local mana = newPowerBar(main, 124, 10, "Player-PortraitOn", sample.power)
+    mana:SetPoint("TOPLEFT", 87, -61)
+    maskUnitBar(mana, mana, "Player-PortraitOn-Bar-Mana-Mask", mana, -2, 2, 128)
+    main.ManaBarArea = { ManaBar = mana }
+    unitTexts(frame, mana, mana, { "ManaBarText", "LeftText", "RightText" },
+        sample.powerValue, sample.powerMax, 2, -2)
+    return frame
+end
+
+local function buildTargetFrame(stage, parent, sample)
+    local frame = newUnitFrame(stage, parent, UNIT_WIDTH, UNIT_HEIGHT, sample)
+    local container, content, main = unitLayers(frame)
+    frame.TargetFrameContainer, frame.TargetFrameContent = container, content
+    content.TargetFrameContentMain, content.TargetFrameContentContextual = main, {}
+    container.Portrait = newUnitPortrait(container, 58, "TOPRIGHT", -26, -19)
+    container.FrameTexture = container:CreateTexture(nil, "BACKGROUND", nil, 2)
+    container.FrameTexture:SetPoint("CENTER")
+    unitArt(container.FrameTexture, "Target-PortraitOn")
+
+    -- The strip behind the name, and the name on it, where Camelot's OnLoad moves them.
+    local strip = main:CreateTexture(nil, "BACKGROUND")
+    strip:SetPoint("TOPRIGHT", main, "TOPRIGHT", -82, -26)
+    unitArt(strip, "Target-PortraitOn-Type")
+    main.ReputationColor = strip
+    main.Name = main:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    main.Name:SetSize(117, 12)
+    main.Name:SetJustifyH("CENTER")
+    main.Name:SetPoint("TOPLEFT", strip, "TOPRIGHT", -126, -4)
+    frame.name = main.Name
+    unitLevel(main, "BOTTOMRIGHT", -13, 7)
+
+    -- Camelot's TargetFrameMixin:UpdateHealthBarVisuals and OnLoad.
+    ---@type table
+    local health = CreateFrame("Frame", nil, main)
+    health:SetSize(126, 15)
+    health:SetPoint("BOTTOMRIGHT", container, "LEFT", 147, -9)
+    local bar = newUnitBar(health, 126, 20, "Target-PortraitOn-Bar-Health", 0, 1, 0)
+    bar:SetPoint("TOPLEFT", health, "TOPLEFT", 0, 3)
+    maskUnitBar(bar, health, "Target-PortraitOn-Bar-Health-Mask", health, -1, 9)
+    health.HealthBar, main.HealthBarsContainer = bar, health
+    frame.healthbar, bar.unitFrame, bar.unit = bar, frame, frame.unit
+    unitTexts(frame, bar, health,{ "HealthBarText", "LeftText", "RightText" },
+        sample.health, sample.healthMax, 2, -3)
+    ---@type table
+    local mana = newPowerBar(main, 134, 10, "Target-PortraitOn", "MANA")
+    mana:SetPoint("TOPRIGHT", health, "BOTTOMRIGHT", 4, -1)
+    maskUnitBar(mana, mana, "Target-PortraitOn-Bar-Mana-Mask", mana, -61, 3)
+    main.ManaBar = mana
+    unitTexts(frame, mana, mana, { "ManaBarText", "LeftText", "RightText" },
+        sample.powerValue, sample.powerMax, 6, -7)
+    return frame
+end
+
+-- PartyMemberFrameMixin.ArtLayoutInfo.Player's numbers.
+local function buildPartyFrame(stage, parent, sample)
+    local frame = newUnitFrame(stage, parent, PARTY_WIDTH, PARTY_HEIGHT, sample)
+    frame.Portrait = newUnitPortrait(frame, 37, "TOPLEFT", 7, -6)
+    frame.Texture = frame:CreateTexture(nil, "ARTWORK")
+    frame.Texture:SetPoint("TOPLEFT", 1, -2)
+    unitArt(frame.Texture, "Party-PortraitOn")
+    frame.Name = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    frame.Name:SetSize(57, 12)
+    frame.Name:SetJustifyH("LEFT")
+    frame.Name:SetPoint("TOPLEFT", 46, -6)
+    frame.name = frame.Name
+
+    ---@type table
+    local health = CreateFrame("Frame", nil, frame)
+    health:SetSize(70, 10)
+    health:SetPoint("TOPLEFT", 45, -19)
+    local bar = newUnitBar(health, 70, 10, "Party-PortraitOn-Bar-Health", 0, 1, 0)
+    bar:SetPoint("TOPLEFT")
+    maskUnitBar(bar, health, "Party-PortraitOn-Bar-Health-Mask", health, -29, 3)
+    health.HealthBar, frame.HealthBarContainer = bar, health
+    frame.healthbar, bar.unitFrame, bar.unit = bar, frame, frame.unit
+    unitTexts(frame, bar, health,{ "CenterText", "LeftText", "RightText" },
+        sample.health, sample.healthMax, 0, 0)
+    ---@type table
+    local mana = newPowerBar(frame, 74, 7, "Party-PortraitOn", sample.power)
+    mana:SetPoint("TOPLEFT", 41, -30)
+    maskUnitBar(mana, mana, "Party-PortraitOn-Bar-Mana-Mask", frame, 14, -26)
+    frame.ManaBar = mana
+    unitTexts(frame, mana, mana, { "CenterText", "LeftText", "RightText" },
+        sample.powerValue, sample.powerMax, 4, 0, 2)
+    return frame
+end
+
+-- The character as the player frame shows it, with made-up health and power.
+local function playerSample()
+    local name = _G.UnitName("player")
+    local _, class = _G.UnitClass("player")
+    local level = UnitLevel("player")
+    class = ns.IsText(class, true) and class or "WARRIOR"
+    local power = CLASS_POWER[class] or "MANA"
+    return {
+        part = "player", unit = "player", class = class,
+        name = ns.IsText(name, true) and name or L.PREVIEW_PLATE_PLAYER,
+        level = ns.IsNumber(level) and level or 60,
+        health = 2840, healthMax = 3420,
+        power = power,
+        powerValue = power == "MANA" and 2140 or 85,
+        powerMax = power == "MANA" and 3560 or 100,
+        mana = 2140, manaMax = 3560,
+    }
+end
+
+local function speakerSample(index, part, health, power)
+    local speaker = SPEAKERS[index]
+    power = power or CLASS_POWER[speaker.class] or "MANA"
+    return {
+        part = part, class = speaker.class, name = speaker.name, level = speaker.level,
+        health = health, healthMax = 3100,
+        power = power,
+        powerValue = power == "MANA" and 1890 or 40,
+        powerMax = power == "MANA" and 2700 or 100,
+    }
+end
+
+local function buildUnits(stage, frame)
+    ---@type table
+    local holder = CreateFrame("Frame", nil, frame)
+    holder:SetScale(UNIT_SCALE)
+    holder:SetSize(UNIT_WIDTH * 2, UNIT_ROW + PARTY_HEIGHT)
+    holder:SetPoint("TOP")
+    local level = ns.IsNumber(UnitLevel("player")) and UnitLevel("player") or 60
+    -- The targets the one situation picks from: a druid out of form, and two NPCs with mana.
+    stage.targets = {
+        player = speakerSample(1, "target", 3100, "MANA"),
+        enemy = { part = "target", reaction = "hostile", name = L.PREVIEW_PLATE_ENEMY, level = level,
+            health = 1650, healthMax = 2300, powerValue = 900, powerMax = 1200 },
+        friendly = { part = "target", name = L.PREVIEW_PLATE_NPC, level = level,
+            health = 2300, healthMax = 2300, powerValue = 1200, powerMax = 1200 },
+    }
+    stage.player = buildPlayerFrame(stage, holder, playerSample())
+    stage.player:SetPoint("TOPLEFT")
+    stage.target = buildTargetFrame(stage, holder, stage.targets.player)
+    stage.target:SetPoint("TOPRIGHT")
+    stage.party = {
+        buildPartyFrame(stage, holder, speakerSample(2, "party", 2480)),
+        buildPartyFrame(stage, holder, speakerSample(4, "party", 1350)),
+    }
+    stage.party[1]:SetPoint("TOPRIGHT", holder, "TOP", -PARTY_GAP / 2, -UNIT_ROW)
+    stage.party[2]:SetPoint("TOPLEFT", holder, "TOP", PARTY_GAP / 2, -UNIT_ROW)
+    stage.frames = { stage.player, stage.target, stage.party[1], stage.party[2] }
+    ---Whether a sample frame's bars show their text now, as Blizzard's Status Text decides.
+    ---@param unitFrame table one of `stage.frames`
+    ---@return boolean
+    function stage.TextShown(unitFrame)
+        return stage.hovered == unitFrame or C_CVar.GetCVar("statusText") == "1"
+    end
+end
+
+local function unitPortraitOf(frame)
+    return frame.Portrait or (frame.PlayerFrameContainer and frame.PlayerFrameContainer.PlayerPortrait)
+        or frame.TargetFrameContainer.Portrait
+end
+
+-- A frame's level text and its circle, or nil for a party member, which has none.
+local function unitLevelOf(frame)
+    local content = frame.PlayerFrameContent or frame.TargetFrameContent
+    local main = content and (content.PlayerFrameContentMain or content.TargetFrameContentMain)
+    if main then
+        return main.LevelText, main.LevelBackgroundCircle
+    end
+end
+
+-- Each frame as Blizzard draws it: who it is, the level (the player's white, an enemy's yellow as
+-- one of your level is, anyone else's gold), the strip behind the target's name in its
+-- selection color, and the bars' text by the game's Status Text settings.
+local function resetUnits(stage)
+    local target = stage.targets[stage.situation.target] or stage.targets.player
+    stage.target.sample = target
+    for index, bar in ipairs(stage.target.bars) do
+        bar.value = index == 1 and target.health or target.powerValue
+        bar.max = index == 1 and target.healthMax or target.powerMax
+        bar.bar:SetValue(bar.value / bar.max)
+    end
+    local selection = SELECTION[target.class and "player" or target.reaction or "friendly"]
+    stage.target.TargetFrameContent.TargetFrameContentMain.ReputationColor:SetVertexColor(
+        selection[1], selection[2], selection[3])
+
+    local mode = C_CVar.GetCVar("statusTextDisplay")
+    for _, frame in ipairs(stage.frames) do
+        local sample = frame.sample
+        frame.name:SetText(sample.name)
+        setUnitPortrait(unitPortraitOf(frame), sample)
+        local level, circle = unitLevelOf(frame)
+        if level then
+            level:SetText(sample.level)
+            if sample.part == "player" then
+                level:SetVertexColor(1, 1, 1)
+            elseif sample.reaction == "hostile" then
+                level:SetVertexColor(1, 1, 0)
+            else
+                level:SetVertexColor(NORMAL_FONT_COLOR:GetRGB())
+            end
+            level:SetAlpha(1)
+            circle:SetAlpha(1)
+        end
+        local shown = stage.TextShown(frame)
+        for _, bar in ipairs(frame.bars) do
+            local middle, left, right = "", "", ""
+            if shown then
+                middle, left, right = ns.Text.StatusText(bar.value, bar.max, mode)
+            end
+            bar.texts[1]:SetText(middle)
+            bar.texts[2]:SetText(left)
+            bar.texts[3]:SetText(right)
+        end
+    end
+end
+
+local function unitTargets()
+    return {
+        { "player", L.PREVIEW_PLATE_PLAYER },
+        { "enemy", L.PREVIEW_PLATE_ENEMY },
+        { "friendly", L.PREVIEW_PLATE_NPC },
+    }
+end
+
+Previews.NewStage("unitframes", {
+    width = ceil(UNIT_WIDTH * 2 * UNIT_SCALE),
+    height = ceil((UNIT_ROW + PARTY_HEIGHT) * UNIT_SCALE),
+    situations = {
+        { "target", choices = unitTargets, default = "player", width = 160 },
+    },
+    build = buildUnits,
+    reset = resetUnits,
+    events = { "CVAR_UPDATE" }, -- Status Text turned on or off
+})
+
 -- The quest tracker stage -------------------------------------------------------------------------
 -- The objective tracker's Quests section with four tracked quests of two zones, shaped as
 -- Blizzard's own section is where our modules read it (Blizzard_ObjectiveTrackerModule.lua and
