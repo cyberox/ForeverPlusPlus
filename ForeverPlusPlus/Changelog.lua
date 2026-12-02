@@ -116,7 +116,9 @@ ns.changelog = {
                 { L.PROFILESETTINGS_TITLE, "A new module, off by default, that keeps some of the game's "
                     .. "own settings for each Forever++ profile and switches them when you switch "
                     .. "profile: whether the Personal Resource Display and the Cooldown Manager are "
-                    .. "on. A profile remembers each as you last set it while using that profile. "
+                    .. "on, and, each if you tick it, the Damage Meter, the Swing Timer, enemy and "
+                    .. "friendly nameplates, scrolling combat text, and cooldown numbers. "
+                    .. "A profile remembers each as you last set it while using that profile. "
                     .. "Thanks to xh43k for the idea." },
                 { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank to "
                     .. "their guild's line: in brackets, after a dash, or before the guild's name, in "

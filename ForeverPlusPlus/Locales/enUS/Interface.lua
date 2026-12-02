@@ -321,12 +321,18 @@ L.SHAREDEDITMODE_SWITCHED_PROFILE = "Switched to the Edit Mode layout %s, the on
 L.PROFILESETTINGS_TITLE = "Game Settings by Profile"
 L.PROFILESETTINGS_DESC = "Keep some of the game's own settings for each Forever++ profile, and switch them "
     .. "when you switch profile. A profile remembers each as you last set it while using that profile."
+-- the settings it can keep, each a checkbox named as the game names the setting
 L.PROFILESETTINGS_PERSONAL_RESOURCE = "Personal Resource Display" -- [game: HUD_EDIT_MODE_PERSONAL_RESOURCE_DISPLAY_LABEL]
--- [quotes: HUD_EDIT_MODE_PERSONAL_RESOURCE_DISPLAY_LABEL]
-L.PROFILESETTINGS_PERSONAL_RESOURCE_DESC = "Keep whether the game's Personal Resource Display is on for each profile."
 L.PROFILESETTINGS_COOLDOWN_MANAGER = "Cooldown Manager" -- [game: COOLDOWN_VIEWER_LABEL]
--- [quotes: COOLDOWN_VIEWER_LABEL]
-L.PROFILESETTINGS_COOLDOWN_MANAGER_DESC = "Keep whether the game's Cooldown Manager is on for each profile."
+L.PROFILESETTINGS_DAMAGE_METER = "Damage Meter" -- [game: DAMAGE_METER_LABEL]
+L.PROFILESETTINGS_SWING_TIMER = "Swing Timer" -- [game: SWING_TIMER_LABEL]
+L.PROFILESETTINGS_ENEMY_NAMEPLATES = "Enemy Unit Nameplate" -- [game: UNIT_NAMEPLATES_SHOW_ENEMIES]
+L.PROFILESETTINGS_FRIENDLY_PLAYER_NAMEPLATES = "Friendly Player Nameplates" -- [game: UNIT_NAMEPLATES_SHOW_FRIENDS]
+L.PROFILESETTINGS_FRIENDLY_NPC_NAMEPLATES = "Friendly NPC Nameplates" -- [game: UNIT_NAMEPLATES_SHOW_FRIENDLY_NPCS]
+L.PROFILESETTINGS_COMBAT_TEXT = "Scrolling Combat Text for Self" -- [game: SHOW_COMBAT_TEXT_TEXT]
+L.PROFILESETTINGS_COOLDOWN_NUMBERS = "Show Numbers for Cooldowns" -- [game: COUNTDOWN_FOR_COOLDOWNS_TEXT]
+-- the description of each of those checkboxes
+L.PROFILESETTINGS_SETTING_DESC = "Keep whether this setting of the game's is on for each profile."
 L.PROFILESETTINGS_CHAT_DESC = "Say in chat when it turns a setting on or off for the profile."
 -- in chat after a profile's value was set; %s is the setting's name
 L.PROFILESETTINGS_SET_ON = "%s: on, as this profile keeps it."
