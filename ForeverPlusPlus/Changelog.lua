@@ -103,6 +103,10 @@ ns.changelog = {
                     .. "the zone's tracked quests after the name or at the right. The headers show while the tracker has room for all of them." },
             } },
             { L.CHANGELOG_FIXED, {
+                "Right-clicking a potion or other usable item in your bags works when Auto Weapon "
+                    .. "Buff, Quick Disenchant, Comprehend Scrolls, or Auto Open Containers' lock "
+                    .. "picking has that item marked for its own right-click. The game could refuse "
+                    .. "the use with an error.",
                 "A box with the Player Frame border style (Smart Buff's Reminder Button by default, "
                     .. "and any box you set to it) has a black background, as the player frame's bars "
                     .. "do, so at Background Opacity 100% it matches the player frame. It was the "

@@ -27,6 +27,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Fixed
 
+- Right-clicking a potion or other usable item in your bags works when Auto Weapon Buff, Quick Disenchant, Comprehend Scrolls, or Auto Open Containers' lock picking has that item marked for its own right-click. The game could refuse the use with an error.
 - A box with the Player Frame border style (Smart Buff's Reminder Button by default, and any box you set to it) has a black background, as the player frame's bars do, so at Background Opacity 100% it matches the player frame. It was the tooltip's dark blue. The Tooltip style keeps the tooltip's color.
 - **Unusable Items Tint**: A bandage's red on your action bars stays inside the button's rounded frame. It filled the square corners outside the frame.
 - **Loot Rolls**: The roll counts at the corners of the Need, Greed, and Pass buttons are drawn over the buttons. They were drawn under them, so the buttons covered them.

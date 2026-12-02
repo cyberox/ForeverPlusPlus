@@ -38,6 +38,15 @@ local ABOVE = { BACKGROUND = "LOW", LOW = "MEDIUM", MEDIUM = "HIGH", HIGH = "DIA
 
 local info = {} -- overlay -> { set, bag, slot, button, value, handled }
 
+-- Whether a plain right-click on the slot uses its item, rather than puts it on. Gear stays the
+-- bag button's: a secure button puts gear on by name (SECURE_ACTIONS.item, SecureTemplates.lua on
+-- the `forever` branch), which could pick another copy of the item than the one clicked, and
+-- putting gear on is no cast, so the passed-on click is allowed.
+local function usesItem(bag, slot)
+    local itemID = C_Container.GetContainerItemID(bag, slot)
+    return itemID ~= nil and not (C_Item and C_Item.IsEquippableItem and C_Item.IsEquippableItem(itemID))
+end
+
 -- Clicks come on both press and release (the secure template acts on whichever the client's
 -- ActionButtonUseKeyDown setting says); everything is worked out again for each.
 local function onPreClick(self, mouseButton, down)
@@ -45,6 +54,9 @@ local function onPreClick(self, mouseButton, down)
     local handled = false
     if not InCombatLockdown() then
         self:SetAttribute("type2", nil)
+        -- What a module's click may have aimed the last press at, so nothing of it lingers.
+        self:SetAttribute("target-bag", nil)
+        self:SetAttribute("target-slot", nil)
         -- A bag addon may have shown another slot on the button since the overlay was laid
         -- (Baganator lays its views out again with the same buttons): then it's only a click on
         -- that button, and the overlays are laid again.
@@ -54,13 +66,23 @@ local function onPreClick(self, mouseButton, down)
             data.set:Refresh()
         elseif mouseButton == "RightButton" and not IsModifierKeyDown() and not busy() then
             handled = data.set.click(self, data.value, data.bag, data.slot, down) and true or false
+            if not handled and usesItem(data.bag, data.slot) then
+                -- The module left the click alone, and the bag button's own right-click would use
+                -- the item. That use casts, which the game refuses from a click an addon passed
+                -- on (ADDON_ACTION_FORBIDDEN, seen 2026-12-02 on a potion under an overlay), so
+                -- the overlay uses the slot's item itself, as a secure button may.
+                self:SetAttribute("type2", "item")
+                self:SetAttribute("item", data.bag .. " " .. data.slot)
+                handled = true
+            end
         end
     end
     data.handled = handled
 end
 
 -- Anything the secure click didn't do goes to Blizzard's bag button, as if it had been clicked,
--- once, on release like Blizzard's.
+-- once, on release like Blizzard's: a left click, a click with a modifier, a right-click while a
+-- merchant or the bank has the bags, and a right-click on gear (see usesItem). None of those cast.
 local function onPostClick(self, mouseButton, down)
     local data = info[self]
     if not down and not data.handled then
