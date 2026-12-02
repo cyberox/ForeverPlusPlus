@@ -2,9 +2,10 @@
 -- frame fades out, and a border of Blizzard's own frame art goes around it. While it's
 -- on, the global GetMinimapShape answers "SQUARE": the convention minimap button libraries
 -- (LibDBIcon) and Lib/MinimapPins.lua read, so buttons on the edge and our icons on the minimap
--- follow the square. The map moves up to the header row the round frame kept it from, and the day
--- and night indicator drags anywhere with a key held. Turned off, the round mask and frame, the
--- map's place, and the sun's come back. An addon that already shapes the minimap (its own
+-- follow the square. The map moves up to the header row the round frame kept it from (or, with the
+-- row underneath, to the frame's top with the row brought up under it), and the day and night
+-- indicator drags anywhere with a key held. Turned off, the round mask and frame, the map's and
+-- the row's places, and the sun's come back. An addon that already shapes the minimap (its own
 -- GetMinimapShape) is left to it.
 local _, ns = ...
 
@@ -172,6 +173,7 @@ local squared = false -- whether the minimap is square because of us
 -- the mail icon, which would follow it to the middle of the screen, go back to Blizzard's.
 local held = false
 local border -- our frame around the minimap, made the first time it's needed
+local reach = 0 -- how far the border drawn reaches past the map's edge, in the map's pixels
 
 -- Whether the border, the sun, and the mail icon go by the square map now.
 local function framed()
@@ -233,7 +235,9 @@ local function drawLayout(layout, atlas, outset, scale)
     slices:SetScale(scale)
     NineSliceUtil.ApplyLayout(slices, NineSliceUtil.GetLayout(layout))
     local info = C_Texture.GetAtlasInfo(atlas)
-    around(slices, (info and info.width or 0) * outset)
+    local out = (info and info.width or 0) * outset
+    around(slices, out)
+    reach = out * scale
     slices:Show()
 end
 
@@ -246,11 +250,13 @@ local function drawBackdrop(style, scale)
         edgeSize = style.size,
     })
     around(border, style.outset)
+    reach = style.outset * scale
     border:Show()
 end
 
 local function drawBorder()
     local style = framed() and STYLES[module.db.border]
+    reach = 0
     if border then
         border:Hide()
     end
@@ -308,8 +314,17 @@ end
 -- header row above it. The map moves to `gap` pixels from that row instead: below it, or above it
 -- with Edit Mode's Header Underneath. Read from where the row is, so Edit Mode's scale and header
 -- setting are already in it.
+--
+-- With the row underneath, the band would be left above the map instead: between it and the
+-- screen's top edge, where the minimap sits by default. So there the map goes up to the round
+-- frame's top, its border's outer edge where the frame's was, and the row comes up to `gap` pixels
+-- under it. The row is the zone name with the rest hung from it (the tracking button, the
+-- calendar, and the addon compartment: Camelot's MinimapClusterMixin:SetHeaderUnderneath and
+-- their templates, wow-ui-source `forever` branch, checked 2026-12-01), so only the zone name's
+-- anchor moves, and Blizzard's goes back whenever the map's place is worked out again.
 
 local mapMoved = false
+local headerHome -- Blizzard's anchors for the zone name, while it's moved up under the map
 
 -- The header row's frames: the zone name, the tracking button, and the calendar.
 local function headerFrames()
@@ -317,11 +332,32 @@ local function headerFrames()
     return { cluster.ZoneTextButton or false, cluster.Tracking or false, _G.GameTimeFrame or false }
 end
 
+-- Puts the zone name, and so the row, back where Blizzard put it.
+local function dropHeader()
+    local zone = MinimapCluster and MinimapCluster.ZoneTextButton
+    if headerHome and zone then
+        ns.Frames.SetPoints(zone, headerHome)
+    end
+    headerHome = nil
+end
+
+-- Moves the zone name, and so the row, `up` pixels on the screen above Blizzard's place for it.
+local function liftHeader(zone, up)
+    headerHome = headerHome or ns.Frames.GetPoints(zone)
+    local scale = zone:GetEffectiveScale() -- an anchor's offsets are in the frame's own pixels
+    zone:ClearAllPoints()
+    for _, p in ipairs(headerHome) do
+        zone:SetPoint(p[1], p[2], p[3], p[4], p[5] + up / scale)
+    end
+end
+
 local function placeMap()
     local container = MinimapCluster and MinimapCluster.MinimapContainer
     if not container then
         return
     end
+    -- Measured from Blizzard's place for the row, never from where it was last moved.
+    dropHeader()
     local cTop, cBottom = container:GetTop(), container:GetBottom()
     local zone = MinimapCluster.ZoneTextButton
     local zoneTop = zone and zone:GetTop()
@@ -357,6 +393,14 @@ local function placeMap()
     mapMoved = true
     Minimap:ClearAllPoints()
     if under then
+        -- How far the row comes up to sit `gap` under the map at the frame's top. With no room
+        -- for that (a gap bigger than the band), the map sits `gap` above the row where it is.
+        local up = cTop * cScale - (reach + Minimap:GetHeight()) * mScale - gap - edge
+        if up > 0 then
+            Minimap:SetPoint("TOP", container, "TOP", 0, -reach)
+            liftHeader(zone, up)
+            return
+        end
         Minimap:SetPoint("BOTTOM", container, "BOTTOM", 0, (edge + gap - cBottom * cScale) / mScale)
     else
         Minimap:SetPoint("TOP", container, "TOP", 0, (edge - gap - cTop * cScale) / mScale)
@@ -554,6 +598,7 @@ local function update()
     held = ns.MinimapPins.InHUD()
     if held then
         drawBorder()
+        dropHeader()
         placeSun()
         placeMail()
         return
@@ -592,9 +637,9 @@ function refresh()
 end
 
 -- After Blizzard put the header and the mail icon in their own places again
--- (SetHeaderUnderneath): that's the icon's home now.
+-- (SetHeaderUnderneath): those are their homes now.
 local function onHeaderMoved()
-    mailHome = nil
+    mailHome, headerHome = nil, nil
     refresh()
 end
 
@@ -631,6 +676,7 @@ end
 function module:OnOptionChanged(key)
     if key == "border" or key == "borderScale" then
         drawBorder()
+        ns.AfterCombat(placeMap) -- with the header underneath, the map's place goes by the border
     elseif key == "gap" then
         ns.AfterCombat(placeMap)
     elseif key == "headerScale" then

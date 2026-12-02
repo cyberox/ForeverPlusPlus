@@ -140,6 +140,10 @@ ns.changelog = {
                 { L.SQUAREMINIMAP_TITLE, "Leaves the minimap to ForeverFarmHUD or FarmHud while their "
                     .. "HUD is on: no border around the HUD, and the map isn't pulled out of it. The "
                     .. "square map comes back when the HUD is turned off." },
+                { L.SQUAREMINIMAP_TITLE, "With Edit Mode's Header Underneath, the map sits where the "
+                    .. "round frame's top edge was, and the zone name, tracking, and calendar come up "
+                    .. "under it. There was a gap above the map, between it and the edge of the "
+                    .. "screen." },
             } },
         },
     },
