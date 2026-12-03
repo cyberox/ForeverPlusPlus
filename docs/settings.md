@@ -131,6 +131,24 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - A part's name is the thing it adds ("Sell Price", "Auction Prices"), never "Show X": it's both the header and the checkbox's row.
 - A button with the part's `section` (`section = part.section`) sits at the top of the part, right after its checkbox (Smart Macros' Pick Up buttons, World Map's ley line button).
 
+A part declares what a module declares, on itself, in its own file, and it joins the module's at login (`ns.JoinParts`). This is what lets a module become a part of another with its file barely changed:
+
+| On the part | What happens |
+| --- | --- |
+| `part.notice` (one or a list) | Joins `module.notice` after the module's own, with `part` set. Shown only while the part is on (and its own `shown` holds). A locked part's show regardless, to say why. |
+| `part.actions` | Joins `module.actions`, under the part's section unless the button names one, greyed out while the part is off. |
+| `part.debugActions` | Joins `module.debugActions`. |
+| `part.presets = { developer = { enabled, options } }` | `enabled` is the part's checkbox in that preset, and true turns the module on there too; `options` join the module's. |
+| `part.perCharacter`, `part.perProfile` | Join the module's. |
+| `part.added` | The part's checkbox's NEW mark. |
+| `part:IsAvailable()` | False at login keeps the part off and takes its checkbox, options, notices, and buttons out of Settings, the search, `/fpp`, and the API. What's saved for it stays. |
+| `part.locked` | Kept off, its checkbox greyed out; its notices still show. |
+| `part:Problem()` | The module's name shows red while the part is on and it's true. |
+| `part:OnLoad()` | Called at login after the module's. |
+| `part.chatKey` | The key of the part's own Chat Messages checkbox (`ns.ChatOption({ key = ..., description = ... })`, true in the part's defaults), which `part:Print` reads in place of `chat`. Without it a part's lines follow the module's `chat`. |
+
+Nothing but Core reads the part's own fields: Settings, the presets, and the rest read the module's lists, where each joined entry has `part` set to the part's key.
+
 ## Text style
 
 How every name, description, choice, and notice is worded, so the pages read as one voice. A row's English is checked against these when it's added or changed; translations follow the English's shape.

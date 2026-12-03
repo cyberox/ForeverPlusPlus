@@ -129,6 +129,15 @@ needs everything those modules declare. From the measurement, across the merges:
 | A default of off | most merged parts are off by default |
 | `perCharacter`, `perProfile` named by a part | 11 keep data that way |
 
+**Done** (the `core_parts` spec; [docs/settings.md](docs/settings.md#parts) has the rules):
+`notice`, `Problem`, `locked`, `IsAvailable`, `presets`, `actions`, `debugActions`, `added`, a Chat
+Messages checkbox of its own (`chatKey`), a default of off, `perCharacter`, `perProfile`, and
+`OnLoad`. A part declares each on itself and Core joins them to the module's lists at login, so
+Settings, the presets, and the rest needed no change.
+
+**Still to do:** `quickToggle` and the Minimap Button listing parts, `preview` and which part's the
+shelf shows, a part's tool page (`BuildPage`), and `screenshot`.
+
 Each gets a check in the `core_*` specs. The Settings page (old and new) reads them from the part.
 Also: the `modules` spec learns the part fields, and `docs/settings.md` gets the part rules.
 

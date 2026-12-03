@@ -65,6 +65,7 @@ What `T` holds:
 | Spec | What |
 | --- | --- |
 | `core_modules` | Modules and parts turning on and off, `OnWhile`, `PartOn`, a locked module. |
+| `core_parts` | What a part declares the way a module does: notices, buttons, presets, kept data, NEW mark, availability, lock, problem, `OnLoad`, and its own Chat Messages checkbox. |
 | `core_frames` | A window's saved size, and timers a module or part owns (`Lib/Frames.lua`). |
 | `core_hooks` | A module's tooltip hooks. |
 | `core_settings` | A choice staying saved until a reset, and a `cvar` checkbox in and out of combat. |

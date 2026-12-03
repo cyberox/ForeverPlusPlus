@@ -542,11 +542,35 @@ end
 
 ---Whether a part's toggle is on: a checkbox that is checked, or a dropdown (a toggle with
 ---`choices`) set to anything but "off".
+---A part this client doesn't get (`part:IsAvailable()` false) or that is locked (`part.locked`)
+---is never on, whatever is saved for it.
 ---@param module table the module the part belongs to
 ---@param key string the part's toggle key
 ---@return boolean
 function ns.PartOn(module, key)
+    local part = module.partsByKey and module.partsByKey[key]
+    if part and (part.unavailable or part.locked) then
+        return false
+    end
     return optionOn(module, key)
+end
+
+-- Takes a part this client doesn't get (`part:IsAvailable()` false at login) out of its module's
+-- options, notices, and buttons, so Settings, its search, `/fpp`, and the API leave it out as they
+-- do a module that isn't available. What's saved for it stays.
+local function dropPart(module, part)
+    local key = part.key
+    for _, field in ipairs({ "options", "notice", "actions", "debugActions" }) do
+        local list = module[field]
+        if type(list) == "table" then
+            for i = #list, 1, -1 do
+                local entry = list[i]
+                if entry.part == key or (field == "options" and entry.toggle and entry.key == key) then
+                    table.remove(list, i)
+                end
+            end
+        end
+    end
 end
 
 -- The module's option with `key`, or nil.
@@ -565,7 +589,12 @@ end
 ---@param option table one of `module.options`
 ---@return boolean
 function ns.OptionOn(module, option)
-    if not module.db.enabled or module.locked or option.part and not optionOn(module, option.part) then
+    if not module.db.enabled or module.locked or option.part and not ns.PartOn(module, option.part) then
+        return false
+    end
+    -- A locked part's own checkbox can't turn it on.
+    local part = option.toggle and module.partsByKey and module.partsByKey[option.key]
+    if part and (part.locked or part.unavailable) then
         return false
     end
     if option.available and not option.available() then
@@ -782,14 +811,16 @@ end
 ---these puts `chat = true` in its defaults and `ns.ChatOption(...)` in its options.
 ---@param message string
 function Module:Print(message)
-    if self.db.chat ~= false and not quietModules then
+    if self.db[self.chatKey or "chat"] ~= false and not quietModules then
         ns.Print(message)
     end
 end
 
----The "Chat Messages" checkbox (key `chat`) for a module that uses `module:Print`.
+---The "Chat Messages" checkbox (key `chat`) for a module that uses `module:Print`. A part with a
+---checkbox of its own, apart from its module's and the other parts', gives it a `key` here and
+---sets `part.chatKey` to it, with that key true in the part's defaults.
 ---@param extra table its `description` (what the module says in chat), and more fields (`section`,
----its Settings header on a page with sections)
+---its Settings header on a page with sections, `key` for a part's own)
 ---@return table option for `module.options`
 function ns.ChatOption(extra)
     return ns.OptionWith({ key = "chat", name = ns.L.CHAT_MESSAGES }, extra)
@@ -865,12 +896,26 @@ end
 ---given the part all work the same, and it is on while both the module and its checkbox are. Its
 ---settings go in `defaults` and its options in `part:AddOptions`; both join the module's, so their
 ---keys must differ from the other parts'. Its `db` is the module's.
+---
+---A part can also declare what a module does, on itself, and it joins the module's at login
+---(ns.JoinParts): `part.notice` (shown while the part is on), `part.actions` and
+---`part.debugActions` (greyed out while it's off; an action goes under the part's section unless
+---it names one), `part.presets` ({ preset = { enabled, options } }: `enabled` is the part's
+---checkbox there, and true turns the module on in that preset too), `part.perCharacter` and
+---`part.perProfile`, `part.added` (its checkbox's NEW mark), `part:IsAvailable()` (false at login
+---keeps it off and takes its checkbox, options, notices, and buttons out of Settings and `/fpp`
+---on this client), `part.locked` (kept off, its notices still shown),
+---`part:Problem()` (the module's name shows red while the part is on and it's true),
+---`part:OnLoad()`, and `part.chatKey` (the key of its own Chat Messages checkbox, see
+---ns.ChatOption).
 ---@param toggle table the checkbox option: `key`, `name`, `description`, and `section`, the header its options go under, and `choices` for a dropdown
 ---@param defaults? table its settings; a checkbox defaults to on, a dropdown's default goes here
 ---@return table part
 function Module:NewPart(toggle, defaults)
-    local part = setmetatable({ name = self.name, module = self, key = toggle.key,
+    local part = setmetatable({ name = self.name, module = self, key = toggle.key, toggle = toggle,
         section = toggle.section, own = {}, dropdown = toggle.choices ~= nil }, Module)
+    self.partsByKey = self.partsByKey or {}
+    self.partsByKey[toggle.key] = part
     toggle.toggle = true
     defaults = defaults or {}
     if defaults[toggle.key] == nil and not toggle.choices then
@@ -901,6 +946,106 @@ function Module:AddOptions(options)
         option.part = self.key
         self.own[option.key] = true
         module.options[#module.options + 1] = option
+    end
+end
+
+-- One notice or a list of them, as a list.
+local function asList(value)
+    if type(value) ~= "table" then
+        return {}
+    elseif value[1] == nil and next(value) ~= nil then
+        return { value }
+    end
+    return value
+end
+
+-- What one part declares the way a module does, joined to its module's (see Module:NewPart).
+local function joinPart(module, part, withProblem)
+    local key = part.key
+    if part.added ~= nil and part.toggle.added == nil then
+        part.toggle.added = part.added
+    end
+    local notices = asList(part.notice)
+    if #notices > 0 then
+        module.notice = asList(module.notice)
+        for _, declared in ipairs(notices) do
+            -- A copy: a Lib helper may hand the same notice to two parts.
+            local notice = {}
+            for field, value in pairs(declared) do
+                notice[field] = value
+            end
+            local shown = declared.shown
+            notice.part = key
+            notice.shown = function()
+                return (part.locked or ns.PartOn(module, key)) and (not shown or shown()) and true or false
+            end
+            module.notice[#module.notice + 1] = notice
+        end
+    end
+    for _, field in ipairs({ "actions", "debugActions" }) do
+        for _, action in ipairs(part[field] or {}) do
+            action.part = key
+            if field == "actions" and action.section == nil then
+                action.section = part.section
+            end
+            module[field] = module[field] or {}
+            module[field][#module[field] + 1] = action
+        end
+    end
+    for preset, says in pairs(type(part.presets) == "table" and part.presets or {}) do
+        if type(says) == "table" then
+            module.presets = module.presets or {}
+            local own = module.presets[preset] or {}
+            module.presets[preset] = own
+            own.options = own.options or {}
+            if type(says.enabled) == "boolean" and not part.dropdown then
+                own.options[key] = says.enabled
+                if says.enabled then
+                    own.enabled = true -- a part a preset turns on needs its module on
+                end
+            end
+            for option, value in pairs(type(says.options) == "table" and says.options or {}) do
+                own.options[option] = value
+            end
+        end
+    end
+    for _, field in ipairs({ "perCharacter", "perProfile" }) do
+        for data in pairs(part[field] or {}) do
+            module[field] = module[field] or {}
+            module[field][data] = true
+        end
+    end
+    if part.Problem then
+        withProblem[#withProblem + 1] = part
+    end
+end
+
+---Joins what every part declares the way a module does to its module (see Module:NewPart), once
+---each. ns.Start calls it before anything reads a module; the offline specs call it after loading.
+function ns.JoinParts()
+    for _, name in ipairs(ns.order) do
+        local module = ns.modules[name]
+        if module.parts and not module.partsJoined then
+            module.partsJoined = true
+            local withProblem = {}
+            for _, part in ipairs(module.parts) do
+                joinPart(module, part, withProblem)
+            end
+            if #withProblem > 0 then
+                local own = module.Problem
+                module.Problem = function(self)
+                    if own and own(self) then
+                        return true
+                    end
+                    for _, part in ipairs(withProblem) do
+                        if ns.PartOn(self, part.key) and part:Problem() then
+                            return true
+                        end
+                    end
+                    return false
+                end
+            end
+        end
     end
 end
 
@@ -1167,6 +1312,7 @@ function ns.Start()
     ForeverPlusPlusPlayersDB = type(ForeverPlusPlusPlayersDB) == "table" and ForeverPlusPlusPlayersDB or {}
     ns.playersDB = ForeverPlusPlusPlayersDB
     addCoreSteps()
+    ns.JoinParts()
     local freshCharacter = next(ns.charDB) == nil
     local fresh = Store.Upgrade(ns.db, ns.charDB)
     -- The last version whose Modules page the player has seen all of, and the version each module
@@ -1222,6 +1368,16 @@ function ns.Start()
         checkValues(module)
         if module.OnLoad then
             call(module.OnLoad, module)
+        end
+        for _, part in ipairs(module.parts or {}) do
+            if part.OnLoad then
+                call(part.OnLoad, part)
+            end
+            -- As a module's below: a part only for some clients stays off and out of sight.
+            part.unavailable = part.IsAvailable and not call(part.IsAvailable, part) or nil
+            if part.unavailable then
+                dropPart(module, part)
+            end
         end
         if module.alwaysOn then
             module.db.enabled = not module.defaults.enabled or nil -- on, without saving the default

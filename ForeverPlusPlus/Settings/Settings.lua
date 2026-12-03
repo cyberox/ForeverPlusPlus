@@ -1055,7 +1055,14 @@ local function addModuleRows(view, module)
     local function addActions(list)
         for _, entry in ipairs(list or {}) do
             local action = entry.action
-            addButtonRow(view, action.name, on, nil, action.button, actionFn(module, action, entry.index),
+            -- A part's button is greyed out while the part is off, as its options are.
+            local live = on
+            if action.part then
+                live = function()
+                    return on() and ns.PartOn(module, action.part)
+                end
+            end
+            addButtonRow(view, action.name, live, nil, action.button, actionFn(module, action, entry.index),
                 action.description)
         end
     end

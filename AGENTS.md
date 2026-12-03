@@ -90,7 +90,7 @@ Load order is the TOC's: `Core.lua`, `Commands.lua`, `Locales/`, `Data/`, `Lib/`
 What `Core.lua` gives every file through `ns`:
 
 - **Events:** `ns.On`, `ns.Off`, `ns.OnUnit` (a UNIT_* event of one or two units), `ns.HasEvent` (before an event a patch may add or drop).
-- **Modules:** `ns.NewModule`, `ns.SetEnabled`, `ns.OnModuleChanged`. A module made of parts uses `module:NewPart`; `ns.PartOn` says whether one is on, and `ns.OptionOn` whether an option does anything as things are set (what Settings greys out by).
+- **Modules:** `ns.NewModule`, `ns.SetEnabled`, `ns.OnModuleChanged`. A module made of parts uses `module:NewPart`; `ns.PartOn` says whether one is on, and `ns.OptionOn` whether an option does anything as things are set (what Settings greys out by). A part declares its notices, buttons, presets, kept data, and availability on itself, as a module does ([docs/settings.md](docs/settings.md#parts)).
 - **While a module is on:** `module:On`, `module:OnUnit`, `module:OnWhile(when, events)`, `module:Hook`, `module:HookScript`, `module:TooltipPostCall`, `module:TooltipLinePreCall`. These stop or do nothing while the module is off, and skip a target this client doesn't have.
 - **Timers:** `ns.Frames.Timer(module)` and `ns.Frames.Coalesce(fn, delay, module)` are cancelled when their module turns off.
 - **Settings:** `module.db`, `ns.Options` (a list of options with groups opened out), `ns.SetOption`, `ns.ResetOption`, `ns.BaseValue`, `ns.Migrate`, `ns.MigrateCharacter`, `ns.MoveSettings`, `ns.ChangeProfile`.

@@ -140,6 +140,10 @@ function Standin.Load(base, root, addon, files, before, around)
             end
         end
     end
+    -- What parts declare joins their modules', as ns.Start does first: data only, nothing starts.
+    if ns.JoinParts then
+        ns.JoinParts()
+    end
     return ns, env, broken
 end
 
