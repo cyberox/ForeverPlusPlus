@@ -1,7 +1,8 @@
--- Druid Mana Bar: a druid's mana under the energy or rage bar on the player frame while in a form
--- that doesn't use mana (Cat, Bear), in the spot Blizzard's own third bar takes. Mainline's player
--- frame has that bar (AlternatePowerBar, loaded on Forever), but it only shows mana for Balance's
--- Lunar Power, which Forever's druids don't have
+-- Unit Frames' Druid Mana Bar (a module of its own, DruidManaBar, up to 1.10.0): a druid's mana
+-- under the energy or rage bar on the player frame while in a form that doesn't use mana (Cat,
+-- Bear), in the spot Blizzard's own third bar takes. Mainline's player frame has that bar
+-- (AlternatePowerBar, loaded on Forever), but it only shows mana for Balance's Lunar Power, which
+-- Forever's druids don't have
 -- (Blizzard_UnitFrame/Mainline/AlternatePowerBar.lua, Gethe `forever` branch, checked 2026-11-05).
 --
 -- It looks like Blizzard's: the taller frame art with a slot for the third bar
@@ -19,24 +20,24 @@ local UnitIsDeadOrGhost, UnitPowerPercent = UnitIsDeadOrGhost, UnitPowerPercent
 
 local L = ns.L
 
-local module = ns.NewModule("DruidManaBar", L.DRUIDMANABAR_DESC, {
-    enabled = true,
+local module = ns.modules.UnitFrames:NewPart({
+    key = "druidManaBar", name = L.DRUIDMANABAR_TITLE, description = L.DRUIDMANABAR_DESC,
+    section = L.DRUIDMANABAR_TITLE,
+}, {
     everyForm = false, -- caster, Travel, and Aquatic Form too, where the frame's own bar is mana
     formColor = true, -- a lighter blue than the frame's own mana bar
     text = true, -- off: no text on our bar, whatever Status Text says
     outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.DRUIDMANABAR_TITLE
-module.category = "units"
 module.added = "1.0.2"
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     { key = "everyForm", name = L.DRUIDMANABAR_EVERY_FORM, description = L.DRUIDMANABAR_EVERY_FORM_DESC },
     { key = "formColor", name = L.DRUIDMANABAR_FORM_COLOR, description = L.DRUIDMANABAR_FORM_COLOR_DESC },
     { key = "text", name = L.DRUIDMANABAR_TEXT, description = L.DRUIDMANABAR_TEXT_DESC },
     ns.Fonts.TextOptions(nil, { requires = "text", added = "2.0.0" }),
-})
+}))
 
 -- Your mana, which may be secret, and its max.
 local function mana()

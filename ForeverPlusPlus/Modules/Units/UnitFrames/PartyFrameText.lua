@@ -1,5 +1,6 @@
--- Party Frame Text:options for Blizzard's own party frames (the regular ones, not raid-style). Today
--- that's the size of the text on their health and mana bars.
+-- Unit Frames' Party Frame Text (a module of its own, PartyFrames, up to 1.10.0): options for
+-- Blizzard's own party frames (the regular ones, not raid-style). Today that's the size of the
+-- text on their health and mana bars.
 --
 -- Forever's party frames are Mainline's (Blizzard_UnitFrame/Shared/PartyFrame.lua and
 -- Mainline/PartyMemberFrame.lua, PartyFrameTemplates.xml): PartyFrame is a VerticalLayoutFrame that
@@ -23,12 +24,13 @@ local ipairs, setmetatable = ipairs, setmetatable
 
 local L = ns.L
 
-local module = ns.NewModule("PartyFrames", L.PARTYFRAMES_DESC, {
-    enabled = false,
+local module = ns.modules.UnitFrames:NewPart({
+    key = "partyFrameText", name = L.PARTYFRAMETEXT_TITLE, description = L.PARTYFRAMES_DESC,
+    section = L.PARTYFRAMETEXT_TITLE,
+}, {
+    partyFrameText = false,
     textSize = 100, -- percent of Blizzard's text on the bars; 100 leaves Blizzard's alone
 })
-module.title = L.PARTYFRAMETEXT_TITLE
-module.category = "units"
 module.added = "1.10.0"
 
 local MAX_PARTY = 4
@@ -49,9 +51,9 @@ module.notice = {
     { text = L.PARTYFRAMES_NOTICE, description = L.PARTYFRAMES_NOTICE_DESC },
 }
 
-module.options = {
+module:AddOptions({
     ns.Frames.ScaleOption("textSize", { name = L.PARTYFRAMES_TEXT_SIZE, description = L.PARTYFRAMES_TEXT_SIZE_DESC }),
-}
+})
 
 -- Sets one string's scale: ours while the module is on and the size isn't 100, else what it was.
 local function scaleText(text, scale)

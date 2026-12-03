@@ -23,6 +23,11 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "“玩家姓名板”的“地下城中仅显�
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "在战场中也生效"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "在战场和竞技场中也简化它们。"
 
+-- UnitFrames
+L.UNITFRAMES_TITLE = "单位框体"
+L.UNITFRAMES_DESC = "为暴雪的单位框体添加内容：职业颜色、德鲁伊法力条、头像巨龙、小队框体文字大小，"
+    .. "以及不使用点击施法的框体。"
+
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "点击施法例外"
 L.CLICKCAST_DESC = "让你选择的框体（例如你自己和目标的框体）不使用暴雪的点击施法，"

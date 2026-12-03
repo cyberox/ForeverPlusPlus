@@ -87,7 +87,9 @@ ns.Store = Store
 -- Quest Item Sparkles.
 -- Version 38 merges Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, and Chat
 -- Filters into Chat Text.
-Store.VERSION = 38
+-- Version 39 merges Class Colors, Druid Mana Bar, Portrait Dragons, and Party Frame Text into Unit
+-- Frames, with Click Cast Exceptions.
+Store.VERSION = 39
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

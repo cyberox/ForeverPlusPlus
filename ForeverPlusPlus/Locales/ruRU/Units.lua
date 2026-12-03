@@ -25,6 +25,11 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "Параметр «Только имена в 
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "И на полях боя"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Упрощать их также на полях боя и аренах."
 
+-- UnitFrames
+L.UNITFRAMES_TITLE = "Рамки юнитов"
+L.UNITFRAMES_DESC = "Дополнения к рамкам юнитов Blizzard: цвета классов, полоса маны друида, драконы "
+    .. "на портрете, размер текста рамок группы и рамки, исключённые из применения заклинаний по кнопке мыши."
+
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "Исключения для заклинаний по кнопке мыши"
 L.CLICKCAST_DESC = "Исключить выбранные рамки, например вашу и рамку цели, из применения заклинаний "

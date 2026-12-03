@@ -23,6 +23,11 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "「玩家名條」的「地城中僅顯示名�
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "戰場中也套用"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "在戰場和競技場中也簡化名條。"
 
+-- UnitFrames
+L.UNITFRAMES_TITLE = "單位框架"
+L.UNITFRAMES_DESC = "為暴雪的單位框架加入內容：職業顏色、德魯伊法力條、頭像巨龍、隊伍框架文字大小，"
+    .. "以及不使用點擊施放的框架。"
+
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "點擊施放例外"
 L.CLICKCAST_DESC = "讓你選擇的框架（例如你自己和目標的框架）不使用暴雪的點擊施放，"

@@ -1,7 +1,8 @@
--- Click Cast Exceptions: Blizzard's unit frames the player picks (the player frame and the target
--- frame by default) leave Blizzard's click casting out, so a plain left click targets and a plain
--- right click opens the menu there, while the party and raid frames keep their healing clicks.
--- Asked for on Discord by xh43k (2026-12-01).
+-- Unit Frames' Click Cast Exceptions (new in 2.0.0, never a module in a release): Blizzard's unit
+-- frames the player picks (the player frame and the target frame by default) leave Blizzard's
+-- click casting out, so a plain left click targets and a plain right click opens the menu there,
+-- while the party and raid frames keep their healing clicks. Asked for on Discord by xh43k
+-- (2026-12-01).
 --
 -- How click casting reaches a frame (wow-ui-source `forever` branch, checked 2026-12-01): there is
 -- no list of frames. Every frame made from SecureUnitButtonTemplate runs SecureUnitButton_OnClick
@@ -34,47 +35,49 @@ local CreateFrame = CreateFrame
 
 local L = ns.L
 
-local module = ns.NewModule("ClickCastExceptions", L.CLICKCAST_DESC, {
-    enabled = false,
-    player = true,
-    pet = false,
-    target = true,
-    tot = false,
-    focus = false,
-    party = false,
+local module = ns.modules.UnitFrames:NewPart({
+    key = "clickCastExceptions", name = L.CLICKCAST_TITLE, description = L.CLICKCAST_DESC,
+    section = L.CLICKCAST_TITLE,
+}, {
+    clickCastExceptions = false,
+    -- The frames it covers, named apart from Class Colors' checkboxes of the same frames.
+    clickPlayer = true,
+    clickPet = false,
+    clickTarget = true,
+    clickTot = false,
+    clickFocus = false,
+    clickParty = false,
 })
-module.title = L.CLICKCAST_TITLE
-module.category = "units"
 module.added = "2.0.0"
 
 module.notice = {
     { text = L.CLICKCAST_NOTICE, description = L.CLICKCAST_NOTICE_DESC },
 }
 
-module.options = {
-    { key = "player", name = L.CLICKCAST_PLAYER, description = L.CLICKCAST_PLAYER_DESC },
-    { key = "pet", name = L.CLICKCAST_PET, description = L.CLICKCAST_PET_DESC },
-    { key = "target", name = L.CLICKCAST_TARGET, description = L.CLICKCAST_TARGET_DESC },
-    { key = "tot", name = L.CLICKCAST_TOT, description = L.CLICKCAST_TOT_DESC },
-    { key = "focus", name = L.CLICKCAST_FOCUS, description = L.CLICKCAST_FOCUS_DESC },
-    { key = "party", name = L.CLICKCAST_PARTY, description = L.CLICKCAST_PARTY_DESC },
-}
+module:AddOptions({
+    { key = "clickPlayer", name = L.CLICKCAST_PLAYER, description = L.CLICKCAST_PLAYER_DESC },
+    { key = "clickPet", name = L.CLICKCAST_PET, description = L.CLICKCAST_PET_DESC },
+    { key = "clickTarget", name = L.CLICKCAST_TARGET, description = L.CLICKCAST_TARGET_DESC },
+    { key = "clickTot", name = L.CLICKCAST_TOT, description = L.CLICKCAST_TOT_DESC },
+    { key = "clickFocus", name = L.CLICKCAST_FOCUS, description = L.CLICKCAST_FOCUS_DESC },
+    { key = "clickParty", name = L.CLICKCAST_PARTY, description = L.CLICKCAST_PARTY_DESC },
+})
 
 -- Blizzard's frames, by global name (the `forever` branch's Blizzard_UnitFrame: PlayerFrame.xml,
 -- PetFrame.xml, TargetFrame.xml, and TargetFrameMixin:CreateTargetofTarget's "<name>ToT"), each
 -- with the option that ignores it, its unit, and the option of the frame it sits inside.
 local FRAMES = {
-    { key = "player", name = "PlayerFrame", unit = "player" },
-    { key = "pet", name = "PetFrame", unit = "pet", inside = "player" },
-    { key = "target", name = "TargetFrame", unit = "target" },
-    { key = "tot", name = "TargetFrameToT", unit = "targettarget", inside = "target" },
-    { key = "focus", name = "FocusFrame", unit = "focus" },
-    { key = "tot", name = "FocusFrameToT", unit = "focustarget", inside = "focus" },
+    { key = "clickPlayer", name = "PlayerFrame", unit = "player" },
+    { key = "clickPet", name = "PetFrame", unit = "pet", inside = "clickPlayer" },
+    { key = "clickTarget", name = "TargetFrame", unit = "target" },
+    { key = "clickTot", name = "TargetFrameToT", unit = "targettarget", inside = "clickTarget" },
+    { key = "clickFocus", name = "FocusFrame", unit = "focus" },
+    { key = "clickTot", name = "FocusFrameToT", unit = "focustarget", inside = "clickFocus" },
 }
 -- The party frames (not the raid-style ones): PartyFrame's pool of four, each kept under its
 -- parentKey MemberFrame1 to 4 (Shared/PartyFrame.lua, InitializePartyMemberFrames).
 for i = 1, 4 do
-    FRAMES[#FRAMES + 1] = { key = "party", party = i, unit = "party" .. i }
+    FRAMES[#FRAMES + 1] = { key = "clickParty", party = i, unit = "party" .. i }
 end
 
 -- How far above Blizzard's frame our button sits: over the bars and portrait inside it. The same

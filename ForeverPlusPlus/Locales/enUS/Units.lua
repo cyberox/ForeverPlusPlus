@@ -32,6 +32,11 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "Player Nameplates' Only Names in Dungeons alre
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "In Battlegrounds Too"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Also simplify them in battlegrounds and arenas."
 
+-- UnitFrames
+L.UNITFRAMES_TITLE = "Unit Frames"
+L.UNITFRAMES_DESC = "Add to Blizzard's unit frames: class colors, a druid's mana bar, portrait dragons, "
+    .. "the size of the party frames' text, and frames left out of click casting."
+
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "Click Cast Exceptions"
 L.CLICKCAST_DESC = "Leave the frames you pick, such as your own and your target's, out of Blizzard's "

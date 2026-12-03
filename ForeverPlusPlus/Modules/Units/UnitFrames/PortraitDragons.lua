@@ -1,5 +1,6 @@
--- Portrait Dragons:the dragon the target frame puts around an elite or rare mob's portrait,
--- around your own and around a player you target, and a smaller level circle on either frame.
+-- Unit Frames' Portrait Dragons (a module of its own, PlayerPortrait, up to 1.10.0): the dragon
+-- the target frame puts around an elite or rare mob's portrait, around your own and around a
+-- player you target, and a smaller level circle on either frame.
 --
 -- Forever's player frame is Mainline's (Blizzard_UnitFrame/Mainline/PlayerFrame.xml) with
 -- Camelot's overrides (Camelot/PlayerFrame.lua): the portrait is 60x60 at TOPLEFT 24, -19 of
@@ -28,16 +29,17 @@ local C_Texture, UnitIsPlayer = C_Texture, UnitIsPlayer
 
 local L = ns.L
 
-local module = ns.NewModule("PlayerPortrait", L.PLAYERPORTRAIT_DESC, {
-    enabled = false,
+local module = ns.modules.UnitFrames:NewPart({
+    key = "portraitDragons", name = L.PORTRAITDRAGONS_TITLE, description = L.PLAYERPORTRAIT_DESC,
+    section = L.PORTRAITDRAGONS_TITLE,
+}, {
+    portraitDragons = false,
     chain = "elite",
     levelSize = 80, -- percent of Blizzard's level circle and number; 100 leaves Blizzard's alone
     targetChain = "off", -- around a player you target
     targetLevelSize = 100, -- the target frame's
     targetLevelPlayers = false, -- that size only while the target is a player
 })
-module.title = L.PORTRAITDRAGONS_TITLE
-module.category = "units"
 module.added = "1.10.0"
 
 -- The target frame's dragons, by the atlas names Blizzard's own code uses (Forever draws them
@@ -141,7 +143,7 @@ local CHAIN_CHOICES = {
     { "rareelite", L.PLAYERPORTRAIT_CHAIN_RAREELITE },
 }
 
-module.options = {
+module:AddOptions({
     {
         key = "chain",
         name = L.PLAYERPORTRAIT_CHAIN,
@@ -164,7 +166,7 @@ module.options = {
         description = L.PLAYERPORTRAIT_TARGET_LEVEL_PLAYERS_DESC,
         available = hasTargetFrame, needs = L.SETTINGS_NEEDS_CLIENT,
     },
-}
+})
 
 local function atlasInfo(atlas)
     return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas)

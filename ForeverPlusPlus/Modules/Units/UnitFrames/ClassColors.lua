@@ -1,7 +1,8 @@
--- Class Colors: players' health bars and names in their class color on the player, target, focus,
--- party, and target-of-target frames, and NPCs' health bars by reaction: red when hostile, yellow
--- when neutral, gray when tapped by someone else. Friendly NPCs, and units whose class or
--- reaction can't be read, keep Blizzard's green. Idea from MiniClassColors; none of its code.
+-- Unit Frames' Class Colors (a module of its own, ClassColors, up to 1.10.0): players' health bars
+-- and names in their class color on the player, target, focus, party, and target-of-target
+-- frames, and NPCs' health bars by reaction: red when hostile, yellow when neutral, gray when
+-- tapped by someone else. Friendly NPCs, and units whose class or reaction can't be read, keep
+-- Blizzard's green. Idea from MiniClassColors; none of its code.
 -- With Friends and Who List on, online friends' names in the friends list and names in the who
 -- list are in their class color too (the guild roster already does this itself). With Offline
 -- Friends on, offline friends' names are in the class Forever++ last saw them as (ns.Players).
@@ -30,8 +31,10 @@ local readable = ns.IsReadable
 local classColor = ns.Colors.Class
 local classColorOf = ns.Colors.ClassToken
 
-local module = ns.NewModule("ClassColors", L.CLASSCOLORS_DESC, {
-    enabled = true,
+local module = ns.modules.UnitFrames:NewPart({
+    key = "classColors", name = L.CLASSCOLORS_TITLE, description = L.CLASSCOLORS_DESC,
+    section = L.CLASSCOLORS_TITLE,
+}, {
     healthBars = true,
     npcBars = true,
     brightFill = true,
@@ -40,18 +43,17 @@ local module = ns.NewModule("ClassColors", L.CLASSCOLORS_DESC, {
     nameBackgrounds = true,
     socialNames = true,
     offlineFriends = true,
-    player = true,
-    target = true,
-    focus = true,
-    party = true,
-    targetOfTarget = true,
+    -- The frames it colors, named apart from Click Cast Exceptions' checkboxes of the same frames.
+    colorPlayer = true,
+    colorTarget = true,
+    colorFocus = true,
+    colorParty = true,
+    colorTargetOfTarget = true,
 })
-module.title = L.CLASSCOLORS_TITLE
-module.category = "units"
 
 local PARTS = L.CLASSCOLORS_SECTION_PARTS
 local FRAMES = L.CLASSCOLORS_SECTION_FRAMES
-module.options = {
+module:AddOptions({
     { key = "healthBars", name = L.CLASSCOLORS_BARS, description = L.CLASSCOLORS_BARS_DESC, section = PARTS },
     { key = "npcBars", name = L.CLASSCOLORS_NPC_BARS, description = L.CLASSCOLORS_NPC_BARS_DESC, section = PARTS },
     { key = "brightFill", name = L.CLASSCOLORS_BRIGHT_FILL, description = L.CLASSCOLORS_BRIGHT_FILL_DESC,
@@ -71,12 +73,13 @@ module.options = {
         added = "0.8.0" },
     { key = "offlineFriends", name = L.CLASSCOLORS_OFFLINE, description = L.CLASSCOLORS_OFFLINE_DESC,
         section = PARTS, requires = "socialNames", added = "1.0.0-beta.1" },
-    { key = "player", name = L.CLASSCOLORS_PLAYER, description = L.CLASSCOLORS_PLAYER_DESC, section = FRAMES },
-    { key = "target", name = L.CLASSCOLORS_TARGET, description = L.CLASSCOLORS_TARGET_DESC, section = FRAMES },
-    { key = "focus", name = L.CLASSCOLORS_FOCUS, description = L.CLASSCOLORS_FOCUS_DESC, section = FRAMES },
-    { key = "party", name = L.CLASSCOLORS_PARTY, description = L.CLASSCOLORS_PARTY_DESC, section = FRAMES },
-    { key = "targetOfTarget", name = L.CLASSCOLORS_TOT, description = L.CLASSCOLORS_TOT_DESC, section = FRAMES },
-}
+    { key = "colorPlayer", name = L.CLASSCOLORS_PLAYER, description = L.CLASSCOLORS_PLAYER_DESC, section = FRAMES },
+    { key = "colorTarget", name = L.CLASSCOLORS_TARGET, description = L.CLASSCOLORS_TARGET_DESC, section = FRAMES },
+    { key = "colorFocus", name = L.CLASSCOLORS_FOCUS, description = L.CLASSCOLORS_FOCUS_DESC, section = FRAMES },
+    { key = "colorParty", name = L.CLASSCOLORS_PARTY, description = L.CLASSCOLORS_PARTY_DESC, section = FRAMES },
+    { key = "colorTargetOfTarget", name = L.CLASSCOLORS_TOT, description = L.CLASSCOLORS_TOT_DESC,
+        section = FRAMES },
+})
 
 -- Nameplates are Blizzard's to color, so this module leaves them alone, but players' health bars
 -- on them are a flat blue or red unless these CVars are on (NamePlateDriverMixin's
@@ -127,6 +130,9 @@ local PLAIN_SMALL = { "ui-hud-unitframe-party-portraiton-bar-health-status-c60",
 local PLAIN_FILLS = { player = PLAIN_LARGE, target = PLAIN_LARGE, focus = PLAIN_LARGE,
     targetOfTarget = PLAIN_SMALL, party = PLAIN_SMALL }
 local plainFill = {} -- part -> the atlas this client has, or false
+-- Each kind of frame's checkbox.
+local FRAME_OPTION = { player = "colorPlayer", target = "colorTarget", focus = "colorFocus",
+    targetOfTarget = "colorTargetOfTarget", party = "colorParty" }
 
 -- How bright Brighten Dark Colors lifts a class color: a luminance of 0.5 moves the Warrior's,
 -- Shaman's, Warlock's, and a little the Paladin's and Mage's; lighter ones stay Blizzard's.
@@ -170,7 +176,7 @@ local function frameOn(frame, unit)
     if samples[frame] then
         on = sampleOn
     end
-    return on and part and module.db[part] and unit and true or false
+    return on and part and module.db[FRAME_OPTION[part]] and unit and true or false
 end
 
 -- The NPC's reaction color, or nil for friendly NPCs and ones we can't read.

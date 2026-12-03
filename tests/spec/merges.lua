@@ -1002,6 +1002,41 @@ do
         "chat text: Developer's Defaults still turns Short Channel Names on")
 end
 
+-- Layout 39: Unit Frames -----------------------------------------------------------------------------
+-- Class Colors and Druid Mana Bar (on by default), and Portrait Dragons and Party Frame Text (off)
+-- become Unit Frames' parts. Class Colors' frame checkboxes take a `color` prefix, since Click Cast
+-- Exceptions, new beside them, names the same frames.
+do
+    local function parts(r)
+        return { r.enabled, r.classColors, r.druidManaBar, r.portraitDragons, r.partyFrameText,
+            r.clickCastExceptions }
+    end
+    local db = file({ ClassColors = { enabled = true, player = false, party = false, nameColor = "class" },
+        DruidManaBar = { enabled = false, everyForm = true },
+        PlayerPortrait = { enabled = true, chain = "rare", levelSize = 60 },
+        PartyFrames = { enabled = true, textSize = 120 } })
+    local r = read(db, "UnitFrames")
+    same(parts(r), { true, true, false, true, true, false }, "unit frames: each part as its module was")
+    same({ r.colorPlayer, r.colorParty, r.colorTarget, r.nameColor, r.everyForm, r.chain, r.levelSize, r.textSize },
+        { false, false, true, "class", true, "rare", 60, 120 }, "unit frames: every setting, the frames renamed")
+    same({ r.clickPlayer, r.clickParty }, { true, false },
+        "unit frames: Class Colors' frames don't reach Click Cast Exceptions'")
+    gone(db, { "ClassColors", "DruidManaBar", "PlayerPortrait", "PartyFrames" }, "unit frames")
+
+    db = file({ ClassColors = { enabled = false }, DruidManaBar = { enabled = false } })
+    same(parts(read(db, "UnitFrames")), { false, true, true, false, false, false },
+        "unit frames: all off is the module off, its parts as new")
+    db = file({})
+    eq(saved(db, "UnitFrames"), nil, "unit frames: nothing saved, nothing written")
+    same(import({ PartyFrames = { enabled = true, textSize = 80 }, ClassColors = { focus = false } }).UnitFrames,
+        { partyFrameText = true, textSize = 80, colorFocus = false },
+        "unit frames: an old export imports as it was")
+
+    local to = Store.MovedModule("ClassColors")
+    eq(to.module .. "." .. to.options.targetOfTarget, "UnitFrames.colorTargetOfTarget",
+        "unit frames: Class Colors' Target of Target answers its old name")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

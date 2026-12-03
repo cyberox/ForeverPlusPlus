@@ -23,6 +23,11 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "플레이어 이름표의 '던전에서 이름
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "전장에서도"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "전장과 투기장에서도 간소화합니다."
 
+-- UnitFrames
+L.UNITFRAMES_TITLE = "개체창"
+L.UNITFRAMES_DESC = "블리자드의 개체창에 더합니다: 직업 색상, 드루이드 마나 막대, 초상화 용 장식, 파티 "
+    .. "개체창 텍스트 크기, 그리고 클릭 시전에서 뺀 개체창."
+
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "클릭 시전 예외"
 L.CLICKCAST_DESC = "고른 개체창(예: 내 개체창과 대상 개체창)을 블리자드의 클릭 시전에서 빼서, "

@@ -80,8 +80,6 @@ module ChatTabResize | Chat Tabs | chat | on
 module ChatText | Chat Text | chat | on
 module ChatToggle | Chat Toggle | chat | off
 module ChatTools | Chat Tools | chat | on
-module ClassColors | Class Colors | units | on
-module ClickCastExceptions | Click Cast Exceptions | units | off
 module CombatAlert | Combat Alert | interface | off
 module Commands | Slash Commands | system | on
 module CompassBar | Compass Bar | map | off
@@ -90,7 +88,6 @@ module ControllerMode | Controller Mode | system | off
 module CurrencyBar | Currency Bar | interface | off
 module Debug | Debug | developer | off
 module DisenchantIcons | Disenchant Icons | professions | off
-module DruidManaBar | Druid Mana Bar | units | on
 module DungeonNameplates | Dungeon Nameplates | units | off
 module EditBoxOnTop | Chat Edit Box | chat | off
 module EditMode | Edit Mode | interface | on
@@ -124,10 +121,8 @@ module NameplateColors | Nameplate Colors | units | off
 module NameplateComboPoints | Nameplate Combo Points | units | on
 module NameplateHighlight | Nameplate Highlight | units | off
 module NpcNameplates | NPC Nameplates | units | on
-module PartyFrames | Party Frame Text | units | off
 module PersistentChat | Keep Chat Visible | chat | on
 module PlayerNameplates | Player Nameplates | units | on
-module PlayerPortrait | Portrait Dragons | units | off
 module Professions | Professions | professions | on
 module Profiler | CPU Profiler | developer | off
 module QuestDetails | Quest Details | quests | on
@@ -148,6 +143,7 @@ module TextStyle | Text Style | interface | off
 module Tooltips | Tooltips | interface | on
 module Townsfolk | Townsfolk | map | off
 module Trainers | Trainers | character | on
+module UnitFrames | Unit Frames | units | on
 module UnusableItemsTint | Unusable Items Tint | items | on
 module UpgradeArrows | Upgrade Arrows | items | off
 module Vendors | Vendors | items | on
@@ -286,25 +282,6 @@ option ChatText.style | dropdown "numberInitials" of number,letter,initials,name
 option ChatTools.divider | checkbox true | part history
 option ChatTools.lines | slider 100 in 25..125 step 25 | part history
 option ChatTools.stamps | checkbox false | part copy
-option ClassColors.brightFill | checkbox true
-option ClassColors.focus | checkbox true
-option ClassColors.healthBars | checkbox true
-option ClassColors.liftColors | checkbox false
-option ClassColors.nameBackgrounds | checkbox true
-option ClassColors.nameColor | dropdown "default" of default,white,class
-option ClassColors.npcBars | checkbox true
-option ClassColors.offlineFriends | checkbox true
-option ClassColors.party | checkbox true
-option ClassColors.player | checkbox true
-option ClassColors.socialNames | checkbox true
-option ClassColors.target | checkbox true
-option ClassColors.targetOfTarget | checkbox true
-option ClickCastExceptions.focus | checkbox false
-option ClickCastExceptions.party | checkbox false
-option ClickCastExceptions.pet | checkbox false
-option ClickCastExceptions.player | checkbox true
-option ClickCastExceptions.target | checkbox true
-option ClickCastExceptions.tot | checkbox false
 option CombatAlert.duration | slider 2 in 1..5 step 1
 option CombatAlert.enterSound | dropdown "raidwarning" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option CombatAlert.entering | checkbox true
@@ -380,11 +357,6 @@ option DisenchantIcons.padding | slider 1 in 0..10 step 1
 option DisenchantIcons.size | slider 18 in 8..32 step 2
 option DisenchantIcons.skipSold | checkbox false
 option DisenchantIcons.tooltip | checkbox true
-option DruidManaBar.everyForm | checkbox false
-option DruidManaBar.formColor | checkbox true
-option DruidManaBar.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option DruidManaBar.smooth | dropdown "global" of global,on,off
-option DruidManaBar.text | checkbox true
 option DungeonNameplates.battlegrounds | checkbox false
 option EditMode.byProfile | checkbox false | part sharedLayout
 option EditMode.opacity | slider 40 in 0..100 step 5 | part dimBoxes
@@ -689,7 +661,6 @@ option NpcNameplates.skipPets | checkbox false
 option NpcNameplates.skipTotems | checkbox false
 option NpcNameplates.titleColor | dropdown "name" of name,gray,green
 option NpcNameplates.titles | dropdown "always" of always,hidden,off
-option PartyFrames.textSize | slider 100 in 50..200 step 10
 option PlayerNameplates.buffs | dropdown "above" of above,before,after,blizzard
 option PlayerNameplates.centerLine | checkbox false | debug
 option PlayerNameplates.classIcon | dropdown "off" of before,after,off
@@ -727,11 +698,6 @@ option PlayerNameplates.roleplayName | checkbox true
 option PlayerNameplates.socialIcons | checkbox true
 option PlayerNameplates.testIcons | dropdown "off" of off,group,friend | debug
 option PlayerNameplates.titles | checkbox false
-option PlayerPortrait.chain | dropdown "elite" of off,elite,rare,rareelite
-option PlayerPortrait.levelSize | slider 80 in 50..200 step 10
-option PlayerPortrait.targetChain | dropdown "off" of off,elite,rare,rareelite
-option PlayerPortrait.targetLevelPlayers | checkbox false
-option PlayerPortrait.targetLevelSize | slider 100 in 50..200 step 10
 option Professions.craftingFlat | checkbox false | part crafting
 option Professions.craftingOutdated | checkbox false | part crafting
 option Professions.craftingRows | checkbox true | part crafting
@@ -980,6 +946,36 @@ option Trainers.available | checkbox true | part trainerSpells
 option Trainers.known | checkbox false | part trainerSpells
 option Trainers.outranked | checkbox false | part trainerSpells
 option Trainers.upcoming | checkbox true | part trainerSpells
+option UnitFrames.brightFill | checkbox true | part classColors
+option UnitFrames.chain | dropdown "elite" of off,elite,rare,rareelite | part portraitDragons
+option UnitFrames.clickFocus | checkbox false | part clickCastExceptions
+option UnitFrames.clickParty | checkbox false | part clickCastExceptions
+option UnitFrames.clickPet | checkbox false | part clickCastExceptions
+option UnitFrames.clickPlayer | checkbox true | part clickCastExceptions
+option UnitFrames.clickTarget | checkbox true | part clickCastExceptions
+option UnitFrames.clickTot | checkbox false | part clickCastExceptions
+option UnitFrames.colorFocus | checkbox true | part classColors
+option UnitFrames.colorParty | checkbox true | part classColors
+option UnitFrames.colorPlayer | checkbox true | part classColors
+option UnitFrames.colorTarget | checkbox true | part classColors
+option UnitFrames.colorTargetOfTarget | checkbox true | part classColors
+option UnitFrames.everyForm | checkbox false | part druidManaBar
+option UnitFrames.formColor | checkbox true | part druidManaBar
+option UnitFrames.healthBars | checkbox true | part classColors
+option UnitFrames.levelSize | slider 80 in 50..200 step 10 | part portraitDragons
+option UnitFrames.liftColors | checkbox false | part classColors
+option UnitFrames.nameBackgrounds | checkbox true | part classColors
+option UnitFrames.nameColor | dropdown "default" of default,white,class | part classColors
+option UnitFrames.npcBars | checkbox true | part classColors
+option UnitFrames.offlineFriends | checkbox true | part classColors
+option UnitFrames.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part druidManaBar
+option UnitFrames.smooth | dropdown "global" of global,on,off | part druidManaBar
+option UnitFrames.socialNames | checkbox true | part classColors
+option UnitFrames.targetChain | dropdown "off" of off,elite,rare,rareelite | part portraitDragons
+option UnitFrames.targetLevelPlayers | checkbox false | part portraitDragons
+option UnitFrames.targetLevelSize | slider 100 in 50..200 step 10 | part portraitDragons
+option UnitFrames.text | checkbox true | part druidManaBar
+option UnitFrames.textSize | slider 100 in 50..200 step 10 | part partyFrameText
 option UnusableItemsTint.auction | checkbox false
 option UnusableItemsTint.bags | checkbox true
 option UnusableItemsTint.bandages | checkbox true
@@ -1234,6 +1230,11 @@ part SmallHelpers.followSoundDevice | checkbox true
 part SmallHelpers.skipCinematics | checkbox false
 part Trainers.trainAll | checkbox false
 part Trainers.trainerSpells | checkbox false
+part UnitFrames.classColors | checkbox true
+part UnitFrames.clickCastExceptions | checkbox false
+part UnitFrames.druidManaBar | checkbox true
+part UnitFrames.partyFrameText | checkbox false
+part UnitFrames.portraitDragons | checkbox false
 part Vendors.bulkBuy | checkbox true
 part Vendors.repair | checkbox true
 part Vendors.sellJunk | checkbox false

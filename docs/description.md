@@ -150,20 +150,16 @@ Everything is on by default except where noted. Each module can be turned off, a
 
 ### Units
 
-- **Class Colors**: Colors players' health bars, and optionally names, by class on the unit frames, NPCs' bars by reaction, and names in the friends and who lists by class.
-- **Click Cast Exceptions**: Leaves the unit frames you pick (the player and target frames by default) out of Blizzard's click casting, so a plain left click targets and a right click opens the menu there while your party and raid frames keep their healing clicks. Off by default.
-- **Druid Mana Bar**: Druids only: shows your mana under the energy or rage bar while in Cat or Bear Form.
 - **Dungeon Nameplates**: Turns on the game's Simplified nameplates only inside dungeons and raids, for the kinds you pick. Off by default.
 - **Hide Unit Frames**: Hides the game's player and target frames until the mouse is over them, and fades them in and out, for playing by the personal resource display and nameplates. A hidden frame can still be clicked. Off by default.
 - **Nameplate Colors**: Colors an enemy NPC's nameplate health bar by what it is: a boss, a rare, an elite, or a caster, each in a color you pick. The game's gray for a tapped mob and its threat colors come first. Off by default.
 - **Nameplate Highlight**: Brightens the health bar of the nameplate under the mouse a little, as the game's own target highlight does, over whatever color the bar has, or its name while only the name shows. Off by default.
 - **Nameplate Combo Points**: Rogues and Druids only: shows your combo points on your target's nameplate, above its name or below its health bar, in the game's own combo point art, and nothing with none.
 - **NPC Nameplates**: Always shows friendly NPCs' names and titles, with the health bar only when they're hurt or in combat. Options for sizes, a level badge, and where buffs sit. A key in Key Bindings, under Forever++, shows and hides the game's friendly NPC nameplates.
-- **Party Frame Text**: Sizes the text on the health and mana bars of Blizzard's own party frames. Off by default.
 - **Player Nameplates**: Always shows friendly players' names and guilds, with the health bar only when they're hurt or in combat. Options for sizes, a level badge, class icons, dimming players outside your group, guild, and friends, and a name and health bar color for group members, friends, and enemy players. In dungeons and raids the game keeps Blizzard's own friendly plates.
-- **Portrait Dragons**: Puts the target frame's elite or rare dragon around your own portrait, and around a player you target if you pick one for them, and draws the level circle on the player or target frame smaller. Off by default.
 - **Quest Nameplates**: Shows a quest icon and your progress (3/8) beside the health bar of creatures you need for a quest, counting your party's progress if you like. With the QuestieDB addon, creatures that drop a quest's item are marked too.
 - **Target Markers**: Hold a key and a ring of raid icons opens at your mouse, like the ping wheel: point at one and let go to mark your target, or hold Shift for a world marker. Works in combat. Off by default.
+- **Unit Frames**: Five parts. Class Colors colors players' health bars, and optionally names, by class on the unit frames, NPCs' bars by reaction, and names in the friends and who lists by class. Druid Mana Bar (druids only) shows your mana under the energy or rage bar while in Cat or Bear Form. Portrait Dragons (off by default) puts the target frame's elite or rare dragon around your own portrait, and around a player you target if you pick one for them, and draws the level circle on the player or target frame smaller. Party Frame Text (off by default) sizes the text on the health and mana bars of Blizzard's own party frames. Click Cast Exceptions (off by default) leaves the unit frames you pick (the player and target frames to start with) out of Blizzard's click casting, so a plain left click targets and a right click opens the menu there while your party and raid frames keep their healing clicks.
 
 ### Developer
 

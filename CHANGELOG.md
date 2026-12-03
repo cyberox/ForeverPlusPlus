@@ -16,7 +16,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Recipe Shopping**: The recipe tracker under your quests counts a recipe's materials for as many crafts as you set, "3/50 Linen Cloth" for ten, and ticks one off only once you have enough for all of them.
 - **Quick Post**: Quest Items, off by default, lists quest items that can be sold at auction too, for the ones you no longer need. They were always left out.
 - **Quick Post**: The Post button's tooltip is in three groups (the post, the money, the vendor's price to compare) and says what you receive after the auction house's cut. The price's age sits beside the unit price. Auction House Cut and Vendor Price are options, both on.
-- **Click Cast Exceptions**: A new module, off by default, that leaves the unit frames you pick out of Blizzard's click casting, the player and target frames to start with, so a plain left click targets and a right click opens the menu there while your party and raid frames keep their healing clicks. Clicks with Shift, Ctrl, or Alt, and the other mouse buttons, still cast on them. A change made in combat waits for it to end. Thanks to xh43k for the idea.
+- **Unit Frames**: Click Cast Exceptions, a new part, off by default, leaves the unit frames you pick out of Blizzard's click casting, the player and target frames to start with, so a plain left click targets and a right click opens the menu there while your party and raid frames keep their healing clicks. Clicks with Shift, Ctrl, or Alt, and the other mouse buttons, still cast on them. A change made in combat waits for it to end. Thanks to xh43k for the idea.
 - **Movable Windows**: The click casting window can be moved too. Thanks to xh43k for the report.
 - **Movable Windows**: The Cooldown Settings window can be moved and resized too.
 - **Hide Minimap Buttons**: Day and Night Indicator can hide the sun or moon by the minimap: with the buttons, until the mouse is over the minimap, or always. It shows by default.
@@ -56,6 +56,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Bags**: Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for Loot, Auto Weapon Buff, and Comprehend Scrolls are one module, Bags, each a part of it with its own checkbox and its own options.
 - **Quest Details**: Forever Quest Icons, Quest Levels, Gray Quest Icons, Best Quest Reward, Quest Reputation, and Quest Item Sparkles are one module, Quest Details, each a part of it with its own checkbox and its own options.
 - **Chat Text**: Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, and Chat Filters are one module, Chat Text, each a part of it with its own checkbox and its own options.
+- **Unit Frames**: Class Colors, Druid Mana Bar, Portrait Dragons, and Party Frame Text are one module, Unit Frames, each a part of it with its own checkbox and its own options.
 - **Invites**: Auto Accept Invites (now Party Invites), Whisper Invite, and Auto Decline are one module, Invites, each a part of it with its own checkbox and its own Chat Messages. Auto Decline's Party Invites is now Party Invites' Decline Other Invites, so Party Invites can be on only to decline.
 
 ### Fixed

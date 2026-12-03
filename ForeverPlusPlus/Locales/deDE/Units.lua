@@ -27,6 +27,12 @@ L.DUNGEONNAMEPLATES_NAMES_ONLY = "„Nur Namen in Dungeons“ von Spieler-Namens
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS = "Auch auf Schlachtfeldern"
 L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC = "Vereinfacht sie auch auf Schlachtfeldern und in Arenen."
 
+-- UnitFrames
+L.UNITFRAMES_TITLE = "Einheitenfenster"
+L.UNITFRAMES_DESC = "Ergänzt Blizzards Einheitenfenster: Klassenfarben, die Manaleiste des Druiden, "
+    .. "Porträtdrachen, die Textgröße der Gruppenfenster und Fenster, die von der Klickbelegung "
+    .. "ausgenommen sind."
+
 -- ClickCastExceptions
 L.CLICKCAST_TITLE = "Ausnahmen der Klickbelegung"
 L.CLICKCAST_DESC = "Nimmt die gewählten Fenster, etwa Euer eigenes und das Eures Ziels, von Blizzards "
