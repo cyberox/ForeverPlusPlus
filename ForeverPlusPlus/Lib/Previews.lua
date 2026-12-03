@@ -873,7 +873,11 @@ local function buildPlates(stage, frame)
         plate.sample = sample
         local container = CreateFrame("Frame", nil, plate)
         container:SetSize(PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT)
-        container:SetPoint("CENTER", 0, -7)
+        local dragon = DRAGONS[sample.classification]
+        dragon = dragon and Frames.HasAtlas(dragon) and dragon
+        -- A dragon hangs off the bar's left end, so its plate sits right by half of what shows of
+        -- it: bar and dragon together are then in the middle of the cell, as the other rows are.
+        container:SetPoint("CENTER", dragon and 6 or 0, -7)
         local back = container:CreateTexture(nil, "BACKGROUND")
         back:SetPoint("TOPLEFT", -1, 1)
         back:SetPoint("BOTTOMRIGHT", 1, -1)
@@ -901,8 +905,7 @@ local function buildPlates(stage, frame)
             level.LevelText:SetPoint("LEFT")
             plate.LevelFrame = level
         end
-        local dragon = DRAGONS[sample.classification]
-        if dragon and Frames.HasAtlas(dragon) then
+        if dragon then
             local mark = container:CreateTexture(nil, "OVERLAY")
             mark:SetAtlas(dragon)
             mark:SetSize(16, 16)
