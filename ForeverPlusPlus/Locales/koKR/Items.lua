@@ -153,6 +153,11 @@ L.DISENCHANTICONS_AUCTION_DESC = "경매장 목록에서 사서 마력을 추출
 L.DISENCHANTICONS_LOOT_DESC = "전리품창과 전리품 주사위 굴림에서 마력을 추출할 수 있는 아이템을 "
     .. "표시합니다."
 
+-- Enchanting
+L.ENCHANTING_TITLE = "마법부여"
+L.ENCHANTING_DESC = "마우스가 가리키는 아이템을 키 하나로 마력 추출하고, 마법부여 때 뜨는 확인 창에 대신 "
+    .. "답합니다."
+
 -- QuickDisenchant
 L.QUICKDISENCHANT_TITLE = "빠른 마력 추출"
 L.QUICKDISENCHANT_DESC = "단축키 설정의 Forever++ 항목에서 정한 키 하나로 가방에서 가리킨 아이템의 "

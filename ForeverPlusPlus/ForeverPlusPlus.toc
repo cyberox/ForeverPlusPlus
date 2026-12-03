@@ -222,7 +222,6 @@ Modules\Items\BagSlotCounter.lua
 Modules\Items\AlreadyKnown.lua
 Modules\Items\AppearanceIcons.lua
 Modules\Items\DisenchantIcons.lua
-Modules\Items\QuickDisenchant.lua
 Modules\Items\ItemLevels.lua
 Modules\Items\UnusableItemsTint.lua
 Modules\Items\UpgradeArrows\UpgradeArrows.lua
@@ -249,7 +248,9 @@ Modules\Automation\PartyInvites\PartyInvites.lua
 Modules\Automation\PartyInvites\Decline.lua
 Modules\Automation\WhisperInvite\WhisperInvite.lua
 Modules\Automation\WhisperInvite\Rules.lua
-Modules\Automation\AutoConfirm.lua
+Modules\Character\Enchanting\Enchanting.lua
+Modules\Character\Enchanting\QuickDisenchant.lua
+Modules\Character\Enchanting\AutoConfirm.lua
 Modules\Automation\AutoRelease.lua
 Modules\Automation\SkipCinematics.lua
 Modules\Map\Mounts\Mounts.lua

@@ -163,6 +163,11 @@ L.DISENCHANTICONS_BANK_DESC = "Mark items in the bank you can disenchant."
 L.DISENCHANTICONS_AUCTION_DESC = "Mark items in the auction house's lists you could buy to disenchant."
 L.DISENCHANTICONS_LOOT_DESC = "Mark items in the loot window and on loot rolls you can disenchant."
 
+-- Enchanting (its parts are QuickDisenchant, below, and AutoConfirm, in Automation.lua)
+L.ENCHANTING_TITLE = "Enchanting" -- the profession, as the game names it
+L.ENCHANTING_DESC = "Disenchant the item under the mouse with one key, and have the popups an "
+    .. "enchant asks answered for you."
+
 -- QuickDisenchant
 L.QUICKDISENCHANT_TITLE = "Quick Disenchant"
 -- [quotes: KEY_BINDINGS]

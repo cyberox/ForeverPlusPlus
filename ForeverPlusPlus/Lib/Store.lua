@@ -67,7 +67,8 @@ ns.Store = Store
 -- Version 21 merges Square Minimap and Hide Minimap Buttons into Minimap.
 -- Version 22 merges Auto Quest and Auto Gossip into Quest Givers.
 -- Version 23 makes Train All a part of Trainers.
-Store.VERSION = 23
+-- Version 24 makes Auto Confirm a part of Enchanting.
+Store.VERSION = 24
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

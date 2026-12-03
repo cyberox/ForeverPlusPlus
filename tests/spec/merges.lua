@@ -518,6 +518,25 @@ do
     eq(ns.modules.Trainers.perCharacter.closed, true, "trainers: Trainer Spells' closed panel is each character's")
 end
 
+-- Layout 24: Enchanting ----------------------------------------------------------------------------
+-- A new module: Auto Confirm (off by default) becomes its part, beside Quick Disenchant, which was
+-- never released as a module.
+do
+    local function enchanting(r)
+        return { r.enabled, r.quickDisenchant, r.autoConfirm }
+    end
+
+    local db = file({ AutoConfirm = { enabled = true, bind = true } })
+    local r = read(db, "Enchanting")
+    same(enchanting(r), { true, false, true }, "enchanting: Auto Confirm on is its part on")
+    same({ r.replace, r.bind }, { true, true }, "enchanting: with its settings")
+    gone(db, { "AutoConfirm" }, "enchanting")
+    db = file({})
+    eq(saved(db, "Enchanting"), nil, "enchanting: nothing saved, nothing written")
+    same(import({ AutoConfirm = { enabled = true, replace = false } }).Enchanting,
+        { autoConfirm = true, replace = false }, "enchanting: an old export imports as it was")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

@@ -164,6 +164,11 @@ L.DISENCHANTICONS_AUCTION_DESC = "Markiert Gegenstände in den Listen des Auktio
     .. "Entzaubern kaufen könntet."
 L.DISENCHANTICONS_LOOT_DESC = "Markiert entzauberbare Gegenstände im Beutefenster und bei Beutewürfen."
 
+-- Enchanting
+L.ENCHANTING_TITLE = "Verzauberkunst"
+L.ENCHANTING_DESC = "Entzaubert den Gegenstand unter der Maus mit einer Taste und beantwortet die "
+    .. "Fragen, die eine Verzauberung stellt, für Euch."
+
 -- QuickDisenchant
 L.QUICKDISENCHANT_TITLE = "Schnelles Entzaubern"
 L.QUICKDISENCHANT_DESC = "Entzaubert den Gegenstand in Euren Taschen unter dem Mauszeiger mit einer "

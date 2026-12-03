@@ -161,6 +161,11 @@ L.DISENCHANTICONS_AUCTION_DESC = "Отмечать предметы в спис�
 L.DISENCHANTICONS_LOOT_DESC = "Отмечать предметы в окне добычи и при розыгрыше добычи, которые "
     .. "можно распылить."
 
+-- Enchanting
+L.ENCHANTING_TITLE = "Наложение чар"
+L.ENCHANTING_DESC = "Распылять предмет под курсором одной клавишей и отвечать за вас на вопросы, "
+    .. "которые задает наложение чар."
+
 -- QuickDisenchant
 L.QUICKDISENCHANT_TITLE = "Быстрое распыление"
 L.QUICKDISENCHANT_DESC = "Распылять предмет в сумках под курсором одной клавишей, назначенной в меню "

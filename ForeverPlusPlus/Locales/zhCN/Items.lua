@@ -134,6 +134,10 @@ L.DISENCHANTICONS_BANK_DESC = "标记银行中你可以分解的物品。"
 L.DISENCHANTICONS_AUCTION_DESC = "标记拍卖行列表中你可以买来分解的物品。"
 L.DISENCHANTICONS_LOOT_DESC = "在拾取窗口和战利品掷骰中标记你可以分解的物品。"
 
+-- Enchanting
+L.ENCHANTING_TITLE = "附魔"
+L.ENCHANTING_DESC = "用一个按键分解鼠标指向的物品，并替你回答附魔时弹出的确认窗口。"
+
 -- QuickDisenchant
 L.QUICKDISENCHANT_TITLE = "快速分解"
 L.QUICKDISENCHANT_DESC = "用一个按键分解背包中鼠标指向的物品，按键在“按键设置”中Forever++分类下设置。"

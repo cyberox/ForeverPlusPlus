@@ -194,6 +194,8 @@ ns.changelog = {
                     .. "a part of it with its own checkbox." },
                 { L.TRAINERS_TITLE, "Train All is a part of the new Trainers module, beside Trainer "
                     .. "Spells." },
+                { L.ENCHANTING_TITLE, "Auto Confirm is a part of the new Enchanting module, beside "
+                    .. "Quick Disenchant." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

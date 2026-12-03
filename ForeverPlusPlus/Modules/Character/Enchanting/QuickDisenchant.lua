@@ -1,4 +1,4 @@
--- Quick Disenchant: point at an item in your bags and press one key to disenchant it, instead of
+-- Enchanting's Quick Disenchant: point at an item in your bags and press one key to disenchant it, instead of
 -- casting Disenchant from the bar and then clicking the item. The key is in Blizzard's Key
 -- Bindings, under Forever++ (Bindings.xml).
 --
@@ -26,12 +26,14 @@ local _G = _G
 local L = ns.L
 local Disenchant = ns.Disenchant
 
-local module = ns.NewModule("QuickDisenchant", L.QUICKDISENCHANT_DESC, {
-    enabled = false,
+-- A part of Enchanting.
+local module = ns.modules.Enchanting:NewPart({
+    key = "quickDisenchant", name = L.QUICKDISENCHANT_TITLE, description = L.QUICKDISENCHANT_DESC,
+    section = L.QUICKDISENCHANT_TITLE,
+}, {
+    quickDisenchant = false,
     quality = "blue", -- a key of QUALITY: the best quality the key disenchants
 })
-module.title = L.QUICKDISENCHANT_TITLE
-module.category = "professions"
 module.added = "2.0.0"
 
 -- The button the key clicks, named for its binding in Bindings.xml.
@@ -51,13 +53,13 @@ module.notice = {
     {
         text = L.QUICKDISENCHANT_NO_KEY, description = L.QUICKDISENCHANT_NO_KEY_DESC,
         button = L.QUICKDISENCHANT_BIND, fn = ns.Keys.OpenBindings,
-        shown = function() return module.db.enabled and not GetBindingKey(BINDING) end,
+        shown = function() return not GetBindingKey(BINDING) end, -- while the part is on (ns.JoinParts)
     },
     { text = L.QUICKDISENCHANT_COMBAT, description = L.QUICKDISENCHANT_COMBAT_DESC },
     ns.Gamepad.LimitedNotice(), -- the key acts on the item under the mouse
 }
 
-module.options = {
+module:AddOptions({
     {
         key = "quality", name = L.QUICKDISENCHANT_QUALITY, description = L.QUICKDISENCHANT_QUALITY_DESC,
         choices = {
@@ -66,7 +68,7 @@ module.options = {
             { "purple", L.QUICKDISENCHANT_QUALITY_PURPLE },
         },
     },
-}
+})
 
 function module:IsAvailable()
     return ns.BagClicks.IsAvailable() and C_Item and C_Item.GetItemInfo and true or false

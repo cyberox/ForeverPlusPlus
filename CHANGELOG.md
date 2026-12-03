@@ -42,6 +42,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Minimap**: Square Minimap and Hide Minimap Buttons are one module, Minimap, each a part of it with its own checkbox.
 - **Quest Givers**: Auto Quest and Auto Gossip are one module, Quest Givers, each a part of it with its own checkbox.
 - **Trainers**: Train All is a part of the new Trainers module, beside Trainer Spells.
+- **Enchanting**: Auto Confirm is a part of the new Enchanting module, beside Quick Disenchant.
 
 ### Fixed
 

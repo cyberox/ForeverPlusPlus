@@ -71,7 +71,6 @@ module AppearanceIcons | Appearance Icons | items | on
 module AuctionTotals | Auction Totals | items | on
 module AutoAcceptInvites | Party Invites | automation | off
 module AutoCompanion | Auto Summon Companion | automation | off
-module AutoConfirm | Auto Confirm | automation | off
 module AutoDecline | Auto Decline | automation | off
 module AutoOpen | Auto Open Containers | automation | off
 module AutoRelease | Auto Release | automation | off
@@ -112,6 +111,7 @@ module DurabilityWarning | Durability Warning | character | on
 module EasyDelete | Easy Delete | items | off
 module EditBoxOnTop | Chat Edit Box | chat | off
 module EditModeGlow | Dim Edit Mode Boxes | interface | off
+module Enchanting | Enchanting | professions | on
 module ErrorCatcher | Error Catcher | system | on
 module FastLoot | Fast Loot | automation | on
 module FishingKey | Fishing | professions | off
@@ -165,7 +165,6 @@ module QuestNameplates | Quest Nameplates | units | on
 module QuestPins | Quest Pins | quests | off
 module QuestReputation | Quest Reputation | quests | off
 module QuestTracker | Quest Tracker | quests | on
-module QuickDisenchant | Quick Disenchant | professions | off
 module QuickPost | Quick Post | items | off
 module RecipeShopping | Recipe Shopping | professions | off
 module RepBarText | Reputation Bar Text | character | on
@@ -228,10 +227,6 @@ option AutoAcceptInvites.guild | checkbox false
 option AutoAcceptInvites.spareFriends | checkbox false | part declineOthers
 option AutoCompanion.instances | checkbox true
 option AutoCompanion.pet | dropdown "last" of last,favorite,random
-option AutoConfirm.bind | checkbox false
-option AutoConfirm.equipBind | checkbox false
-option AutoConfirm.replace | checkbox true
-option AutoConfirm.tradeBind | checkbox false
 option AutoDecline.allowFriends | checkbox false
 option AutoDecline.chat | checkbox true
 option AutoDecline.duels | checkbox true
@@ -436,6 +431,11 @@ option DurabilityWarning.sound | dropdown "off" of off,buzz,denied,horn,boss,rai
 option DurabilityWarning.threshold | slider 25 in 5..50 step 5
 option EditModeGlow.opacity | slider 40 in 0..100 step 5
 option EditModeGlow.panel | checkbox true
+option Enchanting.bind | checkbox false | part autoConfirm
+option Enchanting.equipBind | checkbox false | part autoConfirm
+option Enchanting.quality | dropdown "blue" of green,blue,purple | part quickDisenchant
+option Enchanting.replace | checkbox true | part autoConfirm
+option Enchanting.tradeBind | checkbox false | part autoConfirm
 option ErrorCatcher.chat | checkbox false
 option ErrorCatcher.sound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option ErrorCatcher.taintLog | cvar taintLog | debug
@@ -925,7 +925,6 @@ option QuestTracker.zoneSize | slider 110 in 50..200 step 10
 option QuestTracker.zoneSmooth | dropdown "global" of global,on,off
 option QuestTracker.zoneSpace | slider 2 in 0..20 step 1
 option QuestTracker.zones | checkbox false
-option QuickDisenchant.quality | dropdown "blue" of green,blue,purple
 option QuickPost.price | dropdown "seen" of seen,check
 option QuickPost.quest | checkbox false
 option QuickPost.tipCut | checkbox true
@@ -1197,6 +1196,8 @@ part ChatTabResize.hideTabs | checkbox false
 part ChatTabResize.resize | checkbox true
 part EditBoxOnTop.onTop | checkbox true
 part EditBoxOnTop.undimmed | checkbox false
+part Enchanting.autoConfirm | checkbox false
+part Enchanting.quickDisenchant | checkbox false
 part FishingKey.doubleClick | checkbox true
 part FishingKey.modeKey | checkbox true
 part ForeverQuestIcons.foreverIcons | checkbox true
