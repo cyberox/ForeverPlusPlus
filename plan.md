@@ -288,11 +288,9 @@ starts from a copy of a saved file 1.10.0 wrote.
 | Favorites and the What's New tour | In 2.0.0. The tour is built last and cut first. |
 | Betas | Not yet. |
 | The names of the 26 new modules and 9 groups | As `docs/settings-groups.md` has them. |
+| Which of the two `/fpp` opens by default | The window. |
+| The window's size | The player can drag it, and it remembers. |
 
 ## Still open
 
-Small ones, each settled when its phase starts:
-
-- Which of the two `/fpp` opens by default: the window (recommended, it has the room) or the panel.
-- Whether the window opens at the size the layout doc gives or remembers a size the player drags.
 - Whether a part of a merged module can be a Favorite, or only a module.
