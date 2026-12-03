@@ -969,6 +969,39 @@ do
     eq(to.module .. "." .. to.options.chat, "Bags.autoOpenChat", "bags: Auto Open's Chat Messages answers its old name")
 end
 
+-- Layout 38: Chat Text -------------------------------------------------------------------------------
+-- Chat Link Tooltips and Quest Links (on by default), Chat Levels and Chat Filters (off), and Short
+-- Channel Names (off, on in Developer's Defaults) become Chat Text's parts, every setting under
+-- the name it had.
+do
+    local function parts(r)
+        return { r.enabled, r.chatLevels, r.shortChannelNames, r.chatLinkTooltips, r.questLinks, r.chatFilters }
+    end
+    local db = file({ ChatLevels = { enabled = true, lookup = false },
+        ShortChannelNames = { enabled = true, style = "number" },
+        ChatLinkTooltips = { enabled = false, position = "default" },
+        QuestLinks = { levels = true },
+        ChatFilters = { enabled = true, online = true, duels = false } })
+    local r = read(db, "ChatText")
+    same(parts(r), { true, true, true, false, true, true }, "chat text: each part as its module was")
+    same({ r.lookup, r.style, r.position, r.levels, r.online, r.duels },
+        { false, "number", "default", true, true, false }, "chat text: every setting under its name")
+    gone(db, { "ChatLevels", "ShortChannelNames", "ChatLinkTooltips", "QuestLinks", "ChatFilters" }, "chat text")
+
+    db = file({ ChatLinkTooltips = { enabled = false }, QuestLinks = { enabled = false } })
+    same(parts(read(db, "ChatText")), { false, false, false, true, true, false },
+        "chat text: all off is the module off, its parts as new")
+    db = file({})
+    eq(saved(db, "ChatText"), nil, "chat text: nothing saved, nothing written")
+    same(import({ ChatFilters = { enabled = true, away = true } }).ChatText,
+        { chatFilters = true, away = true }, "chat text: an old export imports as it was")
+
+    db = file({}, { preset = "developer", settings = { ChatLevels = { enabled = true } } })
+    r = read(db, "ChatText", "p")
+    same({ r.shortChannelNames, r.chatLevels, r.chatFilters }, { true, true, false },
+        "chat text: Developer's Defaults still turns Short Channel Names on")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

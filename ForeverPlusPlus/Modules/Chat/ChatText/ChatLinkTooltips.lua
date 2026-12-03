@@ -1,5 +1,5 @@
--- Chat Link Tooltips: the tooltip of an item, spell, quest, or other link in chat shows while the
--- mouse is over it, with no click.
+-- Chat Text's Chat Link Tooltips (a module of its own, ChatLinkTooltips, up to 1.10.0): the tooltip
+-- of an item, spell, quest, or other link in chat shows while the mouse is over it, with no click.
 --
 -- Blizzard's chat windows show nothing as the mouse comes over a link: ChatFrameMixin's
 -- OnHyperlinkEnter and OnHyperlinkLeave only trigger "ChatFrame.OnHyperlinkEnter" and "...Leave"
@@ -17,18 +17,18 @@ local GameTooltip = GameTooltip
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatLinkTooltips", L.CHATLINKTOOLTIPS_DESC, {
-    enabled = true,
+local module = ns.modules.ChatText:NewPart({
+    key = "chatLinkTooltips", name = L.CHATLINKTOOLTIPS_TITLE, description = L.CHATLINKTOOLTIPS_DESC,
+    section = L.CHATLINKTOOLTIPS_TITLE,
+}, {
     position = "cursor",
 })
-module.title = L.CHATLINKTOOLTIPS_TITLE
-module.category = "chat"
 module.added = "1.10.0"
 
 -- There's no mouse over chat with the controller interface.
 module.notice = ns.Gamepad.LimitedNotice()
 
-module.options = {
+module:AddOptions({
     {
         key = "position",
         name = L.CHATLINKTOOLTIPS_POSITION,
@@ -38,7 +38,7 @@ module.options = {
             { "default", L.POSITION_DEFAULT },
         },
     },
-}
+})
 
 -- The chat window whose link the tooltip shows now, so the mouse leaving hides only our own.
 local shownBy

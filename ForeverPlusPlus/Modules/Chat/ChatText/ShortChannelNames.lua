@@ -1,5 +1,5 @@
--- Short Channel Names: [1. General] becomes [1], [G], [1. G], or another short form in chat, and
--- optionally [Guild], [Party], [Raid] and the like become [GD], [P], [R]. Blizzard builds the
+-- Chat Text's Short Channel Names (a module of its own, ShortChannelNames, up to 1.10.0): [1.
+-- General] becomes [1], [G], [1. G], or another short form in chat, and optionally [Guild], [Party], [Raid] and the like become [GD], [P], [R]. Blizzard builds the
 -- channel link from the channel's full name, so this rewrites the finished line after it is added
 -- to the window, through the chat frame's own TransformMessages (the line stays a working link).
 -- Lines the game marks secret can't be read and are left alone.
@@ -11,16 +11,17 @@ local find, sub, type, tostring, _G = string.find, string.sub, type, tostring, _
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ShortChannelNames", L.SHORTCHANNELNAMES_DESC, {
-    enabled = false,
+local module = ns.modules.ChatText:NewPart({
+    key = "shortChannelNames", name = L.SHORTCHANNELNAMES_TITLE, description = L.SHORTCHANNELNAMES_DESC,
+    section = L.SHORTCHANNELNAMES_TITLE,
+}, {
+    shortChannelNames = false,
     style = "numberInitials",
     chatTypes = true,
 })
-module.title = L.SHORTCHANNELNAMES_TITLE
-module.category = "chat"
 module.presets = { developer = { enabled = true } }
 
-module.options = {
+module:AddOptions({
     {
         key = "style",
         name = L.SHORTCHANNELNAMES_STYLE,
@@ -42,7 +43,7 @@ module.options = {
         description = L.SHORTCHANNELNAMES_CHAT_TYPES_DESC,
         added = "0.9.0",
     },
-}
+})
 
 -- The first character of a name, whole, even when it takes several bytes (UTF-8).
 local FIRST_CHARACTER = "^[%z\1-\127\194-\244][\128-\191]*"

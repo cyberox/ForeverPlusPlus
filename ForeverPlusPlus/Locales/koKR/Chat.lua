@@ -44,6 +44,11 @@ L.CHATSOUNDS_WHISPER_DESC = "누군가 귓속말을 보내면 게임 자체의 �
     .. "있는 동안 게임의 소리는 음소거됩니다."
 L.CHATSOUNDS_SOUND_DESC = "재생할 소리입니다. 소리가 난 뒤 2초 안에 오는 줄에는 소리가 나지 않습니다."
 
+-- ChatText
+L.CHATTEXT_TITLE = "대화 글"
+L.CHATTEXT_DESC = "대화 줄에 적히는 내용을 바꿉니다: 플레이어 레벨, 짧은 채널 이름, 링크 툴팁, 퀘스트 "
+    .. "링크, 그리고 게임의 잡다한 메시지 감추기."
+
 -- ChatLevels
 L.CHATLEVELS_TITLE = "대화 레벨"
 L.CHATLEVELS_DESC = "대화에서 각 플레이어의 이름 앞에 레벨을, 그 레벨의 퀘스트처럼 색을 입혀 표시합니다."

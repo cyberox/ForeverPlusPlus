@@ -48,6 +48,11 @@ L.CHATSOUNDS_WHISPER_DESC = "Play a sound when someone whispers you, in place of
 L.CHATSOUNDS_SOUND_DESC = "The sound played. Lines that come within two seconds of a sound play "
     .. "nothing."
 
+-- ChatText
+L.CHATTEXT_TITLE = "Chat Text"
+L.CHATTEXT_DESC = "Change what chat lines say: players' levels, short channel names, tooltips for "
+    .. "links, quest links, and the game's own noise kept out."
+
 -- ChatLevels
 L.CHATLEVELS_TITLE = "Chat Levels"
 L.CHATLEVELS_DESC = "Show each player's level before their name in chat, colored like a quest of "

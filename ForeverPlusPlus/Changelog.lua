@@ -224,6 +224,9 @@ ns.changelog = {
                 { L.QUESTDETAILS_TITLE, "Forever Quest Icons, Quest Levels, Gray Quest Icons, Best Quest "
                     .. "Reward, Quest Reputation, and Quest Item Sparkles are one module, Quest "
                     .. "Details, each a part of it with its own checkbox and its own options." },
+                { L.CHATTEXT_TITLE, "Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, "
+                    .. "and Chat Filters are one module, Chat Text, each a part of it with its own "
+                    .. "checkbox and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

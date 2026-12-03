@@ -1,5 +1,5 @@
--- Chat Filters: keeps kinds of the game's own chat noise out of the chat windows, each kind a
--- checkbox. Lines are found by the client's format strings (Chat.LinePatterns), so they match in
+-- Chat Text's Chat Filters (a module of its own, ChatFilters, up to 1.10.0): keeps kinds of the
+-- game's own chat noise out of the chat windows, each kind a checkbox. Lines are found by the client's format strings (Chat.LinePatterns), so they match in
 -- the player's language, and a line that can't be read (secret) always shows.
 --
 -- System lines are dropped by a chat filter. Channel notices can't be: Blizzard's handler does its
@@ -21,8 +21,11 @@ local ipairs, pairs, setmetatable, UnitName = ipairs, pairs, setmetatable, UnitN
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatFilters", L.CHATFILTERS_DESC, {
-    enabled = false,
+local module = ns.modules.ChatText:NewPart({
+    key = "chatFilters", name = L.CHATFILTERS_TITLE, description = L.CHATFILTERS_DESC,
+    section = L.CHATFILTERS_TITLE,
+}, {
+    chatFilters = false,
     learned = true,
     duels = true,
     channels = true,
@@ -31,8 +34,6 @@ local module = ns.NewModule("ChatFilters", L.CHATFILTERS_DESC, {
     away = false,
     addon = false,
 })
-module.title = L.CHATFILTERS_TITLE
-module.category = "chat"
 module.added = "1.10.0"
 
 -- Each kind of system line: its checkbox's key and the names of the client's format strings for
@@ -60,10 +61,10 @@ local NOTICES = {
     SUSPENDED = "CHAT_SUSPENDED_NOTICE",
 }
 
-module.options = {}
+local options = {}
 for _, key in ipairs({ "learned", "duels", "channels", "drunk", "online", "away" }) do
     local upper = key:upper()
-    module.options[#module.options + 1] = {
+    options[#options + 1] = {
         key = key,
         name = L["CHATFILTERS_" .. upper],
         description = L["CHATFILTERS_" .. upper .. "_DESC"],
@@ -71,12 +72,13 @@ for _, key in ipairs({ "learned", "duels", "channels", "drunk", "online", "away"
     }
 end
 -- Every module's own lines (module:Print), through Core, so no module's Chat Messages changes.
-module.options[#module.options + 1] = {
+options[#options + 1] = {
     key = "addon",
     name = L.CHATFILTERS_ADDON,
     description = L.CHATFILTERS_ADDON_DESC,
     section = L.CHATFILTERS_SECTION_ADDON,
 }
+module:AddOptions(options)
 
 -- Built when the module turns on, since the strings are the client's.
 local patterns = {} -- a kind's key -> its line patterns

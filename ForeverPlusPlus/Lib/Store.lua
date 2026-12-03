@@ -85,7 +85,9 @@ ns.Store = Store
 -- Weapon Buff, and Comprehend Scrolls into Bags.
 -- Version 37 opens Quest Names out into Quest Details, with Best Quest Reward, Quest Reputation, and
 -- Quest Item Sparkles.
-Store.VERSION = 37
+-- Version 38 merges Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, and Chat
+-- Filters into Chat Text.
+Store.VERSION = 38
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

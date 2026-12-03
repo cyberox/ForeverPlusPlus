@@ -1,5 +1,6 @@
--- Quest Links: a quest someone typed as Questie writes one, [[34] A Grim Task (304)], becomes one
--- of Blizzard's own quest links, [[34] A Grim Task], which shows the quest when clicked. Questie
+-- Chat Text's Quest Links (a module of its own, QuestLinks, up to 1.10.0): a quest someone typed as
+-- Questie writes one, [[34] A Grim Task (304)], becomes one of Blizzard's own quest links, [[34] A
+-- Grim Task], which shows the quest when clicked. Questie
 -- links a quest as its own hyperlink, which the server turns into plain text for everyone else, so
 -- only players with Questie could click it; the ID in it is all a quest link needs, so no quest
 -- database is needed. A line is rewritten through the chat frame's own TransformMessages, a frame
@@ -27,16 +28,16 @@ local L = ns.L
 local Chat = ns.Chat
 local Quests = ns.Quests
 
-local module = ns.NewModule("QuestLinks", L.QUESTLINKS_DESC, {
-    enabled = true,
+local module = ns.modules.ChatText:NewPart({
+    key = "questLinks", name = L.QUESTLINKS_TITLE, description = L.QUESTLINKS_DESC,
+    section = L.QUESTLINKS_TITLE,
+}, {
     levels = false, -- the quest's level before each quest link
 })
-module.title = L.QUESTLINKS_TITLE
-module.category = "chat"
 module.added = "1.5.0"
-module.options = {
+module:AddOptions({
     { key = "levels", name = L.QUESTLINKS_LEVELS, description = L.QUESTLINKS_LEVELS_DESC, added = "1.10.0" },
-}
+})
 
 -- Questie's text: [[level] name (id)], the level maybe with a letter or + after it (34+ elite,
 -- 34D dungeon). The position is to skip one already inside a link.

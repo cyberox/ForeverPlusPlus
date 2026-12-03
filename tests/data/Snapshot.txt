@@ -74,12 +74,10 @@ module BuffTimers | Buff Timers | character | on
 module CharacterWindow | Character Window | character | on
 module ChatBorder | Chat Border | chat | off
 module ChatButtonsEveryTab | Chat Buttons | chat | on
-module ChatFilters | Chat Filters | chat | off
 module ChatFont | Chat Font | chat | on
-module ChatLevels | Chat Levels | chat | off
-module ChatLinkTooltips | Chat Link Tooltips | chat | on
 module ChatSounds | Chat Sounds | chat | off
 module ChatTabResize | Chat Tabs | chat | on
+module ChatText | Chat Text | chat | on
 module ChatToggle | Chat Toggle | chat | off
 module ChatTools | Chat Tools | chat | on
 module ClassColors | Class Colors | units | on
@@ -135,7 +133,6 @@ module Profiler | CPU Profiler | developer | off
 module QuestDetails | Quest Details | quests | on
 module QuestGivers | Quest Givers | quests | on
 module QuestItemButton | Quest Item Button | quests | off
-module QuestLinks | Quest Links | chat | on
 module QuestNameplates | Quest Nameplates | units | on
 module QuestPins | Quest Pins | quests | off
 module QuestTracker | Quest Tracker | quests | on
@@ -143,7 +140,6 @@ module QuickPost | Quick Post | items | off
 module RecipeShopping | Recipe Shopping | professions | off
 module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
-module ShortChannelNames | Short Channel Names | chat | off
 module SmallHelpers | Small Helpers | automation | on
 module TaintWatcher | Taint Watcher | developer | off
 module TalentPlanner | Talent Planner | character | on
@@ -258,21 +254,12 @@ option ChatBorder.fade | checkbox true
 option ChatBorder.fadeOpacity | slider 40 in 0..100 step 5
 option ChatBorder.opacity | slider 100 in 10..100 step 5
 option ChatBorder.style | dropdown "tooltip" of tooltip,dialog,gold
-option ChatFilters.addon | checkbox false
-option ChatFilters.away | checkbox false
-option ChatFilters.channels | checkbox true
-option ChatFilters.drunk | checkbox true
-option ChatFilters.duels | checkbox true
-option ChatFilters.learned | checkbox true
-option ChatFilters.online | checkbox false
 option ChatFont.font | dropdown "Fonts\\FRIZQT__.TTF" of Fonts\FRIZQT__.TTF,Fonts\ARIALN.TTF,Fonts\skurri.ttf,Fonts\MORPHEUS.TTF
 option ChatFont.fontSize | slider 12 in 8..27 step 1
 option ChatFont.inputBox | checkbox true
 option ChatFont.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
 option ChatFont.size | checkbox false
 option ChatFont.smooth | dropdown "global" of global,on,off
-option ChatLevels.lookup | checkbox true
-option ChatLinkTooltips.position | dropdown "cursor" of cursor,default
 option ChatSounds.guild | checkbox true
 option ChatSounds.guildSound | dropdown "whisper" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option ChatSounds.officer | checkbox false
@@ -284,6 +271,18 @@ option ChatSounds.raidSound | dropdown "whisper" of buzz,denied,horn,boss,raidwa
 option ChatSounds.whisper | checkbox false
 option ChatSounds.whisperSound | dropdown "readycheck" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option ChatTabResize.save | checkbox true | part resize
+option ChatText.addon | checkbox false | part chatFilters
+option ChatText.away | checkbox false | part chatFilters
+option ChatText.channels | checkbox true | part chatFilters
+option ChatText.chatTypes | checkbox true | part shortChannelNames
+option ChatText.drunk | checkbox true | part chatFilters
+option ChatText.duels | checkbox true | part chatFilters
+option ChatText.learned | checkbox true | part chatFilters
+option ChatText.levels | checkbox false | part questLinks
+option ChatText.lookup | checkbox true | part chatLevels
+option ChatText.online | checkbox false | part chatFilters
+option ChatText.position | dropdown "cursor" of cursor,default | part chatLinkTooltips
+option ChatText.style | dropdown "numberInitials" of number,letter,initials,name,both,numberInitials,numberName | part shortChannelNames
 option ChatTools.divider | checkbox true | part history
 option ChatTools.lines | slider 100 in 25..125 step 25 | part history
 option ChatTools.stamps | checkbox false | part copy
@@ -797,7 +796,6 @@ option QuestItemButton.nearYards | slider 500 in 100..2000 step 100
 option QuestItemButton.nowhere | checkbox true
 option QuestItemButton.scale | slider 100 in 50..200 step 10
 option QuestItemButton.selected | checkbox true
-option QuestLinks.levels | checkbox false
 option QuestNameplates.color | dropdown "gold" of gold,white
 option QuestNameplates.completed | checkbox true
 option QuestNameplates.completedCount | checkbox true
@@ -895,8 +893,6 @@ option QuickPost.quest | checkbox false
 option QuickPost.tipCut | checkbox true
 option QuickPost.tipVendor | checkbox true
 option RecipeShopping.vendor | checkbox true
-option ShortChannelNames.chatTypes | checkbox true
-option ShortChannelNames.style | dropdown "numberInitials" of number,letter,initials,name,both,numberInitials,numberName
 option SmallHelpers.autoReleaseChat | checkbox true | part autoRelease
 option SmallHelpers.instances | checkbox true | part autoCompanion
 option SmallHelpers.logSheath | checkbox false | part autoStow | debug
@@ -1174,6 +1170,11 @@ part ChatButtonsEveryTab.socialButton | checkbox true
 part ChatTabResize.combatLog | dropdown "off" of off,movable,hidden
 part ChatTabResize.hideTabs | checkbox false
 part ChatTabResize.resize | checkbox true
+part ChatText.chatFilters | checkbox false
+part ChatText.chatLevels | checkbox false
+part ChatText.chatLinkTooltips | checkbox true
+part ChatText.questLinks | checkbox true
+part ChatText.shortChannelNames | checkbox false
 part ChatTools.arrowKeys | checkbox true
 part ChatTools.copy | checkbox true
 part ChatTools.history | checkbox true

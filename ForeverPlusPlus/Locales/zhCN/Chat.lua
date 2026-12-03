@@ -39,6 +39,10 @@ L.CHATSOUNDS_WHISPER = "悄悄话"
 L.CHATSOUNDS_WHISPER_DESC = "有人对你说悄悄话时播放声音，代替游戏自己的悄悄话声音；开启时游戏的声音会被静音。"
 L.CHATSOUNDS_SOUND_DESC = "播放的声音。在一次声音后两秒内出现的消息不会播放声音。"
 
+-- ChatText
+L.CHATTEXT_TITLE = "聊天文字"
+L.CHATTEXT_DESC = "改变聊天行的内容：玩家等级、简短频道名称、链接的提示信息、任务链接，并挡住游戏自身的杂讯。"
+
 -- ChatLevels
 L.CHATLEVELS_TITLE = "聊天等级"
 L.CHATLEVELS_DESC = "在聊天中每个玩家的名字前显示其等级，按同等级任务的颜色着色。"

@@ -47,6 +47,11 @@ L.CHATSOUNDS_WHISPER_DESC = "Spielt einen Sound ab, wenn dir jemand etwas zuflü
 L.CHATSOUNDS_SOUND_DESC = "Der abgespielte Sound. Zeilen, die innerhalb von zwei Sekunden nach "
     .. "einem Sound kommen, spielen nichts."
 
+-- ChatText
+L.CHATTEXT_TITLE = "Chattext"
+L.CHATTEXT_DESC = "Ändert, was Chatzeilen sagen: Stufen der Spieler, kurze Kanalnamen, Tooltips für "
+    .. "Links, Questlinks und den spieleigenen Chatlärm, der draußen bleibt."
+
 -- ChatLevels
 L.CHATLEVELS_TITLE = "Stufen im Chat"
 L.CHATLEVELS_DESC = "Zeigt die Stufe jedes Spielers vor seinem Namen im Chat, gefärbt wie eine Quest "

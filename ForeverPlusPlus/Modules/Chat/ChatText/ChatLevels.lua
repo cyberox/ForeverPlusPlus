@@ -1,5 +1,5 @@
--- Chat Levels: a player's level before their name in chat, [60:Name], in the color of that level
--- against yours, like a quest's. The level is the game's own for the line's GUID when it gives
+-- Chat Text's Chat Levels (a module of its own, ChatLevels, up to 1.10.0): a player's level before
+-- their name in chat, [60:Name], in the color of that level against yours, like a quest's. The level is the game's own for the line's GUID when it gives
 -- one (12.1.5 and Forever), else the last one Forever++ saw (ns.Players.Level): from your
 -- group, guild, friends, who results, and players you target, mouse over, or see nearby, so it
 -- shows for people far away too. Blizzard's chat already colors names by class from the GUID.
@@ -16,17 +16,18 @@ local _G, format = _G, string.format
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatLevels", L.CHATLEVELS_DESC, {
-    enabled = false,
+local module = ns.modules.ChatText:NewPart({
+    key = "chatLevels", name = L.CHATLEVELS_TITLE, description = L.CHATLEVELS_DESC,
+    section = L.CHATLEVELS_TITLE,
+}, {
+    chatLevels = false,
     lookup = true,
 })
-module.title = L.CHATLEVELS_TITLE
-module.category = "chat"
 module.added = "1.0.0-beta.1"
 
-module.options = {
+module:AddOptions({
     { key = "lookup", name = L.CHATLEVELS_LOOKUP, description = L.CHATLEVELS_LOOKUP_DESC, added = "1.10.0" },
-}
+})
 
 -- Blizzard's name link: |Hplayer:Name Surname:lineID:CHANNEL:target|h[Name]|h, the name often in
 -- its class color. The surname and the line's GUID keep a namesake's level off it (ns.Players).
