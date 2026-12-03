@@ -121,6 +121,7 @@ function S.NewPage(frame, formName)
         S.panelSize = { width = width, height = height > 0 and height or TOOL_HEIGHT }
     end
     local paneLeft = 7 + form.list + 26
+    local pad = form.window and 6 or 0 -- room under the top edge of the boxes our window draws
     local paneRight = 28 -- the page's right edge, in from the frame's: its scroll bar's room
     local paneWidth = width - paneLeft - paneRight -- changes with the frame's width (page.Resize)
 
@@ -315,7 +316,7 @@ function S.NewPage(frame, formName)
 
     -- The list ---------------------------------------------------------------------------------
     local listScroll = Kit.NewScroll(frame, true)
-    listScroll:SetPoint("TOPLEFT", 7, -(BODY_TOP + 4))
+    listScroll:SetPoint("TOPLEFT", 7, -(BODY_TOP + 4 + pad))
     listScroll:SetPoint("BOTTOMLEFT", 7, 26)
     listScroll:SetWidth(form.list)
     local listContent = CreateFrame("Frame", nil, listScroll)
@@ -365,7 +366,7 @@ function S.NewPage(frame, formName)
 
     -- The page ---------------------------------------------------------------------------------
     local head = CreateFrame("Frame", nil, frame)
-    head:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + 2))
+    head:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + 2 + pad))
     head:SetSize(paneWidth, HEAD)
     local pane = Kit.NewScroll(frame)
     pane:SetPoint("BOTTOMRIGHT", -paneRight, 8)
@@ -376,7 +377,7 @@ function S.NewPage(frame, formName)
     local function placePane(lines)
         if lines ~= headLines then
             headLines = lines
-            pane:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + (lines == 1 and HEAD_LINE or HEAD) + 6))
+            pane:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + pad + (lines == 1 and HEAD_LINE or HEAD) + 6))
         end
     end
     placePane(2)
