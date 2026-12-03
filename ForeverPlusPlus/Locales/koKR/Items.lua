@@ -787,6 +787,11 @@ L.UPGRADEARROWS_UNKNOWN_DESC = "아이템에서 발견했지만 '업그레이드
 L.UPGRADEARROWS_UNKNOWN_NONE = "지금까지 발견한 능력치에는 모두 가중치가 있습니다."
 L.UPGRADEARROWS_UNKNOWN_LIST = "가중치가 없는 능력치: %s"
 
+-- Loot
+L.LOOT_TITLE = "전리품"
+L.LOOT_DESC = "전리품을 한꺼번에 획득하고, 획득한 전리품을 화면에 몇 줄로 표시하며, 입찰, 차비, "
+    .. "포기 주사위를 원하는 곳에 배치합니다."
+
 -- LootLog
 L.LOOTLOG_TITLE = "전리품 기록"
 L.LOOTLOG_DESC = "획득한 전리품을 화면에 몇 줄로 아이콘과 함께 표시하고, 한 줄씩 사라지게 합니다. "

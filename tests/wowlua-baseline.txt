@@ -21,7 +21,7 @@
 1	ForeverPlusPlus/Modules/Character/CharacterWindow/Skills.lua: warning[undefined-field] undefined field 'ColorType' on class 'ColoredProgressBarMixin'
 1	ForeverPlusPlus/Modules/Character/TalentPlanner/Tree.lua: warning[undefined-field] undefined field 'LegacyConsts' on class 'Constants'
 1	ForeverPlusPlus/Modules/Chat/WhisperWindow/WhisperWindow.lua: warning[undefined-global] undefined global 'CHAT_TELL_ALERT_TIME'
-2	ForeverPlusPlus/Modules/Interface/LootRolls.lua: warning[undefined-field] undefined field 'rollFrames' on class 'GroupLootContainer'
+2	ForeverPlusPlus/Modules/Items/Loot/LootRolls.lua: warning[undefined-field] undefined field 'rollFrames' on class 'GroupLootContainer'
 1	ForeverPlusPlus/Modules/Map/Minimap/HideButtons.lua: warning[undefined-field] undefined field 'DielFrame' on class 'MinimapCluster'
 1	ForeverPlusPlus/Modules/Map/Minimap/Square.lua: warning[undefined-field] undefined field 'DielFrame' on class 'MinimapCluster'
 1	ForeverPlusPlus/Modules/Map/Minimap/Square.lua: warning[undefined-field] undefined field 'SetBackdrop' on class 'Frame'

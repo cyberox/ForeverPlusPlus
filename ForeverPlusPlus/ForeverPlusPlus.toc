@@ -196,7 +196,6 @@ Modules\Tools\Profiler.lua
 Modules\Tools\ControllerMode.lua
 Modules\Tools\TaintWatcher.lua
 Modules\Tools\Screenshots.lua
-Modules\Automation\FastLoot.lua
 Modules\Items\Vendors\Vendors.lua
 Modules\Items\Vendors\Repair.lua
 Modules\Items\Vendors\SellJunk.lua
@@ -233,7 +232,10 @@ Modules\Items\JunkDelete.lua
 Modules\Items\AuctionTotals.lua
 Modules\Items\QuickPost.lua
 Modules\Items\RecipeShopping.lua
-Modules\Items\LootLog.lua
+Modules\Items\Loot\Loot.lua
+Modules\Items\Loot\FastLoot.lua
+Modules\Items\Loot\LootLog.lua
+Modules\Items\Loot\LootRolls.lua
 Modules\System\HideBetaFeedback.lua
 Modules\Interface\Tooltips.lua
 Modules\Character\Gathering\Gathering.lua
@@ -290,7 +292,6 @@ Modules\Character\XPRepBars\XPRepBars.lua
 Modules\Character\XPRepBars\XPBarText.lua
 Modules\Character\XPRepBars\RepBarText.lua
 Modules\Interface\CurrencyBar.lua
-Modules\Interface\LootRolls.lua
 Modules\Interface\ActionBars\ActionBars.lua
 Modules\Interface\ActionBars\SpellRanks.lua
 Modules\Interface\ActionBars\Colors.lua

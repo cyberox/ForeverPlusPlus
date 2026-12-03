@@ -80,7 +80,8 @@ ns.Store = Store
 -- into Windows.
 -- Version 34 merges Auto Stow, Auto Release, Skip Cinematics, and Keep Audio Synced into Small
 -- Helpers.
-Store.VERSION = 34
+-- Version 35 merges Fast Loot, Loot Log, and Loot Rolls into Loot.
+Store.VERSION = 35
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

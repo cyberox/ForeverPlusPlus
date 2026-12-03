@@ -712,6 +712,10 @@ L.UPGRADEARROWS_UNKNOWN_DESC = "输出在物品上遇到的、“升级箭头”
 L.UPGRADEARROWS_UNKNOWN_NONE = "目前遇到的每项属性都有权重。"
 L.UPGRADEARROWS_UNKNOWN_LIST = "没有权重的属性：%s"
 
+-- Loot
+L.LOOT_TITLE = "战利品"
+L.LOOT_DESC = "一次拾取全部物品，在屏幕上用几行显示你拾取的物品，并把需求、贪婪和放弃的掷骰放在你想要的位置。"
+
 -- LootLog
 L.LOOTLOG_TITLE = "拾取记录"
 L.LOOTLOG_DESC = "在屏幕上用几行显示你拾取的物品，每行带有图标，并逐行淡出，就像只显示拾取的小聊天窗口。可以在编辑模式中移动它。"

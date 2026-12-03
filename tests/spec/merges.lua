@@ -848,6 +848,45 @@ do
         "helpers: Developer's Defaults still turns the two on, but for what the player set")
 end
 
+-- Layout 35: Loot ------------------------------------------------------------------------------------
+-- Fast Loot (on by default), Loot Log (off), and Loot Rolls (off, on in Developer's Defaults)
+-- become Loot's parts. Loot Log's and Loot Rolls' place and scale, and Loot Rolls' Grow, take their
+-- part's name, since both have a frame in Edit Mode.
+do
+    local function parts(r)
+        return { r.enabled, r.fastLoot, r.lootLog, r.lootRolls }
+    end
+    local db = file({ FastLoot = { enabled = false },
+        LootLog = { enabled = true, quality = 2, lines = 12, scale = 120, x = 10, y = 20, border = true },
+        LootRolls = { enabled = true, scale = 80, x = -5, y = 30, grow = "down", spacing = 8, names = false } })
+    local r = read(db, "Loot")
+    same(parts(r), { true, false, true, true }, "loot: each part as its module was")
+    same({ r.quality, r.lines, r.border, r.logScale, r.logX, r.logY }, { 2, 12, true, 120, 10, 20 },
+        "loot: Loot Log's settings, its place and scale under its own names")
+    same({ r.spacing, r.names, r.rollsScale, r.rollsX, r.rollsY, r.rollsGrow }, { 8, false, 80, -5, 30, "down" },
+        "loot: Loot Rolls' the same")
+    same({ saved(db, "Loot").scale, saved(db, "Loot").x, saved(db, "Loot").grow }, {}, "loot: no key left shared")
+    gone(db, { "FastLoot", "LootLog", "LootRolls" }, "loot")
+
+    db = file({ FastLoot = { enabled = false } })
+    same(parts(read(db, "Loot")), { false, true, false, false }, "loot: all off is the module off")
+    db = file({})
+    eq(saved(db, "Loot"), nil, "loot: nothing saved, nothing written")
+    same(parts(read(db, "Loot")), { true, true, false, false }, "loot: the defaults are the modules'")
+    same(import({ LootLog = { enabled = true, scale = 150 }, LootRolls = { grow = "left" } }).Loot,
+        { lootLog = true, logScale = 150, rollsGrow = "left" }, "loot: an old export imports as it was")
+
+    db = file({}, { preset = "developer", settings = { LootLog = { enabled = true } } })
+    r = read(db, "Loot", "p")
+    same({ r.fastLoot, r.lootLog, r.lootRolls }, { true, true, true },
+        "loot: Developer's Defaults still turns Loot Rolls on")
+    db = file({}, { preset = "developer", settings = { LootRolls = { enabled = false } } })
+    eq(read(db, "Loot", "p").lootRolls, false, "loot: but for what the player set")
+
+    local to = Store.MovedModule("LootRolls")
+    eq(to.module .. "." .. to.options.grow, "Loot.rollsGrow", "loot: Loot Rolls' Grow answers its old name")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

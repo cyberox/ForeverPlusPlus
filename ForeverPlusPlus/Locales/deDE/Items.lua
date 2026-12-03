@@ -854,6 +854,11 @@ L.UPGRADEARROWS_UNKNOWN_DESC = "Gibt die auf Gegenständen gefundenen Werte aus,
 L.UPGRADEARROWS_UNKNOWN_NONE = "Jeder bisher gefundene Wert hat ein Gewicht."
 L.UPGRADEARROWS_UNKNOWN_LIST = "Werte ohne Gewicht: %s"
 
+-- Loot
+L.LOOT_TITLE = "Beute"
+L.LOOT_DESC = "Nimmt alles auf einmal, zeigt eure Beute in ein paar Zeilen auf dem Bildschirm und "
+    .. "platziert die Würfe für Bedarf, Gier und Passen, wo ihr sie haben wollt."
+
 -- LootLog
 L.LOOTLOG_TITLE = "Beuteprotokoll"
 L.LOOTLOG_DESC = "Zeigt eure Beute in ein paar Zeilen auf dem Bildschirm, jede mit ihrem Symbol, die "

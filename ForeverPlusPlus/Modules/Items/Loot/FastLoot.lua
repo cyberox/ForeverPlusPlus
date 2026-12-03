@@ -1,6 +1,7 @@
--- Fast Loot: with auto loot on, take every item the moment the loot is ready instead of waiting
--- for the loot window to open and empty one slot at a time. It follows the game's own auto loot
--- setting and its modifier key, so looting by hand still works the same way.
+-- Loot's Fast Loot (a module of its own, FastLoot, up to 1.10.0): with auto loot on, take every
+-- item the moment the loot is ready instead of waiting for the loot window to open and empty one
+-- slot at a time. It follows the game's own auto loot setting and its modifier key, so looting by
+-- hand still works the same way.
 --
 -- Hide Loot Window: when the server opens the loot before the items are gone, Blizzard's LootFrame
 -- still opens and slides each item out, the flash players see. While the loot is being taken
@@ -36,9 +37,10 @@ local CreateFrame, ipairs, pairs, format, tostring, math = CreateFrame, ipairs, 
 
 local L = ns.L
 
-local module = ns.NewModule("FastLoot", L.FASTLOOT_DESC, { enabled = true, hideWindow = true, log = false })
-module.title = L.FASTLOOT_TITLE
-module.category = "automation"
+local module = ns.modules.Loot:NewPart({
+    key = "fastLoot", name = L.FASTLOOT_TITLE, description = L.FASTLOOT_DESC,
+    section = L.FASTLOOT_TITLE,
+}, { hideWindow = true, fastLootLog = false })
 module.quickToggle = "loot"
 
 -- With the game's auto loot off, only loot taken while holding its modifier is fast, which looks
@@ -46,12 +48,12 @@ module.quickToggle = "loot"
 module.notice = ns.CVars.OffNotice(module, "autoLootDefault", L.FASTLOOT_BLIZZARD_OFF,
     L.FASTLOOT_BLIZZARD_OFF_DESC)
 
-module.options = {
+module:AddOptions({
     { key = "hideWindow", name = L.FASTLOOT_HIDE_WINDOW, description = L.FASTLOOT_HIDE_WINDOW_DESC,
         added = "2.0.0" },
-    { key = "log", name = L.FASTLOOT_LOG, description = L.FASTLOOT_LOG_DESC, debug = true,
+    { key = "fastLootLog", name = L.FASTLOOT_LOG, description = L.FASTLOOT_LOG_DESC, debug = true,
         debugSection = L.DEBUG_SECTION_LOGGING, added = "2.0.0" },
-}
+})
 
 -- LOOT_READY can fire more than once for the same corpse; loot it once.
 local DELAY = 0.3
@@ -71,7 +73,7 @@ local sweeper -- our frame whose OnUpdate keeps the pieces see-through, made the
 local timer = ns.Frames.Timer(module)
 
 local function log(text, ...)
-    if module.db.log then
+    if module.db.fastLootLog then
         ns.Print(format(L.FASTLOOT_LOG_LINE, GetTime(), format(text, ...)))
     end
 end
@@ -89,7 +91,7 @@ local function sweep()
     local function keep(piece)
         local alpha = piece:GetAlpha()
         if alpha > 0 then
-            if hidden[piece] and module.db.log then
+            if hidden[piece] and module.db.fastLootLog then
                 log(L.FASTLOOT_LOG_AGAIN, piece:GetDebugName(), alpha)
             end
             hidden[piece] = alpha

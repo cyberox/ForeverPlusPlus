@@ -1,6 +1,8 @@
--- Loot Rolls: the group loot rolls (Need, Greed, Pass) where the player puts them in Edit Mode,
--- stacking up, down, left, or right with the gap they pick, and showing the seconds left to roll
--- and how many in the group picked each roll, and who, on each button's tooltip.
+-- Loot's Loot Rolls (a module of its own, LootRolls, up to 1.10.0): the group loot rolls (Need,
+-- Greed, Pass) where the player puts them in Edit Mode, stacking up, down, left, or right with the
+-- gap they pick, and showing the seconds left to roll and how many in the group picked each roll,
+-- and who, on each button's tooltip. Its place, scale, Grow, and text look are `rolls...` keys,
+-- since Loot Log has a frame too.
 --
 -- Blizzard stacks the roll frames (GroupLootFrame1 to 4) up from GroupLootContainer's bottom, 100
 -- apart (GroupLootContainer_Update, Blizzard_UIPanels_Game/Mainline/GroupLootFrame.lua, `forever`
@@ -19,35 +21,36 @@ local L = ns.L
 local readable = ns.IsReadable
 local EditMode, ItemButtons = ns.EditMode, ns.ItemButtons
 
-local module = ns.NewModule("LootRolls", L.LOOTROLLS_DESC, {
-    enabled = false,
-    x = 0, -- the first roll's offset from the center of the screen (Edit Mode)
-    y = -170,
-    scale = 100, -- percent
-    grow = "up", -- a key of STEPS: which way more rolls stack
+local module = ns.modules.Loot:NewPart({
+    key = "lootRolls", name = L.LOOTROLLS_TITLE, description = L.LOOTROLLS_DESC,
+    section = L.LOOTROLLS_TITLE,
+}, {
+    lootRolls = false,
+    rollsX = 0, -- the first roll's offset from the center of the screen (Edit Mode)
+    rollsY = -170,
+    rollsScale = 100, -- percent
+    rollsGrow = "up", -- a key of STEPS: which way more rolls stack
     spacing = 4, -- pixels between rolls
     preview = 1, -- example rolls shown in Edit Mode
     timer = true,
     counts = true,
     names = true,
-    outline = "global", -- the seconds and counts: ns.Fonts.GLOBAL, Text Style's, else their own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    rollsOutline = "global", -- the seconds and counts: ns.Fonts.GLOBAL, Text Style's, else their own
+    rollsSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.LOOTROLLS_TITLE
-module.category = "items"
 module.presets = { developer = { enabled = true } }
 module.added = "1.4.0"
 
 -- What each roll shows, then the frame: its scale (Edit Mode's slider too), the look of our text
 -- on the rolls, and how the rolls stack.
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     { key = "timer", name = L.LOOTROLLS_TIMER, description = L.LOOTROLLS_TIMER_DESC },
     { key = "counts", name = L.LOOTROLLS_COUNTS, description = L.LOOTROLLS_COUNTS_DESC },
     { key = "names", name = L.LOOTROLLS_NAMES, description = L.LOOTROLLS_NAMES_DESC, added = "1.10.0" },
-    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
-    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "2.0.0" }),
+    ns.EditMode.ScaleOption("rollsScale", { section = L.EDITMODE_SECTION }),
+    ns.Fonts.TextOptions("rolls", { section = L.EDITMODE_SECTION, added = "2.0.0" }),
     {
-        key = "grow", name = L.LOOTROLLS_GROW, description = L.LOOTROLLS_GROW_DESC,
+        key = "rollsGrow", name = L.LOOTROLLS_GROW, description = L.LOOTROLLS_GROW_DESC,
         section = L.EDITMODE_SECTION,
         choices = {
             { "up", L.LOOTROLLS_GROW_UP },
@@ -64,7 +67,7 @@ module.options = ns.Options({
         key = "preview", name = L.LOOTROLLS_PREVIEW, description = L.LOOTROLLS_PREVIEW_DESC,
         section = L.EDITMODE_SECTION, min = 1, max = 4, step = 1, format = "%d",
     },
-})
+}))
 
 local ROLLS = _G.NUM_GROUP_LOOT_FRAMES or 4
 local ROLL_WIDTH, ROLL_HEIGHT = 277, 67 -- GroupLootFrameBaseTemplate's size
@@ -86,8 +89,8 @@ local function put(frame, k)
     if ownScale[frame] == nil then
         ownScale[frame] = frame:GetScale()
     end
-    frame:SetScale(module.db.scale / 100)
-    local step = STEPS[module.db.grow] or STEPS.up
+    frame:SetScale(module.db.rollsScale / 100)
+    local step = STEPS[module.db.rollsGrow] or STEPS.up
     local gap = module.db.spacing
     frame:ClearAllPoints()
     frame:SetPoint("CENTER", anchor, "CENTER", step[1] * k * (ROLL_WIDTH + gap), step[2] * k * (ROLL_HEIGHT + gap))
@@ -136,7 +139,7 @@ local timers = setmetatable({}, weak) -- a timer bar -> our seconds beside it
 
 -- Our text on a roll (its seconds and counts) in the module's Outline and Smooth Text.
 local function style(text)
-    ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(text, nil, nil, module.db.rollsOutline, module.db.rollsSmooth)
 end
 
 -- True while the module's page draws its sample roll, which shows the seconds and counts as the
@@ -581,7 +584,7 @@ module.preview = {
     stage = "frame",
     build = newExample,
     paint = function(stage)
-        stage.sample:SetScale(module.db.scale / 100)
+        stage.sample:SetScale(module.db.rollsScale / 100)
         sampling = true
         fillExample(stage.sample, EXAMPLES[1])
         sampling = false
@@ -620,8 +623,8 @@ local function apply()
     if not anchor then
         return
     end
-    anchor:SetScale(module.db.scale / 100)
-    EditMode.Place(anchor, module.db.x, module.db.y)
+    anchor:SetScale(module.db.rollsScale / 100)
+    EditMode.Place(anchor, module.db.rollsX, module.db.rollsY)
     placeRolls()
     showPreview()
 end
@@ -659,7 +662,8 @@ function module:OnEnable()
         anchor:SetFrameStrata("DIALOG")
     end
     anchor:Show()
-    EditMode.RegisterModule(self, anchor, L.LOOTROLLS_TITLE, apply, onEditMode)
+    EditMode.RegisterModule(self, anchor, L.LOOTROLLS_TITLE, apply, onEditMode,
+        { x = "rollsX", y = "rollsY", scale = "rollsScale" })
     self:Hook("GroupLootContainer_Update", placeRolls)
     for i = 1, ROLLS do
         -- The frames' scripts were set when they loaded, so their own functions can't be hooked by
@@ -689,7 +693,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "outline" or key == "smooth" then
+    if key == "rollsOutline" or key == "rollsSmooth" then
         restyle()
         return
     end

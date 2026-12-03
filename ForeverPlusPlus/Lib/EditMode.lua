@@ -673,9 +673,9 @@ local function listen()
     end
     listening = true
     ns.OnModuleChanged(function(name, key)
-        if key == "scale" then
+        if key ~= nil then
             for _, info in pairs(registered) do
-                if info.apply and info.module and info.module.name == name then
+                if info.apply and info.module and info.module.name == name and info.scaleKey == key then
                     call(info.apply)
                 end
             end
@@ -724,29 +724,34 @@ end
 ---`module.db.x` and `y`, Reset To Default Position back to the module's defaults, and a 50% to
 ---200% scale slider for `module.db.scale`, the same value as its Scale on the Settings page
 ---(`EditMode.ScaleOption()`). `apply` puts the frame where the settings now say, also when
----Settings changes the scale.
+---Settings changes the scale. A module with more than one such frame (two parts with a frame
+---each) names each one's settings with `keys`: `{ x = "rollsX", y = "rollsY", scale =
+---"rollsScale" }`, each `x`, `y`, and `scale` unless given.
 ---@param module table
 ---@param frame table
 ---@param label string
 ---@param apply fun()
 ---@param onChange? fun(active: boolean)
-function EditMode.RegisterModule(module, frame, label, apply, onChange)
+---@param keys? table<string, string>
+function EditMode.RegisterModule(module, frame, label, apply, onChange, keys)
+    local xKey, yKey = keys and keys.x or "x", keys and keys.y or "y"
+    local scaleKey = keys and keys.scale or "scale"
     EditMode.Register(frame, label, function(x, y)
-        module.db.x, module.db.y = x, y
+        module.db[xKey], module.db[yKey] = x, y
     end, {
         onChange = onChange,
         reset = function()
-            module.db.x, module.db.y = nil, nil -- forgotten: the default spot, today's or a later one
+            module.db[xKey], module.db[yKey] = nil, nil -- forgotten: the default spot, today's or a later one
             apply()
         end,
-        scale = EditMode.Scale(function() return module.db.scale end, function(value)
-            module.db.scale = value
+        scale = EditMode.Scale(function() return module.db[scaleKey] end, function(value)
+            module.db[scaleKey] = value
             apply()
         end),
     })
     local info = registered[frame]
     if info then
-        info.module, info.apply = module, apply
+        info.module, info.apply, info.scaleKey = module, apply, scaleKey
     end
 end
 

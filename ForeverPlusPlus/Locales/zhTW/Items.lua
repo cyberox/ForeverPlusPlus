@@ -723,6 +723,10 @@ L.UPGRADEARROWS_UNKNOWN_DESC = "列出在物品上遇到、但「升級箭頭」
 L.UPGRADEARROWS_UNKNOWN_NONE = "目前遇到的每一項屬性都有權重。"
 L.UPGRADEARROWS_UNKNOWN_LIST = "沒有權重的屬性：%s"
 
+-- Loot
+L.LOOT_TITLE = "戰利品"
+L.LOOT_DESC = "一次拾取全部物品，在畫面上以幾行顯示你拾取的物品，並把需求、貪婪和放棄的擲骰放在你想要的位置。"
+
 -- LootLog
 L.LOOTLOG_TITLE = "拾取記錄"
 L.LOOTLOG_DESC = "在畫面上以幾行顯示你拾取的物品，每行都有圖示，並逐行淡出，就像只顯示拾取的小聊天視窗。可以在編輯模式中移動它。"

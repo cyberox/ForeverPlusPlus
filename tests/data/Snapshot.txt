@@ -103,7 +103,6 @@ module EditBoxOnTop | Chat Edit Box | chat | off
 module EditMode | Edit Mode | interface | on
 module Enchanting | Enchanting | professions | on
 module ErrorCatcher | Error Catcher | system | on
-module FastLoot | Fast Loot | automation | on
 module FishingKey | Fishing | professions | off
 module FlightTimer | Flight Timer | map | on
 module ForeverQuestIcons | Quest Names | quests | on
@@ -124,8 +123,7 @@ module ItemLevels | Item Levels | items | off
 module ItemTooltips | Item Tooltips | items | on
 module JunkDelete | Delete Junk for Loot | items | off
 module LayoutVisibility | Layout Visibility | interface | off
-module LootLog | Loot Log | items | off
-module LootRolls | Loot Rolls | items | off
+module Loot | Loot | items | on
 module Macros | Smart Macros | character | off
 module MemoryTest | Memory Test | nil | always
 module Minimap | Minimap | map | on
@@ -408,8 +406,6 @@ option Enchanting.tradeBind | checkbox false | part autoConfirm
 option ErrorCatcher.chat | checkbox false
 option ErrorCatcher.sound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option ErrorCatcher.taintLog | cvar taintLog | debug
-option FastLoot.hideWindow | checkbox true
-option FastLoot.log | checkbox false | debug
 option FishingKey.button | checkbox false | part modeKey
 option FishingKey.chat | checkbox true | part modeKey
 option FishingKey.combatWarning | checkbox true | part doubleClick
@@ -595,44 +591,46 @@ option LayoutVisibility.player | linked
 option LayoutVisibility.resource | linked
 option LayoutVisibility.swing | linked
 option LayoutVisibility.target | linked
-option LootLog.align | dropdown "left" of left,right
-option LootLog.background | slider 0 in 0..100 step 5
-option LootLog.border | checkbox false
-option LootLog.borderSize | slider 100 in 50..200 step 10
-option LootLog.borderStyle | dropdown "tooltip" of hud,tooltip
-option LootLog.currency | checkbox true
-option LootLog.duration | slider 10 in 5..60 step 5
-option LootLog.experience | checkbox false
-option LootLog.fade | checkbox true
-option LootLog.group | checkbox false
-option LootLog.grow | dropdown "up" of up,down
-option LootLog.hideInChat | checkbox false
-option LootLog.items | checkbox true
-option LootLog.keep | checkbox false
-option LootLog.keepDuration | slider 30 in 15..300 step 15
-option LootLog.keepQuality | dropdown 3 of 0,1,2,3,4
-option LootLog.lines | slider 8 in 3..20 step 1
-option LootLog.money | checkbox true
-option LootLog.mouse | checkbox false
-option LootLog.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option LootLog.quality | dropdown 0 of 0,1,2,3,4
-option LootLog.reputation | checkbox false
-option LootLog.scale | slider 100 in 50..200 step 10
-option LootLog.smooth | dropdown "global" of global,on,off
-option LootLog.sound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
-option LootLog.soundQuality | dropdown 3 of 0,1,2,3,4
-option LootLog.total | checkbox false
-option LootLog.value | dropdown "off" of off,vendor,auction
-option LootLog.width | slider 300 in 150..500 step 10
-option LootRolls.counts | checkbox true
-option LootRolls.grow | dropdown "up" of up,down,left,right
-option LootRolls.names | checkbox true
-option LootRolls.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option LootRolls.preview | slider 1 in 1..4 step 1
-option LootRolls.scale | slider 100 in 50..200 step 10
-option LootRolls.smooth | dropdown "global" of global,on,off
-option LootRolls.spacing | slider 4 in 0..30 step 2
-option LootRolls.timer | checkbox true
+option Loot.align | dropdown "left" of left,right | part lootLog
+option Loot.background | slider 0 in 0..100 step 5 | part lootLog
+option Loot.border | checkbox false | part lootLog
+option Loot.borderSize | slider 100 in 50..200 step 10 | part lootLog
+option Loot.borderStyle | dropdown "tooltip" of hud,tooltip | part lootLog
+option Loot.counts | checkbox true | part lootRolls
+option Loot.currency | checkbox true | part lootLog
+option Loot.duration | slider 10 in 5..60 step 5 | part lootLog
+option Loot.experience | checkbox false | part lootLog
+option Loot.fade | checkbox true | part lootLog
+option Loot.fastLootLog | checkbox false | part fastLoot | debug
+option Loot.group | checkbox false | part lootLog
+option Loot.hideInChat | checkbox false | part lootLog
+option Loot.hideWindow | checkbox true | part fastLoot
+option Loot.items | checkbox true | part lootLog
+option Loot.keep | checkbox false | part lootLog
+option Loot.keepDuration | slider 30 in 15..300 step 15 | part lootLog
+option Loot.keepQuality | dropdown 3 of 0,1,2,3,4 | part lootLog
+option Loot.lines | slider 8 in 3..20 step 1 | part lootLog
+option Loot.logGrow | dropdown "up" of up,down | part lootLog
+option Loot.logOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part lootLog
+option Loot.logScale | slider 100 in 50..200 step 10 | part lootLog
+option Loot.logSmooth | dropdown "global" of global,on,off | part lootLog
+option Loot.money | checkbox true | part lootLog
+option Loot.mouse | checkbox false | part lootLog
+option Loot.names | checkbox true | part lootRolls
+option Loot.preview | slider 1 in 1..4 step 1 | part lootRolls
+option Loot.quality | dropdown 0 of 0,1,2,3,4 | part lootLog
+option Loot.reputation | checkbox false | part lootLog
+option Loot.rollsGrow | dropdown "up" of up,down,left,right | part lootRolls
+option Loot.rollsOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part lootRolls
+option Loot.rollsScale | slider 100 in 50..200 step 10 | part lootRolls
+option Loot.rollsSmooth | dropdown "global" of global,on,off | part lootRolls
+option Loot.sound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck | part lootLog
+option Loot.soundQuality | dropdown 3 of 0,1,2,3,4 | part lootLog
+option Loot.spacing | slider 4 in 0..30 step 2 | part lootRolls
+option Loot.timer | checkbox true | part lootRolls
+option Loot.total | checkbox false | part lootLog
+option Loot.value | dropdown "off" of off,vendor,auction | part lootLog
+option Loot.width | slider 300 in 150..500 step 10 | part lootLog
 option Macros.restoreConjured | checkbox true | part restore
 option Macros.restoreHealth | checkbox true | part restore
 option Macros.restoreMana | checkbox true | part restore
@@ -1211,6 +1209,9 @@ part ItemTooltips.repairCost | checkbox false
 part ItemTooltips.sellPrice | checkbox true
 part ItemTooltips.shortStats | checkbox true
 part ItemTooltips.statColors | checkbox true
+part Loot.fastLoot | checkbox true
+part Loot.lootLog | checkbox false
+part Loot.lootRolls | checkbox false
 part Macros.restore | checkbox false
 part Macros.smartBuff | checkbox true
 part Minimap.hideButtons | checkbox false
@@ -1271,10 +1272,10 @@ setting FlightTimer.y | 250
 setting GearWarnings.x | 0
 setting GearWarnings.y | 200
 setting Invites.keyword | ""
-setting LootLog.x | -450
-setting LootLog.y | -60
-setting LootRolls.x | 0
-setting LootRolls.y | -170
+setting Loot.logX | -450
+setting Loot.logY | -60
+setting Loot.rollsX | 0
+setting Loot.rollsY | -170
 setting Macros.smartBuffX | 0
 setting Macros.smartBuffY | -180
 setting QuestItemButton.x | 0

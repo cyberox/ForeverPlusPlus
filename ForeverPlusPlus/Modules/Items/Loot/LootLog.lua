@@ -1,5 +1,7 @@
--- Loot Log: what you loot, as a few lines on screen with each item's icon, like a small chat
--- window of loot alone, that fade out one at a time. It reads the game's own loot lines in chat
+-- Loot's Loot Log (a module of its own, LootLog, up to 1.10.0): what you loot, as a few lines on
+-- screen with each item's icon, like a small chat window of loot alone, that fade out one at a
+-- time. Its place, scale, and text look are `log...` keys, since Loot Rolls has a frame too. It
+-- reads the game's own loot lines in chat
 -- (CHAT_MSG_LOOT, CHAT_MSG_CURRENCY, CHAT_MSG_MONEY, through ns.Loot), so it shows the same loot
 -- the chat window does, however it was taken: with Fast Loot, by hand, or from a quest. Hide Loot
 -- in Chat then takes those lines out of the chat windows. By default the log is click-through, so
@@ -20,8 +22,11 @@ local UnitXP, UnitXPMax = UnitXP, UnitXPMax
 
 local L = ns.L
 
-local module = ns.NewModule("LootLog", L.LOOTLOG_DESC, {
-    enabled = false,
+local module = ns.modules.Loot:NewPart({
+    key = "lootLog", name = L.LOOTLOG_TITLE, description = L.LOOTLOG_DESC,
+    section = L.LOOTLOG_TITLE,
+}, {
+    lootLog = false,
     items = true,
     quality = 0, -- the lowest item quality shown, Enum.ItemQuality (0 Poor to 4 Epic)
     currency = true,
@@ -41,23 +46,21 @@ local module = ns.NewModule("LootLog", L.LOOTLOG_DESC, {
     sound = "off", -- a key of ns.Sounds.CHOICES, for an item of soundQuality or better
     soundQuality = 3, -- Enum.ItemQuality: Rare
     width = 300, -- pixels
-    grow = "up", -- where a new line comes in: "up" from the bottom, or "down" from the top
+    logGrow = "up", -- where a new line comes in: "up" from the bottom, or "down" from the top
     align = "left", -- the side the lines start from: "left", or "right" with the icon last
     hideInChat = false,
-    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the chat font's own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    logOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the chat font's own
+    logSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     -- Seen through, like a chat window: no border and no background, unlike the 80% other styled
     -- boxes start at, since the log sits over the world.
     border = false,
     borderStyle = "tooltip", -- the border's look: a tooltip's, or "hud", the player frame's bronze rim
     borderSize = 100, -- percent: its thickness, the art's own at 100
     background = 0,
-    scale = 100, -- percent
-    x = -450, -- the log's offset from the center of the screen: by default, above the chat window
-    y = -60,
+    logScale = 100, -- percent
+    logX = -450, -- the log's offset from the center of the screen: by default, above the chat window
+    logY = -60,
 })
-module.title = L.LOOTLOG_TITLE
-module.category = "items"
 module.quickToggle = "loot"
 module.added = "1.10.0"
 
@@ -69,7 +72,7 @@ local QUALITIES = {
     { 4, L.LOOTLOG_QUALITY_EPIC },
 }
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     { key = "items", name = L.LOOTLOG_ITEMS, description = L.LOOTLOG_ITEMS_DESC,
         section = L.LOOTLOG_SECTION_SHOW },
     {
@@ -112,17 +115,17 @@ module.options = ns.Options({
         section = L.LOOTLOG_SECTION_LINES, added = "2.0.0",
         choices = { { "off", L.LOOTLOG_VALUE_OFF }, { "vendor", L.LOOTLOG_VALUE_VENDOR },
             { "auction", L.LOOTLOG_VALUE_AUCTION } } },
-    ns.Fonts.TextOptions(nil, { section = L.LOOTLOG_SECTION_LINES, added = "2.0.0" }),
+    ns.Fonts.TextOptions("log", { section = L.LOOTLOG_SECTION_LINES, added = "2.0.0" }),
     ns.Sounds.Option("sound", { description = L.LOOTLOG_SOUND_DESC,
         section = L.LOOTLOG_SECTION_LINES, added = "2.0.0" }),
     { key = "soundQuality", name = L.LOOTLOG_SOUND_QUALITY, description = L.LOOTLOG_SOUND_QUALITY_DESC,
         requires = "sound", section = L.LOOTLOG_SECTION_LINES, choices = QUALITIES, added = "2.0.0" },
     -- The frame: its scale (Edit Mode's slider too), its shape, and the box's look.
-    ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
+    ns.EditMode.ScaleOption("logScale", { section = L.EDITMODE_SECTION }),
     { key = "width", name = L.COMPASSBAR_WIDTH, description = L.LOOTLOG_WIDTH_DESC,
         min = 150, max = 500, step = 10, format = L.ICONMARK_PIXELS,
         section = L.EDITMODE_SECTION, added = "2.0.0" },
-    { key = "grow", name = L.LOOTLOG_GROW, description = L.LOOTLOG_GROW_DESC,
+    { key = "logGrow", name = L.LOOTLOG_GROW, description = L.LOOTLOG_GROW_DESC,
         section = L.EDITMODE_SECTION, added = "2.0.0",
         choices = { { "up", L.POSITION_BOTTOM }, { "down", L.POSITION_TOP } } },
     { key = "align", name = L.TOOLTIP_ALIGN, description = L.LOOTLOG_ALIGN_DESC,
@@ -131,7 +134,7 @@ module.options = ns.Options({
     ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, style = { added = "2.0.0" } }),
     { key = "hideInChat", name = L.LOOTLOG_HIDE_CHAT, description = L.LOOTLOG_HIDE_CHAT_DESC,
         section = L.SECTION_CHAT },
-})
+}))
 
 local LINE_HEIGHT, ICON = 16, 14
 local PAD = 6 -- inside the box, so a border doesn't touch the lines
@@ -226,7 +229,7 @@ local function anchor(line, box, back)
     local db = module.db
     line:SetWidth(db.width - PAD * 2)
     line:ClearAllPoints()
-    if db.grow == "down" then
+    if db.logGrow == "down" then
         line:SetPoint("TOPLEFT", box, "TOPLEFT", PAD, -(PAD + back * LINE_HEIGHT))
     else
         line:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", PAD, PAD + back * LINE_HEIGHT)
@@ -351,8 +354,8 @@ end
 
 -- A line's two texts in Outline and Smooth Text as set.
 local function styleLine(line)
-    ns.Fonts.Apply(line.text, nil, nil, module.db.outline, module.db.smooth)
-    ns.Fonts.Apply(line.value, nil, nil, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(line.text, nil, nil, module.db.logOutline, module.db.logSmooth)
+    ns.Fonts.Apply(line.value, nil, nil, module.db.logOutline, module.db.logSmooth)
 end
 
 -- The icon and text on the side Alignment says: the icon first on the left, last on the right,
@@ -614,10 +617,10 @@ end
 
 local function place()
     size()
-    frame:SetScale(module.db.scale / 100)
+    frame:SetScale(module.db.logScale / 100)
     ns.Frames.StyleBox(frame, module.db.border, module.db.background, module.db.borderStyle,
         module.db.borderSize)
-    ns.EditMode.Place(frame, module.db.x, module.db.y)
+    ns.EditMode.Place(frame, module.db.logX, module.db.logY)
     while #shown > module.db.lines do
         release(shown[1])
     end
@@ -801,7 +804,7 @@ module.preview = {
     end,
     paint = function(stage)
         local box, db = stage.sample, module.db
-        box:SetScale(db.scale / 100)
+        box:SetScale(db.logScale / 100)
         box:SetSize(boxSize())
         ns.Frames.StyleBox(box, db.border, db.background, db.borderStyle, db.borderSize)
         -- What Show no longer lets through leaves at once.
@@ -844,7 +847,8 @@ function module:OnEnable()
         end
     end
     setChatFilter(self.db.hideInChat)
-    ns.EditMode.RegisterModule(self, frame, L.LOOTLOG_TITLE, place, editMode)
+    ns.EditMode.RegisterModule(self, frame, L.LOOTLOG_TITLE, place, editMode,
+        { x = "logX", y = "logY", scale = "logScale" })
 end
 
 function module:OnDisable()
@@ -878,7 +882,7 @@ function module:OnOptionChanged(option)
         for _, line in ipairs(shown) do
             restart(line)
         end
-    elseif option == "outline" or option == "smooth" then
+    elseif option == "logOutline" or option == "logSmooth" then
         restyle()
     elseif frame then
         place()

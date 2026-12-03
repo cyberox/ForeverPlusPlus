@@ -854,6 +854,11 @@ L.UPGRADEARROWS_UNKNOWN_DESC = "Print the stats met on items that Upgrade Arrows
 L.UPGRADEARROWS_UNKNOWN_NONE = "Every stat met so far has a weight."
 L.UPGRADEARROWS_UNKNOWN_LIST = "Stats without a weight: %s"
 
+-- Loot
+L.LOOT_TITLE = "Loot"
+L.LOOT_DESC = "Take everything at once, see what you loot in a few lines on screen, and place the "
+    .. "Need, Greed, and Pass rolls where you want them."
+
 -- LootLog
 L.LOOTLOG_TITLE = "Loot Log"
 L.LOOTLOG_DESC = "Show what you loot in a few lines on screen, each with its icon, that fade out one "
