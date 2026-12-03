@@ -73,6 +73,16 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Module `ForeverQuestIcons` (Forever Quest Icons, up to 1.10.0) | Still `ForeverQuestIcons`, now titled Quest Names and made of parts: it's on while any is. The icons are its `foreverIcons` part; their options keep their keys. |
 | Module `QuestLevels` (up to 1.10.0) | `ForeverQuestIcons`' Quest Levels part, `questLevels`. Its option `color` is `levelColor` there: `GetModuleOption("QuestLevels", "color")` reads it. |
 | Module `FishingCast` (up to 1.10.0) | `FishingKey`'s Double-Click Cast part, `doubleClick`. Its options `speed`, `combatWarning`, `louderBobber`, and `musicVolume` read from `FishingKey`. |
+| Modules `AutoRepair`, `AutoSellJunk`, `BulkBuy`, `WideVendor` (up to 1.10.0) | `Vendors`' parts `repair`, `sellJunk`, `bulkBuy`, and `wideWindow`. Auto Repair's `skipKey` and `chat` are `repairSkipKey` and `repairChat` there, and Auto Sell Junk's `sellJunkSkipKey` and `sellJunkChat`; their other options keep their keys. |
+| Modules `AutoDismount`, `MountGear` (up to 1.10.0) | `Mounts`' parts `autoDismount` and `mountGear`; their options keep their keys. |
+| Modules `SquareMinimap`, `HideMinimapButtons` (up to 1.10.0) | `Minimap`'s parts `square` and `hideButtons`; their options keep their keys. |
+| Modules `AutoQuest`, `AutoGossip` (up to 1.10.0) | `QuestGivers`' parts `autoQuest` and `autoGossip`; their options keep their keys. |
+| Module `TrainAll` (up to 1.10.0) | `Trainers`' Train All part, `trainAll`. |
+| Module `AutoConfirm` (up to 1.10.0) | `Enchanting`'s Auto Confirm part, `autoConfirm`; its options keep their keys. |
+| Modules `GatheringTracking`, `ProfessionTooltips` (up to 1.10.0) | `Gathering`'s parts `keepTracking` and `skillTooltips`; their options keep their keys. |
+| Module `DurabilityWarning` (up to 1.10.0) | `GearWarnings`' Durability Warning part, `durability`. Its options `threshold`, `alert`, `sound`, and `chat` are `durabilityThreshold`, `durabilityAlert`, `durabilitySound`, and `durabilityChat` there; `broken` keeps its key. |
+| Module `HideFilterReset` (up to 1.10.0) | `WorldMap`'s Hide Filter Reset part, `hideFilterReset`. |
+| Modules `ChatCopy`, `ChatHistory`, `ChatArrowKeys` (up to 1.10.0) | `ChatTools`' parts `copy`, `history`, and `arrowKeys`; their options keep their keys. |
 
 ## Auction prices
 
