@@ -750,3 +750,8 @@ L.COMPASSBAR_DISTANCE = "거리:"
 L.COMPASSBAR_READY = "보고 가능"
 L.COMPASSBAR_CORPSE_TITLE = "내 시체"
 L.COMPASSBAR_SAMPLE_QUEST = "퀘스트 이름" -- the example quest marker's name in Edit Mode
+
+-- Mounts
+L.MOUNTS_TITLE = "탈것"
+L.MOUNTS_DESC = "탈것에 타고 있어서 무언가 실패하면 저절로 내리고, 가방에 있는 탈것 속도 장비로 더 "
+    .. "빠르게 달립니다."

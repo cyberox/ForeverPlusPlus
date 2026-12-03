@@ -186,6 +186,8 @@ ns.changelog = {
                 { L.VENDORS_TITLE, "Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window are "
                     .. "one module, Vendors, each a part of it with its own checkbox. What you had on "
                     .. "and how you had it set carries over." },
+                { L.MOUNTS_TITLE, "Auto Dismount and Mount Speed Gear are one module, Mounts, each a "
+                    .. "part of it with its own checkbox." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

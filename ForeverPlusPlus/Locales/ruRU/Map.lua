@@ -788,3 +788,8 @@ L.COMPASSBAR_DISTANCE = "Расстояние:"
 L.COMPASSBAR_READY = "Можно сдать"
 L.COMPASSBAR_CORPSE_TITLE = "Ваше тело"
 L.COMPASSBAR_SAMPLE_QUEST = "Название задания" -- the example quest marker's name in Edit Mode
+
+-- Mounts
+L.MOUNTS_TITLE = "Транспорт"
+L.MOUNTS_DESC = "Спешиваться само собой, когда что-то не удается из-за того, что вы верхом, и ездить "
+    .. "быстрее со снаряжением для верховой езды из сумок."

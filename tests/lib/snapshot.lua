@@ -32,13 +32,8 @@ local function flat(list, out)
 end
 Snapshot.Flat = flat
 
-local function has(list, key)
-    for _, each in ipairs(list or {}) do
-        if each == key then
-            return true
-        end
-    end
-    return false
+local function has(set, key)
+    return type(set) == "table" and set[key] == true
 end
 
 -- One option's line, after "option Name.key | ".

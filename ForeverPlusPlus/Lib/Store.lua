@@ -63,7 +63,8 @@ ns.Store = Store
 -- Version 17 is unused: Keybind Text's fold into Short Keybinds needed no move.
 -- Version 18 merges Quest Levels into Quest Names (Forever Quest Icons).
 -- Version 19 merges Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window into Vendors.
-Store.VERSION = 19
+-- Version 20 merges Auto Dismount and Mount Speed Gear into Mounts.
+Store.VERSION = 20
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -433,6 +434,33 @@ function Store.MoveModule(root, old, new, keys, db)
         end
     end
     Store.Rekey(root, old, new, db)
+end
+
+---For a character step beside a move: takes a gone module's per-character data into another's, for
+---this character. `keys` is as Store.MoveModule takes it.
+---@param char table ForeverPlusPlusCharDB
+---@param old string
+---@param new string
+---@param keys table
+function Store.MoveCharacterData(char, old, new, keys)
+    local data = type(char) == "table" and char.data
+    local from = type(data) == "table" and data[old]
+    if type(from) ~= "table" then
+        return
+    end
+    local to = type(data[new]) == "table" and data[new] or {}
+    for newKey, oldKey in pairs(keys) do
+        if type(newKey) == "number" then
+            newKey = oldKey
+        end
+        if from[oldKey] ~= nil and to[newKey] == nil then
+            to[newKey] = from[oldKey]
+        end
+    end
+    if next(to) ~= nil then
+        data[new] = to
+    end
+    data[old] = nil
 end
 
 ---For a move: modules that became checkbox parts of `new`, in one profile. `new` is on when any of

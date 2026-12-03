@@ -163,7 +163,7 @@ merges written side by side can't claim the same one.
 | Version | New module | Parts | Clashes |
 | --- | --- | --- | --- |
 | 19 ✔ | Vendors | Auto Repair, Auto Sell Junk, Bulk Buy, Wide Vendor Window | 2 |
-| 20 | Mounts | Auto Dismount, Mount Speed Gear | 0 |
+| 20 ✔ | Mounts | Auto Dismount, Mount Speed Gear | 0 |
 | 21 | Minimap | Square Minimap, Hide Minimap Buttons | 1 |
 | 22 | Quest Givers | Auto Quest, Auto Gossip | 0 |
 | 23 | Trainers | Trainer Spells, Train All | 0 |

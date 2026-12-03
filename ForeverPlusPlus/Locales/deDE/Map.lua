@@ -802,3 +802,8 @@ L.COMPASSBAR_DISTANCE = "Entfernung:"
 L.COMPASSBAR_READY = "Abgabebereit"
 L.COMPASSBAR_CORPSE_TITLE = "Euer Leichnam"
 L.COMPASSBAR_SAMPLE_QUEST = "Questname" -- the example quest marker's name in Edit Mode
+
+-- Mounts
+L.MOUNTS_TITLE = "Reittiere"
+L.MOUNTS_DESC = "Sitzt von selbst ab, wenn etwas fehlschlägt, weil Ihr auf dem Reittier sitzt, und "
+    .. "reitet schneller mit der Reittempo-Ausrüstung aus Euren Taschen."

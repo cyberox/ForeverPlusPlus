@@ -1,68 +1,68 @@
 # Every module, part, option, default, and kept data. Written by `lua tests/snapshot.lua --update`;
 # never edited by hand. tests/lib/snapshot.lua says what a line holds.
 data AddOnsList.sets | account
-data AutoCompanion.last | account
-data AutoDismount.saved | account
+data AutoCompanion.last | character
 data AutoScreenshot.saved | account
 data ChatCopy.layout | account
-data ChatHistory.saved | account
-data ChatToggle.hidden | account
+data ChatHistory.saved | character
+data ChatToggle.hidden | character
 data ConsoleVariables.favorites | account
 data ConsoleVariables.locks | account
-data ConsoleVariables.snapshot | account
-data ControllerMode.applied | account
+data ConsoleVariables.snapshot | profile
+data ControllerMode.applied | character
 data ControllerMode.modes | account
 data DungeonNameplates.saved | account
 data ErrorCatcher.layout | account
 data ErrorCatcher.saved | account
 data FishingKey.saved | account
-data FishingKey.worn | account
-data FlightTimer.resume | account
+data FishingKey.worn | character
+data FlightTimer.resume | character
 data FlightTimer.times | account
-data GatheringMap.hidden | account
-data GatheringMap.hiddenKinds | account
-data GatheringMap.hiddenMinimap | account
-data GatheringMap.hiddenWorld | account
+data GatheringMap.hidden | character
+data GatheringMap.hiddenKinds | character
+data GatheringMap.hiddenMinimap | character
+data GatheringMap.hiddenWorld | character
 data GatheringMap.nodes | account
 data GatheringTracking.saved | account
 data GearProbe.log | account
 data ItemTooltips.banks | account
 data ItemTooltips.houses | account
-data LayoutVisibility.layouts | account
-data Macros.smartBuffPetState | account
-data MinimapButton.gameToggles | account
-data MinimapButton.quickToggles | account
+data LayoutVisibility.layouts | profile
+data Macros.smartBuffPetState | character
+data MinimapButton.gameToggles | profile
+data MinimapButton.quickToggles | profile
 data MinimapButton.saved | account
-data MountGear.worn | account
-data MovableWindows.positions | account
-data MovableWindows.scales | account
+data Mounts.saved | account
+data Mounts.worn | character
+data MovableWindows.positions | profile
+data MovableWindows.scales | profile
 data NpcNameplates.saved | account
 data PlayerNameplates.saved | account
 data Professions.vendor | account
-data QuestItemButton.hidden | account
+data QuestItemButton.hidden | character
 data QuestItemSparkles.saved | account
-data QuestPins.hidden | account
-data QuestTracker.done | account
-data QuestTracker.hidden | account
-data QuestTracker.state | account
-data QuestTracker.zoneCollapsed | account
-data QuickPost.hidden | account
-data RecipeShopping.crafts | account
-data RecipeShopping.hidden | account
+data QuestPins.hidden | character
+data QuestTracker.done | character
+data QuestTracker.hidden | character
+data QuestTracker.state | character
+data QuestTracker.zoneCollapsed | character
+data QuickPost.hidden | character
+data RecipeShopping.crafts | character
+data RecipeShopping.hidden | character
 data Screenshots.cvars | account
 data Screenshots.pending | account
 data SharedEditModeLayout.profiles | account
 data SharedEditModeLayout.shared | account
 data SkipCinematics.seen | account
 data SquareMinimap.sun | account
-data TalentPlanner.builds | account
-data TrainerSpells.closed | account
-data UpgradeArrows.trees | account
+data TalentPlanner.builds | character
+data TrainerSpells.closed | character
+data UpgradeArrows.trees | character
 data UpgradeArrows.weights | account
-data Waypoints.hidden | account
-data WhisperWindow.conversations | account
+data Waypoints.hidden | character
+data WhisperWindow.conversations | character
 data WhisperWindow.layout | account
-data WorldMap.learnedNodes | account
+data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
 module ActionBarColors | Action Bar Colors | actionbars | off
 module AddOnsList | AddOns List | system | on
@@ -73,7 +73,6 @@ module AutoAcceptInvites | Party Invites | automation | off
 module AutoCompanion | Auto Summon Companion | automation | off
 module AutoConfirm | Auto Confirm | automation | off
 module AutoDecline | Auto Decline | automation | off
-module AutoDismount | Auto Dismount | automation | on
 module AutoGossip | Auto Gossip | automation | off
 module AutoOpen | Auto Open Containers | automation | off
 module AutoQuest | Auto Quest | automation | off
@@ -146,7 +145,7 @@ module MacroIconSearch | Macro Icon Search | character | on
 module Macros | Smart Macros | character | off
 module MemoryTest | Memory Test | nil | always
 module MinimapButton | Minimap Button | system | on
-module MountGear | Mount Speed Gear | automation | off
+module Mounts | Mounts | map | on
 module MovableFramerate | Movable Framerate | interface | off
 module MovableWindows | Movable Windows | interface | off
 module NameplateColors | Nameplate Colors | units | off
@@ -241,9 +240,6 @@ option AutoDecline.chat | checkbox true
 option AutoDecline.duels | checkbox true
 option AutoDecline.guildCharters | checkbox false
 option AutoDecline.guildInvites | checkbox false
-option AutoDismount.dismount | checkbox true
-option AutoDismount.stand | checkbox true
-option AutoDismount.unshift | checkbox false
 option AutoGossip.banker | checkbox true
 option AutoGossip.other | checkbox false
 option AutoGossip.printOptions | checkbox false | debug
@@ -702,13 +698,16 @@ option MinimapButton.menuProfiles | checkbox true
 option MinimapButton.menuSide | dropdown "auto" of auto,left,right
 option MinimapButton.swapClicks | checkbox true
 option MinimapButton.where | dropdown "minimap" of minimap,compartment,both
-option MountGear.boots | checkbox true
-option MountGear.chat | checkbox true
-option MountGear.gloves | checkbox true
-option MountGear.instances | checkbox false
-option MountGear.trinket | checkbox true
-option MountGear.trinketNoUse | checkbox true
-option MountGear.trinketSlot | dropdown "14" of 13,14
+option Mounts.boots | checkbox true | part mountGear
+option Mounts.chat | checkbox true | part mountGear
+option Mounts.dismount | checkbox true | part autoDismount
+option Mounts.gloves | checkbox true | part mountGear
+option Mounts.instances | checkbox false | part mountGear
+option Mounts.stand | checkbox true | part autoDismount
+option Mounts.trinket | checkbox true | part mountGear
+option Mounts.trinketNoUse | checkbox true | part mountGear
+option Mounts.trinketSlot | dropdown "14" of 13,14 | part mountGear
+option Mounts.unshift | checkbox false | part autoDismount
 option MovableFramerate.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
 option MovableFramerate.scale | slider 100 in 50..200 step 10
 option MovableFramerate.smooth | dropdown "global" of global,on,off
@@ -1219,6 +1218,8 @@ part ItemTooltips.shortStats | checkbox true
 part ItemTooltips.statColors | checkbox true
 part Macros.restore | checkbox false
 part Macros.smartBuff | checkbox true
+part Mounts.autoDismount | checkbox true
+part Mounts.mountGear | checkbox false
 part Professions.crafting | checkbox true
 part Professions.recipeColors | checkbox true
 part Professions.skillBar | checkbox true

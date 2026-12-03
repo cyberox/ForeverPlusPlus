@@ -1,4 +1,4 @@
--- Mount Speed Gear: when you mount up, gear from your bags that makes the mount faster goes on
+-- Mounts' Mount Speed Gear: when you mount up, gear from your bags that makes the mount faster goes on
 -- (Carrot on a Stick, gloves enchanted with Riding Skill, boots with Mithril Spurs), and when you
 -- get off, the gear it replaced goes back on.
 --
@@ -27,8 +27,12 @@ local C_Container, C_Item = C_Container, C_Item
 
 local L = ns.L
 
-local module = ns.NewModule("MountGear", L.MOUNTGEAR_DESC, {
-    enabled = false,
+-- A part of Mounts; a module of its own (MountGear) in 1.10.0.
+local module = ns.modules.Mounts:NewPart({
+    key = "mountGear", name = L.MOUNTGEAR_TITLE, description = L.MOUNTGEAR_DESC,
+    section = L.MOUNTGEAR_TITLE,
+}, {
+    mountGear = false,
     trinket = true,
     trinketSlot = "14", -- the inventory slot Carrot on a Stick goes in: "13" upper, "14" lower
     trinketNoUse = true, -- an empty slot, or a trinket with no Use: effect, before trinketSlot
@@ -42,13 +46,11 @@ local module = ns.NewModule("MountGear", L.MOUNTGEAR_DESC, {
     worn = {},
 })
 module.perCharacter = { worn = true }
-module.title = L.MOUNTGEAR_TITLE
-module.category = "automation"
 module.added = "1.10.0"
 -- The game's rules, not ours; a notice with no button.
 module.notice = { text = L.NOTICE_WAITS_COMBAT, description = L.MOUNTGEAR_NOTICE_DESC }
 
-module.options = {
+module:AddOptions({
     { key = "trinket", name = L.MOUNTGEAR_TRINKET, description = L.MOUNTGEAR_TRINKET_DESC },
     {
         key = "trinketSlot", name = L.MOUNTGEAR_TRINKET_SLOT, description = L.MOUNTGEAR_TRINKET_SLOT_DESC,
@@ -65,8 +67,8 @@ module.options = {
     { key = "gloves", name = L.MOUNTGEAR_GLOVES, description = L.MOUNTGEAR_GLOVES_DESC },
     { key = "boots", name = L.MOUNTGEAR_BOOTS, description = L.MOUNTGEAR_BOOTS_DESC },
     { key = "instances", name = L.MOUNTGEAR_INSTANCES, description = L.MOUNTGEAR_INSTANCES_DESC },
-    ns.ChatOption({ description = L.MOUNTGEAR_CHAT_DESC, section = L.SECTION_CHAT }),
-}
+    ns.ChatOption({ description = L.MOUNTGEAR_CHAT_DESC }),
+})
 
 local TRINKETS = ns.GameData.New("mountSpeedTrinkets", ns.Data.mountSpeedTrinkets,
     { kind = "item", label = "Mount Speed Gear trinkets" })

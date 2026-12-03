@@ -43,7 +43,6 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Whisper Invite**: Invites a friend or guildmate (or anyone, if you choose) who whispers you "inv" or "invite", or a keyword of your own, while you can invite. Off by default.
 - **Auto Confirm**: Answers Yes when an enchant asks to replace the one an item has, and optionally when it would bind the item or when you equip an item that binds. Off by default.
 - **Auto Decline**: Turns down duel requests, and optionally guild invites and guild charters, saying who asked. Friends and guildmates can be let through duels. Off by default.
-- **Auto Dismount**: Dismounts or stands you up when a spell, flight, loot, or attack fails because you're mounted or sitting. Can also leave shapeshift forms.
 - **Auto Summon Companion**: Summons a companion pet whenever none is out, such as after logging in, dying, a flight, or getting off your mount: the last one you had out, a random favorite, or any. Waits while you're busy, and one you dismiss stays away until you change zones. Off by default.
 - **Auto Gossip**: Picks an NPC's only option for you, so the bank, shop, trainer, or flight map opens straight away. Hold the Skip Key to choose yourself. Off by default.
 - **Auto Release**: Releases your spirit when you die in a battleground, unless you can be resurrected. Off by default.
@@ -53,7 +52,6 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Auto Weapon Buff**: Right-clicking a sharpening stone, weightstone, oil, poison, or fishing lure puts it straight onto your weapon, main hand first. Not in combat. Off by default.
 - **Comprehend Scrolls**: For Mages: right-clicking a scroll that needs Comprehension casts Comprehend Scroll on it. Not in combat.
 - **Fast Loot**: With auto loot on, takes everything at once instead of waiting for the loot window.
-- **Mount Speed Gear**: Puts on Carrot on a Stick, Riding Skill gloves, and Mithril Spurs boots from your bags when you mount up, and your own gear back when you get off, once out of combat. Off by default.
 - **Skip Cinematics**: Skips cinematics and movies you've already seen, or every one. Hold the Watch Key to watch. Can skip the one playing when you press Escape, without asking. Off by default.
 - **Auto Quest**: Accepts quests and turns in finished ones as you talk to quest givers. Never picks a reward for you or gives away gold or a currency unless you let it, and pauses while you hold Shift. Off by default.
 
@@ -147,6 +145,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Square Minimap**: Makes the minimap square, with a border in Blizzard's art (a dozen styles, or none). Minimap buttons and icons follow the square edge. Off by default.
 - **Waypoints**: `/way [zone] x y [note]` puts the game's map pin on a spot (`/way 45.2 67.8`, `/way clear`, `/way share`), with an arrow on screen that points to it, your selected quest, or your corpse, or a marker in the world over the spot itself where the game puts its own, or both. TomTom's `/way` wins if it's installed.
 - **Compass Bar**: A compass across the top of the screen with your selected quest, map pin, corpse, and group on it, and optionally every quest, flight masters, gathering nodes, and rares. Placed in Edit Mode. Off by default.
+- **Mounts**: Getting on and off a mount, each a part you turn on by itself. Auto Dismount dismounts or stands you up when a spell, flight, loot, or attack fails because you're mounted or sitting, and can also leave shapeshift forms. Mount Speed Gear (off by default) puts on Carrot on a Stick, Riding Skill gloves, and Mithril Spurs boots from your bags when you mount up, and your own gear back when you get off, once out of combat.
 - **Townsfolk**: Needs the [QuestieDB](https://github.com/Questie/questiedb) addon. Puts innkeepers, mailboxes, bankers, auctioneers, your class trainers, the trainers of your professions, repairers, and more on the world map, each kind with its own checkbox. Off by default.
 
 ### Professions

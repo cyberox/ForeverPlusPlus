@@ -1,4 +1,4 @@
--- Auto Dismount: gets off your mount or stands up when something fails because you're mounted or
+-- Mounts' Auto Dismount: gets off your mount or stands up when something fails because you're mounted or
 -- sitting, like casting a spell, taking a flight, or looting. The client has its own settings for
 -- casting (the autoDismount, autoStand and autoUnshift CVars), so this turns those on, and answers
 -- the errors they don't cover (flight masters, looting, attacking) itself.
@@ -10,22 +10,23 @@ local IsFlying, InCombatLockdown, C_ChatInfo, DoEmote = IsFlying, InCombatLockdo
 
 local L = ns.L
 
-local module = ns.NewModule("AutoDismount", L.AUTODISMOUNT_DESC, {
-    enabled = true,
+-- A part of Mounts; a module of its own (AutoDismount) up to 1.10.0.
+local module = ns.modules.Mounts:NewPart({
+    key = "autoDismount", name = L.AUTODISMOUNT_TITLE, description = L.AUTODISMOUNT_DESC,
+    section = L.AUTODISMOUNT_TITLE,
+}, {
     dismount = true,
     stand = true,
     unshift = false,
-    saved = {}, -- CVar -> the player's own value, put back when the module or an option turns off
+    saved = {}, -- CVar -> the player's own value, put back when the part or an option turns off
 })
-module.title = L.AUTODISMOUNT_TITLE
-module.category = "automation"
 module.quickToggle = "world"
 
-module.options = {
+module:AddOptions({
     { key = "dismount", name = L.AUTODISMOUNT_DISMOUNT, description = L.AUTODISMOUNT_DISMOUNT_DESC },
     { key = "stand", name = L.AUTODISMOUNT_STAND, description = L.AUTODISMOUNT_STAND_DESC },
     { key = "unshift", name = L.AUTODISMOUNT_UNSHIFT, description = L.AUTODISMOUNT_UNSHIFT_DESC },
-}
+})
 
 -- The client's own setting behind each option.
 -- An option that's off puts the player's own value back.

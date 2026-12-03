@@ -391,6 +391,48 @@ do
     eq(ns.Switch("Vendors:repair").Group(), "loot", "vendors: Auto Repair is a Loot quick toggle still")
 end
 
+-- Layout 20: Mounts --------------------------------------------------------------------------------
+-- A new module: Auto Dismount (on by default) and Mount Speed Gear (off by default) become its
+-- parts. Auto Dismount's `saved` holds the player's own CVar values, and Mount Speed Gear's `worn`
+-- is each character's.
+do
+    local function mounts(r)
+        return { r.enabled, r.autoDismount, r.mountGear }
+    end
+
+    local db = file({ AutoDismount = { unshift = true }, MountGear = { enabled = true, trinketSlot = "13", chat = false } })
+    local r = read(db, "Mounts")
+    same(mounts(r), { true, true, true }, "mounts: both on")
+    same({ r.dismount, r.unshift, r.trinketSlot, r.chat, r.gloves }, { true, true, "13", false, true },
+        "mounts: with each one's settings")
+    gone(db, { "AutoDismount", "MountGear" }, "mounts")
+
+    db = file({ AutoDismount = { enabled = false }, MountGear = { enabled = true } })
+    same(mounts(read(db, "Mounts")), { true, false, true }, "mounts: Mount Speed Gear alone")
+    db = file({ AutoDismount = { enabled = false } })
+    same(mounts(read(db, "Mounts")), { false, true, false }, "mounts: both off stays off")
+    db = file({})
+    eq(saved(db, "Mounts"), nil, "mounts: nothing saved, nothing written")
+    same(mounts(read(db, "Mounts")), { true, true, false }, "mounts: reads its defaults")
+
+    same(import({ AutoDismount = { enabled = false }, MountGear = { enabled = true, boots = false } }).Mounts,
+        { autoDismount = false, mountGear = true, boots = false }, "mounts: an old export imports as it was")
+    db = file({}, { preset = "off", settings = { MountGear = { enabled = true } } })
+    same(mounts(read(db, "Mounts", "p")), { true, false, true },
+        "mounts: on All Modules Off, Mount Speed Gear alone on is that part alone")
+
+    -- The player's own CVar values go along, and what a character has on.
+    db = { version = 11, settings = {}, data = { AutoDismount = { saved = { autoStand = "0" } } } }
+    local char = { version = 11, data = { MountGear = { worn = { [13] = { put = "a", back = false } } } } }
+    Store.Upgrade(db, char)
+    same(db.data.Mounts, { saved = { autoStand = "0" } }, "mounts: the CVar values Auto Dismount kept go along")
+    eq(db.data.AutoDismount, nil, "mounts: and leave the old name")
+    same(char.data.Mounts, { worn = { [13] = { put = "a", back = false } } },
+        "mounts: what the character has on goes along")
+    eq(char.data.MountGear, nil, "mounts: and leaves the old name")
+    eq(ns.modules.Mounts.perCharacter.worn, true, "mounts: kept for each character still")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

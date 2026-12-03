@@ -845,3 +845,8 @@ L.COMPASSBAR_READY = "Ready to turn in"
 L.COMPASSBAR_PIN_TITLE = "Map Pin" -- the map pin's marker's name [game: MAP_PIN]
 L.COMPASSBAR_CORPSE_TITLE = "Your Corpse"
 L.COMPASSBAR_SAMPLE_QUEST = "Quest Name" -- the example quest marker's name in Edit Mode
+
+-- Mounts (its parts, AutoDismount and MountGear, are in Automation.lua)
+L.MOUNTS_TITLE = "Mounts"
+L.MOUNTS_DESC = "Get off your mount by itself when something fails because you're on it, and ride "
+    .. "faster with the mount speed gear in your bags."

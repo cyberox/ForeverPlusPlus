@@ -690,3 +690,7 @@ L.COMPASSBAR_DISTANCE = "距離："
 L.COMPASSBAR_READY = "可以回報"
 L.COMPASSBAR_CORPSE_TITLE = "你的屍體"
 L.COMPASSBAR_SAMPLE_QUEST = "任務名稱" -- the example quest marker's name in Edit Mode
+
+-- Mounts
+L.MOUNTS_TITLE = "坐騎"
+L.MOUNTS_DESC = "因騎著坐騎而操作失敗時自動解除坐騎，並用背包裡的坐騎速度裝備騎得更快。"
