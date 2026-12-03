@@ -835,7 +835,10 @@ Previews.NewStage("buffs", {
 -- the marks out of the box.
 local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 110, 46, 3
 local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 60, 10
-local PLATE_MARK_SCALE = 0.75
+-- The whole sample a little bigger than laid out, as far as the page has room: at its own size
+-- the name-only friendly plates were hard to read. The marks stay the size they were on the page.
+local PLATE_SCALE = 1.1
+local PLATE_MARK_SCALE = 0.75 / PLATE_SCALE
 local PLATE_BAR = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
 local DRAGONS = { elite = "nameplates-icon-elite-gold", worldboss = "nameplates-icon-elite-gold",
     rare = "nameplates-icon-elite-silver" }
@@ -857,6 +860,11 @@ local PLATE_COLORS = { player = { 0, 0, 1 }, npc = { 0, 1, 0 } }
 local function buildPlates(stage, frame)
     stage.plates = {}
     stage.markScale = PLATE_MARK_SCALE
+    local holder = CreateFrame("Frame", nil, frame)
+    holder:SetScale(PLATE_SCALE)
+    holder:SetSize(PLATE_COLUMNS * PLATE_WIDTH, 3 * PLATE_HEIGHT)
+    holder:SetPoint("TOPLEFT")
+    frame = holder
     for index, sample in ipairs(PLATES) do
         local plate = CreateFrame("Frame", nil, frame)
         plate:SetSize(PLATE_WIDTH, PLATE_HEIGHT)
@@ -946,8 +954,8 @@ function Previews.PlateHovered(stage, plate)
 end
 
 Previews.NewStage("nameplate", {
-    width = PLATE_COLUMNS * PLATE_WIDTH,
-    height = 3 * PLATE_HEIGHT,
+    width = ceil(PLATE_COLUMNS * PLATE_WIDTH * PLATE_SCALE),
+    height = ceil(3 * PLATE_HEIGHT * PLATE_SCALE),
     situations = {
         { "mouseover", L.PREVIEW_MOUSEOVER },
     },
