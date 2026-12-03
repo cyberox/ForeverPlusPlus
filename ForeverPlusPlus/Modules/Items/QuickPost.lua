@@ -58,6 +58,8 @@ local module = ns.NewModule("QuickPost", L.QUICKPOST_DESC, {
     enabled = false,
     price = "seen", -- "seen": post at the price last seen; "check": check it first
     quest = false, -- list quest items too; off, one a quest may still need never shows
+    tipCut = true, -- the Post tooltip's Auction House Cut line
+    tipVendor = true, -- the Post tooltip's Vendor Price line
     -- Data, not settings: [itemID] = true for each item kept off the list. Per character, since
     -- what's kept depends on that character's professions and gear.
     hidden = {},
@@ -71,6 +73,8 @@ module.perCharacter = { hidden = true }
 module.options = {
     { key = "price", name = L.QUICKPOST_PRICE, description = L.QUICKPOST_PRICE_DESC, choices = PRICE_CHOICES },
     { key = "quest", name = L.QUICKPOST_QUEST, description = L.QUICKPOST_QUEST_DESC, added = "1.11.0" },
+    { key = "tipCut", name = L.QUICKPOST_TIP_CUT, description = L.QUICKPOST_TIP_CUT_DESC, added = "1.11.0" },
+    { key = "tipVendor", name = L.QUICKPOST_VENDOR, description = L.QUICKPOST_VENDOR_DESC, added = "1.11.0" },
 }
 
 -- Probe: Mainline's auction house API, which Forever has.
@@ -489,6 +493,8 @@ local function toggleHidden(entry)
     queueRefresh()
 end
 
+local ColorText = ns.ItemTooltip.ColorText
+
 local function addLine(label, value)
     GameTooltip:AddDoubleLine(label, value, 1, 1, 1, 1, 1, 1)
 end
@@ -506,25 +512,42 @@ local function showPostTooltip(button)
         return
     end
     GameTooltip:SetText(entry.link or entry.name)
+    local db = module.db
     local quantity = postQuantity(entry)
     local total = entry.price * quantity
+    local now = time()
+    local check = freshCheck(entry.itemID, now)
+    -- The post: how many, at what price, for how long. The price's age sits before it, as on
+    -- Auction Prices' lines: a checked price's with the row's check mark, a seen one's in the
+    -- player's Scan Age Color.
+    local age
+    if check and check.price then
+        local mark = checkMark()
+        age = ColorText(ns.Text.Ago(now - check.at), "gray")
+        age = mark and (mark .. " " .. age) or age
+    elseif entry.seenAt then
+        age = ColorText(Prices.AgeText(now - entry.seenAt), Prices.AgeColor(now - entry.seenAt))
+    end
+    local unit = ns.Money(entry.price)
     addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_QUANTITY), quantity)
-    addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_UNIT_PRICE), ns.Money(entry.price))
+    addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_UNIT_PRICE), age and (age .. "  " .. unit) or unit)
+    addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_DURATION), DURATIONS[duration()])
+    -- The money: what it sells for, what the house keeps, what that leaves, and what posting costs.
+    -- The deposit is the game's own answer (deposit), so a patch's change to it shows here.
+    GameTooltip:AddLine(" ")
     addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_TOTAL_PRICE), ns.Money(total))
-    addLine(L.QUICKPOST_CUT, ns.Money(total - Prices.AfterCut(total)))
-    addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_SELL_PRICE), ns.Money((entry.vendor or 0) * quantity))
+    if db.tipCut then
+        addLine(L.QUICKPOST_CUT, ns.Money(total - Prices.AfterCut(total)))
+    end
+    addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_RECEIVE), ns.Money(Prices.AfterCut(total)))
     local cost = deposit(entry, quantity)
     if cost then
         addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_DEPOSIT), ns.Money(cost))
     end
-    addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_DURATION), DURATIONS[duration()])
-    local now = time()
-    local check = freshCheck(entry.itemID, now)
-    if check then
-        addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_CHECKED), ns.Text.Ago(now - check.at))
-    end
-    if entry.seenAt and not (check and check.price) then
-        addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_SEEN), Prices.AgeText(now - entry.seenAt))
+    -- What a vendor pays for the same, to compare: always less, or the item wouldn't be listed.
+    if db.tipVendor and entry.vendor then
+        GameTooltip:AddLine(" ")
+        addLine(format(L.PRICE_INFO_LINE, L.QUICKPOST_VENDOR), ns.Money(entry.vendor * quantity))
     end
     if check and not check.price then
         GameTooltip:AddLine(L.QUICKPOST_NO_LISTINGS, 1, 1, 1, true)

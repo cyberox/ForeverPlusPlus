@@ -414,7 +414,6 @@ L.QUICKPOST_HINT_UNHIDE = "<Right click to show it in the list again>"
 L.QUICKPOST_BUSY = "Waiting for the auction house."
 L.QUICKPOST_SELL_TAB = "The Sell tab holds a post you didn't confirm. Post from the Sell tab once, or "
     .. "reload, to clear it."
-L.QUICKPOST_SEEN = "Price Seen"
 L.QUICKPOST_PRICE = "Post Price"
 L.QUICKPOST_PRICE_DESC = "How Post gets its price: the lowest seen in the last day, or a check of the "
     .. "lowest price now with the first click, then a post with the next."
@@ -423,8 +422,13 @@ L.QUICKPOST_PRICE_CHECK = "Check Price First"
 L.QUICKPOST_QUEST = "Quest Items"
 L.QUICKPOST_QUEST_DESC = "List quest items that can be sold at auction too. Off leaves them out, so one "
     .. "a quest still needs is never a click from sold."
+L.QUICKPOST_TIP_CUT = "Auction House Cut"
+L.QUICKPOST_TIP_CUT_DESC = "Show the auction house's cut on the Post button's tooltip. What you receive is "
+    .. "shown either way."
+L.QUICKPOST_VENDOR = "Vendor Price"
+L.QUICKPOST_VENDOR_DESC = "Show what a vendor pays for the same items on the Post button's tooltip."
+L.QUICKPOST_RECEIVE = "You Receive" -- what a sale pays: the total price less the auction house's cut
 L.QUICKPOST_CHECK = "Check"
-L.QUICKPOST_CHECKED = "Price Checked"
 L.QUICKPOST_CHECKING = "Checking the price."
 L.QUICKPOST_NO_LISTINGS = "Nobody else is selling it, so it posts at the price last seen."
 L.QUICKPOST_NO_ANSWER = "The auction house didn't answer the last check."
@@ -440,7 +444,6 @@ L.QUICKPOST_QUANTITY = "Quantity" -- [game: AUCTION_HOUSE_QUANTITY_LABEL]
 L.QUICKPOST_UNIT_PRICE = "Unit Price" -- [game: AUCTION_HOUSE_UNIT_PRICE_LABEL]
 L.QUICKPOST_TOTAL_PRICE = "Total Price" -- [game: AUCTION_HOUSE_TOTAL_PRICE_LABEL]
 L.QUICKPOST_CUT = "Auction House Cut:" -- [game: AUCTION_HOUSE_CUT_COLON]
-L.QUICKPOST_SELL_PRICE = "Sell Price" -- [game: SELL_PRICE]
 L.QUICKPOST_DEPOSIT = "Deposit" -- [game: AUCTION_HOUSE_DEPOSIT_LABEL]
 L.QUICKPOST_DURATION = "Duration" -- [game: AUCTION_HOUSE_DURATION_LABEL]
 L.QUICKPOST_DURATION_1 = "2 Hours" -- [game: AUCTION_DURATION_ONE]

@@ -59,6 +59,10 @@ ns.changelog = {
                     .. "one off only once you have enough for all of them." },
                 { L.QUICKPOST_TITLE, "Quest Items, off by default, lists quest items that can be sold "
                     .. "at auction too, for the ones you no longer need. They were always left out." },
+                { L.QUICKPOST_TITLE, "The Post button's tooltip is in three groups (the post, the money, "
+                    .. "the vendor's price to compare) and says what you receive after the auction "
+                    .. "house's cut. The price's age sits beside the unit price. Auction House Cut and "
+                    .. "Vendor Price are options, both on." },
                 { L.CLICKCAST_TITLE, "A new module, off by default, that leaves the unit frames you "
                     .. "pick out of Blizzard's click casting, the player and target frames to start "
                     .. "with, so a plain left click targets and a right click opens the menu there while "
