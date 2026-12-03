@@ -9,7 +9,7 @@
 -- tabs at the right end of its tab row (Page.lua's `window` form).
 local _, ns = ...
 
-local type = type
+local type, rawget = type, rawget
 local CreateFrame = CreateFrame
 local L = ns.L
 local S = ns.SettingsUI
@@ -52,6 +52,26 @@ function S.showWindow()
             layout = saved,
             resize = { MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT }, -- the grip in its bottom right corner
         })
+        -- Blizzard's Settings panel is a flat dark panel the game shows through a little
+        -- (SettingsFrameTemplate's FlatPanelBackgroundTemplate, in PANEL_BACKGROUND_COLOR), not
+        -- the rock of a portrait window. Ours takes that look: the rock becomes that color, its
+        -- streaks go, and the template's own sunken box, which the page's two replace, is hidden.
+        -- The frame is ours, made from Blizzard's template, so changing its regions taints nothing.
+        local color = rawget(_G, "PANEL_BACKGROUND_COLOR")
+        local r, g, b, a = 0, 0, 0, 0.8
+        if type(color) == "table" and type(color.GetRGBA) == "function" then
+            r, g, b, a = color:GetRGBA()
+        end
+        local bg = window.Bg
+        if type(bg) == "table" and bg.SetColorTexture then
+            bg:SetColorTexture(r, g, b, a)
+        end
+        if window.TopTileStreaks then
+            window.TopTileStreaks:SetAlpha(0)
+        end
+        if window.Inset then
+            window.Inset:Hide()
+        end
         local content = CreateFrame("Frame", nil, window)
         content:SetPoint("TOPLEFT", SIDE, -TOP)
         content:SetPoint("BOTTOMRIGHT", -SIDE, BOTTOM)

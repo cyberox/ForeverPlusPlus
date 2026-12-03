@@ -390,13 +390,14 @@ function S.NewPage(frame, formName)
         local function box(shade)
             local inset = ns.Frames.Inset(frame)
             inset:SetFrameLevel(max(frame:GetFrameLevel() - 1, 0)) -- under everything the page draws
-            -- Blizzard's marble, darkened so white and gray text both read on it.
-            if inset.Bg then
-                inset.Bg:SetVertexColor(shade, shade, shade)
+            -- No marble: a little more black over the window's own see-through black, so a box
+            -- is darker than the window around it, as the inner frame of Blizzard's panel is.
+            if inset.Bg and inset.Bg.SetColorTexture then
+                inset.Bg:SetColorTexture(0, 0, 0, shade)
             end
             return inset
         end
-        local listBox, pageBox = box(0.45), box(0.6)
+        local listBox, pageBox = box(0.4), box(0.25)
         listBox:SetPoint("TOPLEFT", 2, -(BODY_TOP - 2))
         listBox:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", paneLeft - 14, 2)
         pageBox:SetPoint("BOTTOMRIGHT", -2, 2)

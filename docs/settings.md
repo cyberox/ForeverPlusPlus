@@ -44,7 +44,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - The window is resized by the grip in its bottom right corner (960 by 460 to 1800 by 1300, kept with its place). Its height needs nothing: the list and the page are anchored to the bottom. Its width does, since every row is made at the page's width: once a drag settles, `page.Resize()` throws the modules' views and the search's list away (`S.unbind`) and makes each again as it's next shown.
 - In the window the head is one line: Open Page, the parts' count, and Defaults are at the right of the title's line, so the description starts right under the title. The panel has no room for that and keeps the buttons on a second line. A search's chips are a second line in both.
 - The list has no mark for a module the player changed: a gold dot was tried and read as noise. The undo arrows on the rows and the search's Changed chip say it.
-- In the window the list and the page each sit in one of Blizzard's sunken boxes (`ns.Frames.Inset`, its marble darkened), since nothing of Blizzard's is behind them there. The panel has Blizzard's own background and gets none.
+- In the window the list and the page each sit in one of Blizzard's sunken boxes (`ns.Frames.Inset`, its marble swapped for a little see-through black), since nothing of Blizzard's is behind them there. The window itself is flat and a little see-through as Blizzard's Settings panel is (`PANEL_BACKGROUND_COLOR` in place of a portrait window's rock, read from the client), so the boxes are the darker parts of it. The panel has Blizzard's own background and gets none.
 - Not built yet: the preview at the side, and those three pages inside the window ([settings-layout.md](settings-layout.md)).
 
 ## Opening at a place
