@@ -6,7 +6,8 @@
 -- bookkeeping for one (YOU_LEFT clears the window's channel list, YOU_CHANGED adds a regional
 -- channel no window has) only after the filters let it through (ChatFrameOverrides.lua,
 -- wow-ui-source's `forever` branch, read 2026-11-29). So a notice's filter only marks the window,
--- and the line is taken out again as soon as that window adds it.
+-- and the line is emptied as soon as that window adds it (Chat.EmptyLines, which leaves the
+-- window untainted).
 --
 -- Forever++ Messages quiets every module's own lines through Core (ns.QuietModules), leaving each
 -- module's Chat Messages checkbox as the player set it.
@@ -121,16 +122,16 @@ local function noticeFilter(frame, _, notice)
     return false
 end
 
--- The line a marked window adds next is the notice, when it reads as one: take it out again.
+-- The line a marked window adds next is the notice, when it reads as one: empty it.
 -- Anything else clears the mark, so a notice Blizzard didn't write can't take another line.
 local function onLine(frame, text)
     if not pending[frame] then
         return
     end
     pending[frame] = nil
-    if frame.RemoveMessagesByPredicate and Chat.MatchLine(text, noticePatterns) then
-        frame:RemoveMessagesByPredicate(function(line)
-            return ns.IsText(line) and line == text
+    if Chat.MatchLine(text, noticePatterns) then
+        Chat.EmptyLines(frame, function(line)
+            return line == text
         end)
     end
 end

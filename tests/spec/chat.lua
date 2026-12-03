@@ -108,7 +108,41 @@ do
     T.game.secret = nil
 end
 
--- The yellow "Interface action failed" line: which refusals are harmless, and taking the line out.
+-- Chat.EmptyLines: a line is taken out by emptying it in place, its color and the rest kept, never
+-- by rebuilding the window's list of lines.
+do
+    local Chat = ns.Chat
+    T.game.secret = "<secret>"
+    local entries = {
+        { "keep", 1, 1, 1 },
+        { "gone", 1, 0, 0, 7 },
+        { T.game.secret, 1, 1, 1 },
+        { "gone", 0, 1, 0 },
+    }
+    local window = {
+        TransformMessages = function(_, test, rewrite)
+            for i, entry in ipairs(entries) do
+                if test(unpack(entry)) then
+                    entries[i] = { rewrite(unpack(entry)) }
+                end
+            end
+        end,
+        RemoveMessagesByPredicate = function() error("RemoveMessagesByPredicate taints the window") end,
+    }
+    Chat.EmptyLines(window, function(line)
+        return line == "gone"
+    end)
+    eq(#entries, 4, "empty lines: every line stays in the window's list")
+    T.same(entries[2], { "", 1, 0, 0, 7 }, "empty lines: a line emptied keeps its color and the rest")
+    T.same(entries[4], { "", 0, 1, 0 }, "empty lines: every line the test takes")
+    eq(entries[1][1], "keep", "empty lines: another line is left alone")
+    eq(entries[3][1], T.game.secret, "empty lines: a secret line is never tested")
+    Chat.EmptyLines({}, function() return true end)
+    eq(entries[1][1], "keep", "empty lines: nothing on a client without TransformMessages")
+    T.game.secret = nil
+end
+
+-- The yellow "Interface action failed" line: which refusals are harmless, and emptying the line.
 do
     local Chat = ns.Chat
     local controller = false
@@ -131,20 +165,24 @@ do
     ChatFrameUtil = { AddSystemMessage = function() end }
     hooksecurefunc = function(_, _, fn) hook = fn end
     debugstack = function() return stack end
-    DEFAULT_CHAT_FRAME = { RemoveMessagesByPredicate = function(_, test)
-        for i = #lines, 1, -1 do
-            if test(lines[i]) then
-                table.remove(lines, i)
+    DEFAULT_CHAT_FRAME = {
+        TransformMessages = function(_, test, rewrite)
+            for i, line in ipairs(lines) do
+                if test(line) then
+                    lines[i] = (rewrite(line))
+                end
             end
-        end
-    end }
+        end,
+        -- Rebuilding the window's list of lines from our code taints it (Chat.EmptyLines).
+        RemoveMessagesByPredicate = function() error("RemoveMessagesByPredicate taints the window") end,
+    }
     Chat.QuietRefusals()
     local first = hook
     Chat.QuietRefusals()
     eq(hook, first, "quiet: hooked once")
     lines = { "hello", INTERFACE_ACTION_BLOCKED }
     hook(INTERFACE_ACTION_BLOCKED)
-    eq(table.concat(lines, ","), "hello", "quiet: a harmless refusal's line is taken out")
+    eq(table.concat(lines, ","), "hello,", "quiet: a harmless refusal's line is emptied where it is")
     stack = "[Interface/AddOns/Other/Other.lua]:5:"
     lines = { "hello", INTERFACE_ACTION_BLOCKED }
     hook(INTERFACE_ACTION_BLOCKED)

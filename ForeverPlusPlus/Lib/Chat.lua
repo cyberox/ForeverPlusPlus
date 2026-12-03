@@ -253,6 +253,23 @@ function Chat.Transform(frame, test, rewrite)
     end)
 end
 
+local function empty()
+    return ""
+end
+
+---Takes out the lines a chat window already shows that `test` accepts, by emptying each where it
+---is. Never RemoveMessagesByPredicate: it builds the window's list of lines again, reading every
+---line, and a line any addon wrote (a print is enough) taints the new list until the next /reload,
+---whoever called it. After that, whatever adds a line to the window carries on tainted, and
+---Blizzard's battleground join and leave summary errors and prints its line again every frame
+---(docs/forever-api.md). Emptying rewrites the lines in place and leaves the list alone. Does
+---nothing on a client without TransformMessages.
+---@param frame table
+---@param test fun(line: string): boolean
+function Chat.EmptyLines(frame, test)
+    Chat.Transform(frame, test, empty)
+end
+
 ---A pattern that finds a chat timestamp at the start of a line, for one of Blizzard's chat
 ---timestamp formats ("%I:%M ", "[%H:%M:%S] ", "%I:%M %p "). Its numbers can be any digits, so it
 ---finds the stamp of a line from any time.
@@ -508,8 +525,8 @@ local quieted = false
 
 ---Keeps that line out of chat when it's a harmless refusal (`HarmlessRefusal`), from the first
 ---call on. The game writes it straight into the chat window with no event, so no filter sees it:
----it's taken out again right after it's added. Any other cause still shows. The game writes the
----line only the first time in a session, so after a harmless one is taken out, a later real one
+---it's emptied right after it's added (`EmptyLines`). Any other cause still shows. The game writes
+---the line only the first time in a session, so after a harmless one is emptied, a later real one
 ---isn't written either; Error Catcher still catches those.
 function Chat.QuietRefusals()
     local util = _G.ChatFrameUtil
@@ -519,12 +536,12 @@ function Chat.QuietRefusals()
     quieted = true
     _G.hooksecurefunc(util, "AddSystemMessage", function(message)
         local line, frame = _G.INTERFACE_ACTION_BLOCKED, _G.DEFAULT_CHAT_FRAME
-        if not (line and frame and frame.RemoveMessagesByPredicate and ns.IsText(message) and message == line) then
+        if not (line and frame and frame.TransformMessages and ns.IsText(message) and message == line) then
             return
         end
         if Chat.HarmlessRefusal(_G.debugstack(2)) then
-            frame:RemoveMessagesByPredicate(function(text)
-                return ns.IsText(text) and text == line
+            Chat.EmptyLines(frame, function(text)
+                return text == line
             end)
         end
     end)
