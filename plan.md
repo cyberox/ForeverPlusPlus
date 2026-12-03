@@ -197,7 +197,7 @@ The blocks as F3 draws them: search over every module and option, You Changed wi
 row and Undo All, Browse the Nine Groups, New Since the last release, and Profile and Presets.
 Two of its blocks are new features with saved state, both in 2.0.0:
 
-- **Favorites**: a star on a module, kept per profile.
+- **Favorites**: a star on a module or on one of its parts, kept per profile.
 - **Tour What's New**: a walk over the NEW marks, one stop at a time. Built last of Home, and the
   first thing cut.
 
@@ -290,7 +290,4 @@ starts from a copy of a saved file 1.10.0 wrote.
 | The names of the 26 new modules and 9 groups | As `docs/settings-groups.md` has them. |
 | Which of the two `/fpp` opens by default | The window. |
 | The window's size | The player can drag it, and it remembers. |
-
-## Still open
-
-- Whether a part of a merged module can be a Favorite, or only a module.
+| What can be a Favorite | A module or one part of it. A part's Favorite opens its module at that part, and its Home row has the part's own checkbox. Saved as a module name and an optional part. |
