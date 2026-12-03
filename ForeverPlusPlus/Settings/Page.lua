@@ -10,10 +10,14 @@
 --
 -- A search shows what it finds in the page's place, the list dimmed behind it, and a result opens
 -- where it is. A tool page (`BuildPage`) takes the whole page under the tabs, with a Back button.
+--
+-- Home is the first tab, in the list's and the page's place: blocks that fold (You Changed, Browse
+-- the Nine Groups, New Since, Favorites, Profile and Presets). A star in a module's head and on a
+-- part's band makes it a Favorite.
 local _, ns = ...
 
 local ipairs, pairs, format, type = ipairs, pairs, string.format, type
-local min, max, sort, wipe = math.min, math.max, table.sort, wipe
+local min, max, sort, concat, wipe = math.min, math.max, table.sort, table.concat, wipe
 local CreateFrame = CreateFrame
 local C_Timer = C_Timer
 local L = ns.L
@@ -42,6 +46,35 @@ local MAX_RESULTS = 30 -- a search shows this many, and says how many more there
 local PLUS = "Interface\\Buttons\\UI-PlusButton-Up" -- a folded block's, and an open one's
 local MINUS = "Interface\\Buttons\\UI-MinusButton-Up"
 local ROUND = "Interface\\CharacterFrame\\TempPortraitAlphaMask" -- Mainline's portrait mask
+local STAR_ON, STAR_OFF = "auctionhouse-icon-favorite", "auctionhouse-icon-favorite-off" -- the auction house's
+local STAR = 16
+
+-- A star that says whether a module or a part of one is a Favorite (Model.IsFavorite), and makes it
+-- one or not with a click. `which()` gives the module's name and the part's key it's for now.
+local function newStar(parent, which, size, changed)
+    local star = CreateFrame("Button", nil, parent)
+    star:SetSize(size or STAR, size or STAR)
+    star:SetHighlightAtlas(STAR_ON, "ADD")
+    function star.paint()
+        local name, partKey = which()
+        star:SetNormalAtlas(name and Model.IsFavorite(name, partKey) and STAR_ON or STAR_OFF)
+    end
+    star:SetScript("OnClick", function()
+        local name, partKey = which()
+        if name then
+            Model.SetFavorite(name, partKey, not Model.IsFavorite(name, partKey))
+            star.paint()
+            if changed then
+                changed()
+            end
+        end
+    end)
+    star:SetScript("OnEnter", function(self)
+        Kit.ShowTooltip(self, L.SETTINGS_FAVORITE, L.SETTINGS_FAVORITE_DESC)
+    end)
+    star:SetScript("OnLeave", Kit.HideTooltip)
+    return star
+end
 
 -- A module's color in a list or a head: red while it can't work (`Problem`, its notice says why;
 -- on or off, since a module can turn itself off for it), white while it's on, gray while not.
@@ -128,8 +161,8 @@ function S.NewPage(frame, formName)
     -- works where it is, a module's or a part's checkbox or an option's own control with its undo
     -- arrow, and under it where it is, which opens it there. For a search's results and Home's
     -- lists. A row is made the first time its place is listed and kept, so a list that changes
-    -- only shows and orders what it has.
-    local function newPlaces(parent, wide)
+    -- only shows and orders what it has. With `starred`, each has its Favorite star too.
+    local function newPlaces(parent, wide, starred)
         local view = Kit.NewView(parent, wide)
         view.controlLeft = wide - form.control - S.RESET_SIZE
         view.top, view.bottom = 2, 6
@@ -170,6 +203,14 @@ function S.NewPage(frame, formName)
             path:SetScript("OnClick", function()
                 page.Open(result.name, result.partKey, result.key)
             end)
+            if starred then
+                local star = newStar(path, function()
+                    return result.name, result.kind == "part" and result.partKey or nil
+                end, 13, function() arrange() end)
+                star:SetPoint("RIGHT", -4, 2)
+                text:SetWidth(wide - 40)
+                view.updates[#view.updates + 1] = star.paint
+            end
             addEntry(view, path, nil, -3)
             tag(key, from)
             made[key] = true
@@ -379,7 +420,9 @@ function S.NewPage(frame, formName)
     headTitle:SetJustifyH("LEFT")
     headTitle:SetWordWrap(false)
     local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-    headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -13)
+    local headStar = newStar(head, function() return selected end)
+    headStar:SetPoint("RIGHT", head, "TOPRIGHT", -4, -13)
+    headCount:SetPoint("RIGHT", headStar, "LEFT", -6, 0)
     local headNew = S.newLabel(head, headTitle, paneWidth - 34 - 110)
     -- The whole search's results are named here in the head's place.
     local resultsTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
@@ -434,6 +477,7 @@ function S.NewPage(frame, formName)
         headTitle:SetText(module.title or selected)
         headTitle:SetTextColor(moduleColor(module))
         headNew(Model.ModuleNew(selected))
+        headStar.paint()
         local on, total = Model.PartCount(module)
         headCount:SetText(total and format(L.SETTINGS_PARTS_ON, on, total) or "")
         if onThisPage then
@@ -528,13 +572,16 @@ function S.NewPage(frame, formName)
         title:SetWordWrap(false)
         title:SetText(part.name)
         local count = band:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        count:SetPoint("RIGHT", -(S.RESET_SIZE + 6), -2)
+        local star = newStar(band, function() return module.name, part.key end)
+        star:SetPoint("RIGHT", -(S.RESET_SIZE + 6), -2)
+        count:SetPoint("RIGHT", star, "LEFT", -6, 0)
         local box, dropdown
-        local room = paneWidth - 34 - 110
+        local room = paneWidth - 34 - 110 - STAR - 6
         if part.dropdown then
             title:SetPoint("LEFT", 4, -2)
             room = view.controlLeft - 12
-            dropdown = S.newDropdown(band, module, option, min(180, form.control - 16))
+            -- Short of the star at the band's right.
+            dropdown = S.newDropdown(band, module, option, min(160, form.control - 16 - STAR - 6))
             if dropdown then
                 dropdown:SetPoint("LEFT", view.controlLeft + 6, -2)
             end
@@ -565,6 +612,7 @@ function S.NewPage(frame, formName)
                 title:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
             end
             mark()
+            star.paint()
         end
         addEntry(view, band, nil, 14)
         view.optionRows[part.key] = S.addFound(view, band)
@@ -861,7 +909,7 @@ function S.NewPage(frame, formName)
         if type(saved) == "table" and saved[key] ~= nil then
             return saved[key]
         end
-        return key == "changed" or key == "browse" or (key == "new" and newOpen)
+        return key == "changed" or key == "browse" or key == "favorites" or (key == "new" and newOpen)
     end
     local function addBlock(key, body)
         local header = Kit.NewListButton(home, function() return false end)
@@ -893,10 +941,11 @@ function S.NewPage(frame, formName)
 
     -- You Changed: everything that isn't at the profile's base, each with its control and undo.
     local changedPlaces = newPlaces(home, homeWidth)
-    local changedList, newList, showAll = {}, {}, false
+    local changedList, newList, favoriteList, showAll = {}, {}, {}, false
     local changed = addBlock("changed", changedPlaces.view)
     local function snapshot()
         changedList, newList, showAll = Model.ChangedList(), {}, false
+        favoriteList = Model.Favorites()
         for _, result in ipairs(Model.Search(nil, "new")) do
             if result.kind ~= "option" then
                 newList[#newList + 1] = result
@@ -942,6 +991,14 @@ function S.NewPage(frame, formName)
     -- New Since the last release: the modules and parts with something marked NEW.
     local newPlaces_ = newPlaces(home, homeWidth)
     addBlock("new", newPlaces_.view)
+
+    -- Favorites: the modules and parts the player starred, each with its checkbox and its star, as
+    -- they were when Home was opened, so one whose star was clicked off stays to be starred again.
+    local favoritePlaces = newPlaces(home, homeWidth, true)
+    local favoriteBlock = addBlock("favorites", favoritePlaces.view)
+    favoriteBlock.summary:SetWidth(homeWidth - 240)
+    favoriteBlock.summary:SetJustifyH("RIGHT")
+    favoriteBlock.summary:SetWordWrap(false)
 
     -- Profile and Presets: the profile in use, and the ways to the Defaults popup and Profiles.
     local profileBody = CreateFrame("Frame", nil, home)
@@ -990,6 +1047,13 @@ function S.NewPage(frame, formName)
         blocks.browse.summary:SetText(format(L.HOME_BROWSE_COUNT, on, total))
         blocks.new.title:SetText(format(L.HOME_NEW, Model.LastRelease(), #newList))
         newPlaces_.Set(newList, nil, #newList == 0 and L.HOME_NEW_NONE or nil)
+        local starred, names = Model.Favorites(), {}
+        for i, result in ipairs(starred) do
+            names[i] = result.title
+        end
+        favoriteBlock.title:SetText(format(L.HOME_FAVORITES, #starred))
+        favoriteBlock.summary:SetText(concat(names, ", "))
+        favoritePlaces.Set(favoriteList, nil, #favoriteList == 0 and L.HOME_FAVORITES_NONE or nil)
         local Profiles = ns.Profiles
         local id = Profiles.Current()
         local preset = Profiles.Preset(id)
@@ -1003,6 +1067,16 @@ function S.NewPage(frame, formName)
         end
         layoutStack(home)
     end
+
+    -- Another profile has its own changes and Favorites: Home lists them afresh.
+    ns.Profiles.OnChanged(function()
+        if group == HOME then
+            snapshot()
+            if homeScroll:IsShown() then
+                drawHome()
+            end
+        end
+    end)
 
     -- Tool pages ---------------------------------------------------------------------------------
     -- A page a module or a part draws itself (`BuildPage`), in the whole page under the tabs, made

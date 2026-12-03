@@ -344,6 +344,7 @@ Modules\Character\Trainers\TrainerSpells.lua
 Modules\Character\Trainers\TrainerSpellsPanel.lua
 Modules\Character\Trainers\TrainAll.lua
 Modules\System\Commands.lua
+Modules\System\Favorites.lua
 Modules\System\MinimapButton.lua
 Modules\Chat\ChatTools\ChatTools.lua
 Modules\Chat\ChatTools\Copy.lua

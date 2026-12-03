@@ -6,8 +6,8 @@ F3 ("Home First"), from the Forever++ Settings Layouts artifact
 forms: inside Blizzard's Settings panel, in a window of our own, and that window driven by a
 controller.
 
-Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with Home and the state chips,
-without Favorites, the What's New tour, and the shelf's fixed height. The window and the controller
+Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with Home, Favorites, and the state chips,
+without the What's New tour and the shelf's fixed height. The window and the controller
 form are not. [settings-groups.md](settings-groups.md) says what goes on the page,
 [settings-previews.md](settings-previews.md) what each preview shows, and `plan.md` (repo root) the
 order of work. Sizes are in game units, taken from the mock-ups, and are to be checked in game.
@@ -286,7 +286,7 @@ In our own window the same blocks sit in three columns, all open:
 | You Changed | Every option that differs from the profile's base, with its path, its live control, and an undo arrow. Undo All asks first. Empty on a fresh install: it says "Everything is at its default." |
 | Browse the Nine Groups | A row per group: name, blurb, modules on of modules. A click opens the tab. |
 | New Since | Modules and parts added or grown since the release before, each with its checkbox. |
-| Favorites | Modules the player starred, each a jump to its page. Kept with the profile. |
+| Favorites | Modules and parts the player starred, each a jump to its page, with its checkbox. Kept with the profile. |
 | Profile and Presets | The profile in use and what it's based on, both as dropdowns, and a button to the Profiles page for the rest. |
 
 Settings opens on Home the first time, and after that on the tab and module the player last had.

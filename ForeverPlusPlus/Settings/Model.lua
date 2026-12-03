@@ -454,6 +454,65 @@ function Model.ChangedList()
     return results
 end
 
+-- Favorites --------------------------------------------------------------------------------------
+-- What the player starred, kept with the profile (Modules/System/Favorites.lua): a module, or one
+-- part of one, by its switch id ("Module", "Module:part").
+
+local function favoriteID(name, partKey)
+    return partKey and format("%s:%s", name, partKey) or name
+end
+
+-- The saved list, nil before the addon has loaded.
+local function favorites()
+    local keeper = ns.modules.Favorites
+    return keeper and keeper.db and keeper.db.list
+end
+
+---Whether a module, or a part of it, is a Favorite.
+---@param name string
+---@param partKey? string
+---@return boolean
+function Model.IsFavorite(name, partKey)
+    local list = favorites()
+    return list ~= nil and list[favoriteID(name, partKey)] == true
+end
+
+---Makes a module, or a part of it, a Favorite, or no longer one.
+---@param name string
+---@param partKey? string
+---@param on boolean
+function Model.SetFavorite(name, partKey, on)
+    local list = favorites()
+    if list then
+        list[favoriteID(name, partKey)] = on and true or nil
+    end
+end
+
+---The Favorites that are on the page, in its order, for Home: a module (`kind` "module") and a part
+---(`"part"`), each as one of Model.Search's results. One this client doesn't have stays saved.
+---@return table[] results
+function Model.Favorites()
+    local results = {}
+    local list = favorites()
+    if not (list and next(list)) then
+        return results
+    end
+    for _, name in ipairs(Model.All()) do
+        local module = ns.modules[name]
+        if list[name] then
+            results[#results + 1] = { kind = "module", name = name, title = module.title or name,
+                path = Model.Path(module) }
+        end
+        for _, part in ipairs(Model.Parts(module)) do
+            if list[favoriteID(name, part.key)] then
+                results[#results + 1] = { kind = "part", name = name, partKey = part.key, title = part.name,
+                    path = Model.Path(module) }
+            end
+        end
+    end
+    return results
+end
+
 ---Puts a module back to what a reset gives: each option to its base (ns.BaseValue), forgotten as a
 ---choice, and on or off as the profile starts it. What it collects (its data), its debug options,
 ---and Blizzard's own settings among its options (`cvar`, `linked`) stay.

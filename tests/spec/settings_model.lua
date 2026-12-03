@@ -62,6 +62,9 @@ local alpha = core.NewModule("Alpha", "Alpha.", { enabled = true })
 alpha.title, alpha.group = "alpha", "items"
 local tool = core.NewModule("Tool", "Tool.", {})
 tool.alwaysOn = true
+-- What keeps the Favorites, as Modules/System/Favorites.lua makes it.
+local keeper = core.NewModule("Favorites", "Favorites.", { enabled = true, list = {} })
+keeper.alwaysOn, keeper.perProfile = true, { list = true }
 local old = core.NewModule("Old", "Old.", { enabled = true })
 old.title, old.category = "Old", "professions"
 function old:BuildPage() end
@@ -182,6 +185,25 @@ eq(#Model.ChangedList(), 0, "changed: undo all leaves nothing")
 eq(alpha.db.enabled and alpha.enabled, true, "changed: and a module turned off is back on")
 core.SetOption("Bags", "sort", "kind")
 core.SetOption("Bags", "junk", true)
+
+-- Favorites: a module or a part of one, saved by its switch id, listed in the page's order.
+local firstPart = Model.Parts(bags)[1]
+eq(#Model.Favorites(), 0, "favorites: none to start with")
+Model.SetFavorite("Bags", firstPart.key, true)
+Model.SetFavorite("Alpha", nil, true)
+Model.SetFavorite("Gone", nil, true)
+eq(Model.IsFavorite("Alpha"), true, "favorites: a module")
+eq(Model.IsFavorite("Bags", firstPart.key), true, "favorites: a part")
+eq(Model.IsFavorite("Bags"), false, "favorites: which doesn't star its module")
+eq(keeper.db.list["Bags:" .. firstPart.key], true, "favorites: a part is saved by its switch's id")
+local starred = Model.Favorites()
+eq(#starred, 2, "favorites: only what's on the page is listed")
+same({ starred[1].kind, starred[1].name, starred[1].partKey }, { "part", "Bags", firstPart.key },
+    "favorites: a part's result, in the page's order")
+same({ starred[2].kind, starred[2].name }, { "module", "Alpha" }, "favorites: a module's result")
+Model.SetFavorite("Alpha", nil, false)
+eq(Model.IsFavorite("Alpha"), false, "favorites: and no longer one")
+eq(keeper.db.list.Gone, true, "favorites: one this client doesn't have stays saved")
 
 -- NEW marks. 0.9.0 isn't released, so what it adds stays marked; 0.8.0 is, and is seen once.
 core.db.seenVersion = "0.7.0"
