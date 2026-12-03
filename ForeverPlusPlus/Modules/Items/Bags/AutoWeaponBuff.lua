@@ -1,6 +1,7 @@
--- Auto Weapon Buff: right-clicking a sharpening stone, weightstone, oil, poison, or fishing lure in
--- your bags puts it straight onto your weapon instead of waiting for you to click the weapon, and
--- so does using one from an action bar.
+-- Bags' Auto Weapon Buff (a module of its own, AutoWeaponBuff, up to 1.10.0): right-clicking a
+-- sharpening stone, weightstone, oil, poison, or fishing lure in your bags puts it straight onto
+-- your weapon instead of waiting for you to click the weapon, and so does using one from an action
+-- bar.
 --
 -- Forever forbids addons from answering the targeting cursor themselves, so each such item in
 -- Blizzard's bags gets a secure overlay (ns.BagClicks) whose right-click uses the item and then the
@@ -33,13 +34,14 @@ local floor = math.floor
 
 local L = ns.L
 
-local module = ns.NewModule("AutoWeaponBuff", L.AUTOWEAPONBUFF_DESC, {
-    enabled = false,
+local module = ns.modules.Bags:NewPart({
+    key = "autoWeaponBuff", name = L.AUTOWEAPONBUFF_TITLE, description = L.AUTOWEAPONBUFF_DESC,
+    section = L.AUTOWEAPONBUFF_TITLE,
+}, {
+    autoWeaponBuff = false,
     warnNoFit = true,
     printSteps = false,
 })
-module.title = L.AUTOWEAPONBUFF_TITLE
-module.category = "automation"
 module.presets = { developer = { enabled = true } }
 module.added = "0.8.0"
 -- The game's rule, not ours, so say it where the player turns it on; a notice with no button.
@@ -49,7 +51,7 @@ module.notice = {
     ns.Gamepad.LimitedNotice(),
 }
 
-module.options = {
+module:AddOptions({
     {
         key = "warnNoFit",
         name = L.AUTOWEAPONBUFF_WARN,
@@ -63,7 +65,7 @@ module.options = {
         debug = true,
         debugSection = L.DEBUG_SECTION_LOGGING,
     },
-}
+})
 
 local MAINHAND, OFFHAND = 16, 17
 local WEAPON, FISHING_POLE = ns.Equipment.WEAPON, ns.Equipment.FISHING_POLE

@@ -507,6 +507,11 @@ L.RECIPESHOPPING_RESCANNING = "가격 확인 중: %d / %d"
 L.RECIPESHOPPING_CHECK_LISTINGS = "경매장이 아이템 하나의 경매 목록을 보여 주거나 '판매' 탭에 아이템이 "
     .. "올려져 있는 동안에는 가격을 확인할 수 없습니다."
 
+-- Bags
+L.BAGS_TITLE = "가방"
+L.BAGS_DESC = "가방의 빈 칸 수를 세고, 용기를 저절로 열고, 아이템을 더 빨리 파괴하며, 오른쪽 클릭으로 "
+    .. "숫돌, 기름, 독을 무기에 바릅니다."
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "가방 칸 계산기"
 L.BAGSLOTCOUNTER_DESC = "가방 버튼에 빈 칸 수를 표시합니다. 얼마 남지 않으면 주황색, 하나도 없으면 "

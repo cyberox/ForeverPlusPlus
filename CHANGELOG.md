@@ -53,6 +53,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Windows**: Movable Windows, AddOns List, Local Time in Calendar, and Macro Icon Search are one module, Windows, each a part of it with its own checkbox and its own options.
 - **Small Helpers**: Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, and Follow Sound Device are one module, Small Helpers, each a part of it with its own checkbox and its own options.
 - **Loot**: Fast Loot, Loot Log, and Loot Rolls are one module, Loot, each a part of it with its own checkbox and its own options.
+- **Bags**: Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for Loot, Auto Weapon Buff, and Comprehend Scrolls are one module, Bags, each a part of it with its own checkbox and its own options.
 - **Invites**: Auto Accept Invites (now Party Invites), Whisper Invite, and Auto Decline are one module, Invites, each a part of it with its own checkbox and its own Chat Messages. Auto Decline's Party Invites is now Party Invites' Decline Other Invites, so Party Invites can be on only to decline.
 
 ### Fixed

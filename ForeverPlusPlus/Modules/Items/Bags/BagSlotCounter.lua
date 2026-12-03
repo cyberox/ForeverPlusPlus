@@ -1,5 +1,5 @@
--- Bag Slot Counter: how many bag slots are free, as a number on the bag buttons beside the micro
--- menu, like an item's stack count. Either the total on the backpack or each bag's own count on its
+-- Bags' Bag Slot Counter (a module of its own, BagSlotCounter, up to 1.10.0): how many bag slots
+-- are free, as a number on the bag buttons beside the micro menu, like an item's stack count. Either the total on the backpack or each bag's own count on its
 -- button. Special bags (quivers, ammo pouches, soul bags, herb bags), whose slots only take some
 -- items, can be left out. The reagent bag has its own setting: its own count, added to the
 -- backpack's count, or nothing. The text's size and corner are options.
@@ -16,10 +16,12 @@ local CreateFrame, C_Container, Enum, UIParent = CreateFrame, C_Container, Enum,
 
 local L = ns.L
 
-local module = ns.NewModule("BagSlotCounter", L.BAGSLOTCOUNTER_DESC, {
-    enabled = true,
+local module = ns.modules.Bags:NewPart({
+    key = "bagSlotCounter", name = L.BAGSLOTCOUNTER_TITLE, description = L.BAGSLOTCOUNTER_DESC,
+    section = L.BAGSLOTCOUNTER_TITLE,
+}, {
     show = "backpack", -- "backpack": the total on the backpack; "each": every bag its own
-    special = true, -- count bags whose slots only take some items
+    countSpecial = true, -- count bags whose slots only take some items
     reagent = "own", -- the reagent bag: "own" count on its button, in the backpack's "total", or "off"
     size = "large", -- a key of SIZES
     position = "bottomright", -- a key of POSITIONS
@@ -32,10 +34,8 @@ local module = ns.NewModule("BagSlotCounter", L.BAGSLOTCOUNTER_DESC, {
     y = -330,
     scale = 100, -- percent
 })
-module.title = L.BAGSLOTCOUNTER_TITLE
-module.category = "items"
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
         key = "show", name = L.BAGSLOTCOUNTER_SHOW, description = L.BAGSLOTCOUNTER_SHOW_DESC,
         section = L.BAGSLOTCOUNTER_SECTION_COUNT,
@@ -45,7 +45,7 @@ module.options = ns.Options({
         },
     },
     {
-        key = "special", name = L.BAGSLOTCOUNTER_SPECIAL, description = L.BAGSLOTCOUNTER_SPECIAL_DESC,
+        key = "countSpecial", name = L.BAGSLOTCOUNTER_SPECIAL, description = L.BAGSLOTCOUNTER_SPECIAL_DESC,
         section = L.BAGSLOTCOUNTER_SECTION_COUNT,
     },
     {
@@ -100,7 +100,7 @@ module.options = ns.Options({
     -- The button's scale, Edit Mode's slider too, under the shared Frame header with the checkbox
     -- that shows it (its description says it's for the controller interface).
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION, requires = "controller" }),
-})
+}))
 
 -- Blizzard's number fonts, the ones stack counts use, smallest to largest.
 local SIZES = {
@@ -210,7 +210,7 @@ local function counted(bag, free, special)
         if module.db.reagent == "off" then
             return nil
         end
-    elseif special and not module.db.special then
+    elseif special and not module.db.countSpecial then
         return nil
     end
     return free or 0

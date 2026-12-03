@@ -1,5 +1,6 @@
--- Auto Open: opens the containers in your bags (clams, sacks, lockboxes once unlocked) by
--- themselves, one at a time, and says in chat what it opened. A container is whatever the game
+-- Bags' Auto Open Containers (a module of its own, AutoOpen, up to 1.10.0): opens the containers in
+-- your bags (clams, sacks, lockboxes once unlocked) by themselves, one at a time, and says in chat
+-- what it opened. A container is whatever the game
 -- says has loot (the bag item's `hasLoot`), so a new one needs no list; a short list says which to
 -- leave for the player. It waits whenever opening would get in the way: in combat or dead, while a
 -- loot, merchant, mail, bank, trade, auction, quest, gossip, or trainer window is open, while
@@ -27,17 +28,19 @@ local NEXT = 0.5       -- seconds between one container and the next, for its lo
 local RETRY = 1        -- seconds before looking again while something is in the way
 local SETTLE = 0.5     -- bags change in bursts as loot arrives
 
-local module = ns.NewModule("AutoOpen", L.AUTOOPEN_DESC, {
-    enabled = false,
+local module = ns.modules.Bags:NewPart({
+    key = "autoOpen", name = L.AUTOOPEN_TITLE, description = L.AUTOOPEN_DESC,
+    section = L.AUTOOPEN_TITLE,
+}, {
+    autoOpen = false,
     freeSlots = 4, -- open nothing while fewer bag slots than this are free
-    special = false, -- also open the containers in KEPT
+    openSpecial = false, -- also open the containers in KEPT
     pickLocks = false, -- a Rogue's right click on a locked lockbox casts Pick Lock on it
-    chat = true,
+    autoOpenChat = true,
 })
-module.title = L.AUTOOPEN_TITLE
-module.category = "automation"
 module.quickToggle = "loot"
 module.added = "1.5.0"
+module.chatKey = "autoOpenChat"
 
 local PICK_LOCK = ns.Data.Spell("PICK_LOCK")
 
@@ -48,18 +51,18 @@ local function rogue()
     return class == "ROGUE"
 end
 
-module.options = {
+module:AddOptions({
     {
         key = "freeSlots", name = L.AUTOOPEN_FREE_SLOTS, description = L.AUTOOPEN_FREE_SLOTS_DESC,
         min = 1, max = 10, step = 1, format = "%d",
     },
-    { key = "special", name = L.AUTOOPEN_SPECIAL, description = L.AUTOOPEN_SPECIAL_DESC },
+    { key = "openSpecial", name = L.AUTOOPEN_SPECIAL, description = L.AUTOOPEN_SPECIAL_DESC },
     {
         key = "pickLocks", name = L.AUTOOPEN_PICK_LOCKS, description = L.AUTOOPEN_PICK_LOCKS_DESC,
         shown = rogue, added = "1.9.0",
     },
-    ns.ChatOption({ description = L.AUTOOPEN_CHAT_DESC }),
-}
+    ns.ChatOption({ key = "autoOpenChat", description = L.AUTOOPEN_CHAT_DESC }),
+})
 
 -- The right click on a lockbox is a mouse click on an overlay, which the controller's cursor
 -- never presses (Lib/BagClicks.lua).
@@ -157,7 +160,7 @@ local function nextContainer()
             tried[key] = nil
         elseif ns.IsTrue(info.hasLoot) and not info.isLocked and type(info.itemID) == "number" then
             local mark = info.itemID .. ":" .. (info.stackCount or 1)
-            if tried[key] ~= mark and (module.db.special or not KEPT:Get(info.itemID))
+            if tried[key] ~= mark and (module.db.openSpecial or not KEPT:Get(info.itemID))
                 and not locked(bag, slot) then
                 return bag, slot, info.hyperlink, mark
             end

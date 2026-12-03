@@ -1,6 +1,7 @@
--- Comprehend Scrolls: right-clicking a Mage's scroll in your bags ("Scroll: CHAP BALK WELLES",
--- read with the Comprehension skill) casts Comprehend Scroll on it, instead of casting the spell
--- from the spellbook and then clicking the scroll.
+-- Bags' Comprehend Scrolls (a module of its own, ComprehendScrolls, up to 1.10.0): right-clicking a
+-- Mage's scroll in your bags ("Scroll: CHAP BALK WELLES", read with the Comprehension skill) casts
+-- Comprehend Scroll on it, instead of casting the spell from the spellbook and then clicking the
+-- scroll.
 --
 -- The scrolls have no use of their own, and a spell's item cursor can only be answered by a
 -- hardware click, so each scroll in Blizzard's bags gets a secure overlay (ns.BagClicks) that
@@ -18,11 +19,9 @@ local C_TooltipInfo, C_TradeSkillUI, UnitClass = C_TooltipInfo, C_TradeSkillUI, 
 
 local L = ns.L
 
-local module = ns.NewModule("ComprehendScrolls", L.COMPREHENDSCROLLS_DESC, {
-    enabled = true,
-})
-module.title = L.COMPREHENDSCROLLS_TITLE
-module.category = "automation"
+local module = ns.modules.Bags:NewPart({
+    key = "comprehendScrolls", name = L.COMPREHENDSCROLLS_TITLE, description = L.COMPREHENDSCROLLS_DESC,
+}, {})
 module.added = "0.9.0"
 -- The game's rule, not ours, so say it where the player turns it on; a notice with no button.
 module.notice = {

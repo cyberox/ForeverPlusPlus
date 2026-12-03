@@ -1,5 +1,5 @@
--- Junk Delete Button: while the loot window still holds an item the bags have no room for, a
--- button on it destroys the gray stack worth least to a vendor (ns.Bags.CheapestJunk), so there's
+-- Bags' Delete Junk for Loot (a module of its own, JunkDelete, up to 1.10.0): while the loot window
+-- still holds an item the bags have no room for, a button on it destroys the gray stack worth least to a vendor (ns.Bags.CheapestJunk), so there's
 -- room to take the loot. White Junk Too lets the pick be a white item the game files as junk
 -- (ns.Bags.IsJunk says which), cheapest across gray and white. It asks nothing more than for a
 -- gray one: the rule is narrow, Confirm before Deleting is on by default, and the stack's name is
@@ -26,25 +26,27 @@ local DeleteCursorItem, InCombatLockdown, GameTooltip = DeleteCursorItem, InComb
 
 local L = ns.L
 
-local module = ns.NewModule("JunkDelete", L.JUNKDELETE_DESC, {
-    enabled = false,
+local module = ns.modules.Bags:NewPart({
+    key = "junkDelete", name = L.DELETEJUNK_TITLE, description = L.JUNKDELETE_DESC,
+    section = L.DELETEJUNK_TITLE,
+}, {
+    junkDelete = false,
     common = false, -- white items the game files as junk too (ns.Bags.IsJunk)
     confirm = true,
     place = "corner", -- "corner" (the loot window's top left) or "below" it
     onButton = false,
-    chat = true,
+    junkDeleteChat = true,
 })
-module.title = L.DELETEJUNK_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "items"
 module.added = "1.10.0"
 module.quickToggle = "loot"
+module.chatKey = "junkDeleteChat"
 module.notice = {
     { text = L.NOTICE_OUT_OF_COMBAT, description = L.JUNKDELETE_NOTICE_DESC },
     ns.Gamepad.LimitedNotice(), -- a plain button the controller's cursor doesn't reach
 }
 
-module.options = {
+module:AddOptions({
     { key = "common", name = L.JUNKDELETE_COMMON, description = L.JUNKDELETE_COMMON_DESC },
     { key = "confirm", name = L.JUNKDELETE_CONFIRM, description = L.JUNKDELETE_CONFIRM_DESC },
     {
@@ -60,8 +62,8 @@ module.options = {
             return db.place == "below"
         end,
     },
-    ns.ChatOption({ description = L.JUNKDELETE_CHAT_DESC }),
-}
+    ns.ChatOption({ key = "junkDeleteChat", description = L.JUNKDELETE_CHAT_DESC }),
+})
 
 -- MAX_WIDTH is Item on the Button's; the short label is kept to the loot window's width, or
 -- LOOT_WIDTH when that can't be read.

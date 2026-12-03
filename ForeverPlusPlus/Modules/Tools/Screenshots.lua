@@ -109,7 +109,7 @@ local BLIZZARD_SCENES = {
     {
         id = "bags",
         name = L.SCREENSHOTS_SCENE_BAGS,
-        modules = { AlreadyKnown = {}, UnusableItemsTint = {}, BagSlotCounter = {} },
+        modules = { AlreadyKnown = {}, UnusableItemsTint = {}, Bags = { bagSlotCounter = true } },
         binding = "OPENALLBAGS",
         isShown = function() return shown(ContainerFrameCombinedBags) or shown(ContainerFrame1) end,
     },

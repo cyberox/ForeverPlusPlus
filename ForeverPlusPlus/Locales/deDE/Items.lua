@@ -546,6 +546,11 @@ L.RECIPESHOPPING_RESCANNING = "Preise werden geprüft: %d von %d"
 L.RECIPESHOPPING_CHECK_LISTINGS = "Preise lassen sich nicht prüfen, solange das Auktionshaus die Auktionen "
     .. "eines Gegenstands zeigt oder unter „Verkaufen“ ein Gegenstand liegt."
 
+-- Bags
+L.BAGS_TITLE = "Taschen"
+L.BAGS_DESC = "Zählt Eure freien Taschenplätze, öffnet Behälter von selbst, macht das Zerstören "
+    .. "schneller und bringt mit einem Rechtsklick einen Stein, ein Öl oder ein Gift auf Eure Waffe."
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "Taschenplatz-Zähler"
 L.BAGSLOTCOUNTER_DESC = "Zeigt auf den Taschenknöpfen, wie viele Taschenplätze frei sind, in Orange, "

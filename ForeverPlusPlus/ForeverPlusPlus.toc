@@ -201,7 +201,6 @@ Modules\Items\Vendors\Repair.lua
 Modules\Items\Vendors\SellJunk.lua
 Modules\Items\Vendors\BulkBuy.lua
 Modules\Items\Vendors\WideWindow.lua
-Modules\Automation\AutoOpen.lua
 Modules\Items\ItemTooltips\ItemTooltips.lua
 Modules\Items\ItemTooltips\SellPrice.lua
 Modules\Items\ItemTooltips\RepairCost.lua
@@ -217,7 +216,13 @@ Modules\Items\ItemTooltips\Scan.lua
 Modules\Items\WaylaidCrates\WaylaidCrates.lua
 Modules\Items\WaylaidCrates\Costs.lua
 Modules\Items\WaylaidCrates\Category.lua
-Modules\Items\BagSlotCounter.lua
+Modules\Items\Bags\Bags.lua
+Modules\Items\Bags\BagSlotCounter.lua
+Modules\Items\Bags\AutoOpen.lua
+Modules\Items\Bags\JunkDelete.lua
+Modules\Items\Bags\AutoWeaponBuff.lua
+Modules\Items\Bags\EasyDelete.lua
+Modules\Items\Bags\ComprehendScrolls.lua
 Modules\Items\AlreadyKnown.lua
 Modules\Items\AppearanceIcons.lua
 Modules\Items\DisenchantIcons.lua
@@ -227,8 +232,6 @@ Modules\Items\UpgradeArrows\UpgradeArrows.lua
 Modules\Items\UpgradeArrows\Weights.lua
 Modules\Items\UpgradeArrows\Page.lua
 Modules\Quests\BestQuestReward.lua
-Modules\Items\EasyDelete.lua
-Modules\Items\JunkDelete.lua
 Modules\Items\AuctionTotals.lua
 Modules\Items\QuickPost.lua
 Modules\Items\RecipeShopping.lua
@@ -265,8 +268,6 @@ Modules\Map\Mounts\MountGear.lua
 Modules\Automation\Fishing\Fishing.lua
 Modules\Automation\Fishing\DoubleClick.lua
 Modules\Automation\Fishing\ModeKey.lua
-Modules\Automation\AutoWeaponBuff.lua
-Modules\Automation\ComprehendScrolls.lua
 Modules\Automation\AutoScreenshot.lua
 Modules\Character\BuffTimers.lua
 Modules\Character\Macros\Macros.lua

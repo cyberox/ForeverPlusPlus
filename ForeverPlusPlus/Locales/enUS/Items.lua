@@ -541,6 +541,11 @@ L.RECIPESHOPPING_RESCANNING = "Checking prices: %d of %d"
 L.RECIPESHOPPING_CHECK_LISTINGS = "Prices can't be checked while the auction house shows one item's "
     .. "auctions or the Sell tab holds an item."
 
+-- Bags
+L.BAGS_TITLE = "Bags"
+L.BAGS_DESC = "Count your free bag slots, open containers by themselves, make deleting quicker, and "
+    .. "put a stone, oil, or poison on your weapon with a right click."
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "Bag Slot Counter"
 L.BAGSLOTCOUNTER_DESC = "Show how many bag slots are free on the bag buttons, in orange when few are "

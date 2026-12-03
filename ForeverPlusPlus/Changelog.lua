@@ -218,6 +218,9 @@ ns.changelog = {
                     .. "of it with its own checkbox and its own options." },
                 { L.LOOT_TITLE, "Fast Loot, Loot Log, and Loot Rolls are one module, Loot, each a part "
                     .. "of it with its own checkbox and its own options." },
+                { L.BAGS_TITLE, "Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for "
+                    .. "Loot, Auto Weapon Buff, and Comprehend Scrolls are one module, Bags, each a "
+                    .. "part of it with its own checkbox and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

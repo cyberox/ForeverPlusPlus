@@ -81,7 +81,9 @@ ns.Store = Store
 -- Version 34 merges Auto Stow, Auto Release, Skip Cinematics, and Keep Audio Synced into Small
 -- Helpers.
 -- Version 35 merges Fast Loot, Loot Log, and Loot Rolls into Loot.
-Store.VERSION = 35
+-- Version 36 merges Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for Loot, Auto
+-- Weapon Buff, and Comprehend Scrolls into Bags.
+Store.VERSION = 36
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

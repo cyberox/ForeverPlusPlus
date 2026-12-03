@@ -452,6 +452,10 @@ L.RECIPESHOPPING_RESCAN_DESC = "查询列表中每种材料的最低价格和在
 L.RECIPESHOPPING_RESCANNING = "正在查询价格：%d/%d"
 L.RECIPESHOPPING_CHECK_LISTINGS = "拍卖行显示某件物品的拍卖，或“出售”页面放有物品时，无法查询价格。"
 
+-- Bags
+L.BAGS_TITLE = "背包"
+L.BAGS_DESC = "统计背包的剩余空格，自动打开容器，让摧毁物品更快，并通过右键点击把磨刀石、油或毒药用在武器上。"
+
 -- BagSlotCounter
 L.BAGSLOTCOUNTER_TITLE = "背包空格计数"
 L.BAGSLOTCOUNTER_DESC = "在背包按钮上显示剩余的空格数，所剩不多时为橙色，没有空格时为红色。"

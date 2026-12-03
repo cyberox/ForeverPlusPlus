@@ -887,6 +887,48 @@ do
     eq(to.module .. "." .. to.options.grow, "Loot.rollsGrow", "loot: Loot Rolls' Grow answers its old name")
 end
 
+-- Layout 36: Bags ------------------------------------------------------------------------------------
+-- Bag Slot Counter and Comprehend Scrolls (on by default), Auto Open Containers (off), and Easy
+-- Delete, Delete Junk for Loot, and Auto Weapon Buff (off, on in Developer's Defaults) become Bags'
+-- parts. The two `special`s and the two `chat`s take their part's name.
+do
+    local function parts(r)
+        return { r.enabled, r.bagSlotCounter, r.autoOpen, r.easyDelete, r.junkDelete, r.autoWeaponBuff,
+            r.comprehendScrolls }
+    end
+    local db = file({ BagSlotCounter = { special = false, show = "each", x = 12, scale = 130 },
+        AutoOpen = { enabled = true, special = true, chat = false, freeSlots = 2 },
+        EasyDelete = { enabled = true },
+        JunkDelete = { enabled = true, chat = false, place = "below" },
+        AutoWeaponBuff = { warnNoFit = false },
+        ComprehendScrolls = { enabled = false } })
+    local r = read(db, "Bags")
+    same(parts(r), { true, true, true, true, true, false, false }, "bags: each part as its module was")
+    same({ r.countSpecial, r.show, r.x, r.scale }, { false, "each", 12, 130 },
+        "bags: Bag Slot Counter's settings, its special under its own name")
+    same({ r.openSpecial, r.autoOpenChat, r.freeSlots }, { true, false, 2 }, "bags: Auto Open Containers'")
+    same({ r.junkDeleteChat, r.place, r.warnNoFit }, { false, "below", false }, "bags: Delete Junk's and Auto Weapon Buff's")
+    same({ saved(db, "Bags").special, saved(db, "Bags").chat }, {}, "bags: no key left shared")
+    gone(db, { "BagSlotCounter", "AutoOpen", "EasyDelete", "JunkDelete", "AutoWeaponBuff", "ComprehendScrolls" },
+        "bags")
+
+    db = file({ BagSlotCounter = { enabled = false }, ComprehendScrolls = { enabled = false } })
+    eq(read(db, "Bags").enabled, false, "bags: all off is the module off")
+    db = file({})
+    eq(saved(db, "Bags"), nil, "bags: nothing saved, nothing written")
+    same(parts(read(db, "Bags")), { true, true, false, false, false, false, true }, "bags: the defaults are the modules'")
+    same(import({ AutoOpen = { enabled = true, special = true }, BagSlotCounter = { special = false } }).Bags,
+        { autoOpen = true, openSpecial = true, countSpecial = false }, "bags: an old export imports as it was")
+
+    db = file({}, { preset = "developer", settings = { JunkDelete = { enabled = false } } })
+    r = read(db, "Bags", "p")
+    same({ r.easyDelete, r.junkDelete, r.autoWeaponBuff, r.autoOpen }, { true, false, true, false },
+        "bags: Developer's Defaults still turns the three on, but for what the player set")
+
+    local to = Store.MovedModule("AutoOpen")
+    eq(to.module .. "." .. to.options.chat, "Bags.autoOpenChat", "bags: Auto Open's Chat Messages answers its old name")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

@@ -68,10 +68,8 @@ module ActionBars | Action Bars | actionbars | on
 module AlreadyKnown | Already Known | items | on
 module AppearanceIcons | Appearance Icons | items | on
 module AuctionTotals | Auction Totals | items | on
-module AutoOpen | Auto Open Containers | automation | off
 module AutoScreenshot | Auto Screenshot | automation | off
-module AutoWeaponBuff | Auto Weapon Buff | automation | off
-module BagSlotCounter | Bag Slot Counter | items | on
+module Bags | Bags | items | on
 module BestQuestReward | Best Quest Reward | quests | on
 module BuffTimers | Buff Timers | character | on
 module CharacterWindow | Character Window | character | on
@@ -90,7 +88,6 @@ module ClickCastExceptions | Click Cast Exceptions | units | off
 module CombatAlert | Combat Alert | interface | off
 module Commands | Slash Commands | system | on
 module CompassBar | Compass Bar | map | off
-module ComprehendScrolls | Comprehend Scrolls | automation | on
 module ConsoleVariables | Console Variables | developer | off
 module ControllerMode | Controller Mode | system | off
 module CurrencyBar | Currency Bar | interface | off
@@ -98,7 +95,6 @@ module Debug | Debug | developer | off
 module DisenchantIcons | Disenchant Icons | professions | off
 module DruidManaBar | Druid Mana Bar | units | on
 module DungeonNameplates | Dungeon Nameplates | units | off
-module EasyDelete | Easy Delete | items | off
 module EditBoxOnTop | Chat Edit Box | chat | off
 module EditMode | Edit Mode | interface | on
 module Enchanting | Enchanting | professions | on
@@ -121,7 +117,6 @@ module HideZoneText | Hide Zone Text | interface | off
 module Invites | Invites | automation | on
 module ItemLevels | Item Levels | items | off
 module ItemTooltips | Item Tooltips | items | on
-module JunkDelete | Delete Junk for Loot | items | off
 module LayoutVisibility | Layout Visibility | interface | off
 module Loot | Loot | items | on
 module Macros | Smart Macros | character | off
@@ -207,10 +202,6 @@ option AppearanceIcons.recipeSpot | dropdown "right" of right,before,after
 option AppearanceIcons.size | slider 18 in 8..32 step 2
 option AuctionTotals.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
 option AuctionTotals.smooth | dropdown "global" of global,on,off
-option AutoOpen.chat | checkbox true
-option AutoOpen.freeSlots | slider 4 in 1..10 step 1
-option AutoOpen.pickLocks | checkbox false
-option AutoOpen.special | checkbox false
 option AutoScreenshot.achievement | checkbox true
 option AutoScreenshot.battleground | checkbox false
 option AutoScreenshot.bossKill | checkbox true
@@ -226,19 +217,28 @@ option AutoScreenshot.playedTime | checkbox false
 option AutoScreenshot.pvpRank | checkbox false
 option AutoScreenshot.reputation | checkbox false
 option AutoScreenshot.title | checkbox false
-option AutoWeaponBuff.printSteps | checkbox false | debug
-option AutoWeaponBuff.warnNoFit | checkbox true
-option BagSlotCounter.color | checkbox true
-option BagSlotCounter.controller | checkbox true
-option BagSlotCounter.lowSlots | slider 4 in 0..20 step 1
-option BagSlotCounter.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option BagSlotCounter.position | dropdown "bottomright" of bottomright,bottomleft,topright,topleft,bottom,top,center
-option BagSlotCounter.reagent | dropdown "own" of own,total,off
-option BagSlotCounter.scale | slider 100 in 50..200 step 10
-option BagSlotCounter.show | dropdown "backpack" of backpack,each
-option BagSlotCounter.size | dropdown "large" of small,normal,large,huge
-option BagSlotCounter.smooth | dropdown "global" of global,on,off
-option BagSlotCounter.special | checkbox true
+option Bags.autoOpenChat | checkbox true | part autoOpen
+option Bags.color | checkbox true | part bagSlotCounter
+option Bags.common | checkbox false | part junkDelete
+option Bags.confirm | checkbox true | part junkDelete
+option Bags.controller | checkbox true | part bagSlotCounter
+option Bags.countSpecial | checkbox true | part bagSlotCounter
+option Bags.freeSlots | slider 4 in 1..10 step 1 | part autoOpen
+option Bags.junkDeleteChat | checkbox true | part junkDelete
+option Bags.lowSlots | slider 4 in 0..20 step 1 | part bagSlotCounter
+option Bags.onButton | checkbox false | part junkDelete
+option Bags.openSpecial | checkbox false | part autoOpen
+option Bags.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part bagSlotCounter
+option Bags.pickLocks | checkbox false | part autoOpen
+option Bags.place | dropdown "corner" of corner,below | part junkDelete
+option Bags.position | dropdown "bottomright" of bottomright,bottomleft,topright,topleft,bottom,top,center | part bagSlotCounter
+option Bags.printSteps | checkbox false | part autoWeaponBuff | debug
+option Bags.reagent | dropdown "own" of own,total,off | part bagSlotCounter
+option Bags.scale | slider 100 in 50..200 step 10 | part bagSlotCounter
+option Bags.show | dropdown "backpack" of backpack,each | part bagSlotCounter
+option Bags.size | dropdown "large" of small,normal,large,huge | part bagSlotCounter
+option Bags.smooth | dropdown "global" of global,on,off | part bagSlotCounter
+option Bags.warnNoFit | checkbox true | part autoWeaponBuff
 option BestQuestReward.corner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
 option BuffTimers.hideTracking | checkbox false
 option BuffTimers.limit | dropdown "10m" of 1m,10m,hour,all
@@ -570,11 +570,6 @@ option ItemTooltips.shortCombat | checkbox true | part shortStats
 option ItemTooltips.shortRegen | checkbox true | part shortStats
 option ItemTooltips.shortSkill | checkbox true | part shortStats
 option ItemTooltips.shortSpell | checkbox true | part shortStats
-option JunkDelete.chat | checkbox true
-option JunkDelete.common | checkbox false
-option JunkDelete.confirm | checkbox true
-option JunkDelete.onButton | checkbox false
-option JunkDelete.place | dropdown "corner" of corner,below
 option LayoutVisibility.bags | linked
 option LayoutVisibility.bar1 | linked
 option LayoutVisibility.bar2 | linked
@@ -1170,6 +1165,12 @@ part ActionBars.colors | checkbox false
 part ActionBars.cooldownNumbers | checkbox false
 part ActionBars.keybindText | checkbox false
 part ActionBars.spellRanks | checkbox true
+part Bags.autoOpen | checkbox false
+part Bags.autoWeaponBuff | checkbox false
+part Bags.bagSlotCounter | checkbox true
+part Bags.comprehendScrolls | checkbox true
+part Bags.easyDelete | checkbox false
+part Bags.junkDelete | checkbox false
 part ChatButtonsEveryTab.everyTab | checkbox true
 part ChatButtonsEveryTab.hideButtons | checkbox false
 part ChatButtonsEveryTab.socialButton | checkbox true
@@ -1250,8 +1251,8 @@ part WorldMap.unexploredAreas | checkbox true
 part WorldMap.zoneInfo | checkbox true
 part XPRepBars.repText | checkbox true
 part XPRepBars.xpText | checkbox true
-setting BagSlotCounter.x | 330
-setting BagSlotCounter.y | -330
+setting Bags.x | 330
+setting Bags.y | -330
 setting CombatAlert.x | 0
 setting CombatAlert.y | 120
 setting CompassBar.x | 0
