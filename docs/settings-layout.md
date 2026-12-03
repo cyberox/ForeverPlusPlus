@@ -8,7 +8,7 @@ controller.
 
 Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with the state chips, without the
 shelf's fixed height; and the window (`Settings/Window.lua`) as the same page at its own sizes,
-resized by its corner, without the shelf at the side and its own Profiles, Changelog, and About.
+resized by its corner, with its own Profiles, Changelog, and About, without the shelf at the side.
 The controller form is not built.
 
 **No On This Page.** The dropdown in the panel and the rail of part names in the window were built
@@ -17,8 +17,9 @@ The diagrams and tables below that show either are from before that.
 
 **No Home tab.** Home, Favorites, and the What's New tour were built and then taken out on
 2026-12-03: the tabs are the nine groups only, and the diagrams below that still show a Home tab
-are from before that. In the window, Profiles, Changelog, and About are three buttons in the strip
-under the title, over the page. [settings-groups.md](settings-groups.md) says what goes on the page,
+are from before that. In the window, Profiles, Changelog, and About are three tabs at the right end
+of the tab row, each opening its page inside the window, and the search box and the profile in use
+are in the strip under the title. [settings-groups.md](settings-groups.md) says what goes on the page,
 [settings-previews.md](settings-previews.md) what each preview shows, and `plan.md` (repo root) the
 order of work. Sizes are in game units, taken from the mock-ups, and are to be checked in game.
 
@@ -136,8 +137,10 @@ panel. Both can be open at once, and both redraw from the same data.
   height from the options.
 - Shelf on Top and Shelf at the Side is the player's choice, remembered. A wide preview (the status
   bars, the Compass Bar) reads better on top.
-- Profiles, Changelog, and About have no sidebar here. They are three buttons in the strip under
-  the window's title, over the page.
+- Profiles, Changelog, and About have no sidebar here. They are three tabs at the right end of the
+  tab row, and each opens its page inside the window.
+- The search box is in the strip under the window's title, at its right, with the profile in use at
+  its left.
 
 ## With a controller
 
@@ -284,7 +287,7 @@ what's already showing.
 | Tabs | small, in the canvas | full size | full size, LB and RB |
 | Part names | On This Page dropdown | a rail beside the page | LT and RT |
 | Shelf | on top, 116 tall | side or top, the player's choice | on top |
-| Profiles, Changelog, About | Blizzard's sidebar | buttons under the title | buttons under the title |
+| Profiles, Changelog, About | Blizzard's sidebar | tabs at the right of the tab row | tabs at the right of the tab row |
 | Opened by | the game menu's AddOns | `/fpp`, the Minimap Button | the same |
 
 One renderer, three hosts. A row is drawn by one function that is given a width and a row size,

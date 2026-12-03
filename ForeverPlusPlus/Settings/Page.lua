@@ -30,7 +30,15 @@ local FORMS = {
         search = 130 },
     -- Our own window (Settings/Window.lua): wider, so every tab is at full size.
     window = { list = 250, control = 190, row = 24, part = 20, tabFont = "GameFontNormal", tabPad = 22,
-        search = 180, window = true },
+        search = 180, window = true, extraWidth = 936 }, -- as wide as the window is at its narrowest
+}
+
+-- Our window's own pages, tabs at the right end of its tab row: a key, the tab's string, and the
+-- function of ns.SettingsUI that draws the page (set by a file that loads after this one).
+local EXTRAS = {
+    { "profiles", "PROFILES", "BuildProfiles" },
+    { "changelog", "CHANGELOG", "BuildChangelog" },
+    { "about", "ABOUT", "BuildAbout" },
 }
 
 -- A tool page is drawn once, by its owner's `BuildPage`, whichever page first opens it, and moved
@@ -250,7 +258,54 @@ function S.NewPage(frame, formName)
     -- One row, never wrapping: where a longer language doesn't fit, it scrolls sideways with the
     -- mouse wheel, and the open tab is brought into sight.
     local search
-    local tabRoom = width - 7 - form.search - 44
+    local gold = NORMAL_FONT_COLOR
+    -- In our window, three more tabs at the row's right end: the pages that are Blizzard's
+    -- sidebar entries in the panel, each shown in the page's place.
+    local extra -- which of them shows: its key in EXTRAS
+    local extrasWidth = 0
+    if form.window then
+        local right = -28
+        for i = #EXTRAS, 1, -1 do
+            local key = EXTRAS[i][1]
+            local tab = CreateFrame("Button", nil, frame)
+            local text = tab:CreateFontString(nil, "OVERLAY", form.tabFont)
+            text:SetPoint("CENTER")
+            text:SetText(L[EXTRAS[i][2]])
+            tab:SetSize(ns.Text.Width(text) + form.tabPad, TAB_HEIGHT)
+            tab:SetPoint("TOPRIGHT", right, -TAB_TOP)
+            right = right - tab:GetWidth()
+            local line = tab:CreateTexture(nil, "ARTWORK")
+            line:SetColorTexture(gold.r, gold.g, gold.b, 1)
+            line:SetHeight(2)
+            line:SetPoint("BOTTOMLEFT", 4, 0)
+            line:SetPoint("BOTTOMRIGHT", -4, 0)
+            local glow = tab:CreateTexture(nil, "HIGHLIGHT")
+            glow:SetAllPoints()
+            glow:SetColorTexture(1, 1, 1, 0.06)
+            function tab.paint()
+                local open = extra == key
+                line:SetShown(open)
+                if open then
+                    text:SetTextColor(gold:GetRGB())
+                else
+                    text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+                end
+            end
+            tab:SetScript("OnClick", function()
+                page.OpenExtra(key)
+            end)
+            tabs[key] = tab
+        end
+        extrasWidth = -28 - right
+    end
+    -- The group tabs' room: short of the search box where it's in the row, or of those tabs.
+    local function roomForTabs()
+        if form.window then
+            return width - 7 - extrasWidth - 28 - 16
+        end
+        return width - 7 - form.search - 44
+    end
+    local tabRoom = roomForTabs()
     local tabScroll = CreateFrame("ScrollFrame", nil, frame)
     tabScroll:SetPoint("TOPLEFT", 7, -TAB_TOP)
     tabScroll:SetSize(tabRoom, TAB_HEIGHT)
@@ -258,7 +313,6 @@ function S.NewPage(frame, formName)
     tabRow:SetHeight(TAB_HEIGHT)
     tabScroll:SetScrollChild(tabRow)
     local tabsWidth = 0
-    local gold = NORMAL_FONT_COLOR
     for _, entry in ipairs(Kit.GROUPS) do
         local key, label, blurb = entry[1], entry[2], entry[3]
         local tab = CreateFrame("Button", nil, tabRow)
@@ -278,7 +332,7 @@ function S.NewPage(frame, formName)
         glow:SetAllPoints()
         glow:SetColorTexture(1, 1, 1, 0.06)
         function tab.paint()
-            local open = group == key and not searching
+            local open = group == key and not searching and not extra
             line:SetShown(open)
             if open then
                 text:SetTextColor(gold:GetRGB())
@@ -290,7 +344,7 @@ function S.NewPage(frame, formName)
             if search then
                 search:SetText("") -- a tab is a way out of a search
             end
-            searching, tool = nil, nil
+            searching, tool, extra = nil, nil, nil
             setGroup(key)
         end)
         tab:SetScript("OnEnter", function(self)
@@ -317,7 +371,7 @@ function S.NewPage(frame, formName)
     -- The list ---------------------------------------------------------------------------------
     local listScroll = Kit.NewScroll(frame, true)
     listScroll:SetPoint("TOPLEFT", 7, -(BODY_TOP + 4 + pad))
-    listScroll:SetPoint("BOTTOMLEFT", 7, 26)
+    listScroll:SetPoint("BOTTOMLEFT", 7, form.window and 8 or 26) -- the panel's has the profile under it
     listScroll:SetWidth(form.list)
     local listContent = CreateFrame("Frame", nil, listScroll)
     listContent:SetSize(form.list, 1)
@@ -330,31 +384,44 @@ function S.NewPage(frame, formName)
     -- In our own window the list and the page each sit in one of Blizzard's sunken boxes, as the
     -- lists in the game's own windows do, in place of the line between them: the panel has
     -- Blizzard's background behind it, the window nothing.
+    local placeBoxes = function() end
     if form.window then
         edge:SetAlpha(0)
-        local function box(left, right, shade)
+        local function box(shade)
             local inset = ns.Frames.Inset(frame)
             inset:SetFrameLevel(max(frame:GetFrameLevel() - 1, 0)) -- under everything the page draws
-            inset:SetPoint("TOPLEFT", left, -(BODY_TOP - 2))
-            if right then
-                inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", right, 2)
-            else
-                inset:SetPoint("BOTTOMRIGHT", -2, 2)
-            end
             -- Blizzard's marble, darkened so white and gray text both read on it.
             if inset.Bg then
                 inset.Bg:SetVertexColor(shade, shade, shade)
             end
+            return inset
         end
-        box(2, paneLeft - 14, 0.45)
-        box(paneLeft - 10, nil, 0.6)
+        local listBox, pageBox = box(0.45), box(0.6)
+        listBox:SetPoint("TOPLEFT", 2, -(BODY_TOP - 2))
+        listBox:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", paneLeft - 14, 2)
+        pageBox:SetPoint("BOTTOMRIGHT", -2, 2)
+        -- The two boxes, or the page's alone across the frame for a page with no list beside it.
+        local wide
+        function placeBoxes(whole)
+            if whole ~= wide then
+                wide = whole
+                listBox:SetShown(not whole)
+                pageBox:SetPoint("TOPLEFT", whole and 2 or paneLeft - 10, -(BODY_TOP - 2))
+            end
+        end
+        placeBoxes(false)
     end
 
-    -- "Profile: Raid" under the list while there is more than one profile, so the player knows
-    -- which one the checkboxes change.
-    local profile = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    profile:SetPoint("BOTTOMLEFT", 9, 9)
-    profile:SetWidth(form.list)
+    -- "Profile: Raid" while there is more than one profile, so the player knows which one the
+    -- checkboxes change: under the list in the panel, and in our window at the top left, in the
+    -- strip under its title.
+    local profile = frame:CreateFontString(nil, "OVERLAY", form.window and "GameFontNormal" or "GameFontDisableSmall")
+    if form.window then
+        profile:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 60, 10)
+    else
+        profile:SetPoint("BOTTOMLEFT", 9, 9)
+    end
+    profile:SetWidth(form.window and 320 or form.list)
     profile:SetJustifyH("LEFT")
     profile:SetWordWrap(false)
     local function drawProfile()
@@ -461,7 +528,7 @@ function S.NewPage(frame, formName)
 
     function drawHead()
         local module = selected and ns.modules[selected]
-        head:SetShown(module ~= nil and not searching and not tool)
+        head:SetShown(module ~= nil and not searching and not tool and not extra)
         if not module then
             return
         end
@@ -872,6 +939,37 @@ function S.NewPage(frame, formName)
     -- Tool pages ---------------------------------------------------------------------------------
     -- A page a module or a part draws itself (`BuildPage`), in the whole page under the tabs, made
     -- the first time it's opened: Back at its top left, over the title it draws for itself.
+    -- One of our window's own Profiles, Changelog, and About pages (EXTRAS), drawn the first time
+    -- its tab is clicked by the function that draws Blizzard's sidebar entry of it: a second one
+    -- of the page, at the width our window is never narrower than, and as tall as there is room.
+    local extras = {}
+    local function extraFrame(key)
+        local holder = extras[key]
+        if holder then
+            return holder
+        end
+        holder = CreateFrame("Frame", nil, frame)
+        holder:SetPoint("TOPLEFT", 0, -BODY_TOP)
+        holder:SetPoint("BOTTOMRIGHT", 0, 0)
+        holder:Hide()
+        local build
+        for _, entry in ipairs(EXTRAS) do
+            if entry[1] == key then
+                build = entry[3]
+            end
+        end
+        local inner = S.canvasFrame(function(self)
+            S[build](self)
+        end)
+        inner:SetParent(holder)
+        inner:SetPoint("TOPLEFT", 4, 0)
+        inner:SetPoint("BOTTOMLEFT", 4, 4)
+        inner:SetWidth(form.extraWidth)
+        holder.inner = inner
+        extras[key] = holder
+        return holder
+    end
+
     local function toolFrame(entry)
         local made = tools[entry.owner]
         if made then
@@ -935,12 +1033,16 @@ function S.NewPage(frame, formName)
         for _, holder in pairs(tools) do
             holder:Hide()
         end
-        local plain = not tool -- the list and the page beside it
+        for _, holder in pairs(extras) do
+            holder:Hide()
+        end
+        local plain = not tool and not extra -- the list and the page beside it
         listScroll:SetShown(plain)
         edge:SetShown(plain)
         pane:SetShown(plain)
         placePane((form.window and not searching) and 1 or 2)
-        profile:SetAlpha(plain and 1 or 0)
+        placeBoxes(not plain)
+        profile:SetAlpha((plain or form.window) and 1 or 0)
         listScroll:SetAlpha(searching and 0.4 or 1)
         resultsTitle:SetShown(plain and searching ~= nil)
         chipRow:SetShown(plain and searching ~= nil)
@@ -948,7 +1050,13 @@ function S.NewPage(frame, formName)
             tab.paint()
         end
         drawHead()
-        if tool then
+        if extra then
+            local holder = extraFrame(extra)
+            holder:Show()
+            holder.inner:Show()
+            look(nil)
+            return
+        elseif tool then
             local holder = toolFrame(tool)
             holder:Show()
             holder.Take()
@@ -1019,7 +1127,7 @@ function S.NewPage(frame, formName)
     local function searchFor(text)
         searching = text ~= "" and text or nil
         if searching then
-            tool = nil
+            tool, extra = nil, nil
             pane:SetVerticalScroll(0)
             settle()
         end
@@ -1028,7 +1136,12 @@ function S.NewPage(frame, formName)
     search = Kit.AddSearchBox(frame, nil, _G.SEARCH or "", searchFor)
     if search then
         search:ClearAllPoints()
-        search:SetPoint("TOPRIGHT", -30, -(TAB_TOP + 2))
+        if form.window then
+            -- Over the page, at the right of the strip under the window's title.
+            search:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -30, 8)
+        else
+            search:SetPoint("TOPRIGHT", -30, -(TAB_TOP + 2))
+        end
         search:SetWidth(form.search)
     end
 
@@ -1044,9 +1157,25 @@ function S.NewPage(frame, formName)
         if search and searching then
             search:SetText("")
         end
-        searching, tool = nil, nil
+        searching, tool, extra = nil, nil, nil
         setGroup(Kit.GroupOf(module), name)
         goTo(key or partKey)
+    end
+
+    ---Shows one of our window's own pages in the page's place: "profiles", "changelog", or
+    ---"about". Nothing in a form without them (the panel, where they're Blizzard's entries).
+    ---@param key string
+    ---@return boolean shown
+    function page.OpenExtra(key)
+        if not (form.window and tabs[key]) then
+            return false
+        end
+        if search and searching then
+            search:SetText("")
+        end
+        searching, tool, extra = nil, nil, key
+        arrange()
+        return true
     end
 
     ---Shows a module's tool page, or its part's, while that is on; its module otherwise.
@@ -1059,7 +1188,7 @@ function S.NewPage(frame, formName)
         end
         for _, entry in ipairs(Model.Pages(module)) do
             if entry.part == partKey and Model.PageOpen(module, partKey) then
-                searching = nil
+                searching, extra = nil, nil
                 tool = { name = name, part = partKey, owner = entry.owner }
                 arrange()
                 return
@@ -1084,7 +1213,7 @@ function S.NewPage(frame, formName)
         end
         width = now
         paneWidth = width - paneLeft - paneRight
-        tabRoom = width - 7 - form.search - 44
+        tabRoom = roomForTabs()
         tabScroll:SetWidth(tabRoom)
         scrollTabs(tabScroll:GetHorizontalScroll())
         head:SetWidth(paneWidth)

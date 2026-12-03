@@ -231,6 +231,7 @@ local PAD = 10
 local CHECK = 22
 -- The most of the page's height a box may take and still stay at its top (shelf.Holds).
 local HOLD_SHARE = 0.5
+local HOLD_OVER = 6 -- a held box's backing reaches this far over the page's top, up to the head's buttons
 
 -- A situation's checkbox with its name after it, as one frame, or its dropdown.
 local function newSituation(parent, stage, situation, apply)
@@ -337,15 +338,27 @@ function Previews.NewShelf(parent, module, width, part)
     -- Solid while it's held at the top, so the rows under it don't show through: across the
     -- whole page and a little under the box, since the box is narrower than the page and the
     -- rows would show beside it and over its edge.
-    local backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
-    if overlay then
-        backing:SetPoint("TOPLEFT", overlay, "TOPLEFT", 0, 0)
-        backing:SetPoint("RIGHT", overlay, "RIGHT", 0, 0)
-        backing:SetPoint("BOTTOM", box, "BOTTOM", 0, -4)
+    -- It's a frame beside the scroll frame, not in the overlay: seen in game (2026-12-03), rows
+    -- show for some pixels above where the overlay starts, and the overlay clips what's in it, so
+    -- only something outside it can cover them. Over the rows, under the overlay and the box.
+    local backing
+    local scroll = overlay and overlay:GetParent()
+    local outside = scroll and scroll:GetParent()
+    if outside then
+        local cover = CreateFrame("Frame", nil, outside)
+        cover:SetFrameLevel(scroll:GetFrameLevel() + 59)
+        cover:SetPoint("TOPLEFT", scroll, "TOPLEFT", 0, HOLD_OVER)
+        cover:SetPoint("RIGHT", scroll, "RIGHT", 0, 0)
+        cover:SetPoint("BOTTOM", box, "BOTTOM", 0, -4)
+        local black = cover:CreateTexture(nil, "BACKGROUND")
+        black:SetAllPoints()
+        black:SetColorTexture(0, 0, 0, 1)
+        backing = cover
     else
+        backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
         backing:SetAllPoints()
+        backing:SetColorTexture(0, 0, 0, 1)
     end
-    backing:SetColorTexture(0, 0, 0, 1)
     backing:Hide()
     local placedX, placedY
     ---Puts the box where the shelf is, or at the top of the page once the shelf has scrolled
@@ -389,6 +402,7 @@ function Previews.NewShelf(parent, module, width, part)
         end)
         shelf:HookScript("OnHide", function()
             box:Hide()
+            backing:Hide()
         end)
     else
         box:SetPoint("TOPLEFT", 4, 0)

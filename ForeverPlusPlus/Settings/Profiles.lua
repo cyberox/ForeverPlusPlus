@@ -20,7 +20,8 @@ local LIST_WIDTH = 180
 local TOP = 128 -- where the list and the pane start, under the two dropdown rows
 local ROW = 26 -- a character's row
 
-local page -- the page's parts, once it's built
+local page -- the page being built or drawn: its parts
+local pages = {} -- every one built
 local selectedID -- the profile shown on the right
 
 -- A character's name in its class color.
@@ -308,13 +309,8 @@ local function newText(parent, width, font)
     return frame
 end
 
-function draw()
-    if not page then
-        return
-    end
-    if not Profiles.Exists(selectedID) then
-        selectedID = Profiles.Current()
-    end
+-- Draws the built page that `page` is.
+local function drawPage()
     local me = Profiles.Me()
     local current = Profiles.Current()
     page.mineLabel:SetText(format(L.PROFILES_USES, me and colored(me) or UnitName("player") or ""))
@@ -371,6 +367,17 @@ function draw()
     Kit.Layout(page.stack)
     page.split.paneContent:SetHeight(page.stack:GetHeight())
 end
+
+-- Every built page, each in turn: Blizzard's panel has one, and the Forever++ window another.
+function draw()
+    if not Profiles.Exists(selectedID) then
+        selectedID = Profiles.Current()
+    end
+    for _, built in ipairs(pages) do
+        page = built
+        drawPage()
+    end
+end
 S.DrawProfiles = draw
 
 ---Draws the Profiles page, the first time it's shown.
@@ -378,6 +385,7 @@ S.DrawProfiles = draw
 function S.BuildProfiles(frame)
     Kit.AddPageTitle(frame, L.PROFILES)
     page = { listRows = {}, characterRows = {}, dropdowns = {} }
+    pages[#pages + 1] = page
 
     local mineLabel, mine = addDropdownRow(frame, -66, Profiles.Current, function(id)
         switched(Profiles.Switch(id), id)
@@ -512,7 +520,10 @@ Profiles.OnChanged(function()
     draw()
 end)
 ns.OnModuleChanged(function()
-    if page and page.stack:IsVisible() then
-        draw()
+    for _, built in ipairs(pages) do
+        if built.stack and built.stack:IsVisible() then
+            draw()
+            return
+        end
     end
 end)

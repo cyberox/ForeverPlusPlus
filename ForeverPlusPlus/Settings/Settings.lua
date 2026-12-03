@@ -906,23 +906,31 @@ function ns.OpenPage(name, partKey)
     return openAt(name, partKey, nil, true)
 end
 
----Opens the Profiles page in Settings (after combat, if the player is in combat).
+-- Opens Profiles, the Changelog, or About: our window's tab of it, or Blizzard's sidebar entry
+-- while its panel has our page on screen (after combat, if the player is in combat).
+local function openExtra(key, category)
+    if inWindow() and S.showWindow().OpenExtra(key) then
+        return true
+    end
+    return open(category)
+end
+
+---Opens the Profiles page.
 ---@return boolean opened false when this client's Settings can't open to it
 function S.openProfiles()
-    S.hideWindow() -- it's Blizzard's page: our window would be over it
-    return open(profilesCategory)
+    return openExtra("profiles", profilesCategory)
 end
 
----Opens the Changelog page in Settings (after combat, if the player is in combat).
+---Opens the Changelog page.
 ---@return boolean opened false when this client's Settings can't open to it
 function S.openChangelog()
-    return open(changelogCategory)
+    return openExtra("changelog", changelogCategory)
 end
 
----Opens the Forever++ About page in Settings (after combat, if the player is in combat).
+---Opens the Forever++ About page.
 ---@return boolean opened false when this client's Settings can't open to it
 function ns.OpenAbout()
-    return open(aboutCategory)
+    return openExtra("about", aboutCategory)
 end
 
 ---Updates a module's controls after it changed somewhere else (/fpp toggle, set, a preset).

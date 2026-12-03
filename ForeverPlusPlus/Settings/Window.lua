@@ -4,21 +4,20 @@
 -- data. Where the window was left, and the size its corner was dragged to, are kept for the
 -- account (`ns.db.settingsWindow`).
 --
--- Nothing is made until the window is first opened. Profiles, the Changelog, and About stay
--- Blizzard's pages: the buttons over the page, under the window's title, open them there.
+-- Nothing is made until the window is first opened. The page puts the profile in use and its
+-- search box in the strip under the window's title, and has Profiles, the Changelog, and About as
+-- tabs at the right end of its tab row (Page.lua's `window` form).
 local _, ns = ...
 
 local type = type
 local CreateFrame = CreateFrame
 local L = ns.L
 local S = ns.SettingsUI
-local Kit = ns.SettingsKit
 
 local NAME = "ForeverPlusPlusSettings" -- a global name, so Escape closes it
 local WIDTH, HEIGHT = 1060, 700 -- to start with: the player drags its corner, and it's kept
 local MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT = 960, 460, 1800, 1300
-local TOP, BOTTOM, SIDE = 62, 10, 8 -- the window's art around the page: its title, portrait, and button strip
-local BUTTONS_TOP = 30 -- the buttons, in the strip between the title and the page
+local TOP, BOTTOM, SIDE = 62, 10, 8 -- the window's art around the page: its title, portrait, and the strip under them
 local window, page
 
 -- Where the window was left.
@@ -69,21 +68,6 @@ function S.showWindow()
             page.Resize()
         end, 0.1)
         content:SetScript("OnSizeChanged", fit)
-        -- The pages that stay Blizzard's, in the strip over the page.
-        local about = Kit.NewButton(window, L.ABOUT, 110, function()
-            window:Hide()
-            ns.OpenAbout()
-        end)
-        about:SetPoint("TOPRIGHT", -(SIDE + 28), -BUTTONS_TOP)
-        local changelog = Kit.NewButton(window, L.CHANGELOG, 110, function()
-            window:Hide()
-            S.openChangelog()
-        end)
-        changelog:SetPoint("RIGHT", about, "LEFT", -6, 0)
-        local profiles = Kit.NewButton(window, L.PROFILES, 110, function()
-            S.openProfiles()
-        end)
-        profiles:SetPoint("RIGHT", changelog, "LEFT", -6, 0)
     end
     window:Show()
     return page
