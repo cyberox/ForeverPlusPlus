@@ -20,6 +20,7 @@ end
 local newLabel = S.newLabel
 
 local CHANGELOG_LIST_WIDTH = 140 -- the release list, narrower than the module list
+local HEAD_CONTROLS = 360 -- By Module and the search box at the right of our window's top line
 local RULE_WIDTH = 260 -- the gold line under a section's heading
 
 -- Whether a release is newer than the version the player last saw. Unreleased notes always are.
@@ -156,15 +157,18 @@ end
 -- search finds show, under their sections' headings. With `byModule`, the headings are the
 -- modules' and the names in gold the sections' (noteGroups), with each category's name and a
 -- gray line above its modules. `view.search(text)` lays it out for a search (lowercased, nil for
--- none), and `view.update` keeps its NEW label.
-local function buildNotes(content, width, release, byModule)
+-- none), and `view.update` keeps its NEW label. With `head` ({ parent, x, y, width }, our
+-- window's), the title isn't in the stack: it's `view.header`, on the page over the notes, on
+-- the line By Module and the search box are on, and the caller shows it with the view.
+local function buildNotes(content, width, release, byModule, head)
     local view = newStack(content, width, 0)
     view:SetPoint("TOPLEFT")
     view.top, view.bottom = 4, 12
     local search
 
-    local header = CreateFrame("Frame", nil, view)
-    header:SetWidth(width)
+    local header = CreateFrame("Frame", nil, head and head.parent or view)
+    local headWidth = head and head.width or width
+    header:SetWidth(headWidth)
     local title = header:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     title:SetPoint("TOPLEFT", 4, 0)
     title:SetJustifyH("LEFT")
@@ -173,10 +177,16 @@ local function buildNotes(content, width, release, byModule)
     title:SetText(release.date and format(L.CHANGELOG_RELEASE, release.version, release.date)
         or release.version)
     header:SetHeight(title:GetStringHeight())
-    addEntry(view, header)
+    if head then
+        header:SetPoint("TOPLEFT", head.parent, "TOPLEFT", head.x, head.y)
+        header:Hide()
+        view.header = header
+    else
+        addEntry(view, header)
+    end
     local count = header:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     count:SetText(countText(countMatches(release)))
-    local mark = newLabel(header, title, width - 18 - ns.Text.Width(count))
+    local mark = newLabel(header, title, headWidth - 18 - ns.Text.Width(count))
     function view.update()
         local after = mark(isNewRelease(release))
         local x = min(ns.Text.Width(title), title:GetWidth()) + after + 10
@@ -260,8 +270,8 @@ end
 ---Draws the Changelog page, the first time it's shown.
 ---@param frame table the empty page
 ---@param shape? table our window's sizes (Page.lua): the releases in its left box at the module
----list's width, and By Module, the search box, and Defaults on a line over the notes in its right
----one, with no title
+---list's width, and the shown release's title, By Module, and the search box on a line over the
+---notes in its right one, with no page title and no Defaults (the window has its own)
 function S.BuildChangelog(frame, shape)
     Kit.AddPageTitle(frame, L.CHANGELOG, shape)
     local listWidth = shape and shape.list or CHANGELOG_LIST_WIDTH
@@ -274,6 +284,10 @@ function S.BuildChangelog(frame, shape)
     local views = { [false] = {}, [true] = {} } -- by byModule, then release
     local shown -- the release on the right
     local search -- the search, lowercased, or nil while the box is empty
+    -- In our window the shown release's title is on the top line, left of By Module and the search
+    -- box (HEAD_CONTROLS wide together), and stays there while the notes scroll.
+    local head = shape and { parent = frame, x = split.paneLeft + 4, y = -(shape.top + 3),
+        width = split.paneWidth - HEAD_CONTROLS }
 
     local function matches(i)
         return countMatches(releases[i], search) > 0
@@ -289,7 +303,11 @@ function S.BuildChangelog(frame, shape)
         end
         for mode, list in pairs(views) do
             for other, view in pairs(list) do
-                view:SetShown(mode == byModule and other == i)
+                local on = mode == byModule and other == i
+                view:SetShown(on)
+                if view.header then
+                    view.header:SetShown(on)
+                end
             end
         end
         if not i then
@@ -298,7 +316,10 @@ function S.BuildChangelog(frame, shape)
         end
         local view = views[byModule][i]
         if not view then
-            view = buildNotes(split.paneContent, split.paneWidth, releases[i], byModule)
+            view = buildNotes(split.paneContent, split.paneWidth, releases[i], byModule, head)
+            if view.header then
+                view.header:Show()
+            end
             views[byModule][i] = view
             updates[#updates + 1] = view.update
             view.update()
@@ -335,11 +356,8 @@ function S.BuildChangelog(frame, shape)
     -- Defaults and the search box at the top, as on the Modules page. The list keeps the releases
     -- the search finds something in, and stays on the one shown while it's one of them, or else
     -- shows the first.
-    local defaults = S.addPageDefaults(frame)
-    if shape then
-        defaults:ClearAllPoints()
-        defaults:SetPoint("TOPRIGHT", -shape.paneRight, -shape.top)
-    end
+    -- Our window has Defaults in the strip under its title, for every tab.
+    local defaults = not shape and S.addPageDefaults(frame) or nil
     local searchBox = Kit.AddSearchBox(frame, defaults, L.CHANGELOG_SEARCH, function(text)
         search = text ~= "" and strlower(text) or nil
         empty.text:SetText(format(L.CHANGELOG_NO_MATCH, text))
@@ -357,6 +375,10 @@ function S.BuildChangelog(frame, shape)
         end
         show(first)
     end)
+    if shape and searchBox then
+        searchBox:ClearAllPoints()
+        searchBox:SetPoint("TOPRIGHT", -shape.paneRight, -(shape.top + 1))
+    end
 
     -- A By Module checkbox left of the search box, like the Modules page's New, that groups the
     -- notes on the right under their modules instead of Added, Changed, and Fixed. Saved for the

@@ -1137,12 +1137,20 @@ function S.NewPage(frame, formName)
         end
         arrange()
     end
+    -- Our window's Defaults for everything (the popup: Recommended Defaults or a preset), at the
+    -- right of the strip under its title, on every tab. A module's own is in its head.
+    local allDefaults
+    if form.window then
+        allDefaults = S.addPageDefaults(frame)
+        allDefaults:ClearAllPoints()
+        allDefaults:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -30, 7)
+    end
     search = Kit.AddSearchBox(frame, nil, _G.SEARCH or "", searchFor)
     if search then
         search:ClearAllPoints()
-        if form.window then
-            -- Over the page, at the right of the strip under the window's title.
-            search:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -30, 8)
+        if allDefaults then
+            -- Over the page, left of Defaults in that strip.
+            search:SetPoint("RIGHT", allDefaults, "LEFT", -12, 0)
         else
             search:SetPoint("TOPRIGHT", -30, -(TAB_TOP + 2))
         end

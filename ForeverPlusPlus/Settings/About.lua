@@ -430,14 +430,18 @@ end
 
 ---Draws the About page, the first time it's shown.
 ---@param frame table the empty page
----@param shape? table our window's sizes (Page.lua): the links and credits in its left box, with
----Defaults under them, and the header over the commands in its right one, with no title
+---@param shape? table our window's sizes (Page.lua): the links and credits in its left box, and
+---the header over the commands in its right one, with no title and no Defaults (the window has
+---its own)
 function S.BuildAbout(frame, shape)
     ns.SettingsKit.AddPageTitle(frame, L.ABOUT, shape)
     -- The NEW tag on the Minimap Button can go. On every show, since Reset Welcome sets it again.
     ns.SetWelcome(false)
     frame:HookScript("OnShow", function() ns.SetWelcome(false) end)
-    local defaults = S.addPageDefaults(frame)
+    -- Our window has Defaults in the strip under its title, for every tab.
+    if not shape then
+        S.addPageDefaults(frame)
+    end
 
     local pageWidth = frame:GetWidth()
     pageWidth = pageWidth > 0 and pageWidth or 615
@@ -448,11 +452,8 @@ function S.BuildAbout(frame, shape)
     if shape then
         local left = 7 + (shape.list - LEFT_WIDTH) / 2 -- the column in the middle of the list's box
         local top = -(shape.top + 4)
-        lay = { left = left, leftTop = top, leftBottom = 40, headLeft = shape.paneLeft + 4, headTop = top,
+        lay = { left = left, leftTop = top, leftBottom = 10, headLeft = shape.paneLeft + 4, headTop = top,
             right = shape.paneLeft + 4, top = top - 86, edge = shape.paneRight }
-        defaults:ClearAllPoints()
-        defaults:SetPoint("BOTTOMLEFT", left, 8)
-        defaults:SetWidth(LEFT_WIDTH)
     else
         -- Down the middle of the gutter between the columns.
         local divider = frame:CreateTexture(nil, "ARTWORK")
