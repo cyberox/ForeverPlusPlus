@@ -38,6 +38,9 @@ What changed in each release of Forever++. The same notes show in game under Set
 ### Fixed
 
 - **XP Bar Text**: Solid Bar keeps the divider lines off after a first login, when they could come back until a reload. The same for Reputation Bar Text.
+- **Quest Tracker**: Font, Outline, and Smooth Text hold at every Edit Mode Text Size. An odd size, or 19 and 20 for the header, could leave the tracker in the game's own font after a layout was applied.
+- **Chat Buttons**: Hide Chat Buttons hides a button another module adds after it at login, such as Whisper Window's, at once, and no longer shows one folded into the chat menu. Chat Toggle hides such a button too.
+- Click Cast Exceptions, Hide Bag and Menu Bars, and Layout Visibility each set their frames again once the world has loaded, and Click Cast Exceptions whenever the party frames show, so a first login can't leave them as the game set them.
 - **World Map**: Points of Interest shows Light's Hope Chapel's flight masters and Eastern Plaguelands' spirit healers where they are. Forever's map of the zone is bigger than Classic's, and they sat too far to the south-east.
 - **Quest Item Button**: A quest item in your bags that can't be used, such as Ancient Moonstone Seal, no longer shows on the button. Thanks to xh43k for the report.
 - Right-clicking a potion or other usable item in your bags works when Auto Weapon Buff, Quick Disenchant, Comprehend Scrolls, or Auto Open Containers' lock picking has that item marked for its own right-click. The game could refuse the use with an error.

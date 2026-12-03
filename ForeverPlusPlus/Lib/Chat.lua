@@ -677,6 +677,7 @@ end
 
 local column = {} -- { key, button, order, label }, sorted by order
 local laying
+local laidOut = {} -- callbacks after each layout (Chat.OnLayout)
 local ours = setmetatable({}, { __mode = "k" }) -- the buttons Chat.NewButton made, to their label
 -- The buttons that don't fit above Blizzard's chat menu button (a short chat window, issue #2):
 -- hidden, with an entry in that button's menu instead, by key.
@@ -1008,6 +1009,30 @@ function Chat.Layout()
     end
     laying = false
     updateMenuBadge()
+    for _, fn in ipairs(laidOut) do
+        fn()
+    end
+end
+
+---Calls `fn` after every layout of the column: a button was added, taken away, folded into the
+---menu, or brought back, each at the alpha the column gives it. For a module that sets the
+---buttons' alpha itself (Hide Chat Buttons), to set it again. A callback can't be taken away, so
+---`fn` checks whether its module is on. Add it once, as the file loads.
+---@param fn function
+function Chat.OnLayout(fn)
+    laidOut[#laidOut + 1] = fn
+end
+
+---Whether a button of the column is folded into the chat menu now, so it stays unseen.
+---@param button table
+---@return boolean
+function Chat.IsFoldedButton(button)
+    for _, other in pairs(folded) do
+        if other == button then
+            return true
+        end
+    end
+    return false
 end
 
 ---Whether the column is being laid out right now, so a hook on SetPoint can ignore our own moves.

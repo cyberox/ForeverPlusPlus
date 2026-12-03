@@ -266,6 +266,9 @@ function module:OnEnable()
     end)
     peeking = false
     apply()
+    -- Again once the world is in: a button a module added to the chat's column after this one
+    -- turned on at login would stay in sight with the chat hidden.
+    self:On("PLAYER_ENTERING_WORLD", apply)
 end
 
 function module:OnDisable()

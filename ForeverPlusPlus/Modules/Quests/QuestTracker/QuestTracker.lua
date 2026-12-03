@@ -446,8 +446,12 @@ module.options = ns.Options({
 
 -- Font objects the tracker is known to use, set before its first layout when they exist. The
 -- tracker's text is searched for more as it updates.
+-- Every size Edit Mode's Text Size can give the lines (12 to 20) and the header (two more), since
+-- it points the line and header fonts at another of these (ObjectiveTrackerManager:SetTextSize).
 local KNOWN_FONTS = { "ObjectiveTrackerHeaderFont", "ObjectiveTrackerLineFont", "ObjectiveTrackerFont12",
-    "ObjectiveTrackerFont14", "ObjectiveTrackerFont16", "ObjectiveTrackerFont18", "ObjectiveTrackerFont20" }
+    "ObjectiveTrackerFont13", "ObjectiveTrackerFont14", "ObjectiveTrackerFont15", "ObjectiveTrackerFont16",
+    "ObjectiveTrackerFont17", "ObjectiveTrackerFont18", "ObjectiveTrackerFont19", "ObjectiveTrackerFont20",
+    "ObjectiveTrackerFont21", "ObjectiveTrackerFont22" }
 
 local original = setmetatable({}, { __mode = "k" }) -- font object -> { file, size, flags } before us
 local box -- the background, made the first time it's needed
@@ -1902,6 +1906,13 @@ function module:OnEnable()
     if styled() then
         applyFonts() -- at Blizzard's font and outline its fonts are left alone
     end
+    -- Edit Mode's Text Size, set as a layout is applied (after this, at a first login), points the
+    -- line and header fonts at another size's font, which takes ours off them.
+    self:Hook(_G.ObjectiveTrackerManager, "SetTextSize", function()
+        if styled() then
+            applyFonts()
+        end
+    end)
     if frame.Update then
         self:Hook(frame, "Update", onUpdate)
     else

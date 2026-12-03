@@ -168,6 +168,12 @@ function module:OnEnable()
     end
     -- PartyFrame makes its member frames again when the group's layout changes.
     self:On("GROUP_ROSTER_UPDATE", queueApply)
+    -- And each time it shows (PartyFrameMixin:OnShow, InitializePartyMemberFrames), which no
+    -- roster event need go with.
+    if _G.PartyFrame then
+        self:HookScript(_G.PartyFrame, "OnShow", queueApply)
+    end
+    self:On("PLAYER_ENTERING_WORLD", queueApply)
     queueApply()
 end
 

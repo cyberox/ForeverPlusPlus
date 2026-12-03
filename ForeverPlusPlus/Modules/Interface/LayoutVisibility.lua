@@ -322,7 +322,8 @@ local function showMain()
         return
     end
     local fade = not mainShows()
-    if fade ~= faded then
+    -- Also when the bar isn't at the alpha we left it at: something else set it since.
+    if fade ~= faded or (fade and bar:GetAlpha() ~= 0) then
         faded = fade
         bar:SetAlpha(fade and 0 or 1)
     end
@@ -498,6 +499,8 @@ function module:OnEnable()
         self:On("PLAYER_REGEN_ENABLED", onCombat)
         self:On("ACTIONBAR_SHOWGRID", onGrid)
         self:On("ACTIONBAR_HIDEGRID", onGrid)
+        -- Again once the world is in, in case the game set the bar up after this at a first login.
+        self:On("PLAYER_ENTERING_WORLD", showMain)
         -- Probe: Edit Mode is Mainline's.
         local manager = _G.EditModeManagerFrame
         if manager then

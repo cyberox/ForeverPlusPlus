@@ -53,9 +53,18 @@ end
 local function set(value)
     alpha = value
     for _, button in ipairs(buttons()) do
-        button:SetAlpha(value)
+        -- One folded into the chat menu stays unseen (Lib/Chat.lua).
+        button:SetAlpha(Chat.IsFoldedButton(button) and 0 or value)
     end
 end
+
+-- A button made or brought back since the last fade (Whisper Window's turns on after this part,
+-- and the column gives it full alpha) joins the others.
+Chat.OnLayout(function()
+    if module.enabled then
+        set(alpha)
+    end
+end)
 
 local function onUpdate(self, elapsed)
     local step = elapsed / (goal > alpha and FADE_IN or FADE_OUT)
@@ -100,6 +109,10 @@ function module:OnEnable()
     self:Hook("FCF_FadeOutChatFrame", onFadeOut)
     -- Blizzard's own note of whether the window is faded in now.
     fadeTo(_G.ChatFrame1.hasBeenFaded and 1 or 0)
+    -- Again once the world is in: buttons made after this part turned on at login.
+    self:On("PLAYER_ENTERING_WORLD", function()
+        set(alpha)
+    end)
     Chat.SetMargin("left", Chat.MARGIN.left)
 end
 

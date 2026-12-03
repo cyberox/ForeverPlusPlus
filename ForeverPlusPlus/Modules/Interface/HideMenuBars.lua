@@ -140,6 +140,8 @@ function module:OnEnable()
         self:HookScript(EditModeManagerFrame, "OnShow", applyAll)
         self:HookScript(EditModeManagerFrame, "OnHide", applyAll)
     end
+    -- Again once the world is in, in case the game set the bars up after this at a first login.
+    self:On("PLAYER_ENTERING_WORLD", applyAll)
     applyAll()
 end
 
