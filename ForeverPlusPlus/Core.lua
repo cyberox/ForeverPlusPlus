@@ -1529,3 +1529,104 @@ function ns.ResetOption(name, key)
         optionChanged(module, key)
     end
 end
+
+-- Switches ---------------------------------------------------------------------------------------
+-- A switch is one thing the player turns on and off: a module, or one part of it that has a
+-- checkbox. Anything that lists or flips them without caring which (the Minimap Button's quick
+-- toggles) goes through these, and keeps what it saves about one by its `id`: the module's name,
+-- or "Module:part" for a part.
+
+local function moduleSwitch(module)
+    local switch = { id = module.name, name = module.name, module = module }
+    function switch.Title() return module.title or module.name end
+    function switch.Description() return module.description end
+    function switch.Group() return module.quickToggle end
+    function switch.Offered()
+        return not module.alwaysOn and not module.unavailable and not module.locked
+    end
+    function switch.IsOn() return module.db.enabled and true or false end
+    function switch.Set(on) ns.SetEnabled(module.name, on and true or false) end
+    return switch
+end
+
+local function partSwitch(module, part)
+    local key = part.key
+    local switch = { id = module.name .. ":" .. key, name = module.name, part = key, module = module }
+    function switch.Title() return part.toggle.name or key end
+    function switch.Description() return part.toggle.description end
+    function switch.Group() return part.quickToggle end
+    function switch.Offered()
+        return not module.alwaysOn and not module.unavailable and not module.locked
+            and not part.unavailable and not part.locked
+    end
+    function switch.IsOn() return module.db.enabled and ns.PartOn(module, key) or false end
+    -- Turning a part on while its module is off turns the module on for this part alone: the
+    -- other checkbox parts go off first, so nothing the player didn't ask for starts with it.
+    function switch.Set(on)
+        on = on and true or false
+        if on and not module.db.enabled then
+            for _, other in ipairs(module.parts) do
+                if other ~= part and not other.dropdown and module.db[other.key] then
+                    module.db[other.key] = false
+                end
+            end
+            module.db[key] = true
+            ns.SetEnabled(module.name, true)
+            if ns.RefreshSetting then
+                ns.RefreshSetting(module.name)
+            end
+            return
+        end
+        ns.SetOption(module.name, key, on)
+        if ns.RefreshSetting then
+            ns.RefreshSetting(module.name)
+        end
+    end
+    return switch
+end
+
+---Every switch, in load order, each module before its parts (see above). A switch has `id`,
+---`name` (its module's), `part` (the part's key, or nil), `module`, and the functions `Title()`,
+---`Description()`, `Group()` (the Minimap Button group it joined, `quickToggle`), `Offered()`
+---(false for one always on, locked, or not on this client), `IsOn()`, and `Set(on)`. A part with
+---a dropdown for a toggle isn't one.
+---@return table[] switches
+function ns.Switches()
+    local list = {}
+    for _, name in ipairs(ns.order) do
+        local module = ns.modules[name]
+        module.switch = module.switch or moduleSwitch(module)
+        list[#list + 1] = module.switch
+        for _, part in ipairs(module.parts or {}) do
+            if not part.dropdown then
+                part.switch = part.switch or partSwitch(module, part)
+                list[#list + 1] = part.switch
+            end
+        end
+    end
+    return list
+end
+
+---The switch with this id (a module's name, or "Module:part"), or nil.
+---@param id string
+---@return table? switch
+function ns.Switch(id)
+    if type(id) ~= "string" then
+        return nil
+    end
+    local name, key = id:match("^([^:]+):(.+)$")
+    local module = ns.modules[name or id]
+    if not module then
+        return nil
+    end
+    if not key then
+        module.switch = module.switch or moduleSwitch(module)
+        return module.switch
+    end
+    local part = module.partsByKey and module.partsByKey[key]
+    if not part or part.dropdown then
+        return nil
+    end
+    part.switch = part.switch or partSwitch(module, part)
+    return part.switch
+end

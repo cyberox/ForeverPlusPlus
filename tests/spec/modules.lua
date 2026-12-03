@@ -123,6 +123,15 @@ for _, name in ipairs(ns.order or {}) do
     if module.quickToggle ~= nil and not QUICK[module.quickToggle] then
         problem("quickToggle %s isn't one of the Minimap Button's groups", tostring(module.quickToggle))
     end
+    for _, part in ipairs(module.parts or {}) do
+        local group = rawget(part, "quickToggle")
+        if group ~= nil and not QUICK[group] then
+            problem("part %s's quickToggle %s isn't one of the Minimap Button's groups", tostring(part.key), tostring(group))
+        end
+        if group ~= nil and part.dropdown then
+            problem("part %s has a quickToggle but a dropdown for a toggle: only a checkbox part is a switch", tostring(part.key))
+        end
+    end
 
     local byKey = {}
     for i, option in ipairs(module.options or {}) do

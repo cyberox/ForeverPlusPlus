@@ -157,3 +157,41 @@ eq(say(repair, "12s"), true, "parts: a part says its line")
 core.SetOption("Shop", "repairChat", false)
 eq(say(repair, "12s"), false, "parts: its own Chat Messages off keeps it quiet")
 eq(say(sell, "sold"), true, "parts: and another part still talks")
+
+-- Switches (ns.Switches): a module, or one checkbox part of it, to list and flip alike.
+repair.quickToggle = "npcs"
+local ids = {}
+for _, switch in ipairs(core.Switches()) do
+    ids[#ids + 1] = switch.id
+end
+same(ids, { "Shop", "Shop:repair", "Shop:sell", "Shop:beta", "Shop:old", "Lone" },
+    "switches: each module, then its checkbox parts")
+local shopSwitch, repairSwitch, sellSwitch = core.Switch("Shop"), core.Switch("Shop:repair"), core.Switch("Shop:sell")
+eq(core.Switch("Shop:repair"), repairSwitch, "switches: the same one each time")
+eq(core.Switch("Shop:nope") == nil and core.Switch("Nope") == nil and core.Switch(nil) == nil, true,
+    "switches: none for a name that isn't there")
+eq(repairSwitch.Title(), "Repair", "switches: a part's title is its checkbox's")
+eq(repairSwitch.Group(), "npcs", "switches: a part's own quick toggle group")
+eq(sellSwitch.Group(), nil, "switches: a part doesn't take its module's or another part's")
+eq(repairSwitch.part == "repair" and repairSwitch.name == "Shop", true, "switches: a part knows its module")
+eq(core.Switch("Shop:beta").Offered(), false, "switches: a part this client doesn't get isn't offered")
+eq(repairSwitch.Offered(), true, "switches: one it has is")
+
+core.SetOption("Shop", "sell", true)
+eq(repairSwitch.IsOn() and sellSwitch.IsOn(), true, "switches: both parts on")
+sellSwitch.Set(false)
+eq(sell.enabled, false, "switches: a part's switch turns the part off")
+eq(shop.enabled, true, "switches: and leaves its module on")
+sellSwitch.Set(true)
+eq(sell.enabled, true, "switches: and on again")
+
+-- A part turned on while its module is off: the module comes on for that part alone.
+shopSwitch.Set(false)
+eq(shop.enabled or repair.enabled or sell.enabled, false, "switches: the module's switch turns everything off")
+eq(repairSwitch.IsOn(), false, "switches: a part isn't on while its module is off")
+sellSwitch.Set(true)
+eq(shop.enabled and sell.enabled, true, "switches: a part's switch turns its module on")
+eq(repair.enabled, false, "switches: without the other parts")
+eq(shop.db.repair, false, "switches: whose checkboxes now read off")
+repairSwitch.Set(true)
+eq(repair.enabled and sell.enabled, true, "switches: and each comes back by its own switch")

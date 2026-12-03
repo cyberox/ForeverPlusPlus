@@ -135,8 +135,12 @@ Messages checkbox of its own (`chatKey`), a default of off, `perCharacter`, `per
 `OnLoad`. A part declares each on itself and Core joins them to the module's lists at login, so
 Settings, the presets, and the rest needed no change.
 
-**Still to do:** `quickToggle` and the Minimap Button listing parts, `preview` and which part's the
-shelf shows, a part's tool page (`BuildPage`), and `screenshot`.
+Also done: `quickToggle`. A module and each checkbox part is a switch (`ns.Switches`, id
+`"Module:part"`), which the Minimap Button lists and saves by, and Favorites will too. A merge
+re-keys the player's quick toggle picks to the part's id (`Store.Rekey(root, old, "New:part", db)`).
+
+**Still to do:** `preview` and which part's the shelf shows, a part's tool page (`BuildPage`), and
+`screenshot`.
 
 Each gets a check in the `core_*` specs. The Settings page (old and new) reads them from the part.
 Also: the `modules` spec learns the part fields, and `docs/settings.md` gets the part rules.

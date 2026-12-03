@@ -145,9 +145,12 @@ A part declares what a module declares, on itself, in its own file, and it joins
 | `part.locked` | Kept off, its checkbox greyed out; its notices still show. |
 | `part:Problem()` | The module's name shows red while the part is on and it's true. |
 | `part:OnLoad()` | Called at login after the module's. |
+| `part.quickToggle = "loot"` | Puts the part in that group of the Minimap Button's quick toggles by default, as a module's does. A checkbox part only. |
 | `part.chatKey` | The key of the part's own Chat Messages checkbox (`ns.ChatOption({ key = ..., description = ... })`, true in the part's defaults), which `part:Print` reads in place of `chat`. Without it a part's lines follow the module's `chat`. |
 
 Nothing but Core reads the part's own fields: Settings, the presets, and the rest read the module's lists, where each joined entry has `part` set to the part's key.
+
+**Switches.** A module, and each checkbox part of one, is a switch (`ns.Switches()`, `ns.Switch(id)`): one thing the player turns on and off, with a title, a description, a quick toggle group, and `IsOn()` and `Set(on)`. Its `id` is the module's name, or `"Module:part"`. Anything that lists or flips them without caring which uses these and saves by `id`: the Minimap Button's quick toggles today, Favorites later. Turning a part's switch on while its module is off turns the module on for that part alone: the module's other checkbox parts are set off first, so nothing the player didn't ask for starts with it.
 
 ## Text style
 

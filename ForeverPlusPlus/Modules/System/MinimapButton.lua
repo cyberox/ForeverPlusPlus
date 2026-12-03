@@ -129,51 +129,54 @@ local function byTitle(a, b)
     return a.title < b.title
 end
 
--- Whether a module can be offered at all: one with a checkbox, that this client has. A locked one
--- (the game broke it) can't be turned on, so it isn't offered.
-local function offerable(other)
-    return other and not other.alwaysOn and not other.unavailable and not other.locked
+-- What the menu can offer is every switch (ns.Switches): a module with a checkbox, or one part of
+-- a module with a checkbox of its own, that this client has. A locked one (the game broke it)
+-- can't be turned on, so it isn't offered. `quickToggles` keeps a pick by the switch's id: the
+-- module's name, or "Module:part".
+
+-- The group a module or part joined in its own file, if it's one of ours.
+local function defaultGroup(switch)
+    local group = switch.Group()
+    return QUICK_KEYS[group] and group or nil
 end
 
--- The group a module joined in its own file, if it's one of ours.
-local function defaultGroup(other)
-    return QUICK_KEYS[other.quickToggle] and other.quickToggle or nil
-end
-
--- Whether the menu offers a module: the player's pick, or else whether it joined a group.
-local function isQuick(name, other)
-    local picked = module.db.quickToggles[name]
+-- Whether the menu offers a switch: the player's pick, or else whether it joined a group.
+local function isQuick(switch)
+    local picked = module.db.quickToggles[switch.id]
     if picked ~= nil then
         return picked and true or false
     end
-    return defaultGroup(other) ~= nil
+    return defaultGroup(switch) ~= nil
 end
 
--- Saves only a pick that differs from the module's own default, so a later default reaches it.
-local function setQuick(name, other, on)
+-- Saves only a pick that differs from the switch's own default, so a later default reaches it.
+local function setQuick(switch, on)
     local picked = nil
-    if on ~= (defaultGroup(other) ~= nil) then
+    if on ~= (defaultGroup(switch) ~= nil) then
         picked = on
     end
-    module.db.quickToggles[name] = picked
+    module.db.quickToggles[switch.id] = picked
 end
 
--- The modules the menu offers, by group key: a quick group's, or the category of one added
+local function entryOf(switch)
+    return { switch = switch, title = switch.Title() }
+end
+
+-- The switches the menu offers, by group key: a quick group's, or the category of one added
 -- without a group (`added[category]`). Each list sorted by title.
 local function quickLists()
     local groups, added = {}, {}
-    for _, name in ipairs(ns.order) do
-        local other = ns.modules[name]
-        if offerable(other) and isQuick(name, other) then
-            local key, lists = defaultGroup(other), groups
+    for _, switch in ipairs(ns.Switches()) do
+        if switch.Offered() and isQuick(switch) then
+            local key, lists = defaultGroup(switch), groups
             if not key then
                 -- An added module of no category goes under our own Other, not a second one.
-                key = Kit.CategoryOf(other)
+                key = Kit.CategoryOf(switch.module)
                 lists = key == "other" and groups or added
             end
             local list = lists[key] or {}
             lists[key] = list
-            list[#list + 1] = { name = name, module = other, title = other.title or name }
+            list[#list + 1] = entryOf(switch)
         end
     end
     for _, lists in ipairs({ groups, added }) do
@@ -193,11 +196,10 @@ local function addGroup(root, label, entries)
         root:CreateTitle(GROUP_COLOR .. label .. "|r")
     end
     for _, entry in ipairs(entries) do
-        local name, other = entry.name, entry.module
-        root:CreateCheckbox(entry.title,
-            function() return other.db.enabled end,
+        local switch = entry.switch
+        root:CreateCheckbox(entry.title, switch.IsOn,
             function()
-                ns.SetEnabled(name, not other.db.enabled) -- Settings follows by itself
+                switch.Set(not switch.IsOn()) -- Settings follows by itself
             end)
     end
     return true
@@ -264,49 +266,66 @@ local function addGameToggles(root)
     end
 end
 
--- A module's title and description, as the Modules page shows them, on its Customize checkbox.
-local function moduleTooltip(entry)
-    local other = entry.module
+-- A module's or part's title and description, as the Modules page shows them, on its Customize
+-- checkbox.
+local function switchTooltip(entry)
     return function(tooltip)
         tooltip:SetText(entry.title, 1, 1, 1)
-        if type(other.description) == "string" and other.description ~= "" then
-            tooltip:AddLine(other.description, GOLD[1], GOLD[2], GOLD[3], true)
+        local description = entry.switch.Description()
+        if type(description) == "string" and description ~= "" then
+            tooltip:AddLine(description, GOLD[1], GOLD[2], GOLD[3], true)
         end
     end
 end
 
+local PART_INDENT = "    " -- a part's row under its module's in Customize
+
 -- Customize, from the button in the module's settings: a submenu per Modules page category, each
--- with a checkbox per module for whether the quick toggles offer it. It isn't in the quick toggles
--- menu itself, since an open menu only redraws its checks, never adds or drops rows
--- (MenuResponse.Refresh is ReinitializeAll in Blizzard_Menu's Menu.lua), so a pick there wouldn't
--- show until it opened again.
+-- with a checkbox per module for whether the quick toggles offer it, and under a module made of
+-- parts one for each part, indented. It isn't in the quick toggles menu itself, since an open
+-- menu only redraws its checks, never adds or drops rows (MenuResponse.Refresh is ReinitializeAll
+-- in Blizzard_Menu's Menu.lua), so a pick there wouldn't show until it opened again.
 local function customizeItems(_, root)
     root:CreateTitle(L.MINIMAPBUTTON_CUSTOMIZE_NAME)
-    local byCategory = {}
-    for _, name in ipairs(ns.order) do
-        local other = ns.modules[name]
-        if offerable(other) then
-            local key = Kit.CategoryOf(other)
-            local list = byCategory[key] or {}
-            byCategory[key] = list
-            list[#list + 1] = { name = name, module = other, title = other.title or name }
+    -- Modules by category and title, each with its parts after it in the order it lists them.
+    local byCategory, partsOf = {}, {}
+    for _, switch in ipairs(ns.Switches()) do
+        if switch.Offered() then
+            if switch.part then
+                local list = partsOf[switch.name] or {}
+                partsOf[switch.name] = list
+                list[#list + 1] = entryOf(switch)
+            else
+                local key = Kit.CategoryOf(switch.module)
+                local list = byCategory[key] or {}
+                byCategory[key] = list
+                list[#list + 1] = entryOf(switch)
+            end
         end
     end
     for _, category in ipairs(Kit.CATEGORIES) do
-        local entries = byCategory[category[1]]
-        if entries then
-            sort(entries, byTitle)
+        local modules = byCategory[category[1]]
+        if modules then
+            sort(modules, byTitle)
+            local entries = {}
+            for _, entry in ipairs(modules) do
+                entries[#entries + 1] = entry
+                for _, part in ipairs(partsOf[entry.switch.name] or {}) do
+                    part.label = PART_INDENT .. part.title
+                    entries[#entries + 1] = part
+                end
+            end
             local sub = root:CreateButton(category[2])
             if #entries > MAX_ROWS and sub.SetScrollMode then
                 sub:SetScrollMode(MAX_ROWS * ROW_HEIGHT)
             end
             for _, entry in ipairs(entries) do
-                local name, other = entry.name, entry.module
-                local box = sub:CreateCheckbox(entry.title,
-                    function() return isQuick(name, other) end,
-                    function() setQuick(name, other, not isQuick(name, other)) end)
+                local switch = entry.switch
+                local box = sub:CreateCheckbox(entry.label or entry.title,
+                    function() return isQuick(switch) end,
+                    function() setQuick(switch, not isQuick(switch)) end)
                 if box.SetTooltip then
-                    box:SetTooltip(moduleTooltip(entry))
+                    box:SetTooltip(switchTooltip(entry))
                 end
             end
         end
@@ -343,17 +362,16 @@ local function customizeItems(_, root)
     end
 end
 
--- Menu Order's Category and A to Z: every module the menu offers by its Modules page category
+-- Menu Order's Category and A to Z: every switch the menu offers by its Modules page category
 -- (`byCategory`) or in one list, each sorted by title.
 local function offeredLists(byCategory)
     local lists = {}
-    for _, name in ipairs(ns.order) do
-        local other = ns.modules[name]
-        if offerable(other) and isQuick(name, other) then
-            local key = byCategory and Kit.CategoryOf(other) or "all"
+    for _, switch in ipairs(ns.Switches()) do
+        if switch.Offered() and isQuick(switch) then
+            local key = byCategory and Kit.CategoryOf(switch.module) or "all"
             local list = lists[key] or {}
             lists[key] = list
-            list[#list + 1] = { name = name, module = other, title = other.title or name }
+            list[#list + 1] = entryOf(switch)
         end
     end
     for _, list in pairs(lists) do
