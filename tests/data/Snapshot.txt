@@ -107,7 +107,6 @@ module Debug | Debug | developer | off
 module DisenchantIcons | Disenchant Icons | professions | off
 module DruidManaBar | Druid Mana Bar | units | on
 module DungeonNameplates | Dungeon Nameplates | units | off
-module DurabilityWarning | Durability Warning | character | on
 module EasyDelete | Easy Delete | items | off
 module EditBoxOnTop | Chat Edit Box | chat | off
 module EditModeGlow | Dim Edit Mode Boxes | interface | off
@@ -120,6 +119,7 @@ module ForeverQuestIcons | Quest Names | quests | on
 module Gathering | Gathering | professions | on
 module GatheringMap | Gathering Map | professions | on
 module GearProbe | Gear Probe | nil | always
+module GearWarnings | Gear Warnings | character | on
 module HideBetaFeedback | Hide Beta Feedback | system | off
 module HideDamageMeter | Hide Damage Meter | interface | off
 module HideErrors | Hide Error Messages | interface | off
@@ -137,7 +137,6 @@ module LayoutVisibility | Layout Visibility | interface | off
 module LocalTime | Local Time in Calendar | interface | on
 module LootLog | Loot Log | items | off
 module LootRolls | Loot Rolls | items | off
-module LowAmmoWarning | Low Ammo Warning | character | off
 module MacroIconSearch | Macro Icon Search | character | on
 module Macros | Smart Macros | character | off
 module MemoryTest | Memory Test | nil | always
@@ -423,11 +422,6 @@ option DruidManaBar.outline | dropdown "global" of global,default,,OUTLINE,THICK
 option DruidManaBar.smooth | dropdown "global" of global,on,off
 option DruidManaBar.text | checkbox true
 option DungeonNameplates.battlegrounds | checkbox false
-option DurabilityWarning.alert | checkbox true
-option DurabilityWarning.broken | checkbox true
-option DurabilityWarning.chat | checkbox false
-option DurabilityWarning.sound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
-option DurabilityWarning.threshold | slider 25 in 5..50 step 5
 option EditModeGlow.opacity | slider 40 in 0..100 step 5
 option EditModeGlow.panel | checkbox true
 option Enchanting.bind | checkbox false | part autoConfirm
@@ -523,6 +517,20 @@ option GatheringMap.tipSkill | dropdown "always" of always,shift,never
 option GatheringMap.tooHigh | dropdown "gray" of show,gray,hide
 option GatheringMap.trivial | dropdown "show" of show,gray,hide
 option GatheringMap.worldMap | checkbox true
+option GearWarnings.broken | checkbox true | part durability
+option GearWarnings.durabilityAlert | checkbox true | part durability
+option GearWarnings.durabilityChat | checkbox false | part durability
+option GearWarnings.durabilitySound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck | part durability
+option GearWarnings.durabilityThreshold | slider 25 in 5..50 step 5 | part durability
+option GearWarnings.keep | checkbox true | part lowAmmo
+option GearWarnings.lowAmmoAlert | checkbox true | part lowAmmo
+option GearWarnings.lowAmmoChat | checkbox false | part lowAmmo
+option GearWarnings.lowAmmoSound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck | part lowAmmo
+option GearWarnings.lowAmmoThreshold | slider 200 in 50..1000 step 50 | part lowAmmo
+option GearWarnings.out | checkbox true | part lowAmmo
+option GearWarnings.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part lowAmmo
+option GearWarnings.scale | slider 100 in 50..200 step 10 | part lowAmmo
+option GearWarnings.smooth | dropdown "global" of global,on,off | part lowAmmo
 option HideBetaFeedback.button | checkbox true
 option HideBetaFeedback.quest | checkbox true
 option HideBetaFeedback.tooltip | checkbox true
@@ -638,15 +646,6 @@ option LootRolls.scale | slider 100 in 50..200 step 10
 option LootRolls.smooth | dropdown "global" of global,on,off
 option LootRolls.spacing | slider 4 in 0..30 step 2
 option LootRolls.timer | checkbox true
-option LowAmmoWarning.alert | checkbox true
-option LowAmmoWarning.chat | checkbox false
-option LowAmmoWarning.keep | checkbox true
-option LowAmmoWarning.out | checkbox true
-option LowAmmoWarning.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option LowAmmoWarning.scale | slider 100 in 50..200 step 10
-option LowAmmoWarning.smooth | dropdown "global" of global,on,off
-option LowAmmoWarning.sound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
-option LowAmmoWarning.threshold | slider 200 in 50..1000 step 50
 option Macros.restoreConjured | checkbox true | part restore
 option Macros.restoreHealth | checkbox true | part restore
 option Macros.restoreMana | checkbox true | part restore
@@ -1204,6 +1203,8 @@ part ForeverQuestIcons.grayIcons | checkbox false
 part ForeverQuestIcons.questLevels | checkbox true
 part Gathering.keepTracking | checkbox true
 part Gathering.skillTooltips | checkbox true
+part GearWarnings.durability | checkbox true
+part GearWarnings.lowAmmo | checkbox false
 part ItemTooltips.auction | checkbox true
 part ItemTooltips.craftedCompare | dropdown "usable" of usable,professions,off
 part ItemTooltips.disenchant | checkbox false
@@ -1257,12 +1258,12 @@ setting FishingKey.x | 0
 setting FishingKey.y | -200
 setting FlightTimer.x | 0
 setting FlightTimer.y | 250
+setting GearWarnings.x | 0
+setting GearWarnings.y | 200
 setting LootLog.x | -450
 setting LootLog.y | -60
 setting LootRolls.x | 0
 setting LootRolls.y | -170
-setting LowAmmoWarning.x | 0
-setting LowAmmoWarning.y | 200
 setting Macros.smartBuffX | 0
 setting Macros.smartBuffY | -180
 setting MovableFramerate.moved | false

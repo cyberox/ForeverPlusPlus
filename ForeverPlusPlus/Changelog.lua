@@ -198,6 +198,8 @@ ns.changelog = {
                     .. "Quick Disenchant." },
                 { L.GATHERING_TITLE, "Keep Tracking On and Gathering Skill Tooltips are one module, "
                     .. "Gathering, each a part of it with its own checkbox." },
+                { L.GEARWARNINGS_TITLE, "Durability Warning is a part of the new Gear Warnings "
+                    .. "module, beside Low Ammo Warning." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

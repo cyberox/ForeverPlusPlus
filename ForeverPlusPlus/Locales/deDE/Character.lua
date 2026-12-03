@@ -42,6 +42,11 @@ L.CHARACTERWINDOW_ENCHANT_MARK = "V"
 L.CHARACTERWINDOW_INSPECT = "Betrachtungsfenster"
 L.CHARACTERWINDOW_INSPECT_DESC = "Zeigt sie auch auf den Gegenständen eines Spielers, den Ihr betrachtet."
 
+-- Gear Warnings
+L.GEARWARNINGS_TITLE = "Ausrüstungswarnungen"
+L.GEARWARNINGS_DESC = "Warnt Euch, bevor Eure Ausrüstung Euch im Stich lässt: wenn sie bald zerbricht "
+    .. "und wenn Eure Munition zur Neige geht."
+
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "Haltbarkeitswarnung"
 L.DURABILITYWARNING_DESC = "Warnt Euch, wenn Euer am stärksten abgenutzter angelegter Gegenstand "

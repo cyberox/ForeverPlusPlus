@@ -1,4 +1,4 @@
--- Low Ammo Warning: says once when the ammo in the ammo slot, counted across the bags, drops below
+-- Gear Warnings' Low Ammo Warning: says once when the ammo in the ammo slot, counted across the bags, drops below
 -- the count the player picks, and once more when it runs out, so they restock before a pull. It
 -- looks and works as Durability Warning does: a chat line naming the ammo, red text in the middle
 -- of the screen where the game says "Inventory is full" (ns.Frames.ErrorMessage), and a sound
@@ -21,44 +21,46 @@ local L = ns.L
 local Ammo = ns.Ammo
 local Colors = ns.Colors
 
-local module = ns.NewModule("LowAmmoWarning", L.LOWAMMOWARNING_DESC, {
-    enabled = false,
-    threshold = 200, -- a stack of arrows or bullets
+local module = ns.modules.GearWarnings:NewPart({
+    key = "lowAmmo", name = L.LOWAMMOWARNING_TITLE, description = L.LOWAMMOWARNING_DESC,
+    section = L.LOWAMMOWARNING_TITLE,
+}, {
+    lowAmmo = false,
+    lowAmmoThreshold = 200, -- a stack of arrows or bullets
     out = true,
-    alert = true,
+    lowAmmoAlert = true,
     keep = true, -- the count stays on screen while the ammo is low
-    sound = "off", -- a key of ns.Sounds.CHOICES
-    chat = false,
+    lowAmmoSound = "off", -- a key of ns.Sounds.CHOICES
+    lowAmmoChat = false,
     scale = 100, -- percent, the kept line's
     x = 0, -- its offset from the center of the screen
     y = 200,
     outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the font's own
     smooth = "global",
 })
-module.title = L.LOWAMMOWARNING_TITLE
-module.category = "character"
 module.added = "2.0.0"
+module.chatKey = "lowAmmoChat"
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
-        key = "threshold", name = L.LOWAMMOWARNING_THRESHOLD,
+        key = "lowAmmoThreshold", name = L.LOWAMMOWARNING_THRESHOLD,
         description = L.LOWAMMOWARNING_THRESHOLD_DESC,
         min = 50, max = 1000, step = 50, format = "%d",
     },
     { key = "out", name = L.LOWAMMOWARNING_OUT, description = L.LOWAMMOWARNING_OUT_DESC },
-    { key = "alert", name = L.LOWAMMOWARNING_ALERT, description = L.LOWAMMOWARNING_ALERT_DESC },
+    { key = "lowAmmoAlert", name = L.LOWAMMOWARNING_ALERT, description = L.LOWAMMOWARNING_ALERT_DESC },
     -- Under On-Screen Alert: the alert is one or the other, the game's red line that fades or our
     -- line that stays, never both at once (a player's report of the warning showing twice).
     {
         key = "keep", name = L.LOWAMMOWARNING_KEEP, description = L.LOWAMMOWARNING_KEEP_DESC,
-        requires = "alert",
+        requires = "lowAmmoAlert",
     },
-    ns.Sounds.Option("sound", { description = L.LOWAMMOWARNING_SOUND_DESC }),
-    ns.ChatOption({ description = L.LOWAMMOWARNING_CHAT_DESC }),
+    ns.Sounds.Option("lowAmmoSound", { description = L.LOWAMMOWARNING_SOUND_DESC }),
+    ns.ChatOption({ key = "lowAmmoChat", description = L.LOWAMMOWARNING_CHAT_DESC }),
     -- The kept line's frame: its scale (Edit Mode's slider too) and its text's look.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION, requires = "keep" }),
     ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, requires = "keep" }),
-})
+}))
 
 local SETTLE = 1 -- seconds of quiet after a bag or gear change before looking
 local FIRST_LOOK = 5 -- seconds after loading in (or turning on) before the first look
@@ -81,7 +83,7 @@ local function current()
     if itemID == nil and lastItem == nil and select(2, UnitClass("player")) ~= "HUNTER" then
         return "ok"
     end
-    return Ammo.Level(count, module.db.threshold, module.db.out), count, itemID
+    return Ammo.Level(count, module.db.lowAmmoThreshold, module.db.out), count, itemID
 end
 
 -- The kept line ---------------------------------------------------------------------------------
@@ -136,9 +138,9 @@ local function keep(level, count)
         return
     end
     local db = module.db
-    local kept = db.alert and db.keep
+    local kept = db.lowAmmoAlert and db.keep
     if editing and kept and level == "ok" then
-        level, count = "low", db.threshold - 1
+        level, count = "low", db.lowAmmoThreshold - 1
     end
     if not kept or level == "ok" then
         frame:Hide()
@@ -155,7 +157,7 @@ module.preview = {
     build = newFrame,
     paint = function(stage)
         stage.sample.inner:SetScale(module.db.scale / 100)
-        draw(stage.sample, "low", module.db.threshold - 1)
+        draw(stage.sample, "low", module.db.lowAmmoThreshold - 1)
     end,
 }
 
@@ -189,11 +191,11 @@ local function warn(level, count, quiet)
     end
     module:Print(chat) -- nothing while Chat Messages is off
     -- With Keep on Screen the kept line is the alert, so the game's red line isn't shown as well.
-    if db.alert and not db.keep and not (quiet and db.chat) then
+    if db.lowAmmoAlert and not db.keep and not (quiet and db.lowAmmoChat) then
         ns.Frames.ErrorMessage(alert)
     end
     if not quiet then
-        ns.Sounds.Play(db.sound)
+        ns.Sounds.Play(db.lowAmmoSound)
     end
 end
 
@@ -277,9 +279,9 @@ end
 -- Picking a sound plays it. A new threshold, or Warn when Out, takes the level as it is now
 -- without warning, so changing them doesn't set one off; the next drop past it does.
 function module:OnOptionChanged(key)
-    if key == "sound" then
-        ns.Sounds.Play(self.db.sound)
-    elseif (key == "threshold" or key == "out") and last ~= nil then
+    if key == "lowAmmoSound" then
+        ns.Sounds.Play(self.db.lowAmmoSound)
+    elseif (key == "lowAmmoThreshold" or key == "out") and last ~= nil then
         last = current()
     end
     -- The kept line follows every option: on or off, the threshold, its scale, its text's look.
@@ -299,7 +301,7 @@ module.debugActions = {
         description = L.LOWAMMOWARNING_TEST_DESC, debugSection = L.DEBUG_SECTION_PREVIEWS,
         fn = function()
             local count = Ammo.Count()
-            warn("low", count and count > 0 and count or module.db.threshold - 1)
+            warn("low", count and count > 0 and count or module.db.lowAmmoThreshold - 1)
         end,
     },
     -- What the client answers for the ammo, so a player can tell us when a count is wrong.

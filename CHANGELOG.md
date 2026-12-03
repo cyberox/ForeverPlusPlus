@@ -44,6 +44,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Trainers**: Train All is a part of the new Trainers module, beside Trainer Spells.
 - **Enchanting**: Auto Confirm is a part of the new Enchanting module, beside Quick Disenchant.
 - **Gathering**: Keep Tracking On and Gathering Skill Tooltips are one module, Gathering, each a part of it with its own checkbox.
+- **Gear Warnings**: Durability Warning is a part of the new Gear Warnings module, beside Low Ammo Warning.
 
 ### Fixed
 

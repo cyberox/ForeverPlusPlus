@@ -1,4 +1,4 @@
--- Durability Warning: says once when the most worn equipped item drops below the durability the
+-- Gear Warnings' Durability Warning (a module of its own, DurabilityWarning, up to 1.10.0): says once when the most worn equipped item drops below the durability the
 -- player picks, and once more when an item breaks, so they repair before it does. Each way of
 -- saying it is its own option: a chat line naming the item, red text in the middle of the screen
 -- where the game says "Inventory is full" (the game's own place for a short warning, so it needs
@@ -17,29 +17,33 @@ local GetInventoryItemLink, CreateFrame = GetInventoryItemLink, CreateFrame
 local L = ns.L
 local Durability = ns.Durability
 
-local module = ns.NewModule("DurabilityWarning", L.DURABILITYWARNING_DESC, {
-    enabled = true,
-    threshold = 25, -- percent
+local module = ns.modules.GearWarnings:NewPart({
+    key = "durability", name = L.DURABILITYWARNING_TITLE, description = L.DURABILITYWARNING_DESC,
+    section = L.DURABILITYWARNING_TITLE,
+}, {
+    durabilityThreshold = 25, -- percent
     broken = true,
-    alert = true,
-    sound = "off", -- a key of ns.Sounds.CHOICES
-    chat = false,
+    durabilityAlert = true,
+    durabilitySound = "off", -- a key of ns.Sounds.CHOICES
+    durabilityChat = false,
 })
-module.title = L.DURABILITYWARNING_TITLE
-module.category = "character"
 module.added = "1.5.0"
+module.chatKey = "durabilityChat"
 
-module.options = {
+module:AddOptions({
     {
-        key = "threshold", name = L.DURABILITYWARNING_THRESHOLD,
+        key = "durabilityThreshold", name = L.DURABILITYWARNING_THRESHOLD,
         description = L.DURABILITYWARNING_THRESHOLD_DESC,
         min = 5, max = 50, step = 5, format = "%d%%",
     },
     { key = "broken", name = L.DURABILITYWARNING_BROKEN, description = L.DURABILITYWARNING_BROKEN_DESC },
-    { key = "alert", name = L.DURABILITYWARNING_ALERT, description = L.DURABILITYWARNING_ALERT_DESC },
-    ns.Sounds.Option("sound", { description = L.DURABILITYWARNING_SOUND_DESC }),
-    ns.ChatOption({ description = L.DURABILITYWARNING_CHAT_DESC }),
-}
+    {
+        key = "durabilityAlert", name = L.DURABILITYWARNING_ALERT,
+        description = L.DURABILITYWARNING_ALERT_DESC,
+    },
+    ns.Sounds.Option("durabilitySound", { description = L.DURABILITYWARNING_SOUND_DESC }),
+    ns.ChatOption({ key = "durabilityChat", description = L.DURABILITYWARNING_CHAT_DESC }),
+})
 
 local SETTLE = 1 -- seconds of quiet after a durability event before looking
 local FIRST_LOOK = 5 -- seconds after loading in (or turning on) before the first look
@@ -50,7 +54,7 @@ local reloading -- this login is a /reload, so the first look only notes the lev
 ---The warning level now, with the most worn item's fraction and slot.
 local function current()
     local lowest, slot = Durability.Lowest()
-    local level = Durability.Level(lowest, module.db.threshold / 100, module.db.broken)
+    local level = Durability.Level(lowest, module.db.durabilityThreshold / 100, module.db.broken)
     return level, lowest, slot
 end
 
@@ -76,11 +80,11 @@ local function warn(level, lowest, slot, quiet)
         alert = format(L.DURABILITYWARNING_ALERT_LOW, percent)
     end
     module:Print(chat) -- nothing while Chat Messages is off
-    if db.alert and not (quiet and db.chat) then
+    if db.durabilityAlert and not (quiet and db.durabilityChat) then
         ns.Frames.ErrorMessage(alert)
     end
     if not quiet then
-        ns.Sounds.Play(db.sound)
+        ns.Sounds.Play(db.durabilitySound)
     end
 end
 
@@ -132,9 +136,9 @@ end
 -- Picking a sound plays it. A new threshold, or Warn When Broken, takes the level as it is now
 -- without warning, so changing them doesn't set one off; the next drop past it does.
 function module:OnOptionChanged(key)
-    if key == "sound" then
-        ns.Sounds.Play(self.db.sound)
-    elseif (key == "threshold" or key == "broken") and last ~= nil then
+    if key == "durabilitySound" then
+        ns.Sounds.Play(self.db.durabilitySound)
+    elseif (key == "durabilityThreshold" or key == "broken") and last ~= nil then
         last = current()
     end
 end
@@ -153,14 +157,14 @@ module.preview = {
     paint = function(stage)
         local sample, db = stage.sample, module.db
         local text = sample.text
-        if db.alert then
+        if db.durabilityAlert then
             text:SetFontObject(_G.ErrorFont or _G.GameFontNormalLarge)
             text:SetTextColor(1, 0.1, 0.1)
-            text:SetText(format(L.DURABILITYWARNING_ALERT_LOW, db.threshold))
-        elseif db.chat then
+            text:SetText(format(L.DURABILITYWARNING_ALERT_LOW, db.durabilityThreshold))
+        elseif db.durabilityChat then
             text:SetFontObject(_G.ChatFontNormal)
             text:SetTextColor(1, 1, 0)
-            text:SetText(format(L.DURABILITYWARNING_LOW_GEAR, db.threshold))
+            text:SetText(format(L.DURABILITYWARNING_LOW_GEAR, db.durabilityThreshold))
         else
             text:SetText("")
         end
@@ -175,7 +179,7 @@ module.debugActions = {
         description = L.DURABILITYWARNING_TEST_DESC, debugSection = L.DEBUG_SECTION_PREVIEWS,
         fn = function()
             local _, lowest, slot = current()
-            warn("low", lowest or module.db.threshold / 100, slot)
+            warn("low", lowest or module.db.durabilityThreshold / 100, slot)
         end,
     },
 }

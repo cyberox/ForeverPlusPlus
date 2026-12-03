@@ -39,6 +39,10 @@ L.CHARACTERWINDOW_ENCHANT_MARK = "마"
 L.CHARACTERWINDOW_INSPECT = "살펴보기 창"
 L.CHARACTERWINDOW_INSPECT_DESC = "살펴보는 플레이어의 아이템에도 표시합니다."
 
+-- Gear Warnings
+L.GEARWARNINGS_TITLE = "장비 경고"
+L.GEARWARNINGS_DESC = "장비가 문제를 일으키기 전에 알려 줍니다. 장비가 곧 파손될 때와 탄약이 떨어져 갈 때입니다."
+
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "내구도 경고"
 L.DURABILITYWARNING_DESC = "장착한 아이템 중 가장 닳은 것이 정한 내구도 아래로 떨어질 때와 아이템이 "

@@ -69,7 +69,8 @@ ns.Store = Store
 -- Version 23 makes Train All a part of Trainers.
 -- Version 24 makes Auto Confirm a part of Enchanting.
 -- Version 25 merges Keep Tracking On and Gathering Skill Tooltips into Gathering.
-Store.VERSION = 25
+-- Version 26 makes Durability Warning a part of Gear Warnings, beside Low Ammo Warning.
+Store.VERSION = 26
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

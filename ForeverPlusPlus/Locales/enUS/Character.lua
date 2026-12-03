@@ -42,6 +42,11 @@ L.CHARACTERWINDOW_ENCHANT_MARK = "E" -- one letter for "enchant", on the item's 
 L.CHARACTERWINDOW_INSPECT = "Inspect Window"
 L.CHARACTERWINDOW_INSPECT_DESC = "Show them on the items of a player you inspect too."
 
+-- Gear Warnings
+L.GEARWARNINGS_TITLE = "Gear Warnings"
+L.GEARWARNINGS_DESC = "Warn you before your gear lets you down: when it is about to break, and when "
+    .. "your ammo is about to run out."
+
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "Durability Warning"
 L.DURABILITYWARNING_DESC = "Warn you when your most worn equipped item drops below the durability "

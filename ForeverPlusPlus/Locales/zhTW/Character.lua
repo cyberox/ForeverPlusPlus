@@ -36,6 +36,10 @@ L.CHARACTERWINDOW_ENCHANT_MARK = "附"
 L.CHARACTERWINDOW_INSPECT = "觀察視窗"
 L.CHARACTERWINDOW_INSPECT_DESC = "在你觀察的玩家的物品上也顯示這些資訊。"
 
+-- Gear Warnings
+L.GEARWARNINGS_TITLE = "裝備警告"
+L.GEARWARNINGS_DESC = "在裝備出問題之前提醒你：裝備即將損壞時，以及彈藥即將用完時。"
+
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "耐久度警告"
 L.DURABILITYWARNING_DESC = "當你身上磨損最嚴重的裝備耐久度低於你選擇的數值時，以及裝備損壞時警告你，讓你及時修理。"

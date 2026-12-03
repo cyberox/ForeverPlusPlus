@@ -41,6 +41,11 @@ L.CHARACTERWINDOW_ENCHANT_MARK = "З"
 L.CHARACTERWINDOW_INSPECT = "Окно осмотра"
 L.CHARACTERWINDOW_INSPECT_DESC = "Показывать их и на предметах игрока, которого вы осматриваете."
 
+-- Gear Warnings
+L.GEARWARNINGS_TITLE = "Уведомления о снаряжении"
+L.GEARWARNINGS_DESC = "Предупреждать, пока снаряжение не подвело: когда оно вот-вот сломается и когда "
+    .. "боеприпасы на исходе."
+
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "Уведомление о прочности"
 L.DURABILITYWARNING_DESC = "Предупреждать, когда прочность самого изношенного надетого предмета "

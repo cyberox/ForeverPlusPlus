@@ -572,6 +572,30 @@ do
     eq(ns.Previews.Has(ns.modules.Gathering), true, "gathering: the tooltip preview is the module's page's still")
 end
 
+-- Layout 26: Gear Warnings -------------------------------------------------------------------------
+-- A new module: Durability Warning (on by default) becomes its part, beside Low Ammo Warning, which
+-- was never released as a module. The settings both have take the part's name.
+do
+    local function warnings(r)
+        return { r.enabled, r.durability, r.lowAmmo }
+    end
+
+    local db = file({ DurabilityWarning = { threshold = 40, broken = false, sound = "bell", chat = true } })
+    local r = read(db, "GearWarnings")
+    same(warnings(r), { true, true, false }, "gearwarnings: Durability Warning on is its part on")
+    same({ r.durabilityThreshold, r.broken, r.durabilityAlert, r.durabilitySound, r.durabilityChat },
+        { 40, false, true, "bell", true }, "gearwarnings: with its settings under the part's names")
+    same({ r.lowAmmoThreshold, r.lowAmmoChat }, { 200, false }, "gearwarnings: and Low Ammo Warning's its own")
+    gone(db, { "DurabilityWarning" }, "gearwarnings")
+
+    db = file({ DurabilityWarning = { enabled = false } })
+    same(warnings(read(db, "GearWarnings")), { false, true, false }, "gearwarnings: off stays off")
+    db = file({})
+    eq(saved(db, "GearWarnings"), nil, "gearwarnings: nothing saved, nothing written")
+    same(import({ DurabilityWarning = { alert = false } }).GearWarnings,
+        { durabilityAlert = false }, "gearwarnings: an old export imports as it was")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do
