@@ -43,7 +43,7 @@ ns.changelog = {
                     .. "flashing on screen while everything is taken at once. It shows as soon as "
                     .. "anything is left to loot by hand: a roll, master loot, a bind on pickup item "
                     .. "to confirm, or bags too full for the rest." },
-                { L.NAMEPLATEHIGHLIGHT_TITLE, "A new module, off by default, that brightens the health "
+                { L.NAMEPLATES_TITLE, "Nameplate Highlight, a new part, off by default, brightens the health "
                     .. "bar of the nameplate under the mouse a little, in the game's own highlight, over "
                     .. "whatever color the bar has. A nameplate showing only a name has its name brightened "
                     .. "instead. Friendly nameplates in dungeons and raids aren't lit, "
@@ -258,6 +258,9 @@ ns.changelog = {
                     .. "Arrows, Disenchant Icons, and Item Levels are one module, Item Marks, each a "
                     .. "part of it with its own checkbox and its own options. Upgrade Arrows' page of "
                     .. "stat weights shows while Item Marks is on." },
+                { L.NAMEPLATES_TITLE, "Player Nameplates, NPC Nameplates, Quest Nameplates, Nameplate "
+                    .. "Colors, Nameplate Combo Points, and Dungeon Nameplates are one module, "
+                    .. "Nameplates, each a part of it with its own checkbox and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

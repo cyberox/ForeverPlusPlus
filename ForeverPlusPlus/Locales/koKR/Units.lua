@@ -4,6 +4,12 @@ if not L then
     return
 end
 
+-- Nameplates
+L.NAMEPLATES_TITLE = "이름표"
+L.NAMEPLATES_DESC = "게임 이름표에 표시되는 것들: 필요할 때만 생명력 막대가 보이는 아군 플레이어와 NPC의 이름, "
+    .. "퀘스트 진행 상황, 우두머리·희귀·정예·시전자의 막대 색상, 연계 점수, 마우스를 올린 이름표 강조, "
+    .. "던전에서의 간소화된 이름표."
+
 -- DungeonNameplates
 L.DUNGEONPLATES_TITLE = "던전 이름표"
 L.DUNGEONNAMEPLATES_TITLE = "던전 이름표 간소화"

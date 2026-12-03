@@ -1313,6 +1313,125 @@ do
         "item marks: Item Levels and its In a Bag Addon's Bags Too")
 end
 
+-- Layout 44: Nameplates ----------------------------------------------------------------------------
+-- Seven modules become parts of Nameplates: Player, NPC, and Quest Nameplates and Nameplate Combo
+-- Points were on by default, Nameplate Colors, Nameplate Highlight (never released), and Dungeon
+-- Nameplates off. Every setting takes its part's prefix, and so does each part's table of the
+-- player's own CVar values, which must never be dropped: a CVar a part had set would stay set.
+do
+    local OLD = { "PlayerNameplates", "NpcNameplates", "QuestNameplates", "NameplateColors",
+        "NameplateComboPoints", "NameplateHighlight", "DungeonNameplates" }
+    local function parts(r)
+        return { r.enabled, r.players, r.npcs, r.quests, r.colors, r.comboPoints, r.highlight, r.dungeons }
+    end
+
+    -- The three that were off turned on, and settings of each changed, the shared names apart.
+    local db = file({ PlayerNameplates = { healthBar = "always", nameSize = 120, guildNames = "off", level = "off" },
+        NpcNameplates = { healthBar = "never", nameSize = 60, titles = "hidden" },
+        QuestNameplates = { size = 150, icon = "exclamation", outline = "OUTLINE" },
+        NameplateColors = { enabled = true, boss = "pink", preview = "rare" },
+        NameplateComboPoints = { size = 70, icon = "red", preview = true },
+        NameplateHighlight = { enabled = true, strength = 50 },
+        DungeonNameplates = { enabled = true, minions = true, battlegrounds = true } })
+    local r = read(db, "Nameplates")
+    same(parts(r), { true, true, true, true, true, true, true, true }, "nameplates: each part as its module was")
+    same({ r.playerHealthBar, r.playerNameSize, r.playerGuildNames, r.playerLevel },
+        { "always", 120, "off", "off" }, "nameplates: Player Nameplates' settings, under its prefix")
+    same({ r.npcHealthBar, r.npcNameSize, r.npcTitles, r.npcLevel }, { "never", 60, "hidden", "before" },
+        "nameplates: NPC Nameplates' own Health Bar and Name Size, apart from the players'")
+    same({ r.questSize, r.questIcon, r.questOutline, r.comboSize, r.comboIcon, r.comboPreview },
+        { 150, "exclamation", "OUTLINE", 70, "red", true }, "nameplates: a Size and an Icon each for two parts")
+    same({ r.colorBoss, r.colorRare, r.colorPreview, r.highlightStrength, r.dungeonMinions, r.dungeonBattlegrounds },
+        { "pink", "lightblue", "rare", 50, true, true }, "nameplates: and the rest")
+    same(saved(db, "Nameplates"), { playerHealthBar = "always", playerNameSize = 120, playerGuildNames = "off",
+        playerLevel = "off", npcHealthBar = "never", npcNameSize = 60, npcTitles = "hidden", questSize = 150,
+        questIcon = "exclamation", questOutline = "OUTLINE", colors = true, colorBoss = "pink",
+        colorPreview = "rare", comboSize = 70, comboIcon = "red", comboPreview = true, highlight = true,
+        highlightStrength = 50, dungeons = true, dungeonMinions = true, dungeonBattlegrounds = true },
+        "nameplates: nothing else written")
+    gone(db, OLD, "nameplates")
+
+    -- One that was on turned off, and an off module's setting kept.
+    db = file({ NpcNameplates = { enabled = false, skipPets = true }, NameplateColors = { caster = "off" } })
+    r = read(db, "Nameplates")
+    same(parts(r), { true, true, false, true, false, true, false, false }, "nameplates: NPC Nameplates off stays off")
+    same({ r.npcSkipPets, r.colorCaster }, { true, "off" }, "nameplates: an off module's setting comes along")
+
+    -- All of them off: nothing of the module is on.
+    db = file({ PlayerNameplates = { enabled = false }, NpcNameplates = { enabled = false },
+        QuestNameplates = { enabled = false }, NameplateComboPoints = { enabled = false } })
+    r = read(db, "Nameplates")
+    eq(r.enabled and (r.players or r.npcs or r.quests or r.colors or r.comboPoints or r.highlight or r.dungeons),
+        false, "nameplates: all off, nothing of it is on")
+
+    -- Nothing saved: the defaults, and nothing made up.
+    db = file({})
+    eq(saved(db, "Nameplates"), nil, "nameplates: nothing saved, nothing written")
+    same(parts(read(db, "Nameplates")), { true, true, true, true, false, true, false, false },
+        "nameplates: reads its defaults, the four that were on")
+    gone(db, OLD, "nameplates, nothing saved")
+
+    -- The player's own CVar values each module was holding, each still its part's alone.
+    db = { version = 11, settings = { DungeonNameplates = { enabled = true } }, data = {
+        PlayerNameplates = { saved = { nameplateShowFriendlyPlayers = "0" } },
+        NpcNameplates = { saved = { nameplateShowFriendlyNpcs = "0" } },
+        DungeonNameplates = { saved = { nameplateSimplifiedTypes = "A" } },
+    } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.Nameplates, { playerSaved = { nameplateShowFriendlyPlayers = "0" },
+        npcSaved = { nameplateShowFriendlyNpcs = "0" }, dungeonSaved = { nameplateSimplifiedTypes = "A" } },
+        "nameplates: the CVar values each was holding come along, a table for each part")
+    eq(db.data.PlayerNameplates == nil and db.data.NpcNameplates == nil and db.data.DungeonNameplates == nil, true,
+        "nameplates: with nothing left under the old names")
+
+    -- A 1.10.0 export.
+    same(import({ PlayerNameplates = { enabled = false, nameColor = "white" }, NpcNameplates = { nameColor = "green" },
+        NameplateColors = { enabled = true } }).Nameplates,
+        { players = false, playerNameColor = "white", npcNameColor = "green", colors = true },
+        "nameplates: an old export imports as it was")
+    eq(import({ QuestNameplates = { side = "right" } }).QuestNameplates, nil, "nameplates: with no old name left")
+
+    -- A profile on All Modules Off.
+    db = file({}, { preset = "off", settings = { QuestNameplates = { enabled = true } } })
+    same(parts(read(db, "Nameplates", "p")), { true, false, false, true, false, false, false, false },
+        "nameplates: on All Modules Off, Quest Nameplates alone on is that part alone")
+    db = file({}, { preset = "off" })
+    eq(read(db, "Nameplates", "p").enabled, false, "nameplates: and nothing on leaves it off")
+
+    -- Developer's Defaults: Player Nameplates' Earned Titles.
+    db = file({}, { preset = "developer" })
+    r = read(db, "Nameplates", "p")
+    same(parts(r), { true, true, true, true, false, true, false, false },
+        "nameplates: Developer's Defaults has the same four on")
+    eq(r.playerTitles, true, "nameplates: and Player Nameplates' Earned Titles")
+    eq(r.npcTitles, "always", "nameplates: which isn't NPC Nameplates' Titles")
+
+    -- The Minimap Button's quick toggle picks go to the parts' switches.
+    db = { version = 43, settings = {},
+        data = { MinimapButton = { quickToggles = { PlayerNameplates = true, NameplateColors = true } } },
+        seenModules = { QuestNameplates = "1.10.0" } }
+    Store.Upgrade(db, { version = 43 })
+    same(db.data.MinimapButton.quickToggles, { ["Nameplates:players"] = true, ["Nameplates:colors"] = true },
+        "nameplates: quick toggle picks follow their modules to the parts' switches")
+    eq(db.seenModules.QuestNameplates, nil, "nameplates: and the old names leave the modules seen")
+
+    -- The old names lead to the parts. An option 1.10.0 never had isn't answered for, and neither
+    -- is a module it never had.
+    local to = Store.MovedModule("PlayerNameplates")
+    same({ to.module, to.part, to.options.healthBar, to.options.guildNames, to.options.outline },
+        { "Nameplates", "players", "playerHealthBar", "playerGuildNames", nil },
+        "nameplates: Player Nameplates, its Health Bar and Guild Names")
+    to = Store.MovedModule("NpcNameplates")
+    same({ to.module, to.part, to.options.healthBar, to.options.titles },
+        { "Nameplates", "npcs", "npcHealthBar", "npcTitles" }, "nameplates: NPC Nameplates and its own")
+    to = Store.MovedModule("QuestNameplates")
+    same({ to.part, to.options.outline, to.options.smooth }, { "quests", "questOutline", nil },
+        "nameplates: Quest Nameplates' Outline, which 1.10.0 had, and not its Smooth Text")
+    to = Store.MovedModule("DungeonNameplates")
+    same({ to.part, to.options.minions }, { "dungeons", "dungeonMinions" }, "nameplates: Dungeon Nameplates")
+    eq(Store.MovedModule("NameplateHighlight"), nil, "nameplates: nothing answers for Nameplate Highlight")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

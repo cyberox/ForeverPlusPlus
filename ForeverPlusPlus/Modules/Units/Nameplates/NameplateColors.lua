@@ -1,4 +1,4 @@
--- Nameplate Colors:the health bar of an enemy NPC's nameplate in a color for what it is
+-- Nameplates' Nameplate Colors (a module of its own, NameplateColors, in 1.10.0): the health bar of an enemy NPC's nameplate in a color for what it is
 -- (a boss, a rare, an elite, a caster), on Blizzard's own plate. A feature request, issue #27.
 --
 -- Blizzard's CompactUnitFrame_UpdateHealthColor (Blizzard_UnitFrame/Shared/CompactUnitFrame.lua,
@@ -27,17 +27,18 @@ local UnitClassification, UnitIsBossMob, UnitHasPowerType = UnitClassification, 
 local L = ns.L
 local readable = ns.IsReadable
 
-local module = ns.NewModule("NameplateColors", L.NAMEPLATECOLORS_DESC, {
-    enabled = false,
-    boss = "purple",
-    rare = "lightblue",
-    elite = "orange",
-    caster = "blue",
-    preview = "off", -- Debug: every enemy NPC's plate as this kind
-})
-module.title = L.NAMEPLATECOLORS_TITLE
-module.category = "units"
-module.added = "1.10.0"
+-- Its settings' prefix in Nameplates' (`colorBoss`, `colorRare`), read here by their plain names
+-- through `settings` (ns.Prefixed).
+local PREFIX = "color"
+
+-- Each kind's color as it starts, and Debug's every enemy NPC's plate as one kind.
+local DEFAULTS = { boss = "purple", rare = "lightblue", elite = "orange", caster = "blue", preview = "off" }
+
+local module = ns.modules.Nameplates:NewPart({
+    key = "colors", name = L.NAMEPLATECOLORS_TITLE, description = L.NAMEPLATECOLORS_DESC,
+    section = L.NAMEPLATECOLORS_TITLE, added = "1.10.0",
+}, ns.Prefixed.Defaults(PREFIX, DEFAULTS, { colors = false })) -- off by default
+local settings = ns.Prefixed.View(module, PREFIX)
 module.quickToggle = "nameplates"
 
 -- The colors a kind can have, each unlike the ones Blizzard's own bars mean something by: hostile
@@ -64,7 +65,7 @@ local CHOICES = {
     { "white", L.PLATES_COLOR_WHITE },
 }
 
-module.options = {
+module:AddOptions(ns.Prefixed.Options(PREFIX, {
     { key = "boss", name = L.NAMEPLATECOLORS_BOSS, description = L.NAMEPLATECOLORS_BOSS_DESC, choices = CHOICES },
     { key = "rare", name = L.NAMEPLATECOLORS_RARE, description = L.NAMEPLATECOLORS_RARE_DESC, choices = CHOICES },
     { key = "elite", name = L.NAMEPLATECOLORS_ELITE, description = L.NAMEPLATECOLORS_ELITE_DESC, choices = CHOICES },
@@ -79,7 +80,7 @@ module.options = {
             { "caster", L.NAMEPLATECOLORS_CASTER },
         },
         debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS },
-}
+}))
 module.notice = { text = L.NAMEPLATECOLORS_THREAT, description = L.NAMEPLATECOLORS_THREAT_DESC }
 
 local weak = { __mode = "k" }
@@ -106,7 +107,7 @@ end
 -- that can't be attacked, or anything the client won't say.
 -- `hasMana()` is asked only when no other kind fits.
 local function kindFor(classification, isBoss, hasMana)
-    local db = module.db
+    local db = settings
     -- A kind set to Off isn't colored, and the mob counts as the next kind it also is.
     local boss, rare, elite, caster = COLORS[db.boss], COLORS[db.rare], COLORS[db.elite], COLORS[db.caster]
     if boss and (classification == "worldboss" or isBoss) then
@@ -147,7 +148,7 @@ module.preview = {
             local kind = on and not sample.friendly and kindFor(sample.classification or "normal", false, function()
                 return sample.caster
             end)
-            local color = kind and COLORS[module.db[kind]]
+            local color = kind and COLORS[settings[kind]]
             if color then
                 plate.healthBar:SetStatusBarColor(color[1], color[2], color[3])
             end
@@ -201,7 +202,7 @@ local function paint(bar)
     end
     -- Debug's Show All Mobs As: every enemy NPC as the one kind picked, whatever it is.
     local kind
-    local forced = module.db.preview
+    local forced = settings.preview
     if forced ~= "off" then
         kind = isEnemyNpc(unit) and forced or nil
     else
@@ -215,7 +216,7 @@ local function paint(bar)
         return
     end
     -- The preview shows a kind that's set to Off too, in the color it starts with.
-    local color = COLORS[module.db[kind]] or COLORS[module.defaults[kind]]
+    local color = COLORS[settings[kind]] or COLORS[DEFAULTS[kind]]
     painting = true
     bar:SetStatusBarColor(color[1], color[2], color[3])
     painting = false

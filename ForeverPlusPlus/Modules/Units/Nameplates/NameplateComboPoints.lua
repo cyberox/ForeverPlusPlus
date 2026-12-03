@@ -1,4 +1,4 @@
--- Nameplate Combo Points: a Rogue's or a cat Druid's combo points on their target's nameplate,
+-- Nameplates' Nameplate Combo Points (a module of its own, NameplateComboPoints, in 1.10.0): a Rogue's or a cat Druid's combo points on their target's nameplate,
 -- above its name or below its health bar, and nothing at none. A feature request, issue #27.
 --
 -- Forever has no combo points on nameplates of its own: Blizzard_NamePlates' TOC leaves the Rogue
@@ -85,19 +85,24 @@ for _, choice in ipairs({
     end
 end
 
-local module = ns.NewModule("NameplateComboPoints", L.NAMEPLATECOMBO_DESC, {
-    enabled = true, -- only Rogues and Druids have the module at all (IsAvailable)
+-- Its settings' prefix in Nameplates' (`comboIcon`, `comboSize`), read here by their plain names
+-- through `settings` (ns.Prefixed).
+local PREFIX = "combo"
+
+-- On by default: only Rogues and Druids have the part at all (IsAvailable).
+local module = ns.modules.Nameplates:NewPart({
+    key = "comboPoints", name = L.NAMEPLATECOMBO_TITLE, description = L.NAMEPLATECOMBO_DESC,
+    section = L.NAMEPLATECOMBO_TITLE, added = "1.10.0",
+}, ns.Prefixed.Defaults(PREFIX, {
     icon = ICON_CHOICES[1][1], -- Blizzard's own points where the client has the art
     position = "below", -- above the name is where the plate's debuffs go
     size = 100, -- percent
     preview = false, -- Debug: made-up points counting up, on any class
-})
-module.title = L.NAMEPLATECOMBO_TITLE
-module.category = "units"
-module.added = "1.10.0"
+}))
+local settings = ns.Prefixed.View(module, PREFIX)
 module.quickToggle = "nameplates"
 
-module.options = {
+module:AddOptions(ns.Prefixed.Options(PREFIX, {
     { key = "icon", name = L.NAMEPLATECOMBO_ICON, description = L.NAMEPLATECOMBO_ICON_DESC, choices = ICON_CHOICES },
     {
         key = "position", name = L.NAMEPLATECOMBO_POSITION, description = L.NAMEPLATECOMBO_POSITION_DESC,
@@ -109,7 +114,7 @@ module.options = {
     ns.Frames.ScaleOption("size", { name = L.NAMEPLATECOMBO_SIZE, description = L.NAMEPLATECOMBO_SIZE_DESC }),
     { key = "preview", name = L.NAMEPLATECOMBO_PREVIEW, description = L.NAMEPLATECOMBO_PREVIEW_DESC,
         debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS },
-}
+}))
 
 -- Only the classes that have combo points here. With Debug on at login it's there for any class,
 -- for its preview (Debug's file loads before this one, so its settings are read by then).
@@ -233,7 +238,7 @@ end
 
 -- The points as the look picked draws them, laid out in a row in the middle of the holder.
 local function applyLook()
-    local look = module.db.icon
+    local look = settings.icon
     local socketed = SOCKETED[look]
     local size = socketed and POINT or PLAIN_POINT
     local gap = socketed and socketed.gap or PLAIN_GAP
@@ -257,7 +262,7 @@ local function applyLook()
     end
     gate:SetShown(socketed ~= nil)
     points[1].empty:SetShown(socketed ~= nil)
-    holder:SetScale(BAR_SCALE * module.db.size / 100)
+    holder:SetScale(BAR_SCALE * settings.size / 100)
 end
 
 -- The points held on Settings' sample plate (module.preview), or nil on a real one.
@@ -271,7 +276,7 @@ local function update()
     local count
     if sampleCount then
         count = sampleCount
-    elseif module.db.preview then
+    elseif settings.preview then
         -- Debug's preview: none, then one more each second up to them all, and round again.
         count = floor(GetTime()) % (#points + 1)
     else
@@ -298,7 +303,7 @@ local function place(frame, container, name)
     -- On the plate's own frame, beside its health bar: never the plate above it (Lib/Nameplates).
     holder:SetParent(frame)
     holder:ClearAllPoints()
-    if module.db.position == "below" then
+    if settings.position == "below" then
         holder:SetPoint("TOP", container, "BOTTOM", 0, -OFFSET_BELOW)
     else
         -- Over the name, which sits on the bar: straight on the bar they'd cover it.
@@ -306,7 +311,7 @@ local function place(frame, container, name)
     end
     applyLook()
     holder:SetFrameLevel(frame:GetFrameLevel() + 5)
-    holder:SetScript("OnUpdate", not sampleCount and module.db.preview and onUpdate or nil)
+    holder:SetScript("OnUpdate", not sampleCount and settings.preview and onUpdate or nil)
     holder:Show()
     update()
 end

@@ -83,10 +83,7 @@ local corners = {}
 ---@param key string
 ---@return string
 function ItemButtons.Key(prefix, key)
-    if prefix and prefix ~= "" then
-        return prefix .. key:sub(1, 1):upper() .. key:sub(2)
-    end
-    return key
+    return ns.Prefixed.Key(prefix, key)
 end
 
 -- Whether a registered mark's part is on (a mark of a module that isn't a part's always is: the

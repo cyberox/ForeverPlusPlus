@@ -4,6 +4,13 @@ if not L then
     return
 end
 
+-- Nameplates
+L.NAMEPLATES_TITLE = "Namensplaketten"
+L.NAMEPLATES_DESC = "Was auf den Namensplaketten des Spiels zu sehen ist: die Namen verbündeter Spieler und "
+    .. "NSCs mit der Gesundheitsleiste nur dann, wenn sie zählt, Questfortschritt, Leistenfarben für "
+    .. "Bosse, seltene Gegner, Elitegegner und Zauberwirker, Combopunkte, eine Hervorhebung unter der "
+    .. "Maus und vereinfachte Plaketten in Dungeons."
+
 -- DungeonNameplates
 L.DUNGEONPLATES_TITLE = "Dungeon-Namensplaketten"
 L.DUNGEONNAMEPLATES_TITLE = "Vereinfachte Dungeon-Namensplaketten"

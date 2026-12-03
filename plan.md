@@ -197,7 +197,7 @@ merges written side by side can't claim the same one.
 | 41 ✔ | Chat Window | Chat Tabs, Chat Buttons, Chat Edit Box (all three open out), Chat Border, Chat Font, Keep Chat Visible, Chat Toggle | 0 | Three modules that were already merges, so their old aliases chain. |
 | 42 ✔ | Hide and Fade | The eight Hide modules and Layout Visibility | 6 | Layout Visibility drives two of the others through linked options; as parts they share code instead. |
 | 43 ✔ | Item Marks | Already Known, Appearance Icons, Item Levels, Disenchant Icons, Upgrade Arrows, Unusable Items Tint | 11 | 76 settings, six previews on one bag, Upgrade Arrows' page and per-character weights. |
-| 44 | Nameplates | The seven nameplate modules | 15 | 82 settings, six quick toggles, the shared friendly plate code, and `saved` tables that hold the player's own CVar values. |
+| 44 ✔ | Nameplates | The seven nameplate modules | 15 | 82 settings, six quick toggles, the shared friendly plate code, and `saved` tables that hold the player's own CVar values. |
 
 Auction House (40) is the one split: Auction Prices' settings and price data leave Item Tooltips,
 with `Store.OptionMoved` for each, and `Lib/Prices.lua` reads the new owner.

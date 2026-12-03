@@ -1,4 +1,4 @@
--- Player Nameplates: friendly players always show their name, with their guild, level, and group
+-- Nameplates' Player Nameplates (a module of its own, PlayerNameplates, up to 1.10.0): friendly players always show their name, with their guild, level, and group
 -- and friend icons beside it, and the health bar only shows while they're hurt or in combat.
 -- The plates themselves are ns.FriendlyPlates; this module picks the colors and the guild line.
 -- Enemy Player Names is the one thing it does to a plate that isn't friendly: Blizzard's own name
@@ -13,7 +13,14 @@ local L = ns.L
 local readable = ns.IsReadable
 local Units = ns.Units
 
-local module = ns.NewModule("PlayerNameplates", L.PLAYERNAMEPLATES_DESC, ns.FriendlyPlates.Defaults({
+-- Its settings' prefix in Nameplates' (`playerHealthBar`, `playerGuildNames`, and `playerSaved` for
+-- the CVars), read here and in ns.FriendlyPlates by their plain names (ns.Prefixed).
+local PREFIX = "player"
+
+local module = ns.modules.Nameplates:NewPart({
+    key = "players", name = L.PLAYERNAMEPLATES_TITLE, description = L.PLAYERNAMEPLATES_DESC,
+    section = L.PLAYERNAMEPLATES_TITLE,
+}, ns.FriendlyPlates.Defaults({
     nameColor = "class", -- "class" or "white"
     lightRogue = false, -- rogues in a pale yellow, apart from neutral NPCs' yellow
     titles = false, -- the title a player chose, with their name
@@ -47,15 +54,15 @@ local module = ns.NewModule("PlayerNameplates", L.PLAYERNAMEPLATES_DESC, ns.Frie
     -- show there by default.
     instanceNames = false,
     testIcons = "off", -- debug: "off", "group", or "friend" on every friendly player
-}))
-module.title = L.PLAYERNAMEPLATES_TITLE
-module.presets = { developer = { options = { titles = true } } }
-module.category = "units"
+}, PREFIX))
+local settings = ns.Prefixed.View(module, PREFIX)
+module.presets = { developer = { options = { playerTitles = true } } }
 module.quickToggle = "nameplates"
 
 -- Layout version 5: the icons had no size of their own and grew with Name Size. A player who set
 -- Name Size keeps their icons that size under the new Icon Size.
 -- Health Bar When Hurt (a checkbox) became Health Bar, with Never: off meant only in combat.
+-- By the module's old name: this runs at layout 5, before Nameplates takes its settings (44).
 ns.Migrate(5, function(db)
     local saved = db.settings and db.settings.PlayerNameplates
     if saved and saved.nameSize ~= nil and saved.iconSize == nil then
@@ -99,7 +106,7 @@ local function nameColorChoices(level)
 end
 
 -- General first, then the name, its colors, the guild line, and the icons beside the name.
-module.options = ns.Options({
+module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
     ns.FriendlyPlates.Options(L.PLAYERNAMEPLATES_HEALTH_BAR_DESC),
     {
         key = "instanceNames", name = L.PLAYERNAMEPLATES_INSTANCE_NAMES,
@@ -281,7 +288,7 @@ module.options = ns.Options({
         key = "centerLine", name = L.PLATES_CENTER_LINE_PLAYER, description = L.PLATES_CENTER_LINE_DESC,
         debug = true, debugSection = L.DEBUG_SECTION_LAYOUT,
     },
-})
+})))
 
 -- Guild Name Color choices. Highlighted guildmates get guild chat's green, or white when every
 -- guild is already green, so they still stand out.
@@ -303,7 +310,7 @@ local function isRogue(unit)
 end
 
 local function isRecentAlly(unit, mode)
-    return module.db.recentAllies == mode and Units.IsRecentAlly(unit)
+    return settings.recentAllies == mode and Units.IsRecentAlly(unit)
 end
 
 -- The icon goes beside the name, so the class color stays.
@@ -316,7 +323,7 @@ end
 -- before every other name color (a recent ally's, Total RP 3's, the class): they're the ones the
 -- player asked to tell apart at a glance, and nearly all of them are recent allies too.
 local function socialKind(unit)
-    local db = module.db
+    local db = settings
     if db.groupColor ~= "off" and Units.InGroup(unit) then
         return "group"
     elseif db.friendColor ~= "off" and Units.IsFriend(unit) then
@@ -331,7 +338,7 @@ local function groupColor(unit)
     if not kind then
         return nil
     end
-    local choice = module.db[kind .. "Color"]
+    local choice = settings[kind .. "Color"]
     if choice == "class" then
         local class = ns.Colors.Class(unit)
         if class then
@@ -353,14 +360,14 @@ function style.NameColor(unit)
     if isRecentAlly(unit, "color") then
         return RECENT_ALLY[1], RECENT_ALLY[2], RECENT_ALLY[3]
     end
-    if module.db.roleplayColor then
+    if settings.roleplayColor then
         local r, g, b = ns.FriendlyPlates.RoleplayColor(unit)
         if r then
             return r, g, b
         end
     end
-    if module.db.nameColor == "class" then
-        if module.db.lightRogue and isRogue(unit) then
+    if settings.nameColor == "class" then
+        if settings.lightRogue and isRogue(unit) then
             return LIGHT_ROGUE[1], LIGHT_ROGUE[2], LIGHT_ROGUE[3]
         end
         local color = ns.Colors.Class(unit)
@@ -375,7 +382,7 @@ end
 -- as the game writes it with the player's chosen title ("Name, Master Angler"); a secret one, in
 -- an instance or combat, leaves Blizzard's plain name.
 function style.Name(unit)
-    local db = module.db
+    local db = settings
     local name = db.roleplayName and ns.FriendlyPlates.RoleplayName(unit)
     if not name and db.titles and UnitPVPName then
         local titled = UnitPVPName(unit)
@@ -388,11 +395,11 @@ end
 
 -- Total RP 3 Icons: the profile icon, drawn with our other icons in place of that addon's own.
 function style.OwnsRoleplayIcon()
-    return module.db.roleplayIcon and ns.FriendlyPlates.HasRoleplay()
+    return settings.roleplayIcon and ns.FriendlyPlates.HasRoleplay()
 end
 
 function style.RoleplayIcon(unit, texture)
-    return module.db.roleplayIcon and ns.FriendlyPlates.RoleplayIcon(unit, texture)
+    return settings.roleplayIcon and ns.FriendlyPlates.RoleplayIcon(unit, texture)
 end
 
 -- Dim Other Players: anyone not in your group or guild, a friend, or a recent ally, unless you
@@ -406,7 +413,7 @@ local function isStranger(unit)
 end
 
 function style.Alpha(unit)
-    local db = module.db
+    local db = settings
     if db.dimOthers and isStranger(unit) then
         return 1 - db.dimAmount / 100
     end
@@ -427,7 +434,7 @@ function style.BarNameColor(unit)
 end
 
 function style.Subtitle(unit)
-    local mode = module.db.guildNames
+    local mode = settings.guildNames
     if mode == "off" then
         return nil, mode
     end
@@ -435,7 +442,7 @@ function style.Subtitle(unit)
 end
 
 function style.SubtitleColor(unit)
-    local db = module.db
+    local db = settings
     local scheme = GUILD_COLORS[db.guildColor] and db.guildColor or "gray"
     if db.guildHighlight and Units.IsGuildmate(unit) then
         return GUILDMATE_COLORS[scheme]
@@ -462,7 +469,7 @@ local enemyPlates = ns.CVars.OffNotice(module, "nameplateShowEnemies", L.PLAYERN
     L.PLAYERNAMEPLATES_ENEMY_OFF_DESC)
 local enemyPlatesOff = enemyPlates.shown
 enemyPlates.shown = function()
-    return enemyPlatesOff() and enemyOptionsOn(module.db)
+    return enemyPlatesOff() and enemyOptionsOn(settings)
 end
 
 module.notice = {
@@ -473,8 +480,8 @@ module.notice = {
     {
         text = L.PLAYERNAMEPLATES_ENEMY_CLASS_BARS, description = L.PLAYERNAMEPLATES_ENEMY_CLASS_BARS_DESC,
         shown = function()
-            local db = module.db
-            return db.enabled and db.enemyColor == "class" and db.enemyBar
+            local db = settings
+            return module.enabled and db.enemyColor == "class" and db.enemyBar
                 and ns.CVars.IsOn("nameplateShowClassColor")
         end,
     },
@@ -505,7 +512,7 @@ local plates -- set below
 
 -- The recent allies list may load after login, or change: recolor.
 local function onRecentAllies()
-    if module.db.recentAllies ~= "off" then
+    if settings.recentAllies ~= "off" then
         plates:Refresh()
     end
 end
@@ -556,7 +563,7 @@ local function enemyApplies(plate)
     if sideOf(plate) ~= "enemy" then
         return false
     end
-    local db = module.db
+    local db = settings
     if not (db.enemyFlagged and db.enemyColor ~= "off") then
         return true
     end
@@ -569,7 +576,7 @@ end
 
 -- The color this part of the plate gets, or nil for Blizzard's.
 local function wantedColor(plate, part)
-    local db = module.db
+    local db = settings
     local side = sideOf(plate)
     local choice
     if side == "enemy" then
@@ -677,8 +684,8 @@ end
 
 -- Class Icon on Enemy Players: shown, placed again, or hidden for this plate.
 local function updateIcon(plate, name)
-    if name and enemyIconOn(module.db) and enemyApplies(plate) then
-        ns.PlateLabel.ShowClassIcon(plate.frame, name, plate.unit, module.db)
+    if name and enemyIconOn(settings) and enemyApplies(plate) then
+        ns.PlateLabel.ShowClassIcon(plate.frame, name, plate.unit, settings)
     else
         ns.PlateLabel.HideClassIcon(plate.frame)
     end
@@ -735,7 +742,7 @@ end
 
 -- Watches the plates only while they do, so it costs nothing otherwise.
 local function syncColors(on)
-    if on and colorsPlates(module.db) then
+    if on and colorsPlates(settings) then
         ns.Nameplates.Register(colorOwner, colorHandlers)
         -- Already watching: the color may have changed.
         ns.Nameplates.ForEach(repaintFrame)
@@ -748,7 +755,7 @@ local function repaintPlates()
     ns.Nameplates.ForEach(repaintFrame)
 end
 
-module:OnWhile(colorsPlates, {
+module:OnWhile(function() return colorsPlates(settings) end, {
     -- A duel starts or ends, or a player flags, with the plate still up.
     UNIT_FACTION = function(_, unit)
         local frame = unit and ns.Nameplates.FrameFor(unit)
@@ -770,6 +777,7 @@ module:OnWhile(colorsPlates, {
 
 plates = ns.FriendlyPlates.New(module, {
     players = true,
+    prefix = PREFIX,
     cvars = {
         -- Each entry lists the names the setting has had, newest first; the first one this client
         -- knows is used.
@@ -816,10 +824,10 @@ if ns.HasEvent("FORBIDDEN_NAME_PLATE_UNIT_ADDED") then
         end
     end
 end
-module:OnWhile("instanceNames", whileInstanceNames)
+module:OnWhile("playerInstanceNames", whileInstanceNames)
 
 -- Dim Other Players leaves your target bright, so the plates follow the target.
-module:OnWhile("dimOthers", {
+module:OnWhile("playerDimOthers", {
     PLAYER_TARGET_CHANGED = function()
         plates:Refresh()
     end,

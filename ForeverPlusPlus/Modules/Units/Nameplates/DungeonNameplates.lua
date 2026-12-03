@@ -1,4 +1,4 @@
--- Dungeon Nameplates:Blizzard's Simplified nameplates (its Options > Nameplates
+-- Nameplates' Dungeon Nameplates (a module of its own, DungeonNameplates, up to 1.10.0): Blizzard's Simplified nameplates (its Options > Nameplates
 -- dropdown: a small plate without the cast bar and auras, for minions, minor enemies, friendly
 -- players, and friendly NPCs) on only inside dungeons and raids, where the screen is crowded, and
 -- the player's own choice everywhere else. A feature request on CurseForge, 2026-11-11.
@@ -20,18 +20,22 @@ local CVars = ns.CVars
 
 local CVAR = "nameplateSimplifiedTypes"
 
-local module = ns.NewModule("DungeonNameplates", L.DUNGEONNAMEPLATES_DESC, {
-    enabled = false,
+-- Its settings' prefix in Nameplates' (`dungeonMinions`, and `dungeonSaved` for the CVar), read
+-- here by their plain names through `settings` (ns.Prefixed).
+local PREFIX = "dungeon"
+
+local module = ns.modules.Nameplates:NewPart({
+    key = "dungeons", name = L.DUNGEONPLATES_TITLE, description = L.DUNGEONNAMEPLATES_DESC,
+    section = L.DUNGEONPLATES_TITLE, added = "1.6.0",
+}, ns.Prefixed.Defaults(PREFIX, {
     friendlyPlayers = true,
     friendlyNpcs = true,
     minions = false,
     minorEnemies = false,
     battlegrounds = false, -- battlegrounds and arenas too
-    saved = {}, -- the player's own value, put back outside and when the module turns off
-})
-module.title = L.DUNGEONPLATES_TITLE
-module.category = "units"
-module.added = "1.6.0"
+    saved = {}, -- the player's own value, put back outside and when the part turns off
+}, { dungeons = false })) -- off by default
+local settings = ns.Prefixed.View(module, PREFIX)
 
 -- Each kind's option, its bit, and Blizzard's own name for it where the client has one.
 local kinds = Enum and Enum.NamePlateSimplifiedType or {}
@@ -40,9 +44,13 @@ local KINDS = {
         or L.DUNGEONNAMEPLATES_FRIENDLY_PLAYERS, description = L.DUNGEONNAMEPLATES_FRIENDLY_PLAYERS_DESC,
         -- Blizzard's names-only plate has no bar, cast bar, or auras left to simplify
         -- (NamePlateHealthBarMixin and the others check IsShowOnlyName first).
+        -- Player Nameplates' option. `other` is the one module's settings as they are, where
+        -- that part's are under its prefix and both parts' checkboxes are: only while both are on.
         conflicts = { {
-            module = "PlayerNameplates", key = "instanceNames", text = L.DUNGEONNAMEPLATES_NAMES_ONLY,
-            when = function(db, other) return db.friendlyPlayers and other.instanceNames end,
+            module = "Nameplates", key = "playerInstanceNames", text = L.DUNGEONNAMEPLATES_NAMES_ONLY,
+            when = function(db, other)
+                return db.friendlyPlayers and other.dungeons and other.players and other.playerInstanceNames
+            end,
         } } },
     { key = "friendlyNpcs", bit = kinds.FriendlyNpc, name = _G.UNIT_NAMEPLATES_SIMPLIFIED_FRIENDLY_NPCS
         or L.DUNGEONNAMEPLATES_FRIENDLY_NPCS, description = L.DUNGEONNAMEPLATES_FRIENDLY_NPCS_DESC },
@@ -52,16 +60,17 @@ local KINDS = {
         or L.DUNGEONNAMEPLATES_MINOR_ENEMIES, description = L.DUNGEONNAMEPLATES_MINOR_ENEMIES_DESC },
 }
 
-module.options = {}
+local options = {}
 for _, kind in ipairs(KINDS) do
     if kind.bit then
-        module.options[#module.options + 1] = { key = kind.key, name = kind.name, description = kind.description,
+        options[#options + 1] = { key = kind.key, name = kind.name, description = kind.description,
             conflicts = kind.conflicts }
     end
 end
-module.options[#module.options + 1] = {
+options[#options + 1] = {
     key = "battlegrounds", name = L.DUNGEONNAMEPLATES_BATTLEGROUNDS, description = L.DUNGEONNAMEPLATES_BATTLEGROUNDS_DESC,
 }
+module:AddOptions(ns.Prefixed.Options(PREFIX, options))
 
 -- What it does to a setting of the player's own, and the one thing it can't keep.
 module.notice = {
@@ -69,7 +78,7 @@ module.notice = {
     description = L.DUNGEONNAMEPLATES_NOTICE_DESC,
 }
 
-CVars.Track(module)
+CVars.Track(module, ns.Prefixed.Key(PREFIX, "saved")) -- a table of its own, apart from the other parts'
 
 -- Only on a client with the CVar and its bits.
 function module:IsAvailable()
@@ -82,7 +91,7 @@ end
 local function inside()
     local kind = ns.Instances.Here()
     return kind == "party" or kind == "raid"
-        or (module.db.battlegrounds and (kind == "pvp" or kind == "arena")) or false
+        or (settings.battlegrounds and (kind == "pvp" or kind == "arena")) or false
 end
 
 -- Out of combat, as every nameplate CVar is set (ns.AfterCombat).
@@ -91,7 +100,7 @@ local function apply()
         if not module.enabled then
             return
         end
-        local saved = module.db.saved
+        local saved = settings.saved
         if not inside() then
             CVars.Restore(saved, CVAR)
             return
@@ -103,7 +112,7 @@ local function apply()
             C_CVar.SetCVar(CVAR, saved[CVAR])
         end
         for _, kind in ipairs(KINDS) do
-            if kind.bit and module.db[kind.key] then
+            if kind.bit and settings[kind.key] then
                 C_CVar.SetCVarBitfield(CVAR, kind.bit, true)
             end
         end
@@ -117,7 +126,7 @@ function module:OnEnable()
 end
 
 function module:OnDisable()
-    CVars.Restore(module.db.saved, CVAR)
+    CVars.Restore(settings.saved, CVAR)
 end
 
 function module:OnOptionChanged()

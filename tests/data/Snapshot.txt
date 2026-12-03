@@ -13,7 +13,6 @@ data ConsoleVariables.locks | account
 data ConsoleVariables.snapshot | profile
 data ControllerMode.applied | character
 data ControllerMode.modes | account
-data DungeonNameplates.saved | account
 data EditMode.profiles | account
 data EditMode.shared | account
 data ErrorCatcher.layout | account
@@ -40,8 +39,9 @@ data MinimapButton.quickToggles | profile
 data MinimapButton.saved | account
 data Mounts.saved | account
 data Mounts.worn | character
-data NpcNameplates.saved | account
-data PlayerNameplates.saved | account
+data Nameplates.dungeonSaved | account
+data Nameplates.npcSaved | account
+data Nameplates.playerSaved | account
 data Professions.vendor | account
 data QuestDetails.saved | account
 data QuestItemButton.hidden | character
@@ -81,7 +81,6 @@ module ConsoleVariables | Console Variables | developer | off
 module ControllerMode | Controller Mode | system | off
 module CurrencyBar | Currency Bar | interface | off
 module Debug | Debug | developer | off
-module DungeonNameplates | Dungeon Nameplates | units | off
 module EditMode | Edit Mode | interface | on
 module Enchanting | Enchanting | professions | on
 module ErrorCatcher | Error Catcher | system | on
@@ -101,17 +100,12 @@ module MemoryTest | Memory Test | nil | always
 module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
-module NameplateColors | Nameplate Colors | units | off
-module NameplateComboPoints | Nameplate Combo Points | units | on
-module NameplateHighlight | Nameplate Highlight | units | off
-module NpcNameplates | NPC Nameplates | units | on
-module PlayerNameplates | Player Nameplates | units | on
+module Nameplates | Nameplates | units | on
 module Professions | Professions | professions | on
 module Profiler | CPU Profiler | developer | off
 module QuestDetails | Quest Details | quests | on
 module QuestGivers | Quest Givers | quests | on
 module QuestItemButton | Quest Item Button | quests | off
-module QuestNameplates | Quest Nameplates | units | on
 module QuestPins | Quest Pins | quests | off
 module QuestTracker | Quest Tracker | quests | on
 module Screenshots | Screenshots | nil | always
@@ -316,7 +310,6 @@ option CurrencyBar.session | checkbox true
 option CurrencyBar.smooth | dropdown "global" of global,on,off
 option CurrencyBar.tooltip | checkbox true
 option CurrencyBar.vertical | checkbox false
-option DungeonNameplates.battlegrounds | checkbox false
 option EditMode.byProfile | checkbox false | part sharedLayout
 option EditMode.opacity | slider 40 in 0..100 step 5 | part dimBoxes
 option EditMode.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part framerate
@@ -649,67 +642,85 @@ option Mounts.trinket | checkbox true | part mountGear
 option Mounts.trinketNoUse | checkbox true | part mountGear
 option Mounts.trinketSlot | dropdown "14" of 13,14 | part mountGear
 option Mounts.unshift | checkbox false | part autoDismount
-option NameplateColors.boss | dropdown "purple" of off,purple,lightblue,blue,orange,yellow,green,pink,white
-option NameplateColors.caster | dropdown "blue" of off,purple,lightblue,blue,orange,yellow,green,pink,white
-option NameplateColors.elite | dropdown "orange" of off,purple,lightblue,blue,orange,yellow,green,pink,white
-option NameplateColors.preview | dropdown "off" of off,boss,rare,elite,caster | debug
-option NameplateColors.rare | dropdown "lightblue" of off,purple,lightblue,blue,orange,yellow,green,pink,white
-option NameplateComboPoints.icon | dropdown "classic" of classic,rogue,rogueBlue,red,yellow,green
-option NameplateComboPoints.position | dropdown "below" of above,below
-option NameplateComboPoints.preview | checkbox false | debug
-option NameplateComboPoints.size | slider 100 in 50..200 step 10
-option NameplateHighlight.strength | slider 25 in 10..100 step 5
-option NpcNameplates.buffs | dropdown "above" of above,before,after,blizzard
-option NpcNameplates.centerLine | checkbox false | debug
-option NpcNameplates.healthBar | dropdown "hurt" of always,hurt,combat,never
-option NpcNameplates.level | dropdown "before" of before,after,off
-option NpcNameplates.levelFrame | dropdown "none" of none,badge,round
-option NpcNameplates.levelSize | slider 100 in 50..200 step 10
-option NpcNameplates.nameColor | dropdown "reaction" of green,white,reaction
-option NpcNameplates.nameSize | slider 80 in 50..200 step 10
-option NpcNameplates.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option NpcNameplates.skipCompanions | checkbox false
-option NpcNameplates.skipPets | checkbox false
-option NpcNameplates.skipTotems | checkbox false
-option NpcNameplates.titleColor | dropdown "name" of name,gray,green
-option NpcNameplates.titles | dropdown "always" of always,hidden,off
-option PlayerNameplates.buffs | dropdown "above" of above,before,after,blizzard
-option PlayerNameplates.centerLine | checkbox false | debug
-option PlayerNameplates.classIcon | dropdown "off" of before,after,off
-option PlayerNameplates.classIconOrder | dropdown "inside" of inside,outside
-option PlayerNameplates.classIconStyle | dropdown "ring" of ring,round,square
-option PlayerNameplates.dimAmount | slider 30 in 10..60 step 5
-option PlayerNameplates.dimOthers | checkbox true
-option PlayerNameplates.enemyBar | checkbox false
-option PlayerNameplates.enemyClassIcon | checkbox false
-option PlayerNameplates.enemyColor | dropdown "off" of off,class,level,red,orange,yellow,green,blue,purple,pink,white
-option PlayerNameplates.enemyFlagged | checkbox false
-option PlayerNameplates.friendBar | checkbox false
-option PlayerNameplates.friendColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white
-option PlayerNameplates.groupBar | checkbox false
-option PlayerNameplates.groupColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white
-option PlayerNameplates.groupIcon | dropdown "role" of role,looking
-option PlayerNameplates.guildColor | dropdown "gray" of gray,green
-option PlayerNameplates.guildHighlight | checkbox true
-option PlayerNameplates.guildNames | dropdown "always" of always,hidden,off
-option PlayerNameplates.healthBar | dropdown "hurt" of always,hurt,combat,never
-option PlayerNameplates.iconSide | dropdown "after" of before,after
-option PlayerNameplates.iconSize | slider 80 in 50..200 step 10
-option PlayerNameplates.instanceNames | checkbox false
-option PlayerNameplates.level | dropdown "before" of before,after,off
-option PlayerNameplates.levelFrame | dropdown "none" of none,badge,round
-option PlayerNameplates.levelSize | slider 100 in 50..200 step 10
-option PlayerNameplates.lightRogue | checkbox false
-option PlayerNameplates.nameColor | dropdown "class" of class,white
-option PlayerNameplates.nameSize | slider 80 in 50..200 step 10
-option PlayerNameplates.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option PlayerNameplates.recentAllies | dropdown "icon" of off,color,icon
-option PlayerNameplates.roleplayColor | checkbox true
-option PlayerNameplates.roleplayIcon | checkbox true
-option PlayerNameplates.roleplayName | checkbox true
-option PlayerNameplates.socialIcons | checkbox true
-option PlayerNameplates.testIcons | dropdown "off" of off,group,friend | debug
-option PlayerNameplates.titles | checkbox false
+option Nameplates.colorBoss | dropdown "purple" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
+option Nameplates.colorCaster | dropdown "blue" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
+option Nameplates.colorElite | dropdown "orange" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
+option Nameplates.colorPreview | dropdown "off" of off,boss,rare,elite,caster | part colors | debug
+option Nameplates.colorRare | dropdown "lightblue" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
+option Nameplates.comboIcon | dropdown "classic" of classic,rogue,rogueBlue,red,yellow,green | part comboPoints
+option Nameplates.comboPosition | dropdown "below" of above,below | part comboPoints
+option Nameplates.comboPreview | checkbox false | part comboPoints | debug
+option Nameplates.comboSize | slider 100 in 50..200 step 10 | part comboPoints
+option Nameplates.dungeonBattlegrounds | checkbox false | part dungeons
+option Nameplates.dungeonFriendlyNpcs | checkbox true | part dungeons
+option Nameplates.dungeonFriendlyPlayers | checkbox true | part dungeons
+option Nameplates.dungeonMinions | checkbox false | part dungeons
+option Nameplates.dungeonMinorEnemies | checkbox false | part dungeons
+option Nameplates.highlightStrength | slider 25 in 10..100 step 5 | part highlight
+option Nameplates.npcBuffs | dropdown "above" of above,before,after,blizzard | part npcs
+option Nameplates.npcCenterLine | checkbox false | part npcs | debug
+option Nameplates.npcHealthBar | dropdown "hurt" of always,hurt,combat,never | part npcs
+option Nameplates.npcLevel | dropdown "before" of before,after,off | part npcs
+option Nameplates.npcLevelFrame | dropdown "none" of none,badge,round | part npcs
+option Nameplates.npcLevelSize | slider 100 in 50..200 step 10 | part npcs
+option Nameplates.npcNameColor | dropdown "reaction" of green,white,reaction | part npcs
+option Nameplates.npcNameSize | slider 80 in 50..200 step 10 | part npcs
+option Nameplates.npcOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part npcs
+option Nameplates.npcSkipCompanions | checkbox false | part npcs
+option Nameplates.npcSkipPets | checkbox false | part npcs
+option Nameplates.npcSkipTotems | checkbox false | part npcs
+option Nameplates.npcTitleColor | dropdown "name" of name,gray,green | part npcs
+option Nameplates.npcTitles | dropdown "always" of always,hidden,off | part npcs
+option Nameplates.playerBuffs | dropdown "above" of above,before,after,blizzard | part players
+option Nameplates.playerCenterLine | checkbox false | part players | debug
+option Nameplates.playerClassIcon | dropdown "off" of before,after,off | part players
+option Nameplates.playerClassIconOrder | dropdown "inside" of inside,outside | part players
+option Nameplates.playerClassIconStyle | dropdown "ring" of ring,round,square | part players
+option Nameplates.playerDimAmount | slider 30 in 10..60 step 5 | part players
+option Nameplates.playerDimOthers | checkbox true | part players
+option Nameplates.playerEnemyBar | checkbox false | part players
+option Nameplates.playerEnemyClassIcon | checkbox false | part players
+option Nameplates.playerEnemyColor | dropdown "off" of off,class,level,red,orange,yellow,green,blue,purple,pink,white | part players
+option Nameplates.playerEnemyFlagged | checkbox false | part players
+option Nameplates.playerFriendBar | checkbox false | part players
+option Nameplates.playerFriendColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white | part players
+option Nameplates.playerGroupBar | checkbox false | part players
+option Nameplates.playerGroupColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white | part players
+option Nameplates.playerGroupIcon | dropdown "role" of role,looking | part players
+option Nameplates.playerGuildColor | dropdown "gray" of gray,green | part players
+option Nameplates.playerGuildHighlight | checkbox true | part players
+option Nameplates.playerGuildNames | dropdown "always" of always,hidden,off | part players
+option Nameplates.playerHealthBar | dropdown "hurt" of always,hurt,combat,never | part players
+option Nameplates.playerIconSide | dropdown "after" of before,after | part players
+option Nameplates.playerIconSize | slider 80 in 50..200 step 10 | part players
+option Nameplates.playerInstanceNames | checkbox false | part players
+option Nameplates.playerLevel | dropdown "before" of before,after,off | part players
+option Nameplates.playerLevelFrame | dropdown "none" of none,badge,round | part players
+option Nameplates.playerLevelSize | slider 100 in 50..200 step 10 | part players
+option Nameplates.playerLightRogue | checkbox false | part players
+option Nameplates.playerNameColor | dropdown "class" of class,white | part players
+option Nameplates.playerNameSize | slider 80 in 50..200 step 10 | part players
+option Nameplates.playerOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part players
+option Nameplates.playerRecentAllies | dropdown "icon" of off,color,icon | part players
+option Nameplates.playerRoleplayColor | checkbox true | part players
+option Nameplates.playerRoleplayIcon | checkbox true | part players
+option Nameplates.playerRoleplayName | checkbox true | part players
+option Nameplates.playerSocialIcons | checkbox true | part players
+option Nameplates.playerTestIcons | dropdown "off" of off,group,friend | part players | debug
+option Nameplates.playerTitles | checkbox false | part players
+option Nameplates.questColor | dropdown "gold" of gold,white | part quests
+option Nameplates.questCompleted | checkbox true | part quests
+option Nameplates.questCompletedCount | checkbox true | part quests
+option Nameplates.questDrops | checkbox true | part quests
+option Nameplates.questIcon | dropdown "type" of type,exclamation | part quests
+option Nameplates.questOutline | dropdown "global" of global,,OUTLINE,THICKOUTLINE | part quests
+option Nameplates.questParty | dropdown "combined" of own,combined,lowest | part quests
+option Nameplates.questProgress | dropdown "count" of count,remaining,off | part quests
+option Nameplates.questSide | dropdown "left" of left,right | part quests
+option Nameplates.questSize | slider 90 in 50..200 step 10 | part quests
+option Nameplates.questSmooth | dropdown "global" of global,on,off | part quests
+option Nameplates.questSpacing | slider 8 in 0..10 step 1 | part quests
+option Nameplates.questTestIcons | checkbox false | part quests | debug
 option Professions.craftingFlat | checkbox false | part crafting
 option Professions.craftingOutdated | checkbox false | part crafting
 option Professions.craftingRows | checkbox true | part crafting
@@ -774,19 +785,6 @@ option QuestItemButton.nearYards | slider 500 in 100..2000 step 100
 option QuestItemButton.nowhere | checkbox true
 option QuestItemButton.scale | slider 100 in 50..200 step 10
 option QuestItemButton.selected | checkbox true
-option QuestNameplates.color | dropdown "gold" of gold,white
-option QuestNameplates.completed | checkbox true
-option QuestNameplates.completedCount | checkbox true
-option QuestNameplates.drops | checkbox true
-option QuestNameplates.icon | dropdown "type" of type,exclamation
-option QuestNameplates.outline | dropdown "global" of global,,OUTLINE,THICKOUTLINE
-option QuestNameplates.party | dropdown "combined" of own,combined,lowest
-option QuestNameplates.progress | dropdown "count" of count,remaining,off
-option QuestNameplates.side | dropdown "left" of left,right
-option QuestNameplates.size | slider 90 in 50..200 step 10
-option QuestNameplates.smooth | dropdown "global" of global,on,off
-option QuestNameplates.spacing | slider 8 in 0..10 step 1
-option QuestNameplates.testIcons | checkbox false | debug
 option QuestPins.alpha | slider 100 in 10..100 step 5
 option QuestPins.chat | checkbox true
 option QuestPins.class | checkbox true
@@ -1212,6 +1210,13 @@ part Minimap.hideButtons | checkbox false
 part Minimap.square | checkbox false
 part Mounts.autoDismount | checkbox true
 part Mounts.mountGear | checkbox false
+part Nameplates.colors | checkbox false
+part Nameplates.comboPoints | checkbox true
+part Nameplates.dungeons | checkbox false
+part Nameplates.highlight | checkbox false
+part Nameplates.npcs | checkbox true
+part Nameplates.players | checkbox true
+part Nameplates.quests | checkbox true
 part Professions.crafting | checkbox true
 part Professions.recipeColors | checkbox true
 part Professions.skillBar | checkbox true
@@ -1261,10 +1266,6 @@ setting CompassBar.x | 0
 setting CompassBar.y | 366
 setting CurrencyBar.x | 977
 setting CurrencyBar.y | -462
-setting DungeonNameplates.friendlyNpcs | true
-setting DungeonNameplates.friendlyPlayers | true
-setting DungeonNameplates.minions | false
-setting DungeonNameplates.minorEnemies | false
 setting EditMode.moved | false
 setting EditMode.x | 0
 setting EditMode.y | 0

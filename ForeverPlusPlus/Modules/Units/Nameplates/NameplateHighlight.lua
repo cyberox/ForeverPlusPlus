@@ -1,4 +1,4 @@
--- Nameplate Highlight: the health bar of the nameplate under the mouse a little brighter. A
+-- Nameplates' Nameplate Highlight (new in 2.0.0, and never a module of its own in a release): the health bar of the nameplate under the mouse a little brighter. A
 -- player's request (xh43k, 2026-12-01).
 --
 -- Blizzard already does this, but only for the Classic nameplate style, which Forever's Options
@@ -25,21 +25,25 @@ local setmetatable, tonumber, C_NamePlate, C_CVar = setmetatable, tonumber, C_Na
 
 local L = ns.L
 
-local module = ns.NewModule("NameplateHighlight", L.NAMEPLATEHIGHLIGHT_DESC, {
-    enabled = false,
+-- Its settings' prefix in Nameplates' (`highlightStrength`), read here by their plain names
+-- through `settings` (ns.Prefixed).
+local PREFIX = "highlight"
+
+local module = ns.modules.Nameplates:NewPart({
+    key = "highlight", name = L.NAMEPLATEHIGHLIGHT_TITLE, description = L.NAMEPLATEHIGHLIGHT_DESC,
+    section = L.NAMEPLATEHIGHLIGHT_TITLE, added = "2.0.0",
+}, ns.Prefixed.Defaults(PREFIX, {
     strength = 25, -- the highlight's alpha, a percent; Blizzard's own is 25
-})
-module.title = L.NAMEPLATEHIGHLIGHT_TITLE
-module.category = "units"
-module.added = "2.0.0"
+}, { highlight = false })) -- off by default
+local settings = ns.Prefixed.View(module, PREFIX)
 module.quickToggle = "nameplates"
 module.notice = { text = L.NAMEPLATEHIGHLIGHT_NOTICE, description = L.NAMEPLATEHIGHLIGHT_NOTICE_DESC }
 
-module.options = {
+module:AddOptions(ns.Prefixed.Options(PREFIX, {
     ns.Frames.OpacityOption("strength", {
         name = L.NAMEPLATEHIGHLIGHT_STRENGTH, description = L.NAMEPLATEHIGHLIGHT_STRENGTH_DESC,
     }),
-}
+}))
 
 local TEXTURE = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
 -- The Classic style, whose plates Blizzard highlights itself (NamePlateConstantsDocumentation).
@@ -100,13 +104,13 @@ local function light(frame)
     lit = frame
     local texture = frame and highlightOf(frame)
     if texture then
-        texture:SetAlpha(module.db.strength / 100)
+        texture:SetAlpha(settings.strength / 100)
         texture:Show()
     end
     -- A plate showing only its name (Player and NPC Nameplates) has its name brightened instead:
     -- the label fades out as the bar fades in, so each view shows its own highlight.
     if frame then
-        ns.PlateLabel.Highlight(frame, module.db.strength / 100)
+        ns.PlateLabel.Highlight(frame, settings.strength / 100)
     end
     if watcher then
         watcher:SetShown(lit ~= nil)
@@ -124,7 +128,7 @@ module.preview = {
             local hovered = on and ns.Previews.PlateHovered(stage, plate)
             local texture = (hovered or highlights[plate]) and highlightOf(plate)
             if texture then
-                texture:SetAlpha(module.db.strength / 100)
+                texture:SetAlpha(settings.strength / 100)
                 texture:SetShown(hovered and true or false)
             end
         end
@@ -157,9 +161,9 @@ end
 
 function module:OnOptionChanged()
     if lit and highlights[lit] then
-        highlights[lit]:SetAlpha(self.db.strength / 100)
+        highlights[lit]:SetAlpha(settings.strength / 100)
     end
     if lit then
-        ns.PlateLabel.Highlight(lit, self.db.strength / 100)
+        ns.PlateLabel.Highlight(lit, settings.strength / 100)
     end
 end

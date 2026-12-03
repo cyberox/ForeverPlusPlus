@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- Nameplates
+L.NAMEPLATES_TITLE = "姓名板"
+L.NAMEPLATES_DESC = "游戏姓名板上显示的内容：友方玩家和NPC的名字（生命条只在需要时显示）、任务进度、"
+    .. "首领、稀有、精英和施法者的生命条颜色、连击点数、鼠标悬停高亮，以及地下城中的简化姓名板。"
+
 -- DungeonNameplates
 L.DUNGEONPLATES_TITLE = "地下城姓名板"
 L.DUNGEONNAMEPLATES_TITLE = "地下城简化姓名板"

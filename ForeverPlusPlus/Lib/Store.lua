@@ -98,7 +98,9 @@ ns.Store = Store
 -- Hide Damage Meter, Hide Zone Text, Hide Error Messages, and Hide Beta Feedback.
 -- Version 43 makes Item Marks of Already Known, Unusable Items Tint, Appearance Icons, Upgrade
 -- Arrows, Disenchant Icons, and Item Levels.
-Store.VERSION = 43
+-- Version 44 makes Nameplates of Player Nameplates, NPC Nameplates, Quest Nameplates, Nameplate
+-- Colors, Nameplate Combo Points, and Dungeon Nameplates, every setting under its part's prefix.
+Store.VERSION = 44
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

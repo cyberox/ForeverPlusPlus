@@ -1,5 +1,5 @@
--- Quest Nameplates: a quest icon and what's left to do (3/8, or how many more) beside the health bar
--- of a creature that's part of one of your quests. It reads the objective lines of the unit's
+-- Nameplates' Quest Nameplates (a module of its own, QuestNameplates, up to 1.10.0): a quest icon
+-- and what's left to do (3/8, or how many more) beside the health bar of a creature that's part of one of your quests. It reads the objective lines of the unit's
 -- tooltip, which are the game's own word on which quest a creature belongs to and how far along
 -- it is, and draws a small frame of our own on the plate's UnitFrame. In a party the tooltip also
 -- lists members' progress, which the Party Progress option can add up or take the lowest of.
@@ -17,8 +17,14 @@ local Nameplates = ns.Nameplates
 local QuestieDB = ns.QuestieDB
 local readable = ns.IsReadable
 
-local module = ns.NewModule("QuestNameplates", L.QUESTNAMEPLATES_DESC, {
-    enabled = true,
+-- Its settings' prefix in Nameplates' (`questSize`, `questOutline`), read here by their plain
+-- names through `settings` (ns.Prefixed).
+local PREFIX = "quest"
+
+local module = ns.modules.Nameplates:NewPart({
+    key = "quests", name = L.QUESTNAMEPLATES_TITLE, description = L.QUESTNAMEPLATES_DESC,
+    section = L.QUESTNAMEPLATES_TITLE,
+}, ns.Prefixed.Defaults(PREFIX, {
     progress = "count", -- "count" (3/8), "remaining" (5), or "off" (just the icon)
     party = "combined", -- whose progress: "own", "combined" (the party's added up), or "lowest"
     completed = true, -- keep a green check on creatures whose objective is done
@@ -34,9 +40,8 @@ local module = ns.NewModule("QuestNameplates", L.QUESTNAMEPLATES_DESC, {
     outline = "global",
     smooth = "global", -- the count in Slug text: ns.Fonts.GLOBAL, "on", or "off"
     testIcons = false, -- debug: made-up progress on every creature's plate
-})
-module.title = L.QUESTNAMEPLATES_TITLE
-module.category = "units" -- with the other nameplate modules
+}))
+local settings = ns.Prefixed.View(module, PREFIX)
 module.quickToggle = "nameplates"
 ns.Fonts.Follow(module, function(self)
     self:OnOptionChanged("outline")
@@ -95,7 +100,7 @@ end
 
 local OBJECTIVES = L.QUESTNAMEPLATES_SECTION_PROGRESS
 
-module.options = ns.Options({
+module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
     {
         key = "progress", name = L.QUESTNAMEPLATES_PROGRESS, description = L.QUESTNAMEPLATES_PROGRESS_DESC,
         section = OBJECTIVES,
@@ -158,7 +163,7 @@ module.options = ns.Options({
         key = "testIcons", name = L.QUESTNAMEPLATES_TEST, description = L.QUESTNAMEPLATES_TEST_DESC,
         debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS,
     },
-})
+})))
 
 local ICON_SIZE = 18 -- at 100%, on a plate at the game's default nameplate size
 -- Forever doesn't scale a nameplate as a whole: it draws its parts bigger as the game's nameplate
@@ -296,7 +301,7 @@ local function scanTooltip(unit)
     local types = Enum and Enum.TooltipDataLineType
     local objectiveType, titleType, playerType = types and types.QuestObjective, types and types.QuestTitle,
         types and types.QuestPlayer
-    local party = module.db.party
+    local party = settings.party
     local me = UnitName("player")
     if not readable(me) then
         me = nil
@@ -453,7 +458,7 @@ local function scan(unit)
         return false
     end
     local current, needed, kind, percent = scanTooltip(unit)
-    if current == nil or not module.db.drops or (current and kind ~= "done") then
+    if current == nil or not settings.drops or (current and kind ~= "done") then
         return current, needed, kind, percent
     end
     local dropCurrent, dropNeeded, dropKind = scanDrops(unit)
@@ -547,7 +552,7 @@ local function setCountFont(text, db, height, name)
 end
 
 local function place(box, frame, current, needed, kind, percent)
-    local db = module.db
+    local db = settings
     local parts = Nameplates.Parts(frame)
     local anchor = parts.container
     if not anchor then
@@ -638,7 +643,7 @@ local function testInto(unit)
 end
 
 local function scanInto(unit)
-    if module.db.testIcons then
+    if settings.testIcons then
         return testInto(unit)
     end
     scanned[1], scanned[2], scanned[3], scanned[4] = scan(unit)
@@ -648,7 +653,7 @@ end
 -- A plate's indicator for an objective's progress, or none with `current` false.
 local function show(frame, current, needed, kind, percent)
     local box = indicators[frame]
-    if kind == "done" and not module.db.completed then
+    if kind == "done" and not settings.completed then
         current = false
     end
     if not current then
@@ -729,7 +734,7 @@ end
 
 -- QuestieDB may load on demand: the plates are looked at again once it can be read.
 local function wantDrops()
-    if module.db.drops then
+    if settings.drops then
         QuestieDB.OnReady(refreshSoon)
     end
 end
@@ -764,7 +769,7 @@ end
 
 function module:OnOptionChanged(key)
     if self.enabled then
-        if key == "drops" then
+        if key == "questDrops" then
             wantDrops()
         end
         -- The look changed, so every plate is laid out again, not only those whose count did.

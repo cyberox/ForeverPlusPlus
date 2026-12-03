@@ -1,4 +1,4 @@
--- NPC Nameplates: friendly NPCs always show their name, with their title (<Innkeeper>) and level
+-- Nameplates' NPC Nameplates (a module of its own, NpcNameplates, up to 1.10.0): friendly NPCs always show their name, with their title (<Innkeeper>) and level
 -- beside it, and the health bar only shows while they're hurt or in combat. Players' pets,
 -- totems, and companions can keep Blizzard's plate instead, each kind with its own option.
 -- The plates themselves are ns.FriendlyPlates; this module picks the colors and the title line.
@@ -10,7 +10,14 @@ local ipairs, format, C_CVar, InCombatLockdown = ipairs, string.format, C_CVar, 
 local L = ns.L
 local Units = ns.Units
 
-local module = ns.NewModule("NpcNameplates", L.NPCNAMEPLATES_DESC, ns.FriendlyPlates.Defaults({
+-- Its settings' prefix in Nameplates' (`npcHealthBar`, `npcTitles`, and `npcSaved` for the CVars),
+-- read here and in ns.FriendlyPlates by their plain names (ns.Prefixed).
+local PREFIX = "npc"
+
+local module = ns.modules.Nameplates:NewPart({
+    key = "npcs", name = L.NPCNAMEPLATES_TITLE, description = L.NPCNAMEPLATES_DESC,
+    section = L.NPCNAMEPLATES_TITLE,
+}, ns.FriendlyPlates.Defaults({
     nameColor = "reaction", -- "reaction" (as its tooltip), "green" (as in the world), or "white"
     titles = "always", -- "always", "hidden" (only without the bar), or "off"
     titleColor = "name", -- "name" (the name's color), "gray", or "green"
@@ -18,18 +25,18 @@ local module = ns.NewModule("NpcNameplates", L.NPCNAMEPLATES_DESC, ns.FriendlyPl
     skipPets = false, -- pets, minions, and guardians
     skipTotems = false,
     skipCompanions = false,
-}))
-module.title = L.NPCNAMEPLATES_TITLE
-module.category = "units"
+}, PREFIX))
+local settings = ns.Prefixed.View(module, PREFIX)
 module.quickToggle = "nameplates"
 
--- Health Bar When Hurt (a checkbox) became Health Bar, with Never: off meant only in combat.
+-- Health Bar When Hurt (a checkbox) became Health Bar, with Never: off meant only in combat. By
+-- the module's old name: this runs at layout 5, before Nameplates takes its settings (44).
 ns.Migrate(5, function(db)
     ns.FriendlyPlates.MigrateHealthBar(db.settings and db.settings.NpcNameplates)
 end)
 
 -- Laid out like Player Nameplates: general, the name, then the title line, then summons.
-module.options = ns.Options({
+module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
     ns.FriendlyPlates.Options(L.NPCNAMEPLATES_HEALTH_BAR_DESC),
     {
         key = "nameColor", name = L.PLATES_NAME_COLOR, description = L.NPCNAMEPLATES_NAME_COLOR_DESC,
@@ -66,7 +73,7 @@ module.options = ns.Options({
         key = "centerLine", name = L.PLATES_CENTER_LINE_NPC, description = L.PLATES_CENTER_LINE_DESC,
         debug = true, debugSection = L.DEBUG_SECTION_LAYOUT,
     },
-})
+})))
 
 local NAME_COLORS = {
     green = { 0.1, 1, 0.1 }, -- the green of friendly NPC names in the world
@@ -80,7 +87,7 @@ local UnitSelectionColor = UnitSelectionColor
 -- is secret, the game's own selection color, which the default nameplates' names use, goes to the
 -- font string as it is: the same hues, and a widget setter takes a secret.
 local function nameColor(unit)
-    local choice = module.db.nameColor
+    local choice = settings.nameColor
     if choice == "reaction" and unit then
         local color = ns.Colors.Reaction(unit)
         if color then
@@ -99,7 +106,7 @@ local style = { icons = false }
 style.NameColor = nameColor
 
 function style.Subtitle(unit)
-    local mode = module.db.titles
+    local mode = settings.titles
     if mode == "off" then
         return nil, mode
     end
@@ -107,7 +114,7 @@ function style.Subtitle(unit)
 end
 
 function style.SubtitleColor(unit)
-    return TITLE_COLORS[module.db.titleColor] or { nameColor(unit) }
+    return TITLE_COLORS[settings.titleColor] or { nameColor(unit) }
 end
 
 -- Blizzard's friendly NPC nameplates can be turned off after this module turns them on, and then
@@ -125,6 +132,7 @@ module.notice = {
 
 local plates = ns.FriendlyPlates.New(module, {
     players = false,
+    prefix = PREFIX,
     cvars = {
         { names = SHOW_NPCS, value = "1" },
     },
@@ -132,7 +140,7 @@ local plates = ns.FriendlyPlates.New(module, {
     -- A player's pet or summon has the player's name in its title ("Thrall's Minion"), which
     -- reads as clutter on a name-only plate.
     Skip = function(unit)
-        local db = module.db
+        local db = settings
         if not (db.skipPets or db.skipTotems or db.skipCompanions) then
             return false
         end
@@ -148,7 +156,7 @@ module.preview = plates:PreviewSpec()
 -- A reputation that crosses into another standing changes the reaction of every NPC of that
 -- faction on screen. A single unit's reaction changing (UNIT_FACTION) lays its plate out again in
 -- ns.FriendlyPlates.
-module:OnWhile(function(db) return db.nameColor == "reaction" end, {
+module:OnWhile(function() return settings.nameColor == "reaction" end, {
     UPDATE_FACTION = function() plates:Refresh() end,
 })
 

@@ -7,6 +7,12 @@ if not L then
     return
 end
 
+-- Nameplates
+L.NAMEPLATES_TITLE = "Nameplates"
+L.NAMEPLATES_DESC = "What's drawn on the game's nameplates: friendly players' and NPCs' names with the "
+    .. "health bar only while it matters, quest progress, bar colors for bosses, rares, elites, and "
+    .. "casters, combo points, a highlight under the mouse, and simpler plates in dungeons."
+
 -- DungeonNameplates
 L.DUNGEONPLATES_TITLE = "Dungeon Nameplates"
 L.DUNGEONNAMEPLATES_TITLE = "Simplified Dungeon Nameplates" -- the module's title up to 1.10.0, for the changelog

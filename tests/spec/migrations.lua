@@ -339,11 +339,15 @@ do
     } }
     who.class = "MAGE"
     local mage = login(db, { version = 4, data = {} })
-    local plates = read(db, "PlayerNameplates")
-    eq(plates.iconSize, 130, "1.0: the icons keep the size Name Size gave them")
-    eq(plates.nameSize, 130, "1.0: and Name Size stays")
-    eq(plates.healthBar, "combat", "1.0: Health Bar When Hurt off is Only in Combat")
-    eq(raw(db, "NpcNameplates").healthBar, "hurt", "1.0: and on is When Hurt, for NPCs too")
+    -- (Player and NPC Nameplates are Nameplates' parts since layout 44, each setting under its
+    -- part's prefix.)
+    -- As saved, before anything reads it: this spec's 0.8 files made Store.Load drop saved
+    -- values that equal the default, and When Hurt is the default.
+    eq(raw(db, "Nameplates").npcHealthBar, "hurt", "1.0: Health Bar When Hurt on is When Hurt, for NPCs")
+    local plates = read(db, "Nameplates")
+    eq(plates.playerIconSize, 130, "1.0: the icons keep the size Name Size gave them")
+    eq(plates.playerNameSize, 130, "1.0: and Name Size stays")
+    eq(plates.playerHealthBar, "combat", "1.0: and off is Only in Combat")
 
     -- The tree is the first character's to log in, when it fits its class. (Upgrade Arrows is
     -- Item Marks' part since layout 43, its trees with it.)
@@ -360,8 +364,8 @@ do
         PlayerNameplates = { nameSize = 130, iconSize = 100, barWhenHurt = false, healthBar = "never" },
     } }
     login(chosen, { version = 4 })
-    eq(read(chosen, "PlayerNameplates").iconSize, 100, "1.0: an Icon Size already saved is kept")
-    eq(read(chosen, "PlayerNameplates").healthBar, "never", "1.0: and a Health Bar already chosen")
+    eq(read(chosen, "Nameplates").playerIconSize, 100, "1.0: an Icon Size already saved is kept")
+    eq(read(chosen, "Nameplates").playerHealthBar, "never", "1.0: and a Health Bar already chosen")
 
     -- Tree choices that don't carry over: Bear for another class, Auto, and what isn't a tree.
     local function treesAfter(choice, class, char)
@@ -393,7 +397,8 @@ do
         Waypoints = { x = 0, y = 530 },
     } }
     login(db, { version = 5 })
-    eq(raw(db, "PlayerNameplates").iconSize, nil, "once: a layout 5 file's Name Size isn't copied to Icon Size")
+    eq(raw(db, "Nameplates").playerIconSize, nil, "once: a layout 5 file's Name Size isn't copied to Icon Size")
+    eq(raw(db, "Nameplates").playerNameSize, 130, "once: and its Name Size is as it was")
     eq(raw(db, "Waypoints").y, 530, "once: nor is a height of 530 chosen since taken for the old default")
 
     -- A layout 3 file (0.9.0): prices still tables, and nothing older runs again.

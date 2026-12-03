@@ -478,11 +478,16 @@ end
 
 ---Friendly plates for one module (see the top of this file).
 ---@param module table
----@param spec table players, cvars, style, and optional OnEnable, OnDisable, OnOptionChanged and Skip
+---@param spec table players, cvars, style, and optional OnEnable, OnDisable, OnOptionChanged, Skip, and `prefix`, what a part's settings are under (`player`: `playerHealthBar`)
 ---@return table plates
 function FriendlyPlates.New(module, spec)
     local self = setmetatable({ module = module, spec = spec, style = spec.style, records = {} }, Plates)
-    ns.CVars.Track(module) -- its CVars come back at login if it was turned off in combat
+    -- The module's settings by the plain names this file and ns.PlateLabel read (`healthBar`,
+    -- `nameSize`): a part of Nameplates keeps them under `spec.prefix` (ns.Prefixed).
+    self.db = ns.Prefixed.View(module, spec.prefix)
+    self.style.db = self.db
+    -- Its CVars come back at login if it was turned off in combat.
+    ns.CVars.Track(module, ns.Prefixed.Key(spec.prefix, "saved"))
     self.onAdded = function(unit, frame) self:Add(unit, frame) end
     self.onRemoved = function(unit) self:Remove(unit) end
     self.onUnitEvent = function(event, unit)
@@ -556,11 +561,12 @@ function FriendlyPlates.New(module, spec)
     return self
 end
 
----The settings every friendly plate module has, with `extra` (the module's own) added.
+---The settings every friendly plate part has, with `extra` (the part's own) added, each under
+---`prefix` (ns.Prefixed), for `module:NewPart`.
 ---@param extra table
+---@param prefix? string the part's, as it gives FriendlyPlates.New
 ---@return table defaults
-function FriendlyPlates.Defaults(extra)
-    extra.enabled = true
+function FriendlyPlates.Defaults(extra, prefix)
     extra.healthBar = "hurt" -- when the bar shows: "always", "hurt" (or in combat), "combat", or "never"
     extra.nameSize = 80 -- percent of Blizzard's name size
     extra.outline = "global" -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own (PlateLabel)
@@ -569,8 +575,8 @@ function FriendlyPlates.Defaults(extra)
     extra.levelSize = 100 -- percent of Blizzard's level size
     extra.buffs = "above" -- where the buff row sits without the bar: see PlateLabel.BUFF_CHOICES
     extra.centerLine = false -- debug: a line through each plate's center
-    extra.saved = {} -- CVar -> the player's own value, put back when the module turns off
-    return extra
+    extra.saved = {} -- CVar -> the player's own value, put back when the part turns off
+    return ns.Prefixed.Defaults(prefix, extra)
 end
 
 ---For a module's migration step: its saved Health Bar When Hurt checkbox (`barWhenHurt`, through
@@ -686,7 +692,7 @@ function Plates:Fade(unit)
     if not readable(inCombat) then
         inCombat = UnitAffectingCombat("player")
     end
-    local mode = self.module.db.healthBar
+    local mode = self.db.healthBar
     local shown, hidden
     if mode == "never" then
         shown, hidden = 0, 1
@@ -720,7 +726,7 @@ function Plates:PlaceBuffs(unit, inCombat)
     if not record then
         return
     end
-    local db = self.module.db
+    local db = self.db
     local mode = db.healthBar
     local state
     if mode == "never" then
@@ -821,7 +827,7 @@ function Plates:PreviewSpec()
             return -- the stage has already drawn every sample as Blizzard would
         end
         local style = plates.style
-        local mode = plates.module.db.healthBar
+        local mode = plates.db.healthBar
         for _, plate in ipairs(stage.plates) do
             local sample = plate.sample
             if sample.friendly == kind then
@@ -857,7 +863,7 @@ end
 ---player may have set them since (Blizzard's own checkbox, a keybind).
 ---@param changing? boolean
 function Plates:ApplyCVars(changing)
-    local db = self.module.db
+    local db = self.db
     for _, entry in ipairs(self.spec.cvars) do
         local value = entry.value
         if type(value) == "function" then
@@ -871,7 +877,7 @@ end
 ---Listens to Total RP 3 while the module's settings use what it says (`spec.Roleplay(db)`).
 function Plates:SyncRoleplay()
     local wants = self.spec.Roleplay
-    useRoleplay(self, wants and wants(self.module.db) or false)
+    useRoleplay(self, wants and wants(self.db) or false)
 end
 
 ---Sets the CVars, and starts handling plates and their events (the events through module:On, so
@@ -882,7 +888,6 @@ function Plates:Enable()
     if not curve then
         curve, inverse = ns.HealthStepCurve(1, 0), ns.HealthStepCurve(0, 1)
     end
-    self.style.db = module.db
     self:SyncRoleplay()
     self:ApplyCVars()
     for _, event in ipairs(EVENTS) do
@@ -911,7 +916,7 @@ function Plates:Disable()
     active[self] = nil
     useRoleplay(self, false)
     Nameplates.Unregister(self)
-    ns.CVars.RestoreAll(self.module.db.saved)
+    ns.CVars.RestoreAll(self.db.saved)
 end
 
 ---Whether a module's friendly plates draw friendly players' names now (Player Nameplates is on),

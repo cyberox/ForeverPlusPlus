@@ -35,7 +35,11 @@ local function stub(env, player, game)
     end
     env.QuestDifficultyColors = { difficult = { r = "difficult", g = 0, b = 0 } }
     env.FACTION_ALLIANCE, env.FACTION_HORDE = "Alliance", "Horde"
-    env.Enum = { UIMapType = { Cosmic = 0, World = 1, Continent = 2, Zone = 3 } }
+    env.Enum = {
+        UIMapType = { Cosmic = 0, World = 1, Continent = 2, Zone = 3 },
+        -- Dungeon Nameplates makes an option for each kind the client has.
+        NamePlateSimplifiedType = { Minion = 0, MinusMob = 1, FriendlyPlayer = 2, FriendlyNpc = 3 },
+    }
     env.ITEM_MIN_SKILL = "Requires %s (%d)"
     -- Nothing is secret until a spec sets game.secret: nil is never secret, as in the game.
     env.issecretvalue = function(value)

@@ -223,6 +223,22 @@ CVars.Restore(holder.db.saved, "softTargetInteract")
 eq(cvars.softTargetInteract, "2", "setown: the module puts the new value back")
 eq(CVars.SetOwn("free", "1") or cvars.free ~= "0", false, "setown: false, and nothing set, when nothing holds it")
 
+-- Two parts of one module share its settings, so each names a table of its own (Nameplates'
+-- `playerSaved` and `npcSaved`): what one holds is never taken for the other's.
+local shared = { playerSaved = {}, npcSaved = {} }
+local players, npcs = { enabled = true, db = shared }, { enabled = true, db = shared }
+CVars.Track(players, "playerSaved")
+CVars.Track(npcs, "npcSaved")
+cvars.showPlayers, cvars.showNpcs = "0", "0"
+CVars.Set(shared.playerSaved, "showPlayers", "1")
+CVars.Set(shared.npcSaved, "showNpcs", "1")
+eq(CVars.Own("showPlayers") .. CVars.Own("showNpcs"), "00", "track: a part's own table is read by its key")
+CVars.RestoreAll(shared.playerSaved)
+eq(cvars.showPlayers .. cvars.showNpcs, "01", "track: one part letting go leaves what the other holds")
+CVars.Choose("showNpcs", "0")
+eq(next(shared.npcSaved), nil, "track: the player's own choice is forgotten in the part's table")
+eq(cvars.showNpcs, "0", "track: and set")
+
 -- Snapshots: only values off their default are kept, by lowercase name, and the changes since are
 -- what isn't the saved value, or the default for one that was at it.
 local snap = CVars.Snapshot({

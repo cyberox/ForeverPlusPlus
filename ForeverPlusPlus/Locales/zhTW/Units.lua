@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- Nameplates
+L.NAMEPLATES_TITLE = "名條"
+L.NAMEPLATES_DESC = "遊戲名條上顯示的內容：友方玩家和NPC的名字（生命條只在需要時顯示）、任務進度、"
+    .. "首領、稀有、精英和施法者的生命條顏色、連擊點數、滑鼠懸停高亮，以及地城中的簡化名條。"
+
 -- DungeonNameplates
 L.DUNGEONPLATES_TITLE = "地城名條"
 L.DUNGEONNAMEPLATES_TITLE = "地城簡化名條"

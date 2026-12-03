@@ -205,13 +205,24 @@ end
 -- but still holds saved values puts them back.
 
 local tracked = {} -- modules (or parts) whose `db.saved` holds the player's CVar values
+local savedKeys = {} -- module or part -> the key of its table, for one that isn't `saved`
+
+-- The table a tracked module keeps the player's values in, or nil before its settings are there.
+local function savedOf(module)
+    local db = module.db
+    return db and db[savedKeys[module] or "saved"]
+end
 
 ---Puts `module.db.saved` back at login whenever the module is off then, in case it was turned off
 ---in combat just before a /reload. Bind does this itself; call it for a module that uses Set and
----RestoreAll directly.
+---RestoreAll directly. Parts of one module share its settings, so two parts that each hold CVars
+---each name a table of their own with `key` (Nameplates' `playerSaved` and `npcSaved`): one part
+---turning off must never put back what the other still holds.
 ---@param module table a module or a part
-function CVars.Track(module)
+---@param key? string the data key of its table, `saved` without one
+function CVars.Track(module, key)
     tracked[#tracked + 1] = module
+    savedKeys[module] = key
 end
 
 -- The player's own choice while a module holds a CVar ---------------------------------------------
@@ -244,7 +255,7 @@ end
 ---@return string|nil
 function CVars.Own(name)
     for _, module in pairs(tracked) do
-        local saved = module.db and module.db.saved
+        local saved = savedOf(module)
         local key = heldKey(saved, name)
         if key then
             return saved[key]
@@ -262,7 +273,7 @@ end
 function CVars.SetOwn(name, value)
     local held = false
     for _, module in pairs(tracked) do
-        local saved = module.db and module.db.saved
+        local saved = savedOf(module)
         local key = heldKey(saved, name)
         if key then
             saved[key] = value
@@ -281,7 +292,7 @@ end
 function CVars.Choose(name, value, done)
     ns.AfterCombat(function()
         for _, module in pairs(tracked) do
-            local saved = module.db and module.db.saved
+            local saved = savedOf(module)
             local key = heldKey(saved, name)
             if key then
                 saved[key] = nil
@@ -346,7 +357,7 @@ end
 local function restoreLeftovers()
     ns.Off("PLAYER_ENTERING_WORLD", restoreLeftovers)
     for _, module in pairs(tracked) do
-        local saved = module.db and module.db.saved
+        local saved = savedOf(module)
         if not module.enabled and type(saved) == "table" and next(saved) ~= nil then
             CVars.RestoreAll(saved)
         end
