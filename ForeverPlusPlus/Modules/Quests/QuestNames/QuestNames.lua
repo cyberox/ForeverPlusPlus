@@ -3,7 +3,7 @@
 -- Quest Icons (a gray ? for a quest taken but not finished). Each part is a file in this folder.
 --
 -- Up to 1.10.0 Forever Quest Icons (this module's internal name, ForeverQuestIcons, kept so its
--- settings stay put) and Quest Levels were modules of their own; Gray Quest Icons was new in 1.11.0
+-- settings stay put) and Quest Levels were modules of their own; Gray Quest Icons was new in 2.0.0
 -- and never released alone. The move below (layout 18) gives each old module's on/off to its part.
 -- Both had a `color`, a dropdown in Forever Quest Icons and a checkbox in Quest Levels, so Quest
 -- Levels' is `levelColor` here.

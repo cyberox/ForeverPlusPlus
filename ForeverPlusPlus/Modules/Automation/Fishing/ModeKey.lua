@@ -140,9 +140,9 @@ module:AddOptions({
     { key = "button", name = L.FISHINGKEY_BUTTON, description = L.FISHINGKEY_BUTTON_DESC,
         section = L.EDITMODE_SECTION },
     ns.EditMode.ScaleOption(nil, { requires = "button", section = L.EDITMODE_SECTION }),
-    ns.IconStyle.StyleOption("iconStyle", { requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.IconStyle.StyleOption("iconStyle", { requires = "button", section = L.EDITMODE_SECTION, added = "2.0.0" }),
     ns.IconStyle.GlowOption("glow", {
-        requires = "button", section = L.EDITMODE_SECTION, added = "1.11.0",
+        requires = "button", section = L.EDITMODE_SECTION, added = "2.0.0",
         description = L.FISHINGKEY_GLOW_DESC,
     }),
     ns.ChatOption({ description = L.FISHINGKEY_CHAT_DESC, section = L.SECTION_CHAT }),

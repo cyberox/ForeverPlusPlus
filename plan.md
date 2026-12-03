@@ -82,8 +82,12 @@ navigation. The window is not on it.
 
 ### P0. Version marks
 
-- TOC `## Version` to `2.0.0`.
-- Every `added = "1.11.0"` and `changed = "1.11.0"` to `"2.0.0"`.
+Done.
+
+- Every `added` and `changed` mark that said 1.11.0 says `"2.0.0"`, and the docs and specs that
+  named that release.
+- The TOC's `## Version` stays `1.10.0` until P9: the `release` spec holds it to the newest release
+  in `Changelog.lua`, and it is bumped with the notes before the tag.
 - The changelogs keep their Unreleased section until P9.
 
 ### P1. A guard before anything moves

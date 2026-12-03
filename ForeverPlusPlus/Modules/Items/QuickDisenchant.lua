@@ -32,7 +32,7 @@ local module = ns.NewModule("QuickDisenchant", L.QUICKDISENCHANT_DESC, {
 })
 module.title = L.QUICKDISENCHANT_TITLE
 module.category = "professions"
-module.added = "1.11.0"
+module.added = "2.0.0"
 
 -- The button the key clicks, named for its binding in Bindings.xml.
 local BUTTON = "ForeverPlusPlusDisenchantButton"

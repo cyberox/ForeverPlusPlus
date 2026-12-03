@@ -54,10 +54,10 @@ module.options = ns.Options({
         name = L.CURRENCYBAR_PER_HOUR, description = L.CURRENCYBAR_PER_HOUR_DESC,
     },
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
-    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "2.0.0" }),
     { key = "vertical", name = L.CURRENCYBAR_VERTICAL, description = L.CURRENCYBAR_VERTICAL_DESC,
         section = L.EDITMODE_SECTION },
-    ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.Frames.BoxOptions(nil, { section = L.EDITMODE_SECTION, added = "2.0.0" }),
 })
 
 local PAD = 10 -- between the text and the box's edge

@@ -120,10 +120,10 @@ module.options = ns.Options({
         },
     },
     { key = "guildRank", name = L.TOOLTIPS_GUILD_RANK, description = L.TOOLTIPS_GUILD_RANK_DESC,
-        section = L.TOOLTIPS_SECTION_TEXT, added = "1.11.0" },
+        section = L.TOOLTIPS_SECTION_TEXT, added = "2.0.0" },
     {
         key = "guildRankStyle", name = L.TOOLTIPS_GUILD_RANK_STYLE, description = L.TOOLTIPS_GUILD_RANK_STYLE_DESC,
-        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "1.11.0",
+        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "2.0.0",
         choices = {
             { "brackets", L.TOOLTIPS_GUILD_RANK_BRACKETS },
             { "dash", L.TOOLTIPS_GUILD_RANK_DASH },
@@ -132,7 +132,7 @@ module.options = ns.Options({
     },
     {
         key = "guildRankColor", name = L.TOOLTIPS_GUILD_RANK_COLOR, description = L.TOOLTIPS_GUILD_RANK_COLOR_DESC,
-        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "1.11.0",
+        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "2.0.0",
         choices = {
             { "same", L.TOOLTIPS_GUILD_RANK_COLOR_SAME },
             { "gray", L.TOOLTIPS_GUILD_RANK_COLOR_GRAY },
@@ -140,7 +140,7 @@ module.options = ns.Options({
         },
     },
     { key = "guildRankMine", name = L.TOOLTIPS_GUILD_RANK_MINE, description = L.TOOLTIPS_GUILD_RANK_MINE_DESC,
-        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "1.11.0" },
+        section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "2.0.0" },
     { key = "levelColor", name = L.TOOLTIPS_LEVEL_COLOR, description = L.TOOLTIPS_LEVEL_COLOR_DESC,
         section = L.TOOLTIPS_SECTION_TEXT },
     { key = "classColor", name = L.TOOLTIPS_CLASS_COLOR, description = L.TOOLTIPS_CLASS_COLOR_DESC,
@@ -262,7 +262,7 @@ module.options = ns.Options({
         },
     },
     ns.Fonts.TextOptions("health",
-        { section = L.TOOLTIPS_SECTION_HEALTH, requires = "healthText", added = "1.11.0" }),
+        { section = L.TOOLTIPS_SECTION_HEALTH, requires = "healthText", added = "2.0.0" }),
 })
 
 local GUILDMATE_COLOR = ns.Colors.GUILD_GREEN -- as on Player Nameplates

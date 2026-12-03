@@ -52,7 +52,7 @@ module.notice = {
 module.options = ns.Options({
     { key = "mouseover", name = L.TARGETMARKERS_MOUSEOVER, description = L.TARGETMARKERS_MOUSEOVER_DESC },
     ns.Frames.ScaleOption("scale", { name = L.TARGETMARKERS_SCALE, description = L.TARGETMARKERS_SCALE_DESC }),
-    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { added = "2.0.0" }),
 })
 
 -- The ring ----------------------------------------------------------------------------------------

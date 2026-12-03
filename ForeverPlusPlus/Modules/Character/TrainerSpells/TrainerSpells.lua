@@ -27,7 +27,7 @@ local module = ns.NewModule("TrainerSpells", L.TRAINERSPELLS_DESC, {
 module.perCharacter = { closed = true }
 module.title = L.TRAINERSPELLS_TITLE
 module.category = "character"
-module.added = "1.11.0"
+module.added = "2.0.0"
 module.internal = {}
 local internal = module.internal
 

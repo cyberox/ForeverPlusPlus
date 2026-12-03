@@ -20,7 +20,7 @@ module.category = "items"
 module.added = "1.9.0"
 
 module.options = ns.Options({
-    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { added = "2.0.0" }),
 })
 
 -- Probe: the owned auctions list is Mainline's auction house, which Forever has.

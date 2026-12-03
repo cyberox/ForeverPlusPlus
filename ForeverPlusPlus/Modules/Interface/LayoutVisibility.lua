@@ -126,7 +126,7 @@ end
 local module = ns.NewModule("LayoutVisibility", L.LAYOUTVIS_DESC, defaults)
 module.title = L.LAYOUTVIS_TITLE
 module.category = "interface"
-module.added = "1.11.0"
+module.added = "2.0.0"
 module.perProfile = { layouts = true }
 
 function module:IsAvailable()

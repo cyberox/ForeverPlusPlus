@@ -145,7 +145,7 @@ module:AddOptions({
     },
     {
         key = "smartBuffPet", name = L.MACROS_SMARTBUFF_PET,
-        description = L.MACROS_SMARTBUFF_PET_DESC, shown = hasPetClass, added = "1.11.0",
+        description = L.MACROS_SMARTBUFF_PET_DESC, shown = hasPetClass, added = "2.0.0",
     },
     -- Who the macro buffs besides a target, under a Group subsection (a part's section is a
     -- subsection).
@@ -174,7 +174,7 @@ module:AddOptions({
     {
         key = "smartBuffReminderWhen", name = L.MACROS_SMARTBUFF_REMINDER_WHEN,
         description = L.MACROS_SMARTBUFF_REMINDER_WHEN_DESC, requires = "smartBuffReminder",
-        section = L.MACROS_SMARTBUFF_REMINDER, added = "1.11.0",
+        section = L.MACROS_SMARTBUFF_REMINDER, added = "2.0.0",
         choices = {
             { "always", L.MACROS_SMARTBUFF_REMINDER_ALWAYS },
             { "group", L.MACROS_SMARTBUFF_REMINDER_GROUP },
@@ -196,13 +196,13 @@ module:AddOptions({
     -- slider too), its icon's look, and its box.
     ns.EditMode.ScaleOption("smartBuffScale", { requires = "smartBuffReminder", section = L.EDITMODE_SECTION }),
     ns.Fonts.TextOptions("smartBuff", {
-        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "1.11.0",
+        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "2.0.0",
     }),
     ns.IconStyle.StyleOption("smartBuffIconStyle", {
-        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "1.11.0",
+        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "2.0.0",
     }),
     ns.IconStyle.GlowOption("smartBuffGlow", {
-        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "1.11.0",
+        requires = "smartBuffReminder", section = L.EDITMODE_SECTION, added = "2.0.0",
     }),
     {
         key = "smartBuffBackground", name = L.MACROS_SMARTBUFF_BACKGROUND,
@@ -211,7 +211,7 @@ module:AddOptions({
     },
     Frames.BoxOptions("smartBuff", {
         requires = "smartBuffBackground", section = L.EDITMODE_SECTION, added = "1.10.0",
-        style = { added = "1.11.0" },
+        style = { added = "2.0.0" },
         background = { key = "smartBuffOpacity" }, -- 1.10.0's key
     }),
 })

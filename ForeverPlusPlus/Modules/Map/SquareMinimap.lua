@@ -134,7 +134,7 @@ module.options = {
         key = "headerScale",
         name = L.SQUAREMINIMAP_HEADER_SCALE,
         description = L.SQUAREMINIMAP_HEADER_SCALE_DESC,
-        added = "1.11.0",
+        added = "2.0.0",
     },
     {
         key = "sunKey",

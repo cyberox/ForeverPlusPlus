@@ -27,7 +27,7 @@ local module = ns.NewModule("ChatToggle", L.CHATTOGGLE_DESC, {
 })
 module.title = L.CHATTOGGLE_TITLE
 module.category = "chat"
-module.added = "1.11.0"
+module.added = "2.0.0"
 module.perCharacter = { hidden = true }
 
 -- Blizzard's own art for a chat window's minimize and maximize buttons (FloatingChatFrame.xml).

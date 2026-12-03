@@ -37,7 +37,7 @@ local module = ns.NewModule("LowAmmoWarning", L.LOWAMMOWARNING_DESC, {
 })
 module.title = L.LOWAMMOWARNING_TITLE
 module.category = "character"
-module.added = "1.11.0"
+module.added = "2.0.0"
 
 module.options = ns.Options({
     {

@@ -1,4 +1,4 @@
--- The 1.11.0 module merges (Store.Move, layouts 12 and up), end to end: a saved file as 1.10.0 left
+-- The 2.0.0 module merges (Store.Move, layouts 12 and up), end to end: a saved file as 1.10.0 left
 -- it (layout 11), brought up to date by the real moves from the real module files, and read back as
 -- the merged module reads it; the same old settings imported as a 1.10.0 export; and a profile based
 -- on a preset. Each merge keeps one old module's internal name and turns the others into its parts

@@ -137,7 +137,7 @@ module.options = ns.Options({
     -- (Lib/WorldMap), under a yard at a mount's speed, so even the smallest circle can't be skipped
     -- between reads; smaller is only harder to steer into.
     { key = "arriveYards", name = L.WAYPOINTS_ARRIVE_YARDS, description = L.WAYPOINTS_ARRIVE_YARDS_DESC,
-        requires = "clearOnArrival", section = L.WAYPOINTS_SECTION_ARROW, added = "1.11.0",
+        requires = "clearOnArrival", section = L.WAYPOINTS_SECTION_ARROW, added = "2.0.0",
         min = 5, max = 100, step = 5, format = L.SLIDER_YARDS },
     -- Hiding the arrow and the marker for a while.
     { key = "dismiss", name = L.WAYPOINTS_DISMISS, description = L.WAYPOINTS_DISMISS_DESC,
@@ -153,7 +153,7 @@ module.options = ns.Options({
         requires = "arrow", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0" },
     -- The arrow's frame: its scale (Edit Mode's slider too) and its text's look.
     ns.EditMode.ScaleOption(nil, { requires = "arrow", section = L.EDITMODE_SECTION }),
-    ns.Fonts.TextOptions(nil, { requires = "arrow", section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { requires = "arrow", section = L.EDITMODE_SECTION, added = "2.0.0" }),
 })
 
 -- Whether the arrow is showing in the marker's place now, because the game gives no spot in the

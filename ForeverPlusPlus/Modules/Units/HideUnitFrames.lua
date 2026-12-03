@@ -60,7 +60,7 @@ module.options = {
     { key = "hurt", name = L.HIDEUNITFRAMES_HURT, description = L.HIDEUNITFRAMES_HURT_DESC,
         requires = "player" },
     { key = "power", name = L.HIDEUNITFRAMES_POWER, description = L.HIDEUNITFRAMES_POWER_DESC,
-        requires = "player", added = "1.11.0" },
+        requires = "player", added = "2.0.0" },
     ns.Frames.OpacityOption("alpha", { name = L.HIDEUNITFRAMES_ALPHA, description = L.HIDEUNITFRAMES_ALPHA_DESC,
         min = 0, max = 90 }),
 }

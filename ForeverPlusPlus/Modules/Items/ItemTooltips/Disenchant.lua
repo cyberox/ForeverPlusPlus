@@ -28,7 +28,7 @@ local module = ns.modules.ItemTooltips:NewPart({
 module:AddOptions({
     {
         key = "disenchantEnchanter", name = L.DISENCHANT_ENCHANTER, description = L.DISENCHANT_ENCHANTER_DESC,
-        added = "1.11.0",
+        added = "2.0.0",
     },
 })
 

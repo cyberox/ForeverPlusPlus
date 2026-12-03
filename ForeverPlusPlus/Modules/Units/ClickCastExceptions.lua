@@ -45,7 +45,7 @@ local module = ns.NewModule("ClickCastExceptions", L.CLICKCAST_DESC, {
 })
 module.title = L.CLICKCAST_TITLE
 module.category = "units"
-module.added = "1.11.0"
+module.added = "2.0.0"
 
 module.notice = {
     { text = L.CLICKCAST_NOTICE, description = L.CLICKCAST_NOTICE_DESC },

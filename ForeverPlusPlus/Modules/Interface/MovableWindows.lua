@@ -88,7 +88,7 @@ module.options = {
     },
     -- 100 leaves a dragged window as it is.
     ns.Frames.OpacityOption("dragOpacity", { name = L.MOVABLEWINDOWS_DRAG_OPACITY,
-        description = L.MOVABLEWINDOWS_DRAG_OPACITY_DESC, added = "1.11.0" }),
+        description = L.MOVABLEWINDOWS_DRAG_OPACITY_DESC, added = "2.0.0" }),
 }
 
 local resetKeyOption = module.options[#module.options - 2]

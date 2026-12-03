@@ -44,7 +44,7 @@ module.options = ns.Options({
         section = L.SECTION_TEXT },
     { key = "rate", name = L.REPBARTEXT_RATE, description = L.REPBARTEXT_RATE_DESC,
         section = L.SECTION_TEXT },
-    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "2.0.0" }),
     { key = "tooltip", name = L.REPBARTEXT_TOOLTIP, description = L.REPBARTEXT_TOOLTIP_DESC,
         section = L.SECTION_BAR_TOOLTIP },
     ns.StatusBars.SolidOption({ section = L.SECTION_BAR_TOOLTIP }),

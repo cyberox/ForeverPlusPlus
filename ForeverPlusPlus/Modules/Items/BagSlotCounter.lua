@@ -91,7 +91,7 @@ module.options = ns.Options({
             return value == 0 and L.BAGSLOTCOUNTER_LOW_SLOTS_OFF or tostring(value)
         end,
     },
-    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "2.0.0" }),
     {
         key = "controller", name = L.BAGSLOTCOUNTER_CONTROLLER,
         description = L.BAGSLOTCOUNTER_CONTROLLER_DESC,

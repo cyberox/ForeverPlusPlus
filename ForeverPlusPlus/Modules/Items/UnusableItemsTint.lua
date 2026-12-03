@@ -47,7 +47,7 @@ module.added = "0.8.0"
 
 module.options = {
     { key = "bandages", name = L.UNUSABLEITEMSTINT_BANDAGES, description = L.UNUSABLEITEMSTINT_BANDAGES_DESC,
-        added = "1.11.0" },
+        added = "2.0.0" },
     ItemButtons.PlaceOption("bags", { description = L.UNUSABLEITEMSTINT_BAGS_DESC }),
     ItemButtons.PlaceOption("bank", { description = L.UNUSABLEITEMSTINT_BANK_DESC }),
     ItemButtons.PlaceOption("merchant", { description = L.UNUSABLEITEMSTINT_MERCHANT_DESC }),

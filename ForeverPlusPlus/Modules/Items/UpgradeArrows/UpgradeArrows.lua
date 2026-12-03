@@ -122,7 +122,7 @@ module.options = ns.Options({
     },
     {
         key = "armorType", name = L.UPGRADEARROWS_ARMOR, description = L.UPGRADEARROWS_ARMOR_DESC,
-        added = "1.11.0",
+        added = "2.0.0",
     },
     {
         key = "tools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,
@@ -167,7 +167,7 @@ module.options = ns.Options({
         key = "percent", name = L.UPGRADEARROWS_PERCENT_ICON, description = L.UPGRADEARROWS_PERCENT_ICON_DESC,
         section = L.UPGRADEARROWS_SECTION_ARROW,
     },
-    ns.Fonts.TextOptions(nil, { section = L.UPGRADEARROWS_SECTION_ARROW, requires = "percent", added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.UPGRADEARROWS_SECTION_ARROW, requires = "percent", added = "2.0.0" }),
     ItemButtons.PlaceOption("bags", { description = L.UPGRADEARROWS_BAGS_DESC }),
     {
         key = "reagentBag", name = L.UPGRADEARROWS_REAGENT_BAG, description = L.UPGRADEARROWS_REAGENT_BAG_DESC,

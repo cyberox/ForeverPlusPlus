@@ -38,11 +38,11 @@ local module = ns.NewModule("SharedEditModeLayout", L.SHAREDEDITMODE_DESC, {
 })
 module.title = L.SHAREDEDITMODE_TITLE
 module.category = "interface"
-module.added = "1.11.0"
+module.added = "2.0.0"
 
 module.options = {
     { key = "byProfile", name = L.SHAREDEDITMODE_BY_PROFILE, description = L.SHAREDEDITMODE_BY_PROFILE_DESC,
-        added = "1.11.0" },
+        added = "2.0.0" },
     ns.ChatOption({ description = L.SHAREDEDITMODE_CHAT_DESC }),
 }
 

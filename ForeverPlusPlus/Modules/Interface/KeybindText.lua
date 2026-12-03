@@ -4,7 +4,7 @@
 --
 -- Up to 1.10.0 this was Short Keybinds, which is still its internal name (ShortKeybinds), so a
 -- player who had it on still has it on, with Short Keybinds on, its default; the size and look
--- came in 1.11.0 (they were a module of their own, Keybind Text, never released). Nothing moves.
+-- came in 2.0.0 (they were a module of their own, Keybind Text, never released). Nothing moves.
 --
 -- Short Keybinds: "SC" in place of "s-C", "MMB" in place of "Middle Mouse", "N1" in place of
 -- "Num Pad 1". Blizzard writes the label each time the bindings change, as GetBindingText(key, 1)
@@ -52,8 +52,8 @@ end)
 module.options = ns.Options({
     { key = "short", name = L.SHORTKEYBINDS_TITLE, description = L.SHORTKEYBINDS_DESC },
     ns.Frames.ScaleOption("size", { name = L.KEYBINDTEXT_SIZE, description = L.KEYBINDTEXT_SIZE_DESC,
-        added = "1.11.0" }),
-    Fonts.TextOptions(nil, { added = "1.11.0" }),
+        added = "2.0.0" }),
+    Fonts.TextOptions(nil, { added = "2.0.0" }),
 })
 
 -- Short Keybinds ---------------------------------------------------------------------------------

@@ -158,7 +158,7 @@ module.options = ns.Options({
             { "none", L.COMPASSBAR_BACKGROUND_NONE },
         } },
     -- The Frame background's look, shown only with it.
-    ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BACKGROUND, shown = isFrame, added = "1.11.0" }),
+    ns.Frames.BoxOptions("frame", { section = L.COMPASSBAR_SECTION_BACKGROUND, shown = isFrame, added = "2.0.0" }),
     ns.Frames.OpacityOption("opacity", { name = L.COMPASSBAR_OPACITY, description = L.COMPASSBAR_OPACITY_DESC,
         section = L.COMPASSBAR_SECTION_BACKGROUND }),
     { key = "fadeEdges", name = L.COMPASSBAR_FADE_EDGES, description = L.COMPASSBAR_FADE_EDGES_DESC,

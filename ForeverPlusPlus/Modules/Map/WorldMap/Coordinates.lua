@@ -36,7 +36,7 @@ module:AddOptions({
     { key = "coordsTenths", name = L.COORDS_TENTHS, description = L.COORDS_TENTHS_DESC,
         cvar = "coordsByTenths", added = "1.0.0" },
     -- The look of our lines in the title bar, which are ours, not Blizzard's.
-    ns.Fonts.TextOptions("coords", { added = "1.11.0" }),
+    ns.Fonts.TextOptions("coords", { added = "2.0.0" }),
 })
 
 local INSET = 8 -- from the title bar's ends

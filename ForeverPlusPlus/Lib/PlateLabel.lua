@@ -95,7 +95,7 @@ function PlateLabel.OutlineOption(extra)
     return ns.Fonts.OutlineOption("outline", ns.OptionWith({
         choices = ns.Fonts.WithGlobal(ns.Fonts.OutlineChoices(true, Nameplates.HasOutlineFont)),
         conflicts = {},
-        added = "1.11.0",
+        added = "2.0.0",
     }, extra))
 end
 

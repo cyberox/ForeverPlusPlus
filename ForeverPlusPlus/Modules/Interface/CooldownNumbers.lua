@@ -26,7 +26,7 @@ local module = ns.NewModule("CooldownNumbers", L.COOLDOWNNUMBERS_DESC, {
 })
 module.title = L.COOLDOWNNUMBERS_TITLE
 module.category = "interface"
-module.added = "1.11.0"
+module.added = "2.0.0"
 module.notice = ns.CVars.OffNotice(module, "countdownForCooldowns", L.COOLDOWNNUMBERS_BLIZZARD_OFF,
     L.COOLDOWNNUMBERS_BLIZZARD_OFF_DESC)
 

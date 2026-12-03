@@ -20,9 +20,9 @@ module.category = "map"
 -- own checkbox (its CVar `mapFade`); how faded is ours.
 module.options = {
     { key = "mapFade", name = L.WORLDMAP_FADE, description = L.WORLDMAP_FADE_DESC, cvar = "mapFade",
-        added = "1.11.0" },
+        added = "2.0.0" },
     ns.Frames.OpacityOption("fadeOpacity", { name = L.WORLDMAP_FADE_OPACITY,
-        description = L.WORLDMAP_FADE_OPACITY_DESC, requires = "mapFade", max = 90, added = "1.11.0" }),
+        description = L.WORLDMAP_FADE_OPACITY_DESC, requires = "mapFade", max = 90, added = "2.0.0" }),
 }
 -- Zone Info's dungeons and all four professions only while the detail key is held, and Points of
 -- Interest's zone crossings.

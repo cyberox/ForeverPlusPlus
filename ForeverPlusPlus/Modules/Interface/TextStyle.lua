@@ -18,7 +18,7 @@ local module = ns.NewModule("TextStyle", L.TEXTSTYLE_DESC, {
 })
 module.title = L.TEXTSTYLE_TITLE
 module.category = "interface"
-module.added = "1.11.0"
+module.added = "2.0.0"
 
 module.options = {
     {

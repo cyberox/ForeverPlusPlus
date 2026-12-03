@@ -22,7 +22,7 @@ local module = ns.NewModule("HideSwingTimer", L.HIDESWINGTIMER_DESC, {
 })
 module.title = L.HIDESWINGTIMER_TITLE
 module.category = "interface"
-module.added = "1.11.0"
+module.added = "2.0.0"
 module.notice = ns.CVars.OffNotice(module, "showSwingTimer", L.HIDESWINGTIMER_OFF, L.HIDESWINGTIMER_OFF_DESC)
 
 module.options = {

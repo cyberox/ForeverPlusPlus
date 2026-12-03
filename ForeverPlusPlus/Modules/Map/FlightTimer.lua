@@ -78,7 +78,7 @@ module.options = ns.Options({
         requires = "landingSound", added = "1.6.0" }),
     -- The bar: its scale (Edit Mode's slider too), text, color, and box.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
-    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, requires = "bar", added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, requires = "bar", added = "2.0.0" }),
     {
         key = "barColor", name = L.FLIGHTTIMER_COLOR, description = L.FLIGHTTIMER_COLOR_DESC,
         section = L.EDITMODE_SECTION, added = "1.6.1",
@@ -92,7 +92,7 @@ module.options = ns.Options({
             { "gray", L.FLIGHTTIMER_COLOR_GRAY },
         },
     },
-    ns.Frames.BoxOptions("bar", { section = L.EDITMODE_SECTION, added = "1.10.0", style = { added = "1.11.0" } }),
+    ns.Frames.BoxOptions("bar", { section = L.EDITMODE_SECTION, added = "1.10.0", style = { added = "2.0.0" } }),
 })
 
 -- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).

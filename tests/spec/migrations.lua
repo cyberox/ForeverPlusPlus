@@ -462,12 +462,12 @@ do
         profiles = { raid = { name = "Raid", settings = { CompassBar = { smooth = true }, ItemLevels = { smooth = false } } } },
     }
     login(db, { version = 9 })
-    eq(read(db, "ChatFont").smooth, "on", "1.11.0: Smooth Text on is On")
-    eq(read(db, "ChatFont").outline, "OUTLINE", "1.11.0: an outline chosen stays")
-    eq(read(db, "QuestTracker").smooth, "off", "1.11.0: Smooth Text off is Off")
-    eq(read(db, "CharacterWindow").itemLevelSmooth, "on", "1.11.0: Character Window's too")
-    eq(read(db, "CompassBar").smooth, "global", "1.11.0: never set follows Global")
-    eq(read(db, "QuestTracker").outline, "global", "1.11.0: an outline never set follows Global")
-    eq(db.profiles.raid.settings.CompassBar.smooth, "on", "1.11.0: in a profile too")
-    eq(db.profiles.raid.settings.ItemLevels.smooth, "off", "1.11.0: and off in a profile")
+    eq(read(db, "ChatFont").smooth, "on", "2.0.0: Smooth Text on is On")
+    eq(read(db, "ChatFont").outline, "OUTLINE", "2.0.0: an outline chosen stays")
+    eq(read(db, "QuestTracker").smooth, "off", "2.0.0: Smooth Text off is Off")
+    eq(read(db, "CharacterWindow").itemLevelSmooth, "on", "2.0.0: Character Window's too")
+    eq(read(db, "CompassBar").smooth, "global", "2.0.0: never set follows Global")
+    eq(read(db, "QuestTracker").outline, "global", "2.0.0: an outline never set follows Global")
+    eq(db.profiles.raid.settings.CompassBar.smooth, "on", "2.0.0: in a profile too")
+    eq(db.profiles.raid.settings.ItemLevels.smooth, "off", "2.0.0: and off in a profile")
 end

@@ -48,9 +48,9 @@ module.notice = ns.CVars.OffNotice(module, "autoLootDefault", L.FASTLOOT_BLIZZAR
 
 module.options = {
     { key = "hideWindow", name = L.FASTLOOT_HIDE_WINDOW, description = L.FASTLOOT_HIDE_WINDOW_DESC,
-        added = "1.11.0" },
+        added = "2.0.0" },
     { key = "log", name = L.FASTLOOT_LOG, description = L.FASTLOOT_LOG_DESC, debug = true,
-        debugSection = L.DEBUG_SECTION_LOGGING, added = "1.11.0" },
+        debugSection = L.DEBUG_SECTION_LOGGING, added = "2.0.0" },
 }
 
 -- LOOT_READY can fire more than once for the same corpse; loot it once.

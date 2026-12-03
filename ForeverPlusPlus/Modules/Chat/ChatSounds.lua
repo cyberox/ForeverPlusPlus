@@ -34,7 +34,7 @@ local KINDS = {
     { key = "raid", events = { "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER" } },
     -- Whispers to the player, from a character or a Battle.net friend (the ones the game's own
     -- sound plays for), never the player's own, which are _INFORM.
-    { key = "whisper", events = { "CHAT_MSG_WHISPER", "CHAT_MSG_BN_WHISPER" }, added = "1.11.0" },
+    { key = "whisper", events = { "CHAT_MSG_WHISPER", "CHAT_MSG_BN_WHISPER" }, added = "2.0.0" },
 }
 
 module.options = {}

@@ -58,7 +58,7 @@ module:AddOptions({
     { key = "restoreStones", name = L.MACROS_RESTORE_STONES, description = L.MACROS_RESTORE_STONES_DESC },
     {
         key = "restoreSequence", name = L.MACROS_RESTORE_SEQUENCE,
-        description = L.MACROS_RESTORE_SEQUENCE_DESC, requires = "restoreStones", added = "1.11.0",
+        description = L.MACROS_RESTORE_SEQUENCE_DESC, requires = "restoreStones", added = "2.0.0",
     },
     {
         key = "restoreConjured", name = L.MACROS_RESTORE_CONJURED,

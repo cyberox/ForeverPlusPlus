@@ -19,7 +19,7 @@ local L = ns.L
 
 local module = ns.modules.ForeverQuestIcons:NewPart({
     key = "grayIcons", name = L.GRAYQUESTICONS_TITLE, description = L.GRAYQUESTICONS_DESC,
-    added = "1.11.0",
+    added = "2.0.0",
 }, {
     grayIcons = false,
 })

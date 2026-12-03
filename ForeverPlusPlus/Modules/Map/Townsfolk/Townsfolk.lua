@@ -86,7 +86,7 @@ local SECTION = {
 
 local options = ns.Options({
     MapPins.LayerOptions({ key = "pins", name = L.TOWNSFOLK_PINS, description = L.TOWNSFOLK_PINS_DESC }, {
-        size = "size", opacity = { key = "alpha", added = "1.11.0" },
+        size = "size", opacity = { key = "alpha", added = "2.0.0" },
         continents = { key = "continents", description = L.TOWNSFOLK_CONTINENTS_DESC },
     }),
 })

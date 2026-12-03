@@ -216,7 +216,7 @@ module.options = ns.Options({
         name = L.QUESTTRACKER_ZONE_HEADERS,
         description = L.QUESTTRACKER_ZONE_HEADERS_DESC,
         section = ZONES,
-        added = "1.11.0",
+        added = "2.0.0",
     },
     {
         key = "zoneLone",
@@ -417,7 +417,7 @@ module.options = ns.Options({
     -- As every styled box's background, but never fully clear: the Background checkbox does that.
     ns.Frames.BackgroundOption("opacity", { section = BOX, requires = "background", min = 10 }),
     -- Its background is the Background checkbox and its Opacity slider, above.
-    ns.Frames.BoxOptions(nil, { section = BOX, requires = "background", style = { added = "1.11.0" },
+    ns.Frames.BoxOptions(nil, { section = BOX, requires = "background", style = { added = "2.0.0" },
         background = false }),
     {
         key = "padding",

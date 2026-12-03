@@ -151,7 +151,7 @@ module.options = ns.Options({
         choices = { { "gold", L.QUESTNAMEPLATES_COLOR_GOLD }, { "white", L.QUESTNAMEPLATES_COLOR_WHITE } },
     },
     ns.Fonts.TextOptions(nil, {
-        section = L.SECTION_TEXT, added = "1.11.0",
+        section = L.SECTION_TEXT, added = "2.0.0",
         outline = { description = L.QUESTNAMEPLATES_OUTLINE_DESC, choices = outlineChoices(), added = "1.10.0" },
     }),
     {

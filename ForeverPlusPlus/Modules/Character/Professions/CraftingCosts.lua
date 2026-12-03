@@ -60,7 +60,7 @@ module:AddOptions({
     },
     {
         key = "craftingSort", name = L.PROFESSIONS_CRAFTING_SORT, description = L.PROFESSIONS_CRAFTING_SORT_DESC,
-        added = "1.10.0", changed = "1.11.0", choices = SORT_CHOICES,
+        added = "1.10.0", changed = "2.0.0", choices = SORT_CHOICES,
     },
     {
         key = "craftingFlat", name = L.PROFESSIONS_CRAFTING_FLAT, description = L.PROFESSIONS_CRAFTING_FLAT_DESC,
@@ -68,7 +68,7 @@ module:AddOptions({
     },
     {
         key = "craftingOutdated", name = L.PROFESSIONS_OUTDATED, description = L.PROFESSIONS_OUTDATED_DESC,
-        added = "1.11.0",
+        added = "2.0.0",
     },
     {
         key = "craftingTooltip", name = L.PROFESSIONS_CRAFTING_TOOLTIP,

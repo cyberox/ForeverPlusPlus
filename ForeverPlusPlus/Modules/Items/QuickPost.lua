@@ -72,9 +72,9 @@ module.perCharacter = { hidden = true }
 
 module.options = {
     { key = "price", name = L.QUICKPOST_PRICE, description = L.QUICKPOST_PRICE_DESC, choices = PRICE_CHOICES },
-    { key = "quest", name = L.QUICKPOST_QUEST, description = L.QUICKPOST_QUEST_DESC, added = "1.11.0" },
-    { key = "tipCut", name = L.QUICKPOST_TIP_CUT, description = L.QUICKPOST_TIP_CUT_DESC, added = "1.11.0" },
-    { key = "tipVendor", name = L.QUICKPOST_VENDOR, description = L.QUICKPOST_VENDOR_DESC, added = "1.11.0" },
+    { key = "quest", name = L.QUICKPOST_QUEST, description = L.QUICKPOST_QUEST_DESC, added = "2.0.0" },
+    { key = "tipCut", name = L.QUICKPOST_TIP_CUT, description = L.QUICKPOST_TIP_CUT_DESC, added = "2.0.0" },
+    { key = "tipVendor", name = L.QUICKPOST_VENDOR, description = L.QUICKPOST_VENDOR_DESC, added = "2.0.0" },
 }
 
 -- Probe: Mainline's auction house API, which Forever has.

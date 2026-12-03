@@ -66,7 +66,7 @@ module.options = ns.Options({
         key = "rate", name = L.XPBARTEXT_RATE, description = L.XPBARTEXT_RATE_DESC,
         added = "1.1.0", section = L.SECTION_TEXT,
     },
-    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "2.0.0" }),
     {
         key = "questBar", name = L.XPBARTEXT_QUEST_BAR, description = L.XPBARTEXT_QUEST_BAR_DESC,
         added = "0.9.0", section = L.SECTION_BAR_TOOLTIP,

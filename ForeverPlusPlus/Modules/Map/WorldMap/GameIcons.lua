@@ -53,7 +53,7 @@ end
 
 local module = ns.modules.WorldMap:NewPart({
     key = "gameIcons", name = L.GAMEICONS_TITLE, description = L.GAMEICONS_DESC,
-    section = L.GAMEICONS_TITLE, added = "1.11.0",
+    section = L.GAMEICONS_TITLE, added = "2.0.0",
 }, defaults)
 
 local options = {}

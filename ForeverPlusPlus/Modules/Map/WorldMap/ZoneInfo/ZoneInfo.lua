@@ -87,7 +87,7 @@ module:AddOptions({
     ns.Frames.OpacityOption("opacity", {
         name = L.ZONEINFO_OPACITY, description = L.ZONEINFO_OPACITY_DESC, added = "1.5.0", section = PANEL,
     }),
-    ns.Fonts.TextOptions("zoneInfo", { section = PANEL, added = "1.11.0" }),
+    ns.Fonts.TextOptions("zoneInfo", { section = PANEL, added = "2.0.0" }),
     {
         key = "foldButton", name = L.ZONEINFO_FOLD_BUTTON_SHOW,
         description = L.ZONEINFO_FOLD_BUTTON_SHOW_DESC, added = "1.5.0", section = PANEL,

@@ -66,7 +66,7 @@ module.options = ns.Options({
         key = "hideTracking", name = L.BUFFTIMERS_HIDE_TRACKING, description = L.BUFFTIMERS_HIDE_TRACKING_DESC,
         added = "1.3.0",
     },
-    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { added = "2.0.0" }),
 })
 
 local LIMITS = { ["1m"] = 60, ["10m"] = 600, hour = 3600 }

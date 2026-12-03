@@ -45,7 +45,7 @@ module.options = ns.Options({
         description = L.COMBATALERT_LEAVE_SOUND_DESC, requires = "sound", added = "1.6.0" }),
     -- The frame: its scale (Edit Mode's slider too) and its text's look.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
-    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "2.0.0" }),
 })
 
 local RISE = 40 -- how far the text floats up, in pixels

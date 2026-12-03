@@ -698,7 +698,7 @@ end
 -- The module's Outline and Smooth Text, which every part's text takes (internal.StyleText): after
 -- every part's options, since this is the part file loaded last.
 for _, option in ipairs(ns.Options({
-    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "2.0.0" }),
 })) do
     professions.options[#professions.options + 1] = option
 end

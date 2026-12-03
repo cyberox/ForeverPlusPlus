@@ -26,7 +26,7 @@ module.category = "interface"
 
 module.options = ns.Options({
     ns.EditMode.ScaleOption(), -- Edit Mode's slider too
-    ns.Fonts.TextOptions(nil, { added = "1.11.0" }),
+    ns.Fonts.TextOptions(nil, { added = "2.0.0" }),
 })
 
 local ADDON = "Blizzard_FramerateFrame"

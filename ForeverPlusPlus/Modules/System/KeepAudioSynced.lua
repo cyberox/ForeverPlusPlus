@@ -58,7 +58,7 @@ module.added = "1.10.0"
 
 module.options = {
     { key = "log", name = L.KEEPAUDIOSYNCED_LOG, description = L.KEEPAUDIOSYNCED_LOG_DESC, debug = true,
-        debugSection = L.DEBUG_SECTION_LOGGING, added = "1.11.0" },
+        debugSection = L.DEBUG_SECTION_LOGGING, added = "2.0.0" },
 }
 
 local function log(text, ...)

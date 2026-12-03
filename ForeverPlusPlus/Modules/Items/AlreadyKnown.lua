@@ -52,7 +52,7 @@ module.options = ns.Options({
     },
     {
         key = "tint", name = L.ALREADYKNOWN_TINT, description = L.ALREADYKNOWN_TINT_DESC,
-        section = L.ICONMARK_SECTION_MARK, added = "1.11.0",
+        section = L.ICONMARK_SECTION_MARK, added = "2.0.0",
         choices = {
             { "green", L.ALREADYKNOWN_TINT_GREEN },
             { "dark", L.ALREADYKNOWN_TINT_DARK },

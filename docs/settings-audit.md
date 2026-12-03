@@ -211,9 +211,9 @@ Where the two passes met. No option key, default, or module name changed, so no 
 
 What to check in game: the sidebar's order in a language other than English (Debug last); Zone Info's Position dropdown; Square Minimap's Mail Icon choices; the Minimap Button's menu side; the three Reset buttons; the renamed choices.
 
-### Text options sweep (1.11.0)
+### Text options sweep (2.0.0)
 
-After a player asked why Professions has no Smooth Text: every module and Lib file that draws text of its own was looked at for the shared Outline and Smooth Text pair (`Fonts.TextOptions`, both Global by default, so nothing looks different until the player picks). Every option is new and marked `added = "1.11.0"`; no key was renamed and no new string was needed (each uses the shared Outline, Smooth Text, and section strings), so no migration and nothing for the translations.
+After a player asked why Professions has no Smooth Text: every module and Lib file that draws text of its own was looked at for the shared Outline and Smooth Text pair (`Fonts.TextOptions`, both Global by default, so nothing looks different until the player picks). Every option is new and marked `added = "2.0.0"`; no key was renamed and no new string was needed (each uses the shared Outline, Smooth Text, and section strings), so no migration and nothing for the translations.
 
 | Module | Gained | Where in Settings |
 | --- | --- | --- |

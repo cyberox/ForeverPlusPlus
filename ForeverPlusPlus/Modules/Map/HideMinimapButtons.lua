@@ -45,7 +45,7 @@ module.options = {
         key = "sun",
         name = L.HIDEMINIMAPBUTTONS_SUN,
         description = L.HIDEMINIMAPBUTTONS_SUN_DESC,
-        added = "1.11.0",
+        added = "2.0.0",
         choices = {
             { "off", L.HIDEMINIMAPBUTTONS_SUN_SHOW },
             { "fade", L.HIDEMINIMAPBUTTONS_SUN_FADE },

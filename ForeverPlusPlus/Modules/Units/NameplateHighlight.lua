@@ -31,7 +31,7 @@ local module = ns.NewModule("NameplateHighlight", L.NAMEPLATEHIGHLIGHT_DESC, {
 })
 module.title = L.NAMEPLATEHIGHLIGHT_TITLE
 module.category = "units"
-module.added = "1.11.0"
+module.added = "2.0.0"
 module.quickToggle = "nameplates"
 module.notice = { text = L.NAMEPLATEHIGHLIGHT_NOTICE, description = L.NAMEPLATEHIGHLIGHT_NOTICE_DESC }
 
