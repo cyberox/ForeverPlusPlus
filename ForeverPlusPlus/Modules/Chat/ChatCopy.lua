@@ -64,18 +64,23 @@ local function chatText()
         local text, r, g, b = frame:GetMessageInfo(i)
         local line
         if ns.IsText(text) then
-            if not (ns.IsReadable(r) and ns.IsReadable(g) and ns.IsReadable(b)) then
-                r, g, b = nil, nil, nil
+            -- An empty line is one taken out of the window (Chat.EmptyLines): left out.
+            if text ~= "" then
+                if not (ns.IsReadable(r) and ns.IsReadable(g) and ns.IsReadable(b)) then
+                    r, g, b = nil, nil, nil
+                end
+                line = Chat.Colored(text, r, g, b)
             end
-            line = Chat.Colored(text, r, g, b)
         else
             line = L.CHATCOPY_HIDDEN
         end
-        size = size + #line + 1
-        if size > MAX_TEXT then
-            break
+        if line then
+            size = size + #line + 1
+            if size > MAX_TEXT then
+                break
+            end
+            lines[#lines + 1] = line
         end
-        lines[#lines + 1] = line
     end
     -- Gathered newest first; the window shows them oldest first.
     local count = #lines

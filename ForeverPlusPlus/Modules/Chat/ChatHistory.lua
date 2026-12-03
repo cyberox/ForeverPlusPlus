@@ -87,8 +87,9 @@ local function add(frame, text, r, g, b)
     blizzard(frame, text, r, g, b)
 end
 
+-- An empty line is one taken out of the window (Chat.EmptyLines), so it isn't kept.
 local function keepable(text)
-    return ns.IsText(text) and #text <= MAX_LINE
+    return ns.IsText(text) and text ~= "" and #text <= MAX_LINE
 end
 
 local function save()

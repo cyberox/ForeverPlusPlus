@@ -183,6 +183,11 @@ ns.changelog = {
                     .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
+                "In a battleground, \"players have joined the battle\" could print every frame with "
+                    .. "a Lua error, after Chat Filters hid a channel notice or the \"Interface action "
+                    .. "failed because of an AddOn\" line was taken out of chat. Lines are now emptied "
+                    .. "in place instead of removed, which leaves the chat window untainted. Thanks to "
+                    .. "boktai1000.",
                 { L.XPBARTEXT_TITLE, "Solid Bar keeps the divider lines off after a first login, "
                     .. "when they could come back until a reload. The same for Reputation Bar Text." },
                 { L.QUESTTRACKER_TITLE, "Font, Outline, and Smooth Text hold at every Edit Mode Text "
