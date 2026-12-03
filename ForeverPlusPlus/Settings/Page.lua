@@ -13,7 +13,7 @@
 local _, ns = ...
 
 local ipairs, pairs, format, type = ipairs, pairs, string.format, type
-local min, max = math.min, math.max
+local min, max, sort, wipe = math.min, math.max, table.sort, wipe
 local CreateFrame = CreateFrame
 local C_Timer = C_Timer
 local L = ns.L
@@ -33,10 +33,14 @@ local FORMS = {
 local TAB_TOP, TAB_HEIGHT = 6, 24 -- the tab row, from the page's top
 local BODY_TOP = 40 -- where the list and the page start, under the tabs
 local BACK_ROOM = 18 -- a tool page's Back button, over the page
+local HOME = "home" -- the first tab's key, beside the groups'
+local HOME_ROWS = 8 -- You Changed lists this many until its last line is clicked
 local HEAD = 56 --the module's head: its title's line, and its buttons' under it
 local BAND_INDENT = 8 -- a part's rows, in from its band's checkbox
 local DESCRIPTION_LINES = 4 -- a description is cut off after these, with the rest in its tooltip
-local MAX_RESULTS = 40 -- a search shows this many, and says how many more there are
+local MAX_RESULTS = 30 -- a search shows this many, and says how many more there are
+local PLUS = "Interface\\Buttons\\UI-PlusButton-Up" -- a folded block's, and an open one's
+local MINUS = "Interface\\Buttons\\UI-MinusButton-Up"
 local ROUND = "Interface\\CharacterFrame\\TempPortraitAlphaMask" -- Mainline's portrait mask
 
 -- A module's color in a list or a head: red while it can't work (`Problem`, its notice says why;
@@ -50,20 +54,49 @@ local function moduleColor(module)
     return DISABLED_FONT_COLOR:GetRGB()
 end
 
--- Puts a module back to what a reset gives: each option to its base (ns.BaseValue), forgotten as a
--- choice, and on or off as the profile starts it. What it collects (its data) and Blizzard's own
--- settings among its options (`cvar`, `linked`) stay.
+-- Puts a module back to what a reset gives (Model.ResetModule), and what shows it.
 local function resetModule(name)
-    local module = ns.modules[name]
-    for _, option in ipairs(module.options or {}) do
-        local key = option.key
-        if not option.debug and not (option.cvar or option.linked) and type(module.defaults[key]) ~= "table" then
-            ns.ResetOption(name, key)
+    Model.ResetModule(name)
+    ns.RefreshSetting(name)
+end
+
+-- The states the search can be narrowed to, in the order of their chips.
+local STATES = {
+    { "all", L.SETTINGS_STATE_ALL }, { "on", L.SETTINGS_STATE_ON }, { "off", L.SETTINGS_STATE_OFF },
+    { "changed", L.SETTINGS_STATE_CHANGED }, { "new", L.SETTINGS_STATE_NEW },
+}
+
+-- A module's row in a list of places: its name, its checkbox in the control column, and the undo
+-- arrow while it isn't on or off as the profile starts it.
+local function addModuleRow(view, module)
+    local name = module.name
+    local row = CreateFrame("Frame", nil, view)
+    row:EnableMouse(true)
+    row:SetSize(view:GetWidth(), 26)
+    local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    label:SetPoint("LEFT", 4, 0)
+    label:SetWidth(view.controlLeft - 8)
+    label:SetJustifyH("LEFT")
+    label:SetWordWrap(false)
+    label:SetText(module.title or name)
+    local box = S.newModuleCheck(row, name, 30)
+    box:SetPoint("LEFT", view.controlLeft, 0)
+    local function base()
+        return ns.BaseValue(module, "enabled") and true or false
+    end
+    local reset = not module.locked and Kit.NewResetButton(row, S.RESET_SIZE, function()
+        ns.SetEnabled(name, base())
+        module.db.enabled = nil -- at its base: forgotten, not a choice
+        ns.RefreshSetting(name)
+    end)
+    view.updates[#view.updates + 1] = function()
+        label:SetFontObject(module.db.enabled and not module.locked and "GameFontNormal" or "GameFontDisable")
+        if reset then
+            reset:SetShown((module.db.enabled and true or false) ~= base())
         end
     end
-    ns.SetEnabled(name, ns.BaseValue(module, "enabled") and true or false)
-    module.db.enabled = nil -- at its base: forgotten, not a choice
-    ns.RefreshSetting(name)
+    Kit.AddTooltip(row, module.title or name, module.description, box)
+    addEntry(view, row)
 end
 
 ---Draws a Settings page in `frame` and returns it: `Open(name, partKey, key)` shows a module,
@@ -80,7 +113,8 @@ function S.NewPage(frame, formName)
     local paneLeft = 7 + form.list + 26
     local paneWidth = width - paneLeft - 28
 
-    local group -- the tab that's open: a group's key
+    local group -- the tab that's open: a group's key, or HOME
+    local listGroup = Kit.GROUPS[1][1] -- the group whose list shows: the one last open
     local selected -- the module on the right
     local lastIn = {} -- group -> the module last picked in it
     local viewing -- the module the player is looking at, to call seen once they move on
@@ -88,6 +122,111 @@ function S.NewPage(frame, formName)
     local tool -- the tool page that shows in the page's place: one of Model.Pages
     local tabs, lists, rows, views, tools = {}, {}, {}, {}, {}
     local choose, setGroup, arrange, drawHead
+
+    -- Places -----------------------------------------------------------------------------------
+    -- A list of places on the page (Model.Search's results, Model.ChangedList's): each a row that
+    -- works where it is, a module's or a part's checkbox or an option's own control with its undo
+    -- arrow, and under it where it is, which opens it there. For a search's results and Home's
+    -- lists. A row is made the first time its place is listed and kept, so a list that changes
+    -- only shows and orders what it has.
+    local function newPlaces(parent, wide)
+        local view = Kit.NewView(parent, wide)
+        view.controlLeft = wide - form.control - S.RESET_SIZE
+        view.top, view.bottom = 2, 6
+        local places = { view = view }
+        local at, made, bound = {}, {}, {}
+        local limit, note, onNote = 0, nil, nil
+        local NONE = {}
+        local function tag(key, from)
+            for i = from + 1, #view.entries do
+                local entry = view.entries[i]
+                entry.key, entry.order = key, i
+                entry.shown = function()
+                    local index = at[key]
+                    return index ~= nil and index <= limit
+                end
+            end
+        end
+        local function make(result, key)
+            local module = ns.modules[result.name]
+            local from = #view.entries
+            if result.kind == "module" then
+                addModuleRow(view, module)
+            else
+                S.addOptionRow(view, module, Model.Option(module, result.key or result.partKey), NONE, {})
+            end
+            view.entries[#view.entries].gap = 6
+            -- Where it is, under it: a click opens it there.
+            local path = CreateFrame("Button", nil, view)
+            path:SetSize(wide, 13)
+            local text = path:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+            text:SetPoint("LEFT", 14, 2)
+            text:SetWidth(wide - 20)
+            text:SetJustifyH("LEFT")
+            text:SetWordWrap(false)
+            text:SetText(result.path)
+            path:SetScript("OnEnter", function() text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB()) end)
+            path:SetScript("OnLeave", function() text:SetTextColor(DISABLED_FONT_COLOR:GetRGB()) end)
+            path:SetScript("OnClick", function()
+                page.Open(result.name, result.partKey, result.key)
+            end)
+            addEntry(view, path, nil, -3)
+            tag(key, from)
+            made[key] = true
+            if not bound[result.name] then
+                bound[result.name] = true
+                S.bind(result.name, view.Refresh)
+            end
+        end
+        -- A line under the rows: that there are none, or how many more there are.
+        local last = CreateFrame("Button", nil, view)
+        last:SetSize(wide, 24)
+        local lastText = last:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+        lastText:SetPoint("LEFT", 4, 0)
+        lastText:SetWidth(wide - 8)
+        lastText:SetJustifyH("LEFT")
+        last:SetScript("OnClick", function()
+            if onNote then
+                onNote()
+            end
+        end)
+        addEntry(view, last, function() return note ~= nil end)
+
+        ---Shows `results`, the first `cap` of them, and `text` under them (nil for none), which
+        ---calls `click` when clicked.
+        function places.Set(results, cap, text, click)
+            wipe(at)
+            limit, note, onNote = cap or #results, text, click
+            for i, result in ipairs(results) do
+                local key = format("%s:%s", result.name, result.key or result.partKey or "")
+                at[key] = i
+                if i <= limit and not made[key] then
+                    make(result, key)
+                end
+            end
+            -- In the list's order, each place's rows together, what isn't listed after them.
+            local huge = math.huge
+            for i, entry in ipairs(view.entries) do
+                entry.order = entry.order or i
+                entry.rank = entry.key and (at[entry.key] or huge) or huge
+            end
+            sort(view.entries, function(a, b)
+                if a.rank ~= b.rank then
+                    return a.rank < b.rank
+                end
+                return a.order < b.order
+            end)
+            lastText:SetText(text or "")
+            view.Refresh()
+            layoutStack(view)
+        end
+
+        ---Lays its rows out again, as they are.
+        function places.Layout()
+            layoutStack(view)
+        end
+        return places
+    end
 
     -- The tabs ---------------------------------------------------------------------------------
     -- One row, never wrapping: where a longer language doesn't fit, it scrolls sideways with the
@@ -102,7 +241,11 @@ function S.NewPage(frame, formName)
     tabScroll:SetScrollChild(tabRow)
     local tabsWidth = 0
     local gold = NORMAL_FONT_COLOR
+    local tabList = { { HOME, L.SETTINGS_HOME, L.SETTINGS_HOME_BLURB } }
     for _, entry in ipairs(Kit.GROUPS) do
+        tabList[#tabList + 1] = entry
+    end
+    for _, entry in ipairs(tabList) do
         local key, label, blurb = entry[1], entry[2], entry[3]
         local tab = CreateFrame("Button", nil, tabRow)
         local text = tab:CreateFontString(nil, "OVERLAY", form.tabFont)
@@ -137,6 +280,10 @@ function S.NewPage(frame, formName)
             setGroup(key)
         end)
         tab:SetScript("OnEnter", function(self)
+            if key == HOME then
+                Kit.ShowTooltip(self, label, blurb)
+                return
+            end
             local on, total = Model.GroupCount(key)
             Kit.ShowTooltip(self, label, format("%s\n%s", blurb, format(L.SETTINGS_GROUP_COUNT, on, total)))
         end)
@@ -275,7 +422,7 @@ function S.NewPage(frame, formName)
 
     function drawHead()
         local module = selected and ns.modules[selected]
-        head:SetShown(module ~= nil and not searching and not tool)
+        head:SetShown(module ~= nil and not searching and not tool and group ~= HOME)
         if not module then
             return
         end
@@ -627,57 +774,234 @@ function S.NewPage(frame, formName)
     end
 
     -- Search -----------------------------------------------------------------------------------
-    -- What a search finds, in the page's place: a row each, the name and where it is. A click
-    -- opens it there.
-    local results = Kit.NewStack(content, paneWidth, 2)
-    results:SetPoint("TOPLEFT")
-    results.top = 2
-    results:Hide()
-    local resultRows, found = {}, {}
-    local more = Kit.NewEmptyRow(results, paneWidth)
-    for i = 1, MAX_RESULTS do
-        local row = Kit.NewListButton(results, function() return false end)
-        row:SetHeight(34)
-        row.title = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        row.title:SetPoint("TOPLEFT", 6, -3)
-        row.title:SetWidth(paneWidth - 12)
-        row.title:SetJustifyH("LEFT")
-        row.title:SetWordWrap(false)
-        row.path = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        row.path:SetPoint("TOPLEFT", row.title, "BOTTOMLEFT", 0, -2)
-        row.path:SetWidth(paneWidth - 12)
-        row.path:SetJustifyH("LEFT")
-        row.path:SetWordWrap(false)
-        row:SetScript("OnClick", function()
-            local result = found[i]
-            if result then
-                if search then
-                    search:SetText("")
-                end
-                page.Open(result.name, result.partKey, result.key)
+    -- What a search finds, in the page's place: a list of places (newPlaces), so a module or a
+    -- part can be turned on and an option set right there. The chips over it narrow it to a
+    -- state. It's drawn a moment after the last key, so typing a word draws its results once.
+    local found = newPlaces(content, paneWidth)
+    found.view:SetPoint("TOPLEFT")
+    found.view:Hide()
+    local state -- the state the search is narrowed to (one of STATES), nil for any
+    local chipRow = CreateFrame("Frame", nil, frame)
+    chipRow:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 0, 2)
+    chipRow:SetSize(paneWidth, 20)
+    chipRow:Hide()
+    local chips, drawResults = {}, nil
+    local chipLeft = 0
+    for _, entry in ipairs(STATES) do
+        local key, label = entry[1], entry[2]
+        local chip = CreateFrame("Button", nil, chipRow)
+        local text = chip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        text:SetPoint("CENTER")
+        text:SetText(label)
+        chip:SetSize(ns.Text.Width(text) + 14, 20)
+        chip:SetPoint("LEFT", chipLeft, 0)
+        chipLeft = chipLeft + chip:GetWidth() + 2
+        local line = chip:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(gold.r, gold.g, gold.b, 1)
+        line:SetHeight(1)
+        line:SetPoint("BOTTOMLEFT", 4, 0)
+        line:SetPoint("BOTTOMRIGHT", -4, 0)
+        local glow = chip:CreateTexture(nil, "HIGHLIGHT")
+        glow:SetAllPoints()
+        glow:SetColorTexture(1, 1, 1, 0.06)
+        function chip.paint()
+            local on = (state or "all") == key
+            line:SetShown(on)
+            if on then
+                text:SetTextColor(gold:GetRGB())
+            else
+                text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
             end
+        end
+        chip:SetScript("OnClick", function()
+            state = key ~= "all" and key or nil
+            pane:SetVerticalScroll(0)
+            drawResults()
         end)
-        resultRows[i] = row
-        addEntry(results, row, function() return found[i] ~= nil end)
+        chips[#chips + 1] = chip
     end
-    addEntry(results, more, function() return #found == 0 or #found > MAX_RESULTS end)
 
-    local function drawResults()
-        found = searching and Model.Search(searching) or {}
-        for i, row in ipairs(resultRows) do
-            local result = found[i]
-            if result then
-                row.title:SetText(result.title)
-                row.path:SetText(result.path)
+    function drawResults()
+        local list = searching and Model.Search(searching, state) or {}
+        local text
+        if #list == 0 then
+            text = format(L.SETTINGS_NO_MATCH, searching or "")
+        elseif #list > MAX_RESULTS then
+            text = format(L.SETTINGS_MORE_RESULTS, #list - MAX_RESULTS)
+        end
+        found.Set(list, MAX_RESULTS, text)
+        resultsTitle:SetText(format("%s (%d)", _G.SEARCH or "", #list))
+        content:SetHeight(found.view:GetHeight())
+        for _, chip in ipairs(chips) do
+            chip.paint()
+        end
+    end
+    local settle = ns.Frames.Coalesce(function()
+        if searching then
+            drawResults()
+        end
+    end, 0.2)
+
+    -- Home -------------------------------------------------------------------------------------
+    -- The first tab, in the list's and the page's place: blocks that fold, each a header (a click
+    -- folds it) over its rows. You Changed and New Since list places (newPlaces) as they were when
+    -- Home was opened, so a row stays to be changed back after its undo.
+    local homeWidth = width - 7 - 28 - 16
+    local homeScroll = Kit.NewScroll(frame, true)
+    homeScroll:SetPoint("TOPLEFT", 7, -(BODY_TOP + 4))
+    homeScroll:SetPoint("BOTTOMRIGHT", -28, 8)
+    homeScroll:Hide()
+    local home = Kit.NewStack(homeScroll, homeWidth, 6)
+    home.bottom = 12
+    homeScroll:SetScrollChild(home)
+    local blocks, drawHome = {}, nil
+    local newOpen = false -- New Since is open this time: something is new
+    local function isOpen(key)
+        local saved = ns.db.settingsHome
+        if type(saved) == "table" and saved[key] ~= nil then
+            return saved[key]
+        end
+        return key == "changed" or key == "browse" or (key == "new" and newOpen)
+    end
+    local function addBlock(key, body)
+        local header = Kit.NewListButton(home, function() return false end)
+        header:SetHeight(26)
+        local fold = header:CreateTexture(nil, "ARTWORK")
+        fold:SetSize(14, 14)
+        fold:SetPoint("LEFT", 4, 0)
+        local block = { body = body }
+        block.title = header:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+        block.title:SetPoint("LEFT", fold, "RIGHT", 6, 0)
+        block.summary = header:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        block.summary:SetPoint("RIGHT", -6, 0)
+        header:SetScript("OnClick", function()
+            if type(ns.db.settingsHome) ~= "table" then
+                ns.db.settingsHome = {}
+            end
+            ns.db.settingsHome[key] = not isOpen(key)
+            drawHome()
+        end)
+        function block.paint()
+            fold:SetTexture(isOpen(key) and MINUS or PLUS)
+        end
+        addEntry(home, header, nil, 8)
+        addEntry(home, body, function() return isOpen(key) end, 2)
+        block.header = header
+        blocks[key] = block
+        return block
+    end
+
+    -- You Changed: everything that isn't at the profile's base, each with its control and undo.
+    local changedPlaces = newPlaces(home, homeWidth)
+    local changedList, newList, showAll = {}, {}, false
+    local changed = addBlock("changed", changedPlaces.view)
+    local function snapshot()
+        changedList, newList, showAll = Model.ChangedList(), {}, false
+        for _, result in ipairs(Model.Search(nil, "new")) do
+            if result.kind ~= "option" then
+                newList[#newList + 1] = result
             end
         end
-        if #found == 0 then
-            more.text:SetText(format(L.SETTINGS_NO_MATCH, searching or ""))
-        else
-            more.text:SetText(format(L.SETTINGS_MORE_RESULTS, #found - MAX_RESULTS))
+    end
+    local undoAll = newButton(changed.header, L.HOME_UNDO_ALL, 90, function()
+        ns.Confirm("HOME_UNDO_ALL", L.HOME_UNDO_ALL_ASK, function()
+            Model.UndoAll()
+            snapshot()
+            S.refreshAll()
+        end)
+    end)
+    undoAll:SetPoint("RIGHT", -4, 0)
+
+    -- Browse the Nine Groups: a row each, which opens its tab.
+    local browse = Kit.NewStack(home, homeWidth, 1)
+    local browseRows = {}
+    for _, entry in ipairs(Kit.GROUPS) do
+        local key = entry[1]
+        local row = Kit.NewListButton(browse, function() return false end)
+        row:SetHeight(form.row)
+        local name = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        name:SetPoint("LEFT", 24, 0)
+        name:SetText(entry[2])
+        local blurb = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        blurb:SetPoint("LEFT", 140, 0)
+        blurb:SetWidth(homeWidth - 140 - 90)
+        blurb:SetJustifyH("LEFT")
+        blurb:SetWordWrap(false)
+        blurb:SetText(entry[3])
+        row.count = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        row.count:SetPoint("RIGHT", -6, 0)
+        row:SetScript("OnClick", function()
+            setGroup(key)
+        end)
+        browseRows[key] = row
+        addEntry(browse, row)
+    end
+    layoutStack(browse)
+    addBlock("browse", browse).title:SetText(L.HOME_BROWSE)
+
+    -- New Since the last release: the modules and parts with something marked NEW.
+    local newPlaces_ = newPlaces(home, homeWidth)
+    addBlock("new", newPlaces_.view)
+
+    -- Profile and Presets: the profile in use, and the ways to the Defaults popup and Profiles.
+    local profileBody = CreateFrame("Frame", nil, home)
+    profileBody:SetSize(homeWidth, 62)
+    local profileLabel = profileBody:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    profileLabel:SetPoint("TOPLEFT", 24, -8)
+    profileLabel:SetText(L.HOME_PROFILE_LABEL)
+    local profileDropdown = Kit.NewDropdown(profileBody, 200, function()
+        local list = {}
+        for i, id in ipairs(ns.Profiles.List()) do
+            list[i] = { id, ns.Profiles.Name(id) }
         end
-        resultsTitle:SetText(format("%s (%d)", _G.SEARCH or "", #found))
-        layoutStack(results)
+        return list
+    end, ns.Profiles.Current, ns.Profiles.SwitchAndSay)
+    if profileDropdown then
+        profileDropdown:SetPoint("TOPLEFT", 140, -2)
+    end
+    local homeDefaults = newButton(profileBody, SETTINGS_DEFAULTS or L.HOME_DEFAULTS, 110, S.askDefaults)
+    homeDefaults:SetPoint("TOPLEFT", 140, -34)
+    local homeProfiles = newButton(profileBody, L.PROFILES, 110, function() S.openProfiles() end)
+    homeProfiles:SetPoint("LEFT", homeDefaults, "RIGHT", 8, 0)
+    addBlock("profile", profileBody).title:SetText(L.HOME_PROFILE)
+
+    function drawHome()
+        local count = #Model.ChangedList()
+        changed.title:SetText(format(L.HOME_CHANGED, count))
+        undoAll:SetEnabled(count > 0)
+        local cap = showAll and #changedList or HOME_ROWS
+        local text, click
+        if #changedList == 0 then
+            text = L.HOME_CHANGED_NONE
+        elseif #changedList > cap then
+            text = format(L.SETTINGS_MORE_RESULTS, #changedList - cap)
+            click = function()
+                showAll = true
+                drawHome()
+            end
+        end
+        changedPlaces.Set(changedList, cap, text, click)
+        local on, total = 0, 0
+        for _, entry in ipairs(Kit.GROUPS) do
+            local groupOn, groupTotal = Model.GroupCount(entry[1])
+            browseRows[entry[1]].count:SetText(format(L.SETTINGS_PARTS_ON, groupOn, groupTotal))
+            on, total = on + groupOn, total + groupTotal
+        end
+        blocks.browse.summary:SetText(format(L.HOME_BROWSE_COUNT, on, total))
+        blocks.new.title:SetText(format(L.HOME_NEW, Model.LastRelease(), #newList))
+        newPlaces_.Set(newList, nil, #newList == 0 and L.HOME_NEW_NONE or nil)
+        local Profiles = ns.Profiles
+        local id = Profiles.Current()
+        local preset = Profiles.Preset(id)
+        blocks.profile.summary:SetText(format(L.HOME_PROFILE_SUMMARY, Profiles.Name(id) or "",
+            preset and ns.Presets.Title(preset) or L.DEFAULTS_RECOMMENDED))
+        if profileDropdown then
+            profileDropdown:GenerateMenu()
+        end
+        for _, block in pairs(blocks) do
+            block.paint()
+        end
+        layoutStack(home)
     end
 
     -- Tool pages ---------------------------------------------------------------------------------
@@ -731,12 +1055,16 @@ function S.NewPage(frame, formName)
             holder:Hide()
         end
         local plain = not tool
-        listScroll:SetShown(plain)
-        edge:SetShown(plain)
-        pane:SetShown(plain)
-        profile:SetAlpha(plain and 1 or 0)
+        local atHome = plain and group == HOME and not searching
+        local split = plain and not atHome -- the list and the page beside it
+        listScroll:SetShown(split)
+        edge:SetShown(split)
+        pane:SetShown(split)
+        homeScroll:SetShown(atHome)
+        profile:SetAlpha(split and 1 or 0)
         listScroll:SetAlpha(searching and 0.4 or 1)
         resultsTitle:SetShown(plain and searching ~= nil)
+        chipRow:SetShown(plain and searching ~= nil)
         for _, tab in pairs(tabs) do
             tab.paint()
         end
@@ -747,23 +1075,26 @@ function S.NewPage(frame, formName)
             holder.inner:Show()
             look(nil)
             return
+        elseif atHome then
+            drawHome()
+            look(nil)
+            return
         end
+        -- A search from Home has the list of the group last open behind it.
         for key, stack in pairs(lists) do
-            stack:SetShown(key == group)
+            stack:SetShown(key == listGroup)
         end
-        local stack = group and listOf(group)
-        if stack then
-            stack:Show()
-            layoutStack(stack)
-            listContent:SetHeight(stack:GetHeight())
-        end
+        local stack = listOf(listGroup)
+        stack:Show()
+        layoutStack(stack)
+        listContent:SetHeight(stack:GetHeight())
         for name, view in pairs(views) do
             view:SetShown(name == selected and not searching)
         end
-        results:SetShown(searching ~= nil)
+        found.view:SetShown(searching ~= nil)
         if searching then
-            drawResults()
-            content:SetHeight(results:GetHeight())
+            found.Layout()
+            content:SetHeight(found.view:GetHeight())
             look(nil)
             return
         end
@@ -806,6 +1137,13 @@ function S.NewPage(frame, formName)
         elseif tab.left + tab:GetWidth() > tabScroll:GetHorizontalScroll() + tabRoom then
             scrollTabs(tab.left + tab:GetWidth() - tabRoom)
         end
+        if key == HOME then
+            snapshot()
+            homeScroll:SetVerticalScroll(0)
+            arrange()
+            return
+        end
+        listGroup = key
         listOf(key)
         listScroll:SetVerticalScroll(0)
         choose(name or lastIn[key] or Model.Modules(key)[1])
@@ -816,6 +1154,7 @@ function S.NewPage(frame, formName)
         if searching then
             tool = nil
             pane:SetVerticalScroll(0)
+            settle()
         end
         arrange()
     end
@@ -867,17 +1206,24 @@ function S.NewPage(frame, formName)
         arrange()
     end
 
-    -- Opens where the player last was, or on the first module with something new to see.
-    local first = Model.FirstNew() or ns.db.settingsModule
-    local module = first and ns.modules[first]
-    if module and Model.Listed(module) then
-        setGroup(Kit.GroupOf(module), first)
+    -- Opens on Home the first time, and whenever something is new, with New Since open; else
+    -- where the player last was.
+    local last = ns.db.settingsModule
+    local module = last and ns.modules[last]
+    newOpen = Model.FirstNew() ~= nil
+    if newOpen or not Kit.GROUP_NAMES[ns.db.settingsGroup] then
+        setGroup(HOME)
+    elseif module and Model.Listed(module) then
+        setGroup(Kit.GroupOf(module), last)
     else
-        setGroup(Kit.GROUP_NAMES[ns.db.settingsGroup] and ns.db.settingsGroup or Kit.GROUPS[1][1])
+        setGroup(ns.db.settingsGroup)
     end
     drawProfile()
     -- After /fpp or a preset changed things while the page was closed, and for notices.
     frame:HookScript("OnShow", function()
+        if group == HOME then
+            snapshot()
+        end
         S.refreshAll()
     end)
     frame:HookScript("OnHide", function()

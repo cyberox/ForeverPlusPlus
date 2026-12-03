@@ -427,6 +427,59 @@ function Model.Changed(module)
     return false
 end
 
+---Everything that differs from the profile's base, for Home's You Changed, in the page's order:
+---a module turned on or off (`kind` "module"), a part (`"part"`), and an option (`"option"`), each
+---as one of Model.Search's results. A locked module's are left out: nothing of it can be changed.
+---@return table[] results
+function Model.ChangedList()
+    local results = {}
+    for _, name in ipairs(Model.All()) do
+        local module = ns.modules[name]
+        if not module.locked then
+            if (module.db.enabled and true or false) ~= (ns.BaseValue(module, "enabled") and true or false) then
+                results[#results + 1] = { kind = "module", name = name, title = module.title or name,
+                    path = Model.Path(module) }
+            end
+            for _, option in ipairs(Model.ChangedOptions(module)) do
+                if option.toggle then
+                    results[#results + 1] = { kind = "part", name = name, partKey = option.key,
+                        title = option.name, path = Model.Path(module) }
+                else
+                    results[#results + 1] = { kind = "option", name = name, partKey = option.part,
+                        key = option.key, title = option.name, path = Model.Path(module, option.part) }
+                end
+            end
+        end
+    end
+    return results
+end
+
+---Puts a module back to what a reset gives: each option to its base (ns.BaseValue), forgotten as a
+---choice, and on or off as the profile starts it. What it collects (its data), its debug options,
+---and Blizzard's own settings among its options (`cvar`, `linked`) stay.
+---@param name string
+function Model.ResetModule(name)
+    local module = ns.modules[name]
+    for _, option in ipairs(shownOptions(module)) do
+        local key = option.key
+        if not (option.cvar or option.linked) and type(module.defaults[key]) ~= "table" then
+            ns.ResetOption(name, key)
+        end
+    end
+    if not module.locked then
+        ns.SetEnabled(name, ns.BaseValue(module, "enabled") and true or false)
+    end
+    module.db.enabled = nil -- at its base: forgotten, not a choice
+end
+
+---Puts every module on the page back (Model.ResetModule): Home's Undo All. The profile stays based
+---on what it was.
+function Model.UndoAll()
+    for _, name in ipairs(Model.All()) do
+        Model.ResetModule(name)
+    end
+end
+
 -- NEW marks -----------------------------------------------------------------------------------------
 -- A module added (`added`) after the version the player last saw it in is marked NEW, and so is an
 -- option added or changed (`changed`) since then, unless its module is new itself, and its module

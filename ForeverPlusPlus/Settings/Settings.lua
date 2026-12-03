@@ -44,6 +44,7 @@ local mainCategory -- the Settings page, the top Forever++ entry, for /fpp
 local mainPage -- that page, once it's been shown (S.NewPage)
 local pending -- where it opens, asked for before it was built: { name, partKey, key, tool }
 local aboutCategory -- the About page, for ns.OpenAbout
+local profilesCategory -- the Profiles page, for Home's button
 
 -- Opens a Forever++ page (after combat, if the player is in combat).
 local function open(category)
@@ -822,7 +823,7 @@ function ns.RegisterSettings()
     local category = Settings.RegisterCanvasLayoutCategory(canvasFrame(buildMain), ns.title)
     mainCategory = category
     if Settings.RegisterCanvasLayoutSubcategory then
-        addCanvasPage(category, L.PROFILES, S.BuildProfiles)
+        profilesCategory = addCanvasPage(category, L.PROFILES, S.BuildProfiles)
         addCanvasPage(category, L.CHANGELOG, S.BuildChangelog)
         aboutCategory = addCanvasPage(category, L.ABOUT, S.BuildAbout)
     end
@@ -870,6 +871,12 @@ function ns.OpenPage(name, partKey)
         return openAt()
     end
     return openAt(name, partKey, nil, true)
+end
+
+---Opens the Profiles page in Settings (after combat, if the player is in combat).
+---@return boolean opened false when this client's Settings can't open to it
+function S.openProfiles()
+    return open(profilesCategory)
 end
 
 ---Opens the Forever++ About page in Settings (after combat, if the player is in combat).

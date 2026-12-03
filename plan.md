@@ -229,9 +229,8 @@ frame that takes a size, so P6 can put the same frame in a window.
 **Done**, in the panel form (`Settings/Model.lua`, `Settings/Page.lua`; `ns.OpenPage` for a tool
 page). Not seen in game yet. Left for later phases, on purpose:
 
-- Home's tab, the state chips (All, On, Off, Changed, New; `Model.Search` already takes a state),
-  and live controls in search results: P5. Until then a search lists clickable results, and the
-  global Defaults popup stays on the Changelog and About pages.
+- Home's tab, the state chips (All, On, Off, Changed, New), and live controls in search results:
+  P5 (done there).
 - The preview shelf at a fixed height, and the part picker for a module whose parts have previews
   of their own: P8. The shelf is the one the old page had, pinned as it was.
 - The window form's sizes (`FORMS` in `Page.lua` has `panel` only): P6.
@@ -245,6 +244,10 @@ Two of its blocks are new features with saved state, both in 2.0.0:
 - **Favorites**: a star on a module or on one of its parts, kept per profile.
 - **Tour What's New**: a walk over the NEW marks, one stop at a time. Built last of Home, and the
   first thing cut.
+
+**Done so far** (panel form, not seen in game): the Home tab with You Changed (live controls, an
+undo each, Undo All), Browse, New Since, and Profile and Presets; the search's results with live
+controls and the state chips. **Left:** Favorites, and the tour.
 
 ### P6. The Forever++ window
 

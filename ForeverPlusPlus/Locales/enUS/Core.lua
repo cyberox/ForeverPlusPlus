@@ -366,6 +366,25 @@ L.SETTINGS_OPEN_PAGE = "Open Page" -- a button: opens the module's own page (CPU
 L.SETTINGS_OPEN = "Open" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Back" -- a button: from such a page back to the module
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Reset this module's options to their defaults?\n\n%s" -- the module's name
+-- Home, the Settings page's first tab, and the states its search can be narrowed to
+L.SETTINGS_HOME = "Home"
+L.SETTINGS_HOME_BLURB = "What you changed, what's new, and every group"
+L.SETTINGS_STATE_ALL = "All"
+L.SETTINGS_STATE_ON = "On"
+L.SETTINGS_STATE_OFF = "Off"
+L.SETTINGS_STATE_CHANGED = "Changed"
+L.SETTINGS_STATE_NEW = "New"
+L.HOME_CHANGED = "You Changed (%d)" -- a block: everything that isn't at its default, and how many
+L.HOME_CHANGED_NONE = "Everything is at its default."
+L.HOME_UNDO_ALL = "Undo All"
+L.HOME_UNDO_ALL_ASK = "Undo every change in this profile? Every module and option goes back to its default."
+L.HOME_BROWSE = "Browse the Nine Groups"
+L.HOME_BROWSE_COUNT = "%d of %d modules on"
+L.HOME_NEW = "New Since %s (%d)" -- a version, and how many
+L.HOME_NEW_NONE = "Nothing new."
+L.HOME_PROFILE = "Profile and Presets"
+L.HOME_PROFILE_LABEL = "Profile" -- beside the dropdown of the profile in use
+L.HOME_PROFILE_SUMMARY = "%s, from %s" -- the profile in use, and the preset it's based on
 -- The section headers on the Debug module's page, in the order they show. Modules put
 -- their debug options and buttons in one with `section`.
 -- [english]

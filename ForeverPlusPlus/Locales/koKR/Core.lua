@@ -306,6 +306,25 @@ L.SETTINGS_OPEN_PAGE = "페이지 열기" -- a button: opens the module's own pa
 L.SETTINGS_OPEN = "열기" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "뒤로" -- a button: from such a page back to the module
 L.SETTINGS_MODULE_DEFAULTS_ASK = "이 모듈의 설정을 기본값으로 되돌리시겠습니까?\n\n%s" -- the module's name
+-- Home, the Settings page's first tab, and the states its search can be narrowed to
+L.SETTINGS_HOME = "홈"
+L.SETTINGS_HOME_BLURB = "변경한 설정, 새로운 항목, 모든 그룹"
+L.SETTINGS_STATE_ALL = "전체"
+L.SETTINGS_STATE_ON = "켜짐"
+L.SETTINGS_STATE_OFF = "꺼짐"
+L.SETTINGS_STATE_CHANGED = "변경됨"
+L.SETTINGS_STATE_NEW = "신규"
+L.HOME_CHANGED = "변경한 항목 (%d)" -- a block: everything that isn't at its default, and how many
+L.HOME_CHANGED_NONE = "모두 기본값입니다."
+L.HOME_UNDO_ALL = "모두 되돌리기"
+L.HOME_UNDO_ALL_ASK = "이 프로필의 모든 변경 사항을 되돌리시겠습니까? 모든 모듈과 설정이 기본값으로 돌아갑니다."
+L.HOME_BROWSE = "아홉 그룹 둘러보기"
+L.HOME_BROWSE_COUNT = "모듈 %d/%d개 켜짐"
+L.HOME_NEW = "%s 이후 새로운 항목 (%d)" -- a version, and how many
+L.HOME_NEW_NONE = "새로운 항목이 없습니다."
+L.HOME_PROFILE = "프로필 및 프리셋"
+L.HOME_PROFILE_LABEL = "프로필" -- beside the dropdown of the profile in use
+L.HOME_PROFILE_SUMMARY = "%s, 기반: %s" -- the profile in use, and the preset it's based on
 
 -- Settings: the Profiles page
 L.PROFILES = "프로필"

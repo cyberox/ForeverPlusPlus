@@ -299,6 +299,25 @@ L.SETTINGS_OPEN_PAGE = "開啟頁面" -- a button: opens the module's own page (
 L.SETTINGS_OPEN = "開啟" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "返回" -- a button: from such a page back to the module
 L.SETTINGS_MODULE_DEFAULTS_ASK = "要將這個模組的選項重置為預設值嗎？\n\n%s" -- the module's name
+-- Home, the Settings page's first tab, and the states its search can be narrowed to
+L.SETTINGS_HOME = "首頁"
+L.SETTINGS_HOME_BLURB = "你更改的內容、新內容和所有群組"
+L.SETTINGS_STATE_ALL = "全部"
+L.SETTINGS_STATE_ON = "開啟"
+L.SETTINGS_STATE_OFF = "關閉"
+L.SETTINGS_STATE_CHANGED = "已更改"
+L.SETTINGS_STATE_NEW = "新"
+L.HOME_CHANGED = "你的更改（%d）" -- a block: everything that isn't at its default, and how many
+L.HOME_CHANGED_NONE = "一切都是預設值。"
+L.HOME_UNDO_ALL = "全部復原"
+L.HOME_UNDO_ALL_ASK = "要復原這個設定檔中的所有更改嗎？所有模組和選項都會恢復為預設值。"
+L.HOME_BROWSE = "瀏覽九個群組"
+L.HOME_BROWSE_COUNT = "已開啟%d/%d個模組"
+L.HOME_NEW = "%s之後的新內容（%d）" -- a version, and how many
+L.HOME_NEW_NONE = "沒有新內容。"
+L.HOME_PROFILE = "設定檔和範本"
+L.HOME_PROFILE_LABEL = "設定檔" -- beside the dropdown of the profile in use
+L.HOME_PROFILE_SUMMARY = "%s，基於%s" -- the profile in use, and the preset it's based on
 
 -- Settings: the Profiles page
 L.PROFILES = "設定檔"

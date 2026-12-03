@@ -162,7 +162,26 @@ same(changed, { "sort", "junk" }, "changed: which ones, a part's checkbox too")
 eq(Model.Changed(alpha), false, "changed: a module left alone")
 core.SetEnabled("Alpha", false)
 eq(Model.Changed(alpha), true, "changed: one turned off")
-core.SetEnabled("Alpha", true)
+-- Home's You Changed, and its Undo All.
+core.SetOption("Bags", "counterBig", true)
+local list = {}
+for i, result in ipairs(Model.ChangedList()) do
+    list[i] = string.format("%s %s %s (%s)", result.kind, result.name, result.key or result.partKey or "-", result.path)
+end
+same(list, {
+    "option Bags sort (Items > Bags)",
+    "option Bags counterBig (Items > Bags > Slot Counter)",
+    "part Bags junk (Items > Bags)",
+    "module Alpha - (Items > alpha)",
+}, "changed: the list, a module's own options, its parts' and parts, and a module turned off")
+Model.ResetModule("Bags")
+eq(#Model.ChangedList(), 1, "changed: a module reset is out of the list")
+eq(bags.db.sort .. tostring(bags.db.junk), "namefalse", "changed: and reads its base again")
+Model.UndoAll()
+eq(#Model.ChangedList(), 0, "changed: undo all leaves nothing")
+eq(alpha.db.enabled and alpha.enabled, true, "changed: and a module turned off is back on")
+core.SetOption("Bags", "sort", "kind")
+core.SetOption("Bags", "junk", true)
 
 -- NEW marks. 0.9.0 isn't released, so what it adds stays marked; 0.8.0 is, and is seen once.
 core.db.seenVersion = "0.7.0"

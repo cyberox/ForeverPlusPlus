@@ -314,6 +314,25 @@ L.SETTINGS_OPEN_PAGE = "Открыть страницу" -- a button: opens the 
 L.SETTINGS_OPEN = "Открыть" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Назад" -- a button: from such a page back to the module
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Сбросить параметры этого модуля до значений по умолчанию?\n\n%s" -- the module's name
+-- Home, the Settings page's first tab, and the states its search can be narrowed to
+L.SETTINGS_HOME = "Главная"
+L.SETTINGS_HOME_BLURB = "Что вы изменили, что нового и все группы"
+L.SETTINGS_STATE_ALL = "Все"
+L.SETTINGS_STATE_ON = "Вкл."
+L.SETTINGS_STATE_OFF = "Выкл."
+L.SETTINGS_STATE_CHANGED = "Изменено"
+L.SETTINGS_STATE_NEW = "Новое"
+L.HOME_CHANGED = "Вы изменили (%d)" -- a block: everything that isn't at its default, and how many
+L.HOME_CHANGED_NONE = "Все по умолчанию."
+L.HOME_UNDO_ALL = "Отменить все"
+L.HOME_UNDO_ALL_ASK = "Отменить все изменения в этом профиле? Все модули и параметры вернутся к значениям по умолчанию."
+L.HOME_BROWSE = "Девять групп"
+L.HOME_BROWSE_COUNT = "Включено модулей: %d из %d"
+L.HOME_NEW = "Новое с версии %s (%d)" -- a version, and how many
+L.HOME_NEW_NONE = "Ничего нового."
+L.HOME_PROFILE = "Профиль и наборы"
+L.HOME_PROFILE_LABEL = "Профиль" -- beside the dropdown of the profile in use
+L.HOME_PROFILE_SUMMARY = "%s, основан на: %s" -- the profile in use, and the preset it's based on
 
 -- Settings: the Profiles page
 L.PROFILES = "Профили"

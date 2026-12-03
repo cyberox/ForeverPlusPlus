@@ -22,7 +22,18 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - **The list:** a row per module: its checkbox (a padlock for a locked one), its title (white while on, gray while off, red for a `Problem`), NEW, a gold dot while anything of it differs from the profile's base (`Model.Changed`), and "on/total" for one with parts. The picked module's parts show under it, each with its checkbox; clicking one scrolls the page to its band. "Profile: Name" sits under the list while there is more than one profile.
 - **The module's page:** a head that stays put (the module's checkbox and title, "2 of 5 on" for one with parts, and under it Open Page for a tool page of its own, On This Page, a dropdown of its parts that scrolls to one, and Defaults), and under it, scrolling: the `description` (kept to four lines, the rest in its tooltip), notices, the preview, the module's own options under their section headers, a band per part, and the module's other buttons.
 - **Defaults** in the head asks, then puts that module alone back: every option to its base (`ns.BaseValue`), forgotten as a choice, and the module on or off as the profile starts it. Collected data, and Blizzard's own settings among its options (`cvar`, `linked`), stay.
-- The page opens on the first module with something NEW, else where the player last was (`ns.db.settingsModule`, `ns.db.settingsGroup`), and each tab remembers the module last picked in it until a reload.
+- The page opens on Home the first time and whenever something is NEW, else where the player last was (`ns.db.settingsModule`, `ns.db.settingsGroup`), and each tab remembers the module last picked in it until a reload.
+
+## Home
+
+The first tab, before the nine groups. It takes the list's and the page's place with blocks that fold, each a header that a click folds or opens (`ns.db.settingsHome` keeps which; You Changed and Browse start open).
+
+- **You Changed (n):** everything that differs from the profile's base (`Model.ChangedList`): a module turned on or off, a part, an option. Each row is the real control with its undo arrow, and under it where it is ("Items > Bags > Slot Counter"), which opens it there. The first eight show, and the last line ("and 24 more") shows the rest. The rows are those that were changed when Home was opened, so one that's undone stays to be changed back; the count in the header is live. Empty, it says "Everything is at its default."
+- **Undo All**, in that block's header, asks, then puts every module back (`Model.UndoAll`): each option to its base and each module on or off as the profile starts it. The profile stays based on what it was, which is how it differs from the Defaults popup.
+- **Browse the Nine Groups:** a row per group with its blurb and "4 of 9 on"; a click opens its tab. The header says how many modules are on in all.
+- **New Since x.y.z (n):** the modules and parts with something marked NEW, each with its checkbox, as they were when Home was opened. Open by itself while there is something new.
+- **Profile and Presets:** the profile in use as a dropdown that switches it, and buttons for the Defaults popup (Recommended Defaults and the presets) and the Profiles page. The header says the profile and what it's based on.
+- A list of places on Home and in a search is one piece (`newPlaces` in `Page.lua`): a row is made the first time its place is listed and kept, so a list that changes only shows and orders what it has.
 
 ## Tool pages
 
@@ -184,5 +195,6 @@ How every name, description, choice, and notice is worded, so the pages read as 
 ## Search
 
 - The search box at the end of the tabs looks through every module, whatever tab is open: each one's title and description, its parts, its options (names and descriptions), and its notices (text and tooltip). `Model.Search` does it, in any language we ship (`ns.Text.Lower`).
-- What it finds shows in the page's place, the list dimmed behind it: a row each, the name and under it where it is ("Items > Item Marks > Upgrade Arrows"). At most forty show, with how many more there are under them.
-- Clicking a result clears the search and opens that place (`ns.OpenSettings`'s way): the group, the module, and the part's band or the option's row, lit for a moment. A tab is another way out of a search.
+- What it finds shows in the page's place, the list dimmed behind it, a moment after the last key. Each result works where it is: a module's or a part's checkbox, an option's own control with its undo arrow. Under it is where it is ("Items > Item Marks > Upgrade Arrows"). At most thirty show, with how many more there are under them.
+- The chips over the results narrow them to a state: All, On, Off, Changed, New (`Model.Search`'s `state`).
+- Clicking where a result is clears the search and opens that place (`ns.OpenSettings`'s way): the group, the module, and the part's band or the option's row, lit for a moment. A tab is another way out of a search.

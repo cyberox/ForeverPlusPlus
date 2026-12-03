@@ -316,6 +316,25 @@ L.SETTINGS_OPEN_PAGE = "Seite öffnen" -- a button: opens the module's own page 
 L.SETTINGS_OPEN = "Öffnen" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Zurück" -- a button: from such a page back to the module
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Die Optionen dieses Moduls auf die Standardwerte zurücksetzen?\n\n%s" -- the module's name
+-- Home, the Settings page's first tab, and the states its search can be narrowed to
+L.SETTINGS_HOME = "Start"
+L.SETTINGS_HOME_BLURB = "Was Ihr geändert habt, was neu ist und alle Gruppen"
+L.SETTINGS_STATE_ALL = "Alle"
+L.SETTINGS_STATE_ON = "An"
+L.SETTINGS_STATE_OFF = "Aus"
+L.SETTINGS_STATE_CHANGED = "Geändert"
+L.SETTINGS_STATE_NEW = "Neu"
+L.HOME_CHANGED = "Von Euch geändert (%d)" -- a block: everything that isn't at its default, and how many
+L.HOME_CHANGED_NONE = "Alles steht auf Standard."
+L.HOME_UNDO_ALL = "Alles rückgängig"
+L.HOME_UNDO_ALL_ASK = "Alle Änderungen in diesem Profil rückgängig machen? Jedes Modul und jede Option geht auf Standard zurück."
+L.HOME_BROWSE = "Die neun Gruppen"
+L.HOME_BROWSE_COUNT = "%d von %d Modulen an"
+L.HOME_NEW = "Neu seit %s (%d)" -- a version, and how many
+L.HOME_NEW_NONE = "Nichts Neues."
+L.HOME_PROFILE = "Profil und Vorlagen"
+L.HOME_PROFILE_LABEL = "Profil" -- beside the dropdown of the profile in use
+L.HOME_PROFILE_SUMMARY = "%s, basiert auf %s" -- the profile in use, and the preset it's based on
 -- The section headers on the Debug module's page and the Debug module's own buttons stay English
 -- (an [english] block in enUS).
 
