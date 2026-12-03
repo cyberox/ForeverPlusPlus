@@ -51,7 +51,8 @@ The first tab, before the nine groups. It takes the list's and the page's place 
 - Both can be built at once, and both follow every change (`S.addLive`, `S.bind`).
 - A tool page is drawn once, by `BuildPage`, and moved to whichever of the two shows it (`toolPages` in `Page.lua`), at the size the panel gives it: a module draws one page and keeps its widgets.
 - Profiles, the Changelog, and About stay Blizzard's pages. The buttons under the window open them there.
-- Not built yet: the rail of part names, the preview at the side, Home in three columns, and those three pages inside the window ([settings-layout.md](settings-layout.md)).
+- A form with `rail` (the window's) lists the module's parts beside the page, each a click to its band and gray while it's off, in the place of the panel's On This Page dropdown.
+- Not built yet: the preview at the side, Home in three columns, and those three pages inside the window ([settings-layout.md](settings-layout.md)).
 
 ## Opening at a place
 

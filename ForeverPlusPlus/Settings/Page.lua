@@ -35,7 +35,7 @@ local FORMS = {
         search = 130 },
     -- Our own window (Settings/Window.lua): wider, so every tab is at full size.
     window = { list = 250, control = 190, row = 24, part = 20, tabFont = "GameFontNormal", tabPad = 22,
-        search = 180, window = true },
+        search = 180, window = true, rail = 150 },
 }
 
 -- A tool page is drawn once, by its owner's `BuildPage`, whichever page first opens it, and moved
@@ -158,7 +158,9 @@ function S.NewPage(frame, formName)
         S.panelSize = { width = width, height = height > 0 and height or TOOL_HEIGHT }
     end
     local paneLeft = 7 + form.list + 26
-    local paneWidth = width - paneLeft - 28
+    -- The page's right edge: in from the frame's, by a rail of part names where the form has one.
+    local paneRight = 28 + (form.rail and form.rail + 16 or 0)
+    local paneWidth = width - paneLeft - paneRight
 
     local group -- the tab that's open: a group's key, or HOME
     local listGroup = Kit.GROUPS[1][1] -- the group whose list shows: the one last open
@@ -394,7 +396,7 @@ function S.NewPage(frame, formName)
     head:SetSize(paneWidth, HEAD)
     local pane = Kit.NewScroll(frame)
     pane:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + HEAD + 6))
-    pane:SetPoint("BOTTOMRIGHT", -28, 8)
+    pane:SetPoint("BOTTOMRIGHT", -paneRight, 8)
     local content = CreateFrame("Frame", nil, pane)
     content:SetSize(paneWidth, 1)
     pane:SetScrollChild(content)
@@ -478,6 +480,61 @@ function S.NewPage(frame, formName)
     end)
     openPage:SetPoint("BOTTOMLEFT", 0, 2)
 
+    -- Where there's room (our window), the part names are a rail beside the page in the
+    -- dropdown's place: a click scrolls to the part's band, and one that's off is gray.
+    local drawRail
+    if form.rail then
+        if onThisPage then
+            onThisPage:Hide()
+        end
+        local rail = CreateFrame("Frame", nil, head)
+        rail:SetPoint("TOPLEFT", head, "TOPRIGHT", 16, -4)
+        rail:SetSize(form.rail, 20)
+        local railTitle = rail:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        railTitle:SetPoint("TOPLEFT", 6, 0)
+        railTitle:SetText(L.SETTINGS_ON_THIS_PAGE)
+        local railRows = {}
+        local function railRow(i)
+            local row = railRows[i]
+            if not row then
+                row = CreateFrame("Button", nil, rail)
+                row:SetSize(form.rail, form.part)
+                row:SetPoint("TOPLEFT", 0, -(18 + (i - 1) * form.part))
+                row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.text:SetPoint("LEFT", 6, 0)
+                row.text:SetWidth(form.rail - 10)
+                row.text:SetJustifyH("LEFT")
+                row.text:SetWordWrap(false)
+                local glow = row:CreateTexture(nil, "HIGHLIGHT")
+                glow:SetAllPoints()
+                glow:SetColorTexture(1, 1, 1, 0.06)
+                row:SetScript("OnClick", function(self)
+                    goTo(self.key)
+                end)
+                railRows[i] = row
+            end
+            return row
+        end
+        function drawRail(module)
+            local parts = not module.locked and Model.Parts(module) or {}
+            rail:SetShown(#parts > 0)
+            for i, part in ipairs(parts) do
+                local row = railRow(i)
+                row.key = part.key
+                row.text:SetText(part.name)
+                if module.db.enabled and ns.PartOn(module, part.key) then
+                    row.text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+                else
+                    row.text:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
+                end
+                row:Show()
+            end
+            for i = #parts + 1, #railRows do
+                railRows[i]:Hide()
+            end
+        end
+    end
+
     function drawHead()
         local module = selected and ns.modules[selected]
         head:SetShown(module ~= nil and not searching and not tool and group ~= HOME)
@@ -495,7 +552,9 @@ function S.NewPage(frame, formName)
         headStar.paint()
         local on, total = Model.PartCount(module)
         headCount:SetText(total and format(L.SETTINGS_PARTS_ON, on, total) or "")
-        if onThisPage then
+        if drawRail then
+            drawRail(module)
+        elseif onThisPage then
             onThisPage:SetShown(total ~= nil and not locked)
         end
         defaults:SetEnabled(not locked)
@@ -1158,7 +1217,7 @@ function S.NewPage(frame, formName)
     -- The bar as the tour stands, and the page's room over it.
     local function drawTour(shown)
         tourBar:SetShown(shown)
-        pane:SetPoint("BOTTOMRIGHT", -28, shown and 8 + TOUR_BAR or 8)
+        pane:SetPoint("BOTTOMRIGHT", -paneRight, shown and 8 + TOUR_BAR or 8)
         if shown then
             local stop = tour.stops[tour.at]
             tourText:SetText(format(L.HOME_TOUR_STOP, tour.at, #tour.stops, stop.title))

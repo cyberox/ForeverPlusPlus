@@ -269,7 +269,7 @@ and the AddOns list still reach us.
 (`Settings/Window.lua`), opened by `/fpp`, the Minimap Button, and `ns.OpenSettings`; a button on
 Home in each of the two that leads to the other and is the choice of which opens (in place of an
 option in a module's list: the choice isn't any module's); tool pages drawn once and moved between
-the two; the rule in `AGENTS.md`. **Left:** the rail of part names, the shelf at the side, Home in
+the two; the rail of part names; the rule in `AGENTS.md`. **Left:** the shelf at the side, Home in
 three columns, and Profiles, Changelog, and About inside the window (their buttons open Blizzard's
 pages for now).
 
