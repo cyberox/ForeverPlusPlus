@@ -43,8 +43,8 @@ There is no build step or library folder. Plain Lua, loaded straight from the TO
 | `docs/architecture.md` | The detail behind this project map: what every part of the addon holds. |
 | `docs/settings.md` | The Settings rules in full. |
 | `docs/settings-audit.md` | Where the modules' look options differed, what was made the same, and what was left and why. |
-| `docs/settings-groups.md` | The 2.0 Settings page's map: the nine groups, each one's modules, and which of today's modules become their parts. Not built yet. |
-| `docs/settings-layout.md` | The 2.0 Settings page's layout, with diagrams: the list, the module's page, and Home, in Blizzard's panel, our own window, and with a controller. Not built yet. |
+| `docs/settings-groups.md` | The 2.0 Settings page's map: the nine groups, each one's modules, and which of 1.10.0's modules became their parts. |
+| `docs/settings-layout.md` | The 2.0 Settings page's layout, with diagrams: the list, the module's page, and Home, in Blizzard's panel, our own window, and with a controller. The panel's page is built; Home, the window, and the controller form are not. |
 | `docs/settings-previews.md` | The 2.0 preview notes: what every module and part shows in the preview shelf, the stages that exist and those to build, and the pieces to share. Not built yet. |
 | `docs/forever-api.md` | What we know about the Forever client API, with sources and how sure we are. |
 | `docs/api.md` | The public API for addon authors. Keep it the same as `API.lua`. |
@@ -81,7 +81,7 @@ Load order is the TOC's: `Core.lua`, `Commands.lua`, `Locales/`, `Data/`, `Lib/`
 | `Modules/<Category>/` | One change each. |
 | `API.lua` | The public API, `ForeverPlusPlusAPI.v1`. |
 | `Changelog.lua` | The release notes as data (`ns.changelog`) for the Changelog page. An entry is `{ name, text }`, `name` a module's title (or `L.CHANGELOG_SETTINGS`, `L.CHANGELOG_COMMANDS`); a plain line goes under General. |
-| `Settings/` | The Settings pages: `Settings.lua` (Modules, and what the pages share as `ns.SettingsUI`), `Profiles.lua`, `Debug.lua`, `Changelog.lua`, `About.lua`. |
+| `Settings/` | The Settings pages: `Model.lua` (what the Settings page shows, with no frames: `ns.SettingsModel`), `Settings.lua` (what the pages share as `ns.SettingsUI`, and opening at a place), `Page.lua` (the Settings page: group tabs, the list, a module's page), `Profiles.lua`, `Debug.lua`, `Changelog.lua`, `About.lua`. |
 | `Init.lua` | Loaded last; calls `ns.Start()` at `PLAYER_LOGIN`. |
 | `Media/Icon.tga` | The addon icon (64x64, 32-bit uncompressed TGA), made from `docs/project-icon.png`. |
 
@@ -403,10 +403,11 @@ The goal is to add to Blizzard frames without tainting or breaking them.
 
 ### Pages
 
-- Keep the sidebar short: Modules (the top Forever++ entry), Profiles, tool pages (`BuildPage`, named by `module.pageTitle` or the title: the players' by title, then the Developer category's, Debug last), Changelog, About.
-- A module never gets a sidebar entry for its options. A tool page of a module the player turns on and off is in the sidebar only while it's on.
-- The Modules page is the only place modules turn on and off. It lists them under their category, sorted by `module.title`. Clicking one shows its Enabled checkbox, `description` (kept to four lines), notices, options, and buttons.
-- Give every module a `module.category`: `actionbars`, `automation`, `character`, `chat`, `interface`, `items`, `map`, `professions`, `quests`, `system`, `units`, or `developer` (listed last, after Other). It's usually its folder but needn't be: the profession and gathering modules are in `professions` wherever their files are, the action bar ones in `actionbars`, the tools for finding what's wrong (CPU Profiler, Taint Watcher, Debug, Console Variables) in `developer`, the rest of `Modules/Tools/` in `system`.
+- The sidebar has four entries and gets no more: the Settings page (the top Forever++ entry), Profiles, Changelog, About. A module never gets a sidebar entry, for its options or for a page it draws.
+- The Settings page (`Settings/Page.lua`, drawn from `Settings/Model.lua`) is the only place modules turn on and off. A tab per group across the top with the search box at its end; the open group's modules in a list on the left, the picked one's parts under it; and the module's page on the right: a head (its checkbox and title, "on of total" parts, On This Page, Defaults) over its `description` (kept to four lines), notices, preview, options, and a band per part.
+- Give every module a `module.group`, one of the nine in `ns.SettingsKit.GROUPS`: `interface`, `units`, `items`, `map`, `quests`, `chat`, `character`, `system`, or `developer` (the tools for finding what's wrong: CPU Profiler, Taint Watcher, Debug, Console Variables). It's often its folder but needn't be: [docs/settings-groups.md](docs/settings-groups.md) has each group's modules. A group holds nine modules at most, and its order in the list is `Model.ORDER`'s, so a new module is added there too.
+- A tool page (`BuildPage`, named by `pageTitle` or the title) is a module's, or a part's own. It opens in the page's place from the module's Open Page button, or the Open row under its part's band, with a Back button, only while its module and part are on. `ns.OpenPage(name, partKey)` opens one.
+- `ns.OpenSettings(name, key)` opens the page at a module and scrolls to a part or option of it. A name or key from any release leads to where it is now (`Model.Resolve`). A notice's Go To and `/fpp <module>` go through it.
 
 ### What a module declares
 
@@ -441,7 +442,7 @@ An option is `{ key, name, description }` in `module.options`, with its default 
 | `added`, `changed` | The version it first shipped or last changed in; marks it NEW. Options of a new module aren't marked. |
 | `cvar = "name"` | A checkbox that is one of Blizzard's own settings: it reads and sets that CVar and saves nothing of ours. Say so in its description. |
 | `linked = { get, set }` | Its value is kept somewhere else that isn't a CVar (a setting in Blizzard's Edit Mode layout, another module's checkbox): it reads `get()` and writes `set(value)`, and saves nothing of ours. `set(nil)` is a reset. |
-| `debug = true` | Moves it to the Debug page (a checkbox or dropdown only), under its `debugSection`. `section` is only ever a Modules page header. |
+| `debug = true` | Moves it to the Debug page (a checkbox or dropdown only), under its `debugSection`. `section` is only ever a header on the module's own page. |
 | `conflicts = { { key, when = fn(db), text } }` | A gray row under it while it and option `key` can't both work as set. With `module = "Name"`, `key` is another module's option. Put it on the newer or rarer of the two. |
 
 - **NEW marks** stay until the player has clicked the module. A version after the last release in `Changelog.lua` isn't released yet, so those stay marked whatever was clicked.
@@ -485,7 +486,7 @@ An icon button a module draws itself takes Icon Style and Glow from `ns.IconStyl
 
 For a module with more than about five options, give them a `section` (an `ns.L` string). A header more than one module uses is a shared string, never a copy of the module's own: `L.SECTION_TOOLTIPS`, `_TEXT`, `_ICONS`, `_MINIMAP`, `_WORLDMAP`, `_CHAT`, `_NAMECOLORS`, `_BAR_TOOLTIP`, `_MORE_LINES`, `L.EDITMODE_SECTION` (Frame), `L.ICONMARK_SECTION_MARK` and `_SHOW`. Each change of section starts a header, and options before the first section go under Options. List options in the order they should show: the general ones first with no section (never a General header), the options most players change before the rare ones, and Chat Messages last.
 
-A part's section is headed by its name, and its checkbox under it has the same name: name a part for what it adds, never "Show X". A part with no options of its own is one row with no header of its own, after the parts with options; a section such parts share gets one header (Item Tooltips' More Lines). [docs/settings.md](docs/settings.md#parts) has the rest.
+A part is a band on its module's page, after the module's own options: its checkbox (or dropdown) and its name on one row, with its options, its Open row for a page of its own, and its buttons under it, all greyed out while it's off. Name a part for what it adds, never "Show X": the band, the list's row under the module, and On This Page all show that name. An option's own `section` inside a part is a smaller header in its band. A part with no options is its band and its description in gray under it. [docs/settings.md](docs/settings.md#parts) has the rest.
 
 ## Git
 

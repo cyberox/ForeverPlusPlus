@@ -6,27 +6,40 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 
 ## The sidebar
 
-- Keep the sidebar short: the top Forever++ entry is the Modules page, then Profiles, then tool pages (`BuildPage`, named by `module.pageTitle` or the title), Changelog, and About.
-- The tool pages are in `SettingsKit.PageOrder`'s order: the players' pages by title in the player's language, then the Developer category's by title, and Debug last of those whatever its title sorts as, since it holds every module's debug rows.
-- A module never gets a sidebar entry for its options, and a page of a module the player turns on and off is in the sidebar only while it's on.
+- The sidebar has four entries: the Settings page (the top Forever++ entry), Profiles, Changelog, and About. It gets no more.
+- A module never gets a sidebar entry, for its options or for a page it draws (see Tool pages).
 
-## The Modules page and categories
+## The Settings page and groups
 
-- The Modules page is the only place modules turn on and off.
-- Give every module a `module.category`: `actionbars`, `automation`, `character`, `chat`, `interface`, `items`, `map`, `professions`, `quests`, `system`, `units`, or `developer` (anything else lands under Other).
-- The categories show in the alphabetical order of their labels in the player's language, then Other, then Developer: the tools for finding what's wrong, which most players never open, go last.
-- Action Bars and Professions are the game's own words (`[game]`), so they read as the game's Settings and spellbook do.
-- A module's folder is usually its category but needn't be:
-  - `professions`: Professions, Enchanting, and Gathering (`Modules/Character/`), Disenchant Icons and Recipe Shopping (`Modules/Items/`), Gathering Map (`Modules/Map/`), and Fishing (`Modules/Automation/`).
-  - `actionbars`: Action Bar Colors, Keybind Text, Hide Stance Bar, and Hide Bag and Menu Bars (`Modules/Interface/`), and Spell Ranks (`Modules/Character/`).
-  - `developer`: CPU Profiler, Taint Watcher, Debug, and Console Variables (`Modules/Tools/`); the other tool pages there are in `system`.
-  - Macro Icon Search (`Modules/Interface/`) in `character`, and Movable Framerate (`Modules/System/`) in `interface`.
-- It appears in the list under that category's label, sorted by `module.title`.
-- Clicking it shows its title with an Enabled checkbox, its `description` (kept to four lines), notice, options, and buttons beside the list.
+`Settings/Model.lua` (`ns.SettingsModel`, no frames, tested offline) says what the page shows: the groups, each one's modules, a module's rows, the search, the NEW marks, and what differs from the profile's base. `Settings/Page.lua` draws it with the rows `Settings/Settings.lua` has (`ns.SettingsUI`). A page is one `S.NewPage(frame, form)`, which keeps everything in that call, so the same code draws it in Blizzard's panel and in a window of our own at another form's sizes. [settings-layout.md](settings-layout.md) has the sizes and diagrams.
+
+- The Settings page is the only place modules turn on and off.
+- Give every module a `module.group`, one of the nine in `ns.SettingsKit.GROUPS`, which is also the tabs' order: `interface`, `units`, `items`, `map`, `quests`, `chat`, `character`, `system`, `developer`. [settings-groups.md](settings-groups.md) has each group's modules and why. The folder a module's file is in is often its group but needn't be.
+- A group holds nine modules at most, and lists them in `Model.ORDER`'s order (the most used first, not by title, so the list reads the same in every language). A new module is added to its group's list there, or the `modules` spec fails; one another addon adds comes after them, by title.
+- `developer` is the tools for finding what's wrong (CPU Profiler, Taint Watcher, Debug, Console Variables), which most players never open: the last tab.
+- A plugin's module (the public API) may still give the `category` a release before 2.0.0 took; `SettingsKit.GroupOf` maps it to a group (`actionbars` to `interface`, `automation` to `system`, `professions` to `character`), and anything unknown to `system`.
+- **Tabs:** one row, never wrapping. Where a longer language doesn't fit, the row scrolls sideways with the mouse wheel, and the open tab is brought into sight. A tab's tooltip is the group's blurb and how many of its modules are on. The search box is at the row's end.
+- **The list:** a row per module: its checkbox (a padlock for a locked one), its title (white while on, gray while off, red for a `Problem`), NEW, a gold dot while anything of it differs from the profile's base (`Model.Changed`), and "on/total" for one with parts. The picked module's parts show under it, each with its checkbox; clicking one scrolls the page to its band. "Profile: Name" sits under the list while there is more than one profile.
+- **The module's page:** a head that stays put (the module's checkbox and title, "2 of 5 on" for one with parts, and under it Open Page for a tool page of its own, On This Page, a dropdown of its parts that scrolls to one, and Defaults), and under it, scrolling: the `description` (kept to four lines, the rest in its tooltip), notices, the preview, the module's own options under their section headers, a band per part, and the module's other buttons.
+- **Defaults** in the head asks, then puts that module alone back: every option to its base (`ns.BaseValue`), forgotten as a choice, and the module on or off as the profile starts it. Collected data, and Blizzard's own settings among its options (`cvar`, `linked`), stay.
+- The page opens on the first module with something NEW, else where the player last was (`ns.db.settingsModule`, `ns.db.settingsGroup`), and each tab remembers the module last picked in it until a reload.
+
+## Tool pages
+
+- A page a module draws itself is `module:BuildPage(frame)`, named by `module.pageTitle` or its title. A part can have one of its own the same way (`part:BuildPage`, `part.pageTitle`: Upgrade Arrows' stat weights).
+- It opens in the Settings page's place, under the tabs, with a Back button over its own title: from the Open Page button in its module's head, or the Open row under its part's band. It is drawn the first time it opens.
+- It opens only while its module, and its part, are on (`Model.PageOpen`); the button is greyed out otherwise, and a page that is open closes when either turns off.
+- `ns.OpenPage(name, partKey)` opens one from code (`/fpp cvar`, `/fpp profiler`, `/fpp weights`), and shows the module instead while the page can't open.
+
+## Opening at a place
+
+- `ns.OpenSettings(name, key)` opens the Settings page on a module: its group's tab, the module picked, and the page scrolled to the part or option `key` names, lit for a moment.
+- A module's or option's name from any release leads to where it is now (`Model.Resolve`, through `Store.MovedModule` and `Store.MovedOption`): a module that became a part opens its new module at that part's band.
+- A notice's Go To button, a conflict row's button, a search result, `/fpp <module>`, and the public API's `OpenSettings` all go through it.
 
 ## Where else a module shows: quick toggles and presets
 
-- A module says for itself where else it shows: `module.quickToggle = "loot"` (or `npcs`, `world`, `nameplates`, `gathering`, `other`) puts it in that group of the Minimap Button's quick toggles by default (the player adds any other module, or takes one out, with the Customize button in its settings, whose menu lists every module by its category from `ns.SettingsKit` and keeps their picks as the Minimap Button's data), and `module.presets = { developer = { enabled = true, options = { key = value } } }` is what each preset (`Lib/Presets.lua`; today All Modules Off and Developer's Defaults) does to it: `enabled` true or false, and option values that fit their options.
+- A module says for itself where else it shows: `module.quickToggle = "loot"` (or `npcs`, `world`, `nameplates`, `gathering`, `other`) puts it in that group of the Minimap Button's quick toggles by default (the player adds any other module, or takes one out, with the Customize button in its settings, whose menu lists every module by its group from `ns.SettingsKit` and keeps their picks as the Minimap Button's data), and `module.presets = { developer = { enabled = true, options = { key = value } } }` is what each preset (`Lib/Presets.lua`; today All Modules Off and Developer's Defaults) does to it: `enabled` true or false, and option values that fit their options.
 - A preset that extends another needs only where it differs.
 - All Modules Off (`off`, registered with `allOff`) needs no module to name it: it turns off every module that says nothing else for it, and leaves options at their defaults.
 - The Defaults popup is the size of a plain confirmation: the question, and Recommended Defaults | Cancel | Presets..., laid out as Blizzard's own Defaults popup. Presets... opens a menu of every preset (`Presets.MenuButton`), each entry's tooltip its description; picking one applies it, and closing the menu changes nothing. Nothing explains the presets under the question: a row a preset adds would widen and lengthen the popup.
@@ -52,9 +65,9 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - That Scale is on the Settings page too, `ns.EditMode.ScaleOption(key, extra)` (`Frames.ScaleOption` named Scale, on the key the dialog's slider writes: `scale`, or the part's own, Smart Buff's `smartBuffScale`), so both read and write the one saved value. A Settings change reaches the frame (RegisterModule's `apply`, or the module's `OnOptionChanged` for a frame registered by hand) and redraws an open dialog.
 - A module with more for its frame than the Scale (how it's laid out, a box's look) puts them under the one Frame header, `L.EDITMODE_SECTION`, after its other options and before Chat Messages, the Scale first: Loot Rolls, Currency Bar, Loot Log, Flight Timer, Compass Bar (its size; its box look is in its own Background section, with Background, Opacity, and Fade Edges), Combat Alert, Smart Buff's Reminder Button (a subsection, as a part's sections are: its Scale, Icon Style, Glow, and box), Fishing Mode Key and Quest Item Button (the button's Scale, Icon Style, and Glow), and Waypoints (the arrow's Scale and text). The checkbox that shows such a frame stays with the module's general options, and its Frame options still nest under it with `requires` (Quest Item Button's Button on Screen, Waypoints' Waypoint Arrow); Fishing Mode Key's Button on Screen heads its Frame section instead, and Smart Buff's Reminder Button heads a Reminder Button subsection of its own (with Show When, Key Label, and Dismiss For), after a Group subsection (Buff Your Group, Group Buffs), the Frame after both. Text options for the frame's text (`Fonts.TextOptions`) come right after the Scale (Currency Bar, Combat Alert, Flight Timer, Loot Rolls, Smart Buff's Reminder Button); elsewhere they go last in the section that holds that text's other look options (Tooltips' Health Bar, XP Bar Text's Text, Zone Info's Panel). A module of parts whose one pair styles every part's text puts it under the shared Text header (`L.SECTION_TEXT`) after every part's section, not inside one part's (Professions, whose last part file adds it). A module with only the Scale puts it under the checkbox that shows the frame, both under Frame (Bag Slot Counter's Bag Button on Screen, whose description says it's for the controller interface), or first (Movable Framerate).
 - `debug = true` moves one to the Debug module's page (a checkbox or a dropdown only), where its `debugSection` (`L.DEBUG_SECTION_DIAGNOSTICS` for a look at the addon's state, `_TOOLS` for a check or capture that runs, `_PREVIEWS` for made-up content that shows a module, `_LAYOUT` for guides drawn to line things up, or `_LOGGING` for printing what it does, and the same on `module.debugActions`) picks the header it sits under among every module's (Error Catcher's Test Error under Tools, Taint Watcher's Found This Session under Diagnostics).
-- One without goes under its module's title, after those. `section` is only ever a header on the Modules page, so a debug row never sets it.
+- One without goes under its module's title, after those. `section` is only ever a header on the module's own page, so a debug row never sets it.
 - `added = "x.y.z"` (on a module or an option) is the version it first ships in, and `changed` (on an option) the version it last changed in a way players should notice.
-- Either marks it NEW on the Modules page until the player has clicked its module.
+- Either marks it NEW on the Settings page (the module in the list, its head, the part's row and band, the option's row) until the player has clicked its module and moved on.
 - A version after the last release in `Changelog.lua` isn't released yet, so only a development copy has it: those stay marked NEW whatever was clicked, so everything added since the release shows until it ships.
 - Options of a new module aren't marked.
 - A checkbox with `cvar = "name"` is one of Blizzard's own settings shown among the module's: it reads and sets that CVar, saves nothing of ours, takes the client's default, and Defaults leaves it alone (Coordinates' Player Coordinates).
@@ -117,19 +130,19 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 
 - For a module with more than about five options, give them a `section` (an `ns.L` string).
 - A header that means the same in every module is one shared string in `Locales/enUS/Core.lua`, so it reads and translates the same everywhere: Tooltips (`L.SECTION_TOOLTIPS`, what a module adds to tooltips), Text (`L.SECTION_TEXT`, its text's look), Icons (`L.SECTION_ICONS`), Minimap (`L.SECTION_MINIMAP`), World Map (`L.SECTION_WORLDMAP`, the game's own words), Chat (`L.SECTION_CHAT`, what it says in chat), Name Colors (`L.SECTION_NAMECOLORS`, which color names are drawn in and for whom: Player Nameplates'), Bar and Tooltip (`L.SECTION_BAR_TOOLTIP`, a game status bar's look and its tooltip: XP Bar Text, Reputation Bar Text), Frame (`L.EDITMODE_SECTION`), and a mark's Mark and Show On (`L.ICONMARK_SECTION_MARK`, `_SHOW`). A module's own header is only for what's its alone (Quest Pins' Levels, Townsfolk's Trainers).
-- On the Modules page each change of section starts a header (options before the first section go under Options).
-- There's no General header: a module's general options come first with no `section`, under the page's own Options header (a part's, under the part's header).
+- On a module's page each change of section starts a header (options before the first section go under Options). These are the module's own options; a part's are under its band.
+- There's no General header: a module's general options come first with no `section`, under the page's own Options header (a part's, right under its band).
 - So list options grouped in the order they should show: the general ones first, the options most players change before the rare ones, and Chat Messages last.
 - Nest an option that only matters while another is on with `requires`.
-- The first row on a page always has a header over it: the Options header when its own section draws none (a module all of whose parts are dropdowns).
 
 ## Parts
 
-- A part (`module:NewPart`) is a section of its module's page: its header is the part's `section`, and its checkbox (or dropdown) is the first row under it, named with the part's own name, not "Enabled", so the row says what it turns on when the search finds it.
-- A part's options go under its checkbox (`part:AddOptions`); an option's own `section` there becomes a smaller header inside the part's.
-- A part with no options of its own is one row and nothing more: it draws no header of its own. Such rows sit together after every part with options, and a `section` they share draws one header over them (Item Tooltips' Repair Cost, Pair Short Lines, Color Stats, New in Forever, and Compare Crafted Gear under More Lines, `L.SECTION_MORE_LINES`). A lone one with a section of its own sits under the header before it.
-- A part's name is the thing it adds ("Sell Price", "Auction Prices"), never "Show X": it's both the header and the checkbox's row.
-- A button with the part's `section` (`section = part.section`) sits at the top of the part, right after its checkbox (Smart Macros' Pick Up buttons, World Map's ley line button).
+- A part (`module:NewPart`) is a band on its module's page, after the module's own options, in the order the parts were made: a faint line, then one row with its checkbox and its name in the header's font (a dropdown part: its name, and the dropdown in the control column), how many options it has at the row's end, and the undo arrow while it isn't at its base.
+- Under the band, moved in a little: the Open row for a tool page of its own, its options (`part:AddOptions`), each option's own `section` there as a smaller header, and its buttons. All of it greys out while the part is off.
+- A part with no options of its own is its band and its description in gray under it, so the page says what every part does without a tooltip.
+- A part's name is the thing it adds ("Sell Price", "Auction Prices"), never "Show X": it's the band, the row under the module in the list, an entry of On This Page, and what the search finds.
+- A button with the part's `section` (`section = part.section`), or made by the part (`part.actions`), sits at the end of the part's band (Smart Macros' Pick Up buttons, World Map's ley line button).
+- The part's `section` draws no header of its own: the band is the header. It only says which part a button with that `section` belongs to.
 
 A part declares what a module declares, on itself, in its own file, and it joins the module's at login (`ns.JoinParts`). This is what lets a module become a part of another with its file barely changed:
 
@@ -170,5 +183,6 @@ How every name, description, choice, and notice is worded, so the pages read as 
 
 ## Search
 
-- The search box looks through each module's title, description, options (names and descriptions), and notices (text and tooltip).
-- On the module's page it lights up each option row and notice row it found, and scrolls to the first.
+- The search box at the end of the tabs looks through every module, whatever tab is open: each one's title and description, its parts, its options (names and descriptions), and its notices (text and tooltip). `Model.Search` does it, in any language we ship (`ns.Text.Lower`).
+- What it finds shows in the page's place, the list dimmed behind it: a row each, the name and under it where it is ("Items > Item Marks > Upgrade Arrows"). At most forty show, with how many more there are under them.
+- Clicking a result clears the search and opens that place (`ns.OpenSettings`'s way): the group, the module, and the part's band or the option's row, lit for a moment. A tab is another way out of a search.

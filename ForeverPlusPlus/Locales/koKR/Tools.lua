@@ -7,7 +7,7 @@ end
 -- ConsoleVariables
 L.CONSOLEVARIABLES_TITLE = "콘솔 변수"
 -- Debug (its title, L.DEBUG, is in Core.lua)
-L.DEBUG_DESC = "모든 모듈의 디버그 옵션과 시험 도구(자체 시험, 장비 조사, 스크린샷)를 설정 사이드바의 디버그 "
+L.DEBUG_DESC = "모든 모듈의 디버그 옵션과 시험 도구(자체 시험, 장비 조사, 스크린샷)를 전용 "
     .. "페이지에 표시하고, 그 명령어를 켭니다."
 L.DEBUG_NOTICE = "디버그를 끄면 모든 디버그 옵션이 기본값으로 돌아갑니다." -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "여기서 설정한 것이 보이지 않는 곳에서 계속 작동하지 않도록 하기 위해서입니다."

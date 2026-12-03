@@ -184,7 +184,7 @@ L.MINIMAPBUTTON_MENU_SIDE_DESC = "В какую сторону от курсор
 L.MINIMAPBUTTON_MENU_SIDE_AUTO = "Авто"
 L.MINIMAPBUTTON_MENU_ORDER = "Порядок меню"
 L.MINIMAPBUTTON_MENU_ORDER_DESC = "Как устроены быстрые переключатели: группами по занятию («Торговцы "
-    .. "и добыча», «NPC и задания» и так далее), по категориям страницы «Модули» или одним списком "
+    .. "и добыча», «NPC и задания» и так далее), по категориям страницы настроек или одним списком "
     .. "по алфавиту."
 L.MINIMAPBUTTON_MENU_ORDER_GROUPS = "По занятию"
 L.MINIMAPBUTTON_MENU_ORDER_CATEGORY = "По категории"

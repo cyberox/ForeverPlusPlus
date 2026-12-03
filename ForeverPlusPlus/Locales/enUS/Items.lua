@@ -677,7 +677,7 @@ L.UPGRADEARROWS_DESC = "Put Blizzard's green arrow on gear that beats what you w
     .. "in the auction house."
 L.UPGRADEARROWS_NOTICE = "A quick guide, not a sim: tune the weights to how you play." -- a gray row atop the module
 L.UPGRADEARROWS_NOTICE_DESC = "The default weights are a starting point from Classic stat values. "
-    .. "Change them on its page in the sidebar (/fpp weights)."
+    .. "Change them on its own page (/fpp weights)."
 L.UPGRADEARROWS_PART_SCORE = "scoring items" -- its row on the Profiler page
 L.UPGRADEARROWS_DOWNGRADES = "Downgrades"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "Also mark gear that's worse than what you wear, with a red arrow "

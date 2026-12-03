@@ -5,8 +5,9 @@ a Home tab like F3 ("Home First"), from the Forever++ Settings Layouts artifact
 (https://claude.ai/artifact/RBY2tHRTtEy7En3aL3UcQm). The map is that artifact's architecture A, by
 place on screen, checked again against the 135 modules on main on 2026-12-02.
 
-Nothing here is built yet. This file is the list to build from, and to change first when a module
-should sit somewhere else. The merges are real: each new module below is one module in code and in
+The groups, the merges, and the page's tabs and lists are built (`Lib/SettingsKit.lua`'s `GROUPS`,
+`Settings/Model.lua`'s `ORDER`). This file is the map they follow, and the one to change first
+when a module should sit somewhere else. The merges are real: each new module below is one module in code and in
 saved settings, and today's modules are its parts. `plan.md` (repo root) has the order of work.
 
 ## The four levels

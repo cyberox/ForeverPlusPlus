@@ -192,6 +192,16 @@ ns.changelog = {
                     .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_CHANGED, {
+                { L.CHANGELOG_SETTINGS, "The Settings page is new. A tab per group (Interface, Units, "
+                    .. "Items, Map, Quests, Chat, Character, System, Developer) takes the place of the "
+                    .. "long list of categories, and each tab lists its modules, with the picked "
+                    .. "module's parts under it. A module's page has each part under a checkbox of its "
+                    .. "own, a Defaults button for that module alone, and an On This Page menu that "
+                    .. "jumps to a part. A gold dot marks a module you changed. The search box finds "
+                    .. "modules, parts, and options in every group, and a click on a result opens it "
+                    .. "there. Console Variables, Controller Mode, CPU Profiler, Debug, Gathering Map, "
+                    .. "and Upgrade Arrows' stat weights open from a button on their module, not from "
+                    .. "the sidebar." },
                 { L.VENDORS_TITLE, "Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window are "
                     .. "one module, Vendors, each a part of it with its own checkbox. What you had on "
                     .. "and how you had it set carries over." },

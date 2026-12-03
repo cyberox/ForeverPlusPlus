@@ -859,8 +859,8 @@ end
 ---off, and so do timers from `Frames.Timer(module)` and `Frames.Coalesce(fn, delay, module)`, so
 ---a module that only does those needs no `OnDisable`; anything else `OnEnable` changes (a frame,
 ---a CVar) `OnDisable` must put back. Set `module.title` for a friendlier name in Settings (the
----name stays the /fpp key), and `module.category` for its group on the Modules page (see
----Settings/Settings.lua). A tool with nothing to turn off sets `module.alwaysOn`: it has no
+---name stays the /fpp key), and `module.group` for the tab it's under on the Settings page (see
+---Lib/SettingsKit.lua). A tool with nothing to turn off sets `module.alwaysOn`: it has no
 ---toggle and stays on. A module only for some clients gives `module:IsAvailable()`; when it
 ---returns false at login, the module stays off and out of Settings and /fpp list. A default that
 ---is a table is data the module collects, not a setting; one kept for each character on its own

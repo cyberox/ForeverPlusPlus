@@ -8,8 +8,7 @@ end
 L.CONSOLEVARIABLES_TITLE = "Konsolenvariablen"
 -- Debug (its title, L.DEBUG, is in Core.lua)
 L.DEBUG_DESC = "Zeigt die Debug-Optionen jedes Moduls und die Testwerkzeuge (Selbsttest, "
-    .. "Ausrüstungsprüfung, Screenshots) auf einer Seite „Debug“ in der Seitenleiste der Einstellungen und schaltet ihre "
-    .. "Befehle ein."
+    .. "Ausrüstungsprüfung, Screenshots) auf einer eigenen Seite und schaltet ihre Befehle ein."
 L.DEBUG_NOTICE = "Das Ausschalten von Debug setzt jede Debug-Option auf Standard zurück." -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "Damit nichts, was hier eingestellt ist, unbemerkt weiterwirkt."
 -- ConsoleVariables

@@ -7,7 +7,7 @@ end
 -- ConsoleVariables
 L.CONSOLEVARIABLES_TITLE = "主控台變數"
 -- Debug (its title, L.DEBUG, is in Core.lua)
-L.DEBUG_DESC = "在設定側邊欄的「偵錯」頁面中顯示每個模組的偵錯選項和測試工具（自我測試、裝備探測、擷圖），"
+L.DEBUG_DESC = "在獨立的頁面中顯示每個模組的偵錯選項和測試工具（自我測試、裝備探測、擷圖），"
     .. "並開啟它們的指令。"
 L.DEBUG_NOTICE = "關閉「偵錯」會將所有偵錯選項恢復為預設值。" -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "這樣在這裡設定的東西就不會在你看不到的地方繼續運作。"

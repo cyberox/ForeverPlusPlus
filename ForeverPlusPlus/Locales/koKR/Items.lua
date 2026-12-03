@@ -628,7 +628,7 @@ L.UPGRADEARROWS_TITLE = "업그레이드 화살표"
 L.UPGRADEARROWS_DESC = "착용 중인 장비보다 좋은 장비에 블리자드의 녹색 화살표를 붙입니다. 직업과 특성 계열에 "
     .. "맞춘 능력치 가중치로 판단하며, 가방, 상인, 전리품, 퀘스트 보상, 경매장에 표시합니다."
 L.UPGRADEARROWS_NOTICE = "시뮬레이션이 아닌 간단한 안내입니다. 가중치를 자신의 플레이에 맞추십시오." -- a gray row atop the module
-L.UPGRADEARROWS_NOTICE_DESC = "기본 가중치는 클래식 능력치 가치에서 출발한 값입니다. 사이드바의 이 모듈 "
+L.UPGRADEARROWS_NOTICE_DESC = "기본 가중치는 클래식 능력치 가치에서 출발한 값입니다. 전용 "
     .. "페이지(/fpp weights)에서 바꿀 수 있습니다."
 L.UPGRADEARROWS_PART_SCORE = "아이템 점수 계산" -- its row on the Profiler page
 L.UPGRADEARROWS_DOWNGRADES = "더 나쁜 장비"

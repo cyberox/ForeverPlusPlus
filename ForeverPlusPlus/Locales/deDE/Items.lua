@@ -681,7 +681,7 @@ L.UPGRADEARROWS_DESC = "Setzt Blizzards grünen Pfeil auf Ausrüstung, die besse
 L.UPGRADEARROWS_NOTICE = "Eine schnelle Orientierung, keine Simulation: Passt die Gewichte Eurer "
     .. "Spielweise an." -- a gray row atop the module
 L.UPGRADEARROWS_NOTICE_DESC = "Die Standardgewichte sind ein Ausgangspunkt aus Werten von Classic. "
-    .. "Ändert sie auf seiner Seite in der Seitenleiste (/fpp weights)."
+    .. "Ändert sie auf seiner eigenen Seite (/fpp weights)."
 L.UPGRADEARROWS_PART_SCORE = "Bewerten von Gegenständen" -- its row on the Profiler page
 L.UPGRADEARROWS_DOWNGRADES = "Verschlechterungen"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "Markiert auch Ausrüstung, die schlechter ist als Eure getragene, mit "

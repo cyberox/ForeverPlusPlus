@@ -193,7 +193,7 @@ L.MINIMAPBUTTON_MENU_SIDE_DESC = "Which way the quick toggles open from the curs
 L.MINIMAPBUTTON_MENU_SIDE_AUTO = "Auto"
 L.MINIMAPBUTTON_MENU_ORDER = "Menu Order"
 L.MINIMAPBUTTON_MENU_ORDER_DESC = "How the quick toggles are laid out: in groups by what you're doing "
-    .. "(Vendors and Loot, NPCs and Quests, and so on), under the Modules page's categories, or "
+    .. "(Vendors and Loot, NPCs and Quests, and so on), under the Settings page's categories, or "
     .. "in one list from A to Z."
 L.MINIMAPBUTTON_MENU_ORDER_GROUPS = "Activity"
 L.MINIMAPBUTTON_MENU_ORDER_CATEGORY = "Category"

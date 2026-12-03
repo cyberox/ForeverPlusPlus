@@ -168,7 +168,7 @@ L.MINIMAPBUTTON_MENU_SIDE_DESC = "快速切換從游標往哪個方向開啟：�
 L.MINIMAPBUTTON_MENU_SIDE_AUTO = "自動"
 L.MINIMAPBUTTON_MENU_ORDER = "選單排序"
 L.MINIMAPBUTTON_MENU_ORDER_DESC = "快速切換的排列方式：依你正在做的事分組（商人和拾取、NPC和任務等）、"
-    .. "依模組頁面的類別，或依名稱排成一個清單。"
+    .. "依設定頁面的類別，或依名稱排成一個清單。"
 L.MINIMAPBUTTON_MENU_ORDER_GROUPS = "活動"
 L.MINIMAPBUTTON_MENU_ORDER_CATEGORY = "類別"
 L.MINIMAPBUTTON_MENU_ORDER_TITLE = "依名稱"

@@ -673,7 +673,7 @@ L.UPGRADEARROWS_DESC = "Ставить зеленую стрелку Blizzard н
     .. "в наградах за задания и на аукционе."
 L.UPGRADEARROWS_NOTICE = "Это быстрая подсказка, а не симуляция: настройте веса под свой стиль игры." -- a gray row atop the module
 L.UPGRADEARROWS_NOTICE_DESC = "Веса по умолчанию – отправная точка по значениям характеристик "
-    .. "Classic. Изменить их можно на его странице в боковой панели (/fpp weights)."
+    .. "Classic. Изменить их можно на его отдельной странице (/fpp weights)."
 L.UPGRADEARROWS_PART_SCORE = "оценка предметов" -- its row on the Profiler page
 L.UPGRADEARROWS_DOWNGRADES = "Ухудшения"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "Отмечать и снаряжение хуже надетого красной стрелкой вниз и "

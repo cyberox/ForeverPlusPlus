@@ -573,7 +573,7 @@ L.UPGRADEARROWS_TITLE = "升級箭頭"
 L.UPGRADEARROWS_DESC = "依你職業和天賦樹的屬性權重判斷，在比你身上更好的裝備上顯示暴雪的綠色箭頭，"
     .. "適用於背包、商人、拾取、任務獎勵和拍賣場。"
 L.UPGRADEARROWS_NOTICE = "這只是快速參考，不是模擬器：請依你的玩法調整權重。" -- a gray row atop the module
-L.UPGRADEARROWS_NOTICE_DESC = "預設權重是以經典版屬性價值為起點。請在它的側欄頁面（/fpp weights）中調整。"
+L.UPGRADEARROWS_NOTICE_DESC = "預設權重是以經典版屬性價值為起點。請在它的獨立頁面（/fpp weights）中調整。"
 L.UPGRADEARROWS_PART_SCORE = "計算物品分數" -- its row on the Profiler page
 L.UPGRADEARROWS_DOWNGRADES = "降級"
 L.UPGRADEARROWS_DOWNGRADES_DESC = "也以朝下的紅色箭頭和百分比標示比你身上更差的裝備。"

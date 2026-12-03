@@ -32,10 +32,10 @@ Colors come back as `r, g, b` (0 to 1) plus a hex string `"ffrrggbb"`, the same 
 | `GetProfilePreset()` | The preset the profile in use is based on, as `{ name, title }`: `name` its key (`"developer"`), `title` its name in the player's language (`"Developer's Defaults"`). A profile based on a preset reads the preset's values for every setting the player hasn't set, so `IsModuleEnabled`, `GetModuleOption`, and `GetModuleInfo`'s `value` already include them. `nil` for a profile based on none, and before `READY`. Added in 1.6.0. |
 | `GetPresets()` | Every preset Forever++ has, in order, as `{ name, title, description }`. Added in 1.6.0. |
 | `IsModuleEnabled(name)` | Whether a module is on, by its internal name (`"ItemTooltips"`, `"ClassColors"`), or `nil` for a name Forever++ doesn't have (or doesn't offer on this client). Use it to skip something Forever++ is already showing. |
-| `GetModules()` | A list of `{ name, title, category, enabled }` for every module this client gets. |
-| `GetModuleInfo(name)` | One module in full: `{ name, title, description, category, enabled, locked, problem, options }`. `locked` is true for a module the game broke, which can't be turned on, so don't send the player to; `problem` is true while it has found it can't work (its name is red in Settings). Each option is `{ key, name, kind, value, default, choices, min, max }`, where `kind` is `"checkbox"`, `"dropdown"` (its `choices` are the values), or `"slider"`. The options are the ones the Modules page shows. |
+| `GetModules()` | A list of `{ name, title, category, enabled }` for every module this client gets. `category` is the group the module is under in Settings: since 2.0.0 one of `interface`, `units`, `items`, `map`, `quests`, `chat`, `character`, `system`, or `developer` (before it, `actionbars`, `automation`, and `professions` were also given). |
+| `GetModuleInfo(name)` | One module in full: `{ name, title, description, category, enabled, locked, problem, options }`. `locked` is true for a module the game broke, which can't be turned on, so don't send the player to; `problem` is true while it has found it can't work (its name is red in Settings). Each option is `{ key, name, kind, value, default, choices, min, max }`, where `kind` is `"checkbox"`, `"dropdown"` (its `choices` are the values), or `"slider"`. The options are the ones the module's page in Settings shows. |
 | `GetModuleOption(name, key)` | One option's value as the player set it, or (unset) what the profile's preset says, or its default: what the module itself reads. `nil` for an option the module doesn't have. |
-| `OpenSettings(name)` | Opens Forever++'s settings on that module, or on the Modules page when `name` is left out. Use it for a button in your addon's options that sends the player here. Returns `false` in combat. |
+| `OpenSettings(name)` | Opens Forever++'s settings on that module, or where the player last was when `name` is left out. A module's name from an older release opens where it is now. Use it for a button in your addon's options that sends the player here. Returns `false` in combat. |
 
 The API can read modules and options but can't change them: those are the player's choices. To have the player change one, open the page with `OpenSettings`.
 
@@ -210,7 +210,7 @@ Forever keeps Classic's three talent trees inside the Mainline talent system, so
 
 ## Plugins
 
-An addon can add a module of its own to Forever++. It shows on the Modules page with its options, follows profiles, and turns on and off like a built-in one. This is the one place the API takes something from you; it still never lets you change Forever++'s own modules.
+An addon can add a module of its own to Forever++. It shows in Forever++'s settings, in its group's list, with its options, follows profiles, and turns on and off like a built-in one. This is the one place the API takes something from you; it still never lets you change Forever++'s own modules.
 
 **Experimental in 1.6.0.** Plugins are new, and `RegisterModule`, `GetPluginKit`, the handle, and the kit may still change in a later release, unlike the rest of `v1`. The changelog will say when they do, and when they're settled.
 
@@ -222,7 +222,7 @@ local kit = FPP.GetPluginKit()
 local module = FPP.RegisterModule("MyAddonThing", "What it does, in a sentence or two.",
     { size = 20, loud = true }, "MyAddon")
 module.title = "My Thing"
-module.category = "map"
+module.group = "map"
 module.options = {
     { key = "size", name = "Size", description = "How big it is.", min = 10, max = 40, step = 2 },
     { key = "loud", name = "Loud", description = "Whether it's loud." },
@@ -254,7 +254,7 @@ A module that is off does nothing: its events, timers, tooltip lines, map layers
 
 | You set | What it is |
 | --- | --- |
-| `title`, `category`, `added` | Its name on the Modules page; its group there (`actionbars`, `automation`, `character`, `chat`, `interface`, `items`, `map`, `professions`, `quests`, `system`, `units`, `developer`; anything else lands under Other); and the version of your addon it first shipped in, which marks it NEW. |
+| `title`, `group`, `added` | Its name in Settings; the group whose tab it's under (`interface`, `units`, `items`, `map`, `quests`, `chat`, `character`, `system`, `developer`; `system` without one), after Forever++'s own modules there; and the version of your addon it first shipped in, which marks it NEW. |
 | `quickToggle` | Puts it in a group of the Minimap Button's quick toggles by default: `loot`, `npcs`, `world`, `nameplates`, `gathering`, or `other`. The player can add or remove any module there themselves. |
 | `oldKeys`, `oldNames` | What you renamed, set before `PLAYER_LOGIN`, so the player keeps what they saved. `oldKeys` is `{ newKey = "oldKey" }` for a setting or data key of your defaults; `oldNames` lists the names this module had before. At login the saved values move to the new names in every profile, where the new one isn't set yet and the value is of the new default's type. An old module name is only taken from a plugin, never from one of Forever++'s modules or one that is loaded. Keep them for as long as players may update from the old version. |
 | `options` | A list of options, set before `PLAYER_LOGIN`. Each has a `key` (one of your defaults, not `enabled`) and a `name`, and may have a `description`, a `section` (a header), `requires` (another option's key it's nested under), `shown` (`fn(db)`, whether its row shows), and `added`. It's a checkbox when its default is true or false, a dropdown with `choices` (`{ { value, name }, ... }`, the default one of them), or a slider with `min`, `max` (the default between them), and optionally `step` (above 0) and `format` (such as `"%d%%"`, taking the one number). `slider = key` on a checkbox puts that slider in its row. Every option shows on the Modules page, where the Settings search finds it: `editMode = true`, which through 1.10.0 moved one into its frame's Edit Mode dialog, is ignored like any other unknown field. Options can't be nested in a ring (`requires` leading back to itself). Other fields are ignored. The kit's `Options` make the ones every module has alike. |

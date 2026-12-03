@@ -185,7 +185,7 @@ L.MINIMAPBUTTON_MENU_SIDE_DESC = "In welche Richtung sich die Schnellschalter vo
 L.MINIMAPBUTTON_MENU_SIDE_AUTO = "Autom."
 L.MINIMAPBUTTON_MENU_ORDER = "Menüreihenfolge"
 L.MINIMAPBUTTON_MENU_ORDER_DESC = "Wie die Schnellschalter angeordnet sind: in Gruppen nach Tätigkeit "
-    .. "(Händler und Beute, NSCs und Quests usw.), unter den Kategorien der Seite „Module“ oder in einer "
+    .. "(Händler und Beute, NSCs und Quests usw.), unter den Kategorien der Einstellungsseite oder in einer "
     .. "Liste von A bis Z."
 L.MINIMAPBUTTON_MENU_ORDER_GROUPS = "Aktivität"
 L.MINIMAPBUTTON_MENU_ORDER_CATEGORY = "Kategorie"

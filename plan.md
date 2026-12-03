@@ -145,7 +145,8 @@ part's, or a named part's). The old page shows that one; the part picker comes w
 
 **Left for P4:** a part's tool page (`BuildPage`). Only Upgrade Arrows needs it, in the last merge,
 and the sidebar pages are rebuilt in P4, where a tool page opens from a button in its module.
-Until then a part that has one sets it on its module (`ns.modules.ItemMarks.BuildPage`).
+Until then a part that has one sets it on its module (`ns.modules.ItemMarks.BuildPage`). Done in
+P4: `part:BuildPage`, an Open row under the part's band.
 
 P2 is done.
 
@@ -224,6 +225,16 @@ frame that takes a size, so P6 can put the same frame in a window.
    scrolls to the part or option. Notices' Go To buttons and `/fpp <module>` use it, old names too.
 6. **Rules**: the Pages, Sections, and Parts rules in `AGENTS.md` and `docs/settings.md` rewritten
    for groups and bands; "Add a module" in `README.md` gains the group step.
+
+**Done**, in the panel form (`Settings/Model.lua`, `Settings/Page.lua`; `ns.OpenPage` for a tool
+page). Not seen in game yet. Left for later phases, on purpose:
+
+- Home's tab, the state chips (All, On, Off, Changed, New; `Model.Search` already takes a state),
+  and live controls in search results: P5. Until then a search lists clickable results, and the
+  global Defaults popup stays on the Changelog and About pages.
+- The preview shelf at a fixed height, and the part picker for a module whose parts have previews
+  of their own: P8. The shelf is the one the old page had, pinned as it was.
+- The window form's sizes (`FORMS` in `Page.lua` has `panel` only): P6.
 
 ### P5. Home
 

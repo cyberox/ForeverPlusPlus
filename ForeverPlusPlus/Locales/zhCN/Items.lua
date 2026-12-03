@@ -565,7 +565,7 @@ L.UPGRADEARROWS_TITLE = "升级箭头"
 L.UPGRADEARROWS_DESC = "按你的职业和天赋系的属性权重判断，在比你身上更好的装备上显示暴雪的绿色箭头，适用于"
     .. "背包、商人、战利品、任务奖励和拍卖行。"
 L.UPGRADEARROWS_NOTICE = "只是快速参考，并非模拟：请按你的玩法调整权重。" -- a gray row atop the module
-L.UPGRADEARROWS_NOTICE_DESC = "默认权重是根据经典旧世属性价值得出的起点。可在它的侧栏页面（/fpp weights）"
+L.UPGRADEARROWS_NOTICE_DESC = "默认权重是根据经典旧世属性价值得出的起点。可在它的单独页面（/fpp weights）"
     .. "中更改。"
 L.UPGRADEARROWS_PART_SCORE = "为物品评分" -- its row on the Profiler page
 L.UPGRADEARROWS_DOWNGRADES = "降级"

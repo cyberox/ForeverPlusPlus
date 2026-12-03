@@ -7,7 +7,7 @@ end
 -- ConsoleVariables
 L.CONSOLEVARIABLES_TITLE = "控制台变量"
 -- Debug (its title, L.DEBUG, is in Core.lua)
-L.DEBUG_DESC = "在设置侧边栏的调试页面中显示每个模块的调试选项和测试工具（自检、装备探测、截图），并开启它们的命令。"
+L.DEBUG_DESC = "在单独的页面中显示每个模块的调试选项和测试工具（自检、装备探测、截图），并开启它们的命令。"
 L.DEBUG_NOTICE = "关闭调试会把所有调试选项恢复默认。" -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "这样在这里设置的东西就不会在看不见的地方继续生效。"
 

@@ -177,7 +177,7 @@ L.MINIMAPBUTTON_MENU_SIDE_DESC = "빠른 전환이 커서에서 열리는 방향
 L.MINIMAPBUTTON_MENU_SIDE_AUTO = "자동"
 L.MINIMAPBUTTON_MENU_ORDER = "메뉴 순서"
 L.MINIMAPBUTTON_MENU_ORDER_DESC = "빠른 전환의 배치 방식입니다. 하는 일에 따른 묶음('상인 및 전리품', 'NPC 및 "
-    .. "퀘스트' 등), 모듈 페이지의 범주, 또는 가나다순 목록 하나입니다."
+    .. "퀘스트' 등), 설정 페이지의 범주, 또는 가나다순 목록 하나입니다."
 L.MINIMAPBUTTON_MENU_ORDER_GROUPS = "활동"
 L.MINIMAPBUTTON_MENU_ORDER_CATEGORY = "범주"
 L.MINIMAPBUTTON_MENU_ORDER_TITLE = "가나다순"
