@@ -1,4 +1,5 @@
--- Reputation Bar Text: the reputation bar shows its numbers all the time, not only under the
+-- XP and Reputation Bars' Reputation Bar Text (a module of its own, RepBarText, up to 1.10.0): the
+-- reputation bar shows its numbers all the time, not only under the
 -- mouse, with the percent and your standing, and gets a tooltip, which Blizzard's has none of.
 -- Done as XP Bar Text does it: Blizzard's bar text's frame is hidden and a font string of ours,
 -- in the same font and spot, shows ours instead. Each status bar container (Edit Mode's two) has
@@ -16,40 +17,40 @@ local L = ns.L
 local isNumber = ns.IsNumber
 local number = ns.Text.Number
 
-local module = ns.NewModule("RepBarText", L.REPBARTEXT_DESC, {
-    enabled = true,
-    always = true, -- false: only while the mouse is over the bar, like Blizzard's
-    percent = true,
+local module = ns.modules.XPRepBars:NewPart({
+    key = "repText", name = L.REPBARTEXT_TITLE, description = L.REPBARTEXT_DESC,
+    section = L.REPBARTEXT_TITLE,
+}, {
+    repAlways = true, -- false: only while the mouse is over the bar, like Blizzard's
+    repPercent = true,
     standing = true,
-    rate = false,
-    tooltip = true,
+    repRate = false,
+    repTooltip = true,
     autoWatch = false,
-    solid = false, -- no divider lines over the bar
-    outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    repSolid = false, -- no divider lines over the bar
+    repOutline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
+    repSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.REPBARTEXT_TITLE
-module.category = "character"
-module.presets = { developer = { options = { solid = true } } } -- Solid Bar
+module.presets = { developer = { options = { repSolid = true } } } -- Solid Bar
 module.added = "1.8.0"
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     { key = "autoWatch", name = L.REPBARTEXT_AUTO_WATCH, description = L.REPBARTEXT_AUTO_WATCH_DESC },
     -- The same sections as XP Bar Text's.
-    { key = "always", name = L.REPBARTEXT_ALWAYS, description = L.REPBARTEXT_ALWAYS_DESC,
+    { key = "repAlways", name = L.REPBARTEXT_ALWAYS, description = L.REPBARTEXT_ALWAYS_DESC,
         section = L.SECTION_TEXT },
-    { key = "percent", name = L.REPBARTEXT_PERCENT, description = L.REPBARTEXT_PERCENT_DESC,
+    { key = "repPercent", name = L.REPBARTEXT_PERCENT, description = L.REPBARTEXT_PERCENT_DESC,
         section = L.SECTION_TEXT },
     { key = "standing", name = L.REPBARTEXT_STANDING, description = L.REPBARTEXT_STANDING_DESC,
         section = L.SECTION_TEXT },
-    { key = "rate", name = L.REPBARTEXT_RATE, description = L.REPBARTEXT_RATE_DESC,
+    { key = "repRate", name = L.REPBARTEXT_RATE, description = L.REPBARTEXT_RATE_DESC,
         section = L.SECTION_TEXT },
-    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "2.0.0" }),
-    { key = "tooltip", name = L.REPBARTEXT_TOOLTIP, description = L.REPBARTEXT_TOOLTIP_DESC,
+    ns.Fonts.TextOptions("rep", { section = L.SECTION_TEXT, added = "2.0.0" }),
+    { key = "repTooltip", name = L.REPBARTEXT_TOOLTIP, description = L.REPBARTEXT_TOOLTIP_DESC,
         section = L.SECTION_BAR_TOOLTIP },
-    ns.StatusBars.SolidOption({ section = L.SECTION_BAR_TOOLTIP }),
-})
-ns.StatusBars.Solid(module, "Reputation")
+    ns.StatusBars.SolidOption({ key = "repSolid", section = L.SECTION_BAR_TOOLTIP }),
+}))
+ns.StatusBars.Solid(module, "Reputation", "repSolid")
 
 local ADDON = "Blizzard_StatusTrackingBar"
 local EXALTED = 8 -- the last standing (Blizzard's MAX_REPUTATION_REACTION)
@@ -104,7 +105,7 @@ end
 
 -- "2,100 (42%)", or just the number with Percent off.
 local function amount(n, max)
-    if module.db.percent and max > 0 then
+    if module.db.repPercent and max > 0 then
         return format(L.REPBARTEXT_AMOUNT, number(n), floor(n / max * 100))
     end
     return number(n)
@@ -190,11 +191,11 @@ local function barText(info)
         return text
     end
     text = format(L.REPBARTEXT_REP, text, number(info.value), number(info.max))
-    if db.percent then
+    if db.repPercent then
         text = format(L.REPBARTEXT_WITH_PERCENT, text, floor(info.value / info.max * 100))
     end
     local rate = info.rate
-    local nextName = db.rate and rate and standingName(info.reaction + 1)
+    local nextName = db.repRate and rate and standingName(info.reaction + 1)
     if nextName then
         text = text .. "    " .. format(L.REPBARTEXT_RATE_TEXT, number(floor(rate)),
             ns.Text.Clock((info.max - info.value) / rate * 3600), nextName)
@@ -234,7 +235,7 @@ local function fillTooltip(bar, info)
 end
 
 local function showTooltip(bar)
-    local info = module.db.tooltip and liveInfo()
+    local info = module.db.repTooltip and liveInfo()
     if info then
         fillTooltip(bar, info)
     end
@@ -261,9 +262,9 @@ local function draw(bar, info)
         return
     end
     bar.OverlayFrame:Hide()
-    ns.Fonts.Apply(ours, nil, nil, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(ours, nil, nil, module.db.repOutline, module.db.repSmooth)
     ours:SetText(barText(info))
-    ours:SetShown(module.db.always or (bar.ShouldBarTextBeDisplayed
+    ours:SetShown(module.db.repAlways or (bar.ShouldBarTextBeDisplayed
         and bar:ShouldBarTextBeDisplayed()) or false)
 end
 
@@ -291,7 +292,7 @@ module.preview = {
             ns.StatusBars.FitSample(stage, sampleTexts[bar])
         end
         ns.StatusBars.SampleSolid(module, bar, on)
-        bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
+        bar.tooltip = on and module.db.repTooltip and sampleTooltip or nil
     end,
 }
 
@@ -320,7 +321,7 @@ local onFactionSoon = ns.Frames.Coalesce(onFaction, nil, module)
 -- redrawn each minute while it's on, not only when reputation changes.
 local rateTimer = ns.Frames.Timer(module)
 local function tickRate()
-    if module.db.rate then
+    if module.db.repRate then
         updateAll()
         rateTimer:Start(60, tickRate)
     else
@@ -370,13 +371,13 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "rate" then
+    if key == "repRate" then
         tickRate()
     elseif key == "autoWatch" then
         -- Start from where each faction stands now, not from an old look.
         wipe(known)
         gainedWith()
-    elseif key == "solid" then
+    elseif key == "repSolid" then
         ns.StatusBars.Refresh()
     end
     updateAll()

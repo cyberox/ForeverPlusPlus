@@ -161,7 +161,6 @@ module QuestReputation | Quest Reputation | quests | off
 module QuestTracker | Quest Tracker | quests | on
 module QuickPost | Quick Post | items | off
 module RecipeShopping | Recipe Shopping | professions | off
-module RepBarText | Reputation Bar Text | character | on
 module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
 module SharedEditModeLayout | Shared Edit Mode Layout | interface | off
@@ -183,7 +182,7 @@ module WaylaidCrates | Waylaid Crates | items | on
 module Waypoints | Waypoints | map | on
 module WhisperWindow | Whisper Window | chat | off
 module WorldMap | World Map | map | on
-module XPBarText | XP Bar Text | character | on
+module XPRepBars | XP and Reputation Bars | character | on
 option ActionBarColors.range | checkbox true
 option ActionBarColors.resource | checkbox true
 option AddOnsList.chat | checkbox true
@@ -927,15 +926,6 @@ option QuickPost.quest | checkbox false
 option QuickPost.tipCut | checkbox true
 option QuickPost.tipVendor | checkbox true
 option RecipeShopping.vendor | checkbox true
-option RepBarText.always | checkbox true
-option RepBarText.autoWatch | checkbox false
-option RepBarText.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option RepBarText.percent | checkbox true
-option RepBarText.rate | checkbox false
-option RepBarText.smooth | dropdown "global" of global,on,off
-option RepBarText.solid | checkbox false
-option RepBarText.standing | checkbox true
-option RepBarText.tooltip | checkbox true
 option SharedEditModeLayout.byProfile | checkbox false
 option SharedEditModeLayout.chat | checkbox true
 option ShortChannelNames.chatTypes | checkbox true
@@ -1170,17 +1160,26 @@ option WorldMap.zeppelinsWorld | checkbox false | part pointsOfInterest
 option WorldMap.zoneDungeons | dropdown "always" of always,key,off | part zoneInfo
 option WorldMap.zoneInfoOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part zoneInfo
 option WorldMap.zoneInfoSmooth | dropdown "global" of global,on,off | part zoneInfo
-option XPBarText.always | checkbox true
-option XPBarText.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option XPBarText.percent | checkbox true
-option XPBarText.questBar | checkbox true
-option XPBarText.questColor | checkbox true
-option XPBarText.quests | dropdown "complete" of complete,all,off
-option XPBarText.rate | checkbox false
-option XPBarText.rested | checkbox true
-option XPBarText.smooth | dropdown "global" of global,on,off
-option XPBarText.solid | checkbox false
-option XPBarText.tooltip | checkbox true
+option XPRepBars.autoWatch | checkbox false | part repText
+option XPRepBars.questBar | checkbox true | part xpText
+option XPRepBars.questColor | checkbox true | part xpText
+option XPRepBars.quests | dropdown "complete" of complete,all,off | part xpText
+option XPRepBars.repAlways | checkbox true | part repText
+option XPRepBars.repOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part repText
+option XPRepBars.repPercent | checkbox true | part repText
+option XPRepBars.repRate | checkbox false | part repText
+option XPRepBars.repSmooth | dropdown "global" of global,on,off | part repText
+option XPRepBars.repSolid | checkbox false | part repText
+option XPRepBars.repTooltip | checkbox true | part repText
+option XPRepBars.rested | checkbox true | part xpText
+option XPRepBars.standing | checkbox true | part repText
+option XPRepBars.xpAlways | checkbox true | part xpText
+option XPRepBars.xpOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part xpText
+option XPRepBars.xpPercent | checkbox true | part xpText
+option XPRepBars.xpRate | checkbox false | part xpText
+option XPRepBars.xpSmooth | dropdown "global" of global,on,off | part xpText
+option XPRepBars.xpSolid | checkbox false | part xpText
+option XPRepBars.xpTooltip | checkbox true | part xpText
 part ChatButtonsEveryTab.everyTab | checkbox true
 part ChatButtonsEveryTab.hideButtons | checkbox false
 part ChatButtonsEveryTab.socialButton | checkbox true
@@ -1244,6 +1243,8 @@ part WorldMap.hideFilterReset | checkbox true
 part WorldMap.pointsOfInterest | checkbox true
 part WorldMap.unexploredAreas | checkbox true
 part WorldMap.zoneInfo | checkbox true
+part XPRepBars.repText | checkbox true
+part XPRepBars.xpText | checkbox true
 setting BagSlotCounter.x | 330
 setting BagSlotCounter.y | -330
 setting CombatAlert.x | 0

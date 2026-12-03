@@ -203,6 +203,8 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Hide Filter Reset is a part of World Map, with its own checkbox." },
                 { L.CHATTOOLS_TITLE, "Chat Copy, Chat History, and Chat Arrow Keys are one module, "
                     .. "Chat Tools, each a part of it with its own checkbox." },
+                { L.XPREPBARS_TITLE, "XP Bar Text and Reputation Bar Text are one module, XP and "
+                    .. "Reputation Bars, each a part of it with its own checkbox and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

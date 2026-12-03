@@ -449,6 +449,10 @@ L.BUFFTIMERS_HIDE_NOTICE = "戰鬥中追蹤增益可能會再次出現。" -- a 
 L.BUFFTIMERS_HIDE_NOTICE_DESC = "戰鬥中遊戲可能會對插件隱藏哪個增益是哪個。這時獲得或失去增益，"
     .. "會顯示追蹤增益，直到能再次讀取為止。"
 
+-- XPRepBars (its parts are XPBarText and RepBarText, below)
+L.XPREPBARS_TITLE = "經驗條和聲望條"
+L.XPREPBARS_DESC = "在經驗條和聲望條上一直顯示你的經驗值和聲望，並在各自的文字和提示資訊中顯示更多內容。"
+
 -- XPBarText
 L.XPBARTEXT_TITLE = "經驗條文字"
 L.XPBARTEXT_DESC = "在經驗值欄位上一直顯示你的經驗值，包括百分比、休息經驗值，以及任務將給予的經驗值；"

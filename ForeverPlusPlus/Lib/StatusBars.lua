@@ -16,6 +16,12 @@ local StatusBars = {}
 ns.StatusBars = StatusBars
 
 local wanted = {} -- bar kind ("Experience", "Reputation") -> the module that owns its Solid Bar
+local solidKeys = setmetatable({}, { __mode = "k" }) -- that module -> its Solid Bar setting's key
+
+-- Whether a module that owns a Solid Bar has it on.
+local function wantsSolid(module)
+    return module.db[solidKeys[module] or "solid"] and true or false
+end
 local hooked = setmetatable({}, { __mode = "k" }) -- containers and bars already hooked
 
 -- Whether the container shows a bar whose module has Solid Bar on.
@@ -26,7 +32,7 @@ local function solid(container)
     end
     for kind, module in pairs(wanted) do
         local bar = kinds[kind] and container.bars[kinds[kind]]
-        if bar and bar:IsShown() and module.enabled and module.db.solid then
+        if bar and bar:IsShown() and module.enabled and wantsSolid(module) then
             return true
         end
     end
@@ -57,7 +63,7 @@ local watcher -- our own frame, shown (so its OnUpdate runs) only while a bar is
 -- Whether any module that owns a Solid Bar is on with it on.
 local function anyWanted()
     for _, module in pairs(wanted) do
-        if module.enabled and module.db.solid then
+        if module.enabled and wantsSolid(module) then
             return true
         end
     end
@@ -155,12 +161,14 @@ function StatusBars.Refresh()
 end
 
 ---Gives a module's bar its Solid Bar option: the bar's divider lines are off while the module is
----on with `module.db.solid` true. The module lists `StatusBars.SolidOption()` in its options and
----calls `StatusBars.Refresh()` as above.
----@param module table
+---on with its Solid Bar setting true. The module lists `StatusBars.SolidOption()` in its options
+---and calls `StatusBars.Refresh()` as above.
+---@param module table the module, or the part, whose bar it is
 ---@param kind string a key of `StatusTrackingBarInfo.BarsEnum`: "Experience" or "Reputation"
-function StatusBars.Solid(module, kind)
+---@param key? string the setting, "solid" unless the option was given another key
+function StatusBars.Solid(module, kind, key)
     wanted[kind] = module
+    solidKeys[module] = key
 end
 
 -- Our text over a bar ------------------------------------------------------------------------------
@@ -199,7 +207,7 @@ end
 ---@param bar table a sample bar with `dividers`
 ---@param on any whether the module's drawing shows
 function StatusBars.SampleSolid(module, bar, on)
-    local alpha = on and module.db.solid and 0 or 1
+    local alpha = on and wantsSolid(module) and 0 or 1
     for _, line in ipairs(bar.dividers) do
         line:SetAlpha(alpha)
     end
@@ -258,7 +266,8 @@ function StatusBars.Texts(kind, needs, made)
 end
 
 ---The Solid Bar checkbox, for a module's options (its default, `solid = false`, in its defaults).
----@param extra? table more fields for the option, such as `section` and `added`
+---@param extra? table more fields for the option, such as `section` and `added`, or a `key` of its
+---own where two parts of a module each have one (given to `StatusBars.Solid` too)
 ---@return table option
 function StatusBars.SolidOption(extra)
     return ns.OptionWith({ key = "solid", name = L.STATUSBARS_SOLID, description = L.STATUSBARS_SOLID_DESC },

@@ -486,6 +486,10 @@ L.BUFFTIMERS_HIDE_NOTICE = "전투 중에는 추적 강화 효과가 다시 보�
 L.BUFFTIMERS_HIDE_NOTICE_DESC = "전투 중에 게임이 애드온에 어떤 강화 효과인지 숨길 수 있습니다. 그때 강화 효과를 "
     .. "얻거나 잃으면 다시 읽을 수 있을 때까지 추적 강화 효과가 표시됩니다."
 
+-- XPRepBars (its parts are XPBarText and RepBarText, below)
+L.XPREPBARS_TITLE = "경험치와 평판 막대"
+L.XPREPBARS_DESC = "경험치와 평판을 각 막대에 항상 표시하고, 막대의 텍스트와 툴팁에 더 많은 정보를 보여 줍니다."
+
 -- XPBarText
 L.XPBARTEXT_TITLE = "경험치 막대 텍스트"
 L.XPBARTEXT_DESC = "경험치 막대에 경험치를 항상 표시합니다. 백분율, 휴식 경험치, 퀘스트로 얻을 경험치를 함께 "

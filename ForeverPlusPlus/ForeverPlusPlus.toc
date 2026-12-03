@@ -284,8 +284,9 @@ Modules\Interface\CombatAlert.lua
 Modules\Interface\MovableWindows.lua
 Modules\Interface\MacroIconSearch.lua
 Modules\System\MovableFramerate.lua
-Modules\Character\XPBarText.lua
-Modules\Character\RepBarText.lua
+Modules\Character\XPRepBars\XPRepBars.lua
+Modules\Character\XPRepBars\XPBarText.lua
+Modules\Character\XPRepBars\RepBarText.lua
 Modules\System\AddOnsList.lua
 Modules\Interface\CurrencyBar.lua
 Modules\Interface\LocalTime.lua

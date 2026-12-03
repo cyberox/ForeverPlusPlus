@@ -73,7 +73,8 @@ ns.Store = Store
 -- Version 27 makes Hide Filter Reset a part of World Map.
 -- Version 28 merges Chat Copy, Chat History, and Chat Arrow Keys into Chat Tools.
 -- Version 29 merges Party Invites, Whisper Invite, and Auto Decline into Invites.
-Store.VERSION = 29
+-- Version 30 merges XP Bar Text and Reputation Bar Text into XP and Reputation Bars.
+Store.VERSION = 30
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

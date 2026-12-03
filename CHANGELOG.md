@@ -47,6 +47,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Gear Warnings**: Durability Warning is a part of the new Gear Warnings module, beside Low Ammo Warning.
 - **World Map**: Hide Filter Reset is a part of World Map, with its own checkbox.
 - **Chat Tools**: Chat Copy, Chat History, and Chat Arrow Keys are one module, Chat Tools, each a part of it with its own checkbox.
+- **XP and Reputation Bars**: XP Bar Text and Reputation Bar Text are one module, XP and Reputation Bars, each a part of it with its own checkbox and its own options.
 - **Invites**: Auto Accept Invites (now Party Invites), Whisper Invite, and Auto Decline are one module, Invites, each a part of it with its own checkbox and its own Chat Messages. Auto Decline's Party Invites is now Party Invites' Decline Other Invites, so Party Invites can be on only to decline.
 
 ### Fixed

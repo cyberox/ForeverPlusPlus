@@ -672,6 +672,39 @@ do
     eq(char.data.ChatHistory, nil, "chattools: nothing of it left under the old name")
 end
 
+-- Layout 30: XP and Reputation Bars ----------------------------------------------------------------
+-- A new module: XP Bar Text and Reputation Bar Text, both on by default, become its parts. The
+-- settings both had take their part's name.
+do
+    local function bars(r)
+        return { r.enabled, r.xpText, r.repText }
+    end
+
+    local db = file({ XPBarText = { always = false, rate = true, quests = "all" },
+        RepBarText = { always = true, percent = false, solid = true, autoWatch = true } })
+    local r = read(db, "XPRepBars")
+    same(bars(r), { true, true, true }, "xprepbars: both on")
+    same({ r.xpAlways, r.xpRate, r.quests, r.xpPercent, r.xpSolid }, { false, true, "all", true, false },
+        "xprepbars: XP Bar Text's settings under its names")
+    same({ r.repAlways, r.repPercent, r.repSolid, r.autoWatch, r.repRate }, { true, false, true, true, false },
+        "xprepbars: and Reputation Bar Text's under its own")
+    gone(db, { "XPBarText", "RepBarText" }, "xprepbars")
+
+    db = file({ XPBarText = { enabled = false } })
+    same(bars(read(db, "XPRepBars")), { true, false, true }, "xprepbars: Reputation Bar Text alone")
+    db = file({ XPBarText = { enabled = false }, RepBarText = { enabled = false } })
+    same(bars(read(db, "XPRepBars")), { false, true, true }, "xprepbars: both off stays off")
+    db = file({})
+    eq(saved(db, "XPRepBars"), nil, "xprepbars: nothing saved, nothing written")
+    same(import({ RepBarText = { enabled = false, tooltip = false } }).XPRepBars,
+        { repText = false, repTooltip = false }, "xprepbars: an old export imports as it was")
+
+    db = file({}, { preset = "developer", settings = { XPBarText = { solid = false } } })
+    r = read(db, "XPRepBars", "p")
+    same({ r.xpRate, r.xpSolid, r.repSolid }, { true, false, true },
+        "xprepbars: Developer's Defaults still reads its own, but for what the player set")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

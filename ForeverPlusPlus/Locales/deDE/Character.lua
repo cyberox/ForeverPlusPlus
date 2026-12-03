@@ -537,6 +537,11 @@ L.BUFFTIMERS_HIDE_NOTICE = "Im Kampf erscheint ein Aufspür-Buff eventuell wiede
 L.BUFFTIMERS_HIDE_NOTICE_DESC = "Im Kampf verbirgt das Spiel eventuell vor Addons, welcher Buff welcher "
     .. "ist. Ein dann gewonnener oder verlorener Buff zeigt den Aufspür-Buff, bis sie wieder lesbar sind."
 
+-- XPRepBars (its parts are XPBarText and RepBarText, below)
+L.XPREPBARS_TITLE = "EP- und Rufleisten"
+L.XPREPBARS_DESC = "Zeigt Eure Erfahrung und Euren Ruf ständig auf ihren Leisten, mit mehr im Text "
+    .. "und im Tooltip jeder Leiste."
+
 -- XPBarText
 L.XPBARTEXT_TITLE = "EP-Leistentext"
 L.XPBARTEXT_DESC = "Zeigt Eure Erfahrung ständig auf der Erfahrungsleiste, mit Prozentwert, "

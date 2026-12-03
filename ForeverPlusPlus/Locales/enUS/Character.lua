@@ -593,6 +593,11 @@ L.BUFFTIMERS_HIDE_NOTICE = "In combat, a tracking buff may show again." -- a gra
 L.BUFFTIMERS_HIDE_NOTICE_DESC = "In combat the game may hide which buff is which from addons. A buff "
     .. "gained or lost then shows the tracking buff until they can be read again."
 
+-- XPRepBars (its parts are XPBarText and RepBarText, below)
+L.XPREPBARS_TITLE = "XP and Reputation Bars"
+L.XPREPBARS_DESC = "Show your experience and your reputation on their bars all the time, with more "
+    .. "in each bar's text and tooltip."
+
 -- XPBarText
 L.XPBARTEXT_TITLE = "XP Bar Text"
 L.XPBARTEXT_DESC = "Show your experience on the experience bar all the time, with the percent, your rested "

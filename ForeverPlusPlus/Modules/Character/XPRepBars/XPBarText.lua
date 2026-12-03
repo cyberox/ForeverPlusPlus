@@ -1,4 +1,5 @@
--- XP Bar Text: the experience bar shows its numbers all the time, not only under the mouse, with
+-- XP and Reputation Bars' XP Bar Text (a module of its own, XPBarText, up to 1.10.0): the
+-- experience bar shows its numbers all the time, not only under the mouse, with
 -- the percent, your rested XP, and the XP the quests in your log will give. Blizzard's bar text's
 -- frame is hidden and a font string of ours, in the same font and spot, shows ours instead. Each
 -- status bar container (Edit Mode's two) has its own experience bar, so both get one. The bars
@@ -17,32 +18,33 @@ local L = ns.L
 local readable = ns.IsReadable
 local number = ns.Text.Number
 
-local module = ns.NewModule("XPBarText", L.XPBARTEXT_DESC, {
-    enabled = true,
-    always = true, -- false: only while the mouse is over the bar, like Blizzard's
-    percent = true,
+local module = ns.modules.XPRepBars:NewPart({
+    key = "xpText", name = L.XPBARTEXT_TITLE, description = L.XPBARTEXT_DESC,
+    section = L.XPBARTEXT_TITLE,
+}, {
+    xpAlways = true, -- false: only while the mouse is over the bar, like Blizzard's
+    xpPercent = true,
     rested = true,
     quests = "complete", -- "off", "complete" (ready to turn in), or "all"
     questColor = true,
-    rate = false,
+    xpRate = false,
     questBar = true,
-    tooltip = true,
-    solid = false, -- no divider lines over the bar
-    outline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    xpTooltip = true,
+    xpSolid = false, -- no divider lines over the bar
+    xpOutline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
+    xpSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.XPBARTEXT_TITLE
-module.category = "character"
-module.presets = { developer = { options = { rate = true, solid = true } } } -- XP per Hour, Solid Bar
+-- XP per Hour, Solid Bar
+module.presets = { developer = { options = { xpRate = true, xpSolid = true } } }
 module.added = "0.8.0"
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
-        key = "always", name = L.XPBARTEXT_ALWAYS, description = L.XPBARTEXT_ALWAYS_DESC,
+        key = "xpAlways", name = L.XPBARTEXT_ALWAYS, description = L.XPBARTEXT_ALWAYS_DESC,
         section = L.SECTION_TEXT,
     },
     {
-        key = "percent", name = L.XPBARTEXT_PERCENT, description = L.XPBARTEXT_PERCENT_DESC,
+        key = "xpPercent", name = L.XPBARTEXT_PERCENT, description = L.XPBARTEXT_PERCENT_DESC,
         section = L.SECTION_TEXT,
     },
     {
@@ -63,21 +65,21 @@ module.options = ns.Options({
         added = "0.9.0", section = L.SECTION_TEXT, requires = "quests",
     },
     {
-        key = "rate", name = L.XPBARTEXT_RATE, description = L.XPBARTEXT_RATE_DESC,
+        key = "xpRate", name = L.XPBARTEXT_RATE, description = L.XPBARTEXT_RATE_DESC,
         added = "1.1.0", section = L.SECTION_TEXT,
     },
-    ns.Fonts.TextOptions(nil, { section = L.SECTION_TEXT, added = "2.0.0" }),
+    ns.Fonts.TextOptions("xp", { section = L.SECTION_TEXT, added = "2.0.0" }),
     {
         key = "questBar", name = L.XPBARTEXT_QUEST_BAR, description = L.XPBARTEXT_QUEST_BAR_DESC,
         added = "0.9.0", section = L.SECTION_BAR_TOOLTIP,
     },
     {
-        key = "tooltip", name = L.XPBARTEXT_TOOLTIP, description = L.XPBARTEXT_TOOLTIP_DESC,
+        key = "xpTooltip", name = L.XPBARTEXT_TOOLTIP, description = L.XPBARTEXT_TOOLTIP_DESC,
         added = "0.9.0", section = L.SECTION_BAR_TOOLTIP,
     },
-    ns.StatusBars.SolidOption({ section = L.SECTION_BAR_TOOLTIP, added = "1.8.0" }),
-})
-ns.StatusBars.Solid(module, "Experience")
+    ns.StatusBars.SolidOption({ key = "xpSolid", section = L.SECTION_BAR_TOOLTIP, added = "1.8.0" }),
+}))
+ns.StatusBars.Solid(module, "Experience", "xpSolid")
 
 local ADDON = "Blizzard_StatusTrackingBar"
 -- The reputation bar's green, a fill made for this bar.
@@ -112,7 +114,7 @@ end
 
 -- "2,100 (42%)", or just the number with Percent off.
 local function amount(n, max)
-    if module.db.percent and max > 0 then
+    if module.db.xpPercent and max > 0 then
         return format(L.XPBARTEXT_AMOUNT, number(n), floor(n / max * 100))
     end
     return number(n)
@@ -232,7 +234,7 @@ end
 -- Our lines under Blizzard's tooltip for the bar, which it builds on every mouseover: Blizzard's
 -- has your XP and rested state.
 local function addTooltip()
-    if not module.db.tooltip then
+    if not module.db.xpTooltip then
         return
     end
     local tooltip = GetAppropriateTooltip and GetAppropriateTooltip() or GameTooltip
@@ -250,7 +252,7 @@ local GAP = "    " -- between the parts of our text
 local function barText(xp)
     local current, max, questXP = xp.current, xp.max, xp.quests
     local text = format(L.XPBARTEXT_XP, number(current), number(max))
-    if module.db.percent then
+    if module.db.xpPercent then
         text = format(L.XPBARTEXT_WITH_PERCENT, text, floor(current / max * 100))
     end
     local rested = module.db.rested and xp.rested
@@ -265,7 +267,7 @@ local function barText(xp)
         end
         text = text .. GAP .. quests
     end
-    local rate = module.db.rate and xp.rate
+    local rate = module.db.xpRate and xp.rate
     if rate then
         text = text .. GAP .. format(L.XPBARTEXT_RATE_TEXT, number(floor(rate)),
             ns.Text.Clock((max - current) / rate * 3600))
@@ -311,9 +313,9 @@ local function draw(bar, xp)
         return
     end
     bar.OverlayFrame:Hide()
-    ns.Fonts.Apply(ours, nil, nil, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(ours, nil, nil, module.db.xpOutline, module.db.xpSmooth)
     ours:SetText(barText(xp))
-    ours:SetShown(module.db.always or (bar.ShouldBarTextBeDisplayed
+    ours:SetShown(module.db.xpAlways or (bar.ShouldBarTextBeDisplayed
         and bar:ShouldBarTextBeDisplayed()) or false)
 end
 
@@ -341,7 +343,7 @@ local refreshSoon = ns.Frames.Coalesce(refreshQuests, nil, module)
 -- each minute while it's on, not only on XP updates.
 local rateTimer = ns.Frames.Timer(module)
 local function tickRate()
-    if module.db.rate then
+    if module.db.xpRate then
         updateAll()
         rateTimer:Start(60, tickRate)
     else
@@ -413,7 +415,7 @@ module.preview = {
             draw(bar, sampleXP())
         end
         ns.StatusBars.SampleSolid(module, bar, on)
-        bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
+        bar.tooltip = on and module.db.xpTooltip and sampleTooltip or nil
     end,
 }
 
@@ -465,9 +467,9 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "rate" then
+    if key == "xpRate" then
         tickRate()
-    elseif key == "solid" then
+    elseif key == "xpSolid" then
         ns.StatusBars.Refresh()
     end
     refreshQuests()

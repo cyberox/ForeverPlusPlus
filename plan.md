@@ -178,7 +178,7 @@ merges written side by side can't claim the same one.
 
 | Version | New module | Parts | Clashes |
 | --- | --- | --- | --- |
-| 30 | XP and Reputation Bars | XP Bar Text, Reputation Bar Text | 7 |
+| 30 ✔ | XP and Reputation Bars | XP Bar Text, Reputation Bar Text | 7 |
 | 31 | Action Bars | Action Bar Colors, Keybind Text, Spell Ranks, Cooldown Numbers | 1 |
 | 32 | Edit Mode | Dim Edit Mode Boxes, Shared Edit Mode Layout, Movable Framerate | 0 |
 | 33 | Windows | Movable Windows, AddOns List, Local Time in Calendar, Macro Icon Search | 0 |
