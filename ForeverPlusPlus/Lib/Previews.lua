@@ -829,8 +829,10 @@ Previews.NewStage("buffs", {
 -- `hover` (the one under the mouse while Mouse Over is ticked). `Previews.PlateHovered` says
 -- whether a plate is under the mouse: the real mouse, or else that one.
 
-local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 110, 46, 3
-local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 60, 10
+-- The bar near a real plate's size, so a mark a module sizes for a real plate (Quest Nameplates'
+-- icon and count) isn't big beside it: at 60 by 10 the marks dwarfed the bars.
+local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 132, 50, 3
+local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 84, 11
 local PLATE_BAR = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
 local DRAGONS = { elite = "nameplates-icon-elite-gold", worldboss = "nameplates-icon-elite-gold",
     rare = "nameplates-icon-elite-silver" }
@@ -1450,6 +1452,11 @@ Previews.NewStage("chat", {
 
 local FRAME_WIDTH, FRAME_PAD = 400, 12
 local FRAME_MIN, FRAME_MAX = 40, 260 -- the stage's least and greatest height
+
+---The widest a frame stage's sample can be and still show at its own scale: wider, and it's
+---scaled down to fit. For a module whose frame's width is a setting (Compass Bar), to draw its
+---sample no wider than fits instead of small.
+Previews.FRAME_ROOM = FRAME_WIDTH - 2 * FRAME_PAD
 
 local function resetFrameStage(stage)
     stage.samples = stage.samples or {}

@@ -726,7 +726,7 @@ end
 -- `edge` is -1 or 1 for one waiting at that end of the bar.
 local function placeMarker(target, delta, yards, edge, alpha)
     local db = module.db
-    local width = db.width
+    local width = bar:GetWidth() -- the bar's own: the page's is narrower than the setting
     local m = marker()
     if m.target ~= target or m.art ~= target.art then
         m.target, m.art = target, target.art
@@ -869,7 +869,8 @@ end
 
 local function draw(heading, facing, sample)
     local db = module.db
-    local width, half = db.width, db.fov / 2
+    -- The bar's own width, not the setting's: the page's bar is no wider than the page has room for.
+    local width, half = bar:GetWidth(), db.fov / 2
     local fade = db.fadeEdges and width * EDGE_FADE or nil
     for _, mark in ipairs(marks) do
         local delta = wrap(mark.angle - heading)
@@ -1055,10 +1056,14 @@ module.preview = {
     end,
     paint = function(stage)
         local db = module.db
-        stage.sample:SetScale(db.scale / 100)
-        stage.sample:SetSize(db.width, db.height + BELOW)
+        local scale = db.scale / 100
+        -- At its own scale, and no wider than the page has room for at that: the whole bar
+        -- scaled down to fit was too small to read. So a Width past the room shows no wider here.
+        local width = min(db.width, ns.Previews.FRAME_ROOM / scale)
+        stage.sample:SetScale(scale)
+        stage.sample:SetSize(width, db.height + BELOW)
         switch(page)
-        bar:SetSize(db.width, db.height)
+        bar:SetSize(width, db.height)
         ns.Call(build)
         switch(screen)
         drawPage()

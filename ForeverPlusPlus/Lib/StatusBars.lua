@@ -205,6 +205,20 @@ function StatusBars.SampleSolid(module, bar, on)
     end
 end
 
+---Shrinks a sample bar's text of ours to the bar's width, where it's wider: a sample bar is
+---narrower than the game's, which has room for the longest line. In a module's `preview.paint`,
+---after it writes the text.
+---@param bar table a sample bar
+---@param text table the font string `NewText(bar, true)` made
+function StatusBars.FitSample(bar, text)
+    local holder = text:GetParent()
+    holder:SetScale(1)
+    local wide, room = text:GetStringWidth(), bar:GetWidth()
+    if ns.IsNumber(wide) and ns.IsNumber(room) and room > 0 and wide > room then
+        holder:SetScale(room / wide)
+    end
+end
+
 ---Our font string over each container's bar of `kind`, made the first time a bar is found, so
 ---calling it again makes only what's missing. Nil when the bars can't be found yet (before
 ---Blizzard_StatusTrackingBar has loaded). The tables are the same on every call: the module hooks

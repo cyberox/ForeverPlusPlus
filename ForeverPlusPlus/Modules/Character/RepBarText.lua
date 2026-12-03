@@ -287,6 +287,7 @@ module.preview = {
         local bar = stage.reputation
         sampleTexts[bar] = sampleTexts[bar] or ns.StatusBars.NewText(bar, true)
         draw(bar, on and ns.Previews.STATUS.reputation or nil)
+        ns.StatusBars.FitSample(bar, sampleTexts[bar])
         ns.StatusBars.SampleSolid(module, bar, on)
         bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
     end,

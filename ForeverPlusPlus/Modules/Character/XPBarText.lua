@@ -406,6 +406,7 @@ module.preview = {
             addFill(bar)
         end
         draw(bar, on and sampleXP() or nil)
+        ns.StatusBars.FitSample(bar, sampleTexts[bar])
         ns.StatusBars.SampleSolid(module, bar, on)
         bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
     end,

@@ -595,13 +595,19 @@ local function dress(toggle)
     ns.Keys.Label(toggle.HotKey, 10) -- Keybind Text's size and look, or Text Style's
 end
 
--- Fishing's preview: Fishing Mode Key's button with its key, glowing as it does while the mode
--- is on. A click on it does nothing.
+-- Fishing's preview: Fishing Mode Key's button with its key, unlit as the real one is until the
+-- mode is on. A click lights it and puts it out again, as a click on the real one turns the mode
+-- on and off, so the Glow choice can be seen; it changes nothing else.
 parent.preview = {
     stage = "frame",
     build = function(frame)
+        ---@type table
         local sample = CreateFrame("Button", nil, frame)
         dress(sample)
+        sample:SetScript("OnClick", function()
+            sample.lit = not sample.lit
+            sample.style:Glow(sample.lit)
+        end)
         -- Hovered as the real one is: its highlight and its tooltip.
         sample:SetScript("OnEnter", onEnter)
         sample:SetScript("OnLeave", onLeave)
@@ -613,7 +619,7 @@ parent.preview = {
         sample.icon:SetTexture(C_Spell.GetSpellTexture(FISHING) or ICON)
         sample.HotKey:SetText(bindingText())
         sample.style:Set(db.iconStyle, db.glow)
-        sample.style:Glow(true)
+        sample.style:Glow(sample.lit == true)
     end,
 }
 
