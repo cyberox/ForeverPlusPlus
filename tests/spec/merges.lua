@@ -433,6 +433,42 @@ do
     eq(ns.modules.Mounts.perCharacter.worn, true, "mounts: kept for each character still")
 end
 
+-- Layout 21: Minimap -------------------------------------------------------------------------------
+-- A new module: Square Minimap and Hide Minimap Buttons, both off by default, become its parts.
+-- With no part on by default, both off leaves the module on with its parts off, as a fresh install.
+do
+    local function minimap(r)
+        return { r.enabled, r.square, r.hideButtons }
+    end
+
+    local db = file({ SquareMinimap = { enabled = true, gap = 10 }, HideMinimapButtons = { enabled = true, own = true } })
+    local r = read(db, "Minimap")
+    same(minimap(r), { true, true, true }, "minimap: both on")
+    same({ r.gap, r.own, r.blizzard }, { 10, true, false }, "minimap: with each one's settings")
+    gone(db, { "SquareMinimap", "HideMinimapButtons" }, "minimap")
+
+    db = file({ HideMinimapButtons = { enabled = true } })
+    same(minimap(read(db, "Minimap")), { true, false, true }, "minimap: Hide Minimap Buttons alone")
+    db = file({ SquareMinimap = { enabled = false, mail = "blizzard" } })
+    same(minimap(read(db, "Minimap")), { true, false, false }, "minimap: both off is the module on with nothing ticked")
+    same(saved(db, "Minimap"), { mail = "blizzard" }, "minimap: with only the choice made saved")
+    db = file({})
+    eq(saved(db, "Minimap"), nil, "minimap: nothing saved, nothing written")
+
+    same(import({ SquareMinimap = { enabled = true, border = "none" } }).Minimap,
+        { square = true, border = "none" }, "minimap: an old export imports as it was")
+    db = file({}, { preset = "developer", settings = { SquareMinimap = { enabled = false } } })
+    same(minimap(read(db, "Minimap", "p")), { true, false, true },
+        "minimap: on Developer's Defaults, Square Minimap turned off stays off")
+    db = file({}, { preset = "developer", settings = { SquareMinimap = { enabled = false },
+        HideMinimapButtons = { enabled = false } } })
+    same(minimap(read(db, "Minimap", "p")), { true, false, false }, "minimap: and both turned off stay off")
+
+    db = { version = 11, settings = {}, data = { SquareMinimap = { sun = { x = 4, y = 5 } } } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.Minimap, { sun = { x = 4, y = 5 } }, "minimap: where the sun was dragged goes along")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

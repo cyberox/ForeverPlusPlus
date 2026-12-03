@@ -29,6 +29,7 @@ data ItemTooltips.banks | account
 data ItemTooltips.houses | account
 data LayoutVisibility.layouts | profile
 data Macros.smartBuffPetState | character
+data Minimap.sun | account
 data MinimapButton.gameToggles | profile
 data MinimapButton.quickToggles | profile
 data MinimapButton.saved | account
@@ -54,7 +55,6 @@ data Screenshots.pending | account
 data SharedEditModeLayout.profiles | account
 data SharedEditModeLayout.shared | account
 data SkipCinematics.seen | account
-data SquareMinimap.sun | account
 data TalentPlanner.builds | character
 data TrainerSpells.closed | character
 data UpgradeArrows.trees | character
@@ -127,7 +127,6 @@ module HideDamageMeter | Hide Damage Meter | interface | off
 module HideErrors | Hide Error Messages | interface | off
 module HideFilterReset | Hide Filter Reset | map | on
 module HideMenuBars | Hide Bag and Menu Bars | actionbars | off
-module HideMinimapButtons | Hide Minimap Buttons | map | off
 module HideStanceBar | Hide Stance Bar | actionbars | off
 module HideSwingTimer | Hide Swing Timer | interface | off
 module HideUnitFrames | Hide Unit Frames | units | off
@@ -144,6 +143,7 @@ module LowAmmoWarning | Low Ammo Warning | character | off
 module MacroIconSearch | Macro Icon Search | character | on
 module Macros | Smart Macros | character | off
 module MemoryTest | Memory Test | nil | always
+module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
 module MovableFramerate | Movable Framerate | interface | off
@@ -177,7 +177,6 @@ module ShortChannelNames | Short Channel Names | chat | off
 module ShortKeybinds | Keybind Text | actionbars | off
 module SkipCinematics | Skip Cinematics | automation | off
 module SpellRanks | Spell Ranks | actionbars | on
-module SquareMinimap | Square Minimap | map | off
 module TaintWatcher | Taint Watcher | developer | off
 module TalentPlanner | Talent Planner | character | on
 module TargetMarkers | Target Markers | units | off
@@ -543,9 +542,6 @@ option HideErrors.hide | dropdown "ability" of ability,all
 option HideMenuBars.bags | checkbox true
 option HideMenuBars.micro | checkbox true
 option HideMenuBars.mouseover | checkbox true
-option HideMinimapButtons.blizzard | checkbox false
-option HideMinimapButtons.own | checkbox false
-option HideMinimapButtons.sun | dropdown "off" of off,fade,hide
 option HideStanceBar.mouseover | checkbox false
 option HideSwingTimer.hunters | checkbox false
 option HideUnitFrames.alpha | slider 0 in 0..90 step 5
@@ -688,6 +684,15 @@ option Macros.smartBuffSmooth | dropdown "global" of global,on,off | part smartB
 option Macros.smartBuffTanks | dropdown "tanksOrYou" of tanksOrYou,tanksAndYou,you,everyone | part smartBuff
 option Macros.smartBuffWide | checkbox true | part smartBuff
 option Macros.smartBuffWideMin | slider 3 in 2..10 step 1 | part smartBuff
+option Minimap.blizzard | checkbox false | part hideButtons
+option Minimap.border | dropdown "gold" of gold,metal,diamond,wood,faction,dragon,oribos,dialog,achievement,tooltip,none | part square
+option Minimap.borderScale | slider 100 in 50..150 step 10 | part square
+option Minimap.gap | slider 6 in 0..40 step 1 | part square
+option Minimap.headerScale | checkbox false | part square
+option Minimap.mail | dropdown "topleft" of topleft,topright,bottomleft,bottomright,blizzard | part square
+option Minimap.own | checkbox false | part hideButtons
+option Minimap.sunButton | dropdown "off" of off,fade,hide | part hideButtons
+option Minimap.sunKey | dropdown "shift" of shift,ctrl,alt,off | part square
 option MinimapButton.clearAllKey | dropdown "alt" of shift,ctrl,alt,none
 option MinimapButton.clearModifier | dropdown "ctrl" of shift,ctrl,alt,none
 option MinimapButton.errorsKey | dropdown "shift" of shift,ctrl,alt,none
@@ -957,12 +962,6 @@ option SpellRanks.replace | checkbox false
 option SpellRanks.size | slider 18 in 8..32 step 2
 option SpellRanks.style | dropdown "badge" of badge,tint
 option SpellRanks.tooltip | checkbox true
-option SquareMinimap.border | dropdown "gold" of gold,metal,diamond,wood,faction,dragon,oribos,dialog,achievement,tooltip,none
-option SquareMinimap.borderScale | slider 100 in 50..150 step 10
-option SquareMinimap.gap | slider 6 in 0..40 step 1
-option SquareMinimap.headerScale | checkbox false
-option SquareMinimap.mail | dropdown "topleft" of topleft,topright,bottomleft,bottomright,blizzard
-option SquareMinimap.sunKey | dropdown "shift" of shift,ctrl,alt,off
 option TaintWatcher.chat | checkbox true | debug
 option TaintWatcher.others | checkbox false | debug
 option TalentPlanner.glow | checkbox true
@@ -1218,6 +1217,8 @@ part ItemTooltips.shortStats | checkbox true
 part ItemTooltips.statColors | checkbox true
 part Macros.restore | checkbox false
 part Macros.smartBuff | checkbox true
+part Minimap.hideButtons | checkbox false
+part Minimap.square | checkbox false
 part Mounts.autoDismount | checkbox true
 part Mounts.mountGear | checkbox false
 part Professions.crafting | checkbox true

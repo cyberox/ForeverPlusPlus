@@ -1,4 +1,4 @@
--- Hide Minimap Buttons: the buttons other addons put around the minimap (LibDBIcon's and the rest)
+-- Minimap's Hide Minimap Buttons: the buttons other addons put around the minimap (LibDBIcon's and the rest)
 -- can't be seen until the mouse is over the minimap or one of them, and fade in and out. With an
 -- option, Blizzard's own buttons by the minimap fade too: the calendar, tracking, the addon
 -- compartment, and the expansion button. With another, Forever's day and night indicator (the sun
@@ -24,25 +24,28 @@ local setmetatable, CreateFrame = setmetatable, CreateFrame
 
 local L = ns.L
 
-local module = ns.NewModule("HideMinimapButtons", L.HIDEMINIMAPBUTTONS_DESC, {
-    enabled = false,
+-- A part of Minimap; a module of its own (HideMinimapButtons) in 1.10.0. Its day and night option
+-- is `sunButton`: Square Minimap keeps where the sun was dragged under `sun`.
+local module = ns.modules.Minimap:NewPart({
+    key = "hideButtons", name = L.HIDEMINIMAPBUTTONS_TITLE, description = L.HIDEMINIMAPBUTTONS_DESC,
+    section = L.HIDEMINIMAPBUTTONS_TITLE,
+}, {
+    hideButtons = false,
     blizzard = false, -- Blizzard's calendar, tracking, addon compartment, and expansion buttons too
     own = false, -- Forever++'s own minimap button too
-    sun = "off", -- Forever's day and night indicator: "fade" with the buttons, or "hide" for good
+    sunButton = "off", -- Forever's day and night indicator: "fade" with the buttons, or "hide" for good
 })
-module.title = L.HIDEMINIMAPBUTTONS_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "map"
 module.added = "1.10.0"
 
-module.options = {
+module:AddOptions({
     {
         key = "blizzard",
         name = L.HIDEMINIMAPBUTTONS_BLIZZARD,
         description = L.HIDEMINIMAPBUTTONS_BLIZZARD_DESC,
     },
     {
-        key = "sun",
+        key = "sunButton",
         name = L.HIDEMINIMAPBUTTONS_SUN,
         description = L.HIDEMINIMAPBUTTONS_SUN_DESC,
         added = "2.0.0",
@@ -57,7 +60,7 @@ module.options = {
         name = L.HIDEMINIMAPBUTTONS_OWN,
         description = L.HIDEMINIMAPBUTTONS_OWN_DESC,
     },
-}
+})
 
 -- Seconds to fade in and out, and to wait after the mouse leaves: LibDBIcon's own fade (a fifth of
 -- a second, after one).
@@ -201,7 +204,7 @@ local function scan()
             end
         end
     end
-    local sun, mode = sunFrame(), module.db.sun
+    local sun, mode = sunFrame(), module.db.sunButton
     if sun and mode == "fade" then
         found[sun] = true
     end
@@ -315,7 +318,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if (key == "blizzard" or key == "own" or key == "sun") and self.enabled then
+    if (key == "blizzard" or key == "own" or key == "sunButton") and self.enabled then
         scan()
     end
 end

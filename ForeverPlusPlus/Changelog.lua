@@ -188,6 +188,8 @@ ns.changelog = {
                     .. "and how you had it set carries over." },
                 { L.MOUNTS_TITLE, "Auto Dismount and Mount Speed Gear are one module, Mounts, each a "
                     .. "part of it with its own checkbox." },
+                { L.MINIMAP_TITLE, "Square Minimap and Hide Minimap Buttons are one module, Minimap, "
+                    .. "each a part of it with its own checkbox." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

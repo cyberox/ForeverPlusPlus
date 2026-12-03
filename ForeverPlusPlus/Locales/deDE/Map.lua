@@ -264,6 +264,11 @@ L.HIDEFILTERRESET_TITLE = "Rücksetzknopf der Kartenfilter ausblenden"
 L.HIDEFILTERRESET_DESC = "Blendet den Zurücksetzen-Knopf am Filtermenü der Weltkarte aus, der "
     .. "erscheint, sobald ein Filter aus ist."
 
+-- Minimap
+L.MINIMAP_TITLE = "Minikarte"
+L.MINIMAP_DESC = "Macht die Minikarte quadratisch und blendet die Knöpfe um sie herum aus, bis die "
+    .. "Maus über ihr ist."
+
 -- HideMinimapButtons
 L.HIDEMINIMAPBUTTONS_TITLE = "Minikartenknöpfe ausblenden"
 L.HIDEMINIMAPBUTTONS_DESC = "Blendet die Knöpfe, die Addons um die Minikarte setzen, aus, bis die "

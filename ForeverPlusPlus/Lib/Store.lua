@@ -64,7 +64,8 @@ ns.Store = Store
 -- Version 18 merges Quest Levels into Quest Names (Forever Quest Icons).
 -- Version 19 merges Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window into Vendors.
 -- Version 20 merges Auto Dismount and Mount Speed Gear into Mounts.
-Store.VERSION = 20
+-- Version 21 merges Square Minimap and Hide Minimap Buttons into Minimap.
+Store.VERSION = 21
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -465,7 +466,9 @@ end
 
 ---For a move: modules that became checkbox parts of `new`, in one profile. `new` is on when any of
 ---them was, and each part is on as its module was, so nothing the player had off turns on; with
----all of them off the parts keep their defaults, for the day the module is turned on. Each entry of
+---all of them off the parts keep their defaults, for the day the module is turned on (when no part
+---is on by default there's nothing to keep: the module stays on with every part off, as on a fresh
+---install). Each entry of
 ---`parts` is { old, part, default, presets, keys }: the old module's name, the part's key, what the
 ---old module's `enabled` defaulted to (true unless given) and its presets said ({ developer = true
 ---}; All Modules Off's false is added), and `keys` as Store.MoveModule takes them, for the settings
@@ -477,7 +480,7 @@ end
 ---@param parts table[]
 ---@param db? table ForeverPlusPlusDB, for Store.Rekey's `seenModules`
 function Store.MergeParts(root, new, parts, db)
-    local was, on = {}, false
+    local was, on, anyDefault = {}, false, false
     for i, each in ipairs(parts) do
         local presets = { off = false }
         for preset, value in pairs(each.presets or {}) do
@@ -485,10 +488,15 @@ function Store.MergeParts(root, new, parts, db)
         end
         was[i] = Store.Was(root, each.old, "enabled", each.default ~= false, presets) and true or false
         on = on or was[i]
+        anyDefault = anyDefault or each.default ~= false
     end
-    Store.Put(root, new, "enabled", on)
+    -- All off: the module goes off and its parts stay as new. Unless every part is off when new
+    -- anyway: then the module stays as it is and the parts are off, as on a fresh install.
+    if on or anyDefault then
+        Store.Put(root, new, "enabled", on)
+    end
     for i, each in ipairs(parts) do
-        if on then
+        if on or not anyDefault then
             Store.Put(root, new, each.part, was[i])
         end
         if each.old ~= new then

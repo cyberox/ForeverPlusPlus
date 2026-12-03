@@ -280,6 +280,10 @@ L.HIDEFILTERRESET_TITLE = "Hide Filter Reset"
 L.HIDEFILTERRESET_DESC = "Hide the reset button on the world map's filter dropdown, which shows "
     .. "whenever a filter is off."
 
+-- Minimap (its parts are HideMinimapButtons and SquareMinimap, below)
+L.MINIMAP_TITLE = "Minimap"
+L.MINIMAP_DESC = "Make the minimap square, and hide the buttons around it until the mouse is over it."
+
 -- HideMinimapButtons
 L.HIDEMINIMAPBUTTONS_TITLE = "Hide Minimap Buttons"
 L.HIDEMINIMAPBUTTONS_DESC = "Hide the buttons addons put around the minimap until the mouse is over "

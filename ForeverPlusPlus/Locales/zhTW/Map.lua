@@ -233,6 +233,10 @@ L.COORDS_TENTHS_DESC = "將座標顯示到小數點後一位，例如45.3, 62.8�
 L.HIDEFILTERRESET_TITLE = "隱藏地圖篩選重置按鈕"
 L.HIDEFILTERRESET_DESC = "隱藏世界地圖過濾下拉選單上的重置按鈕，它會在任何過濾條件關閉時出現。"
 
+-- Minimap
+L.MINIMAP_TITLE = "小地圖"
+L.MINIMAP_DESC = "將小地圖變成方形，並隱藏它周圍的按鈕，直到滑鼠指向小地圖。"
+
 -- HideMinimapButtons
 L.HIDEMINIMAPBUTTONS_TITLE = "隱藏小地圖按鈕"
 L.HIDEMINIMAPBUTTONS_DESC = "隱藏插件放在小地圖周圍的按鈕，直到滑鼠指向小地圖或其中一個按鈕，並讓它們淡入淡出。"

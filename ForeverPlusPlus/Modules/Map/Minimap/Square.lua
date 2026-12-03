@@ -1,4 +1,4 @@
--- Square Minimap: makes Blizzard's minimap square. Its round mask becomes a square one, its round
+-- Minimap's Square Minimap: makes Blizzard's minimap square. Its round mask becomes a square one, its round
 -- frame fades out, and a border of Blizzard's own frame art goes around it. While it's
 -- on, the global GetMinimapShape answers "SQUARE": the convention minimap button libraries
 -- (LibDBIcon) and Lib/MinimapPins.lua read, so buttons on the edge and our icons on the minimap
@@ -14,8 +14,12 @@ local CreateFrame, GetCursorPosition = CreateFrame, GetCursorPosition
 
 local L = ns.L
 
-local module = ns.NewModule("SquareMinimap", L.SQUAREMINIMAP_DESC, {
-    enabled = false,
+-- A part of Minimap; a module of its own (SquareMinimap) up to 1.10.0.
+local module = ns.modules.Minimap:NewPart({
+    key = "square", name = L.SQUAREMINIMAP_TITLE, description = L.SQUAREMINIMAP_DESC,
+    section = L.SQUAREMINIMAP_TITLE,
+}, {
+    square = false,
     border = "gold", -- a BORDERS key, or none; set below to one this client has
     borderScale = 100, -- the border art's size, in percent
     gap = 6, -- pixels between the map and the header row (zone name, tracking, calendar)
@@ -25,8 +29,6 @@ local module = ns.NewModule("SquareMinimap", L.SQUAREMINIMAP_DESC, {
     -- Data, not settings: where the player dragged the sun, from the map's middle, in its pixels.
     sun = {},
 })
-module.title = L.SQUAREMINIMAP_TITLE
-module.category = "map"
 module.presets = { developer = { enabled = true } }
 module.added = "1.4.0"
 
@@ -105,12 +107,12 @@ for _, style in ipairs(BORDERS) do
 end
 CHOICES[#CHOICES + 1] = { "none", L.SQUAREMINIMAP_BORDER_NONE }
 -- Gold, or Stone without it, or none without either.
-module.defaults.border = STYLES.gold and "gold" or STYLES.dialog and "dialog" or "none"
+module.module.defaults.border = STYLES.gold and "gold" or STYLES.dialog and "dialog" or "none"
 
 -- The keys that can drag the sun, and Off.
 local SUN_KEYS = ns.Keys.Choices({ none = false, off = L.SQUAREMINIMAP_SUN_OFF })
 
-module.options = {
+module:AddOptions({
     {
         key = "border",
         name = L.SQUAREMINIMAP_BORDER,
@@ -155,7 +157,7 @@ module.options = {
         },
         added = "1.6.0",
     },
-}
+})
 
 module.actions = {
     {

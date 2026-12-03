@@ -232,6 +232,10 @@ L.COORDS_TENTHS_DESC = "坐标精确到十分位，例如45.3, 62.8。这是游�
 L.HIDEFILTERRESET_TITLE = "隐藏筛选重置按钮"
 L.HIDEFILTERRESET_DESC = "隐藏世界地图过滤器下拉菜单上的重置按钮，它在任何过滤项关闭时都会出现。"
 
+-- Minimap
+L.MINIMAP_TITLE = "小地图"
+L.MINIMAP_DESC = "把小地图变成方形，并隐藏它周围的按钮，直到鼠标指向小地图。"
+
 -- HideMinimapButtons
 L.HIDEMINIMAPBUTTONS_TITLE = "隐藏小地图按钮"
 L.HIDEMINIMAPBUTTONS_DESC = "隐藏插件放在小地图周围的按钮，直到鼠标指向小地图或其中一个按钮，并让它们淡入淡出。"

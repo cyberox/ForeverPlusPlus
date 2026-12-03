@@ -381,8 +381,9 @@ Modules\Map\WorldMap\PointsOfInterest\BlizzardIcons.lua
 Modules\Map\WorldMap\Filter.lua
 Modules\Map\FlightTimer.lua
 Modules\Map\HideFilterReset.lua
-Modules\Map\HideMinimapButtons.lua
-Modules\Map\SquareMinimap.lua
+Modules\Map\Minimap\Minimap.lua
+Modules\Map\Minimap\Square.lua
+Modules\Map\Minimap\HideButtons.lua
 Modules\Map\Waypoints.lua
 Modules\Map\CompassBar.lua
 Modules\Map\GatheringMap\GatheringMap.lua
