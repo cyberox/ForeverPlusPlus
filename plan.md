@@ -181,7 +181,7 @@ merges written side by side can't claim the same one.
 | 30 ✔ | XP and Reputation Bars | XP Bar Text, Reputation Bar Text | 7 |
 | 31 ✔ | Action Bars | Action Bar Colors, Keybind Text, Spell Ranks, Cooldown Numbers | 1 |
 | 32 ✔ | Edit Mode | Dim Edit Mode Boxes, Shared Edit Mode Layout, Movable Framerate | 0 |
-| 33 | Windows | Movable Windows, AddOns List, Local Time in Calendar, Macro Icon Search | 0 |
+| 33 ✔ | Windows | Movable Windows, AddOns List, Local Time in Calendar, Macro Icon Search | 0 |
 | 34 | Small Helpers | Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, Follow Sound Device | 2 |
 | 35 | Loot | Loot Log, Loot Rolls, Fast Loot | 6 |
 | 36 | Bags | Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for Loot, Auto Weapon Buff, Comprehend Scrolls | 2 |

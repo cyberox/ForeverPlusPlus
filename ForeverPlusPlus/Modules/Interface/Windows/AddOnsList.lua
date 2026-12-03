@@ -1,4 +1,5 @@
--- AddOns List: a plainer AddOns list on the character screen and the game menu. Blizzard's list
+-- Windows' AddOns List (a module of its own, AddOnsList, up to 1.10.0): a plainer AddOns list on
+-- the character screen and the game menu. Blizzard's list
 -- sorts addons under category headers; this builds the same kind of rows without the headers,
 -- with addons you have enabled first and the disabled ones after, each group in name order. It
 -- changes only which rows the list's scroll box shows, so the rows, the checkboxes, and the
@@ -14,30 +15,32 @@ local C_AddOns, UnitGUID, CreateTreeDataProvider, geterrorhandler =
 
 local L = ns.L
 
-local module = ns.NewModule("AddOnsList", L.ADDONSLIST_DESC, {
-    enabled = true,
+local module = ns.modules.Windows:NewPart({
+    key = "addonsList", name = L.ADDONSLIST_TITLE, description = L.ADDONSLIST_DESC,
+    section = L.ADDONSLIST_TITLE,
+}, {
     enabledFirst = true, -- enabled addons above the disabled ones
     ungroup = false, -- disabled addons leave their group and sit with the other disabled ones
     notes = true, -- the search box also looks in an addon's notes
     showSets = false, -- the Sets dropdown beside Disable All
-    chat = true, -- say so in chat when a set is saved, or has addons that aren't installed
+    addonsListChat = true, -- say so in chat when a set is saved, or has addons that aren't installed
     -- Saved sets, account-wide: { [set name] = { [addon name] = true } }. By addon name, since an
     -- addon's index changes when addons are added or removed.
     sets = {},
 })
-module.title = L.ADDONSLIST_TITLE
-module.category = "system"
+module.chatKey = "addonsListChat"
 
 -- What it says in chat is only about sets, so its checkbox sits under AddOn Sets.
-local chat = ns.ChatOption({ description = L.ADDONSLIST_CHAT_DESC, requires = "showSets", added = "1.2.0" })
+local chat = ns.ChatOption({ key = "addonsListChat", description = L.ADDONSLIST_CHAT_DESC,
+    requires = "showSets", added = "1.2.0" })
 
-module.options = {
+module:AddOptions({
     { key = "enabledFirst", name = L.ADDONSLIST_ENABLEDFIRST, description = L.ADDONSLIST_ENABLEDFIRST_DESC },
     { key = "ungroup", name = L.ADDONSLIST_UNGROUP, description = L.ADDONSLIST_UNGROUP_DESC },
     { key = "notes", name = L.ADDONSLIST_NOTES, description = L.ADDONSLIST_NOTES_DESC },
     { key = "showSets", name = L.ADDONSLIST_SETS, description = L.ADDONSLIST_SETS_DESC, added = "0.9.0" },
     chat,
-}
+})
 
 -- Blizzard_AddOnList makes AddonList with a ScrollBox of tree rows (each row's data is
 -- `{ addonIndex = n }`) and a SearchBox, and runs AddonList_Update to fill it. Read from the

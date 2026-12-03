@@ -770,6 +770,47 @@ do
     same({ r.dimBoxes, r.opacity }, { false, 100 }, "editmode: Developer's Defaults still only sets the opacity")
 end
 
+-- Layout 33: Windows -------------------------------------------------------------------------------
+-- Movable Windows (off by default, on in Developer's Defaults), AddOns List, Local Time in
+-- Calendar, and Macro Icon Search (all three on) become Windows' parts. Each profile's window
+-- places and sizes go along, and AddOns List's sets and its Chat Messages under a new name.
+do
+    local function parts(r)
+        return { r.enabled, r.movableWindows, r.addonsList, r.localCalendar, r.macroIconSearch }
+    end
+    local place = { "TOPLEFT", "TOPLEFT", 40, -90 }
+    local db = file({ MovableWindows = { enabled = true, moveKey = "alt", remember = "session" },
+        AddOnsList = { ungroup = true, chat = false }, MacroIconSearch = { enabled = false } })
+    local r = read(db, "Windows")
+    same(parts(r), { true, true, true, true, false }, "windows: each part as its module was")
+    same({ r.moveKey, r.remember, r.area }, { "alt", "session", "anywhere" }, "windows: Movable Windows' settings")
+    same({ r.ungroup, r.addonsListChat, r.enabledFirst }, { true, false, true },
+        "windows: AddOns List's, its Chat Messages under its new name")
+    gone(db, { "MovableWindows", "AddOnsList", "LocalTime", "MacroIconSearch" }, "windows")
+
+    db = { version = 11, settings = {},
+        data = { MovableWindows = { positions = { BankFrame = place }, scales = { BankFrame = 120 } },
+            AddOnsList = { sets = { Raid = { Details = true } } } },
+        profiles = { p = { name = "P", settings = {},
+            data = { MovableWindows = { positions = { MailFrame = place } } } } } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.Windows, { positions = { BankFrame = place }, scales = { BankFrame = 120 },
+        sets = { Raid = { Details = true } } }, "windows: where windows were put, their sizes, and the sets go along")
+    same(db.profiles.p.data.Windows, { positions = { MailFrame = place } }, "windows: a profile's own places too")
+    gone(db, { "MovableWindows", "AddOnsList" }, "windows: data")
+
+    db = file({ AddOnsList = { enabled = false }, LocalTime = { enabled = false },
+        MacroIconSearch = { enabled = false } })
+    eq(read(db, "Windows").enabled, false, "windows: all off is the module off")
+    db = file({})
+    eq(saved(db, "Windows"), nil, "windows: nothing saved, nothing written")
+    same(import({ LocalTime = { enabled = false }, MovableWindows = { resetClick = "off" } }).Windows,
+        { localCalendar = false, resetClick = "off" }, "windows: an old export imports as it was")
+
+    db = file({}, { preset = "developer" })
+    eq(read(db, "Windows", "p").movableWindows, true, "windows: Developer's Defaults still turns Movable Windows on")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

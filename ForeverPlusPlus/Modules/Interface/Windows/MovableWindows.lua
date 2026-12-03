@@ -1,4 +1,5 @@
--- Movable Windows: hold the move key and drag one of Blizzard's windows (character, spellbook,
+-- Windows' Movable Windows (a module of its own, MovableWindows, up to 1.10.0): hold the move key
+-- and drag one of Blizzard's windows (character, spellbook,
 -- professions, friends, bags, Settings, and the rest below) to put it somewhere else. It stays
 -- there until it closes, for the session, or for good, as the player picks. With the scale key
 -- held, the mouse wheel resizes one. Ideas from BlizzMove and Leatrix Plus's frame dragging; none
@@ -27,8 +28,11 @@ local _G = _G
 local L = ns.L
 local Keys = ns.Keys
 
-local module = ns.NewModule("MovableWindows", L.MOVABLEWINDOWS_DESC, {
-    enabled = false,
+local module = ns.modules.Windows:NewPart({
+    key = "movableWindows", name = L.MOVABLEWINDOWS_TITLE, description = L.MOVABLEWINDOWS_DESC,
+    section = L.MOVABLEWINDOWS_TITLE,
+}, {
+    movableWindows = false,
     moveKey = "shift", -- held while dragging; "none" drags with the left button alone
     area = "anywhere", -- where a drag can start: "anywhere" in the window, or its "title" bar only
     remember = "always", -- "always" (saved), "session" (until logout or /reload), or "never"
@@ -40,14 +44,12 @@ local module = ns.NewModule("MovableWindows", L.MOVABLEWINDOWS_DESC, {
     scales = {}, -- window name -> its size as a percent of Blizzard's, for "always"
     dragOpacity = 100, -- percent of a window that shows while it's dragged
 })
-module.title = L.MOVABLEWINDOWS_TITLE
-module.category = "interface"
 module.presets = { developer = { enabled = true } }
 module.added = "1.0.0"
 -- Where windows go is a layout, so each profile keeps its own.
 module.perProfile = { positions = true, scales = true }
 
-module.options = {
+local options = {
     Keys.Option("moveKey", { name = L.MOVABLEWINDOWS_KEY, description = L.MOVABLEWINDOWS_KEY_DESC }),
     {
         key = "area", name = L.MOVABLEWINDOWS_AREA, description = L.MOVABLEWINDOWS_AREA_DESC,
@@ -91,7 +93,7 @@ module.options = {
         description = L.MOVABLEWINDOWS_DRAG_OPACITY_DESC, added = "2.0.0" }),
 }
 
-local resetKeyOption = module.options[#module.options - 2]
+local resetKeyOption = options[#options - 2]
 
 -- The key only matters while a click resets.
 resetKeyOption.shown = function(db) return db.resetClick ~= "off" end
@@ -104,6 +106,8 @@ resetKeyOption.conflicts = {
         text = L.MOVABLEWINDOWS_RESET_IS_MOVE,
     },
 }
+
+module:AddOptions(options)
 
 -- The Reset Click choices, as OnMouseDown names the buttons.
 local RESET_BUTTONS = { right = "RightButton", middle = "MiddleButton", left = "LeftButton" }

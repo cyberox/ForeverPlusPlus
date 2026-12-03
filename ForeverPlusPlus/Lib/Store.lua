@@ -76,7 +76,9 @@ ns.Store = Store
 -- Version 30 merges XP Bar Text and Reputation Bar Text into XP and Reputation Bars.
 -- Version 31 merges Spell Ranks, Action Bar Colors, and Short Keybinds into Action Bars.
 -- Version 32 merges Dim Edit Mode Boxes and Movable Framerate into Edit Mode.
-Store.VERSION = 32
+-- Version 33 merges Movable Windows, AddOns List, Local Time in Calendar, and Macro Icon Search
+-- into Windows.
+Store.VERSION = 33
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

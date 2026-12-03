@@ -1,6 +1,5 @@
 # Every module, part, option, default, and kept data. Written by `lua tests/snapshot.lua --update`;
 # never edited by hand. tests/lib/snapshot.lua says what a line holds.
-data AddOnsList.sets | account
 data AutoCompanion.last | character
 data AutoScreenshot.saved | account
 data ChatToggle.hidden | character
@@ -37,8 +36,6 @@ data MinimapButton.quickToggles | profile
 data MinimapButton.saved | account
 data Mounts.saved | account
 data Mounts.worn | character
-data MovableWindows.positions | profile
-data MovableWindows.scales | profile
 data NpcNameplates.saved | account
 data PlayerNameplates.saved | account
 data Professions.vendor | account
@@ -62,10 +59,12 @@ data UpgradeArrows.weights | account
 data Waypoints.hidden | character
 data WhisperWindow.conversations | character
 data WhisperWindow.layout | account
+data Windows.positions | profile
+data Windows.scales | profile
+data Windows.sets | account
 data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
 module ActionBars | Action Bars | actionbars | on
-module AddOnsList | AddOns List | system | on
 module AlreadyKnown | Already Known | items | on
 module AppearanceIcons | Appearance Icons | items | on
 module AuctionTotals | Auction Totals | items | on
@@ -129,16 +128,13 @@ module ItemTooltips | Item Tooltips | items | on
 module JunkDelete | Delete Junk for Loot | items | off
 module KeepAudioSynced | Follow Sound Device | system | on
 module LayoutVisibility | Layout Visibility | interface | off
-module LocalTime | Local Time in Calendar | interface | on
 module LootLog | Loot Log | items | off
 module LootRolls | Loot Rolls | items | off
-module MacroIconSearch | Macro Icon Search | character | on
 module Macros | Smart Macros | character | off
 module MemoryTest | Memory Test | nil | always
 module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
-module MovableWindows | Movable Windows | interface | off
 module NameplateColors | Nameplate Colors | units | off
 module NameplateComboPoints | Nameplate Combo Points | units | on
 module NameplateHighlight | Nameplate Highlight | units | off
@@ -176,6 +172,7 @@ module Vendors | Vendors | items | on
 module WaylaidCrates | Waylaid Crates | items | on
 module Waypoints | Waypoints | map | on
 module WhisperWindow | Whisper Window | chat | off
+module Windows | Windows | interface | on
 module WorldMap | World Map | map | on
 module XPRepBars | XP and Reputation Bars | character | on
 option ActionBars.cooldownSize | slider 100 in 50..200 step 10 | part cooldownNumbers
@@ -193,11 +190,6 @@ option ActionBars.short | checkbox true | part keybindText
 option ActionBars.spellRanksChat | checkbox true | part spellRanks
 option ActionBars.style | dropdown "badge" of badge,tint | part spellRanks
 option ActionBars.tooltip | checkbox true | part spellRanks
-option AddOnsList.chat | checkbox true
-option AddOnsList.enabledFirst | checkbox true
-option AddOnsList.notes | checkbox true
-option AddOnsList.showSets | checkbox false
-option AddOnsList.ungroup | checkbox false
 option AlreadyKnown.auction | checkbox true
 option AlreadyKnown.bags | checkbox true
 option AlreadyKnown.corner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
@@ -616,7 +608,6 @@ option LayoutVisibility.player | linked
 option LayoutVisibility.resource | linked
 option LayoutVisibility.swing | linked
 option LayoutVisibility.target | linked
-option LocalTime.localTime | cvar timeMgrUseLocalTime
 option LootLog.align | dropdown "left" of left,right
 option LootLog.background | slider 0 in 0..100 step 5
 option LootLog.border | checkbox false
@@ -710,13 +701,6 @@ option Mounts.trinket | checkbox true | part mountGear
 option Mounts.trinketNoUse | checkbox true | part mountGear
 option Mounts.trinketSlot | dropdown "14" of 13,14 | part mountGear
 option Mounts.unshift | checkbox false | part autoDismount
-option MovableWindows.area | dropdown "anywhere" of anywhere,title
-option MovableWindows.dragOpacity | slider 100 in 10..100 step 5
-option MovableWindows.moveKey | dropdown "shift" of shift,ctrl,alt,none
-option MovableWindows.remember | dropdown "always" of always,session,never
-option MovableWindows.resetClick | dropdown "right" of right,middle,left,off
-option MovableWindows.resetKey | dropdown "ctrl" of shift,ctrl,alt,none
-option MovableWindows.scaleKey | dropdown "ctrl" of shift,ctrl,alt,off
 option NameplateColors.boss | dropdown "purple" of off,purple,lightblue,blue,orange,yellow,green,pink,white
 option NameplateColors.caster | dropdown "blue" of off,purple,lightblue,blue,orange,yellow,green,pink,white
 option NameplateColors.elite | dropdown "orange" of off,purple,lightblue,blue,orange,yellow,green,pink,white
@@ -1073,6 +1057,19 @@ option WhisperWindow.combatAlpha | slider 40 in 10..100 step 5
 option WhisperWindow.hideInChat | checkbox false
 option WhisperWindow.movingAlpha | slider 60 in 10..100 step 5
 option WhisperWindow.openOnWhisper | checkbox true
+option Windows.addonsListChat | checkbox true | part addonsList
+option Windows.area | dropdown "anywhere" of anywhere,title | part movableWindows
+option Windows.dragOpacity | slider 100 in 10..100 step 5 | part movableWindows
+option Windows.enabledFirst | checkbox true | part addonsList
+option Windows.localTime | cvar timeMgrUseLocalTime | part localCalendar
+option Windows.moveKey | dropdown "shift" of shift,ctrl,alt,none | part movableWindows
+option Windows.notes | checkbox true | part addonsList
+option Windows.remember | dropdown "always" of always,session,never | part movableWindows
+option Windows.resetClick | dropdown "right" of right,middle,left,off | part movableWindows
+option Windows.resetKey | dropdown "ctrl" of shift,ctrl,alt,none | part movableWindows
+option Windows.scaleKey | dropdown "ctrl" of shift,ctrl,alt,off | part movableWindows
+option Windows.showSets | checkbox false | part addonsList
+option Windows.ungroup | checkbox false | part addonsList
 option WorldMap.capitalSize | slider 50 in 50..200 step 10 | part pointsOfInterest
 option WorldMap.capitals | dropdown "ours" of ours,blizzard,off | part pointsOfInterest
 option WorldMap.capitalsWorld | checkbox true | part pointsOfInterest
@@ -1239,6 +1236,10 @@ part Vendors.sellJunk | checkbox false
 part Vendors.wideWindow | checkbox false
 part WaylaidCrates.costs | dropdown "beside" of off,below,beside
 part WaylaidCrates.list | dropdown "bottom" of off,top,bottom
+part Windows.addonsList | checkbox true
+part Windows.localCalendar | checkbox true
+part Windows.macroIconSearch | checkbox true
+part Windows.movableWindows | checkbox false
 part WorldMap.coordinates | checkbox true
 part WorldMap.gameIcons | checkbox true
 part WorldMap.hideFilterReset | checkbox true

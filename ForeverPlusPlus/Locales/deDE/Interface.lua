@@ -386,6 +386,11 @@ L.MACROICONSEARCH_BOX = "Zauber oder Gegenstand"
 L.MACROICONSEARCH_TIP = "Zeigt die Symbole der Zauber, die Ihr kennt, und der Gegenstände, die Ihr "
     .. "dabeihabt oder tragt, deren Name dies enthält. Leert das Feld, um wieder jedes Symbol zu sehen."
 
+-- Windows
+L.WINDOWS_TITLE = "Fenster"
+L.WINDOWS_DESC = "Verschiebt Blizzards Fenster und ändert ihre Größe, räumt die Addon-Liste auf, "
+    .. "zeigt den Kalender in Eurer eigenen Zeit und durchsucht die Makrosymbole."
+
 -- MovableWindows
 L.MOVABLEWINDOWS_TITLE = "Bewegliche Fenster"
 L.MOVABLEWINDOWS_DESC = "Haltet die Verschiebetaste und zieht Blizzards Fenster, etwa Charakter, "

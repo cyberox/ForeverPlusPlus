@@ -355,6 +355,11 @@ L.MACROICONSEARCH_BOX = "주문 또는 아이템"
 L.MACROICONSEARCH_TIP = "이름에 이 글자가 들어 있는, 내가 아는 주문과 가지고 있거나 착용한 아이템의 아이콘을 "
     .. "보여 줍니다. 지우면 모든 아이콘이 다시 보입니다."
 
+-- Windows
+L.WINDOWS_TITLE = "창"
+L.WINDOWS_DESC = "블리자드 창을 옮기고 크기를 바꾸며, 애드온 목록을 정리하고, 달력을 내 시간으로 "
+    .. "표시하고, 매크로 아이콘을 검색합니다."
+
 -- MovableWindows
 L.MOVABLEWINDOWS_TITLE = "창 이동"
 L.MOVABLEWINDOWS_DESC = "이동 키를 누른 채 캐릭터, 마법책, 전문 기술, 친구, 가방 같은 블리자드 창을 끌어 원하는 "

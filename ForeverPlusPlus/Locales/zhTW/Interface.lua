@@ -317,6 +317,10 @@ L.MACROICONSEARCH_BOX = "法術或物品"
 L.MACROICONSEARCH_TIP = "顯示名稱中含有這段文字的已學法術，以及你攜帶或穿著之物品的圖示。"
     .. "清除後即可再次看到所有圖示。"
 
+-- Windows
+L.WINDOWS_TITLE = "視窗"
+L.WINDOWS_DESC = "移動暴雪的視窗並調整大小，整理插件列表，以你自己的時間顯示行事曆，並搜尋巨集圖示。"
+
 -- MovableWindows
 L.MOVABLEWINDOWS_TITLE = "可移動視窗"
 L.MOVABLEWINDOWS_DESC = "按住移動鍵並拖曳暴雪的視窗，例如角色、法術書、專業、好友和背包，"

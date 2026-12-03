@@ -426,12 +426,12 @@ do
         } } } },
     }
     login(db, { version = 7 })
-    local windows = read(db, "MovableWindows")
+    local windows = read(db, "Windows") -- where layout 33 took Movable Windows' places since
     same(windows.positions.GossipFrame, { "TOPLEFT", "TOPLEFT", 40, -90 }, "1.9.1: only the quest window was moved: the greeting takes its place")
     eq(windows.positions.QuestFrame, nil, "1.9.1: and the quest window's own is gone")
     eq(windows.scales.GossipFrame, 120, "1.9.1: and its size")
     same(windows.positions.BankFrame, { "CENTER", "CENTER", 0, 0 }, "1.9.1: other windows keep theirs")
-    local raid = db.profiles.raid.data.MovableWindows.positions
+    local raid = db.profiles.raid.data.Windows.positions
     same(raid.GossipFrame, { "TOPLEFT", "TOPLEFT", 10, -20 }, "1.9.1: both moved: the greeting's place wins, in a profile too")
     eq(raid.QuestFrame, nil, "1.9.1: and the quest window's is gone")
 end

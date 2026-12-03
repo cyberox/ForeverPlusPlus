@@ -1,4 +1,5 @@
--- Local Time: the calendar's times, and the few other times of day the game gives in realm time,
+-- Windows' Local Time in Calendar (a module of its own, LocalTime, up to 1.10.0): the calendar's
+-- times, and the few other times of day the game gives in realm time,
 -- shown in the player's own time while the clock's Local Time box is on (timeMgrUseLocalTime).
 -- Blizzard formats each from the realm's hour and minute (GameTime_GetFormattedTime), so that box
 -- only ever changed the minimap clock.
@@ -19,17 +20,18 @@ local RealmTime = ns.RealmTime
 
 local CVAR = "timeMgrUseLocalTime"
 
-local module = ns.NewModule("LocalTime", L.LOCALTIME_DESC, {
-    enabled = true, -- does nothing until the player turns the clock's Local Time on
+-- On by default: it does nothing until the player turns the clock's Local Time on.
+local module = ns.modules.Windows:NewPart({
+    key = "localCalendar", name = L.LOCALCALENDAR_TITLE, description = L.LOCALTIME_DESC,
+    section = L.LOCALCALENDAR_TITLE,
+}, {
     localTime = false,
 })
-module.title = L.LOCALCALENDAR_TITLE
-module.category = "interface"
 module.added = "1.3.0"
 
-module.options = {
+module:AddOptions({
     { key = "localTime", name = L.LOCALTIME_CLOCK, description = L.LOCALTIME_CLOCK_DESC, cvar = CVAR },
-}
+})
 
 -- How the grid shows a day that moved, always there.
 module.notice = {

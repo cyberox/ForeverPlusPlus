@@ -1,4 +1,5 @@
--- Macro Icon Search: a search box in the macro window's icon picker. Type part of a spell's or
+-- Windows' Macro Icon Search (a module of its own, MacroIconSearch, up to 1.10.0): a search box
+-- in the macro window's icon picker. Type part of a spell's or
 -- item's name and the picker shows the icons of your spells and of the items you carry or wear
 -- that match, in place of the whole list.
 -- The game gives addons the macro icons as file numbers with no names (GetMacroIcons), so an
@@ -17,11 +18,9 @@ local GetInventoryItemID, GetInventoryItemTexture = GetInventoryItemID, GetInven
 
 local L = ns.L
 
-local module = ns.NewModule("MacroIconSearch", L.MACROICONSEARCH_DESC, {
-    enabled = true,
-})
-module.title = L.MACROICONSEARCH_TITLE
-module.category = "character"
+local module = ns.modules.Windows:NewPart({
+    key = "macroIconSearch", name = L.MACROICONSEARCH_TITLE, description = L.MACROICONSEARCH_DESC,
+}, {})
 module.added = "1.5.0"
 
 local MACRO_UI = "Blizzard_MacroUI"

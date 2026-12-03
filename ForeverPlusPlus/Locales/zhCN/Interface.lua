@@ -314,6 +314,10 @@ L.MACROICONSEARCH_BOX = "法术或物品"
 L.MACROICONSEARCH_TIP = "显示名称中含有此文字的、你已学会的法术以及你携带或穿着的物品的图标。清空即可重新"
     .. "看到所有图标。"
 
+-- Windows
+L.WINDOWS_TITLE = "窗口"
+L.WINDOWS_DESC = "移动暴雪的窗口并调整其大小，整理插件列表，按你自己的时间显示日历，并搜索宏图标。"
+
 -- MovableWindows
 L.MOVABLEWINDOWS_TITLE = "可移动窗口"
 L.MOVABLEWINDOWS_DESC = "按住移动键并拖动暴雪的窗口（例如角色、法术书、专业、好友和背包），把它们放到你想要的"

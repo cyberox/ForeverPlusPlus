@@ -395,6 +395,11 @@ L.MACROICONSEARCH_BOX = "Spell or Item"
 L.MACROICONSEARCH_TIP = "Shows the icons of the spells you know and the items you carry or wear "
     .. "whose name has this in it. Clear it to see every icon again."
 
+-- Windows
+L.WINDOWS_TITLE = "Windows"
+L.WINDOWS_DESC = "Move and resize Blizzard's windows, tidy the AddOns list, show the calendar in "
+    .. "your own time, and search the macro icons."
+
 -- MovableWindows
 L.MOVABLEWINDOWS_TITLE = "Movable Windows"
 L.MOVABLEWINDOWS_DESC = "Hold the move key and drag Blizzard's windows, like your character, "
