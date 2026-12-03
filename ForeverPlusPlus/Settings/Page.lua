@@ -13,7 +13,8 @@
 --
 -- Home is the first tab, in the list's and the page's place: blocks that fold (You Changed, Browse
 -- the Nine Groups, New Since, Favorites, Profile and Presets). A star in a module's head and on a
--- part's band makes it a Favorite.
+-- part's band makes it a Favorite. Tour What's New, on New Since, walks the NEW marks one page at a
+-- time, with a bar under the page for Next and Done.
 local _, ns = ...
 
 local ipairs, pairs, format, type = ipairs, pairs, string.format, type
@@ -153,8 +154,9 @@ function S.NewPage(frame, formName)
     local viewing -- the module the player is looking at, to call seen once they move on
     local searching -- the search text while there is one
     local tool -- the tool page that shows in the page's place: one of Model.Pages
+    local tour -- a tour of what's new while one runs: { stops = Model.Tour(), at = the stop shown }
     local tabs, lists, rows, views, tools = {}, {}, {}, {}, {}
-    local choose, setGroup, arrange, drawHead
+    local choose, setGroup, arrange, drawHead, tourNext
 
     -- Places -----------------------------------------------------------------------------------
     -- A list of places on the page (Model.Search's results, Model.ChangedList's): each a row that
@@ -317,7 +319,7 @@ function S.NewPage(frame, formName)
             if search then
                 search:SetText("") -- a tab is a way out of a search
             end
-            searching, tool = nil, nil
+            searching, tool, tour = nil, nil, nil -- and out of a tour
             setGroup(key)
         end)
         tab:SetScript("OnEnter", function(self)
@@ -990,7 +992,14 @@ function S.NewPage(frame, formName)
 
     -- New Since the last release: the modules and parts with something marked NEW.
     local newPlaces_ = newPlaces(home, homeWidth)
-    addBlock("new", newPlaces_.view)
+    local newBlock = addBlock("new", newPlaces_.view)
+    -- Tour What's New: every NEW mark in turn, each on its own page (the bar under the page).
+    local tourButton = newButton(newBlock.header, L.HOME_TOUR, 10, function()
+        tour = { stops = Model.Tour(), at = 0 }
+        tourNext()
+    end)
+    tourButton:SetWidth(max(110, ns.Text.Width(tourButton:GetFontString()) + 24))
+    tourButton:SetPoint("RIGHT", -4, 0)
 
     -- Favorites: the modules and parts the player starred, each with its checkbox and its star, as
     -- they were when Home was opened, so one whose star was clicked off stays to be starred again.
@@ -1047,6 +1056,7 @@ function S.NewPage(frame, formName)
         blocks.browse.summary:SetText(format(L.HOME_BROWSE_COUNT, on, total))
         blocks.new.title:SetText(format(L.HOME_NEW, Model.LastRelease(), #newList))
         newPlaces_.Set(newList, nil, #newList == 0 and L.HOME_NEW_NONE or nil)
+        tourButton:SetEnabled(#Model.Tour() > 0)
         local starred, names = Model.Favorites(), {}
         for i, result in ipairs(starred) do
             names[i] = result.title
@@ -1077,6 +1087,63 @@ function S.NewPage(frame, formName)
             end
         end
     end)
+
+    -- The tour ---------------------------------------------------------------------------------
+    -- A walk over what's marked NEW (Model.Tour), started from Home: each stop is the real page,
+    -- opened at the module, part, or option, with a bar under it that says where the tour is and
+    -- has Next and Done. A tab or a search ends it; the list doesn't, so a look around can go on.
+    local TOUR_BAR = 28
+    local tourBar = CreateFrame("Frame", nil, frame)
+    tourBar:SetPoint("BOTTOMLEFT", paneLeft, 6)
+    tourBar:SetPoint("BOTTOMRIGHT", -28, 6)
+    tourBar:SetHeight(TOUR_BAR - 4)
+    tourBar:Hide()
+    local tourLine = tourBar:CreateTexture(nil, "ARTWORK")
+    tourLine:SetColorTexture(gold.r, gold.g, gold.b, 0.25)
+    tourLine:SetHeight(1)
+    tourLine:SetPoint("TOPLEFT", 0, 3)
+    tourLine:SetPoint("TOPRIGHT", 0, 3)
+    local tourDone = newButton(tourBar, _G.DONE or "", 70, function()
+        tour = nil
+        arrange()
+    end)
+    tourDone:SetPoint("RIGHT", 0, 0)
+    local tourNextButton = newButton(tourBar, _G.NEXT or "", 70, function()
+        tourNext()
+    end)
+    tourNextButton:SetPoint("RIGHT", tourDone, "LEFT", -6, 0)
+    local tourText = tourBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    tourText:SetPoint("LEFT", 4, 0)
+    tourText:SetPoint("RIGHT", tourNextButton, "LEFT", -8, 0)
+    tourText:SetJustifyH("LEFT")
+    tourText:SetWordWrap(false)
+
+    -- Opens the tour's next stop. A stop whose module has gone from the page since is passed by.
+    function tourNext()
+        local running = tour
+        while running and running.at < #running.stops do
+            running.at = running.at + 1
+            local stop = running.stops[running.at]
+            local module = ns.modules[stop.name]
+            if module and Model.Listed(module) then
+                page.Open(stop.name, stop.partKey, stop.key)
+                return
+            end
+        end
+        tour = nil
+        arrange()
+    end
+
+    -- The bar as the tour stands, and the page's room over it.
+    local function drawTour(shown)
+        tourBar:SetShown(shown)
+        pane:SetPoint("BOTTOMRIGHT", -28, shown and 8 + TOUR_BAR or 8)
+        if shown then
+            local stop = tour.stops[tour.at]
+            tourText:SetText(format(L.HOME_TOUR_STOP, tour.at, #tour.stops, stop.title))
+            tourNextButton:SetEnabled(tour.at < #tour.stops)
+        end
+    end
 
     -- Tool pages ---------------------------------------------------------------------------------
     -- A page a module or a part draws itself (`BuildPage`), in the whole page under the tabs, made
@@ -1137,6 +1204,7 @@ function S.NewPage(frame, formName)
         homeScroll:SetShown(atHome)
         profile:SetAlpha(split and 1 or 0)
         listScroll:SetAlpha(searching and 0.4 or 1)
+        drawTour(tour ~= nil and tour.at > 0 and split and not searching)
         resultsTitle:SetShown(plain and searching ~= nil)
         chipRow:SetShown(plain and searching ~= nil)
         for _, tab in pairs(tabs) do
@@ -1226,7 +1294,7 @@ function S.NewPage(frame, formName)
     local function searchFor(text)
         searching = text ~= "" and text or nil
         if searching then
-            tool = nil
+            tool, tour = nil, nil
             pane:SetVerticalScroll(0)
             settle()
         end

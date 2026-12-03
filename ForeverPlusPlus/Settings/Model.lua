@@ -687,6 +687,29 @@ function Model.FirstNew()
     end
 end
 
+---The stops of a tour of what's marked NEW, in the page's order: a new module once, and in a module
+---that only grew, each new part and option. A stop is { name, partKey, key, title }, a place
+---Model.Resolve's way. The marks go as the player moves on, so a tour keeps the list it started with.
+---@return table[] stops
+function Model.Tour()
+    local stops = {}
+    for _, name in ipairs(Model.All()) do
+        local module = ns.modules[name]
+        if marked[name] then
+            stops[#stops + 1] = { name = name, title = module.title or name }
+        elseif not module.locked then
+            for _, option in ipairs(shownOptions(module)) do
+                if marked[option] then
+                    stops[#stops + 1] = { name = name, title = option.name,
+                        partKey = option.toggle and option.key or option.part,
+                        key = not option.toggle and option.key or nil }
+                end
+            end
+        end
+    end
+    return stops
+end
+
 -- Search --------------------------------------------------------------------------------------------
 
 local function lower(...)

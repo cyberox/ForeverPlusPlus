@@ -6,8 +6,8 @@ F3 ("Home First"), from the Forever++ Settings Layouts artifact
 forms: inside Blizzard's Settings panel, in a window of our own, and that window driven by a
 controller.
 
-Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with Home, Favorites, and the state chips,
-without the What's New tour and the shelf's fixed height. The window and the controller
+Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with Home, Favorites, the What's New tour, and the state
+chips, without the shelf's fixed height. The window and the controller
 form are not. [settings-groups.md](settings-groups.md) says what goes on the page,
 [settings-previews.md](settings-previews.md) what each preview shows, and `plan.md` (repo root) the
 order of work. Sizes are in game units, taken from the mock-ups, and are to be checked in game.

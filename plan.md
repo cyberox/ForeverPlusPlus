@@ -248,7 +248,8 @@ Two of its blocks are new features with saved state, both in 2.0.0:
 **Done so far** (panel form, not seen in game): the Home tab with You Changed (live controls, an
 undo each, Undo All), Browse, New Since, and Profile and Presets; the search's results with live
 controls and the state chips; Favorites (a star in a module's head and on a part's band, a block on
-Home, kept with the profile). **Left:** the tour.
+Home, kept with the profile); and Tour What's New (a button on New Since, a bar under the page with
+Next and Done). P5 is done, none of it seen in game.
 
 ### P6. The Forever++ window
 
