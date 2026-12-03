@@ -29,9 +29,9 @@
 1	ForeverPlusPlus/Modules/Quests/QuestDetails/GrayIcons.lua: warning[undefined-field] undefined field 'titleButtonPool' on class 'QuestFrameGreetingPanel'
 1	ForeverPlusPlus/Modules/Quests/QuestDetails/QuestLevels.lua: warning[undefined-field] undefined field 'titleButtonPool' on class 'QuestFrameGreetingPanel'
 1	ForeverPlusPlus/Modules/System/ErrorCatcher.lua: warning[undefined-field] undefined field 'GetOpenMenuTags' on class 'MenuManagerProxy'
-1	ForeverPlusPlus/Modules/System/HideBetaFeedback.lua: warning[undefined-field] undefined field 'IsShown' on class 'PTR_IssueReporter'
-1	ForeverPlusPlus/Modules/System/HideBetaFeedback.lua: warning[undefined-field] undefined field 'PTRIssueReporterAlertFrame' on class '_G'
-1	ForeverPlusPlus/Modules/System/HideBetaFeedback.lua: warning[undefined-field] undefined field 'Show' on class 'PTR_IssueReporter'
+1	ForeverPlusPlus/Modules/Interface/HideAndFade/BetaFeedback.lua: warning[undefined-field] undefined field 'IsShown' on class 'PTR_IssueReporter'
+1	ForeverPlusPlus/Modules/Interface/HideAndFade/BetaFeedback.lua: warning[undefined-field] undefined field 'PTRIssueReporterAlertFrame' on class '_G'
+1	ForeverPlusPlus/Modules/Interface/HideAndFade/BetaFeedback.lua: warning[undefined-field] undefined field 'Show' on class 'PTR_IssueReporter'
 2	ForeverPlusPlus/Modules/Tools/ConsoleVariables/ConsoleVariables.lua: warning[undefined-global] undefined global 'C_Console'
 1	ForeverPlusPlus/Modules/Tools/SelfTest.lua: warning[undefined-field] undefined field 'renownLevel' on type 'string'
 

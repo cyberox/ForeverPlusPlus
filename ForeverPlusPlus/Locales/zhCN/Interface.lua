@@ -154,6 +154,11 @@ L.ACTIONBARCOLORS_RANGE_DESC = "目标超出按钮技能的范围时把按钮染
 L.ACTIONBARCOLORS_RESOURCE = "资源不足"
 L.ACTIONBARCOLORS_RESOURCE_DESC = "无法支付按钮技能的消耗时把按钮染成蓝色，比游戏自带的淡蓝色更深。"
 
+-- HideAndFade
+L.HIDEANDFADE_TITLE = "隐藏与淡出"
+L.HIDEANDFADE_DESC = "隐藏或淡出暴雪界面的各个部分：背包栏和菜单栏、姿态条、玩家和目标框体、伤害统计、"
+    .. "自动攻击计时器、区域文字、错误信息，以及测试版的反馈按钮。还有一份列表可设置每个编辑模式布局中显示什么。"
+
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "隐藏姿态条"
 -- [quotes: KEY_BINDINGS]
@@ -283,7 +288,7 @@ L.LAYOUTVIS_HIDDEN = "隐藏"
 L.LAYOUTVIS_EDITMODE_DESC = "它在当前布局中何时显示。这是编辑模式自身的设置，保存在布局中，所以在这里或在编辑模式中更改效果相同。"
 L.LAYOUTVIS_PARTS_DESC = "它在当前布局中何时显示，所有部分一起设置。这是编辑模式自身的设置，保存在布局中；在编辑模式中可以单独设置每个部分。"
 L.LAYOUTVIS_NEEDS = "需要你自己的布局，并且编辑模式已关闭。"
-L.LAYOUTVIS_OURS_DESC = "在当前布局中隐藏它。由它自己的模块按该模块的选项来隐藏，布局需要时会开启该模块。模块：%s。"
+L.LAYOUTVIS_OURS_DESC = "在当前布局中隐藏它。由“隐藏与淡出”的另一个部分按该部分的选项来隐藏，布局需要时会开启该部分。部分：%s。"
 L.LAYOUTVIS_MAIN_BAR_DESC = "它在当前布局中何时显示。编辑模式没有这根动作条的这项设置，所以改由这里将它淡出隐藏，"
     .. "它在“按键设置”中的按键仍然有效。"
 

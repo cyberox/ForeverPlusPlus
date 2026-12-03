@@ -29,8 +29,8 @@ data GatheringMap.hiddenMinimap | character
 data GatheringMap.hiddenWorld | character
 data GatheringMap.nodes | account
 data GearProbe.log | account
+data HideAndFade.layouts | profile
 data ItemTooltips.banks | account
-data LayoutVisibility.layouts | profile
 data Macros.smartBuffPetState | character
 data Minimap.sun | account
 data MinimapButton.gameToggles | profile
@@ -94,18 +94,10 @@ module Gathering | Gathering | professions | on
 module GatheringMap | Gathering Map | professions | on
 module GearProbe | Gear Probe | nil | always
 module GearWarnings | Gear Warnings | character | on
-module HideBetaFeedback | Hide Beta Feedback | system | off
-module HideDamageMeter | Hide Damage Meter | interface | off
-module HideErrors | Hide Error Messages | interface | off
-module HideMenuBars | Hide Bag and Menu Bars | actionbars | off
-module HideStanceBar | Hide Stance Bar | actionbars | off
-module HideSwingTimer | Hide Swing Timer | interface | off
-module HideUnitFrames | Hide Unit Frames | units | off
-module HideZoneText | Hide Zone Text | interface | off
+module HideAndFade | Hide and Fade | interface | on
 module Invites | Invites | automation | on
 module ItemLevels | Item Levels | items | off
 module ItemTooltips | Item Tooltips | items | on
-module LayoutVisibility | Layout Visibility | interface | off
 module Loot | Loot | items | on
 module Macros | Smart Macros | character | off
 module MemoryTest | Memory Test | nil | always
@@ -465,25 +457,41 @@ option GearWarnings.out | checkbox true | part lowAmmo
 option GearWarnings.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part lowAmmo
 option GearWarnings.scale | slider 100 in 50..200 step 10 | part lowAmmo
 option GearWarnings.smooth | dropdown "global" of global,on,off | part lowAmmo
-option HideBetaFeedback.button | checkbox true
-option HideBetaFeedback.quest | checkbox true
-option HideBetaFeedback.tooltip | checkbox true
-option HideDamageMeter.combat | checkbox true
-option HideErrors.hide | dropdown "ability" of ability,all
-option HideMenuBars.bags | checkbox true
-option HideMenuBars.micro | checkbox true
-option HideMenuBars.mouseover | checkbox true
-option HideStanceBar.mouseover | checkbox false
-option HideSwingTimer.hunters | checkbox false
-option HideUnitFrames.alpha | slider 0 in 0..90 step 5
-option HideUnitFrames.combat | checkbox true
-option HideUnitFrames.hurt | checkbox true
-option HideUnitFrames.player | checkbox true
-option HideUnitFrames.power | checkbox true
-option HideUnitFrames.target | checkbox true
-option HideZoneText.pvp | checkbox true
-option HideZoneText.subzone | checkbox true
-option HideZoneText.zone | checkbox true
+option HideAndFade.betaButton | checkbox true | part betaFeedback
+option HideAndFade.betaQuest | checkbox true | part betaFeedback
+option HideAndFade.betaTooltip | checkbox true | part betaFeedback
+option HideAndFade.errorsHide | dropdown "ability" of ability,all | part errorMessages
+option HideAndFade.layoutBags | linked | part layoutVisibility
+option HideAndFade.layoutBar1 | linked | part layoutVisibility
+option HideAndFade.layoutBar2 | linked | part layoutVisibility
+option HideAndFade.layoutBar3 | linked | part layoutVisibility
+option HideAndFade.layoutBar4 | linked | part layoutVisibility
+option HideAndFade.layoutBar5 | linked | part layoutVisibility
+option HideAndFade.layoutBar6 | linked | part layoutVisibility
+option HideAndFade.layoutBar7 | linked | part layoutVisibility
+option HideAndFade.layoutBar8 | linked | part layoutVisibility
+option HideAndFade.layoutCooldowns | linked | part layoutVisibility
+option HideAndFade.layoutMeter | linked | part layoutVisibility
+option HideAndFade.layoutMicro | linked | part layoutVisibility
+option HideAndFade.layoutPlayer | linked | part layoutVisibility
+option HideAndFade.layoutResource | linked | part layoutVisibility
+option HideAndFade.layoutSwing | linked | part layoutVisibility
+option HideAndFade.layoutTarget | linked | part layoutVisibility
+option HideAndFade.menuBags | checkbox true | part menuBars
+option HideAndFade.menuMicro | checkbox true | part menuBars
+option HideAndFade.menuMouseover | checkbox true | part menuBars
+option HideAndFade.meterCombat | checkbox true | part damageMeter
+option HideAndFade.stanceMouseover | checkbox false | part stanceBar
+option HideAndFade.swingHunters | checkbox false | part swingTimer
+option HideAndFade.textPvp | checkbox true | part zoneText
+option HideAndFade.textSubzone | checkbox true | part zoneText
+option HideAndFade.textZone | checkbox true | part zoneText
+option HideAndFade.unitAlpha | slider 0 in 0..90 step 5 | part unitFrames
+option HideAndFade.unitCombat | checkbox true | part unitFrames
+option HideAndFade.unitHurt | checkbox true | part unitFrames
+option HideAndFade.unitPlayer | checkbox true | part unitFrames
+option HideAndFade.unitPower | checkbox true | part unitFrames
+option HideAndFade.unitTarget | checkbox true | part unitFrames
 option Invites.allowFriends | checkbox false | part autoDecline
 option Invites.autoDeclineChat | checkbox true | part autoDecline
 option Invites.convert | checkbox false | part whisperInvite
@@ -522,22 +530,6 @@ option ItemTooltips.shortCombat | checkbox true | part shortStats
 option ItemTooltips.shortRegen | checkbox true | part shortStats
 option ItemTooltips.shortSkill | checkbox true | part shortStats
 option ItemTooltips.shortSpell | checkbox true | part shortStats
-option LayoutVisibility.bags | linked
-option LayoutVisibility.bar1 | linked
-option LayoutVisibility.bar2 | linked
-option LayoutVisibility.bar3 | linked
-option LayoutVisibility.bar4 | linked
-option LayoutVisibility.bar5 | linked
-option LayoutVisibility.bar6 | linked
-option LayoutVisibility.bar7 | linked
-option LayoutVisibility.bar8 | linked
-option LayoutVisibility.cooldowns | linked
-option LayoutVisibility.meter | linked
-option LayoutVisibility.micro | linked
-option LayoutVisibility.player | linked
-option LayoutVisibility.resource | linked
-option LayoutVisibility.swing | linked
-option LayoutVisibility.target | linked
 option Loot.align | dropdown "left" of left,right | part lootLog
 option Loot.background | slider 0 in 0..100 step 5 | part lootLog
 option Loot.border | checkbox false | part lootLog
@@ -1188,6 +1180,15 @@ part Gathering.keepTracking | checkbox true
 part Gathering.skillTooltips | checkbox true
 part GearWarnings.durability | checkbox true
 part GearWarnings.lowAmmo | checkbox false
+part HideAndFade.betaFeedback | checkbox false
+part HideAndFade.damageMeter | checkbox false
+part HideAndFade.errorMessages | checkbox false
+part HideAndFade.layoutVisibility | checkbox false
+part HideAndFade.menuBars | checkbox false
+part HideAndFade.stanceBar | checkbox false
+part HideAndFade.swingTimer | checkbox false
+part HideAndFade.unitFrames | checkbox false
+part HideAndFade.zoneText | checkbox false
 part Invites.autoDecline | checkbox false
 part Invites.partyInvites | checkbox false
 part Invites.whisperInvite | checkbox false

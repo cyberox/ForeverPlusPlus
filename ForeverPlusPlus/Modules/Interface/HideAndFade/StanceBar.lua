@@ -1,5 +1,6 @@
--- Hide Stance Bar: Blizzard's stance bar (stances, forms, auras, stealth) out of sight, for players
--- who use keys or their own action buttons for them. Edit Mode has no setting to hide it.
+-- Hide and Fade's Hide Stance Bar (a module of its own, HideStanceBar, up to 1.10.0): Blizzard's
+-- stance bar (stances, forms, auras, stealth) out of sight, for players who use keys or their own
+-- action buttons for them. Edit Mode has no setting to hide it.
 --
 -- It's faded out rather than hidden: Blizzard shows the bar again by itself (StanceBarMixin:Update,
 -- ActionBarController's ValidateActionBarTransition), also in combat, when an addon can't hide a
@@ -16,19 +17,18 @@ local pairs = pairs
 
 local L = ns.L
 
-local module = ns.NewModule("HideStanceBar", L.HIDESTANCEBAR_DESC, {
-    enabled = false,
-    mouseover = false,
+local module = ns.modules.HideAndFade:NewPart({
+    key = "stanceBar", name = L.HIDESTANCEBAR_TITLE, description = L.HIDESTANCEBAR_DESC,
+    section = L.HIDESTANCEBAR_TITLE, added = "1.6.0",
+}, {
+    stanceBar = false,
+    stanceMouseover = false,
 })
-module.title = L.HIDESTANCEBAR_TITLE
-module.presets = { developer = { options = { mouseover = true } } }
-module.category = "actionbars"
-module.added = "1.6.0"
-module.notice = ns.Gamepad.HidesNotice()
+module.presets = { developer = { options = { stanceMouseover = true } } }
 
-module.options = {
-    { key = "mouseover", name = L.HIDESTANCEBAR_MOUSEOVER, description = L.HIDESTANCEBAR_MOUSEOVER_DESC },
-}
+module:AddOptions({
+    { key = "stanceMouseover", name = L.HIDESTANCEBAR_MOUSEOVER, description = L.HIDESTANCEBAR_MOUSEOVER_DESC },
+})
 
 function module:IsAvailable()
     return StanceBar and StanceBar.SetAlpha and true or false
@@ -42,7 +42,7 @@ local watch = ns.Frames.Timer(module)
 local hooked = setmetatable({}, { __mode = "k" }) -- the buttons whose OnEnter is hooked
 
 local function setMouse()
-    local want = module.enabled and not module.db.mouseover
+    local want = module.enabled and not module.db.stanceMouseover
     if want == mouseOff then
         return
     end
@@ -55,14 +55,14 @@ local function setMouse()
 end
 
 local function apply()
-    local hide = module.enabled and not (module.db.mouseover and over)
+    local hide = module.enabled and not (module.db.stanceMouseover and over)
     StanceBar:SetAlpha(hide and 0 or 1)
     ns.AfterCombat(setMouse)
 end
 
 -- While the bar shows for the mouse: fades it again once the mouse is off it.
 local function check()
-    if module.db.mouseover and StanceBar:IsMouseOver() then
+    if module.db.stanceMouseover and StanceBar:IsMouseOver() then
         watch:Start(WATCH, check)
         return
     end
@@ -71,7 +71,7 @@ local function check()
 end
 
 local function onEnter()
-    if module.db.mouseover and not over then
+    if module.db.stanceMouseover and not over then
         over = true
         apply()
         watch:Start(WATCH, check)

@@ -191,6 +191,12 @@ L.ACTIONBARCOLORS_RESOURCE = "Not Enough Resources"
 L.ACTIONBARCOLORS_RESOURCE_DESC = "Tint a button blue while you can't pay its cost, deeper than the "
     .. "game's own faint blue."
 
+-- HideAndFade
+L.HIDEANDFADE_TITLE = "Hide and Fade"
+L.HIDEANDFADE_DESC = "Hide or fade pieces of Blizzard's interface: the bag and menu bars, the stance "
+    .. "bar, the player and target frames, the damage meter, the swing timer, zone text, error "
+    .. "messages, and the beta's feedback buttons. One list sets what shows in each Edit Mode layout."
+
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "Hide Stance Bar"
 -- [quotes: KEY_BINDINGS]
@@ -359,8 +365,8 @@ L.LAYOUTVIS_PARTS_DESC = "When this shows in the layout in use, every part of it
 -- in red in a greyed-out row's tooltip
 L.LAYOUTVIS_NEEDS = "Needs a layout of your own, with Edit Mode closed."
 -- a row for a frame another module hides; %s is that module's name
-L.LAYOUTVIS_OURS_DESC = "Hide this in the layout in use. Its own module does the hiding, as that "
-    .. "module's options say, and is turned on when a layout needs it. Module: %s."
+L.LAYOUTVIS_OURS_DESC = "Hide this in the layout in use. Another part of Hide and Fade does the "
+    .. "hiding, as that part's options say, and is turned on when a layout needs it. Part: %s."
 -- the row for the main action bar, which Edit Mode has no Visible setting for
 L.LAYOUTVIS_MAIN_BAR_DESC = "When this shows in the layout in use. Edit Mode has no such setting for "
     .. "this bar, so it's faded out here instead, and its keys in Key Bindings still work."

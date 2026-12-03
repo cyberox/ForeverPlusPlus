@@ -1,6 +1,7 @@
--- Hide Error Messages: keeps the red errors that repeat while fighting ("Out of range", "Not
--- enough energy", "Ability is not ready yet") out of the error frame at the top of the screen, or
--- every red error but a few worth seeing.
+-- Hide and Fade's Hide Error Messages (a module of its own, HideErrors, up to 1.10.0): keeps the
+-- red errors that repeat while fighting ("Out of range", "Not enough energy", "Ability is not
+-- ready yet") out of the error frame at the top of the screen, or every red error but a few worth
+-- seeing.
 --
 -- How: Blizzard's error frame draws each UI_ERROR_MESSAGE as it comes (UIErrorsMixin:OnEvent,
 -- Blizzard_UIErrorsFrame). While this is on, the frame doesn't hear that event; this does, and
@@ -18,19 +19,19 @@ local _G, type, ipairs = _G, type, ipairs
 
 local L = ns.L
 
-local module = ns.NewModule("HideErrors", L.HIDEERRORS_DESC, {
-    enabled = false,
-    hide = "ability", -- ability: the errors of using abilities; all: every error but KEPT's
+local module = ns.modules.HideAndFade:NewPart({
+    key = "errorMessages", name = L.HIDEERRORS_TITLE, description = L.HIDEERRORS_DESC,
+    section = L.HIDEERRORS_TITLE, added = "1.6.0",
+}, {
+    errorMessages = false,
+    errorsHide = "ability", -- ability: the errors of using abilities; all: every error but KEPT's
 })
-module.title = L.HIDEERRORS_TITLE
-module.category = "interface"
-module.added = "1.6.0"
 -- In the Minimap Button's menu, to see errors again for a moment without opening Settings.
 module.quickToggle = "other"
 
-module.options = {
+module:AddOptions({
     {
-        key = "hide",
+        key = "errorsHide",
         name = L.HIDEERRORS_HIDE,
         description = L.HIDEERRORS_HIDE_DESC,
         choices = {
@@ -38,7 +39,7 @@ module.options = {
             { "all", L.HIDEERRORS_HIDE_ALL },
         },
     },
-}
+})
 
 -- The errors of using abilities and attacking: not ready, out of range, not enough of a resource,
 -- the wrong target or none, facing the wrong way, and the game's catch-all for a failed spell.
@@ -103,7 +104,7 @@ local function hidden(id, message)
     if type(id) ~= "string" or keptText(message) then
         return false -- unknown, or always worth seeing: shown
     end
-    if module.db.hide == "all" then
+    if module.db.errorsHide == "all" then
         return not (KEPT[id] or id:find(KEPT_PREFIX))
     end
     return ABILITY[id] or id:find(OUT_OF) ~= nil

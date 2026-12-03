@@ -1116,6 +1116,93 @@ do
         "auction house: and Item Tooltips' Auction Prices its own")
 end
 
+-- Layout 42: Hide and Fade -------------------------------------------------------------------------
+-- Seven modules, each off by default, become parts of Hide and Fade beside Hide Swing Timer and
+-- Layout Visibility, which were never released. Each option takes its part's prefix. Developer's
+-- Defaults had Hide Damage Meter and Hide Beta Feedback on, and Hide Stance Bar's Show on Mouseover.
+do
+    local OLD = { "HideMenuBars", "HideStanceBar", "HideUnitFrames", "HideDamageMeter", "HideZoneText",
+        "HideErrors", "HideBetaFeedback" }
+    local function parts(r)
+        return { r.enabled, r.menuBars, r.stanceBar, r.unitFrames, r.damageMeter, r.swingTimer, r.zoneText,
+            r.errorMessages, r.betaFeedback, r.layoutVisibility }
+    end
+
+    -- Everything on, and changed from its default.
+    local db = file({ HideMenuBars = { enabled = true, bags = false, mouseover = false },
+        HideStanceBar = { enabled = true, mouseover = true },
+        HideUnitFrames = { enabled = true, target = false, hurt = false, alpha = 30 },
+        HideDamageMeter = { enabled = true, combat = false },
+        HideZoneText = { enabled = true, pvp = false },
+        HideErrors = { enabled = true, hide = "all" },
+        HideBetaFeedback = { enabled = true, quest = false } })
+    local r = read(db, "HideAndFade")
+    same(parts(r), { true, true, true, true, true, false, true, true, true, false },
+        "hide and fade: each part as its module was")
+    same({ r.menuBags, r.menuMicro, r.menuMouseover, r.stanceMouseover }, { false, true, false, true },
+        "hide and fade: the bars' settings, under their parts' names")
+    same({ r.unitPlayer, r.unitTarget, r.unitCombat, r.unitHurt, r.unitAlpha }, { true, false, true, false, 30 },
+        "hide and fade: Hide Unit Frames' settings")
+    same({ r.meterCombat, r.textZone, r.textPvp, r.errorsHide, r.betaTooltip, r.betaQuest },
+        { false, true, false, "all", true, false }, "hide and fade: and the rest")
+    same(saved(db, "HideAndFade"), { menuBars = true, menuBags = false, menuMouseover = false, stanceBar = true,
+        stanceMouseover = true, unitFrames = true, unitTarget = false, unitHurt = false, unitAlpha = 30,
+        damageMeter = true, meterCombat = false, zoneText = true, textPvp = false, errorMessages = true,
+        errorsHide = "all", betaFeedback = true, betaQuest = false }, "hide and fade: nothing else written")
+    gone(db, OLD, "hide and fade")
+
+    -- One alone, and an option of one that's off kept for the day it's turned on.
+    db = file({ HideErrors = { enabled = true }, HideZoneText = { subzone = false } })
+    r = read(db, "HideAndFade")
+    same(parts(r), { true, false, false, false, false, false, false, true, false, false },
+        "hide and fade: Hide Error Messages alone")
+    eq(r.textSubzone, false, "hide and fade: an off module's setting comes along")
+
+    -- Nothing saved: the defaults, and nothing made up.
+    db = file({})
+    eq(saved(db, "HideAndFade"), nil, "hide and fade: nothing saved, nothing written")
+    same(parts(read(db, "HideAndFade")), { true, false, false, false, false, false, false, false, false, false },
+        "hide and fade: reads its defaults, every part off")
+    gone(db, OLD, "hide and fade, nothing saved")
+
+    -- A 1.10.0 export.
+    same(import({ HideMenuBars = { enabled = true, micro = false }, HideErrors = { hide = "all" } }).HideAndFade,
+        { menuBars = true, menuMicro = false, errorsHide = "all" }, "hide and fade: an old export imports as it was")
+    eq(import({ HideZoneText = { enabled = true } }).HideZoneText, nil, "hide and fade: with no old name left")
+
+    -- A profile on All Modules Off.
+    db = file({}, { preset = "off", settings = { HideStanceBar = { enabled = true } } })
+    same(parts(read(db, "HideAndFade", "p")), { true, false, true, false, false, false, false, false, false, false },
+        "hide and fade: on All Modules Off, Hide Stance Bar alone on is that part alone")
+    db = file({}, { preset = "off" })
+    eq(saved(db, "HideAndFade", "p"), nil, "hide and fade: and nothing on writes nothing")
+
+    -- Developer's Defaults: the two it turned on, and the stance bar's mouseover.
+    db = file({}, { preset = "developer" })
+    r = read(db, "HideAndFade", "p")
+    same(parts(r), { true, false, false, false, true, false, false, false, true, false },
+        "hide and fade: Developer's Defaults still turns Hide Damage Meter and Hide Beta Feedback on")
+    eq(r.stanceMouseover, true, "hide and fade: and has the stance bar's Show on Mouseover")
+    db = file({}, { preset = "developer", settings = { HideDamageMeter = { enabled = false } } })
+    eq(read(db, "HideAndFade", "p").damageMeter, false, "hide and fade: a module turned off there stays off")
+
+    -- The Minimap Button's quick toggle pick goes to the part's switch.
+    db = { version = 41, settings = {}, data = { MinimapButton = { quickToggles = { HideErrors = true } } },
+        seenModules = { HideZoneText = "1.10.0" } }
+    Store.Upgrade(db, { version = 41 })
+    same(db.data.MinimapButton.quickToggles, { ["HideAndFade:errorMessages"] = true },
+        "hide and fade: a quick toggle pick follows its module to the part's switch")
+    eq(db.seenModules.HideZoneText, nil, "hide and fade: and the old names leave the modules seen")
+
+    -- The old names lead to the parts.
+    local to = Store.MovedModule("HideUnitFrames")
+    same({ to.module, to.part, to.options.alpha }, { "HideAndFade", "unitFrames", "unitAlpha" },
+        "hide and fade: Hide Unit Frames and its Hidden Opacity")
+    to = Store.MovedModule("HideErrors")
+    same({ to.module, to.part, to.options.hide }, { "HideAndFade", "errorMessages", "errorsHide" },
+        "hide and fade: Hide Error Messages and its Hide")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

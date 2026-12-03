@@ -1,6 +1,7 @@
--- Hide Unit Frames:Blizzard's player and target frames out of sight until the mouse
--- is over them, fading in and out, for a player who watches the personal resource display and
--- nameplates instead. Asked for on GitHub (#62), after Hide Bag and Menu Bars.
+-- Hide and Fade's Hide Unit Frames (a module of its own, HideUnitFrames, up to 1.10.0): Blizzard's
+-- player and target frames out of sight until the mouse is over them, fading in and out, for a
+-- player who watches the personal resource display and nameplates instead. Asked for on GitHub
+-- (#62), after Hide Bag and Menu Bars.
 --
 -- Both are secure unit buttons (Blizzard_UnitFrame, wow-ui-source's `forever` branch), so they're
 -- never shown, hidden, moved, or given a mouse setting of ours: only their alpha changes, which
@@ -35,35 +36,32 @@ local UnitPowerPercent, UnitPowerType = UnitPowerPercent, UnitPowerType
 
 local L = ns.L
 
-local module = ns.NewModule("HideUnitFrames", L.HIDEUNITFRAMES_DESC, {
-    enabled = false,
-    player = true,
-    target = true,
-    combat = true, -- shown all through a fight
-    hurt = true, -- the player frame shown while health isn't full
-    power = true, -- and while mana or energy isn't full, or there's any rage
-    alpha = 0, -- percent of a hidden frame that still shows
+local module = ns.modules.HideAndFade:NewPart({
+    key = "unitFrames", name = L.HIDEFRAMES_TITLE, description = L.HIDEUNITFRAMES_DESC,
+    section = L.HIDEFRAMES_TITLE, added = "1.10.0",
+}, {
+    unitFrames = false,
+    unitPlayer = true,
+    unitTarget = true,
+    unitCombat = true, -- shown all through a fight
+    unitHurt = true, -- the player frame shown while health isn't full
+    unitPower = true, -- and while mana or energy isn't full, or there's any rage
+    unitAlpha = 0, -- percent of a hidden frame that still shows
 })
-module.title = L.HIDEFRAMES_TITLE
-module.category = "units"
-module.added = "1.10.0"
 -- Show When Hurt's limit is always there: in combat the game can keep health from addons.
-module.notice = {
-    ns.Gamepad.LimitedNotice(),
-    { text = L.HIDEUNITFRAMES_NOTICE, description = L.HIDEUNITFRAMES_NOTICE_DESC },
-}
+module.notice = { text = L.HIDEUNITFRAMES_NOTICE, description = L.HIDEUNITFRAMES_NOTICE_DESC }
 
-module.options = {
-    { key = "player", name = L.HIDEUNITFRAMES_PLAYER, description = L.HIDEUNITFRAMES_PLAYER_DESC },
-    { key = "target", name = L.HIDEUNITFRAMES_TARGET, description = L.HIDEUNITFRAMES_TARGET_DESC },
-    { key = "combat", name = L.HIDEUNITFRAMES_COMBAT, description = L.HIDEUNITFRAMES_COMBAT_DESC },
-    { key = "hurt", name = L.HIDEUNITFRAMES_HURT, description = L.HIDEUNITFRAMES_HURT_DESC,
-        requires = "player" },
-    { key = "power", name = L.HIDEUNITFRAMES_POWER, description = L.HIDEUNITFRAMES_POWER_DESC,
-        requires = "player", added = "2.0.0" },
-    ns.Frames.OpacityOption("alpha", { name = L.HIDEUNITFRAMES_ALPHA, description = L.HIDEUNITFRAMES_ALPHA_DESC,
-        min = 0, max = 90 }),
-}
+module:AddOptions({
+    { key = "unitPlayer", name = L.HIDEUNITFRAMES_PLAYER, description = L.HIDEUNITFRAMES_PLAYER_DESC },
+    { key = "unitTarget", name = L.HIDEUNITFRAMES_TARGET, description = L.HIDEUNITFRAMES_TARGET_DESC },
+    { key = "unitCombat", name = L.HIDEUNITFRAMES_COMBAT, description = L.HIDEUNITFRAMES_COMBAT_DESC },
+    { key = "unitHurt", name = L.HIDEUNITFRAMES_HURT, description = L.HIDEUNITFRAMES_HURT_DESC,
+        requires = "unitPlayer" },
+    { key = "unitPower", name = L.HIDEUNITFRAMES_POWER, description = L.HIDEUNITFRAMES_POWER_DESC,
+        requires = "unitPlayer", added = "2.0.0" },
+    ns.Frames.OpacityOption("unitAlpha", { name = L.HIDEUNITFRAMES_ALPHA,
+        description = L.HIDEUNITFRAMES_ALPHA_DESC, min = 0, max = 90 }),
+})
 
 -- Seconds to fade in and out, and to wait after the mouse leaves or the fight ends, as Hide Damage
 -- Meter does.
@@ -77,8 +75,8 @@ local EMPTY = { [MANA] = false, [POWERS.Energy or 3] = false, [POWERS.Rage or 1]
 -- The two frames, by the option that hides each. `alpha` is where it is now, `goal` where it's
 -- fading to, and `away` how long it has had no reason to show.
 local frames = {
-    { key = "player", frame = function() return _G.PlayerFrame end },
-    { key = "target", frame = function() return _G.TargetFrame end },
+    { key = "unitPlayer", frame = function() return _G.PlayerFrame end },
+    { key = "unitTarget", frame = function() return _G.TargetFrame end },
 }
 for _, entry in ipairs(frames) do
     entry.alpha, entry.goal, entry.away = 1, 1, HOLD
@@ -108,7 +106,7 @@ local function mouseOver(entry, frame)
             return true
         end
     end
-    if entry.key == "target" then
+    if entry.key == "unitTarget" then
         -- Blizzard's parentKeys, read only.
         local content = frame.TargetFrameContent
         local contextual = content and content.TargetFrameContentContextual
@@ -161,7 +159,7 @@ local function powerAway()
 end
 
 local function hidden()
-    return (module.db.alpha or 0) / 100
+    return (module.db.unitAlpha or 0) / 100
 end
 
 -- Step curves for UnitPowerPercent, by where the power rests and the alpha at rest in twentieths
@@ -188,7 +186,7 @@ end
 -- The power the player frame's alpha goes through: the first that counts now and is secret, mana
 -- before the bar's own. Nil when the option is off or every one reads.
 local function secretPower(entry)
-    if entry.key ~= "player" or curvesFailed or not UnitPowerPercent or not module.db.power then
+    if entry.key ~= "unitPlayer" or curvesFailed or not UnitPowerPercent or not module.db.unitPower then
         return nil
     end
     local mana, own = powers()
@@ -224,8 +222,8 @@ end
 local function wanted(entry, frame)
     local db = module.db
     return ns.EditMode.IsActive() or ns.Gamepad.On()
-        or (db.combat and InCombatLockdown())
-        or (entry.key == "player" and ((db.hurt and hurt()) or (db.power and powerAway())))
+        or (db.unitCombat and InCombatLockdown())
+        or (entry.key == "unitPlayer" and ((db.unitHurt and hurt()) or (db.unitPower and powerAway())))
         or mouseOver(entry, frame)
 end
 

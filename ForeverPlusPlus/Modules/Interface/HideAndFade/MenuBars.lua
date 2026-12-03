@@ -1,5 +1,5 @@
--- Hide Bag and Menu Bars: Blizzard's bag bar and micro menu out of sight until the mouse is over
--- them, or always. Edit Mode moves and sizes them but has no setting to hide them. Asked for on
+-- Hide and Fade's Hide Bag and Menu Bars (a module of its own, HideMenuBars, up to 1.10.0):
+-- Blizzard's bag bar and micro menu out of sight until the mouse is over them, or always. Edit Mode moves and sizes them but has no setting to hide them. Asked for on
 -- CurseForge.
 --
 -- Each bar is faded out rather than hidden, as Hide Stance Bar does: its alpha is nobody else's
@@ -18,22 +18,21 @@ local ipairs = ipairs
 
 local L = ns.L
 
-local module = ns.NewModule("HideMenuBars", L.HIDEMENUBARS_DESC, {
-    enabled = false,
-    bags = true,
-    micro = true,
-    mouseover = true,
+local module = ns.modules.HideAndFade:NewPart({
+    key = "menuBars", name = L.HIDEMENUBARS_TITLE, description = L.HIDEMENUBARS_DESC,
+    section = L.HIDEMENUBARS_TITLE, added = "1.8.0",
+}, {
+    menuBars = false,
+    menuBags = true,
+    menuMicro = true,
+    menuMouseover = true,
 })
-module.title = L.HIDEMENUBARS_TITLE
-module.category = "actionbars"
-module.added = "1.8.0"
-module.notice = ns.Gamepad.HidesNotice()
 
-module.options = {
-    { key = "bags", name = L.HIDEMENUBARS_BAGS, description = L.HIDEMENUBARS_BAGS_DESC },
-    { key = "micro", name = L.HIDEMENUBARS_MICRO, description = L.HIDEMENUBARS_MICRO_DESC },
-    { key = "mouseover", name = L.HIDEMENUBARS_MOUSEOVER, description = L.HIDEMENUBARS_MOUSEOVER_DESC },
-}
+module:AddOptions({
+    { key = "menuBags", name = L.HIDEMENUBARS_BAGS, description = L.HIDEMENUBARS_BAGS_DESC },
+    { key = "menuMicro", name = L.HIDEMENUBARS_MICRO, description = L.HIDEMENUBARS_MICRO_DESC },
+    { key = "menuMouseover", name = L.HIDEMENUBARS_MOUSEOVER, description = L.HIDEMENUBARS_MOUSEOVER_DESC },
+})
 
 local WATCH = 0.2 -- seconds between looks at whether the mouse is still over a shown bar
 local DEPTH = 3 -- how deep a bar's buttons sit: Forever's bag buttons are in a cluster in the bar
@@ -41,8 +40,8 @@ local DEPTH = 3 -- how deep a bar's buttons sit: Forever's bag buttons are in a 
 -- The two bars, by the option that hides each. `buttons` is what takes the mouse in the bar, found
 -- the first time it's needed.
 local bars = {
-    { key = "bags", frame = function() return BagsBar end },
-    { key = "micro", frame = function() return MicroMenu end },
+    { key = "menuBags", frame = function() return BagsBar end },
+    { key = "menuMicro", frame = function() return MicroMenu end },
 }
 for _, bar in ipairs(bars) do
     bar.over = false -- whether it shows because the mouse is over it
@@ -78,7 +77,7 @@ end
 local apply
 
 local function setMouse(bar)
-    local want = module.enabled and module.db[bar.key] and not module.db.mouseover
+    local want = module.enabled and module.db[bar.key] and not module.db.menuMouseover
     if want == bar.mouseOff then
         return
     end
@@ -94,7 +93,7 @@ function apply(bar)
         return
     end
     local hide = module.enabled and module.db[bar.key] and not ns.EditMode.IsActive()
-        and not (module.db.mouseover and bar.over)
+        and not (module.db.menuMouseover and bar.over)
     frame:SetAlpha(hide and 0 or 1)
     ns.AfterCombat(function() setMouse(bar) end)
 end
@@ -108,7 +107,7 @@ end
 -- While a bar shows for the mouse: fades it again once the mouse is off it.
 local function check(bar)
     local frame = bar.frame()
-    if module.db.mouseover and frame and frame:IsMouseOver() then
+    if module.db.menuMouseover and frame and frame:IsMouseOver() then
         bar.watch:Start(WATCH, function() check(bar) end)
         return
     end
@@ -117,7 +116,7 @@ local function check(bar)
 end
 
 local function onEnter(bar)
-    if module.db.mouseover and module.db[bar.key] and not bar.over then
+    if module.db.menuMouseover and module.db[bar.key] and not bar.over then
         bar.over = true
         apply(bar)
         bar.watch:Start(WATCH, function() check(bar) end)

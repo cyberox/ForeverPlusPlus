@@ -1,5 +1,5 @@
--- Layout Visibility: what shows in the Edit Mode layout in use, in one list, each layout with
--- its own choices. Asked for by xh43k, who keeps one Forever++ profile for two layouts and wanted
+-- Hide and Fade's Layout Visibility: what shows in the Edit Mode layout in use, in one list, each
+-- layout with its own choices. Asked for by xh43k, who keeps one Forever++ profile for two layouts and wanted
 -- the layout, not the profile, to say what's hidden.
 --
 -- The list is three kinds of row. The first two hide nothing themselves:
@@ -14,14 +14,15 @@
 -- the three swing timer bars are one row each, written into every part the layout has.
 --
 -- Ours (`OURS`). Edit Mode has no such setting for the menu, the bags, and the player and target
--- frames; Hide Bag and Menu Bars and Hide Unit Frames hide those. A row here is that module's own
--- checkbox, with the module turned on while a layout hides any of its frames and off while it
--- hides none. What's hidden is remembered for the layout in use whenever it changes, here or on
--- that module's page, and set again when the layout comes back into use, as Shared Edit Mode
--- Layout remembers a layout. A layout with nothing remembered takes what's hidden now. How a
--- frame is hidden (on mouseover, in combat) stays that module's, the same in every layout.
+-- frames; Hide Bag and Menu Bars and Hide Unit Frames, two other parts of Hide and Fade, hide
+-- those. A row here is that part's own checkbox, with the part turned on while a layout hides any
+-- of its frames and off while it hides none. What's hidden is remembered for the layout in use
+-- whenever it changes, here or under that part, and set again when the layout comes back into
+-- use, as Shared Edit Mode Layout remembers a layout. A layout with nothing remembered takes
+-- what's hidden now. How a frame is hidden (on mouseover, in combat) stays that part's, the same
+-- in every layout.
 --
--- Action Bar 1 (`MAIN`), which this module hides itself. Edit Mode has no Visible setting for the
+-- Action Bar 1 (`MAIN`), which this part hides itself. Edit Mode has no Visible setting for the
 -- main bar: the preset layouts give MainBar none (Bar2 to Bar8 have VisibleSetting), and Edit
 -- Mode's dialog shows a setting only when the layout has it (EditModeSystemMixin:ShouldShowSetting
 -- is HasSetting; Blizzard_EditMode/Mainline/EditModePresetLayouts.lua and Shared/
@@ -37,8 +38,8 @@
 -- puts its buttons on this bar, which then stays faded too.
 --
 -- The layout in use is read from EDIT_MODE_LAYOUTS_UPDATED, a frame later (see Shared Edit Mode
--- Layout), and never as the module turns on: at login and on a profile switch the other modules
--- are still being turned on.
+-- Layout), and never as the part turns on: at login and on a profile switch the other parts are
+-- still being turned on.
 local _, ns = ...
 
 local _G, ipairs, pairs, type, format = _G, ipairs, pairs, type, string.format
@@ -47,17 +48,25 @@ local InCombatLockdown, GetTime = InCombatLockdown, GetTime
 local L = ns.L
 local EditMode = ns.EditMode
 
--- The frames another module of ours hides: the option here, that module, and its checkbox.
+local parent = ns.modules.HideAndFade
+
+-- The frames another part of Hide and Fade hides: the row here, that part, and its checkbox.
 local OURS = {
-    { key = "micro", module = "HideMenuBars", option = "micro", name = L.HIDEMENUBARS_MICRO,
+    { key = "micro", part = "menuBars", option = "menuMicro", name = L.HIDEMENUBARS_MICRO,
         title = L.HIDEMENUBARS_TITLE },
-    { key = "bags", module = "HideMenuBars", option = "bags", name = L.HIDEMENUBARS_BAGS,
+    { key = "bags", part = "menuBars", option = "menuBags", name = L.HIDEMENUBARS_BAGS,
         title = L.HIDEMENUBARS_TITLE },
-    { key = "player", module = "HideUnitFrames", option = "player", name = L.HIDEUNITFRAMES_PLAYER,
+    { key = "player", part = "unitFrames", option = "unitPlayer", name = L.HIDEUNITFRAMES_PLAYER,
         title = L.HIDEFRAMES_TITLE },
-    { key = "target", module = "HideUnitFrames", option = "target", name = L.HIDEUNITFRAMES_TARGET,
+    { key = "target", part = "unitFrames", option = "unitTarget", name = L.HIDEUNITFRAMES_TARGET,
         title = L.HIDEFRAMES_TITLE },
 }
+
+-- A row's option in Hide and Fade's settings: its key here, which a layout's remembered choices
+-- are kept by, with this part's prefix ("micro" is `layoutMicro`).
+local function optionKey(row)
+    return "layout" .. row.key:sub(1, 1):upper() .. row.key:sub(2)
+end
 
 -- Each kind of Edit Mode system with a Visible setting: the names of its system, its setting, and
 -- its values in `Enum`, and our choice for each value. Looked up by name the first time one is
@@ -109,24 +118,24 @@ local MAIN = { key = "bar1", kind = KINDS.bar, name = format(L.LAYOUTVIS_ACTION_
     description = L.LAYOUTVIS_MAIN_BAR_DESC }
 
 local defaults = {
-    enabled = false,
+    layoutVisibility = false,
     -- A layout's key (Lib/EditMode's `Layouts`) -> { an OURS key = whether that frame is hidden in
     -- it, and MAIN's key = Action Bar 1's choice, none for Always Visible }. Data each profile has
     -- its own of, since what it sets is the profile's.
     layouts = {},
 }
 for _, row in ipairs(OURS) do
-    defaults[row.key] = false
+    defaults[optionKey(row)] = false
 end
-defaults[MAIN.key] = "always"
+defaults[optionKey(MAIN)] = "always"
 for _, row in ipairs(BLIZZARD) do
-    defaults[row.key] = "always"
+    defaults[optionKey(row)] = "always"
 end
 
-local module = ns.NewModule("LayoutVisibility", L.LAYOUTVIS_DESC, defaults)
-module.title = L.LAYOUTVIS_TITLE
-module.category = "interface"
-module.added = "2.0.0"
+local module = parent:NewPart({
+    key = "layoutVisibility", name = L.LAYOUTVIS_TITLE, description = L.LAYOUTVIS_DESC,
+    section = L.LAYOUTVIS_TITLE, added = "2.0.0",
+}, defaults)
 module.perProfile = { layouts = true }
 
 function module:IsAvailable()
@@ -213,7 +222,7 @@ end
 
 local function blizzardOption(row)
     return {
-        key = row.key, name = row.name, description = row.description, choices = choicesOf(row.kind),
+        key = optionKey(row), name = row.name, description = row.description, choices = choicesOf(row.kind),
         section = L.LAYOUTVIS_SECTION_EDITMODE,
         -- Only a layout of the player's own can be written, with Edit Mode closed.
         available = function()
@@ -351,24 +360,24 @@ local function onGrid(event)
     showMain()
 end
 
--- The frames our own modules hide ------------------------------------------------------------------
+-- The frames the other parts hide -----------------------------------------------------------------
 
-local targets = {} -- the modules OURS names
+local watched = {} -- the parts OURS names and their checkboxes: Hide and Fade's options to follow
 for _, row in ipairs(OURS) do
-    targets[row.module] = true
+    watched[row.part] = true
+    watched[row.option] = true
 end
 
--- A row's module, when this client has it and it can be turned on.
+-- A row's part, when this client has it and it can be turned on.
 local function target(row)
-    local other = ns.modules[row.module]
+    local other = parent.partsByKey[row.part]
     if other and not other.unavailable and not other.locked then
         return other
     end
 end
 
 local function hidden(row)
-    local other = target(row)
-    return other ~= nil and other.enabled and other.db[row.option] and true or false
+    return target(row) ~= nil and ns.PartOn(parent, row.part) and parent.db[row.option] and true or false
 end
 
 -- What's hidden now, by row, with Action Bar 1's choice.
@@ -381,9 +390,9 @@ local function snapshot()
     return wants
 end
 
-local applying = false -- our own changes to those modules, which aren't the player's to remember
+local applying = false -- our own changes to those parts, which aren't the player's to remember
 
--- Hides what `wants` says and shows the rest: each module on while it hides anything, with its
+-- Hides what `wants` says and shows the rest: each part on while it hides anything, with its
 -- checkboxes as wanted, and off while it hides nothing, its checkboxes left as they were. Action
 -- Bar 1 takes its choice.
 local function apply(wants)
@@ -392,19 +401,18 @@ local function apply(wants)
     local on = {}
     for _, row in ipairs(OURS) do
         if target(row) then
-            on[row.module] = on[row.module] or wants[row.key] == true
+            on[row.part] = on[row.part] or wants[row.key] == true
         end
     end
     for _, row in ipairs(OURS) do
-        local other = target(row)
         local want = wants[row.key] == true
-        if other and on[row.module] and (other.db[row.option] and true or false) ~= want then
-            ns.SetOption(row.module, row.option, want)
+        if target(row) and on[row.part] and (parent.db[row.option] and true or false) ~= want then
+            ns.SetOption(parent.name, row.option, want)
         end
     end
-    for name, want in pairs(on) do
-        if (ns.modules[name].enabled and true or false) ~= want then
-            ns.SetEnabled(name, want)
+    for key, want in pairs(on) do
+        if (parent.db[key] and true or false) ~= want then
+            ns.SetOption(parent.name, key, want)
         end
     end
     applying = false
@@ -420,7 +428,7 @@ end
 
 local function oursOption(row)
     return {
-        key = row.key, name = row.name, description = format(L.LAYOUTVIS_OURS_DESC, row.title),
+        key = optionKey(row), name = row.name, description = format(L.LAYOUTVIS_OURS_DESC, row.title),
         available = function() return target(row) ~= nil end,
         needs = L.SETTINGS_NEEDS_CLIENT,
         linked = {
@@ -435,10 +443,10 @@ local function oursOption(row)
     }
 end
 
--- Action Bar 1's row: in effect while the module is on, Always Visible while it's off.
+-- Action Bar 1's row: in effect while the part is on, Always Visible while it's off.
 local function mainOption()
     return {
-        key = MAIN.key, name = MAIN.name, description = MAIN.description, choices = choicesOf(MAIN.kind),
+        key = optionKey(MAIN), name = MAIN.name, description = MAIN.description, choices = choicesOf(MAIN.kind),
         available = function() return mainBar() ~= nil end,
         needs = L.SETTINGS_NEEDS_CLIENT,
         linked = {
@@ -451,14 +459,15 @@ local function mainOption()
     }
 end
 
-module.options = {}
+local options = {}
 for _, row in ipairs(OURS) do
-    module.options[#module.options + 1] = oursOption(row)
+    options[#options + 1] = oursOption(row)
 end
-module.options[#module.options + 1] = mainOption()
+options[#options + 1] = mainOption()
 for _, row in ipairs(BLIZZARD) do
-    module.options[#module.options + 1] = blizzardOption(row)
+    options[#options + 1] = blizzardOption(row)
 end
+module:AddOptions(options)
 
 module.notice = {
     { text = L.LAYOUTVIS_NOTICE, description = L.LAYOUTVIS_NOTICE_DESC },
@@ -518,9 +527,9 @@ function module:OnDisable()
     showMain()
 end
 
--- A frame hidden or shown on its own module's page is the layout's choice too.
-ns.OnModuleChanged(function(name)
-    if targets[name] and module.enabled and not applying then
+-- A frame hidden or shown under its own part is the layout's choice too.
+ns.OnModuleChanged(function(name, key)
+    if name == parent.name and watched[key] and module.enabled and not applying then
         remember()
         refresh()
     end

@@ -1,6 +1,6 @@
--- Hide Damage Meter: Blizzard's damage meter out of sight until the mouse is over it, fading in and
--- out, and with an option shown all through a fight. Asked for on GitHub (#53), after Hide Bag and
--- Menu Bars. Blizzard's own Visibility setting in Edit Mode (Always, In Combat, In Group, Hidden)
+-- Hide and Fade's Hide Damage Meter (a module of its own, HideDamageMeter, up to 1.10.0):
+-- Blizzard's damage meter out of sight until the mouse is over it, fading in and out, and with an
+-- option shown all through a fight. Asked for on GitHub (#53), after Hide Bag and Menu Bars. Blizzard's own Visibility setting in Edit Mode (Always, In Combat, In Group, Hidden)
 -- shows or hides the whole meter but has no mouseover, so this works on top of it.
 --
 -- The meter (Blizzard_DamageMeter, wow-ui-source's `forever` branch) is one frame, DamageMeter, an
@@ -23,19 +23,18 @@ local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
 
 local L = ns.L
 
-local module = ns.NewModule("HideDamageMeter", L.HIDEDAMAGEMETER_DESC, {
-    enabled = false,
-    combat = true, -- shown all through a fight
+local module = ns.modules.HideAndFade:NewPart({
+    key = "damageMeter", name = L.HIDEDAMAGEMETER_TITLE, description = L.HIDEDAMAGEMETER_DESC,
+    section = L.HIDEDAMAGEMETER_TITLE, added = "1.10.0",
+}, {
+    damageMeter = false,
+    meterCombat = true, -- shown all through a fight
 })
-module.title = L.HIDEDAMAGEMETER_TITLE
-module.category = "interface"
 module.presets = { developer = { enabled = true } }
-module.added = "1.10.0"
-module.notice = ns.Gamepad.LimitedNotice()
 
-module.options = {
-    { key = "combat", name = L.HIDEDAMAGEMETER_COMBAT, description = L.HIDEDAMAGEMETER_COMBAT_DESC },
-}
+module:AddOptions({
+    { key = "meterCombat", name = L.HIDEDAMAGEMETER_COMBAT, description = L.HIDEDAMAGEMETER_COMBAT_DESC },
+})
 
 local ADDON = "Blizzard_DamageMeter"
 -- Seconds to fade in and out, and to wait after the mouse leaves or the fight ends, as Hide Minimap
@@ -103,7 +102,7 @@ end
 
 local function wanted(frame)
     return ns.EditMode.IsActive() or ns.Gamepad.On()
-        or (module.db.combat and InCombatLockdown())
+        or (module.db.meterCombat and InCombatLockdown())
         or mouseOver(frame)
 end
 

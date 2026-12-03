@@ -94,7 +94,9 @@ ns.Store = Store
 -- Quick Post, Recipe Shopping, and Waylaid Crates opened out.
 -- Version 41 makes Chat Window of Chat Font, Chat Border, and Keep Chat Visible, with Chat Tabs,
 -- Chat Buttons, and Chat Edit Box opened out.
-Store.VERSION = 41
+-- Version 42 makes Hide and Fade of Hide Bag and Menu Bars, Hide Stance Bar, Hide Unit Frames,
+-- Hide Damage Meter, Hide Zone Text, Hide Error Messages, and Hide Beta Feedback.
+Store.VERSION = 42
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

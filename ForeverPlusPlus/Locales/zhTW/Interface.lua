@@ -157,6 +157,11 @@ L.ACTIONBARCOLORS_RANGE_DESC = "目標超出按鈕技能的範圍時將按鈕染
 L.ACTIONBARCOLORS_RESOURCE = "資源不足"
 L.ACTIONBARCOLORS_RESOURCE_DESC = "無法支付按鈕技能的消耗時將按鈕染成藍色，比遊戲本身的淡藍色更深。"
 
+-- HideAndFade
+L.HIDEANDFADE_TITLE = "隱藏與淡出"
+L.HIDEANDFADE_DESC = "隱藏或淡出暴雪介面的各個部分：背包列和選單列、形態列、玩家和目標框架、傷害量表、"
+    .. "攻擊計時器、區域文字、錯誤訊息，以及測試版的意見回饋按鈕。還有一份清單可設定每個編輯模式版面中顯示什麼。"
+
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "隱藏形態列"
 -- [quotes: KEY_BINDINGS]
@@ -286,7 +291,7 @@ L.LAYOUTVIS_HIDDEN = "隱藏"
 L.LAYOUTVIS_EDITMODE_DESC = "它在目前版面中何時顯示。這是編輯模式本身的設定，儲存在版面中，所以在這裡或在編輯模式中變更效果相同。"
 L.LAYOUTVIS_PARTS_DESC = "它在目前版面中何時顯示，所有部分一起設定。這是編輯模式本身的設定，儲存在版面中；在編輯模式中可以個別設定每個部分。"
 L.LAYOUTVIS_NEEDS = "需要你自己的版面，而且編輯模式已關閉。"
-L.LAYOUTVIS_OURS_DESC = "在目前版面中隱藏它。由它自己的模組依該模組的選項來隱藏，版面需要時會開啟該模組。模組：%s。"
+L.LAYOUTVIS_OURS_DESC = "在目前版面中隱藏它。由「隱藏與淡出」的另一個部分依該部分的選項來隱藏，版面需要時會開啟該部分。部分：%s。"
 L.LAYOUTVIS_MAIN_BAR_DESC = "它在目前版面中何時顯示。編輯模式沒有這條快捷列的這項設定，所以改由這裡將它淡出隱藏，"
     .. "它在「按鍵設定」中的按鍵仍可使用。"
 

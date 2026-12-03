@@ -1,7 +1,7 @@
--- Hide Beta Feedback: takes the beta's "Press F6 to submit an issue for this Item" line off
--- tooltips and hides its floating bug report button. F6 still reports an issue; only the
--- reminder, the button, and the feedback buttons on quest windows go. Off by default, so players
--- keep sending beta feedback.
+-- Hide and Fade's Hide Beta Feedback (a module of its own, HideBetaFeedback, up to 1.10.0): takes
+-- the beta's "Press F6 to submit an issue for this Item" line off tooltips and hides its floating
+-- bug report button. F6 still reports an issue; only the reminder, the button, and the feedback
+-- buttons on quest windows go. Off by default, so players keep sending beta feedback.
 local _, ns = ...
 
 local _G, type, pairs, ipairs, setmetatable = _G, type, pairs, ipairs, setmetatable
@@ -9,21 +9,22 @@ local find = string.find
 
 local L = ns.L
 
-local module = ns.NewModule("HideBetaFeedback", L.HIDEBETAFEEDBACK_DESC, {
-    enabled = false,
-    tooltip = true, -- hide the "Press F6" reminder on tooltips
-    button = true, -- hide the floating bug report button
-    quest = true, -- hide the feedback widgets on quest windows
+local module = ns.modules.HideAndFade:NewPart({
+    key = "betaFeedback", name = L.HIDEBETAFEEDBACK_TITLE, description = L.HIDEBETAFEEDBACK_DESC,
+    section = L.HIDEBETAFEEDBACK_TITLE,
+}, {
+    betaFeedback = false,
+    betaTooltip = true, -- hide the "Press F6" reminder on tooltips
+    betaButton = true, -- hide the floating bug report button
+    betaQuest = true, -- hide the feedback widgets on quest windows
 })
-module.title = L.HIDEBETAFEEDBACK_TITLE
-module.category = "system"
 module.presets = { developer = { enabled = true } }
 
-module.options = {
-    { key = "tooltip", name = L.HIDEBETAFEEDBACK_TOOLTIP, description = L.HIDEBETAFEEDBACK_TOOLTIP_DESC },
-    { key = "button", name = L.HIDEBETAFEEDBACK_BUTTON, description = L.HIDEBETAFEEDBACK_BUTTON_DESC },
-    { key = "quest", name = L.HIDEBETAFEEDBACK_QUEST, description = L.HIDEBETAFEEDBACK_QUEST_DESC },
-}
+module:AddOptions({
+    { key = "betaTooltip", name = L.HIDEBETAFEEDBACK_TOOLTIP, description = L.HIDEBETAFEEDBACK_TOOLTIP_DESC },
+    { key = "betaButton", name = L.HIDEBETAFEEDBACK_BUTTON, description = L.HIDEBETAFEEDBACK_BUTTON_DESC },
+    { key = "betaQuest", name = L.HIDEBETAFEEDBACK_QUEST, description = L.HIDEBETAFEEDBACK_QUEST_DESC },
+})
 
 -- Only test clients (the beta, a PTR) have the feedback code. Probe: IsBetaBuild and
 -- IsPublicTestClient are Mainline's, and which one is true on Forever's beta is Unverified, so
@@ -74,7 +75,7 @@ end
 -- Blanks the reminder and the empty line above it. Tooltip lines can't be removed, so the
 -- tooltip is shown again to shrink around what's left. Only hooks call it, so the module is on.
 local function scrub(tooltip)
-    if busy or not module.db.tooltip or #patterns == 0 then
+    if busy or not module.db.betaTooltip or #patterns == 0 then
         return
     end
     local LeftLine = ns.Text.LeftLine
@@ -121,7 +122,7 @@ local function onHookIntoTooltip(tooltip)
 end
 
 local function keepHidden(frame)
-    if module.db.button then
+    if module.db.betaButton then
         buttonWasShown = true -- it showed itself, so it comes back when the module turns off
         frame:Hide()
     end
@@ -156,7 +157,7 @@ local function setupReporter()
 end
 
 local function hideButton()
-    if module.db.button and reporter and reporter.Hide then
+    if module.db.betaButton and reporter and reporter.Hide then
         buttonWasShown = buttonWasShown or reporter:IsShown()
         reporter:Hide()
     end
@@ -232,7 +233,7 @@ end
 -- also hidden, and hidden again whenever the reporter shows it. Only called while the module is
 -- on.
 local function hideAlert(widget)
-    if module.db.quest then
+    if module.db.betaQuest then
         hideQuestWidget(widget)
         if widget.Hide and not widget:IsForbidden() then
             local state = questHidden[widget]
@@ -275,7 +276,7 @@ local function hideAlertFrames()
 end
 
 local function hideQuestFeedback()
-    if not (module.enabled and module.db.quest) then
+    if not (module.enabled and module.db.betaQuest) then
         return
     end
     for _, name in ipairs(QUEST_FRAMES) do
@@ -302,7 +303,7 @@ end
 -- window's OnShow together.
 local onQuestEvent = ns.Frames.Coalesce(hideQuestFeedback, nil, module)
 
-module:OnWhile("quest", {
+module:OnWhile("betaQuest", {
     QUEST_DETAIL = onQuestEvent,
     QUEST_PROGRESS = onQuestEvent,
     QUEST_COMPLETE = onQuestEvent,
@@ -332,7 +333,7 @@ local function onLoad()
 end
 
 function module:OnEnable()
-    if self.db.quest then
+    if self.db.betaQuest then
         setupQuest()
     end
     if reporter or setupReporter() then
@@ -351,14 +352,14 @@ end
 
 -- The tooltip setting takes effect on the next tooltip; the button and quest ones right away.
 function module:OnOptionChanged(key)
-    if key == "quest" and self.enabled then
-        if self.db.quest then
+    if key == "betaQuest" and self.enabled then
+        if self.db.betaQuest then
             setupQuest()
         else
             showQuestFeedback()
         end
-    elseif key == "button" and self.enabled then
-        if self.db.button then
+    elseif key == "betaButton" and self.enabled then
+        if self.db.betaButton then
             hideButton()
         else
             showButton()

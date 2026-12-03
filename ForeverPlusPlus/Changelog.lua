@@ -145,7 +145,12 @@ ns.changelog = {
                     .. "Edit Mode layout for each Forever++ profile and switches to a profile's layout "
                     .. "when you switch to that profile, so one switch changes the whole setup. "
                     .. "Characters on the same profile share its layout. Thanks to xh43k for the idea." },
-                { L.LAYOUTVIS_TITLE, "A new module, off by default, that puts what shows in the Edit "
+                { L.HIDEANDFADE_TITLE, "Hide Swing Timer, a new part, off by default, hides the "
+                    .. "game's swing timer on characters that don't fight in melee: Mages, Priests, "
+                    .. "Warlocks, and Druids out of Cat and Bear Form. Hunters Too hides it for "
+                    .. "Hunters as well." },
+                { L.HIDEANDFADE_TITLE, "Layout Visibility, a new part, off by default, puts what "
+                    .. "shows in the Edit "
                     .. "Mode layout in use in one list, each layout with its own choices. The menu, "
                     .. "the bags, and the player and target frames are hidden for a layout through "
                     .. "Hide Bag and Menu Bars and Hide Unit Frames, and come back when you switch to "
@@ -245,6 +250,10 @@ ns.changelog = {
                     .. "Hidden), Chat Buttons on Every Tab, Hide Chat Buttons, Social Button, Edit Box on "
                     .. "Top, and Undimmed Edit Box are one module, Chat Window, each a part of it with "
                     .. "its own checkbox or dropdown and its own options." },
+                { L.HIDEANDFADE_TITLE, "Hide Bag and Menu Bars, Hide Stance Bar, Hide Unit Frames, "
+                    .. "Hide Damage Meter, Hide Zone Text, Hide Error Messages, and Hide Beta Feedback "
+                    .. "are one module, Hide and Fade, each a part of it with its own checkbox and "
+                    .. "its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

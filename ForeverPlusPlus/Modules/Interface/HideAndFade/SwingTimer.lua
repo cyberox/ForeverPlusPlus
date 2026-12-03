@@ -1,6 +1,6 @@
--- Hide Swing Timer: Forever's swing timer (Blizzard_SwingTimer, the showSwingTimer setting) out of
--- sight on a character that doesn't fight in melee, by its class, so one profile suits every
--- character on it. A Druid's is shown in Cat and Bear Form and hidden in the rest, as it shifts.
+-- Hide and Fade's Hide Swing Timer: Forever's swing timer (Blizzard_SwingTimer, the showSwingTimer
+-- setting) out of sight on a character that doesn't fight in melee, by its class, so one profile
+-- suits every character on it. A Druid's is shown in Cat and Bear Form and hidden in the rest, as it shifts.
 -- Which class and form count is ns.Units.WeaponStyle.
 --
 -- It's faded rather than hidden, and the setting is left alone. Hiding a bar runs Blizzard's
@@ -16,18 +16,18 @@ local ipairs, UnitClass, UnitPowerType = ipairs, UnitClass, UnitPowerType
 
 local L = ns.L
 
-local module = ns.NewModule("HideSwingTimer", L.HIDESWINGTIMER_DESC, {
-    enabled = false,
-    hunters = false,
+local module = ns.modules.HideAndFade:NewPart({
+    key = "swingTimer", name = L.HIDESWINGTIMER_TITLE, description = L.HIDESWINGTIMER_DESC,
+    section = L.HIDESWINGTIMER_TITLE, added = "2.0.0",
+}, {
+    swingTimer = false,
+    swingHunters = false,
 })
-module.title = L.HIDESWINGTIMER_TITLE
-module.category = "interface"
-module.added = "2.0.0"
 module.notice = ns.CVars.OffNotice(module, "showSwingTimer", L.HIDESWINGTIMER_OFF, L.HIDESWINGTIMER_OFF_DESC)
 
-module.options = {
-    { key = "hunters", name = L.HIDESWINGTIMER_HUNTERS, description = L.HIDESWINGTIMER_HUNTERS_DESC },
-}
+module:AddOptions({
+    { key = "swingHunters", name = L.HIDESWINGTIMER_HUNTERS, description = L.HIDESWINGTIMER_HUNTERS_DESC },
+})
 
 -- Blizzard_SwingTimer's three bars: main hand, off hand, and ranged.
 local function bars()
@@ -43,7 +43,7 @@ local hidden = false -- whether this character's bars are faded now
 local function wanted()
     local _, class = UnitClass("player")
     local style = ns.Units.WeaponStyle(class, UnitPowerType("player"))
-    return style == nil or (style == "ranged" and module.db.hunters)
+    return style == nil or (style == "ranged" and module.db.swingHunters)
 end
 
 -- Fades one bar's art, after Blizzard set it for range. Not in Edit Mode, where it's placed.

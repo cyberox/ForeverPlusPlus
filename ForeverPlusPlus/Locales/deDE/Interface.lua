@@ -191,6 +191,13 @@ L.ACTIONBARCOLORS_RESOURCE = "Nicht genug Ressourcen"
 L.ACTIONBARCOLORS_RESOURCE_DESC = "Färbt eine Taste blau, solange Ihr ihre Kosten nicht zahlen könnt, "
     .. "kräftiger als das schwache Blau des Spiels."
 
+-- HideAndFade
+L.HIDEANDFADE_TITLE = "Ausblenden und Verblassen"
+L.HIDEANDFADE_DESC = "Blendet Teile von Blizzards Interface aus oder lässt sie verblassen: Taschen- und "
+    .. "Menüleiste, Haltungsleiste, Spieler- und Zielfenster, Schadensanzeige, Schwungtimer, Zonentext, "
+    .. "Fehlermeldungen und die Feedback-Knöpfe der Beta. Eine Liste legt fest, was in jedem Layout "
+    .. "des Bearbeitungsmodus zu sehen ist."
+
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "Haltungsleiste ausblenden"
 -- [quotes: KEY_BINDINGS]
@@ -349,8 +356,9 @@ L.LAYOUTVIS_EDITMODE_DESC = "Wann dies im verwendeten Layout zu sehen ist. Es is
 L.LAYOUTVIS_PARTS_DESC = "Wann dies im verwendeten Layout zu sehen ist, alle Teile auf einmal. Es ist die "
     .. "eigene Einstellung des Bearbeitungsmodus, im Layout gespeichert; dort lässt sich jeder Teil einzeln festlegen."
 L.LAYOUTVIS_NEEDS = "Benötigt ein eigenes Layout und einen geschlossenen Bearbeitungsmodus."
-L.LAYOUTVIS_OURS_DESC = "Blendet dies im verwendeten Layout aus. Das Ausblenden übernimmt das eigene Modul, "
-    .. "wie dessen Optionen es sagen, und es wird eingeschaltet, wenn ein Layout es braucht. Modul: %s."
+L.LAYOUTVIS_OURS_DESC = "Blendet dies im verwendeten Layout aus. Das Ausblenden übernimmt ein anderer "
+    .. "Teil von \"Ausblenden und Verblassen\", wie dessen Optionen es sagen, und er wird eingeschaltet, "
+    .. "wenn ein Layout ihn braucht. Teil: %s."
 L.LAYOUTVIS_MAIN_BAR_DESC = "Wann dies im verwendeten Layout zu sehen ist. Der Bearbeitungsmodus hat für "
     .. "diese Leiste keine solche Einstellung, daher wird sie hier ausgeblendet, und ihre Tasten aus der "
     .. "„Tastaturbelegung“ funktionieren weiter."
