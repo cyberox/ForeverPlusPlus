@@ -1,10 +1,15 @@
 # Forever++ 2.0 plan
 
 What 2.0.0 is and the order of work. `AGENTS.md` still rules every change; this file only says what
-to build and in what order. [docs/settings-groups.md](docs/settings-groups.md) is the map every
-phase builds to. Delete this file when 2.0.0 ships.
+to build and in what order. Delete this file when 2.0.0 ships.
 
-Written 2026-12-02. Nothing in it is built.
+| For | Read |
+| --- | --- |
+| The nine groups, each one's modules, and which of today's modules become their parts | [docs/settings-groups.md](docs/settings-groups.md) |
+| The page: sizes and diagrams for Blizzard's panel, our window, and the controller, and Home | [docs/settings-layout.md](docs/settings-layout.md) |
+| What every module and part shows in the preview shelf, and the pieces to share | [docs/settings-previews.md](docs/settings-previews.md) |
+
+Written 2026-12-02. Nothing in it is built, and nothing starts until Cameron says so.
 
 ## What 2.0.0 is
 
@@ -12,13 +17,15 @@ Written 2026-12-02. Nothing in it is built.
 2. **57 modules in 9 groups**, in place of 131 modules in 12 categories. 26 of the 57 are real
    merges: one module in code and in saved settings, today's modules as its parts.
 3. **A new Settings page**: design F1 (group tabs, a list of modules with their parts, the module's
-   page with a preview shelf), and a Home tab like F3.
-4. **Auction Prices** as a part of Auction House, split out of Item Tooltips.
+   page with a preview shelf), and a Home tab like F3, with Favorites and a What's New tour.
+4. **The same page in two places**: Blizzard's Settings panel, and a Forever++ window of our own.
+5. **Controller navigation** of the window.
+6. **A preview shelf on every page that can have one**: today's stages sized to it, and a When and
+   Then strip for the automatic modules.
+7. **Auction Prices** as a part of Auction House, split out of Item Tooltips.
 
-Open, and Cameron's call (see Decisions needed): a Forever++ window of our own beside Blizzard's
-panel, and controller navigation for it.
-
-Not in 2.0.0: API v2, regrouping `ns`, a rewrite beside the old code.
+Not in 2.0.0: API v2, regrouping `ns`, a rewrite beside the old code, a 1.10.1 hotfix, a 1.11.0.
+No betas are planned yet.
 
 ## The size of it, measured on main
 
@@ -63,18 +70,21 @@ Auction House, Minimap, Quest Details, Invites, and Small Helpers. Thirteen merg
 
 ```
 P0 Marks ─┐
-P1 Guard ─┼─> P2 Parts in Core ─> P3 Merges (three waves) ─┬─> P6 Previews, docs ─> P7 Release
-          └─> P4 Settings page (F1) ─> P5 Home ────────────┘
+P1 Guard ─┼─> P2 Parts in Core ─> P3 Merges (three waves) ──────────────────┬─> P8 Previews, docs ─> P9 Release
+          └─> P4 Page (F1) ─> P5 Home ─> P6 Our window ─> P7 Controller ────┘
 ```
 
 P3 and P4 don't depend on each other. The page draws whatever modules exist, so it works on day one
 with 131 and gets shorter as the merges land.
 
+If 2.0.0 runs long, cut from the end of this list first: the What's New tour, Favorites, controller
+navigation. The window is not on it.
+
 ### P0. Version marks
 
 - TOC `## Version` to `2.0.0`.
 - Every `added = "1.11.0"` and `changed = "1.11.0"` to `"2.0.0"`.
-- The changelogs keep their Unreleased section until P7.
+- The changelogs keep their Unreleased section until P9.
 
 ### P1. A guard before anything moves
 
@@ -163,6 +173,8 @@ An in-game pass follows each wave, before the next starts.
 ### P4. The Settings page (F1)
 
 Beside P3, in Blizzard's panel, one canvas category.
+[docs/settings-layout.md](docs/settings-layout.md) has its sizes and diagrams. It is drawn as one
+frame that takes a size, so P6 can put the same frame in a window.
 
 1. **A model** (`Settings/Model.lua`, no frames, tested offline): the groups, each one's modules,
    a module's rows (parts as bands, section headers, options, notices, conflicts, buttons), search,
@@ -183,21 +195,53 @@ Beside P3, in Blizzard's panel, one canvas category.
 
 The blocks as F3 draws them: search over every module and option, You Changed with an undo on each
 row and Undo All, Browse the Nine Groups, New Since the last release, and Profile and Presets.
-Two of its blocks are new features with saved state, and can wait if 2.0.0 runs long:
+Two of its blocks are new features with saved state, both in 2.0.0:
 
 - **Favorites**: a star on a module, kept per profile.
-- **Tour What's New**: a walk over the NEW marks, one stop at a time.
+- **Tour What's New**: a walk over the NEW marks, one stop at a time. Built last of Home, and the
+  first thing cut.
 
-### P6. Previews and docs
+### P6. The Forever++ window
 
-- The preview shelf's width is settled by P4. Size every stage to it once (nameplates, the status
-  bars' sliding sample, the frame stage's limits).
-- One preview per module page with a part picker where parts differ (Item Marks' six all draw on
-  one bag already; Nameplates' six on one row of plates).
+The P4 frame in a window of our own (1060 by 700), opened by `/fpp`, the Minimap Button, and a
+button on the page in Blizzard's panel. Blizzard's panel keeps the same page, so the panel's search
+and the AddOns list still reach us.
+
+- A portrait window through `ns.Frames`, movable, closed by Escape, its place saved.
+- Room for the preview shelf at the side, the tool pages as tabs of their module, and Profiles,
+  Changelog, and About as its own tabs.
+- `ns.OpenSettings` opens the window; an option says which of the two `/fpp` opens.
+- Rules: `AGENTS.md` says "Options live in Blizzard's Settings panel, not a custom window". That
+  rule is rewritten here: every option is in both, drawn by one page, and a module still never
+  makes Settings UI of its own.
+
+### P7. Controller navigation
+
+The window only, while the controller interface is on (`ns.Gamepad.On`). Blizzard's panel has its
+own controller handling and we leave it alone.
+
+- Bigger rows and one focus that moves: the layout doc's controller form.
+- The legend: D-pad moves, A selects, B goes back, X turns on or off (or resets an option), Y is
+  Show Me, the bumpers change group, the triggers change part.
+- Sliders and dropdowns worked by the D-pad; menus and popups through `ns.Menus` and `ns.Confirm`
+  as today.
+- Controller Mode's page gains nothing: this is how every page works with a controller.
+
+### P8. Previews and docs
+
+[docs/settings-previews.md](docs/settings-previews.md) has what every module and part shows.
+
+- The shelf's width is settled by P4 and P6. Size every stage that exists to it once (nameplates,
+  the status bars' sliding sample, the frame stage's limits).
+- One shelf per module page: a part's own with a part picked, the module's otherwise (Item Marks'
+  six all draw on one bag already; Nameplates' six on one row of plates).
+- The When and Then strip for the automatic parts: two strings each, in six languages.
+- The stages still to build (`worldmap`, `screen`, `minimap`, `window`) and the Debug page's
+  preview buttons as Play buttons follow in 2.x, in the order that doc gives.
 - README's module table and `docs/description.md` rewritten to the 57, grouped as Settings is.
 - `docs/architecture.md`'s module list rewritten; `docs/api.md` says which names are now aliases.
 
-### P7. Release
+### P9. Release
 
 - Changelogs: Unreleased becomes 2.0.0 with a short "What moved" list, old name to new place.
 - A check of GitHub issues and comments, the TOC, the tag on "push".
@@ -205,18 +249,18 @@ Two of its blocks are new features with saved state, and can wait if 2.0.0 runs 
 
 ## Betas
 
-Each beta raises the saved layout version, and a saved file can't go back to 1.10.0 afterward.
-So betas go out as pre-releases only, and their notes say to keep a copy of the SavedVariables.
+None planned yet. If that changes: each beta raises the saved layout version, and a saved file
+can't go back to 1.10.0 afterward, so a beta goes out as a pre-release only and its notes say to
+keep a copy of the SavedVariables. The natural points are after wave 1, after wave 3, and after the
+window.
 
-| Beta | After | What testers check |
-| --- | --- | --- |
-| `2.0.0-beta.1` | P2 and wave 1 | Settings survive the first merges; old `/fpp` names work. |
-| `2.0.0-beta.2` | Waves 2 and 3 | Every setting where it was, on a real 1.10.0 profile. |
-| `2.0.0-beta.3` | P4 and P5 | The new page. |
+Without betas, the only real 1.10.0 profiles the moves meet before release are Cameron's own. The
+fixture and the per-merge specs carry more of the weight, and the in-game pass after each wave
+starts from a copy of a saved file 1.10.0 wrote.
 
 ## Who builds what
 
-- P1, P2, and P4 change Core and Settings: one at a time, by hand.
+- P1, P2, P4, P5, P6, and P7 change Core and Settings: one at a time, by hand.
 - Waves 1 and 2 are the same job eleven times over: subagents in worktrees, a merge each, landed
   one by one in version order (each rebased on the last, since they all touch the locale files,
   README, and changelogs).
@@ -226,18 +270,29 @@ So betas go out as pre-releases only, and their notes say to keep a copy of the 
 
 | Risk | What guards against it |
 | --- | --- |
-| A player's settings lost in a move | The 1.10.0 fixture and a spec per merge; betas; every old migration kept. |
+| A player's settings lost in a move | The 1.10.0 fixture and a spec per merge; an in-game pass per wave on a real 1.10.0 file; every old migration kept. |
 | A profile imported from older text | Moves are `Store.Move`, which imports run too; the fixture has an import case. |
 | Another addon using an old module name | The old-names spec over the public API. |
 | Parts interfering now that they share one module | Each part still turns on and off by itself; the `core_*` specs for part lifecycle. |
 | The page redesign stalling as it did on 12-01 | The design is chosen (F1, Home like F3) before any of it is built, and the merges don't wait on it. |
-| Main unreleased for weeks while 1.10.0 has the battleground chat bug | A 1.10.1 with only that fix (Decisions needed). |
+| Two places to draw the page, drifting apart | One frame that takes a size, in both; nothing is drawn twice. |
+| The window tainting or fighting Blizzard's panel | It is our own frame with our own controls from `ns.SettingsKit`; it never opens, moves, or reads Blizzard's panel. |
+| Main unreleased while 1.10.0 has the battleground chat bug | Accepted: no hotfix. The fix ships with 2.0.0. |
 
-## Decisions needed
+## Decided (2026-12-02)
 
-1. **A 1.10.1 hotfix** with only the battleground chat fix, while 2.0.0 is built: yes or no.
-2. **The Forever++ window and controller navigation**: in 2.0.0 after P5, or in 2.1.
-3. **Favorites and the What's New tour**: in 2.0.0, or after.
-4. **Betas**: yes or no, given that a beta's saved file can't go back.
-5. **The names** of the 26 new modules and 9 groups in `docs/settings-groups.md`, before they are
-   translated.
+| Question | Answer |
+| --- | --- |
+| A 1.10.1 hotfix for the battleground chat bug | No. |
+| Our own window, or Blizzard's panel | Both, the same page in each. Controller navigation too, cut first if it runs long. |
+| Favorites and the What's New tour | In 2.0.0. The tour is built last and cut first. |
+| Betas | Not yet. |
+| The names of the 26 new modules and 9 groups | As `docs/settings-groups.md` has them. |
+
+## Still open
+
+Small ones, each settled when its phase starts:
+
+- Which of the two `/fpp` opens by default: the window (recommended, it has the room) or the panel.
+- Whether the window opens at the size the layout doc gives or remembers a size the player drags.
+- Whether a part of a merged module can be a Favorite, or only a module.
