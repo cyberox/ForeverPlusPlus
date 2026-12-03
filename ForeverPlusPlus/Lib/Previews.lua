@@ -837,7 +837,7 @@ local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 110, 46, 3
 local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 60, 10
 -- The whole sample a little bigger than laid out, as far as the page has room: at its own size
 -- the name-only friendly plates were hard to read. The marks stay the size they were on the page.
-local PLATE_SCALE = 1.1
+local PLATE_SCALE = 1.05
 local PLATE_MARK_SCALE = 0.75 / PLATE_SCALE
 local PLATE_BAR = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
 local DRAGONS = { elite = "nameplates-icon-elite-gold", worldboss = "nameplates-icon-elite-gold",
