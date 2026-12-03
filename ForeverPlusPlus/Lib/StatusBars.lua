@@ -36,8 +36,10 @@ end
 local apply
 
 -- At login the lines came back after ours were faded, with nothing of the above run again
--- (in game, 2026-11-16: 19 lines at alpha 1 beside a shown bar with Solid Bar on). So every
--- change is also looked at a frame later and once more when the bar's fade-in is over.
+-- (in game, 2026-11-16: 19 lines at alpha 1 beside a shown bar with Solid Bar on; reported again
+-- 2026-12-02, on a first login). So every change is also looked at a frame later and a second
+-- later, the container's own fades say when they start and end, and while a bar is solid a watcher
+-- looks twice a second (see watch), so whatever puts the lines back, they don't stay.
 local nextFrame = ns.Frames.Coalesce(function() apply() end)
 local settled = ns.Frames.Coalesce(function() apply() end, 1)
 local function onChange()
@@ -46,7 +48,82 @@ local function onChange()
     settled()
 end
 
+local WATCH = 0.5 -- seconds between the watcher's looks
+local ANIMATIONS = { "FadeInAnimation", "FadeOutAnimation", "MaxLevelFadeOutAnimation" }
+
 local listening
+local watcher -- our own frame, shown (so its OnUpdate runs) only while a bar is solid
+
+-- Whether any module that owns a Solid Bar is on with it on.
+local function anyWanted()
+    for _, module in pairs(wanted) do
+        if module.enabled and module.db.solid then
+            return true
+        end
+    end
+    return false
+end
+
+-- Sets each container's lines to what its bar wants. Only a line that's wrong is written.
+local function paint(manager)
+    for _, container in ipairs(manager.barContainers) do
+        -- Made by UpdateDividers the first time it runs, not in the container's XML.
+        local pool = container["HorizontalDividersPool"] ---@type table?
+        if pool then
+            local alpha = solid(container) and 0 or 1
+            for divider in pool:EnumerateActive() do
+                if divider:GetAlpha() ~= alpha then
+                    divider:SetAlpha(alpha)
+                end
+            end
+        end
+    end
+end
+
+-- The watcher's look: the lines again, with nothing hooked or queued.
+local function watch()
+    local manager = StatusTrackingBarManager
+    if manager and manager.barContainers then
+        paint(manager)
+    end
+end
+
+local function hook(manager)
+    if not hooked[manager] then
+        hooked[manager] = true
+        -- Blizzard picks each container's bar here, and lays the lines out again here.
+        if manager.UpdateBarsShown then
+            hooksecurefunc(manager, "UpdateBarsShown", onChange)
+        end
+        if manager.CheckForLayoutChange then
+            hooksecurefunc(manager, "CheckForLayoutChange", onChange)
+        end
+    end
+    for _, container in ipairs(manager.barContainers) do
+        if not hooked[container] then
+            hooked[container] = true
+            -- Blizzard lays the lines out again when the bar's width changes.
+            hooksecurefunc(container, "UpdateDividers", onChange)
+            -- The bar is swapped inside the container's fades, which outlast a fixed wait.
+            for _, key in ipairs(ANIMATIONS) do
+                local animation = container[key]
+                if animation and animation.HookScript then
+                    animation:HookScript("OnPlay", onChange)
+                    animation:HookScript("OnFinished", onChange)
+                    animation:HookScript("OnStop", onChange)
+                end
+            end
+        end
+        -- Each bar by itself: a container found before its bars were made gets them later.
+        for _, bar in pairs(container.bars or {}) do
+            if not hooked[bar] then
+                hooked[bar] = true
+                bar:HookScript("OnShow", onChange)
+                bar:HookScript("OnHide", onChange)
+            end
+        end
+    end
+end
 
 function apply()
     local manager = StatusTrackingBarManager
@@ -57,25 +134,17 @@ function apply()
         listening = true
         -- Blizzard picks and shows the bars here, after the modules have turned on.
         ns.On("PLAYER_ENTERING_WORLD", onChange)
+        ns.On("LOADING_SCREEN_DISABLED", onChange)
     end
-    for _, container in ipairs(manager.barContainers) do
-        if not hooked[container] then
-            hooked[container] = true
-            -- Blizzard lays the lines out again when the bar's width changes.
-            hooksecurefunc(container, "UpdateDividers", onChange)
-            for _, bar in pairs(container.bars or {}) do
-                bar:HookScript("OnShow", onChange)
-                bar:HookScript("OnHide", onChange)
-            end
-        end
-        -- Made by UpdateDividers the first time it runs, not in the container's XML.
-        local pool = container["HorizontalDividersPool"] ---@type table?
-        if pool then
-            local alpha = solid(container) and 0 or 1
-            for divider in pool:EnumerateActive() do
-                divider:SetAlpha(alpha)
-            end
-        end
+    hook(manager)
+    paint(manager)
+    local wants = anyWanted()
+    if wants and not watcher then
+        watcher = CreateFrame("Frame")
+        watcher:SetScript("OnUpdate", ns.Frames.Throttled(WATCH, watch))
+    end
+    if watcher then
+        watcher:SetShown(wants)
     end
 end
 

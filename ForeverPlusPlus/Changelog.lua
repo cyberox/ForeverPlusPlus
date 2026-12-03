@@ -183,6 +183,8 @@ ns.changelog = {
                     .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_FIXED, {
+                { L.XPBARTEXT_TITLE, "Solid Bar keeps the divider lines off after a first login, "
+                    .. "when they could come back until a reload. The same for Reputation Bar Text." },
                 { L.WORLDMAP_TITLE, "Points of Interest shows Light's Hope Chapel's flight masters "
                     .. "and Eastern Plaguelands' spirit healers where they are. Forever's map of the "
                     .. "zone is bigger than Classic's, and they sat too far to the south-east." },

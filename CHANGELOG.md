@@ -37,6 +37,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Fixed
 
+- **XP Bar Text**: Solid Bar keeps the divider lines off after a first login, when they could come back until a reload. The same for Reputation Bar Text.
 - **World Map**: Points of Interest shows Light's Hope Chapel's flight masters and Eastern Plaguelands' spirit healers where they are. Forever's map of the zone is bigger than Classic's, and they sat too far to the south-east.
 - **Quest Item Button**: A quest item in your bags that can't be used, such as Ancient Moonstone Seal, no longer shows on the button. Thanks to xh43k for the report.
 - Right-clicking a potion or other usable item in your bags works when Auto Weapon Buff, Quick Disenchant, Comprehend Scrolls, or Auto Open Containers' lock picking has that item marked for its own right-click. The game could refuse the use with an error.

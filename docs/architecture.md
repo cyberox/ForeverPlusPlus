@@ -176,7 +176,7 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatTabResize", part = "hideTab
 
 ### `StatusBars.lua`
 
-- `ns.StatusBars`: the divider lines over Blizzard's status tracking bars, which belong to a bar's container. A module claims its bar's Solid Bar option (`Solid`, `SolidOption`), and `Refresh` fades each container's lines out while the bar it shows has it on.
+- `ns.StatusBars`: the divider lines over Blizzard's status tracking bars, which belong to a bar's container. A module claims its bar's Solid Bar option (`Solid`, `SolidOption`), and `Refresh` fades each container's lines out while the bar it shows has it on. The lines are set again from hooks on the manager's `UpdateBarsShown` and `CheckForLayoutChange`, the container's `UpdateDividers` and its three fade animations, each bar's `OnShow` and `OnHide`, `PLAYER_ENTERING_WORLD`, and `LOADING_SCREEN_DISABLED`; and while any module has Solid Bar on, a frame of ours looks twice a second and writes only a line that's wrong, since on a first login something put the lines back after every hook had run.
 - `Texts(kind, needs, made)`: a font string of ours over each container's bar of a kind, in Blizzard's bar text's font and spot, made once a bar and handed back as the bars found and a bar -> font string table, for a module that hides Blizzard's bar text (`bar.OverlayFrame`) and shows its own (XP Bar Text, Reputation Bar Text). `NewText(bar, sample)` makes the one for a bar, a sample's left in its page's strata, and `SampleSolid(module, bar, on)` fades a sample bar's `dividers` by the module's Solid Bar, both for the `statusbar` preview stage.
 
 ### `AddOns.lua`
