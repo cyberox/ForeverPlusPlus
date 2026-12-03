@@ -1649,7 +1649,8 @@ end
 
 Previews.NewStage("statusbar", {
     width = STATUS_WIDTH,
-    height = STATUS_HEIGHT * 2 + STATUS_GAP + 4,
+    -- With room under the experience bar for its text's second line (StatusBars.FitSample).
+    height = STATUS_HEIGHT * 2 + STATUS_GAP + 4 + 12,
     build = buildStatus,
     reset = resetStatus,
 })

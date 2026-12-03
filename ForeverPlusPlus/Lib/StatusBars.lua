@@ -8,6 +8,7 @@
 local _, ns = ...
 
 local ipairs, pairs, setmetatable, hooksecurefunc = ipairs, pairs, setmetatable, hooksecurefunc
+local abs = math.abs
 local CreateFrame = CreateFrame
 
 local L = ns.L
@@ -205,20 +206,49 @@ function StatusBars.SampleSolid(module, bar, on)
     end
 end
 
----Shrinks a sample bar's text of ours to the bar's width, where it's wider: a sample bar is
----narrower than the game's, which has room for the longest line. In a module's `preview.paint`,
----after it writes the text.
+---Fits a sample bar's text of ours to the bar, where it's wider: a sample bar is narrower than
+---the game's, which has room for the longest line. The text stays at its own size, since shrunk
+---to fit it couldn't be read: it breaks in two at the gap between its parts (`gap`, the text the
+---module joins them with) nearest its middle, the first line over the bar and the second under
+---it. Text with no such gap is shrunk instead. In a module's `preview.paint`, after it writes the
+---text.
 ---@param bar table a sample bar
 ---@param text table the font string `NewText(bar, true)` made
-function StatusBars.FitSample(bar, text)
+---@param gap? string what joins the text's parts
+function StatusBars.FitSample(bar, text, gap)
     local holder = text:GetParent()
     holder:SetScale(1)
+    text:ClearAllPoints()
+    text:SetPoint("CENTER", holder, "CENTER", 0, 0)
     local wide, room = text:GetStringWidth(), bar:GetWidth()
-    if ns.IsNumber(wide) and ns.IsNumber(room) and room > 0 and wide > room then
-        holder:SetScale(room / wide)
+    if not (ns.IsNumber(wide) and ns.IsNumber(room) and room > 0 and wide > room) then
+        return
     end
+    local whole = text:GetText()
+    local at, best
+    if gap and ns.IsText(whole, true) then
+        local middle, from = #whole / 2, 1
+        while true do
+            local first = whole:find(gap, from, true)
+            if not first then
+                break
+            end
+            if not best or abs(first - middle) < best then
+                at, best = first, abs(first - middle)
+            end
+            from = first + #gap
+        end
+    end
+    if not at then
+        holder:SetScale(room / wide)
+        return
+    end
+    text:SetText(whole:sub(1, at - 1) .. "\n" .. whole:sub(at + #gap))
+    -- The first line where the one line was, on the bar's middle.
+    local _, size = text:GetFont()
+    text:ClearAllPoints()
+    text:SetPoint("TOP", holder, "CENTER", 0, (ns.IsNumber(size) and size or 10) / 2)
 end
-
 ---Our font string over each container's bar of `kind`, made the first time a bar is found, so
 ---calling it again makes only what's missing. Nil when the bars can't be found yet (before
 ---Blizzard_StatusTrackingBar has loaded). The tables are the same on every call: the module hooks

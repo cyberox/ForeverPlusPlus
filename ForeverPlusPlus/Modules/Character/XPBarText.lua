@@ -244,6 +244,8 @@ local function addTooltip()
     addLines(tooltip, xp)
 end
 
+local GAP = "    " -- between the parts of our text
+
 -- Our text for the bar.
 local function barText(xp)
     local current, max, questXP = xp.current, xp.max, xp.quests
@@ -253,7 +255,7 @@ local function barText(xp)
     end
     local rested = module.db.rested and xp.rested
     if rested then
-        text = text .. "    " .. format(L.XPBARTEXT_RESTED_TEXT, amount(rested, max))
+        text = text .. GAP .. format(L.XPBARTEXT_RESTED_TEXT, amount(rested, max))
     end
     if module.db.quests ~= "off" and questXP > 0 then
         local quests = format(L.XPBARTEXT_QUESTS_TEXT, amount(questXP, max))
@@ -261,11 +263,11 @@ local function barText(xp)
             -- Enough to level: green, like a quest you can turn in.
             quests = ns.Colors.Text(GREEN_FONT_COLOR, quests)
         end
-        text = text .. "    " .. quests
+        text = text .. GAP .. quests
     end
     local rate = module.db.rate and xp.rate
     if rate then
-        text = text .. "    " .. format(L.XPBARTEXT_RATE_TEXT, number(floor(rate)),
+        text = text .. GAP .. format(L.XPBARTEXT_RATE_TEXT, number(floor(rate)),
             ns.Text.Clock((max - current) / rate * 3600))
     end
     return text
@@ -406,7 +408,7 @@ module.preview = {
             addFill(bar)
         end
         draw(bar, on and sampleXP() or nil)
-        ns.StatusBars.FitSample(bar, sampleTexts[bar])
+        ns.StatusBars.FitSample(bar, sampleTexts[bar], GAP)
         ns.StatusBars.SampleSolid(module, bar, on)
         bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
     end,
