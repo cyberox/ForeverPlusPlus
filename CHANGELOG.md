@@ -40,6 +40,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Vendors**: Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window are one module, Vendors, each a part of it with its own checkbox. What you had on and how you had it set carries over.
 - **Mounts**: Auto Dismount and Mount Speed Gear are one module, Mounts, each a part of it with its own checkbox.
 - **Minimap**: Square Minimap and Hide Minimap Buttons are one module, Minimap, each a part of it with its own checkbox.
+- **Quest Givers**: Auto Quest and Auto Gossip are one module, Quest Givers, each a part of it with its own checkbox.
 
 ### Fixed
 

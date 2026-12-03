@@ -469,6 +469,36 @@ do
     same(db.data.Minimap, { sun = { x = 4, y = 5 } }, "minimap: where the sun was dragged goes along")
 end
 
+-- Layout 22: Quest Givers --------------------------------------------------------------------------
+-- A new module: Auto Quest and Auto Gossip, both off by default, become its parts.
+do
+    local function givers(r)
+        return { r.enabled, r.autoQuest, r.autoGossip }
+    end
+
+    local db = file({ AutoQuest = { enabled = true, trivial = true, pauseKey = "alt" },
+        AutoGossip = { enabled = true, other = true, skipKey = "none" } })
+    local r = read(db, "QuestGivers")
+    same(givers(r), { true, true, true }, "quest givers: both on")
+    same({ r.trivial, r.pauseKey, r.other, r.skipKey, r.banker }, { true, "alt", true, "none", true },
+        "quest givers: with each one's settings")
+    gone(db, { "AutoQuest", "AutoGossip" }, "quest givers")
+
+    db = file({ AutoGossip = { enabled = true } })
+    same(givers(read(db, "QuestGivers")), { true, false, true }, "quest givers: Auto Gossip alone")
+    db = file({})
+    eq(saved(db, "QuestGivers"), nil, "quest givers: nothing saved, nothing written")
+    same(givers(read(db, "QuestGivers")), { true, false, false }, "quest givers: reads its defaults")
+
+    same(import({ AutoQuest = { enabled = true, leavePaid = false } }).QuestGivers,
+        { autoQuest = true, leavePaid = false }, "quest givers: an old export imports as it was")
+    db = file({}, { preset = "developer", settings = { AutoGossip = { enabled = false } } })
+    r = read(db, "QuestGivers", "p")
+    same(givers(r), { true, true, false }, "quest givers: on Developer's Defaults, Auto Gossip turned off stays off")
+    eq(r.other, true, "quest givers: and the preset's Other NPCs is the part's option still")
+    eq(ns.Switch("QuestGivers:autoQuest").Group(), "npcs", "quest givers: Auto Quest is an NPCs quick toggle still")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

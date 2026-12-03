@@ -20,7 +20,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
   - `professions`: Professions (`Modules/Character/`), Gathering Skill Tooltips, Disenchant Icons, Quick Disenchant, and Recipe Shopping (`Modules/Items/`), Gathering Map (`Modules/Map/`), Keep Tracking On and Fishing (`Modules/Automation/`), and Train All.
   - `actionbars`: Action Bar Colors, Keybind Text, Hide Stance Bar, and Hide Bag and Menu Bars (`Modules/Interface/`), and Spell Ranks (`Modules/Character/`).
   - `developer`: CPU Profiler, Taint Watcher, Debug, and Console Variables (`Modules/Tools/`); the other tool pages there are in `system`.
-  - Auto Quest (`Modules/Quests/`) is in `automation`, Quest Nameplates (`Modules/Quests/`) in `units` with the other nameplates, Loot Rolls (`Modules/Interface/`) in `items`, Macro Icon Search (`Modules/Interface/`) in `character`, and Movable Framerate (`Modules/System/`) in `interface`.
+  - Quest Nameplates (`Modules/Quests/`) in `units` with the other nameplates, Loot Rolls (`Modules/Interface/`) in `items`, Macro Icon Search (`Modules/Interface/`) in `character`, and Movable Framerate (`Modules/System/`) in `interface`.
 - It appears in the list under that category's label, sorted by `module.title`.
 - Clicking it shows its title with an Enabled checkbox, its `description` (kept to four lines), notice, options, and buttons beside the list.
 

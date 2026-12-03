@@ -941,8 +941,10 @@ end
 function Module:AddOptions(options)
     local module = self.module
     for _, option in ipairs(ns.Options(options)) do
-        option.subsection = option.section
-        option.section = self.section
+        if not option.debug then -- a Debug page option has its `debugSection` there, and no header here
+            option.subsection = option.section
+            option.section = self.section
+        end
         option.part = self.key
         self.own[option.key] = true
         module.options[#module.options + 1] = option

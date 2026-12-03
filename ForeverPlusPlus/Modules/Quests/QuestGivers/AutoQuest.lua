@@ -1,4 +1,4 @@
--- Auto Quest: accepts quests and turns in finished ones as their windows open, and walks a quest
+-- Quest Givers' Auto Quest: accepts quests and turns in finished ones as their windows open, and walks a quest
 -- giver's list one quest at a time. It never picks among reward choices: with more than one, the
 -- reward window stays for the player. Hold the pause key (Shift by default) to do it yourself.
 local _, ns = ...
@@ -9,8 +9,12 @@ local UnitIsPlayer = UnitIsPlayer
 
 local L = ns.L
 
-local module = ns.NewModule("AutoQuest", L.AUTOQUEST_DESC, {
-    enabled = false,
+-- A part of Quest Givers; a module of its own (AutoQuest) up to 1.10.0.
+local module = ns.modules.QuestGivers:NewPart({
+    key = "autoQuest", name = L.AUTOQUEST_TITLE, description = L.AUTOQUEST_DESC,
+    section = L.AUTOQUEST_TITLE,
+}, {
+    autoQuest = false,
     accept = true,
     repeatable = true,
     trivial = false,
@@ -21,13 +25,11 @@ local module = ns.NewModule("AutoQuest", L.AUTOQUEST_DESC, {
     leavePaid = true,
     pauseKey = "shift", -- "shift", "ctrl", "alt", or "none"
 })
-module.title = L.AUTOQUEST_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "automation"
 module.quickToggle = "npcs"
 module.added = "0.8.0"
 
-module.options = {
+module:AddOptions({
     { key = "accept", name = L.AUTOQUEST_ACCEPT, description = L.AUTOQUEST_ACCEPT_DESC },
     {
         key = "repeatable", name = L.AUTOQUEST_REPEATABLE, description = L.AUTOQUEST_REPEATABLE_DESC,
@@ -44,7 +46,7 @@ module.options = {
         requires = "turnIn", added = "1.10.0",
     },
     ns.Keys.Option("pauseKey", { name = L.SKIP_KEY, description = L.AUTOQUEST_KEY_DESC }),
-}
+})
 
 -- Whether the player is holding the pause key, to do this quest themselves.
 local function paused()

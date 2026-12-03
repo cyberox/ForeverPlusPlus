@@ -73,9 +73,7 @@ module AutoAcceptInvites | Party Invites | automation | off
 module AutoCompanion | Auto Summon Companion | automation | off
 module AutoConfirm | Auto Confirm | automation | off
 module AutoDecline | Auto Decline | automation | off
-module AutoGossip | Auto Gossip | automation | off
 module AutoOpen | Auto Open Containers | automation | off
-module AutoQuest | Auto Quest | automation | off
 module AutoRelease | Auto Release | automation | off
 module AutoScreenshot | Auto Screenshot | automation | off
 module AutoStow | Auto Stow | automation | on
@@ -159,6 +157,7 @@ module PlayerPortrait | Portrait Dragons | units | off
 module ProfessionTooltips | Gathering Skill Tooltips | professions | on
 module Professions | Professions | professions | on
 module Profiler | CPU Profiler | developer | off
+module QuestGivers | Quest Givers | quests | on
 module QuestItemButton | Quest Item Button | quests | off
 module QuestItemSparkles | Quest Item Sparkles | quests | off
 module QuestLinks | Quest Links | chat | on
@@ -239,25 +238,10 @@ option AutoDecline.chat | checkbox true
 option AutoDecline.duels | checkbox true
 option AutoDecline.guildCharters | checkbox false
 option AutoDecline.guildInvites | checkbox false
-option AutoGossip.banker | checkbox true
-option AutoGossip.other | checkbox false
-option AutoGossip.printOptions | checkbox false | debug
-option AutoGossip.skipKey | dropdown "shift" of shift,ctrl,alt,none
-option AutoGossip.stable | checkbox true
-option AutoGossip.taxi | checkbox true
-option AutoGossip.trainer | checkbox true
-option AutoGossip.vendor | checkbox true
 option AutoOpen.chat | checkbox true
 option AutoOpen.freeSlots | slider 4 in 1..10 step 1
 option AutoOpen.pickLocks | checkbox false
 option AutoOpen.special | checkbox false
-option AutoQuest.accept | checkbox true
-option AutoQuest.leavePaid | checkbox true
-option AutoQuest.pauseKey | dropdown "shift" of shift,ctrl,alt,none
-option AutoQuest.repeatable | checkbox true
-option AutoQuest.shared | checkbox false
-option AutoQuest.trivial | checkbox false
-option AutoQuest.turnIn | checkbox true
 option AutoRelease.chat | checkbox true
 option AutoRelease.delay | slider 0 in 0..10 step 1
 option AutoRelease.skipKey | dropdown "none" of shift,ctrl,alt,none
@@ -822,6 +806,21 @@ option Professions.unlearnedShow | checkbox false | part unlearnedRecipes
 option Professions.unlearnedSoon | checkbox true | part unlearnedRecipes
 option Professions.unlearnedUnknown | checkbox true | part unlearnedRecipes
 option Professions.unlearnedWithin | slider 25 in 5..75 step 5 | part unlearnedRecipes
+option QuestGivers.accept | checkbox true | part autoQuest
+option QuestGivers.banker | checkbox true | part autoGossip
+option QuestGivers.leavePaid | checkbox true | part autoQuest
+option QuestGivers.other | checkbox false | part autoGossip
+option QuestGivers.pauseKey | dropdown "shift" of shift,ctrl,alt,none | part autoQuest
+option QuestGivers.printOptions | checkbox false | part autoGossip | debug
+option QuestGivers.repeatable | checkbox true | part autoQuest
+option QuestGivers.shared | checkbox false | part autoQuest
+option QuestGivers.skipKey | dropdown "shift" of shift,ctrl,alt,none | part autoGossip
+option QuestGivers.stable | checkbox true | part autoGossip
+option QuestGivers.taxi | checkbox true | part autoGossip
+option QuestGivers.trainer | checkbox true | part autoGossip
+option QuestGivers.trivial | checkbox false | part autoQuest
+option QuestGivers.turnIn | checkbox true | part autoQuest
+option QuestGivers.vendor | checkbox true | part autoGossip
 option QuestItemButton.bags | checkbox true
 option QuestItemButton.button | checkbox true
 option QuestItemButton.finished | checkbox true
@@ -1226,6 +1225,8 @@ part Professions.recipeColors | checkbox true
 part Professions.skillBar | checkbox true
 part Professions.skillUps | checkbox true
 part Professions.unlearnedRecipes | checkbox true
+part QuestGivers.autoGossip | checkbox false
+part QuestGivers.autoQuest | checkbox false
 part Vendors.bulkBuy | checkbox true
 part Vendors.repair | checkbox true
 part Vendors.sellJunk | checkbox false

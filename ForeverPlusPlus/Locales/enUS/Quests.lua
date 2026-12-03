@@ -241,6 +241,11 @@ L.FOREVERQUESTICONS_COLOR_ART = "Its Own"
 L.FOREVERQUESTICONS_COLOR_GOLD = "Gold"
 L.FOREVERQUESTICONS_COLOR_BLUE = "Forever Blue"
 
+-- QuestGivers (its parts are AutoQuest, below, and AutoGossip, in Automation.lua)
+L.QUESTGIVERS_TITLE = "Quest Givers"
+L.QUESTGIVERS_DESC = "Accept and turn in quests as you talk to quest givers, and have an NPC's only "
+    .. "option picked for you."
+
 -- AutoQuest
 L.AUTOQUEST_TITLE = "Auto Quest"
 L.AUTOQUEST_DESC = "Accept quests and turn in finished ones as you talk to quest givers. It never "

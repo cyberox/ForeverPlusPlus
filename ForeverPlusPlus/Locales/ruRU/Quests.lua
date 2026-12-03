@@ -215,6 +215,11 @@ L.FOREVERQUESTICONS_COLOR_ART = "Собственный"
 L.FOREVERQUESTICONS_COLOR_GOLD = "Золотой"
 L.FOREVERQUESTICONS_COLOR_BLUE = "Синий Forever"
 
+-- QuestGivers
+L.QUESTGIVERS_TITLE = "Разговоры с NPC"
+L.QUESTGIVERS_DESC = "Принимать и сдавать задания при разговоре с теми, кто их выдает, и выбирать за вас "
+    .. "единственный вариант диалога NPC."
+
 -- AutoQuest
 L.AUTOQUEST_TITLE = "Автозадания"
 L.AUTOQUEST_DESC = "Принимать задания и сдавать выполненные при разговоре с теми, кто их выдает. "

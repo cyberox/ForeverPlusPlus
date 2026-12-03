@@ -1,4 +1,4 @@
--- Auto Gossip: when an NPC's gossip has exactly one option (or one service beside plain chat) and
+-- Quest Givers' Auto Gossip: when an NPC's gossip has exactly one option (or one service beside plain chat) and
 -- no quests, pick it, so a banker, vendor, trainer, flight master and the rest open straight
 -- away. Each kind of NPC has its own checkbox. Hold the Skip Key (Shift by default) while talking
 -- to the NPC to skip it.
@@ -10,8 +10,12 @@ local GetTime = GetTime
 
 local L = ns.L
 
-local module = ns.NewModule("AutoGossip", L.AUTOGOSSIP_DESC, {
-    enabled = false,
+-- A part of Quest Givers; a module of its own (AutoGossip) up to 1.10.0.
+local module = ns.modules.QuestGivers:NewPart({
+    key = "autoGossip", name = L.AUTOGOSSIP_TITLE, description = L.AUTOGOSSIP_DESC,
+    section = L.AUTOGOSSIP_TITLE,
+}, {
+    autoGossip = false,
     banker = true,
     vendor = true,
     trainer = true,
@@ -21,12 +25,11 @@ local module = ns.NewModule("AutoGossip", L.AUTOGOSSIP_DESC, {
     skipKey = "shift",
     printOptions = false,
 })
-module.title = L.AUTOGOSSIP_TITLE
-module.category = "automation"
 module.quickToggle = "npcs"
 module.presets = { developer = { enabled = true, options = { other = true } } }
 
--- Hold Shift to Skip was a checkbox, 0.8.4 and before.
+-- Hold Shift to Skip was a checkbox, 0.8.4 and before, while this was the AutoGossip module (the
+-- name it's saved under until layout 22's move).
 ns.Migrate(1, function(db)
     local saved = db.modules or {}
     ns.Keys.MigrateShift(saved, "AutoGossip", "shiftSkips", "skipKey")
@@ -34,7 +37,7 @@ end)
 
 local NPCS = L.AUTOGOSSIP_SECTION_NPCS
 
-module.options = {
+module:AddOptions({
     ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTOGOSSIP_KEY_DESC, changed = "0.9.0" }),
     -- Alphabetical, with the catch-all last.
     { key = "banker", name = L.AUTOGOSSIP_BANKER, description = L.AUTOGOSSIP_BANKER_DESC, section = NPCS },
@@ -50,7 +53,7 @@ module.options = {
         debug = true,
         debugSection = L.DEBUG_SECTION_LOGGING,
     },
-}
+})
 
 -- The kind of NPC, from the option's gossip icon. The seed is the Classic GossipFrame icon file
 -- IDs; Forever sends the same ones (Print Gossip Options on the Debug page shows them, and

@@ -185,6 +185,10 @@ L.FOREVERQUESTICONS_COLOR_ART = "原本的顏色"
 L.FOREVERQUESTICONS_COLOR_GOLD = "金色"
 L.FOREVERQUESTICONS_COLOR_BLUE = "Forever藍"
 
+-- QuestGivers
+L.QUESTGIVERS_TITLE = "任務給予者"
+L.QUESTGIVERS_DESC = "與任務給予者交談時自動接受並回報任務，並替你選擇NPC唯一的對話選項。"
+
 -- AutoQuest
 L.AUTOQUEST_TITLE = "自動任務"
 L.AUTOQUEST_DESC = "與任務給予者交談時，自動接受任務並回報已完成的任務。有獎勵可以選擇時，絕不會替你選擇。"

@@ -219,6 +219,11 @@ L.FOREVERQUESTICONS_COLOR_ART = "Eigene"
 L.FOREVERQUESTICONS_COLOR_GOLD = "Gold"
 L.FOREVERQUESTICONS_COLOR_BLUE = "Forever-Blau"
 
+-- QuestGivers
+L.QUESTGIVERS_TITLE = "Questgeber"
+L.QUESTGIVERS_DESC = "Nimmt Quests an und gibt sie ab, wenn Ihr mit Questgebern sprecht, und wählt die "
+    .. "einzige Option eines NSCs für Euch."
+
 -- AutoQuest
 L.AUTOQUEST_TITLE = "Automatische Quests"
 L.AUTOQUEST_DESC = "Nimmt Quests an und gibt erledigte ab, wenn Ihr mit Questgebern sprecht. Gibt es "

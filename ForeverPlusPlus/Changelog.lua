@@ -190,6 +190,8 @@ ns.changelog = {
                     .. "part of it with its own checkbox." },
                 { L.MINIMAP_TITLE, "Square Minimap and Hide Minimap Buttons are one module, Minimap, "
                     .. "each a part of it with its own checkbox." },
+                { L.QUESTGIVERS_TITLE, "Auto Quest and Auto Gossip are one module, Quest Givers, each "
+                    .. "a part of it with its own checkbox." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

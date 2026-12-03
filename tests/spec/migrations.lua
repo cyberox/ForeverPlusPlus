@@ -227,7 +227,8 @@ do
     eq(read(db, "SkipCinematics").watchKey, "none", "0.8: off is no key")
     -- (Auto Repair and Auto Sell Junk are Vendors' parts since layout 19, their keys with them.)
     eq(raw(db, "Vendors").repairSkipKey, "shift", "0.8: Hold Shift to Skip on is the Shift key")
-    eq(read(db, "Vendors").sellJunkSkipKey, "none", "0.8: and off is no key")    eq(raw(db, "AutoGossip").skipKey, nil, "0.8: a checkbox that wasn't saved saves no key")
+    eq(read(db, "Vendors").sellJunkSkipKey, "none", "0.8: and off is no key")
+    eq((raw(db, "QuestGivers") or {}).skipKey, nil, "0.8: a checkbox that wasn't saved saves no key")
 
     -- Swap was one slider; it's a checkbox and its slider (and the module was renamed).
     local tracking = read(db, "GatheringTracking")

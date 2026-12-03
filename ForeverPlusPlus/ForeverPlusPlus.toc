@@ -241,8 +241,9 @@ Modules\Interface\Tooltips.lua
 Modules\Automation\GatheringTracking.lua
 Modules\Items\ProfessionTooltips.lua
 Modules\Automation\AutoStow.lua
-Modules\Automation\AutoGossip.lua
-Modules\Quests\AutoQuest.lua
+Modules\Quests\QuestGivers\QuestGivers.lua
+Modules\Quests\QuestGivers\AutoQuest.lua
+Modules\Quests\QuestGivers\AutoGossip.lua
 Modules\Automation\AutoDecline.lua
 Modules\Automation\PartyInvites\PartyInvites.lua
 Modules\Automation\PartyInvites\Decline.lua

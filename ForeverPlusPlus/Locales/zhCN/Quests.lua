@@ -182,6 +182,10 @@ L.FOREVERQUESTICONS_COLOR_ART = "原色"
 L.FOREVERQUESTICONS_COLOR_GOLD = "金色"
 L.FOREVERQUESTICONS_COLOR_BLUE = "Forever蓝"
 
+-- QuestGivers
+L.QUESTGIVERS_TITLE = "任务NPC"
+L.QUESTGIVERS_DESC = "与任务NPC交谈时自动接受并交付任务，并替你选择NPC唯一的对话选项。"
+
 -- AutoQuest
 L.AUTOQUEST_TITLE = "自动任务"
 L.AUTOQUEST_DESC = "与任务NPC交谈时自动接受任务并交付已完成的任务。有多个奖励可选时，它绝不会替你选择。"

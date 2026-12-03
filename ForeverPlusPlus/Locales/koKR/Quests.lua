@@ -201,6 +201,10 @@ L.FOREVERQUESTICONS_COLOR_ART = "원래 색상"
 L.FOREVERQUESTICONS_COLOR_GOLD = "금색"
 L.FOREVERQUESTICONS_COLOR_BLUE = "Forever 푸른색"
 
+-- QuestGivers
+L.QUESTGIVERS_TITLE = "퀘스트 NPC"
+L.QUESTGIVERS_DESC = "퀘스트 NPC와 대화하면 퀘스트를 수락하고 보고하며, NPC의 유일한 선택지를 대신 고릅니다."
+
 -- AutoQuest
 L.AUTOQUEST_TITLE = "자동 퀘스트"
 L.AUTOQUEST_DESC = "퀘스트 NPC와 대화하면 퀘스트를 수락하고 완료한 퀘스트를 보고합니다. 고를 보상이 있으면 대신 "

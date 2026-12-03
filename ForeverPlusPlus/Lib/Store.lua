@@ -65,7 +65,8 @@ ns.Store = Store
 -- Version 19 merges Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window into Vendors.
 -- Version 20 merges Auto Dismount and Mount Speed Gear into Mounts.
 -- Version 21 merges Square Minimap and Hide Minimap Buttons into Minimap.
-Store.VERSION = 21
+-- Version 22 merges Auto Quest and Auto Gossip into Quest Givers.
+Store.VERSION = 22
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
