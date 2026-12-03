@@ -197,8 +197,11 @@ Modules\Tools\ControllerMode.lua
 Modules\Tools\TaintWatcher.lua
 Modules\Tools\Screenshots.lua
 Modules\Automation\FastLoot.lua
-Modules\Automation\AutoRepair.lua
-Modules\Automation\AutoSellJunk.lua
+Modules\Items\Vendors\Vendors.lua
+Modules\Items\Vendors\Repair.lua
+Modules\Items\Vendors\SellJunk.lua
+Modules\Items\Vendors\BulkBuy.lua
+Modules\Items\Vendors\WideWindow.lua
 Modules\Automation\AutoOpen.lua
 Modules\Items\ItemTooltips\ItemTooltips.lua
 Modules\Items\ItemTooltips\SellPrice.lua
@@ -228,7 +231,6 @@ Modules\Items\UpgradeArrows\Page.lua
 Modules\Quests\BestQuestReward.lua
 Modules\Items\EasyDelete.lua
 Modules\Items\JunkDelete.lua
-Modules\Items\BulkBuy.lua
 Modules\Items\AuctionTotals.lua
 Modules\Items\QuickPost.lua
 Modules\Items\RecipeShopping.lua
@@ -294,7 +296,6 @@ Modules\Interface\HideErrors.lua
 Modules\Interface\EditModeGlow.lua
 Modules\Interface\KeybindText.lua
 Modules\Interface\CooldownNumbers.lua
-Modules\Interface\WideVendor.lua
 Modules\Interface\TextStyle.lua
 Modules\Interface\SharedEditModeLayout.lua
 Modules\Interface\LayoutVisibility.lua

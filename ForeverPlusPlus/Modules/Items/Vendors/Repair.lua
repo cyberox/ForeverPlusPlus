@@ -1,6 +1,7 @@
--- Auto Repair: repairs all gear when a merchant who can repair opens, from the guild bank, the
--- player's own money, or the guild bank first, and says in chat what it cost. Hold the Skip Key
--- (Shift by default) while opening the merchant to skip it.
+-- Vendors' Auto Repair: repairs all gear when a merchant who can repair opens, from the guild
+-- bank, the player's own money, or the guild bank first, and says in chat what it cost. Hold the
+-- Skip Key (Shift by default) while opening the merchant to skip it. A module of its own
+-- (AutoRepair) up to 1.10.0.
 local _, ns = ...
 
 local format, tonumber = string.format, tonumber
@@ -11,24 +12,26 @@ local GetMoney = GetMoney
 local L = ns.L
 local money = ns.Money
 
-local module = ns.NewModule("AutoRepair", L.AUTOREPAIR_DESC, {
-    enabled = true,
+local module = ns.modules.Vendors:NewPart({
+    key = "repair", name = L.AUTOREPAIR_TITLE, description = L.AUTOREPAIR_DESC,
+    section = L.AUTOREPAIR_TITLE,
+}, {
     funds = "guildFirst", -- "guildFirst", "guild", or "own"
     minCost = "0", -- copper; repairs cheaper than this are left alone
-    skipKey = "shift",
-    chat = true,
+    repairSkipKey = "shift",
+    repairChat = true,
 })
-module.title = L.AUTOREPAIR_TITLE
-module.category = "automation"
 module.quickToggle = "loot"
+module.chatKey = "repairChat"
 
--- Hold Shift to Skip was a checkbox, 0.8.4 and before.
+-- Hold Shift to Skip was a checkbox, 0.8.4 and before, while this was the AutoRepair module (the
+-- names it's saved under until layout 19's move).
 ns.Migrate(1, function(db)
     local saved = db.modules or {}
     ns.Keys.MigrateShift(saved, "AutoRepair", "shiftSkips", "skipKey")
 end)
 
-module.options = {
+module:AddOptions({
     {
         key = "funds",
         name = L.AUTOREPAIR_FUNDS,
@@ -50,9 +53,9 @@ module.options = {
             { "10000", money(10000) },
         },
     },
-    ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTOREPAIR_KEY_DESC, changed = "0.9.0" }),
-    ns.ChatOption({ description = L.AUTOREPAIR_CHAT_DESC }),
-}
+    ns.Keys.Option("repairSkipKey", { name = L.SKIP_KEY, description = L.AUTOREPAIR_KEY_DESC, changed = "0.9.0" }),
+    ns.ChatOption({ key = "repairChat", description = L.AUTOREPAIR_CHAT_DESC }),
+})
 
 -- The server says whether a guild bank repair worked only afterwards: durability updates when it
 -- did. When it didn't (not enough in the bank, or over the daily limit), the gear still needs
@@ -119,7 +122,7 @@ local function repairGuild(cost)
 end
 
 local function onMerchantShow()
-    if ns.Keys.IsDown(module.db.skipKey) or not CanMerchantRepair() then
+    if ns.Keys.IsDown(module.db.repairSkipKey) or not CanMerchantRepair() then
         return
     end
     local cost, canRepair = GetRepairAllCost()
@@ -136,7 +139,7 @@ local function onMerchantShow()
     end
 end
 
--- Turning off drops a guild repair wait: its events and timer stop with the module.
+-- Turning off drops a guild repair wait: its events and timer stop with the part.
 function module:OnEnable()
     self:On("MERCHANT_SHOW", onMerchantShow)
 end

@@ -329,6 +329,68 @@ do
         "quest names: on All Modules Off, Quest Levels alone on is Quest Levels alone")
 end
 
+-- Layout 19: Vendors -------------------------------------------------------------------------------
+-- A new module: Auto Repair and Bulk Buy (on by default) and Auto Sell Junk and Wide Vendor Window
+-- (off by default) become its parts (Store.MergeParts). Auto Repair's and Auto Sell Junk's Skip Key
+-- and Chat Messages had the same keys, so each has its part's name in front.
+do
+    local OLD = { "AutoRepair", "AutoSellJunk", "BulkBuy", "WideVendor" }
+    local function vendors(r)
+        return { r.enabled, r.repair, r.sellJunk, r.bulkBuy, r.wideWindow }
+    end
+
+    local db = file({ AutoRepair = { funds = "own", skipKey = "alt", chat = false },
+        AutoSellJunk = { enabled = true, buybackOnly = false, skipKey = "ctrl" }, WideVendor = { enabled = true } })
+    local r = read(db, "Vendors")
+    same(vendors(r), { true, true, true, true, true }, "vendors: all on")
+    same({ r.funds, r.minCost, r.repairSkipKey, r.repairChat }, { "own", "0", "alt", false },
+        "vendors: Auto Repair's settings, its Skip Key and Chat Messages under its own keys")
+    same({ r.buybackOnly, r.sellJunkSkipKey, r.sellJunkChat }, { false, "ctrl", true },
+        "vendors: and Auto Sell Junk's under its own")
+    gone(db, OLD, "vendors")
+
+    db = file({ AutoRepair = { enabled = false }, BulkBuy = { enabled = false }, WideVendor = { enabled = true } })
+    same(vendors(read(db, "Vendors")), { true, false, false, false, true }, "vendors: Wide Vendor Window alone")
+    db = file({ BulkBuy = { enabled = false } })
+    same(vendors(read(db, "Vendors")), { true, true, false, false, false }, "vendors: Auto Repair alone")
+
+    db = file({ AutoRepair = { enabled = false, minCost = "100" }, BulkBuy = { enabled = false } })
+    same(vendors(read(db, "Vendors")), { false, true, false, true, false },
+        "vendors: all off stays off, its parts as they'd be new")
+    same(saved(db, "Vendors"), { enabled = false, minCost = "100" }, "vendors: with only the choices made saved")
+
+    db = file({})
+    eq(saved(db, "Vendors"), nil, "vendors: nothing saved, nothing written")
+    same(vendors(read(db, "Vendors")), { true, true, false, true, false }, "vendors: reads its defaults")
+
+    same(import({ AutoRepair = { enabled = false, skipKey = "none" }, AutoSellJunk = { enabled = true } }).Vendors,
+        { repair = false, sellJunk = true, repairSkipKey = "none" }, "vendors: an old export imports as it was")
+    eq(import({ BulkBuy = { enabled = false } }).BulkBuy, nil, "vendors: with no old name left")
+
+    db = file({}, { preset = "off", settings = { AutoSellJunk = { enabled = true } } })
+    same(vendors(read(db, "Vendors", "p")), { true, false, true, false, false },
+        "vendors: on All Modules Off, Auto Sell Junk alone on is that part alone")
+    db = file({}, { preset = "off" })
+    eq(saved(db, "Vendors", "p"), nil, "vendors: and nothing on writes nothing")
+    eq(read(db, "Vendors", "p").enabled, false, "vendors: so it reads the preset's off")
+    db = file({}, { preset = "developer" })
+    eq(saved(db, "Vendors", "p"), nil, "vendors: on Developer's Defaults nothing is written either")
+    same(vendors(read(db, "Vendors", "p")), { true, true, true, true, false },
+        "vendors: and Auto Sell Junk is on as the preset had the module")
+
+    -- The Minimap Button's quick toggle picks go to the parts' switches.
+    db = { version = 11, settings = {}, data = { MinimapButton = { quickToggles = { AutoRepair = false,
+        WideVendor = true } } }, seenModules = { BulkBuy = "1.10.0" } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.MinimapButton.quickToggles, { ["Vendors:repair"] = false, ["Vendors:wideWindow"] = true },
+        "vendors: a quick toggle pick follows its module to the part's switch")
+    eq(db.seenModules.BulkBuy, nil, "vendors: and the old names leave the modules seen")
+    for _, id in ipairs({ "Vendors:repair", "Vendors:sellJunk", "Vendors:bulkBuy", "Vendors:wideWindow" }) do
+        eq(ns.Switch(id) ~= nil, true, "vendors: " .. id .. " is a switch")
+    end
+    eq(ns.Switch("Vendors:repair").Group(), "loot", "vendors: Auto Repair is a Loot quick toggle still")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

@@ -1,5 +1,6 @@
--- Auto Sell Junk: sells the gray items in your bags when a merchant opens, and says in chat what
--- they sold for. Hold the Skip Key (Shift by default) while opening the merchant to skip it.
+-- Vendors' Auto Sell Junk: sells the gray items in your bags when a merchant opens, and says in
+-- chat what they sold for. Hold the Skip Key (Shift by default) while opening the merchant to skip
+-- it. A module of its own (AutoSellJunk) up to 1.10.0.
 local _, ns = ...
 
 local format = string.format
@@ -12,33 +13,36 @@ local Plural = ns.Text.Plural
 
 local BUYBACK_SLOTS = 12 -- the merchant's buyback list holds this many; older sales fall off it
 
-local module = ns.NewModule("AutoSellJunk", L.AUTOSELLJUNK_DESC, {
-    enabled = false,
+local module = ns.modules.Vendors:NewPart({
+    key = "sellJunk", name = L.AUTOSELLJUNK_TITLE, description = L.AUTOSELLJUNK_DESC,
+    section = L.AUTOSELLJUNK_TITLE,
+}, {
+    sellJunk = false,
     buybackOnly = true,
-    skipKey = "shift",
-    chat = true,
+    sellJunkSkipKey = "shift",
+    sellJunkChat = true,
 })
-module.title = L.AUTOSELLJUNK_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "automation"
 module.quickToggle = "loot"
+module.chatKey = "sellJunkChat"
 
--- Hold Shift to Skip was a checkbox, 0.8.4 and before.
+-- Hold Shift to Skip was a checkbox, 0.8.4 and before, while this was the AutoSellJunk module (the
+-- names it's saved under until layout 19's move).
 ns.Migrate(1, function(db)
     local saved = db.modules or {}
     ns.Keys.MigrateShift(saved, "AutoSellJunk", "shiftSkips", "skipKey")
 end)
 
-module.options = {
+module:AddOptions({
     {
         key = "buybackOnly",
         name = L.AUTOSELLJUNK_BUYBACK,
         description = L.AUTOSELLJUNK_BUYBACK_DESC,
         changed = "0.9.0",
     },
-    ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTOSELLJUNK_KEY_DESC, changed = "0.9.0" }),
-    ns.ChatOption({ description = L.AUTOSELLJUNK_CHAT_DESC }),
-}
+    ns.Keys.Option("sellJunkSkipKey", { name = L.SKIP_KEY, description = L.AUTOSELLJUNK_KEY_DESC, changed = "0.9.0" }),
+    ns.ChatOption({ key = "sellJunkChat", description = L.AUTOSELLJUNK_CHAT_DESC }),
+})
 
 -- How many gray items can be sold without pushing anything else off the buyback list: the room
 -- left beside the items there that aren't gray, so one sold by mistake stays buyable.
@@ -55,7 +59,7 @@ local function buybackRoom()
 end
 
 local function onMerchantShow()
-    if ns.Keys.IsDown(module.db.skipKey) then
+    if ns.Keys.IsDown(module.db.sellJunkSkipKey) then
         return
     end
     local limit = module.db.buybackOnly and buybackRoom() or nil

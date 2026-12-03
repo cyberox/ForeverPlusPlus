@@ -281,6 +281,12 @@ L.BULKBUY_NOTICE = "Nur für Gegenstände, die Gold kosten."
 L.BULKBUY_NOTICE_DESC = "Gegenstände, die Abzeichen oder andere Gegenstände kosten, behalten das "
     .. "Fenster des Spiels."
 
+-- Vendors
+L.VENDORS_TITLE = "Händler"
+L.VENDORS_DESC = "Repariert Eure Ausrüstung und verkauft Euren Plunder, wenn Ihr mit einem Händler "
+    .. "sprecht, kauft mehr als einen Stapel auf einmal und zeigt 20 Gegenstände pro Seite."
+L.VENDORS_SECTION_WINDOW = "Händlerfenster"
+
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and
 -- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)

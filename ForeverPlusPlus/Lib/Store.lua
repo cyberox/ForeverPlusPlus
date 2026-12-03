@@ -62,7 +62,8 @@ ns.Store = Store
 -- Version 16 moves Auto Decline's Party Invites into Party Invites (Auto Accept Invites).
 -- Version 17 is unused: Keybind Text's fold into Short Keybinds needed no move.
 -- Version 18 merges Quest Levels into Quest Names (Forever Quest Icons).
-Store.VERSION = 18
+-- Version 19 merges Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window into Vendors.
+Store.VERSION = 19
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -432,6 +433,41 @@ function Store.MoveModule(root, old, new, keys, db)
         end
     end
     Store.Rekey(root, old, new, db)
+end
+
+---For a move: modules that became checkbox parts of `new`, in one profile. `new` is on when any of
+---them was, and each part is on as its module was, so nothing the player had off turns on; with
+---all of them off the parts keep their defaults, for the day the module is turned on. Each entry of
+---`parts` is { old, part, default, presets, keys }: the old module's name, the part's key, what the
+---old module's `enabled` defaulted to (true unless given) and its presets said ({ developer = true
+---}; All Modules Off's false is added), and `keys` as Store.MoveModule takes them, for the settings
+---and data that go along. The old module's entries in tables kept by module name go to the part's
+---switch, "New:part". An entry whose `old` is `new` is the module itself becoming one of its own
+---parts: only its on/off is read.
+---@param root table
+---@param new string the module that takes them in; it must be loaded
+---@param parts table[]
+---@param db? table ForeverPlusPlusDB, for Store.Rekey's `seenModules`
+function Store.MergeParts(root, new, parts, db)
+    local was, on = {}, false
+    for i, each in ipairs(parts) do
+        local presets = { off = false }
+        for preset, value in pairs(each.presets or {}) do
+            presets[preset] = value
+        end
+        was[i] = Store.Was(root, each.old, "enabled", each.default ~= false, presets) and true or false
+        on = on or was[i]
+    end
+    Store.Put(root, new, "enabled", on)
+    for i, each in ipairs(parts) do
+        if on then
+            Store.Put(root, new, each.part, was[i])
+        end
+        if each.old ~= new then
+            Store.Rekey(root, each.old, new .. ":" .. each.part)
+            Store.MoveModule(root, each.old, new, each.keys or {}, db)
+        end
+    end
 end
 
 ---For a move: what a module that's gone read for one of its settings in this profile, before the

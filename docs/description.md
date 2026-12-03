@@ -49,8 +49,6 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Auto Release**: Releases your spirit when you die in a battleground, unless you can be resurrected. Off by default.
 - **Auto Screenshot**: Takes a screenshot when you level up, earn an achievement, or defeat a boss, and optionally for loot, reputation, PvP ranks, and more. Can hide the interface for the shot. Off by default.
 - **Auto Open Containers**: Opens clams, sacks, and unlocked lockboxes in your bags by themselves when nothing is in the way, keeping the bag slots free that you pick. Off by default.
-- **Auto Repair**: Repairs your gear at any merchant who repairs and says what it cost. Hold the Skip Key to skip it.
-- **Auto Sell Junk**: Sells gray items when a merchant opens and says what they sold for. Can stop at what the buyback list holds. Off by default.
 - **Auto Stow**: Puts your weapons away once they've been out for a few seconds out of combat.
 - **Auto Weapon Buff**: Right-clicking a sharpening stone, weightstone, oil, poison, or fishing lure puts it straight onto your weapon, main hand first. Not in combat. Off by default.
 - **Comprehend Scrolls**: For Mages: right-clicking a scroll that needs Comprehension casts Comprehend Scroll on it. Not in combat.
@@ -106,7 +104,6 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Local Time in Calendar**: While the clock's Use Local Time is on, the calendar and a few other realm times show in your own time.
 - **Movable Windows**: Hold a key (Shift by default) and drag Blizzard's windows where you want them, by the whole window or only its title bar, and hold Ctrl and scroll to resize one. Positions and sizes are kept always, for the session, or until the window closes. Off by default.
 - **Tooltips**: Colors unit and item tooltips by class, reaction, or quality, and adds player titles, who a unit is targeting, and, with the QuestieDB addon, the chance a creature drops a quest's item. Tidies tooltips without changing their look: an item's or spell's icon before its name, a player's class and side on one row, and a quest objective's count at the right, and, off by default, a level line without "(Player)" or with the class in it, and the side as an emblem by the name. Adds a player's specialization and health text on the health bar, and, off by default, their item level and their guild rank beside the guild's name. Can hide the health bar, quest lines, the unit frames' and chat tabs' right-click hints, and the fishing bobber's tooltip.
-- **Wide Vendor Window**: Shows 20 items on each page of a vendor's window instead of 10, in a window about twice as wide. Not with the controller interface. Off by default.
 - **Text Style**: One font, outline, and Smooth Text for the text Forever++ draws, set once instead of in each module. A module's own Font, Outline, or Smooth Text set to Global (its default) follows it. Off by default.
 - **Movable Framerate**: Lets you move and resize the framerate text (Ctrl+R) in Edit Mode. Off by default.
 - **Cooldown Numbers**: Sizes the game's own cooldown numbers to fit the icon, so they aren't cut off on small bag icons: on the action bars, in the bags and bank, and on Forever++'s own buttons. The numbers stay the game's. Off by default.
@@ -117,7 +114,6 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Appearance Icons**: Marks gear whose appearance you haven't collected with Blizzard's transmogrifier icon, in bags, the bank, merchants, the auction house, loot, and on recipes that make it.
 - **Auction Totals**: On the auction house's Auctions page, shows next to Cancel Auction what your auctions are listed for in all, and how much has sold.
 - **Bag Slot Counter**: Shows free bag slots on the backpack button, or each bag's own count, turning orange when few are left and red at 0. With the controller interface, which hides the bag buttons, a backpack button of its own shows the count, placed in Edit Mode.
-- **Bulk Buy**: Shift+click an item at a merchant for a bigger buying popup: type how many, or pick a stack or the most you can afford and carry, and buy more than one stack at a time.
 - **Easy Delete**: Types DELETE for you when you destroy a good item, so Yes is a single click. Off by default.
 - **Item Levels**: Shows the level of weapons and armor on their icons, in their quality's color, in bags, the bank, merchants, and loot, and the auction house if you turn it on. Off by default.
 - **Item Tooltips**: Adds lines to item tooltips, each with its own checkbox.
@@ -135,6 +131,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Waylaid Crates**: Helps fill Waylaid Crates: what each bundle costs at auction, and an auction house category listing every item your crates still need.
 - **Unusable Items Tint**: Tints red the icons of items you can't use, in bags, the bank, and merchants, and optionally the auction house and loot. Bandages on your action bars and in your bags go red too while you can't be bandaged again.
 - **Upgrade Arrows**: Puts Blizzard's green arrow on gear that beats what you wear, judged by stat weights for your class and talent tree, in bags, the bank, merchants, loot, quest rewards, and the auction house. Change the weights per stat with `/fpp weights`, or import and export Pawn strings ([how the defaults were worked out](https://github.com/xIGBClutchIx/ForeverPlusPlus/blob/main/docs/stat-weights.md)). Off by default.
+- **Vendors**: What happens at a vendor, each a part you turn on by itself. Auto Repair repairs your gear and says what it cost, and Auto Sell Junk (off by default) sells gray items and says what they sold for; hold the Skip Key to skip either. Bulk Buy opens a bigger buying popup on Shift+click, to buy more than one stack at a time. Wide Vendor Window (off by default) shows 20 items on a page instead of 10.
 
 ### Map
 

@@ -1,4 +1,4 @@
--- Wide Vendor Window: the vendor window shows 20 items to a page instead of 10, in a second block
+-- Vendors' Wide Vendor Window: the vendor window shows 20 items to a page instead of 10, in a second block
 -- of ten beside Blizzard's own, and its Buyback tab its 12 items in two blocks of six.
 --
 -- Blizzard's MerchantFrame_UpdateMerchantInfo fills `MerchantItem1` to `MerchantItem<n>` for the
@@ -30,11 +30,13 @@ local type, hooksecurefunc, CreateFrame = type, hooksecurefunc, CreateFrame
 local L = ns.L
 local _G = _G
 
-local module = ns.NewModule("WideVendor", L.WIDEVENDOR_DESC, {
-    enabled = false,
+-- A part of Vendors; a module of its own (WideVendor) in 1.10.0.
+local module = ns.modules.Vendors:NewPart({
+    key = "wideWindow", name = L.WIDEVENDOR_TITLE, description = L.WIDEVENDOR_DESC,
+    section = L.VENDORS_SECTION_WINDOW,
+}, {
+    wideWindow = false,
 })
-module.title = L.WIDEVENDOR_TITLE
-module.category = "interface"
 module.added = "1.10.0"
 module.notice = {
     { text = L.WIDEVENDOR_NOTICE, description = L.WIDEVENDOR_NOTICE_DESC },
@@ -148,7 +150,7 @@ local function apply(wide)
     end
 end
 
--- Wide while the module is on, and never with the controller interface; only while it's closed.
+-- Wide while the part is on, and never with the controller interface; only while it's closed.
 local function sync()
     if MerchantFrame:IsShown() then
         return

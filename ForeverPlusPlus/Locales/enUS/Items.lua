@@ -277,6 +277,13 @@ L.BULKBUY_MAX_DESC = "As many as your money, your bag space, and the merchant's 
 L.BULKBUY_NOTICE = "Only for items bought with gold." -- a gray row atop the module
 L.BULKBUY_NOTICE_DESC = "Items that cost tokens or other items keep the game's own popup."
 
+-- Vendors (its parts: AutoRepair and AutoSellJunk in Automation.lua, BulkBuy above, and WideVendor
+-- in Interface.lua)
+L.VENDORS_TITLE = "Vendors"
+L.VENDORS_DESC = "Repair your gear and sell your junk when you talk to a vendor, buy more than a stack "
+    .. "at once, and see 20 items to a page."
+L.VENDORS_SECTION_WINDOW = "Vendor Window" -- the header over the parts that change the vendor's window
+
 -- ItemTooltips (a part with options of its own is a section named by its title, its checkbox under
 -- it with the same name: SELLPRICE_TITLE, ITEMCOUNT_TITLE, DISENCHANT_TITLE, SHORTSTATS_TITLE,
 -- ITEMQUESTS_TITLE, AUCTIONPRICES_TITLE. The rest are rows under SECTION_MORE_LINES.)

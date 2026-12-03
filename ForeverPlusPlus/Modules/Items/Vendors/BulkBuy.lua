@@ -1,4 +1,4 @@
--- Bulk Buy: Shift+click an item at a merchant for a buying popup of our own in place of Blizzard's
+-- Vendors' Bulk Buy: Shift+click an item at a merchant for a buying popup of our own in place of Blizzard's
 -- stack split: type an amount, or press Stack or Max, and buy more than the merchant sells at once.
 -- A big amount is bought a lot at a time, each lot once the one before has reached the bags.
 --
@@ -19,11 +19,11 @@ local BuyMerchantItem = BuyMerchantItem
 
 local L = ns.L
 
-local module = ns.NewModule("BulkBuy", L.BULKBUY_DESC, {
-    enabled = true,
+-- A part of Vendors; a module of its own (BulkBuy) in 1.10.0.
+local module = ns.modules.Vendors:NewPart({
+    key = "bulkBuy", name = L.BULKBUY_TITLE, description = L.BULKBUY_DESC,
+    section = L.VENDORS_SECTION_WINDOW,
 })
-module.title = L.BULKBUY_TITLE
-module.category = "items"
 module.added = "1.10.0"
 module.notice = {
     { text = L.BULKBUY_NOTICE, description = L.BULKBUY_NOTICE_DESC },

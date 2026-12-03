@@ -35,6 +35,10 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Movable Windows**: Opacity While Dragging makes a window see-through while you drag it, so you can see what's behind it as you place it. At 100%, the default, it doesn't fade.
 - **Upgrade Arrows**: Only My Armor Type, on by default, keeps the arrows off armor lighter than the heaviest your class can wear now, so a Warrior following them stays in mail, then plate once they learn it at 40, instead of ending up in leather. Cloaks, rings, necks, trinkets, weapons, and shields are judged as before. Turn it off to have any armor you can wear judged by its stats alone. Thanks to xh43k for the idea.
 
+### Changed
+
+- **Vendors**: Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window are one module, Vendors, each a part of it with its own checkbox. What you had on and how you had it set carries over.
+
 ### Fixed
 
 - In a battleground, "players have joined the battle" could print every frame with a Lua error, after Chat Filters hid a channel notice or the "Interface action failed because of an AddOn" line was taken out of chat. Lines are now emptied in place instead of removed, which leaves the chat window untainted. Thanks to boktai1000.

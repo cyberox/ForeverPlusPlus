@@ -225,9 +225,9 @@ do
     -- Hold Shift became a key: Shift while it was on, None while it was off.
     eq(raw(db, "SkipCinematics").shiftWatches, nil, "0.8: the Hold Shift to Watch checkbox is gone")
     eq(read(db, "SkipCinematics").watchKey, "none", "0.8: off is no key")
-    eq(raw(db, "AutoRepair").skipKey, "shift", "0.8: Hold Shift to Skip on is the Shift key")
-    eq(read(db, "AutoSellJunk").skipKey, "none", "0.8: and off is no key")
-    eq(raw(db, "AutoGossip").skipKey, nil, "0.8: a checkbox that wasn't saved saves no key")
+    -- (Auto Repair and Auto Sell Junk are Vendors' parts since layout 19, their keys with them.)
+    eq(raw(db, "Vendors").repairSkipKey, "shift", "0.8: Hold Shift to Skip on is the Shift key")
+    eq(read(db, "Vendors").sellJunkSkipKey, "none", "0.8: and off is no key")    eq(raw(db, "AutoGossip").skipKey, nil, "0.8: a checkbox that wasn't saved saves no key")
 
     -- Swap was one slider; it's a checkbox and its slider (and the module was renamed).
     local tracking = read(db, "GatheringTracking")

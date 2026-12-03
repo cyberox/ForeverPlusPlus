@@ -260,6 +260,12 @@ L.BULKBUY_MAX_DESC = "가진 돈, 가방 공간, 상인의 재고가 허락하�
 L.BULKBUY_NOTICE = "골드로 사는 아이템에만 쓰입니다."
 L.BULKBUY_NOTICE_DESC = "토큰이나 다른 아이템이 드는 아이템은 게임 자체 창을 그대로 씁니다."
 
+-- Vendors
+L.VENDORS_TITLE = "상인"
+L.VENDORS_DESC = "상인과 대화하면 장비를 수리하고 잡동사니를 판매하며, 한 번에 한 묶음보다 많이 사고, "
+    .. "페이지마다 물품을 20개 표시합니다."
+L.VENDORS_SECTION_WINDOW = "상인 창"
+
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and
 -- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)

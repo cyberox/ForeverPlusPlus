@@ -182,6 +182,11 @@ ns.changelog = {
                     .. "before. Turn it off to have any armor you can wear judged by its stats alone. "
                     .. "Thanks to xh43k for the idea." },
             } },
+            { L.CHANGELOG_CHANGED, {
+                { L.VENDORS_TITLE, "Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window are "
+                    .. "one module, Vendors, each a part of it with its own checkbox. What you had on "
+                    .. "and how you had it set carries over." },
+            } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "
                     .. "a Lua error, after Chat Filters hid a channel notice or the \"Interface action "

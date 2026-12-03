@@ -78,15 +78,12 @@ module AutoGossip | Auto Gossip | automation | off
 module AutoOpen | Auto Open Containers | automation | off
 module AutoQuest | Auto Quest | automation | off
 module AutoRelease | Auto Release | automation | off
-module AutoRepair | Auto Repair | automation | on
 module AutoScreenshot | Auto Screenshot | automation | off
-module AutoSellJunk | Auto Sell Junk | automation | off
 module AutoStow | Auto Stow | automation | on
 module AutoWeaponBuff | Auto Weapon Buff | automation | off
 module BagSlotCounter | Bag Slot Counter | items | on
 module BestQuestReward | Best Quest Reward | quests | on
 module BuffTimers | Buff Timers | character | on
-module BulkBuy | Bulk Buy | items | on
 module CharacterWindow | Character Window | character | on
 module ChatArrowKeys | Chat Arrow Keys | chat | on
 module ChatBorder | Chat Border | chat | off
@@ -192,11 +189,11 @@ module TrainAll | Train All | professions | off
 module TrainerSpells | Trainer Spells | character | off
 module UnusableItemsTint | Unusable Items Tint | items | on
 module UpgradeArrows | Upgrade Arrows | items | off
+module Vendors | Vendors | items | on
 module WaylaidCrates | Waylaid Crates | items | on
 module Waypoints | Waypoints | map | on
 module WhisperInvite | Whisper Invite | automation | off
 module WhisperWindow | Whisper Window | chat | off
-module WideVendor | Wide Vendor Window | interface | off
 module WorldMap | World Map | map | on
 module XPBarText | XP Bar Text | character | on
 option ActionBarColors.range | checkbox true
@@ -269,10 +266,6 @@ option AutoQuest.turnIn | checkbox true
 option AutoRelease.chat | checkbox true
 option AutoRelease.delay | slider 0 in 0..10 step 1
 option AutoRelease.skipKey | dropdown "none" of shift,ctrl,alt,none
-option AutoRepair.chat | checkbox true
-option AutoRepair.funds | dropdown "guildFirst" of guildFirst,guild,own
-option AutoRepair.minCost | dropdown "0" of 0,100,1000,10000
-option AutoRepair.skipKey | dropdown "shift" of shift,ctrl,alt,none
 option AutoScreenshot.achievement | checkbox true
 option AutoScreenshot.battleground | checkbox false
 option AutoScreenshot.bossKill | checkbox true
@@ -288,9 +281,6 @@ option AutoScreenshot.playedTime | checkbox false
 option AutoScreenshot.pvpRank | checkbox false
 option AutoScreenshot.reputation | checkbox false
 option AutoScreenshot.title | checkbox false
-option AutoSellJunk.buybackOnly | checkbox true
-option AutoSellJunk.chat | checkbox true
-option AutoSellJunk.skipKey | dropdown "shift" of shift,ctrl,alt,none
 option AutoStow.delay | slider 5 in 3..30 step 1
 option AutoStow.logSheath | checkbox false | debug
 option AutoStow.outsideOnly | checkbox false
@@ -1076,6 +1066,13 @@ option UpgradeArrows.smooth | dropdown "global" of global,on,off
 option UpgradeArrows.threshold | slider 0 in 0..25 step 1
 option UpgradeArrows.tools | checkbox true
 option UpgradeArrows.tooltip | dropdown "name" of name,line,off
+option Vendors.buybackOnly | checkbox true | part sellJunk
+option Vendors.funds | dropdown "guildFirst" of guildFirst,guild,own | part repair
+option Vendors.minCost | dropdown "0" of 0,100,1000,10000 | part repair
+option Vendors.repairChat | checkbox true | part repair
+option Vendors.repairSkipKey | dropdown "shift" of shift,ctrl,alt,none | part repair
+option Vendors.sellJunkChat | checkbox true | part sellJunk
+option Vendors.sellJunkSkipKey | dropdown "shift" of shift,ctrl,alt,none | part sellJunk
 option Waypoints.arriveYards | slider 10 in 5..100 step 5
 option Waypoints.arrow | checkbox true
 option Waypoints.clearOnArrival | checkbox true
@@ -1227,6 +1224,10 @@ part Professions.recipeColors | checkbox true
 part Professions.skillBar | checkbox true
 part Professions.skillUps | checkbox true
 part Professions.unlearnedRecipes | checkbox true
+part Vendors.bulkBuy | checkbox true
+part Vendors.repair | checkbox true
+part Vendors.sellJunk | checkbox false
+part Vendors.wideWindow | checkbox false
 part WaylaidCrates.costs | dropdown "beside" of off,below,beside
 part WaylaidCrates.list | dropdown "bottom" of off,top,bottom
 part WorldMap.coordinates | checkbox true

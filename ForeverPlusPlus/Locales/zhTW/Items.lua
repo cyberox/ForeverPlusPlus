@@ -235,6 +235,11 @@ L.BULKBUY_MAX_DESC = "你的金錢、背包空間和商人存貨所允許的最�
 L.BULKBUY_NOTICE = "僅限用金幣購買的物品。"
 L.BULKBUY_NOTICE_DESC = "需要代幣或其他物品購買的物品仍使用遊戲本身的視窗。"
 
+-- Vendors
+L.VENDORS_TITLE = "商人"
+L.VENDORS_DESC = "與商人交談時修理裝備並出售垃圾，一次購買超過一疊，每頁顯示20件物品。"
+L.VENDORS_SECTION_WINDOW = "商人視窗"
+
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and
 -- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)
