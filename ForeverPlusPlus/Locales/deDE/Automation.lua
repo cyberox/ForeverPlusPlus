@@ -220,6 +220,11 @@ L.AUTOGOSSIP_OTHER_DESC = "Wählt die einzige Option jedes anderen NSCs, auch we
 L.AUTOGOSSIP_KEY_DESC = "Haltet diese Taste, während Ihr mit einem NSC sprecht, um seine Optionen "
     .. "selbst zu wählen."
 
+-- Invites (its parts are AutoDecline, below, AutoAcceptInvites, and WhisperInvite)
+L.INVITES_TITLE = "Einladungen"
+L.INVITES_DESC = "Beantwortet Gruppeneinladungen für Euch, lädt Spieler ein, die Euch darum anflüstern, "
+    .. "und lehnt Duelle und Gildeneinladungen ab."
+
 -- AutoDecline
 L.AUTODECLINE_TITLE = "Automatisch ablehnen"
 L.AUTODECLINE_DESC = "Lehnt Duellanfragen und auf Wunsch Gildeneinladungen und Gildensatzungen gleich "

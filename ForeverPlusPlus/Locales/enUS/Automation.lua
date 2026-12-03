@@ -263,6 +263,11 @@ L.AUTOGOSSIP_PRINT_LEARNED = "Gossip icon %s learned as %s." -- icon file ID, ki
 L.AUTOGOSSIP_TITLE_STABLE = "Stable Master"
 -- [/english]
 
+-- Invites (its parts are AutoDecline, below, AutoAcceptInvites, and WhisperInvite)
+L.INVITES_TITLE = "Invites"
+L.INVITES_DESC = "Answer party invites for you, invite players who whisper you for one, and turn "
+    .. "down duels and guild invites."
+
 -- AutoDecline
 L.AUTODECLINE_TITLE = "Auto Decline"
 L.AUTODECLINE_DESC = "Turn down duel requests, and optionally guild invites and guild charters, as "

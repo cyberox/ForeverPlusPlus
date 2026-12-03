@@ -39,9 +39,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 
 ### Automation
 
-- **Party Invites**: Joins the party when a friend or, if you choose, a guildmate invites you, closes the popup, and says whose invite it was. Decline Other Invites turns everyone else's down, and can leave friends' and guildmates' to you. Off by default.
-- **Whisper Invite**: Invites a friend or guildmate (or anyone, if you choose) who whispers you "inv" or "invite", or a keyword of your own, while you can invite. Off by default.
-- **Auto Decline**: Turns down duel requests, and optionally guild invites and guild charters, saying who asked. Friends and guildmates can be let through duels. Off by default.
+- **Invites**: Three parts, all off by default. Party Invites joins the party when a friend or, if you choose, a guildmate invites you, closes the popup, and says whose invite it was; Decline Other Invites turns everyone else's down, and can leave friends' and guildmates' to you. Whisper Invite invites a friend or guildmate (or anyone, if you choose) who whispers you "inv" or "invite", or a keyword of your own, while you can invite. Auto Decline turns down duel requests, and optionally guild invites and guild charters, saying who asked; friends and guildmates can be let through duels.
 - **Auto Summon Companion**: Summons a companion pet whenever none is out, such as after logging in, dying, a flight, or getting off your mount: the last one you had out, a random favorite, or any. Waits while you're busy, and one you dismiss stays away until you change zones. Off by default.
 - **Auto Release**: Releases your spirit when you die in a battleground, unless you can be resurrected. Off by default.
 - **Auto Screenshot**: Takes a screenshot when you level up, earn an achievement, or defeat a boss, and optionally for loot, reputation, PvP ranks, and more. Can hide the interface for the shot. Off by default.

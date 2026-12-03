@@ -200,6 +200,11 @@ L.AUTOGOSSIP_OTHER_DESC = "다른 NPC의 유일한 선택지를 고릅니다. �
     .. "고릅니다. 골드가 드는 선택지는 여전히 먼저 묻고, 여관을 귀환 장소로 정하지는 않습니다."
 L.AUTOGOSSIP_KEY_DESC = "NPC와 대화할 때 이 키를 누르고 있으면 선택지를 직접 고릅니다."
 
+-- Invites (its parts are AutoDecline, below, AutoAcceptInvites, and WhisperInvite)
+L.INVITES_TITLE = "초대"
+L.INVITES_DESC = "파티 초대에 대신 응답하고, 귓속말로 초대를 요청한 플레이어를 초대하며, 결투와 길드 초대를 "
+    .. "거절합니다."
+
 -- AutoDecline
 L.AUTODECLINE_TITLE = "자동 거절"
 L.AUTODECLINE_DESC = "결투 신청과, 원하면 길드 초대와 길드 창단허가서도 오는 즉시 거절해 팝업이 방해하지 "

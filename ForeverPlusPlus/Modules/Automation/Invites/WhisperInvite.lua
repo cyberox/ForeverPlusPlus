@@ -1,6 +1,7 @@
--- Whisper Invite: invites a player to the group when they whisper "inv" (or "invite", or the
--- player's own keyword), if they're someone the From setting allows and the player may invite.
--- Rules.lua has the rules; this file reads the whisper and the group, and invites.
+-- Invites' Whisper Invite (a module of its own, WhisperInvite, up to 1.10.0): invites a player to
+-- the group when they whisper "inv" (or "invite", or the player's own keyword), if they're someone
+-- the From setting allows and the player may invite. WhisperRules.lua has the rules; this file
+-- reads the whisper and the group, and invites.
 --
 -- A whisper's text, sender, and GUID are secret while chat is locked down
 -- (SecretInChatMessagingLockdown in the forever branch's ChatInfoDocumentation.lua: an encounter,
@@ -17,21 +18,22 @@ local GetTime, IsInRaid = GetTime, IsInRaid
 local L = ns.L
 local GroupInvites, Units = ns.GroupInvites, ns.Units
 
-local module = ns.NewModule("WhisperInvite", L.WHISPERINVITE_DESC, {
-    enabled = false, -- it acts on other players' messages
+local module = ns.modules.Invites:NewPart({
+    key = "whisperInvite", name = L.WHISPERINVITE_TITLE, description = L.WHISPERINVITE_DESC,
+    section = L.WHISPERINVITE_TITLE,
+}, {
+    whisperInvite = false, -- it acts on other players' messages
     from = "known",
     keyword = "", -- the player's own, besides inv and invite; set with the button
     convert = false, -- most quests don't count kills or loot in a raid group
-    chat = true,
+    whisperInviteChat = true,
 })
-module.title = L.WHISPERINVITE_TITLE
-module.category = "automation"
 module.quickToggle = "other"
 module.added = "1.10.0"
-module.internal = {}
-local internal = module.internal
+module.chatKey = "whisperInviteChat"
+local internal = ns.modules.Invites.internal.whisperInvite
 
-module.options = {
+module:AddOptions({
     {
         key = "from",
         name = L.WHISPERINVITE_FROM,
@@ -43,8 +45,8 @@ module.options = {
         },
     },
     { key = "convert", name = L.WHISPERINVITE_CONVERT, description = L.WHISPERINVITE_CONVERT_DESC },
-    ns.ChatOption({ description = L.WHISPERINVITE_CHAT_DESC }),
-}
+    ns.ChatOption({ key = "whisperInviteChat", description = L.WHISPERINVITE_CHAT_DESC }),
+})
 
 local function setKeyword(text)
     local keyword = match(text or "", "^%s*(.-)%s*$") or ""

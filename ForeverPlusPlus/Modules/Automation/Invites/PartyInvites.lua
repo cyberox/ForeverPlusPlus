@@ -1,12 +1,12 @@
--- Party Invites (Auto Accept Invites up to 1.10.0): joins the party when a friend or a guildmate
--- invites, closes the invite popup once the player is in the group, and says in chat whose invite
--- it was. Its Decline Other Invites part (Decline.lua, Auto Decline's Party Invites up to 1.10.0)
--- turns down the rest.
+-- Invites' Party Invites (a module of its own, AutoAcceptInvites, titled Auto Accept Invites, up
+-- to 1.10.0): joins the party when a friend or a guildmate invites, closes the invite popup once
+-- the player is in the group, and says in chat whose invite it was. Its Decline Other Invites
+-- option (Decline.lua, Auto Decline's Party Invites up to 1.10.0) turns down the rest.
 --
 -- Both answer through ns.GroupInvites, each an owner of its own, which asks accepters before
 -- decliners whichever turned on first, so a friend's invite is accepted and a stranger's turned
--- down. An invite this module leaves to the player (in a queue, with roles) is taken too, so the
--- decline part doesn't turn it down either.
+-- down. An invite this part leaves to the player (in a queue, with roles) is taken too, so the
+-- declining doesn't turn it down either.
 --
 -- Blizzard's PARTY_INVITE popup declines as it hides unless its own Accept was clicked (OnHide in
 -- Blizzard_StaticPopup_Game's GameDialogDefs.lua, wow-ui-source's forever branch), and we mustn't
@@ -18,62 +18,39 @@
 -- the client takes it from an event in combat is **Unverified** in game (docs/forever-api.md).
 local _, ns = ...
 
-local format, type, next = string.format, type, next
+local format = string.format
 local AcceptGroup, IsInGroup = AcceptGroup, IsInGroup
 
 local L = ns.L
-local Store = ns.Store
 local GroupInvites, Units = ns.GroupInvites, ns.Units
 
-local module = ns.NewModule("AutoAcceptInvites", L.PARTYINVITES_DESC, {
-    enabled = false,
+local module = ns.modules.Invites:NewPart({
+    key = "partyInvites", name = L.PARTYINVITES_TITLE, description = L.PARTYINVITES_DESC,
+    section = L.PARTYINVITES_TITLE,
+}, {
+    partyInvites = false,
     friends = true,
     guild = false, -- in a big guild not every invite is one to take without looking
-    chat = true,
+    declineOthers = false,
+    spareFriends = false,
+    partyInvitesChat = true,
 })
-module.title = L.PARTYINVITES_TITLE
-module.category = "automation"
 module.quickToggle = "other"
 module.added = "1.10.0"
+module.chatKey = "partyInvitesChat"
 module.notice = { text = L.NOTICE_WAITS_COMBAT, description = L.AUTOACCEPT_NOTICE_DESC }
 
--- Decline.lua adds its part, then the Chat Messages checkbox last.
-module.options = {
+-- Decline.lua's turning down, shared with it: internal.SetDecline(on).
+local internal = ns.modules.Invites.internal.partyInvites
+
+module:AddOptions({
     { key = "friends", name = L.AUTOACCEPT_FRIENDS, description = L.AUTOACCEPT_FRIENDS_DESC },
     { key = "guild", name = L.AUTOACCEPT_GUILD, description = L.AUTOACCEPT_GUILD_DESC },
-}
-
--- Layout 16: Auto Decline's Party Invites checkbox is this module's Decline Other Invites part,
--- and its Except Friends and Guildmates, for party invites, the part's own checkbox (Auto Decline
--- keeps its own, for duels). The module is on when Auto Accept Invites was, or Auto Decline was
--- with Party Invites on. A player who only declined must not start accepting: with Auto Accept
--- Invites off, Friends and Guildmates go off, so only the declining goes on.
-Store.Move(16, function(root)
-    local accept = Store.Was(root, "AutoAcceptInvites", "enabled", false, { off = false })
-    local decline = Store.Was(root, "AutoDecline", "enabled", false, { off = false })
-        and Store.Was(root, "AutoDecline", "partyInvites", false)
-    local spare = Store.Was(root, "AutoDecline", "allowFriends", false)
-    local on = accept or decline
-    Store.Put(root, "AutoAcceptInvites", "enabled", on and true or false)
-    if on then
-        if not accept then
-            Store.Put(root, "AutoAcceptInvites", "friends", false)
-            Store.Put(root, "AutoAcceptInvites", "guild", false)
-        end
-        Store.Put(root, "AutoAcceptInvites", "declineOthers", decline and true or false)
-        if decline then
-            Store.Put(root, "AutoAcceptInvites", "spareFriends", spare and true or false)
-        end
-    end
-    local old = root.settings.AutoDecline
-    if type(old) == "table" then
-        old.partyInvites = nil
-        if next(old) == nil then
-            root.settings.AutoDecline = nil
-        end
-    end
-end)
-Store.OptionMoved("AutoDecline", "partyInvites", "AutoAcceptInvites", "declineOthers")
+    { key = "declineOthers", name = L.PARTYINVITES_DECLINE, description = L.PARTYINVITES_DECLINE_DESC },
+    { key = "spareFriends", name = L.AUTODECLINE_ALLOW_FRIENDS, description = L.PARTYINVITES_SPARE_DESC,
+        requires = "declineOthers" },
+    ns.ChatOption({ key = "partyInvitesChat", description = L.PARTYINVITES_CHAT_DESC }),
+})
 
 -- How long to wait for the group after accepting. Past it, the popup is left to the player.
 local JOIN_WAIT = 10
@@ -148,27 +125,37 @@ local function onInvite(invite)
     return true
 end
 
--- At a fresh login the player isn't in a guild yet when the module turns on, so the roster (for
--- an invite whose GUID can't be read) is asked for again once the guild is known.
+-- At a fresh login the player isn't in a guild yet when the part turns on, so the roster (for an
+-- invite whose GUID can't be read) is asked for again once the guild is known. Declining needs it
+-- too, to leave guildmates' invites to the player.
 local function onGuild()
-    if module.db.guild then
+    local db = module.db
+    if db.guild or (db.declineOthers and db.spareFriends) then
         Units.RequestGuildRoster()
     end
 end
 
 function module:OnEnable()
     GroupInvites.Add(self, GroupInvites.ACCEPT, onInvite)
+    internal.SetDecline(self.db.declineOthers)
     self:On("PLAYER_GUILD_UPDATE", onGuild)
     onGuild()
 end
 
 function module:OnDisable()
     GroupInvites.Remove(self)
+    internal.SetDecline(false)
     stop()
 end
 
 function module:OnOptionChanged(key)
-    if key == "guild" then
+    if not self.enabled then
+        return
+    end
+    if key == "declineOthers" then
+        internal.SetDecline(self.db.declineOthers)
+    end
+    if key == "guild" or key == "declineOthers" or key == "spareFriends" then
         onGuild()
     end
 end

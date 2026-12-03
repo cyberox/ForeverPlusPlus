@@ -1,5 +1,5 @@
--- Party invites, for the modules that answer one by themselves (Party Invites, and its Decline
--- Other Invites part, an owner of its own).
+-- Party invites, for what answers one by itself (Invites' Party Invites, and its Decline Other
+-- Invites, an owner of its own).
 -- One listener hears PARTY_INVITE_REQUEST for all of them and asks the accepters before the
 -- decliners, whichever module turned on first, so with both on a friend's invite is accepted
 -- before anything can turn it down. The first answer that takes the invite ends it; one that

@@ -59,7 +59,7 @@ ns.Store = Store
 -- Version 13 merges Hide Chat Buttons and Social Button into Chat Buttons.
 -- Version 14 merges Undimmed Edit Box into Chat Edit Box (Edit Box on Top).
 -- Version 15 merges Fishing Cast into Fishing (Fishing Key), and their kept CVar values.
--- Version 16 moves Auto Decline's Party Invites into Party Invites (Auto Accept Invites).
+-- Version 16 is unused: Auto Decline's Party Invites moves with version 29, into Invites.
 -- Version 17 is unused: Keybind Text's fold into Short Keybinds needed no move.
 -- Version 18 merges Quest Levels into Quest Names (Forever Quest Icons).
 -- Version 19 merges Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window into Vendors.
@@ -72,7 +72,8 @@ ns.Store = Store
 -- Version 26 makes Durability Warning a part of Gear Warnings, beside Low Ammo Warning.
 -- Version 27 makes Hide Filter Reset a part of World Map.
 -- Version 28 merges Chat Copy, Chat History, and Chat Arrow Keys into Chat Tools.
-Store.VERSION = 28
+-- Version 29 merges Party Invites, Whisper Invite, and Auto Decline into Invites.
+Store.VERSION = 29
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

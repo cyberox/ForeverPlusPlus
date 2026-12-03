@@ -6,7 +6,7 @@ local _, ns = ...
 
 local ipairs, type, match, gsub = ipairs, type, string.match, string.gsub
 
-local internal = ns.modules.WhisperInvite.internal
+local internal = ns.modules.Invites.internal.whisperInvite
 
 -- What everyone types for an invite, always taken, besides the player's own keyword. Not text
 -- for the player to read, so it isn't in the locale files: it's what other players whisper.

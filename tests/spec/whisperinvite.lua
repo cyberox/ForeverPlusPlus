@@ -5,8 +5,8 @@ local T = ...
 local ns, eq = T.ns, T.eq
 
 local internal = {}
-ns.modules = { WhisperInvite = { internal = internal } }
-T.load("Modules/Automation/WhisperInvite/Rules", ns)
+ns.modules = { Invites = { internal = { whisperInvite = internal } } }
+T.load("Modules/Automation/Invites/WhisperRules", ns)
 
 -- Which whispers ask -----------------------------------------------------------------------------
 

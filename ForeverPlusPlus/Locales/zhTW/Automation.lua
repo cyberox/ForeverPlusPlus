@@ -177,6 +177,10 @@ L.AUTOGOSSIP_OTHER = "其他NPC"
 L.AUTOGOSSIP_OTHER_DESC = "選擇其他任何NPC唯一的選項，即使你可能想閱讀它的文字。需要花費金幣的選項仍會先詢問你，也絕不會把旅店設為你的家。"
 L.AUTOGOSSIP_KEY_DESC = "與NPC交談時按住此鍵，就由你自己選擇選項。"
 
+-- Invites (its parts are AutoDecline, below, AutoAcceptInvites, and WhisperInvite)
+L.INVITES_TITLE = "邀請"
+L.INVITES_DESC = "替你回應隊伍邀請，邀請密語你要求組隊的玩家，並拒絕決鬥和公會邀請。"
+
 -- AutoDecline
 L.AUTODECLINE_TITLE = "自動拒絕"
 L.AUTODECLINE_DESC = "收到決鬥請求時自動拒絕，也可以拒絕公會邀請和公會登記表，讓彈出視窗不再擋路。"

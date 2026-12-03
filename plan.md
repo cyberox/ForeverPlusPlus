@@ -172,7 +172,7 @@ merges written side by side can't claim the same one.
 | 26 ✔ | Gear Warnings | Durability Warning, Low Ammo Warning | 4 |
 | 27 ✔ | World Map | Hide Filter Reset joins as a sixth part | 0 |
 | 28 ✔ | Chat Tools | Chat Copy, Chat History, Chat Arrow Keys | 0 |
-| 29 | Invites | Party Invites, Whisper Invite, Auto Decline | 1 |
+| 29 ✔ | Invites | Party Invites, Whisper Invite, Auto Decline | 1 |
 
 **Wave 2: four to six parts**
 

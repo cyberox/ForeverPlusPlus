@@ -179,6 +179,10 @@ L.AUTOGOSSIP_KEY_DESC = "与NPC交谈时按住此键，可自己选择选项。"
 -- someone reads it off a client in the language (/dump GameTooltipTextLeft2:GetText() over one);
 -- until then Auto Gossip doesn't know a stable master there.
 
+-- Invites (its parts are AutoDecline, below, AutoAcceptInvites, and WhisperInvite)
+L.INVITES_TITLE = "邀请"
+L.INVITES_DESC = "替你回应组队邀请，邀请密语你要求组队的玩家，并拒绝决斗和公会邀请。"
+
 -- AutoDecline
 L.AUTODECLINE_TITLE = "自动拒绝"
 L.AUTODECLINE_DESC = "收到决斗请求时自动拒绝，也可选择拒绝公会邀请和公会登记表，让弹出窗口不再打扰你。"

@@ -1,7 +1,8 @@
--- Auto Decline: turns down duel requests, and optionally guild invites and guild charters, as they
--- arrive, closes the popup, and says in chat who asked. Friends and guildmates can be let through
--- duels. Party invites were an option here up to 1.10.0; they're Party Invites' Decline Other
--- Invites now (Modules/Automation/PartyInvites/), which moves the setting (layout 16).
+-- Invites' Auto Decline (a module of its own, AutoDecline, up to 1.10.0): turns down duel requests,
+-- and optionally guild invites and guild charters, as they arrive, closes the popup, and says in
+-- chat who asked. Friends and guildmates can be let through duels. Party invites were an option
+-- here up to 1.10.0; they're Party Invites' Decline Other Invites now (Invites.lua moves the
+-- setting, layout 29).
 local _, ns = ...
 
 local format = string.format
@@ -10,27 +11,29 @@ local CancelDuel = CancelDuel
 local L = ns.L
 local Units = ns.Units
 
-local module = ns.NewModule("AutoDecline", L.AUTODECLINE_DESC, {
-    enabled = false,
+local module = ns.modules.Invites:NewPart({
+    key = "autoDecline", name = L.AUTODECLINE_TITLE, description = L.AUTODECLINE_DESC,
+    section = L.AUTODECLINE_TITLE,
+}, {
+    autoDecline = false,
     allowFriends = false,
     duels = true,
     guildInvites = false,
     guildCharters = false,
-    chat = true,
+    autoDeclineChat = true,
 })
-module.title = L.AUTODECLINE_TITLE
-module.category = "automation"
 module.quickToggle = "other"
+module.chatKey = "autoDeclineChat"
 
-module.options = {
+module:AddOptions({
     { key = "duels", name = L.AUTODECLINE_DUELS, description = L.AUTODECLINE_DUELS_DESC },
     { key = "guildInvites", name = L.AUTODECLINE_GUILD_INVITES, description = L.AUTODECLINE_GUILD_INVITES_DESC,
         added = "0.9.0" },
     { key = "guildCharters", name = L.AUTODECLINE_GUILD_CHARTERS, description = L.AUTODECLINE_GUILD_CHARTERS_DESC,
         added = "0.9.0" },
     { key = "allowFriends", name = L.AUTODECLINE_ALLOW_FRIENDS, description = L.AUTODECLINE_ALLOW_FRIENDS_DESC },
-    ns.ChatOption({ description = L.AUTODECLINE_CHAT_DESC, section = L.SECTION_CHAT }),
-}
+    ns.ChatOption({ key = "autoDeclineChat", description = L.AUTODECLINE_CHAT_DESC }),
+})
 
 -- The name can't be read (secret) or is missing: say "someone" rather than skip the message.
 local function who(name)

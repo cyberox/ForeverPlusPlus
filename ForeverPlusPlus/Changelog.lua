@@ -203,6 +203,10 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Hide Filter Reset is a part of World Map, with its own checkbox." },
                 { L.CHATTOOLS_TITLE, "Chat Copy, Chat History, and Chat Arrow Keys are one module, "
                     .. "Chat Tools, each a part of it with its own checkbox." },
+                { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
+                    .. "Decline are one module, Invites, each a part of it with its own checkbox and "
+                    .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "
+                    .. "Decline Other Invites, so Party Invites can be on only to decline." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

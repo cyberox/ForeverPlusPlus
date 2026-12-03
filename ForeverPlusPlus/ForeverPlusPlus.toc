@@ -244,11 +244,12 @@ Modules\Automation\AutoStow.lua
 Modules\Quests\QuestGivers\QuestGivers.lua
 Modules\Quests\QuestGivers\AutoQuest.lua
 Modules\Quests\QuestGivers\AutoGossip.lua
-Modules\Automation\AutoDecline.lua
-Modules\Automation\PartyInvites\PartyInvites.lua
-Modules\Automation\PartyInvites\Decline.lua
-Modules\Automation\WhisperInvite\WhisperInvite.lua
-Modules\Automation\WhisperInvite\Rules.lua
+Modules\Automation\Invites\Invites.lua
+Modules\Automation\Invites\PartyInvites.lua
+Modules\Automation\Invites\Decline.lua
+Modules\Automation\Invites\WhisperInvite.lua
+Modules\Automation\Invites\WhisperRules.lua
+Modules\Automation\Invites\AutoDecline.lua
 Modules\Character\Enchanting\Enchanting.lua
 Modules\Character\Enchanting\QuickDisenchant.lua
 Modules\Character\Enchanting\AutoConfirm.lua

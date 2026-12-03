@@ -222,6 +222,11 @@ L.AUTOGOSSIP_OTHER_DESC = "Выбирать единственный вариа�
 L.AUTOGOSSIP_KEY_DESC = "Удерживайте эту клавишу при разговоре с NPC, чтобы выбирать варианты самому."
 -- AUTOGOSSIP_TITLE_STABLE is left to enUS: it's matched against the client's own text.
 
+-- Invites (its parts are AutoDecline, below, AutoAcceptInvites, and WhisperInvite)
+L.INVITES_TITLE = "Приглашения"
+L.INVITES_DESC = "Отвечать за вас на приглашения в группу, приглашать игроков, которые просят об этом "
+    .. "шепотом, и отклонять дуэли и приглашения в гильдию."
+
 -- AutoDecline
 L.AUTODECLINE_TITLE = "Автоотказ"
 L.AUTODECLINE_DESC = "Сразу отклонять вызовы на дуэль, а по желанию и приглашения в гильдию и "
