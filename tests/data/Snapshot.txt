@@ -64,7 +64,7 @@ data WhisperWindow.conversations | character
 data WhisperWindow.layout | account
 data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
-module ActionBarColors | Action Bar Colors | actionbars | off
+module ActionBars | Action Bars | actionbars | on
 module AddOnsList | AddOns List | system | on
 module AlreadyKnown | Already Known | items | on
 module AppearanceIcons | Appearance Icons | items | on
@@ -97,7 +97,6 @@ module CompassBar | Compass Bar | map | off
 module ComprehendScrolls | Comprehend Scrolls | automation | on
 module ConsoleVariables | Console Variables | developer | off
 module ControllerMode | Controller Mode | system | off
-module CooldownNumbers | Cooldown Numbers | interface | off
 module CurrencyBar | Currency Bar | interface | off
 module Debug | Debug | developer | off
 module DisenchantIcons | Disenchant Icons | professions | off
@@ -165,9 +164,7 @@ module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
 module SharedEditModeLayout | Shared Edit Mode Layout | interface | off
 module ShortChannelNames | Short Channel Names | chat | off
-module ShortKeybinds | Keybind Text | actionbars | off
 module SkipCinematics | Skip Cinematics | automation | off
-module SpellRanks | Spell Ranks | actionbars | on
 module TaintWatcher | Taint Watcher | developer | off
 module TalentPlanner | Talent Planner | character | on
 module TargetMarkers | Target Markers | units | off
@@ -183,8 +180,21 @@ module Waypoints | Waypoints | map | on
 module WhisperWindow | Whisper Window | chat | off
 module WorldMap | World Map | map | on
 module XPRepBars | XP and Reputation Bars | character | on
-option ActionBarColors.range | checkbox true
-option ActionBarColors.resource | checkbox true
+option ActionBars.cooldownSize | slider 100 in 50..200 step 10 | part cooldownNumbers
+option ActionBars.corner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part spellRanks
+option ActionBars.fit | checkbox true | part cooldownNumbers
+option ActionBars.keybindOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part keybindText
+option ActionBars.keybindSize | slider 100 in 50..200 step 10 | part keybindText
+option ActionBars.keybindSmooth | dropdown "global" of global,on,off | part keybindText
+option ActionBars.padding | slider 1 in 0..10 step 1 | part spellRanks
+option ActionBars.range | checkbox true | part colors
+option ActionBars.rankSize | slider 18 in 8..32 step 2 | part spellRanks
+option ActionBars.replace | checkbox false | part spellRanks
+option ActionBars.resource | checkbox true | part colors
+option ActionBars.short | checkbox true | part keybindText
+option ActionBars.spellRanksChat | checkbox true | part spellRanks
+option ActionBars.style | dropdown "badge" of badge,tint | part spellRanks
+option ActionBars.tooltip | checkbox true | part spellRanks
 option AddOnsList.chat | checkbox true
 option AddOnsList.enabledFirst | checkbox true
 option AddOnsList.notes | checkbox true
@@ -372,8 +382,6 @@ option CompassBar.smooth | dropdown "global" of global,on,off
 option CompassBar.ticks | dropdown "dots" of dots,lines,off
 option CompassBar.width | slider 600 in 300..1200 step 20
 option ConsoleVariables.chat | checkbox true
-option CooldownNumbers.fit | checkbox true
-option CooldownNumbers.size | slider 100 in 50..200 step 10
 option CurrencyBar.background | slider 100 in 0..100 step 5
 option CurrencyBar.border | checkbox true
 option CurrencyBar.borderSize | slider 100 in 50..200 step 10
@@ -930,22 +938,11 @@ option SharedEditModeLayout.byProfile | checkbox false
 option SharedEditModeLayout.chat | checkbox true
 option ShortChannelNames.chatTypes | checkbox true
 option ShortChannelNames.style | dropdown "numberInitials" of number,letter,initials,name,both,numberInitials,numberName
-option ShortKeybinds.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option ShortKeybinds.short | checkbox true
-option ShortKeybinds.size | slider 100 in 50..200 step 10
-option ShortKeybinds.smooth | dropdown "global" of global,on,off
 option SkipCinematics.chat | checkbox true
 option SkipCinematics.noAsk | checkbox false
 option SkipCinematics.printKeys | checkbox false | debug
 option SkipCinematics.skip | dropdown "seen" of seen,all
 option SkipCinematics.watchKey | dropdown "shift" of shift,ctrl,alt,none
-option SpellRanks.chat | checkbox true
-option SpellRanks.corner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
-option SpellRanks.padding | slider 1 in 0..10 step 1
-option SpellRanks.replace | checkbox false
-option SpellRanks.size | slider 18 in 8..32 step 2
-option SpellRanks.style | dropdown "badge" of badge,tint
-option SpellRanks.tooltip | checkbox true
 option TaintWatcher.chat | checkbox true | debug
 option TaintWatcher.others | checkbox false | debug
 option TalentPlanner.glow | checkbox true
@@ -1180,6 +1177,10 @@ option XPRepBars.xpRate | checkbox false | part xpText
 option XPRepBars.xpSmooth | dropdown "global" of global,on,off | part xpText
 option XPRepBars.xpSolid | checkbox false | part xpText
 option XPRepBars.xpTooltip | checkbox true | part xpText
+part ActionBars.colors | checkbox false
+part ActionBars.cooldownNumbers | checkbox false
+part ActionBars.keybindText | checkbox false
+part ActionBars.spellRanks | checkbox true
 part ChatButtonsEveryTab.everyTab | checkbox true
 part ChatButtonsEveryTab.hideButtons | checkbox false
 part ChatButtonsEveryTab.socialButton | checkbox true

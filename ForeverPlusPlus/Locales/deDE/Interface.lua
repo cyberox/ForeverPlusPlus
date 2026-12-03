@@ -177,6 +177,10 @@ L.TOOLTIPS_QUEST_LINES_ALL = "Bei Spielern, NSCs und Objekten ausblenden"
 -- RecipeColors, a part of Professions since 1.5.0: its title stays for its notes in the changelog.
 L.RECIPECOLORS_TITLE = "Rezeptfarben"
 
+-- ActionBars: its title is the Modules page's group of the same name, L.CATEGORY_ACTIONBARS.
+L.ACTIONBARS_DESC = "Markiert niedrigere Zauberränge auf Euren Aktionsleisten, färbt Tasten nach "
+    .. "Reichweite und Kosten und stellt das Aussehen von Tastentext und Abklingzeit-Zahlen ein."
+
 -- ActionBarColors
 L.ACTIONBARCOLORS_TITLE = "Aktionsleistenfarben"
 L.ACTIONBARCOLORS_DESC = "Färbt eine ganze Aktionstaste rot, solange Euer Ziel außer ihrer Reichweite "

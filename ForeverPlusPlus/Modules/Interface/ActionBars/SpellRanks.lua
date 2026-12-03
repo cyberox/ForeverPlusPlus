@@ -1,5 +1,6 @@
--- Spell Ranks: marks the spells on your action bars that have a higher rank you already know, so
--- a rank 1 Fireball left on the bar after leveling stands out. A small warning badge (or a red
+-- Action Bars' Spell Ranks (a module of its own, SpellRanks, up to 1.10.0): marks the spells on
+-- your action bars that have a higher rank you already know, so a rank 1 Fireball left on the bar
+-- after leveling stands out. A small warning badge (or a red
 -- tint) sits over the button, and spell tooltips say which rank is the best you know. /fpp ranks
 -- lists them in chat. Action buttons are protected, so the marks are our own frames and textures
 -- on them and we only read which spell is in each slot. The game has no combat log for addons, and none is
@@ -16,25 +17,26 @@ local readable = ns.IsReadable
 local Frames = ns.Frames
 local ActionButtons, Spellbook, ItemButtons = ns.ActionButtons, ns.Spellbook, ns.ItemButtons
 
-local module = ns.NewModule("SpellRanks", L.SPELLRANKS_DESC, {
-    enabled = true,
+local module = ns.modules.ActionBars:NewPart({
+    key = "spellRanks", name = L.SPELLRANKS_TITLE, description = L.SPELLRANKS_DESC,
+    section = L.SPELLRANKS_TITLE,
+}, {
     style = "badge", -- "badge" or "tint"
     corner = "TOPRIGHT", -- where the badge sits on the button
-    size = 18, -- the badge's size, in pixels, like every mark's
+    rankSize = 18, -- the badge's size, in pixels, like every mark's
     padding = 1, -- how far the badge sits in from its corner, in pixels
     tooltip = true, -- say the best known rank in spell tooltips
     replace = false, -- put the best rank on the bars when a spell is learned
-    chat = true,
+    spellRanksChat = true,
 })
-module.title = L.SPELLRANKS_TITLE
-module.category = "actionbars"
+module.chatKey = "spellRanksChat"
 
 -- The badge's corner, size, and padding matter only while the mark is the badge.
 local function hasBadge(db)
     return db.style == "badge"
 end
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
         key = "style", name = L.SPELLRANKS_STYLE, description = L.SPELLRANKS_STYLE_DESC,
         choices = {
@@ -46,12 +48,12 @@ module.options = ns.Options({
     ItemButtons.MarkOptions(module, {
         section = false, shown = hasBadge, added = "1.2.0",
         corner = { description = L.SPELLRANKS_CORNER_DESC },
-        size = { name = L.SPELLRANKS_SIZE },
+        size = { key = "rankSize", name = L.SPELLRANKS_SIZE },
     }),
     { key = "tooltip", name = L.SPELLRANKS_TOOLTIP, description = L.SPELLRANKS_TOOLTIP_DESC },
     { key = "replace", name = L.SPELLRANKS_REPLACE, description = L.SPELLRANKS_REPLACE_DESC, added = "1.7.0" },
-    ns.ChatOption({ description = L.SPELLRANKS_CHAT_DESC }),
-})
+    ns.ChatOption({ key = "spellRanksChat", description = L.SPELLRANKS_CHAT_DESC }),
+}))
 
 local DELAY = 0.2 -- seconds to wait for a burst of changes to settle
 local ACTION_BUTTON = 45 -- a standard action button's width (ActionBarButtonTemplate)
@@ -169,7 +171,10 @@ local function mark(button, on)
     frame:SetShown(badge)
     -- Inside the button's corner: past its edge, the next button over draws on top of it. Badge
     -- Size is a standard action button's; smaller or bigger bars get it in proportion.
-    ItemButtons.PlaceMark(frame.badge, frame, module.db, ACTION_BUTTON)
+    local db = module.db
+    local size = ItemButtons.MarkSize(frame, db.rankSize, ACTION_BUTTON)
+    frame.badge:SetSize(size, size)
+    ItemButtons.PlaceInCorner(frame.badge, frame, db.corner, db.padding)
 end
 
 -- The sample bar (Lib/Previews.lua): the mark on the one button that stands for a lower rank.
@@ -333,7 +338,7 @@ function module:OnOptionChanged(key)
         module.replace = true -- turning it on replaces what's on the bars now
         queue()
     end
-    if (key == "style" or key == "corner" or key == "size" or key == "padding") and self.enabled then
+    if (key == "style" or key == "corner" or key == "rankSize" or key == "padding") and self.enabled then
         queue()
     end
 end
@@ -351,4 +356,4 @@ ns.AddCommand("ranks", "", L.SPELLRANKS_COMMAND, function()
         local link = C_Spell.GetSpellLink(entry.spellID) or C_Spell.GetSpellName(entry.spellID)
         ns.Print(format(L.SPELLRANKS_LINE, entry.bar, entry.slot, link, entry.rank, entry.best))
     end
-end, "SpellRanks")
+end, "ActionBars")

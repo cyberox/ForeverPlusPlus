@@ -177,6 +177,10 @@ L.TOOLTIPS_QUEST_LINES_ALL = "Hide on Players, NPCs, and Objects"
 -- RecipeColors, a part of Professions since 1.5.0: its title stays for its notes in the changelog.
 L.RECIPECOLORS_TITLE = "Recipe Colors"
 
+-- ActionBars: its title is the Modules page's group of the same name, L.CATEGORY_ACTIONBARS.
+L.ACTIONBARS_DESC = "Mark lower spell ranks on your action bars, tint buttons by range and cost, and "
+    .. "set the look of the key text and cooldown numbers."
+
 -- ActionBarColors
 L.ACTIONBARCOLORS_TITLE = "Action Bar Colors"
 L.ACTIONBARCOLORS_DESC = "Tint a whole action button red while your target is out of its range, and "

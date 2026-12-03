@@ -160,6 +160,10 @@ L.TOOLTIPS_QUEST_LINES_ALL = "플레이어, NPC, 물체에서 숨기기"
 -- RecipeColors, a part of Professions since 1.5.0: its title stays for its notes in the changelog.
 L.RECIPECOLORS_TITLE = "제조법 색상"
 
+-- ActionBars: its title is the Modules page's group of the same name, L.CATEGORY_ACTIONBARS.
+L.ACTIONBARS_DESC = "행동 단축바의 낮은 등급 주문을 표시하고, 사거리와 비용에 따라 버튼에 색을 입히며, "
+    .. "단축키 글자와 재사용 대기시간 숫자의 모양을 정합니다."
+
 -- ActionBarColors
 L.ACTIONBARCOLORS_TITLE = "행동 단축바 색상"
 L.ACTIONBARCOLORS_DESC = "대상이 사거리 밖에 있으면 행동 단축 버튼 전체를 빨간색으로, 비용을 치를 수 "

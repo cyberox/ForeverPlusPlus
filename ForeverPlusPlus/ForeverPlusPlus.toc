@@ -265,7 +265,6 @@ Modules\Automation\Fishing\ModeKey.lua
 Modules\Automation\AutoWeaponBuff.lua
 Modules\Automation\ComprehendScrolls.lua
 Modules\Automation\AutoScreenshot.lua
-Modules\Character\SpellRanks.lua
 Modules\Character\BuffTimers.lua
 Modules\Character\Macros\Macros.lua
 Modules\Character\Macros\SmartBuffGroup.lua
@@ -291,7 +290,11 @@ Modules\System\AddOnsList.lua
 Modules\Interface\CurrencyBar.lua
 Modules\Interface\LocalTime.lua
 Modules\Interface\LootRolls.lua
-Modules\Interface\ActionBarColors.lua
+Modules\Interface\ActionBars\ActionBars.lua
+Modules\Interface\ActionBars\SpellRanks.lua
+Modules\Interface\ActionBars\Colors.lua
+Modules\Interface\ActionBars\KeybindText.lua
+Modules\Interface\ActionBars\CooldownNumbers.lua
 Modules\Interface\HideStanceBar.lua
 Modules\Interface\HideSwingTimer.lua
 Modules\Interface\HideMenuBars.lua
@@ -299,8 +302,6 @@ Modules\Interface\HideDamageMeter.lua
 Modules\Interface\HideZoneText.lua
 Modules\Interface\HideErrors.lua
 Modules\Interface\EditModeGlow.lua
-Modules\Interface\KeybindText.lua
-Modules\Interface\CooldownNumbers.lua
 Modules\Interface\TextStyle.lua
 Modules\Interface\SharedEditModeLayout.lua
 Modules\Interface\LayoutVisibility.lua

@@ -1,4 +1,4 @@
--- Cooldown Numbers: sizes the game's own cooldown numbers (shown while the game's setting for them
+-- Action Bars' Cooldown Numbers: sizes the game's own cooldown numbers (shown while the game's setting for them
 -- is on) so they fit the icon they're on: on the action bars, in the bags and bank (a bag addon's
 -- too), and on Forever++'s own buttons. The numbers stay the game's: only the size of the font
 -- string the cooldown draws them in changes (Lib/Cooldowns.lua), never their text or time.
@@ -19,21 +19,32 @@ local ipairs = ipairs
 local L = ns.L
 local Cooldowns, ActionButtons, ItemButtons = ns.Cooldowns, ns.ActionButtons, ns.ItemButtons
 
-local module = ns.NewModule("CooldownNumbers", L.COOLDOWNNUMBERS_DESC, {
-    enabled = false,
-    size = 100, -- percent of the game's own size
+local module = ns.modules.ActionBars:NewPart({
+    key = "cooldownNumbers", name = L.COOLDOWNNUMBERS_TITLE, description = L.COOLDOWNNUMBERS_DESC,
+    section = L.COOLDOWNNUMBERS_TITLE,
+}, {
+    cooldownNumbers = false,
+    cooldownSize = 100, -- percent of the game's own size
     fit = true, -- in proportion to the icon's width
 })
-module.title = L.COOLDOWNNUMBERS_TITLE
-module.category = "interface"
 module.added = "2.0.0"
 module.notice = ns.CVars.OffNotice(module, "countdownForCooldowns", L.COOLDOWNNUMBERS_BLIZZARD_OFF,
     L.COOLDOWNNUMBERS_BLIZZARD_OFF_DESC)
 
-module.options = {
+module:AddOptions({
     { key = "fit", name = L.COOLDOWNNUMBERS_FIT, description = L.COOLDOWNNUMBERS_FIT_DESC },
-    ns.Frames.ScaleOption("size", { name = L.COOLDOWNNUMBERS_SIZE, description = L.COOLDOWNNUMBERS_SIZE_DESC }),
-}
+    ns.Frames.ScaleOption("cooldownSize", { name = L.COOLDOWNNUMBERS_SIZE,
+        description = L.COOLDOWNNUMBERS_SIZE_DESC }),
+})
+
+-- The scale the numbers on `button` get as the options say now. One table for every button, in
+-- Lib/Cooldowns.lua's own field names, which differ from the part's keys.
+local look = {}
+local function scaleFor(button)
+    local db = module.db
+    look.size, look.fit = db.cooldownSize, db.fit
+    return Cooldowns.ScaleFor(look, button)
+end
 
 -- Bags and bank -----------------------------------------------------------------------------------
 
@@ -43,14 +54,14 @@ local walk = ItemButtons.Walk(module, function(icon)
     local button = icon and icon:GetParent()
     local cooldown = Cooldowns.Of(button)
     if cooldown then
-        Cooldowns.SetTextScale(cooldown, Cooldowns.ScaleFor(module.db, button))
+        Cooldowns.SetTextScale(cooldown, scaleFor(button))
     end
 end, { places = { "bags", "bank" }, shows = function() return true end })
 
 -- Action bars -------------------------------------------------------------------------------------
 
 local function sizeButton(button)
-    Cooldowns.SetTextScale(Cooldowns.Of(button), Cooldowns.ScaleFor(module.db, button))
+    Cooldowns.SetTextScale(Cooldowns.Of(button), scaleFor(button))
 end
 
 local waiting = false
@@ -77,7 +88,7 @@ module.preview = {
     situations = { "cooldown" },
     paint = function(stage, on)
         for _, button in ipairs(stage.buttons) do
-            Cooldowns.SetTextScale(Cooldowns.Of(button), on and Cooldowns.ScaleFor(module.db, button) or nil)
+            Cooldowns.SetTextScale(Cooldowns.Of(button), on and scaleFor(button) or nil)
         end
     end,
 }
@@ -88,7 +99,7 @@ module.preview = {
 -- listeners hear of the change.
 local function offer()
     local db = module.db
-    ns.Providers.Set("cooldownNumbers", { size = db.size, fit = db.fit })
+    ns.Providers.Set("cooldownNumbers", { size = db.cooldownSize, fit = db.fit })
 end
 
 local function refresh()

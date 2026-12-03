@@ -65,8 +65,8 @@
 1	ForeverPlusPlus/Lib/Secret.lua: warning[type-mismatch] expected `table` for parameter 'aura', got `AuraData | nil | string`
 1	ForeverPlusPlus/Lib/WorldMap.lua: warning[type-mismatch] expected `UiMapPoint` for parameter 'point', got `UiMapPoint | {position: Vector2DMixin, uiMapID: number}`
 1	ForeverPlusPlus/Modules/Character/Professions/UnlearnedRecipes.lua: warning[missing-parameter] missing argument for parameter 'callback'
+1	ForeverPlusPlus/Modules/Interface/ActionBars/KeybindText.lua: warning[type-mismatch] expected `string?` for parameter 'prefix', got `number`
 1	ForeverPlusPlus/Modules/Interface/CurrencyBar.lua: warning[type-mismatch] expected `string?` for parameter 'textR', got `string | number`
-1	ForeverPlusPlus/Modules/Interface/KeybindText.lua: warning[type-mismatch] expected `string?` for parameter 'prefix', got `number`
 2	ForeverPlusPlus/Modules/Interface/LocalTime.lua: warning[missing-parameter] missing argument for parameter 'year'
 1	ForeverPlusPlus/Modules/Interface/Tooltips.lua: warning[type-mismatch] expected `string | number` for parameter '...', got `secret<number> | colorRGBA | string`
 1	ForeverPlusPlus/Modules/Items/ItemTooltips/CraftedCompare.lua: warning[missing-fields] missing required field 'overrideItemLevel' in class 'TooltipComparisonItem'

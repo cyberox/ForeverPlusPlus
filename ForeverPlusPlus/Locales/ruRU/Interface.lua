@@ -167,6 +167,10 @@ L.TOOLTIPS_QUEST_LINES_ALL = "Скрывать у игроков, NPC и объ�
 -- RecipeColors, a part of Professions since 1.5.0: its title stays for its notes in the changelog.
 L.RECIPECOLORS_TITLE = "Цвета рецептов"
 
+-- ActionBars: its title is the Modules page's group of the same name, L.CATEGORY_ACTIONBARS.
+L.ACTIONBARS_DESC = "Отмечать на панелях команд младшие ранги заклинаний, окрашивать кнопки по "
+    .. "радиусу и стоимости и задавать вид текста клавиш и цифр восстановления."
+
 -- ActionBarColors
 L.ACTIONBARCOLORS_TITLE = "Цвета панелей команд"
 L.ACTIONBARCOLORS_DESC = "Окрашивать всю кнопку действия в красный, пока цель вне ее радиуса, и в "

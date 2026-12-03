@@ -2,9 +2,9 @@
 -- at another size, outline, and Smooth Text (Slug). The usual action bars, the pet bar, and the
 -- extra action button, and the key labels on Forever++'s own buttons, which follow both.
 --
--- Up to 1.10.0 this was Short Keybinds, which is still its internal name (ShortKeybinds), so a
--- player who had it on still has it on, with Short Keybinds on, its default; the size and look
--- came in 2.0.0 (they were a module of their own, Keybind Text, never released). Nothing moves.
+-- A part of Action Bars. Up to 1.10.0 this was the module Short Keybinds (ShortKeybinds): a
+-- player who had it on has this part on, with Short Keybinds on, its default; the size and look
+-- came in 2.0.0.
 --
 -- Short Keybinds: "SC" in place of "s-C", "MMB" in place of "Middle Mouse", "N1" in place of
 -- "Num Pad 1". Blizzard writes the label each time the bindings change, as GetBindingText(key, 1)
@@ -34,27 +34,28 @@ local GetBindingText, InCombatLockdown = GetBindingText, InCombatLockdown
 local L = ns.L
 local Keys, Fonts, ActionButtons = ns.Keys, ns.Fonts, ns.ActionButtons
 
-local module = ns.NewModule("ShortKeybinds", L.KEYBINDTEXT_DESC, {
-    enabled = false,
+local module = ns.modules.ActionBars:NewPart({
+    key = "keybindText", name = L.KEYBINDTEXT_TITLE, description = L.KEYBINDTEXT_DESC,
+    section = L.KEYBINDTEXT_TITLE,
+}, {
+    keybindText = false,
     short = true, -- Short Keybinds: the keys in short
-    size = 100, -- percent of Blizzard's own size
-    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    keybindSize = 100, -- percent of Blizzard's own size
+    keybindOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
+    keybindSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.KEYBINDTEXT_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "actionbars"
 module.added = "1.10.0" -- as Short Keybinds
 Fonts.Follow(module, function(self)
     self:OnOptionChanged()
 end)
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     { key = "short", name = L.SHORTKEYBINDS_TITLE, description = L.SHORTKEYBINDS_DESC },
-    ns.Frames.ScaleOption("size", { name = L.KEYBINDTEXT_SIZE, description = L.KEYBINDTEXT_SIZE_DESC,
+    ns.Frames.ScaleOption("keybindSize", { name = L.KEYBINDTEXT_SIZE, description = L.KEYBINDTEXT_SIZE_DESC,
         added = "2.0.0" }),
-    Fonts.TextOptions(nil, { added = "2.0.0" }),
-})
+    Fonts.TextOptions("keybind", { added = "2.0.0" }),
+}))
 
 -- Short Keybinds ---------------------------------------------------------------------------------
 
@@ -131,7 +132,7 @@ end
 -- the font alone: Short Keybinds on its own never touched it.
 local function restyles()
     local db = module.db
-    return db.size ~= 100 or Fonts.Changes(nil, db.outline, db.smooth)
+    return db.keybindSize ~= 100 or Fonts.Changes(nil, db.keybindOutline, db.keybindSmooth)
 end
 
 local restyleLater -- once combat ends
@@ -162,8 +163,8 @@ local function style(button)
         styled[hotkey] = saved
     end
     local db = module.db
-    local scale = db.size / 100
-    Fonts.Set(hotkey, nil, saved.size * scale, db.outline, db.smooth)
+    local scale = db.keybindSize / 100
+    Fonts.Set(hotkey, nil, saved.size * scale, db.keybindOutline, db.keybindSmooth)
     if saved.fixed then
         hotkey:SetHeight(max(KEY_HEIGHT, ceil(KEY_HEIGHT * scale)))
     end
@@ -191,7 +192,8 @@ end
 -- listeners hear of the change.
 local function offer()
     local db = module.db
-    ns.Providers.Set("keybindText", { size = db.size, outline = db.outline, smooth = db.smooth })
+    ns.Providers.Set("keybindText", { size = db.keybindSize, outline = db.keybindOutline,
+        smooth = db.keybindSmooth })
 end
 
 -- Both, after Blizzard has written a label.

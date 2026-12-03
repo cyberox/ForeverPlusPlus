@@ -296,18 +296,22 @@ do
 end
 
 -- E6: Keybind Text -----------------------------------------------------------------------------------
--- Short Keybinds (ShortKeybinds) keeps its name and is Keybind Text now; the size and look (Keybind
--- Text, never released) folded in. No move: a player with Short Keybinds on reads short keys at
--- Blizzard's size and look, which leaves the labels' font alone, and one with it off stays off.
+-- Short Keybinds (ShortKeybinds) is Keybind Text now, a part of Action Bars since layout 31; the
+-- size and look (never released on their own) folded in. A player with Short Keybinds on reads
+-- short keys at Blizzard's size and look, which leaves the labels' font alone, and one with it
+-- off stays off.
 do
     local db = file({ ShortKeybinds = { enabled = true } })
-    local r = read(db, "ShortKeybinds")
-    same({ r.enabled, r.short, r.size, r.outline, r.smooth }, { true, true, 100, "global", "global" },
+    local r = read(db, "ActionBars")
+    same({ r.enabled, r.keybindText, r.short, r.keybindSize, r.keybindOutline, r.keybindSmooth },
+        { true, true, true, 100, "global", "global" },
         "keybinds: Short Keybinds on reads short keys at Blizzard's size and look")
-    eq(ns.Fonts.Changes(nil, r.outline, r.smooth), false, "keybinds: which change nothing with Text Style off")
-    same(saved(db, "ShortKeybinds"), { enabled = true }, "keybinds: and nothing was written")
-    eq(read(file({ ShortKeybinds = { enabled = false } }), "ShortKeybinds").enabled, false, "keybinds: off stays off")
-    eq(read(file({}, { preset = "developer" }), "ShortKeybinds", "p").enabled, true,
+    eq(ns.Fonts.Changes(nil, r.keybindOutline, r.keybindSmooth), false,
+        "keybinds: which change nothing with Text Style off")
+    same(saved(db, "ActionBars"), { keybindText = true }, "keybinds: and only the part's checkbox was written")
+    eq(read(file({ ShortKeybinds = { enabled = false } }), "ActionBars").keybindText, false,
+        "keybinds: off stays off")
+    eq(read(file({}, { preset = "developer" }), "ActionBars", "p").keybindText, true,
         "keybinds: Developer's Defaults still turns it on")
 end
 
@@ -703,6 +707,40 @@ do
     r = read(db, "XPRepBars", "p")
     same({ r.xpRate, r.xpSolid, r.repSolid }, { true, false, true },
         "xprepbars: Developer's Defaults still reads its own, but for what the player set")
+end
+
+-- Layout 31: Action Bars ---------------------------------------------------------------------------
+-- Spell Ranks (on by default), Action Bar Colors, and Short Keybinds (both off, on in Developer's
+-- Defaults) become Action Bars' parts. Spell Ranks' Badge Size and Chat Messages take new names.
+-- Cooldown Numbers, never released, is a new part, off.
+do
+    local function bars(r)
+        return { r.enabled, r.spellRanks, r.colors, r.keybindText, r.cooldownNumbers }
+    end
+    local db = file({ SpellRanks = { size = 24, style = "tint", chat = false },
+        ActionBarColors = { enabled = true, resource = false } })
+    local r = read(db, "ActionBars")
+    same(bars(r), { true, true, true, false, false }, "actionbars: each part as its module was")
+    same({ r.rankSize, r.style, r.spellRanksChat, r.corner }, { 24, "tint", false, "TOPRIGHT" },
+        "actionbars: Spell Ranks' settings, the badge's size and chat under their new names")
+    same({ r.range, r.resource }, { true, false }, "actionbars: Action Bar Colors' settings")
+    gone(db, { "SpellRanks", "ActionBarColors", "ShortKeybinds" }, "actionbars")
+
+    db = file({ SpellRanks = { enabled = false } })
+    eq(read(db, "ActionBars").enabled, false, "actionbars: Spell Ranks off, the others never on, is the module off")
+    db = file({ SpellRanks = { enabled = false }, ShortKeybinds = { enabled = true } })
+    same(bars(read(db, "ActionBars")), { true, false, false, true, false }, "actionbars: Keybind Text alone")
+    db = file({})
+    eq(saved(db, "ActionBars"), nil, "actionbars: nothing saved, nothing written")
+    same(import({ SpellRanks = { size = 12 }, ActionBarColors = { enabled = true } }).ActionBars,
+        { colors = true, rankSize = 12 }, "actionbars: an old export imports as it was")
+
+    db = file({}, { preset = "developer", settings = { ActionBarColors = { enabled = false } } })
+    r = read(db, "ActionBars", "p")
+    same({ r.colors, r.keybindText, r.spellRanks }, { false, true, true },
+        "actionbars: Developer's Defaults still turns the two on, but for what the player set")
+    local to = Store.MovedModule("SpellRanks")
+    eq(to.module .. "." .. to.options.size, "ActionBars.rankSize", "actionbars: Spell Ranks' Badge Size by its old name")
 end
 
 -- Old names ---------------------------------------------------------------------------------------

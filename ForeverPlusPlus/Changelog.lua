@@ -205,6 +205,9 @@ ns.changelog = {
                     .. "Chat Tools, each a part of it with its own checkbox." },
                 { L.XPREPBARS_TITLE, "XP Bar Text and Reputation Bar Text are one module, XP and "
                     .. "Reputation Bars, each a part of it with its own checkbox and its own options." },
+                { L.CATEGORY_ACTIONBARS, "Spell Ranks, Action Bar Colors, Keybind Text, and Cooldown "
+                    .. "Numbers are one module, Action Bars, each a part of it with its own checkbox "
+                    .. "and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

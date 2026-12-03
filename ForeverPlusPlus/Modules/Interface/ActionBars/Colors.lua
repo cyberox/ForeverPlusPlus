@@ -1,5 +1,6 @@
--- Action Bar Colors: a whole action button tinted red while the target is out of its range, and a
--- deeper blue while the player can't pay its cost. The game only turns the key text red and tints
+-- Action Bars' Action Bar Colors (a module of its own, ActionBarColors, up to 1.10.0): a whole
+-- action button tinted red while the target is out of its range, and a deeper blue while the
+-- player can't pay its cost. The game only turns the key text red and tints
 -- the icon a faint blue.
 --
 -- It colors the icon itself, as Blizzard does for the faint blue (ActionBarActionButtonMixin's
@@ -30,20 +31,21 @@ local C_ActionBar, GetPetActionInfo, GetPetActionSlotUsable = C_ActionBar, GetPe
 
 local L = ns.L
 
-local module = ns.NewModule("ActionBarColors", L.ACTIONBARCOLORS_DESC, {
-    enabled = false,
+local module = ns.modules.ActionBars:NewPart({
+    key = "colors", name = L.ACTIONBARCOLORS_TITLE, description = L.ACTIONBARCOLORS_DESC,
+    section = L.ACTIONBARCOLORS_TITLE,
+}, {
+    colors = false,
     range = true,
     resource = true,
 })
-module.title = L.ACTIONBARCOLORS_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "actionbars"
 module.added = "1.10.0"
 
-module.options = {
+module:AddOptions({
     { key = "range", name = L.ACTIONBARCOLORS_RANGE, description = L.ACTIONBARCOLORS_RANGE_DESC },
     { key = "resource", name = L.ACTIONBARCOLORS_RESOURCE, description = L.ACTIONBARCOLORS_RESOURCE_DESC },
-}
+})
 
 function module:IsAvailable()
     return C_ActionBar and C_ActionBar.IsUsableAction and C_ActionBar.IsActionInRange

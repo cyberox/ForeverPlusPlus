@@ -146,6 +146,9 @@ L.TOOLTIPS_QUEST_LINES_ALL = "在玩家、NPC和物件上隱藏"
 -- RecipeColors, a part of Professions since 1.5.0: its title stays for its notes in the changelog.
 L.RECIPECOLORS_TITLE = "配方顏色"
 
+-- ActionBars: its title is the Modules page's group of the same name, L.CATEGORY_ACTIONBARS.
+L.ACTIONBARS_DESC = "標示快捷列上的低等級法術，依範圍和消耗為按鈕染色，並設定按鍵文字和冷卻數字的外觀。"
+
 -- ActionBarColors
 L.ACTIONBARCOLORS_TITLE = "快捷列顏色"
 L.ACTIONBARCOLORS_DESC = "目標超出技能範圍時將整個快捷列按鈕染成紅色，無法支付技能消耗時染成藍色。"
