@@ -66,7 +66,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 
 ### Chat
 
-- **Chat Copy**: Adds a button beside the chat window that opens the chat as text you can copy. Click Timestamps (off by default) copies a single line.
+- **Chat Tools**: Three parts. Chat Copy adds a button beside the chat window that opens the chat as text you can copy; Click Timestamps (off by default) copies a single line. Chat History shows each chat window's latest lines again after a login or reload, except whispers. Chat Arrow Keys makes Up and Down in the chat box bring back what you sent, and Left and Right move through the text, without holding Alt.
 - **Chat Levels**: Shows each player's level before their name in chat, [60:Name], colored like a quest of that level. Uses the level the game gives for whoever wrote the line, or else the last one Forever++ saw, and a right click on a name can look it up. Off by default.
 - **Chat Sounds**: Plays a sound when someone writes in guild, officer, party, or raid chat, or whispers you (in place of the game's whisper sound), each with its own checkbox and sound. Off by default.
 - **Chat Filters**: Keeps the game's chat noise out of your chat windows, each kind with its own checkbox: learned spells, other players' duels, channel notices as you change zones, other players drinking, friends coming online, and away and busy. Forever++ Messages quiets everything Forever++'s own modules say in chat at once. Off by default.
@@ -77,8 +77,6 @@ Everything is on by default except where noted. Each module can be turned off, a
 - **Chat Edit Box**: Edit Box on Top puts the box you type chat in above the chat window's tabs instead of under the window, and lets the main chat window sit at the bottom edge of the screen in Edit Mode. Undimmed Edit Box keeps it at full strength while you aren't typing, with the game's Chat Style on IM Style. Off by default.
 - **Chat Link Tooltips**: Shows the tooltip of an item, spell, quest, or other link in chat while the mouse is over it, at the cursor or in the tooltip's usual spot, without clicking it.
 - **Keep Chat Visible**: Keeps chat text on screen instead of fading it out after a while.
-- **Chat History**: Shows each chat window's latest lines again after a login or reload, except whispers.
-- **Chat Arrow Keys**: Up and Down in the chat box bring back what you sent, and Left and Right move through the text, without holding Alt.
 - **Chat Buttons**: Keeps the buttons beside the chat window whichever chat tab is in front, and moves the social (Quick Join) button down among them. Hide Chat Buttons (off by default) hides them until the mouse is over the chat, and lets the main chat window sit at the left edge of the screen in Edit Mode.
 - **Chat Toggle**: Adds a button under the chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, and the buttons beside them, and shows them again. The chat shows while you type, and each character remembers. Off by default.
 - **Chat Tabs**: Drag the General chat tab up or down to make the main chat window taller or shorter, saved in your Edit Mode layout. Hide Tabs (off by default) hides the tabs until the mouse is over the chat, and Combat Log Tab can let you drag the Combat Log's tab anywhere among your tabs or take it off the chat window.

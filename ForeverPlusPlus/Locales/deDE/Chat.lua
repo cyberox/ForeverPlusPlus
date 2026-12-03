@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
+L.CHATTOOLS_TITLE = "Chatwerkzeuge"
+L.CHATTOOLS_DESC = "Kopiert den Chat als Text, behält seine letzten Zeilen über das Einloggen hinweg "
+    .. "und lässt Euch die Pfeiltasten im Chatfeld nutzen, ohne Alt zu halten."
+
 -- ChatCopy
 L.CHATCOPY_TITLE = "Chat kopieren"
 L.CHATCOPY_DESC = "Fügt neben dem Chatfenster einen Knopf hinzu, der den Chat als Text öffnet, den Ihr "

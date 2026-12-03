@@ -3,9 +3,9 @@
 data AddOnsList.sets | account
 data AutoCompanion.last | character
 data AutoScreenshot.saved | account
-data ChatCopy.layout | account
-data ChatHistory.saved | character
 data ChatToggle.hidden | character
+data ChatTools.copyLayout | account
+data ChatTools.historyLines | character
 data ConsoleVariables.favorites | account
 data ConsoleVariables.locks | account
 data ConsoleVariables.snapshot | profile
@@ -81,18 +81,16 @@ module BagSlotCounter | Bag Slot Counter | items | on
 module BestQuestReward | Best Quest Reward | quests | on
 module BuffTimers | Buff Timers | character | on
 module CharacterWindow | Character Window | character | on
-module ChatArrowKeys | Chat Arrow Keys | chat | on
 module ChatBorder | Chat Border | chat | off
 module ChatButtonsEveryTab | Chat Buttons | chat | on
-module ChatCopy | Chat Copy | chat | on
 module ChatFilters | Chat Filters | chat | off
 module ChatFont | Chat Font | chat | on
-module ChatHistory | Chat History | chat | on
 module ChatLevels | Chat Levels | chat | off
 module ChatLinkTooltips | Chat Link Tooltips | chat | on
 module ChatSounds | Chat Sounds | chat | off
 module ChatTabResize | Chat Tabs | chat | on
 module ChatToggle | Chat Toggle | chat | off
+module ChatTools | Chat Tools | chat | on
 module ClassColors | Class Colors | units | on
 module ClickCastExceptions | Click Cast Exceptions | units | off
 module CombatAlert | Combat Alert | interface | off
@@ -290,7 +288,6 @@ option ChatBorder.fade | checkbox true
 option ChatBorder.fadeOpacity | slider 40 in 0..100 step 5
 option ChatBorder.opacity | slider 100 in 10..100 step 5
 option ChatBorder.style | dropdown "tooltip" of tooltip,dialog,gold
-option ChatCopy.stamps | checkbox false
 option ChatFilters.addon | checkbox false
 option ChatFilters.away | checkbox false
 option ChatFilters.channels | checkbox true
@@ -304,8 +301,6 @@ option ChatFont.inputBox | checkbox true
 option ChatFont.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
 option ChatFont.size | checkbox false
 option ChatFont.smooth | dropdown "global" of global,on,off
-option ChatHistory.divider | checkbox true
-option ChatHistory.lines | slider 100 in 25..125 step 25
 option ChatLevels.lookup | checkbox true
 option ChatLinkTooltips.position | dropdown "cursor" of cursor,default
 option ChatSounds.guild | checkbox true
@@ -319,6 +314,9 @@ option ChatSounds.raidSound | dropdown "whisper" of buzz,denied,horn,boss,raidwa
 option ChatSounds.whisper | checkbox false
 option ChatSounds.whisperSound | dropdown "readycheck" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option ChatTabResize.save | checkbox true | part resize
+option ChatTools.divider | checkbox true | part history
+option ChatTools.lines | slider 100 in 25..125 step 25 | part history
+option ChatTools.stamps | checkbox false | part copy
 option ClassColors.brightFill | checkbox true
 option ClassColors.focus | checkbox true
 option ClassColors.healthBars | checkbox true
@@ -1191,6 +1189,9 @@ part ChatButtonsEveryTab.socialButton | checkbox true
 part ChatTabResize.combatLog | dropdown "off" of off,movable,hidden
 part ChatTabResize.hideTabs | checkbox false
 part ChatTabResize.resize | checkbox true
+part ChatTools.arrowKeys | checkbox true
+part ChatTools.copy | checkbox true
+part ChatTools.history | checkbox true
 part EditBoxOnTop.onTop | checkbox true
 part EditBoxOnTop.undimmed | checkbox false
 part Enchanting.autoConfirm | checkbox false

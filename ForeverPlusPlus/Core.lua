@@ -1221,6 +1221,7 @@ local RENAMED = {
 local function addCoreSteps()
     local Store = ns.Store
     Store.Step(2, function(db)
+        ---@type table<string, table<string, boolean>>
         local perCharacter = {}
         for name, module in pairs(ns.modules) do
             perCharacter[name] = module.perCharacter
@@ -1229,6 +1230,9 @@ local function addCoreSteps()
         for old, new in pairs(RENAMED) do
             perCharacter[old] = perCharacter[new]
         end
+        -- Chat History is Chat Tools' part since layout 28, its lines under another key. Version 1
+        -- kept them here, for its character step to take.
+        perCharacter.ChatHistory = { saved = true }
         Store.Split(db, perCharacter)
     end)
     Store.Step(3, function(db)

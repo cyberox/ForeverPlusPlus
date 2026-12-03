@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
+L.CHATTOOLS_TITLE = "Инструменты чата"
+L.CHATTOOLS_DESC = "Копировать чат как текст, сохранять его последние строки между входами в игру и "
+    .. "пользоваться стрелками в поле ввода чата, не удерживая Alt."
+
 -- ChatCopy
 L.CHATCOPY_TITLE = "Копирование чата"
 L.CHATCOPY_DESC = "Добавить рядом с окном чата кнопку, которая открывает чат как текст, который можно "

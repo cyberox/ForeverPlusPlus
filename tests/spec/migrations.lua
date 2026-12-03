@@ -33,6 +33,7 @@ Store.Step(2, function(db)
     for name, module in pairs(ns.modules) do
         perCharacter[name] = module.perCharacter
     end
+    perCharacter.ChatHistory = { saved = true } -- as Core.lua adds, for the module it was
     Store.Split(db, perCharacter)
 end)
 Store.Step(3, function(db)
@@ -268,14 +269,15 @@ do
     eq(waiting["Player-1-0000BBBB-2"].list[1].name, "Fury", "0.8: the other character's wait for it")
 
     -- Chat lines were the account's: the first character to log in takes them.
-    eq(read(db, "ChatHistory", first).saved[1][1][1], "hello", "0.8: the first character takes the saved chat")
+    eq(read(db, "ChatTools", first).historyLines[1][1][1], "hello", "0.8: the first character takes the saved chat")
     eq(db.unclaimed.ChatHistory, nil, "0.8: so none waits")
 
     -- A character with neither logs in between: it takes nothing and leaves the rest waiting.
     who.guid = "Player-1-0000CCCC"
     local other = login(db)
     eq(other.data == nil or other.data.TalentPlanner == nil, true, "0.8: a character with no plans takes none")
-    eq(other.data == nil or other.data.ChatHistory == nil, true, "0.8: and no chat")
+    eq(other.data == nil or (other.data.ChatHistory == nil and other.data.ChatTools == nil), true,
+        "0.8: and no chat")
     eq(db.unclaimed.TalentPlanner.builds["Player-1-0000BBBB-2"] ~= nil, true, "0.8: the plans still wait")
     who.guid = "Player-1-0000BBBB"
     local second = login(db)

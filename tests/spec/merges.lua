@@ -624,6 +624,37 @@ do
         "worldmap: an old export imports as it was")
 end
 
+-- Layout 28: Chat Tools -----------------------------------------------------------------------------
+-- A new module: Chat Copy, Chat History, and Chat Arrow Keys, all on by default, become its parts.
+do
+    local function tools(r)
+        return { r.enabled, r.copy, r.history, r.arrowKeys }
+    end
+
+    local db = file({ ChatCopy = { stamps = true }, ChatHistory = { lines = 50, divider = false } })
+    local r = read(db, "ChatTools")
+    same(tools(r), { true, true, true, true }, "chattools: all on")
+    same({ r.stamps, r.lines, r.divider }, { true, 50, false }, "chattools: with each one's settings")
+    gone(db, { "ChatCopy", "ChatHistory", "ChatArrowKeys" }, "chattools")
+
+    db = file({ ChatHistory = { enabled = false }, ChatArrowKeys = { enabled = false } })
+    same(tools(read(db, "ChatTools")), { true, true, false, false }, "chattools: Chat Copy alone")
+    db = file({ ChatCopy = { enabled = false }, ChatHistory = { enabled = false }, ChatArrowKeys = { enabled = false } })
+    same(tools(read(db, "ChatTools")), { false, true, true, true }, "chattools: all off stays off")
+    db = file({})
+    eq(saved(db, "ChatTools"), nil, "chattools: nothing saved, nothing written")
+    same(import({ ChatArrowKeys = { enabled = false } }).ChatTools, { arrowKeys = false },
+        "chattools: an old export imports as it was")
+
+    -- Where Chat Copy's window was left, and a character's kept lines, go along under new names.
+    db = { version = 11, settings = {}, data = { ChatCopy = { layout = { x = 5 } } } }
+    local char = { version = 11, data = { ChatHistory = { saved = { [1] = { { "hello", 1, 1, 1 } } } } } }
+    Store.Upgrade(db, char)
+    same(db.data.ChatTools, { copyLayout = { x = 5 } }, "chattools: the copy window's place goes along")
+    eq(char.data.ChatTools.historyLines[1][1][1], "hello", "chattools: and the character's kept chat")
+    eq(char.data.ChatHistory, nil, "chattools: nothing of it left under the old name")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

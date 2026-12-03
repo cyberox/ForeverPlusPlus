@@ -1,4 +1,4 @@
--- Chat History: keeps each chat window's latest lines across logging out and reloading, for each
+-- Chat Tools' Chat History (a module of its own, ChatHistory, up to 1.10.0): keeps each chat window's latest lines across logging out and reloading, for each
 -- character on its own. The lines are read from the windows' own buffers as the game logs out
 -- (PLAYER_LOGOUT, which a reload also sends), so nothing runs while you play, and put back with
 -- AddMessage at login.
@@ -13,17 +13,19 @@ local GetChatTypeIndex = GetChatTypeIndex
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatHistory", L.CHATHISTORY_DESC, {
+local module = ns.modules.ChatTools:NewPart({
+    key = "history", name = L.CHATHISTORY_TITLE, description = L.CHATHISTORY_DESC,
+    section = L.CHATHISTORY_TITLE,
+}, {
     lines = 100,
     divider = true,
-    saved = {}, -- chat window number -> { { text, r, g, b }, ... }
+    historyLines = {}, -- chat window number -> { { text, r, g, b }, ... }
 })
-module.title = L.CHATHISTORY_TITLE
-module.category = "chat"
 -- Each character's own chat, so an alt doesn't log in to another character's.
-module.perCharacter = { saved = true }
+module.perCharacter = { historyLines = true }
 
--- Up to 0.8.4 the lines were saved for the account. The first character to log in takes them.
+-- Up to 0.8.4 the lines were saved for the account. The first character to log in takes them, as
+-- the module it was then (ChatHistory's `saved`); Chat Tools' layout 28 brings them here.
 ns.MigrateCharacter(2, function(char, db)
     ns.Store.Claim(char, db, "ChatHistory", "saved", function(entries)
         local mine
@@ -37,7 +39,7 @@ ns.MigrateCharacter(2, function(char, db)
 end)
 
 -- How much is kept, then how it shows.
-module.options = {
+module:AddOptions({
     {
         key = "lines",
         name = L.CHATHISTORY_LINES,
@@ -46,7 +48,7 @@ module.options = {
         min = 25, max = 125, step = 25, format = "%d",
     },
     { key = "divider", name = L.CHATHISTORY_DIVIDER_OPTION, description = L.CHATHISTORY_DIVIDER_DESC },
-}
+})
 
 local WHISPERS = { "WHISPER", "WHISPER_INFORM", "BN_WHISPER", "BN_WHISPER_INFORM" }
 
@@ -113,7 +115,7 @@ local function save()
             saved[index] = lines
         end
     end
-    module.db.saved = saved
+    module.db.historyLines = saved
 end
 
 local function restore(_, isLogin, isReload)
@@ -121,7 +123,7 @@ local function restore(_, isLogin, isReload)
         return
     end
     for index, frame in ipairs(Chat.Frames(true)) do
-        local lines = not isCombatLog(frame) and module.db.saved[index]
+        local lines = not isCombatLog(frame) and module.db.historyLines[index]
         if lines and #lines > 0 then
             for _, line in ipairs(lines) do
                 if type(line) == "table" and keepable(line[1]) then
@@ -135,7 +137,7 @@ local function restore(_, isLogin, isReload)
     end
     -- They're in the windows now, and logging out saves the windows again. Let go of the saved
     -- copy so a huge line from before the limit isn't held in memory for the whole session.
-    module.db.saved = {}
+    module.db.historyLines = {}
 end
 
 function module:IsAvailable()
@@ -148,5 +150,5 @@ function module:OnEnable()
 end
 
 function module:OnDisable()
-    self.db.saved = {}
+    self.db.historyLines = {}
 end

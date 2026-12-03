@@ -46,6 +46,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Gathering**: Keep Tracking On and Gathering Skill Tooltips are one module, Gathering, each a part of it with its own checkbox.
 - **Gear Warnings**: Durability Warning is a part of the new Gear Warnings module, beside Low Ammo Warning.
 - **World Map**: Hide Filter Reset is a part of World Map, with its own checkbox.
+- **Chat Tools**: Chat Copy, Chat History, and Chat Arrow Keys are one module, Chat Tools, each a part of it with its own checkbox.
 
 ### Fixed
 

@@ -201,6 +201,8 @@ ns.changelog = {
                 { L.GEARWARNINGS_TITLE, "Durability Warning is a part of the new Gear Warnings "
                     .. "module, beside Low Ammo Warning." },
                 { L.WORLDMAP_TITLE, "Hide Filter Reset is a part of World Map, with its own checkbox." },
+                { L.CHATTOOLS_TITLE, "Chat Copy, Chat History, and Chat Arrow Keys are one module, "
+                    .. "Chat Tools, each a part of it with its own checkbox." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

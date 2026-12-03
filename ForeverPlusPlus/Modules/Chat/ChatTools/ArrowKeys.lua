@@ -1,4 +1,4 @@
--- Chat Arrow Keys: while you type in chat, Up and Down bring back what you sent before and Left
+-- Chat Tools' Chat Arrow Keys (a module of its own, ChatArrowKeys, up to 1.10.0): while you type in chat, Up and Down bring back what you sent before and Left
 -- and Right move through the text, without holding Alt.
 --
 -- The chat box reads the arrow keys only with Alt held, so they keep moving your character while
@@ -15,11 +15,10 @@ local IsAltKeyDown = IsAltKeyDown
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatArrowKeys", L.CHATARROWKEYS_DESC, {
-    enabled = true,
-})
-module.title = L.CHATARROWKEYS_TITLE
-module.category = "chat"
+local module = ns.modules.ChatTools:NewPart({
+    key = "arrowKeys", name = L.CHATARROWKEYS_TITLE, description = L.CHATARROWKEYS_DESC,
+    section = L.CHATARROWKEYS_TITLE,
+}, {})
 module.added = "1.5.0"
 
 local LINES = 32 -- as many as the game keeps (the template's historyLines)

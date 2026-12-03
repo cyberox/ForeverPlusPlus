@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
+L.CHATTOOLS_TITLE = "대화 도구"
+L.CHATTOOLS_DESC = "대화를 텍스트로 복사하고, 다시 접속해도 최근 대화를 유지하며, Alt를 누르지 않고 대화 입력창에서 "
+    .. "방향키를 사용합니다."
+
 -- ChatCopy
 L.CHATCOPY_TITLE = "대화 복사"
 L.CHATCOPY_DESC = "대화창 옆에 버튼을 추가합니다. 버튼을 누르면 대화 내용을 선택하고 복사할 수 있는 창이 열립니다."

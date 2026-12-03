@@ -1,4 +1,4 @@
--- Chat Copy: a button in the column beside the chat window that opens the selected chat tab in a
+-- Chat Tools' Chat Copy (a module of its own, ChatCopy, up to 1.10.0): a button in the column beside the chat window that opens the selected chat tab in a
 -- window, in its chat colors and already selected, so Ctrl+C copies it as plain text. Its Select
 -- All button selects it all again after a click or scroll lost the selection; it can't copy by
 -- itself, since CopyToClipboard is protected (only Blizzard's secure code may call it). The lines
@@ -19,23 +19,25 @@ local find, match, sub = string.find, string.match, string.sub
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatCopy", L.CHATCOPY_DESC, {
+local KEY = "ChatCopy" -- its button's key in the chat buttons' column
+
+local module = ns.modules.ChatTools:NewPart({
+    key = "copy", name = L.CHATCOPY_TITLE, description = L.CHATCOPY_DESC, section = L.CHATCOPY_TITLE,
+}, {
     stamps = false,
-    layout = {}, -- data: where the window was left
+    copyLayout = {}, -- data: where the window was left
 })
-module.title = L.CHATCOPY_TITLE
-module.category = "chat"
 
-module.notice = Chat.HiddenNotice(module.name, L.CHATCOPY_BUTTON_HIDDEN, L.CHATCOPY_BUTTON_HIDDEN_DESC)
+module.notice = Chat.HiddenNotice(KEY, L.CHATCOPY_BUTTON_HIDDEN, L.CHATCOPY_BUTTON_HIDDEN_DESC)
 
-module.options = {
+module:AddOptions({
     {
         key = "stamps",
         name = L.CHATCOPY_STAMPS,
         description = L.CHATCOPY_STAMPS_DESC,
         added = "0.8.0",
     },
-}
+})
 
 -- The window's text box is limited in length; a long chat drops its oldest lines to fit, with
 -- room left for the selection marker below.
@@ -136,7 +138,7 @@ local function newWindow()
     local f = ns.Frames.PortraitWindow("ForeverPlusPlusChatCopy", L.CHATCOPY_TITLE, {
         width = 540,
         height = 420,
-        layout = function() return module.db.layout end,
+        layout = function() return module.db.copyLayout end,
     })
 
     -- The text in the window's sunken box, below the portrait.
@@ -231,7 +233,7 @@ module.preview = {
     situations = {},
     paint = function(stage, on)
         if on then
-            stage.ShowButton(module.name, BUTTON_ORDER, BUTTON_ICON)
+            stage.ShowButton(KEY, BUTTON_ORDER, BUTTON_ICON)
         end
     end,
 }
@@ -358,7 +360,7 @@ end
 function module:OnEnable()
     button = button or newButton()
     button:Show()
-    Chat.AddButton(self.name, button, BUTTON_ORDER)
+    Chat.AddButton(KEY, button, BUTTON_ORDER)
     updateStamps()
     self:On("UPDATE_CHAT_WINDOWS", onWindows)
     self:On("UPDATE_FLOATING_CHAT_WINDOWS", onWindows)
@@ -366,7 +368,7 @@ end
 
 function module:OnDisable()
     updateStamps()
-    Chat.RemoveButton(self.name)
+    Chat.RemoveButton(KEY)
     if button then
         button:Hide()
     end

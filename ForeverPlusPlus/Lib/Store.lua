@@ -71,7 +71,8 @@ ns.Store = Store
 -- Version 25 merges Keep Tracking On and Gathering Skill Tooltips into Gathering.
 -- Version 26 makes Durability Warning a part of Gear Warnings, beside Low Ammo Warning.
 -- Version 27 makes Hide Filter Reset a part of World Map.
-Store.VERSION = 27
+-- Version 28 merges Chat Copy, Chat History, and Chat Arrow Keys into Chat Tools.
+Store.VERSION = 28
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

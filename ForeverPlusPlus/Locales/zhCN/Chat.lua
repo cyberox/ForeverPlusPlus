@@ -4,6 +4,10 @@ if not L then
     return
 end
 
+-- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
+L.CHATTOOLS_TITLE = "聊天工具"
+L.CHATTOOLS_DESC = "把聊天复制为文本，登录后保留最近的聊天内容，并且不用按住Alt就能在聊天输入框中使用方向键。"
+
 -- ChatCopy
 L.CHATCOPY_TITLE = "复制聊天"
 L.CHATCOPY_DESC = "在聊天窗口旁加入一个按钮，把聊天内容打开为可以选择和复制的文本。"

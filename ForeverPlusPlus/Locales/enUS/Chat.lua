@@ -6,6 +6,11 @@ if not L then
     return
 end
 
+-- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
+L.CHATTOOLS_TITLE = "Chat Tools"
+L.CHATTOOLS_DESC = "Copy chat as text, keep its latest lines across a login, and use the arrow keys "
+    .. "in the chat box without holding Alt."
+
 -- ChatCopy
 L.CHATCOPY_TITLE = "Chat Copy"
 L.CHATCOPY_DESC = "Add a button beside the chat window that opens the chat as text you can "
