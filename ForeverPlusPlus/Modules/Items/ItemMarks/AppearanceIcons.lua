@@ -34,6 +34,7 @@ local module = ns.modules.ItemMarks:NewPart({
     appearanceMerchant = true,
     appearanceAuction = true,
     appearanceLoot = true,
+    appearanceJournal = true,
     appearanceProfessions = true, -- on a recipe's row in the professions window
     -- Where on the row: "right" end, "before" the name (and its arrow), or "after" it.
     appearanceRecipeSpot = "right",
@@ -56,6 +57,7 @@ module:AddOptions(ns.Options({
     ItemButtons.PlaceOption("merchant", { description = L.APPEARANCEICONS_MERCHANT_DESC }, PREFIX),
     ItemButtons.PlaceOption("auction", { description = L.APPEARANCEICONS_AUCTION_DESC }, PREFIX),
     ItemButtons.PlaceOption("loot", { description = L.APPEARANCEICONS_LOOT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("journal", nil, PREFIX),
     { key = "appearanceProfessions", name = L.APPEARANCEICONS_PROFESSIONS,
         description = L.APPEARANCEICONS_PROFESSIONS_DESC, section = L.ICONMARK_SECTION_SHOW },
     {

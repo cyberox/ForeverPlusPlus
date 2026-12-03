@@ -35,6 +35,7 @@ local module = ns.modules.ItemMarks:NewPart({
     levelMerchant = true,
     levelAuction = false, -- its icons are small
     levelLoot = true,
+    levelJournal = true,
     levelOverAddon = false, -- in the bags of a bag addon that draws item levels itself, too
 })
 module.presets = { developer = { options = { levelCorner = "BOTTOMLEFT" } } }
@@ -55,6 +56,7 @@ module:AddOptions(ns.Options({
     ItemButtons.PlaceOption("merchant", { description = L.ITEMLEVELS_MERCHANT_DESC }, PREFIX),
     ItemButtons.PlaceOption("auction", { description = L.ITEMLEVELS_AUCTION_DESC }, PREFIX),
     ItemButtons.PlaceOption("loot", { description = L.ITEMLEVELS_LOOT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("journal", nil, PREFIX),
     {
         -- Only with a bag addon that has item levels of its own: there's nothing to choose without.
         key = "levelOverAddon", name = L.ITEMLEVELS_OVER_ADDON, description = L.ITEMLEVELS_OVER_ADDON_DESC,

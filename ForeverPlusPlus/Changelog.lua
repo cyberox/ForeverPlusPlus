@@ -190,6 +190,10 @@ ns.changelog = {
                     .. "in leather. Cloaks, rings, necks, trinkets, weapons, and shields are judged as "
                     .. "before. Turn it off to have any armor you can wear judged by its stats alone. "
                     .. "Thanks to xh43k for the idea." },
+                { L.ITEMMARKS_TITLE, "Upgrade Arrows, Unusable Items Tint, Already Known, Appearance "
+                    .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
+                    .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "
+                    .. "under Show On. Thanks to xh43k for the idea." },
                 { L.ITEMMARKS_TITLE, "Bind on Equip Marks, a new part, off by default, marks the "
                     .. "items that bind when equipped and aren't bound to you yet, in your bags, the "
                     .. "bank, and the loot window, with the letters BoE or a coin. Gray and white "

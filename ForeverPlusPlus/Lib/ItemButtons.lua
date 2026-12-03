@@ -6,6 +6,7 @@
 local _, ns = ...
 
 local _G, ipairs, pairs, type, setmetatable, floor = _G, ipairs, pairs, type, setmetatable, math.floor
+local next, tonumber, rawget, concat, format = next, tonumber, rawget, table.concat, string.format
 local C_TooltipInfo = C_TooltipInfo
 
 local ItemButtons = {}
@@ -199,20 +200,30 @@ local PLACE_NAMES = {
     loot = L.ICONMARK_PLACE_LOOT,
     mail = L.ICONMARK_PLACE_MAIL,
     quests = L.ICONMARK_PLACE_QUESTS,
+    journal = L.ICONMARK_PLACE_JOURNAL,
 }
 
 ---A place's checkbox in a mark's Show On section (key `place`): its name is the same in every
 ---module, its description says what that module does there. List them bags, bank, merchant,
----auction, loot, then the module's own (mail, quests). Give it a `description` in `extra`. With
+---auction, loot, then the module's own (mail, quests), then journal (the DungeonJournal addon's
+---loot lists, which brings its own description). Give it a `description` in `extra`. With
 ---`prefix`, its key takes it (`ItemButtons.Key`: `knownBags`), as a mark that is a part's does.
----@param place string bags, bank, merchant, auction, loot, mail, or quests
----@param extra table
+---@param place string bags, bank, merchant, auction, loot, mail, quests, or journal
+---@param extra? table
 ---@param prefix? string
 ---@return table option
 function ItemButtons.PlaceOption(place, extra, prefix)
-    return withExtra({
+    local option = {
         key = ItemButtons.Key(prefix, place), name = PLACE_NAMES[place], section = L.ICONMARK_SECTION_SHOW,
-    }, extra)
+    }
+    if place == "journal" then
+        -- Another addon's window: the same words in every module, and greyed out without it.
+        option.description = L.ICONMARK_PLACE_JOURNAL_DESC
+        option.available = ItemButtons.HasJournal
+        option.needs = format(L.SETTINGS_NEEDS_ADDON, L.ICONMARK_PLACE_JOURNAL)
+        option.added = "2.0.0"
+    end
+    return withExtra(option, extra)
 end
 
 -- A bag slot's icon (ContainerFrameItemButtonTemplate, 37 square): a mark's Size option is its
@@ -497,6 +508,111 @@ function ItemButtons.CancelAuction(update)
     local hook = auctionHooks[update]
     if hook then
         ns.AddOns.Cancel("Blizzard_AuctionHouseUI", hook)
+    end
+end
+
+-- DungeonJournal --------------------------------------------------------------------------------
+-- The loot lists of the DungeonJournal addon (ForeverDungeonJournal 3.0.1, read from its source
+-- 2026-12-03): a row is a child of ForeverDungeonJournalFrame.lootContent with `icon`, its
+-- texture, and `item`, a list that starts with the item's ID, set again each time the list is
+-- drawn. The addon makes its window the first time it opens, and nothing of it says when a list
+-- was drawn. So a frame of ours inside the list looks a few times a second, only while the list
+-- shows, and the marks are drawn again only when the items in it changed.
+
+local JOURNAL = "ForeverDungeonJournal"
+
+local function journalContent()
+    local frame = rawget(_G, "ForeverDungeonJournalFrame") -- another addon's: not always there
+    local content = type(frame) == "table" and frame.lootContent
+    if type(content) == "table" and type(content.GetChildren) == "function" then
+        return content
+    end
+end
+
+---Whether the DungeonJournal addon is there, for an option that needs it.
+---@return boolean
+function ItemButtons.HasJournal()
+    -- Asked of the client itself: `ns.AddOns.IsLoaded` counts everything as loaded on a client
+    -- that can't say, and this is "is it really there".
+    local addons = _G.C_AddOns
+    return addons and addons.IsAddOnLoaded and addons.IsAddOnLoaded(JOURNAL) and true or false
+end
+
+---Calls `fn(icon, itemID)` for each row of the DungeonJournal addon's loot list. `itemID` is nil
+---for a row that isn't showing an item now.
+---@param fn fun(icon: table, itemID: number?)
+function ItemButtons.EachJournalRow(fn)
+    local content = journalContent()
+    if not content then
+        return
+    end
+    local visible = content:IsVisible()
+    for _, row in ipairs({ content:GetChildren() }) do
+        local icon, item = row.icon, row.item
+        if type(icon) == "table" and type(icon.GetDrawLayer) == "function" then
+            local id = visible and row:IsShown() and type(item) == "table" and tonumber(item[1])
+            fn(icon, id or nil)
+        end
+    end
+end
+
+local journalUpdates = {} -- update -> true, for each walk marking the list
+local journalWatcher, journalFinder, journalSeen
+
+local function journalLook()
+    local ids = {}
+    ItemButtons.EachJournalRow(function(_, id)
+        ids[#ids + 1] = id or 0
+    end)
+    local now = concat(ids, ",")
+    if now ~= journalSeen then
+        journalSeen = now
+        for update in pairs(journalUpdates) do
+            update()
+        end
+    end
+end
+
+-- Our frame in the list, once the addon has made its window. Returns whether it has.
+local function journalAttach()
+    local content = journalContent()
+    if not content then
+        return false
+    end
+    if not journalWatcher then
+        journalWatcher = _G.CreateFrame("Frame", nil, content)
+        journalWatcher:SetScript("OnUpdate", ns.Frames.Throttled(0.25, journalLook))
+    end
+    journalWatcher:Show()
+    return true
+end
+
+---Runs `update()` as the DungeonJournal addon's loot list shows other items, until
+---`ItemButtons.CancelJournal(update)`. Nothing without the addon.
+---@param update fun()
+function ItemButtons.HookJournal(update)
+    if not (ItemButtons.HasJournal() and _G.C_Timer) then
+        return
+    end
+    journalUpdates[update] = true
+    if not journalAttach() and not journalFinder then
+        -- Its window isn't made yet: look for it once a second until it is.
+        journalFinder = _G.C_Timer.NewTicker(1, function(ticker)
+            if journalAttach() or not next(journalUpdates) then
+                ticker:Cancel()
+                journalFinder = nil
+            end
+        end)
+    end
+end
+
+---Stops running `update` for the DungeonJournal addon's loot list.
+---@param update fun()
+function ItemButtons.CancelJournal(update)
+    journalUpdates[update] = nil
+    if not next(journalUpdates) and journalWatcher then
+        journalWatcher:Hide()
+        journalSeen = nil
     end
 end
 
@@ -816,7 +932,7 @@ end
 
 -- Every place at once ----------------------------------------------------------------------------
 
-local PLACES = { "bags", "bank", "merchant", "auction", "loot" }
+local PLACES = { "bags", "bank", "merchant", "auction", "loot", "journal" }
 
 ---One walk over every place a module marks items in, so each module writes only what its mark
 ---is. `mark(icon, link, place, a, b)` is called for each item button as its window draws: `link`
@@ -824,7 +940,7 @@ local PLACES = { "bags", "bank", "merchant", "auction", "loot" }
 ---off), and `place` is bags (`a`, `b` the bag and slot), bank (the tab and slot), merchant (`a` the
 ---merchant's item index; false too when the Buyback tab draws on the same buttons), auction (the
 ---link with the row's random suffix, `a` the item ID), or loot (`a` the loot slot, nil for a loot
----roll). A place is on while `module.db[place]` is, the key its Show On checkbox has
+---roll), or journal (the DungeonJournal addon's loot lists: the plain item, `a` its ID). A place is on while `module.db[place]` is, the key its Show On checkbox has
 ---(`PlaceOption`, with `opts.prefix` when the checkboxes have one), unless `opts.shows(place)`
 ---answers. With `opts.addonBags`, a bag addon's bags
 ---and bank are marked only while it answers true, for a mark the bag addon may draw itself (an
@@ -897,6 +1013,12 @@ function ItemButtons.Walk(module, mark, opts)
     local function markRoll(icon, link)
         mark(icon, shows("loot") and link, "loot")
     end
+    local function updateJournal()
+        local on = shows("journal")
+        ItemButtons.EachJournalRow(function(icon, itemID)
+            mark(icon, on and itemID and "item:" .. itemID, "journal", itemID)
+        end)
+    end
 
     local walk = {}
 
@@ -919,6 +1041,9 @@ function ItemButtons.Walk(module, mark, opts)
         end
         if has.auction then
             ItemButtons.HookAuction(module, updateAuction)
+        end
+        if has.journal then
+            ItemButtons.HookJournal(updateJournal)
         end
     end
 
@@ -943,10 +1068,14 @@ function ItemButtons.Walk(module, mark, opts)
             ItemButtons.EachLootSlot(markLoot)
             ItemButtons.EachRoll(markRoll)
         end
+        if has.journal then
+            updateJournal()
+        end
     end
 
     function walk:Stop()
         ItemButtons.CancelAuction(updateAuction)
+        ItemButtons.CancelJournal(updateJournal)
     end
 
     ---The module's `preview` on the bag stage (Lib/Previews.lua): each sample item marked by

@@ -45,6 +45,7 @@ local module = ns.modules.ItemMarks:NewPart({
     unusableMerchant = true,
     unusableAuction = false,
     unusableLoot = false,
+    unusableJournal = true,
 })
 
 module:AddOptions({
@@ -55,6 +56,7 @@ module:AddOptions({
     ItemButtons.PlaceOption("merchant", { description = L.UNUSABLEITEMSTINT_MERCHANT_DESC }, PREFIX),
     ItemButtons.PlaceOption("auction", { description = L.UNUSABLEITEMSTINT_AUCTION_DESC, added = "0.9.0" }, PREFIX),
     ItemButtons.PlaceOption("loot", { description = L.UNUSABLEITEMSTINT_LOOT_DESC, added = "0.9.0" }, PREFIX),
+    ItemButtons.PlaceOption("journal", nil, PREFIX),
 })
 
 local TINT = { 0.9, 0, 0 } -- Blizzard's merchant tint for an item you can't use

@@ -464,6 +464,7 @@ option ItemMarks.appearanceBags | checkbox true | part appearanceIcons
 option ItemMarks.appearanceBank | checkbox true | part appearanceIcons
 option ItemMarks.appearanceCorner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part appearanceIcons
 option ItemMarks.appearanceHideLine | checkbox false | part appearanceIcons
+option ItemMarks.appearanceJournal | checkbox true | part appearanceIcons
 option ItemMarks.appearanceLoot | checkbox true | part appearanceIcons
 option ItemMarks.appearanceMerchant | checkbox true | part appearanceIcons
 option ItemMarks.appearancePadding | slider 1 in 0..10 step 1 | part appearanceIcons
@@ -474,6 +475,7 @@ option ItemMarks.bindBags | checkbox true | part bindMarks
 option ItemMarks.bindBank | checkbox true | part bindMarks
 option ItemMarks.bindCommon | checkbox false | part bindMarks
 option ItemMarks.bindCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part bindMarks
+option ItemMarks.bindJournal | checkbox true | part bindMarks
 option ItemMarks.bindLoot | checkbox true | part bindMarks
 option ItemMarks.bindOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part bindMarks
 option ItemMarks.bindPadding | slider 1 in 0..10 step 1 | part bindMarks
@@ -496,6 +498,7 @@ option ItemMarks.disenchantTooltip | checkbox true | part disenchantIcons
 option ItemMarks.knownAuction | checkbox true | part alreadyKnown
 option ItemMarks.knownBags | checkbox true | part alreadyKnown
 option ItemMarks.knownCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part alreadyKnown
+option ItemMarks.knownJournal | checkbox true | part alreadyKnown
 option ItemMarks.knownLoot | checkbox true | part alreadyKnown
 option ItemMarks.knownMail | checkbox true | part alreadyKnown
 option ItemMarks.knownMerchant | checkbox true | part alreadyKnown
@@ -507,6 +510,7 @@ option ItemMarks.levelAuction | checkbox false | part itemLevels
 option ItemMarks.levelBags | checkbox true | part itemLevels
 option ItemMarks.levelBank | checkbox true | part itemLevels
 option ItemMarks.levelCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part itemLevels
+option ItemMarks.levelJournal | checkbox true | part itemLevels
 option ItemMarks.levelLoot | checkbox true | part itemLevels
 option ItemMarks.levelMerchant | checkbox true | part itemLevels
 option ItemMarks.levelOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part itemLevels
@@ -518,6 +522,7 @@ option ItemMarks.unusableAuction | checkbox false | part unusableTint
 option ItemMarks.unusableBags | checkbox true | part unusableTint
 option ItemMarks.unusableBandages | checkbox true | part unusableTint
 option ItemMarks.unusableBank | checkbox true | part unusableTint
+option ItemMarks.unusableJournal | checkbox true | part unusableTint
 option ItemMarks.unusableLoot | checkbox false | part unusableTint
 option ItemMarks.unusableMerchant | checkbox true | part unusableTint
 option ItemMarks.upgradeAhead | slider 5 in 1..20 step 1 | part upgradeArrows
@@ -529,6 +534,7 @@ option ItemMarks.upgradeCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLE
 option ItemMarks.upgradeDownCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part upgradeArrows
 option ItemMarks.upgradeDowngrades | checkbox true | part upgradeArrows
 option ItemMarks.upgradeHigher | checkbox true | part upgradeArrows
+option ItemMarks.upgradeJournal | checkbox true | part upgradeArrows
 option ItemMarks.upgradeLater | dropdown "gray" of gray,same | part upgradeArrows
 option ItemMarks.upgradeLoot | checkbox true | part upgradeArrows
 option ItemMarks.upgradeMerchant | checkbox true | part upgradeArrows

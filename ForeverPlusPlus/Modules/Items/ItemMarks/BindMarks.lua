@@ -38,6 +38,7 @@ local module = ns.modules.ItemMarks:NewPart({
     bindBags = true,
     bindBank = true,
     bindLoot = true,
+    bindJournal = true,
 })
 
 -- Blizzard's coin from the loot roll's Greed button: something to sell.
@@ -70,6 +71,7 @@ module:AddOptions(ns.Options({
     ItemButtons.PlaceOption("bags", { description = L.BINDMARKS_BAGS_DESC }, PREFIX),
     ItemButtons.PlaceOption("bank", { description = L.BINDMARKS_BANK_DESC }, PREFIX),
     ItemButtons.PlaceOption("loot", { description = L.BINDMARKS_LOOT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("journal", nil, PREFIX),
 }))
 
 local waiting = {} -- itemID -> true while the game doesn't have the item yet
@@ -110,7 +112,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a, b)
                 waiting[itemID] = true
             end
         elseif binds and (db.bindCommon or (quality or 0) >= UNCOMMON) then
-            marked = place == "loot" or not boundIn(a, b)
+            marked = place == "loot" or place == "journal" or not boundIn(a, b)
         end
     end
     local asText = isText(db)
@@ -125,7 +127,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a, b)
         ItemButtons.PlaceMark(coin, icon, db, nil, PREFIX)
     end
 end, {
-    places = { "bags", "bank", "loot" },
+    places = { "bags", "bank", "loot", "journal" },
     prefix = PREFIX,
 })
 module.preview = walk:Preview()
