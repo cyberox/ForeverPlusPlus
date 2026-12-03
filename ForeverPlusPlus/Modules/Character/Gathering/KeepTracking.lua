@@ -1,4 +1,4 @@
--- Gathering Tracking: keeps Find Minerals and Find Herbs on, and a Dwarf's Find Treasure when
+-- Gathering's Keep Tracking On: keeps Find Minerals and Find Herbs on, and a Dwarf's Find Treasure when
 -- asked. After login, zoning, and coming back to life it turns one back on when nothing is being
 -- tracked, and it can swap between them every few seconds so each kind shows on the minimap. Only
 -- one tracking spell is on at a time, so swapping is the only way to see more than one. Never in
@@ -33,8 +33,11 @@ local RETRY = 2 -- seconds between checks
 -- would keep taking it.
 local FASTEST = 3
 
-local module = ns.NewModule("GatheringTracking", L.GATHERINGTRACKING_DESC, {
-    enabled = true,
+-- A part of Gathering; a module of its own (GatheringTracking) up to 1.10.0.
+local module = ns.modules.Gathering:NewPart({
+    key = "keepTracking", name = L.KEEPTRACKING_TITLE, description = L.GATHERINGTRACKING_DESC,
+    section = L.KEEPTRACKING_TITLE,
+}, {
     track = "both", -- a key of SPELLS
     treasure = false, -- Find Treasure too, after the Track choice's spells
     reapply = true,
@@ -46,11 +49,10 @@ local module = ns.NewModule("GatheringTracking", L.GATHERINGTRACKING_DESC, {
     chat = true,
 })
 module.presets = { developer = { options = { announce = true } } }
-module.title = L.KEEPTRACKING_TITLE
-module.category = "professions"
 module.quickToggle = "gathering"
 
--- Swap was one slider, 0.8.4 and before, whose first stop (2) meant never.
+-- Swap was one slider, 0.8.4 and before, whose first stop (2) meant never. The module's names
+-- since then (GatheringTracking at layout 3, Gathering's part at layout 25) come after this.
 ns.Migrate(1, function(db)
     local saved = db.modules or {}
     local old = saved.GatherTracking -- its name before the version 3 rename
@@ -68,7 +70,7 @@ local function severalChosen(db)
     return db.track == "both" or db.treasure
 end
 
-module.options = {
+module:AddOptions({
     {
         key = "track",
         name = L.GATHERINGTRACKING_TRACK,
@@ -128,7 +130,7 @@ module.options = {
         shown = severalChosen,
     },
     ns.ChatOption({ description = L.GATHERINGTRACKING_CHAT_DESC, section = L.SECTION_CHAT }),
-}
+})
 
 -- Reads the tracking list: the index of each tracking spell the player knows, which of ours is
 -- on, whether any tracking spell is on (a hunter's Track Beasts counts), and which. Read every

@@ -231,7 +231,8 @@ do
     eq((raw(db, "QuestGivers") or {}).skipKey, nil, "0.8: a checkbox that wasn't saved saves no key")
 
     -- Swap was one slider; it's a checkbox and its slider (and the module was renamed).
-    local tracking = read(db, "GatheringTracking")
+    -- (Keep Tracking On is Gathering's part since layout 25.)
+    local tracking = read(db, "Gathering")
     eq(tracking.swap, true, "0.8: a Swap of 12 seconds is Swap on")
     eq(tracking.swapEvery, 12, "0.8: every 12 seconds")
     eq(tracking.track, "both", "0.8: its other settings come along under the new name")
@@ -299,8 +300,8 @@ do
     } }
     login(db)
     eq(raw(db, "SkipCinematics").watchKey, "shift", "0.8: Hold Shift to Watch on is the Shift key")
-    eq(raw(db, "GatheringTracking").swap, false, "0.8: Swap at Never is Swap off")
-    eq(raw(db, "GatheringTracking").swapEvery, nil, "0.8: with no time saved for it")
+    eq(raw(db, "Gathering").swap, false, "0.8: Swap at Never is Swap off")
+    eq(raw(db, "Gathering").swapEvery, nil, "0.8: with no time saved for it")
     eq(read(db, "Waypoints").y, 530, "0.8: an arrow moved sideways keeps its height")
     eq(read(db, "Waypoints").x, 40, "0.8: and its place across")
     eq(read(db, "QuestTracker").opacity, 45, "0.8: a background the player chose is kept")
@@ -311,8 +312,8 @@ do
     -- The slowest stop that swaps, and an arrow whose place across was never saved.
     local edge = { modules = { GatherTracking = { swap = 3 }, Waypoints = { y = 530 } } }
     login(edge)
-    eq(read(edge, "GatheringTracking").swap, true, "0.8: the first real stop is Swap on")
-    eq(read(edge, "GatheringTracking").swapEvery, 3, "0.8: every 3 seconds")
+    eq(read(edge, "Gathering").swap, true, "0.8: the first real stop is Swap on")
+    eq(read(edge, "Gathering").swapEvery, 3, "0.8: every 3 seconds")
     eq(raw(edge, "Waypoints").y, nil, "0.8: the old default height alone isn't a choice either")
 end
 

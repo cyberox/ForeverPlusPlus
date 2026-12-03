@@ -66,6 +66,10 @@ L.AUTOSELLJUNK_FULL = { -- count
     "買回清單已滿：%d件垃圾物品未賣出。",
 }
 
+-- Gathering
+L.GATHERING_TITLE = "採集"
+L.GATHERING_DESC = "保持尋找礦物或尋找草藥開啟，並在提示資訊中顯示草藥、礦脈、剝皮或開鎖所需的技能。"
+
 -- GatheringTracking
 L.KEEPTRACKING_TITLE = "保持追蹤開啟"
 L.GATHERINGTRACKING_TITLE = "採集追蹤"

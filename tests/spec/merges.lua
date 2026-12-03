@@ -537,6 +537,41 @@ do
         { autoConfirm = true, replace = false }, "enchanting: an old export imports as it was")
 end
 
+-- Layout 25: Gathering -----------------------------------------------------------------------------
+-- A new module: Keep Tracking On (GatheringTracking) and Gathering Skill Tooltips
+-- (ProfessionTooltips), both on by default, become its parts.
+do
+    local function gathering(r)
+        return { r.enabled, r.keepTracking, r.skillTooltips }
+    end
+
+    local db = file({ GatheringTracking = { track = "herbs", swap = true }, ProfessionTooltips = { show = "always" } })
+    local r = read(db, "Gathering")
+    same(gathering(r), { true, true, true }, "gathering: both on")
+    same({ r.track, r.swap, r.show, r.mining }, { "herbs", true, "always", true }, "gathering: with each one's settings")
+    gone(db, { "GatheringTracking", "ProfessionTooltips" }, "gathering")
+
+    db = file({ GatheringTracking = { enabled = false } })
+    same(gathering(read(db, "Gathering")), { true, false, true }, "gathering: Gathering Skill Tooltips alone")
+    db = file({ GatheringTracking = { enabled = false }, ProfessionTooltips = { enabled = false } })
+    same(gathering(read(db, "Gathering")), { false, true, true }, "gathering: both off stays off")
+    db = file({})
+    eq(saved(db, "Gathering"), nil, "gathering: nothing saved, nothing written")
+
+    same(import({ ProfessionTooltips = { enabled = false, items = false } }).Gathering,
+        { skillTooltips = false, items = false }, "gathering: an old export imports as it was")
+    db = file({}, { preset = "developer" })
+    eq(read(db, "Gathering", "p").announce, true, "gathering: Developer's Defaults still announces")
+
+    db = { version = 11, settings = {}, data = { GatheringTracking = { saved = { Sound_EnableSFX = "1" } },
+        MinimapButton = { quickToggles = { GatheringTracking = false } } } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.Gathering, { saved = { Sound_EnableSFX = "1" } }, "gathering: the kept sound setting goes along")
+    same(db.data.MinimapButton.quickToggles, { ["Gathering:keepTracking"] = false },
+        "gathering: and the quick toggle pick follows to the part")
+    eq(ns.Previews.Has(ns.modules.Gathering), true, "gathering: the tooltip preview is the module's page's still")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

@@ -237,8 +237,9 @@ Modules\Items\LootLog.lua
 Modules\System\HideBetaFeedback.lua
 Modules\System\KeepAudioSynced.lua
 Modules\Interface\Tooltips.lua
-Modules\Automation\GatheringTracking.lua
-Modules\Items\ProfessionTooltips.lua
+Modules\Character\Gathering\Gathering.lua
+Modules\Character\Gathering\KeepTracking.lua
+Modules\Character\Gathering\SkillTooltips.lua
 Modules\Automation\AutoStow.lua
 Modules\Quests\QuestGivers\QuestGivers.lua
 Modules\Quests\QuestGivers\AutoQuest.lua

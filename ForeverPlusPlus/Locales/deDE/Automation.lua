@@ -81,6 +81,11 @@ L.AUTOSELLJUNK_FULL = { -- count
     "Rückkauf ist voll: %d Plunderteile bleiben unverkauft.",
 }
 
+-- Gathering
+L.GATHERING_TITLE = "Sammeln"
+L.GATHERING_DESC = "Hält „Mineraliensuche“ oder „Kräutersuche“ an und zeigt im Tooltip die Fertigkeit, "
+    .. "die ein Kraut, ein Vorkommen, eine Haut oder ein Schloss braucht."
+
 -- GatheringTracking
 L.KEEPTRACKING_TITLE = "Aufspüren an lassen"
 L.GATHERINGTRACKING_TITLE = "Rohstoffsuche"

@@ -1,4 +1,4 @@
--- Gathering Skill Tooltips: the skill a herb, vein, skinnable beast, or locked lockbox or chest
+-- Gathering's Gathering Skill Tooltips: the skill a herb, vein, skinnable beast, or locked lockbox or chest
 -- needs, in its tooltip, colored against the player's skill the way a trainer colors recipes: red
 -- can't yet, then orange, yellow, green, and gray as it gets easier. Herbs, ore, and stone items
 -- say the skill that gathers them. Gathering is shown only for professions the player has, or always
@@ -35,8 +35,11 @@ local LOCK, SMITH = Professions.LOCKPICKING, Professions.BLACKSMITHING
 local select = select
 local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
 
-local module = ns.NewModule("ProfessionTooltips", L.PROFTOOLTIPS_DESC, {
-    enabled = true,
+-- A part of Gathering; a module of its own (ProfessionTooltips) up to 1.10.0.
+local module = ns.modules.Gathering:NewPart({
+    key = "skillTooltips", name = L.PROFTOOLTIPS_TITLE, description = L.PROFTOOLTIPS_DESC,
+    section = L.PROFTOOLTIPS_TITLE,
+}, {
     show = "known", -- "known" (only for professions you have) or "always"; gathering only
     herbalism = true,
     mining = true,
@@ -45,15 +48,13 @@ local module = ns.NewModule("ProfessionTooltips", L.PROFTOOLTIPS_DESC, {
     blacksmithing = true,
     items = true,
 })
-module.title = L.PROFTOOLTIPS_TITLE
-module.category = "professions" -- beside Professions, though its file is with the item modules
 -- A real item's tooltip, starting on a locked box: its skill line is ours. The list has a herb too.
 module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.lockbox } }
 
 -- Gathering in the world, then locks, then the same skills on items in your bags.
 local GATHERING, LOCKS = L.PROFTOOLTIPS_SECTION_GATHERING, L.PROFTOOLTIPS_SECTION_LOCKS
 local ITEMS_SECTION = L.PROFTOOLTIPS_SECTION_ITEMS
-module.options = {
+module:AddOptions({
     {
         key = "show", name = L.PROFTOOLTIPS_SHOW, description = L.PROFTOOLTIPS_SHOW_DESC,
         choices = {
@@ -86,7 +87,7 @@ module.options = {
         key = "items", name = L.PROFTOOLTIPS_ITEMS, description = L.PROFTOOLTIPS_ITEMS_DESC,
         section = ITEMS_SECTION,
     },
-}
+})
 
 -- Data ---------------------------------------------------------------------------------------
 -- The skill each gathers at: object name -> { skill line, skill }. Herbs, veins, and chests are

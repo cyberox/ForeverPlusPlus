@@ -196,6 +196,8 @@ ns.changelog = {
                     .. "Spells." },
                 { L.ENCHANTING_TITLE, "Auto Confirm is a part of the new Enchanting module, beside "
                     .. "Quick Disenchant." },
+                { L.GATHERING_TITLE, "Keep Tracking On and Gathering Skill Tooltips are one module, "
+                    .. "Gathering, each a part of it with its own checkbox." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

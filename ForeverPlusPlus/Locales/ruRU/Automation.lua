@@ -84,6 +84,11 @@ L.AUTOSELLJUNK_FULL = { -- count
     "Список выкупа заполнен, хлам не продан: %d предметов.",
 }
 
+-- Gathering
+L.GATHERING_TITLE = "Сбор"
+L.GATHERING_DESC = "Держать включенным «Поиск минералов» или «Поиск трав» и видеть в подсказке навык, "
+    .. "который нужен для травы, жилы, шкуры или замка."
+
 -- GatheringTracking
 L.KEEPTRACKING_TITLE = "Не выключать поиск"
 L.GATHERINGTRACKING_TITLE = "Поиск ресурсов"

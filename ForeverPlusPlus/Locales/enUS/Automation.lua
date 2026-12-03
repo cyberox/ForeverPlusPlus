@@ -100,6 +100,11 @@ L.AUTOSELLJUNK_FULL = { -- count
     "Buyback is full: %d junk items left unsold.",
 }
 
+-- Gathering (its parts are GatheringTracking, below, and ProfessionTooltips, in Items.lua)
+L.GATHERING_TITLE = "Gathering"
+L.GATHERING_DESC = "Keep Find Minerals or Find Herbs on, and see the skill a herb, vein, skin, or "
+    .. "lock needs in its tooltip."
+
 -- GatheringTracking
 L.KEEPTRACKING_TITLE = "Keep Tracking On"
 L.GATHERINGTRACKING_TITLE = "Gathering Tracking" -- the module's title up to 1.10.0, for the changelog

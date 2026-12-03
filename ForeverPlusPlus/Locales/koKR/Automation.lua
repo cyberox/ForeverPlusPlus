@@ -72,6 +72,11 @@ L.AUTOSELLJUNK_FULL = { -- count
     "재매입 목록이 가득 찼습니다: 잡동사니 %d개는 팔지 않았습니다.",
 }
 
+-- Gathering
+L.GATHERING_TITLE = "채집"
+L.GATHERING_DESC = "광물 찾기나 약초 찾기를 켜 두고, 약초, 광맥, 무두질, 자물쇠에 필요한 숙련도를 툴팁에 "
+    .. "표시합니다."
+
 -- GatheringTracking
 L.KEEPTRACKING_TITLE = "추적 유지"
 L.GATHERINGTRACKING_TITLE = "채집 추적"

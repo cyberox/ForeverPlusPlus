@@ -18,12 +18,12 @@ data FishingKey.saved | account
 data FishingKey.worn | character
 data FlightTimer.resume | character
 data FlightTimer.times | account
+data Gathering.saved | account
 data GatheringMap.hidden | character
 data GatheringMap.hiddenKinds | character
 data GatheringMap.hiddenMinimap | character
 data GatheringMap.hiddenWorld | character
 data GatheringMap.nodes | account
-data GatheringTracking.saved | account
 data GearProbe.log | account
 data ItemTooltips.banks | account
 data ItemTooltips.houses | account
@@ -117,8 +117,8 @@ module FastLoot | Fast Loot | automation | on
 module FishingKey | Fishing | professions | off
 module FlightTimer | Flight Timer | map | on
 module ForeverQuestIcons | Quest Names | quests | on
+module Gathering | Gathering | professions | on
 module GatheringMap | Gathering Map | professions | on
-module GatheringTracking | Keep Tracking On | professions | on
 module GearProbe | Gear Probe | nil | always
 module HideBetaFeedback | Hide Beta Feedback | system | off
 module HideDamageMeter | Hide Damage Meter | interface | off
@@ -154,7 +154,6 @@ module PartyFrames | Party Frame Text | units | off
 module PersistentChat | Keep Chat Visible | chat | on
 module PlayerNameplates | Player Nameplates | units | on
 module PlayerPortrait | Portrait Dragons | units | off
-module ProfessionTooltips | Gathering Skill Tooltips | professions | on
 module Professions | Professions | professions | on
 module Profiler | CPU Profiler | developer | off
 module QuestGivers | Quest Givers | quests | on
@@ -478,6 +477,21 @@ option ForeverQuestIcons.log | checkbox true | part foreverIcons
 option ForeverQuestIcons.logSize | slider 100 in 50..300 step 10 | part foreverIcons
 option ForeverQuestIcons.tracker | checkbox true | part foreverIcons
 option ForeverQuestIcons.trackerSize | slider 100 in 50..300 step 10 | part foreverIcons
+option Gathering.announce | checkbox false | part keepTracking
+option Gathering.blacksmithing | checkbox true | part skillTooltips
+option Gathering.chat | checkbox true | part keepTracking
+option Gathering.herbalism | checkbox true | part skillTooltips
+option Gathering.items | checkbox true | part skillTooltips
+option Gathering.lockpicking | checkbox true | part skillTooltips
+option Gathering.mining | checkbox true | part skillTooltips
+option Gathering.muteSwap | checkbox false | part keepTracking
+option Gathering.reapply | checkbox true | part keepTracking
+option Gathering.show | dropdown "known" of known,always | part skillTooltips
+option Gathering.skinning | checkbox true | part skillTooltips
+option Gathering.swap | checkbox false | part keepTracking
+option Gathering.swapEvery | slider 10 in 3..30 step 1 | part keepTracking
+option Gathering.track | dropdown "both" of both,minerals,herbs | part keepTracking
+option Gathering.treasure | checkbox false | part keepTracking
 option GatheringMap.chat | checkbox true
 option GatheringMap.icon | dropdown "item" of item,circle
 option GatheringMap.justMinimap | dropdown "ring" of faded,ring,hide,show
@@ -509,14 +523,6 @@ option GatheringMap.tipSkill | dropdown "always" of always,shift,never
 option GatheringMap.tooHigh | dropdown "gray" of show,gray,hide
 option GatheringMap.trivial | dropdown "show" of show,gray,hide
 option GatheringMap.worldMap | checkbox true
-option GatheringTracking.announce | checkbox false
-option GatheringTracking.chat | checkbox true
-option GatheringTracking.muteSwap | checkbox false
-option GatheringTracking.reapply | checkbox true
-option GatheringTracking.swap | checkbox false
-option GatheringTracking.swapEvery | slider 10 in 3..30 step 1
-option GatheringTracking.track | dropdown "both" of both,minerals,herbs
-option GatheringTracking.treasure | checkbox false
 option HideBetaFeedback.button | checkbox true
 option HideBetaFeedback.quest | checkbox true
 option HideBetaFeedback.tooltip | checkbox true
@@ -773,13 +779,6 @@ option PlayerPortrait.levelSize | slider 80 in 50..200 step 10
 option PlayerPortrait.targetChain | dropdown "off" of off,elite,rare,rareelite
 option PlayerPortrait.targetLevelPlayers | checkbox false
 option PlayerPortrait.targetLevelSize | slider 100 in 50..200 step 10
-option ProfessionTooltips.blacksmithing | checkbox true
-option ProfessionTooltips.herbalism | checkbox true
-option ProfessionTooltips.items | checkbox true
-option ProfessionTooltips.lockpicking | checkbox true
-option ProfessionTooltips.mining | checkbox true
-option ProfessionTooltips.show | dropdown "known" of known,always
-option ProfessionTooltips.skinning | checkbox true
 option Professions.craftingFlat | checkbox false | part crafting
 option Professions.craftingOutdated | checkbox false | part crafting
 option Professions.craftingRows | checkbox true | part crafting
@@ -1203,6 +1202,8 @@ part FishingKey.modeKey | checkbox true
 part ForeverQuestIcons.foreverIcons | checkbox true
 part ForeverQuestIcons.grayIcons | checkbox false
 part ForeverQuestIcons.questLevels | checkbox true
+part Gathering.keepTracking | checkbox true
+part Gathering.skillTooltips | checkbox true
 part ItemTooltips.auction | checkbox true
 part ItemTooltips.craftedCompare | dropdown "usable" of usable,professions,off
 part ItemTooltips.disenchant | checkbox false

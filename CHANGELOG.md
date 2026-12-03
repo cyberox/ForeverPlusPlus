@@ -43,6 +43,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Quest Givers**: Auto Quest and Auto Gossip are one module, Quest Givers, each a part of it with its own checkbox.
 - **Trainers**: Train All is a part of the new Trainers module, beside Trainer Spells.
 - **Enchanting**: Auto Confirm is a part of the new Enchanting module, beside Quick Disenchant.
+- **Gathering**: Keep Tracking On and Gathering Skill Tooltips are one module, Gathering, each a part of it with its own checkbox.
 
 ### Fixed
 
