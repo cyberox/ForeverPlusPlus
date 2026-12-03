@@ -6,14 +6,15 @@ a Home tab like F3 ("Home First"), from the Forever++ Settings Layouts artifact
 place on screen, checked again against the 135 modules on main on 2026-12-02.
 
 Nothing here is built yet. This file is the list to build from, and to change first when a module
-should sit somewhere else.
+should sit somewhere else. The merges are real: each new module below is one module in code and in
+saved settings, and today's modules are its parts. `plan.md` (repo root) has the order of work.
 
 ## The four levels
 
 | Level | In the layout | Count |
 | --- | --- | --- |
 | Group | A tab across the top, after Home | 9 |
-| Module | A row in the left list, with a checkbox and "on / total" for its parts | 56 |
+| Module | A row in the left list, with a checkbox and "on / total" for its parts | 57 |
 | Part | A checkbox nested under its module in the list, and a band heading its options on the page | 131 of today's modules, plus the parts some already have |
 | Option | A row under its part, under the part's section headers | as today |
 
@@ -55,8 +56,8 @@ Bars, windows, and what's on screen. 9 modules.
 | --- | --- | --- | --- | --- |
 | **Action Bars** | Action Bar Colors, Keybind Text, Spell Ranks, Cooldown Numbers | 1 of 4 | 15 | actionbar |
 | **XP and Reputation Bars** | XP Bar Text, Reputation Bar Text | 2 of 2 | 20 | statusbar |
-| **Hide and Fade** | Hide Bag and Menu Bars, Hide Stance Bar, Hide Unit Frames, Hide Damage Meter, Hide Swing Timer, Hide Zone Text, Hide Error Messages, Hide Beta Feedback | 0 of 8 | 19 | none |
-| **Edit Mode** | Dim Edit Mode Boxes, Shared Edit Mode Layout, Layout Visibility, Movable Framerate | 0 of 4 | 23 | frame (Movable Framerate) |
+| **Hide and Fade** | Hide Bag and Menu Bars, Hide Stance Bar, Hide Unit Frames, Hide Damage Meter, Hide Swing Timer, Hide Zone Text, Hide Error Messages, Hide Beta Feedback, Layout Visibility | 0 of 9 | 35 | none |
+| **Edit Mode** | Dim Edit Mode Boxes, Shared Edit Mode Layout, Movable Framerate | 0 of 3 | 7 | frame (Movable Framerate) |
 | **Windows** | Movable Windows, AddOns List, Local Time in Calendar, Macro Icon Search | 3 of 4 | 13 | none |
 | Buff Timers | itself | on | 5 | buffs |
 | Combat Alert | itself | off | 9 | frame |
@@ -81,11 +82,11 @@ Bags, loot, vendors, and the auction house. 6 modules.
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
 | **Item Marks** | Already Known, Appearance Icons, Item Levels, Disenchant Icons, Upgrade Arrows (with its stat weights page), Unusable Items Tint | 3 of 6 | 74 | bag |
-| Item Tooltips | itself, with its 11 parts: Sell Price, Repair Cost, Item Count, Disenchant, Pair Short Lines, Color Stats, Short Stat Text, New in Forever, Quests, Compare Crafted Gear, Auction Prices | on | 24 | itemtooltip |
+| Item Tooltips | itself, with 10 of its parts: Sell Price, Repair Cost, Item Count, Disenchant, Pair Short Lines, Color Stats, Short Stat Text, New in Forever, Quests, Compare Crafted Gear. Auction Prices leaves for Auction House | on | fewer than today's 24 | itemtooltip |
 | **Bags** | Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for Loot, Auto Weapon Buff, Comprehend Scrolls | 2 of 6 | 21 | frame (Bag Slot Counter) |
 | **Loot** | Loot Log, Loot Rolls, Fast Loot | 1 of 3 | 39 | frame |
 | **Vendors** | Auto Repair, Auto Sell Junk, Bulk Buy, Wide Vendor Window | 2 of 4 | 7 | none |
-| **Auction House** | Auction Totals, Quick Post, Recipe Shopping, Waylaid Crates (opens out: Bundle Costs, Auction House Category) | 2 of 4 | 7 | itemtooltip (Waylaid Crates) |
+| **Auction House** | Auction Prices (split out of Item Tooltips), Auction Totals, Quick Post, Recipe Shopping, Waylaid Crates (opens out: Bundle Costs, Auction House Category) | 3 of 5 | 7 and Auction Prices' | itemtooltip |
 
 ## Map
 
@@ -116,11 +117,12 @@ The tracker, the log, and quest givers. 4 modules.
 
 ## Chat
 
-Chat windows, messages, and invites. 5 modules.
+Chat windows, messages, and invites. 6 modules.
 
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
-| **Chat Window** | Chat Tabs (opens out: Resizable Tabs, Hide Tabs, Combat Log Tab), Chat Buttons (opens out: Chat Buttons on Every Tab, Hide Chat Buttons, Social Button), Chat Edit Box (opens out: Edit Box on Top, Undimmed Edit Box), Chat Border, Chat Font, Keep Chat Visible, Chat Toggle, Chat Copy, Chat History, Chat Arrow Keys | 7 of 10 | 17 | chat |
+| **Chat Window** | Chat Tabs (opens out: Resizable Tabs, Hide Tabs, Combat Log Tab), Chat Buttons (opens out: Chat Buttons on Every Tab, Hide Chat Buttons, Social Button), Chat Edit Box (opens out: Edit Box on Top, Undimmed Edit Box), Chat Border, Chat Font, Keep Chat Visible, Chat Toggle | 4 of 7 | 14 | chat |
+| **Chat Tools** | Chat Copy, Chat History, Chat Arrow Keys | 3 of 3 | 3 | chat |
 | **Chat Text** | Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, Chat Filters | 2 of 5 | 12 | chat |
 | Chat Sounds | itself | off | 10 | none |
 | Whisper Window | itself | off | 6 | chat |
@@ -182,27 +184,30 @@ Tools for finding what's wrong. 4 modules.
 | Items | 6 | 5 | 24 |
 | Map | 9 | 3 | 12 |
 | Quests | 4 | 2 | 8 |
-| Chat | 5 | 3 | 20 |
+| Chat | 6 | 4 | 20 |
 | Character | 9 | 4 | 13 |
 | System | 6 | 1 | 10 |
 | Developer | 4 | 0 | 4 |
-| **All** | **56** | **25** | **131**, and the four Debug tools make 135 |
+| **All** | **57** | **26** | **131**, and the four Debug tools make 135 |
 
 ## What changed from the artifact's map
 
-- **Layout Visibility** is new since the map was drawn. It goes in Edit Mode, since its choices are
-  kept per Edit Mode layout. It works through Hide Bag and Menu Bars and Hide Unit Frames, which
-  are in Hide and Fade.
+- **Layout Visibility** is new since the map was drawn. It goes in Hide and Fade: it works through
+  Hide Bag and Menu Bars and Hide Unit Frames, and as parts of one module they can share code,
+  where as separate modules they couldn't reach into each other.
+- **Chat Tools** is split from Chat Window (Chat Copy, Chat History, Chat Arrow Keys). Chat Window
+  would have been 15 checkboxes, the longest list; it's 12 now, all about the window's frame.
+- **Auction Prices** leaves Item Tooltips for Auction House. It reads the auction house and owns
+  the price data `Lib/Prices.lua` serves, and the tooltip line is only one thing it does.
 - Everything else is where the artifact has it. Every module on main has one home, and no home
   names a module that isn't there.
 
-## Still to decide
+## Decided
 
-| Question | The choices |
+| Question | Answer |
 | --- | --- |
-| Hide Unit Frames | In Hide and Fade with the other Hide modules (as here), or in Units under Unit Frames. |
-| Chat Window's length | 15 checkboxes once its three part-modules open out, the longest list. Keep as one, or split Chat Copy, Chat History, and Chat Arrow Keys into a Chat Tools module. |
-| Small Helpers | The name, and whether Auto Summon Companion sits better with Mounts under Map. |
-| Gathering in two tabs | Gathering Map is in Map; Keep Tracking On, Gathering Skill Tooltips, Fishing, and Professions are in Character. |
-| Buff Timers | In Interface (as here), or in Character. |
-| Merge or only show as merged | Whether the 25 new modules are real merges (moves, aliases, a saved layout step each), or today's modules stay as they are in code and saved settings and only Settings shows them as parts. |
+| Merge or only show as merged | Real merges (Cameron, 2026-12-02). |
+| Hide Unit Frames | In Hide and Fade, with Layout Visibility, which drives it. |
+| Small Helpers | Keeps the name and Auto Summon Companion, a pet being no way of getting around. |
+| Gathering in two tabs | Left: Gathering Map is a map, the rest are about the character's professions. |
+| Buff Timers | Interface. |
