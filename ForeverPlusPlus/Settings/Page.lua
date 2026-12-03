@@ -1,7 +1,7 @@
 -- The Settings page (docs/settings-layout.md): a tab per group across the top with a search box
 -- at its end, the picked group's modules in a list on the left with the picked module's parts open
 -- under it, and that module's page on the right: a head (its checkbox and title, how many parts
--- are on, On This Page, Defaults, and Open Page for a module with a tool page), then, scrolling,
+-- are on, Defaults, and Open Page for a module with a tool page), then, scrolling,
 -- its description, notices, preview, its own options under their headers, and a band per part.
 --
 -- What it shows is Model.lua's to say; this file only draws it, with the rows Settings.lua has. One
@@ -30,7 +30,7 @@ local FORMS = {
         search = 130 },
     -- Our own window (Settings/Window.lua): wider, so every tab is at full size.
     window = { list = 250, control = 190, row = 24, part = 20, tabFont = "GameFontNormal", tabPad = 22,
-        search = 180, window = true, rail = 150 },
+        search = 180, window = true },
 }
 
 -- A tool page is drawn once, by its owner's `BuildPage`, whichever page first opens it, and moved
@@ -120,9 +120,8 @@ function S.NewPage(frame, formName)
         S.panelSize = { width = width, height = height > 0 and height or TOOL_HEIGHT }
     end
     local paneLeft = 7 + form.list + 26
-    -- The page's right edge: in from the frame's, by a rail of part names where the form has one.
-    local paneRight = 28 + (form.rail and form.rail + 16 or 0)
-    local paneWidth = width - paneLeft - paneRight
+    local paneRight = 28 -- the page's right edge, in from the frame's: its scroll bar's room
+    local paneWidth = width - paneLeft - paneRight -- changes with the frame's width (page.Resize)
 
     local group -- the tab that's open: a group's key
     local selected -- the module on the right
@@ -186,6 +185,14 @@ function S.NewPage(frame, formName)
                 bound[result.name] = true
                 S.bind(result.name, view.Refresh)
             end
+        end
+
+        ---Stops following the modules it listed: for a list that's being thrown away.
+        function places.Release()
+            for name in pairs(bound) do
+                S.unbind(name, view.Refresh)
+            end
+            view:Hide()
         end
         -- A line under the rows: that there are none, or how many more there are.
         local last = CreateFrame("Button", nil, view)
@@ -318,6 +325,28 @@ function S.NewPage(frame, formName)
     edge:SetWidth(1)
     edge:SetPoint("TOPLEFT", paneLeft - 10, -(BODY_TOP + 6))
     edge:SetPoint("BOTTOMLEFT", paneLeft - 10, 14)
+    -- In our own window the list and the page each sit in one of Blizzard's sunken boxes, as the
+    -- lists in the game's own windows do, in place of the line between them: the panel has
+    -- Blizzard's background behind it, the window nothing.
+    if form.window then
+        edge:SetAlpha(0)
+        local function box(left, right, shade)
+            local inset = ns.Frames.Inset(frame)
+            inset:SetFrameLevel(max(frame:GetFrameLevel() - 1, 0)) -- under everything the page draws
+            inset:SetPoint("TOPLEFT", left, -(BODY_TOP - 2))
+            if right then
+                inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", right, 2)
+            else
+                inset:SetPoint("BOTTOMRIGHT", -2, 2)
+            end
+            -- Blizzard's marble, darkened so white and gray text both read on it.
+            if inset.Bg then
+                inset.Bg:SetVertexColor(shade, shade, shade)
+            end
+        end
+        box(2, paneLeft - 14, 0.45)
+        box(paneLeft - 10, nil, 0.6)
+    end
 
     -- "Profile: Raid" under the list while there is more than one profile, so the player knows
     -- which one the checkboxes change.
@@ -381,7 +410,7 @@ function S.NewPage(frame, formName)
     headTitle:SetWordWrap(false)
     local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -13)
-    local headNew = S.newLabel(head, headTitle, paneWidth - 34 - 110)
+    local headNew = S.newLabel(head, headTitle, paneWidth - 34 - 110) -- made again by page.Resize
     -- The whole search's results are named here in the head's place.
     local resultsTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     resultsTitle:SetPoint("TOPLEFT", head, "TOPLEFT", 4, -6)
@@ -399,82 +428,12 @@ function S.NewPage(frame, formName)
         end
     end)
     defaults:SetPoint("BOTTOMRIGHT", 0, 2)
-    -- The panel has no room for a rail of part names, so a dropdown scrolls to one.
-    local onThisPage = Kit.NewMenuDropdown(head, 150, function(_, root)
-        local module = selected and ns.modules[selected]
-        for _, part in ipairs(module and Model.Parts(module) or {}) do
-            root:CreateButton(part.name, function()
-                goTo(part.key)
-            end)
-        end
-    end)
-    if onThisPage then
-        onThisPage:SetPoint("RIGHT", defaults, "LEFT", -8, 0)
-        if onThisPage.SetDefaultText then
-            onThisPage:SetDefaultText(L.SETTINGS_ON_THIS_PAGE)
-        end
-    end
     local openPage = newButton(head, L.SETTINGS_OPEN_PAGE, 110, function()
         if selected then
             page.OpenTool(selected)
         end
     end)
     openPage:SetPoint("BOTTOMLEFT", 0, 2)
-
-    -- Where there's room (our window), the part names are a rail beside the page in the
-    -- dropdown's place: a click scrolls to the part's band, and one that's off is gray.
-    local drawRail
-    if form.rail then
-        if onThisPage then
-            onThisPage:Hide()
-        end
-        local rail = CreateFrame("Frame", nil, head)
-        rail:SetPoint("TOPLEFT", head, "TOPRIGHT", 16, -4)
-        rail:SetSize(form.rail, 20)
-        local railTitle = rail:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        railTitle:SetPoint("TOPLEFT", 6, 0)
-        railTitle:SetText(L.SETTINGS_ON_THIS_PAGE)
-        local railRows = {}
-        local function railRow(i)
-            local row = railRows[i]
-            if not row then
-                row = CreateFrame("Button", nil, rail)
-                row:SetSize(form.rail, form.part)
-                row:SetPoint("TOPLEFT", 0, -(18 + (i - 1) * form.part))
-                row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-                row.text:SetPoint("LEFT", 6, 0)
-                row.text:SetWidth(form.rail - 10)
-                row.text:SetJustifyH("LEFT")
-                row.text:SetWordWrap(false)
-                local glow = row:CreateTexture(nil, "HIGHLIGHT")
-                glow:SetAllPoints()
-                glow:SetColorTexture(1, 1, 1, 0.06)
-                row:SetScript("OnClick", function(self)
-                    goTo(self.key)
-                end)
-                railRows[i] = row
-            end
-            return row
-        end
-        function drawRail(module)
-            local parts = not module.locked and Model.Parts(module) or {}
-            rail:SetShown(#parts > 0)
-            for i, part in ipairs(parts) do
-                local row = railRow(i)
-                row.key = part.key
-                row.text:SetText(part.name)
-                if module.db.enabled and ns.PartOn(module, part.key) then
-                    row.text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
-                else
-                    row.text:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
-                end
-                row:Show()
-            end
-            for i = #parts + 1, #railRows do
-                railRows[i]:Hide()
-            end
-        end
-    end
 
     function drawHead()
         local module = selected and ns.modules[selected]
@@ -492,11 +451,6 @@ function S.NewPage(frame, formName)
         headNew(Model.ModuleNew(selected))
         local on, total = Model.PartCount(module)
         headCount:SetText(total and format(L.SETTINGS_PARTS_ON, on, total) or "")
-        if drawRail then
-            drawRail(module)
-        elseif onThisPage then
-            onThisPage:SetShown(total ~= nil and not locked)
-        end
         defaults:SetEnabled(not locked)
         local own = Model.Pages(module)[1]
         own = own and not own.part and own or nil
@@ -835,9 +789,13 @@ function S.NewPage(frame, formName)
     -- What a search finds, in the page's place: a list of places (newPlaces), so a module or a
     -- part can be turned on and an option set right there. The chips over it narrow it to a
     -- state. It's drawn a moment after the last key, so typing a word draws its results once.
-    local found = newPlaces(content, paneWidth)
-    found.view:SetPoint("TOPLEFT")
-    found.view:Hide()
+    local found -- made again by page.Resize
+    local function newFound()
+        found = newPlaces(content, paneWidth)
+        found.view:SetPoint("TOPLEFT")
+        found.view:Hide()
+    end
+    newFound()
     local state -- the state the search is narrowed to (one of STATES), nil for any
     local chipRow = CreateFrame("Frame", nil, frame)
     chipRow:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 0, 2)
@@ -1101,6 +1059,39 @@ function S.NewPage(frame, formName)
     function page.Relayout()
         drawProfile()
         arrange()
+    end
+
+    ---Fits the page to its frame's width after that changed (our window, resized). Every row is
+    ---made at the page's width, so the modules' views and the search's list are thrown away and
+    ---made again as each is next shown. The frame's height needs nothing: the list and the page
+    ---are anchored to its bottom.
+    function page.Resize()
+        local now = frame:GetWidth()
+        if now <= 0 or now == width then
+            return
+        end
+        width = now
+        paneWidth = width - paneLeft - paneRight
+        tabRoom = width - 7 - form.search - 44
+        tabScroll:SetWidth(tabRoom)
+        scrollTabs(tabScroll:GetHorizontalScroll())
+        head:SetWidth(paneWidth)
+        content:SetWidth(paneWidth)
+        resultsTitle:SetWidth(paneWidth - 8)
+        chipRow:SetWidth(paneWidth)
+        headNew(false)
+        headNew = S.newLabel(head, headTitle, paneWidth - 34 - 110)
+        for name, view in pairs(views) do
+            S.unbind(name, view.Refresh)
+            view:Hide()
+        end
+        wipe(views)
+        found.Release()
+        newFound()
+        if searching then
+            drawResults()
+        end
+        choose(selected)
     end
 
     -- Opens where the player last was, or on the first module with something new to see.

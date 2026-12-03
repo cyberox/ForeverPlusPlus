@@ -213,6 +213,18 @@ function S.bind(name, fn)
 end
 local bind = S.bind
 
+---Stops running `fn` when the module changes: for a view that's thrown away.
+---@param name string
+---@param fn fun()
+function S.unbind(name, fn)
+    local list = bound[name]
+    for i = #(list or {}), 1, -1 do
+        if list[i] == fn then
+            table.remove(list, i)
+        end
+    end
+end
+
 -- Lays every built page out again: a row's `shown`, a count, a height may have changed.
 local function relayout()
     for _, page in ipairs(live) do

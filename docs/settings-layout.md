@@ -7,9 +7,13 @@ forms: inside Blizzard's Settings panel, in a window of our own, and that window
 controller.
 
 Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with the state chips, without the
-shelf's fixed height; and the window (`Settings/Window.lua`) as the same page at its own sizes with
-the rail of part names, without the shelf at the side and its own Profiles, Changelog, and About.
+shelf's fixed height; and the window (`Settings/Window.lua`) as the same page at its own sizes,
+resized by its corner, without the shelf at the side and its own Profiles, Changelog, and About.
 The controller form is not built.
+
+**No On This Page.** The dropdown in the panel and the rail of part names in the window were built
+and taken out on 2026-12-03: the list's rows under the picked module already lead to each part.
+The diagrams and tables below that show either are from before that.
 
 **No Home tab.** Home, Favorites, and the What's New tour were built and then taken out on
 2026-12-03: the tabs are the nine groups only, and the diagrams below that still show a Home tab

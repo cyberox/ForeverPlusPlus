@@ -294,7 +294,6 @@ L.SETTINGS_MORE_RESULTS = "還有%d項" -- under a search's results: how many mo
 L.SETTINGS_GROUP_COUNT = "已開啟的模組：%d/%d" -- in a group tab's tooltip
 L.SETTINGS_PARTS_ON = "已開啟%d/%d" -- beside a module's title: how many of its parts are on
 L.SETTINGS_OPTION_COUNT = { "%d個選項" } -- at the end of a part's row
-L.SETTINGS_ON_THIS_PAGE = "本頁內容" -- a dropdown of the module's parts; picking one scrolls to it
 L.SETTINGS_OPEN_PAGE = "開啟頁面" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "開啟" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "返回" -- a button: from such a page back to the module

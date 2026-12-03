@@ -309,7 +309,6 @@ L.SETTINGS_MORE_RESULTS = "и еще %d" -- under a search's results: how many m
 L.SETTINGS_GROUP_COUNT = "Включено модулей: %d из %d" -- in a group tab's tooltip
 L.SETTINGS_PARTS_ON = "Включено: %d из %d" -- beside a module's title: how many of its parts are on
 L.SETTINGS_OPTION_COUNT = { "%d параметр", "%d параметра", "%d параметров" } -- at the end of a part's row
-L.SETTINGS_ON_THIS_PAGE = "На этой странице" -- a dropdown of the module's parts; picking one scrolls to it
 L.SETTINGS_OPEN_PAGE = "Открыть страницу" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "Открыть" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Назад" -- a button: from such a page back to the module

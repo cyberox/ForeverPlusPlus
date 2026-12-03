@@ -301,7 +301,6 @@ L.SETTINGS_MORE_RESULTS = "외 %d개" -- under a search's results: how many more
 L.SETTINGS_GROUP_COUNT = "켜진 모듈: %d/%d" -- in a group tab's tooltip
 L.SETTINGS_PARTS_ON = "켜짐: %d/%d" -- beside a module's title: how many of its parts are on
 L.SETTINGS_OPTION_COUNT = { "설정 %d개" } -- at the end of a part's row
-L.SETTINGS_ON_THIS_PAGE = "이 페이지에서" -- a dropdown of the module's parts; picking one scrolls to it
 L.SETTINGS_OPEN_PAGE = "페이지 열기" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "열기" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "뒤로" -- a button: from such a page back to the module

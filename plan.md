@@ -274,7 +274,9 @@ and the AddOns list still reach us.
 **Done so far** (not seen in game): the window with the page at its own sizes
 (`Settings/Window.lua`), opened by `/fpp`, the Minimap Button, and `ns.OpenSettings` (always the
 window, unless Blizzard's panel has the page on screen: there is no choice of which opens since
-Home went); tool pages drawn once and moved between the two; the rail of part names; Profiles,
+Home went); tool pages drawn once and moved between the two; the window resized by its corner,
+with a sunken box behind the list and the page (the rail of part names and the panel's On This
+Page dropdown were taken out on 2026-12-03, as the list already leads to each part); Profiles,
 Changelog, and About as buttons in the strip under the window's title; the rule in `AGENTS.md`.
 **Left:** the shelf at the side, and Profiles, Changelog, and About inside the window (their
 buttons open Blizzard's pages for now).
