@@ -123,7 +123,6 @@ module GearWarnings | Gear Warnings | character | on
 module HideBetaFeedback | Hide Beta Feedback | system | off
 module HideDamageMeter | Hide Damage Meter | interface | off
 module HideErrors | Hide Error Messages | interface | off
-module HideFilterReset | Hide Filter Reset | map | on
 module HideMenuBars | Hide Bag and Menu Bars | actionbars | off
 module HideStanceBar | Hide Stance Bar | actionbars | off
 module HideSwingTimer | Hide Swing Timer | interface | off
@@ -1239,6 +1238,7 @@ part WaylaidCrates.costs | dropdown "beside" of off,below,beside
 part WaylaidCrates.list | dropdown "bottom" of off,top,bottom
 part WorldMap.coordinates | checkbox true
 part WorldMap.gameIcons | checkbox true
+part WorldMap.hideFilterReset | checkbox true
 part WorldMap.pointsOfInterest | checkbox true
 part WorldMap.unexploredAreas | checkbox true
 part WorldMap.zoneInfo | checkbox true

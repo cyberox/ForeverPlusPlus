@@ -1,5 +1,5 @@
 -- World Map: what Forever++ adds to the world map, in one module with a part for each: Points of
--- Interest, Zone Info, Unexplored Areas, and Coordinates. Each part is in its own file and has its
+-- Interest, Zone Info, Unexplored Areas, Coordinates, Game Icons, and Hide Filter Reset. Each part is in its own file and has its
 -- own checkbox heading its section in Settings; they share nothing but this module.
 local _, ns = ...
 
@@ -7,6 +7,7 @@ local ipairs, type, getmetatable = ipairs, type, getmetatable
 local GetTime, IsPlayerMoving, GetCVarBool = GetTime, IsPlayerMoving, GetCVarBool
 
 local L = ns.L
+local Store = ns.Store
 
 local module = ns.NewModule("WorldMap", L.WORLDMAP_DESC, {
     enabled = true,
@@ -79,6 +80,27 @@ ns.Migrate(1, function(db)
         ns.CVars.RestoreAll(saved)
     end
 end)
+
+-- Layout 27: Hide Filter Reset, a module of its own up to 1.10.0, becomes a part. With World Map
+-- off and Hide Filter Reset on, World Map comes on with only that part, so the button stays hidden
+-- and nothing else shows.
+local OLDER_PARTS = { "pointsOfInterest", "zoneInfo", "unexploredAreas", "coordinates", "gameIcons" }
+Store.Move(27, function(root, db)
+    local presets = { off = false }
+    local hide = Store.Was(root, "HideFilterReset", "enabled", true, presets) and true or false
+    local map = Store.Was(root, "WorldMap", "enabled", true, presets)
+    if hide and not map then
+        for _, part in ipairs(OLDER_PARTS) do
+            Store.Put(root, "WorldMap", part, false)
+        end
+        Store.Put(root, "WorldMap", "enabled", true)
+    end
+    Store.Put(root, "WorldMap", "hideFilterReset", hide)
+    Store.Rekey(root, "HideFilterReset", "WorldMap:hideFilterReset")
+    Store.MoveModule(root, "HideFilterReset", "WorldMap", {}, db)
+end)
+Store.ModuleMoved("HideFilterReset", { module = "WorldMap", part = "hideFilterReset",
+    title = "HIDEFILTERRESET_TITLE", description = "HIDEFILTERRESET_DESC", options = {} })
 
 -- Each part's own shared table, by its checkbox's key, for its files to share.
 module.internal = {}

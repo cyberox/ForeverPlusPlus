@@ -1,17 +1,17 @@
--- Hide Filter Reset: hides the reset button on the world map's filter dropdown, which shows
--- whenever a filter is off its default, so players who turn filters off on purpose see it all
--- the time. Idea from Leatrix Maps' "Hide filter reset button"; none of its code.
+-- World Map's Hide Filter Reset: hides the reset button on the world map's filter dropdown, which
+-- shows whenever a filter is off its default, so players who turn filters off on purpose see it
+-- all the time. Idea from Leatrix Maps' "Hide filter reset button"; none of its code. A module of
+-- its own (HideFilterReset) up to 1.10.0.
 local _, ns = ...
 
 local ipairs = ipairs
 
 local L = ns.L
 
-local module = ns.NewModule("HideFilterReset", L.HIDEFILTERRESET_DESC, {
-    enabled = true,
-})
-module.title = L.HIDEFILTERRESET_TITLE
-module.category = "map"
+local module = ns.modules.WorldMap:NewPart({
+    key = "hideFilterReset", name = L.HIDEFILTERRESET_TITLE, description = L.HIDEFILTERRESET_DESC,
+    section = L.HIDEFILTERRESET_TITLE,
+}, {})
 
 -- The parts to hide: Mainline's filter dropdown has a ResetButton; older templates had a counter
 -- and its banner instead. Probe for each.

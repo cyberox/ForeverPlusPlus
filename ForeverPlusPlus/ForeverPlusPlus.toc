@@ -384,8 +384,8 @@ Modules\Map\WorldMap\PointsOfInterest\Flights.lua
 Modules\Map\WorldMap\PointsOfInterest\LeyLines.lua
 Modules\Map\WorldMap\PointsOfInterest\BlizzardIcons.lua
 Modules\Map\WorldMap\Filter.lua
+Modules\Map\WorldMap\HideFilterReset.lua
 Modules\Map\FlightTimer.lua
-Modules\Map\HideFilterReset.lua
 Modules\Map\Minimap\Minimap.lua
 Modules\Map\Minimap\Square.lua
 Modules\Map\Minimap\HideButtons.lua

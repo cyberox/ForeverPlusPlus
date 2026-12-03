@@ -181,8 +181,10 @@ do
     login(db)
     eq(raw(db, "ItemTooltips").enabled, false, "0.7: Item Tooltips is off when its one module was")
     eq(raw(db, "ItemTooltips").itemCount, nil, "0.7: a line whose module wasn't saved has no choice saved")
-    eq(raw(db, "WorldMap").enabled, false, "0.7: World Map is off when every part was")
+    -- Layout 27 then turns World Map on for Hide Filter Reset alone, which was on by default.
+    eq(read(db, "WorldMap").pointsOfInterest, false, "0.7: World Map's parts are off when every one was")
     eq(read(db, "WorldMap").zoneInfo, false, "0.7: with each part off")
+    eq(read(db, "WorldMap").hideFilterReset, true, "0.7: but for Hide Filter Reset, a module of its own then")
     eq(read(db, "CharacterWindow").durability, "off", "0.7: Durability Bars off is Durability set to Off")
     eq(raw(db, "MinimapButton").where, nil, "0.7: a button left on has no place saved")
     eq(read(db, "MinimapButton").where, "minimap", "0.7: so it stays on the minimap")

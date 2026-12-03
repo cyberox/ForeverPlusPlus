@@ -70,7 +70,8 @@ ns.Store = Store
 -- Version 24 makes Auto Confirm a part of Enchanting.
 -- Version 25 merges Keep Tracking On and Gathering Skill Tooltips into Gathering.
 -- Version 26 makes Durability Warning a part of Gear Warnings, beside Low Ammo Warning.
-Store.VERSION = 26
+-- Version 27 makes Hide Filter Reset a part of World Map.
+Store.VERSION = 27
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

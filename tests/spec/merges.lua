@@ -596,6 +596,34 @@ do
         { durabilityAlert = false }, "gearwarnings: an old export imports as it was")
 end
 
+-- Layout 27: World Map ------------------------------------------------------------------------------
+-- Hide Filter Reset (on by default) becomes a sixth part of World Map, which stays as it was.
+do
+    local function map(r)
+        return { r.enabled, r.hideFilterReset, r.pointsOfInterest, r.zoneInfo, r.coordinates }
+    end
+
+    local db = file({ WorldMap = { zoneInfo = false } })
+    same(map(read(db, "WorldMap")), { true, true, true, false, true }, "worldmap: both on, the part is on")
+    same(saved(db, "WorldMap"), { zoneInfo = false }, "worldmap: and nothing more is saved")
+    db = file({ HideFilterReset = { enabled = false } })
+    same(map(read(db, "WorldMap")), { true, false, true, true, true }, "worldmap: Hide Filter Reset off is its part off")
+    gone(db, { "HideFilterReset" }, "worldmap")
+
+    db = file({ WorldMap = { enabled = false } })
+    local r = read(db, "WorldMap")
+    same(map(r), { true, true, false, false, false },
+        "worldmap: with World Map off it comes on with only Hide Filter Reset")
+    same({ r.unexploredAreas, r.gameIcons }, { false, false }, "worldmap: every other part off")
+    db = file({ WorldMap = { enabled = false }, HideFilterReset = { enabled = false } })
+    same(map(read(db, "WorldMap")), { false, false, true, true, true }, "worldmap: both off stays off")
+
+    db = file({}, { preset = "off" })
+    eq(read(db, "WorldMap", "p").enabled, false, "worldmap: All Modules Off stays off")
+    same(import({ HideFilterReset = { enabled = false } }).WorldMap, { hideFilterReset = false },
+        "worldmap: an old export imports as it was")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do

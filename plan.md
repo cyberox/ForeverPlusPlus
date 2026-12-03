@@ -170,7 +170,7 @@ merges written side by side can't claim the same one.
 | 24 ✔ | Enchanting | Quick Disenchant, Auto Confirm | 0 |
 | 25 ✔ | Gathering | Keep Tracking On, Gathering Skill Tooltips | 0 |
 | 26 ✔ | Gear Warnings | Durability Warning, Low Ammo Warning | 4 |
-| 27 | World Map | Hide Filter Reset joins as a sixth part | 0 |
+| 27 ✔ | World Map | Hide Filter Reset joins as a sixth part | 0 |
 | 28 | Chat Tools | Chat Copy, Chat History, Chat Arrow Keys | 0 |
 | 29 | Invites | Party Invites, Whisper Invite, Auto Decline | 1 |
 
