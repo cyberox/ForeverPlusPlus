@@ -33,7 +33,16 @@ local addEntry, layoutStack = Kit.AddEntry, Kit.Layout
 local FORMS = {
     panel = { list = 196, control = 170, row = 22, part = 19, tabFont = "GameFontNormalSmall", tabPad = 14,
         search = 130 },
+    -- Our own window (Settings/Window.lua): wider, so every tab is at full size.
+    window = { list = 250, control = 190, row = 24, part = 20, tabFont = "GameFontNormal", tabPad = 22,
+        search = 180, window = true },
 }
+
+-- A tool page is drawn once, by its owner's `BuildPage`, whichever page first opens it, and moved
+-- to the page that shows it: a module draws one page and keeps its widgets. It's the size the
+-- panel gives it in either, so it's laid out the same in both.
+local toolPages = setmetatable({}, { __mode = "k" }) -- the BuildPage's owner -> its frame
+local TOOL_WIDTH, TOOL_HEIGHT = 615, 560 -- the panel's canvas, where it can't be measured
 
 local TAB_TOP, TAB_HEIGHT = 6, 24 -- the tab row, from the page's top
 local BODY_TOP = 40 -- where the list and the page start, under the tabs
@@ -143,7 +152,11 @@ function S.NewPage(frame, formName)
     local form = FORMS[formName] or FORMS.panel
     local page = {}
     local width = frame:GetWidth()
-    width = width > 0 and width or 615
+    width = width > 0 and width or TOOL_WIDTH
+    if not form.window then
+        local height = frame:GetHeight()
+        S.panelSize = { width = width, height = height > 0 and height or TOOL_HEIGHT }
+    end
     local paneLeft = 7 + form.list + 26
     local paneWidth = width - paneLeft - 28
 
@@ -1029,6 +1042,14 @@ function S.NewPage(frame, formName)
     homeDefaults:SetPoint("TOPLEFT", 140, -34)
     local homeProfiles = newButton(profileBody, L.PROFILES, 110, function() S.openProfiles() end)
     homeProfiles:SetPoint("LEFT", homeDefaults, "RIGHT", 8, 0)
+    -- The way to the other of the two places this page is drawn, which /fpp opens from then on.
+    local toWindow = not form.window
+    local homeHost = newButton(profileBody, toWindow and L.SETTINGS_OPEN_WINDOW or L.SETTINGS_OPEN_PANEL, 10,
+        function() S.switchHost(toWindow) end)
+    homeHost:SetWidth(max(110, ns.Text.Width(homeHost:GetFontString()) + 24))
+    homeHost:SetPoint("LEFT", homeProfiles, "RIGHT", 8, 0)
+    Kit.AddTooltip(homeHost, toWindow and L.SETTINGS_OPEN_WINDOW or L.SETTINGS_OPEN_PANEL,
+        toWindow and L.SETTINGS_OPEN_WINDOW_DESC or L.SETTINGS_OPEN_PANEL_DESC)
     addBlock("profile", profileBody).title:SetText(L.HOME_PROFILE)
 
     function drawHome()
@@ -1157,19 +1178,35 @@ function S.NewPage(frame, formName)
         holder:SetPoint("TOPLEFT", 0, -BODY_TOP)
         holder:SetPoint("BOTTOMRIGHT", 0, 0)
         holder:Hide()
-        local height = frame:GetHeight()
-        local inner = S.canvasFrame(function(self)
-            entry.owner:BuildPage(self)
-        end)
-        inner:SetParent(holder)
-        inner:SetPoint("TOPLEFT", 0, -BACK_ROOM)
-        inner:SetSize(width, (height > 0 and height or 560) - BODY_TOP - BACK_ROOM)
+        local inner = toolPages[entry.owner]
+        if not inner then
+            inner = S.canvasFrame(function(self)
+                entry.owner:BuildPage(self)
+            end)
+            toolPages[entry.owner] = inner
+        end
         local back = newButton(holder, L.SETTINGS_BACK, 70, function()
             tool = nil
             arrange()
         end)
         back:SetPoint("TOPLEFT", 7, -2)
-        holder.inner = inner
+        ---Takes the page's frame into this holder (the other Settings page may have had it).
+        function holder.Take()
+            if inner:GetParent() == holder then
+                inner:Show()
+                return
+            elseif not frame:IsVisible() then
+                return -- the page that's on screen keeps it
+            end
+            local size = S.panelSize
+            inner:Hide() -- so showing it draws it, the first time
+            inner:SetParent(holder)
+            inner:ClearAllPoints()
+            inner:SetPoint("TOPLEFT", 0, -BACK_ROOM)
+            inner:SetSize(size and size.width or TOOL_WIDTH,
+                (size and size.height or TOOL_HEIGHT) - BODY_TOP - BACK_ROOM)
+            inner:Show()
+        end
         tools[entry.owner] = holder
         return holder
     end
@@ -1214,7 +1251,7 @@ function S.NewPage(frame, formName)
         if tool then
             local holder = toolFrame(tool)
             holder:Show()
-            holder.inner:Show()
+            holder.Take()
             look(nil)
             return
         elseif atHome then

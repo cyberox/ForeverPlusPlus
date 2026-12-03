@@ -16,7 +16,7 @@ Forever++ isn't a UI replacement: no new unit frames, action bars, or skins. It 
 
 ## Settings
 
-Open Game Menu > Options > AddOns > Forever++, or type `/fpp`.
+Type `/fpp` or click the Minimap Button for the Forever++ window, or open Game Menu > Options > AddOns > Forever++ for the same page in the game's options.
 
 - **Forever++**: every module with a checkbox, under a tab per group (Interface, Units, Items, Map, Quests, Chat, Character, System, Developer). Click a module for what it does and its options, with each of its parts under a checkbox of its own. The Home tab lists everything you changed, each with an undo, and what's new. The search box finds a module, a part, or an option in any group, and each result can be changed right in the list.
 - **Profiles**: sets of settings for different characters. Everyone starts on Default. Make more, pick which one each character uses, switch live with no reload, and Export or Import one as a line of text.

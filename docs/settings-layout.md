@@ -7,8 +7,9 @@ forms: inside Blizzard's Settings panel, in a window of our own, and that window
 controller.
 
 Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with Home, Favorites, the What's New tour, and the state
-chips, without the shelf's fixed height. The window and the controller
-form are not. [settings-groups.md](settings-groups.md) says what goes on the page,
+chips, without the shelf's fixed height; and the window (`Settings/Window.lua`) as the same page at
+its own sizes, without the rail, the shelf at the side, Home's columns, and its own Profiles,
+Changelog, and About. The controller form is not built. [settings-groups.md](settings-groups.md) says what goes on the page,
 [settings-previews.md](settings-previews.md) what each preview shows, and `plan.md` (repo root) the
 order of work. Sizes are in game units, taken from the mock-ups, and are to be checked in game.
 

@@ -90,7 +90,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 
 ## Use
 
-Open Game Menu > Options > AddOns > Forever++, or type `/fpp`. The pages:
+Type `/fpp` or click the Minimap Button for the Forever++ window, or open Game Menu > Options > AddOns > Forever++ for the same page in the game's options. The pages:
 
 - **Forever++**: every module with a checkbox, under a tab per group (Interface, Units, Items, Map, Quests, Chat, Character, System, Developer). Click a module for what it does and its options, with each of its parts under a checkbox of its own. The Home tab lists everything you changed, each with an undo, and what's new. The search box finds a module, a part, or an option in any group, and each result can be changed right in the list.
 - **Profiles**: sets of settings for different characters. Everyone starts on Default. A profile holds which modules are on, their settings, where you put frames and windows, and the Minimap Button's quick toggles, but not collected data such as auction prices and gathering nodes. Pick the profile this character and new characters use, and Export or Import one as a line of text. Switching is live and waits for combat to end.

@@ -417,6 +417,7 @@ Changelog.lua
 Settings\Model.lua
 Settings\Settings.lua
 Settings\Page.lua
+Settings\Window.lua
 Settings\Profiles.lua
 Settings\Debug.lua
 Settings\Changelog.lua

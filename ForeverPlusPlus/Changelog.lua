@@ -192,6 +192,11 @@ ns.changelog = {
                     .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_CHANGED, {
+                { L.CHANGELOG_SETTINGS, "Forever++ has a window of its own. /fpp and the Minimap Button "
+                    .. "open the Settings page in it, bigger than the game's options give it, and it "
+                    .. "opens in combat. The same page is still under Game Menu > Options > AddOns, "
+                    .. "and a button on Home in each takes you to the other, which opens from then "
+                    .. "on." },
                 { L.CHANGELOG_SETTINGS, "The Settings page is new. A tab per group (Interface, Units, "
                     .. "Items, Map, Quests, Chat, Character, System, Developer) takes the place of the "
                     .. "long list of categories, and each tab lists its modules, with the picked "

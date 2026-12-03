@@ -44,6 +44,15 @@ The first tab, before the nine groups. It takes the list's and the page's place 
 - It opens only while its module, and its part, are on (`Model.PageOpen`); the button is greyed out otherwise, and a page that is open closes when either turns off.
 - `ns.OpenPage(name, partKey)` opens one from code (`/fpp cvar`, `/fpp profiler`, `/fpp weights`), and shows the module instead while the page can't open.
 
+## The Forever++ window
+
+- The Settings page is drawn in two places by the same code (`S.NewPage(frame, form)`): Blizzard's Settings panel (form `panel`), and a window of our own (form `window`, `Settings/Window.lua`: 1060 by 700, Blizzard's portrait frame through `ns.Frames.PortraitWindow`, movable, closed by Escape, its place kept in `ns.db.settingsWindow`). A form is only sizes: the list's width, the control column, the rows, the tabs' font. Never a second copy of a row or a page.
+- Which one opens is the player's. `/fpp`, the Minimap Button, a notice's Go To, and `ns.OpenSettings` open the one that's on screen; with neither, the one last chosen with the button on Home's Profile and Presets block (Open in a Window in the panel, Open in Game Options in the window), which is the window to start with. The game menu's AddOns list always opens the panel. The window opens in combat; the panel waits for combat to end.
+- Both can be built at once, and both follow every change (`S.addLive`, `S.bind`).
+- A tool page is drawn once, by `BuildPage`, and moved to whichever of the two shows it (`toolPages` in `Page.lua`), at the size the panel gives it: a module draws one page and keeps its widgets.
+- Profiles, the Changelog, and About stay Blizzard's pages. The buttons under the window open them there.
+- Not built yet: the rail of part names, the preview at the side, Home in three columns, and those three pages inside the window ([settings-layout.md](settings-layout.md)).
+
 ## Opening at a place
 
 - `ns.OpenSettings(name, key)` opens the Settings page on a module: its group's tab, the module picked, and the page scrolled to the part or option `key` names, lit for a moment.

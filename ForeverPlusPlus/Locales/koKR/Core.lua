@@ -305,6 +305,11 @@ L.SETTINGS_ON_THIS_PAGE = "이 페이지에서" -- a dropdown of the module's pa
 L.SETTINGS_OPEN_PAGE = "페이지 열기" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "열기" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "뒤로" -- a button: from such a page back to the module
+-- The two places the Settings page is drawn: a window of our own, and the game's options.
+L.SETTINGS_OPEN_WINDOW = "창으로 열기"
+L.SETTINGS_OPEN_WINDOW_DESC = "이 페이지를 더 넓은 Forever++ 전용 창에서 엽니다. 이후 /fpp와 미니맵 버튼이 그곳에서 엽니다."
+L.SETTINGS_OPEN_PANEL = "게임 설정에서 열기"
+L.SETTINGS_OPEN_PANEL_DESC = "이 페이지를 게임 자체의 설정에서 엽니다. 이후 /fpp와 미니맵 버튼이 그곳에서 엽니다."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "이 모듈의 설정을 기본값으로 되돌리시겠습니까?\n\n%s" -- the module's name
 -- Home, the Settings page's first tab, and the states its search can be narrowed to
 L.SETTINGS_HOME = "홈"

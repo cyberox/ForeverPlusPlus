@@ -298,6 +298,11 @@ L.SETTINGS_ON_THIS_PAGE = "本頁內容" -- a dropdown of the module's parts; pi
 L.SETTINGS_OPEN_PAGE = "開啟頁面" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "開啟" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "返回" -- a button: from such a page back to the module
+-- The two places the Settings page is drawn: a window of our own, and the game's options.
+L.SETTINGS_OPEN_WINDOW = "在視窗中開啟"
+L.SETTINGS_OPEN_WINDOW_DESC = "在Forever++自己的視窗中開啟此頁面，那裡空間更大。之後/fpp和小地圖按鈕都會在那裡開啟它。"
+L.SETTINGS_OPEN_PANEL = "在遊戲選項中開啟"
+L.SETTINGS_OPEN_PANEL_DESC = "在遊戲自己的選項中開啟此頁面。之後/fpp和小地圖按鈕都會在那裡開啟它。"
 L.SETTINGS_MODULE_DEFAULTS_ASK = "要將這個模組的選項重置為預設值嗎？\n\n%s" -- the module's name
 -- Home, the Settings page's first tab, and the states its search can be narrowed to
 L.SETTINGS_HOME = "首頁"

@@ -365,6 +365,13 @@ L.SETTINGS_ON_THIS_PAGE = "On This Page" -- a dropdown of the module's parts; pi
 L.SETTINGS_OPEN_PAGE = "Open Page" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "Open" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Back" -- a button: from such a page back to the module
+-- The two places the Settings page is drawn: a window of our own, and the game's options.
+L.SETTINGS_OPEN_WINDOW = "Open in a Window"
+L.SETTINGS_OPEN_WINDOW_DESC = "Open this page in Forever++'s own window, which has more room. /fpp and the minimap "
+    .. "button open it there from then on."
+L.SETTINGS_OPEN_PANEL = "Open in Game Options"
+L.SETTINGS_OPEN_PANEL_DESC = "Open this page in the game's own options. /fpp and the minimap button open it there "
+    .. "from then on."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Reset this module's options to their defaults?\n\n%s" -- the module's name
 -- Home, the Settings page's first tab, and the states its search can be narrowed to
 L.SETTINGS_HOME = "Home"

@@ -42,6 +42,8 @@ ns.SettingsUI = S
 
 local mainCategory -- the Settings page, the top Forever++ entry, for /fpp
 local mainPage -- that page, once it's been shown (S.NewPage)
+local mainFrame -- and the frame Blizzard's panel shows it in
+local changelogCategory -- the Changelog page, for the window's button
 local pending -- where it opens, asked for before it was built: { name, partKey, key, tool }
 local aboutCategory -- the About page, for ns.OpenAbout
 local profilesCategory -- the Profiles page, for Home's button
@@ -216,6 +218,12 @@ local function relayout()
     for _, page in ipairs(live) do
         page.Relayout()
     end
+end
+
+---Adds a built Settings page to those laid out again when something changes.
+---@param page table one of S.NewPage's
+function S.addLive(page)
+    live[#live + 1] = page
 end
 
 local function refreshModule(name)
@@ -775,8 +783,9 @@ S.byTitle = byTitle
 -- Draws the Settings page the first time Blizzard's panel shows it, and opens it where it was
 -- asked to before then.
 local function buildMain(frame)
+    mainFrame = frame
     mainPage = S.NewPage(frame, "panel")
-    live[#live + 1] = mainPage
+    S.addLive(mainPage)
     local at = pending
     pending = nil
     if at and at.name then
@@ -796,11 +805,7 @@ function S.resetSeen()
     Model.ResetSeen()
     S.refreshAll()
     local first = Model.FirstNew()
-    if first then
-        ns.OpenSettings(first)
-    else
-        open(mainCategory)
-    end
+    ns.OpenSettings(first)
 end
 
 ---Adds the Forever++ pages to Settings > AddOns (called once, after ns.Start).
@@ -824,14 +829,35 @@ function ns.RegisterSettings()
     mainCategory = category
     if Settings.RegisterCanvasLayoutSubcategory then
         profilesCategory = addCanvasPage(category, L.PROFILES, S.BuildProfiles)
-        addCanvasPage(category, L.CHANGELOG, S.BuildChangelog)
+        changelogCategory = addCanvasPage(category, L.CHANGELOG, S.BuildChangelog)
         aboutCategory = addCanvasPage(category, L.ABOUT, S.BuildAbout)
     end
     Settings.RegisterAddOnCategory(category)
 end
 
+-- Whether the page opens in our own window (Window.lua): the one of the two that's on screen, else
+-- the one the player last chose.
+local function inWindow()
+    if S.windowShown() then
+        return true
+    elseif mainFrame and mainFrame:IsVisible() then
+        return false
+    end
+    return S.prefersWindow()
+end
+
 -- Opens the Settings page at a place, or keeps the place for when it's first drawn.
 local function openAt(name, partKey, key, tool)
+    if inWindow() then
+        local page = S.showWindow()
+        if name then
+            page.Open(name, partKey, key)
+            if tool then
+                page.OpenTool(name, partKey)
+            end
+        end
+        return true
+    end
     if mainPage then
         if name then
             mainPage.Open(name, partKey, key)
@@ -876,7 +902,14 @@ end
 ---Opens the Profiles page in Settings (after combat, if the player is in combat).
 ---@return boolean opened false when this client's Settings can't open to it
 function S.openProfiles()
+    S.hideWindow() -- it's Blizzard's page: our window would be over it
     return open(profilesCategory)
+end
+
+---Opens the Changelog page in Settings (after combat, if the player is in combat).
+---@return boolean opened false when this client's Settings can't open to it
+function S.openChangelog()
+    return open(changelogCategory)
 end
 
 ---Opens the Forever++ About page in Settings (after combat, if the player is in combat).

@@ -313,6 +313,13 @@ L.SETTINGS_ON_THIS_PAGE = "На этой странице" -- a dropdown of the 
 L.SETTINGS_OPEN_PAGE = "Открыть страницу" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "Открыть" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Назад" -- a button: from such a page back to the module
+-- The two places the Settings page is drawn: a window of our own, and the game's options.
+L.SETTINGS_OPEN_WINDOW = "Открыть в окне"
+L.SETTINGS_OPEN_WINDOW_DESC = "Открыть эту страницу в собственном окне Forever++, где больше места. /fpp и кнопка "
+    .. "у мини-карты после этого открывают ее там."
+L.SETTINGS_OPEN_PANEL = "Открыть в параметрах игры"
+L.SETTINGS_OPEN_PANEL_DESC = "Открыть эту страницу в параметрах самой игры. /fpp и кнопка у мини-карты после этого "
+    .. "открывают ее там."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Сбросить параметры этого модуля до значений по умолчанию?\n\n%s" -- the module's name
 -- Home, the Settings page's first tab, and the states its search can be narrowed to
 L.SETTINGS_HOME = "Главная"

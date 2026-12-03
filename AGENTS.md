@@ -81,7 +81,7 @@ Load order is the TOC's: `Core.lua`, `Commands.lua`, `Locales/`, `Data/`, `Lib/`
 | `Modules/<Category>/` | One change each. |
 | `API.lua` | The public API, `ForeverPlusPlusAPI.v1`. |
 | `Changelog.lua` | The release notes as data (`ns.changelog`) for the Changelog page. An entry is `{ name, text }`, `name` a module's title (or `L.CHANGELOG_SETTINGS`, `L.CHANGELOG_COMMANDS`); a plain line goes under General. |
-| `Settings/` | The Settings pages: `Model.lua` (what the Settings page shows, with no frames: `ns.SettingsModel`), `Settings.lua` (what the pages share as `ns.SettingsUI`, and opening at a place), `Page.lua` (the Settings page: group tabs, the list, a module's page), `Profiles.lua`, `Debug.lua`, `Changelog.lua`, `About.lua`. |
+| `Settings/` | The Settings pages: `Model.lua` (what the Settings page shows, with no frames: `ns.SettingsModel`), `Settings.lua` (what the pages share as `ns.SettingsUI`, and opening at a place), `Page.lua` (the Settings page: group tabs, the list, a module's page), `Window.lua` (the same page in a window of our own, which `/fpp` opens), `Profiles.lua`, `Debug.lua`, `Changelog.lua`, `About.lua`. |
 | `Init.lua` | Loaded last; calls `ns.Start()` at `PLAYER_LOGIN`. |
 | `Media/Icon.tga` | The addon icon (64x64, 32-bit uncompressed TGA), made from `docs/project-icon.png`. |
 
@@ -325,7 +325,7 @@ When unsure whether an API exists, check it in game (`/dump C_Foo`, `/api`) or f
 | `SLASH_FOREVERPLUSPLUS*`, `SlashCmdList.FOREVERPLUSPLUS*` | `/fpp`, and commands a module adds only while its option is on (`/way`, `/rl`). |
 | `ForeverPlusPlusScreenshotButton`, `ForeverPlusPlusSmartBuffButton`, `ForeverPlusPlusMarkerButton`, `ForeverPlusPlusQuestItemButton`, `ForeverPlusPlusFishingButton`, `ForeverPlusPlusNPCNamesButton`, `ForeverPlusPlusInteractKeyButton`, `ForeverPlusPlusNPCPlatesButton`, `ForeverPlusPlusWaypointsButton`, `ForeverPlusPlusChatToggleButton`, `ForeverPlusPlusDisenchantButton` | Buttons a key binding or `/click` needs by name. |
 | `BINDING_HEADER_FOREVERPLUSPLUS`, `BINDING_NAME_CLICK ...` | Blizzard's Key Bindings reads them. |
-| `ForeverPlusPlusErrorCatcher`, `ForeverPlusPlusChatCopy`, `ForeverPlusPlusWhisperWindow` | Windows Escape closes; `UISpecialFrames` holds names (`ns.Frames.CloseOnEscape`). |
+| `ForeverPlusPlusErrorCatcher`, `ForeverPlusPlusChatCopy`, `ForeverPlusPlusWhisperWindow`, `ForeverPlusPlusSettings` | Windows Escape closes; `UISpecialFrames` holds names (`ns.Frames.CloseOnEscape`). |
 | `ForeverPlusPlusUnitPreview`, `ForeverPlusPlusItemPreview` | The preview tooltips (`Lib/Previews.lua`); a tooltip's lines are found by its name. |
 | `GetMinimapShape` | Set by Square Minimap only while it squares the minimap and no other addon defines it. |
 | `MERCHANT_ITEMS_PER_PAGE` | Blizzard's; set by Wide Vendor Window only while the vendor window is closed, the one way to a bigger page. It taints Blizzard's merchant code, which has nothing protected. |
@@ -379,7 +379,7 @@ The goal is to add to Blizzard frames without tainting or breaking them.
 - **Protected frames in combat.** Don't move, resize, reparent, show, or hide action buttons, unit frames, or anything secure in combat. Wrap the change in `ns.AfterCombat(fn)`.
 - **Load-on-demand windows.** Many Blizzard windows are `Blizzard_*` addons. Hook them after they load: check `C_AddOns.IsAddOnLoaded` and otherwise wait for `ADDON_LOADED` with that name.
 - **Look native:** `GameFontNormal` and related font objects, Blizzard atlases (`SetAtlas`), and Blizzard templates (`UIPanelButtonTemplate`, `UICheckButtonTemplate`, `BackdropTemplate` with Blizzard's own backdrop info), not custom art or fonts.
-- **Options live in Blizzard's Settings panel,** not a custom window.
+- **Options live on the Settings page,** which one piece of code draws in two places: Blizzard's Settings panel and the Forever++ window (`Settings/Window.lua`). Every option is in both. A module never makes a settings window or Settings UI of its own.
 
 **Tooltip lines** we add look like Blizzard's Sell Price line:
 
@@ -403,7 +403,8 @@ The goal is to add to Blizzard frames without tainting or breaking them.
 
 ### Pages
 
-- The sidebar has four entries and gets no more: the Settings page (the top Forever++ entry), Profiles, Changelog, About. A module never gets a sidebar entry, for its options or for a page it draws.
+- The Settings page is drawn in Blizzard's panel and in the Forever++ window, by the same `S.NewPage` at each one's sizes. `/fpp`, the Minimap Button, and `ns.OpenSettings` open the one that's on screen, else the one the player last chose with the button on Home (the window, to start with). Never write a second copy of a row or a page for one of them.
+- Blizzard's sidebar has four entries and gets no more: the Settings page (the top Forever++ entry), Profiles, Changelog, About. A module never gets a sidebar entry, for its options or for a page it draws.
 - The Settings page (`Settings/Page.lua`, drawn from `Settings/Model.lua`) is the only place modules turn on and off. Home and a tab per group across the top with the search box at its end (Home: what the player changed, with Undo All, the nine groups, what's new, and the profile); the open group's modules in a list on the left, the picked one's parts under it; and the module's page on the right: a head (its checkbox and title, "on of total" parts, On This Page, Defaults) over its `description` (kept to four lines), notices, preview, options, and a band per part.
 - Give every module a `module.group`, one of the nine in `ns.SettingsKit.GROUPS`: `interface`, `units`, `items`, `map`, `quests`, `chat`, `character`, `system`, or `developer` (the tools for finding what's wrong: CPU Profiler, Taint Watcher, Debug, Console Variables). It's often its folder but needn't be: [docs/settings-groups.md](docs/settings-groups.md) has each group's modules. A group holds nine modules at most, and its order in the list is `Model.ORDER`'s, so a new module is added there too.
 - A tool page (`BuildPage`, named by `pageTitle` or the title) is a module's, or a part's own. It opens in the page's place from the module's Open Page button, or the Open row under its part's band, with a Back button, only while its module and part are on. `ns.OpenPage(name, partKey)` opens one.

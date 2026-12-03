@@ -315,6 +315,13 @@ L.SETTINGS_ON_THIS_PAGE = "Auf dieser Seite" -- a dropdown of the module's parts
 L.SETTINGS_OPEN_PAGE = "Seite öffnen" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "Öffnen" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Zurück" -- a button: from such a page back to the module
+-- The two places the Settings page is drawn: a window of our own, and the game's options.
+L.SETTINGS_OPEN_WINDOW = "Im Fenster öffnen"
+L.SETTINGS_OPEN_WINDOW_DESC = "Öffnet diese Seite im eigenen Fenster von Forever++, das mehr Platz hat. /fpp und der "
+    .. "Minikartenknopf öffnen sie von da an dort."
+L.SETTINGS_OPEN_PANEL = "In den Spieloptionen öffnen"
+L.SETTINGS_OPEN_PANEL_DESC = "Öffnet diese Seite in den Optionen des Spiels. /fpp und der Minikartenknopf öffnen sie "
+    .. "von da an dort."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Die Optionen dieses Moduls auf die Standardwerte zurücksetzen?\n\n%s" -- the module's name
 -- Home, the Settings page's first tab, and the states its search can be narrowed to
 L.SETTINGS_HOME = "Start"

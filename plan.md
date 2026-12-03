@@ -265,6 +265,14 @@ and the AddOns list still reach us.
   rule is rewritten here: every option is in both, drawn by one page, and a module still never
   makes Settings UI of its own.
 
+**Done so far** (not seen in game): the window with the page at its own sizes
+(`Settings/Window.lua`), opened by `/fpp`, the Minimap Button, and `ns.OpenSettings`; a button on
+Home in each of the two that leads to the other and is the choice of which opens (in place of an
+option in a module's list: the choice isn't any module's); tool pages drawn once and moved between
+the two; the rule in `AGENTS.md`. **Left:** the rail of part names, the shelf at the side, Home in
+three columns, and Profiles, Changelog, and About inside the window (their buttons open Blizzard's
+pages for now).
+
 ### P7. Controller navigation
 
 The window only, while the controller interface is on (`ns.Gamepad.On`). Blizzard's panel has its
