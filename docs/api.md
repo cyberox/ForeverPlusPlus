@@ -56,15 +56,11 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | --- | --- |
 | Module `RecipeColors` (up to 1.4.0) | The `Professions` module's Recipe Colors part. `IsModuleEnabled("RecipeColors")` is true while `Professions` is on and its `recipeColors` option is on. `GetModuleInfo("RecipeColors")` gives its part's title and description, those two as `enabled`, and only the options it had, `highlight` and `gray`, read from `Professions`; `GetModuleOption("RecipeColors", "highlight")` and `"gray"` read them too. `OpenSettings("RecipeColors")` opens `Professions`. |
 | Option `crafting` of `ItemTooltips` (up to 1.4.0) | The `Professions` module's Crafting Costs part: `GetModuleOption("ItemTooltips", "crafting")` reads `GetModuleOption("Professions", "crafting")`. |
-| Module `ChatTabResize` (Resizable Chat Tabs, up to 1.10.0) | Still `ChatTabResize`, now titled Chat Tabs and made of parts: it's on while any of them is. Dragging the General tab is its `resize` part; `save` stays its option. |
-| Module `HideChatTabs` (up to 1.10.0) | `ChatTabResize`'s Hide Tabs part, `hideTabs`. |
-| Module `HideCombatLogTab` (up to 1.10.0) | `ChatTabResize`'s Combat Log Tab dropdown, `combatLog`, set to `"hidden"`. |
-| Module `MovableCombatLogTab` (up to 1.10.0) | `ChatTabResize`'s Combat Log Tab dropdown, `combatLog`, set to `"movable"`. |
-| Module `ChatButtonsEveryTab` (Chat Buttons on Every Tab, up to 1.10.0) | Still `ChatButtonsEveryTab`, now titled Chat Buttons and made of parts: it's on while any of them is. Keeping the buttons on every tab is its `everyTab` part. |
-| Module `HideChatButtons` (up to 1.10.0) | `ChatButtonsEveryTab`'s Hide Chat Buttons part, `hideButtons`. |
-| Module `SocialButton` (up to 1.10.0) | `ChatButtonsEveryTab`'s Social Button part, `socialButton`. |
-| Module `EditBoxOnTop` (Edit Box on Top, up to 1.10.0) | Still `EditBoxOnTop`, now titled Chat Edit Box and made of parts: it's on while either is. Putting the box on top is its `onTop` part. |
-| Module `UndimmedEditBox` (up to 1.10.0) | `EditBoxOnTop`'s Undimmed Edit Box part, `undimmed`. |
+| Modules `ChatFont`, `ChatBorder`, `PersistentChat` (up to 1.10.0) | `ChatWindow`'s parts `chatFont`, `chatBorder`, and `keepVisible`. Chat Font's `inputBox`, `size`, `outline`, and `smooth` are `fontInputBox`, `fontResize`, `fontOutline`, and `fontSmooth` (`font` and `fontSize` keep their names), and each of Chat Border's options has `border` before it (`style` is `borderStyle`, `editBoxChannel` is `borderEditBoxChannel`). |
+| Modules `ChatTabResize` (Resizable Chat Tabs), `HideChatTabs` (up to 1.10.0) | `ChatWindow`'s parts `resize` and `hideTabs`. Resizable Chat Tabs' `save` is `resizeSave`. |
+| Modules `HideCombatLogTab`, `MovableCombatLogTab` (up to 1.10.0) | `ChatWindow`'s Combat Log Tab dropdown, `combatLog`, set to `"hidden"` and to `"movable"`. |
+| Modules `ChatButtonsEveryTab`, `HideChatButtons`, `SocialButton` (up to 1.10.0) | `ChatWindow`'s parts `everyTab`, `hideButtons`, and `socialButton`. |
+| Modules `EditBoxOnTop`, `UndimmedEditBox` (up to 1.10.0) | `ChatWindow`'s parts `editBoxOnTop` and `undimmedEditBox`. |
 | Module `FishingKey` (Fishing Key, up to 1.10.0) | Still `FishingKey`, now titled Fishing and made of two parts: it's on while either is. The fishing mode is its `modeKey` part; its options keep their keys, and Louder Bobber (`louderBobber`, `musicVolume`) is now the module's own, for both parts. |
 | Module `AutoAcceptInvites` (Auto Accept Invites, up to 1.10.0) | `Invites`' Party Invites part, `partyInvites`, with a Decline Other Invites checkbox, `declineOthers`, and its `spareFriends`. Since 2.0.0 it can be on only to decline (with `friends` and `guild` off). Its option `chat` is `partyInvitesChat` there. |
 | Module `WhisperInvite` (up to 1.10.0) | `Invites`' Whisper Invite part, `whisperInvite`. Its option `chat` is `whisperInviteChat` there. |

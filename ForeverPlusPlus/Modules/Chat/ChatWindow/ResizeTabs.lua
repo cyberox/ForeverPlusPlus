@@ -1,4 +1,4 @@
--- Chat Tabs' Resizable Tabs: dragging the main chat window's General tab up or down makes the
+-- Chat Window's Resizable Tabs (a module of its own, ChatTabResize, up to 1.10.0): dragging the main chat window's General tab up or down makes the
 -- window taller or shorter, for a quick look at more chat (issue #29).
 --
 -- Blizzard's tab drag does nothing for the main window: the tab's OnDragStart returns at once for
@@ -20,14 +20,34 @@ local _G, CreateFrame, IsMouseButtonDown, floor = _G, CreateFrame, IsMouseButton
 
 local L = ns.L
 
-local module = ns.modules.ChatTabResize:NewPart({
+local module = ns.modules.ChatWindow:NewPart({
     key = "resize", name = L.CHATTABS_RESIZE, description = L.CHATTABRESIZE_DESC,
+    section = L.CHATTABS_RESIZE,
 }, {
-    save = true, -- write the new height into the Edit Mode layout in use
+    resizeSave = true, -- write the new height into the Edit Mode layout in use
 })
 module:AddOptions({
-    { key = "save", name = L.CHATTABRESIZE_SAVE, description = L.CHATTABRESIZE_SAVE_DESC, requires = "resize" },
+    { key = "resizeSave", name = L.CHATTABRESIZE_SAVE, description = L.CHATTABRESIZE_SAVE_DESC },
 })
+module.notice = {
+    {
+        text = L.CHATTABRESIZE_NOTICE, description = L.CHATTABRESIZE_NOTICE_DESC,
+        shown = function()
+            return not module.db.resizeSave
+        end,
+    },
+    {
+        text = L.CHATTABRESIZE_PRESET, description = L.CHATTABRESIZE_PRESET_DESC,
+        shown = function()
+            return module.db.resizeSave and ns.EditMode.OwnLayout() == false
+        end,
+    },
+    ns.Gamepad.LimitedNotice(), -- dragging a tab needs a mouse
+}
+
+function module:IsAvailable()
+    return _G.ChatFrame1Tab ~= nil
+end
 
 local sizing -- the mouse button the drag started with, while the window is being sized
 local driver -- our frame that sees the button let go; hidden between drags
@@ -39,7 +59,7 @@ local function save()
     local frame = _G.ChatFrame1
     local systems = Enum and Enum.EditModeSystem
     local settings = Enum and Enum.EditModeChatFrameSetting
-    if not (module.enabled and module.db.save and frame and systems and systems.ChatFrame and settings
+    if not (module.enabled and module.db.resizeSave and frame and systems and systems.ChatFrame and settings
         and settings.HeightHundreds and settings.HeightTensAndOnes) then
         return
     end

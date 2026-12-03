@@ -1,5 +1,6 @@
--- Persistent Chat: keeps chat text on screen. Blizzard fades each window's lines out after a while;
--- this turns that off per window and gives the window's own setting back when the module stops.
+-- Chat Window's Keep Chat Visible (a module of its own, PersistentChat, up to 1.10.0): keeps chat
+-- text on screen. Blizzard fades each window's lines out after a while; this turns that off per
+-- window and gives the window's own setting back when the part stops.
 local _, ns = ...
 
 local ipairs, setmetatable = ipairs, setmetatable
@@ -7,11 +8,9 @@ local ipairs, setmetatable = ipairs, setmetatable
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("PersistentChat", L.PERSISTENTCHAT_DESC, {
-    enabled = true,
+local module = ns.modules.ChatWindow:NewPart({
+    key = "keepVisible", name = L.PERSISTENTCHAT_TITLE, description = L.PERSISTENTCHAT_DESC,
 })
-module.title = L.PERSISTENTCHAT_TITLE
-module.category = "chat"
 
 -- Whether each window faded before we changed it, to give back.
 local original = setmetatable({}, { __mode = "k" })
@@ -26,10 +25,6 @@ local function apply(frame)
         original[frame] = frame:GetFading() and true or false
     end
     frame:SetFading(false)
-end
-
-function module:IsAvailable()
-    return ChatFrame1 ~= nil
 end
 
 function module:OnEnable()

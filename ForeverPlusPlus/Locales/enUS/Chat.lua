@@ -135,9 +135,7 @@ L.CHAT_BUTTON_FOLDED_DESC = "The button didn't fit above the speech bubble butto
     .. "taller to bring it back."
 
 -- ChatButtonsEveryTab (Chat Buttons)
-L.CHATBUTTONS_TITLE = "Chat Buttons"
-L.CHATBUTTONS_DESC = "Change the buttons beside the chat window: keep them whichever chat tab is in "
-    .. "front, hide them until the mouse is over the chat, and move the social button in with them."
+L.CHATBUTTONS_TITLE = "Chat Buttons" -- the header over Chat Window's three parts for them
 L.CHATBUTTONSEVERYTAB_TITLE = "Chat Buttons on Every Tab"
 L.CHATBUTTONSEVERYTAB_DESC = "Keep the buttons beside the chat window whichever chat tab is in front: "
     .. "the game's chat menu and channels buttons, and the ones Forever++ adds. The game only shows "
@@ -166,6 +164,12 @@ L.CHATFILTERS_SECTION_ADDON = "This Addon"
 L.CHATFILTERS_ADDON = "Forever++ Messages"
 L.CHATFILTERS_ADDON_DESC = "Hide everything Forever++'s modules say in chat by themselves, all at "
     .. "once. Replies to /fpp commands still show."
+
+-- ChatWindow
+L.CHATWINDOW_TITLE = "Chat Window"
+L.CHATWINDOW_DESC = "Change the chat windows themselves: their font, a border, their tabs, the "
+    .. "buttons beside them, the box you type in, text that stays on screen, and a button that hides "
+    .. "the chat."
 
 -- ChatFont
 L.CHATFONT_TITLE = "Chat Font"
@@ -230,10 +234,7 @@ L.MOVABLECOMBATLOGTAB_DESC = "Let the Combat Log's tab be dragged anywhere among
     .. "even after the ones you made, instead of staying right after General."
 
 -- ChatTabResize (Chat Tabs)
-L.CHATTABS_TITLE = "Chat Tabs"
-L.CHATTABS_DESC = "Change the chat windows' tabs: drag the General tab to make the main chat window "
-    .. "taller or shorter, hide the tabs until the mouse is over the chat, and move or hide the "
-    .. "Combat Log's tab."
+L.CHATTABS_TITLE = "Chat Tabs" -- the header over Chat Window's parts for them
 L.CHATTABS_RESIZE = "Resizable Tabs"
 L.CHATTABS_HIDE = "Hide Tabs"
 L.CHATTABS_COMBATLOG = "Combat Log Tab"
@@ -276,9 +277,7 @@ L.CHATTOGGLE_SHOW = "Show Chat" -- the button's tooltip while the chat is hidden
 L.CHATTOGGLE_BINDING = "Hide or Show Chat" -- in Blizzard's Key Bindings
 
 -- EditBoxOnTop (Chat Edit Box)
-L.CHATEDITBOX_TITLE = "Chat Edit Box"
-L.CHATEDITBOX_DESC = "Change the box you type chat in: put it above the chat window's tabs, and keep "
-    .. "it at full strength while you aren't typing."
+L.CHATEDITBOX_TITLE = "Chat Edit Box" -- the header over Chat Window's two parts for it
 L.EDITBOXONTOP_TITLE = "Edit Box on Top"
 L.EDITBOXONTOP_DESC = "Put the box you type chat in above the chat window's tabs instead of under "
     .. "the window."

@@ -1,4 +1,5 @@
--- Chat Buttons' Chat Buttons on Every Tab: the buttons beside the chat window (Blizzard's chat menu
+-- Chat Window's Chat Buttons on Every Tab (a module of its own, ChatButtonsEveryTab, up to
+-- 1.10.0): the buttons beside the chat window (Blizzard's chat menu
 -- and channels buttons, and what our modules add under them: the social button, Whisper Window's,
 -- Chat Copy's) stay there whichever chat tab is in front. A CurseForge comment asked why they aren't.
 --
@@ -17,9 +18,25 @@ local _G, pairs, ipairs, setmetatable = _G, pairs, ipairs, setmetatable
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.modules.ChatButtonsEveryTab:NewPart({
+local module = ns.modules.ChatWindow:NewPart({
     key = "everyTab", name = L.CHATBUTTONSEVERYTAB_TITLE, description = L.CHATBUTTONSEVERYTAB_DESC,
+    section = L.CHATBUTTONS_TITLE,
 })
+
+function module:IsAvailable()
+    return Chat.Anchor() ~= nil
+end
+
+-- The sample window's column of buttons still there with another tab in front.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if on then
+            stage.columnShown = true
+        end
+    end,
+}
 
 -- The buttons we've taken from the main window's button frame, to hand on and to give back.
 local moved = setmetatable({}, { __mode = "k" })

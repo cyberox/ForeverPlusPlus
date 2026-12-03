@@ -1,5 +1,5 @@
--- Chat Edit Box's Edit Box on Top: the box chat is typed in sits above its chat window's tabs instead of under
--- the window.
+-- Chat Window's Edit Box on Top (a module of its own, EditBoxOnTop, up to 1.10.0): the box chat is
+-- typed in sits above its chat window's tabs instead of under the window.
 --
 -- Each window's edit box (`frame.editBox`) is anchored once, in FloatingChatFrame.xml, under its
 -- window: nothing of Blizzard's moves it afterwards, so its place is ours to change and to give
@@ -21,9 +21,16 @@ local L = ns.L
 local Chat = ns.Chat
 local Frames = ns.Frames
 
-local module = ns.modules.EditBoxOnTop:NewPart({
-    key = "onTop", name = L.EDITBOXONTOP_TITLE, description = L.EDITBOXONTOP_DESC,
+local module = ns.modules.ChatWindow:NewPart({
+    key = "editBoxOnTop", name = L.EDITBOXONTOP_TITLE, description = L.EDITBOXONTOP_DESC,
+    section = L.CHATEDITBOX_TITLE, added = "1.9.0",
+}, {
+    editBoxOnTop = false,
 })
+
+function module:IsAvailable()
+    return ChatFrame1 ~= nil and ChatFrame1.editBox ~= nil
+end
 
 -- How far above the background's top the box's bottom goes: past the tabs, which are 32 high but
 -- drawn in the lower 24 or so, less the few empty pixels at the bottom of the box's own art.
@@ -47,21 +54,13 @@ local function apply(frame)
     box:SetPoint("BOTTOMRIGHT", background, "TOPRIGHT", 1, ABOVE)
 end
 
--- Chat Edit Box's preview, here since this part moves the box: the sample window's box above its
--- tabs, and at full strength with Undimmed Edit Box. The stage puts it back before each paint.
-local chatEditBox = ns.modules.EditBoxOnTop
-chatEditBox.preview = {
+-- The sample window's box above its tabs. The stage puts it back before each paint.
+module.preview = {
     stage = "chat",
     situations = {},
     paint = function(stage, on)
-        if not on then
-            return
-        end
-        if ns.PartOn(chatEditBox, "onTop") then
+        if on then
             apply(stage.window)
-        end
-        if ns.PartOn(chatEditBox, "undimmed") then
-            stage.window.editBox:SetAlpha(1)
         end
     end,
 }

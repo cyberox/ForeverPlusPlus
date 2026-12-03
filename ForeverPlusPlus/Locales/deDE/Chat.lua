@@ -139,8 +139,6 @@ L.CHAT_BUTTON_FOLDED_DESC = "Der Knopf passte nicht über den Sprechblasenknopf 
 
 -- ChatButtonsEveryTab (Chat Buttons)
 L.CHATBUTTONS_TITLE = "Chatknöpfe"
-L.CHATBUTTONS_DESC = "Ändert die Knöpfe neben dem Chatfenster: Behält sie bei jedem Chatreiter im "
-    .. "Vordergrund, blendet sie aus, bis die Maus über dem Chat ist, und holt den Geselligkeitsknopf zu ihnen."
 L.CHATBUTTONSEVERYTAB_TITLE = "Chatknöpfe auf jedem Reiter"
 L.CHATBUTTONSEVERYTAB_DESC = "Lässt die Knöpfe neben dem Chatfenster, egal welcher Chatreiter vorn ist: "
     .. "die Knöpfe des Spiels für Chatmenü und Kanäle und die, die Forever++ hinzufügt. Das Spiel "
@@ -173,6 +171,12 @@ L.CHATFILTERS_SECTION_ADDON = "Dieses Addon"
 L.CHATFILTERS_ADDON = "Nachrichten von Forever++"
 L.CHATFILTERS_ADDON_DESC = "Blendet alles auf einmal aus, was die Module von Forever++ von sich aus "
     .. "in den Chat schreiben. Antworten auf /fpp-Befehle erscheinen weiterhin."
+
+-- ChatWindow
+L.CHATWINDOW_TITLE = "Chatfenster"
+L.CHATWINDOW_DESC = "Ändert die Chatfenster selbst: ihre Schrift, einen Rahmen, ihre Reiter, die Knöpfe "
+    .. "daneben, das Eingabefeld, Text, der auf dem Bildschirm bleibt, und einen Knopf, der den Chat "
+    .. "ausblendet."
 
 -- ChatFont
 L.CHATFONT_TITLE = "Chatschrift"
@@ -242,9 +246,6 @@ L.MOVABLECOMBATLOGTAB_DESC = "Lässt den Reiter des Kampflogs an jede Stelle zwi
 
 -- ChatTabResize (Chat Tabs)
 L.CHATTABS_TITLE = "Chatreiter"
-L.CHATTABS_DESC = "Ändert die Reiter der Chatfenster: Zieht den Reiter Allgemein, um das Hauptchatfenster "
-    .. "höher oder niedriger zu machen, blendet die Reiter aus, bis die Maus über dem Chat ist, und "
-    .. "verschiebt den Reiter des Kampflogs oder blendet ihn aus."
 L.CHATTABS_RESIZE = "Größe per Reiter"
 L.CHATTABS_HIDE = "Reiter ausblenden"
 L.CHATTABS_COMBATLOG = "Kampflog-Reiter"
@@ -290,8 +291,6 @@ L.CHATTOGGLE_BINDING = "Chat aus- oder einblenden"
 
 -- EditBoxOnTop (Chat Edit Box)
 L.CHATEDITBOX_TITLE = "Chat-Eingabefeld"
-L.CHATEDITBOX_DESC = "Ändert das Feld, in das Ihr Chat schreibt: setzt es über die Reiter des "
-    .. "Chatfensters und lässt es in voller Stärke, während Ihr nicht schreibt."
 L.EDITBOXONTOP_TITLE = "Eingabefeld oben"
 L.EDITBOXONTOP_DESC = "Setzt das Feld, in das Ihr Chat tippt, über die Reiter des Chatfensters statt "
     .. "unter das Fenster."

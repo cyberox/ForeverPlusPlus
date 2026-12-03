@@ -1,4 +1,4 @@
--- Chat Font: draws the chat windows in a font from the game's own set, and with Text Size, every
+-- Chat Window's Chat Font (a module of its own, ChatFont, up to 1.10.0): draws the chat windows in a font from the game's own set, and with Text Size, every
 -- window at one size. Blizzard keeps the size (and outline) per window, so the font option only
 -- swaps the file and gives it back when the module turns off.
 -- SetFont takes a single file, so the alphabets the game's chat font covers with fallbacks (Korean,
@@ -23,27 +23,28 @@ local _G, ipairs, setmetatable, floor = _G, ipairs, setmetatable, math.floor
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatFont", L.CHATFONT_DESC, {
-    enabled = true,
+local module = ns.modules.ChatWindow:NewPart({
+    key = "chatFont", name = L.CHATFONT_TITLE, description = L.CHATFONT_DESC,
+    section = L.CHATFONT_TITLE,
+}, {
     font = "Fonts\\FRIZQT__.TTF",
-    inputBox = true,
-    size = false,
+    fontInputBox = true,
+    fontResize = false,
     fontSize = 12,
-    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    fontOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
+    fontSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.CHATFONT_TITLE
-module.category = "chat"
--- Its Font is the chat's own choice, so only Outline and Smooth Text follow Text Style.
+-- Its Font is the chat's own choice, so only Outline and Smooth Text follow Text Style. The move
+-- is layout 11's, when this was the module ChatFont with a `smooth`.
 ns.Fonts.MigrateSmooth("ChatFont", "smooth")
 ns.Fonts.Follow(module, function(self)
-    self:OnOptionChanged("outline")
+    self:OnOptionChanged("fontOutline")
 end)
 
 -- The game's chat font sizes stop at 27 (CHAT_FONT_HEIGHTS, build 1.60.1.71139); its smallest is 12.
 local MIN_SIZE, MAX_SIZE = 8, 27
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
         key = "font",
         name = L.CHATFONT_FONT,
@@ -53,14 +54,14 @@ module.options = ns.Options({
         needs = L.SETTINGS_NEEDS_LANGUAGE,
     },
     {
-        key = "inputBox",
+        key = "fontInputBox",
         name = L.CHATFONT_INPUT,
         description = L.CHATFONT_INPUT_DESC,
         available = ns.Fonts.CanChange,
         needs = L.SETTINGS_NEEDS_LANGUAGE,
     },
     {
-        key = "size",
+        key = "fontResize",
         name = L.CHATFONT_SIZE,
         description = L.CHATFONT_SIZE_DESC,
         slider = "fontSize",
@@ -70,15 +71,15 @@ module.options = ns.Options({
         key = "fontSize",
         name = L.CHATFONT_SIZE_SLIDER,
         description = L.CHATFONT_SIZE_DESC,
-        requires = "size",
+        requires = "fontResize",
         min = MIN_SIZE,
         max = MAX_SIZE,
         step = 1,
         format = L.ICONMARK_PIXELS,
         added = "1.10.0",
     },
-    ns.Fonts.TextOptions(nil, { added = "1.10.0" }),
-})
+    ns.Fonts.TextOptions("font", { added = "1.10.0" }),
+}))
 
 -- The font file each window or input box had before we changed it, to give back.
 local original = setmetatable({}, { __mode = "k" })
@@ -165,7 +166,7 @@ end
 
 -- Whether Outline or Smooth Text changes anything; at Default and off, Blizzard's flags stay.
 local function styled()
-    return ns.Fonts.Changes(nil, module.db.outline, module.db.smooth)
+    return ns.Fonts.Changes(nil, module.db.fontOutline, module.db.fontSmooth)
 end
 
 ---Sets a region's outline and Smooth Text, or gives it its own flags back while neither is set.
@@ -175,7 +176,7 @@ local function applyStyle(region)
         return
     end
     if styled() then
-        ns.Fonts.Set(region, nil, nil, module.db.outline, module.db.smooth)
+        ns.Fonts.Set(region, nil, nil, module.db.fontOutline, module.db.fontSmooth)
     else
         ns.Fonts.Restore(region)
     end
@@ -202,7 +203,7 @@ end
 local function apply(frame)
     local isMain = frame == _G.DEFAULT_CHAT_FRAME
     local mainBase = isMain and ns.Fonts.BaseFlags(frame) or nil
-    local inputBox = module.db.inputBox and ns.Fonts.CanChange()
+    local inputBox = module.db.fontInputBox and ns.Fonts.CanChange()
     if ns.Fonts.CanChange() then
         setFont(frame, module.db.font)
         for _, part in ipairs(inputParts(frame)) do
@@ -231,7 +232,7 @@ local function apply(frame)
             end
         end
     end
-    if module.db.size then
+    if module.db.fontResize then
         applySize(frame)
     end
 end
@@ -259,19 +260,15 @@ module.preview = {
                     region:SetFont(module.db.font, size, flags)
                 end
             end
-            if module.db.size then
+            if module.db.fontResize then
                 setSize(region, module.db.fontSize)
             end
             if styled() then
-                ns.Fonts.Set(region, nil, nil, module.db.outline, module.db.smooth)
+                ns.Fonts.Set(region, nil, nil, module.db.fontOutline, module.db.fontSmooth)
             end
         end
     end,
 }
-
-function module:IsAvailable()
-    return ChatFrame1 ~= nil
-end
 
 function module:OnEnable()
     -- Blizzard changes a window's size with SetFont on the file it reads back, which is ours by now;
@@ -307,8 +304,8 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if (key == "font" or key == "inputBox" or key == "size" or key == "fontSize" or key == "outline"
-        or key == "smooth") and self.enabled then
+    if (key == "font" or key == "fontInputBox" or key == "fontResize" or key == "fontSize"
+        or key == "fontOutline" or key == "fontSmooth") and self.enabled then
         applyAll()
     end
 end

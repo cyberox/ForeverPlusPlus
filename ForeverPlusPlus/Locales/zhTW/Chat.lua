@@ -120,8 +120,6 @@ L.CHAT_BUTTON_FOLDED_DESC = "按鈕放不進聊天視窗旁的對話泡泡按鈕
 
 -- ChatButtonsEveryTab (Chat Buttons)
 L.CHATBUTTONS_TITLE = "聊天按鈕"
-L.CHATBUTTONS_DESC = "調整聊天視窗旁的按鈕：無論哪個聊天分頁在前都保留它們，在滑鼠指向聊天前隱藏它們，"
-    .. "並把社交按鈕移到它們中間。"
 L.CHATBUTTONSEVERYTAB_TITLE = "每個分頁都顯示聊天按鈕"
 L.CHATBUTTONSEVERYTAB_DESC = "無論目前是哪個聊天分頁，都讓聊天視窗旁的按鈕留在原處：遊戲內建的聊天選單和頻道按鈕，"
     .. "以及 Forever++ 加入的按鈕。遊戲只在第一個分頁顯示它們。"
@@ -145,6 +143,10 @@ L.CHATFILTERS_AWAY_DESC = "隱藏你進入或解除離開、忙碌狀態的訊�
 L.CHATFILTERS_SECTION_ADDON = "本插件"
 L.CHATFILTERS_ADDON = "Forever++ 訊息"
 L.CHATFILTERS_ADDON_DESC = "一次隱藏 Forever++ 各模組自行發到聊天中的所有內容。/fpp 指令的回覆仍會顯示。"
+
+-- ChatWindow
+L.CHATWINDOW_TITLE = "聊天視窗"
+L.CHATWINDOW_DESC = "調整聊天視窗本身：字型、邊框、分頁、旁邊的按鈕、輸入框、留在畫面上的文字，以及隱藏聊天的按鈕。"
 
 -- ChatFont
 L.CHATFONT_TITLE = "聊天字型"
@@ -203,8 +205,6 @@ L.MOVABLECOMBATLOGTAB_DESC = "讓戰鬥記錄的分頁可以拖曳到聊天分�
 
 -- ChatTabResize (Chat Tabs)
 L.CHATTABS_TITLE = "聊天分頁"
-L.CHATTABS_DESC = "調整聊天視窗的分頁：拖曳「綜合」分頁讓主聊天視窗變高或變矮，隱藏分頁直到滑鼠指向聊天，"
-    .. "並移動或隱藏戰鬥記錄的分頁。"
 L.CHATTABS_RESIZE = "拖曳分頁調整大小"
 L.CHATTABS_HIDE = "隱藏分頁"
 L.CHATTABS_COMBATLOG = "戰鬥記錄分頁"
@@ -243,7 +243,6 @@ L.CHATTOGGLE_BINDING = "隱藏或顯示聊天"
 
 -- EditBoxOnTop (Chat Edit Box)
 L.CHATEDITBOX_TITLE = "聊天輸入框"
-L.CHATEDITBOX_DESC = "調整輸入聊天的框：把它放到聊天視窗的分頁上方，並在你不輸入時保持完全不變暗。"
 L.EDITBOXONTOP_TITLE = "輸入框置頂"
 L.EDITBOXONTOP_DESC = "將輸入聊天的輸入框放在聊天視窗分頁的上方，而不是視窗下方。"
 

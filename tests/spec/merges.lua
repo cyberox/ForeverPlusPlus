@@ -59,122 +59,125 @@ local function gone(db, names, label)
     end
 end
 
--- E1 (layout 12): Chat Tabs ----------------------------------------------------------------------
--- Resizable Chat Tabs (ChatTabResize, on by default) keeps its name; Hide Chat Tabs, Hide Combat
--- Log Tab, and Movable Combat Log Tab (all off by default) become its parts.
+-- E1 to E3 (layouts 12 to 14) and layout 41: Chat Window -------------------------------------------
+-- Layouts 12 to 14 made three modules of parts that were never released: Chat Tabs (ChatTabResize:
+-- Resizable Chat Tabs, on, with Hide Chat Tabs and the two Combat Log Tab modules, off), Chat
+-- Buttons (ChatButtonsEveryTab: Chat Buttons on Every Tab and Social Button, on, with Hide Chat
+-- Buttons, off), and Chat Edit Box (EditBoxOnTop, with Undimmed Edit Box, both off). Layout 41
+-- opens them out: their parts become Chat Window's beside Chat Font and Keep Chat Visible (on) and
+-- Chat Border (off), whose plainly named settings take their part's name.
 do
-    local OLD = { "HideChatTabs", "HideCombatLogTab", "MovableCombatLogTab" }
-    local function tabs(r)
-        return { r.enabled, r.resize, r.hideTabs, r.combatLog }
+    local OLD = { "ChatFont", "ChatBorder", "PersistentChat", "ChatTabResize", "HideChatTabs", "HideCombatLogTab",
+        "MovableCombatLogTab", "ChatButtonsEveryTab", "HideChatButtons", "SocialButton", "EditBoxOnTop",
+        "UndimmedEditBox" }
+    local function parts(r)
+        return { r.enabled, r.chatFont, r.chatBorder, r.resize, r.hideTabs, r.combatLog, r.everyTab,
+            r.hideButtons, r.socialButton, r.editBoxOnTop, r.undimmedEditBox, r.keepVisible }
     end
 
-    -- All on: both combat log modules on was a hidden tab.
+    -- Everything changed from its default. Both combat log modules on was a hidden tab.
     local db = file({ ChatTabResize = { save = false }, HideChatTabs = { enabled = true },
-        HideCombatLogTab = { enabled = true }, MovableCombatLogTab = { enabled = true } })
-    same(tabs(read(db, "ChatTabResize")), { true, true, true, "hidden" }, "chat tabs: all on")
-    eq(read(db, "ChatTabResize").save, false, "chat tabs: Save to Edit Mode stays as chosen")
-    gone(db, OLD, "chat tabs")
+        HideCombatLogTab = { enabled = true }, MovableCombatLogTab = { enabled = true },
+        HideChatButtons = { enabled = true }, SocialButton = { enabled = false },
+        UndimmedEditBox = { enabled = true }, PersistentChat = { enabled = false },
+        ChatBorder = { enabled = true, color = "class", fade = false },
+        ChatFont = { size = true, fontSize = 14, outline = "OUTLINE", inputBox = false } })
+    local r = read(db, "ChatWindow")
+    same(parts(r), { true, true, true, true, true, "hidden", true, true, false, false, true, false },
+        "chat window: each part as its module was")
+    eq(r.resizeSave, false, "chat window: Save to Edit Mode stays as chosen")
+    same({ r.borderColor, r.borderFade }, { "class", false }, "chat window: Chat Border's settings, under its name")
+    same({ r.fontResize, r.fontSize, r.fontOutline, r.fontInputBox }, { true, 14, "OUTLINE", false },
+        "chat window: Chat Font's settings, under its name")
+    same(saved(db, "ChatWindow"), { resizeSave = false, hideTabs = true, combatLog = "hidden", hideButtons = true,
+        socialButton = false, undimmedEditBox = true, keepVisible = false, chatBorder = true,
+        borderColor = "class", borderFade = false, fontResize = true, fontSize = 14, fontOutline = "OUTLINE",
+        fontInputBox = false }, "chat window: nothing else written")
+    gone(db, OLD, "chat window")
 
-    -- Each alone, with Resizable Chat Tabs off.
+    -- The tabs: each alone, with Resizable Chat Tabs off.
     db = file({ ChatTabResize = { enabled = false }, HideChatTabs = { enabled = true } })
-    same(tabs(read(db, "ChatTabResize")), { true, false, true, "off" }, "chat tabs: Hide Chat Tabs alone")
+    same(parts(read(db, "ChatWindow")), { true, true, false, false, true, "off", true, false, true, false, false, true },
+        "chat window: Hide Chat Tabs alone")
     db = file({ ChatTabResize = { enabled = false }, HideCombatLogTab = { enabled = true } })
-    same(tabs(read(db, "ChatTabResize")), { true, false, false, "hidden" }, "chat tabs: Hide Combat Log Tab alone")
+    same(parts(read(db, "ChatWindow")), { true, true, false, false, false, "hidden", true, false, true, false, false, true },
+        "chat window: Hide Combat Log Tab alone")
     db = file({ ChatTabResize = { enabled = false }, MovableCombatLogTab = { enabled = true } })
-    same(tabs(read(db, "ChatTabResize")), { true, false, false, "movable" }, "chat tabs: Movable Combat Log Tab alone")
-    db = file({ MovableCombatLogTab = { enabled = false } })
-    same(tabs(read(db, "ChatTabResize")), { true, true, false, "off" }, "chat tabs: Resizable Chat Tabs alone")
-    same(saved(db, "ChatTabResize") or {}, {}, "chat tabs: and nothing saved for it, since it's all the defaults")
+    same(parts(read(db, "ChatWindow")), { true, true, false, false, false, "movable", true, false, true, false, false, true },
+        "chat window: Movable Combat Log Tab alone")
+    db = file({ ChatTabResize = { enabled = false } })
+    same(parts(read(db, "ChatWindow")), { true, true, false, false, false, "off", true, false, true, false, false, true },
+        "chat window: Resizable Chat Tabs off is its part off")
 
-    -- All off.
-    db = file({ ChatTabResize = { enabled = false }, HideChatTabs = { enabled = false } })
-    same(tabs(read(db, "ChatTabResize")), { false, true, false, "off" }, "chat tabs: all off stays off")
-    same(saved(db, "ChatTabResize"), { enabled = false }, "chat tabs: with only its own choice saved")
+    -- The buttons.
+    db = file({ ChatButtonsEveryTab = { enabled = false }, HideChatButtons = { enabled = true },
+        SocialButton = { enabled = false } })
+    same(parts(read(db, "ChatWindow")), { true, true, false, true, false, "off", false, true, false, false, false, true },
+        "chat window: Hide Chat Buttons alone")
+    db = file({ ChatButtonsEveryTab = { enabled = false } })
+    same(parts(read(db, "ChatWindow")), { true, true, false, true, false, "off", false, false, true, false, false, true },
+        "chat window: Social Button alone (its default)")
+
+    -- The edit box.
+    db = file({ EditBoxOnTop = { enabled = true } })
+    same(parts(read(db, "ChatWindow")), { true, true, false, true, false, "off", true, false, true, true, false, true },
+        "chat window: Edit Box on Top alone")
+    db = file({ UndimmedEditBox = { enabled = true } })
+    same(parts(read(db, "ChatWindow")), { true, true, false, true, false, "off", true, false, true, false, true, true },
+        "chat window: Undimmed Edit Box alone")
+
+    -- All off: the module goes off, and its parts stay as new for the day it's turned on.
+    db = file({ ChatFont = { enabled = false }, ChatTabResize = { enabled = false },
+        ChatButtonsEveryTab = { enabled = false }, SocialButton = { enabled = false },
+        PersistentChat = { enabled = false } })
+    same(parts(read(db, "ChatWindow")), { false, true, false, true, false, "off", true, false, true, false, false, true },
+        "chat window: all off is the module off, its parts as new")
+    same(saved(db, "ChatWindow"), { enabled = false }, "chat window: with only that saved")
 
     -- Nothing saved: the defaults, and nothing made up.
     db = file({})
-    eq(saved(db, "ChatTabResize"), nil, "chat tabs: nothing saved, nothing written")
-    same(tabs(read(db, "ChatTabResize")), { true, true, false, "off" }, "chat tabs: reads its defaults")
+    eq(saved(db, "ChatWindow"), nil, "chat window: nothing saved, nothing written")
+    same(parts(read(db, "ChatWindow")), { true, true, false, true, false, "off", true, false, true, false, false, true },
+        "chat window: reads its defaults")
+    gone(db, OLD, "chat window, nothing saved")
 
     -- A 1.10.0 export.
-    same(import({ ChatTabResize = { enabled = false }, MovableCombatLogTab = { enabled = true } }).ChatTabResize,
-        { enabled = true, resize = false, combatLog = "movable" }, "chat tabs: an old export imports as it was")
-    eq(import({ HideChatTabs = { enabled = true } }).HideChatTabs, nil, "chat tabs: with no old name left")
+    same(import({ ChatTabResize = { enabled = false }, MovableCombatLogTab = { enabled = true },
+        ChatBorder = { enabled = true, style = "gold" } }).ChatWindow,
+        { resize = false, combatLog = "movable", chatBorder = true, borderStyle = "gold" },
+        "chat window: an old export imports as it was")
+    eq(import({ HideChatTabs = { enabled = true } }).HideChatTabs, nil, "chat window: with no old name left")
 
-    -- A profile on All Modules Off: unset was off for all four.
+    -- A profile on All Modules Off: unset was off for every one.
     db = file({}, { preset = "off", settings = { HideChatTabs = { enabled = true } } })
-    same(tabs(read(db, "ChatTabResize", "p")), { true, false, true, "off" },
-        "chat tabs: on All Modules Off, Hide Chat Tabs alone on is Hide Tabs alone")
+    same(parts(read(db, "ChatWindow", "p")),
+        { true, false, false, false, true, "off", false, false, false, false, false, false },
+        "chat window: on All Modules Off, Hide Chat Tabs alone on is Hide Tabs alone")
     db = file({}, { preset = "off" })
-    eq(saved(db, "ChatTabResize", "p"), nil, "chat tabs: and nothing on writes nothing")
-    eq(read(db, "ChatTabResize", "p").enabled, false, "chat tabs: so it reads the preset's off")
-end
+    eq(saved(db, "ChatWindow", "p"), nil, "chat window: and nothing on writes nothing")
+    eq(read(db, "ChatWindow", "p").enabled, false, "chat window: so it reads the preset's off")
 
--- E2 (layout 13): Chat Buttons -------------------------------------------------------------------
--- Chat Buttons on Every Tab (ChatButtonsEveryTab, on by default) keeps its name; Hide Chat Buttons
--- (off by default) and Social Button (on by default) become its parts.
-do
-    local OLD = { "HideChatButtons", "SocialButton" }
-    local function buttons(r)
-        return { r.enabled, r.everyTab, r.hideButtons, r.socialButton }
-    end
+    -- Developer's Defaults had Chat Border's Fade with Chat off, as its part has.
+    db = file({}, { preset = "developer", settings = { ChatBorder = { enabled = true } } })
+    r = read(db, "ChatWindow", "p")
+    same({ r.chatBorder, r.borderFade }, { true, false }, "chat window: Developer's Defaults still has the border's fade off")
 
-    local db = file({ HideChatButtons = { enabled = true }, SocialButton = { enabled = true } })
-    same(buttons(read(db, "ChatButtonsEveryTab")), { true, true, true, true }, "chat buttons: all on")
-    gone(db, OLD, "chat buttons")
+    -- A file from between the layouts (the three modules with their parts), as only a tester has.
+    db = { version = 40, settings = { ChatTabResize = { hideTabs = true, combatLog = "movable", save = false },
+        ChatButtonsEveryTab = { everyTab = false }, EditBoxOnTop = { enabled = true, undimmed = true } } }
+    Store.Upgrade(db, { version = 40 })
+    r = read(db, "ChatWindow")
+    same(parts(r), { true, true, false, true, true, "movable", false, false, true, true, true, true },
+        "chat window: the three modules' parts open out")
+    eq(r.resizeSave, false, "chat window: with Save to Edit Mode")
+    gone(db, OLD, "chat window, between layouts")
 
-    db = file({ ChatButtonsEveryTab = { enabled = false }, HideChatButtons = { enabled = true },
-        SocialButton = { enabled = false } })
-    same(buttons(read(db, "ChatButtonsEveryTab")), { true, false, true, false }, "chat buttons: Hide Chat Buttons alone")
-    db = file({ ChatButtonsEveryTab = { enabled = false } })
-    same(buttons(read(db, "ChatButtonsEveryTab")), { true, false, false, true }, "chat buttons: Social Button alone (its default)")
-    db = file({ SocialButton = { enabled = false } })
-    same(buttons(read(db, "ChatButtonsEveryTab")), { true, true, false, false }, "chat buttons: Every Tab alone")
-
-    db = file({ ChatButtonsEveryTab = { enabled = false }, SocialButton = { enabled = false } })
-    same(buttons(read(db, "ChatButtonsEveryTab")), { false, true, false, true }, "chat buttons: all off stays off")
-    same(saved(db, "ChatButtonsEveryTab"), { enabled = false }, "chat buttons: with only its own choice saved")
-
-    db = file({})
-    eq(saved(db, "ChatButtonsEveryTab"), nil, "chat buttons: nothing saved, nothing written")
-    same(buttons(read(db, "ChatButtonsEveryTab")), { true, true, false, true }, "chat buttons: reads its defaults")
-
-    same(import({ ChatButtonsEveryTab = { enabled = false }, SocialButton = { enabled = false },
-        HideChatButtons = { enabled = true } }).ChatButtonsEveryTab,
-        { enabled = true, everyTab = false, hideButtons = true, socialButton = false },
-        "chat buttons: an old export imports as it was")
-
-    db = file({}, { preset = "off", settings = { SocialButton = { enabled = true } } })
-    same(buttons(read(db, "ChatButtonsEveryTab", "p")), { true, false, false, true },
-        "chat buttons: on All Modules Off, Social Button alone on is Social Button alone")
-    db = file({}, { preset = "off" })
-    eq(saved(db, "ChatButtonsEveryTab", "p"), nil, "chat buttons: and nothing on writes nothing")
-end
-
--- E3 (layout 14): Chat Edit Box --------------------------------------------------------------------
--- Edit Box on Top (EditBoxOnTop) keeps its name; Undimmed Edit Box becomes its part. Both were off
--- by default.
-do
-    local function box(r)
-        return { r.enabled, r.onTop, r.undimmed }
-    end
-    local db = file({ EditBoxOnTop = { enabled = true }, UndimmedEditBox = { enabled = true } })
-    same(box(read(db, "EditBoxOnTop")), { true, true, true }, "edit box: both on")
-    gone(db, { "UndimmedEditBox" }, "edit box")
-    db = file({ EditBoxOnTop = { enabled = true } })
-    same(box(read(db, "EditBoxOnTop")), { true, true, false }, "edit box: on top alone")
-    db = file({ UndimmedEditBox = { enabled = true } })
-    same(box(read(db, "EditBoxOnTop")), { true, false, true }, "edit box: undimmed alone")
-    same(saved(db, "EditBoxOnTop"), { enabled = true, onTop = false, undimmed = true },
-        "edit box: undimmed alone saves on top off")
-    db = file({ EditBoxOnTop = { enabled = false }, UndimmedEditBox = { enabled = false } })
-    same(box(read(db, "EditBoxOnTop")), { false, true, false }, "edit box: both off stays off")
-    db = file({})
-    eq(saved(db, "EditBoxOnTop"), nil, "edit box: nothing saved, nothing written")
-    same(import({ UndimmedEditBox = { enabled = true } }).EditBoxOnTop,
-        { enabled = true, onTop = false, undimmed = true }, "edit box: an old export imports as it was")
-    db = file({}, { preset = "developer", settings = { UndimmedEditBox = { enabled = true } } })
-    same(box(read(db, "EditBoxOnTop", "p")), { true, false, true }, "edit box: on a preset too")
+    -- The old names lead to the parts, the combat log's two to its dropdown's values.
+    local to = Store.MovedModule("HideCombatLogTab")
+    same({ to.module, to.option, to.value }, { "ChatWindow", "combatLog", "hidden" }, "chat window: Hide Combat Log Tab")
+    to = Store.MovedModule("ChatTabResize")
+    same({ to.module, to.part, to.options.save }, { "ChatWindow", "resize", "resizeSave" },
+        "chat window: Resizable Chat Tabs and its Save to Edit Mode")
 end
 
 -- E4 (layout 15): Fishing ----------------------------------------------------------------------------

@@ -1,4 +1,4 @@
--- Chat Buttons' Social Button: the social (Quick Join) button sits above the chat window on its
+-- Chat Window's Social Button (a module of its own, SocialButton, up to 1.10.0): the social (Quick Join) button sits above the chat window on its
 -- own. This puts it in the column of small buttons beside the window, under Blizzard's and first of
 -- ours, and gives it back its place when the part turns off. The button is an ordinary frame;
 -- Blizzard moves it from its own code now and then, so its SetPoint is hooked to put it back.
@@ -9,9 +9,25 @@ local ipairs = ipairs
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.modules.ChatButtonsEveryTab:NewPart({
+local module = ns.modules.ChatWindow:NewPart({
     key = "socialButton", name = L.SOCIALBUTTON_TITLE, description = L.SOCIALBUTTON_DESC,
+    section = L.CHATBUTTONS_TITLE,
 })
+
+function module:IsAvailable()
+    return Chat.Anchor() ~= nil
+end
+
+-- The social button in the sample window's column.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if on then
+            stage.socialInColumn = true
+        end
+    end,
+}
 
 local KEY = "SocialButton" -- its entry in the column of chat buttons, as it was as a module
 

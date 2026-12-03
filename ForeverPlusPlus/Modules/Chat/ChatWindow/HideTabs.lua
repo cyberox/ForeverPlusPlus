@@ -1,4 +1,4 @@
--- Chat Tabs' Hide Tabs: the chat windows' tabs can't be seen until the mouse is over the chat, and
+-- Chat Window's Hide Tabs (a module of its own, HideChatTabs, up to 1.10.0): the chat windows' tabs can't be seen until the mouse is over the chat, and
 -- fade in and out as Blizzard fades them.
 --
 -- Blizzard only dims a tab while the mouse is away: to 0.4 for the tab in front, 0.2 for the
@@ -17,8 +17,9 @@ local _G, ipairs = _G, ipairs
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.modules.ChatTabResize:NewPart({
+local module = ns.modules.ChatWindow:NewPart({
     key = "hideTabs", name = L.CHATTABS_HIDE, description = L.HIDECHATTABS_DESC,
+    section = L.CHATTABS_TITLE,
 }, {
     hideTabs = false,
 })
@@ -57,23 +58,21 @@ local function set(frame, amount)
     end
 end
 
--- Chat Tabs' preview, here since this part draws most of it: the sample tabs out of sight while
--- the mouse is away (Mouse Over), and the Combat Log's gone with Combat Log Tab on Hidden.
--- Dragging a tab, the other parts' work, has nothing to show.
-local chatTabs = ns.modules.ChatTabResize
-chatTabs.preview = {
+-- The sample tabs out of sight while the mouse is away (Mouse Over).
+module.preview = {
     stage = "chat",
     situations = { "mouseover" },
     paint = function(stage, on)
-        local hide = on and ns.PartOn(chatTabs, "hideTabs") and not stage.situation.mouseover
+        local hide = on and not stage.situation.mouseover
         for _, entry in ipairs(stage.tabs) do
             setTab(entry.tab, hide and 0 or 1)
-            if on and entry.key == "combatlog" and chatTabs.db.combatLog == "hidden" then
-                entry.hidden = true
-            end
         end
     end,
 }
+
+function module:IsAvailable()
+    return _G.ChatFrame1Tab ~= nil
+end
 
 function module:OnEnable()
     Chat.OnFade(self, set)

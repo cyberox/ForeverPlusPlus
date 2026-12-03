@@ -63,6 +63,10 @@ ns.changelog = {
                     .. "the vendor's price to compare) and says what you receive after the auction "
                     .. "house's cut. The price's age sits beside the unit price. Auction House Cut and "
                     .. "Vendor Price are options, both on." },
+                { L.CHATWINDOW_TITLE, "Chat Toggle, a new part, off by default, adds a button under the "
+                    .. "chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, "
+                    .. "and the buttons beside them, and shows them again. The chat shows while you type, "
+                    .. "and each character remembers." },
                 { L.UNITFRAMES_TITLE, "Click Cast Exceptions, a new part, off by default, leaves the unit "
                     .. "frames you pick out of Blizzard's click casting, the player and target frames to start "
                     .. "with, so a plain left click targets and a right click opens the menu there while "
@@ -235,6 +239,12 @@ ns.changelog = {
                     .. "module, Auction House, each a part of it with its own checkbox or dropdown and "
                     .. "its own options. Auction Prices' line still counts and sits as Item Tooltips' "
                     .. "Price For and Alignment say." },
+                { L.CHATWINDOW_TITLE, "Chat Font, Chat Border, Keep Chat Visible, Resizable Chat Tabs "
+                    .. "(now Resizable Tabs), Hide Chat Tabs (now Hide Tabs), Movable Combat Log Tab and "
+                    .. "Hide Combat Log Tab (now one Combat Log Tab dropdown: Default, Movable, or "
+                    .. "Hidden), Chat Buttons on Every Tab, Hide Chat Buttons, Social Button, Edit Box on "
+                    .. "Top, and Undimmed Edit Box are one module, Chat Window, each a part of it with "
+                    .. "its own checkbox or dropdown and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "
@@ -251,7 +261,7 @@ ns.changelog = {
                 { L.QUESTTRACKER_TITLE, "Font, Outline, and Smooth Text hold at every Edit Mode Text "
                     .. "Size. An odd size, or 19 and 20 for the header, could leave the tracker in the "
                     .. "game's own font after a layout was applied." },
-                { L.CHATBUTTONS_TITLE, "Hide Chat Buttons hides a button another module adds after it "
+                { L.CHATWINDOW_TITLE, "Hide Chat Buttons hides a button another module adds after it "
                     .. "at login, such as Whisper Window's, at once, and no longer shows one folded "
                     .. "into the chat menu. Chat Toggle hides such a button too." },
                 "Click Cast Exceptions, Hide Bag and Menu Bars, and Layout Visibility each set their "

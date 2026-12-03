@@ -57,7 +57,8 @@ ns.Store = Store
 -- Version 11 turns each Smooth Text checkbox into its dropdown (ns.Fonts.MigrateSmooth).
 -- Version 12 merges Hide Chat Tabs and the two Combat Log Tab modules into Chat Tabs.
 -- Version 13 merges Hide Chat Buttons and Social Button into Chat Buttons.
--- Version 14 merges Undimmed Edit Box into Chat Edit Box (Edit Box on Top).
+-- Version 14 merges Undimmed Edit Box into Chat Edit Box (Edit Box on Top). Those three were never
+-- released; version 41 opens them out into Chat Window.
 -- Version 15 merges Fishing Cast into Fishing (Fishing Key), and their kept CVar values.
 -- Version 16 is unused: Auto Decline's Party Invites moves with version 29, into Invites.
 -- Version 17 is unused: Keybind Text's fold into Short Keybinds needed no move.
@@ -91,7 +92,9 @@ ns.Store = Store
 -- Frames, with Click Cast Exceptions.
 -- Version 40 takes Auction Prices out of Item Tooltips into Auction House, with Auction Totals,
 -- Quick Post, Recipe Shopping, and Waylaid Crates opened out.
-Store.VERSION = 40
+-- Version 41 makes Chat Window of Chat Font, Chat Border, and Keep Chat Visible, with Chat Tabs,
+-- Chat Buttons, and Chat Edit Box opened out.
+Store.VERSION = 41
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

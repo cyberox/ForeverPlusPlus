@@ -118,8 +118,6 @@ L.CHAT_BUTTON_FOLDED_DESC = "该按钮在聊天窗口旁的对话气泡按钮上
 
 -- ChatButtonsEveryTab (Chat Buttons)
 L.CHATBUTTONS_TITLE = "聊天按钮"
-L.CHATBUTTONS_DESC = "调整聊天窗口旁的按钮：无论哪个聊天标签在前都保留它们，在鼠标指向聊天前隐藏它们，"
-    .. "并把社交按钮移到它们中间。"
 L.CHATBUTTONSEVERYTAB_TITLE = "每个标签都显示聊天按钮"
 L.CHATBUTTONSEVERYTAB_DESC = "无论当前是哪个聊天标签，都让聊天窗口旁的按钮留在原处：游戏自带的聊天菜单和频道按钮，"
     .. "以及 Forever++ 添加的按钮。游戏只在第一个标签显示它们。"
@@ -143,6 +141,10 @@ L.CHATFILTERS_AWAY_DESC = "隐藏你进入或解除离开、忙碌状态的信�
 L.CHATFILTERS_SECTION_ADDON = "本插件"
 L.CHATFILTERS_ADDON = "Forever++ 信息"
 L.CHATFILTERS_ADDON_DESC = "一次隐藏 Forever++ 各模块自行发到聊天中的所有内容。/fpp 命令的回复仍会显示。"
+
+-- ChatWindow
+L.CHATWINDOW_TITLE = "聊天窗口"
+L.CHATWINDOW_DESC = "调整聊天窗口本身：字体、边框、标签、旁边的按钮、输入框、留在屏幕上的文字，以及隐藏聊天的按钮。"
 
 -- ChatFont
 L.CHATFONT_TITLE = "聊天字体"
@@ -201,8 +203,6 @@ L.MOVABLECOMBATLOGTAB_DESC = "让战斗记录的标签可以拖到聊天标签�
 
 -- ChatTabResize (Chat Tabs)
 L.CHATTABS_TITLE = "聊天标签"
-L.CHATTABS_DESC = "调整聊天窗口的标签：拖动“综合”标签让主聊天窗口变高或变矮，隐藏标签直到鼠标指向聊天，"
-    .. "并移动或隐藏战斗记录的标签。"
 L.CHATTABS_RESIZE = "拖动标签调整大小"
 L.CHATTABS_HIDE = "隐藏标签"
 L.CHATTABS_COMBATLOG = "战斗记录标签"
@@ -241,7 +241,6 @@ L.CHATTOGGLE_BINDING = "隐藏或显示聊天"
 
 -- EditBoxOnTop (Chat Edit Box)
 L.CHATEDITBOX_TITLE = "聊天输入框"
-L.CHATEDITBOX_DESC = "调整输入聊天的框：把它放到聊天窗口的标签上方，并在你不输入时保持完全不变暗。"
 L.EDITBOXONTOP_TITLE = "输入框置顶"
 L.EDITBOXONTOP_DESC = "把你输入聊天的框放在聊天窗口的标签上方，而不是窗口下方。"
 

@@ -5,9 +5,9 @@ data AuctionHouse.houses | account
 data AuctionHouse.postHidden | character
 data AuctionHouse.shopHidden | character
 data AutoScreenshot.saved | account
-data ChatToggle.hidden | character
 data ChatTools.copyLayout | account
 data ChatTools.historyLines | character
+data ChatWindow.chatHidden | character
 data ConsoleVariables.favorites | account
 data ConsoleVariables.locks | account
 data ConsoleVariables.snapshot | profile
@@ -72,14 +72,10 @@ module AutoScreenshot | Auto Screenshot | automation | off
 module Bags | Bags | items | on
 module BuffTimers | Buff Timers | character | on
 module CharacterWindow | Character Window | character | on
-module ChatBorder | Chat Border | chat | off
-module ChatButtonsEveryTab | Chat Buttons | chat | on
-module ChatFont | Chat Font | chat | on
 module ChatSounds | Chat Sounds | chat | off
-module ChatTabResize | Chat Tabs | chat | on
 module ChatText | Chat Text | chat | on
-module ChatToggle | Chat Toggle | chat | off
 module ChatTools | Chat Tools | chat | on
+module ChatWindow | Chat Window | chat | on
 module CombatAlert | Combat Alert | interface | off
 module Commands | Slash Commands | system | on
 module CompassBar | Compass Bar | map | off
@@ -89,7 +85,6 @@ module CurrencyBar | Currency Bar | interface | off
 module Debug | Debug | developer | off
 module DisenchantIcons | Disenchant Icons | professions | off
 module DungeonNameplates | Dungeon Nameplates | units | off
-module EditBoxOnTop | Chat Edit Box | chat | off
 module EditMode | Edit Mode | interface | on
 module Enchanting | Enchanting | professions | on
 module ErrorCatcher | Error Catcher | system | on
@@ -121,7 +116,6 @@ module NameplateColors | Nameplate Colors | units | off
 module NameplateComboPoints | Nameplate Combo Points | units | on
 module NameplateHighlight | Nameplate Highlight | units | off
 module NpcNameplates | NPC Nameplates | units | on
-module PersistentChat | Keep Chat Visible | chat | on
 module PlayerNameplates | Player Nameplates | units | on
 module Professions | Professions | professions | on
 module Profiler | CPU Profiler | developer | off
@@ -255,19 +249,6 @@ option CharacterWindow.itemLevelSize | slider 14 in 8..32 step 2
 option CharacterWindow.itemLevelSmooth | dropdown "global" of global,on,off
 option CharacterWindow.sideTabs | checkbox true
 option CharacterWindow.weaponSkills | checkbox true
-option ChatBorder.color | dropdown "default" of default,class,gold,gray,black,blue,green,red
-option ChatBorder.editBox | checkbox true
-option ChatBorder.editBoxChannel | checkbox true
-option ChatBorder.fade | checkbox true
-option ChatBorder.fadeOpacity | slider 40 in 0..100 step 5
-option ChatBorder.opacity | slider 100 in 10..100 step 5
-option ChatBorder.style | dropdown "tooltip" of tooltip,dialog,gold
-option ChatFont.font | dropdown "Fonts\\FRIZQT__.TTF" of Fonts\FRIZQT__.TTF,Fonts\ARIALN.TTF,Fonts\skurri.ttf,Fonts\MORPHEUS.TTF
-option ChatFont.fontSize | slider 12 in 8..27 step 1
-option ChatFont.inputBox | checkbox true
-option ChatFont.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option ChatFont.size | checkbox false
-option ChatFont.smooth | dropdown "global" of global,on,off
 option ChatSounds.guild | checkbox true
 option ChatSounds.guildSound | dropdown "whisper" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option ChatSounds.officer | checkbox false
@@ -278,7 +259,6 @@ option ChatSounds.raid | checkbox false
 option ChatSounds.raidSound | dropdown "whisper" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option ChatSounds.whisper | checkbox false
 option ChatSounds.whisperSound | dropdown "readycheck" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
-option ChatTabResize.save | checkbox true | part resize
 option ChatText.addon | checkbox false | part chatFilters
 option ChatText.away | checkbox false | part chatFilters
 option ChatText.channels | checkbox true | part chatFilters
@@ -294,6 +274,20 @@ option ChatText.style | dropdown "numberInitials" of number,letter,initials,name
 option ChatTools.divider | checkbox true | part history
 option ChatTools.lines | slider 100 in 25..125 step 25 | part history
 option ChatTools.stamps | checkbox false | part copy
+option ChatWindow.borderColor | dropdown "default" of default,class,gold,gray,black,blue,green,red | part chatBorder
+option ChatWindow.borderEditBox | checkbox true | part chatBorder
+option ChatWindow.borderEditBoxChannel | checkbox true | part chatBorder
+option ChatWindow.borderFade | checkbox true | part chatBorder
+option ChatWindow.borderFadeOpacity | slider 40 in 0..100 step 5 | part chatBorder
+option ChatWindow.borderOpacity | slider 100 in 10..100 step 5 | part chatBorder
+option ChatWindow.borderStyle | dropdown "tooltip" of tooltip,dialog,gold | part chatBorder
+option ChatWindow.font | dropdown "Fonts\\FRIZQT__.TTF" of Fonts\FRIZQT__.TTF,Fonts\ARIALN.TTF,Fonts\skurri.ttf,Fonts\MORPHEUS.TTF | part chatFont
+option ChatWindow.fontInputBox | checkbox true | part chatFont
+option ChatWindow.fontOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part chatFont
+option ChatWindow.fontResize | checkbox false | part chatFont
+option ChatWindow.fontSize | slider 12 in 8..27 step 1 | part chatFont
+option ChatWindow.fontSmooth | dropdown "global" of global,on,off | part chatFont
+option ChatWindow.resizeSave | checkbox true | part resize
 option CombatAlert.duration | slider 2 in 1..5 step 1
 option CombatAlert.enterSound | dropdown "raidwarning" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
 option CombatAlert.entering | checkbox true
@@ -1163,12 +1157,6 @@ part Bags.bagSlotCounter | checkbox true
 part Bags.comprehendScrolls | checkbox true
 part Bags.easyDelete | checkbox false
 part Bags.junkDelete | checkbox false
-part ChatButtonsEveryTab.everyTab | checkbox true
-part ChatButtonsEveryTab.hideButtons | checkbox false
-part ChatButtonsEveryTab.socialButton | checkbox true
-part ChatTabResize.combatLog | dropdown "off" of off,movable,hidden
-part ChatTabResize.hideTabs | checkbox false
-part ChatTabResize.resize | checkbox true
 part ChatText.chatFilters | checkbox false
 part ChatText.chatLevels | checkbox false
 part ChatText.chatLinkTooltips | checkbox true
@@ -1177,8 +1165,18 @@ part ChatText.shortChannelNames | checkbox false
 part ChatTools.arrowKeys | checkbox true
 part ChatTools.copy | checkbox true
 part ChatTools.history | checkbox true
-part EditBoxOnTop.onTop | checkbox true
-part EditBoxOnTop.undimmed | checkbox false
+part ChatWindow.chatBorder | checkbox false
+part ChatWindow.chatFont | checkbox true
+part ChatWindow.chatToggle | checkbox false
+part ChatWindow.combatLog | dropdown "off" of off,movable,hidden
+part ChatWindow.editBoxOnTop | checkbox false
+part ChatWindow.everyTab | checkbox true
+part ChatWindow.hideButtons | checkbox false
+part ChatWindow.hideTabs | checkbox false
+part ChatWindow.keepVisible | checkbox true
+part ChatWindow.resize | checkbox true
+part ChatWindow.socialButton | checkbox true
+part ChatWindow.undimmedEditBox | checkbox false
 part EditMode.dimBoxes | checkbox false
 part EditMode.framerate | checkbox false
 part EditMode.sharedLayout | checkbox false

@@ -1,4 +1,4 @@
--- Chat Toggle: a button under the chat buttons that hides the chat and shows it again (issue #69):
+-- Chat Window's Chat Toggle: a button under the chat buttons that hides the chat and shows it again (issue #69):
 -- every chat window, its tab, its edit box, and the buttons beside it (Blizzard's and ours, and
 -- the social button). The button itself stays, and so does a key in Key Bindings
 -- (ns.GameToggles). Whether the chat is hidden is kept for each character, so it lasts through a
@@ -21,14 +21,13 @@ local CreateFrame = CreateFrame
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatToggle", L.CHATTOGGLE_DESC, {
-    enabled = false,
-    hidden = {}, -- `on` while this character's chat is hidden
+local module = ns.modules.ChatWindow:NewPart({
+    key = "chatToggle", name = L.CHATTOGGLE_TITLE, description = L.CHATTOGGLE_DESC, added = "2.0.0",
+}, {
+    chatToggle = false,
+    chatHidden = {}, -- `on` while this character's chat is hidden
 })
-module.title = L.CHATTOGGLE_TITLE
-module.category = "chat"
-module.added = "2.0.0"
-module.perCharacter = { hidden = true }
+module.perCharacter = { chatHidden = true }
 
 -- Blizzard's own art for a chat window's minimize and maximize buttons (FloatingChatFrame.xml).
 local HIDE_ART = "Interface\\ChatFrame\\UI-ChatIcon-Minimize-"
@@ -43,7 +42,7 @@ local kept = setmetatable({}, { __mode = "k" })
 local setting = false -- our own SetAlpha, which the hook lets through
 
 local function isHidden()
-    local hidden = module.db and module.db.hidden
+    local hidden = module.db and module.db.chatHidden
     return type(hidden) == "table" and hidden.on == true
 end
 
@@ -173,7 +172,7 @@ toggle = ns.GameToggles.New({
         return not isHidden()
     end,
     Switch = function()
-        local hidden = module.db and module.db.hidden
+        local hidden = module.db and module.db.chatHidden
         if type(hidden) ~= "table" then
             return
         end
@@ -232,10 +231,6 @@ local function onDeactivate()
         peeking = false
         apply()
     end
-end
-
-function module:IsAvailable()
-    return _G.ChatFrame1 ~= nil
 end
 
 -- Its button under the sample window's chat menu button, as it is while the chat shows.

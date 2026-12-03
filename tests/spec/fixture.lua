@@ -37,11 +37,6 @@ local CHANGED = {
 
 -- Modules whose on/off is read back differently on purpose.
 local SWITCHED = {
-    -- Chat Tabs and Chat Buttons kept one old module's name for the merged module, which is on
-    -- while any of its parts is. With every old module's on/off flipped, the old module of that
-    -- name was off and another was on: its own part is off, and the module is on for the other.
-    ChatTabResize = true,
-    ChatButtonsEveryTab = true,
     -- Hide Combat Log Tab and Movable Combat Log Tab both on was a hidden tab, so the one Combat
     -- Log Tab dropdown reads Hidden, not Movable.
     MovableCombatLogTab = true,

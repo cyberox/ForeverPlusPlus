@@ -1,4 +1,4 @@
--- Chat Border: a border around each chat window, in Blizzard's own frame art. Blizzard's chat
+-- Chat Window's Chat Border (a module of its own, ChatBorder, up to 1.10.0): a border around each chat window, in Blizzard's own frame art. Blizzard's chat
 -- windows have a thin border of their own, but it takes the background's color and opacity
 -- (FCF_SetWindowColor and FCF_SetWindowAlpha set every texture in CHAT_FRAME_TEXTURES alike), so
 -- it can't be seen unless the background can. Ours is a frame of our own in each window, around
@@ -18,20 +18,20 @@ local CreateFrame = CreateFrame
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.NewModule("ChatBorder", L.CHATBORDER_DESC, {
-    enabled = false,
-    style = "tooltip", -- a BORDERS key; set below to one this client has
-    color = "default", -- a COLORS key
-    opacity = 100,
-    fade = true,
-    fadeOpacity = 40, -- as Blizzard's tab in front: CHAT_FRAME_TAB_SELECTED_NOMOUSE_ALPHA is 0.4
-    editBox = true,
-    editBoxChannel = true,
+local module = ns.modules.ChatWindow:NewPart({
+    key = "chatBorder", name = L.CHATBORDER_TITLE, description = L.CHATBORDER_DESC,
+    section = L.CHATBORDER_TITLE, added = "1.9.0",
+}, {
+    chatBorder = false,
+    borderStyle = "tooltip", -- a BORDERS key; set below to one this client has
+    borderColor = "default", -- a COLORS key
+    borderOpacity = 100,
+    borderFade = true,
+    borderFadeOpacity = 40, -- as Blizzard's tab in front: CHAT_FRAME_TAB_SELECTED_NOMOUSE_ALPHA is 0.4
+    borderEditBox = true,
+    borderEditBoxChannel = true,
 })
-module.title = L.CHATBORDER_TITLE
-module.presets = { developer = { options = { fade = false } } }
-module.category = "chat"
-module.added = "1.9.0"
+module.presets = { developer = { options = { borderFade = false } } }
 
 -- The borders, in the order the dropdown lists them: a backdrop edge file of Blizzard's, at an
 -- edge size that suits a chat window, `outset` pixels past the window's background so the line
@@ -54,7 +54,7 @@ for _, style in ipairs(BORDERS) do
         CHOICES[#CHOICES + 1] = { style[1], style[2] }
     end
 end
-module.defaults.style = CHOICES[1] and CHOICES[1][1] or "tooltip"
+module.module.defaults.borderStyle =CHOICES[1] and CHOICES[1][1] or "tooltip"
 
 -- The colors, in the order the dropdown lists them: the art as Blizzard drew it, the character's
 -- class color, and a few of Blizzard's own font colors by the global each is kept in, with the
@@ -81,7 +81,7 @@ end
 ---@return number g
 ---@return number b
 local function borderColor()
-    local key = module.db.color
+    local key = module.db.borderColor
     local color
     if key == "class" then
         color = ns.Colors.Class("player")
@@ -100,49 +100,49 @@ local function borderColor()
     return 1, 1, 1
 end
 
-module.options = {
+module:AddOptions({
     {
-        key = "style",
+        key = "borderStyle",
         name = L.CHATBORDER_STYLE,
         description = L.CHATBORDER_STYLE_DESC,
         choices = CHOICES,
     },
     {
-        key = "color",
+        key = "borderColor",
         name = L.CHATBORDER_COLOR,
         description = L.CHATBORDER_COLOR_DESC,
         choices = COLOR_CHOICES,
     },
-    ns.Frames.OpacityOption("opacity", {
+    ns.Frames.OpacityOption("borderOpacity", {
         name = L.CHATBORDER_OPACITY,
         description = L.CHATBORDER_OPACITY_DESC,
     }),
     {
-        key = "fade",
+        key = "borderFade",
         name = L.CHATBORDER_FADE,
         description = L.CHATBORDER_FADE_DESC,
-        slider = "fadeOpacity",
+        slider = "borderFadeOpacity",
     },
-    ns.Frames.OpacityOption("fadeOpacity", {
+    ns.Frames.OpacityOption("borderFadeOpacity", {
         name = L.CHATBORDER_FADE_OPACITY,
         description = L.CHATBORDER_FADE_OPACITY_DESC,
-        requires = "fade",
+        requires = "borderFade",
         min = 0,
     }),
     {
-        key = "editBox",
+        key = "borderEditBox",
         name = L.CHATBORDER_EDITBOX,
         description = L.CHATBORDER_EDITBOX_DESC,
         section = L.CHATBORDER_SECTION_EDITBOX,
     },
     {
-        key = "editBoxChannel",
+        key = "borderEditBoxChannel",
         name = L.CHATBORDER_EDITBOX_CHANNEL,
         description = L.CHATBORDER_EDITBOX_CHANNEL_DESC,
         section = L.CHATBORDER_SECTION_EDITBOX,
-        requires = "editBox",
+        requires = "borderEditBox",
     },
-}
+})
 
 -- Our border frame in each chat window. Weak, so a window that goes takes its border with it.
 local borders = setmetatable({}, { __mode = "k" })
@@ -159,9 +159,9 @@ local function fade(frame, amount)
         return
     end
     local db = module.db
-    local alpha = db.opacity / 100
-    if db.fade then
-        local away = db.fadeOpacity / 100
+    local alpha = db.borderOpacity / 100
+    if db.borderFade then
+        local away = db.borderFadeOpacity / 100
         alpha = alpha * (away + (1 - away) * amount)
     end
     border:SetAlpha(alpha)
@@ -170,7 +170,7 @@ end
 ---Draws a window's border in the chosen style, making its frame the first time.
 ---@param frame table a chat window
 local function apply(frame)
-    local style = STYLES[module.db.style]
+    local style = STYLES[module.db.borderStyle]
     local background = frame.Background
     local border = borders[frame]
     if not (style and background and frame.GetFrameLevel) then
@@ -267,7 +267,7 @@ local function colorBox(box)
     if not (state and state.border) then
         return
     end
-    if module.db.editBoxChannel and state.focused and state.r then
+    if module.db.borderEditBoxChannel and state.focused and state.r then
         state.border:SetBackdropBorderColor(state.r, state.g, state.b)
     else
         state.border:SetBackdropBorderColor(borderColor())
@@ -316,8 +316,8 @@ function applyBox(frame)
     if not (box and box.CreateTexture) then
         return
     end
-    local style = STYLES[module.db.style]
-    if not (style and module.db.editBox) then
+    local style = STYLES[module.db.borderStyle]
+    if not (style and module.db.borderEditBox) then
         clearBox(box)
         return
     end
@@ -346,7 +346,7 @@ function applyBox(frame)
     border:ClearAllPoints()
     border:SetPoint("TOPLEFT", box, "TOPLEFT", 3 - outset, outset - 4)
     border:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", outset - 1, 2 - outset)
-    border:SetAlpha(module.db.opacity / 100)
+    border:SetAlpha(module.db.borderOpacity / 100)
     for _, region in ipairs(boxArt(box)) do
         region:SetAlpha(0)
     end
@@ -362,7 +362,7 @@ local function applyAll(frame)
 end
 
 function module:IsAvailable()
-    return _G.ChatFrame1 ~= nil and CHOICES[1] ~= nil
+    return CHOICES[1] ~= nil
 end
 
 function module:OnEnable()

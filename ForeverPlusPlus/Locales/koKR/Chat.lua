@@ -129,8 +129,6 @@ L.CHAT_BUTTON_FOLDED_DESC = "버튼이 대화창 옆 말풍선 버튼 위에 들
 
 -- ChatButtonsEveryTab (Chat Buttons)
 L.CHATBUTTONS_TITLE = "대화 버튼"
-L.CHATBUTTONS_DESC = "대화창 옆 버튼을 바꿉니다: 어느 대화 탭이 앞에 있든 버튼을 유지하고, 마우스가 대화창 "
-    .. "위에 오기 전까지 숨기며, 소셜 버튼을 그 사이로 옮깁니다."
 L.CHATBUTTONSEVERYTAB_TITLE = "모든 탭에 대화 버튼 표시"
 L.CHATBUTTONSEVERYTAB_DESC = "어떤 대화 탭이 앞에 있든 대화창 옆의 버튼을 그대로 둡니다. 게임의 대화 메뉴 버튼과 채널 "
     .. "버튼, 그리고 Forever++가 추가한 버튼이 해당됩니다. 게임은 첫 번째 탭에서만 이 버튼들을 표시합니다."
@@ -158,6 +156,11 @@ L.CHATFILTERS_SECTION_ADDON = "이 애드온"
 L.CHATFILTERS_ADDON = "Forever++ 메시지"
 L.CHATFILTERS_ADDON_DESC = "Forever++ 모듈이 스스로 대화창에 쓰는 모든 메시지를 한꺼번에 감춥니다. /fpp "
     .. "명령에 대한 응답은 그대로 표시됩니다."
+
+-- ChatWindow
+L.CHATWINDOW_TITLE = "대화창"
+L.CHATWINDOW_DESC = "대화창 자체를 바꿉니다: 글꼴, 테두리, 탭, 옆의 버튼, 입력창, 화면에 남는 글, 그리고 "
+    .. "대화를 숨기는 버튼."
 
 -- ChatFont
 L.CHATFONT_TITLE = "대화 글꼴"
@@ -221,8 +224,6 @@ L.MOVABLECOMBATLOGTAB_DESC = "전투 기록 탭이 일반 탭 바로 뒤에 고�
 
 -- ChatTabResize (Chat Tabs)
 L.CHATTABS_TITLE = "대화 탭"
-L.CHATTABS_DESC = "대화창의 탭을 바꿉니다: 일반 탭을 끌어 기본 대화창을 높이거나 낮추고, 마우스가 대화창 "
-    .. "위에 오기 전까지 탭을 숨기며, 전투 기록 탭을 옮기거나 숨깁니다."
 L.CHATTABS_RESIZE = "탭으로 크기 조절"
 L.CHATTABS_HIDE = "탭 숨기기"
 L.CHATTABS_COMBATLOG = "전투 기록 탭"
@@ -263,8 +264,6 @@ L.CHATTOGGLE_BINDING = "대화창 숨기기 또는 표시"
 
 -- EditBoxOnTop (Chat Edit Box)
 L.CHATEDITBOX_TITLE = "대화 입력창"
-L.CHATEDITBOX_DESC = "대화를 입력하는 창을 바꿉니다: 대화창 탭 위에 두고, 입력하지 않는 동안에도 흐려지지 "
-    .. "않게 합니다."
 L.EDITBOXONTOP_TITLE = "입력창 위로"
 L.EDITBOXONTOP_DESC = "대화를 입력하는 창을 대화창 아래 대신 대화창 탭 위에 놓습니다."
 

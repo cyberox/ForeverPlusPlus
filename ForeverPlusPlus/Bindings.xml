@@ -27,8 +27,8 @@
     <!-- Waypoints' Hide Waypoints (Modules/Map/Waypoints.lua): hides its arrow and marker, and
          shows them again, the same as a right click on Quest Tracker's Waypoint Style Button. -->
     <Binding name="CLICK ForeverPlusPlusWaypointsButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
-    <!-- Chat Toggle (Modules/Chat/ChatToggle.lua): hides the chat windows, their tabs, and their
-         buttons, and shows them again, the same as a click on the module's button. -->
+    <!-- Chat Window's Chat Toggle (Modules/Chat/ChatWindow/Toggle.lua): hides the chat windows, their
+         tabs, and their buttons, and shows them again, the same as a click on the part's button. -->
     <Binding name="CLICK ForeverPlusPlusChatToggleButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
     <!-- Quick Disenchant (Modules/Items/QuickDisenchant.lua): casts Disenchant on the bag item
          under the mouse, through a secure button the module makes while it's on and points at

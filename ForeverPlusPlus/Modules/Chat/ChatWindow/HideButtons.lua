@@ -1,4 +1,5 @@
--- Chat Buttons' Hide Chat Buttons: the buttons beside the chat window (Blizzard's menu, channels, and social
+-- Chat Window's Hide Chat Buttons (a module of its own, HideChatButtons, up to 1.10.0): the
+-- buttons beside the chat window (Blizzard's menu, channels, and social
 -- buttons, and ours: Chat Copy's, Whisper Window's) can't be seen until the mouse is over the
 -- chat, and fade in and out with its tabs.
 --
@@ -22,11 +23,27 @@ local CreateFrame = CreateFrame
 local L = ns.L
 local Chat = ns.Chat
 
-local module = ns.modules.ChatButtonsEveryTab:NewPart({
+local module = ns.modules.ChatWindow:NewPart({
     key = "hideButtons", name = L.HIDECHATBUTTONS_TITLE, description = L.HIDECHATBUTTONS_DESC,
+    section = L.CHATBUTTONS_TITLE,
 }, {
     hideButtons = false,
 })
+
+function module:IsAvailable()
+    return Chat.Anchor() ~= nil
+end
+
+-- The sample window's column of buttons out of sight while the mouse is away (Mouse Over).
+module.preview = {
+    stage = "chat",
+    situations = { "mouseover" },
+    paint = function(stage, on)
+        if on and not stage.situation.mouseover then
+            stage.buttonAlpha = 0
+        end
+    end,
+}
 
 -- Seconds to fade in and out, as Blizzard's tabs do (CHAT_FRAME_FADE_TIME, CHAT_FRAME_FADE_OUT_TIME).
 local FADE_IN, FADE_OUT = 0.15, 2

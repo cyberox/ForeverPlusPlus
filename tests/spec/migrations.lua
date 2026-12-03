@@ -476,8 +476,9 @@ do
         profiles = { raid = { name = "Raid", settings = { CompassBar = { smooth = true }, ItemLevels = { smooth = false } } } },
     }
     login(db, { version = 9 })
-    eq(read(db, "ChatFont").smooth, "on", "2.0.0: Smooth Text on is On")
-    eq(read(db, "ChatFont").outline, "OUTLINE", "2.0.0: an outline chosen stays")
+    -- Chat Font is Chat Window's part since layout 41, its two settings under its name.
+    eq(read(db, "ChatWindow").fontSmooth, "on", "2.0.0: Smooth Text on is On")
+    eq(read(db, "ChatWindow").fontOutline, "OUTLINE", "2.0.0: an outline chosen stays")
     eq(read(db, "QuestTracker").smooth, "off", "2.0.0: Smooth Text off is Off")
     eq(read(db, "CharacterWindow").itemLevelSmooth, "on", "2.0.0: Character Window's too")
     eq(read(db, "CompassBar").smooth, "global", "2.0.0: never set follows Global")

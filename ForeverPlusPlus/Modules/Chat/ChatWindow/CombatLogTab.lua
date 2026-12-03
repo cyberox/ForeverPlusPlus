@@ -1,5 +1,6 @@
--- Chat Tabs' Combat Log Tab: the Combat Log's tab as the game has it (right after General), movable
--- anywhere among the chat tabs, or hidden.
+-- Chat Window's Combat Log Tab (two modules of their own, MovableCombatLogTab and HideCombatLogTab,
+-- up to 1.10.0): the Combat Log's tab as the game has it (right after General), movable anywhere
+-- among the chat tabs, or hidden.
 --
 -- Movable: Blizzard draws two kinds of docked tab (FCFDock_UpdateTabs): fixed ones, General and
 -- the Combat Log, which XML marks `isStaticDocked`, and then every other window's in a strip after
@@ -23,8 +24,9 @@ local tinsert, min = table.insert, math.min
 
 local L = ns.L
 
-local module = ns.modules.ChatTabResize:NewPart({
+local module = ns.modules.ChatWindow:NewPart({
     key = "combatLog", name = L.CHATTABS_COMBATLOG, description = L.CHATTABS_COMBATLOG_DESC,
+    section = L.CHATTABS_TITLE,
     choices = {
         { "off", L.CHATTABS_COMBATLOG_OFF },
         { "movable", L.CHATTABS_COMBATLOG_MOVABLE },
@@ -165,6 +167,26 @@ end
 local function apply()
     applyHidden()
     ns.AfterCombat(applyMovable)
+end
+
+-- The sample's Combat Log tab gone with Hidden. Movable has nothing to show.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if not (on and module.db.combatLog == "hidden") then
+            return
+        end
+        for _, entry in ipairs(stage.tabs) do
+            if entry.key == "combatlog" then
+                entry.hidden = true
+            end
+        end
+    end,
+}
+
+function module:IsAvailable()
+    return _G.ChatFrame1Tab ~= nil
 end
 
 function module:OnEnable()
