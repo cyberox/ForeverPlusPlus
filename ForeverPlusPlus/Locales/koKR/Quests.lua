@@ -171,10 +171,11 @@ L.QUESTREPUTATION_ICON_NEEDS = "'표시 위치'가 '보상'이어야 합니다."
 L.QUESTREPUTATION_ICON_HANDSHAKE = "악수"
 L.QUESTREPUTATION_ICON_BANNER = "내 진영 깃발"
 
--- ForeverQuestIcons (Quest Names): Forever Quest Icons, Quest Levels, and Gray Quest Icons, its parts
-L.QUESTNAMES_TITLE = "퀘스트 이름"
-L.QUESTNAMES_DESC = "퀘스트 이름과 함께 더 보여 줍니다: Forever에서 새로 생긴 퀘스트의 아이콘, 퀘스트 레벨, "
-    .. "받았지만 끝내지 않은 퀘스트의 회색 ?입니다."
+-- QuestDetails: Forever Quest Icons, Quest Levels, and Gray Quest Icons here, and Best Quest Reward,
+-- Quest Reputation, and Quest Item Sparkles, its parts
+L.QUESTDETAILS_TITLE = "퀘스트 세부 정보"
+L.QUESTDETAILS_DESC = "퀘스트에 대해 더 보여 줍니다: Forever에서 새로 생긴 퀘스트의 아이콘, 퀘스트 레벨, "
+    .. "받았지만 끝내지 않은 퀘스트의 회색 ?, 가장 값진 보상, 퀘스트가 주는 평판입니다."
 L.FOREVERQUESTICONS_TITLE = "Forever 퀘스트 아이콘"
 L.FOREVERQUESTICONS_DESC = "Forever에 새로 생긴 퀘스트를 퀘스트 목록, 목표 추적기, 퀘스트 NPC의 목록, 퀘스트 "
     .. "창에서 이름 뒤의 아이콘으로 표시합니다."

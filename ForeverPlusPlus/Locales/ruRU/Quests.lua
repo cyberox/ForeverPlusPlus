@@ -185,10 +185,12 @@ L.QUESTREPUTATION_ICON_NEEDS = "Требуется значение «Награ
 L.QUESTREPUTATION_ICON_HANDSHAKE = "Рукопожатие"
 L.QUESTREPUTATION_ICON_BANNER = "Знамя вашей фракции"
 
--- ForeverQuestIcons (Quest Names): Forever Quest Icons, Quest Levels, and Gray Quest Icons, its parts
-L.QUESTNAMES_TITLE = "Названия заданий"
-L.QUESTNAMES_DESC = "Показывать больше рядом с названием задания: значок для заданий, новых в "
-    .. "Forever, уровень задания и серый ? для задания, которое вы взяли, но не выполнили."
+-- QuestDetails: Forever Quest Icons, Quest Levels, and Gray Quest Icons here, and Best Quest Reward,
+-- Quest Reputation, and Quest Item Sparkles, its parts
+L.QUESTDETAILS_TITLE = "Сведения о заданиях"
+L.QUESTDETAILS_DESC = "Показывать больше о задании: значок для заданий, новых в Forever, уровень "
+    .. "задания, серый ? для задания, которое вы взяли, но не выполнили, самую ценную награду и "
+    .. "репутацию, которую оно дает."
 L.FOREVERQUESTICONS_TITLE = "Значки заданий Forever"
 L.FOREVERQUESTICONS_DESC = "Отмечать задания, новые для Forever, значком после названия в журнале "
     .. "заданий, списке целей, списках заданий у NPC и окнах заданий."

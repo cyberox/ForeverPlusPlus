@@ -188,10 +188,12 @@ L.QUESTREPUTATION_ICON_NEEDS = "Wählt unter „Anzeigen in“ die Option „Bel
 L.QUESTREPUTATION_ICON_HANDSHAKE = "Handschlag"
 L.QUESTREPUTATION_ICON_BANNER = "Banner Eurer Fraktion"
 
--- ForeverQuestIcons (Quest Names): Forever Quest Icons, Quest Levels, and Gray Quest Icons, its parts
-L.QUESTNAMES_TITLE = "Questnamen"
-L.QUESTNAMES_DESC = "Zeigt mehr beim Namen einer Quest: ein Symbol für Quests, die in Forever neu "
-    .. "sind, die Stufe der Quest und ein graues ? für eine angenommene, aber nicht abgeschlossene Quest."
+-- QuestDetails: Forever Quest Icons, Quest Levels, and Gray Quest Icons here, and Best Quest Reward,
+-- Quest Reputation, and Quest Item Sparkles, its parts
+L.QUESTDETAILS_TITLE = "Questdetails"
+L.QUESTDETAILS_DESC = "Zeigt mehr zu einer Quest: ein Symbol für Quests, die in Forever neu sind, die "
+    .. "Stufe der Quest, ein graues ? für eine angenommene, aber nicht abgeschlossene Quest, die "
+    .. "wertvollste Belohnung und den Ruf, den sie bringt."
 L.FOREVERQUESTICONS_TITLE = "Forever-Questsymbole"
 L.FOREVERQUESTICONS_DESC = "Markiert Quests, die in Forever neu sind, mit einem Symbol hinter ihrem "
     .. "Namen: im Questlog, in der Questzielverfolgung, in den Listen der Questgeber und in den "

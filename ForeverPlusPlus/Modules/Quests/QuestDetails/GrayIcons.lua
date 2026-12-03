@@ -1,5 +1,5 @@
--- Quest Names' Gray Quest Icons: at a quest giver, a quest the player has taken but not finished shows a gray ?,
--- as original Classic showed it, instead of the ellipsis Forever shows (issue #67).
+-- Quest Details' Gray Quest Icons: at a quest giver, a quest the player has taken but not finished
+-- shows a gray ?, as original Classic showed it, instead of the ellipsis Forever shows (issue #67).
 --
 -- Blizzard picks the icon in QuestUtil.GetQuestIconActive (Blizzard_FrameXMLUtil, Mainline
 -- QuestUtils.lua in wow-ui-source's forever branch): a finished quest gets the file
@@ -17,7 +17,7 @@ local setmetatable, type, select = setmetatable, type, select
 
 local L = ns.L
 
-local module = ns.modules.ForeverQuestIcons:NewPart({
+local module = ns.modules.QuestDetails:NewPart({
     key = "grayIcons", name = L.GRAYQUESTICONS_TITLE, description = L.GRAYQUESTICONS_DESC,
     added = "2.0.0",
 }, {

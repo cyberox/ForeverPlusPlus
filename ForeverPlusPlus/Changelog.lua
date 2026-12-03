@@ -119,7 +119,7 @@ ns.changelog = {
                     .. "Levels, Short Channel Names, Quest Links, Chat Filters, Chat Font, Chat "
                     .. "Border, Chat Tabs, Chat Buttons, Chat Edit Box, Chat Copy, Chat Toggle, and "
                     .. "Whisper Window show a sample chat window with its tabs, buttons, and the box "
-                    .. "you type in, Quest Tracker and Quest Names a sample "
+                    .. "you type in, Quest Tracker and Quest Details a sample "
                     .. "quest tracker, XP Bar Text and Reputation Bar Text sample experience "
                     .. "and reputation bars, Buff Timers a row of sample buffs counting "
                     .. "down, Bag Slot Counter a sample bag bar, and Class Colors, Portrait Dragons, "
@@ -221,6 +221,9 @@ ns.changelog = {
                 { L.BAGS_TITLE, "Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for "
                     .. "Loot, Auto Weapon Buff, and Comprehend Scrolls are one module, Bags, each a "
                     .. "part of it with its own checkbox and its own options." },
+                { L.QUESTDETAILS_TITLE, "Forever Quest Icons, Quest Levels, Gray Quest Icons, Best Quest "
+                    .. "Reward, Quest Reputation, and Quest Item Sparkles are one module, Quest "
+                    .. "Details, each a part of it with its own checkbox and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

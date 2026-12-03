@@ -1,5 +1,6 @@
--- Quest Names' Forever Quest Icons (a module of its own up to 1.10.0): a small icon after the name of quests that are new to Forever, the ones
--- that weren't in original Classic, in the quest log on the world map, the objective tracker, a
+-- Quest Details' Forever Quest Icons (a module of its own, ForeverQuestIcons, up to 1.10.0): a
+-- small icon after the name of quests that are new to Forever, the ones that weren't in original
+-- Classic, in the quest log on the world map, the objective tracker, a
 -- quest giver's list of quests, and the title of a quest's details, each with its own checkbox.
 -- Idea from ForeverQuestTint; none of its code.
 --
@@ -17,7 +18,7 @@ local setmetatable, sub = setmetatable, string.sub
 local L = ns.L
 local Quests = ns.Quests
 
-local module = ns.modules.ForeverQuestIcons:NewPart({
+local module = ns.modules.QuestDetails:NewPart({
     key = "foreverIcons", name = L.FOREVERQUESTICONS_TITLE, description = L.FOREVERQUESTICONS_DESC,
     section = L.FOREVERQUESTICONS_TITLE,
 }, {
@@ -25,7 +26,7 @@ local module = ns.modules.ForeverQuestIcons:NewPart({
     tracker = true,
     givers = true,
     details = true,
-    icon = "logo", -- a key of ICONS
+    foreverIcon = "logo", -- a key of ICONS
     color = "blue", -- a key of COLORS, for an icon that takes one
     -- Icon size in each place, in percent, picked by eye in game.
     logSize = 100,
@@ -77,7 +78,7 @@ local COLORS = {
 
 local options = {
     {
-        key = "icon", name = L.FOREVERQUESTICONS_ICON, description = L.FOREVERQUESTICONS_ICON_DESC,
+        key = "foreverIcon", name = L.FOREVERQUESTICONS_ICON, description = L.FOREVERQUESTICONS_ICON_DESC,
         choices = {
             { "medallion", L.FOREVERQUESTICONS_ICON_MEDALLION },
             { "infinity", L.FOREVERQUESTICONS_ICON_INFINITY },
@@ -95,7 +96,7 @@ local options = {
             { "blue", L.FOREVERQUESTICONS_COLOR_BLUE },
         },
         shown = function(db)
-            local icon = ICONS[db.icon]
+            local icon = ICONS[db.foreverIcon]
             return icon ~= nil and icon.tint == true
         end,
         added = "1.5.0",
@@ -148,7 +149,7 @@ end
 local LIFT = { tracker = 0.15, givers = -0.08 }
 
 local function iconFor(fontString, percent, place)
-    local icon = ICONS[module.db.icon] or ICONS.medallion
+    local icon = ICONS[module.db.foreverIcon] or ICONS.medallion
     local file, l, r, t, b = source(icon)
     if not file then
         -- The medallion is a file every Forever client has, so it stands in for a missing atlas.
@@ -260,9 +261,9 @@ local function markTracker()
     end
 end
 
--- Quest Names' preview: the sample tracker's titles (Lib/Previews.lua's questtracker stage), one
--- of them a quest new to Forever. The module's other places are quest givers' windows.
-ns.modules.ForeverQuestIcons.preview = {
+-- Its preview: the sample tracker's titles (Lib/Previews.lua's questtracker stage), one of them a
+-- quest new to Forever. Its other places are quest givers' windows.
+module.preview = {
     stage = "questtracker",
     situations = {},
     paint = function(stage, on)

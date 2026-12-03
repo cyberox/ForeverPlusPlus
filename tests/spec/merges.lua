@@ -315,39 +315,79 @@ do
         "keybinds: Developer's Defaults still turns it on")
 end
 
--- E7 (layout 18): Quest Names ------------------------------------------------------------------------
--- Forever Quest Icons (ForeverQuestIcons) keeps its name; Quest Levels becomes its part, its `color`
--- checkbox `levelColor` (the icons' `color` is a dropdown). Both were on by default. Gray Quest
--- Icons, never released, is a new part, off.
+-- E7 (layout 18) and layout 37: Quest Details ------------------------------------------------------
+-- Layout 18 made Quest Levels a part of Forever Quest Icons (ForeverQuestIcons, then titled Quest
+-- Names), its `color` checkbox `levelColor` (the icons' `color` is a dropdown). Layout 37 opens
+-- that out: Forever Quest Icons and Quest Levels (on by default) and Gray Quest Icons (never
+-- released, off) become Quest Details' parts beside Best Quest Reward (on), Quest Reputation, and
+-- Quest Item Sparkles (off, on in Developer's Defaults). The two `icon`s take their part's name.
 do
     local function names(r)
-        return { r.enabled, r.foreverIcons, r.questLevels, r.grayIcons }
+        return { r.enabled, r.foreverIcons, r.questLevels, r.grayIcons, r.bestQuestReward, r.questReputation,
+            r.questItemSparkles }
     end
-    local db = file({ ForeverQuestIcons = { color = "gold", log = false }, QuestLevels = { color = true } })
-    local r = read(db, "ForeverQuestIcons")
-    same(names(r), { true, true, true, false }, "quest names: both on (their defaults)")
-    eq(r.color, "gold", "quest names: the icons' color stays")
-    eq(r.levelColor, true, "quest names: Quest Levels' color is levelColor")
-    eq(r.log, false, "quest names: the icons' places stay")
-    same(saved(db, "ForeverQuestIcons"), { color = "gold", log = false, levelColor = true },
-        "quest names: nothing else written")
-    gone(db, { "QuestLevels" }, "quest names")
+    local db = file({ ForeverQuestIcons = { color = "gold", log = false, icon = "star" },
+        QuestLevels = { color = true }, BestQuestReward = { corner = "TOPRIGHT" },
+        QuestReputation = { enabled = true, icon = "banner", show = "description" } })
+    local r = read(db, "QuestDetails")
+    same(names(r), { true, true, true, false, true, true, false }, "quest details: each part as its module was")
+    same({ r.color, r.log, r.foreverIcon }, { "gold", false, "star" },
+        "quest details: the icons' settings, their icon under its own name")
+    eq(r.levelColor, true, "quest details: Quest Levels' color is levelColor")
+    same({ r.corner, r.reputationIcon, r.show }, { "TOPRIGHT", "banner", "description" },
+        "quest details: Best Quest Reward's and Quest Reputation's")
+    same(saved(db, "QuestDetails"), { color = "gold", log = false, foreverIcon = "star", levelColor = true,
+        corner = "TOPRIGHT", questReputation = true, reputationIcon = "banner", show = "description" },
+        "quest details: nothing else written")
+    gone(db, { "ForeverQuestIcons", "QuestLevels", "BestQuestReward", "QuestReputation", "QuestItemSparkles" },
+        "quest details")
 
     db = file({ ForeverQuestIcons = { enabled = false } })
-    same(names(read(db, "ForeverQuestIcons")), { true, false, true, false }, "quest names: Quest Levels alone")
-    db = file({ QuestLevels = { enabled = false } })
-    same(names(read(db, "ForeverQuestIcons")), { true, true, false, false }, "quest names: the icons alone")
-    db = file({ ForeverQuestIcons = { enabled = false }, QuestLevels = { enabled = false, color = true } })
-    same(names(read(db, "ForeverQuestIcons")), { false, true, true, false }, "quest names: both off stays off")
-    eq(read(db, "ForeverQuestIcons").levelColor, true, "quest names: keeping Quest Levels' color")
+    same(names(read(db, "QuestDetails")), { true, false, true, false, true, false, false },
+        "quest details: the icons off alone")
+    db = file({ QuestLevels = { enabled = false }, BestQuestReward = { enabled = false } })
+    same(names(read(db, "QuestDetails")), { true, true, false, false, false, false, false },
+        "quest details: the icons on alone")
+    db = file({ ForeverQuestIcons = { enabled = false }, QuestLevels = { enabled = false, color = true },
+        BestQuestReward = { enabled = false } })
+    same(names(read(db, "QuestDetails")), { false, true, true, false, true, false, false },
+        "quest details: all off is the module off, its parts as new")
+    eq(read(db, "QuestDetails").levelColor, true, "quest details: keeping Quest Levels' color")
     db = file({})
-    eq(saved(db, "ForeverQuestIcons"), nil, "quest names: nothing saved, nothing written")
+    eq(saved(db, "QuestDetails"), nil, "quest details: nothing saved, nothing written")
 
-    same(import({ ForeverQuestIcons = { enabled = false }, QuestLevels = { color = true } }).ForeverQuestIcons,
-        { enabled = true, foreverIcons = false, levelColor = true }, "quest names: an old export imports as it was")
+    same(import({ ForeverQuestIcons = { enabled = false }, QuestLevels = { color = true } }).QuestDetails,
+        { foreverIcons = false, levelColor = true }, "quest details: an old export imports as it was")
     db = file({}, { preset = "off", settings = { QuestLevels = { enabled = true } } })
-    same(names(read(db, "ForeverQuestIcons", "p")), { true, false, true, false },
-        "quest names: on All Modules Off, Quest Levels alone on is Quest Levels alone")
+    same(names(read(db, "QuestDetails", "p")), { true, false, true, false, false, false, false },
+        "quest details: on All Modules Off, Quest Levels alone on is Quest Levels alone")
+    db = file({}, { preset = "developer", settings = { QuestItemSparkles = { enabled = false } } })
+    r = read(db, "QuestDetails", "p")
+    same({ r.questReputation, r.questItemSparkles, r.grayIcons }, { true, false, false },
+        "quest details: Developer's Defaults still turns the two on, but for what the player set")
+
+    -- The player's own CVar value Quest Item Sparkles kept goes along, to be put back.
+    db = { version = 11, settings = { QuestItemSparkles = { enabled = true } },
+        data = { QuestItemSparkles = { saved = { outlineModeShowLootEffectWhenDisabled = "0" } } } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.QuestDetails, { saved = { outlineModeShowLootEffectWhenDisabled = "0" } },
+        "quest details: what Quest Item Sparkles kept goes along")
+
+    -- A file from between the two layouts (Quest Names with its parts), as only a tester has.
+    db = { version = 18, settings = { ForeverQuestIcons = { questLevels = false, grayIcons = true, icon = "coin" } } }
+    Store.Upgrade(db, { version = 18 })
+    r = read(db, "QuestDetails")
+    same(names(r), { true, true, false, true, true, false, false }, "quest details: Quest Names' parts open out")
+    eq(r.foreverIcon, "coin", "quest details: with its settings")
+    db = { version = 18, settings = { ForeverQuestIcons = { enabled = false, grayIcons = true },
+        QuestReputation = { enabled = true } } }
+    Store.Upgrade(db, { version = 18 })
+    same(names(read(db, "QuestDetails")), { true, false, false, false, true, true, false },
+        "quest details: Quest Names off is its parts off")
+
+    local to = Store.MovedModule("ForeverQuestIcons")
+    eq(to.module .. "." .. to.part .. "." .. to.options.icon, "QuestDetails.foreverIcons.foreverIcon",
+        "quest details: Forever Quest Icons answers its old name")
 end
 
 -- Layout 19: Vendors -------------------------------------------------------------------------------

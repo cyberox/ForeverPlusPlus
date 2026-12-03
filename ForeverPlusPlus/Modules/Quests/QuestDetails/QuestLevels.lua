@@ -1,5 +1,5 @@
--- Quest Names' Quest Levels (a module of its own up to 1.10.0): puts a quest's level before its name, "[12] Title", the way Forever's quest log and
--- tracker show it, where Blizzard shows only the name: a quest giver's list (the gossip window
+-- Quest Details' Quest Levels (a module of its own, QuestLevels, up to 1.10.0): puts a quest's
+-- level before its name, "[12] Title", the way Forever's quest log and tracker show it, where Blizzard shows only the name: a quest giver's list (the gossip window
 -- most NPCs use and the older greeting window) and the title of a quest's details (in the quest
 -- window and on the map). Checked in wow-ui-source's forever branch: GossipFrameShared.lua,
 -- QuestFrame.lua, and QuestInfo.lua.
@@ -20,7 +20,7 @@ local Colors = ns.Colors
 local Quests = ns.Quests
 
 -- Its color checkbox was `color` as a module; Forever Quest Icons' `color` is a dropdown.
-local module = ns.modules.ForeverQuestIcons:NewPart({
+local module = ns.modules.QuestDetails:NewPart({
     key = "questLevels", name = L.QUESTLEVELS_TITLE, description = L.QUESTLEVELS_DESC,
     section = L.QUESTLEVELS_TITLE,
 }, {

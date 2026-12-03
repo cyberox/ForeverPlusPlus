@@ -1,6 +1,6 @@
--- Best Quest Reward: puts a small gold coin on the quest reward choice that sells to a vendor for
--- the most (sell price times how many you get), in the quest window and the quest's details on
--- the map. It only marks; the choice is still yours. Rewards that tie for the most are all
+-- Quest Details' Best Quest Reward (a module of its own, BestQuestReward, up to 1.10.0): puts a
+-- small gold coin on the quest reward choice that sells to a vendor for the most (sell price times
+-- how many you get), in the quest window and the quest's details on the map. It only marks; the choice is still yours. Rewards that tie for the most are all
 -- marked, and nothing is marked when every choice sells for the same or for nothing.
 --
 -- The reward buttons are Blizzard's (QuestInfo_Display fills them, both for a quest giver and the
@@ -14,25 +14,25 @@ local C_Item = C_Item
 local L = ns.L
 local ItemButtons = ns.ItemButtons
 
-local module = ns.NewModule("BestQuestReward", L.BESTQUESTREWARD_DESC, {
-    enabled = true,
+local module = ns.modules.QuestDetails:NewPart({
+    key = "bestQuestReward", name = L.BESTQUESTREWARD_TITLE, description = L.BESTQUESTREWARD_DESC,
+    section = L.BESTQUESTREWARD_TITLE,
+}, {
     -- Where the coin sits on a reward's icon. Bottom left: Upgrade Arrows' arrow is top left on the
     -- same buttons by default and the stack count is bottom right, so the coin covers neither.
     corner = "BOTTOMLEFT",
 })
-module.title = L.BESTQUESTREWARD_TITLE
-module.category = "quests"
 -- The Corner every mark on an icon has, with the row every mark has for a corner another takes:
 -- Upgrade Arrows marks the same reward buttons, in the same corner by default, while it marks
 -- quest rewards.
-module.options = {
+module:AddOptions({
     ItemButtons.CornerOption({
         description = L.BESTQUESTREWARD_CORNER_DESC, added = "1.6.0",
         conflicts = ItemButtons.MarkCorner(module, {
             key = "corner", marks = { gear = true }, place = "quests", since = "1.6.0",
         }),
     }),
-}
+})
 
 -- How far past the icon's corner the coin hangs (a negative padding pushes it out).
 local COIN_OUT = -3

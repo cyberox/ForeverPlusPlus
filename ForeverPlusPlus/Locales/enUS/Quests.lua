@@ -208,10 +208,11 @@ L.QUESTREPUTATION_ICON_NEEDS = "Needs Show In set to Rewards."
 L.QUESTREPUTATION_ICON_HANDSHAKE = "Handshake"
 L.QUESTREPUTATION_ICON_BANNER = "Your Faction's Banner"
 
--- ForeverQuestIcons (Quest Names): Forever Quest Icons, Quest Levels, and Gray Quest Icons, its parts
-L.QUESTNAMES_TITLE = "Quest Names"
-L.QUESTNAMES_DESC = "Show more with a quest's name: an icon for quests new to Forever, the "
-    .. "quest's level, and a gray ? for one you've taken but not finished."
+-- QuestDetails: Forever Quest Icons, Quest Levels, and Gray Quest Icons here, and Best Quest Reward,
+-- Quest Reputation, and Quest Item Sparkles, its parts
+L.QUESTDETAILS_TITLE = "Quest Details"
+L.QUESTDETAILS_DESC = "Show more about a quest: an icon for quests new to Forever, the quest's level, "
+    .. "a gray ? for one you've taken but not finished, the reward worth most, and the reputation it gives."
 L.FOREVERQUESTICONS_TITLE = "Forever Quest Icons"
 L.FOREVERQUESTICONS_DESC = "Mark quests new to Forever with an icon after their name, in the quest "
     .. "log, the objective tracker, quest givers' lists, and the quest windows."

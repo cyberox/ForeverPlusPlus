@@ -156,9 +156,11 @@ L.QUESTREPUTATION_ICON_NEEDS = "需要将“显示位置”设为“奖励”。
 L.QUESTREPUTATION_ICON_HANDSHAKE = "握手"
 L.QUESTREPUTATION_ICON_BANNER = "你的阵营旗帜"
 
--- ForeverQuestIcons (Quest Names): Forever Quest Icons, Quest Levels, and Gray Quest Icons, its parts
-L.QUESTNAMES_TITLE = "任务名称"
-L.QUESTNAMES_DESC = "在任务名称旁显示更多：Forever新增任务的图标、任务等级，以及已接取但未完成任务的灰色?。"
+-- QuestDetails: Forever Quest Icons, Quest Levels, and Gray Quest Icons here, and Best Quest Reward,
+-- Quest Reputation, and Quest Item Sparkles, its parts
+L.QUESTDETAILS_TITLE = "任务详情"
+L.QUESTDETAILS_DESC = "显示任务的更多信息：Forever新增任务的图标、任务等级、已接取但未完成任务的灰色?、"
+    .. "最值钱的奖励，以及任务给予的声望。"
 L.FOREVERQUESTICONS_TITLE = "Forever任务图标"
 L.FOREVERQUESTICONS_DESC = "在任务日志、目标追踪栏、任务NPC的列表和任务窗口中，于Forever新增任务的名称后"
     .. "显示一个图标。"

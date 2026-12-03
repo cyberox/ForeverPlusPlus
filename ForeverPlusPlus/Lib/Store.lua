@@ -61,7 +61,7 @@ ns.Store = Store
 -- Version 15 merges Fishing Cast into Fishing (Fishing Key), and their kept CVar values.
 -- Version 16 is unused: Auto Decline's Party Invites moves with version 29, into Invites.
 -- Version 17 is unused: Keybind Text's fold into Short Keybinds needed no move.
--- Version 18 merges Quest Levels into Quest Names (Forever Quest Icons).
+-- Version 18 merges Quest Levels into Quest Names (Forever Quest Icons), which version 37 opens out.
 -- Version 19 merges Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window into Vendors.
 -- Version 20 merges Auto Dismount and Mount Speed Gear into Mounts.
 -- Version 21 merges Square Minimap and Hide Minimap Buttons into Minimap.
@@ -83,7 +83,9 @@ ns.Store = Store
 -- Version 35 merges Fast Loot, Loot Log, and Loot Rolls into Loot.
 -- Version 36 merges Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for Loot, Auto
 -- Weapon Buff, and Comprehend Scrolls into Bags.
-Store.VERSION = 36
+-- Version 37 opens Quest Names out into Quest Details, with Best Quest Reward, Quest Reputation, and
+-- Quest Item Sparkles.
+Store.VERSION = 37
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -493,32 +495,65 @@ end
 ---and data that go along. The old module's entries in tables kept by module name go to the part's
 ---switch, "New:part". An entry whose `old` is `new` is the module itself becoming one of its own
 ---parts: only its on/off is read.
+---
+---An old module that had checkbox parts of its own opens out, each of them a part of `new` beside
+---the others: its entry has `opens`, a list of { part, was, default, presets } (the part's key in
+---`new`, its key in the old module when that differs, and what it defaulted to there, true unless
+---given), in place of `part`. Each is on when the old module and that part of it both were. Its
+---`part`, when given, is the one of them that takes the old module's own entries in tables kept by
+---module name.
 ---@param root table
 ---@param new string the module that takes them in; it must be loaded
 ---@param parts table[]
 ---@param db? table ForeverPlusPlusDB, for Store.Rekey's `seenModules`
 function Store.MergeParts(root, new, parts, db)
-    local was, on, anyDefault = {}, false, false
-    for i, each in ipairs(parts) do
+    -- Every part's switch, read before anything moves: what it was, what it is when new, and the
+    -- name it had in tables kept by module name.
+    local switches, on, anyDefault = {}, false, false
+    for _, each in ipairs(parts) do
         local presets = { off = false }
         for preset, value in pairs(each.presets or {}) do
             presets[preset] = value
         end
-        was[i] = Store.Was(root, each.old, "enabled", each.default ~= false, presets) and true or false
-        on = on or was[i]
-        anyDefault = anyDefault or each.default ~= false
+        local default = each.default ~= false
+        local was = Store.Was(root, each.old, "enabled", default, presets) and true or false
+        if each.opens then
+            for _, part in ipairs(each.opens) do
+                local key = part.was or part.part
+                switches[#switches + 1] = {
+                    part = part.part,
+                    was = was and Store.Was(root, each.old, key, part.default ~= false, part.presets)
+                        and true or false,
+                    default = default and part.default ~= false,
+                    old = each.old .. ":" .. key,
+                }
+            end
+        else
+            switches[#switches + 1] = { part = each.part, was = was, default = default, old = each.old }
+        end
+    end
+    for _, switch in ipairs(switches) do
+        on = on or switch.was
+        anyDefault = anyDefault or switch.default
     end
     -- All off: the module goes off and its parts stay as new. Unless every part is off when new
     -- anyway: then the module stays as it is and the parts are off, as on a fresh install.
     if on or anyDefault then
         Store.Put(root, new, "enabled", on)
     end
-    for i, each in ipairs(parts) do
+    for _, switch in ipairs(switches) do
         if on or not anyDefault then
-            Store.Put(root, new, each.part, was[i])
+            Store.Put(root, new, switch.part, switch.was)
         end
+        if switch.old ~= new then
+            Store.Rekey(root, switch.old, new .. ":" .. switch.part)
+        end
+    end
+    for _, each in ipairs(parts) do
         if each.old ~= new then
-            Store.Rekey(root, each.old, new .. ":" .. each.part)
+            if each.opens and each.part then
+                Store.Rekey(root, each.old, new .. ":" .. each.part)
+            end
             Store.MoveModule(root, each.old, new, each.keys or {}, db)
         end
     end

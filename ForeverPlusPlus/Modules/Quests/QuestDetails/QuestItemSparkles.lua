@@ -1,5 +1,5 @@
--- Quest Item Sparkles: the sparkle on quest items lying in the world, so they're easy to spot.
--- Forever's client draws it only while its CVar says to (outlineModeShowLootEffectWhenDisabled),
+-- Quest Details' Quest Item Sparkles (a module of its own, QuestItemSparkles, up to 1.10.0): the
+-- sparkle on quest items lying in the world, so they're easy to spot. Forever's client draws it only while its CVar says to (outlineModeShowLootEffectWhenDisabled),
 -- and a graphics preset can turn that back off. This keeps it on while the module is on, setting it
 -- again a moment after it changes, and puts the player's own value back when the module turns off.
 -- Ideas from Forever Loot Sparkles (v2.0.0, CurseForge, read 2026-11-09); none of its code.
@@ -14,12 +14,12 @@ local CVars = ns.CVars
 local CVAR = "outlineModeShowLootEffectWhenDisabled"
 local LOWER = CVAR:lower()
 
-local module = ns.NewModule("QuestItemSparkles", L.QUESTITEMSPARKLES_DESC, {
-    enabled = false,
-    saved = {}, -- the player's own value, put back when the module turns off
+local module = ns.modules.QuestDetails:NewPart({
+    key = "questItemSparkles", name = L.QUESTITEMSPARKLES_TITLE, description = L.QUESTITEMSPARKLES_DESC,
+}, {
+    questItemSparkles = false,
+    saved = {}, -- the player's own value, put back when the part turns off
 })
-module.title = L.QUESTITEMSPARKLES_TITLE
-module.category = "quests"
 module.presets = { developer = { enabled = true } }
 module.added = "1.5.0"
 

@@ -45,7 +45,7 @@ A part can have both a stage and Show Me: the stage is the shelf, and Show Me is
 | `buffs` | A row of buff icons with timers | Buff Timers | Smart Buff's missing-buff reminder |
 | `nameplate` | Nine plates: enemy, elite, rare, boss, caster, quest mob, friendly player, hurt player, friendly NPC | Six of the seven nameplate parts | Target Markers (a mark over a plate), Class Colors' name colors |
 | `chat` | A chat window with tabs, lines, buttons, and an edit box | Twelve chat parts | Loot Log's lines, the What Happens strip's chat line, Chat Sounds (a line arriving) |
-| `questtracker` | The objective tracker with a few quests | Quest Tracker, Quest Names | Quest Item Button beside a quest, Quest Reputation's line, Recipe tracking |
+| `questtracker` | The objective tracker with a few quests | Quest Tracker, Quest Details (Forever Quest Icons) | Quest Item Button beside a quest, Quest Reputation's line, Recipe tracking |
 | `statusbar` | The XP and reputation bars | XP Bar Text, Reputation Bar Text | Nothing else yet |
 | `unitframes` | Player, target, and party frames | Class Colors, Druid Mana Bar, Party Frame Text, Portrait Dragons | Hide Unit Frames, Click Cast Exceptions (which frames are left out), Layout Visibility |
 | `unittooltip` | A real tooltip the game fills in for a unit | Tooltips | Quest Pins' and Townsfolk's NPC lines, Quest Nameplates' counts |

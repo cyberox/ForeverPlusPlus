@@ -38,8 +38,8 @@ data Mounts.worn | character
 data NpcNameplates.saved | account
 data PlayerNameplates.saved | account
 data Professions.vendor | account
+data QuestDetails.saved | account
 data QuestItemButton.hidden | character
-data QuestItemSparkles.saved | account
 data QuestPins.hidden | character
 data QuestTracker.done | character
 data QuestTracker.hidden | character
@@ -70,7 +70,6 @@ module AppearanceIcons | Appearance Icons | items | on
 module AuctionTotals | Auction Totals | items | on
 module AutoScreenshot | Auto Screenshot | automation | off
 module Bags | Bags | items | on
-module BestQuestReward | Best Quest Reward | quests | on
 module BuffTimers | Buff Timers | character | on
 module CharacterWindow | Character Window | character | on
 module ChatBorder | Chat Border | chat | off
@@ -101,7 +100,6 @@ module Enchanting | Enchanting | professions | on
 module ErrorCatcher | Error Catcher | system | on
 module FishingKey | Fishing | professions | off
 module FlightTimer | Flight Timer | map | on
-module ForeverQuestIcons | Quest Names | quests | on
 module Gathering | Gathering | professions | on
 module GatheringMap | Gathering Map | professions | on
 module GearProbe | Gear Probe | nil | always
@@ -134,13 +132,12 @@ module PlayerNameplates | Player Nameplates | units | on
 module PlayerPortrait | Portrait Dragons | units | off
 module Professions | Professions | professions | on
 module Profiler | CPU Profiler | developer | off
+module QuestDetails | Quest Details | quests | on
 module QuestGivers | Quest Givers | quests | on
 module QuestItemButton | Quest Item Button | quests | off
-module QuestItemSparkles | Quest Item Sparkles | quests | off
 module QuestLinks | Quest Links | chat | on
 module QuestNameplates | Quest Nameplates | units | on
 module QuestPins | Quest Pins | quests | off
-module QuestReputation | Quest Reputation | quests | off
 module QuestTracker | Quest Tracker | quests | on
 module QuickPost | Quick Post | items | off
 module RecipeShopping | Recipe Shopping | professions | off
@@ -239,7 +236,6 @@ option Bags.show | dropdown "backpack" of backpack,each | part bagSlotCounter
 option Bags.size | dropdown "large" of small,normal,large,huge | part bagSlotCounter
 option Bags.smooth | dropdown "global" of global,on,off | part bagSlotCounter
 option Bags.warnNoFit | checkbox true | part autoWeaponBuff
-option BestQuestReward.corner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
 option BuffTimers.hideTracking | checkbox false
 option BuffTimers.limit | dropdown "10m" of 1m,10m,hour,all
 option BuffTimers.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
@@ -432,17 +428,6 @@ option FlightTimer.scale | slider 100 in 50..200 step 10
 option FlightTimer.smooth | dropdown "global" of global,on,off
 option FlightTimer.tooltip | checkbox true
 option FlightTimer.tooltipStyle | dropdown "double" of double,line,gray
-option ForeverQuestIcons.color | dropdown "blue" of art,gold,blue | part foreverIcons
-option ForeverQuestIcons.details | checkbox true | part foreverIcons
-option ForeverQuestIcons.detailsSize | slider 60 in 50..300 step 10 | part foreverIcons
-option ForeverQuestIcons.givers | checkbox true | part foreverIcons
-option ForeverQuestIcons.giversSize | slider 80 in 50..300 step 10 | part foreverIcons
-option ForeverQuestIcons.icon | dropdown "logo" of medallion,infinity,logo,coin,star | part foreverIcons
-option ForeverQuestIcons.levelColor | checkbox false | part questLevels
-option ForeverQuestIcons.log | checkbox true | part foreverIcons
-option ForeverQuestIcons.logSize | slider 100 in 50..300 step 10 | part foreverIcons
-option ForeverQuestIcons.tracker | checkbox true | part foreverIcons
-option ForeverQuestIcons.trackerSize | slider 100 in 50..300 step 10 | part foreverIcons
 option Gathering.announce | checkbox false | part keepTracking
 option Gathering.blacksmithing | checkbox true | part skillTooltips
 option Gathering.chat | checkbox true | part keepTracking
@@ -773,6 +758,20 @@ option Professions.unlearnedShow | checkbox false | part unlearnedRecipes
 option Professions.unlearnedSoon | checkbox true | part unlearnedRecipes
 option Professions.unlearnedUnknown | checkbox true | part unlearnedRecipes
 option Professions.unlearnedWithin | slider 25 in 5..75 step 5 | part unlearnedRecipes
+option QuestDetails.color | dropdown "blue" of art,gold,blue | part foreverIcons
+option QuestDetails.corner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part bestQuestReward
+option QuestDetails.details | checkbox true | part foreverIcons
+option QuestDetails.detailsSize | slider 60 in 50..300 step 10 | part foreverIcons
+option QuestDetails.foreverIcon | dropdown "logo" of medallion,infinity,logo,coin,star | part foreverIcons
+option QuestDetails.givers | checkbox true | part foreverIcons
+option QuestDetails.giversSize | slider 80 in 50..300 step 10 | part foreverIcons
+option QuestDetails.levelColor | checkbox false | part questLevels
+option QuestDetails.log | checkbox true | part foreverIcons
+option QuestDetails.logSize | slider 100 in 50..300 step 10 | part foreverIcons
+option QuestDetails.reputationIcon | dropdown "handshake" of handshake,banner | part questReputation
+option QuestDetails.show | dropdown "rewards" of rewards,description | part questReputation
+option QuestDetails.tracker | checkbox true | part foreverIcons
+option QuestDetails.trackerSize | slider 100 in 50..300 step 10 | part foreverIcons
 option QuestGivers.accept | checkbox true | part autoQuest
 option QuestGivers.banker | checkbox true | part autoGossip
 option QuestGivers.leavePaid | checkbox true | part autoQuest
@@ -850,8 +849,6 @@ option QuestPins.upcomingLevels | slider 3 in 1..10 step 1
 option QuestPins.warEffort | checkbox false
 option QuestPins.warEffortAlways | checkbox false
 option QuestPins.worldMap | checkbox true
-option QuestReputation.icon | dropdown "handshake" of handshake,banner
-option QuestReputation.show | dropdown "rewards" of rewards,description
 option QuestTracker.background | checkbox true
 option QuestTracker.border | checkbox false
 option QuestTracker.borderSize | slider 100 in 50..200 step 10
@@ -1189,9 +1186,6 @@ part Enchanting.autoConfirm | checkbox false
 part Enchanting.quickDisenchant | checkbox false
 part FishingKey.doubleClick | checkbox true
 part FishingKey.modeKey | checkbox true
-part ForeverQuestIcons.foreverIcons | checkbox true
-part ForeverQuestIcons.grayIcons | checkbox false
-part ForeverQuestIcons.questLevels | checkbox true
 part Gathering.keepTracking | checkbox true
 part Gathering.skillTooltips | checkbox true
 part GearWarnings.durability | checkbox true
@@ -1224,6 +1218,12 @@ part Professions.recipeColors | checkbox true
 part Professions.skillBar | checkbox true
 part Professions.skillUps | checkbox true
 part Professions.unlearnedRecipes | checkbox true
+part QuestDetails.bestQuestReward | checkbox true
+part QuestDetails.foreverIcons | checkbox true
+part QuestDetails.grayIcons | checkbox false
+part QuestDetails.questItemSparkles | checkbox false
+part QuestDetails.questLevels | checkbox true
+part QuestDetails.questReputation | checkbox false
 part QuestGivers.autoGossip | checkbox false
 part QuestGivers.autoQuest | checkbox false
 part SmallHelpers.autoCompanion | checkbox false

@@ -1,5 +1,5 @@
--- Quest Reputation: shows the reputation a quest gives in the quest log on the map, with which
--- faction: as reward buttons in its Rewards, or as lines ("+250 reputation with Thorium
+-- Quest Details' Quest Reputation (a module of its own, QuestReputation, up to 1.10.0): shows the
+-- reputation a quest gives in the quest log on the map, with which faction: as reward buttons in its Rewards, or as lines ("+250 reputation with Thorium
 -- Brotherhood") at the bottom of its description. Blizzard's quest details show only a major
 -- faction's reputation (QuestInfo_ShowRewards, Mainline/QuestInfo.lua), never a classic faction's,
 -- so the quest log doesn't say it.
@@ -33,17 +33,18 @@ local L = ns.L
 local Colors = ns.Colors
 local Quests = ns.Quests
 
-local module = ns.NewModule("QuestReputation", L.QUESTREPUTATION_DESC, {
-    enabled = false,
+local module = ns.modules.QuestDetails:NewPart({
+    key = "questReputation", name = L.QUESTREPUTATION_TITLE, description = L.QUESTREPUTATION_DESC,
+    section = L.QUESTREPUTATION_TITLE,
+}, {
+    questReputation = false,
     show = "rewards",
-    icon = "handshake",
+    reputationIcon = "handshake", -- Forever Quest Icons has an icon too
 })
-module.title = L.QUESTREPUTATION_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "quests"
 module.added = "1.9.0"
 
-module.options = {
+module:AddOptions({
     {
         key = "show",
         name = L.QUESTREPUTATION_SHOW,
@@ -54,7 +55,7 @@ module.options = {
         },
     },
     {
-        key = "icon",
+        key = "reputationIcon",
         name = L.QUESTREPUTATION_ICON,
         description = L.QUESTREPUTATION_ICON_DESC,
         -- Greyed out, not hidden, while the lines are used: they have no icon.
@@ -65,7 +66,7 @@ module.options = {
             { "banner", L.QUESTREPUTATION_ICON_BANNER },
         },
     },
-}
+})
 
 -- Dark colors for the quest log's parchment, Blizzard's bright ones when it uses light text.
 local GAIN, LOSS = { r = 0.1, g = 0.5, b = 0.1 }, { r = 0.7, g = 0.1, b = 0.1 }
@@ -203,7 +204,7 @@ end
 
 -- The icon every button wears: the handshake, or the banner of the player's side.
 local function icon()
-    if module.db.icon == "banner" then
+    if module.db.reputationIcon == "banner" then
         local side = _G.UnitFactionGroup and _G.UnitFactionGroup("player")
         return ns.IsText(side, true) and BANNER[side] or HANDSHAKE
     end
@@ -316,7 +317,7 @@ end
 
 -- The quest shown now gets the other kind at its next display; take off what no longer fits.
 function module:OnOptionChanged(key)
-    if key == "icon" then
+    if key == "reputationIcon" then
         local texture = icon()
         for _, button in ipairs(buttons) do
             button.Icon:SetTexture(texture)
