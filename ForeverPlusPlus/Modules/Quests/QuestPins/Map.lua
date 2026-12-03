@@ -11,6 +11,7 @@ local type, pairs, ipairs, format, tostring = type, pairs, ipairs, string.format
 local sort = table.sort
 local C_Map = C_Map
 local GetQuestDifficultyColor, HIGHLIGHT_FONT_COLOR = GetQuestDifficultyColor, HIGHLIGHT_FONT_COLOR
+local UnitLevel, GetMaxPlayerLevel = UnitLevel, GetMaxPlayerLevel
 
 local L = ns.L
 local QuestieDB = ns.QuestieDB
@@ -195,6 +196,33 @@ local function finisherName(quest)
     return record and record.name
 end
 
+-- The experience a quest gives the character at their level (Lib/QuestieDB.lua's estimate), or
+-- nil: none known, or a character at the level cap, who gets none.
+local function questXP(id)
+    local level = UnitLevel("player")
+    local cap = GetMaxPlayerLevel and GetMaxPlayerLevel()
+    if not ns.IsNumber(level) or (ns.IsNumber(cap) and level >= cap) then
+        return nil
+    end
+    return QuestieDB.QuestXP(id, level)
+end
+
+-- The experience of a quest and those it leads to, one after the other: the rest of a chain.
+local CHAIN_MOST = 30 -- a chain that loops, or runs longer than any does, stops here
+local function chainXP(id)
+    local total, seen = 0, {}
+    for _ = 1, CHAIN_MOST do
+        if not id or seen[id] then
+            break
+        end
+        seen[id] = true
+        total = total + (questXP(id) or 0)
+        local quest = QuestieDB.Quest(id)
+        id = quest and quest.next
+    end
+    return total > 0 and total or nil
+end
+
 -- Quest Details: what one quest asks, in QuestieDB's words (its objectives text, in the player's
 -- language), who takes it back, and the quest it leads to.
 local function addDetails(lines, id, info)
@@ -218,10 +246,20 @@ local function addDetails(lines, id, info)
     if finisher then
         lines[#lines + 1] = MapTooltip.Pair(L.QUESTPINS_DETAIL_TURN_IN, finisher)
     end
+    local xp = db.detailXP and questXP(id)
+    if xp then
+        lines[#lines + 1] = MapTooltip.Pair(L.QUESTPINS_DETAIL_XP, tostring(ns.Text.Number(xp)))
+    end
     if db.detailNext and quest.next then
         -- As a quest's own line: its level, and the color of how hard it is for the player.
         local title, color = questTitle(quest.next)
         lines[#lines + 1] = MapTooltip.Pair(L.QUESTPINS_DETAIL_NEXT, title, color)
+        -- And what the quests after this one give together, down the chain.
+        local after = db.detailXP and chainXP(quest.next)
+        if after then
+            lines[#lines + 1] = MapTooltip.Pair(L.QUESTPINS_DETAIL_CHAIN_XP,
+                tostring(ns.Text.Number(after)))
+        end
     end
 end
 

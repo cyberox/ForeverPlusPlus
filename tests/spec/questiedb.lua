@@ -202,6 +202,7 @@ local function newLib(changes)
             wowheadData = "return { [700001] = { [800002] = 25.5, [800003] = 3 } }",
             cmangosData = "return { [700001] = { [800002] = 99 }, [700009] = { [800001] = 1 } }",
         },
+        QuestXP = { db = { [900001] = { 20, 1650 }, [900002] = { 20, 0 } } },
     }
     lib.Support = { Get = function(name) return support[name] end }
     for key, value in pairs(changes or {}) do
@@ -413,6 +414,14 @@ eq(Q.English("Spell", 1, "name"), nil, "questiedb: no English for an unknown kin
 same(Q.DropRates(700001), { [800002] = 25.5, [800003] = 3 }, "questiedb: Wowhead's drop rates first")
 same(Q.DropRates(700009), { [800001] = 1 }, "questiedb: CMaNGOS's for an item Wowhead's lack")
 eq(Q.DropRates(1), nil, "questiedb: no drop rates")
+
+eq(Q.QuestXP(900001), 1650, "questiedb: a quest's experience")
+eq(Q.QuestXP(900001, 25), 1650, "questiedb: all of it up to five levels over the quest")
+eq(Q.QuestXP(900001, 26), 1300, "questiedb: 80 percent six levels over, rounded to 50")
+eq(Q.QuestXP(900001, 29), 330, "questiedb: 20 percent nine levels over, rounded to 10")
+eq(Q.QuestXP(900001, 40), 170, "questiedb: a tenth from ten levels over")
+eq(Q.QuestXP(900002), nil, "questiedb: none for a quest that gives none")
+eq(Q.QuestXP(1), nil, "questiedb: no experience for an unknown quest")
 
 same(Q.QuestDrops(900001), {
     { itemID = 700001, name = "Shiny Bits", index = 1, npcs = { [800002] = true, [800003] = true } },

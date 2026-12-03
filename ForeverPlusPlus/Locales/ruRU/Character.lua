@@ -611,6 +611,9 @@ L.REPBARTEXT_TOOLTIP_DESC = "Дать полосе подсказку с уро�
 L.REPBARTEXT_AUTO_WATCH = "Следить за растущей фракцией"
 L.REPBARTEXT_AUTO_WATCH_DESC = "Переключать полосу на фракцию, когда вы получаете с ней репутацию. "
     .. "Фракция под свернутым заголовком в окне репутации не учитывается."
+L.REPBARTEXT_CLICK = "Открывать репутацию по щелчку"
+L.REPBARTEXT_CLICK_DESC = "Щелчок по полосе открывает вкладку репутации в окне персонажа на фракции, "
+    .. "которую она показывает. Не в бою."
 L.REPBARTEXT_NAME_STANDING = "%s (%s)" -- the faction, your standing
 L.REPBARTEXT_REP = "%s: %s / %s" -- the faction (and standing), reputation into it, what it needs
 L.REPBARTEXT_WITH_PERCENT = "%s (%d%%)" -- the reputation text, its percent

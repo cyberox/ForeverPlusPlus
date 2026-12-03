@@ -34,6 +34,7 @@ local module = ns.modules.WorldMap:NewPart({
     capitalsWorld = true,
     flightMasters = true,
     flightSize = 80,
+    flightGray = true, -- flight masters the game calls undiscovered, in gray
     flightMastersWorld = false,
     ships = true,
     shipSize = 80,
@@ -206,6 +207,10 @@ for _, rows in ipairs({
         },
     }, kind("capitals", "capitalSize") },
     { section = TRAVEL, kind("flightMasters", "flightSize", L.POI_FLIGHT, L.POI_FLIGHT_DESC) },
+    { section = TRAVEL, {
+        key = "flightGray", name = L.POI_FLIGHT_GRAY, description = L.POI_FLIGHT_GRAY_DESC,
+        requires = "flightMasters", added = "2.0.0",
+    } },
     { section = TRAVEL, kind("ships", "shipSize", L.POI_SHIPS, L.POI_SHIPS_DESC) },
     { section = TRAVEL, kind("zeppelins", "zeppelinSize", L.POI_ZEPPELINS, L.POI_ZEPPELINS_DESC) },
     { section = TRAVEL, {
@@ -525,6 +530,9 @@ local function pinFor(point, mapID, world)
             info.atlas = TAXI[point[4]]
             if state == false then
                 info.lines[#info.lines + 1] = MapTooltip.Note(L.POI_FLIGHT_UNLEARNED)
+                -- Gray, with Gray Out Unlearned: only one the game calls undiscovered, never one
+                -- we merely haven't seen at a flight master yet (asked for by xh43k, 2026-12-03).
+                info.desaturated = module.db.flightGray
             end
         end
     elseif kindName == "ship" or kindName == "zeppelin" or kindName == "tram" then

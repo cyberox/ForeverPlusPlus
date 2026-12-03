@@ -38,6 +38,7 @@ local module = ns.NewModule("QuestPins", L.QUESTPINS_DESC, {
     detailsAlways = false, -- the details with no key held
     detailObjectives = true, -- what a quest asks
     detailTurnIn = true, -- who takes it back
+    detailXP = true, -- the experience it gives, and the quests after it together
     detailNext = true, -- the quest it leads to
     detailCount = 3, -- the most quests of one pin that get their details
     tooltipMax = 8, -- the most quests a pin's tooltip lists
@@ -170,6 +171,8 @@ module.options = ns.Options({
         section = TOOLTIPS, added = "1.10.0", requires = "tooltipDetails" },
     { key = "detailTurnIn", name = L.QUESTPINS_DETAILS_TURN_IN, description = L.QUESTPINS_DETAILS_TURN_IN_DESC,
         section = TOOLTIPS, added = "1.10.0", requires = "tooltipDetails" },
+    { key = "detailXP", name = L.QUESTPINS_DETAILS_XP, description = L.QUESTPINS_DETAILS_XP_DESC,
+        section = TOOLTIPS, added = "2.0.0", requires = "tooltipDetails" },
     { key = "detailNext", name = L.QUESTPINS_DETAILS_NEXT, description = L.QUESTPINS_DETAILS_NEXT_DESC,
         section = TOOLTIPS, added = "1.10.0", requires = "tooltipDetails" },
     { key = "detailCount", name = L.QUESTPINS_DETAILS_COUNT, description = L.QUESTPINS_DETAILS_COUNT_DESC,

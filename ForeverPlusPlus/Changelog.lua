@@ -190,6 +190,20 @@ ns.changelog = {
                     .. "in leather. Cloaks, rings, necks, trinkets, weapons, and shields are judged as "
                     .. "before. Turn it off to have any armor you can wear judged by its stats alone. "
                     .. "Thanks to xh43k for the idea." },
+                { L.ITEMMARKS_TITLE, "Bind on Equip Marks, a new part, off by default, marks the "
+                    .. "items that bind when equipped and aren't bound to you yet, in your bags, the "
+                    .. "bank, and the loot window, with the letters BoE or a coin. Gray and white "
+                    .. "items are left out unless you turn them on. Thanks to xh43k for the idea." },
+                { L.XPREPBARS_TITLE, "Click to Open Reputation, on by default, opens the Reputation "
+                    .. "tab of your character window at the watched faction when you click the "
+                    .. "reputation bar, out of combat. Thanks to xh43k for the idea." },
+                { L.QUESTPINS_TITLE, "Experience, on by default, adds what a quest gives at your "
+                    .. "level to the details a pin's tooltip shows with Shift, and what the quests "
+                    .. "after it in its chain give together. It's an estimate, and shows nothing at "
+                    .. "the level cap. Thanks to xh43k for the idea." },
+                { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, on by default, "
+                    .. "draws the flight masters you haven't discovered yet in gray. Thanks to xh43k "
+                    .. "for the idea." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Forever++ has a window of its own. /fpp and the Minimap Button "
@@ -282,6 +296,10 @@ ns.changelog = {
                     .. "Decline Other Invites, so Party Invites can be on only to decline." },
             } },
             { L.CHANGELOG_FIXED, {
+                { L.UPGRADEARROWS_TITLE, "Auto (by talents) follows a change between your primary "
+                    .. "and secondary specialization, where it could stay on the old one's tree until "
+                    .. "you picked Auto again. The weights page follows too while it's open. Thanks "
+                    .. "to xh43k for the report." },
                 "In a battleground, \"players have joined the battle\" could print every frame with "
                     .. "a Lua error, after Chat Filters hid a channel notice or the \"Interface action "
                     .. "failed because of an AddOn\" line was taken out of chat. Lines are now emptied "

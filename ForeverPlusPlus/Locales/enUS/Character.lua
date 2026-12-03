@@ -662,6 +662,9 @@ L.REPBARTEXT_TOOLTIP_DESC = "Give the bar a tooltip with your standing, the repu
 L.REPBARTEXT_AUTO_WATCH = "Watch Faction You Gain With"
 L.REPBARTEXT_AUTO_WATCH_DESC = "Move the bar to a faction when you gain reputation with it. A "
     .. "faction under a collapsed header in the Reputation window isn't seen."
+L.REPBARTEXT_CLICK = "Click to Open Reputation"
+L.REPBARTEXT_CLICK_DESC = "Click the bar to open the Reputation tab of your character window at the "
+    .. "faction it shows. Not in combat."
 L.REPBARTEXT_NAME_STANDING = "%s (%s)" -- the faction, your standing
 L.REPBARTEXT_REP = "%s: %s / %s" -- the faction (and standing), reputation into it, what it needs
 L.REPBARTEXT_WITH_PERCENT = "%s (%d%%)" -- the reputation text, its percent

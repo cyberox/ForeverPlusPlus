@@ -216,6 +216,27 @@ L.ITEMLEVELS_OVER_ADDON = "Auch in den Taschen eines Taschen-Addons"
 L.ITEMLEVELS_OVER_ADDON_DESC = "Zeigt die Stufen auch in den Taschen von Baganator und BetterBags, "
     .. "die sonst ihre eigenen zeigen."
 
+-- BindMarks
+L.BINDMARKS_TITLE = "Markierungen für beim Anlegen Gebundenes"
+L.BINDMARKS_DESC = "Markiert die Gegenstände, die beim Anlegen gebunden werden und noch nicht an Euch "
+    .. "gebunden sind, damit Ihr seht, was sich noch handeln oder im Auktionshaus verkaufen lässt."
+L.BINDMARKS_STYLE = "Markierung"
+L.BINDMARKS_STYLE_DESC = "Womit ein Gegenstand markiert wird: mit den Buchstaben BoE oder einer Münze."
+L.BINDMARKS_STYLE_TEXT = "Text"
+L.BINDMARKS_STYLE_COIN = "Münze"
+L.BINDMARKS_TEXT = "BoE"
+L.BINDMARKS_CORNER_DESC = "In welcher Ecke des Gegenstandssymbols die Markierung sitzt."
+L.BINDMARKS_SIZE = "Markierungsgröße"
+L.BINDMARKS_CONFLICT = "Markierungen für beim Anlegen Gebundenes setzt seine Markierung ebenfalls in "
+    .. "diese Ecke, sodass sich beide überlappen. Wählt für eine der beiden eine andere Ecke."
+L.BINDMARKS_COMMON = "Schlechte und verbreitete Gegenstände"
+L.BINDMARKS_COMMON_DESC = "Markiert auch graue und weiße Gegenstände. Sonst werden nur seltene und "
+    .. "bessere Gegenstände markiert."
+L.BINDMARKS_BAGS_DESC = "Markiert Gegenstände in Euren Taschen, die beim Anlegen gebunden werden."
+L.BINDMARKS_BANK_DESC = "Markiert Gegenstände in der Bank, die beim Anlegen gebunden werden."
+L.BINDMARKS_LOOT_DESC = "Markiert Gegenstände im Beutefenster und bei Beutewürfen, die beim Anlegen "
+    .. "gebunden werden."
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "Unbenutzbares rot färben"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "Lesen von Gegenstands-Tooltips" -- its row on the Profiler page

@@ -521,6 +521,9 @@ L.QUESTPINS_DETAILS_OBJECTIVES = "Objectives"
 L.QUESTPINS_DETAILS_OBJECTIVES_DESC = "What each quest asks of you."
 L.QUESTPINS_DETAILS_TURN_IN = "Turned In To"
 L.QUESTPINS_DETAILS_TURN_IN_DESC = "Who or what each quest is turned in to."
+L.QUESTPINS_DETAILS_XP = "Experience"
+L.QUESTPINS_DETAILS_XP_DESC = "The experience each quest gives at your level, and what the quests "
+    .. "after it in its chain give together. An estimate, and nothing at the level cap."
 L.QUESTPINS_DETAILS_NEXT = "Next Quest"
 L.QUESTPINS_DETAILS_NEXT_DESC = "The quest each one leads to, with its level, in the color of how hard it is for you."
 L.QUESTPINS_DETAILS_COUNT = "Quests with Details"
@@ -531,3 +534,5 @@ L.QUESTPINS_MORE = "and %d more"
 L.QUESTPINS_REQUIRES_LEVEL = "Requires level %d"
 L.QUESTPINS_DETAIL_TURN_IN = "Turn in to:" -- a label; the NPC or object's name is at the right
 L.QUESTPINS_DETAIL_NEXT = "Leads to:" -- a label; the next quest's title is at the right
+L.QUESTPINS_DETAIL_XP = "Experience:" -- a label; the number is at the right
+L.QUESTPINS_DETAIL_CHAIN_XP = "Rest of chain:" -- a label; the experience of the quests after this one, together

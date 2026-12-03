@@ -180,6 +180,23 @@ L.ITEMLEVELS_LOOT_DESC = "在拾取視窗和拾取擲骰中顯示裝備的等級
 L.ITEMLEVELS_OVER_ADDON = "也在背包插件的背包中顯示"
 L.ITEMLEVELS_OVER_ADDON_DESC = "也在Baganator和BetterBags的背包中顯示等級，否則它們顯示自己的等級。"
 
+-- BindMarks
+L.BINDMARKS_TITLE = "裝備後綁定標記"
+L.BINDMARKS_DESC = "標示裝備後綁定且尚未與你綁定的物品，讓你一眼看出哪些還能交易或在拍賣場出售。"
+L.BINDMARKS_STYLE = "標記"
+L.BINDMARKS_STYLE_DESC = "用什麼標示物品：「裝綁」二字，或一枚硬幣。"
+L.BINDMARKS_STYLE_TEXT = "文字"
+L.BINDMARKS_STYLE_COIN = "硬幣"
+L.BINDMARKS_TEXT = "裝綁"
+L.BINDMARKS_CORNER_DESC = "標記位於物品圖示的哪個角落。"
+L.BINDMARKS_SIZE = "標記大小"
+L.BINDMARKS_CONFLICT = "「裝備後綁定標記」也會在這個角落顯示標記，兩者會重疊。請為其中一個選擇別的角落。"
+L.BINDMARKS_COMMON = "粗糙和普通物品"
+L.BINDMARKS_COMMON_DESC = "也標示灰色和白色物品。關閉時只標示優秀及以上品質的物品。"
+L.BINDMARKS_BAGS_DESC = "標示背包中裝備後綁定的物品。"
+L.BINDMARKS_BANK_DESC = "標示銀行中裝備後綁定的物品。"
+L.BINDMARKS_LOOT_DESC = "在拾取視窗和拾取擲骰中標示裝備後綁定的物品。"
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "無法使用物品染色"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "讀取物品提示資訊" -- its row on the Profiler page

@@ -90,6 +90,28 @@ function Equipment.ItemLevel(link)
     return level, quality
 end
 
+---Whether an item binds when equipped, and its quality. That says nothing of whether this copy
+---is bound already: a bag slot's `isBound` does (C_Container.GetContainerItemInfo). False for
+---any other item, and nil while the game doesn't have the item yet (GET_ITEM_INFO_RECEIVED
+---follows).
+---@param link string an item link or "item:ID"
+---@return boolean? binds
+---@return number? quality Enum.ItemQuality, with true
+function Equipment.BindsOnEquip(link)
+    if not (ns.IsText(link, true) and C_Item.GetItemInfo) then
+        return false
+    end
+    local name, _, quality, _, _, _, _, _, _, _, _, _, _, bindType = C_Item.GetItemInfo(link)
+    if not name then
+        return nil
+    end
+    local onEquip = Enum and Enum.ItemBind and Enum.ItemBind.OnEquip or 2
+    if bindType ~= onEquip then
+        return false
+    end
+    return true, quality
+end
+
 ---The link of the item worn in a slot, or nil.
 ---@param slot number
 ---@return string?

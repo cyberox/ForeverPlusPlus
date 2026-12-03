@@ -817,6 +817,42 @@ function QuestieDB.DropRates(itemID)
     return next(out) and out or nil
 end
 
+local questXP -- quest ID -> { quest level, experience }, QuestieDB's QuestXP support table; false without
+
+---The experience a quest gives a character of `level`, as far as QuestieDB knows, or nil. Its
+---table has what the quest gives at its own level; a quest far under the character gives less,
+---by Classic's rule (all of it up to five levels over the quest, then 80, 60, 40, and 20 percent,
+---and a tenth from ten levels over), rounded as the game rounds it. An estimate: that Forever
+---keeps Classic's rule is Unverified. Without `level`, what the table says.
+---@param questID number
+---@param level? number the character's level
+---@return number? experience
+function QuestieDB.QuestXP(questID, level)
+    if not api() or type(questID) ~= "number" then
+        return nil
+    end
+    if questXP == nil then
+        local module = support("QuestXP")
+        questXP = module and type(module.db) == "table" and module.db or false
+    end
+    local entry = questXP and questXP[questID]
+    if type(entry) ~= "table" then
+        return nil
+    end
+    local questLevel, xp = entry[1], entry[2]
+    if type(xp) ~= "number" or xp <= 0 then
+        return nil
+    end
+    local over = type(level) == "number" and type(questLevel) == "number" and questLevel > 0
+        and level - questLevel or 0
+    if over > 5 then
+        xp = xp * (over >= 10 and 0.1 or (10 - over) * 0.2)
+        local step = xp > 1000 and 50 or xp > 500 and 25 or xp > 100 and 10 or 5
+        xp = floor(xp / step + 0.5) * step
+    end
+    return xp
+end
+
 ---The creatures that drop the items a quest asks for, as far as QuestieDB knows: a list of
 ---`{ itemID, name, index, npcs = { [npcID] = true } }`, one for each item objective a creature
 ---drops. `index` is the item's place among the quest's item objectives, for matching it with the
@@ -1137,7 +1173,7 @@ end
 
 ---Forgets what was read and checked, for the tests (a new stub of LibQuestieDB).
 function QuestieDB.Reset()
-    lib, status, zones, drops, links = nil, nil, nil, nil, nil
+    lib, status, zones, drops, links, questXP = nil, nil, nil, nil, nil, nil
     itemIndex, indexIDs, indexNext, itemQuests = nil, nil, nil, {}
     waiting, listening = {}, false
 end

@@ -9,8 +9,8 @@
 -- Watch Faction You Gain With moves the bar to the faction whose reputation last went up.
 local _, ns = ...
 
-local ipairs, floor, format, wipe = ipairs, math.floor, string.format, wipe
-local GetTime, GameTooltip = GetTime, GameTooltip
+local ipairs, floor, format, wipe, type, pcall = ipairs, math.floor, string.format, wipe, type, pcall
+local GetTime, GameTooltip, InCombatLockdown = GetTime, GameTooltip, InCombatLockdown
 local C_Reputation, C_GossipInfo = C_Reputation, C_GossipInfo
 
 local L = ns.L
@@ -27,6 +27,7 @@ local module = ns.modules.XPRepBars:NewPart({
     repRate = false,
     repTooltip = true,
     autoWatch = false,
+    repClick = true, -- a click on the bar opens the Reputation tab at the watched faction
     repSolid = false, -- no divider lines over the bar
     repOutline = "global", -- the bar's text: ns.Fonts.GLOBAL, Text Style's, else its own
     repSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
@@ -36,6 +37,7 @@ module.added = "1.8.0"
 
 module:AddOptions(ns.Options({
     { key = "autoWatch", name = L.REPBARTEXT_AUTO_WATCH, description = L.REPBARTEXT_AUTO_WATCH_DESC },
+    { key = "repClick", name = L.REPBARTEXT_CLICK, description = L.REPBARTEXT_CLICK_DESC, added = "2.0.0" },
     -- The same sections as XP Bar Text's.
     { key = "repAlways", name = L.REPBARTEXT_ALWAYS, description = L.REPBARTEXT_ALWAYS_DESC,
         section = L.SECTION_TEXT },
@@ -234,6 +236,33 @@ local function fillTooltip(bar, info)
     GameTooltip:Show()
 end
 
+-- Click to Open Reputation: a left click on the bar opens the character window's Reputation tab
+-- and scrolls its list to the watched faction (asked for by xh43k, 2026-12-03). Out of combat
+-- only, since it's Blizzard's own function that opens the window. Unverified in game: that the
+-- bar takes clicks (it takes the mouse for its text), and that the list's rows carry `factionID`
+-- (Mainline's ReputationFrame.ScrollBox); without it the tab opens where it was.
+local function onClick(_, button)
+    if not module.db.repClick or button ~= "LeftButton" or InCombatLockdown() then
+        return
+    end
+    local toggle, frame = _G.ToggleCharacter, _G.ReputationFrame
+    if not toggle then
+        return
+    end
+    if not (frame and frame:IsVisible()) then
+        toggle("ReputationFrame")
+        frame = _G.ReputationFrame
+    end
+    local data = C_Reputation and C_Reputation.GetWatchedFactionData and C_Reputation.GetWatchedFactionData()
+    local id = data and data.factionID
+    local box = frame and frame.ScrollBox
+    if isNumber(id) and box and box.ScrollToElementDataByPredicate then
+        pcall(box.ScrollToElementDataByPredicate, box, function(row)
+            return type(row) == "table" and row.factionID == id
+        end)
+    end
+end
+
 local function showTooltip(bar)
     local info = module.db.repTooltip and liveInfo()
     if info then
@@ -346,6 +375,7 @@ local function setUp()
         module:Hook(bar, "UpdateTextVisibility", update)
         module:HookScript(bar, "OnEnter", showTooltip)
         module:HookScript(bar, "OnLeave", hideTooltip)
+        module:HookScript(bar, "OnMouseUp", onClick)
     end
     updateAll()
     ns.StatusBars.Refresh()

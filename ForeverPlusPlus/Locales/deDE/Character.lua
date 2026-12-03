@@ -607,6 +607,9 @@ L.REPBARTEXT_TOOLTIP_DESC = "Gibt der Leiste einen Tooltip mit Eurer Rufstufe, d
 L.REPBARTEXT_AUTO_WATCH = "Fraktion mit Rufgewinn beobachten"
 L.REPBARTEXT_AUTO_WATCH_DESC = "Stellt die Leiste auf eine Fraktion um, wenn Ihr bei ihr Ruf gewinnt. "
     .. "Eine Fraktion unter einer eingeklappten Überschrift im Ruffenster wird nicht erkannt."
+L.REPBARTEXT_CLICK = "Klick öffnet den Ruf"
+L.REPBARTEXT_CLICK_DESC = "Ein Klick auf die Leiste öffnet den Reiter Ruf Eures Charakterfensters bei "
+    .. "der Fraktion, die sie zeigt. Nicht im Kampf."
 L.REPBARTEXT_NAME_STANDING = "%s (%s)" -- the faction, your standing
 L.REPBARTEXT_REP = "%s: %s / %s" -- the faction (and standing), reputation into it, what it needs
 L.REPBARTEXT_WITH_PERCENT = "%s (%d%%)" -- the reputation text, its percent

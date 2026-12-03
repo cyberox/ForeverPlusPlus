@@ -550,6 +550,9 @@ L.REPBARTEXT_TOOLTIP_DESC = "막대에 관계, 다음 관계까지 남은 평판
 L.REPBARTEXT_AUTO_WATCH = "평판을 얻은 진영 주시"
 L.REPBARTEXT_AUTO_WATCH_DESC = "평판을 얻으면 막대를 그 진영으로 바꿉니다. 평판 창에서 접혀 있는 제목 아래의 "
     .. "진영은 인식하지 못합니다."
+L.REPBARTEXT_CLICK = "클릭하여 평판 열기"
+L.REPBARTEXT_CLICK_DESC = "막대를 클릭하면 캐릭터 창의 평판 탭이 막대에 표시된 진영 위치로 열립니다. "
+    .. "전투 중에는 열리지 않습니다."
 L.REPBARTEXT_NAME_STANDING = "%s (%s)" -- the faction, your standing
 L.REPBARTEXT_REP = "%s: %s / %s" -- the faction (and standing), reputation into it, what it needs
 L.REPBARTEXT_WITH_PERCENT = "%s (%d%%)" -- the reputation text, its percent

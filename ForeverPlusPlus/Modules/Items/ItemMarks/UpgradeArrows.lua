@@ -818,14 +818,28 @@ local function onSpellsChanged()
     end
 end
 
--- Talents may change the profile; when they do, every score goes with it.
-local function onTalentsChanged()
+-- Talents may change the profile; when they do, every score goes with it, and the weights page
+-- shows the new one if it's open.
+local function readTalents()
     local before = profile and profile.key
     updateProfile()
     if profile.key ~= before or profile.guess then
         forgetScores()
     end
+    if profile.key ~= before and internal.ProfileChanged then
+        internal.ProfileChanged()
+    end
     refreshSoon()
+end
+
+-- Read again a moment after the event: switching between the primary and secondary
+-- specialization left Auto on the old one's tree until it was picked again (xh43k, 2026-12-03),
+-- as if the points still read as the old spec's while the event fires. Unverified in game.
+local readTalentsLater = ns.Frames.Coalesce(readTalents, 1, module)
+
+local function onTalentsChanged()
+    readTalents()
+    readTalentsLater()
 end
 
 function module:OnEnable()
@@ -849,7 +863,8 @@ function module:OnEnable()
     self:On("SKILL_LINES_CHANGED", onPlayerChanged)
     self:On("SPELLS_CHANGED", onSpellsChanged)
     self:On("PLAYER_ENTERING_WORLD", onTalentsChanged)
-    for _, event in ipairs({ "TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE" }) do
+    for _, event in ipairs({ "TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE",
+        "ACTIVE_PLAYER_SPECIALIZATION_CHANGED", "ACTIVE_COMBAT_CONFIG_CHANGED" }) do
         if ns.HasEvent(event) then
             self:On(event, onTalentsChanged)
         end

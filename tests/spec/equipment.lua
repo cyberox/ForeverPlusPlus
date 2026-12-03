@@ -139,7 +139,8 @@ local detailed = {} -- C_Item.GetDetailedItemLevelInfo: link -> level
 C_Item.GetItemInfo = function(link)
     local entry = info[link]
     if entry then
-        return "name", link, entry[1], entry[2]
+        -- The bind type is the fourteenth value.
+        return "name", link, entry[1], entry[2], nil, nil, nil, nil, nil, nil, nil, nil, nil, entry[3]
     end
 end
 C_Item.GetDetailedItemLevelInfo = function(link)
@@ -165,6 +166,17 @@ eq(Equipment.ItemLevel("shield"), nil, "item level: nil while the item isn't cac
 eq(Equipment.ItemLevel(nil), false, "item level: no link")
 info.shield = { 2, 0 }
 eq(Equipment.ItemLevel("shield"), false, "item level: none for a level of 0")
+
+-- Whether an item binds when equipped -----------------------------------------------------------
+
+info.boe, info.bop = { 3, 40, 2 }, { 4, 60, 1 }
+local binds, bindQuality = Equipment.BindsOnEquip("boe")
+eq(binds, true, "binds on equip: an item that does")
+eq(bindQuality, 3, "binds on equip: with the item's quality")
+eq(Equipment.BindsOnEquip("bop"), false, "binds on equip: not one that binds when picked up")
+eq(Equipment.BindsOnEquip("helm"), false, "binds on equip: not one that never binds")
+eq(Equipment.BindsOnEquip("uncached"), nil, "binds on equip: nil while the item isn't cached")
+eq(Equipment.BindsOnEquip(nil), false, "binds on equip: no link")
 
 game.dualWield = true
 eq(Equipment.CanDualWield(), true, "dual wield: on")

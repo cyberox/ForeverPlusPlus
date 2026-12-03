@@ -217,6 +217,28 @@ L.ITEMLEVELS_OVER_ADDON = "In a Bag Addon's Bags Too"
 L.ITEMLEVELS_OVER_ADDON_DESC = "Show the levels in Baganator's and BetterBags' bags too, which "
     .. "otherwise show their own."
 
+-- BindMarks
+L.BINDMARKS_TITLE = "Bind on Equip Marks"
+L.BINDMARKS_DESC = "Mark the items that bind when equipped and aren't bound to you yet, so you can "
+    .. "tell what can still be traded or sold at auction."
+L.BINDMARKS_STYLE = "Mark"
+L.BINDMARKS_STYLE_DESC = "What marks an item: the letters BoE, or a coin."
+L.BINDMARKS_STYLE_TEXT = "Text"
+L.BINDMARKS_STYLE_COIN = "Coin"
+-- The mark itself: the short form players use for "Binds when equipped", a few letters.
+L.BINDMARKS_TEXT = "BoE"
+L.BINDMARKS_CORNER_DESC = "Which corner of the item's icon the mark sits in."
+L.BINDMARKS_SIZE = "Mark Size"
+-- On another mark's Corner while the mark is in that corner too.
+L.BINDMARKS_CONFLICT = "Bind on Equip Marks puts its mark in this corner too, so the two "
+    .. "overlap. Pick another corner for one of them."
+L.BINDMARKS_COMMON = "Poor and Common Items"
+L.BINDMARKS_COMMON_DESC = "Mark gray and white items too. Without it, only uncommon items and "
+    .. "better are marked."
+L.BINDMARKS_BAGS_DESC = "Mark items in your bags that bind when equipped."
+L.BINDMARKS_BANK_DESC = "Mark items in the bank that bind when equipped."
+L.BINDMARKS_LOOT_DESC = "Mark items in the loot window and on loot rolls that bind when equipped."
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "Unusable Items Tint"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "reading item tooltips" -- its row on the Profiler page

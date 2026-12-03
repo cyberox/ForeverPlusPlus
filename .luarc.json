@@ -528,6 +528,7 @@
     "CLOSE",
     "TALENT_BUTTON_TOOLTIP_NEXT_RANK",
     "GetMaxLevelForPlayerExpansion",
+    "GetMaxPlayerLevel",
     "C_ClassTalents",
     "C_SpecializationInfo",
     "GetActiveSpecGroup",

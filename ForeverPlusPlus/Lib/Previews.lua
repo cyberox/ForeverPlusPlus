@@ -585,7 +585,7 @@ local Item = ns.GameData.Item
 -- but none there, so the item tooltip stage stayed at "Retrieving item information" (in game,
 -- 2026-12-02).
 local BAG_ITEMS = {
-    { id = Item(12784, "Arcanite Reaper"), quality = 3, upgrade = true, disenchant = true }, -- rare on Forever
+    { id = Item(12784, "Arcanite Reaper"), quality = 3, upgrade = true, disenchant = true, boe = true }, -- rare on Forever
     { id = Item(12640, "Lionheart Helm"), quality = 4, unusable = true },
     { id = Item(810, "Hammer of the Northern Wind"), quality = 4, appearance = true },
     { id = Item(19019, "Thunderfury, Blessed Blade of the Windseeker"), quality = 5 },

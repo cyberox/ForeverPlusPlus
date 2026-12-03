@@ -507,7 +507,9 @@ L.REPBARTEXT_TOOLTIP_DESC = "為聲望條加上提示資訊，顯示你的關係
     .. "以及登入以來獲得了多少和速度。"
 L.REPBARTEXT_AUTO_WATCH = "追蹤獲得聲望的陣營"
 L.REPBARTEXT_AUTO_WATCH_DESC = "獲得某個陣營的聲望時，將聲望條切換到該陣營。聲望視窗中位於收合標題下的陣營不會被偵測到。"
-L.REPBARTEXT_NAME_STANDING = "%s（%s）" -- the faction, your standing
+L.REPBARTEXT_CLICK = "點擊開啟聲望"
+L.REPBARTEXT_CLICK_DESC = "點擊聲望條，開啟角色視窗的聲望分頁並捲動到它顯示的陣營。戰鬥中無效。"
+L.REPBARTEXT_NAME_STANDING ="%s（%s）" -- the faction, your standing
 L.REPBARTEXT_REP = "%s：%s / %s" -- the faction (and standing), reputation into it, what it needs
 L.REPBARTEXT_WITH_PERCENT = "%s（%d%%）" -- the reputation text, its percent
 L.REPBARTEXT_AMOUNT = "%s（%d%%）" -- an amount of reputation, as a percent of the standing

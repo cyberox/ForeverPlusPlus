@@ -233,6 +233,7 @@ Modules\Items\ItemMarks\UpgradeWeights.lua
 Modules\Items\ItemMarks\UpgradePage.lua
 Modules\Items\ItemMarks\DisenchantIcons.lua
 Modules\Items\ItemMarks\ItemLevels.lua
+Modules\Items\ItemMarks\BindMarks.lua
 Modules\Items\Loot\Loot.lua
 Modules\Items\Loot\FastLoot.lua
 Modules\Items\Loot\LootLog.lua

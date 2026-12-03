@@ -474,6 +474,12 @@ function module:BuildPage(frame)
         editingClass = playerClass() -- back to your own class each time the page opens
         refresh()
     end)
+    -- Talents moved the character's profile while the page is open (a change of specialization).
+    function internal.ProfileChanged()
+        if frame:IsVisible() then
+            refresh()
+        end
+    end
     refresh()
 end
 

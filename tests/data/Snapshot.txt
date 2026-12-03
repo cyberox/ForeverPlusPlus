@@ -470,6 +470,16 @@ option ItemMarks.appearancePadding | slider 1 in 0..10 step 1 | part appearanceI
 option ItemMarks.appearanceProfessions | checkbox true | part appearanceIcons
 option ItemMarks.appearanceRecipeSpot | dropdown "right" of right,before,after | part appearanceIcons
 option ItemMarks.appearanceSize | slider 18 in 8..32 step 2 | part appearanceIcons
+option ItemMarks.bindBags | checkbox true | part bindMarks
+option ItemMarks.bindBank | checkbox true | part bindMarks
+option ItemMarks.bindCommon | checkbox false | part bindMarks
+option ItemMarks.bindCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part bindMarks
+option ItemMarks.bindLoot | checkbox true | part bindMarks
+option ItemMarks.bindOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part bindMarks
+option ItemMarks.bindPadding | slider 1 in 0..10 step 1 | part bindMarks
+option ItemMarks.bindSize | slider 12 in 8..32 step 2 | part bindMarks
+option ItemMarks.bindSmooth | dropdown "global" of global,on,off | part bindMarks
+option ItemMarks.bindStyle | dropdown "text" of text,coin | part bindMarks
 option ItemMarks.disenchantAuction | checkbox false | part disenchantIcons
 option ItemMarks.disenchantBags | checkbox true | part disenchantIcons
 option ItemMarks.disenchantBank | checkbox true | part disenchantIcons
@@ -796,6 +806,7 @@ option QuestPins.detailCount | slider 3 in 1..10 step 1
 option QuestPins.detailNext | checkbox true
 option QuestPins.detailObjectives | checkbox true
 option QuestPins.detailTurnIn | checkbox true
+option QuestPins.detailXP | checkbox true
 option QuestPins.detailsAlways | checkbox false
 option QuestPins.dungeon | checkbox false
 option QuestPins.explored | checkbox false
@@ -1048,6 +1059,7 @@ option WorldMap.dungeonsWorld | checkbox true | part pointsOfInterest
 option WorldMap.faction | dropdown "name" of off,name,line | part zoneInfo
 option WorldMap.fadeOpacity | slider 50 in 10..90 step 5
 option WorldMap.fishing | dropdown "known" of always,known,key,off | part zoneInfo
+option WorldMap.flightGray | checkbox true | part pointsOfInterest
 option WorldMap.flightMasters | checkbox true | part pointsOfInterest
 option WorldMap.flightMastersWorld | checkbox false | part pointsOfInterest
 option WorldMap.flightSize | slider 80 in 50..200 step 10 | part pointsOfInterest
@@ -1111,6 +1123,7 @@ option XPRepBars.questBar | checkbox true | part xpText
 option XPRepBars.questColor | checkbox true | part xpText
 option XPRepBars.quests | dropdown "complete" of complete,all,off | part xpText
 option XPRepBars.repAlways | checkbox true | part repText
+option XPRepBars.repClick | checkbox true | part repText
 option XPRepBars.repOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part repText
 option XPRepBars.repPercent | checkbox true | part repText
 option XPRepBars.repRate | checkbox false | part repText
@@ -1187,6 +1200,7 @@ part Invites.partyInvites | checkbox false
 part Invites.whisperInvite | checkbox false
 part ItemMarks.alreadyKnown | checkbox true
 part ItemMarks.appearanceIcons | checkbox true
+part ItemMarks.bindMarks | checkbox false
 part ItemMarks.disenchantIcons | checkbox false
 part ItemMarks.itemLevels | checkbox false
 part ItemMarks.unusableTint | checkbox true

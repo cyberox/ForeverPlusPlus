@@ -200,6 +200,25 @@ L.ITEMLEVELS_OVER_ADDON = "가방 애드온의 가방에도 표시"
 L.ITEMLEVELS_OVER_ADDON_DESC = "평소 자체 레벨을 표시하는 Baganator와 BetterBags의 가방에도 레벨을 "
     .. "표시합니다."
 
+-- BindMarks
+L.BINDMARKS_TITLE = "착용 시 귀속 표시"
+L.BINDMARKS_DESC = "착용 시 귀속되며 아직 나에게 귀속되지 않은 아이템을 표시하여, 아직 거래하거나 "
+    .. "경매장에 팔 수 있는 아이템을 알아볼 수 있게 합니다."
+L.BINDMARKS_STYLE = "표시"
+L.BINDMARKS_STYLE_DESC = "아이템을 무엇으로 표시할지 정합니다: '착귀' 글자 또는 동전."
+L.BINDMARKS_STYLE_TEXT = "글자"
+L.BINDMARKS_STYLE_COIN = "동전"
+L.BINDMARKS_TEXT = "착귀"
+L.BINDMARKS_CORNER_DESC = "표시를 아이템 아이콘의 어느 모서리에 놓을지 정합니다."
+L.BINDMARKS_SIZE = "표시 크기"
+L.BINDMARKS_CONFLICT = "'착용 시 귀속 표시'도 이 모서리에 표시를 놓으므로 둘이 겹칩니다. 둘 중 "
+    .. "하나의 모서리를 바꾸십시오."
+L.BINDMARKS_COMMON = "하급 및 일반 아이템"
+L.BINDMARKS_COMMON_DESC = "회색과 흰색 아이템도 표시합니다. 끄면 고급 이상의 아이템만 표시합니다."
+L.BINDMARKS_BAGS_DESC = "가방에 있는 착용 시 귀속 아이템을 표시합니다."
+L.BINDMARKS_BANK_DESC = "은행에 있는 착용 시 귀속 아이템을 표시합니다."
+L.BINDMARKS_LOOT_DESC = "전리품창과 전리품 주사위 굴림에서 착용 시 귀속 아이템을 표시합니다."
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "사용 불가 아이템 색조"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "아이템 툴팁 읽기" -- its row on the Profiler page
