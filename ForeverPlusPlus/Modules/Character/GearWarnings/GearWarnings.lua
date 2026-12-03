@@ -15,7 +15,7 @@ local module = ns.NewModule("GearWarnings", L.GEARWARNINGS_DESC, {
     enabled = true,
 })
 module.title = L.GEARWARNINGS_TITLE
-module.category = "character"
+module.group = "character"
 -- No `added`: its first part is older than it.
 
 -- Layout 26: Durability Warning becomes this module's part. Its settings that Low Ammo Warning

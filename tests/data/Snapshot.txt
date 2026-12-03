@@ -64,11 +64,11 @@ data Windows.scales | profile
 data Windows.sets | account
 data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
-module ActionBars | Action Bars | actionbars | on
+module ActionBars | Action Bars | interface | on
 module AuctionHouse | Auction House | items | on
-module AutoScreenshot | Auto Screenshot | automation | off
+module AutoScreenshot | Auto Screenshot | system | off
 module Bags | Bags | items | on
-module BuffTimers | Buff Timers | character | on
+module BuffTimers | Buff Timers | interface | on
 module CharacterWindow | Character Window | character | on
 module ChatSounds | Chat Sounds | chat | off
 module ChatText | Chat Text | chat | on
@@ -82,16 +82,16 @@ module ControllerMode | Controller Mode | system | off
 module CurrencyBar | Currency Bar | interface | off
 module Debug | Debug | developer | off
 module EditMode | Edit Mode | interface | on
-module Enchanting | Enchanting | professions | on
+module Enchanting | Enchanting | character | on
 module ErrorCatcher | Error Catcher | system | on
-module FishingKey | Fishing | professions | off
+module FishingKey | Fishing | character | off
 module FlightTimer | Flight Timer | map | on
-module Gathering | Gathering | professions | on
-module GatheringMap | Gathering Map | professions | on
+module Gathering | Gathering | character | on
+module GatheringMap | Gathering Map | map | on
 module GearProbe | Gear Probe | nil | always
 module GearWarnings | Gear Warnings | character | on
 module HideAndFade | Hide and Fade | interface | on
-module Invites | Invites | automation | on
+module Invites | Invites | chat | on
 module ItemMarks | Item Marks | items | on
 module ItemTooltips | Item Tooltips | items | on
 module Loot | Loot | items | on
@@ -101,21 +101,21 @@ module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
 module Nameplates | Nameplates | units | on
-module Professions | Professions | professions | on
+module Professions | Professions | character | on
 module Profiler | CPU Profiler | developer | off
 module QuestDetails | Quest Details | quests | on
 module QuestGivers | Quest Givers | quests | on
 module QuestItemButton | Quest Item Button | quests | off
-module QuestPins | Quest Pins | quests | off
+module QuestPins | Quest Pins | map | off
 module QuestTracker | Quest Tracker | quests | on
 module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
-module SmallHelpers | Small Helpers | automation | on
+module SmallHelpers | Small Helpers | system | on
 module TaintWatcher | Taint Watcher | developer | off
 module TalentPlanner | Talent Planner | character | on
 module TargetMarkers | Target Markers | units | off
 module TextStyle | Text Style | interface | off
-module Tooltips | Tooltips | interface | on
+module Tooltips | Tooltips | units | on
 module Townsfolk | Townsfolk | map | off
 module Trainers | Trainers | character | on
 module UnitFrames | Unit Frames | units | on
@@ -124,7 +124,7 @@ module Waypoints | Waypoints | map | on
 module WhisperWindow | Whisper Window | chat | off
 module Windows | Windows | interface | on
 module WorldMap | World Map | map | on
-module XPRepBars | XP and Reputation Bars | character | on
+module XPRepBars | XP and Reputation Bars | interface | on
 option ActionBars.cooldownSize | slider 100 in 50..200 step 10 | part cooldownNumbers
 option ActionBars.corner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part spellRanks
 option ActionBars.fit | checkbox true | part cooldownNumbers

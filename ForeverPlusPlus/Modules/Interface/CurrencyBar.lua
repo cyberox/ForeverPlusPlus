@@ -34,7 +34,7 @@ local module = ns.NewModule("CurrencyBar", L.CURRENCYBAR_DESC, {
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.CURRENCYBAR_TITLE
-module.category = "interface"
+module.group = "interface"
 module.presets = { developer = { enabled = true } }
 
 -- What the box shows, then its tooltip, then the frame: its scale (Edit Mode's slider too), its

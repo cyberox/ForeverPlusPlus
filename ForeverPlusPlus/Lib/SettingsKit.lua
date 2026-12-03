@@ -15,72 +15,46 @@ ns.SettingsKit = Kit
 
 local LIST_LEFT, LIST_ROW = 7, 20 -- a split page's list, and its rows
 
--- Module categories ---------------------------------------------------------------------------
--- The Modules page's groups: a module's `category` and its label, in the order their labels sort
--- in the player's language, then Other, then Developer (tools for finding what's wrong, which most
--- players never open). A module without one goes under Other. Here rather than in Settings, so a
--- module that lists modules by category (the Minimap Button's quick toggles) groups them the same
--- way.
+-- Groups ----------------------------------------------------------------------------------------
+-- The Settings page's groups, its tabs after Home: a module's `group`, its label, and a line
+-- saying what's in it, in the order of the tabs (by place on screen, then Forever++ itself, then
+-- the tools for finding what's wrong, which most players never open). Here rather than in
+-- Settings, so a module that lists modules by group (the Minimap Button's quick toggles) groups
+-- them the same way.
 local L = ns.L
-local CATEGORIES = {
-    { "actionbars", L.CATEGORY_ACTIONBARS },
-    { "automation", L.CATEGORY_AUTOMATION },
-    { "character", L.CATEGORY_CHARACTER },
-    { "chat", L.CATEGORY_CHAT },
-    { "interface", L.CATEGORY_INTERFACE },
-    { "items", L.CATEGORY_ITEMS },
-    { "map", L.CATEGORY_MAP },
-    { "professions", L.CATEGORY_PROFESSIONS },
-    { "quests", L.CATEGORY_QUESTS },
-    { "system", L.CATEGORY_SYSTEM },
-    { "units", L.CATEGORY_UNITS },
+local GROUPS = {
+    { "interface", L.CATEGORY_INTERFACE, L.GROUP_BLURB_INTERFACE },
+    { "units", L.CATEGORY_UNITS, L.GROUP_BLURB_UNITS },
+    { "items", L.CATEGORY_ITEMS, L.GROUP_BLURB_ITEMS },
+    { "map", L.CATEGORY_MAP, L.GROUP_BLURB_MAP },
+    { "quests", L.CATEGORY_QUESTS, L.GROUP_BLURB_QUESTS },
+    { "chat", L.CATEGORY_CHAT, L.GROUP_BLURB_CHAT },
+    { "character", L.CATEGORY_CHARACTER, L.GROUP_BLURB_CHARACTER },
+    { "system", L.CATEGORY_SYSTEM, L.GROUP_BLURB_SYSTEM },
+    { "developer", L.CATEGORY_DEVELOPER, L.GROUP_BLURB_DEVELOPER },
 }
-table.sort(CATEGORIES, function(a, b) return ns.Text.Lower(a[2]) < ns.Text.Lower(b[2]) end)
-CATEGORIES[#CATEGORIES + 1] = { "other", L.CATEGORY_OTHER }
-CATEGORIES[#CATEGORIES + 1] = { "developer", L.CATEGORY_DEVELOPER }
-local CATEGORY_NAMES, CATEGORY_RANKS = {}, {} -- by `category`: its label, its place in that order
-for i, group in ipairs(CATEGORIES) do
-    CATEGORY_NAMES[group[1]] = group[2]
-    CATEGORY_RANKS[group[1]] = i
+local GROUP_NAMES, GROUP_RANKS = {}, {} -- by `group`: its label, its place in that order
+for i, group in ipairs(GROUPS) do
+    GROUP_NAMES[group[1]] = group[2]
+    GROUP_RANKS[group[1]] = i
 end
----Each category as { key, label }, in the Modules page's order.
-Kit.CATEGORIES = CATEGORIES
-Kit.CATEGORY_NAMES, Kit.CATEGORY_RANKS = CATEGORY_NAMES, CATEGORY_RANKS
+-- Where a `category` from before 2.0.0 went: what a module another addon adds (Lib/Plugins.lua)
+-- may still say.
+local OLD_CATEGORIES = { actionbars = "interface", automation = "system", professions = "character" }
+---Each group as { key, label, blurb }, in the order of the Settings page's tabs.
+Kit.GROUPS = GROUPS
+Kit.GROUP_NAMES, Kit.GROUP_RANKS = GROUP_NAMES, GROUP_RANKS
 
----A module's category key, "other" when it has none of the list.
+---A module's group key: its `group`, else where its `category` from before 2.0.0 went, else
+---"system".
 ---@param module table
 ---@return string
-function Kit.CategoryOf(module)
-    return CATEGORY_NAMES[module.category] and module.category or "other"
-end
-
----Modules with a page of their own in sidebar order: the players' pages by title, then the
----Developer category's by title, and Debug last of all, whatever its title sorts as in the
----player's language (it holds every module's debug rows, so it closes the list).
----@param modules table[] the modules, each with `name`, and `pageTitle` or `title`
----@return table[] sorted a new list
-function Kit.PageOrder(modules)
-    local function rank(module)
-        if module.name == "Debug" then
-            return 3
-        end
-        return Kit.CategoryOf(module) == "developer" and 2 or 1
+function Kit.GroupOf(module)
+    local group = module.group
+    if not GROUP_NAMES[group] then
+        group = OLD_CATEGORIES[module.category] or module.category
     end
-    local function title(module)
-        return ns.Text.Lower(module.pageTitle or module.title or module.name)
-    end
-    local sorted = {}
-    for i, module in ipairs(modules) do
-        sorted[i] = module
-    end
-    table.sort(sorted, function(a, b)
-        local ra, rb = rank(a), rank(b)
-        if ra ~= rb then
-            return ra < rb
-        end
-        return title(a) < title(b)
-    end)
-    return sorted
+    return GROUP_NAMES[group] and group or "system"
 end
 
 ---Puts a page's title and the divider under it at the top of a drawn page, like Blizzard's own

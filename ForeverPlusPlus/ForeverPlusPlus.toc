@@ -413,6 +413,7 @@ Modules\Map\Townsfolk\Townsfolk.lua
 Modules\Map\Townsfolk\Index.lua
 API.lua
 Changelog.lua
+Settings\Model.lua
 Settings\Settings.lua
 Settings\Profiles.lua
 Settings\Debug.lua

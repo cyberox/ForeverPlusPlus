@@ -17,7 +17,7 @@ local module = ns.NewModule("UnitFrames", L.UNITFRAMES_DESC, {
     enabled = true,
 })
 module.title = L.UNITFRAMES_TITLE
-module.category = "units"
+module.group = "units"
 -- No `added`: its parts are older than it.
 
 -- Layout 39: the four modules become this one's parts. Class Colors and Druid Mana Bar were on by

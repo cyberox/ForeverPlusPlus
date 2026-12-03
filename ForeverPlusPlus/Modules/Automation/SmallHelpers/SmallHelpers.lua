@@ -16,7 +16,7 @@ local module = ns.NewModule("SmallHelpers", L.SMALLHELPERS_DESC, {
     enabled = true,
 })
 module.title = L.SMALLHELPERS_TITLE
-module.category = "automation"
+module.group = "system"
 -- No `added`: its parts are older than it.
 
 -- Layout 34: the four modules become this one's parts. Auto Stow and Keep Audio Synced were on by

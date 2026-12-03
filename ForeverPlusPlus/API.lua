@@ -263,7 +263,7 @@ export("GetModuleInfo", function(name)
         name = name,
         title = title,
         description = description,
-        category = module.category,
+        category = ns.SettingsKit.GroupOf(module),
         enabled = enabled,
         -- Locked off because the game broke it: it can't be turned on, so don't send the player
         -- to. And whether it has found it can't work (its name is red in Settings).
@@ -318,7 +318,7 @@ export("GetModules", function()
             list[#list + 1] = {
                 name = name,
                 title = module.title or name,
-                category = module.category,
+                category = ns.SettingsKit.GroupOf(module),
                 enabled = module.enabled and true or false,
             }
         end

@@ -14,7 +14,7 @@ local module = ns.NewModule("Trainers", L.TRAINERS_DESC, {
     enabled = true,
 })
 module.title = L.TRAINERS_TITLE
-module.category = "character"
+module.group = "character"
 -- No `added`: Train All is older than it, and Trainer Spells carries its own mark.
 
 -- Layout 23: Train All becomes this module's part.

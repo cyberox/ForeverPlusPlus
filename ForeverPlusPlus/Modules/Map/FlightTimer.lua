@@ -40,7 +40,7 @@ local module = ns.NewModule("FlightTimer", L.FLIGHTTIMER_DESC, {
 })
 module.perCharacter = { resume = true }
 module.title = L.FLIGHTTIMER_TITLE
-module.category = "map"
+module.group = "map"
 -- Sound on Landing is for tabbing out on a long flight, which the game keeps quiet unless its
 -- Sound in Background is on: a notice with its button while Sound on Landing is.
 do

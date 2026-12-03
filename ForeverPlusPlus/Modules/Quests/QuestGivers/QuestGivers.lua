@@ -13,7 +13,7 @@ local module = ns.NewModule("QuestGivers", L.QUESTGIVERS_DESC, {
     enabled = true,
 })
 module.title = L.QUESTGIVERS_TITLE
-module.category = "quests"
+module.group = "quests"
 -- No `added`: its parts are older than it.
 
 -- Layout 22: the two modules become this one's parts.

@@ -18,7 +18,7 @@ local module = ns.NewModule("AuctionHouse", L.AUCTIONHOUSE_DESC, {
     enabled = true,
 })
 module.title = L.AUCTIONHOUSE_TITLE
-module.category = "items"
+module.group = "items"
 -- A real crate's tooltip, for Bundle Costs' prices beside each bundle; any item's shows Auction
 -- Prices' line.
 module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.crate } }

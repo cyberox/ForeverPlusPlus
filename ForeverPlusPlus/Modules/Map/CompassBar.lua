@@ -60,7 +60,7 @@ local module = ns.NewModule("CompassBar", L.COMPASSBAR_DESC, {
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.COMPASSBAR_TITLE
-module.category = "map"
+module.group = "map"
 module.added = "1.5.0"
 module.quickToggle = "world"
 ns.Fonts.MigrateSmooth("CompassBar", "smooth")

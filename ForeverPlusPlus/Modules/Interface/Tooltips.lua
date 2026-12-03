@@ -80,7 +80,7 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     scale = 100, -- percent
 })
 module.title = L.TOOLTIPS_TITLE
-module.category = "interface"
+module.group = "units"
 -- Your own tooltip, or your target's, which the hooks below draw on as on any other
 -- (Lib/Previews.lua). What is GameTooltip's alone isn't on it: the health bar and its text, Scale.
 module.preview = { stage = "unittooltip" }

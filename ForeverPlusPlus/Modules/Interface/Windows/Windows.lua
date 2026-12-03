@@ -15,7 +15,7 @@ local module = ns.NewModule("Windows", L.WINDOWS_DESC, {
     enabled = true,
 })
 module.title = L.WINDOWS_TITLE
-module.category = "interface"
+module.group = "interface"
 -- No `added`: its parts are older than it.
 
 -- Layout 33: the four modules become this one's parts. Movable Windows was off by default and on

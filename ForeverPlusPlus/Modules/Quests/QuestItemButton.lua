@@ -80,7 +80,7 @@ local module = ns.NewModule("QuestItemButton", L.QUESTITEMBUTTON_DESC, {
 })
 module.perCharacter = { hidden = true }
 module.title = L.QUESTITEMBUTTON_TITLE
-module.category = "quests"
+module.group = "quests"
 module.added = "1.10.0"
 
 -- The button the key clicks, named for its binding in Bindings.xml.

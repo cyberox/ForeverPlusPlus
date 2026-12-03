@@ -16,7 +16,7 @@ local module = ns.NewModule("ChatText", L.CHATTEXT_DESC, {
     enabled = true,
 })
 module.title = L.CHATTEXT_TITLE
-module.category = "chat"
+module.group = "chat"
 -- No `added`: its parts are older than it.
 
 -- Layout 38: the five modules become this one's parts. Chat Link Tooltips and Quest Links were on

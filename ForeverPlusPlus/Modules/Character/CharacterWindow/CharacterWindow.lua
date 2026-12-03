@@ -28,7 +28,7 @@ local module = ns.NewModule("CharacterWindow", L.CHARACTERWINDOW_DESC, {
 })
 module.title = L.CHARACTERWINDOW_TITLE
 module.presets = { developer = { options = { enchants = true } } } -- Enchant Marks
-module.category = "character"
+module.group = "character"
 module.internal = {}
 local internal = module.internal
 ns.Fonts.MigrateSmooth("CharacterWindow", "itemLevelSmooth")

@@ -29,7 +29,7 @@ local module = ns.NewModule("TargetMarkers", L.TARGETMARKERS_DESC, {
 })
 module.title = L.TARGETMARKERS_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "units"
+module.group = "units"
 module.added = "1.3.0"
 
 -- The button the key clicks, named for its binding in Bindings.xml.

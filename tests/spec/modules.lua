@@ -5,7 +5,7 @@
 -- Settings or an option that never greys out, often after a rename. Also: no file makes a frame,
 -- hook, timer, or listener as it loads; no migration step is past Store.VERSION; each preset a
 -- module declares fits it; and Console Variables' Popular list, the Health Bar migration, and
--- the Modules page's categories.
+-- the Settings page's groups.
 local T = ...
 local eq = T.eq
 
@@ -76,9 +76,8 @@ do
     eq(highest, ns.Store.VERSION, "migrations: Store.VERSION is the newest step's version, not ahead of it")
 end
 
-local CATEGORIES = { actionbars = true, automation = true, character = true, chat = true,
-    developer = true, interface = true, items = true, map = true, professions = true, quests = true,
-    system = true, units = true }
+local GROUPS = { interface = true, units = true, items = true, map = true, quests = true, chat = true,
+    character = true, system = true, developer = true }
 local function version(text)
     return type(text) == "string" and text:match("^%d+%.%d+%.%d+$") ~= nil
         or type(text) == "string" and text:match("^%d+%.%d+%.%d+%-[%w%.]+$") ~= nil
@@ -111,9 +110,12 @@ for _, name in ipairs(ns.order or {}) do
     if not text(module.description) then
         problem("no description")
     end
-    -- A tool that's always on (a Debug button) isn't in the list, so it needs no category.
-    if not CATEGORIES[module.category] and not module.alwaysOn then
-        problem("category %s isn't one of the list", tostring(module.category))
+    -- A tool that's always on (a Debug button) isn't in the list, so it needs no group.
+    if not GROUPS[module.group] and not module.alwaysOn then
+        problem("group %s isn't one of the nine", tostring(module.group))
+    end
+    if module.category ~= nil then
+        problem("category is from before 2.0.0: a module says its group")
     end
     if module.added ~= nil and not version(module.added) then
         problem("added %s isn't a version", tostring(module.added))
@@ -360,31 +362,43 @@ eq(off.healthBar, "combat", "modules: Health Bar When Hurt off becomes Only in C
 eq(chosen.healthBar, "never", "modules: a Health Bar already chosen is kept")
 eq(none.healthBar, nil, "modules: no saved checkbox leaves Health Bar at its default")
 
--- The Modules page's categories, which the Minimap Button's Customize submenu shares.
+-- The Settings page's groups, which the Minimap Button's Customize submenu shares.
 local Kit = ns.SettingsKit
-eq(Kit.CATEGORIES[#Kit.CATEGORIES - 1][1], "other", "modules: Other is the last category but one")
-eq(Kit.CATEGORIES[#Kit.CATEGORIES][1], "developer", "modules: Developer is the last category")
-eq(#Kit.CATEGORIES, 13, "modules: every category has a place")
-eq(Kit.CategoryOf({ category = "units" }), "units", "modules: a module's own category")
-eq(Kit.CategoryOf({ category = "nonsense" }), "other", "modules: an unknown category is Other")
-eq(Kit.CategoryOf({}), "other", "modules: no category is Other")
+eq(Kit.GROUPS[1][1], "interface", "modules: Interface is the first group")
+eq(Kit.GROUPS[#Kit.GROUPS][1], "developer", "modules: Developer is the last group")
+eq(#Kit.GROUPS, 9, "modules: nine groups")
+eq(Kit.GroupOf({ group = "units" }), "units", "modules: a module's own group")
+eq(Kit.GroupOf({ category = "map" }), "map", "modules: a category from before 2.0.0 that is a group still")
+eq(Kit.GroupOf({ category = "professions" }) .. Kit.GroupOf({ category = "actionbars" })
+    .. Kit.GroupOf({ category = "automation" }), "characterinterfacesystem",
+    "modules: a category that's gone leads to the group its modules went to")
+eq(Kit.GroupOf({ group = "nonsense" }) .. Kit.GroupOf({}), "systemsystem", "modules: no group is System")
 
--- The sidebar's tool pages: the players' by title, then the developers' by title, Debug last even
--- where its title sorts first.
+-- Each group's list (Settings/Model.lua): every module of ours has its place in its own group's
+-- order, no list is longer than nine (so none needs a scroll bar), and there are 57.
 do
-    local sorted = Kit.PageOrder({
-        { name = "Debug", title = "Aaa", category = "developer" },
-        { name = "Profiler", title = "Zed", category = "developer" },
-        { name = "Console", title = "Bee", category = "developer" },
-        { name = "Arrows", title = "Yak", pageTitle = "Cow", category = "items" },
-        { name = "Gather", title = "Ant", category = "map" },
-    })
-    local names = {}
-    for i, module in ipairs(sorted) do
-        names[i] = module.name
+    local Model = ns.SettingsModel
+    local placed, total, longest = {}, 0, 0
+    for _, group in ipairs(Kit.GROUPS) do
+        local key = group[1]
+        local names = Model.Modules(key)
+        total, longest = total + #names, math.max(longest, #names)
+        eq(table.concat(names, " "), table.concat(Model.ORDER[key], " "),
+            "modules: " .. key .. " lists the modules its order names, each of that group")
+        for _, name in ipairs(names) do
+            placed[name] = true
+        end
     end
-    eq(table.concat(names, " "), "Gather Arrows Console Profiler Debug",
-        "modules: tool pages are the players' by title, the developers' by title, then Debug")
+    local missing = {}
+    for _, name in ipairs(ns.order) do
+        if not ns.modules[name].alwaysOn and not placed[name] then
+            missing[#missing + 1] = name
+        end
+    end
+    eq(table.concat(missing, " "), "", "modules: every module has a place in its group's order")
+    eq(total, 57, "modules: 57 modules on the Settings page")
+    eq(longest <= 9, true, "modules: no group has more than nine modules")
+    eq(#Model.All(), 57, "modules: all of them, group by group")
 end
 
 -- Zone Info lists a zone's dungeons from where Data/PointsOfInterest.lua places their entrances:

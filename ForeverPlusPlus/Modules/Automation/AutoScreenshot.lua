@@ -38,7 +38,7 @@ local module = ns.NewModule("AutoScreenshot", L.AUTOSCREENSHOT_DESC, {
 })
 ns.CVars.Track(module)
 module.title = L.AUTOSCREENSHOT_TITLE
-module.category = "automation"
+module.group = "system"
 module.quickToggle = "other"
 
 local EVENTS = L.AUTOSCREENSHOT_SECTION_EVENTS

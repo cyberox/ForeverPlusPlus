@@ -39,7 +39,7 @@ local module = ns.NewModule("ErrorCatcher", L.ERRORCATCHER_DESC, {
     layout = {}, -- data: where the window was left
 })
 module.title = L.ERRORCATCHER_TITLE
-module.category = "system"
+module.group = "system"
 
 local MAX_ERRORS = 100 -- the oldest go first
 local MAX_TEXT = 2000 -- letters kept of a stack or the locals, so the saved file stays small

@@ -14,7 +14,7 @@ local module = ns.NewModule("Loot", L.LOOT_DESC, {
     enabled = true,
 })
 module.title = L.LOOT_TITLE
-module.category = "items"
+module.group = "items"
 -- No `added`: its parts are older than it.
 
 -- Layout 35: the three modules become this one's parts. Fast Loot was on by default; Loot Log and

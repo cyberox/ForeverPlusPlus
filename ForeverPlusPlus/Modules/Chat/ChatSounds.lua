@@ -23,7 +23,7 @@ local module = ns.NewModule("ChatSounds", L.CHATSOUNDS_DESC, {
     whisperSound = "readycheck",
 })
 module.title = L.CHATSOUNDS_TITLE
-module.category = "chat"
+module.group = "chat"
 module.added = "1.9.0"
 
 -- Each kind of chat: its checkbox's key (its dropdown's is that with "Sound"), and its events.

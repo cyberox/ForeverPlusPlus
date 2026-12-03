@@ -17,7 +17,7 @@ local module = ns.NewModule("Commands", L.COMMANDS_DESC, {
     pull = true,
 })
 module.title = L.COMMANDS_TITLE
-module.category = "system"
+module.group = "system"
 module.added = "0.8.0"
 
 -- Probes: Blizzard_QuickKeybind loads with the action bars, and the countdown is Mainline's.

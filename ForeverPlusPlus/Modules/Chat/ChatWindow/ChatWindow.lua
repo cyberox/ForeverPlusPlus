@@ -25,7 +25,7 @@ local module = ns.NewModule("ChatWindow", L.CHATWINDOW_DESC, {
     enabled = true,
 })
 module.title = L.CHATWINDOW_TITLE
-module.category = "chat"
+module.group = "chat"
 -- No `added`: its parts are older than it.
 -- Blizzard hides the chat buttons itself with the controller interface on, so the three parts
 -- that change them have nothing to change.

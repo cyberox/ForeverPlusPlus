@@ -13,7 +13,7 @@ local module = ns.NewModule("Minimap", L.MINIMAP_DESC, {
     enabled = true,
 })
 module.title = L.MINIMAP_TITLE
-module.category = "map"
+module.group = "map"
 -- No `added`: its parts are older than it.
 
 -- Layout 21: the two modules become this one's parts. `sun` is where the player dragged the day

@@ -17,7 +17,7 @@ local module = ns.NewModule("ItemTooltips", L.ITEMTOOLTIPS_DESC, {
     align = "right", -- "right" (at the tooltip's edge) or "inline" (after the label), counts too
 })
 module.title = L.ITEMTOOLTIPS_TITLE
-module.category = "items"
+module.group = "items"
 -- A real item's tooltip, which every part's lines go on as on any other (Lib/Previews.lua).
 module.preview = { stage = "itemtooltip" }
 -- Quests without the ones already done.

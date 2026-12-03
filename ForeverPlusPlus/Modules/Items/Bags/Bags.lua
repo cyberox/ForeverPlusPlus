@@ -16,7 +16,7 @@ local module = ns.NewModule("Bags", L.BAGS_DESC, {
     enabled = true,
 })
 module.title = L.BAGS_TITLE
-module.category = "items"
+module.group = "items"
 -- No `added`: its parts are older than it.
 
 -- Layout 36: the six modules become this one's parts. Bag Slot Counter and Comprehend Scrolls were

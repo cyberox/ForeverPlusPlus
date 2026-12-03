@@ -15,7 +15,7 @@ local module = ns.NewModule("WorldMap", L.WORLDMAP_DESC, {
     fadeOpacity = 50, -- percent of the map that shows while it's faded for moving; 50 is the game's
 })
 module.title = L.WORLDMAP_TITLE
-module.category = "map"
+module.group = "map"
 
 -- Before the parts' own, so they sit under Options at the top. Fade Map When Moving is the game's
 -- own checkbox (its CVar `mapFade`); how faded is ours.

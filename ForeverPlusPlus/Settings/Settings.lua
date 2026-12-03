@@ -402,12 +402,10 @@ S.actionFn = actionFn
 
 -- Module categories ---------------------------------------------------------------------------
 
--- The Modules page's groups: a module's `category` and its label, in the order their labels sort
--- in the player's language, with Other last (ns.SettingsKit, which the quick toggles share).
-local CATEGORIES = Kit.CATEGORIES
-local CATEGORY_NAMES, CATEGORY_RANKS = Kit.CATEGORY_NAMES, Kit.CATEGORY_RANKS
-local categoryOf = Kit.CategoryOf
-S.CATEGORY_NAMES, S.CATEGORY_RANKS, S.categoryOf = CATEGORY_NAMES, CATEGORY_RANKS, categoryOf
+-- The Modules page's groups: a module's `group` and its label, in the order of
+-- ns.SettingsKit.GROUPS, which the quick toggles share.
+local CATEGORY_NAMES = Kit.GROUP_NAMES
+local categoryOf = Kit.GroupOf
 
 -- Modules page --------------------------------------------------------------------------------
 -- A page we draw ourselves, built the first time it's shown: under the title, a search box and
@@ -1606,15 +1604,9 @@ function ns.RegisterSettings()
     local subpages = Settings.RegisterCanvasLayoutSubcategory ~= nil
     local order = byTitle()
     trackNew(order)
-    -- Modules by category, then title: the order of the Modules page and of the tool pages.
-    local grouped = {}
-    for _, group in ipairs(CATEGORIES) do
-        for _, name in ipairs(order) do
-            if categoryOf(ns.modules[name]) == group[1] then
-                grouped[#grouped + 1] = name
-            end
-        end
-    end
+    -- Modules by group, each in its own order (ns.SettingsModel): the order of the Modules page
+    -- and of the tool pages.
+    local grouped = ns.SettingsModel.All()
     for _, name in ipairs(grouped) do
         local module = ns.modules[name]
         if not module.alwaysOn then
@@ -1646,20 +1638,16 @@ function ns.RegisterSettings()
 
     -- Profiles first, right after the Modules entry.
     pagesBefore[1] = addCanvasPage(category, L.PROFILES, S.BuildProfiles)
-    -- Pages modules draw themselves (tools such as Console Variables): the players' by title, then
-    -- the developers', Debug last (Kit.PageOrder).
-    local withPage = {}
-    for _, name in ipairs(order) do
-        if ns.modules[name].BuildPage then
-            withPage[#withPage + 1] = ns.modules[name]
-        end
-    end
-    for _, module in ipairs(Kit.PageOrder(withPage)) do
-        local name = module.name
+    -- Pages modules draw themselves (tools such as Console Variables), in the Modules page's
+    -- order, so the developers' are last.
+    for _, name in ipairs(grouped) do
+        local module = ns.modules[name]
+        if module.BuildPage then
         pages[name] = addCanvasPage(category, module.pageTitle or module.title or name, function(frame)
-            module:BuildPage(frame)
-        end)
-        pageOrder[#pageOrder + 1] = name
+                module:BuildPage(frame)
+            end)
+            pageOrder[#pageOrder + 1] = name
+        end
     end
     for _, name in ipairs(pageOrder) do
         updatePage(name)

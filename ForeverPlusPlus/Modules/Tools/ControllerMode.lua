@@ -30,7 +30,7 @@ local module = ns.NewModule("ControllerMode", L.CONTROLLERMODE_DESC, {
 })
 module.perCharacter = { applied = true }
 module.title = L.CONTROLLERMODE_TITLE
-module.category = "system"
+module.group = "system"
 module.added = "1.9.0"
 
 local MODES = {

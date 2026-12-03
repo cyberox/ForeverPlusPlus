@@ -189,7 +189,6 @@ L.PROFILES_NO_SUCH = "Kein Profil mit dem Namen %s. /fpp profiles listet sie auf
 
 -- Settings
 -- The Modules page's groups of modules.
-L.CATEGORY_AUTOMATION = "Automatisierung"
 L.CATEGORY_CHARACTER = "Charakter"
 L.CATEGORY_CHAT = "Chat"
 L.CATEGORY_INTERFACE = "Interface"
@@ -200,6 +199,15 @@ L.CATEGORY_SYSTEM = "System"
 L.CATEGORY_UNITS = "Einheiten" -- unit frames and nameplates
 L.CATEGORY_OTHER = "Sonstiges"
 L.CATEGORY_DEVELOPER = "Entwickler"
+L.GROUP_BLURB_INTERFACE = "Leisten, Fenster und was auf dem Bildschirm ist"
+L.GROUP_BLURB_UNITS = "Einheitenfenster, Namensplaketten und Einheiten-Tooltips"
+L.GROUP_BLURB_ITEMS = "Taschen, Beute, Händler und das Auktionshaus"
+L.GROUP_BLURB_MAP = "Weltkarte, Minikarte und Unterwegssein"
+L.GROUP_BLURB_QUESTS = "Questverfolgung, Questlog und Questgeber"
+L.GROUP_BLURB_CHAT = "Chatfenster, Nachrichten und Einladungen"
+L.GROUP_BLURB_CHARACTER = "Eure Ausrüstung, Zauber und Berufe"
+L.GROUP_BLURB_SYSTEM = "Forever++ selbst und der Spielclient"
+L.GROUP_BLURB_DEVELOPER = "Werkzeuge zur Fehlersuche"
 L.DEBUG = "Debug"
 L.SETTINGS_AFTER_COMBAT = "Die Einstellungen öffnen sich nach dem Kampf."
 L.MODULES = "Module" -- the page with every module's checkbox, the top Forever++ entry

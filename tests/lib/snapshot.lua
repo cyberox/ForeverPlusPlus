@@ -1,4 +1,4 @@
--- What the player can see and has saved, as lines of text: every module (name, title, category,
+-- What the player can see and has saved, as lines of text: every module (name, title, group,
 -- whether it starts on), its parts, every option (kind, default, choices or range, its part), every
 -- other saved setting, and the data it keeps. tests/data/Snapshot.txt is the record; the `snapshot`
 -- spec fails when the addon no longer matches it, so a rename, a changed default, or a dropped
@@ -74,7 +74,7 @@ function Snapshot.Lines(ns)
     for name, module in pairs(ns.modules) do
         local start = module.alwaysOn and "always" or (module.locked and "locked")
             or (module.defaults.enabled and "on" or "off")
-        lines[#lines + 1] = format("module %s | %s | %s | %s", name, tostring(module.title), tostring(module.category), start)
+        lines[#lines + 1] = format("module %s | %s | %s | %s", name, tostring(module.title), tostring(module.group), start)
         local seen = { enabled = true }
         for _, option in ipairs(flat(module.options)) do
             if option.key ~= nil then

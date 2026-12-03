@@ -16,7 +16,7 @@ local module = ns.NewModule("EditMode", L.EDITMODE_DESC, {
     enabled = true,
 })
 module.title = L.EDITMODE_TITLE
-module.category = "interface"
+module.group = "interface"
 -- No `added`: its parts are older than it.
 
 -- Layout 32: the two modules become this one's parts, both off by default as they were.

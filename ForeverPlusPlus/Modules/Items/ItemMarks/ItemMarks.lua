@@ -21,7 +21,7 @@ local module = ns.NewModule("ItemMarks", L.ITEMMARKS_DESC, {
     enabled = true,
 })
 module.title = L.ITEMMARKS_TITLE
-module.category = "items"
+module.group = "items"
 -- No `added`: its parts are older than it.
 
 -- Each old module: its part, its prefix, whether it was on by default, and its settings, the ones

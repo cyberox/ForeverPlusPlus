@@ -187,7 +187,6 @@ L.PROFILES_NO_SUCH = "Нет профиля «%s». Список: /fpp profiles.
 
 -- Settings
 -- The Modules page's groups of modules.
-L.CATEGORY_AUTOMATION = "Автоматизация"
 L.CATEGORY_CHARACTER = "Персонаж"
 L.CATEGORY_CHAT = "Чат"
 L.CATEGORY_INTERFACE = "Интерфейс"
@@ -198,6 +197,15 @@ L.CATEGORY_SYSTEM = "Система"
 L.CATEGORY_UNITS = "Рамки и индикаторы"
 L.CATEGORY_OTHER = "Прочее"
 L.CATEGORY_DEVELOPER = "Разработка"
+L.GROUP_BLURB_INTERFACE = "Панели, окна и всё, что на экране"
+L.GROUP_BLURB_UNITS = "Рамки юнитов, индикаторы здоровья и подсказки о юнитах"
+L.GROUP_BLURB_ITEMS = "Сумки, добыча, торговцы и аукцион"
+L.GROUP_BLURB_MAP = "Карта мира, мини-карта и путешествия"
+L.GROUP_BLURB_QUESTS = "Список заданий, журнал и те, кто даёт задания"
+L.GROUP_BLURB_CHAT = "Окна чата, сообщения и приглашения"
+L.GROUP_BLURB_CHARACTER = "Ваше снаряжение, заклинания и профессии"
+L.GROUP_BLURB_SYSTEM = "Сам Forever++ и клиент игры"
+L.GROUP_BLURB_DEVELOPER = "Инструменты, чтобы найти, что не так"
 L.DEBUG = "Отладка"
 L.SETTINGS_AFTER_COMBAT = "Настройки откроются после боя."
 L.MODULES = "Модули" -- the page with every module's checkbox, the top Forever++ entry

@@ -180,7 +180,6 @@ L.PROFILES_NO_SUCH = "'%s' 프로필이 없습니다. /fpp profiles 명령어로
 
 -- Settings
 -- The Modules page's groups of modules.
-L.CATEGORY_AUTOMATION = "자동화"
 L.CATEGORY_CHARACTER = "캐릭터"
 L.CATEGORY_CHAT = "대화"
 L.CATEGORY_INTERFACE = "인터페이스"
@@ -191,6 +190,15 @@ L.CATEGORY_SYSTEM = "시스템"
 L.CATEGORY_UNITS = "개체" -- unit frames and nameplates
 L.CATEGORY_OTHER = "기타"
 L.CATEGORY_DEVELOPER = "개발자"
+L.GROUP_BLURB_INTERFACE = "단축바, 창, 화면에 보이는 것들"
+L.GROUP_BLURB_UNITS = "개체창, 이름표, 개체 툴팁"
+L.GROUP_BLURB_ITEMS = "가방, 전리품, 상인, 경매장"
+L.GROUP_BLURB_MAP = "세계 지도, 미니맵, 이동"
+L.GROUP_BLURB_QUESTS = "퀘스트 추적기, 퀘스트 목록, 퀘스트 NPC"
+L.GROUP_BLURB_CHAT = "대화창, 메시지, 초대"
+L.GROUP_BLURB_CHARACTER = "내 장비, 주문, 전문 기술"
+L.GROUP_BLURB_SYSTEM = "Forever++ 자체와 게임 클라이언트"
+L.GROUP_BLURB_DEVELOPER = "문제를 찾는 도구"
 L.DEBUG = "디버그"
 L.SETTINGS_AFTER_COMBAT = "전투가 끝나면 설정이 열립니다."
 L.MODULES = "모듈" -- the page with every module's checkbox, the top Forever++ entry

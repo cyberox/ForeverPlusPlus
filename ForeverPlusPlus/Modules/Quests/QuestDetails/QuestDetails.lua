@@ -19,7 +19,7 @@ local module = ns.NewModule("QuestDetails", L.QUESTDETAILS_DESC, {
     enabled = true,
 })
 module.title = L.QUESTDETAILS_TITLE
-module.category = "quests"
+module.group = "quests"
 -- No `added`: its parts are older than it.
 
 -- Layout 18: Forever Quest Icons and Quest Levels become parts of ForeverQuestIcons, which is on

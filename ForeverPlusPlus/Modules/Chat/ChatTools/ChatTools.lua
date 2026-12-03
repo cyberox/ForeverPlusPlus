@@ -14,7 +14,7 @@ local module = ns.NewModule("ChatTools", L.CHATTOOLS_DESC, {
     enabled = true,
 })
 module.title = L.CHATTOOLS_TITLE
-module.category = "chat"
+module.group = "chat"
 -- No `added`: its parts are older than it.
 
 -- Layout 28: the three modules become this one's parts. Where Chat Copy's window was left and

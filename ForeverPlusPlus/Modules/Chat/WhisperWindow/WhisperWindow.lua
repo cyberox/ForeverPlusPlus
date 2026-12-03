@@ -29,7 +29,7 @@ local module = ns.NewModule("WhisperWindow", L.WHISPERWINDOW_DESC, {
     layout = {}, -- the window's place and size
 })
 module.title = L.WHISPERWINDOW_TITLE
-module.category = "chat"
+module.group = "chat"
 module.presets = { developer = { enabled = true, options = { hideInChat = true } } }
 module.added = "0.9.0"
 module.perCharacter = { conversations = true }

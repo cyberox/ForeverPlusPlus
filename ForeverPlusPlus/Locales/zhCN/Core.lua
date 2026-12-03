@@ -178,7 +178,6 @@ L.PROFILES_NO_SUCH = "没有名为%s的配置。/fpp profiles可列出所有配�
 
 -- Settings
 -- The Modules page's groups of modules.
-L.CATEGORY_AUTOMATION = "自动化"
 L.CATEGORY_CHARACTER = "角色"
 L.CATEGORY_CHAT = "聊天"
 L.CATEGORY_INTERFACE = "界面"
@@ -189,6 +188,15 @@ L.CATEGORY_SYSTEM = "系统"
 L.CATEGORY_UNITS = "单位"
 L.CATEGORY_OTHER = "其他"
 L.CATEGORY_DEVELOPER = "开发者"
+L.GROUP_BLURB_INTERFACE = "动作条、窗口和屏幕上的内容"
+L.GROUP_BLURB_UNITS = "单位框体、姓名板和单位提示信息"
+L.GROUP_BLURB_ITEMS = "背包、战利品、商人和拍卖行"
+L.GROUP_BLURB_MAP = "世界地图、小地图和出行"
+L.GROUP_BLURB_QUESTS = "任务追踪、任务日志和任务NPC"
+L.GROUP_BLURB_CHAT = "聊天窗口、消息和邀请"
+L.GROUP_BLURB_CHARACTER = "你的装备、法术和专业技能"
+L.GROUP_BLURB_SYSTEM = "Forever++ 本身和游戏客户端"
+L.GROUP_BLURB_DEVELOPER = "排查问题的工具"
 L.DEBUG = "调试"
 L.SETTINGS_AFTER_COMBAT = "战斗结束后将打开设置。"
 L.MODULES = "模块" -- the page with every module's checkbox, the top Forever++ entry

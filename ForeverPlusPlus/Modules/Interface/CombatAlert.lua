@@ -25,7 +25,7 @@ local module = ns.NewModule("CombatAlert", L.COMBATALERT_DESC, {
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.COMBATALERT_TITLE
-module.category = "interface"
+module.group = "interface"
 module.presets = { developer = { enabled = true } }
 
 module.options = ns.Options({

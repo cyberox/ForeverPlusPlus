@@ -15,7 +15,7 @@ local module = ns.NewModule("Enchanting", L.ENCHANTING_DESC, {
     enabled = true,
 })
 module.title = L.ENCHANTING_TITLE
-module.category = "professions"
+module.group = "character"
 -- No `added`: Auto Confirm is older than it, and Quick Disenchant carries its own mark.
 
 -- Layout 24: Auto Confirm becomes this module's part.

@@ -12,7 +12,11 @@ local L = ns.L
 local S = ns.SettingsUI
 local Kit = ns.SettingsKit
 local newStack, addEntry, layoutStack = Kit.NewStack, Kit.AddEntry, Kit.Layout
-local CATEGORY_NAMES, CATEGORY_RANKS = S.CATEGORY_NAMES, S.CATEGORY_RANKS
+-- A module's notes go under its group; a name that's no module's now, under Other, after them.
+local CATEGORY_NAMES, CATEGORY_RANKS = { other = L.CATEGORY_OTHER }, { other = #Kit.GROUPS + 1 }
+for key, name in pairs(Kit.GROUP_NAMES) do
+    CATEGORY_NAMES[key], CATEGORY_RANKS[key] = name, Kit.GROUP_RANKS[key]
+end
 local newLabel = S.newLabel
 
 local CHANGELOG_LIST_WIDTH = 140 -- the release list, narrower than the module list
@@ -71,7 +75,7 @@ local function noteGroups(release, byModule)
         categories = {}
         for _, module in pairs(ns.modules) do
             if module.title then
-                categories[module.title] = S.categoryOf(module)
+                categories[module.title] = Kit.GroupOf(module)
             end
         end
     end

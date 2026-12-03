@@ -17,7 +17,7 @@ local module = ns.NewModule("Invites", L.INVITES_DESC, {
     enabled = true,
 })
 module.title = L.INVITES_TITLE
-module.category = "automation"
+module.group = "chat"
 -- No `added`: its parts are older than it.
 
 -- Each part's own shared table, by its checkbox's key, for its files to share.

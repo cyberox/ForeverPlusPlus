@@ -15,7 +15,7 @@ local module = ns.NewModule("Vendors", L.VENDORS_DESC, {
     enabled = true,
 })
 module.title = L.VENDORS_TITLE
-module.category = "items"
+module.group = "items"
 -- No `added`: its parts are older than it, and the newest two carry their own marks.
 
 -- Layout 19: the four modules become this one's parts. The module is on when any of them was, and

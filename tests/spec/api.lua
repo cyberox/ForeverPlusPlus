@@ -21,7 +21,7 @@ do
     local api
     local gameEvents = {} -- event -> fn, what the API listens to
     local tooltips = {
-        title = "Item Tooltips", description = "Tooltip lines.", category = "items", enabled = true,
+        title = "Item Tooltips", description = "Tooltip lines.", group = "items", enabled = true,
         defaults = { enabled = true, sell = true, align = "edge", scale = 100 },
         db = { enabled = true, sell = false, align = "edge", scale = 100, prices = {} },
         options = {
@@ -33,7 +33,7 @@ do
     }
     -- The module Recipe Colors and Item Tooltips' Crafting Costs went into, for the old names.
     local professions = {
-        title = "Professions", description = "The professions window.", category = "character",
+        title = "Professions", description = "The professions window.", group = "character",
         enabled = true,
         defaults = { enabled = true, recipeColors = true, highlight = true, gray = true, crafting = true },
         db = { enabled = true, recipeColors = true, highlight = false, gray = true, crafting = false },
@@ -65,6 +65,8 @@ do
         end,
         On = function(event, fn) gameEvents[event] = fn end,
         OpenSettings = function(name) return name == "ItemTooltips" or name == "Professions" end,
+        -- Lib/SettingsKit.lua's: a module's group is the category the API answers with.
+        SettingsKit = { GroupOf = function(module) return module.group end },
         Frames = { Coalesce = function(fn) return fn end }, -- runs at once, so tests see each call
         Profiles = {
             current = "default", names = { default = "Default", p1 = "Raid", p2 = "Solo" },
@@ -96,6 +98,7 @@ do
     local listed = v1.GetModules()
     eq(#listed, 2, "api: modules leave out unavailable ones")
     eq(listed[1].title, "Item Tooltips", "api: a module's title")
+    eq(listed[1].category, "items", "api: its category is its group on the Settings page")
     eq(listed[2].name, "Professions", "api: a moved module is listed by its new name only")
 
     -- Prices, and the callback that says they changed.
@@ -305,7 +308,7 @@ do
     local Store = ns.Store
     local linkedDB = { settings = { Linked = { mode = "b" } }, preset = "developer" }
     local linked = {
-        title = "Linked", description = "Linked.", category = "items",
+        title = "Linked", description = "Linked.", group = "items",
         defaults = { enabled = false, size = 1, mode = "a", seen = {} },
         options = {
             { key = "size", name = "Size", min = 1, max = 9 },

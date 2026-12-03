@@ -178,7 +178,6 @@ L.PROFILES_NO_SUCH = "沒有名為%s的設定檔。輸入/fpp profiles可列出�
 
 -- Settings
 -- The Modules page's groups of modules.
-L.CATEGORY_AUTOMATION = "自動化"
 L.CATEGORY_CHARACTER = "角色"
 L.CATEGORY_CHAT = "聊天"
 L.CATEGORY_INTERFACE = "介面"
@@ -189,6 +188,15 @@ L.CATEGORY_SYSTEM = "系統"
 L.CATEGORY_UNITS = "單位"
 L.CATEGORY_OTHER = "其他"
 L.CATEGORY_DEVELOPER = "開發者"
+L.GROUP_BLURB_INTERFACE = "快捷列、視窗和畫面上的內容"
+L.GROUP_BLURB_UNITS = "單位框架、名條和單位提示資訊"
+L.GROUP_BLURB_ITEMS = "背包、戰利品、商人和拍賣場"
+L.GROUP_BLURB_MAP = "世界地圖、小地圖和移動"
+L.GROUP_BLURB_QUESTS = "任務追蹤器、任務日誌和任務給予者"
+L.GROUP_BLURB_CHAT = "聊天視窗、訊息和邀請"
+L.GROUP_BLURB_CHARACTER = "你的裝備、法術和專業技能"
+L.GROUP_BLURB_SYSTEM = "Forever++ 本身和遊戲客戶端"
+L.GROUP_BLURB_DEVELOPER = "找出問題的工具"
 L.DEBUG = "偵錯"
 L.SETTINGS_AFTER_COMBAT = "設定將在戰鬥結束後開啟。"
 L.MODULES = "模組" -- the page with every module's checkbox, the top Forever++ entry

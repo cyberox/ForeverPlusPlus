@@ -20,7 +20,7 @@ local module = ns.NewModule("Professions", L.PROFESSIONS_DESC, {
 module.title = L.PROFESSIONS_TITLE
 -- Crafting Costs' Sort Recipe List Without Categories, once a sort is picked.
 module.presets = { developer = { options = { craftingFlat = true } } }
-module.category = "professions"
+module.group = "character"
 module.added = "1.5.0"
 
 -- Up to 1.4.0, Recipe Colors was a module of its own and Crafting Costs (with the merchant prices

@@ -51,7 +51,7 @@ local module = ns.NewModule("MinimapButton", L.MINIMAPBUTTON_DESC, {
     gameToggles = {},
 })
 module.title = L.MINIMAPBUTTON_TITLE
-module.category = "system"
+module.group = "system"
 module.presets = { developer = { options = { menuSide = "left", menuCustomize = false, menuProfiles = false } } }
 module.added = "0.8.0"
 -- The quick toggles the player picked are a choice like a setting, so each profile keeps its own.
@@ -97,7 +97,7 @@ local KEY_ACTIONS = {
 
 
 -- The modules the quick toggles menu turns on and off, grouped by what you're doing rather than
--- by the Modules page's categories, where nearly all of them are Automation. A module joins a
+-- by the Settings page's groups, which go by place on screen. A module joins a
 -- group by saying so in its own file: `module.quickToggle = "loot"`, one of the keys below. Each
 -- group lists its modules by title in alphabetical order, so the order holds in every language.
 -- One that isn't available on this client (Hide Beta Feedback off the beta) is left out, and so
@@ -170,9 +170,7 @@ local function quickLists()
         if switch.Offered() and isQuick(switch) then
             local key, lists = defaultGroup(switch), groups
             if not key then
-                -- An added module of no category goes under our own Other, not a second one.
-                key = Kit.CategoryOf(switch.module)
-                lists = key == "other" and groups or added
+                key, lists = Kit.GroupOf(switch.module), added
             end
             local list = lists[key] or {}
             lists[key] = list
@@ -296,14 +294,14 @@ local function customizeItems(_, root)
                 partsOf[switch.name] = list
                 list[#list + 1] = entryOf(switch)
             else
-                local key = Kit.CategoryOf(switch.module)
+                local key = Kit.GroupOf(switch.module)
                 local list = byCategory[key] or {}
                 byCategory[key] = list
                 list[#list + 1] = entryOf(switch)
             end
         end
     end
-    for _, category in ipairs(Kit.CATEGORIES) do
+    for _, category in ipairs(Kit.GROUPS) do
         local modules = byCategory[category[1]]
         if modules then
             sort(modules, byTitle)
@@ -368,7 +366,7 @@ local function offeredLists(byCategory)
     local lists = {}
     for _, switch in ipairs(ns.Switches()) do
         if switch.Offered() and isQuick(switch) then
-            local key = byCategory and Kit.CategoryOf(switch.module) or "all"
+            local key = byCategory and Kit.GroupOf(switch.module) or "all"
             local list = lists[key] or {}
             lists[key] = list
             list[#list + 1] = entryOf(switch)
@@ -402,7 +400,7 @@ local function quickMenuItems(_, root)
     local order = module.db.menuOrder
     if order == "category" then
         local lists = offeredLists(true)
-        for _, category in ipairs(Kit.CATEGORIES) do
+        for _, category in ipairs(Kit.GROUPS) do
             addGroup(root, category[2], lists[category[1]])
         end
         addKinds(root)
@@ -414,7 +412,7 @@ local function quickMenuItems(_, root)
         for _, group in ipairs(QUICK_GROUPS) do
             if group.key == "other" then
                 -- The categories of modules the player added, before Other.
-                for _, category in ipairs(Kit.CATEGORIES) do
+                for _, category in ipairs(Kit.GROUPS) do
                     addGroup(root, category[2], added[category[1]])
                 end
             end

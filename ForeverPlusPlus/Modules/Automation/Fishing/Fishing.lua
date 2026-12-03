@@ -24,7 +24,7 @@ local module = ns.NewModule("FishingKey", L.FISHING_DESC, {
     saved = {}, -- CVar -> the player's own value while a part has changed it
 })
 module.title = L.FISHING_TITLE
-module.category = "professions"
+module.group = "character"
 module.quickToggle = "gathering"
 -- Developer's Defaults had Fishing Cast on and Fishing Key off, with Fishing Key's button on.
 module.presets = { developer = { enabled = true, options = { modeKey = false, button = true } } }

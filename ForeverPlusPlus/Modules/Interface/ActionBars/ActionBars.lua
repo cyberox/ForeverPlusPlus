@@ -16,7 +16,7 @@ local module = ns.NewModule("ActionBars", L.ACTIONBARS_DESC, {
     enabled = true,
 })
 module.title = L.CATEGORY_ACTIONBARS -- the game's own name for them, as its group on the Modules page
-module.category = "actionbars"
+module.group = "interface"
 -- No `added`: its parts are older than it.
 
 -- Layout 31: the three modules become this one's parts. Action Bar Colors and Short Keybinds were

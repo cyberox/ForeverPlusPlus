@@ -285,7 +285,7 @@ end
 
 -- What a plugin may set on its handle: the type each takes.
 local FIELDS = {
-    title = "string", category = "string", added = "string", quickToggle = "string",
+    title = "string", group = "string", category = "string", added = "string", quickToggle = "string",
     options = "table", actions = "table", notice = "table", perCharacter = "table",
     oldKeys = "table", oldNames = "table",
     OnEnable = "function", OnDisable = "function", OnOptionChanged = "function",

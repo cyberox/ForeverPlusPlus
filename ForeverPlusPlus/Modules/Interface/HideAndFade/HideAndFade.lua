@@ -19,7 +19,7 @@ local module = ns.NewModule("HideAndFade", L.HIDEANDFADE_DESC, {
     enabled = true,
 })
 module.title = L.HIDEANDFADE_TITLE
-module.category = "interface"
+module.group = "interface"
 -- No `added`: its parts are older than it.
 
 -- A notice two parts share, once: shown while the controller interface is on and either is.

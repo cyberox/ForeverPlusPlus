@@ -20,7 +20,7 @@ local module = ns.NewModule("Macros", L.MACROS_DESC, {
     enabled = false,
 })
 module.title = L.SMARTMACROS_TITLE
-module.category = "character"
+module.group = "character"
 module.presets = { developer = { enabled = true } }
 module.added = "1.0.0-beta.1"
 module.options = {} -- each part adds its section

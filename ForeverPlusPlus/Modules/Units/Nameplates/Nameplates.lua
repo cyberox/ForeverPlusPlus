@@ -24,7 +24,7 @@ local module = ns.NewModule("Nameplates", L.NAMEPLATES_DESC, {
     enabled = true,
 })
 module.title = L.NAMEPLATES_TITLE
-module.category = "units"
+module.group = "units"
 -- No `added`: its parts are older than it.
 
 -- What every friendly plate module had (Lib/FriendlyPlates.lua's Defaults, as 1.10.0 had them).

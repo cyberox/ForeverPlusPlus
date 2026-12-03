@@ -24,7 +24,7 @@ local module = ns.NewModule("BuffTimers", L.BUFFTIMERS_DESC, {
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
 module.title = L.BUFFTIMERS_TITLE
-module.category = "character"
+module.group = "interface"
 module.presets = { developer = { options = { hideTracking = true } } }
 module.added = "0.8.0"
 -- Blizzard shows its own Duration text only with this CVar on, and so do we (see below); and

@@ -13,7 +13,7 @@ local module = ns.NewModule("Mounts", L.MOUNTS_DESC, {
     enabled = true,
 })
 module.title = L.MOUNTS_TITLE
-module.category = "map"
+module.group = "map"
 -- No `added`: Auto Dismount is older than it, and Mount Speed Gear carries its own mark.
 
 -- Layout 20: the two modules become this one's parts. `saved` holds the player's own values of the

@@ -14,7 +14,7 @@ local module = ns.NewModule("Gathering", L.GATHERING_DESC, {
     enabled = true,
 })
 module.title = L.GATHERING_TITLE
-module.category = "professions"
+module.group = "character"
 -- No `added`: its parts are older than it.
 
 -- Layout 25: the two modules become this one's parts. `saved` holds the player's own sound

@@ -61,7 +61,7 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
 module.perCharacter = { hidden = true }
 module.title = L.WAYPOINTS_TITLE
 module.presets = { developer = { options = { eta = true } } } -- Time to Arrive
-module.category = "map"
+module.group = "map"
 module.added = "0.8.0"
 
 -- 0.8.x saved every default as if the player chose it, so an arrow at (0, 530) is 0.8.4's

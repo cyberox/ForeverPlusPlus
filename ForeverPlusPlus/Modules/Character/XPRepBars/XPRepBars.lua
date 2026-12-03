@@ -15,7 +15,7 @@ local module = ns.NewModule("XPRepBars", L.XPREPBARS_DESC, {
     enabled = true,
 })
 module.title = L.XPREPBARS_TITLE
-module.category = "character"
+module.group = "interface"
 -- No `added`: its parts are older than it.
 
 -- Layout 30: the two modules become this one's parts. Developer's Defaults had XP per Hour and
