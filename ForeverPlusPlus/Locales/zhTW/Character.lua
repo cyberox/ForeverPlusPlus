@@ -403,6 +403,10 @@ L.SPELLRANKS_OFF = "「法術等級」已關閉。"
 L.SPELLRANKS_NONE = "快捷列上的每個法術都已是最高等級。"
 L.SPELLRANKS_LINE = "快捷列%d，欄位%d：%s為等級%d，已學會等級%d。" -- bar, slot, spell link, ranks
 
+-- Trainers
+L.TRAINERS_TITLE = "訓練師"
+L.TRAINERS_DESC = "在法術書旁查看訓練師所教的職業法術，並用一個按鈕學習訓練師能教你的全部技能。"
+
 -- TrainAll
 L.TRAINALL_TITLE = "全部訓練"
 L.TRAINALL_DESC = "在訓練師視窗加入「全部訓練」按鈕，學習所有你能學且付得起的技能。新的專業則留給你自己選擇。"

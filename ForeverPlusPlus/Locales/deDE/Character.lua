@@ -484,6 +484,11 @@ L.SPELLRANKS_OFF = "Das Modul „Zauberränge“ ist deaktiviert."
 L.SPELLRANKS_NONE = "Jeder Zauber auf Euren Aktionsleisten hat seinen höchsten Rang."
 L.SPELLRANKS_LINE = "Leiste %d, Platz %d: %s hat Rang %d, Rang %d ist bekannt." -- bar, slot, spell link, ranks
 
+-- Trainers
+L.TRAINERS_TITLE = "Lehrer"
+L.TRAINERS_DESC = "Zeigt neben dem Zauberbuch die Klassenzauber, die Euer Lehrer beibringt, und "
+    .. "erlernt mit einem Knopf alles, was ein Lehrer für Euch hat."
+
 -- TrainAll
 L.TRAINALL_TITLE = "Alles erlernen"
 L.TRAINALL_DESC = "Fügt dem Lehrerfenster einen Knopf „Alles erlernen“ hinzu, der alles erlernt, was "

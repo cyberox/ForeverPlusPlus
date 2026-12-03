@@ -24,7 +24,7 @@ local L = ns.L
 local TrainerSpells = ns.TrainerSpells
 local HasAtlas = ns.Frames.HasAtlas
 
-local module = ns.modules.TrainerSpells
+local module = ns.modules.Trainers.partsByKey.trainerSpells
 local internal = module.internal
 
 -- Blizzard's art for the spellbook, `forever` UI source: the page (Camelot

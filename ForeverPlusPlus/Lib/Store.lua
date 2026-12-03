@@ -66,7 +66,8 @@ ns.Store = Store
 -- Version 20 merges Auto Dismount and Mount Speed Gear into Mounts.
 -- Version 21 merges Square Minimap and Hide Minimap Buttons into Minimap.
 -- Version 22 merges Auto Quest and Auto Gossip into Quest Givers.
-Store.VERSION = 22
+-- Version 23 makes Train All a part of Trainers.
+Store.VERSION = 23
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

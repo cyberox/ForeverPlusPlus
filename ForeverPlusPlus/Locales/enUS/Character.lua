@@ -543,6 +543,11 @@ L.SPELLRANKS_OFF = "Spell Ranks is off."
 L.SPELLRANKS_NONE = "Every spell on your action bars is its highest rank."
 L.SPELLRANKS_LINE = "Bar %d, slot %d: %s is Rank %d, and Rank %d is known." -- bar, slot, spell link, ranks
 
+-- Trainers (its parts are TrainAll and TrainerSpells, below)
+L.TRAINERS_TITLE = "Trainers"
+L.TRAINERS_DESC = "See the class spells your trainer teaches beside the spellbook, and learn "
+    .. "everything a trainer has for you with one button."
+
 -- TrainAll
 L.TRAINALL_TITLE = "Train All"
 L.TRAINALL_DESC = "Add a Train All button to the trainer window that learns everything you can "

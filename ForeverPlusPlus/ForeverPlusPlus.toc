@@ -263,7 +263,6 @@ Modules\Automation\AutoWeaponBuff.lua
 Modules\Automation\ComprehendScrolls.lua
 Modules\Automation\AutoScreenshot.lua
 Modules\Character\SpellRanks.lua
-Modules\Character\TrainAll.lua
 Modules\Character\BuffTimers.lua
 Modules\Character\Macros\Macros.lua
 Modules\Character\Macros\SmartBuffGroup.lua
@@ -328,8 +327,10 @@ Modules\Character\TalentPlanner\Tree.lua
 Modules\Character\TalentPlanner\Draw.lua
 Modules\Character\TalentPlanner\Bar.lua
 Modules\Character\TalentPlanner\Reminder.lua
-Modules\Character\TrainerSpells\TrainerSpells.lua
-Modules\Character\TrainerSpells\Panel.lua
+Modules\Character\Trainers\Trainers.lua
+Modules\Character\Trainers\TrainerSpells.lua
+Modules\Character\Trainers\TrainerSpellsPanel.lua
+Modules\Character\Trainers\TrainAll.lua
 Modules\System\Commands.lua
 Modules\System\MinimapButton.lua
 Modules\Chat\ChatCopy.lua

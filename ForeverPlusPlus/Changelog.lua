@@ -24,7 +24,7 @@ ns.changelog = {
                     .. "Button cast: Call Pet, Revive Pet once the pet is dead, or the demon you "
                     .. "summoned last (the Imp when you have no Soul Shard). It never asks while "
                     .. "you're mounted or flying, or after you dismissed the pet yourself." },
-                { L.TRAINERSPELLS_TITLE, "A new module, off by default, that shows the class spells "
+                { L.TRAINERSPELLS_TITLE, "A new part of the Trainers module, off by default, that shows the class spells "
                     .. "your trainer teaches in a panel beside the spellbook: what you can learn now, "
                     .. "with what it costs together, what comes at each later level, and what you "
                     .. "already know, set out like another page of the book. Each spell shows its rank, "
@@ -192,6 +192,8 @@ ns.changelog = {
                     .. "each a part of it with its own checkbox." },
                 { L.QUESTGIVERS_TITLE, "Auto Quest and Auto Gossip are one module, Quest Givers, each "
                     .. "a part of it with its own checkbox." },
+                { L.TRAINERS_TITLE, "Train All is a part of the new Trainers module, beside Trainer "
+                    .. "Spells." },
             } },
             { L.CHANGELOG_FIXED, {
                 "In a battleground, \"players have joined the battle\" could print every frame with "

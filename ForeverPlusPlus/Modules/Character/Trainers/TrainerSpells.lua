@@ -1,7 +1,7 @@
--- Trainer Spells: a panel beside the spellbook listing the class spells a trainer teaches, as
--- available now, coming at later levels, and already known, with each one's level and, once a
--- class trainer's window has shown it, its cost. The spells and the rules are ns.TrainerSpells';
--- Panel.lua draws them.
+-- Trainers' Trainer Spells: a panel beside the spellbook listing the class spells a trainer
+-- teaches, as available now, coming at later levels, and already known, with each one's level and,
+-- once a class trainer's window has shown it, its cost. The spells and the rules are
+-- ns.TrainerSpells'; TrainerSpellsPanel.lua draws them.
 --
 -- The panel is ours, parented to Blizzard's PlayerSpellsFrame and shown beside its spellbook, with
 -- a tab of ours after the spellbook's category tabs that shows and hides it. It is
@@ -16,8 +16,12 @@ local TrainerSpells = ns.TrainerSpells
 
 local ADDON = "Blizzard_PlayerSpells" -- the spellbook's load-on-demand addon
 
-local module = ns.NewModule("TrainerSpells", L.TRAINERSPELLS_DESC, {
-    enabled = false,
+-- A part of Trainers.
+local module = ns.modules.Trainers:NewPart({
+    key = "trainerSpells", name = L.TRAINERSPELLS_TITLE, description = L.TRAINERSPELLS_DESC,
+    section = L.TRAINERSPELLS_TITLE,
+}, {
+    trainerSpells = false,
     available = true,
     upcoming = true,
     known = false,
@@ -25,8 +29,6 @@ local module = ns.NewModule("TrainerSpells", L.TRAINERSPELLS_DESC, {
     closed = {}, -- `on` while this character has closed the panel, until the spellbook's button
 })
 module.perCharacter = { closed = true }
-module.title = L.TRAINERSPELLS_TITLE
-module.category = "character"
 module.added = "2.0.0"
 module.internal = {}
 local internal = module.internal
@@ -45,7 +47,7 @@ module.notice = {
     },
 }
 
-module.options = {
+module:AddOptions({
     { key = "available", name = L.TRAINERSPELLS_AVAILABLE, description = L.TRAINERSPELLS_AVAILABLE_DESC },
     { key = "upcoming", name = L.TRAINERSPELLS_UPCOMING, description = L.TRAINERSPELLS_UPCOMING_DESC },
     { key = "known", name = L.TRAINERSPELLS_KNOWN, description = L.TRAINERSPELLS_KNOWN_DESC },
@@ -53,7 +55,7 @@ module.options = {
         key = "outranked", name = L.TRAINERSPELLS_OUTRANKED, description = L.TRAINERSPELLS_OUTRANKED_DESC,
         requires = "known",
     },
-}
+})
 
 -- Redraws the panel once a burst of events is over (Panel.lua sets internal.Refresh).
 local queueRefresh = ns.Frames.Coalesce(function()

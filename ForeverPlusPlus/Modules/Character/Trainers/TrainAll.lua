@@ -1,4 +1,4 @@
--- Train All: a button beside the trainer window's Train that learns everything you can learn and
+-- Trainers' Train All: a button beside the trainer window's Train that learns everything you can learn and
 -- afford, one after another. Its tooltip says how many and what they cost together.
 --
 -- The game takes one purchase at a time and the list's rows move after each, so each is bought
@@ -17,11 +17,13 @@ local GetMoney, GameTooltip, C_Trainer, Enum = GetMoney, GameTooltip, C_Trainer,
 
 local L = ns.L
 
-local module = ns.NewModule("TrainAll", L.TRAINALL_DESC, {
-    enabled = false,
+-- A part of Trainers; a module of its own (TrainAll) up to 1.10.0.
+local module = ns.modules.Trainers:NewPart({
+    key = "trainAll", name = L.TRAINALL_TITLE, description = L.TRAINALL_DESC,
+    section = L.TRAINALL_TITLE,
+}, {
+    trainAll = false,
 })
-module.title = L.TRAINALL_TITLE
-module.category = "professions"
 module.added = "1.7.0"
 
 local WIDTH = 80 -- as wide as Blizzard's Train button

@@ -400,6 +400,10 @@ L.SPELLRANKS_OFF = "“法术等级”已关闭。"
 L.SPELLRANKS_NONE = "你动作条上的每个法术都已是最高等级。"
 L.SPELLRANKS_LINE = "动作条%d，栏位%d：%s为等级%d，已学会等级%d。" -- bar, slot, spell link, ranks
 
+-- Trainers
+L.TRAINERS_TITLE = "训练师"
+L.TRAINERS_DESC = "在法术书旁查看训练师所教的职业法术，并用一个按钮学习训练师能教你的全部技能。"
+
 -- TrainAll
 L.TRAINALL_TITLE = "全部训练"
 L.TRAINALL_DESC = "在训练师窗口中加入“全部训练”按钮，学习所有你能学且负担得起的技能。新的专业留给你自己选择。"

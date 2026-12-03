@@ -438,6 +438,11 @@ L.SPELLRANKS_OFF = "'주문 등급'이 꺼져 있습니다."
 L.SPELLRANKS_NONE = "행동 단축바의 모든 주문이 최고 등급입니다."
 L.SPELLRANKS_LINE = "단축바 %d, 칸 %d: %s - %d 등급, %d 등급을 알고 있음." -- bar, slot, spell link, ranks
 
+-- Trainers
+L.TRAINERS_TITLE = "기술 전문가"
+L.TRAINERS_DESC = "주문책 옆에서 직업 상급자가 가르치는 주문을 보고, 기술 전문가가 가르칠 수 있는 것을 버튼 "
+    .. "하나로 모두 배웁니다."
+
 -- TrainAll
 L.TRAINALL_TITLE = "모두 배우기"
 L.TRAINALL_DESC = "기술 전문가 창에 배울 수 있고 비용을 낼 수 있는 것을 모두 배우는 '모두 배우기' 버튼을 더합니다. "

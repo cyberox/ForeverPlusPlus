@@ -56,7 +56,7 @@ data SharedEditModeLayout.profiles | account
 data SharedEditModeLayout.shared | account
 data SkipCinematics.seen | account
 data TalentPlanner.builds | character
-data TrainerSpells.closed | character
+data Trainers.closed | character
 data UpgradeArrows.trees | character
 data UpgradeArrows.weights | account
 data Waypoints.hidden | character
@@ -182,8 +182,7 @@ module TargetMarkers | Target Markers | units | off
 module TextStyle | Text Style | interface | off
 module Tooltips | Tooltips | interface | on
 module Townsfolk | Townsfolk | map | off
-module TrainAll | Train All | professions | off
-module TrainerSpells | Trainer Spells | character | off
+module Trainers | Trainers | character | on
 module UnusableItemsTint | Unusable Items Tint | items | on
 module UpgradeArrows | Upgrade Arrows | items | off
 module Vendors | Vendors | items | on
@@ -1030,10 +1029,10 @@ option Townsfolk.reagent | checkbox false
 option Townsfolk.repair | checkbox true
 option Townsfolk.size | slider 80 in 50..200 step 10
 option Townsfolk.stable | checkbox false
-option TrainerSpells.available | checkbox true
-option TrainerSpells.known | checkbox false
-option TrainerSpells.outranked | checkbox false
-option TrainerSpells.upcoming | checkbox true
+option Trainers.available | checkbox true | part trainerSpells
+option Trainers.known | checkbox false | part trainerSpells
+option Trainers.outranked | checkbox false | part trainerSpells
+option Trainers.upcoming | checkbox true | part trainerSpells
 option UnusableItemsTint.auction | checkbox false
 option UnusableItemsTint.bags | checkbox true
 option UnusableItemsTint.bandages | checkbox true
@@ -1227,6 +1226,8 @@ part Professions.skillUps | checkbox true
 part Professions.unlearnedRecipes | checkbox true
 part QuestGivers.autoGossip | checkbox false
 part QuestGivers.autoQuest | checkbox false
+part Trainers.trainAll | checkbox false
+part Trainers.trainerSpells | checkbox false
 part Vendors.bulkBuy | checkbox true
 part Vendors.repair | checkbox true
 part Vendors.sellJunk | checkbox false

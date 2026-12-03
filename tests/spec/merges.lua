@@ -499,6 +499,25 @@ do
     eq(ns.Switch("QuestGivers:autoQuest").Group(), "npcs", "quest givers: Auto Quest is an NPCs quick toggle still")
 end
 
+-- Layout 23: Trainers ------------------------------------------------------------------------------
+-- A new module: Train All (off by default) becomes its part, beside Trainer Spells, which was
+-- never released as a module, so nothing of it moves.
+do
+    local function trainers(r)
+        return { r.enabled, r.trainerSpells, r.trainAll }
+    end
+
+    local db = file({ TrainAll = { enabled = true } })
+    same(trainers(read(db, "Trainers")), { true, false, true }, "trainers: Train All on is its part on")
+    gone(db, { "TrainAll" }, "trainers")
+    db = file({})
+    eq(saved(db, "Trainers"), nil, "trainers: nothing saved, nothing written")
+    same(trainers(read(db, "Trainers")), { true, false, false }, "trainers: reads its defaults")
+    same(import({ TrainAll = { enabled = true } }).Trainers, { trainAll = true },
+        "trainers: an old export imports as it was")
+    eq(ns.modules.Trainers.perCharacter.closed, true, "trainers: Trainer Spells' closed panel is each character's")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Every option that moved out of a module that's still there went to one that is.
 do
