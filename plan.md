@@ -279,7 +279,10 @@ with a sunken box behind the list and the page (the rail of part names and the p
 Page dropdown were taken out on 2026-12-03, as the list already leads to each part); Profiles,
 Changelog, and About as tabs at the right end of the window's tab row, each a page inside the
 window; its search box and the profile in use in the strip under its title; the rule in `AGENTS.md`.
-**Left:** the shelf at the side.
+The shelf at the side is built (2026-12-03): a tall preview in a column beside the options where
+the window has the room, a fold button on one that's on top, a module's limits behind an info icon
+in its head, and a part's notices under its band. **Left:** the side preview following the part
+being worked in (with P8), and a narrow form of each tall stage in place of scaling it down.
 
 ### P7. Controller navigation
 

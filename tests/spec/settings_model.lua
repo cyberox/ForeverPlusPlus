@@ -201,6 +201,17 @@ same(found(""), {}, "search: nothing for nothing")
 same(found("JUNK"), { "part:Bags/junk" }, "search: a part, by name or description, whatever the case")
 same(found("how to sort"), { "option:Bags.sort" }, "search: an option by its description")
 same(found("long story"), { "module:Zed" }, "search: a module by its notice")
+
+-- Limits: a module's own notices with no condition and nothing to press, for the head's icon.
+do
+    local always = { text = "Waits for combat." }
+    local list = { always, { text = "Off.", shown = nothing }, { text = "Turn on.", button = "Go", fn = nothing },
+        { text = "Elsewhere.", goTo = { module = "Bags", key = "sort" } }, { text = "A part's.", part = "junk" } }
+    local fake = { notice = list }
+    same(Model.Limits(fake), { always }, "limits: only the always-there notice with nothing to press")
+    fake.locked = true
+    same(Model.Limits(fake), {}, "limits: none for a locked module, whose notice says why")
+end
 same(found("big"), { "option:Bags/counter.counterBig" }, "search: a part's option, with its part")
 same(found("trace"), {}, "search: not a Debug page option")
 eq(Model.Search("big")[1].path, "Items > Bags > Slot Counter", "search: a path of group, module, and part")

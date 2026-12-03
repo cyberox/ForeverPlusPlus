@@ -129,14 +129,16 @@ panel. Both can be open at once, and both redraw from the same data.
 | Window | 1060 by 700, movable, closes on Escape |
 | List | 250 wide |
 | Control column | 190 wide |
-| Shelf at the side | 300 wide, 200 tall, under the On This Page rail |
-| Shelf on top | 150 tall, the full page width |
+| Shelf at the side | As built: 360 wide, the pane's height, for a tall preview while the options keep 400 |
+| Shelf on top | As built: as tall as its stage, the full page width, for a short preview, and it folds |
 
 - The same three pieces as the panel. What the extra width buys: every tab at full size, a rail of
   part names beside the page in place of the dropdown, and the shelf at the side, so it takes no
   height from the options.
-- Shelf on Top and Shelf at the Side is the player's choice, remembered. A wide preview (the status
-  bars, the Compass Bar) reads better on top.
+- As built, the page picks: a tall preview (the quest tracker, a tooltip, the chat window, the unit
+  frames, the nameplates, the loot frames) goes at the side where there's room, and a wide, short
+  one (the status bars, the Compass Bar) stays on top. It isn't the player's choice;
+  [settings.md](settings.md) has the rule.
 - Profiles, Changelog, and About have no sidebar here. They are three tabs at the right end of the
   tab row, and each opens its page inside the window.
 - The search box is in the strip under the window's title, at its right, with the profile in use at

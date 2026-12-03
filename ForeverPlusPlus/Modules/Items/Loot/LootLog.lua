@@ -780,6 +780,7 @@ end
 
 module.preview = {
     stage = "frame",
+    side = true, -- a tall box: beside the options where the page has the room
     build = function(parent)
         local box = ns.Frames.StyledBox(parent)
         box.lines, box.up, box.wait = {}, {}, 0

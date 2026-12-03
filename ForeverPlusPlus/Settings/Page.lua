@@ -54,6 +54,9 @@ local HEAD = 56 --the module's head: its title's line, and its buttons' under it
 local HEAD_LINE = 30 -- the title's line alone, where the buttons are on it (our window)
 local HEAD_BUTTONS = 84 + 8 + 110 + 8 -- Defaults and Open Page, where they're on the title's line
 local BAND_INDENT = 8 -- a part's rows, in from its band's checkbox
+-- A tall preview's column at the pane's right in our window, the room between it and the options,
+-- and the least width the options keep (a label, a control, and the undo arrow) for it to go there.
+local SIDE_WIDTH, SIDE_GAP, SIDE_OPTIONS = 360, 12, 400
 local DESCRIPTION_LINES = 4 -- a description is cut off after these, with the rest in its tooltip
 local MAX_RESULTS = 30 -- a search shows this many, and says how many more there are
 
@@ -132,6 +135,8 @@ function S.NewPage(frame, formName)
     local pad = form.window and 6 or 0 -- room under the top edge of the boxes our window draws
     local paneRight = 28 -- the page's right edge, in from the frame's: its scroll bar's room
     local paneWidth = width - paneLeft - paneRight -- changes with the frame's width (page.Resize)
+    -- How wide the view being built is: the pane's, or what a preview at its side leaves (buildView).
+    local viewWidth = paneWidth
 
     local group -- the tab that's open: a group's key
     local selected -- the module on the right
@@ -492,8 +497,31 @@ function S.NewPage(frame, formName)
     headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -13)
     -- The title's room: short of the count, and of the buttons where they're on its line.
     local function titleRoom()
-        return paneWidth - 34 - 110 - (form.window and HEAD_BUTTONS or 0)
+        return paneWidth - 34 - 110 - 24 - (form.window and HEAD_BUTTONS or 0)
     end
+    -- An info icon after the title for a module with limits (Model.Limits), each a line of its
+    -- tooltip: what it waits for or can't do, which is the same whatever is set, kept out of the
+    -- rows over the options.
+    local headInfo = CreateFrame("Button", nil, head)
+    headInfo:SetSize(22, 22)
+    headInfo:SetNormalTexture("Interface\\common\\help-i")
+    headInfo:SetHighlightTexture("Interface\\common\\help-i", "ADD")
+    headInfo:SetScript("OnEnter", function(self)
+        local module = selected and ns.modules[selected]
+        if not module then
+            return
+        end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(module.title or selected, 1, 1, 1)
+        for _, notice in ipairs(Model.Limits(module)) do
+            GameTooltip:AddLine(notice.text, gold.r, gold.g, gold.b, true)
+            if notice.description then
+                GameTooltip:AddLine(notice.description, 0.6, 0.6, 0.6, true)
+            end
+        end
+        GameTooltip:Show()
+    end)
+    headInfo:SetScript("OnLeave", Kit.HideTooltip)
     local headNew = S.newLabel(head, headTitle, titleRoom()) -- made again by page.Resize
     -- The whole search's results are named here in the head's place.
     local resultsTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
@@ -540,7 +568,11 @@ function S.NewPage(frame, formName)
         headLock:SetShown(locked)
         headTitle:SetText(module.title or selected)
         headTitle:SetTextColor(moduleColor(module))
-        headNew(Model.ModuleNew(selected))
+        local after = headNew(Model.ModuleNew(selected))
+        headInfo:SetShown(#Model.Limits(module) > 0)
+        headInfo:ClearAllPoints()
+        headInfo:SetPoint("LEFT", headTitle, "LEFT",
+            min(ns.Text.Width(headTitle), headTitle:GetWidth()) + after + 4, 0)
         local on, total = Model.PartCount(module)
         headCount:SetText(total and format(L.SETTINGS_PARTS_ON, on, total) or "")
         defaults:SetEnabled(not locked)
@@ -558,7 +590,7 @@ function S.NewPage(frame, formName)
         local row = CreateFrame("Frame", nil, view)
         local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         text:SetPoint("TOPLEFT", 4, 0)
-        text:SetWidth(paneWidth - 12)
+        text:SetWidth(viewWidth - 12)
         text:SetJustifyH("LEFT")
         text:SetJustifyV("TOP")
         -- The height of DESCRIPTION_LINES lines of this font, measured.
@@ -570,7 +602,7 @@ function S.NewPage(frame, formName)
         if text.SetMaxLines then
             text:SetMaxLines(DESCRIPTION_LINES) -- longer text ends in "..."
         end
-        row:SetSize(paneWidth, height + 4)
+        row:SetSize(viewWidth, height + 4)
         -- Probe: IsTruncated is Mainline's.
         if text.IsTruncated then
             row:EnableMouse(true)
@@ -589,12 +621,19 @@ function S.NewPage(frame, formName)
     -- CVar. One without a `button` only says so, across the whole row. A notice about another
     -- module's option being off ({ module, key } in `goTo`) gets a button that opens that module
     -- at the option.
-    local function addNotices(view, module)
+    -- The module's own are at the top of its page, less its limits, which the head's info icon
+    -- holds (Model.Limits); a part's (`partKey`) are under that part's band.
+    local function addNotices(view, module, partKey)
         local name = module.name
+        local limits = {}
+        for _, notice in ipairs(Model.Limits(module)) do
+            limits[notice] = true
+        end
         for _, notice in ipairs(Model.Notices(module)) do
             local target = notice.goTo and not notice.button
                 and Model.Option(ns.modules[notice.goTo.module], notice.goTo.key)
-            if target then
+            if notice.part ~= partKey or limits[notice] then -- not here
+            elseif target then
                 S.addGrayRow(view, notice.text, notice.shown, format(L.SETTINGS_CONFLICT_GO, target.name),
                     function()
                         page.Open(Model.Resolve(notice.goTo.module, notice.goTo.key))
@@ -617,7 +656,7 @@ function S.NewPage(frame, formName)
     local function addBand(view, module, row)
         local part, option = row.part, row.part.option
         local band = CreateFrame("Frame", nil, view)
-        band:SetSize(paneWidth, 32)
+        band:SetSize(viewWidth, 32)
         band:EnableMouse(true)
         local line = band:CreateTexture(nil, "ARTWORK")
         line:SetColorTexture(gold.r, gold.g, gold.b, 0.2)
@@ -634,7 +673,7 @@ function S.NewPage(frame, formName)
         local count = band:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         count:SetPoint("RIGHT", -(S.RESET_SIZE + 6), -2)
         local box, dropdown
-        local room = paneWidth - 34 - 110
+        local room = viewWidth - 34 - 110
         if part.dropdown then
             title:SetPoint("LEFT", 4, -2)
             room = view.controlLeft - 12
@@ -678,15 +717,39 @@ function S.NewPage(frame, formName)
     -- gives them.
     local function buildView(name)
         local module = ns.modules[name]
-        local view = Kit.NewView(content, paneWidth)
+        -- A sample of what the module changes, drawn by its own code (Lib/Previews.lua). A tall
+        -- one (the quest tracker, a tooltip) goes in a column at the pane's right where our
+        -- window leaves the options the room, and stays there while they scroll beside it: over
+        -- them it pushed them off the page. The view is made that much narrower.
+        local preview = ns.Previews.Has(module) and not module.locked
+        local side = preview and form.window and ns.Previews.Tall(module)
+            and paneWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS
+        viewWidth = side and paneWidth - SIDE_WIDTH - SIDE_GAP or paneWidth
+        local view = Kit.NewView(content, viewWidth)
         view:SetPoint("TOPLEFT")
-        view.controlLeft = paneWidth - form.control - S.RESET_SIZE
+        view.controlLeft = viewWidth - form.control - S.RESET_SIZE
         view.scroll, view.scrollContent = pane, content
         view.top = 2
         addDescription(view, module)
         addNotices(view, module)
-        -- A sample of what the module changes, drawn by its own code (Lib/Previews.lua).
-        if ns.Previews.Has(module) and not module.locked then
+        if side then
+            -- In the scroll frame but not in what it scrolls, and cut off at its edges.
+            local holder = CreateFrame("Frame", nil, pane)
+            holder:SetPoint("TOPRIGHT", pane, "TOPRIGHT", 0, -2)
+            holder:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 0)
+            holder:SetWidth(SIDE_WIDTH)
+            holder:SetClipsChildren(true)
+            holder:SetFrameLevel(pane:GetFrameLevel() + 10)
+            holder:Hide()
+            local shelf = ns.Previews.NewShelf(holder, module, SIDE_WIDTH, nil, true)
+            shelf:SetPoint("TOPRIGHT")
+            view:HookScript("OnShow", function() holder:Show() end)
+            view:HookScript("OnHide", function() holder:Hide() end)
+            view.updates[#view.updates + 1] = function()
+                holder:SetShown(view:IsVisible())
+                shelf.Refresh()
+            end
+        elseif preview then
             local shelf = ns.Previews.NewShelf(view, module, paneWidth)
             addEntry(view, shelf, nil, 10)
             view.shelf = shelf
@@ -723,6 +786,7 @@ function S.NewPage(frame, formName)
                     row.small and 8 or nil, indent)
             elseif kind == "band" then
                 addBand(view, module, row)
+                addNotices(view, module, row.part.key)
             elseif kind == "option" then
                 S.addOptionRow(view, module, row.option, byKey, done, nil, indent)
             elseif kind == "conflict" then
@@ -748,6 +812,7 @@ function S.NewPage(frame, formName)
             end
         end
         S.bind(name, view.Refresh)
+        viewWidth = paneWidth
         return view
     end
 
@@ -1226,6 +1291,7 @@ function S.NewPage(frame, formName)
         end
         width = now
         paneWidth = width - paneLeft - paneRight
+        viewWidth = paneWidth
         tabRoom = roomForTabs()
         tabScroll:SetWidth(tabRoom)
         scrollTabs(tabScroll:GetHorizontalScroll())

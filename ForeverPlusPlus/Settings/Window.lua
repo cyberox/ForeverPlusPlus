@@ -15,7 +15,9 @@ local L = ns.L
 local S = ns.SettingsUI
 
 local NAME = "ForeverPlusPlusSettings" -- a global name, so Escape closes it
-local WIDTH, HEIGHT = 1060, 700 -- to start with: the player drags its corner, and it's kept
+-- To start with: the player drags its corner, and it's kept. Wide enough that a tall preview goes
+-- beside the options (Page.lua's SIDE_OPTIONS), which a window under about 1100 has no room for.
+local WIDTH, HEIGHT = 1160, 700
 local MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT = 960, 460, 1800, 1300
 local TOP, BOTTOM, SIDE = 62, 10, 8 -- the window's art around the page: its title, portrait, and the strip under them
 local window, page

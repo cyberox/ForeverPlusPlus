@@ -185,6 +185,25 @@ function Model.Notices(module)
     return type(notices) == "table" and notices or {}
 end
 
+---A module's limits: its own notices that are always there and have nothing to press ("waits for
+---combat to end", "an estimate"), which the page keeps behind an info icon beside the module's
+---title instead of in rows over its options. Not a part's, which are under its band, and none
+---for a locked module, whose notice says why it's locked.
+---@param module table
+---@return table[] notices
+function Model.Limits(module)
+    local limits = {}
+    if module.locked then
+        return limits
+    end
+    for _, notice in ipairs(Model.Notices(module)) do
+        if not (notice.part or notice.shown or notice.button or notice.goTo) then
+            limits[#limits + 1] = notice
+        end
+    end
+    return limits
+end
+
 -- The option `key` of `module`, or nil.
 local function optionOf(module, key)
     for _, option in ipairs(module and module.options or {}) do

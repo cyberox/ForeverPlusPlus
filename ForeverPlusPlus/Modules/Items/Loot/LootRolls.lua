@@ -582,6 +582,7 @@ end
 -- the frame's scale. Where the rolls go and how they stack is Edit Mode's to show.
 module.preview = {
     stage = "frame",
+    side = true, -- a tall stack of rolls: beside the options where the page has the room
     build = newExample,
     paint = function(stage)
         stage.sample:SetScale(module.db.rollsScale / 100)

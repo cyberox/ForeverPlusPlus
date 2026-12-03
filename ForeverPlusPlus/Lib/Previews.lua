@@ -104,6 +104,21 @@ function Previews.Of(module, part)
     end
 end
 
+---Whether a module's preview (or its part's) is a tall one, which a page with the room puts in a
+---column beside the options and not over them: a stage that says so (`def.tall`: the quest
+---tracker, the tooltips, the chat window, the unit frames, the nameplates), or a preview that
+---does (`preview.side`, for a tall frame of a module's own on the `frame` stage).
+---@param module table
+---@param part? string a part's key
+---@return boolean
+function Previews.Tall(module, part)
+    local _, declared = Previews.Of(module, part)
+    if not declared then
+        return false
+    end
+    return (declared.side or stages[declared.stage].def.tall) and true or false
+end
+
 ---Whether `module`, or its part `part`, has a preview on a stage there is (see Previews.Of).
 ---@param module table
 ---@param part? string a part's key
@@ -232,7 +247,6 @@ local CHECK = 22
 -- The most of the page's height a box may take and still stay at its top (shelf.Holds).
 local HOLD_SHARE = 0.5
 local HOLD_OVER = 6 -- a held box's backing reaches this far over the page's top, up to the head's buttons
-
 -- A situation's checkbox with its name after it, as one frame, or its dropdown.
 local function newSituation(parent, stage, situation, apply)
     local key = situation[1]
@@ -315,22 +329,34 @@ end
 ---stage's situations as checkboxes under it, and a button that shows the sample without us while
 ---it's held. The stage's frame is one, moved to whichever shelf shows. `shelf.Refresh()` draws it
 ---again, after an option changed.
+---
+---On top of a page the box can be folded to a strip by the button in its corner, for every
+---preview at once and kept for the account (`ns.db.previewFolded`). With `side`, the shelf is a
+---column beside the options instead: `parent` is a frame that doesn't scroll, the box is the
+---shelf's own and never folds, and a stage wider than the column is drawn smaller to fit it.
 ---@param parent table
 ---@param module table one `Previews.Has` is true for
 ---@param width number
 ---@param part? string the key of the part whose preview it shows (see Previews.Of)
+---@param side? boolean
 ---@return table shelf
-function Previews.NewShelf(parent, module, width, part)
+function Previews.NewShelf(parent, module, width, part, side)
     local owner, declared = Previews.Of(module, part)
     local stage = stages[declared.stage]
     local def = stage.def
+    -- The one stage frame is drawn at this shelf's scale while this shelf shows it.
+    local scale = side and min(1, (width - 8 - 2 * PAD) / def.width) or 1
+    local FOLDED = 28 -- a folded box's height (here: the file is at Lua's limit of 200 locals)
+    local function folded()
+        return not side and ns.db ~= nil and ns.db.previewFolded == true
+    end
     -- The shelf is only the box's place in the page. The box itself is over the page, a child of
     -- a frame over the scroll frame (overlayOf) and not of anything that scrolls: it follows the
     -- shelf down to the top of the page and stays there (shelf.Place), over the rows that go on
     -- scrolling under it, and a live stage's tooltip can be its child, since nothing measures it
     -- there. On a page that doesn't scroll it is the shelf's own child.
     local shelf = CreateFrame("Frame", nil, parent)
-    local overlay = overlayOf(parent)
+    local overlay = not side and overlayOf(parent) or nil
     local box = Frames.StyledBox(overlay or shelf)
     Frames.StyleBox(box, true, 80)
     box:EnableMouse(true)
@@ -469,17 +495,47 @@ function Previews.NewShelf(parent, module, width, part)
     -- The shelf and its box as tall as the stage is now (`stage.height`: a live stage grows and
     -- shrinks to what it shows, stage.resize), with the controls under it. Returns whether the
     -- height changed.
+    -- Folded, it's a strip with the word Preview and the button that opens it again.
+    local fold, foldLabel
+    if not side then
+        fold = CreateFrame("Button", nil, box)
+        fold:SetSize(16, 16)
+        fold:SetPoint("TOPRIGHT", -6, -6)
+        fold:SetHighlightTexture("Interface\\Buttons\\UI-PlusButton-Hilight", "ADD")
+        foldLabel = box:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+        foldLabel:SetPoint("LEFT", box, "TOPLEFT", PAD, -FOLDED / 2)
+        foldLabel:SetText(L.PREVIEW_TITLE)
+    end
     local laidOut
     local function layout()
-        local height = stage.height or def.height
-        if height == laidOut then
+        local closed = folded()
+        local height = (stage.height or def.height) * scale
+        local key = closed and "folded" or height
+        if key == laidOut then
             return false
         end
-        laidOut = height
-        local bottom = controls[1] and flow(box, controls, PAD + height + PAD, width - 8) or PAD + height
-        shelf:SetSize(width, bottom + PAD)
+        laidOut = key
+        local total = FOLDED
+        if not closed then
+            local bottom = controls[1] and flow(box, controls, PAD + height + PAD, width - 8) or PAD + height
+            total = bottom + PAD
+        end
+        for _, control in ipairs(controls) do
+            control:SetShown(not closed)
+        end
+        if stage.shelf == shelf and stage.frame then
+            stage.frame:SetShown(not closed)
+        end
+        if fold then
+            fold:SetNormalTexture(closed and "Interface\\Buttons\\UI-PlusButton-Up"
+                or "Interface\\Buttons\\UI-MinusButton-Up")
+            fold:SetPushedTexture(closed and "Interface\\Buttons\\UI-PlusButton-Down"
+                or "Interface\\Buttons\\UI-MinusButton-Down")
+            foldLabel:SetShown(closed)
+        end
+        shelf:SetSize(width, total)
         if overlay then
-            box:SetSize(width - 8, bottom + PAD)
+            box:SetSize(width - 8, total)
         end
         return true
     end
@@ -520,9 +576,11 @@ function Previews.NewShelf(parent, module, width, part)
             shelf.OnResize()
         end
         stage.frame:SetParent(box)
+        stage.frame:SetScale(scale)
         stage.frame:ClearAllPoints()
-        stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD)
-        stage.frame:Show()
+        -- The offset is in the stage's own, scaled, units.
+        stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD / scale)
+        stage.frame:SetShown(not folded())
         function stage.sync()
             for _, control in ipairs(controls) do
                 if control.Sync then
@@ -545,10 +603,23 @@ function Previews.NewShelf(parent, module, width, part)
         shelf.Place()
         box:Show()
         if stage.shelf == shelf and stage.frame then
+            -- Folded or opened from another module's page since.
+            if layout() and shelf.OnResize then
+                shelf.OnResize()
+            end
             Previews.Paint(stage.name)
         else
             attach()
         end
+    end
+    if fold then
+        fold:SetScript("OnClick", function()
+            ns.db.previewFolded = not folded() or nil
+            if layout() and shelf.OnResize then
+                shelf.OnResize()
+            end
+            Previews.Paint(stage.name)
+        end)
     end
 
     shelf:HookScript("OnShow", attach)
@@ -1036,6 +1107,7 @@ function Previews.PlateHovered(stage, plate)
 end
 
 Previews.NewStage("nameplate", {
+    tall = true,
     width = ceil(PLATE_COLUMNS * PLATE_WIDTH * PLATE_SCALE),
     height = ceil(3 * PLATE_HEIGHT * PLATE_SCALE),
     situations = {
@@ -1521,6 +1593,7 @@ local function layoutChat(stage)
 end
 
 Previews.NewStage("chat", {
+    tall = true,
     width = CHAT_WIDTH,
     height = 150,
     situations = {
@@ -2231,6 +2304,7 @@ local function unitTargets()
 end
 
 Previews.NewStage("unitframes", {
+    tall = true,
     width = ceil(UNIT_WIDTH * 2 * UNIT_SCALE),
     height = ceil((UNIT_ROW + PARTY_HEIGHT) * UNIT_SCALE),
     situations = {
@@ -2494,6 +2568,7 @@ local function resetTracker(stage)
 end
 
 Previews.NewStage("questtracker", {
+    tall = true,
     width = 400,
     height = 300,
     situations = {
@@ -2661,6 +2736,7 @@ end
 
 Previews.NewStage("unittooltip", {
     live = true,
+    tall = true,
     description = L.PREVIEW_LIVE_DESC,
     width = TIP_WIDTH,
     -- Its size is secret, so the stage is fitted to its lines where those can be read
@@ -2725,6 +2801,7 @@ end
 
 Previews.NewStage("itemtooltip", {
     live = true,
+    tall = true,
     description = L.PREVIEW_LIVE_DESC,
     width = TIP_WIDTH,
     height = 240,
