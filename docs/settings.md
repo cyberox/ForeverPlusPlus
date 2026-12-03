@@ -22,20 +22,9 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - **The list:** a row per module: its checkbox (a padlock for a locked one), its title (white while on, gray while off, red for a `Problem`), NEW, a gold dot while anything of it differs from the profile's base (`Model.Changed`), and "on/total" for one with parts. The picked module's parts show under it, each with its checkbox; clicking one scrolls the page to its band. "Profile: Name" sits under the list while there is more than one profile.
 - **The module's page:** a head that stays put (the module's checkbox and title, "2 of 5 on" for one with parts, and under it Open Page for a tool page of its own, On This Page, a dropdown of its parts that scrolls to one, and Defaults), and under it, scrolling: the `description` (kept to four lines, the rest in its tooltip), notices, the preview, the module's own options under their section headers, a band per part, and the module's other buttons.
 - **Defaults** in the head asks, then puts that module alone back: every option to its base (`ns.BaseValue`), forgotten as a choice, and the module on or off as the profile starts it. Collected data, and Blizzard's own settings among its options (`cvar`, `linked`), stay.
-- The page opens on Home the first time and whenever something is NEW, else where the player last was (`ns.db.settingsModule`, `ns.db.settingsGroup`), and each tab remembers the module last picked in it until a reload.
-
-## Home
-
-The first tab, before the nine groups. It takes the list's and the page's place with blocks that fold, each a header that a click folds or opens (`ns.db.settingsHome` keeps which; You Changed and Browse start open).
-
-- **You Changed (n):** everything that differs from the profile's base (`Model.ChangedList`): a module turned on or off, a part, an option. Each row is the real control with its undo arrow, and under it where it is ("Items > Bags > Slot Counter"), which opens it there. The first eight show, and the last line ("and 24 more") shows the rest. The rows are those that were changed when Home was opened, so one that's undone stays to be changed back; the count in the header is live. Empty, it says "Everything is at its default."
-- **Undo All**, in that block's header, asks, then puts every module back (`Model.UndoAll`): each option to its base and each module on or off as the profile starts it. The profile stays based on what it was, which is how it differs from the Defaults popup.
-- **Browse the Nine Groups:** a row per group with its blurb and "4 of 9 on"; a click opens its tab. The header says how many modules are on in all.
-- **New Since x.y.z (n):** the modules and parts with something marked NEW, each with its checkbox, as they were when Home was opened. Open by itself while there is something new.
-- **Tour What's New**, in New Since's header, walks what's marked NEW (`Model.Tour`: a new module once, and in a module that only grew, each new part and option): each stop is the real page opened at it, with a bar under the page that says "What's new, 2 of 7" and the stop's name, with Next and Done. The stops are those marked when it started, since a module's marks go once the player moves on from it. A tab or a search ends it; picking another module in the list doesn't.
-- **Favorites (n):** the modules and parts the player starred, each with its checkbox, its star, and where it is, which opens it there (a part's opens its module at that part). The star is in a module's head and on a part's band (`Model.IsFavorite`, `SetFavorite`, `Favorites`). The list is kept with the profile, by switch id (`"Module"`, `"Module:part"`), as the data of a module with nothing to turn off (`Modules/System/Favorites.lua`), so a copy or an export of a profile takes it along and a renamed module keeps its star. The header names what's starred.
-- **Profile and Presets:** the profile in use as a dropdown that switches it, and buttons for the Defaults popup (Recommended Defaults and the presets) and the Profiles page. The header says the profile and what it's based on.
-- A list of places on Home and in a search is one piece (`newPlaces` in `Page.lua`): a row is made the first time its place is listed and kept, so a list that changes only shows and orders what it has.
+- The page opens on the first module with something NEW, else where the player last was (`ns.db.settingsModule`, `ns.db.settingsGroup`), and each tab remembers the module last picked in it until a reload.
+- A search's list of places is one piece (`newPlaces` in `Page.lua`): a row is made the first time its place is listed and kept, so a list that changes only shows and orders what it has.
+- There is no Home tab, no Favorites, and no tour of what's new: all three were built for 2.0 and taken out before it shipped. Don't add them back unasked.
 
 ## Tool pages
 
@@ -47,12 +36,12 @@ The first tab, before the nine groups. It takes the list's and the page's place 
 ## The Forever++ window
 
 - The Settings page is drawn in two places by the same code (`S.NewPage(frame, form)`): Blizzard's Settings panel (form `panel`), and a window of our own (form `window`, `Settings/Window.lua`: 1060 by 700, Blizzard's portrait frame through `ns.Frames.PortraitWindow`, movable, closed by Escape, its place kept in `ns.db.settingsWindow`). A form is only sizes: the list's width, the control column, the rows, the tabs' font. Never a second copy of a row or a page.
-- Which one opens is the player's. `/fpp`, the Minimap Button, a notice's Go To, and `ns.OpenSettings` open the one that's on screen; with neither, the one last chosen with the button on Home's Profile and Presets block (Open in a Window in the panel, Open in Game Options in the window), which is the window to start with. The game menu's AddOns list always opens the panel. The window opens in combat; the panel waits for combat to end.
+- `/fpp`, the Minimap Button, a notice's Go To, and `ns.OpenSettings` open the one that's on screen; with neither, the window. The game menu's AddOns list always opens the panel. The window opens in combat; the panel waits for combat to end.
 - Both can be built at once, and both follow every change (`S.addLive`, `S.bind`).
 - A tool page is drawn once, by `BuildPage`, and moved to whichever of the two shows it (`toolPages` in `Page.lua`), at the size the panel gives it: a module draws one page and keeps its widgets.
-- Profiles, the Changelog, and About stay Blizzard's pages. The buttons under the window open them there.
+- Profiles, the Changelog, and About stay Blizzard's pages. The buttons under the window's title, over the page, open them there.
 - A form with `rail` (the window's) lists the module's parts beside the page, each a click to its band and gray while it's off, in the place of the panel's On This Page dropdown.
-- Not built yet: the preview at the side, Home in three columns, and those three pages inside the window ([settings-layout.md](settings-layout.md)).
+- Not built yet: the preview at the side, and those three pages inside the window ([settings-layout.md](settings-layout.md)).
 
 ## Opening at a place
 

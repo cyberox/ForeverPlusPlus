@@ -194,20 +194,13 @@ ns.changelog = {
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Forever++ has a window of its own. /fpp and the Minimap Button "
                     .. "open the Settings page in it, bigger than the game's options give it, and it "
-                    .. "opens in combat. The same page is still under Game Menu > Options > AddOns, "
-                    .. "and a button on Home in each takes you to the other, which opens from then "
-                    .. "on." },
+                    .. "opens in combat. The same page is still under Game Menu > Options > AddOns." },
                 { L.CHANGELOG_SETTINGS, "The Settings page is new. A tab per group (Interface, Units, "
                     .. "Items, Map, Quests, Chat, Character, System, Developer) takes the place of the "
                     .. "long list of categories, and each tab lists its modules, with the picked "
                     .. "module's parts under it. A module's page has each part under a checkbox of its "
                     .. "own, a Defaults button for that module alone, and an On This Page menu that "
-                    .. "jumps to a part. A gold dot marks a module you changed. A Home tab comes "
-                    .. "first: everything you changed, each with its control and an undo, and Undo "
-                    .. "All; the nine groups; what's new since the last release; your Favorites; and "
-                    .. "your profile. A star beside a module's or a part's name makes it a Favorite, "
-                    .. "kept with the profile. Tour What's New walks you through everything marked "
-                    .. "NEW, one page at a time. "
+                    .. "jumps to a part. A gold dot marks a module you changed. "
                     .. "The search box finds modules, parts, and options in every group, each result "
                     .. "can be changed right in the list, and All, On, Off, Changed, and New narrow "
                     .. "it. Console Variables, Controller Mode, CPU Profiler, Debug, Gathering Map, "

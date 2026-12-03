@@ -62,9 +62,6 @@ local alpha = core.NewModule("Alpha", "Alpha.", { enabled = true })
 alpha.title, alpha.group = "alpha", "items"
 local tool = core.NewModule("Tool", "Tool.", {})
 tool.alwaysOn = true
--- What keeps the Favorites, as Modules/System/Favorites.lua makes it.
-local keeper = core.NewModule("Favorites", "Favorites.", { enabled = true, list = {} })
-keeper.alwaysOn, keeper.perProfile = true, { list = true }
 local old = core.NewModule("Old", "Old.", { enabled = true })
 old.title, old.category = "Old", "professions"
 function old:BuildPage() end
@@ -165,45 +162,13 @@ same(changed, { "sort", "junk" }, "changed: which ones, a part's checkbox too")
 eq(Model.Changed(alpha), false, "changed: a module left alone")
 core.SetEnabled("Alpha", false)
 eq(Model.Changed(alpha), true, "changed: one turned off")
--- Home's You Changed, and its Undo All.
-core.SetOption("Bags", "counterBig", true)
-local list = {}
-for i, result in ipairs(Model.ChangedList()) do
-    list[i] = string.format("%s %s %s (%s)", result.kind, result.name, result.key or result.partKey or "-", result.path)
-end
-same(list, {
-    "option Bags sort (Items > Bags)",
-    "option Bags counterBig (Items > Bags > Slot Counter)",
-    "part Bags junk (Items > Bags)",
-    "module Alpha - (Items > alpha)",
-}, "changed: the list, a module's own options, its parts' and parts, and a module turned off")
 Model.ResetModule("Bags")
-eq(#Model.ChangedList(), 1, "changed: a module reset is out of the list")
+eq(Model.Changed(bags), false, "changed: a module reset has nothing changed")
 eq(bags.db.sort .. tostring(bags.db.junk), "namefalse", "changed: and reads its base again")
-Model.UndoAll()
-eq(#Model.ChangedList(), 0, "changed: undo all leaves nothing")
-eq(alpha.db.enabled and alpha.enabled, true, "changed: and a module turned off is back on")
+core.SetEnabled("Alpha", true)
+alpha.db.enabled = nil
 core.SetOption("Bags", "sort", "kind")
 core.SetOption("Bags", "junk", true)
-
--- Favorites: a module or a part of one, saved by its switch id, listed in the page's order.
-local firstPart = Model.Parts(bags)[1]
-eq(#Model.Favorites(), 0, "favorites: none to start with")
-Model.SetFavorite("Bags", firstPart.key, true)
-Model.SetFavorite("Alpha", nil, true)
-Model.SetFavorite("Gone", nil, true)
-eq(Model.IsFavorite("Alpha"), true, "favorites: a module")
-eq(Model.IsFavorite("Bags", firstPart.key), true, "favorites: a part")
-eq(Model.IsFavorite("Bags"), false, "favorites: which doesn't star its module")
-eq(keeper.db.list["Bags:" .. firstPart.key], true, "favorites: a part is saved by its switch's id")
-local starred = Model.Favorites()
-eq(#starred, 2, "favorites: only what's on the page is listed")
-same({ starred[1].kind, starred[1].name, starred[1].partKey }, { "part", "Bags", firstPart.key },
-    "favorites: a part's result, in the page's order")
-same({ starred[2].kind, starred[2].name }, { "module", "Alpha" }, "favorites: a module's result")
-Model.SetFavorite("Alpha", nil, false)
-eq(Model.IsFavorite("Alpha"), false, "favorites: and no longer one")
-eq(keeper.db.list.Gone, true, "favorites: one this client doesn't have stays saved")
 
 -- NEW marks. 0.9.0 isn't released, so what it adds stays marked; 0.8.0 is, and is seen once.
 core.db.seenVersion = "0.7.0"
@@ -214,9 +179,6 @@ eq(Model.ModuleNew("Bags"), false, "new: which isn't new itself")
 eq(Model.IsNew(Model.Option(bags, "counterBig")), true, "new: the option")
 eq(Model.PartNew(bags, "counter") and not Model.PartNew(bags, "junk"), true, "new: and its part")
 eq(Model.FirstNew(), "Bags", "new: the first in the page's order")
-local stops = Model.Tour()
-same({ #stops, stops[1].name, stops[1].partKey, stops[1].key, stops[2].name, stops[2].key },
-    { 2, "Bags", "counter", "counterBig", "Zed", nil }, "new: a tour stops at each new option, and once at a new module")
 eq(Model.See("Zed"), true, "new: seeing a module")
 eq(Model.IsNew("Zed"), false, "new: takes its marks away")
 eq(Model.See("Bags") and Model.IsNew("Bags"), true, "new: but not what isn't released yet")

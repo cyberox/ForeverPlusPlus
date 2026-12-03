@@ -46,7 +46,7 @@ local mainFrame -- and the frame Blizzard's panel shows it in
 local changelogCategory -- the Changelog page, for the window's button
 local pending -- where it opens, asked for before it was built: { name, partKey, key, tool }
 local aboutCategory -- the About page, for ns.OpenAbout
-local profilesCategory -- the Profiles page, for Home's button
+local profilesCategory -- the Profiles page, for the window's button
 
 -- Opens a Forever++ page (after combat, if the player is in combat).
 local function open(category)
@@ -835,15 +835,10 @@ function ns.RegisterSettings()
     Settings.RegisterAddOnCategory(category)
 end
 
--- Whether the page opens in our own window (Window.lua): the one of the two that's on screen, else
--- the one the player last chose.
+-- Whether the page opens in our own window (Window.lua): always, unless Blizzard's panel has it on
+-- screen already.
 local function inWindow()
-    if S.windowShown() then
-        return true
-    elseif mainFrame and mainFrame:IsVisible() then
-        return false
-    end
-    return S.prefersWindow()
+    return S.windowShown() or not (mainFrame and mainFrame:IsVisible())
 end
 
 -- Opens the Settings page at a place, or keeps the place for when it's first drawn.

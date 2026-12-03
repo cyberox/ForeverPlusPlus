@@ -366,39 +366,13 @@ L.SETTINGS_OPEN_PAGE = "Open Page" -- a button: opens the module's own page (CPU
 L.SETTINGS_OPEN = "Open" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Back" -- a button: from such a page back to the module
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
-L.SETTINGS_OPEN_WINDOW = "Open in a Window"
-L.SETTINGS_OPEN_WINDOW_DESC = "Open this page in Forever++'s own window, which has more room. /fpp and the minimap "
-    .. "button open it there from then on."
-L.SETTINGS_OPEN_PANEL = "Open in Game Options"
-L.SETTINGS_OPEN_PANEL_DESC = "Open this page in the game's own options. /fpp and the minimap button open it there "
-    .. "from then on."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Reset this module's options to their defaults?\n\n%s" -- the module's name
--- Home, the Settings page's first tab, and the states its search can be narrowed to
-L.SETTINGS_HOME = "Home"
-L.SETTINGS_HOME_BLURB = "What you changed, what's new, and every group"
+-- The states the Settings page's search can be narrowed to
 L.SETTINGS_STATE_ALL = "All"
 L.SETTINGS_STATE_ON = "On"
 L.SETTINGS_STATE_OFF = "Off"
 L.SETTINGS_STATE_CHANGED = "Changed"
 L.SETTINGS_STATE_NEW = "New"
-L.HOME_CHANGED = "You Changed (%d)" -- a block: everything that isn't at its default, and how many
-L.HOME_CHANGED_NONE = "Everything is at its default."
-L.HOME_UNDO_ALL = "Undo All"
-L.HOME_UNDO_ALL_ASK = "Undo every change in this profile? Every module and option goes back to its default."
-L.HOME_BROWSE = "Browse the Nine Groups"
-L.HOME_BROWSE_COUNT = "%d of %d modules on"
-L.HOME_NEW = "New Since %s (%d)" -- a version, and how many
-L.HOME_NEW_NONE = "Nothing new."
-L.HOME_TOUR = "Tour What's New"
-L.HOME_TOUR_STOP = "What's new, %d of %d: %s" -- which stop of how many, and the module's or option's name
-L.HOME_FAVORITES_TITLE = "Favorites" -- the name of what keeps them
-L.HOME_FAVORITES = "Favorites (%d)" -- a block: the modules and parts the player starred, and how many
-L.HOME_FAVORITES_NONE = "Click the star beside a module's or a part's name to keep it here."
-L.SETTINGS_FAVORITE = "Favorite" -- the star's tooltip
-L.SETTINGS_FAVORITE_DESC = "Keep this on Home, under Favorites."
-L.HOME_PROFILE = "Profile and Presets"
-L.HOME_PROFILE_LABEL = "Profile" -- beside the dropdown of the profile in use
-L.HOME_PROFILE_SUMMARY = "%s, from %s" -- the profile in use, and the preset it's based on
 -- The section headers on the Debug module's page, in the order they show. Modules put
 -- their debug options and buttons in one with `section`.
 -- [english]

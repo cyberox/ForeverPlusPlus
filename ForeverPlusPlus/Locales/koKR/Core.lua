@@ -306,37 +306,13 @@ L.SETTINGS_OPEN_PAGE = "페이지 열기" -- a button: opens the module's own pa
 L.SETTINGS_OPEN = "열기" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "뒤로" -- a button: from such a page back to the module
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
-L.SETTINGS_OPEN_WINDOW = "창으로 열기"
-L.SETTINGS_OPEN_WINDOW_DESC = "이 페이지를 더 넓은 Forever++ 전용 창에서 엽니다. 이후 /fpp와 미니맵 버튼이 그곳에서 엽니다."
-L.SETTINGS_OPEN_PANEL = "게임 설정에서 열기"
-L.SETTINGS_OPEN_PANEL_DESC = "이 페이지를 게임 자체의 설정에서 엽니다. 이후 /fpp와 미니맵 버튼이 그곳에서 엽니다."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "이 모듈의 설정을 기본값으로 되돌리시겠습니까?\n\n%s" -- the module's name
--- Home, the Settings page's first tab, and the states its search can be narrowed to
-L.SETTINGS_HOME = "홈"
-L.SETTINGS_HOME_BLURB = "변경한 설정, 새로운 항목, 모든 그룹"
+-- The states the Settings page's search can be narrowed to
 L.SETTINGS_STATE_ALL = "전체"
 L.SETTINGS_STATE_ON = "켜짐"
 L.SETTINGS_STATE_OFF = "꺼짐"
 L.SETTINGS_STATE_CHANGED = "변경됨"
 L.SETTINGS_STATE_NEW = "신규"
-L.HOME_CHANGED = "변경한 항목 (%d)" -- a block: everything that isn't at its default, and how many
-L.HOME_CHANGED_NONE = "모두 기본값입니다."
-L.HOME_UNDO_ALL = "모두 되돌리기"
-L.HOME_UNDO_ALL_ASK = "이 프로필의 모든 변경 사항을 되돌리시겠습니까? 모든 모듈과 설정이 기본값으로 돌아갑니다."
-L.HOME_BROWSE = "아홉 그룹 둘러보기"
-L.HOME_BROWSE_COUNT = "모듈 %d/%d개 켜짐"
-L.HOME_NEW = "%s 이후 새로운 항목 (%d)" -- a version, and how many
-L.HOME_NEW_NONE = "새로운 항목이 없습니다."
-L.HOME_TOUR = "새로운 항목 둘러보기"
-L.HOME_TOUR_STOP = "새로운 항목 %d/%d: %s" -- which stop of how many, and the module's or option's name
-L.HOME_FAVORITES_TITLE = "즐겨찾기" -- the name of what keeps them
-L.HOME_FAVORITES = "즐겨찾기 (%d)" -- a block: the modules and parts the player starred, and how many
-L.HOME_FAVORITES_NONE = "모듈이나 그 부분의 이름 옆 별을 클릭하면 여기에 보관합니다."
-L.SETTINGS_FAVORITE = "즐겨찾기" -- the star's tooltip
-L.SETTINGS_FAVORITE_DESC = "홈의 즐겨찾기 아래에 보관합니다."
-L.HOME_PROFILE = "프로필 및 프리셋"
-L.HOME_PROFILE_LABEL = "프로필" -- beside the dropdown of the profile in use
-L.HOME_PROFILE_SUMMARY = "%s, 기반: %s" -- the profile in use, and the preset it's based on
 
 -- Settings: the Profiles page
 L.PROFILES = "프로필"

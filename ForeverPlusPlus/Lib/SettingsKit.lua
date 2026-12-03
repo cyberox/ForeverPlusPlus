@@ -16,7 +16,7 @@ ns.SettingsKit = Kit
 local LIST_LEFT, LIST_ROW = 7, 20 -- a split page's list, and its rows
 
 -- Groups ----------------------------------------------------------------------------------------
--- The Settings page's groups, its tabs after Home: a module's `group`, its label, and a line
+-- The Settings page's groups, its tabs:a module's `group`, its label, and a line
 -- saying what's in it, in the order of the tabs (by place on screen, then Forever++ itself, then
 -- the tools for finding what's wrong, which most players never open). Here rather than in
 -- Settings, so a module that lists modules by group (the Minimap Button's quick toggles) groups

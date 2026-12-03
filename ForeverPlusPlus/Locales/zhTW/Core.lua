@@ -299,37 +299,13 @@ L.SETTINGS_OPEN_PAGE = "開啟頁面" -- a button: opens the module's own page (
 L.SETTINGS_OPEN = "開啟" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "返回" -- a button: from such a page back to the module
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
-L.SETTINGS_OPEN_WINDOW = "在視窗中開啟"
-L.SETTINGS_OPEN_WINDOW_DESC = "在Forever++自己的視窗中開啟此頁面，那裡空間更大。之後/fpp和小地圖按鈕都會在那裡開啟它。"
-L.SETTINGS_OPEN_PANEL = "在遊戲選項中開啟"
-L.SETTINGS_OPEN_PANEL_DESC = "在遊戲自己的選項中開啟此頁面。之後/fpp和小地圖按鈕都會在那裡開啟它。"
 L.SETTINGS_MODULE_DEFAULTS_ASK = "要將這個模組的選項重置為預設值嗎？\n\n%s" -- the module's name
--- Home, the Settings page's first tab, and the states its search can be narrowed to
-L.SETTINGS_HOME = "首頁"
-L.SETTINGS_HOME_BLURB = "你更改的內容、新內容和所有群組"
+-- The states the Settings page's search can be narrowed to
 L.SETTINGS_STATE_ALL = "全部"
 L.SETTINGS_STATE_ON = "開啟"
 L.SETTINGS_STATE_OFF = "關閉"
 L.SETTINGS_STATE_CHANGED = "已更改"
 L.SETTINGS_STATE_NEW = "新"
-L.HOME_CHANGED = "你的更改（%d）" -- a block: everything that isn't at its default, and how many
-L.HOME_CHANGED_NONE = "一切都是預設值。"
-L.HOME_UNDO_ALL = "全部復原"
-L.HOME_UNDO_ALL_ASK = "要復原這個設定檔中的所有更改嗎？所有模組和選項都會恢復為預設值。"
-L.HOME_BROWSE = "瀏覽九個群組"
-L.HOME_BROWSE_COUNT = "已開啟%d/%d個模組"
-L.HOME_NEW = "%s之後的新內容（%d）" -- a version, and how many
-L.HOME_NEW_NONE = "沒有新內容。"
-L.HOME_TOUR = "瀏覽新內容"
-L.HOME_TOUR_STOP = "新內容，%d/%d：%s" -- which stop of how many, and the module's or option's name
-L.HOME_FAVORITES_TITLE = "最愛" -- the name of what keeps them
-L.HOME_FAVORITES = "最愛（%d）" -- a block: the modules and parts the player starred, and how many
-L.HOME_FAVORITES_NONE = "點擊模組或其部分名稱旁的星號，即可將它保留在這裡。"
-L.SETTINGS_FAVORITE = "最愛" -- the star's tooltip
-L.SETTINGS_FAVORITE_DESC = "將它保留在首頁的「最愛」下。"
-L.HOME_PROFILE = "設定檔和範本"
-L.HOME_PROFILE_LABEL = "設定檔" -- beside the dropdown of the profile in use
-L.HOME_PROFILE_SUMMARY = "%s，基於%s" -- the profile in use, and the preset it's based on
 
 -- Settings: the Profiles page
 L.PROFILES = "設定檔"

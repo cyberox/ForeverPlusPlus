@@ -17,7 +17,8 @@ Written 2026-12-02. Nothing in it is built, and nothing starts until Cameron say
 2. **57 modules in 9 groups**, in place of 131 modules in 12 categories. 26 of the 57 are real
    merges: one module in code and in saved settings, today's modules as its parts.
 3. **A new Settings page**: design F1 (group tabs, a list of modules with their parts, the module's
-   page with a preview shelf), and a Home tab like F3, with Favorites and a What's New tour.
+   page with a preview shelf). The Home tab like F3, Favorites, and the What's New tour were built
+   and taken out on 2026-12-03 (P5).
 4. **The same page in two places**: Blizzard's Settings panel, and a Forever++ window of our own.
 5. **Controller navigation** of the window.
 6. **A preview shelf on every page that can have one**: today's stages sized to it, and a When and
@@ -77,8 +78,7 @@ P1 Guard ─┼─> P2 Parts in Core ─> P3 Merges (three waves) ────�
 P3 and P4 don't depend on each other. The page draws whatever modules exist, so it works on day one
 with 131 and gets shorter as the merges land.
 
-If 2.0.0 runs long, cut from the end of this list first: the What's New tour, Favorites, controller
-navigation. The window is not on it.
+If 2.0.0 runs long, controller navigation is cut first. The window is not cut.
 
 ### P0. Version marks
 
@@ -251,6 +251,12 @@ controls and the state chips; Favorites (a star in a module's head and on a part
 Home, kept with the profile); and Tour What's New (a button on New Since, a bar under the page with
 Next and Done). P5 is done, none of it seen in game.
 
+**Taken out, 2026-12-03.** Cameron saw the window in game and asked for Home and Favorites to go,
+fully: the Home tab and its blocks, the stars and the Favorites module, the tour (it started from
+Home), and the button that chose between the window and Blizzard's panel (it was on Home). What
+stays of P5: the search's results with live controls, and the state chips. Don't build these again
+unasked.
+
 ### P6. The Forever++ window
 
 The P4 frame in a window of our own (1060 by 700), opened by `/fpp`, the Minimap Button, and a
@@ -266,12 +272,12 @@ and the AddOns list still reach us.
   makes Settings UI of its own.
 
 **Done so far** (not seen in game): the window with the page at its own sizes
-(`Settings/Window.lua`), opened by `/fpp`, the Minimap Button, and `ns.OpenSettings`; a button on
-Home in each of the two that leads to the other and is the choice of which opens (in place of an
-option in a module's list: the choice isn't any module's); tool pages drawn once and moved between
-the two; the rail of part names; the rule in `AGENTS.md`. **Left:** the shelf at the side, Home in
-three columns, and Profiles, Changelog, and About inside the window (their buttons open Blizzard's
-pages for now).
+(`Settings/Window.lua`), opened by `/fpp`, the Minimap Button, and `ns.OpenSettings` (always the
+window, unless Blizzard's panel has the page on screen: there is no choice of which opens since
+Home went); tool pages drawn once and moved between the two; the rail of part names; Profiles,
+Changelog, and About as buttons in the strip under the window's title; the rule in `AGENTS.md`.
+**Left:** the shelf at the side, and Profiles, Changelog, and About inside the window (their
+buttons open Blizzard's pages for now).
 
 ### P7. Controller navigation
 
@@ -343,9 +349,8 @@ starts from a copy of a saved file 1.10.0 wrote.
 | --- | --- |
 | A 1.10.1 hotfix for the battleground chat bug | No. |
 | Our own window, or Blizzard's panel | Both, the same page in each. Controller navigation too, cut first if it runs long. |
-| Favorites and the What's New tour | In 2.0.0. The tour is built last and cut first. |
+| Home, Favorites, and the What's New tour | Not in 2.0.0: built, then taken out on 2026-12-03. |
 | Betas | Not yet. |
 | The names of the 26 new modules and 9 groups | As `docs/settings-groups.md` has them. |
 | Which of the two `/fpp` opens by default | The window. |
 | The window's size | The player can drag it, and it remembers. |
-| What can be a Favorite | A module or one part of it. A part's Favorite opens its module at that part, and its Home row has the part's own checkbox. Saved as a module name and an optional part. |

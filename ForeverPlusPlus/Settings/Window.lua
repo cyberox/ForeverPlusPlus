@@ -1,12 +1,10 @@
 -- The Forever++ window: the Settings page (Page.lua) in a window of our own, bigger than Blizzard's
 -- panel gives it, opened by /fpp and the Minimap Button. Blizzard's panel keeps the same page, so
 -- its search and the game menu's AddOns list still reach us, and both are drawn from the same
--- data. Which of the two /fpp opens is the player's: a button on Home in each leads to the other,
--- and that one opens from then on (`ns.db.settingsWindow.panel`, kept for the account with where
--- the window was left).
+-- data. Where the window was left is kept for the account (`ns.db.settingsWindow`).
 --
 -- Nothing is made until the window is first opened. Profiles, the Changelog, and About stay
--- Blizzard's pages: the buttons under the window open them there.
+-- Blizzard's pages: the buttons over the page, under the window's title, open them there.
 local _, ns = ...
 
 local type = type
@@ -17,21 +15,16 @@ local Kit = ns.SettingsKit
 
 local NAME = "ForeverPlusPlusSettings" -- a global name, so Escape closes it
 local WIDTH, HEIGHT = 1060, 700
-local TOP, BOTTOM, SIDE = 62, 28, 8 -- the window's art around the page: its title and portrait, its button strip
+local TOP, BOTTOM, SIDE = 62, 10, 8 -- the window's art around the page: its title, portrait, and button strip
+local BUTTONS_TOP = 30 -- the buttons, in the strip between the title and the page
 local window, page
 
--- Where the window was left, and which of the two /fpp opens.
+-- Where the window was left.
 local function saved()
     if type(ns.db.settingsWindow) ~= "table" then
         ns.db.settingsWindow = {}
     end
     return ns.db.settingsWindow
-end
-
----Whether /fpp, the Minimap Button, and a notice's Go To open the window, not Blizzard's panel.
----@return boolean
-function S.prefersWindow()
-    return not saved().panel
 end
 
 ---Whether the window is on screen.
@@ -62,12 +55,12 @@ function S.showWindow()
         content:SetSize(WIDTH - SIDE * 2, HEIGHT - TOP - BOTTOM)
         page = S.NewPage(content, "window")
         S.addLive(page)
-        -- The pages that stay Blizzard's, in the strip under the page.
+        -- The pages that stay Blizzard's, in the strip over the page.
         local about = Kit.NewButton(window, L.ABOUT, 110, function()
             window:Hide()
             ns.OpenAbout()
         end)
-        about:SetPoint("BOTTOMRIGHT", -SIDE, 4)
+        about:SetPoint("TOPRIGHT", -(SIDE + 28), -BUTTONS_TOP)
         local changelog = Kit.NewButton(window, L.CHANGELOG, 110, function()
             window:Hide()
             S.openChangelog()
@@ -80,16 +73,4 @@ function S.showWindow()
     end
     window:Show()
     return page
-end
-
----Goes to the other of the two places the page is drawn, which opens from then on.
----@param toWindow boolean
-function S.switchHost(toWindow)
-    saved().panel = not toWindow or nil
-    if toWindow then
-        S.showWindow()
-    else
-        S.hideWindow()
-        ns.OpenSettings()
-    end
 end

@@ -6,10 +6,15 @@ F3 ("Home First"), from the Forever++ Settings Layouts artifact
 forms: inside Blizzard's Settings panel, in a window of our own, and that window driven by a
 controller.
 
-Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with Home, Favorites, the What's New tour, and the state
-chips, without the shelf's fixed height; and the window (`Settings/Window.lua`) as the same page at
-its own sizes with the rail of part names, without the shelf at the side, Home's columns, and its own Profiles,
-Changelog, and About. The controller form is not built. [settings-groups.md](settings-groups.md) says what goes on the page,
+Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with the state chips, without the
+shelf's fixed height; and the window (`Settings/Window.lua`) as the same page at its own sizes with
+the rail of part names, without the shelf at the side and its own Profiles, Changelog, and About.
+The controller form is not built.
+
+**No Home tab.** Home, Favorites, and the What's New tour were built and then taken out on
+2026-12-03: the tabs are the nine groups only, and the diagrams below that still show a Home tab
+are from before that. In the window, Profiles, Changelog, and About are three buttons in the strip
+under the title, over the page. [settings-groups.md](settings-groups.md) says what goes on the page,
 [settings-previews.md](settings-previews.md) what each preview shows, and `plan.md` (repo root) the
 order of work. Sizes are in game units, taken from the mock-ups, and are to be checked in game.
 
@@ -127,8 +132,8 @@ panel. Both can be open at once, and both redraw from the same data.
   height from the options.
 - Shelf on Top and Shelf at the Side is the player's choice, remembered. A wide preview (the status
   bars, the Compass Bar) reads better on top.
-- Profiles, Changelog, and About have no sidebar here. They are reached from the Home tab's Profile
-  block and two buttons in the window's title bar.
+- Profiles, Changelog, and About have no sidebar here. They are three buttons in the strip under
+  the window's title, over the page.
 
 ## With a controller
 
@@ -246,56 +251,16 @@ stay as the way around it, with On This Page or the rail.
 
 ## Home
 
-The first tab. In Blizzard's panel its blocks fold, one or two open at a time:
-
-```
- [ Search every module and option                         ]   [Tour What's New (7)]
- (-) You Changed (29)                                                    [Undo All]
-     Watch Faction You Gain With                              [ ]               (u)
-       Interface > XP and Reputation Bars > Reputation Bar Text
-     Duration                                                 <-o-----> 2 Seconds(u)
-       Interface > Combat Alert
-     and 24 more
- (-) Browse the Nine Groups                                  32 of 57 modules on
-     Interface    Bars, windows, and what's on screen               4 of 9 on  >
-     Units        Unit frames, nameplates, and unit tooltips        3 of 4 on  >
-     ...
- (+) New Since 1.10.0 (11)                                  Modules added or grown
- (+) Favorites (3)                             Nameplates, Quest Tracker, Item Marks
- (+) Profile and Presets                      Default, from Recommended Defaults
-```
-
-In our own window the same blocks sit in three columns, all open:
-
-```
- [ Search every module and option                          ]        [Tour What's New (7)]
-+--------------------------+----------------------------------------+---------------------+
-| Browse                   | You Changed (29)            [Undo All] | New Since 1.10.0    |
-|  Interface    4 of 9 on >|  Watch Faction You Gain With  [ ]  (u) |  [x] Trainer Spells |
-|  Units        3 of 4 on >|    Interface > XP and Rep... > Rep...  |  [ ] Text Style     |
-|  ...                     |  Duration             <-o--> 2 Sec (u) |  ...                |
-| Profile and Presets      |  ...                         (scrolls) | Favorites           |
-|  Profile   [Default    v]|                                        |  * Nameplates       |
-|  Start From [Recommend v]|                                        |  * Quest Tracker    |
-+--------------------------+----------------------------------------+---------------------+
-```
-
-| Block | What it does |
-| --- | --- |
-| Search | Over every module, part, and option, by name and description. Results are a mixed list: a module or part opens its page, an option shows with its control, so it can be changed in the results. Each has its path. |
-| Tour What's New | Walks the modules and options marked NEW, one stop at a time, each stop the real page scrolled to the thing, with Next and Done. The number is the stops left. |
-| You Changed | Every option that differs from the profile's base, with its path, its live control, and an undo arrow. Undo All asks first. Empty on a fresh install: it says "Everything is at its default." |
-| Browse the Nine Groups | A row per group: name, blurb, modules on of modules. A click opens the tab. |
-| New Since | Modules and parts added or grown since the release before, each with its checkbox. |
-| Favorites | Modules and parts the player starred, each a jump to its page, with its checkbox. Kept with the profile. |
-| Profile and Presets | The profile in use and what it's based on, both as dropdowns, and a button to the Profiles page for the rest. |
-
-Settings opens on Home the first time, and after that on the tab and module the player last had.
+Taken out on 2026-12-03, with Favorites and the What's New tour (git has them: `7f44d6af`,
+`83b5cdd6`, `beba3183`). What Home listed is still reachable: the search's Changed and New chips
+list what was changed and what's new, each with its control and undo, and the tabs are the groups.
+Settings opens on the first module with something NEW, else on the tab and module the player last
+had.
 
 ## Search
 
-- The box in the tab row searches as the Home one does, and shows results in the page's place,
-  with the list dimmed. Escape, or emptying the box, goes back to where the player was.
+- The box in the tab row searches every module, part, and option by name and description, and
+  shows results in the page's place, with the list dimmed. Escape, or emptying the box, goes back to where the player was.
 - A result's path is Group > Module > Part.
 - Two filter chips under the box, from design F4: **State** (All, On, Off, Changed, New) and
   **Kind** only if module kinds are ever written down. State is in 2.0; Kind is not.
@@ -304,8 +269,8 @@ Settings opens on Home the first time, and after that on the tab and module the 
 
 `ns.OpenSettings(name, key)` opens the group's tab, picks the module, and scrolls to the part or
 option, which glows for a moment. It takes a module's name from any release (through
-`Store.MovedModule`), so a notice's Go To button, `/fpp <module>`, a Favorites row, a search
-result, and a tour stop all use the one path. It opens our window, or Blizzard's panel when that is
+`Store.MovedModule`), so a notice's Go To button, `/fpp <module>`, and a search result all use
+the one path. It opens our window, or Blizzard's panel when that is
 what's already showing.
 
 ## What the three forms share, and what differs
@@ -316,8 +281,7 @@ what's already showing.
 | Tabs | small, in the canvas | full size | full size, LB and RB |
 | Part names | On This Page dropdown | a rail beside the page | LT and RT |
 | Shelf | on top, 116 tall | side or top, the player's choice | on top |
-| Home | folding blocks | three columns | three columns, one in focus |
-| Profiles, Changelog, About | Blizzard's sidebar | title bar and Home | title bar and Home |
+| Profiles, Changelog, About | Blizzard's sidebar | buttons under the title | buttons under the title |
 | Opened by | the game menu's AddOns | `/fpp`, the Minimap Button | the same |
 
 One renderer, three hosts. A row is drawn by one function that is given a width and a row size,

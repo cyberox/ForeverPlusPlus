@@ -17,7 +17,6 @@ data EditMode.profiles | account
 data EditMode.shared | account
 data ErrorCatcher.layout | account
 data ErrorCatcher.saved | account
-data Favorites.list | profile
 data FishingKey.saved | account
 data FishingKey.worn | character
 data FlightTimer.resume | character
@@ -85,7 +84,6 @@ module Debug | Debug | developer | off
 module EditMode | Edit Mode | interface | on
 module Enchanting | Enchanting | character | on
 module ErrorCatcher | Error Catcher | system | on
-module Favorites | Favorites | nil | always
 module FishingKey | Fishing | character | off
 module FlightTimer | Flight Timer | map | on
 module Gathering | Gathering | character | on

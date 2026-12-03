@@ -299,37 +299,13 @@ L.SETTINGS_OPEN_PAGE = "打开页面" -- a button: opens the module's own page (
 L.SETTINGS_OPEN = "打开" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "返回" -- a button: from such a page back to the module
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
-L.SETTINGS_OPEN_WINDOW = "在窗口中打开"
-L.SETTINGS_OPEN_WINDOW_DESC = "在Forever++自己的窗口中打开此页面，那里空间更大。此后/fpp和小地图按钮都在那里打开它。"
-L.SETTINGS_OPEN_PANEL = "在游戏设置选项中打开"
-L.SETTINGS_OPEN_PANEL_DESC = "在游戏自己的设置选项中打开此页面。此后/fpp和小地图按钮都在那里打开它。"
 L.SETTINGS_MODULE_DEFAULTS_ASK = "要将此模块的选项重置为默认吗？\n\n%s" -- the module's name
--- Home, the Settings page's first tab, and the states its search can be narrowed to
-L.SETTINGS_HOME = "主页"
-L.SETTINGS_HOME_BLURB = "你更改的内容、新内容和所有分组"
+-- The states the Settings page's search can be narrowed to
 L.SETTINGS_STATE_ALL = "全部"
 L.SETTINGS_STATE_ON = "开启"
 L.SETTINGS_STATE_OFF = "关闭"
 L.SETTINGS_STATE_CHANGED = "已更改"
 L.SETTINGS_STATE_NEW = "新"
-L.HOME_CHANGED = "你的更改（%d）" -- a block: everything that isn't at its default, and how many
-L.HOME_CHANGED_NONE = "一切都是默认值。"
-L.HOME_UNDO_ALL = "全部撤销"
-L.HOME_UNDO_ALL_ASK = "要撤销此配置中的所有更改吗？所有模块和选项都会恢复默认。"
-L.HOME_BROWSE = "浏览九个分组"
-L.HOME_BROWSE_COUNT = "已开启%d/%d个模块"
-L.HOME_NEW = "%s之后的新内容（%d）" -- a version, and how many
-L.HOME_NEW_NONE = "没有新内容。"
-L.HOME_TOUR = "浏览新内容"
-L.HOME_TOUR_STOP = "新内容，%d/%d：%s" -- which stop of how many, and the module's or option's name
-L.HOME_FAVORITES_TITLE = "收藏" -- the name of what keeps them
-L.HOME_FAVORITES = "收藏（%d）" -- a block: the modules and parts the player starred, and how many
-L.HOME_FAVORITES_NONE = "点击模块或其部分名称旁的星标即可把它放在这里。"
-L.SETTINGS_FAVORITE = "收藏" -- the star's tooltip
-L.SETTINGS_FAVORITE_DESC = "把它放在主页的“收藏”下。"
-L.HOME_PROFILE = "配置和预设"
-L.HOME_PROFILE_LABEL = "配置" -- beside the dropdown of the profile in use
-L.HOME_PROFILE_SUMMARY = "%s，基于%s" -- the profile in use, and the preset it's based on
 
 -- Settings: the Profiles page
 L.PROFILES = "配置"

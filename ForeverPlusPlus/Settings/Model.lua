@@ -427,92 +427,6 @@ function Model.Changed(module)
     return false
 end
 
----Everything that differs from the profile's base, for Home's You Changed, in the page's order:
----a module turned on or off (`kind` "module"), a part (`"part"`), and an option (`"option"`), each
----as one of Model.Search's results. A locked module's are left out: nothing of it can be changed.
----@return table[] results
-function Model.ChangedList()
-    local results = {}
-    for _, name in ipairs(Model.All()) do
-        local module = ns.modules[name]
-        if not module.locked then
-            if (module.db.enabled and true or false) ~= (ns.BaseValue(module, "enabled") and true or false) then
-                results[#results + 1] = { kind = "module", name = name, title = module.title or name,
-                    path = Model.Path(module) }
-            end
-            for _, option in ipairs(Model.ChangedOptions(module)) do
-                if option.toggle then
-                    results[#results + 1] = { kind = "part", name = name, partKey = option.key,
-                        title = option.name, path = Model.Path(module) }
-                else
-                    results[#results + 1] = { kind = "option", name = name, partKey = option.part,
-                        key = option.key, title = option.name, path = Model.Path(module, option.part) }
-                end
-            end
-        end
-    end
-    return results
-end
-
--- Favorites --------------------------------------------------------------------------------------
--- What the player starred, kept with the profile (Modules/System/Favorites.lua): a module, or one
--- part of one, by its switch id ("Module", "Module:part").
-
-local function favoriteID(name, partKey)
-    return partKey and format("%s:%s", name, partKey) or name
-end
-
--- The saved list, nil before the addon has loaded.
-local function favorites()
-    local keeper = ns.modules.Favorites
-    return keeper and keeper.db and keeper.db.list
-end
-
----Whether a module, or a part of it, is a Favorite.
----@param name string
----@param partKey? string
----@return boolean
-function Model.IsFavorite(name, partKey)
-    local list = favorites()
-    return list ~= nil and list[favoriteID(name, partKey)] == true
-end
-
----Makes a module, or a part of it, a Favorite, or no longer one.
----@param name string
----@param partKey? string
----@param on boolean
-function Model.SetFavorite(name, partKey, on)
-    local list = favorites()
-    if list then
-        list[favoriteID(name, partKey)] = on and true or nil
-    end
-end
-
----The Favorites that are on the page, in its order, for Home: a module (`kind` "module") and a part
----(`"part"`), each as one of Model.Search's results. One this client doesn't have stays saved.
----@return table[] results
-function Model.Favorites()
-    local results = {}
-    local list = favorites()
-    if not (list and next(list)) then
-        return results
-    end
-    for _, name in ipairs(Model.All()) do
-        local module = ns.modules[name]
-        if list[name] then
-            results[#results + 1] = { kind = "module", name = name, title = module.title or name,
-                path = Model.Path(module) }
-        end
-        for _, part in ipairs(Model.Parts(module)) do
-            if list[favoriteID(name, part.key)] then
-                results[#results + 1] = { kind = "part", name = name, partKey = part.key, title = part.name,
-                    path = Model.Path(module) }
-            end
-        end
-    end
-    return results
-end
-
 ---Puts a module back to what a reset gives: each option to its base (ns.BaseValue), forgotten as a
 ---choice, and on or off as the profile starts it. What it collects (its data), its debug options,
 ---and Blizzard's own settings among its options (`cvar`, `linked`) stay.
@@ -529,14 +443,6 @@ function Model.ResetModule(name)
         ns.SetEnabled(name, ns.BaseValue(module, "enabled") and true or false)
     end
     module.db.enabled = nil -- at its base: forgotten, not a choice
-end
-
----Puts every module on the page back (Model.ResetModule): Home's Undo All. The profile stays based
----on what it was.
-function Model.UndoAll()
-    for _, name in ipairs(Model.All()) do
-        Model.ResetModule(name)
-    end
 end
 
 -- NEW marks -----------------------------------------------------------------------------------------
@@ -685,29 +591,6 @@ function Model.FirstNew()
             return name
         end
     end
-end
-
----The stops of a tour of what's marked NEW, in the page's order: a new module once, and in a module
----that only grew, each new part and option. A stop is { name, partKey, key, title }, a place
----Model.Resolve's way. The marks go as the player moves on, so a tour keeps the list it started with.
----@return table[] stops
-function Model.Tour()
-    local stops = {}
-    for _, name in ipairs(Model.All()) do
-        local module = ns.modules[name]
-        if marked[name] then
-            stops[#stops + 1] = { name = name, title = module.title or name }
-        elseif not module.locked then
-            for _, option in ipairs(shownOptions(module)) do
-                if marked[option] then
-                    stops[#stops + 1] = { name = name, title = option.name,
-                        partKey = option.toggle and option.key or option.part,
-                        key = not option.toggle and option.key or nil }
-                end
-            end
-        end
-    end
-    return stops
 end
 
 -- Search --------------------------------------------------------------------------------------------

@@ -316,39 +316,13 @@ L.SETTINGS_OPEN_PAGE = "Seite öffnen" -- a button: opens the module's own page 
 L.SETTINGS_OPEN = "Öffnen" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Zurück" -- a button: from such a page back to the module
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
-L.SETTINGS_OPEN_WINDOW = "Im Fenster öffnen"
-L.SETTINGS_OPEN_WINDOW_DESC = "Öffnet diese Seite im eigenen Fenster von Forever++, das mehr Platz hat. /fpp und der "
-    .. "Minikartenknopf öffnen sie von da an dort."
-L.SETTINGS_OPEN_PANEL = "In den Spieloptionen öffnen"
-L.SETTINGS_OPEN_PANEL_DESC = "Öffnet diese Seite in den Optionen des Spiels. /fpp und der Minikartenknopf öffnen sie "
-    .. "von da an dort."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Die Optionen dieses Moduls auf die Standardwerte zurücksetzen?\n\n%s" -- the module's name
--- Home, the Settings page's first tab, and the states its search can be narrowed to
-L.SETTINGS_HOME = "Start"
-L.SETTINGS_HOME_BLURB = "Was Ihr geändert habt, was neu ist und alle Gruppen"
+-- The states the Settings page's search can be narrowed to
 L.SETTINGS_STATE_ALL = "Alle"
 L.SETTINGS_STATE_ON = "An"
 L.SETTINGS_STATE_OFF = "Aus"
 L.SETTINGS_STATE_CHANGED = "Geändert"
 L.SETTINGS_STATE_NEW = "Neu"
-L.HOME_CHANGED = "Von Euch geändert (%d)" -- a block: everything that isn't at its default, and how many
-L.HOME_CHANGED_NONE = "Alles steht auf Standard."
-L.HOME_UNDO_ALL = "Alles rückgängig"
-L.HOME_UNDO_ALL_ASK = "Alle Änderungen in diesem Profil rückgängig machen? Jedes Modul und jede Option geht auf Standard zurück."
-L.HOME_BROWSE = "Die neun Gruppen"
-L.HOME_BROWSE_COUNT = "%d von %d Modulen an"
-L.HOME_NEW = "Neu seit %s (%d)" -- a version, and how many
-L.HOME_NEW_NONE = "Nichts Neues."
-L.HOME_TOUR = "Neues ansehen"
-L.HOME_TOUR_STOP = "Neues, %d von %d: %s" -- which stop of how many, and the module's or option's name
-L.HOME_FAVORITES_TITLE = "Favoriten" -- the name of what keeps them
-L.HOME_FAVORITES = "Favoriten (%d)" -- a block: the modules and parts the player starred, and how many
-L.HOME_FAVORITES_NONE = "Klickt auf den Stern neben dem Namen eines Moduls oder eines Teils, um es hier zu behalten."
-L.SETTINGS_FAVORITE = "Favorit" -- the star's tooltip
-L.SETTINGS_FAVORITE_DESC = "Behält dies auf Start, unter Favoriten."
-L.HOME_PROFILE = "Profil und Vorlagen"
-L.HOME_PROFILE_LABEL = "Profil" -- beside the dropdown of the profile in use
-L.HOME_PROFILE_SUMMARY = "%s, basiert auf %s" -- the profile in use, and the preset it's based on
 -- The section headers on the Debug module's page and the Debug module's own buttons stay English
 -- (an [english] block in enUS).
 

@@ -314,39 +314,13 @@ L.SETTINGS_OPEN_PAGE = "Открыть страницу" -- a button: opens the 
 L.SETTINGS_OPEN = "Открыть" -- a button beside the name of a part's own page
 L.SETTINGS_BACK = "Назад" -- a button: from such a page back to the module
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
-L.SETTINGS_OPEN_WINDOW = "Открыть в окне"
-L.SETTINGS_OPEN_WINDOW_DESC = "Открыть эту страницу в собственном окне Forever++, где больше места. /fpp и кнопка "
-    .. "у мини-карты после этого открывают ее там."
-L.SETTINGS_OPEN_PANEL = "Открыть в параметрах игры"
-L.SETTINGS_OPEN_PANEL_DESC = "Открыть эту страницу в параметрах самой игры. /fpp и кнопка у мини-карты после этого "
-    .. "открывают ее там."
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Сбросить параметры этого модуля до значений по умолчанию?\n\n%s" -- the module's name
--- Home, the Settings page's first tab, and the states its search can be narrowed to
-L.SETTINGS_HOME = "Главная"
-L.SETTINGS_HOME_BLURB = "Что вы изменили, что нового и все группы"
+-- The states the Settings page's search can be narrowed to
 L.SETTINGS_STATE_ALL = "Все"
 L.SETTINGS_STATE_ON = "Вкл."
 L.SETTINGS_STATE_OFF = "Выкл."
 L.SETTINGS_STATE_CHANGED = "Изменено"
 L.SETTINGS_STATE_NEW = "Новое"
-L.HOME_CHANGED = "Вы изменили (%d)" -- a block: everything that isn't at its default, and how many
-L.HOME_CHANGED_NONE = "Все по умолчанию."
-L.HOME_UNDO_ALL = "Отменить все"
-L.HOME_UNDO_ALL_ASK = "Отменить все изменения в этом профиле? Все модули и параметры вернутся к значениям по умолчанию."
-L.HOME_BROWSE = "Девять групп"
-L.HOME_BROWSE_COUNT = "Включено модулей: %d из %d"
-L.HOME_NEW = "Новое с версии %s (%d)" -- a version, and how many
-L.HOME_NEW_NONE = "Ничего нового."
-L.HOME_TOUR = "Обзор нового"
-L.HOME_TOUR_STOP = "Что нового, %d из %d: %s" -- which stop of how many, and the module's or option's name
-L.HOME_FAVORITES_TITLE = "Избранное" -- the name of what keeps them
-L.HOME_FAVORITES = "Избранное (%d)" -- a block: the modules and parts the player starred, and how many
-L.HOME_FAVORITES_NONE = "Щелкните по звездочке у названия модуля или его части, чтобы держать их здесь."
-L.SETTINGS_FAVORITE = "Избранное" -- the star's tooltip
-L.SETTINGS_FAVORITE_DESC = "Держать на главной, в разделе «Избранное»."
-L.HOME_PROFILE = "Профиль и наборы"
-L.HOME_PROFILE_LABEL = "Профиль" -- beside the dropdown of the profile in use
-L.HOME_PROFILE_SUMMARY = "%s, основан на: %s" -- the profile in use, and the preset it's based on
 
 -- Settings: the Profiles page
 L.PROFILES = "Профили"

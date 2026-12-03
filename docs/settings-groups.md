@@ -14,7 +14,7 @@ saved settings, and today's modules are its parts. `plan.md` (repo root) has the
 
 | Level | In the layout | Count |
 | --- | --- | --- |
-| Group | A tab across the top, after Home | 9 |
+| Group | A tab across the top | 9 |
 | Module | A row in the left list, with a checkbox and "on / total" for its parts | 57 |
 | Part | A checkbox nested under its module in the list, and a band heading its options on the page | 131 of today's modules, plus the parts some already have |
 | Option | A row under its part, under the part's section headers | as today |
@@ -37,17 +37,9 @@ saved settings, and today's modules are its parts. `plan.md` (repo root) has the
 
 ## Home
 
-The first tab. Its blocks, top to bottom, as F3 draws them:
-
-| Block | What it holds |
-| --- | --- |
-| Search | One box over every module and option, with results as modules and options mixed. |
-| Tour What's New | A button with the count, walking the modules and options marked NEW. |
-| You Changed | Every option that differs from the profile's base (`ns.BaseValue`), with its path (Group > Module > Part), its control, and an undo arrow. Undo All at the top. |
-| Browse the Nine Groups | Each group with its one-line blurb and "on of total" modules. A click opens its tab. |
-| New Since (last release) | Modules added or grown since the release before. |
-| Favorites | Modules the player starred. |
-| Profile and Presets | The profile in use and what it's based on. |
+Not in 2.0: the Home tab, Favorites, and the What's New tour were built and taken out on
+2026-12-03. The tabs are the nine groups, and the search's Changed and New chips list what Home
+did.
 
 ## Interface
 
