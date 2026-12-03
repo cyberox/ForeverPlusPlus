@@ -420,6 +420,7 @@ L.HOME_LINK_HINT = "하나를 클릭하면 복사할 링크가 나옵니다."
 L.HOME_COPY = "Ctrl+C를 눌러 링크를 복사하십시오."
 L.HOME_CREDITS = "제작진"
 L.HOME_AUTHOR = "제작자"
+L.HOME_FIXES = "버그 수정" -- what someone in the credits added
 L.HOME_EVERYONE = "모두" -- the last name in the credits: the players
 L.HOME_EVERYONE_THANKS = "끊임없이 버그를 신고하고, 기능을 요청하고, 의견을 보내 주셔서 감사합니다."
 L.HOME_WORKS_WITH = "함께 쓰는 애드온"

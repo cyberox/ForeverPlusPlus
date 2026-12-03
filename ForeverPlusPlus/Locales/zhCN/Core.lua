@@ -406,6 +406,7 @@ L.HOME_LINK_HINT = "点击一个即可复制它的链接。"
 L.HOME_COPY = "按Ctrl+C复制链接。"
 L.HOME_CREDITS = "制作人员"
 L.HOME_AUTHOR = "作者"
+L.HOME_FIXES = "错误修复" -- what someone in the credits added
 L.HOME_EVERYONE = "所有人" -- the last name in the credits: the players
 L.HOME_EVERYONE_THANKS = "感谢大家源源不断的错误报告、建议和反馈。"
 L.HOME_WORKS_WITH = "兼容插件"

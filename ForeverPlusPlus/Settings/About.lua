@@ -48,6 +48,7 @@ local LINKS = {
 -- every other language). The column scrolls when it runs long, so nothing else changes.
 local CREDITS = {
     { "cyberox", concat({ L.TOOLTIPS_QUEST_LINES, L.QUESTPINS_TITLE, L.QUESTREPUTATION_TITLE }, ", ") },
+    { "boktai1000", L.HOME_FIXES },
 }
 
 -- The other addons a module reads when the player has them, and what for.

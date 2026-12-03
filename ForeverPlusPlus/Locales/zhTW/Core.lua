@@ -407,6 +407,7 @@ L.HOME_LINK_HINT = "點擊一個連結以複製網址。"
 L.HOME_COPY = "按Ctrl+C複製連結。"
 L.HOME_CREDITS = "製作人員"
 L.HOME_AUTHOR = "作者"
+L.HOME_FIXES = "錯誤修正" -- what someone in the credits added
 L.HOME_EVERYONE = "所有人" -- the last name in the credits: the players
 L.HOME_EVERYONE_THANKS = "感謝你們持續不斷的錯誤回報、建議與意見回饋。"
 L.HOME_WORKS_WITH = "相容插件"
