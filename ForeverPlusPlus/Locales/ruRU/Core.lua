@@ -208,10 +208,7 @@ L.GROUP_BLURB_SYSTEM = "Сам Forever++ и клиент игры"
 L.GROUP_BLURB_DEVELOPER = "Инструменты, чтобы найти, что не так"
 L.DEBUG = "Отладка"
 L.SETTINGS_AFTER_COMBAT = "Настройки откроются после боя."
-L.MODULES = "Модули" -- the page with every module's checkbox, the top Forever++ entry
 L.ABOUT = "О модификации" -- the page with the version, links, credits, and commands
--- The selected module on the Modules page
-L.SETTINGS_ENABLED = "Включено" -- the module's own on/off checkbox, under its description
 -- What a greyed-out option needs (`needs`), in red in its tooltip: an addon's or module's name
 L.SETTINGS_NEEDS_ADDON = "Требуется модификация %s."
 L.SETTINGS_NEEDS_MODULE = "Требуется включенный модуль «%s»."
@@ -300,18 +297,23 @@ L.ICONMARK_PLACE_MERCHANT = "Торговцы"
 L.ICONMARK_PLACE_AUCTION = "Аукцион"
 L.ICONMARK_PLACE_LOOT = "Добыча"
 L.ICONMARK_PLACE_QUESTS = "Награды за задания"
-L.SETTINGS_PAGE_NOTE = "Пока модуль включен, его страница «%s» есть на боковой панели в разделе "
-    .. "Forever++. Страница появится или пропадет, когда вы выберете другую страницу."
 L.SETTINGS_TURN_ON = "Включить" -- the button on a "Blizzard's ... is off" row
 L.SETTINGS_RESET = "Восстановить значение по умолчанию"
 L.SETTINGS_RESET_TO = "По умолчанию: %s"
 L.SETTINGS_RESET_PAIR = "%s, %s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "Включено" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "Выключено"
-L.SETTINGS_SEARCH = "Поиск модулей" -- gray text in the Modules page's empty search box
-L.SETTINGS_NO_MATCH = "Нет модулей по запросу «%s»." -- the search text
-L.SETTINGS_NEW_ONLY = "Новое" -- the checkbox beside the search box that lists only modules marked NEW
-L.SETTINGS_NOTHING_NEW = "Ничего нового." -- the Modules list while that checkbox is on and nothing is new
+L.SETTINGS_NO_MATCH = "Ничего не найдено по запросу «%s»." -- the search text
+L.SETTINGS_MORE_RESULTS = "и еще %d" -- under a search's results: how many more it found than it lists
+-- The Settings page: a tab per group, a module's head, and its parts
+L.SETTINGS_GROUP_COUNT = "Включено модулей: %d из %d" -- in a group tab's tooltip
+L.SETTINGS_PARTS_ON = "Включено: %d из %d" -- beside a module's title: how many of its parts are on
+L.SETTINGS_OPTION_COUNT = { "%d параметр", "%d параметра", "%d параметров" } -- at the end of a part's row
+L.SETTINGS_ON_THIS_PAGE = "На этой странице" -- a dropdown of the module's parts; picking one scrolls to it
+L.SETTINGS_OPEN_PAGE = "Открыть страницу" -- a button: opens the module's own page (CPU Profiler's, Debug's)
+L.SETTINGS_OPEN = "Открыть" -- a button beside the name of a part's own page
+L.SETTINGS_BACK = "Назад" -- a button: from such a page back to the module
+L.SETTINGS_MODULE_DEFAULTS_ASK = "Сбросить параметры этого модуля до значений по умолчанию?\n\n%s" -- the module's name
 
 -- Settings: the Profiles page
 L.PROFILES = "Профили"

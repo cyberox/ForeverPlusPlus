@@ -449,7 +449,7 @@ end
 
 -- /fpp profiler, not /fpp profile: that one opens the Profiles page, like /fpp profiles.
 ns.AddCommand("profiler", "", L.PROFILER_COMMAND, function()
-    if not ns.OpenSettings(module.name) then
+    if not ns.OpenPage(module.name) then
         ns.Print(L.PROFILER_NO_PAGE)
     end
 end, module.name)

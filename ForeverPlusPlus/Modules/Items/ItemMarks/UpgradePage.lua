@@ -311,14 +311,12 @@ local function newDropdown(frame, width, fill)
     return dropdown, text
 end
 
--- A part can't have a tool page of its own yet, so the page is Item Marks', named for the part
--- (plan.md, P4: a tool page then opens from a button in its module).
-local parent = module.module
-parent.pageTitle = L.UPGRADEARROWS_TITLE
+-- The part's own tool page: an Open button under its band on Item Marks' page.
+module.pageTitle = L.UPGRADEARROWS_TITLE
 
----Draws the page the first time it's shown (called by Settings/Settings.lua).
+---Draws the page the first time it's shown (called by Settings/Page.lua).
 ---@param frame table the empty page
-function parent:BuildPage(frame)
+function module:BuildPage(frame)
     ui = { rows = {}, refresh = refresh, refreshRow = refreshRow }
     -- Blizzard's dropdowns fill their menus as soon as they're made, so the class they list for
     -- must be known before then.
@@ -480,5 +478,5 @@ function parent:BuildPage(frame)
 end
 
 ns.AddCommand("weights", "", L.UPGRADEARROWS_COMMAND, function()
-    ns.OpenSettings(module.name)
+    ns.OpenPage("ItemMarks", module.key)
 end, "ItemMarks")

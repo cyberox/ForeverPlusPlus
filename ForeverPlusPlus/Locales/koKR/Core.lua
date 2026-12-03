@@ -201,10 +201,7 @@ L.GROUP_BLURB_SYSTEM = "Forever++ 자체와 게임 클라이언트"
 L.GROUP_BLURB_DEVELOPER = "문제를 찾는 도구"
 L.DEBUG = "디버그"
 L.SETTINGS_AFTER_COMBAT = "전투가 끝나면 설정이 열립니다."
-L.MODULES = "모듈" -- the page with every module's checkbox, the top Forever++ entry
 L.ABOUT = "정보" -- the page with the version, links, credits, and commands
--- The selected module on the Modules page
-L.SETTINGS_ENABLED = "사용함" -- the module's own on/off checkbox, under its description
 -- What a greyed-out option needs (`needs`), in red in its tooltip: an addon's or module's name
 L.SETTINGS_NEEDS_ADDON = "%s 애드온이 필요합니다."
 L.SETTINGS_NEEDS_MODULE = "%s 모듈을 켜야 합니다."
@@ -292,18 +289,23 @@ L.ICONMARK_PLACE_MERCHANT = "상인"
 L.ICONMARK_PLACE_AUCTION = "경매장"
 L.ICONMARK_PLACE_LOOT = "전리품"
 L.ICONMARK_PLACE_QUESTS = "퀘스트 보상"
-L.SETTINGS_PAGE_NOTE = "켜져 있는 동안 사이드바의 Forever++ 아래에 '%s' 페이지가 있습니다. 그 페이지는 다른 "
-    .. "페이지를 고르면 나타나거나 사라집니다."
 L.SETTINGS_TURN_ON = "켜기" -- the button on a "Blizzard's ... is off" row
 L.SETTINGS_RESET = "기본값 복원" -- the arrow at the end of an option's row while it's changed
 L.SETTINGS_RESET_TO = "기본값: %s" -- what the option goes back to
 L.SETTINGS_RESET_PAIR = "%s, %s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "선택" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "선택 안 함"
-L.SETTINGS_SEARCH = "모듈 검색" -- gray text in the Modules page's empty search box
-L.SETTINGS_NO_MATCH = "\"%s\"에 해당하는 모듈이 없습니다." -- the search text
-L.SETTINGS_NEW_ONLY = "신규" -- the checkbox beside the search box that lists only modules marked NEW
-L.SETTINGS_NOTHING_NEW = "새로운 항목이 없습니다." -- the Modules list while that checkbox is on and nothing is new
+L.SETTINGS_NO_MATCH = "\"%s\"에 해당하는 항목이 없습니다." -- the search text
+L.SETTINGS_MORE_RESULTS = "외 %d개" -- under a search's results: how many more it found than it lists
+-- The Settings page: a tab per group, a module's head, and its parts
+L.SETTINGS_GROUP_COUNT = "켜진 모듈: %d/%d" -- in a group tab's tooltip
+L.SETTINGS_PARTS_ON = "켜짐: %d/%d" -- beside a module's title: how many of its parts are on
+L.SETTINGS_OPTION_COUNT = { "설정 %d개" } -- at the end of a part's row
+L.SETTINGS_ON_THIS_PAGE = "이 페이지에서" -- a dropdown of the module's parts; picking one scrolls to it
+L.SETTINGS_OPEN_PAGE = "페이지 열기" -- a button: opens the module's own page (CPU Profiler's, Debug's)
+L.SETTINGS_OPEN = "열기" -- a button beside the name of a part's own page
+L.SETTINGS_BACK = "뒤로" -- a button: from such a page back to the module
+L.SETTINGS_MODULE_DEFAULTS_ASK = "이 모듈의 설정을 기본값으로 되돌리시겠습니까?\n\n%s" -- the module's name
 
 -- Settings: the Profiles page
 L.PROFILES = "프로필"

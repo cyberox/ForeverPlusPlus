@@ -210,10 +210,7 @@ L.GROUP_BLURB_SYSTEM = "Forever++ selbst und der Spielclient"
 L.GROUP_BLURB_DEVELOPER = "Werkzeuge zur Fehlersuche"
 L.DEBUG = "Debug"
 L.SETTINGS_AFTER_COMBAT = "Die Einstellungen öffnen sich nach dem Kampf."
-L.MODULES = "Module" -- the page with every module's checkbox, the top Forever++ entry
 L.ABOUT = "Über" -- the page with the version, links, credits, and commands
--- The selected module on the Modules page
-L.SETTINGS_ENABLED = "Aktiviert" -- the module's own on/off checkbox, under its description
 -- What a greyed-out option needs (`needs`), in red in its tooltip: an addon's or module's name
 L.SETTINGS_NEEDS_ADDON = "Benötigt das Addon %s."
 L.SETTINGS_NEEDS_MODULE = "Benötigt das eingeschaltete Modul „%s“."
@@ -302,18 +299,23 @@ L.ICONMARK_PLACE_MERCHANT = "Händler"
 L.ICONMARK_PLACE_AUCTION = "Auktionshaus"
 L.ICONMARK_PLACE_LOOT = "Beute"
 L.ICONMARK_PLACE_QUESTS = "Questbelohnungen"
-L.SETTINGS_PAGE_NOTE = "Solange es an ist, steht seine Seite „%s“ in der Seitenleiste unter "
-    .. "Forever++. Die Seite erscheint oder verschwindet, sobald Ihr eine andere Seite wählt."
 L.SETTINGS_TURN_ON = "Einschalten" -- the button on a "Blizzard's ... is off" row
 L.SETTINGS_RESET = "Auf Standard zurücksetzen" -- the arrow at the end of an option's row while it's changed
 L.SETTINGS_RESET_TO = "Standard: %s" -- what the option goes back to
 L.SETTINGS_RESET_PAIR = "%s, %s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "Angehakt" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "Nicht angehakt"
-L.SETTINGS_SEARCH = "Module suchen" -- gray text in the Modules page's empty search box
-L.SETTINGS_NO_MATCH = "Keine Module passen zu „%s“." -- the search text
-L.SETTINGS_NEW_ONLY = "Neu" -- the checkbox beside the search box that lists only modules marked NEW
-L.SETTINGS_NOTHING_NEW = "Nichts Neues." -- the Modules list while that checkbox is on and nothing is new
+L.SETTINGS_NO_MATCH = "Nichts passt zu „%s“." -- the search text
+L.SETTINGS_MORE_RESULTS = "und %d weitere" -- under a search's results: how many more it found than it lists
+-- The Settings page: a tab per group, a module's head, and its parts
+L.SETTINGS_GROUP_COUNT = "Module an: %d von %d" -- in a group tab's tooltip
+L.SETTINGS_PARTS_ON = "%d von %d an" -- beside a module's title: how many of its parts are on
+L.SETTINGS_OPTION_COUNT = { "%d Option", "%d Optionen" } -- at the end of a part's row
+L.SETTINGS_ON_THIS_PAGE = "Auf dieser Seite" -- a dropdown of the module's parts; picking one scrolls to it
+L.SETTINGS_OPEN_PAGE = "Seite öffnen" -- a button: opens the module's own page (CPU Profiler's, Debug's)
+L.SETTINGS_OPEN = "Öffnen" -- a button beside the name of a part's own page
+L.SETTINGS_BACK = "Zurück" -- a button: from such a page back to the module
+L.SETTINGS_MODULE_DEFAULTS_ASK = "Die Optionen dieses Moduls auf die Standardwerte zurücksetzen?\n\n%s" -- the module's name
 -- The section headers on the Debug module's page and the Debug module's own buttons stay English
 -- (an [english] block in enUS).
 

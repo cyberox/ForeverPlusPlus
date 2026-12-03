@@ -1,0 +1,888 @@
+-- The Settings page (docs/settings-layout.md): a tab per group across the top with a search box
+-- at its end, the picked group's modules in a list on the left with the picked module's parts open
+-- under it, and that module's page on the right: a head (its checkbox and title, how many parts
+-- are on, On This Page, Defaults, and Open Page for a module with a tool page), then, scrolling,
+-- its description, notices, preview, its own options under their headers, and a band per part.
+--
+-- What it shows is Model.lua's to say; this file only draws it, with the rows Settings.lua has. One
+-- page is one S.NewPage(frame, form): everything it keeps is in that call, so the same code draws
+-- it in Blizzard's panel and, later, in a window of our own, each at its form's sizes.
+--
+-- A search shows what it finds in the page's place, the list dimmed behind it, and a result opens
+-- where it is. A tool page (`BuildPage`) takes the whole page under the tabs, with a Back button.
+local _, ns = ...
+
+local ipairs, pairs, format, type = ipairs, pairs, string.format, type
+local min, max = math.min, math.max
+local CreateFrame = CreateFrame
+local C_Timer = C_Timer
+local L = ns.L
+local S = ns.SettingsUI
+local Kit = ns.SettingsKit
+local Model = ns.SettingsModel
+local newCheckbox, newButton = Kit.NewCheckbox, Kit.NewButton
+local addEntry, layoutStack = Kit.AddEntry, Kit.Layout
+
+-- The sizes of each form the page is drawn in. `list` is the module list's width, `control` the
+-- column an option's control sits in at the page's right, `row` and `part` the list's row heights.
+local FORMS = {
+    panel = { list = 196, control = 170, row = 22, part = 19, tabFont = "GameFontNormalSmall", tabPad = 14,
+        search = 130 },
+}
+
+local TAB_TOP, TAB_HEIGHT = 6, 24 -- the tab row, from the page's top
+local BODY_TOP = 40 -- where the list and the page start, under the tabs
+local BACK_ROOM = 18 -- a tool page's Back button, over the page
+local HEAD = 56 --the module's head: its title's line, and its buttons' under it
+local BAND_INDENT = 8 -- a part's rows, in from its band's checkbox
+local DESCRIPTION_LINES = 4 -- a description is cut off after these, with the rest in its tooltip
+local MAX_RESULTS = 40 -- a search shows this many, and says how many more there are
+local ROUND = "Interface\\CharacterFrame\\TempPortraitAlphaMask" -- Mainline's portrait mask
+
+-- A module's color in a list or a head: red while it can't work (`Problem`, its notice says why;
+-- on or off, since a module can turn itself off for it), white while it's on, gray while not.
+local function moduleColor(module)
+    if RED_FONT_COLOR and module.Problem and module:Problem() then
+        return RED_FONT_COLOR:GetRGB()
+    elseif module.db.enabled and not module.locked then
+        return HIGHLIGHT_FONT_COLOR:GetRGB()
+    end
+    return DISABLED_FONT_COLOR:GetRGB()
+end
+
+-- Puts a module back to what a reset gives: each option to its base (ns.BaseValue), forgotten as a
+-- choice, and on or off as the profile starts it. What it collects (its data) and Blizzard's own
+-- settings among its options (`cvar`, `linked`) stay.
+local function resetModule(name)
+    local module = ns.modules[name]
+    for _, option in ipairs(module.options or {}) do
+        local key = option.key
+        if not option.debug and not (option.cvar or option.linked) and type(module.defaults[key]) ~= "table" then
+            ns.ResetOption(name, key)
+        end
+    end
+    ns.SetEnabled(name, ns.BaseValue(module, "enabled") and true or false)
+    module.db.enabled = nil -- at its base: forgotten, not a choice
+    ns.RefreshSetting(name)
+end
+
+---Draws a Settings page in `frame` and returns it: `Open(name, partKey, key)` shows a module,
+---scrolled to a part or an option of it; `OpenTool(name, partKey)` shows its tool page, or a
+---part's; `Relayout()` lays it out again after something changed.
+---@param frame table the empty frame, at its size
+---@param formName string one of the forms above
+---@return table page
+function S.NewPage(frame, formName)
+    local form = FORMS[formName] or FORMS.panel
+    local page = {}
+    local width = frame:GetWidth()
+    width = width > 0 and width or 615
+    local paneLeft = 7 + form.list + 26
+    local paneWidth = width - paneLeft - 28
+
+    local group -- the tab that's open: a group's key
+    local selected -- the module on the right
+    local lastIn = {} -- group -> the module last picked in it
+    local viewing -- the module the player is looking at, to call seen once they move on
+    local searching -- the search text while there is one
+    local tool -- the tool page that shows in the page's place: one of Model.Pages
+    local tabs, lists, rows, views, tools = {}, {}, {}, {}, {}
+    local choose, setGroup, arrange, drawHead
+
+    -- The tabs ---------------------------------------------------------------------------------
+    -- One row, never wrapping: where a longer language doesn't fit, it scrolls sideways with the
+    -- mouse wheel, and the open tab is brought into sight.
+    local search
+    local tabRoom = width - 7 - form.search - 44
+    local tabScroll = CreateFrame("ScrollFrame", nil, frame)
+    tabScroll:SetPoint("TOPLEFT", 7, -TAB_TOP)
+    tabScroll:SetSize(tabRoom, TAB_HEIGHT)
+    local tabRow = CreateFrame("Frame", nil, tabScroll)
+    tabRow:SetHeight(TAB_HEIGHT)
+    tabScroll:SetScrollChild(tabRow)
+    local tabsWidth = 0
+    local gold = NORMAL_FONT_COLOR
+    for _, entry in ipairs(Kit.GROUPS) do
+        local key, label, blurb = entry[1], entry[2], entry[3]
+        local tab = CreateFrame("Button", nil, tabRow)
+        local text = tab:CreateFontString(nil, "OVERLAY", form.tabFont)
+        text:SetPoint("CENTER")
+        text:SetText(label)
+        tab:SetSize(ns.Text.Width(text) + form.tabPad, TAB_HEIGHT)
+        tab:SetPoint("LEFT", tabsWidth, 0)
+        tab.left = tabsWidth
+        tabsWidth = tabsWidth + tab:GetWidth()
+        local line = tab:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(gold.r, gold.g, gold.b, 1)
+        line:SetHeight(2)
+        line:SetPoint("BOTTOMLEFT", 4, 0)
+        line:SetPoint("BOTTOMRIGHT", -4, 0)
+        local glow = tab:CreateTexture(nil, "HIGHLIGHT")
+        glow:SetAllPoints()
+        glow:SetColorTexture(1, 1, 1, 0.06)
+        function tab.paint()
+            local open = group == key and not searching
+            line:SetShown(open)
+            if open then
+                text:SetTextColor(gold:GetRGB())
+            else
+                text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+            end
+        end
+        tab:SetScript("OnClick", function()
+            if search then
+                search:SetText("") -- a tab is a way out of a search
+            end
+            searching, tool = nil, nil
+            setGroup(key)
+        end)
+        tab:SetScript("OnEnter", function(self)
+            local on, total = Model.GroupCount(key)
+            Kit.ShowTooltip(self, label, format("%s\n%s", blurb, format(L.SETTINGS_GROUP_COUNT, on, total)))
+        end)
+        tab:SetScript("OnLeave", Kit.HideTooltip)
+        tabs[key] = tab
+    end
+    tabRow:SetWidth(max(tabsWidth, 1))
+    local function scrollTabs(to)
+        tabScroll:SetHorizontalScroll(min(max(to, 0), max(tabsWidth - tabRoom, 0)))
+    end
+    tabScroll:EnableMouseWheel(true)
+    tabScroll:SetScript("OnMouseWheel", function(self, delta)
+        scrollTabs(self:GetHorizontalScroll() - delta * 40)
+    end)
+    local divider = frame:CreateTexture(nil, "ARTWORK")
+    divider:SetColorTexture(gold.r, gold.g, gold.b, 0.25)
+    divider:SetHeight(1)
+    divider:SetPoint("TOPLEFT", 7, -(TAB_TOP + TAB_HEIGHT + 1))
+    divider:SetPoint("TOPRIGHT", -28, -(TAB_TOP + TAB_HEIGHT + 1))
+
+    -- The list ---------------------------------------------------------------------------------
+    local listScroll = Kit.NewScroll(frame, true)
+    listScroll:SetPoint("TOPLEFT", 7, -(BODY_TOP + 4))
+    listScroll:SetPoint("BOTTOMLEFT", 7, 26)
+    listScroll:SetWidth(form.list)
+    local listContent = CreateFrame("Frame", nil, listScroll)
+    listContent:SetSize(form.list, 1)
+    listScroll:SetScrollChild(listContent)
+    local edge = frame:CreateTexture(nil, "ARTWORK")
+    edge:SetColorTexture(gold.r, gold.g, gold.b, 0.25)
+    edge:SetWidth(1)
+    edge:SetPoint("TOPLEFT", paneLeft - 10, -(BODY_TOP + 6))
+    edge:SetPoint("BOTTOMLEFT", paneLeft - 10, 14)
+
+    -- "Profile: Raid" under the list while there is more than one profile, so the player knows
+    -- which one the checkboxes change.
+    local profile = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    profile:SetPoint("BOTTOMLEFT", 9, 9)
+    profile:SetWidth(form.list)
+    profile:SetJustifyH("LEFT")
+    profile:SetWordWrap(false)
+    local function drawProfile()
+        local Profiles = ns.Profiles
+        profile:SetShown(Profiles.Count() > 1)
+        profile:SetText(format(L.PROFILES_MODULES_NOTE, Profiles.Name(Profiles.Current())))
+    end
+    ns.Profiles.OnChanged(drawProfile)
+
+    -- The page ---------------------------------------------------------------------------------
+    local head = CreateFrame("Frame", nil, frame)
+    head:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + 2))
+    head:SetSize(paneWidth, HEAD)
+    local pane = Kit.NewScroll(frame)
+    pane:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + HEAD + 6))
+    pane:SetPoint("BOTTOMRIGHT", -28, 8)
+    local content = CreateFrame("Frame", nil, pane)
+    content:SetSize(paneWidth, 1)
+    pane:SetScrollChild(content)
+    -- Keeps the shown module's preview at the top of the pane once the page scrolls past it, so it
+    -- stays in view beside the options it shows.
+    pane:HookScript("OnVerticalScroll", function()
+        local view = selected and views[selected]
+        if view and view.shelf then
+            view.shelf.Place()
+        end
+    end)
+
+    -- Scrolls the page to a part's band, or an option's row, and lights it for a moment.
+    local function goTo(key)
+        local view = selected and views[selected]
+        if view and key then
+            S.goToOption(view, key)
+        end
+    end
+
+    -- The head: one for the page, drawn again for whichever module shows.
+    local headBox = newCheckbox(head, 26, function(checked)
+        if selected then
+            S.setEnabled(selected, checked)
+        end
+    end)
+    headBox:SetPoint("TOPLEFT", 0, 0)
+    local headLock = S.newLock(head, headBox, 26)
+    headBox:HookScript("OnEnter", function(self)
+        local module = selected and ns.modules[selected]
+        if module and module.locked then
+            Kit.ShowTooltip(self, module.title or selected, module.lockedText or L.SETTINGS_LOCKED)
+        end
+    end)
+    headBox:HookScript("OnLeave", Kit.HideTooltip)
+    local headTitle = head:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    headTitle:SetPoint("LEFT", headBox, "RIGHT", 4, 0)
+    headTitle:SetJustifyH("LEFT")
+    headTitle:SetWordWrap(false)
+    local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -13)
+    local headNew = S.newLabel(head, headTitle, paneWidth - 34 - 110)
+    -- The whole search's results are named here in the head's place.
+    local resultsTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    resultsTitle:SetPoint("TOPLEFT", head, "TOPLEFT", 4, -6)
+    resultsTitle:SetWidth(paneWidth - 8)
+    resultsTitle:SetJustifyH("LEFT")
+    resultsTitle:SetWordWrap(false)
+    resultsTitle:Hide()
+
+    local defaults = newButton(head, SETTINGS_DEFAULTS or L.HOME_DEFAULTS, 84, function()
+        local name = selected
+        local module = name and ns.modules[name]
+        if module then
+            ns.Confirm("MODULE_DEFAULTS", format(L.SETTINGS_MODULE_DEFAULTS_ASK, module.title or name),
+                function() resetModule(name) end)
+        end
+    end)
+    defaults:SetPoint("BOTTOMRIGHT", 0, 2)
+    -- The panel has no room for a rail of part names, so a dropdown scrolls to one.
+    local onThisPage = Kit.NewMenuDropdown(head, 150, function(_, root)
+        local module = selected and ns.modules[selected]
+        for _, part in ipairs(module and Model.Parts(module) or {}) do
+            root:CreateButton(part.name, function()
+                goTo(part.key)
+            end)
+        end
+    end)
+    if onThisPage then
+        onThisPage:SetPoint("RIGHT", defaults, "LEFT", -8, 0)
+        if onThisPage.SetDefaultText then
+            onThisPage:SetDefaultText(L.SETTINGS_ON_THIS_PAGE)
+        end
+    end
+    local openPage = newButton(head, L.SETTINGS_OPEN_PAGE, 110, function()
+        if selected then
+            page.OpenTool(selected)
+        end
+    end)
+    openPage:SetPoint("BOTTOMLEFT", 0, 2)
+
+    function drawHead()
+        local module = selected and ns.modules[selected]
+        head:SetShown(module ~= nil and not searching and not tool)
+        if not module then
+            return
+        end
+        local locked = module.locked and true or false
+        headBox:SetChecked(module.db.enabled and true or false)
+        headBox:SetAlpha(locked and 0 or 1)
+        headBox:SetEnabled(not locked)
+        headLock:SetShown(locked)
+        headTitle:SetText(module.title or selected)
+        headTitle:SetTextColor(moduleColor(module))
+        headNew(Model.ModuleNew(selected))
+        local on, total = Model.PartCount(module)
+        headCount:SetText(total and format(L.SETTINGS_PARTS_ON, on, total) or "")
+        if onThisPage then
+            onThisPage:SetShown(total ~= nil and not locked)
+        end
+        defaults:SetEnabled(not locked)
+        local own = Model.Pages(module)[1]
+        own = own and not own.part and own or nil
+        openPage:SetShown(own ~= nil)
+        openPage:SetEnabled(Model.PageOpen(module))
+    end
+
+    -- A module's rows ----------------------------------------------------------------------------
+
+    -- The description, in at most DESCRIPTION_LINES lines, with the whole of it in a tooltip when
+    -- it's cut short.
+    local function addDescription(view, module)
+        local row = CreateFrame("Frame", nil, view)
+        local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        text:SetPoint("TOPLEFT", 4, 0)
+        text:SetWidth(paneWidth - 12)
+        text:SetJustifyH("LEFT")
+        text:SetJustifyV("TOP")
+        -- The height of DESCRIPTION_LINES lines of this font, measured.
+        text:SetText(("X\n"):rep(DESCRIPTION_LINES - 1) .. "X")
+        local most = text:GetStringHeight()
+        text:SetText(module.description or "")
+        local height = min(text:GetStringHeight(), most)
+        text:SetHeight(height)
+        if text.SetMaxLines then
+            text:SetMaxLines(DESCRIPTION_LINES) -- longer text ends in "..."
+        end
+        row:SetSize(paneWidth, height + 4)
+        -- Probe: IsTruncated is Mainline's.
+        if text.IsTruncated then
+            row:EnableMouse(true)
+            row:SetScript("OnEnter", function(self)
+                if text:IsTruncated() then
+                    Kit.ShowTooltip(self, module.title or module.name, module.description)
+                end
+            end)
+            row:SetScript("OnLeave", Kit.HideTooltip)
+        end
+        addEntry(view, row)
+    end
+
+    -- A gray row while `shown()` is true (always without one), such as a Blizzard setting the
+    -- module needs being off, with a button that fixes it. ns.CVars.OffNotice makes one for a
+    -- CVar. One without a `button` only says so, across the whole row. A notice about another
+    -- module's option being off ({ module, key } in `goTo`) gets a button that opens that module
+    -- at the option.
+    local function addNotices(view, module)
+        local name = module.name
+        for _, notice in ipairs(Model.Notices(module)) do
+            local target = notice.goTo and not notice.button
+                and Model.Option(ns.modules[notice.goTo.module], notice.goTo.key)
+            if target then
+                S.addGrayRow(view, notice.text, notice.shown, format(L.SETTINGS_CONFLICT_GO, target.name),
+                    function()
+                        page.Open(Model.Resolve(notice.goTo.module, notice.goTo.key))
+                    end, notice.description)
+            else
+                S.addGrayRow(view, notice.text, notice.shown, notice.button, function()
+                    notice.fn()
+                    ns.RefreshSetting(name)
+                    -- A CVar can change a moment later (ns.CVars waits out combat).
+                    if C_Timer then
+                        C_Timer.After(0.2, function() ns.RefreshSetting(name) end)
+                    end
+                end, notice.description)
+            end
+        end
+    end
+
+    -- A part's band: a faint line, its checkbox and name (a dropdown part's name, and its
+    -- dropdown in the control column), and how many options are under it.
+    local function addBand(view, module, row)
+        local part, option = row.part, row.part.option
+        local band = CreateFrame("Frame", nil, view)
+        band:SetSize(paneWidth, 32)
+        band:EnableMouse(true)
+        local line = band:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(gold.r, gold.g, gold.b, 0.2)
+        line:SetHeight(1)
+        line:SetPoint("TOPLEFT", 0, 0)
+        line:SetPoint("TOPRIGHT", 0, 0)
+        local function on()
+            return ns.OptionOn(module, option)
+        end
+        local title = band:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+        title:SetJustifyH("LEFT")
+        title:SetWordWrap(false)
+        title:SetText(part.name)
+        local count = band:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        count:SetPoint("RIGHT", -(S.RESET_SIZE + 6), -2)
+        local box, dropdown
+        local room = paneWidth - 34 - 110
+        if part.dropdown then
+            title:SetPoint("LEFT", 4, -2)
+            room = view.controlLeft - 12
+            dropdown = S.newDropdown(band, module, option, min(180, form.control - 16))
+            if dropdown then
+                dropdown:SetPoint("LEFT", view.controlLeft + 6, -2)
+            end
+        else
+            box = newCheckbox(band, 26, function(checked) S.setOption(module, option, checked) end)
+            box:SetPoint("LEFT", 0, -2)
+            title:SetPoint("LEFT", box, "RIGHT", 4, 0)
+            if row.count > 0 then
+                count:SetText(format(ns.Text.Plural(L.SETTINGS_OPTION_COUNT, row.count), row.count))
+            end
+        end
+        local mark = S.newMark(band, title, room, function() return Model.PartNew(module, part.key) end)
+        S.addResetButton(view, band, module, option, nil, on)
+        Kit.AddTooltip(band, part.name, S.optionDescription(option), box or dropdown)
+        view.updates[#view.updates + 1] = function()
+            local live = on()
+            if box then
+                box:SetChecked(module.db[part.key] and true or false)
+                box:SetEnabled(live)
+            end
+            if dropdown then
+                dropdown:GenerateMenu()
+                dropdown:SetEnabled(live)
+            end
+            if module.db.enabled and not module.locked and ns.PartOn(module, part.key) then
+                title:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+            else
+                title:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
+            end
+            mark()
+        end
+        addEntry(view, band, nil, 14)
+        view.optionRows[part.key] = S.addFound(view, band)
+    end
+
+    -- The module on the right: its description, notices, and preview, then its rows as the model
+    -- gives them.
+    local function buildView(name)
+        local module = ns.modules[name]
+        local view = Kit.NewView(content, paneWidth)
+        view:SetPoint("TOPLEFT")
+        view.controlLeft = paneWidth - form.control - S.RESET_SIZE
+        view.scroll, view.scrollContent = pane, content
+        view.top = 2
+        addDescription(view, module)
+        addNotices(view, module)
+        -- A sample of what the module changes, drawn by its own code (Lib/Previews.lua).
+        if ns.Previews.Has(module) and not module.locked then
+            local shelf = ns.Previews.NewShelf(view, module, paneWidth)
+            addEntry(view, shelf, nil, 10)
+            view.shelf = shelf
+            -- A live preview grows and shrinks to what it shows: the rows under it move with it.
+            function shelf.OnResize()
+                if views[selected] == view then
+                    layoutStack(view)
+                    content:SetHeight(view:GetHeight())
+                end
+            end
+            view.updates[#view.updates + 1] = shelf.Refresh
+        end
+        local function on()
+            return module.db.enabled and not module.locked and true or false
+        end
+        local byKey, done = {}, {}
+        for _, option in ipairs(module.options or {}) do
+            if not option.debug then
+                byKey[option.key] = option
+            end
+        end
+        for _, row in ipairs(Model.Rows(module)) do
+            local kind = row.kind
+            local indent = row.partKey and BAND_INDENT or 0
+            -- A part's rows grey out with it.
+            local live = on
+            if row.partKey then
+                live = function()
+                    return on() and ns.PartOn(module, row.partKey)
+                end
+            end
+            if kind == "header" then
+                S.addLine(view, row.small and "GameFontHighlight" or "GameFontHighlightLarge", row.text,
+                    row.small and 8 or nil, indent)
+            elseif kind == "band" then
+                addBand(view, module, row)
+            elseif kind == "option" then
+                S.addOptionRow(view, module, row.option, byKey, done, nil, indent)
+            elseif kind == "conflict" then
+                local to = row.otherModule or name
+                S.addGrayRow(view, row.conflict.text, function()
+                    return Model.ConflictShown(module, row)
+                end, not row.beside and format(L.SETTINGS_CONFLICT_GO, row.other.name) or nil, function()
+                    page.Open(Model.Resolve(to, row.conflict.key))
+                end)
+            elseif kind == "action" then
+                local action = row.action
+                S.addButtonRow(view, action.name, live, nil, action.button, S.actionFn(module, action, row.index),
+                    action.description, nil, indent)
+            elseif kind == "page" then
+                S.addButtonRow(view, row.page.title, live, nil, L.SETTINGS_OPEN, function()
+                    page.OpenTool(name, row.partKey)
+                end, nil, nil, indent)
+            elseif kind == "text" and row.partKey then
+                local line = S.addGrayRow(view, row.text)
+                line:SetHeight(max(line:GetHeight() - 6, 20))
+            elseif kind == "text" then
+                S.addLine(view, "GameFontDisable", row.text)
+            end
+        end
+        S.bind(name, view.Refresh)
+        return view
+    end
+
+    -- The list's rows ----------------------------------------------------------------------------
+
+    -- The whole of a title in a tooltip when the list cuts it short (a longer translation). The
+    -- list keeps its width, so the options beside it keep theirs. Probe: IsTruncated is Mainline's.
+    local function addCutTooltip(row, text, title)
+        if text.IsTruncated then
+            row:HookScript("OnEnter", function()
+                if text:IsTruncated() then
+                    Kit.ShowTooltip(row, title)
+                end
+            end)
+            row:HookScript("OnLeave", Kit.HideTooltip)
+        end
+    end
+
+    -- A module's row: its checkbox, its name (white while it's on, gray while off, red while it
+    -- can't work), a gold dot while something of it differs from the profile's base, NEW while
+    -- something in it is, and its parts on of its parts. Clicking it shows the module.
+    local function newModuleRow(stack, name)
+        local module = ns.modules[name]
+        local row = Kit.NewListButton(stack, function() return selected == name end)
+        row:SetHeight(form.row)
+        local box = S.newModuleCheck(row, name, form.row)
+        box:SetPoint("LEFT", 0, 0)
+        -- The checkbox takes the mouse from the row, so it keeps the row's highlight.
+        box:HookScript("OnEnter", function() Kit.Hover(row, true) end)
+        box:HookScript("OnLeave", function() Kit.Hover(row, false) end)
+        local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        text:SetPoint("LEFT", box, "RIGHT", 2, 0)
+        text:SetJustifyH("LEFT")
+        text:SetWordWrap(false)
+        text:SetText(module.title or name)
+        local count = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        count:SetPoint("RIGHT", -4, 0)
+        local dot = row:CreateTexture(nil, "OVERLAY")
+        dot:SetSize(7, 7)
+        dot:SetColorTexture(gold.r, gold.g, gold.b, 1)
+        if row.CreateMaskTexture then
+            local mask = row:CreateMaskTexture()
+            mask:SetTexture(ROUND, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            mask:SetAllPoints(dot)
+            dot:AddMaskTexture(mask)
+        end
+        local room = form.list - form.row - 2 - 46 -- the dot's and the count's
+        local mark = S.newMark(row, text, room, function() return Model.IsNew(name) end)
+        addCutTooltip(row, text, module.title or name)
+        S.bind(name, function()
+            text:SetTextColor(moduleColor(module))
+            local on, total = Model.PartCount(module)
+            count:SetText(total and format("%d/%d", on, total) or "")
+            local reach = mark()
+            dot:ClearAllPoints()
+            dot:SetPoint("LEFT", text, "LEFT", min(ns.Text.Width(text), text:GetWidth()) + reach + 5, 0)
+            dot:SetShown(Model.Changed(module))
+        end)
+        row:SetScript("OnClick", function()
+            if selected ~= name then
+                choose(name)
+            end
+        end)
+        return row
+    end
+
+    -- A part's row under its module: its checkbox and name. Clicking it scrolls the page to its
+    -- band.
+    local function newPartRow(stack, name, part)
+        local module = ns.modules[name]
+        local row = Kit.NewListButton(stack, function() return false end)
+        row:SetHeight(form.part)
+        local indent = 14
+        local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        text:SetJustifyH("LEFT")
+        text:SetWordWrap(false)
+        text:SetText(part.name)
+        local box
+        if part.dropdown then
+            text:SetPoint("LEFT", indent + form.part + 2, 0)
+        else
+            box = newCheckbox(row, form.part, function(checked) S.setOption(module, part.option, checked) end)
+            box:SetPoint("LEFT", indent, 0)
+            box:HookScript("OnEnter", function() Kit.Hover(row, true) end)
+            box:HookScript("OnLeave", function() Kit.Hover(row, false) end)
+            text:SetPoint("LEFT", box, "RIGHT", 2, 0)
+        end
+        local mark = S.newMark(row, text, form.list - indent - form.part - 8,
+            function() return Model.PartNew(module, part.key) end)
+        Kit.AddTooltip(row, part.name, S.optionDescription(part.option), box)
+        S.bind(name, function()
+            if box then
+                box:SetChecked(module.db[part.key] and true or false)
+                box:SetEnabled(ns.OptionOn(module, part.option))
+            end
+            if module.db.enabled and not module.locked and ns.PartOn(module, part.key) then
+                text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+            else
+                text:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
+            end
+            mark()
+        end)
+        row:SetScript("OnClick", function()
+            goTo(part.key)
+        end)
+        return row
+    end
+
+    -- A group's list, made the first time its tab opens: each module, with its parts under it
+    -- while it's the one picked.
+    local function listOf(key)
+        local stack = lists[key]
+        if stack then
+            return stack
+        end
+        stack = Kit.NewStack(listContent, form.list, 1)
+        stack:SetPoint("TOPLEFT")
+        stack.bottom = 8
+        for _, name in ipairs(Model.Modules(key)) do
+            rows[name] = newModuleRow(stack, name)
+            addEntry(stack, rows[name], nil, 2)
+            for _, part in ipairs(Model.Parts(ns.modules[name])) do
+                addEntry(stack, newPartRow(stack, name, part), function() return selected == name end)
+            end
+        end
+        lists[key] = stack
+        return stack
+    end
+
+    -- Search -----------------------------------------------------------------------------------
+    -- What a search finds, in the page's place: a row each, the name and where it is. A click
+    -- opens it there.
+    local results = Kit.NewStack(content, paneWidth, 2)
+    results:SetPoint("TOPLEFT")
+    results.top = 2
+    results:Hide()
+    local resultRows, found = {}, {}
+    local more = Kit.NewEmptyRow(results, paneWidth)
+    for i = 1, MAX_RESULTS do
+        local row = Kit.NewListButton(results, function() return false end)
+        row:SetHeight(34)
+        row.title = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        row.title:SetPoint("TOPLEFT", 6, -3)
+        row.title:SetWidth(paneWidth - 12)
+        row.title:SetJustifyH("LEFT")
+        row.title:SetWordWrap(false)
+        row.path = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        row.path:SetPoint("TOPLEFT", row.title, "BOTTOMLEFT", 0, -2)
+        row.path:SetWidth(paneWidth - 12)
+        row.path:SetJustifyH("LEFT")
+        row.path:SetWordWrap(false)
+        row:SetScript("OnClick", function()
+            local result = found[i]
+            if result then
+                if search then
+                    search:SetText("")
+                end
+                page.Open(result.name, result.partKey, result.key)
+            end
+        end)
+        resultRows[i] = row
+        addEntry(results, row, function() return found[i] ~= nil end)
+    end
+    addEntry(results, more, function() return #found == 0 or #found > MAX_RESULTS end)
+
+    local function drawResults()
+        found = searching and Model.Search(searching) or {}
+        for i, row in ipairs(resultRows) do
+            local result = found[i]
+            if result then
+                row.title:SetText(result.title)
+                row.path:SetText(result.path)
+            end
+        end
+        if #found == 0 then
+            more.text:SetText(format(L.SETTINGS_NO_MATCH, searching or ""))
+        else
+            more.text:SetText(format(L.SETTINGS_MORE_RESULTS, #found - MAX_RESULTS))
+        end
+        resultsTitle:SetText(format("%s (%d)", _G.SEARCH or "", #found))
+        layoutStack(results)
+    end
+
+    -- Tool pages ---------------------------------------------------------------------------------
+    -- A page a module or a part draws itself (`BuildPage`), in the whole page under the tabs, made
+    -- the first time it's opened: Back at its top left, over the title it draws for itself.
+    local function toolFrame(entry)
+        local made = tools[entry.owner]
+        if made then
+            return made
+        end
+        local holder = CreateFrame("Frame", nil, frame)
+        holder:SetPoint("TOPLEFT", 0, -BODY_TOP)
+        holder:SetPoint("BOTTOMRIGHT", 0, 0)
+        holder:Hide()
+        local height = frame:GetHeight()
+        local inner = S.canvasFrame(function(self)
+            entry.owner:BuildPage(self)
+        end)
+        inner:SetParent(holder)
+        inner:SetPoint("TOPLEFT", 0, -BACK_ROOM)
+        inner:SetSize(width, (height > 0 and height or 560) - BODY_TOP - BACK_ROOM)
+        local back = newButton(holder, L.SETTINGS_BACK, 70, function()
+            tool = nil
+            arrange()
+        end)
+        back:SetPoint("TOPLEFT", 7, -2)
+        holder.inner = inner
+        tools[entry.owner] = holder
+        return holder
+    end
+
+    -- Showing ----------------------------------------------------------------------------------
+
+    -- The module being looked at, nil while the page is hidden or shows something else. Moving on
+    -- from one that had NEW marks saves that it's been seen, and drops them.
+    local function look(name)
+        local left = viewing
+        viewing = name
+        if left and left ~= name and Model.See(left) then
+            S.refreshAll()
+        end
+    end
+
+    -- Shows what the page is on: a tool page, a search's results, or the list and the module.
+    function arrange()
+        -- A tool page of something since turned off closes.
+        if tool and not Model.PageOpen(ns.modules[tool.name], tool.part) then
+            tool = nil
+        end
+        for _, holder in pairs(tools) do
+            holder:Hide()
+        end
+        local plain = not tool
+        listScroll:SetShown(plain)
+        edge:SetShown(plain)
+        pane:SetShown(plain)
+        profile:SetAlpha(plain and 1 or 0)
+        listScroll:SetAlpha(searching and 0.4 or 1)
+        resultsTitle:SetShown(plain and searching ~= nil)
+        for _, tab in pairs(tabs) do
+            tab.paint()
+        end
+        drawHead()
+        if tool then
+            local holder = toolFrame(tool)
+            holder:Show()
+            holder.inner:Show()
+            look(nil)
+            return
+        end
+        for key, stack in pairs(lists) do
+            stack:SetShown(key == group)
+        end
+        local stack = group and listOf(group)
+        if stack then
+            stack:Show()
+            layoutStack(stack)
+            listContent:SetHeight(stack:GetHeight())
+        end
+        for name, view in pairs(views) do
+            view:SetShown(name == selected and not searching)
+        end
+        results:SetShown(searching ~= nil)
+        if searching then
+            drawResults()
+            content:SetHeight(results:GetHeight())
+            look(nil)
+            return
+        end
+        local view = selected and views[selected]
+        if view then
+            layoutStack(view)
+            content:SetHeight(view:GetHeight())
+            if view.shelf then
+                view.shelf.Place()
+            end
+        end
+        look(frame:IsVisible() and selected or nil)
+    end
+
+    -- Shows `name` on the right (nil for none), and its parts under it in the list.
+    function choose(name)
+        selected = name
+        if name then
+            lastIn[group] = name
+            ns.db.settingsModule = name
+            if not views[name] then
+                views[name] = buildView(name)
+            end
+            views[name].Refresh()
+        end
+        for _, row in pairs(rows) do
+            Kit.Paint(row)
+        end
+        pane:SetVerticalScroll(0)
+        arrange()
+    end
+
+    -- Opens a group's tab, on the module last picked in it, or its first.
+    function setGroup(key, name)
+        group = key
+        ns.db.settingsGroup = key
+        local tab = tabs[key]
+        if tab.left < tabScroll:GetHorizontalScroll() then
+            scrollTabs(tab.left)
+        elseif tab.left + tab:GetWidth() > tabScroll:GetHorizontalScroll() + tabRoom then
+            scrollTabs(tab.left + tab:GetWidth() - tabRoom)
+        end
+        listOf(key)
+        listScroll:SetVerticalScroll(0)
+        choose(name or lastIn[key] or Model.Modules(key)[1])
+    end
+
+    local function searchFor(text)
+        searching = text ~= "" and text or nil
+        if searching then
+            tool = nil
+            pane:SetVerticalScroll(0)
+        end
+        arrange()
+    end
+    search = Kit.AddSearchBox(frame, nil, _G.SEARCH or "", searchFor)
+    if search then
+        search:ClearAllPoints()
+        search:SetPoint("TOPRIGHT", -30, -(TAB_TOP + 2))
+        search:SetWidth(form.search)
+    end
+
+    ---Shows a module, scrolled to one of its parts or options, which lights up for a moment.
+    ---@param name string a module on the page
+    ---@param partKey? string
+    ---@param key? string an option's
+    function page.Open(name, partKey, key)
+        local module = name and ns.modules[name]
+        if not (module and Model.Listed(module)) then
+            return
+        end
+        if search and searching then
+            search:SetText("")
+        end
+        searching, tool = nil, nil
+        setGroup(Kit.GroupOf(module), name)
+        goTo(key or partKey)
+    end
+
+    ---Shows a module's tool page, or its part's, while that is on; its module otherwise.
+    ---@param name string
+    ---@param partKey? string
+    function page.OpenTool(name, partKey)
+        local module = name and ns.modules[name]
+        if not (module and Model.Listed(module)) then
+            return
+        end
+        for _, entry in ipairs(Model.Pages(module)) do
+            if entry.part == partKey and Model.PageOpen(module, partKey) then
+                searching = nil
+                tool = { name = name, part = partKey, owner = entry.owner }
+                arrange()
+                return
+            end
+        end
+    end
+
+    ---Lays the page out again, after a module changed or something a row shows by did.
+    function page.Relayout()
+        drawProfile()
+        arrange()
+    end
+
+    -- Opens where the player last was, or on the first module with something new to see.
+    local first = Model.FirstNew() or ns.db.settingsModule
+    local module = first and ns.modules[first]
+    if module and Model.Listed(module) then
+        setGroup(Kit.GroupOf(module), first)
+    else
+        setGroup(Kit.GROUP_NAMES[ns.db.settingsGroup] and ns.db.settingsGroup or Kit.GROUPS[1][1])
+    end
+    drawProfile()
+    -- After /fpp or a preset changed things while the page was closed, and for notices.
+    frame:HookScript("OnShow", function()
+        S.refreshAll()
+    end)
+    frame:HookScript("OnHide", function()
+        look(nil)
+    end)
+    S.followCVars(frame)
+    return page
+end

@@ -870,7 +870,7 @@ local function openWith(text)
         end
         choose(selected)
     end
-    if not ns.OpenSettings(module.name) then
+    if not ns.OpenPage(module.name) then
         ns.Print(L.CONSOLEVARIABLES_NO_PAGE)
     end
 end

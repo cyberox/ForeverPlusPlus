@@ -199,10 +199,7 @@ L.GROUP_BLURB_SYSTEM = "Forever++ 本身和遊戲客戶端"
 L.GROUP_BLURB_DEVELOPER = "找出問題的工具"
 L.DEBUG = "偵錯"
 L.SETTINGS_AFTER_COMBAT = "設定將在戰鬥結束後開啟。"
-L.MODULES = "模組" -- the page with every module's checkbox, the top Forever++ entry
 L.ABOUT = "關於" -- the page with the version, links, credits, and commands
--- The selected module on the Modules page
-L.SETTINGS_ENABLED = "啟用" -- the module's own on/off checkbox, under its description
 -- What a greyed-out option needs (`needs`), in red in its tooltip: an addon's or module's name
 L.SETTINGS_NEEDS_ADDON = "需要%s插件。"
 L.SETTINGS_NEEDS_MODULE = "需要開啟「%s」模組。"
@@ -285,18 +282,23 @@ L.ICONMARK_PLACE_MERCHANT = "商人"
 L.ICONMARK_PLACE_AUCTION = "拍賣場"
 L.ICONMARK_PLACE_LOOT = "拾取"
 L.ICONMARK_PLACE_QUESTS = "任務獎勵"
-L.SETTINGS_PAGE_NOTE = "開啟時，它的「%s」頁面會出現在側邊欄的Forever++底下。"
-    .. "選擇其他頁面後，該頁面才會出現或消失。"
 L.SETTINGS_TURN_ON = "開啟" -- the button on a "Blizzard's ... is off" row
 L.SETTINGS_RESET = "重置為預設" -- the arrow at the end of an option's row while it's changed
 L.SETTINGS_RESET_TO = "預設值：%s" -- what the option goes back to
 L.SETTINGS_RESET_PAIR = "%s，%s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "已勾選" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "未勾選"
-L.SETTINGS_SEARCH = "搜尋模組" -- gray text in the Modules page's empty search box
-L.SETTINGS_NO_MATCH = "沒有符合「%s」的模組。" -- the search text
-L.SETTINGS_NEW_ONLY = "新" -- the checkbox beside the search box that lists only modules marked NEW
-L.SETTINGS_NOTHING_NEW = "沒有新內容。" -- the Modules list while that checkbox is on and nothing is new
+L.SETTINGS_NO_MATCH = "沒有符合「%s」的內容。" -- the search text
+L.SETTINGS_MORE_RESULTS = "還有%d項" -- under a search's results: how many more it found than it lists
+-- The Settings page: a tab per group, a module's head, and its parts
+L.SETTINGS_GROUP_COUNT = "已開啟的模組：%d/%d" -- in a group tab's tooltip
+L.SETTINGS_PARTS_ON = "已開啟%d/%d" -- beside a module's title: how many of its parts are on
+L.SETTINGS_OPTION_COUNT = { "%d個選項" } -- at the end of a part's row
+L.SETTINGS_ON_THIS_PAGE = "本頁內容" -- a dropdown of the module's parts; picking one scrolls to it
+L.SETTINGS_OPEN_PAGE = "開啟頁面" -- a button: opens the module's own page (CPU Profiler's, Debug's)
+L.SETTINGS_OPEN = "開啟" -- a button beside the name of a part's own page
+L.SETTINGS_BACK = "返回" -- a button: from such a page back to the module
+L.SETTINGS_MODULE_DEFAULTS_ASK = "要將這個模組的選項重置為預設值嗎？\n\n%s" -- the module's name
 
 -- Settings: the Profiles page
 L.PROFILES = "設定檔"

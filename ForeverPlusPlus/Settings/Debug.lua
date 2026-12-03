@@ -1,4 +1,4 @@
--- The Debug module's rows on its own page in the sidebar (S.BuildDebugPage), while it's on: a
+-- The Debug module's rows on its own page (S.BuildDebugPage), opened from the module while it's on: a
 -- header for each section (What's New, Diagnostics, Tools, Previews, Layout, Logging), with
 -- Forever++'s own buttons and then each module's options marked `debug = true` and buttons from
 -- `module.debugActions` that name it; after them a header for each module with rows in no section.
@@ -6,7 +6,6 @@
 local _, ns = ...
 
 local ipairs, pairs, format, concat, tostring = ipairs, pairs, string.format, table.concat, tostring
-local strlower = string.lower
 local GetBuildInfo = GetBuildInfo
 local L = ns.L
 local S = ns.SettingsUI
@@ -177,32 +176,8 @@ function S.AddDebugRows(view, debugOn)
     end
 end
 
----What the Modules page's search finds the Debug module by: its rows' names and descriptions.
----@return string text lowercased
-function S.DebugSearchText()
-    local text = {}
-    local function add(row)
-        text[#text + 1] = strlower(format("%s\n%s", row.name or "", row.description or ""))
-    end
-    for _, tool in ipairs(DEBUG_TOOLS) do
-        add(tool)
-    end
-    for _, name in ipairs(S.byTitle()) do
-        local module = ns.modules[name]
-        for _, option in ipairs(module.options or {}) do
-            if option.debug then
-                add(option)
-            end
-        end
-        for _, action in ipairs(module.debugActions or {}) do
-            add(action)
-        end
-    end
-    return concat(text, "\n")
-end
-
--- The page, made a tool page of the Debug module so Settings puts it in the sidebar while Debug
--- is on (Settings.lua's pages, read when Settings is built, after every file has loaded).
+-- The page, made a tool page of the Debug module so its Open Page button opens it while Debug is
+-- on (Model.Pages, read when the Settings page is drawn, after every file has loaded).
 ns.modules.Debug.BuildPage = function(_, frame)
     S.BuildDebugPage(frame)
 end

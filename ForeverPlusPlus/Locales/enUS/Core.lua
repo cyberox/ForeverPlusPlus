@@ -249,10 +249,7 @@ L.GROUP_BLURB_SYSTEM = "Forever++ itself and the game client"
 L.GROUP_BLURB_DEVELOPER = "Tools for finding what's wrong"
 L.DEBUG = "Debug"
 L.SETTINGS_AFTER_COMBAT = "Settings open after combat."
-L.MODULES = "Modules" -- the page with every module's checkbox, the top Forever++ entry
 L.ABOUT = "About" -- the page with the version, links, credits, and commands
--- The selected module on the Modules page
-L.SETTINGS_ENABLED = "Enabled" -- the module's own on/off checkbox, under its description
 -- What a greyed-out option needs (`needs`), in red in its tooltip: an addon's or module's name
 L.SETTINGS_NEEDS_ADDON = "Needs the %s addon."
 L.SETTINGS_NEEDS_MODULE = "Needs the %s module turned on."
@@ -352,18 +349,23 @@ L.ICONMARK_PLACE_AUCTION = "Auction House"
 L.ICONMARK_PLACE_LOOT = "Loot"
 L.ICONMARK_PLACE_MAIL = "Mail" -- [game: BUTTON_LAG_MAIL]
 L.ICONMARK_PLACE_QUESTS = "Quest Rewards"
-L.SETTINGS_PAGE_NOTE = "While it's on, its %s page is in the sidebar under Forever++. The page "
-    .. "shows or goes away once you pick another page."
 L.SETTINGS_TURN_ON = "Turn On" -- the button on a "Blizzard's ... is off" row
 L.SETTINGS_RESET = "Reset to Default" -- the arrow at the end of an option's row while it's changed
 L.SETTINGS_RESET_TO = "Default: %s" -- what the option goes back to
 L.SETTINGS_RESET_PAIR = "%s, %s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "Checked" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "Unchecked"
-L.SETTINGS_SEARCH = "Search modules" -- gray text in the Modules page's empty search box
-L.SETTINGS_NO_MATCH = "No modules match \"%s\"." -- the search text
-L.SETTINGS_NEW_ONLY = "New" -- the checkbox beside the search box that lists only modules marked NEW
-L.SETTINGS_NOTHING_NEW = "Nothing new." -- the Modules list while that checkbox is on and nothing is new
+L.SETTINGS_NO_MATCH = "Nothing matches \"%s\"." -- the search text
+L.SETTINGS_MORE_RESULTS = "and %d more" -- under a search's results: how many more it found than it lists
+-- The Settings page: a tab per group, a module's head, and its parts
+L.SETTINGS_GROUP_COUNT = "Modules on: %d of %d" -- in a group tab's tooltip
+L.SETTINGS_PARTS_ON = "%d of %d on" -- beside a module's title: how many of its parts are on
+L.SETTINGS_OPTION_COUNT = { "%d option", "%d options" } -- at the end of a part's row
+L.SETTINGS_ON_THIS_PAGE = "On This Page" -- a dropdown of the module's parts; picking one scrolls to it
+L.SETTINGS_OPEN_PAGE = "Open Page" -- a button: opens the module's own page (CPU Profiler's, Debug's)
+L.SETTINGS_OPEN = "Open" -- a button beside the name of a part's own page
+L.SETTINGS_BACK = "Back" -- a button: from such a page back to the module
+L.SETTINGS_MODULE_DEFAULTS_ASK = "Reset this module's options to their defaults?\n\n%s" -- the module's name
 -- The section headers on the Debug module's page, in the order they show. Modules put
 -- their debug options and buttons in one with `section`.
 -- [english]
