@@ -1,4 +1,5 @@
--- Follow Sound Device:when the computer's default sound device changes (headphones plugged in, a
+-- Small Helpers' Follow Sound Device (a module of its own, KeepAudioSynced, up to 1.10.0): when the
+-- computer's default sound device changes (headphones plugged in, a
 -- headset turned on), restarts the game's sound so it plays on the new device. Without it the
 -- game keeps playing on the device it started with.
 --
@@ -48,21 +49,21 @@ local SETTLE = 1
 -- restarts nothing.
 local COOLDOWN, WARMUP = 5, 15
 
-local module = ns.NewModule("KeepAudioSynced", L.KEEPAUDIOSYNCED_DESC, {
-    enabled = true,
-    log = false,
+local module = ns.modules.SmallHelpers:NewPart({
+    key = "followSoundDevice", name = L.FOLLOWSOUNDDEVICE_TITLE, description = L.KEEPAUDIOSYNCED_DESC,
+    section = L.FOLLOWSOUNDDEVICE_TITLE,
+}, {
+    soundDeviceLog = false,
 })
-module.title = L.FOLLOWSOUNDDEVICE_TITLE
-module.category = "system"
 module.added = "1.10.0"
 
-module.options = {
-    { key = "log", name = L.KEEPAUDIOSYNCED_LOG, description = L.KEEPAUDIOSYNCED_LOG_DESC, debug = true,
-        debugSection = L.DEBUG_SECTION_LOGGING, added = "2.0.0" },
-}
+module:AddOptions({
+    { key = "soundDeviceLog", name = L.KEEPAUDIOSYNCED_LOG, description = L.KEEPAUDIOSYNCED_LOG_DESC,
+        debug = true, debugSection = L.DEBUG_SECTION_LOGGING, added = "2.0.0" },
+})
 
 local function log(text, ...)
-    if module.db.log then
+    if module.db.soundDeviceLog then
         ns.Print(format(L.KEEPAUDIOSYNCED_LOG_LINE, GetTime(), format(text, ...)))
     end
 end
@@ -87,8 +88,9 @@ module.notice = {
     fn = function()
         ns.CVars.Apply(CVAR, SYSTEM_DEFAULT)
     end,
+    -- A part's notice shows only while the part is on.
     shown = function()
-        return module.db.enabled and C_CVar.GetCVar(CVAR) ~= nil and not onSystemDefault()
+        return C_CVar.GetCVar(CVAR) ~= nil and not onSystemDefault()
     end,
 }
 

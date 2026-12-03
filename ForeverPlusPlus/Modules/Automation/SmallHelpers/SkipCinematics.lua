@@ -1,5 +1,5 @@
--- Skip Cinematics: skips the game's in-world cinematics (CinematicFrame) and movies (MovieFrame),
--- either every one or only ones already seen on any character of the account. Hold the Watch Key
+-- Small Helpers' Skip Cinematics (a module of its own, SkipCinematics, up to 1.10.0): skips the
+-- game's in-world cinematics (CinematicFrame) and movies (MovieFrame), either every one or only ones already seen on any character of the account. Hold the Watch Key
 -- (Shift by default) as one starts to watch it anyway. Skip Without Asking skips the one playing as
 -- soon as the player asks to, without the game's "are you sure" dialog.
 local _, ns = ...
@@ -10,29 +10,31 @@ local C_Map, GetSubZoneText, GetInstanceInfo = C_Map, GetSubZoneText, GetInstanc
 
 local L = ns.L
 
-local module = ns.NewModule("SkipCinematics", L.SKIPCINEMATICS_DESC, {
-    enabled = false,
+local module = ns.modules.SmallHelpers:NewPart({
+    key = "skipCinematics", name = L.SKIPCINEMATICS_TITLE, description = L.SKIPCINEMATICS_DESC,
+    section = L.SKIPCINEMATICS_TITLE,
+}, {
+    skipCinematics = false,
     skip = "seen", -- "seen" or "all"
     watchKey = "shift",
     noAsk = false, -- the key that asks to skip skips at once
-    chat = true,
+    skipCinematicsChat = true,
     printKeys = false,
     -- What has played before, for the whole account: movies by movie ID, cinematics by where they
     -- played ("mapID:subzone"), since a cinematic has no ID. Data, not a setting.
     seen = { movies = {}, cinematics = {} },
 })
-module.title = L.SKIPCINEMATICS_TITLE
-module.category = "automation"
 module.quickToggle = "npcs"
 module.presets = { developer = { enabled = true } }
+module.chatKey = "skipCinematicsChat"
 
--- Hold Shift to Watch was a checkbox, 0.8.4 and before.
+-- Hold Shift to Watch was a checkbox, 0.8.4 and before, when this was the module SkipCinematics.
 ns.Migrate(1, function(db)
     local saved = db.modules or {}
     ns.Keys.MigrateShift(saved, "SkipCinematics", "shiftWatches", "watchKey")
 end)
 
-module.options = {
+module:AddOptions({
     {
         key = "skip",
         name = L.SKIPCINEMATICS_SKIP,
@@ -45,7 +47,7 @@ module.options = {
     ns.Keys.Option("watchKey", { name = L.SKIPCINEMATICS_KEY, description = L.SKIPCINEMATICS_KEY_DESC,
         changed = "0.9.0" }),
     { key = "noAsk", name = L.SKIPCINEMATICS_NOASK, description = L.SKIPCINEMATICS_NOASK_DESC, added = "1.10.0" },
-    ns.ChatOption({ description = L.SKIPCINEMATICS_CHAT_DESC }),
+    ns.ChatOption({ key = "skipCinematicsChat", description = L.SKIPCINEMATICS_CHAT_DESC }),
     {
         key = "printKeys",
         name = L.SKIPCINEMATICS_PRINT,
@@ -53,7 +55,7 @@ module.options = {
         debug = true,
         debugSection = L.DEBUG_SECTION_LOGGING,
     },
-}
+})
 
 local function forgetSeen()
     module.db.seen = { movies = {}, cinematics = {} }

@@ -139,6 +139,11 @@ L.GATHERINGTRACKING_FAILED = "Keep Tracking On couldn't change tracking: %s" -- 
 L.GATHERINGTRACKING_BLOCKED = "The game blocked Keep Tracking On from changing tracking. It stops "
     .. "until /reload."
 
+-- SmallHelpers
+L.SMALLHELPERS_TITLE = "Small Helpers"
+L.SMALLHELPERS_DESC = "Put your weapons away, release in battlegrounds, skip cinematics, keep a "
+    .. "companion pet out, and follow your sound device."
+
 -- AutoStow
 L.AUTOSTOW_TITLE = "Auto Stow"
 L.AUTOSTOW_DESC = "Put your weapons away once they've been out for a few seconds out of "

@@ -78,7 +78,9 @@ ns.Store = Store
 -- Version 32 merges Dim Edit Mode Boxes and Movable Framerate into Edit Mode.
 -- Version 33 merges Movable Windows, AddOns List, Local Time in Calendar, and Macro Icon Search
 -- into Windows.
-Store.VERSION = 33
+-- Version 34 merges Auto Stow, Auto Release, Skip Cinematics, and Keep Audio Synced into Small
+-- Helpers.
+Store.VERSION = 34
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

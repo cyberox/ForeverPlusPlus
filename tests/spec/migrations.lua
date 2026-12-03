@@ -226,8 +226,9 @@ do
     local first = login(db)
 
     -- Hold Shift became a key: Shift while it was on, None while it was off.
-    eq(raw(db, "SkipCinematics").shiftWatches, nil, "0.8: the Hold Shift to Watch checkbox is gone")
-    eq(read(db, "SkipCinematics").watchKey, "none", "0.8: off is no key")
+    -- (Skip Cinematics is Small Helpers' part since layout 34, its key with it.)
+    eq(raw(db, "SmallHelpers").shiftWatches, nil, "0.8: the Hold Shift to Watch checkbox is gone")
+    eq(read(db, "SmallHelpers").watchKey, "none", "0.8: off is no key")
     -- (Auto Repair and Auto Sell Junk are Vendors' parts since layout 19, their keys with them.)
     eq(raw(db, "Vendors").repairSkipKey, "shift", "0.8: Hold Shift to Skip on is the Shift key")
     eq(read(db, "Vendors").sellJunkSkipKey, "none", "0.8: and off is no key")
@@ -303,7 +304,7 @@ do
         WorldMap = { enabled = true, saved = {} },
     } }
     login(db)
-    eq(raw(db, "SkipCinematics").watchKey, "shift", "0.8: Hold Shift to Watch on is the Shift key")
+    eq(raw(db, "SmallHelpers").watchKey, "shift", "0.8: Hold Shift to Watch on is the Shift key")
     eq(raw(db, "Gathering").swap, false, "0.8: Swap at Never is Swap off")
     eq(raw(db, "Gathering").swapEvery, nil, "0.8: with no time saved for it")
     eq(read(db, "Waypoints").y, 530, "0.8: an arrow moved sideways keeps its height")

@@ -100,6 +100,10 @@ L.GATHERINGTRACKING_CHAT_DESC = "游戏阻止它更改追踪时，在聊天中�
 L.GATHERINGTRACKING_FAILED = "“保持追踪开启”无法更改追踪：%s" -- error
 L.GATHERINGTRACKING_BLOCKED = "游戏阻止了“保持追踪开启”更改追踪。它会停止工作，直到/reload。"
 
+-- SmallHelpers
+L.SMALLHELPERS_TITLE = "小帮手"
+L.SMALLHELPERS_DESC = "收起武器，在战场中释放灵魂，跳过过场动画，让小伙伴一直跟着你，并跟随你的声音设备。"
+
 -- AutoStow
 L.AUTOSTOW_TITLE = "自动收起武器"
 L.AUTOSTOW_DESC = "非战斗状态下武器拿出几秒后自动收起，无论是战斗后留在手上，还是你自己拔出的。"

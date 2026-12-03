@@ -1,6 +1,5 @@
 # Every module, part, option, default, and kept data. Written by `lua tests/snapshot.lua --update`;
 # never edited by hand. tests/lib/snapshot.lua says what a line holds.
-data AutoCompanion.last | character
 data AutoScreenshot.saved | account
 data ChatToggle.hidden | character
 data ChatTools.copyLayout | account
@@ -51,7 +50,8 @@ data RecipeShopping.crafts | character
 data RecipeShopping.hidden | character
 data Screenshots.cvars | account
 data Screenshots.pending | account
-data SkipCinematics.seen | account
+data SmallHelpers.last | character
+data SmallHelpers.seen | account
 data TalentPlanner.builds | character
 data Trainers.closed | character
 data UpgradeArrows.trees | character
@@ -68,11 +68,8 @@ module ActionBars | Action Bars | actionbars | on
 module AlreadyKnown | Already Known | items | on
 module AppearanceIcons | Appearance Icons | items | on
 module AuctionTotals | Auction Totals | items | on
-module AutoCompanion | Auto Summon Companion | automation | off
 module AutoOpen | Auto Open Containers | automation | off
-module AutoRelease | Auto Release | automation | off
 module AutoScreenshot | Auto Screenshot | automation | off
-module AutoStow | Auto Stow | automation | on
 module AutoWeaponBuff | Auto Weapon Buff | automation | off
 module BagSlotCounter | Bag Slot Counter | items | on
 module BestQuestReward | Best Quest Reward | quests | on
@@ -126,7 +123,6 @@ module Invites | Invites | automation | on
 module ItemLevels | Item Levels | items | off
 module ItemTooltips | Item Tooltips | items | on
 module JunkDelete | Delete Junk for Loot | items | off
-module KeepAudioSynced | Follow Sound Device | system | on
 module LayoutVisibility | Layout Visibility | interface | off
 module LootLog | Loot Log | items | off
 module LootRolls | Loot Rolls | items | off
@@ -158,7 +154,7 @@ module RecipeShopping | Recipe Shopping | professions | off
 module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
 module ShortChannelNames | Short Channel Names | chat | off
-module SkipCinematics | Skip Cinematics | automation | off
+module SmallHelpers | Small Helpers | automation | on
 module TaintWatcher | Taint Watcher | developer | off
 module TalentPlanner | Talent Planner | character | on
 module TargetMarkers | Target Markers | units | off
@@ -213,15 +209,10 @@ option AppearanceIcons.recipeSpot | dropdown "right" of right,before,after
 option AppearanceIcons.size | slider 18 in 8..32 step 2
 option AuctionTotals.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
 option AuctionTotals.smooth | dropdown "global" of global,on,off
-option AutoCompanion.instances | checkbox true
-option AutoCompanion.pet | dropdown "last" of last,favorite,random
 option AutoOpen.chat | checkbox true
 option AutoOpen.freeSlots | slider 4 in 1..10 step 1
 option AutoOpen.pickLocks | checkbox false
 option AutoOpen.special | checkbox false
-option AutoRelease.chat | checkbox true
-option AutoRelease.delay | slider 0 in 0..10 step 1
-option AutoRelease.skipKey | dropdown "none" of shift,ctrl,alt,none
 option AutoScreenshot.achievement | checkbox true
 option AutoScreenshot.battleground | checkbox false
 option AutoScreenshot.bossKill | checkbox true
@@ -237,9 +228,6 @@ option AutoScreenshot.playedTime | checkbox false
 option AutoScreenshot.pvpRank | checkbox false
 option AutoScreenshot.reputation | checkbox false
 option AutoScreenshot.title | checkbox false
-option AutoStow.delay | slider 5 in 3..30 step 1
-option AutoStow.logSheath | checkbox false | debug
-option AutoStow.outsideOnly | checkbox false
 option AutoWeaponBuff.printSteps | checkbox false | debug
 option AutoWeaponBuff.warnNoFit | checkbox true
 option BagSlotCounter.color | checkbox true
@@ -591,7 +579,6 @@ option JunkDelete.common | checkbox false
 option JunkDelete.confirm | checkbox true
 option JunkDelete.onButton | checkbox false
 option JunkDelete.place | dropdown "corner" of corner,below
-option KeepAudioSynced.log | checkbox false | debug
 option LayoutVisibility.bags | linked
 option LayoutVisibility.bar1 | linked
 option LayoutVisibility.bar2 | linked
@@ -920,11 +907,20 @@ option QuickPost.tipVendor | checkbox true
 option RecipeShopping.vendor | checkbox true
 option ShortChannelNames.chatTypes | checkbox true
 option ShortChannelNames.style | dropdown "numberInitials" of number,letter,initials,name,both,numberInitials,numberName
-option SkipCinematics.chat | checkbox true
-option SkipCinematics.noAsk | checkbox false
-option SkipCinematics.printKeys | checkbox false | debug
-option SkipCinematics.skip | dropdown "seen" of seen,all
-option SkipCinematics.watchKey | dropdown "shift" of shift,ctrl,alt,none
+option SmallHelpers.autoReleaseChat | checkbox true | part autoRelease
+option SmallHelpers.instances | checkbox true | part autoCompanion
+option SmallHelpers.logSheath | checkbox false | part autoStow | debug
+option SmallHelpers.noAsk | checkbox false | part skipCinematics
+option SmallHelpers.outsideOnly | checkbox false | part autoStow
+option SmallHelpers.pet | dropdown "last" of last,favorite,random | part autoCompanion
+option SmallHelpers.printKeys | checkbox false | part skipCinematics | debug
+option SmallHelpers.releaseDelay | slider 0 in 0..10 step 1 | part autoRelease
+option SmallHelpers.skip | dropdown "seen" of seen,all | part skipCinematics
+option SmallHelpers.skipCinematicsChat | checkbox true | part skipCinematics
+option SmallHelpers.skipKey | dropdown "none" of shift,ctrl,alt,none | part autoRelease
+option SmallHelpers.soundDeviceLog | checkbox false | part followSoundDevice | debug
+option SmallHelpers.stowDelay | slider 5 in 3..30 step 1 | part autoStow
+option SmallHelpers.watchKey | dropdown "shift" of shift,ctrl,alt,none | part skipCinematics
 option TaintWatcher.chat | checkbox true | debug
 option TaintWatcher.others | checkbox false | debug
 option TalentPlanner.glow | checkbox true
@@ -1228,6 +1224,11 @@ part Professions.skillUps | checkbox true
 part Professions.unlearnedRecipes | checkbox true
 part QuestGivers.autoGossip | checkbox false
 part QuestGivers.autoQuest | checkbox false
+part SmallHelpers.autoCompanion | checkbox false
+part SmallHelpers.autoRelease | checkbox false
+part SmallHelpers.autoStow | checkbox true
+part SmallHelpers.followSoundDevice | checkbox true
+part SmallHelpers.skipCinematics | checkbox false
 part Trainers.trainAll | checkbox false
 part Trainers.trainerSpells | checkbox false
 part Vendors.bulkBuy | checkbox true

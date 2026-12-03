@@ -1,5 +1,5 @@
--- Auto Stow: puts your weapons away once they've been out for the Delay out of combat, whether
--- combat left them out or you drew them yourself. Pressing Sheath starts the Delay again.
+-- Small Helpers' Auto Stow (a module of its own, AutoStow, up to 1.10.0): puts your weapons away
+-- once they've been out for the Delay out of combat, whether combat left them out or you drew them yourself. Pressing Sheath starts the Delay again.
 --
 -- No event says the sheath changed, so it looks twice a second out of combat (not at all in
 -- combat). With a ranged weapon the Sheath key cycles away, melee, ranged, so from melee one
@@ -19,19 +19,19 @@ local format, tostring = string.format, tostring
 
 local L = ns.L
 
-local module = ns.NewModule("AutoStow", L.AUTOSTOW_DESC, {
-    enabled = true,
-    delay = 5, -- seconds
+local module = ns.modules.SmallHelpers:NewPart({
+    key = "autoStow", name = L.AUTOSTOW_TITLE, description = L.AUTOSTOW_DESC,
+    section = L.AUTOSTOW_TITLE,
+}, {
+    stowDelay = 5, -- seconds
     outsideOnly = false, -- leave weapons out in dungeons and raids
     logSheath = false,
 })
-module.title = L.AUTOSTOW_TITLE
-module.category = "automation"
 module.quickToggle = "world"
 
-module.options = {
+module:AddOptions({
     {
-        key = "delay",
+        key = "stowDelay",
         name = L.AUTOSTOW_DELAY,
         description = L.AUTOSTOW_DELAY_DESC,
         min = 3, max = 30, step = 1, format = ns.Text.Seconds,
@@ -49,7 +49,7 @@ module.options = {
         debugSection = L.DEBUG_SECTION_LOGGING,
         added = "1.0.0-beta.1",
     },
-}
+})
 
 -- GetSheathState: 1 is nothing drawn, 2 melee drawn, 3 ranged drawn.
 local SHEATHED = 1
@@ -173,7 +173,7 @@ local function look()
     local now = GetTime()
     if not drawnSince then
         drawnSince = now
-    elseif now - drawnSince >= module.db.delay
+    elseif now - drawnSince >= module.db.stowDelay
         and not (module.db.outsideOnly and inInstance()) then
         stow()
     end

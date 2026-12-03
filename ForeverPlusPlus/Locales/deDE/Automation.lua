@@ -123,6 +123,11 @@ L.GATHERINGTRACKING_FAILED = "Aufspüren an lassen konnte das Aufspüren nicht �
 L.GATHERINGTRACKING_BLOCKED = "Das Spiel hat Aufspüren an lassen daran gehindert, das Aufspüren zu "
     .. "ändern. Es ruht bis /reload."
 
+-- SmallHelpers
+L.SMALLHELPERS_TITLE = "Kleine Helfer"
+L.SMALLHELPERS_DESC = "Steckt Eure Waffen weg, lässt Euren Geist auf Schlachtfeldern frei, überspringt "
+    .. "Videosequenzen, hält ein Haustier draußen und folgt Eurem Audiogerät."
+
 -- AutoStow
 L.AUTOSTOW_TITLE = "Waffen automatisch wegstecken"
 L.AUTOSTOW_DESC = "Steckt Eure Waffen weg, sobald sie außerhalb des Kampfes ein paar Sekunden gezogen "

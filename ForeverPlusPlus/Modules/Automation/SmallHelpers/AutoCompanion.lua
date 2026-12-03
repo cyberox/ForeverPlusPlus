@@ -1,4 +1,4 @@
--- Auto Summon Companion: summons a companion pet (a non-combat pet from the Pet Journal) whenever
+-- Small Helpers' Auto Summon Companion: summons a companion pet (a non-combat pet from the Pet Journal) whenever
 -- none is out, so it comes back after logging in, a loading screen, dying, a flight, a mount, or
 -- stealth. Class pets (a Hunter's or a Warlock's) are another matter and aren't touched here.
 --
@@ -23,14 +23,15 @@ local C_PetJournal, C_Spell, type, ipairs = C_PetJournal, C_Spell, type, ipairs
 local L = ns.L
 local maybe, isTrue = ns.IsTrueOrSecret, ns.IsTrue
 
-local module = ns.NewModule("AutoCompanion", L.AUTOCOMPANION_DESC, {
-    enabled = false,
+local module = ns.modules.SmallHelpers:NewPart({
+    key = "autoCompanion", name = L.AUTOCOMPANION_TITLE, description = L.AUTOCOMPANION_DESC,
+    section = L.AUTOCOMPANION_TITLE,
+}, {
+    autoCompanion = false,
     pet = "last", -- "last", "favorite", or "random"
     instances = true, -- in dungeons and raids too
     last = {}, -- the GUID of the companion last seen out on this character, as `last.guid`
 })
-module.title = L.AUTOCOMPANION_TITLE
-module.category = "automation"
 module.added = "2.0.0"
 module.quickToggle = "world"
 module.perCharacter = { last = true }
@@ -57,7 +58,7 @@ module.notice = {
     },
 }
 
-module.options = {
+module:AddOptions({
     {
         key = "pet",
         name = L.AUTOCOMPANION_PET,
@@ -69,7 +70,7 @@ module.options = {
         },
     },
     { key = "instances", name = L.AUTOCOMPANION_INSTANCES, description = L.AUTOCOMPANION_INSTANCES_DESC },
-}
+})
 
 -- Food and Drink: every food's and drink's aura has one of these names (47 spells named Food and 18
 -- named Drink in SpellName for 1.60.1.71139, wago.tools). Summoning while seated would stand the

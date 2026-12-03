@@ -84,6 +84,7 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Module `HideFilterReset` (up to 1.10.0) | `WorldMap`'s Hide Filter Reset part, `hideFilterReset`. |
 | Modules `EditModeGlow`, `MovableFramerate` (up to 1.10.0) | `EditMode`'s parts `dimBoxes` and `framerate`, their options under the keys they had. |
 | Modules `MovableWindows`, `AddOnsList`, `LocalTime`, `MacroIconSearch` (up to 1.10.0) | `Windows`' parts `movableWindows`, `addonsList`, `localCalendar`, and `macroIconSearch`. AddOns List's `chat` is `addonsListChat`; the others keep their keys. |
+| Modules `AutoStow`, `AutoRelease`, `SkipCinematics`, `KeepAudioSynced` (up to 1.10.0) | `SmallHelpers`' parts `autoStow`, `autoRelease`, `skipCinematics`, and `followSoundDevice`. Auto Stow's `delay` is `stowDelay`, Auto Release's `delay` and `chat` are `releaseDelay` and `autoReleaseChat`, and Skip Cinematics' `chat` is `skipCinematicsChat`; the others keep their keys. |
 | Modules `XPBarText`, `RepBarText` (up to 1.10.0) | `XPRepBars`' parts `xpText` and `repText`. The options both had, `always`, `percent`, `rate`, `tooltip`, and `solid`, are `xpAlways`, `repAlways`, and so on there; the others keep their keys. |
 | Modules `ChatCopy`, `ChatHistory`, `ChatArrowKeys` (up to 1.10.0) | `ChatTools`' parts `copy`, `history`, and `arrowKeys`; their options keep their keys. |
 

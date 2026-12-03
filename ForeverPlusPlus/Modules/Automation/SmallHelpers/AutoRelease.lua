@@ -1,5 +1,5 @@
--- Auto Release: releases your spirit when you die in a battleground, so you're at the spirit
--- healer for the next wave. Not when you can come back where you fell: a soulstone, reincarnation,
+-- Small Helpers' Auto Release (a module of its own, AutoRelease, up to 1.10.0): releases your
+-- spirit when you die in a battleground, so you're at the spirit healer for the next wave. Not when you can come back where you fell: a soulstone, reincarnation,
 -- or someone resurrecting you. Arenas are left alone, since the game doesn't release there.
 local _, ns = ...
 
@@ -9,20 +9,22 @@ local RepopMe, C_DeathInfo = RepopMe, C_DeathInfo
 
 local L = ns.L
 
-local module = ns.NewModule("AutoRelease", L.AUTORELEASE_DESC, {
-    enabled = false,
-    delay = 0, -- seconds
+local module = ns.modules.SmallHelpers:NewPart({
+    key = "autoRelease", name = L.AUTORELEASE_TITLE, description = L.AUTORELEASE_DESC,
+    section = L.AUTORELEASE_TITLE,
+}, {
+    autoRelease = false,
+    releaseDelay = 0, -- seconds
     skipKey = "none",
-    chat = true,
+    autoReleaseChat = true,
 })
-module.title = L.AUTORELEASE_TITLE
 module.presets = { developer = { enabled = true } }
-module.category = "automation"
 module.quickToggle = "world"
+module.chatKey = "autoReleaseChat"
 
-module.options = {
+module:AddOptions({
     {
-        key = "delay",
+        key = "releaseDelay",
         name = L.AUTORELEASE_DELAY,
         description = L.AUTORELEASE_DELAY_DESC,
         min = 0, max = 10, step = 1,
@@ -33,10 +35,9 @@ module.options = {
             return ns.Text.Seconds(seconds)
         end,
     },
-    ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTORELEASE_KEY_DESC }),
-    ns.ChatOption({ description = L.AUTORELEASE_CHAT_DESC }),
-}
-module.options[2].added = "0.9.0" -- the Skip Key
+    ns.Keys.Option("skipKey", { name = L.SKIP_KEY, description = L.AUTORELEASE_KEY_DESC, added = "0.9.0" }),
+    ns.ChatOption({ key = "autoReleaseChat", description = L.AUTORELEASE_CHAT_DESC }),
+})
 
 -- Self-resurrect options (soulstone, reincarnation) arrive a moment after PLAYER_DEAD, so even
 -- "right away" waits this long before looking.
@@ -104,7 +105,7 @@ local function onDead()
     if not inBattleground() then
         return
     end
-    local delay = module.db.delay
+    local delay = module.db.releaseDelay
     timer:Start(delay > MIN_WAIT and delay or MIN_WAIT, release)
 end
 

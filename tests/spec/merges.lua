@@ -811,6 +811,43 @@ do
     eq(read(db, "Windows", "p").movableWindows, true, "windows: Developer's Defaults still turns Movable Windows on")
 end
 
+-- Layout 34: Small Helpers -------------------------------------------------------------------------
+-- Auto Stow and Keep Audio Synced (on by default), Auto Release and Skip Cinematics (off, on in
+-- Developer's Defaults) become Small Helpers' parts. The two `delay`s and the two `chat`s take
+-- their part's name. Auto Summon Companion, never released, is a new part, off.
+do
+    local function parts(r)
+        return { r.enabled, r.autoStow, r.autoRelease, r.skipCinematics, r.followSoundDevice, r.autoCompanion }
+    end
+    local db = file({ AutoStow = { delay = 12, outsideOnly = true },
+        AutoRelease = { enabled = true, delay = 3, chat = false, skipKey = "alt" },
+        SkipCinematics = { enabled = true, skip = "all", chat = true },
+        KeepAudioSynced = { enabled = false } })
+    local r = read(db, "SmallHelpers")
+    same(parts(r), { true, true, true, true, false, false }, "helpers: each part as its module was")
+    same({ r.stowDelay, r.outsideOnly }, { 12, true }, "helpers: Auto Stow's settings, its delay under its own name")
+    same({ r.releaseDelay, r.autoReleaseChat, r.skipKey }, { 3, false, "alt" }, "helpers: Auto Release's")
+    same({ r.skip, r.skipCinematicsChat, r.watchKey }, { "all", true, "shift" }, "helpers: Skip Cinematics'")
+    gone(db, { "AutoStow", "AutoRelease", "SkipCinematics", "KeepAudioSynced" }, "helpers")
+
+    db = { version = 11, settings = {}, data = { SkipCinematics = { seen = { movies = { [5] = true }, cinematics = {} } } } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.SmallHelpers, { seen = { movies = { [5] = true }, cinematics = {} } },
+        "helpers: what Skip Cinematics has seen goes along")
+
+    db = file({ AutoStow = { enabled = false }, KeepAudioSynced = { enabled = false } })
+    eq(read(db, "SmallHelpers").enabled, false, "helpers: all off is the module off")
+    db = file({})
+    eq(saved(db, "SmallHelpers"), nil, "helpers: nothing saved, nothing written")
+    same(import({ AutoStow = { delay = 20 }, AutoRelease = { enabled = true } }).SmallHelpers,
+        { stowDelay = 20, autoRelease = true }, "helpers: an old export imports as it was")
+
+    db = file({}, { preset = "developer", settings = { SkipCinematics = { enabled = false } } })
+    r = read(db, "SmallHelpers", "p")
+    same({ r.autoRelease, r.skipCinematics, r.autoStow }, { true, false, true },
+        "helpers: Developer's Defaults still turns the two on, but for what the player set")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

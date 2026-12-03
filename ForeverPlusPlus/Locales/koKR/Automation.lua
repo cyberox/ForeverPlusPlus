@@ -111,6 +111,11 @@ L.GATHERINGTRACKING_FAILED = "'추적 유지'가 추적을 바꾸지 못했습�
 L.GATHERINGTRACKING_BLOCKED = "게임이 '추적 유지'의 추적 변경을 막았습니다. /reload 할 때까지 "
     .. "멈춥니다."
 
+-- SmallHelpers
+L.SMALLHELPERS_TITLE = "작은 도우미"
+L.SMALLHELPERS_DESC = "무기를 집어넣고, 전장에서 자동으로 이동하며, 동영상을 건너뛰고, 애완동물을 "
+    .. "꺼내 두고, 소리 장치를 따라갑니다."
+
 -- AutoStow
 L.AUTOSTOW_TITLE = "무기 자동 집어넣기"
 L.AUTOSTOW_DESC = "전투 중이 아닐 때 무기를 꺼낸 지 몇 초가 지나면 다시 넣습니다. 전투 뒤에 꺼낸 채 남았든 "

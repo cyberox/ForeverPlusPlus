@@ -213,6 +213,9 @@ ns.changelog = {
                 { L.WINDOWS_TITLE, "Movable Windows, AddOns List, Local Time in Calendar, and Macro "
                     .. "Icon Search are one module, Windows, each a part of it with its own checkbox "
                     .. "and its own options." },
+                { L.SMALLHELPERS_TITLE, "Auto Stow, Auto Release, Skip Cinematics, Auto Summon "
+                    .. "Companion, and Follow Sound Device are one module, Small Helpers, each a part "
+                    .. "of it with its own checkbox and its own options." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

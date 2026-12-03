@@ -101,6 +101,10 @@ L.GATHERINGTRACKING_CHAT_DESC = "遊戲阻止它變更追蹤時，在聊天中�
 L.GATHERINGTRACKING_FAILED = "「保持追蹤開啟」無法變更追蹤：%s" -- error
 L.GATHERINGTRACKING_BLOCKED = "遊戲阻止「保持追蹤開啟」變更追蹤。它會停止運作，直到/reload。"
 
+-- SmallHelpers
+L.SMALLHELPERS_TITLE = "小幫手"
+L.SMALLHELPERS_DESC = "收起武器，在戰場中釋放靈魂，跳過過場動畫，讓小寵物一直跟著你，並跟隨你的音效裝置。"
+
 -- AutoStow
 L.AUTOSTOW_TITLE = "自動收武器"
 L.AUTOSTOW_DESC = "非戰鬥狀態下，武器拿出幾秒後就收起來，無論是戰鬥後留著，還是你自己拔出來的。"
