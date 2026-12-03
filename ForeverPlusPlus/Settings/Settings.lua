@@ -225,6 +225,24 @@ function S.unbind(name, fn)
     end
 end
 
+-- The frames of pages thrown away (our window's Profiles, Changelog, and About, made again at a
+-- new width), so a page that keeps what it built stops drawing one.
+local dropped = setmetatable({}, { __mode = "k" })
+
+---Says a page's frame is thrown away.
+---@param frame table
+function S.dropPage(frame)
+    dropped[frame] = true
+    frame:Hide()
+end
+
+---Whether a page's frame was thrown away.
+---@param frame table
+---@return boolean
+function S.pageDropped(frame)
+    return dropped[frame] == true
+end
+
 -- Lays every built page out again: a row's `shown`, a count, a height may have changed.
 local function relayout()
     for _, page in ipairs(live) do

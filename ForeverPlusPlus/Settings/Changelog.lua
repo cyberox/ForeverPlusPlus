@@ -259,9 +259,16 @@ end
 
 ---Draws the Changelog page, the first time it's shown.
 ---@param frame table the empty page
-function S.BuildChangelog(frame)
-    Kit.AddPageTitle(frame, L.CHANGELOG)
-    local split = Kit.NewSplit(frame, CHANGELOG_LIST_WIDTH)
+---@param shape? table our window's sizes (Page.lua): the releases in its left box at the module
+---list's width, and By Module, the search box, and Defaults on a line over the notes in its right
+---one, with no title
+function S.BuildChangelog(frame, shape)
+    Kit.AddPageTitle(frame, L.CHANGELOG, shape)
+    local listWidth = shape and shape.list or CHANGELOG_LIST_WIDTH
+    local split = Kit.NewSplit(frame, listWidth, nil, shape and shape.top, shape)
+    if shape then
+        split.pane:SetPoint("TOPLEFT", split.paneLeft, -(shape.top + 30))
+    end
     local releases = ns.changelog or {}
     local rows, updates = {}, {}
     local views = { [false] = {}, [true] = {} } -- by byModule, then release
@@ -302,7 +309,7 @@ function S.BuildChangelog(frame)
     end
 
     -- "No changes match" while the search finds nothing.
-    local empty = Kit.NewEmptyRow(split.list, CHANGELOG_LIST_WIDTH)
+    local empty = Kit.NewEmptyRow(split.list, listWidth)
     addEntry(split.list, empty, function()
         for i in ipairs(releases) do
             if matches(i) then
@@ -329,6 +336,10 @@ function S.BuildChangelog(frame)
     -- the search finds something in, and stays on the one shown while it's one of them, or else
     -- shows the first.
     local defaults = S.addPageDefaults(frame)
+    if shape then
+        defaults:ClearAllPoints()
+        defaults:SetPoint("TOPRIGHT", -shape.paneRight, -shape.top)
+    end
     local searchBox = Kit.AddSearchBox(frame, defaults, L.CHANGELOG_SEARCH, function(text)
         search = text ~= "" and strlower(text) or nil
         empty.text:SetText(format(L.CHANGELOG_NO_MATCH, text))

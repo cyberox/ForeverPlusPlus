@@ -86,10 +86,10 @@ local function presetChoices()
     return list
 end
 
--- A gold label and a dropdown beside it, `y` down from the page's top.
-local function addDropdownRow(frame, y, get, set, tooltip)
+-- A gold label and a dropdown beside it, `x` in and `y` down from the page's top left.
+local function addDropdownRow(frame, x, y, get, set, tooltip)
     local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("TOPLEFT", 16, y)
+    label:SetPoint("TOPLEFT", x, y)
     label:SetWidth(190)
     label:SetJustifyH("LEFT")
     local dropdown = newProfileDropdown(frame, get, set)
@@ -373,6 +373,11 @@ function draw()
     if not Profiles.Exists(selectedID) then
         selectedID = Profiles.Current()
     end
+    for i = #pages, 1, -1 do
+        if S.pageDropped(pages[i].frame) then
+            table.remove(pages, i) -- our window's, made again at another width
+        end
+    end
     for _, built in ipairs(pages) do
         page = built
         drawPage()
@@ -382,12 +387,17 @@ S.DrawProfiles = draw
 
 ---Draws the Profiles page, the first time it's shown.
 ---@param frame table the empty page
-function S.BuildProfiles(frame)
-    Kit.AddPageTitle(frame, L.PROFILES)
-    page = { listRows = {}, characterRows = {}, dropdowns = {} }
+---@param shape? table our window's sizes (Page.lua): the profiles in its left box at the module
+---list's width, and the two dropdowns over the selected profile in its right one, with no title
+function S.BuildProfiles(frame, shape)
+    Kit.AddPageTitle(frame, L.PROFILES, shape)
+    page = { listRows = {}, characterRows = {}, dropdowns = {}, frame = frame }
     pages[#pages + 1] = page
+    local listWidth = shape and shape.list or LIST_WIDTH
+    local rowsLeft = shape and shape.paneLeft + 4 or 16
+    local rowsTop = shape and -(shape.top + 4) or -66
 
-    local mineLabel, mine = addDropdownRow(frame, -66, Profiles.Current, function(id)
+    local mineLabel, mine = addDropdownRow(frame, rowsLeft, rowsTop, Profiles.Current, function(id)
         switched(Profiles.Switch(id), id)
         draw()
     end, function()
@@ -395,15 +405,26 @@ function S.BuildProfiles(frame)
         return L.PROFILES_USES_TITLE, format(L.PROFILES_USES_DESC, me and me.name or "")
     end)
     page.mineLabel = mineLabel
-    local newLabel, new = addDropdownRow(frame, -96, Profiles.NewCharacters, Profiles.SetNewCharacters,
+    local newLabel, new = addDropdownRow(frame, rowsLeft, rowsTop - 30, Profiles.NewCharacters,
+        Profiles.SetNewCharacters,
         function() return L.PROFILES_NEW_CHARACTERS, L.PROFILES_NEW_CHARACTERS_DESC end)
     newLabel:SetText(L.PROFILES_NEW_CHARACTERS)
     page.dropdowns = { mine, new }
 
-    local split = Kit.NewSplit(frame, LIST_WIDTH, nil, TOP)
+    local split = Kit.NewSplit(frame, listWidth, nil, shape and shape.top or TOP, shape)
     page.split = split
+    if shape then
+        -- The selected profile starts under the two dropdowns, a faint line between them.
+        local under = -rowsTop + 62
+        split.pane:SetPoint("TOPLEFT", split.paneLeft, -(under + 8))
+        local line = frame:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(1, 1, 1, 0.15)
+        line:SetHeight(1)
+        line:SetPoint("TOPLEFT", split.paneLeft, -under)
+        line:SetPoint("TOPRIGHT", -shape.paneRight, -under)
+    end
     split.listScroll:SetPoint("BOTTOMLEFT", 7, 38) -- room for New Profile under it
-    local newButton = Kit.NewButton(frame, L.PROFILES_NEW, LIST_WIDTH, newProfile)
+    local newButton = Kit.NewButton(frame, L.PROFILES_NEW, listWidth, newProfile)
     newButton:SetPoint("BOTTOMLEFT", 7, 8)
     addTooltip(newButton, function() return L.PROFILES_NEW, format(L.PROFILES_NEW_DESC, ns.Presets.Mention()) end)
 

@@ -123,10 +123,11 @@ end
 
 -- The top of the page: the icon, the name, what the addon is, and how many modules are on, with
 -- the addon's version and the game's at the right.
-local function buildHeader(frame, pageWidth)
+local function buildHeader(frame, pageWidth, lay)
+    local LEFT, EDGE = lay.headLeft, lay.edge -- where this page has them
     local icon = frame:CreateTexture(nil, "ARTWORK")
     icon:SetSize(64, 64)
-    icon:SetPoint("TOPLEFT", LEFT, -66)
+    icon:SetPoint("TOPLEFT", LEFT, lay.headTop)
     icon:SetTexture(ns.icon)
 
     local name = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
@@ -134,7 +135,7 @@ local function buildHeader(frame, pageWidth)
     name:SetText(ns.title)
 
     local version = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    version:SetPoint("TOPRIGHT", -EDGE, -70)
+    version:SetPoint("TOPRIGHT", -EDGE, lay.headTop - 4)
     version:SetText(ns.version)
 
     -- For a bug report: which game build this is.
@@ -200,8 +201,9 @@ local function buildHeader(frame, pageWidth)
 end
 
 -- The left column: links, credits, and the addons we work with.
-local function buildLeft(frame)
-    local y = COLUMNS_TOP
+local function buildLeft(frame, lay)
+    local LEFT = lay.left -- where this page has it
+    local y = lay.leftTop
     addHeading(frame, LEFT, y, L.HOME_LINKS, LEFT_WIDTH)
     y = y - HEADING
     local buttons = {}
@@ -254,7 +256,7 @@ local function buildLeft(frame)
     -- text keeps the column's width, and shows only when they don't fit.
     local scroll = ns.SettingsKit.NewScroll(frame, true)
     scroll:SetPoint("TOPLEFT", LEFT, y)
-    scroll:SetPoint("BOTTOMLEFT", LEFT, 10)
+    scroll:SetPoint("BOTTOMLEFT", LEFT, lay.leftBottom)
     scroll:SetWidth(LEFT_WIDTH)
     local bar = scroll.ScrollBar
     if bar and bar.SetHideIfUnscrollable then -- Mainline's thin bar, not the older template's
@@ -299,7 +301,8 @@ local function plain(text)
 end
 
 -- The right column: the commands, scrolling, under a search box.
-local function buildCommands(frame, pageWidth)
+local function buildCommands(frame, pageWidth, lay)
+    local RIGHT, COLUMNS_TOP, EDGE = lay.right, lay.top, lay.edge -- where this page has them
     local width = pageWidth - RIGHT - EDGE
     addHeading(frame, RIGHT, COLUMNS_TOP, L.HOME_COMMANDS, width)
 
@@ -427,25 +430,39 @@ end
 
 ---Draws the About page, the first time it's shown.
 ---@param frame table the empty page
-function S.BuildAbout(frame)
-    ns.SettingsKit.AddPageTitle(frame, L.ABOUT)
+---@param shape? table our window's sizes (Page.lua): the links and credits in its left box, with
+---Defaults under them, and the header over the commands in its right one, with no title
+function S.BuildAbout(frame, shape)
+    ns.SettingsKit.AddPageTitle(frame, L.ABOUT, shape)
     -- The NEW tag on the Minimap Button can go. On every show, since Reset Welcome sets it again.
     ns.SetWelcome(false)
     frame:HookScript("OnShow", function() ns.SetWelcome(false) end)
-    S.addPageDefaults(frame)
+    local defaults = S.addPageDefaults(frame)
 
     local pageWidth = frame:GetWidth()
     pageWidth = pageWidth > 0 and pageWidth or 615
 
-    buildHeader(frame, pageWidth)
+    -- Where each piece goes: the two columns under the header, or the two boxes of our window.
+    local lay = { left = LEFT, leftTop = COLUMNS_TOP, leftBottom = 10, headLeft = LEFT, headTop = -66,
+        right = RIGHT, top = COLUMNS_TOP, edge = EDGE }
+    if shape then
+        local left = 7 + (shape.list - LEFT_WIDTH) / 2 -- the column in the middle of the list's box
+        local top = -(shape.top + 4)
+        lay = { left = left, leftTop = top, leftBottom = 40, headLeft = shape.paneLeft + 4, headTop = top,
+            right = shape.paneLeft + 4, top = top - 86, edge = shape.paneRight }
+        defaults:ClearAllPoints()
+        defaults:SetPoint("BOTTOMLEFT", left, 8)
+        defaults:SetWidth(LEFT_WIDTH)
+    else
+        -- Down the middle of the gutter between the columns.
+        local divider = frame:CreateTexture(nil, "ARTWORK")
+        divider:SetColorTexture(1, 1, 1, 0.15)
+        divider:SetWidth(1)
+        divider:SetPoint("TOPLEFT", RIGHT - GUTTER / 2, COLUMNS_TOP)
+        divider:SetPoint("BOTTOMLEFT", RIGHT - GUTTER / 2, 10)
+    end
 
-    -- Down the middle of the gutter between the columns.
-    local divider = frame:CreateTexture(nil, "ARTWORK")
-    divider:SetColorTexture(1, 1, 1, 0.15)
-    divider:SetWidth(1)
-    divider:SetPoint("TOPLEFT", RIGHT - GUTTER / 2, COLUMNS_TOP)
-    divider:SetPoint("BOTTOMLEFT", RIGHT - GUTTER / 2, 10)
-
-    buildLeft(frame)
-    buildCommands(frame, pageWidth)
+    buildHeader(frame, pageWidth, lay)
+    buildLeft(frame, lay)
+    buildCommands(frame, pageWidth, lay)
 end

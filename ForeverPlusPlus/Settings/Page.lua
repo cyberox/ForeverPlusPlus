@@ -30,7 +30,7 @@ local FORMS = {
         search = 130 },
     -- Our own window (Settings/Window.lua): wider, so every tab is at full size.
     window = { list = 250, control = 190, row = 24, part = 20, tabFont = "GameFontNormal", tabPad = 22,
-        search = 180, window = true, extraWidth = 936 }, -- as wide as the window is at its narrowest
+        search = 180, window = true },
 }
 
 -- Our window's own pages, tabs at the right end of its tab row: a key, the tab's string, and the
@@ -941,7 +941,8 @@ function S.NewPage(frame, formName)
     -- the first time it's opened: Back at its top left, over the title it draws for itself.
     -- One of our window's own Profiles, Changelog, and About pages (EXTRAS), drawn the first time
     -- its tab is clicked by the function that draws Blizzard's sidebar entry of it: a second one
-    -- of the page, at the width our window is never narrower than, and as tall as there is room.
+    -- of the page, as wide as this one, laid out by `shape` as this page is, a list in the left
+    -- box and the rest in the right one. Made again after the window's width changes (Resize).
     local extras = {}
     local function extraFrame(key)
         local holder = extras[key]
@@ -958,13 +959,16 @@ function S.NewPage(frame, formName)
                 build = entry[3]
             end
         end
+        -- Where the list and the page beside it are, so the page puts its own list and pane there.
+        local shape = { list = form.list, row = form.row, top = 4 + pad, paneLeft = paneLeft,
+            paneRight = paneRight }
         local inner = S.canvasFrame(function(self)
-            S[build](self)
+            S[build](self, shape)
         end)
         inner:SetParent(holder)
-        inner:SetPoint("TOPLEFT", 4, 0)
-        inner:SetPoint("BOTTOMLEFT", 4, 4)
-        inner:SetWidth(form.extraWidth)
+        inner:SetAllPoints(holder)
+        -- Sized here too: the page is made at its frame's width, which anchors alone give late.
+        inner:SetSize(width, max(frame:GetHeight() - BODY_TOP, 1))
         holder.inner = inner
         extras[key] = holder
         return holder
@@ -1041,7 +1045,7 @@ function S.NewPage(frame, formName)
         edge:SetShown(plain)
         pane:SetShown(plain)
         placePane((form.window and not searching) and 1 or 2)
-        placeBoxes(not plain)
+        placeBoxes(tool ~= nil) -- one of our window's own pages keeps both
         profile:SetAlpha((plain or form.window) and 1 or 0)
         listScroll:SetAlpha(searching and 0.4 or 1)
         resultsTitle:SetShown(plain and searching ~= nil)
@@ -1227,6 +1231,11 @@ function S.NewPage(frame, formName)
             view:Hide()
         end
         wipe(views)
+        for _, holder in pairs(extras) do
+            holder:Hide()
+            S.dropPage(holder.inner)
+        end
+        wipe(extras)
         found.Release()
         newFound()
         if searching then

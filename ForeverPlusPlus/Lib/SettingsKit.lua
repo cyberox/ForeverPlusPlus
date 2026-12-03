@@ -61,8 +61,12 @@ end
 ---Settings pages.
 ---@param frame table the page
 ---@param text string
----@return table title the title's font string, for a note beside it
-function Kit.AddPageTitle(frame, text)
+---@param shape? table nothing is drawn with one: in our window the open tab names the page
+---@return table? title the title's font string, for a note beside it
+function Kit.AddPageTitle(frame, text, shape)
+    if shape then
+        return
+    end
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightHuge")
     title:SetPoint("TOPLEFT", 7, -22)
     title:SetText(text)
@@ -432,28 +436,35 @@ end
 ---@param listWidth number
 ---@param scrollBox? boolean
 ---@param top? number how far down from the page's top they start, 60 by default
+---@param shape? table the Settings page's sizes where the page is one of our window's (Page.lua's
+---`shape`): the list and the pane where that page's are, each in its sunken box, with no line
+---between them, the list's rows `shape.row` high and its bar hidden while everything fits
 ---@return table split
-function Kit.NewSplit(frame, listWidth, scrollBox, top)
+function Kit.NewSplit(frame, listWidth, scrollBox, top, shape)
     local width = frame:GetWidth()
     width = width > 0 and width or 615
-    local paneLeft = LIST_LEFT + listWidth + 41
-    local split = {}
+    local paneLeft = shape and shape.paneLeft or LIST_LEFT + listWidth + 41
+    local paneRight = shape and shape.paneRight or 32
+    local split = { paneLeft = paneLeft }
     top = top or 60
 
-    local list = Kit.NewScroll(frame)
+    local list = Kit.NewScroll(frame, shape ~= nil)
     list:SetPoint("TOPLEFT", LIST_LEFT, -top)
     list:SetPoint("BOTTOMLEFT", LIST_LEFT, 8)
     list:SetWidth(listWidth)
     split.listScroll = list
     split.list = Kit.NewStack(list, listWidth, 2)
     split.list.bottom = 8
+    split.list.rowHeight = shape and shape.row
     list:SetScrollChild(split.list)
 
-    local line = frame:CreateTexture(nil, "ARTWORK")
-    line:SetColorTexture(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 0.25)
-    line:SetWidth(1)
-    line:SetPoint("TOPLEFT", paneLeft - 12, -(top + 6))
-    line:SetPoint("BOTTOMLEFT", paneLeft - 12, 14)
+    if not shape then
+        local line = frame:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 0.25)
+        line:SetWidth(1)
+        line:SetPoint("TOPLEFT", paneLeft - 12, -(top + 6))
+        line:SetPoint("BOTTOMLEFT", paneLeft - 12, 14)
+    end
 
     local pane
     if scrollBox then
@@ -465,8 +476,8 @@ function Kit.NewSplit(frame, listWidth, scrollBox, top)
         pane = Kit.NewScroll(frame)
     end
     pane:SetPoint("TOPLEFT", paneLeft, -top)
-    pane:SetPoint("BOTTOMRIGHT", -32, 8)
-    split.pane, split.paneWidth = pane, width - paneLeft - 32
+    pane:SetPoint("BOTTOMRIGHT", -paneRight, 8)
+    split.pane, split.paneWidth = pane, width - paneLeft - paneRight
     if not scrollBox then
         split.paneContent = CreateFrame("Frame", nil, pane)
         split.paneContent:SetWidth(split.paneWidth)
@@ -507,7 +518,7 @@ end
 ---@return table row
 function Kit.NewListButton(list, isSelected)
     local row = CreateFrame("Button", nil, list)
-    row:SetSize(list:GetWidth(), LIST_ROW)
+    row:SetSize(list:GetWidth(), list.rowHeight or LIST_ROW)
     row.isSelected = isSelected
     row.highlight = row:CreateTexture(nil, "BACKGROUND")
     row.highlight:SetAllPoints()
