@@ -1,10 +1,11 @@
 -- Item Tooltips: lines in item tooltips, each with its own checkbox: the vendor price of the whole
 -- stack (SellPrice.lua), what damaged gear costs to repair (RepairCost.lua), how many you own
--- (ItemCount.lua), what disenchanting gives (Disenchant.lua), and the lowest auction house
--- buyout, which other modules read through ns.Prices (AuctionPrices.lua); which quests an item
--- is for, from QuestieDB (ItemQuests.lua); each stat line in its stat's color (StatColors.lua);
--- and Blizzard's comparison on a bag recipe for gear (CraftedCompare.lua). This file has the settings every line shares; each line is a part of the
--- module (`module:NewPart`) with its own.
+-- (ItemCount.lua), what disenchanting gives (Disenchant.lua); which quests an item is for, from
+-- QuestieDB (ItemQuests.lua); each stat line in its stat's color (StatColors.lua); and Blizzard's
+-- comparison on a bag recipe for gear (CraftedCompare.lua). This file has the settings every
+-- line shares; each line is a part of the module (`module:NewPart`) with its own. The auction
+-- price line was a part here up to 1.10.0 and is Auction House's now (layout 40); it still
+-- follows the two settings here, through ns.ItemTooltip.Style.
 local _, ns = ...
 
 local L = ns.L
@@ -19,8 +20,14 @@ module.title = L.ITEMTOOLTIPS_TITLE
 module.category = "items"
 -- A real item's tooltip, which every part's lines go on as on any other (Lib/Previews.lua).
 module.preview = { stage = "itemtooltip" }
--- Auction Prices' Hide on Junk, and Quests without the ones already done.
-module.presets = { developer = { options = { hideJunk = true, questsDone = false } } }
+-- Quests without the ones already done.
+module.presets = { developer = { options = { questsDone = false } } }
+-- Every price line counts and sits as these two say, Auction House's too, whether this is on or
+-- not.
+ns.ItemTooltip.SetStyle(function()
+    local db = module.db -- nil before login
+    return db and db.mode, db and db.align
+end)
 
 -- Before 0.8.0, Sell Price, Item Count, and Auction Prices were modules of their own. Item
 -- Tooltips is on if any of them was, and each keeps its own checkbox, options, and data.
@@ -53,17 +60,9 @@ ns.Migrate(1, function(db)
     end
     saved.SellPrice, saved.ItemCount, saved.AuctionPrices = nil, nil, nil
 end)
-module.internal = {}
-
--- The color a price line's quantity takes, for the parts' Color options.
-module.internal.COLORS = {
-    { "gray", L.PRICE_COLOR_GRAY },
-    { "white", L.PRICE_COLOR_WHITE },
-    { "gold", L.PRICE_COLOR_GOLD },
-}
 
 -- The settings every line shares first; each part with options of its own (Sell Price, Item
--- Count, Disenchant, Short Stat Text, Quests, Auction Prices, in the TOC's order) adds its section
+-- Count, Disenchant, Short Stat Text, Quests, in the TOC's order) adds its section
 -- after them. The parts with none (Repair Cost, Pair Short Lines, Color Stats, New in Forever,
 -- Compare Crafted Gear) are one row each under More Lines, which Settings draws after the rest.
 module.options = {

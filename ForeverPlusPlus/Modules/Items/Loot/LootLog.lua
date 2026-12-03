@@ -154,7 +154,7 @@ local XP_CHAT = "CHAT_MSG_COMBAT_XP_GAIN" -- hidden with Hide Loot in Chat while
 module.notice = {
     text = L.AUCTIONPRICES_NEEDED,
     description = L.LOOTLOG_NO_PRICES_DESC,
-    goTo = { module = "ItemTooltips", key = "auction" },
+    goTo = { module = "AuctionHouse", key = "auctionPrices" },
     shown = function()
         return module.db.value == "auction" and not ns.Prices.Available()
     end,

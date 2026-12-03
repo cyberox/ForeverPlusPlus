@@ -1037,6 +1037,82 @@ do
         "unit frames: Class Colors' Target of Target answers its old name")
 end
 
+-- Layout 40: Auction House ---------------------------------------------------------------------------
+-- The one split: Item Tooltips stays, and its Auction Prices part leaves for Auction House with its
+-- settings and prices. Auction Totals (on by default), Quick Post and Recipe Shopping (off, on in
+-- Developer's Defaults) become parts beside it, and Waylaid Crates (on) opens out into its two
+-- dropdowns.
+do
+    local function parts(r)
+        return { r.enabled, r.auctionPrices, r.auctionTotals, r.quickPost, r.recipeShopping, r.bundleCosts,
+            r.crateList }
+    end
+    local db = file({ ItemTooltips = { auction = true, auctionColor = "white", scanInterval = 30, chat = false,
+            mode = "one", sellPrice = false },
+        AuctionTotals = { enabled = false },
+        QuickPost = { enabled = true, price = "check" },
+        RecipeShopping = { enabled = true, vendor = false },
+        WaylaidCrates = { costs = "below", list = "off" } })
+    local r = read(db, "AuctionHouse")
+    same(parts(r), { true, true, false, true, true, "below", "off" }, "auction house: each part as it was")
+    same({ r.auctionColor, r.scanInterval, r.scanChat, r.postPrice, r.shopVendor },
+        { "white", 30, false, "check", false }, "auction house: every setting, renamed where it was")
+    same(saved(db, "ItemTooltips"), { mode = "one", sellPrice = false },
+        "auction house: Item Tooltips keeps the rest of its settings")
+    gone(db, { "AuctionTotals", "QuickPost", "RecipeShopping", "WaylaidCrates" }, "auction house")
+
+    -- Auction Prices was on only while Item Tooltips was.
+    db = file({ ItemTooltips = { enabled = false, hideJunk = true } })
+    r = read(db, "AuctionHouse")
+    same({ r.enabled, r.auctionPrices, r.hideJunk, r.auctionTotals }, { true, false, true, true },
+        "auction house: Item Tooltips off was Auction Prices off")
+    eq(saved(db, "ItemTooltips").enabled, false, "auction house: and Item Tooltips stays off")
+    db = file({ ItemTooltips = { auction = false } })
+    eq(read(db, "AuctionHouse").auctionPrices, false, "auction house: the part off stays off")
+    eq(saved(db, "ItemTooltips"), nil, "auction house: with nothing of it left in Item Tooltips")
+
+    -- Waylaid Crates off was both of its dropdowns off, whatever they said.
+    db = file({ WaylaidCrates = { enabled = false, costs = "below" } })
+    r = read(db, "AuctionHouse")
+    same({ r.enabled, r.bundleCosts, r.crateList }, { true, "off", "off" },
+        "auction house: Waylaid Crates off is both of its parts Off")
+
+    db = file({ ItemTooltips = { enabled = false }, AuctionTotals = { enabled = false },
+        WaylaidCrates = { enabled = false } })
+    same(parts(read(db, "AuctionHouse")), { false, true, true, false, false, "beside", "bottom" },
+        "auction house: all off is the module off, its parts as new")
+    db = file({})
+    eq(saved(db, "AuctionHouse"), nil, "auction house: nothing saved, nothing written")
+
+    -- The saved prices go with the part.
+    db = { version = 39, settings = {},
+        data = { ItemTooltips = { houses = { ["Realm-Horde"] = { scannedAt = 5, items = {} } } } } }
+    Store.Upgrade(db, { version = 39 })
+    eq(db.data.AuctionHouse.houses["Realm-Horde"].scannedAt, 5, "auction house: the prices are Auction House's")
+    eq(db.data.ItemTooltips, nil, "auction house: and no longer Item Tooltips'")
+
+    -- What a character kept off the two lists.
+    local char = { version = 39, data = { QuickPost = { hidden = { [2589] = true } },
+        RecipeShopping = { hidden = { [2592] = true } } } }
+    Store.Upgrade({ version = 39, settings = {}, data = {} }, char)
+    same(char.data.AuctionHouse, { postHidden = { [2589] = true }, shopHidden = { [2592] = true } },
+        "auction house: each character's hidden items come along")
+
+    same(import({ ItemTooltips = { auction = false, mode = "one" }, QuickPost = { enabled = true } }),
+        { ItemTooltips = { mode = "one" }, AuctionHouse = { auctionPrices = false, quickPost = true } },
+        "auction house: an old export imports as it was")
+
+    db = file({}, { preset = "developer", settings = { AuctionTotals = { enabled = false } } })
+    r = read(db, "AuctionHouse", "p")
+    same({ r.quickPost, r.recipeShopping, r.auctionTotals, r.hideJunk }, { true, true, false, true },
+        "auction house: Developer's Defaults still turns Quick Post and Recipe Shopping on")
+
+    local to = Store.MovedModule("WaylaidCrates")
+    eq(to.module .. "." .. to.options.list, "AuctionHouse.crateList", "auction house: Waylaid Crates answers its old name")
+    same({ Store.MovedOption("ItemTooltips", "auction") }, { "AuctionHouse", "auctionPrices" },
+        "auction house: and Item Tooltips' Auction Prices its own")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

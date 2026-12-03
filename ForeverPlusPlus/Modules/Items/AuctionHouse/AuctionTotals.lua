@@ -1,6 +1,7 @@
--- Auction Totals: on the auction house's Auctions page, left of Cancel Auction, what the auctions
--- still up are listed for in all, and the money on its way from the ones that sold. The list, its
--- rows, and the button stay Blizzard's; ours is one line of text on a frame of our own.
+-- Auction House's Auction Totals (a module of its own, AuctionTotals, up to 1.10.0): on the auction
+-- house's Auctions page, left of Cancel Auction, what the auctions still up are listed for in all,
+-- and the money on its way from the ones that sold. The list, its rows, and the button stay
+-- Blizzard's; ours is one line of text on a frame of our own.
 local _, ns = ...
 
 local L = ns.L
@@ -10,18 +11,18 @@ local C_AuctionHouse, Enum, CreateFrame, format = C_AuctionHouse, Enum, CreateFr
 local ADDON = "Blizzard_AuctionHouseUI"
 local GAP = 12 -- between our text and the button
 
-local module = ns.NewModule("AuctionTotals", L.AUCTIONTOTALS_DESC, {
-    enabled = true,
-    outline = "global", -- our line: ns.Fonts.GLOBAL, Text Style's, else the game font's own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+local module = ns.modules.AuctionHouse:NewPart({
+    key = "auctionTotals", name = L.AUCTIONTOTALS_TITLE, description = L.AUCTIONTOTALS_DESC,
+    section = L.AUCTIONTOTALS_TITLE,
+}, {
+    totalsOutline = "global", -- our line: ns.Fonts.GLOBAL, Text Style's, else the game font's own
+    totalsSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.AUCTIONTOTALS_TITLE
-module.category = "items"
 module.added = "1.9.0"
 
-module.options = ns.Options({
-    ns.Fonts.TextOptions(nil, { added = "2.0.0" }),
-})
+module:AddOptions(ns.Options({
+    ns.Fonts.TextOptions("totals", { added = "2.0.0" }),
+}))
 
 -- Probe: the owned auctions list is Mainline's auction house, which Forever has.
 function module:IsAvailable()
@@ -58,7 +59,7 @@ local function refresh()
     if not label then
         return
     end
-    ns.Fonts.Apply(label, nil, nil, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(label, nil, nil, module.db.totalsOutline, module.db.totalsSmooth)
     local listed, sold = totals()
     local white = HIGHLIGHT_FONT_COLOR
     local text = format(L.AUCTIONTOTALS_FORMAT,

@@ -81,7 +81,7 @@ local BLIZZARD_SCENES = {
     {
         id = "tooltip",
         name = L.SCREENSHOTS_SCENE_TOOLTIP,
-        modules = { ItemTooltips = { sellPrice = true, itemCount = true, auction = true } },
+        modules = { ItemTooltips = { sellPrice = true, itemCount = true }, AuctionHouse = { auctionPrices = true } },
         open = function()
             local tooltip = GameTooltip
             tooltip:SetOwner(UIParent, "ANCHOR_NONE")

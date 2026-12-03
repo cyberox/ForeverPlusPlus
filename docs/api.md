@@ -88,12 +88,14 @@ In every case `GetModuleInfo(old)` keeps the old name, with its own title and de
 | Modules `BagSlotCounter`, `AutoOpen`, `EasyDelete`, `JunkDelete`, `AutoWeaponBuff`, `ComprehendScrolls` (up to 1.10.0) | `Bags`' parts `bagSlotCounter`, `autoOpen`, `easyDelete`, `junkDelete`, `autoWeaponBuff`, and `comprehendScrolls`. Bag Slot Counter's `special` is `countSpecial`, Auto Open Containers' `special` and `chat` are `openSpecial` and `autoOpenChat`, and Delete Junk for Loot's `chat` is `junkDeleteChat`; the others keep their keys. |
 | Modules `ChatLevels`, `ShortChannelNames`, `ChatLinkTooltips`, `QuestLinks`, `ChatFilters` (up to 1.10.0) | `ChatText`'s parts `chatLevels`, `shortChannelNames`, `chatLinkTooltips`, `questLinks`, and `chatFilters`. Their options keep their keys. |
 | Modules `ClassColors`, `DruidManaBar`, `PlayerPortrait`, `PartyFrames` (up to 1.10.0) | `UnitFrames`' parts `classColors`, `druidManaBar`, `portraitDragons`, and `partyFrameText`. Class Colors' `player`, `target`, `focus`, `party`, and `targetOfTarget` are `colorPlayer`, `colorTarget`, `colorFocus`, `colorParty`, and `colorTargetOfTarget`; the others keep their keys. |
+| Modules `AuctionTotals`, `QuickPost`, `RecipeShopping`, `WaylaidCrates` (up to 1.10.0) | `AuctionHouse`'s parts `auctionTotals`, `quickPost`, `recipeShopping`, and, for Waylaid Crates, the dropdowns `bundleCosts` (its `costs`, which says whether it's on) and `crateList` (its `list`). Quick Post's `price` is `postPrice` and Recipe Shopping's `vendor` is `shopVendor`. |
+| `ItemTooltips`' options `auction`, `auctionColor`, `hideJunk`, `scanAge`, `scanAgeColor`, `scanAgeRedHours`, `scanOnOpen`, `scanInterval`, `scanButton`, `auctionator`, `chat` (up to 1.10.0) | `AuctionHouse`'s part `auctionPrices` and its options of the same names, with `chat` now `scanChat`. |
 | Modules `XPBarText`, `RepBarText` (up to 1.10.0) | `XPRepBars`' parts `xpText` and `repText`. The options both had, `always`, `percent`, `rate`, `tooltip`, and `solid`, are `xpAlways`, `repAlways`, and so on there; the others keep their keys. |
 | Modules `ChatCopy`, `ChatHistory`, `ChatArrowKeys` (up to 1.10.0) | `ChatTools`' parts `copy`, `history`, and `arrowKeys`; their options keep their keys. |
 
 ## Auction prices
 
-Prices come from Item Tooltips' Auction Prices: Forever++'s own scans of the auction house, or Auctionator's prices when the player turns on Auctionator's Prices. While that part is off, there are no prices.
+Prices come from Auction House's Auction Prices: Forever++'s own scans of the auction house, or Auctionator's prices when the player turns on Auctionator's Prices. While that part is off, there are no prices.
 
 | Function | Returns |
 | --- | --- |

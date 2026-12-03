@@ -188,7 +188,7 @@ merges written side by side can't claim the same one.
 | 37 ✔ | Quest Details | Quest Names (opens out), Best Quest Reward, Quest Reputation, Quest Item Sparkles | 1 |
 | 38 ✔ | Chat Text | Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, Chat Filters | 0 |
 | 39 ✔ | Unit Frames | Class Colors, Druid Mana Bar, Party Frame Text, Portrait Dragons, Click Cast Exceptions | 4 |
-| 40 | Auction House | Auction Prices (from Item Tooltips), Auction Totals, Quick Post, Recipe Shopping, Waylaid Crates (opens out) | 1 |
+| 40 ✔ | Auction House | Auction Prices (from Item Tooltips), Auction Totals, Quick Post, Recipe Shopping, Waylaid Crates (opens out) | 1 |
 
 **Wave 3: the big four**
 

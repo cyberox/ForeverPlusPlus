@@ -18,7 +18,7 @@ local module = itemTooltips:NewPart({
 module:AddOptions({
     {
         key = "sellPriceColor", name = L.PRICE_COLOR, description = L.PRICE_COLOR_DESC,
-        choices = itemTooltips.internal.COLORS,
+        choices = ItemTooltip.COLOR_CHOICES,
     },
 })
 

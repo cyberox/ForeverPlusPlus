@@ -4,6 +4,12 @@ if not L then
     return
 end
 
+-- AuctionHouse
+L.AUCTIONHOUSE_TITLE = "Auktionshaus"
+L.AUCTIONHOUSE_DESC = "Ergänzt das Auktionshaus: gescannte Preise in Gegenstands-Tooltips, die Summen "
+    .. "Eurer Auktionen, eine Liste dessen, was sich einzustellen lohnt, den Einkauf für verfolgte "
+    .. "Rezepte und Hilfe beim Füllen Abgefangener Kisten."
+
 -- AuctionPrices
 L.AUCTIONPRICES_TITLE = "Auktionspreise"
 L.AUCTIONPRICES_DESC = "Durchsucht das Auktionshaus beim Öffnen und zeigt den niedrigsten Sofortkauf "
@@ -51,8 +57,8 @@ L.AUCTIONPRICES_NO_ANSWER = "Preise für %d Gegenstände aktualisiert (das Aukti
     .. "mehr)" -- count
 L.AUCTIONPRICES_AGE = "Preise vor %d Min. gescannt" -- minutes
 L.AUCTIONPRICES_COMMAND = "scannt jetzt das geöffnete Auktionshaus"
-L.AUCTIONPRICES_IS_OFF = "Scannen braucht „Auktionspreise“ von Gegenstands-Tooltips."
-L.AUCTIONPRICES_NEEDED = "Braucht „Auktionspreise“ von Gegenstands-Tooltips."
+L.AUCTIONPRICES_IS_OFF = "Scannen braucht „Auktionspreise“ vom Auktionshaus."
+L.AUCTIONPRICES_NEEDED = "Braucht „Auktionspreise“ vom Auktionshaus."
 L.AUCTIONPRICES_NOT_OPEN = "Öffnet zuerst das Auktionshaus."
 L.AUCTIONPRICES_LINE = "Auktion"
 L.AUCTIONPRICES_RESET = "Gespeicherte Preise"
@@ -297,7 +303,7 @@ L.VENDORS_SECTION_WINDOW = "Händlerfenster"
 -- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)
 L.ITEMTOOLTIPS_TITLE = "Gegenstands-Tooltips"
 L.ITEMTOOLTIPS_DESC = "Ergänzt Gegenstands-Tooltips um Verkaufspreis, Reparaturkosten, Eure Anzahl, "
-    .. "den Ertrag beim Entzaubern, Auktionspreise und die Quests eines Gegenstands. Kürzt und färbt "
+    .. "den Ertrag beim Entzaubern und die Quests eines Gegenstands. Kürzt und färbt "
     .. "Werte und vergleicht hergestellte Ausrüstung."
 L.ITEMTOOLTIPS_SECTION_GENERAL = "Preiszeilen"
 L.PAIRLINES_TITLE = "Kurze Zeilen zusammenlegen"
@@ -419,8 +425,8 @@ L.QUICKPOST_SUMMARY = { "%d Gegenstand lohnt sich\ninsgesamt %s", "%d Gegenstän
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d Gegenstand aus der Liste genommen", "%d Gegenstände aus der Liste genommen" }
 L.QUICKPOST_EMPTY = "Nichts in Euren Taschen bringt hier mehr ein, als ein Händler zahlt, zu den Preisen "
     .. "des letzten Tages. Ein neuer Scan findet vielleicht mehr."
-L.QUICKPOST_EMPTY_NO_PRICES = "Noch keine Auktionspreise. Schaltet „Auktionspreise“ von "
-    .. "Gegenstands-Tooltips ein, dann scannt es das Auktionshaus, wenn Ihr es öffnet."
+L.QUICKPOST_EMPTY_NO_PRICES = "Noch keine Auktionspreise. Schaltet „Auktionspreise“ vom "
+    .. "Auktionshaus ein, dann scannt es das Auktionshaus, wenn Ihr es öffnet."
 L.QUICKPOST_HIDDEN_EMPTY = "Keine Gegenstände aus der Liste genommen. Rechtsklick auf einen Gegenstand in "
     .. "der Liste nimmt ihn heraus."
 L.QUICKPOST_HIDDEN = "Ausgeblendet (%d)"
@@ -640,7 +646,7 @@ L.WAYLAIDCRATES_COSTS = "Bündelkosten"
 L.WAYLAIDCRATES_COSTS_DESC = "Zeigt bei einer abgefangenen Kiste, was der Kauf jedes Bündels im "
     .. "Auktionshaus kostet (die Anzahl mal der niedrigste Sofortkauf des Gegenstands), neben oder "
     .. "unter jedem Bündel."
-L.WAYLAIDCRATES_NO_PRICES = "Bündelkosten braucht „Auktionspreise“ von Gegenstands-Tooltips."
+L.WAYLAIDCRATES_NO_PRICES = "Bündelkosten braucht „Auktionspreise“ vom Auktionshaus."
 L.WAYLAIDCRATES_NO_PRICES_DESC = "Ohne Auktionspreise hat Bündelkosten nichts zu bepreisen, daher zeigt "
     .. "der Tooltip einer Kiste ihre Bündel wie das Spiel, ohne Kosten."
 L.WAYLAIDCRATES_COSTS_OFF = "Aus"

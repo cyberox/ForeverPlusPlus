@@ -276,7 +276,7 @@ L.MACROS_RESTORE_MANA_PICKUP_DESC = "마나 매크로를 커서에 올려 행동
 -- Professions
 L.PROFESSIONS_DESC = "전문 기술 창에 숙련도 상승 확률에 따른 제조법 색상, 남은 숙련도 상승 횟수, 색이 바뀌는 "
     .. "숙련도 막대, 제작 비용과 이익, 아직 모르는 제조법을 더합니다."
-L.PROFESSIONS_NO_PRICES = "'제작 비용'에는 '아이템 툴팁'의 '경매 가격'이 필요합니다."
+L.PROFESSIONS_NO_PRICES = "'제작 비용'에는 '경매장'의 '경매 가격'이 필요합니다."
 L.PROFESSIONS_NO_PRICES_DESC = "경매 가격이 없으면 '제작 비용'은 상인이 받는 값과 주는 값만 세므로, 대부분의 합계가 "
     .. "'가격 없음'이고 대부분의 제조법에 이익이 표시되지 않습니다."
 -- Recipe Colors

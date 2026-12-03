@@ -255,7 +255,7 @@ L.MACROS_RESTORE_MANA_PICKUP_DESC = "將法力巨集放到游標上，以便拖�
 -- Professions
 L.PROFESSIONS_DESC = "在專業視窗中加入：依技能提升機率著色的配方、還能提升幾次技能、改變顏色之等級的進度條、"
     .. "製作成本與利潤，以及你尚未學會的配方。"
-L.PROFESSIONS_NO_PRICES = "「製作成本」需要「物品提示資訊」的「拍賣價格」。"
+L.PROFESSIONS_NO_PRICES = "「製作成本」需要「拍賣場」的「拍賣價格」。"
 L.PROFESSIONS_NO_PRICES_DESC = "沒有拍賣價格時，「製作成本」只會計算商人的售價和收購價，"
     .. "因此大多數總額會顯示「無價格」，大多數配方也不會顯示利潤。"
 -- Recipe Colors

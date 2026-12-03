@@ -1,8 +1,9 @@
--- Waylaid Crates' bundle costs: what buying each bundle a crate takes costs at auction, the count
--- times the item's lowest buyout. Blizzard's line is skipped and we draw it again, the same text
--- in the same color, with each price beside its bundle ("beside": on the right, or after it with
--- inline price lines) or indented on a line of its own under it ("below"). Without auction prices
--- (Item Tooltips' Auction Prices off), Blizzard's line shows as it is.
+-- Auction House's Bundle Costs (the Waylaid Crates module's `costs` part up to 1.10.0): what
+-- buying each bundle a crate takes costs at auction, the count times the item's lowest buyout.
+-- Blizzard's line is skipped and we draw it again, the same text in the same color, with each
+-- price beside its bundle ("beside": on the right, or after it with inline price lines) or
+-- indented on a line of its own under it ("below"). Without auction prices (Auction Prices off),
+-- Blizzard's line shows as it is.
 local _, ns = ...
 
 local ipairs, format = ipairs, string.format
@@ -12,10 +13,10 @@ local L = ns.L
 local ItemTooltip = ns.ItemTooltip
 local Prices = ns.Prices
 
-local internal = ns.modules.WaylaidCrates.internal
+local internal = ns.modules.AuctionHouse.internal.crates
 
-local module = ns.modules.WaylaidCrates:NewPart({
-    key = "costs", name = L.WAYLAIDCRATES_COSTS, description = L.WAYLAIDCRATES_COSTS_DESC,
+local module = ns.modules.AuctionHouse:NewPart({
+    key = "bundleCosts", name = L.WAYLAIDCRATES_COSTS, description = L.WAYLAIDCRATES_COSTS_DESC,
     section = L.WAYLAIDCRATES_COSTS,
     choices = {
         { "off", L.WAYLAIDCRATES_COSTS_OFF },
@@ -23,17 +24,18 @@ local module = ns.modules.WaylaidCrates:NewPart({
         { "beside", L.WAYLAIDCRATES_COSTS_BESIDE },
     },
 }, {
-    costs = "beside", -- each bundle's cost: "off", "below" each bundle, or "beside" it
+    bundleCosts = "beside", -- each bundle's cost: "off", "below" each bundle, or "beside" it
 })
+module.added = "0.9.0"
 
 -- Without auction prices there is nothing to price, and the crate's tooltip is Blizzard's own:
 -- a gray row in Settings says why.
-module.module.notice = {
+module.notice = {
     text = L.WAYLAIDCRATES_NO_PRICES,
     description = L.WAYLAIDCRATES_NO_PRICES_DESC,
-    goTo = { module = "ItemTooltips", key = "auction" },
+    goTo = { module = "AuctionHouse", key = "auctionPrices" },
     shown = function()
-        return ns.PartOn(module.module, "costs") and not Prices.Available()
+        return not Prices.Available()
     end,
 }
 
@@ -84,7 +86,7 @@ local function replaceBundleLine(tooltip, data, lineData)
     if not (module.enabled and Prices.Available() and internal.IsCrate(data)) then
         return
     end
-    local below = module.db.costs == "below"
+    local below = module.db.bundleCosts == "below"
     local text = internal.PlainText(lineData)
     if not (text and internal.HasBundle(text) and internal.InList(data, lineData)) then
         return

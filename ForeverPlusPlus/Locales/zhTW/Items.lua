@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- AuctionHouse
+L.AUCTIONHOUSE_TITLE = "拍賣場"
+L.AUCTIONHOUSE_DESC = "為拍賣場加入內容：物品提示資訊中的掃描價格、你的拍賣總額、值得上架的物品清單、"
+    .. "為追蹤的配方採購，以及幫你填滿伏擊貨箱。"
+
 -- AuctionPrices
 L.AUCTIONPRICES_TITLE = "拍賣價格"
 L.AUCTIONPRICES_DESC = "開啟拍賣場時掃描價格，並在售價下方顯示最低直購價。"
@@ -44,8 +49,8 @@ L.AUCTIONPRICES_STOPPED = "因搜尋而停止掃描，已掃描%d件物品" -- c
 L.AUCTIONPRICES_NO_ANSWER = "已更新%d件物品的價格（拍賣場停止回應）" -- count
 L.AUCTIONPRICES_AGE = "價格掃描於%d分鐘前" -- minutes
 L.AUCTIONPRICES_COMMAND = "立即掃描已開啟的拍賣場"
-L.AUCTIONPRICES_IS_OFF = "掃描需要「物品提示資訊」的「拍賣價格」。"
-L.AUCTIONPRICES_NEEDED = "需要「物品提示資訊」的「拍賣價格」。"
+L.AUCTIONPRICES_IS_OFF = "掃描需要「拍賣場」的「拍賣價格」。"
+L.AUCTIONPRICES_NEEDED = "需要「拍賣場」的「拍賣價格」。"
 L.AUCTIONPRICES_NOT_OPEN = "請先開啟拍賣場。"
 L.AUCTIONPRICES_LINE = "拍賣"
 L.AUCTIONPRICES_RESET = "已儲存的價格"
@@ -248,7 +253,7 @@ L.VENDORS_SECTION_WINDOW = "商人視窗"
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and
 -- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)
 L.ITEMTOOLTIPS_TITLE = "物品提示資訊"
-L.ITEMTOOLTIPS_DESC = "在物品提示資訊中加入：售價、修理花費、擁有數量、分解產物、拍賣價格和物品相關的任務。"
+L.ITEMTOOLTIPS_DESC = "在物品提示資訊中加入：售價、修理花費、擁有數量、分解產物和物品相關的任務。"
     .. "縮短屬性並為其著色，以及比較可製作的裝備。"
 L.ITEMTOOLTIPS_SECTION_GENERAL = "價格資訊"
 L.PAIRLINES_TITLE = "合併短行"
@@ -349,7 +354,7 @@ L.QUICKPOST_UNHIDE = "恢復"
 L.QUICKPOST_SUMMARY = { "%d件物品值得上架\n共%s" }
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d件物品已排除在清單之外" }
 L.QUICKPOST_EMPTY = "依最近一天看到的價格，你背包中沒有在這裡比賣給商人更值錢的物品。重新掃描也許能找到更多。"
-L.QUICKPOST_EMPTY_NO_PRICES = "還沒有拍賣價格。開啟「物品提示資訊」的「拍賣價格」，它會在你打開拍賣場時掃描。"
+L.QUICKPOST_EMPTY_NO_PRICES = "還沒有拍賣價格。開啟「拍賣場」的「拍賣價格」，它會在你打開拍賣場時掃描。"
 L.QUICKPOST_HIDDEN_EMPTY = "沒有排除任何物品。在清單中右鍵點擊物品即可將它排除。"
 L.QUICKPOST_HIDDEN = "已隱藏（%d）"
 L.QUICKPOST_BACK = "返回"
@@ -537,7 +542,7 @@ L.WAYLAIDCRATES_DESC = "協助你裝滿伏擊貨箱：顯示貨箱所需的每�
 L.WAYLAIDCRATES_COSTS = "每捆花費"
 L.WAYLAIDCRATES_COSTS_DESC = "在伏擊貨箱上，於每一捆物品旁或下方，顯示在拍賣場購買所需的花費"
     .. "（數量乘以該物品的最低直購價）。"
-L.WAYLAIDCRATES_NO_PRICES = "「每捆花費」需要「物品提示資訊」的「拍賣價格」。"
+L.WAYLAIDCRATES_NO_PRICES = "「每捆花費」需要「拍賣場」的「拍賣價格」。"
 L.WAYLAIDCRATES_NO_PRICES_DESC = "沒有拍賣價格時，「每捆花費」沒有東西可以計價，"
     .. "因此貨箱的提示資訊會像遊戲原本一樣顯示所需物品，不含花費。"
 L.WAYLAIDCRATES_COSTS_OFF = "關閉"

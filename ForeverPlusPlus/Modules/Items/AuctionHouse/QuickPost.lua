@@ -1,6 +1,7 @@
--- Quick Post: a narrow panel at the auction house's right edge listing the items in the bags that
--- sell there for more than a vendor pays, after the house's cut, each with a Post button that puts
--- it up at the lowest price seen. A click or Shift click on a row searches Blizzard's Buy tab for
+-- Auction House's Quick Post (a module of its own, QuickPost, up to 1.10.0): a narrow panel at the
+-- auction house's right edge listing the items in the bags that sell there for more than a vendor
+-- pays, after the house's cut, each with a Post button that puts it up at the lowest price seen.
+-- A click or Shift click on a row searches Blizzard's Buy tab for
 -- the item, to see every listing (a Shift click links it in a chat box being typed in instead:
 -- AuctionSearch.Click, as Recipe Shopping's rows). A right click keeps an item off the list (for
 -- this character), and the Hidden button at the bottom lists those to bring one back. Quest items
@@ -54,28 +55,33 @@ local PRICE_CHOICES = {
     { "check", L.QUICKPOST_PRICE_CHECK },
 }
 
-local module = ns.NewModule("QuickPost", L.QUICKPOST_DESC, {
-    enabled = false,
-    price = "seen", -- "seen": post at the price last seen; "check": check it first
-    quest = false, -- list quest items too; off, one a quest may still need never shows
+local module = ns.modules.AuctionHouse:NewPart({
+    key = "quickPost", name = L.QUICKPOST_TITLE, description = L.QUICKPOST_DESC,
+    section = L.QUICKPOST_TITLE,
+}, {
+    quickPost = false,
+    postPrice = "seen", -- "seen": post at the price last seen; "check": check it first
+    postQuest = false, -- list quest items too; off, one a quest may still need never shows
     tipCut = true, -- the Post tooltip's Auction House Cut line
     tipVendor = true, -- the Post tooltip's Vendor Price line
     -- Data, not settings: [itemID] = true for each item kept off the list. Per character, since
     -- what's kept depends on that character's professions and gear.
-    hidden = {},
+    postHidden = {},
 })
-module.title = L.QUICKPOST_TITLE
-module.category = "items"
 module.presets = { developer = { enabled = true } }
 module.added = "1.10.0"
-module.perCharacter = { hidden = true }
+module.perCharacter = { postHidden = true }
 
-module.options = {
-    { key = "price", name = L.QUICKPOST_PRICE, description = L.QUICKPOST_PRICE_DESC, choices = PRICE_CHOICES },
-    { key = "quest", name = L.QUICKPOST_QUEST, description = L.QUICKPOST_QUEST_DESC, added = "2.0.0" },
+-- Its searches' owner in Lib/AuctionSearch.lua and its view's name in Lib/AuctionPanel.lua: the
+-- part's own, since `module.name` is Auction House's, which Recipe Shopping shares.
+local OWNER = "QuickPost"
+
+module:AddOptions({
+    { key = "postPrice", name = L.QUICKPOST_PRICE, description = L.QUICKPOST_PRICE_DESC, choices = PRICE_CHOICES },
+    { key = "postQuest", name = L.QUICKPOST_QUEST, description = L.QUICKPOST_QUEST_DESC, added = "2.0.0" },
     { key = "tipCut", name = L.QUICKPOST_TIP_CUT, description = L.QUICKPOST_TIP_CUT_DESC, added = "2.0.0" },
     { key = "tipVendor", name = L.QUICKPOST_VENDOR, description = L.QUICKPOST_VENDOR_DESC, added = "2.0.0" },
-}
+})
 
 -- Probe: Mainline's auction house API, which Forever has.
 function module:IsAvailable()
@@ -93,7 +99,7 @@ module.notice = {
     {
         text = L.AUCTIONPRICES_NEEDED,
         description = L.QUICKPOST_NO_PRICES_DESC,
-        goTo = { module = "ItemTooltips", key = "auction" },
+        goTo = { module = "AuctionHouse", key = "auctionPrices" },
         shown = function()
             return not Prices.Available()
         end,
@@ -119,7 +125,7 @@ end
 
 -- Whether a click on the item's button checks its price instead of posting.
 local function needsCheck(entry)
-    return module.db.price == "check" and not freshCheck(entry.itemID)
+    return module.db.postPrice == "check" and not freshCheck(entry.itemID)
 end
 
 -- What's worth posting -------------------------------------------------------------------------
@@ -198,7 +204,7 @@ local function worthPosting()
     local byItem, list, stale = {}, {}, {}
     local copperAllowed = not C_AuctionHouse.SupportsCopperValues or C_AuctionHouse.SupportsCopperValues()
     local now = time()
-    local hidden, listQuest = module.db.hidden, module.db.quest
+    local hidden, listQuest = module.db.postHidden, module.db.postQuest
     local commodity = Enum.ItemCommodityStatus
     ns.Bags.Each(function(bag, slot, info)
         local itemID = info and info.itemID
@@ -252,7 +258,7 @@ end
 -- The hidden items, whether or not they're in the bags, by name.
 local function hiddenItems()
     local list = {}
-    for itemID in pairs(module.db.hidden) do
+    for itemID in pairs(module.db.postHidden) do
         list[#list + 1] = {
             itemID = itemID, hidden = true, icon = C_Item.GetItemIconByID(itemID),
             quality = C_Item.GetItemQualityByID(itemID), count = C_Item.GetItemCount(itemID),
@@ -388,7 +394,7 @@ local rescan -- { done, total, items = { [itemID] = true } } while a rescan runs
 local listingsShown = AuctionSearch.ListingsShown
 
 local function queued(itemID)
-    return AuctionSearch.IsQueued(module.name, itemID)
+    return AuctionSearch.IsQueued(OWNER, itemID)
 end
 
 -- A check's answer: `answer.price` is the lowest found, false for nobody else selling; no answer
@@ -423,7 +429,7 @@ end
 -- key is read from the bag slot as the search goes, since the bags can change while it waits.
 function queueCheck(entry, first)
     AuctionSearch.Queue({
-        owner = module.name,
+        owner = OWNER,
         itemID = entry.itemID,
         commodity = entry.commodity,
         key = function()
@@ -441,7 +447,7 @@ end
 
 -- Drops every check waiting or out; an answer still coming is ignored.
 local function stopChecks()
-    AuctionSearch.Stop(module.name)
+    AuctionSearch.Stop(OWNER)
     rescan = nil
 end
 
@@ -488,7 +494,7 @@ local function checkMark()
 end
 
 local function toggleHidden(entry)
-    local hidden = module.db.hidden
+    local hidden = module.db.postHidden
     hidden[entry.itemID] = not hidden[entry.itemID] or nil
     queueRefresh()
 end
@@ -715,7 +721,7 @@ local function refresh()
     local list = showingHidden and hiddenItems() or worthPosting()
     parts.scrollBox:SetDataProvider(CreateDataProvider(list), ScrollBoxConstants.RetainScrollPosition)
     local count = 0
-    for _ in pairs(module.db.hidden) do
+    for _ in pairs(module.db.postHidden) do
         count = count + 1
     end
     local toggleText
@@ -762,7 +768,7 @@ end
 queueRefresh = ns.Frames.Coalesce(refresh, 0.1, module)
 
 local function setPrice(value)
-    ns.SetOption(module.name, "price", value)
+    ns.SetOption(module.name, "postPrice", value)
 end
 
 local function priceName(value)
@@ -798,13 +804,13 @@ local function newPriceDropdown(parent)
     local dropdown = ns.SettingsKit.NewDropdown(parent, nil, function()
         return PRICE_CHOICES
     end, function()
-        return module.db.price
+        return module.db.postPrice
     end, setPrice, function()
-        stepper = ns.Frames.Button(parent, priceName(module.db.price), 140, function()
-            setPrice(module.db.price == "check" and "seen" or "check")
+        stepper = ns.Frames.Button(parent, priceName(module.db.postPrice), 140, function()
+            setPrice(module.db.postPrice == "check" and "seen" or "check")
         end)
         stepper.update = function(self)
-            self:SetText(priceName(module.db.price))
+            self:SetText(priceName(module.db.postPrice))
         end
         return stepper
     end)
@@ -872,14 +878,14 @@ local function onOpen()
     for event, fn in pairs(OPEN_EVENTS) do
         module:On(event, fn)
     end
-    AuctionSearch.Hold(module.name, postOut)
+    AuctionSearch.Hold(OWNER, postOut)
 end
 
 -- Checks stop with the auction house; prices checked stay fresh for their two minutes.
 local function onClose()
     open, pending = false, nil
     stopChecks()
-    AuctionSearch.Hold(module.name, nil)
+    AuctionSearch.Hold(OWNER, nil)
     expiryTimer:Cancel()
     setBusy(false)
     for event, fn in pairs(OPEN_EVENTS) do
@@ -888,7 +894,7 @@ local function onClose()
 end
 
 view = {
-    name = module.name,
+    name = OWNER,
     title = L.QUICKPOST_TITLE,
     order = 1,
     build = build,
@@ -951,12 +957,12 @@ end
 
 -- Post Price, from Settings or the panel's dropdown: the buttons and the dropdown follow.
 function module:OnOptionChanged(key)
-    if key == "price" and panel then
+    if key == "postPrice" and panel then
         parts.price:update()
         if open then
             queueRefresh()
         end
-    elseif key == "quest" and open then
+    elseif key == "postQuest" and open then
         queueRefresh()
     end
 end

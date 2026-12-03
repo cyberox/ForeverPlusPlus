@@ -6,6 +6,12 @@ if not L then
     return
 end
 
+-- AuctionHouse
+L.AUCTIONHOUSE_TITLE = "Auction House"
+L.AUCTIONHOUSE_DESC = "Add to the auction house: scanned prices in item tooltips, your auctions' "
+    .. "totals, a list of what's worth posting, shopping for tracked recipes, and help filling "
+    .. "Waylaid Crates."
+
 -- AuctionPrices
 L.AUCTIONPRICES_TITLE = "Auction Prices"
 L.AUCTIONPRICES_DESC = "Scan the auction house when you open it, and show the lowest buyout "
@@ -50,9 +56,9 @@ L.AUCTIONPRICES_STOPPED = "Scan stopped by a search at %d items" -- count
 L.AUCTIONPRICES_NO_ANSWER = "Prices updated for %d items (the auction house stopped answering)" -- count
 L.AUCTIONPRICES_AGE = "Prices scanned %d min ago" -- minutes
 L.AUCTIONPRICES_COMMAND = "scan the open auction house now"
-L.AUCTIONPRICES_IS_OFF = "Scanning needs Item Tooltips' Auction Prices." -- a reply to /fpp scan
+L.AUCTIONPRICES_IS_OFF = "Scanning needs Auction House's Auction Prices." -- a reply to /fpp scan
 -- A gray row, or a greyed-out option's red line, where something can't work without auction prices
-L.AUCTIONPRICES_NEEDED = "Needs Item Tooltips' Auction Prices."
+L.AUCTIONPRICES_NEEDED = "Needs Auction House's Auction Prices."
 L.AUCTIONPRICES_NOT_OPEN = "Open the auction house first."
 L.AUCTIONPRICES_LINE = "Auction"
 L.AUCTIONPRICES_RESET = "Saved Prices"
@@ -294,8 +300,8 @@ L.VENDORS_SECTION_WINDOW = "Vendor Window" -- the header over the parts that cha
 -- ITEMQUESTS_TITLE, AUCTIONPRICES_TITLE. The rest are rows under SECTION_MORE_LINES.)
 L.ITEMTOOLTIPS_TITLE = "Item Tooltips"
 L.ITEMTOOLTIPS_DESC = "Add to item tooltips: the sell price, repair cost, how many you own, what "
-    .. "disenchanting gives, auction prices, and the quests an item is for. Shorten and color stats, "
-    .. "and compare crafted gear."
+    .. "disenchanting gives, and the quests an item is for. Shorten and color stats, and compare "
+    .. "crafted gear."
 L.ITEMTOOLTIPS_SECTION_GENERAL = "Price Lines"
 L.PAIRLINES_TITLE = "Pair Short Lines"
 L.PAIRLINES_DESC = "Put two short lines that sit one after the other on one row, the first at "
@@ -409,7 +415,7 @@ L.QUICKPOST_SUMMARY = { "%d item worth posting\n%s in all", "%d items worth post
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d item kept off the list", "%d items kept off the list" }
 L.QUICKPOST_EMPTY = "Nothing in your bags sells here for more than a vendor pays, at the prices seen "
     .. "in the last day. A new scan may find more."
-L.QUICKPOST_EMPTY_NO_PRICES = "No auction prices yet. Turn on Item Tooltips' Auction Prices, and "
+L.QUICKPOST_EMPTY_NO_PRICES = "No auction prices yet. Turn on Auction House's Auction Prices, and "
     .. "it scans the auction house when you open it."
 L.QUICKPOST_HIDDEN_EMPTY = "No items are kept off the list. Right-click an item in it to keep it off."
 L.QUICKPOST_HIDDEN = "Hidden (%d)"
@@ -637,7 +643,7 @@ L.WAYLAIDCRATES_COSTS = "Bundle Costs"
 L.WAYLAIDCRATES_COSTS_DESC = "On a Waylaid Crate, show what buying each bundle it takes costs "
     .. "at the auction house (the count times the item's lowest buyout), beside or under each "
     .. "bundle."
-L.WAYLAIDCRATES_NO_PRICES = "Bundle Costs needs Item Tooltips' Auction Prices."
+L.WAYLAIDCRATES_NO_PRICES = "Bundle Costs needs Auction House's Auction Prices."
 L.WAYLAIDCRATES_NO_PRICES_DESC = "Without auction prices, Bundle Costs has nothing to price, so a "
     .. "crate's tooltip shows its bundles as the game does, with no costs."
 L.WAYLAIDCRATES_COSTS_OFF = "Off"

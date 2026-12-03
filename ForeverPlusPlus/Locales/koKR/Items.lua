@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- AuctionHouse
+L.AUCTIONHOUSE_TITLE = "경매장"
+L.AUCTIONHOUSE_DESC = "경매장에 더합니다: 아이템 툴팁의 검색 가격, 내 경매 합계, 등록할 만한 아이템 목록, "
+    .. "추적 중인 제조법 장보기, 그리고 잘못 놓인 보급품 채우기 돕기."
+
 -- AuctionPrices
 L.AUCTIONPRICES_TITLE = "경매 가격"
 L.AUCTIONPRICES_DESC = "경매장을 열면 검색하고, 판매 가격 아래에 가장 낮은 즉시 구입가를 표시합니다."
@@ -45,8 +50,8 @@ L.AUCTIONPRICES_STOPPED = "직접 검색해서 아이템 %d개에서 검색을 �
 L.AUCTIONPRICES_NO_ANSWER = "아이템 %d개의 가격을 갱신했습니다 (경매장이 응답하지 않음)" -- count
 L.AUCTIONPRICES_AGE = "%d분 전에 가격 검색" -- minutes
 L.AUCTIONPRICES_COMMAND = "열려 있는 경매장을 지금 검색"
-L.AUCTIONPRICES_IS_OFF = "검색하려면 '아이템 툴팁'의 '경매 가격'이 필요합니다."
-L.AUCTIONPRICES_NEEDED = "'아이템 툴팁'의 '경매 가격'이 필요합니다."
+L.AUCTIONPRICES_IS_OFF = "검색하려면 '경매장'의 '경매 가격'이 필요합니다."
+L.AUCTIONPRICES_NEEDED = "'경매장'의 '경매 가격'이 필요합니다."
 L.AUCTIONPRICES_NOT_OPEN = "먼저 경매장을 여십시오."
 L.AUCTIONPRICES_LINE = "경매"
 L.AUCTIONPRICES_RESET = "저장된 가격"
@@ -275,7 +280,7 @@ L.VENDORS_SECTION_WINDOW = "상인 창"
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and
 -- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)
 L.ITEMTOOLTIPS_TITLE = "아이템 툴팁"
-L.ITEMTOOLTIPS_DESC = "아이템 툴팁에 판매 가격, 수리 비용, 보유 개수, 마력 추출 결과, 경매 가격, 아이템이 "
+L.ITEMTOOLTIPS_DESC = "아이템 툴팁에 판매 가격, 수리 비용, 보유 개수, 마력 추출 결과, 아이템이 "
     .. "쓰이는 퀘스트를 더합니다. 능력치를 줄이고 색을 입히며, 제작 장비를 비교합니다."
 L.ITEMTOOLTIPS_SECTION_GENERAL = "가격 줄"
 L.PAIRLINES_TITLE = "짧은 줄 합치기"
@@ -387,7 +392,7 @@ L.QUICKPOST_SUMMARY = { "등록할 만한 아이템: %d개\n합계 %s" }
 L.QUICKPOST_HIDDEN_SUMMARY = { "목록에서 뺀 아이템: %d개" }
 L.QUICKPOST_EMPTY = "지난 하루 동안 본 가격으로는, 가방에 든 것 중 여기서 상인에게 파는 것보다 비싸게 "
     .. "팔리는 것이 없습니다. 새로 검색하면 더 찾을 수도 있습니다."
-L.QUICKPOST_EMPTY_NO_PRICES = "아직 경매 가격이 없습니다. '아이템 툴팁'의 '경매 가격'을 켜면 "
+L.QUICKPOST_EMPTY_NO_PRICES = "아직 경매 가격이 없습니다. '경매장'의 '경매 가격'을 켜면 "
     .. "경매장을 열 때 검색합니다."
 L.QUICKPOST_HIDDEN_EMPTY = "목록에서 뺀 아이템이 없습니다. 목록의 아이템을 오른쪽 클릭하면 뺍니다."
 L.QUICKPOST_HIDDEN = "숨김 (%d)"
@@ -592,7 +597,7 @@ L.WAYLAIDCRATES_DESC = "잘못 놓인 보급품 채우기를 돕습니다. 보�
 L.WAYLAIDCRATES_COSTS = "묶음 비용"
 L.WAYLAIDCRATES_COSTS_DESC = "잘못 놓인 보급품 상자에, 받는 각 묶음을 경매장에서 사는 비용(개수 x 아이템의 가장 "
     .. "낮은 즉시 구입가)을 각 묶음 옆이나 아래에 표시합니다."
-L.WAYLAIDCRATES_NO_PRICES = "'묶음 비용'에는 '아이템 툴팁'의 '경매 가격'이 필요합니다."
+L.WAYLAIDCRATES_NO_PRICES = "'묶음 비용'에는 '경매장'의 '경매 가격'이 필요합니다."
 L.WAYLAIDCRATES_NO_PRICES_DESC = "경매 가격이 없으면 '묶음 비용'이 값을 매길 수 없으므로, 상자 툴팁에는 게임처럼 "
     .. "비용 없이 묶음만 표시됩니다."
 L.WAYLAIDCRATES_COSTS_OFF = "끄기"

@@ -102,3 +102,15 @@ eq(count(tip, "Ours"), 0, "itemtooltip: no second sell price beside another addo
 
 tip = build(item(false))
 eq(count(tip, "Ours"), 1, "itemtooltip: ours still where the data has no sell price line")
+
+-- The style every price line shares: Item Tooltips', read each time, and the defaults without it
+-- or for a value it doesn't have yet.
+local ItemTooltip = ns.ItemTooltip
+T.same({ ItemTooltip.Style() }, { "stack", "right" }, "itemtooltip: no source is the defaults")
+local style = {}
+ItemTooltip.SetStyle(function()
+    return style.mode, style.align
+end)
+T.same({ ItemTooltip.Style() }, { "stack", "right" }, "itemtooltip: a source with nothing yet is the defaults")
+style.mode, style.align = "one", "inline"
+T.same({ ItemTooltip.Style() }, { "one", "inline" }, "itemtooltip: Item Tooltips' own, as they are now")

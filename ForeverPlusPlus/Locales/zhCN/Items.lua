@@ -4,6 +4,11 @@ if not L then
     return
 end
 
+-- AuctionHouse
+L.AUCTIONHOUSE_TITLE = "拍卖行"
+L.AUCTIONHOUSE_DESC = "为拍卖行添加内容：物品提示信息中的扫描价格、你的拍卖总额、值得上架的物品列表、"
+    .. "为追踪的配方采购，以及帮你填满遭劫的板条箱。"
+
 -- AuctionPrices
 L.AUCTIONPRICES_TITLE = "拍卖价格"
 L.AUCTIONPRICES_DESC = "打开拍卖行时扫描，并在卖价下方显示最低一口价。"
@@ -42,8 +47,8 @@ L.AUCTIONPRICES_STOPPED = "扫描因一次搜索而停止，已扫描%d件物品
 L.AUCTIONPRICES_NO_ANSWER = "已更新%d件物品的价格（拍卖行停止了响应）" -- count
 L.AUCTIONPRICES_AGE = "价格扫描于%d分钟前" -- minutes
 L.AUCTIONPRICES_COMMAND = "立即扫描已打开的拍卖行"
-L.AUCTIONPRICES_IS_OFF = "扫描需要“物品提示信息”的“拍卖价格”。"
-L.AUCTIONPRICES_NEEDED = "需要“物品提示信息”的“拍卖价格”。"
+L.AUCTIONPRICES_IS_OFF = "扫描需要“拍卖行”的“拍卖价格”。"
+L.AUCTIONPRICES_NEEDED = "需要“拍卖行”的“拍卖价格”。"
 L.AUCTIONPRICES_NOT_OPEN = "请先打开拍卖行。"
 L.AUCTIONPRICES_LINE = "拍卖"
 L.AUCTIONPRICES_RESET = "已保存的价格"
@@ -244,7 +249,7 @@ L.VENDORS_SECTION_WINDOW = "商人窗口"
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and
 -- AUCTIONPRICES_TITLE: a section holds one part, since its checkbox reads "Enabled" under it)
 L.ITEMTOOLTIPS_TITLE = "物品提示信息"
-L.ITEMTOOLTIPS_DESC = "在物品提示信息中添加：卖价、修理费用、你拥有的数量、分解所得、拍卖价格和物品相关的"
+L.ITEMTOOLTIPS_DESC = "在物品提示信息中添加：卖价、修理费用、你拥有的数量、分解所得和物品相关的"
     .. "任务。缩短属性并为其着色，并比较可制作的装备。"
 L.ITEMTOOLTIPS_SECTION_GENERAL = "价格行"
 L.PAIRLINES_TITLE = "合并短行"
@@ -342,7 +347,7 @@ L.QUICKPOST_UNHIDE = "恢复"
 L.QUICKPOST_SUMMARY = { "%d件物品值得上架\n共%s" }
 L.QUICKPOST_HIDDEN_SUMMARY = { "%d件物品已排除在列表之外" }
 L.QUICKPOST_EMPTY = "按最近一天见到的价格，你背包中没有在这里比卖给商人更值钱的物品。重新扫描也许能找到更多。"
-L.QUICKPOST_EMPTY_NO_PRICES = "还没有拍卖价格。打开“物品提示信息”的“拍卖价格”，它会在你打开拍卖行时扫描。"
+L.QUICKPOST_EMPTY_NO_PRICES = "还没有拍卖价格。打开“拍卖行”的“拍卖价格”，它会在你打开拍卖行时扫描。"
 L.QUICKPOST_HIDDEN_EMPTY = "没有排除任何物品。在列表中右键点击物品即可将它排除。"
 L.QUICKPOST_HIDDEN = "已隐藏（%d）"
 L.QUICKPOST_BACK = "返回"
@@ -529,7 +534,7 @@ L.WAYLAIDCRATES_DESC = "帮你装满遭劫的板条箱：显示板条箱所需�
 L.WAYLAIDCRATES_COSTS = "货物价格"
 L.WAYLAIDCRATES_COSTS_DESC = "在遭劫的板条箱上，于每份货物旁边或下方显示在拍卖行购买它所需的价格（数量乘以该物品的"
     .. "最低一口价）。"
-L.WAYLAIDCRATES_NO_PRICES = "“货物价格”需要“物品提示信息”的“拍卖价格”。"
+L.WAYLAIDCRATES_NO_PRICES = "“货物价格”需要“拍卖行”的“拍卖价格”。"
 L.WAYLAIDCRATES_NO_PRICES_DESC = "没有拍卖价格，“货物价格”就无从计价，因此板条箱的提示信息会像游戏默认的那样显示"
     .. "货物，不带价格。"
 L.WAYLAIDCRATES_COSTS_OFF = "关闭"

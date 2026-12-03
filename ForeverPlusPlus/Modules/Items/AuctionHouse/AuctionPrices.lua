@@ -1,8 +1,10 @@
--- Item Tooltips' auction prices: shows the lowest buyout in item tooltips, under the sell price,
--- with how long ago it was seen. Like the sell price, it counts the stack (Shift for one), or the
--- other way round. Its prices are every module's through ns.Prices: the Professions module's
--- Crafting Costs and Waylaid Crates read them there. The auction house scan that finds them is
--- in Scan.lua, which shares this part and its saved prices through `internal.auction`.
+-- Auction House's Auction Prices (Item Tooltips' `auction` part up to 1.10.0): shows the lowest
+-- buyout in item tooltips, under the sell price, with how long ago it was seen. Like the sell
+-- price, it counts the stack (Shift for one), or the other way round, and sits where Item
+-- Tooltips' Alignment puts a price (ns.ItemTooltip.Style). Its prices are every module's through
+-- ns.Prices: the Professions module's Crafting Costs and Bundle Costs read them there. The
+-- auction house scan that finds them is in Scan.lua, which shares this part and its saved prices
+-- through `internal.auction`.
 local _, ns = ...
 
 local pairs, format, time = pairs, string.format, time
@@ -13,12 +15,11 @@ local C_Item, Enum = C_Item, Enum
 local L = ns.L
 local ItemTooltip = ns.ItemTooltip
 
-local itemTooltips = ns.modules.ItemTooltips
-local module = itemTooltips:NewPart({
-    key = "auction", name = L.AUCTIONPRICES_TITLE, description = L.AUCTIONPRICES_DESC,
+local auctionHouse = ns.modules.AuctionHouse
+local module = auctionHouse:NewPart({
+    key = "auctionPrices", name = L.AUCTIONPRICES_TITLE, description = L.AUCTIONPRICES_DESC,
     section = L.AUCTIONPRICES_TITLE,
 }, {
-    auction = true,
     auctionColor = "gold",
     hideJunk = false, -- no price on gray items (they do sell at auction on Forever)
     -- "price" (beside the auction price), "right" or "inline" (a line of its own, placed as the
@@ -30,7 +31,7 @@ local module = itemTooltips:NewPart({
     scanInterval = 15, -- minutes between automatic scans (15 is what Auctionator waits)
     scanButton = false, -- a button in the auction house's title bar that scans now
     auctionator = false, -- Auctionator's prices instead of our scans, while it's loaded
-    chat = true,
+    scanChat = true,
     -- Data, not settings: it isn't in the options.
     -- Per auction house ("Realm-Faction"): { scannedAt = time(), items = { [itemID] =
     -- ns.Prices.Pack(copper, seenAt) } }. scannedAt is the last full scan and decides when to scan
@@ -41,12 +42,16 @@ local module = itemTooltips:NewPart({
 
 -- What Scan.lua shares with this file: the part, its auction house, and the calls between them.
 local auction = { part = module }
-itemTooltips.internal.auction = auction
+auctionHouse.internal.auction = auction
+module.chatKey = "scanChat"
+-- No price on gray items in Developer's Defaults.
+module.presets = { developer = { options = { hideJunk = true } } }
 
 local unpackPrice = ns.Prices.Unpack
 
 -- Layout version 4 saves each price as one short string instead of a table. Houses saved before
 -- 0.7.0 kept `prices` (copper by item) with only the house's scan time; they become items seen then.
+-- The prices were Item Tooltips' data then, and up to layout 40.
 ns.Migrate(4, function(db)
     local houses = db.data and db.data.ItemTooltips and db.data.ItemTooltips.houses
     for _, house in pairs(houses or {}) do
@@ -58,7 +63,7 @@ end)
 module:AddOptions({
     {
         key = "auctionColor", name = L.PRICE_COLOR, description = L.PRICE_COLOR_DESC,
-        choices = itemTooltips.internal.COLORS,
+        choices = ItemTooltip.COLOR_CHOICES,
     },
     { key = "hideJunk", name = L.AUCTIONPRICES_JUNK, description = L.AUCTIONPRICES_JUNK_DESC, added = "1.0.1" },
     {
@@ -102,7 +107,7 @@ module:AddOptions({
         available = ns.Prices.AuctionatorLoaded, added = "1.0.0-beta.1",
         needs = L.SETTINGS_NEEDS_ADDON:format("Auctionator"),
     },
-    ns.ChatOption({ description = L.AUCTIONPRICES_CHAT_DESC }),
+    ns.ChatOption({ key = "scanChat", description = L.AUCTIONPRICES_CHAT_DESC }),
 })
 
 -- The auction house this character sees. Realms share one per faction. Kept once found, since
@@ -141,10 +146,10 @@ local RESET_POPUP = "AUCTIONPRICES_RESET"
 local function confirmReset()
     ns.Confirm(RESET_POPUP, L.AUCTIONPRICES_RESET_CONFIRM, resetPrices)
 end
-ns.AddCommand("resetprices", "", L.AUCTIONPRICES_RESET_COMMAND, confirmReset, "ItemTooltips")
+ns.AddCommand("resetprices", "", L.AUCTIONPRICES_RESET_COMMAND, confirmReset, "AuctionHouse")
 
--- The reset button sits on the module's page, after every part's options.
-itemTooltips.actions = {
+-- The reset button, after the options.
+module.actions = {
     {
         name = L.AUCTIONPRICES_RESET,
         button = L.AUCTIONPRICES_RESET_BUTTON,
@@ -233,7 +238,8 @@ local priceSource = {
     end,
     itemByName = itemByName,
     inline = function()
-        return module.db.align == "inline"
+        local _, align = ItemTooltip.Style()
+        return align == "inline"
     end,
     auctionator = function()
         return module.db.auctionator
@@ -278,7 +284,8 @@ local function addAuctionPrice(tooltip, data)
         local age = time() - seenAt
         note = ItemTooltip.ColorText(ns.Prices.AgeText(age), ageColor(age))
     end
-    ItemTooltip.AddPrice(tooltip, data, L.AUCTIONPRICES_LINE, price, db.mode, db.align, db.auctionColor, note)
+    local mode, align = ItemTooltip.Style()
+    ItemTooltip.AddPrice(tooltip, data, L.AUCTIONPRICES_LINE, price, mode, align, db.auctionColor, note)
 end
 
 -- When this item's price was last seen, by a scan or the player's own search: an item missing

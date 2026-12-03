@@ -1,4 +1,4 @@
--- Item Tooltips' Auction Prices, its scan: scans the auction house when it opens, keeping the
+-- Auction House's Auction Prices, its scan: scans the auction house when it opens, keeping the
 -- lowest buyout of each item in the prices AuctionPrices.lua saves and gives out, with a spinner
 -- in the auction house's title bar while it runs, a button there to scan now, and /fpp scan.
 -- Shares the part through `internal.auction` (see AuctionPrices.lua), which turns this on and off
@@ -16,7 +16,7 @@ local wipe = wipe
 
 local L = ns.L
 
-local auction = ns.modules.ItemTooltips.internal.auction
+local auction = ns.modules.AuctionHouse.internal.auction
 local module = auction.part
 local house = auction.House
 local packPrice, unpackPrice = ns.Prices.Pack, ns.Prices.Unpack
@@ -418,7 +418,7 @@ local function scanCommand()
         startScan()
     end
 end
-ns.AddCommand("scan", "", L.AUCTIONPRICES_COMMAND, scanCommand, "ItemTooltips")
+ns.AddCommand("scan", "", L.AUCTIONPRICES_COMMAND, scanCommand, "AuctionHouse")
 
 local function onClosed()
     open = false

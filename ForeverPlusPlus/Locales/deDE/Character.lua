@@ -308,7 +308,7 @@ L.MACROS_RESTORE_MANA_PICKUP_DESC = "Legt das Makro Mana auf Euren Mauszeiger, u
 L.PROFESSIONS_DESC = "Ergänzt das Berufsfenster um Rezepte, gefärbt nach Eurer Chance auf einen "
     .. "Fertigkeitspunkt, die verbleibenden Fertigkeitspunkte, eine Leiste der Farbstufen, "
     .. "Herstellungskosten und Gewinn und die Rezepte, die Ihr noch nicht kennt."
-L.PROFESSIONS_NO_PRICES = "Herstellungskosten braucht „Auktionspreise“ von Gegenstands-Tooltips."
+L.PROFESSIONS_NO_PRICES = "Herstellungskosten braucht „Auktionspreise“ vom Auktionshaus."
 L.PROFESSIONS_NO_PRICES_DESC = "Ohne Auktionspreise zählt Herstellungskosten nur, was Händler verlangen "
     .. "und zahlen, daher steht bei den meisten Summen „Kein Preis“ und die meisten Rezepte zeigen "
     .. "keinen Gewinn."

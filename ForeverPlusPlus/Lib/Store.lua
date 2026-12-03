@@ -89,7 +89,9 @@ ns.Store = Store
 -- Filters into Chat Text.
 -- Version 39 merges Class Colors, Druid Mana Bar, Portrait Dragons, and Party Frame Text into Unit
 -- Frames, with Click Cast Exceptions.
-Store.VERSION = 39
+-- Version 40 takes Auction Prices out of Item Tooltips into Auction House, with Auction Totals,
+-- Quick Post, Recipe Shopping, and Waylaid Crates opened out.
+Store.VERSION = 40
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -461,6 +463,39 @@ function Store.MoveModule(root, old, new, keys, db)
     Store.Rekey(root, old, new, db)
 end
 
+---For a move: takes some of a module's saved settings and data into another's, in one profile,
+---and leaves the rest with the module, which stays (a part that left it for another module).
+---`keys` is as Store.MoveModule takes it. A value the new module already has wins; either way
+---the old module no longer has the key.
+---@param root table
+---@param old string the module that keeps the rest
+---@param new string the module that takes them
+---@param keys table
+function Store.MoveKeys(root, old, new, keys)
+    for _, kind in ipairs({ "settings", "data" }) do
+        local byName = root[kind]
+        local from = type(byName) == "table" and byName[old]
+        if type(from) == "table" then
+            local to = type(byName[new]) == "table" and byName[new] or {}
+            for newKey, oldKey in pairs(keys) do
+                if type(newKey) == "number" then
+                    newKey = oldKey
+                end
+                if from[oldKey] ~= nil and to[newKey] == nil then
+                    to[newKey] = from[oldKey]
+                end
+                from[oldKey] = nil
+            end
+            if next(to) ~= nil then
+                byName[new] = to
+            end
+            if next(from) == nil then
+                byName[old] = nil -- nothing of its own was saved
+            end
+        end
+    end
+end
+
 ---For a character step beside a move: takes a gone module's per-character data into another's, for
 ---this character. `keys` is as Store.MoveModule takes it.
 ---@param char table ForeverPlusPlusCharDB
@@ -505,7 +540,12 @@ end
 ---`new`, its key in the old module when that differs, and what it defaulted to there, true unless
 ---given), in place of `part`. Each is on when the old module and that part of it both were. Its
 ---`part`, when given, is the one of them that takes the old module's own entries in tables kept by
----module name.
+---module name. One with `choice = true` is a dropdown part, on while it isn't "off": `default` is
+---its default choice, and the part takes the choice it had, or "off" when the old module was off.
+---
+---An entry with `stays = true` (and `opens`) is a module that stays, one or more of whose parts
+---leave it for `new`: only the opened parts and the settings and data `keys` names go
+---(Store.MoveKeys), and its own entries in tables kept by module name stay its own.
 ---@param root table
 ---@param new string the module that takes them in; it must be loaded
 ---@param parts table[]
@@ -524,13 +564,17 @@ function Store.MergeParts(root, new, parts, db)
         if each.opens then
             for _, part in ipairs(each.opens) do
                 local key = part.was or part.part
-                switches[#switches + 1] = {
-                    part = part.part,
-                    was = was and Store.Was(root, each.old, key, part.default ~= false, part.presets)
-                        and true or false,
-                    default = default and part.default ~= false,
-                    old = each.old .. ":" .. key,
-                }
+                local switch = { part = part.part, old = each.old .. ":" .. key }
+                if part.choice then
+                    switch.value = was and Store.Was(root, each.old, key, part.default, part.presets) or "off"
+                    switch.was = switch.value ~= "off"
+                    switch.default = default and part.default ~= "off"
+                else
+                    switch.was = was and Store.Was(root, each.old, key, part.default ~= false, part.presets)
+                        and true or false
+                    switch.default = default and part.default ~= false
+                end
+                switches[#switches + 1] = switch
             end
         else
             switches[#switches + 1] = { part = each.part, was = was, default = default, old = each.old }
@@ -547,14 +591,31 @@ function Store.MergeParts(root, new, parts, db)
     end
     for _, switch in ipairs(switches) do
         if on or not anyDefault then
-            Store.Put(root, new, switch.part, switch.was)
+            if switch.value ~= nil then
+                Store.Put(root, new, switch.part, switch.value)
+            else
+                Store.Put(root, new, switch.part, switch.was)
+            end
         end
         if switch.old ~= new then
             Store.Rekey(root, switch.old, new .. ":" .. switch.part)
         end
     end
     for _, each in ipairs(parts) do
-        if each.old ~= new then
+        if each.stays then
+            -- The module stays: its opened parts' own switches go with what `keys` names.
+            local keys = {}
+            for newKey, oldKey in pairs(each.keys or {}) do
+                keys[newKey] = oldKey
+            end
+            local settings = type(root.settings) == "table" and root.settings[each.old]
+            for _, part in ipairs(each.opens or {}) do
+                if type(settings) == "table" then
+                    settings[part.was or part.part] = nil
+                end
+            end
+            Store.MoveKeys(root, each.old, new, keys)
+        elseif each.old ~= new then
             if each.opens and each.part then
                 Store.Rekey(root, each.old, new .. ":" .. each.part)
             end

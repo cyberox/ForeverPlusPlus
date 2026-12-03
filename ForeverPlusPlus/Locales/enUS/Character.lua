@@ -351,7 +351,7 @@ L.PROFESSIONS_TITLE = "Professions" -- [game: TRADE_SKILLS]
 L.PROFESSIONS_DESC = "Add to the professions window: recipes colored by your chance of a skill-up, "
     .. "the skill-ups each has left, a bar of the levels it changes color at, crafting costs and "
     .. "profit, and the recipes you don't know yet."
-L.PROFESSIONS_NO_PRICES = "Crafting Costs needs Item Tooltips' Auction Prices."
+L.PROFESSIONS_NO_PRICES = "Crafting Costs needs Auction House's Auction Prices."
 L.PROFESSIONS_NO_PRICES_DESC = "Without auction prices, Crafting Costs counts only what merchants "
     .. "charge and pay, so most totals say No price and most recipes show no profit."
 -- Recipe Colors

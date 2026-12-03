@@ -1,6 +1,6 @@
--- Recipe Shopping: beside the auction house, the materials the recipes you track (the professions
--- window's Track Recipe box) still need, added up across recipes, less what you have as Blizzard's
--- recipe tracker counts it (Lib/Professions.lua). Each row says how many are still needed and the
+-- Auction House's Recipe Shopping (a module of its own, RecipeShopping, up to 1.10.0): beside the
+-- auction house, the materials the recipes you track (the professions window's Track Recipe box)
+-- still need, added up across recipes, less what you have as Blizzard's recipe tracker counts it (Lib/Professions.lua). Each row says how many are still needed and the
 -- lowest price known, and has a Buy button; a click on the row searches Blizzard's Buy tab for it
 -- by name, as typing it in the search box would (a Shift click links it in a chat box being typed
 -- in instead: AuctionSearch.Click, as Quick Post's rows), and a right click keeps it off the list.
@@ -53,25 +53,30 @@ local VENDOR_ICON = 132060
 local VENDOR_SIZE = 16
 local SPINNER = "NumericInputSpinnerTemplate" -- the professions window's Create All count
 
-local module = ns.NewModule("RecipeShopping", L.RECIPESHOPPING_DESC, {
-    enabled = false,
-    vendor = true, -- list materials a vendor sells (marked); false leaves them out
+local module = ns.modules.AuctionHouse:NewPart({
+    key = "recipeShopping", name = L.RECIPESHOPPING_TITLE, description = L.RECIPESHOPPING_DESC,
+    section = L.RECIPESHOPPING_TITLE,
+}, {
+    recipeShopping = false,
+    shopVendor = true, -- list materials a vendor sells (marked); false leaves them out
     -- Data, not settings: [itemID] = true for each material kept off the list, per character.
-    hidden = {},
+    shopHidden = {},
     -- Data, not settings: [recipeID] = how many crafts to shop for, per character; none is one.
     crafts = {},
 })
-module.title = L.RECIPESHOPPING_TITLE
-module.category = "professions"
 module.presets = { developer = { enabled = true } }
 module.added = "1.10.0"
-module.perCharacter = { hidden = true, crafts = true }
+module.perCharacter = { shopHidden = true, crafts = true }
 
-module.options = {
-    { key = "vendor", name = L.RECIPESHOPPING_VENDOR, description = L.RECIPESHOPPING_VENDOR_DESC,
+-- Its searches' owner in Lib/AuctionSearch.lua and its view's name in Lib/AuctionPanel.lua: the
+-- part's own, since `module.name` is Auction House's, which Quick Post shares.
+local OWNER = "RecipeShopping"
+
+module:AddOptions({
+    { key = "shopVendor", name = L.RECIPESHOPPING_VENDOR, description = L.RECIPESHOPPING_VENDOR_DESC,
         available = function() return QuestieDB.IsAvailable() end,
         needs = format(L.SETTINGS_NEEDS_ADDON, "QuestieDB") },
-}
+})
 
 module.notice = {
     { text = L.RECIPESHOPPING_LIMITS, description = L.RECIPESHOPPING_LIMITS_DESC },
@@ -151,11 +156,11 @@ local tracked = 0 -- reagent slots of tracked recipes when last read
 local function shoppingList()
     local slots = Professions.TrackedReagents(module.db.crafts)
     tracked = #slots
-    local list, now, hidden = {}, time(), module.db.hidden
+    local list, now, hidden = {}, time(), module.db.shopHidden
     for _, entry in ipairs(Professions.Missing(slots, Professions.ReagentCount)) do
         local itemID = entry.itemID
         entry.vendor = soldByVendor(itemID)
-        if not hidden[itemID] and not (entry.vendor and not module.db.vendor) then
+        if not hidden[itemID] and not (entry.vendor and not module.db.shopVendor) then
             entry.name = itemName(itemID)
             entry.icon = C_Item.GetItemIconByID(itemID)
             entry.quality = C_Item.GetItemQualityByID(itemID)
@@ -175,7 +180,7 @@ end
 
 local function hiddenList()
     local list = {}
-    for itemID in pairs(module.db.hidden) do
+    for itemID in pairs(module.db.shopHidden) do
         list[#list + 1] = {
             itemID = itemID, hidden = true, name = itemName(itemID), icon = C_Item.GetItemIconByID(itemID),
             quality = C_Item.GetItemQualityByID(itemID),
@@ -458,7 +463,7 @@ end
 -- Checking prices ------------------------------------------------------------------------------
 
 local function queued(itemID)
-    return AuctionSearch.IsQueued(module.name, itemID)
+    return AuctionSearch.IsQueued(OWNER, itemID)
 end
 
 local function keepCheck(itemID, answer)
@@ -487,7 +492,7 @@ local function finishCheck(request, answer)
 end
 
 local function queueCheck(entry, first)
-    AuctionSearch.Queue({ owner = module.name, itemID = entry.itemID, done = finishCheck,
+    AuctionSearch.Queue({ owner = OWNER, itemID = entry.itemID, done = finishCheck,
         sent = function() if refreshButtons then refreshButtons() end end }, first)
     if refreshButtons then
         refreshButtons()
@@ -495,7 +500,7 @@ local function queueCheck(entry, first)
 end
 
 local function stopChecks()
-    AuctionSearch.Stop(module.name)
+    AuctionSearch.Stop(OWNER)
     rescan = nil
 end
 
@@ -529,7 +534,7 @@ end
 --   "buying"   Buy Now was clicked and the answer is out
 --   "failed"   it didn't work: `note` says why, and Get Price tries again
 
-local BUY_OWNER = module.name .. ":buy" -- the buy box's search, apart from the row checks
+local BUY_OWNER = OWNER .. ":buy" -- the buy box's search, apart from the row checks
 
 -- Blizzard's own purchase in progress: its buy dialog, or its buyout and bid popups.
 local function blizzardBuying()
@@ -887,7 +892,7 @@ local function checkMark()
 end
 
 local function toggleHidden(entry)
-    local hidden = module.db.hidden
+    local hidden = module.db.shopHidden
     hidden[entry.itemID] = not hidden[entry.itemID] or nil
     queueRefresh()
 end
@@ -1131,7 +1136,7 @@ local function refresh()
     local list = showing == "hidden" and hiddenList() or showing == "recipes" and recipes or shoppingList()
     parts.scrollBox:SetDataProvider(_G.CreateDataProvider(list), _G.ScrollBoxConstants.RetainScrollPosition)
     local count = 0
-    for _ in pairs(module.db.hidden) do
+    for _ in pairs(module.db.shopHidden) do
         count = count + 1
     end
     if showing == "hidden" then
@@ -1266,7 +1271,7 @@ local function onClose()
 end
 
 view = {
-    name = module.name,
+    name = OWNER,
     title = L.RECIPESHOPPING_TITLE,
     order = 2,
     build = build,
@@ -1315,7 +1320,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "vendor" and open then
+    if key == "shopVendor" and open then
         queueRefresh()
     end
 end

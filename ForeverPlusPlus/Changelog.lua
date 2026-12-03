@@ -230,6 +230,11 @@ ns.changelog = {
                 { L.UNITFRAMES_TITLE, "Class Colors, Druid Mana Bar, Portrait Dragons, and Party Frame "
                     .. "Text are one module, Unit Frames, each a part of it with its own checkbox and "
                     .. "its own options." },
+                { L.AUCTIONHOUSE_TITLE, "Item Tooltips' Auction Prices, Auction Totals, Quick Post, Recipe "
+                    .. "Shopping, and Waylaid Crates' Bundle Costs and Auction House Category are one "
+                    .. "module, Auction House, each a part of it with its own checkbox or dropdown and "
+                    .. "its own options. Auction Prices' line still counts and sits as Item Tooltips' "
+                    .. "Price For and Alignment say." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

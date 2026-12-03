@@ -89,9 +89,12 @@ do
     } }
     local aleth = login(db)
 
-    -- Item Tooltips: on if any of the three was, each line on or off as its module was.
-    eq(raw(db, "ItemTooltips").auction, true, "0.7: Auction Prices was on")
+    -- Item Tooltips: on if any of the three was, each line on or off as its module was. Auction
+    -- Prices went on from it to Auction House (layout 40), with its options and prices.
+    eq(raw(db, "ItemTooltips").auction, nil, "0.7: Auction Prices has left Item Tooltips")
     eq(raw(db, "ItemTooltips").enabled, true, "0.7: Item Tooltips is on, since two of the three were")
+    local auction = read(db, "AuctionHouse")
+    eq(auction.enabled and auction.auctionPrices, true, "0.7: Auction Prices was on, and is in Auction House")
     local tooltips = read(db, "ItemTooltips")
     eq(tooltips.enabled, true, "0.7: and reads on")
     eq(tooltips.sellPrice, false, "0.7: Sell Price was off")
@@ -99,22 +102,24 @@ do
     eq(tooltips.mode, "one", "0.7: the shared price options are Sell Price's")
     eq(tooltips.align, "inline", "0.7: both of them")
     eq(tooltips.sellPriceColor, "gold", "0.7: Sell Price's color keeps its own name")
-    eq(tooltips.auctionColor, "white", "0.7: and Auction Prices' its own")
+    eq(auction.auctionColor, "white", "0.7: and Auction Prices' its own")
     eq(tooltips.bank, false, "0.7: Item Count's options come along")
-    eq(tooltips.scanAge, "inline", "0.7: Auction Prices' options come along")
+    eq(auction.scanAge, "inline", "0.7: Auction Prices' options come along")
     for _, name in ipairs({ "SellPrice", "ItemCount", "AuctionPrices" }) do
         eq(db.settings[name] == nil and db.data[name] == nil, true, "0.7: nothing is left of " .. name)
     end
 
-    -- Its prices: moved with it (layout 1), then packed to one string each (layout 4).
-    local copper, seenAt = ns.Prices.Unpack(tooltips.houses["Stormforge-Horde"].items[2589])
+    -- Its prices: moved with it (layout 1), then packed to one string each (layout 4), then on
+    -- to Auction House (layout 40).
+    local copper, seenAt = ns.Prices.Unpack(auction.houses["Stormforge-Horde"].items[2589])
     eq(copper, 120, "0.7: an auction price is kept")
     eq(seenAt, 1700000600, "0.7: with the time it was seen")
-    eq(tooltips.houses["Stormforge-Horde"].scannedAt, 1700000600, "0.7: and the house's last scan")
-    copper, seenAt = ns.Prices.Unpack(tooltips.houses["Stormforge-Alliance"].items[774])
+    eq(auction.houses["Stormforge-Horde"].scannedAt, 1700000600, "0.7: and the house's last scan")
+    copper, seenAt = ns.Prices.Unpack(auction.houses["Stormforge-Alliance"].items[774])
     eq(copper, 55, "0.7: a price from before 0.7.0 is kept")
     eq(seenAt, 1700001200, "0.7: as seen at its house's scan")
-    eq(tooltips.houses["Stormforge-Alliance"].prices, nil, "0.7: the old price list is gone")
+    eq(auction.houses["Stormforge-Alliance"].prices, nil, "0.7: the old price list is gone")
+    eq(db.data.ItemTooltips and db.data.ItemTooltips.houses, nil, "0.7: and no longer Item Tooltips'")
 
     -- Crafting Costs and the merchant prices it learned went on to Professions (layout 7).
     local professions = read(db, "Professions")
@@ -248,8 +253,9 @@ do
     eq(raw(db, "QuestTracker").opacity, nil, "0.8: nor the tracker's old default background")
     eq(read(db, "QuestTracker").opacity, ns.modules.QuestTracker.defaults.opacity, "0.8: which reads today's")
 
-    -- Waylaid Crate Costs is Waylaid Crates' Bundle Costs.
-    eq(read(db, "WaylaidCrates").costs, "below", "0.8: Waylaid Crate Costs is Bundle Costs")
+    -- Waylaid Crate Costs is Bundle Costs: Waylaid Crates' at first, Auction House's since
+    -- layout 40.
+    eq(read(db, "AuctionHouse").bundleCosts, "below", "0.8: Waylaid Crate Costs is Bundle Costs")
     eq(raw(db, "ItemTooltips").crates, nil, "0.8: and has left Item Tooltips")
     eq(raw(db, "ItemTooltips").mode, "stack", "0.8: which keeps its own settings")
 
@@ -393,7 +399,8 @@ do
         ["Stormforge-Horde"] = { scannedAt = 1700000600, items = { [2589] = { price = 120, seenAt = 1700000660 } } },
     } } } }
     login(old, { version = 3 })
-    local copper, seenAt = ns.Prices.Unpack(read(old, "ItemTooltips").houses["Stormforge-Horde"].items[2589])
+    -- (The prices are Auction House's since layout 40.)
+    local copper, seenAt = ns.Prices.Unpack(read(old, "AuctionHouse").houses["Stormforge-Horde"].items[2589])
     eq(copper, 120, "once: a layout 3 file's prices are packed")
     eq(seenAt, 1700000660, "once: with each item's own time")
     eq(raw(old, "QuestTracker").opacity, 30, "once: a background of 30 chosen in 0.9.0 is a choice")

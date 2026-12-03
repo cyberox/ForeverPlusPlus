@@ -1,39 +1,15 @@
--- Waylaid Crates: help filling Waylaid Crates, in two parts: what each bundle a crate takes costs
--- at auction, in its tooltip (Costs.lua), and a Waylaid Crates entry in the auction house's
--- categories listing what the crates in the bags still need (Category.lua). Each part is turned
--- on and off by its own dropdown (module:NewPart with `choices`). This file reads the bundles from
--- a crate's tooltip for both. Prices and item names come from Item Tooltips' Auction Prices
--- through ns.Prices.
+-- Auction House's Waylaid Crates, what its two crate parts share (the Waylaid Crates module's own
+-- file up to 1.10.0): the bundles a crate takes, read from its tooltip, for what each costs at
+-- auction (BundleCosts.lua) and the auction house category listing what the crates in the bags
+-- still need (CrateCategory.lua). Not a part itself: it makes nothing and turns nothing on.
+-- Prices and item names come from Auction Prices through ns.Prices.
 local _, ns = ...
 
 local ipairs, type, tonumber, setmetatable = ipairs, type, tonumber, setmetatable
 local _G = _G
 
-local L = ns.L
-
--- The parts add their dropdowns and defaults: `costs` (Costs.lua) and `list` (Category.lua).
-local module = ns.NewModule("WaylaidCrates", L.WAYLAIDCRATES_DESC, { enabled = true })
-module.title = L.WAYLAIDCRATES_TITLE
-module.category = "items"
--- A real crate's tooltip, for Bundle Costs' prices beside each bundle.
-module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.crate } }
-module.added = "0.9.0"
-
--- Before 0.9.0, Bundle Costs was Item Tooltips' Waylaid Crate Costs option.
-ns.Migrate(1, function(db)
-    local saved = db.modules or {}
-    local old = saved.ItemTooltips
-    if not (old and old.crates ~= nil) then
-        return
-    end
-    local db = saved.WaylaidCrates or {}
-    saved.WaylaidCrates = db
-    ns.MoveSettings(old, db, { costs = "crates" })
-    old.crates = nil
-end)
-
-module.internal = {}
-local internal = module.internal
+local internal = {}
+ns.modules.AuctionHouse.internal.crates = internal
 
 -- Bundles ----------------------------------------------------------------------------------------
 -- A Waylaid Crate's Use line lists the bundles that fill it, one per line ("- 6 Bolt of Woolen

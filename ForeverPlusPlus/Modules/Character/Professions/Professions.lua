@@ -299,7 +299,7 @@ module.notice = {
     {
         text = L.PROFESSIONS_NO_PRICES,
         description = L.PROFESSIONS_NO_PRICES_DESC,
-        goTo = { module = "ItemTooltips", key = "auction" },
+        goTo = { module = "AuctionHouse", key = "auctionPrices" },
         shown = function()
             return ns.PartOn(module, "crafting") and not ns.Prices.Available()
         end,

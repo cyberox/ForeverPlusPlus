@@ -1,5 +1,9 @@
 # Every module, part, option, default, and kept data. Written by `lua tests/snapshot.lua --update`;
 # never edited by hand. tests/lib/snapshot.lua says what a line holds.
+data AuctionHouse.crafts | character
+data AuctionHouse.houses | account
+data AuctionHouse.postHidden | character
+data AuctionHouse.shopHidden | character
 data AutoScreenshot.saved | account
 data ChatToggle.hidden | character
 data ChatTools.copyLayout | account
@@ -26,7 +30,6 @@ data GatheringMap.hiddenWorld | character
 data GatheringMap.nodes | account
 data GearProbe.log | account
 data ItemTooltips.banks | account
-data ItemTooltips.houses | account
 data LayoutVisibility.layouts | profile
 data Macros.smartBuffPetState | character
 data Minimap.sun | account
@@ -45,9 +48,6 @@ data QuestTracker.done | character
 data QuestTracker.hidden | character
 data QuestTracker.state | character
 data QuestTracker.zoneCollapsed | character
-data QuickPost.hidden | character
-data RecipeShopping.crafts | character
-data RecipeShopping.hidden | character
 data Screenshots.cvars | account
 data Screenshots.pending | account
 data SmallHelpers.last | character
@@ -67,7 +67,7 @@ data WorldMap.leyLineSpots | account
 module ActionBars | Action Bars | actionbars | on
 module AlreadyKnown | Already Known | items | on
 module AppearanceIcons | Appearance Icons | items | on
-module AuctionTotals | Auction Totals | items | on
+module AuctionHouse | Auction House | items | on
 module AutoScreenshot | Auto Screenshot | automation | off
 module Bags | Bags | items | on
 module BuffTimers | Buff Timers | character | on
@@ -131,8 +131,6 @@ module QuestItemButton | Quest Item Button | quests | off
 module QuestNameplates | Quest Nameplates | units | on
 module QuestPins | Quest Pins | quests | off
 module QuestTracker | Quest Tracker | quests | on
-module QuickPost | Quick Post | items | off
-module RecipeShopping | Recipe Shopping | professions | off
 module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
 module SmallHelpers | Small Helpers | automation | on
@@ -147,7 +145,6 @@ module UnitFrames | Unit Frames | units | on
 module UnusableItemsTint | Unusable Items Tint | items | on
 module UpgradeArrows | Upgrade Arrows | items | off
 module Vendors | Vendors | items | on
-module WaylaidCrates | Waylaid Crates | items | on
 module Waypoints | Waypoints | map | on
 module WhisperWindow | Whisper Window | chat | off
 module Windows | Windows | interface | on
@@ -189,8 +186,23 @@ option AppearanceIcons.padding | slider 1 in 0..10 step 1
 option AppearanceIcons.professions | checkbox true
 option AppearanceIcons.recipeSpot | dropdown "right" of right,before,after
 option AppearanceIcons.size | slider 18 in 8..32 step 2
-option AuctionTotals.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option AuctionTotals.smooth | dropdown "global" of global,on,off
+option AuctionHouse.auctionColor | dropdown "gold" of gray,white,gold | part auctionPrices
+option AuctionHouse.auctionator | checkbox false | part auctionPrices
+option AuctionHouse.hideJunk | checkbox false | part auctionPrices
+option AuctionHouse.postPrice | dropdown "seen" of seen,check | part quickPost
+option AuctionHouse.postQuest | checkbox false | part quickPost
+option AuctionHouse.scanAge | dropdown "right" of right,inline,price,off | part auctionPrices
+option AuctionHouse.scanAgeColor | dropdown "age" of age,gray,white,gold | part auctionPrices
+option AuctionHouse.scanAgeRedHours | slider 12 in 1..48 step 1 | part auctionPrices
+option AuctionHouse.scanButton | checkbox false | part auctionPrices
+option AuctionHouse.scanChat | checkbox true | part auctionPrices
+option AuctionHouse.scanInterval | slider 15 in 15..120 step 15 | part auctionPrices
+option AuctionHouse.scanOnOpen | checkbox true | part auctionPrices
+option AuctionHouse.shopVendor | checkbox true | part recipeShopping
+option AuctionHouse.tipCut | checkbox true | part quickPost
+option AuctionHouse.tipVendor | checkbox true | part quickPost
+option AuctionHouse.totalsOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part auctionTotals
+option AuctionHouse.totalsSmooth | dropdown "global" of global,on,off | part auctionTotals
 option AutoScreenshot.achievement | checkbox true
 option AutoScreenshot.battleground | checkbox false
 option AutoScreenshot.bossKill | checkbox true
@@ -503,24 +515,14 @@ option ItemLevels.padding | slider 1 in 0..10 step 1
 option ItemLevels.size | slider 14 in 8..32 step 2
 option ItemLevels.smooth | dropdown "global" of global,on,off
 option ItemTooltips.align | dropdown "right" of right,inline
-option ItemTooltips.auctionColor | dropdown "gold" of gray,white,gold | part auction
-option ItemTooltips.auctionator | checkbox false | part auction
 option ItemTooltips.bank | checkbox true | part itemCount
-option ItemTooltips.chat | checkbox true | part auction
 option ItemTooltips.disenchantEnchanter | checkbox false | part disenchant
-option ItemTooltips.hideJunk | checkbox false | part auction
 option ItemTooltips.labels | dropdown "icons" of icons,words | part itemCount
 option ItemTooltips.mode | dropdown "stack" of stack,one
 option ItemTooltips.questLines | slider 3 in 1..10 step 1 | part itemQuests
 option ItemTooltips.questsDone | checkbox true | part itemQuests
 option ItemTooltips.questsInLog | checkbox true | part itemQuests
 option ItemTooltips.questsOpen | checkbox false | part itemQuests
-option ItemTooltips.scanAge | dropdown "right" of right,inline,price,off | part auction
-option ItemTooltips.scanAgeColor | dropdown "age" of age,gray,white,gold | part auction
-option ItemTooltips.scanAgeRedHours | slider 12 in 1..48 step 1 | part auction
-option ItemTooltips.scanButton | checkbox false | part auction
-option ItemTooltips.scanInterval | slider 15 in 15..120 step 15 | part auction
-option ItemTooltips.scanOnOpen | checkbox true | part auction
 option ItemTooltips.sellPriceColor | dropdown "white" of gray,white,gold | part sellPrice
 option ItemTooltips.shortCombat | checkbox true | part shortStats
 option ItemTooltips.shortRegen | checkbox true | part shortStats
@@ -854,11 +856,6 @@ option QuestTracker.zoneSize | slider 110 in 50..200 step 10
 option QuestTracker.zoneSmooth | dropdown "global" of global,on,off
 option QuestTracker.zoneSpace | slider 2 in 0..20 step 1
 option QuestTracker.zones | checkbox false
-option QuickPost.price | dropdown "seen" of seen,check
-option QuickPost.quest | checkbox false
-option QuickPost.tipCut | checkbox true
-option QuickPost.tipVendor | checkbox true
-option RecipeShopping.vendor | checkbox true
 option SmallHelpers.autoReleaseChat | checkbox true | part autoRelease
 option SmallHelpers.instances | checkbox true | part autoCompanion
 option SmallHelpers.logSheath | checkbox false | part autoStow | debug
@@ -1154,6 +1151,12 @@ part ActionBars.colors | checkbox false
 part ActionBars.cooldownNumbers | checkbox false
 part ActionBars.keybindText | checkbox false
 part ActionBars.spellRanks | checkbox true
+part AuctionHouse.auctionPrices | checkbox true
+part AuctionHouse.auctionTotals | checkbox true
+part AuctionHouse.bundleCosts | dropdown "beside" of off,below,beside
+part AuctionHouse.crateList | dropdown "bottom" of off,top,bottom
+part AuctionHouse.quickPost | checkbox false
+part AuctionHouse.recipeShopping | checkbox false
 part Bags.autoOpen | checkbox false
 part Bags.autoWeaponBuff | checkbox false
 part Bags.bagSlotCounter | checkbox true
@@ -1190,7 +1193,6 @@ part GearWarnings.lowAmmo | checkbox false
 part Invites.autoDecline | checkbox false
 part Invites.partyInvites | checkbox false
 part Invites.whisperInvite | checkbox false
-part ItemTooltips.auction | checkbox true
 part ItemTooltips.craftedCompare | dropdown "usable" of usable,professions,off
 part ItemTooltips.disenchant | checkbox false
 part ItemTooltips.itemCount | checkbox false
@@ -1239,8 +1241,6 @@ part Vendors.bulkBuy | checkbox true
 part Vendors.repair | checkbox true
 part Vendors.sellJunk | checkbox false
 part Vendors.wideWindow | checkbox false
-part WaylaidCrates.costs | dropdown "beside" of off,below,beside
-part WaylaidCrates.list | dropdown "bottom" of off,top,bottom
 part Windows.addonsList | checkbox true
 part Windows.localCalendar | checkbox true
 part Windows.macroIconSearch | checkbox true

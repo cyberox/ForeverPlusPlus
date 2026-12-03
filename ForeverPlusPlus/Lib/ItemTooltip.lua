@@ -35,6 +35,35 @@ function ItemTooltip.AlignOption(key, extra)
     }, extra)
 end
 
+---The choices of a price line's Color option, the color its quantity ("x20") takes: the names
+---AddPrice and ColorText take.
+ItemTooltip.COLOR_CHOICES = {
+    { "gray", L.PRICE_COLOR_GRAY },
+    { "white", L.PRICE_COLOR_WHITE },
+    { "gold", L.PRICE_COLOR_GOLD },
+}
+
+local styleSource -- fn() -> mode, align, from Item Tooltips
+
+---Sets where the price lines' shared style comes from: Item Tooltips' Price For and Alignment,
+---which a price line another module adds (Auction House's Auction Prices) follows too.
+---@param fn fun(): string?, string? mode ("stack" or "one") and align ("right" or "inline")
+function ItemTooltip.SetStyle(fn)
+    styleSource = fn
+end
+
+---How every price line counts and where its coins go, as the player set them for Item Tooltips,
+---whether or not it's on: the `mode` and `align` AddPrice and AddInfo take.
+---@return string mode "stack" (Shift for one) or "one" (Shift for the stack)
+---@return string align "right" (at the tooltip's edge) or "inline" (after the label)
+function ItemTooltip.Style()
+    local mode, align
+    if styleSource then
+        mode, align = styleSource()
+    end
+    return mode or "stack", align or "right"
+end
+
 local providers = {} -- fn(tooltip, data), in the order added
 local noteProviders = {} -- fn(tooltip, data) for lines about the prices, after every price line
 local lineReplacers = {} -- fn(tooltip, data, lineData) -> true when it drew the line itself

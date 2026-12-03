@@ -1,8 +1,8 @@
--- Waylaid Crates' auction house category: a Waylaid Crates row at the top or bottom of the auction
--- house's category list that fills Blizzard's browse list with every item the crates in your bags
--- still need, one row each, the way the Favorites star lists your favorites. What's still needed
--- is every crate's bundles added up, less what's already in your bags and bank. Items are found
--- by name.
+-- Auction House's Auction House Category (the Waylaid Crates module's `list` part up to 1.10.0): a
+-- Waylaid Crates row at the top or bottom of the auction house's category list that fills
+-- Blizzard's browse list with every item the crates in your bags still need, one row each, the
+-- way the Favorites star lists your favorites. What's still needed is every crate's bundles added
+-- up, less what's already in your bags and bank. Items are found by name.
 --
 -- The rows come from C_AuctionHouse.SearchForItemKeys: Blizzard's browse list shows whatever
 -- browse results arrive, whoever asked for them. A real category would mean adding to Blizzard's
@@ -19,10 +19,10 @@ local GRAY_FONT_COLOR, HIGHLIGHT_FONT_COLOR, GREEN_FONT_COLOR = GRAY_FONT_COLOR,
 
 local L = ns.L
 
-local internal = ns.modules.WaylaidCrates.internal
+local internal = ns.modules.AuctionHouse.internal.crates
 
-local module = ns.modules.WaylaidCrates:NewPart({
-    key = "list", name = L.WAYLAIDCRATES_LIST, description = L.WAYLAIDCRATES_LIST_DESC,
+local module = ns.modules.AuctionHouse:NewPart({
+    key = "crateList", name = L.WAYLAIDCRATES_LIST, description = L.WAYLAIDCRATES_LIST_DESC,
     section = L.WAYLAIDCRATES_LIST,
     choices = {
         { "off", L.WAYLAIDCRATES_LIST_OFF },
@@ -30,8 +30,9 @@ local module = ns.modules.WaylaidCrates:NewPart({
         { "bottom", L.WAYLAIDCRATES_LIST_BOTTOM },
     },
 }, {
-    list = "bottom", -- the auction house entry: "off", "top" or "bottom" of the categories
+    crateList = "bottom", -- the auction house entry: "off", "top" or "bottom" of the categories
 })
+module.added = "0.9.0"
 
 local ROW_WIDTH, ROW_HEIGHT = 132, 21 -- Blizzard's category buttons (AuctionCategoryButtonTemplate)
 
@@ -344,7 +345,7 @@ local function place()
     restoreList(box)
     local top, bottom = listAnchors.TOPLEFT, listAnchors.BOTTOMRIGHT
     row:ClearAllPoints()
-    if module.db.list == "top" then
+    if module.db.crateList == "top" then
         row:SetPoint("TOPLEFT", top[1], top[2], top[3] + 3, top[4])
         box:SetPoint("TOPLEFT", top[1], top[2], top[3], top[4] - ROW_HEIGHT)
     else
@@ -384,7 +385,7 @@ local function teardown()
     end
 end
 
-module:OnWhile("list", {
+module:OnWhile("crateList", {
     AUCTION_HOUSE_BROWSE_RESULTS_UPDATED = onResultsUpdated,
     AUCTION_HOUSE_BROWSE_RESULTS_ADDED = onResultsAdded,
 })
@@ -401,7 +402,7 @@ end
 
 -- Moving between the top and the bottom of the list.
 function module:OnOptionChanged(key)
-    if key == "list" then
+    if key == "crateList" then
         place()
     end
 end
