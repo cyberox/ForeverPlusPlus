@@ -59,18 +59,17 @@ Fonts.GLOBAL = "global"
 -- shipped one turns those into these with Fonts.MigrateSmooth.
 Fonts.ON, Fonts.OFF = "on", "off"
 
----Adds the step that turns a module's 1.10.0 Smooth Text checkbox into the dropdown's choice, in
----every profile: true is On and false Off, so a choice the player made is kept. Unset, it follows
----Global, whose default is off as the checkbox's was. Call it as the module's file loads.
+---Adds the move that turns a module's 1.10.0 Smooth Text checkbox into the dropdown's choice, in
+---every profile and in a profile imported from 1.10.0's text: true is On and false Off, so a choice
+---the player made is kept. Unset, it follows Global, whose default is off as the checkbox's was.
+---Call it as the module's file loads.
 ---@param name string the module's name
 ---@param key string the option's key
 function Fonts.MigrateSmooth(name, key)
-    ns.Migrate(11, function(db)
-        for _, root in ipairs(ns.Store.Roots(db)) do
-            local saved = type(root.settings) == "table" and root.settings[name]
-            if type(saved) == "table" and type(saved[key]) == "boolean" then
-                saved[key] = saved[key] and Fonts.ON or Fonts.OFF
-            end
+    ns.Store.Move(11, function(root)
+        local saved = root.settings[name]
+        if type(saved) == "table" and type(saved[key]) == "boolean" then
+            saved[key] = saved[key] and Fonts.ON or Fonts.OFF
         end
     end)
 end

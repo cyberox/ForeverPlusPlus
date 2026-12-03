@@ -378,7 +378,7 @@ local moves = {}
 ---came from an older layout. Keep it to `root`: an import has nothing else. Write it so it does
 ---nothing when the old names aren't there, as an import may run it on a profile that never had
 ---them. Store.MoveModule and Store.Rekey do the usual parts.
----@param version integer above 11 (the layout before the first move)
+---@param version integer 11 or above (layout 10 is the last with no move)
 ---@param fn fun(root: table, db: table?)
 function Store.Move(version, fn)
     add(moves, version, fn)

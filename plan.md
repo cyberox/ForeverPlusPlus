@@ -92,13 +92,23 @@ Done.
 
 ### P1. A guard before anything moves
 
-- **Snapshot spec** (`tests/spec/snapshot.lua`, data in `tests/data/Snapshot.lua`): every module's
-  name, title, default, parts, and every option's key, kind, and default; every `v1` API function.
-  A deliberate change re-records it in the same commit.
-- **A 1.10.0 fixture** (`tests/data/Saved-1.10.0.lua`): a saved file as 1.10.0 writes it, made up,
-  with every module's settings changed from default. Every merge's spec reads it.
-- **An old-names spec**: every module name 1.10.0 had still answers `/fpp toggle`, `/fpp set`, and
-  the API's `GetModuleInfo`, through the merges.
+Done.
+
+- **The `snapshot` spec** (record in `tests/data/Snapshot.txt`): every module's name, title,
+  category, and default, its parts, every option's kind, default, choices or range, and every kept
+  data key. `lua tests/snapshot.lua --update` re-records a change that was meant, in its commit.
+  The `v1` function names were already held by the `api` spec.
+- **A 1.10.0 fixture** (`tests/data/Saved-1.10.0.lua`, made by `tests/fixture.lua` in a checkout of
+  the tag): every setting of every module changed from its default.
+- **The `fixture` spec**: that file brought up to date and read back, at login, in a profile, and
+  imported as a 1.10.0 export. Every setting must read what was chosen, where the code says it now
+  lives (`Store.ModuleMoved`, `Store.OptionMoved`), every module must be on or off as it was, and
+  every 1.10.0 module name must lead somewhere. So a merge needs no list of its own here: its move
+  and its `ModuleMoved` lines are checked against each other by this spec. What `/fpp` and the API
+  do with a moved name is held by `core_commands` and `api`.
+- It found one bug on main at once: a profile exported by 1.10.0 with Smooth Text on imported with
+  it at Global. Fixed (`Fonts.MigrateSmooth` is a move now).
+- Data (prices, positions) isn't in the fixture: each merge that moves data checks it in its spec.
 
 ### P2. Parts that can do what modules do
 
