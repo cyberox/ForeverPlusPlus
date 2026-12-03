@@ -1,7 +1,9 @@
--- Upgrade Arrows: Blizzard's green arrow on gear that beats what you wear, judged by stat weights
--- for your class and talent tree (Weights.lua), in your bags and bank, at merchants, on loot and
--- loot rolls, on quest reward choices, and in the auction house, each with its own checkbox, and
--- the arrow with the percentage to the right of the item's name in its tooltip.
+-- Item Marks' Upgrade Arrows (a module of its own, UpgradeArrows, up to 1.10.0): Blizzard's green
+-- arrow on gear that beats what you wear, judged by stat weights for your class and talent tree
+-- (UpgradeWeights.lua), in your bags and bank, at merchants, on loot and loot rolls, on quest
+-- reward choices, and in the auction house, each with its own checkbox, and the arrow with the
+-- percentage to the right of the item's name in its tooltip. UpgradePage.lua is its stat weights
+-- page.
 --
 -- An item's score is its stats (Lib/ItemStats.lua) times the profile's weights; what it would
 -- replace comes from the client's own item comparison (Lib/Equipment.lua), so a ring is judged
@@ -23,41 +25,46 @@ local L = ns.L
 local ItemButtons, ItemStats, Equipment, Talents = ns.ItemButtons, ns.ItemStats, ns.Equipment, ns.Talents
 local ItemTooltip = ns.ItemTooltip
 
-local module = ns.NewModule("UpgradeArrows", L.UPGRADEARROWS_DESC, {
-    enabled = false,
-    threshold = 0, -- percent an item must beat what you wear by
-    corner = "TOPLEFT", -- where the arrow sits on an icon (Blizzard's own UpgradeIcon's corner)
-    downCorner = "TOPLEFT", -- where a downgrade's arrow sits
-    size = 18, -- the arrow's size on a bag icon, in pixels
-    padding = 1, -- how far the arrow sits in from its corner, in pixels
-    percent = false, -- the percentage beside the arrow on icons (the tooltip has it)
-    outline = "global", -- the percentage: ns.Fonts.GLOBAL, Text Style's, else the number font's own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
-    tooltip = "name", -- the arrow and percentage "name" (beside the item's name), on a "line" of their own, or "off"
-    scores = false,
-    downgrades = true, -- a red arrow down on gear worse than what you wear
-    higher = true, -- judge gear you're up to `ahead` levels too low for, to grow into
-    ahead = 5,
-    later = "gray", -- gear you can't wear yet: a "gray" arrow, or the "same" as an upgrade's
-    tools = true, -- leave profession tools (fishing poles, the Mining Pick) unmarked
-    armorType = true, -- leave armor lighter than the heaviest type the character can wear unmarked
-    bags = true,
-    reagentBag = true, -- leave the reagent bag unmarked: it holds profession tools, not gear to wear
-    bank = true,
-    merchant = true,
-    loot = true,
-    quests = true,
-    auction = true,
+-- Its settings' prefix in Item Marks' (`upgradeCorner`, `upgradeBags`).
+local PREFIX = "upgrade"
+local ARROW = L.UPGRADEARROWS_SECTION_ARROW
+
+local module = ns.modules.ItemMarks:NewPart({
+    key = "upgradeArrows", name = L.UPGRADEARROWS_TITLE, description = L.UPGRADEARROWS_DESC,
+    section = L.UPGRADEARROWS_TITLE, added = "1.0.0-beta.1",
+}, {
+    upgradeArrows = false,
+    upgradeThreshold = 0, -- percent an item must beat what you wear by
+    upgradeCorner = "TOPLEFT", -- where the arrow sits on an icon (Blizzard's own UpgradeIcon's corner)
+    upgradeDownCorner = "TOPLEFT", -- where a downgrade's arrow sits
+    upgradeSize = 18, -- the arrow's size on a bag icon, in pixels
+    upgradePadding = 1, -- how far the arrow sits in from its corner, in pixels
+    upgradePercent = false, -- the percentage beside the arrow on icons (the tooltip has it)
+    upgradeOutline = "global", -- the percentage: ns.Fonts.GLOBAL, Text Style's, else the number font's own
+    upgradeSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    -- The arrow and percentage "name" (beside the item's name), on a "line" of their own, or "off".
+    upgradeTooltip = "name",
+    upgradeScores = false,
+    upgradeDowngrades = true, -- a red arrow down on gear worse than what you wear
+    upgradeHigher = true, -- judge gear you're up to `upgradeAhead` levels too low for, to grow into
+    upgradeAhead = 5,
+    upgradeLater = "gray", -- gear you can't wear yet: a "gray" arrow, or the "same" as an upgrade's
+    upgradeTools = true, -- leave profession tools (fishing poles, the Mining Pick) unmarked
+    upgradeArmorType = true, -- leave armor lighter than the heaviest type the character can wear unmarked
+    upgradeBags = true,
+    upgradeReagentBag = true, -- leave the reagent bag unmarked: it holds profession tools, not gear to wear
+    upgradeBank = true,
+    upgradeMerchant = true,
+    upgradeLoot = true,
+    upgradeQuests = true,
+    upgradeAuction = true,
     weights = {}, -- data: profile key -> { stat -> weight }, what the player changed
     -- data, per character: class -> the tree picked ("1" to "3", or "bear"); none is Auto (the
     -- tab with the most points). By class too, so a choice can only count for the class it was
     -- made for.
     trees = {},
 })
-module.title = L.UPGRADEARROWS_TITLE
-module.category = "items"
 module.presets = { developer = { enabled = true } }
-module.added = "1.0.0-beta.1"
 module.perCharacter = { trees = true }
 module.internal = {}
 local internal = module.internal
@@ -75,12 +82,15 @@ end
 
 -- Up to 1.0.2 the tree choice was one setting for the whole account (`profile`), so every alt was
 -- judged by the last character's pick. It's each character's own now: the first character to log
--- in keeps it, when it fits that character's class; the others start at Auto.
+-- in keeps it, when it fits that character's class; the others start at Auto. The character's
+-- data is by the module's old name, which Item Marks' step (43) takes after this one (5). The
+-- account's setting isn't: every account step has run by now, so Item Marks has it, as
+-- `upgradeProfile`.
 ns.MigrateCharacter(5, function(char, db)
-    local saved = db.settings and db.settings.UpgradeArrows
-    local choice = saved and saved.profile
+    local saved = db.settings and db.settings.ItemMarks
+    local choice = saved and saved.upgradeProfile
     if saved then
-        saved.profile = nil
+        saved.upgradeProfile = nil
     end
     local class = internal.PlayerClass()
     if type(choice) ~= "string" or choice == "auto" or not fitsClass(class, choice) then
@@ -98,38 +108,38 @@ local CORNERS = ItemButtons.CORNERS
 
 -- The profile (Auto, a tab, or Bear) is picked on the module's own page (Page.lua), not here,
 -- and saved for each character.
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
-        key = "threshold", name = L.UPGRADEARROWS_THRESHOLD, description = L.UPGRADEARROWS_THRESHOLD_DESC,
+        key = "upgradeThreshold", name = L.UPGRADEARROWS_THRESHOLD, description = L.UPGRADEARROWS_THRESHOLD_DESC,
         min = 0, max = 25, step = 1, format = "%d%%",
     },
     {
-        key = "higher", name = L.UPGRADEARROWS_HIGHER, description = L.UPGRADEARROWS_HIGHER_DESC,
-        slider = "ahead",
+        key = "upgradeHigher", name = L.UPGRADEARROWS_HIGHER, description = L.UPGRADEARROWS_HIGHER_DESC,
+        slider = "upgradeAhead",
     },
     {
-        key = "ahead", name = L.UPGRADEARROWS_AHEAD, description = L.UPGRADEARROWS_AHEAD_DESC,
-        requires = "higher",
+        key = "upgradeAhead", name = L.UPGRADEARROWS_AHEAD, description = L.UPGRADEARROWS_AHEAD_DESC,
+        requires = "upgradeHigher",
         min = 1, max = 20, step = 1, format = L.UPGRADEARROWS_AHEAD_FORMAT,
     },
     {
-        key = "later", name = L.UPGRADEARROWS_LATER, description = L.UPGRADEARROWS_LATER_DESC,
-        requires = "higher", added = "1.1.0",
+        key = "upgradeLater", name = L.UPGRADEARROWS_LATER, description = L.UPGRADEARROWS_LATER_DESC,
+        requires = "upgradeHigher", added = "1.1.0",
         choices = {
             { "gray", L.UPGRADEARROWS_LATER_GRAY },
             { "same", L.UPGRADEARROWS_LATER_SAME },
         },
     },
     {
-        key = "armorType", name = L.UPGRADEARROWS_ARMOR, description = L.UPGRADEARROWS_ARMOR_DESC,
+        key = "upgradeArmorType", name = L.UPGRADEARROWS_ARMOR, description = L.UPGRADEARROWS_ARMOR_DESC,
         added = "2.0.0",
     },
     {
-        key = "tools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,
+        key = "upgradeTools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,
     },
     -- What the tooltip says about an upgrade.
     {
-        key = "tooltip", name = L.UPGRADEARROWS_TOOLTIP, description = L.UPGRADEARROWS_TOOLTIP_DESC,
+        key = "upgradeTooltip", name = L.UPGRADEARROWS_TOOLTIP, description = L.UPGRADEARROWS_TOOLTIP_DESC,
         section = L.SECTION_TOOLTIPS,
         choices = {
             { "name", L.UPGRADEARROWS_TOOLTIP_NAME },
@@ -138,47 +148,50 @@ module.options = ns.Options({
         },
     },
     {
-        key = "scores", name = L.UPGRADEARROWS_SCORES, description = L.UPGRADEARROWS_SCORES_DESC,
+        key = "upgradeScores", name = L.UPGRADEARROWS_SCORES, description = L.UPGRADEARROWS_SCORES_DESC,
         section = L.SECTION_TOOLTIPS,
     },
     -- Its own Arrow section. The oldest mark, so every other mark's Corner says when it shares
     -- this one's (or the downgrade arrow's) corner. The arrow art needs 12 pixels; 18 by default,
     -- not 20, since 1.2.0.
     ItemButtons.MarkOptions(module, {
-        section = L.UPGRADEARROWS_SECTION_ARROW,
+        prefix = PREFIX, section = ARROW,
         corner = { description = L.UPGRADEARROWS_CORNER_DESC },
         size = { name = L.UPGRADEARROWS_SIZE, min = 12, changed = "1.2.0" },
         mark = { marks = { gear = true, known = true }, text = L.ICONMARK_CONFLICT_ARROW },
     }),
     -- The downgrade arrow is a second mark of the same section, its corner nested under it.
     {
-        key = "downgrades", name = L.UPGRADEARROWS_DOWNGRADES, description = L.UPGRADEARROWS_DOWNGRADES_DESC,
-        section = L.UPGRADEARROWS_SECTION_ARROW,
+        key = "upgradeDowngrades", name = L.UPGRADEARROWS_DOWNGRADES,
+        description = L.UPGRADEARROWS_DOWNGRADES_DESC, section = ARROW,
     },
     {
-        key = "downCorner", name = L.UPGRADEARROWS_DOWNCORNER, description = L.UPGRADEARROWS_DOWNCORNER_DESC,
-        section = L.UPGRADEARROWS_SECTION_ARROW, choices = CORNERS, requires = "downgrades",
+        key = "upgradeDownCorner", name = L.UPGRADEARROWS_DOWNCORNER,
+        description = L.UPGRADEARROWS_DOWNCORNER_DESC, section = ARROW, choices = CORNERS,
+        requires = "upgradeDowngrades",
         conflicts = ItemButtons.MarkCorner(module, {
-            key = "downCorner", marks = { gear = true, known = true }, text = L.ICONMARK_CONFLICT_DOWN,
-            shows = function(db) return db.downgrades and db.downCorner ~= db.corner end,
+            key = "upgradeDownCorner", prefix = PREFIX, marks = { gear = true, known = true },
+            text = L.ICONMARK_CONFLICT_DOWN,
+            shows = function(db) return db.upgradeDowngrades and db.upgradeDownCorner ~= db.upgradeCorner end,
         }),
     },
     {
-        key = "percent", name = L.UPGRADEARROWS_PERCENT_ICON, description = L.UPGRADEARROWS_PERCENT_ICON_DESC,
-        section = L.UPGRADEARROWS_SECTION_ARROW,
+        key = "upgradePercent", name = L.UPGRADEARROWS_PERCENT_ICON,
+        description = L.UPGRADEARROWS_PERCENT_ICON_DESC, section = ARROW,
     },
-    ns.Fonts.TextOptions(nil, { section = L.UPGRADEARROWS_SECTION_ARROW, requires = "percent", added = "2.0.0" }),
-    ItemButtons.PlaceOption("bags", { description = L.UPGRADEARROWS_BAGS_DESC }),
+    ns.Fonts.TextOptions(PREFIX, { section = ARROW, requires = "upgradePercent", added = "2.0.0" }),
+    ItemButtons.PlaceOption("bags", { description = L.UPGRADEARROWS_BAGS_DESC }, PREFIX),
     {
-        key = "reagentBag", name = L.UPGRADEARROWS_REAGENT_BAG, description = L.UPGRADEARROWS_REAGENT_BAG_DESC,
-        section = L.ICONMARK_SECTION_SHOW, requires = "bags",
+        key = "upgradeReagentBag", name = L.UPGRADEARROWS_REAGENT_BAG,
+        description = L.UPGRADEARROWS_REAGENT_BAG_DESC, section = L.ICONMARK_SECTION_SHOW,
+        requires = "upgradeBags",
     },
-    ItemButtons.PlaceOption("bank", { description = L.UPGRADEARROWS_BANK_DESC }),
-    ItemButtons.PlaceOption("merchant", { description = L.UPGRADEARROWS_MERCHANT_DESC }),
-    ItemButtons.PlaceOption("auction", { description = L.UPGRADEARROWS_AUCTION_DESC }),
-    ItemButtons.PlaceOption("loot", { description = L.UPGRADEARROWS_LOOT_DESC }),
-    ItemButtons.PlaceOption("quests", { description = L.UPGRADEARROWS_QUESTS_DESC }),
-})
+    ItemButtons.PlaceOption("bank", { description = L.UPGRADEARROWS_BANK_DESC }, PREFIX),
+    ItemButtons.PlaceOption("merchant", { description = L.UPGRADEARROWS_MERCHANT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("auction", { description = L.UPGRADEARROWS_AUCTION_DESC }, PREFIX),
+    ItemButtons.PlaceOption("loot", { description = L.UPGRADEARROWS_LOOT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("quests", { description = L.UPGRADEARROWS_QUESTS_DESC }, PREFIX),
+}))
 
 -- Gray rows in Settings: that the arrows are an estimate, and, while the UpgradeArrow addon is
 -- on too, that every upgrade gets two arrows.
@@ -295,10 +308,10 @@ local function compute(link)
         end
         return nil
     end
-    local ahead = module.db.higher and module.db.ahead or 0
+    local ahead = module.db.upgradeHigher and module.db.upgradeAhead or 0
     if not Equipment.Slots(info.slot) or not Equipment.CanUse(link, info.minLevel, ahead)
-        or module.db.tools and ns.Professions.IsTool(info.id, info.classID, info.subclassID)
-        or module.db.armorType
+        or module.db.upgradeTools and ns.Professions.IsTool(info.id, info.classID, info.subclassID)
+        or module.db.upgradeArmorType
             and Equipment.IsLighterArmor(info.slot, info.classID, info.subclassID, heaviestArmor)
         or Equipment.IsWorn(link) then
         return false
@@ -343,7 +356,7 @@ local function compute(link)
         end
     end
     rival = rival or 0
-    local threshold = module.db.threshold
+    local threshold = module.db.upgradeThreshold
     local upgrade, percent = ItemStats.Compare(score, rival, threshold, empty)
     -- A downgrade is worse by more than the threshold too; nothing is a downgrade against an
     -- empty slot.
@@ -358,7 +371,7 @@ end
 
 -- Whether a result is gear for later that gets the gray arrow (Gear for Later).
 local function grayed(result)
-    return type(result) == "table" and result.upgrade and result.later and module.db.later == "gray"
+    return type(result) == "table" and result.upgrade and result.later and module.db.upgradeLater == "gray"
 end
 
 -- An item's result, kept per link until something it depends on changes.
@@ -380,7 +393,7 @@ end
 -- Else false.
 local function markOf(link)
     local result = link and evaluate(link)
-    if result and (result.upgrade or (result.downgrade and module.db.downgrades)) then
+    if result and (result.upgrade or (result.downgrade and module.db.upgradeDowngrades)) then
         return result
     end
     return false
@@ -470,17 +483,17 @@ local function setArrow(set, key, result)
         return
     end
     -- Arrow Size is a bag icon's; other icons get it in proportion.
-    local size = ItemButtons.MarkSize(mark.icon, module.db.size)
+    local size = ItemButtons.MarkSize(mark.icon, module.db.upgradeSize)
     -- A downgrade's arrow is the same art turned over and made red (desaturated first, since a
     -- tint multiplies the green), in its own corner. Gear for later gets it desaturated, gray.
     local down = type(result) == "table" and not result.upgrade
     local gray = grayed(result)
     local color = down and RED or gray and GRAY or GREEN
-    local corner = down and module.db.downCorner or module.db.corner
+    local corner = down and module.db.upgradeDownCorner or module.db.upgradeCorner
     corner = TEXT_ANCHORS[corner] and corner or "TOPRIGHT"
     local arrow, text = mark.arrow, mark.text
     local anchor = TEXT_ANCHORS[corner]
-    local padding = module.db.padding or 0
+    local padding = module.db.upgradePadding or 0
     -- In from the corner: right and down from the top left, left and up from the bottom right.
     arrow:ClearAllPoints()
     arrow:SetPoint(corner, mark.icon, corner, anchor[3] * padding, -anchor[4] * padding)
@@ -493,9 +506,9 @@ local function setArrow(set, key, result)
         arrow:SetVertexColor(1, 1, 1)
     end
     text:SetTextColor(color[1], color[2], color[3])
-    local percent = module.db.percent and type(result) == "table" and result.percent
+    local percent = module.db.upgradePercent and type(result) == "table" and result.percent
     if percent then
-        ns.Fonts.Apply(text, nil, nil, module.db.outline, module.db.smooth)
+        ns.Fonts.Apply(text, nil, nil, module.db.upgradeOutline, module.db.upgradeSmooth)
         text:SetText(format(L.UPGRADEARROWS_PERCENT, percent))
         text:ClearAllPoints()
         text:SetPoint(anchor[1], arrow, anchor[2], anchor[3], anchor[4])
@@ -525,11 +538,11 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, bag)
         setArrow(arrows, icon, link and bag.upgrade and SAMPLE_UPGRADE or false)
         return
     end
-    if place == "bags" and bag == REAGENT_BAG and module.db.reagentBag then
+    if place == "bags" and bag == REAGENT_BAG and module.db.upgradeReagentBag then
         link = false
     end
     setArrow(arrows, icon, link and markOf(link))
-end)
+end, { prefix = PREFIX })
 module.preview = walk:Preview()
 
 -- Quest rewards ---------------------------------------------------------------------------------
@@ -540,7 +553,7 @@ local rewardsWaiting -- the rewards frame whose items weren't cached, until GET_
 -- that tie are all marked.
 local function updateRewards(rewardsFrame)
     local best, bestValue, uncached = {}, nil, false
-    local on = module.db.quests
+    local on = module.db.upgradeQuests
     local walked = ItemButtons.EachRewardChoice(rewardsFrame, function(button, _, link)
         if not on then
             return
@@ -647,7 +660,7 @@ end
 -- (green, red for a downgrade, gray for later), and returns true so Blizzard's is skipped. The
 -- name keeps its quality color.
 local function onNameLine(tooltip, data, lineData)
-    if not (module.enabled and module.db.tooltip == "name" and profile) then
+    if not (module.enabled and module.db.upgradeTooltip == "name" and profile) then
         return
     end
     local lines = ns.IsReadable(data.lines) and data.lines
@@ -675,12 +688,12 @@ end
 -- The Upgrade line (when the arrow goes on a line of its own), the level an upgrade for later is
 -- usable at, and the Score line, among our other lines about the item.
 local function onTooltip(tooltip, data)
-    local ownLine, shown = module.db.tooltip == "line", module.db.tooltip ~= "off"
-    if not (module.enabled and profile and (shown or module.db.scores)) then
+    local ownLine, shown = module.db.upgradeTooltip == "line", module.db.upgradeTooltip ~= "off"
+    if not (module.enabled and profile and (shown or module.db.upgradeScores)) then
         return
     end
     -- What you wear is no upgrade candidate, but its score is what others are measured by.
-    local worn = module.db.scores and wornLink(data)
+    local worn = module.db.upgradeScores and wornLink(data)
     if worn then
         local info = ItemStats.Get(worn)
         if info then
@@ -693,20 +706,20 @@ local function onTooltip(tooltip, data)
     if not result then
         return
     end
-    if ownLine and (result.upgrade or (result.downgrade and module.db.downgrades)) then
+    if ownLine and (result.upgrade or (result.downgrade and module.db.upgradeDowngrades)) then
         local text, tint = upgradeText(result)
         ItemTooltip.AddInfo(tooltip, L.UPGRADEARROWS_LINE, text, "right", tint)
     end
     -- The bag item it was judged with, by name, among the score's details: Show Scores only.
     local partnerName = result.partner and result.partner:match("%[(.-)%]")
-    if partnerName and module.db.scores then
+    if partnerName and module.db.upgradeScores then
         ItemTooltip.AddInfo(tooltip, L.UPGRADEARROWS_PAIRED_LINE, partnerName, "right", "gray")
     end
     if shown and result.upgrade and result.later then
         ItemTooltip.AddInfo(tooltip, L.UPGRADEARROWS_LATER_LINE, format(L.UPGRADEARROWS_LATER_LEVEL, result.later),
             "right", "gray")
     end
-    if not module.db.scores then
+    if not module.db.upgradeScores then
         return
     end
     local text
@@ -799,7 +812,7 @@ local function onSpellsChanged()
         return
     end
     heaviestArmor = heaviest
-    if module.db.armorType then
+    if module.db.upgradeArmorType then
         forgetScores()
         refreshSoon()
     end
@@ -860,7 +873,8 @@ function module:OnOptionChanged(key)
     end
     -- The profile isn't an option: it changes through internal.SetProfile. Gear for Later only
     -- changes how a mark looks.
-    if key == "threshold" or key == "higher" or key == "ahead" or key == "tools" or key == "armorType" then
+    if key == "upgradeThreshold" or key == "upgradeHigher" or key == "upgradeAhead" or key == "upgradeTools"
+        or key == "upgradeArmorType" then
         forgetScores()
     end
     refreshSoon()

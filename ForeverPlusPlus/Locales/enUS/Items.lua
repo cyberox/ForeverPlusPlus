@@ -69,6 +69,12 @@ L.AUCTIONPRICES_RESET_CONFIRM = "Forget all saved auction prices for this realm 
 L.AUCTIONPRICES_RESET_DONE = "Auction prices cleared."
 L.AUCTIONPRICES_RESET_COMMAND = "forget the saved auction prices"
 
+-- ItemMarks
+L.ITEMMARKS_TITLE = "Item Marks"
+L.ITEMMARKS_DESC = "Marks on item icons in your bags, bank, and other windows: a check on what you "
+    .. "already know, a red tint on what you can't use, an icon on appearances to collect, "
+    .. "upgrade arrows, disenchant icons, and item levels."
+
 -- AlreadyKnown
 L.ALREADYKNOWN_TITLE = "Already Known"
 L.ALREADYKNOWN_PART_LOOKUP = "reading item tooltips" -- its row on the Profiler page

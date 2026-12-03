@@ -67,6 +67,12 @@ L.AUCTIONPRICES_RESET_CONFIRM = "Забыть все сохраненные це
 L.AUCTIONPRICES_RESET_DONE = "Цены аукциона очищены."
 L.AUCTIONPRICES_RESET_COMMAND = "забыть сохраненные цены аукциона"
 
+-- ItemMarks
+L.ITEMMARKS_TITLE = "Отметки на предметах"
+L.ITEMMARKS_DESC = "Отметки на значках предметов в сумках, банке и других окнах: галочка на уже "
+    .. "изученном, красная подсветка недоступного, значок на обликах, которые можно собрать, "
+    .. "стрелки улучшений, значки распыления и уровни предметов."
+
 -- AlreadyKnown
 L.ALREADYKNOWN_TITLE = "Уже изучено"
 L.ALREADYKNOWN_PART_LOOKUP = "чтение подсказок предметов" -- its row on the Profiler page

@@ -345,13 +345,15 @@ do
     eq(plates.healthBar, "combat", "1.0: Health Bar When Hurt off is Only in Combat")
     eq(raw(db, "NpcNameplates").healthBar, "hurt", "1.0: and on is When Hurt, for NPCs too")
 
-    -- The tree is the first character's to log in, when it fits its class.
+    -- The tree is the first character's to log in, when it fits its class. (Upgrade Arrows is
+    -- Item Marks' part since layout 43, its trees with it.)
     eq(raw(db, "UpgradeArrows").profile, nil, "1.0: the account's one tree choice is gone")
-    eq(read(db, "UpgradeArrows", mage).trees.MAGE, "2", "1.0: the first character keeps it, for its class")
+    eq(raw(db, "ItemMarks").profile, nil, "1.0: under the module's new name too")
+    eq(read(db, "ItemMarks", mage).trees.MAGE, "2", "1.0: the first character keeps it, for its class")
     who.class = "WARRIOR"
     local warrior = login(db, { version = 4, data = {} })
-    eq(next(read(db, "UpgradeArrows", warrior).trees), nil, "1.0: an alt starts at Auto")
-    eq(read(db, "UpgradeArrows", mage).trees.MAGE, "2", "1.0: and the first character's choice stays")
+    eq(next(read(db, "ItemMarks", warrior).trees), nil, "1.0: an alt starts at Auto")
+    eq(read(db, "ItemMarks", mage).trees.MAGE, "2", "1.0: and the first character's choice stays")
 
     -- A file that had those settings already keeps them.
     local chosen = { version = 4, data = {}, settings = {
@@ -366,7 +368,7 @@ do
         local saved = { version = 4, data = {}, settings = { UpgradeArrows = { profile = choice } } }
         who.class = class
         char = login(saved, char or { version = 4 })
-        return read(saved, "UpgradeArrows", char).trees, raw(saved, "UpgradeArrows").profile
+        return read(saved, "ItemMarks", char).trees, raw(saved, "UpgradeArrows").profile or raw(saved, "ItemMarks").profile
     end
     local trees, left = treesAfter("bear", "MAGE")
     eq(next(trees), nil, "1.0: Bear isn't kept for a Mage")
@@ -484,5 +486,6 @@ do
     eq(read(db, "CompassBar").smooth, "global", "2.0.0: never set follows Global")
     eq(read(db, "QuestTracker").outline, "global", "2.0.0: an outline never set follows Global")
     eq(db.profiles.raid.settings.CompassBar.smooth, "on", "2.0.0: in a profile too")
-    eq(db.profiles.raid.settings.ItemLevels.smooth, "off", "2.0.0: and off in a profile")
+    -- (Item Levels is Item Marks' part since layout 43.)
+    eq(db.profiles.raid.settings.ItemMarks.levelSmooth, "off", "2.0.0: and off in a profile")
 end

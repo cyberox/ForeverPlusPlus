@@ -15,7 +15,7 @@ local Kit = ns.SettingsKit
 local ItemStats = ns.ItemStats
 local Talents = ns.Talents
 
-local module = ns.modules.UpgradeArrows
+local module = ns.modules.ItemMarks.partsByKey.upgradeArrows
 local internal = module.internal
 
 -- The stats in groups, in the order the page lists them (every key of ItemStats.ORDER).
@@ -311,14 +311,19 @@ local function newDropdown(frame, width, fill)
     return dropdown, text
 end
 
+-- A part can't have a tool page of its own yet, so the page is Item Marks', named for the part
+-- (plan.md, P4: a tool page then opens from a button in its module).
+local parent = module.module
+parent.pageTitle = L.UPGRADEARROWS_TITLE
+
 ---Draws the page the first time it's shown (called by Settings/Settings.lua).
 ---@param frame table the empty page
-function module:BuildPage(frame)
+function parent:BuildPage(frame)
     ui = { rows = {}, refresh = refresh, refreshRow = refreshRow }
     -- Blizzard's dropdowns fill their menus as soon as they're made, so the class they list for
     -- must be known before then.
     editingClass = editingClass or playerClass()
-    Kit.AddPageTitle(frame, module.title)
+    Kit.AddPageTitle(frame, L.UPGRADEARROWS_TITLE)
 
     -- Reset Weights at the top right, where the other pages have Defaults: it resets only the shown
     -- profile's weights, never a setting, so it's named for that.
@@ -476,4 +481,4 @@ end
 
 ns.AddCommand("weights", "", L.UPGRADEARROWS_COMMAND, function()
     ns.OpenSettings(module.name)
-end, "UpgradeArrows")
+end, "ItemMarks")

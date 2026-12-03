@@ -254,6 +254,10 @@ ns.changelog = {
                     .. "Hide Damage Meter, Hide Zone Text, Hide Error Messages, and Hide Beta Feedback "
                     .. "are one module, Hide and Fade, each a part of it with its own checkbox and "
                     .. "its own options." },
+                { L.ITEMMARKS_TITLE, "Already Known, Unusable Items Tint, Appearance Icons, Upgrade "
+                    .. "Arrows, Disenchant Icons, and Item Levels are one module, Item Marks, each a "
+                    .. "part of it with its own checkbox and its own options. Upgrade Arrows' page of "
+                    .. "stat weights shows while Item Marks is on." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

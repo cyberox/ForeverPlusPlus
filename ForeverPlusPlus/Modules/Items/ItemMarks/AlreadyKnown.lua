@@ -1,7 +1,8 @@
--- Already Known: marks items you can't learn again, such as recipes you know and mounts, pets,
--- and toys you already have, with Blizzard's green ready-check mark on the item's icon (or a
--- tint, green or dark, under the check or alone). It shows on merchants, the auction house, bags, the inbox, and the loot window
--- and loot rolls, each with its own checkbox.
+-- Item Marks' Already Known (a module of its own, AlreadyKnown, up to 1.10.0): marks items you
+-- can't learn again, such as recipes you know and mounts, pets, and toys you already have, with
+-- Blizzard's green ready-check mark on the item's icon (or a tint, green or dark, under the check
+-- or alone). It shows on merchants, the auction house, bags, the inbox, and the loot window and
+-- loot rolls, each with its own checkbox.
 --
 -- "Known" is what the game's own item tooltip says: its "Already known" line, or the pet
 -- line's "Collected (1/3)". Forever has no caged battle pets (item 82800, the Pet Cage, isn't in
@@ -19,30 +20,33 @@ local GetTime = GetTime
 local L = ns.L
 local ItemButtons = ns.ItemButtons
 
-local module = ns.NewModule("AlreadyKnown", L.ALREADYKNOWN_DESC, {
-    enabled = true,
-    style = "check", -- "check" mark, "tint" the icon, or "both"
-    tint = "green", -- the tint's color, a key of TINTS: "dark" darkens the icon
-    corner = "BOTTOMLEFT", -- where the check sits, out of Upgrade Arrows' (top left) way
-    size = 18, -- the check on a bag icon, like every mark's; other places scale from it
-    padding = 1, -- how far the check sits in from its corner, in pixels
-    merchant = true,
-    auction = true,
-    bags = true,
-    mail = true,
-    loot = true,
+-- Its settings' prefix in Item Marks' (`knownCorner`, `knownBags`).
+local PREFIX = "known"
+
+local module = ns.modules.ItemMarks:NewPart({
+    key = "alreadyKnown", name = L.ALREADYKNOWN_TITLE, description = L.ALREADYKNOWN_DESC,
+    section = L.ALREADYKNOWN_TITLE,
+}, {
+    knownStyle = "check", -- "check" mark, "tint" the icon, or "both"
+    knownTint = "green", -- the tint's color, a key of TINTS: "dark" darkens the icon
+    knownCorner = "BOTTOMLEFT", -- where the check sits, out of Upgrade Arrows' (top left) way
+    knownSize = 18, -- the check on a bag icon, like every mark's; other places scale from it
+    knownPadding = 1, -- how far the check sits in from its corner, in pixels
+    knownMerchant = true,
+    knownAuction = true,
+    knownBags = true,
+    knownMail = true,
+    knownLoot = true,
 })
-module.title = L.ALREADYKNOWN_TITLE
-module.category = "items"
 
 -- The check's corner, size, and padding matter only while the mark has a check.
 local function hasCheck(db)
-    return db.style ~= "tint"
+    return db.knownStyle ~= "tint"
 end
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
-        key = "style", name = L.ALREADYKNOWN_STYLE, description = L.ALREADYKNOWN_STYLE_DESC,
+        key = "knownStyle", name = L.ALREADYKNOWN_STYLE, description = L.ALREADYKNOWN_STYLE_DESC,
         section = L.ICONMARK_SECTION_MARK,
         choices = {
             { "check", L.ALREADYKNOWN_STYLE_CHECK },
@@ -51,7 +55,7 @@ module.options = ns.Options({
         },
     },
     {
-        key = "tint", name = L.ALREADYKNOWN_TINT, description = L.ALREADYKNOWN_TINT_DESC,
+        key = "knownTint", name = L.ALREADYKNOWN_TINT, description = L.ALREADYKNOWN_TINT_DESC,
         section = L.ICONMARK_SECTION_MARK, added = "2.0.0",
         choices = {
             { "green", L.ALREADYKNOWN_TINT_GREEN },
@@ -61,23 +65,23 @@ module.options = ns.Options({
             { "blue", L.ALREADYKNOWN_TINT_BLUE },
         },
         shown = function(db)
-            return db.style ~= "check"
+            return db.knownStyle ~= "check"
         end,
     },
     -- Its check lands on items Upgrade Arrows and Appearance Icons mark too, never on the gear
     -- Disenchant Icons and Item Levels mark.
     ItemButtons.MarkOptions(module, {
-        shown = hasCheck, added = "1.2.0",
+        prefix = PREFIX, shown = hasCheck, added = "1.2.0",
         corner = { description = L.ALREADYKNOWN_CORNER_DESC },
         size = { name = L.ALREADYKNOWN_SIZE },
         mark = { marks = { known = true }, text = L.ALREADYKNOWN_CONFLICT, shows = hasCheck },
     }),
-    ItemButtons.PlaceOption("bags", { description = L.ALREADYKNOWN_BAGS_DESC }),
-    ItemButtons.PlaceOption("merchant", { description = L.ALREADYKNOWN_MERCHANT_DESC }),
-    ItemButtons.PlaceOption("auction", { description = L.ALREADYKNOWN_AUCTION_DESC }),
-    ItemButtons.PlaceOption("loot", { description = L.ALREADYKNOWN_LOOT_DESC, changed = "0.9.0" }),
-    ItemButtons.PlaceOption("mail", { description = L.ALREADYKNOWN_MAIL_DESC }),
-})
+    ItemButtons.PlaceOption("bags", { description = L.ALREADYKNOWN_BAGS_DESC }, PREFIX),
+    ItemButtons.PlaceOption("merchant", { description = L.ALREADYKNOWN_MERCHANT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("auction", { description = L.ALREADYKNOWN_AUCTION_DESC }, PREFIX),
+    ItemButtons.PlaceOption("loot", { description = L.ALREADYKNOWN_LOOT_DESC, changed = "0.9.0" }, PREFIX),
+    ItemButtons.PlaceOption("mail", { description = L.ALREADYKNOWN_MAIL_DESC }, PREFIX),
+}))
 
 -- Each multiplies the icon (MOD blend), so every color also darkens it a little; "dark" only
 -- darkens, leaving the check above it the brightest thing on the icon.
@@ -202,15 +206,15 @@ end)
 -- icons get it in proportion.
 local function setMark(icon, on)
     local db = module.db
-    local style = db.style
+    local style = db.knownStyle
     local tint = tints:Set(icon, on and style ~= "check")
     if tint then
-        local color = TINTS[db.tint] or TINTS.green
+        local color = TINTS[db.knownTint] or TINTS.green
         tint:SetColorTexture(color[1], color[2], color[3])
     end
     local check = checks:Set(icon, on and style ~= "tint")
     if check then
-        ItemButtons.PlaceMark(check, icon, db)
+        ItemButtons.PlaceMark(check, icon, db, nil, PREFIX)
     end
 end
 
@@ -233,7 +237,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, itemID)
         link = link and itemID and "item:" .. itemID
     end
     setMark(icon, link and itemKnown(link))
-end, { places = { "merchant", "auction", "bags", "loot" } })
+end, { places = { "merchant", "auction", "bags", "loot" }, prefix = PREFIX })
 module.preview = walk:Preview()
 
 -- Mail ------------------------------------------------------------------------------------------
@@ -264,7 +268,7 @@ local function updateInbox()
         return
     end
     local perPage = _G.INBOXITEMS_TO_DISPLAY or 7
-    local on = module.db.mail
+    local on = module.db.knownMail
     for i = 1, perPage do
         local icon = _G["MailItem" .. i .. "ButtonIcon"]
         setMark(icon, on and mailKnown(((inbox.pageNum or 1) - 1) * perPage + i))
@@ -274,7 +278,7 @@ end
 local function updateOpenMail()
     local inbox = _G.InboxFrame
     local mailIndex = inbox and inbox.openMailID
-    local on = module.db.mail and mailIndex
+    local on = module.db.knownMail and mailIndex
     for n = 1, _G.ATTACHMENTS_MAX_RECEIVE or 16 do
         local icon = _G["OpenMailAttachmentButton" .. n .. "IconTexture"]
         local link = on and mailLink(mailIndex, n)

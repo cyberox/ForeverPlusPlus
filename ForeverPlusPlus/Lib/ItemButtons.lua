@@ -70,10 +70,31 @@ end
 -- Marks that share a corner ----------------------------------------------------------------------
 -- Each mark's corner registers here (ItemButtons.MarkCorner), and the Corner option of whichever
 -- of two marks shipped later gets the gray row saying the other is in that corner too (its
--- `conflicts`, which Settings shows only while both modules are on), so no module lists another
--- by hand. Two marks meet only on a kind of item both mark, and a mark shown in one place only
--- (Best Quest Reward's quest rewards) only while the other marks that place too.
+-- `conflicts`, which Settings shows only while both modules are on, and here only while both
+-- parts are, for marks that are parts), so no module lists another by hand. Two marks meet only
+-- on a kind of item both mark, and a mark shown in one place only (Best Quest Reward's quest
+-- rewards) only while the other marks that place too.
 local corners = {}
+
+---A mark's option key with its part's prefix: `corner` is `knownCorner` for the prefix "known".
+---Marks that are parts of one module (Item Marks) each keep their own Corner, size, Padding, and
+---Show On checkboxes this way.
+---@param prefix string? nil or "" for the plain key
+---@param key string
+---@return string
+function ItemButtons.Key(prefix, key)
+    if prefix and prefix ~= "" then
+        return prefix .. key:sub(1, 1):upper() .. key:sub(2)
+    end
+    return key
+end
+
+-- Whether a registered mark's part is on (a mark of a module that isn't a part's always is: the
+-- module's own on and off is Settings').
+local function partOn(entry)
+    local module = entry.part and ns.modules[entry.module]
+    return not module or ns.PartOn(module, entry.part)
+end
 
 local function overlap(a, b)
     for kind in pairs(a.marks) do
@@ -89,9 +110,11 @@ local function conflictWith(newer, older)
     return {
         module = older.module, key = older.key, text = older.text,
         when = function(db, other)
-            return (not newer.shows or newer.shows(db)) and (not older.shows or older.shows(other))
+            return partOn(newer) and partOn(older)
+                and (not newer.shows or newer.shows(db)) and (not older.shows or older.shows(other))
                 and db[newer.key] == other[older.key]
-                and (not newer.place or other[newer.place]) and (not older.place or db[older.place])
+                and (not newer.place or other[ItemButtons.Key(older.prefix, newer.place)])
+                and (not older.place or db[ItemButtons.Key(newer.prefix, older.place)])
                 and true or false
         end,
     }
@@ -103,16 +126,20 @@ end
 ---@param mark table `key` (its corner option); `marks`, the kinds of item it marks as a set (`gear`,
 ---`known`: two marks meet only on a kind both mark); `text`, the row another mark's Corner shows
 ---while this one is in the same corner; `shows(db)`, whether it's in that corner as set; `place`,
----the one place key it marks, if only one; and `since`, the version its corner first shipped (the
----module's `added` unless given), which decides whose Corner gets the row
+---the one place key it marks, if only one; `prefix`, its part's prefix on the Show On keys
+---(`ItemButtons.Key`), when it has one; and `since`, the version its corner first shipped (the
+---module's `added` unless given), which decides whose Corner gets the row. `module` can be a
+---part: two parts of one module are two marks, and the row shows only while both are on.
 ---@return table conflicts
 function ItemButtons.MarkCorner(module, mark)
+    local toggle = module.toggle
     local entry = {
-        module = module.name, key = mark.key, marks = mark.marks or {}, text = mark.text,
-        shows = mark.shows, place = mark.place, since = mark.since or module.added or "0", conflicts = {},
+        module = module.name, part = toggle and module.key or nil, key = mark.key, marks = mark.marks or {},
+        text = mark.text, shows = mark.shows, place = mark.place, prefix = mark.prefix,
+        since = mark.since or module.added or (toggle and toggle.added) or "0", conflicts = {},
     }
     for _, other in ipairs(corners) do
-        if other.module ~= entry.module and overlap(entry, other) then
+        if (other.module ~= entry.module or other.part ~= entry.part) and overlap(entry, other) then
             -- The one registered later is the newer when both shipped in the same version.
             local newer, older = entry, other
             if ns.Text.NewerVersion(other.since, entry.since) then
@@ -128,15 +155,17 @@ function ItemButtons.MarkCorner(module, mark)
 end
 
 -- The fields of MarkOptions' `extra` that are for one of its options, not all.
-local MARK_OWN = { corner = true, size = true, padding = true, mark = true }
+local MARK_OWN = { corner = true, size = true, padding = true, mark = true, prefix = true }
 
 ---A mark's look as one group for `ns.Options`, the same set and order for every mark: Corner, its
 ---size, and Padding, under the Mark section unless `extra.section` names the module's own (or is
 ---false, for none). `extra`'s other fields go on all three (`shown`, `added`); `extra.corner`,
 ---`extra.size`, and `extra.padding` on one (the Corner's `description`, the size's `name`,
 ---`description`, and `min`); `extra.mark` registers the corner (`ItemButtons.MarkCorner`), with
----the Corner's `added` as its `since`.
----@param module table
+---the Corner's `added` as its `since`. With `extra.prefix` the three keys take it
+---(`ItemButtons.Key`: `knownCorner`, `knownSize`, `knownPadding`), for a mark that is one part of
+---a module of marks; `ItemButtons.PlaceMark` reads them with the same prefix.
+---@param module table the module, or the part the mark is
 ---@param extra table
 ---@return table group
 function ItemButtons.MarkOptions(module, extra)
@@ -146,13 +175,21 @@ function ItemButtons.MarkOptions(module, extra)
             all[field] = value
         end
     end
-    local corner = withExtra(withExtra({}, all), extra.corner)
+    local prefix = extra.prefix
+    local function own(key)
+        local option = withExtra(withExtra({}, all), extra[key])
+        if prefix and option.key == nil then
+            option.key = ItemButtons.Key(prefix, key)
+        end
+        return option
+    end
+    local corner = own("corner")
     corner.conflicts = ItemButtons.MarkCorner(module,
-        withExtra({ key = "corner", since = corner.added }, extra.mark))
+        withExtra({ key = corner.key or "corner", since = corner.added, prefix = prefix }, extra.mark))
     return {
         ItemButtons.CornerOption(corner),
-        ItemButtons.SizeOption(withExtra(withExtra({}, all), extra.size)),
-        ItemButtons.PaddingOption(withExtra(withExtra({}, all), extra.padding)),
+        ItemButtons.SizeOption(own("size")),
+        ItemButtons.PaddingOption(own("padding")),
     }
 end
 
@@ -169,13 +206,15 @@ local PLACE_NAMES = {
 
 ---A place's checkbox in a mark's Show On section (key `place`): its name is the same in every
 ---module, its description says what that module does there. List them bags, bank, merchant,
----auction, loot, then the module's own (mail, quests). Give it a `description` in `extra`.
+---auction, loot, then the module's own (mail, quests). Give it a `description` in `extra`. With
+---`prefix`, its key takes it (`ItemButtons.Key`: `knownBags`), as a mark that is a part's does.
 ---@param place string bags, bank, merchant, auction, loot, mail, or quests
 ---@param extra table
+---@param prefix? string
 ---@return table option
-function ItemButtons.PlaceOption(place, extra)
+function ItemButtons.PlaceOption(place, extra, prefix)
     return withExtra({
-        key = place, name = PLACE_NAMES[place], section = L.ICONMARK_SECTION_SHOW,
+        key = ItemButtons.Key(prefix, place), name = PLACE_NAMES[place], section = L.ICONMARK_SECTION_SHOW,
     }, extra)
 end
 
@@ -213,15 +252,18 @@ function ItemButtons.PlaceInCorner(mark, icon, corner, padding)
 end
 
 ---Sizes and places a mark as its module's Size, Corner, and Padding options say (`db.size`,
----`db.corner`, `db.padding`): the size in proportion to the icon, in from the corner picked.
+---`db.corner`, `db.padding`, or with `prefix` the keys `MarkOptions` made with it): the size in
+---proportion to the icon, in from the corner picked.
 ---@param mark table a Texture
 ---@param icon table the region it sits on
 ---@param db table the module's settings
 ---@param reference? number the icon width `db.size` is for (a bag icon unless given)
-function ItemButtons.PlaceMark(mark, icon, db, reference)
-    local size = ItemButtons.MarkSize(icon, db.size, reference)
+---@param prefix? string the mark's prefix on those keys (`ItemButtons.Key`)
+function ItemButtons.PlaceMark(mark, icon, db, reference, prefix)
+    local key = ItemButtons.Key
+    local size = ItemButtons.MarkSize(icon, db[key(prefix, "size")], reference)
     mark:SetSize(size, size)
-    ItemButtons.PlaceInCorner(mark, icon, db.corner, db.padding)
+    ItemButtons.PlaceInCorner(mark, icon, db[key(prefix, "corner")], db[key(prefix, "padding")])
 end
 
 local bagFrames
@@ -786,7 +828,8 @@ local PLACES = { "bags", "bank", "merchant", "auction", "loot" }
 ---merchant's item index; false too when the Buyback tab draws on the same buttons), auction (the
 ---link with the row's random suffix, `a` the item ID), or loot (`a` the loot slot, nil for a loot
 ---roll). A place is on while `module.db[place]` is, the key its Show On checkbox has
----(`PlaceOption`), unless `opts.shows(place)` answers. With `opts.addonBags`, a bag addon's bags
+---(`PlaceOption`, with `opts.prefix` when the checkboxes have one), unless `opts.shows(place)`
+---answers. With `opts.addonBags`, a bag addon's bags
 ---and bank are marked only while it answers true, for a mark the bag addon may draw itself (an
 ---item's level). Make it once, as the file loads.
 ---
@@ -795,15 +838,16 @@ local PLACES = { "bags", "bank", "merchant", "auction", "loot" }
 ---auction house. Taking the marks off then is the module's (`Overlays:HideAll`).
 ---@param module table
 ---@param mark fun(icon: table?, link: string|false|nil, place: string, a?: any, b?: any)
----@param opts? { places: string[]?, shows: (fun(place: string): any)?, addonBags: (fun(): any)? } `places` for fewer than all five
+---@param opts? { places: string[]?, shows: (fun(place: string): any)?, addonBags: (fun(): any)?, prefix: string? } `places` for fewer than all five
 ---@return table walk
 function ItemButtons.Walk(module, mark, opts)
-    local has = {}
+    local has, keys = {}, {}
     for _, place in ipairs(opts and opts.places or PLACES) do
         has[place] = true
+        keys[place] = ItemButtons.Key(opts and opts.prefix, place)
     end
     local shows = opts and opts.shows or function(place)
-        return module.db[place]
+        return module.db[keys[place]]
     end
 
     local function updateBag(frame)

@@ -13,7 +13,7 @@ local pairs, next, type, format, tonumber, concat = pairs, next, type, string.fo
 local L = ns.L
 local ItemStats = ns.ItemStats
 
-local module = ns.modules.UpgradeArrows
+local module = ns.modules.ItemMarks.partsByKey.upgradeArrows
 local internal = module.internal
 
 -- Role templates. DPS is a main-hand or two-handed weapon's, DPS_OFF an off-hand weapon's, and

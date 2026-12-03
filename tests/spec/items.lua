@@ -147,6 +147,37 @@ do
         "mark corner: not while the other doesn't mark its one place")
     eq(#IB.MarkCorner({ name = "Known", added = "3.0.0" }, { key = "corner", marks = { spells = true } }), 0,
         "mark corner: marks on different things never meet")
+
+    -- A mark that is one part of a module of marks keeps its options under the part's prefix.
+    eq(IB.Key("known", "corner") .. IB.Key(nil, "corner") .. IB.Key("", "bags"), "knownCornercornerbags",
+        "key: a prefix goes before the key, and none leaves it")
+    local prefixed = IB.MarkOptions({ name = "Marks" }, { prefix = "level", mark = { marks = { pets = true } } })
+    eq(prefixed[1].key .. prefixed[2].key .. prefixed[3].key, "levelCornerlevelSizelevelPadding",
+        "mark options: a part's prefix on all three")
+    eq(IB.PlaceOption("bags", { description = "In bags." }, "level").key, "levelBags",
+        "place option: and on a Show On checkbox")
+    -- Two parts of one module are two marks; a part's own two corners aren't.
+    local marks = { name = "Marks" }
+    local first = { name = "Marks", key = "first", toggle = { added = "1.0.0" } }
+    local second = { name = "Marks", key = "second", toggle = { added = "1.5.0" } }
+    local on = { first = true, second = true }
+    local modules, partOn = ns.modules, ns.PartOn
+    ns.modules = { Marks = marks } -- this spec has no Core
+    ns.PartOn = function(module, key) return module == marks and on[key] end
+    IB.MarkCorner(first, { key = "firstCorner", marks = { toys = true }, text = "First's here.", prefix = "first" })
+    eq(#IB.MarkCorner(first, { key = "firstDownCorner", marks = { toys = true }, prefix = "first" }), 0,
+        "mark corner: one part's two corners never pair")
+    local rows = IB.MarkCorner(second, { key = "secondCorner", marks = { toys = true }, prefix = "second",
+        place = "quests" })
+    eq(#rows, 1, "mark corner: two parts of one module meet as two modules do")
+    eq(rows[1].module .. " " .. rows[1].key, "Marks firstCorner", "mark corner: the row names the other part's corner")
+    local db = { firstCorner = "TOPLEFT", secondCorner = "TOPLEFT", firstQuests = true }
+    eq(rows[1].when(db, db), true, "mark corner: the same corner, the older part marking the newer's one place")
+    db.firstQuests = false
+    eq(rows[1].when(db, db), false, "mark corner: read by the other part's prefixed key")
+    db.firstQuests, on.first = true, false
+    eq(rows[1].when(db, db), false, "mark corner: and never while either part is off")
+    ns.PartOn, ns.modules = partOn, modules
 end
 
 local stats = ItemStats.Normalize({

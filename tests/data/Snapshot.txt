@@ -30,6 +30,8 @@ data GatheringMap.hiddenWorld | character
 data GatheringMap.nodes | account
 data GearProbe.log | account
 data HideAndFade.layouts | profile
+data ItemMarks.trees | character
+data ItemMarks.weights | account
 data ItemTooltips.banks | account
 data Macros.smartBuffPetState | character
 data Minimap.sun | account
@@ -54,8 +56,6 @@ data SmallHelpers.last | character
 data SmallHelpers.seen | account
 data TalentPlanner.builds | character
 data Trainers.closed | character
-data UpgradeArrows.trees | character
-data UpgradeArrows.weights | account
 data Waypoints.hidden | character
 data WhisperWindow.conversations | character
 data WhisperWindow.layout | account
@@ -65,8 +65,6 @@ data Windows.sets | account
 data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
 module ActionBars | Action Bars | actionbars | on
-module AlreadyKnown | Already Known | items | on
-module AppearanceIcons | Appearance Icons | items | on
 module AuctionHouse | Auction House | items | on
 module AutoScreenshot | Auto Screenshot | automation | off
 module Bags | Bags | items | on
@@ -83,7 +81,6 @@ module ConsoleVariables | Console Variables | developer | off
 module ControllerMode | Controller Mode | system | off
 module CurrencyBar | Currency Bar | interface | off
 module Debug | Debug | developer | off
-module DisenchantIcons | Disenchant Icons | professions | off
 module DungeonNameplates | Dungeon Nameplates | units | off
 module EditMode | Edit Mode | interface | on
 module Enchanting | Enchanting | professions | on
@@ -96,7 +93,7 @@ module GearProbe | Gear Probe | nil | always
 module GearWarnings | Gear Warnings | character | on
 module HideAndFade | Hide and Fade | interface | on
 module Invites | Invites | automation | on
-module ItemLevels | Item Levels | items | off
+module ItemMarks | Item Marks | items | on
 module ItemTooltips | Item Tooltips | items | on
 module Loot | Loot | items | on
 module Macros | Smart Macros | character | off
@@ -128,8 +125,6 @@ module Tooltips | Tooltips | interface | on
 module Townsfolk | Townsfolk | map | off
 module Trainers | Trainers | character | on
 module UnitFrames | Unit Frames | units | on
-module UnusableItemsTint | Unusable Items Tint | items | on
-module UpgradeArrows | Upgrade Arrows | items | off
 module Vendors | Vendors | items | on
 module Waypoints | Waypoints | map | on
 module WhisperWindow | Whisper Window | chat | off
@@ -151,27 +146,6 @@ option ActionBars.short | checkbox true | part keybindText
 option ActionBars.spellRanksChat | checkbox true | part spellRanks
 option ActionBars.style | dropdown "badge" of badge,tint | part spellRanks
 option ActionBars.tooltip | checkbox true | part spellRanks
-option AlreadyKnown.auction | checkbox true
-option AlreadyKnown.bags | checkbox true
-option AlreadyKnown.corner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
-option AlreadyKnown.loot | checkbox true
-option AlreadyKnown.mail | checkbox true
-option AlreadyKnown.merchant | checkbox true
-option AlreadyKnown.padding | slider 1 in 0..10 step 1
-option AlreadyKnown.size | slider 18 in 8..32 step 2
-option AlreadyKnown.style | dropdown "check" of check,tint,both
-option AlreadyKnown.tint | dropdown "green" of green,dark,red,gold,blue
-option AppearanceIcons.auction | checkbox true
-option AppearanceIcons.bags | checkbox true
-option AppearanceIcons.bank | checkbox true
-option AppearanceIcons.corner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
-option AppearanceIcons.hideLine | checkbox false
-option AppearanceIcons.loot | checkbox true
-option AppearanceIcons.merchant | checkbox true
-option AppearanceIcons.padding | slider 1 in 0..10 step 1
-option AppearanceIcons.professions | checkbox true
-option AppearanceIcons.recipeSpot | dropdown "right" of right,before,after
-option AppearanceIcons.size | slider 18 in 8..32 step 2
 option AuctionHouse.auctionColor | dropdown "gold" of gray,white,gold | part auctionPrices
 option AuctionHouse.auctionator | checkbox false | part auctionPrices
 option AuctionHouse.hideJunk | checkbox false | part auctionPrices
@@ -342,19 +316,6 @@ option CurrencyBar.session | checkbox true
 option CurrencyBar.smooth | dropdown "global" of global,on,off
 option CurrencyBar.tooltip | checkbox true
 option CurrencyBar.vertical | checkbox false
-option DisenchantIcons.auction | checkbox false
-option DisenchantIcons.bags | checkbox true
-option DisenchantIcons.bank | checkbox true
-option DisenchantIcons.border | dropdown "off" of off,purple,blue,green,gold,white
-option DisenchantIcons.corner | dropdown "BOTTOMRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
-option DisenchantIcons.enchanter | checkbox true
-option DisenchantIcons.icon | dropdown "roll" of roll,rune,none
-option DisenchantIcons.loot | checkbox true
-option DisenchantIcons.opacity | slider 100 in 10..100 step 5
-option DisenchantIcons.padding | slider 1 in 0..10 step 1
-option DisenchantIcons.size | slider 18 in 8..32 step 2
-option DisenchantIcons.skipSold | checkbox false
-option DisenchantIcons.tooltip | checkbox true
 option DungeonNameplates.battlegrounds | checkbox false
 option EditMode.byProfile | checkbox false | part sharedLayout
 option EditMode.opacity | slider 40 in 0..100 step 5 | part dimBoxes
@@ -505,17 +466,80 @@ option Invites.guildInvites | checkbox false | part autoDecline
 option Invites.partyInvitesChat | checkbox true | part partyInvites
 option Invites.spareFriends | checkbox false | part partyInvites
 option Invites.whisperInviteChat | checkbox true | part whisperInvite
-option ItemLevels.auction | checkbox false
-option ItemLevels.bags | checkbox true
-option ItemLevels.bank | checkbox true
-option ItemLevels.corner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
-option ItemLevels.loot | checkbox true
-option ItemLevels.merchant | checkbox true
-option ItemLevels.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option ItemLevels.overAddon | checkbox false
-option ItemLevels.padding | slider 1 in 0..10 step 1
-option ItemLevels.size | slider 14 in 8..32 step 2
-option ItemLevels.smooth | dropdown "global" of global,on,off
+option ItemMarks.appearanceAuction | checkbox true | part appearanceIcons
+option ItemMarks.appearanceBags | checkbox true | part appearanceIcons
+option ItemMarks.appearanceBank | checkbox true | part appearanceIcons
+option ItemMarks.appearanceCorner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part appearanceIcons
+option ItemMarks.appearanceHideLine | checkbox false | part appearanceIcons
+option ItemMarks.appearanceLoot | checkbox true | part appearanceIcons
+option ItemMarks.appearanceMerchant | checkbox true | part appearanceIcons
+option ItemMarks.appearancePadding | slider 1 in 0..10 step 1 | part appearanceIcons
+option ItemMarks.appearanceProfessions | checkbox true | part appearanceIcons
+option ItemMarks.appearanceRecipeSpot | dropdown "right" of right,before,after | part appearanceIcons
+option ItemMarks.appearanceSize | slider 18 in 8..32 step 2 | part appearanceIcons
+option ItemMarks.disenchantAuction | checkbox false | part disenchantIcons
+option ItemMarks.disenchantBags | checkbox true | part disenchantIcons
+option ItemMarks.disenchantBank | checkbox true | part disenchantIcons
+option ItemMarks.disenchantBorder | dropdown "off" of off,purple,blue,green,gold,white | part disenchantIcons
+option ItemMarks.disenchantCorner | dropdown "BOTTOMRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part disenchantIcons
+option ItemMarks.disenchantEnchanter | checkbox true | part disenchantIcons
+option ItemMarks.disenchantIcon | dropdown "roll" of roll,rune,none | part disenchantIcons
+option ItemMarks.disenchantLoot | checkbox true | part disenchantIcons
+option ItemMarks.disenchantOpacity | slider 100 in 10..100 step 5 | part disenchantIcons
+option ItemMarks.disenchantPadding | slider 1 in 0..10 step 1 | part disenchantIcons
+option ItemMarks.disenchantSize | slider 18 in 8..32 step 2 | part disenchantIcons
+option ItemMarks.disenchantSkipSold | checkbox false | part disenchantIcons
+option ItemMarks.disenchantTooltip | checkbox true | part disenchantIcons
+option ItemMarks.knownAuction | checkbox true | part alreadyKnown
+option ItemMarks.knownBags | checkbox true | part alreadyKnown
+option ItemMarks.knownCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part alreadyKnown
+option ItemMarks.knownLoot | checkbox true | part alreadyKnown
+option ItemMarks.knownMail | checkbox true | part alreadyKnown
+option ItemMarks.knownMerchant | checkbox true | part alreadyKnown
+option ItemMarks.knownPadding | slider 1 in 0..10 step 1 | part alreadyKnown
+option ItemMarks.knownSize | slider 18 in 8..32 step 2 | part alreadyKnown
+option ItemMarks.knownStyle | dropdown "check" of check,tint,both | part alreadyKnown
+option ItemMarks.knownTint | dropdown "green" of green,dark,red,gold,blue | part alreadyKnown
+option ItemMarks.levelAuction | checkbox false | part itemLevels
+option ItemMarks.levelBags | checkbox true | part itemLevels
+option ItemMarks.levelBank | checkbox true | part itemLevels
+option ItemMarks.levelCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part itemLevels
+option ItemMarks.levelLoot | checkbox true | part itemLevels
+option ItemMarks.levelMerchant | checkbox true | part itemLevels
+option ItemMarks.levelOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part itemLevels
+option ItemMarks.levelOverAddon | checkbox false | part itemLevels
+option ItemMarks.levelPadding | slider 1 in 0..10 step 1 | part itemLevels
+option ItemMarks.levelSize | slider 14 in 8..32 step 2 | part itemLevels
+option ItemMarks.levelSmooth | dropdown "global" of global,on,off | part itemLevels
+option ItemMarks.unusableAuction | checkbox false | part unusableTint
+option ItemMarks.unusableBags | checkbox true | part unusableTint
+option ItemMarks.unusableBandages | checkbox true | part unusableTint
+option ItemMarks.unusableBank | checkbox true | part unusableTint
+option ItemMarks.unusableLoot | checkbox false | part unusableTint
+option ItemMarks.unusableMerchant | checkbox true | part unusableTint
+option ItemMarks.upgradeAhead | slider 5 in 1..20 step 1 | part upgradeArrows
+option ItemMarks.upgradeArmorType | checkbox true | part upgradeArrows
+option ItemMarks.upgradeAuction | checkbox true | part upgradeArrows
+option ItemMarks.upgradeBags | checkbox true | part upgradeArrows
+option ItemMarks.upgradeBank | checkbox true | part upgradeArrows
+option ItemMarks.upgradeCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part upgradeArrows
+option ItemMarks.upgradeDownCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part upgradeArrows
+option ItemMarks.upgradeDowngrades | checkbox true | part upgradeArrows
+option ItemMarks.upgradeHigher | checkbox true | part upgradeArrows
+option ItemMarks.upgradeLater | dropdown "gray" of gray,same | part upgradeArrows
+option ItemMarks.upgradeLoot | checkbox true | part upgradeArrows
+option ItemMarks.upgradeMerchant | checkbox true | part upgradeArrows
+option ItemMarks.upgradeOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part upgradeArrows
+option ItemMarks.upgradePadding | slider 1 in 0..10 step 1 | part upgradeArrows
+option ItemMarks.upgradePercent | checkbox false | part upgradeArrows
+option ItemMarks.upgradeQuests | checkbox true | part upgradeArrows
+option ItemMarks.upgradeReagentBag | checkbox true | part upgradeArrows
+option ItemMarks.upgradeScores | checkbox false | part upgradeArrows
+option ItemMarks.upgradeSize | slider 18 in 12..32 step 2 | part upgradeArrows
+option ItemMarks.upgradeSmooth | dropdown "global" of global,on,off | part upgradeArrows
+option ItemMarks.upgradeThreshold | slider 0 in 0..25 step 1 | part upgradeArrows
+option ItemMarks.upgradeTools | checkbox true | part upgradeArrows
+option ItemMarks.upgradeTooltip | dropdown "name" of name,line,off | part upgradeArrows
 option ItemTooltips.align | dropdown "right" of right,inline
 option ItemTooltips.bank | checkbox true | part itemCount
 option ItemTooltips.disenchantEnchanter | checkbox false | part disenchant
@@ -959,35 +983,6 @@ option UnitFrames.targetLevelPlayers | checkbox false | part portraitDragons
 option UnitFrames.targetLevelSize | slider 100 in 50..200 step 10 | part portraitDragons
 option UnitFrames.text | checkbox true | part druidManaBar
 option UnitFrames.textSize | slider 100 in 50..200 step 10 | part partyFrameText
-option UnusableItemsTint.auction | checkbox false
-option UnusableItemsTint.bags | checkbox true
-option UnusableItemsTint.bandages | checkbox true
-option UnusableItemsTint.bank | checkbox true
-option UnusableItemsTint.loot | checkbox false
-option UnusableItemsTint.merchant | checkbox true
-option UpgradeArrows.ahead | slider 5 in 1..20 step 1
-option UpgradeArrows.armorType | checkbox true
-option UpgradeArrows.auction | checkbox true
-option UpgradeArrows.bags | checkbox true
-option UpgradeArrows.bank | checkbox true
-option UpgradeArrows.corner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
-option UpgradeArrows.downCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
-option UpgradeArrows.downgrades | checkbox true
-option UpgradeArrows.higher | checkbox true
-option UpgradeArrows.later | dropdown "gray" of gray,same
-option UpgradeArrows.loot | checkbox true
-option UpgradeArrows.merchant | checkbox true
-option UpgradeArrows.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option UpgradeArrows.padding | slider 1 in 0..10 step 1
-option UpgradeArrows.percent | checkbox false
-option UpgradeArrows.quests | checkbox true
-option UpgradeArrows.reagentBag | checkbox true
-option UpgradeArrows.scores | checkbox false
-option UpgradeArrows.size | slider 18 in 12..32 step 2
-option UpgradeArrows.smooth | dropdown "global" of global,on,off
-option UpgradeArrows.threshold | slider 0 in 0..25 step 1
-option UpgradeArrows.tools | checkbox true
-option UpgradeArrows.tooltip | dropdown "name" of name,line,off
 option Vendors.buybackOnly | checkbox true | part sellJunk
 option Vendors.funds | dropdown "guildFirst" of guildFirst,guild,own | part repair
 option Vendors.minCost | dropdown "0" of 0,100,1000,10000 | part repair
@@ -1192,6 +1187,12 @@ part HideAndFade.zoneText | checkbox false
 part Invites.autoDecline | checkbox false
 part Invites.partyInvites | checkbox false
 part Invites.whisperInvite | checkbox false
+part ItemMarks.alreadyKnown | checkbox true
+part ItemMarks.appearanceIcons | checkbox true
+part ItemMarks.disenchantIcons | checkbox false
+part ItemMarks.itemLevels | checkbox false
+part ItemMarks.unusableTint | checkbox true
+part ItemMarks.upgradeArrows | checkbox false
 part ItemTooltips.craftedCompare | dropdown "usable" of usable,professions,off
 part ItemTooltips.disenchant | checkbox false
 part ItemTooltips.itemCount | checkbox false

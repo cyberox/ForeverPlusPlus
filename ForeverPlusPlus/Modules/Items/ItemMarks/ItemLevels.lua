@@ -1,5 +1,5 @@
--- Item Levels: the level of weapons and armor on their icons, in the color of their quality, in
--- your bags and bank (a bag addon's too, unless it shows item levels itself, as Baganator and
+-- Item Marks' Item Levels (a module of its own, ItemLevels, in 1.10.0): the level of weapons and
+-- armor on their icons, in the color of their quality, in your bags and bank (a bag addon's too, unless it shows item levels itself, as Baganator and
 -- BetterBags do: then only with In a Bag Addon's Bags Too), at merchants, in the auction house,
 -- and in the loot window and loot rolls, each with its own checkbox. Top left by default, as most item level
 -- addons put it, where Upgrade Arrows' arrow also goes (it's off by default; a conflict row says
@@ -17,48 +17,53 @@ local C_Item = C_Item
 local L = ns.L
 local ItemButtons = ns.ItemButtons
 
-local module = ns.NewModule("ItemLevels", L.ITEMLEVELS_DESC, {
-    enabled = false,
-    corner = "TOPLEFT", -- clear of Appearance Icons (top right) and a stack's count (bottom right)
-    padding = 1, -- how far the level sits in from its corner, in pixels
-    size = 14, -- the text's height in pixels; Blizzard's number font is 14
-    outline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the number font's own
-    smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
-    bags = true,
-    bank = true,
-    merchant = true,
-    auction = false, -- its icons are small
-    loot = true,
-    overAddon = false, -- in the bags of a bag addon that draws item levels itself, too
+-- Its settings' prefix in Item Marks' (`levelCorner`, `levelBags`).
+local PREFIX = "level"
+
+local module = ns.modules.ItemMarks:NewPart({
+    key = "itemLevels", name = L.ITEMLEVELS_TITLE, description = L.ITEMLEVELS_DESC,
+    section = L.ITEMLEVELS_TITLE, added = "1.10.0",
+}, {
+    itemLevels = false,
+    levelCorner = "TOPLEFT", -- clear of Appearance Icons (top right) and a stack's count (bottom right)
+    levelPadding = 1, -- how far the level sits in from its corner, in pixels
+    levelSize = 14, -- the text's height in pixels; Blizzard's number font is 14
+    levelOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else the number font's own
+    levelSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    levelBags = true,
+    levelBank = true,
+    levelMerchant = true,
+    levelAuction = false, -- its icons are small
+    levelLoot = true,
+    levelOverAddon = false, -- in the bags of a bag addon that draws item levels itself, too
 })
-module.title = L.ITEMLEVELS_TITLE
-module.presets = { developer = { options = { corner = "BOTTOMLEFT" } } }
-module.category = "items"
-module.added = "1.10.0"
+module.presets = { developer = { options = { levelCorner = "BOTTOMLEFT" } } }
+-- By the module's old name and key: this runs at layout 11, before Item Marks takes them (43).
 ns.Fonts.MigrateSmooth("ItemLevels", "smooth")
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     -- Gear only, so Already Known never shares its corner. Its text's look goes with the mark.
     ItemButtons.MarkOptions(module, {
+        prefix = PREFIX,
         corner = { description = L.ITEMLEVELS_CORNER_DESC },
         size = { name = L.ITEMLEVELS_SIZE },
         mark = { marks = { gear = true } },
     }),
-    ns.Fonts.TextOptions(nil, { section = L.ICONMARK_SECTION_MARK }),
-    ItemButtons.PlaceOption("bags", { description = L.ITEMLEVELS_BAGS_DESC }),
-    ItemButtons.PlaceOption("bank", { description = L.ITEMLEVELS_BANK_DESC }),
-    ItemButtons.PlaceOption("merchant", { description = L.ITEMLEVELS_MERCHANT_DESC }),
-    ItemButtons.PlaceOption("auction", { description = L.ITEMLEVELS_AUCTION_DESC }),
-    ItemButtons.PlaceOption("loot", { description = L.ITEMLEVELS_LOOT_DESC }),
+    ns.Fonts.TextOptions(PREFIX, { section = L.ICONMARK_SECTION_MARK }),
+    ItemButtons.PlaceOption("bags", { description = L.ITEMLEVELS_BAGS_DESC }, PREFIX),
+    ItemButtons.PlaceOption("bank", { description = L.ITEMLEVELS_BANK_DESC }, PREFIX),
+    ItemButtons.PlaceOption("merchant", { description = L.ITEMLEVELS_MERCHANT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("auction", { description = L.ITEMLEVELS_AUCTION_DESC }, PREFIX),
+    ItemButtons.PlaceOption("loot", { description = L.ITEMLEVELS_LOOT_DESC }, PREFIX),
     {
         -- Only with a bag addon that has item levels of its own: there's nothing to choose without.
-        key = "overAddon", name = L.ITEMLEVELS_OVER_ADDON, description = L.ITEMLEVELS_OVER_ADDON_DESC,
+        key = "levelOverAddon", name = L.ITEMLEVELS_OVER_ADDON, description = L.ITEMLEVELS_OVER_ADDON_DESC,
         section = L.ICONMARK_SECTION_SHOW,
         shown = function()
             return ns.BagAddons.ShowsItemLevels()
         end,
     },
-})
+}))
 
 -- Below this width an icon gets text two pixels smaller: the auction house's list icons.
 local SMALL_ICON = 30
@@ -93,21 +98,23 @@ local walk = ItemButtons.Walk(module, function(icon, link)
     local width = icon:GetWidth()
     local small = ns.IsNumber(width) and width > 0 and width < SMALL_ICON
     -- Blizzard's number font, at the player's size and outline.
-    local size = module.db.size
+    local db = module.db
+    local size = db.levelSize
     if small and size - 2 >= SMALLEST then
         size = size - 2
     end
-    ns.Fonts.Apply(text, size, nil, module.db.outline, module.db.smooth)
+    ns.Fonts.Apply(text, size, nil, db.levelOutline, db.levelSmooth)
     local color = ns.Colors.Quality(quality)
     text:SetTextColor(color.r, color.g, color.b)
     text:SetText(level)
-    ItemButtons.PlaceInCorner(text, icon, module.db.corner, module.db.padding)
+    ItemButtons.PlaceInCorner(text, icon, db.levelCorner, db.levelPadding)
 end, {
+    prefix = PREFIX,
     -- A bag addon that draws item levels itself (Baganator, BetterBags) keeps its bags to its
     -- own, with its own size and place, unless the player asks for ours there too: by default
     -- both sat in the top left corner, one over the other (issue #44).
     addonBags = function()
-        return module.db.overAddon or not ns.BagAddons.ShowsItemLevels()
+        return module.db.levelOverAddon or not ns.BagAddons.ShowsItemLevels()
     end,
 })
 module.preview = walk:Preview()

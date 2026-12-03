@@ -60,6 +60,11 @@ L.AUCTIONPRICES_RESET_CONFIRM = "要忘記這個伺服器和陣營所儲存的�
 L.AUCTIONPRICES_RESET_DONE = "已清除拍賣價格。"
 L.AUCTIONPRICES_RESET_COMMAND = "忘記已儲存的拍賣價格"
 
+-- ItemMarks
+L.ITEMMARKS_TITLE = "物品標示"
+L.ITEMMARKS_DESC = "背包、銀行和其他視窗中物品圖示上的標示：已經學會的打勾、無法使用的染紅、可收集外觀的圖示、"
+    .. "升級箭頭、分解圖示和物品等級。"
+
 -- AlreadyKnown
 L.ALREADYKNOWN_TITLE = "已經學會"
 L.ALREADYKNOWN_PART_LOOKUP = "讀取物品提示資訊" -- its row on the Profiler page

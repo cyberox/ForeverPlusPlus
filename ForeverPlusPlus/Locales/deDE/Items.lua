@@ -70,6 +70,12 @@ L.AUCTIONPRICES_RESET_CONFIRM = "Alle gespeicherten Auktionspreise für diesen R
 L.AUCTIONPRICES_RESET_DONE = "Auktionspreise gelöscht."
 L.AUCTIONPRICES_RESET_COMMAND = "vergisst die gespeicherten Auktionspreise"
 
+-- ItemMarks
+L.ITEMMARKS_TITLE = "Gegenstandsmarkierungen"
+L.ITEMMARKS_DESC = "Markierungen auf Gegenstandssymbolen in Taschen, Bank und anderen Fenstern: ein "
+    .. "Haken auf bereits Bekanntem, eine rote Färbung auf Unbenutzbarem, ein Symbol auf Vorlagen "
+    .. "zum Sammeln, Verbesserungspfeile, Entzauberungssymbole und Gegenstandsstufen."
+
 -- AlreadyKnown
 L.ALREADYKNOWN_TITLE = "Bereits bekannt"
 L.ALREADYKNOWN_PART_LOOKUP = "Lesen von Gegenstands-Tooltips" -- its row on the Profiler page

@@ -62,6 +62,11 @@ L.AUCTIONPRICES_RESET_CONFIRM = "이 서버와 진영에 저장된 경매 가격
 L.AUCTIONPRICES_RESET_DONE = "경매 가격을 지웠습니다."
 L.AUCTIONPRICES_RESET_COMMAND = "저장된 경매 가격 지우기"
 
+-- ItemMarks
+L.ITEMMARKS_TITLE = "아이템 표시"
+L.ITEMMARKS_DESC = "가방, 은행 및 다른 창의 아이템 아이콘에 붙는 표시: 이미 습득한 것의 체크, 사용할 수 없는 것의 "
+    .. "붉은 색조, 수집할 형상의 아이콘, 업그레이드 화살표, 마력 추출 아이콘, 아이템 레벨."
+
 -- AlreadyKnown
 L.ALREADYKNOWN_TITLE = "이미 습득"
 L.ALREADYKNOWN_PART_LOOKUP = "아이템 툴팁 읽기" -- its row on the Profiler page

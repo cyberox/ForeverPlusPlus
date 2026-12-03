@@ -1,6 +1,6 @@
--- Unusable Items Tint: tints red the icons of items you can't use, in your bags, the bank, at
--- merchants, in the auction house, and in the loot window and loot rolls, the way Blizzard tints
--- them in a merchant's list.
+-- Item Marks' Unusable Items Tint (a module of its own, UnusableItemsTint, up to 1.10.0): tints
+-- red the icons of items you can't use, in your bags, the bank, at merchants, in the auction
+-- house, and in the loot window and loot rolls, the way Blizzard tints them in a merchant's list.
 --
 -- "Can't use" is what the game's own item tooltip says: any line in Blizzard's red, such as a
 -- class, armor or weapon type, level, profession skill, or reputation you don't have. That
@@ -32,28 +32,30 @@ local C_Item, GetTime, UnitName = C_Item, GetTime, UnitName
 local L = ns.L
 local ItemButtons, ActionButtons, Consumables = ns.ItemButtons, ns.ActionButtons, ns.Consumables
 
-local module = ns.NewModule("UnusableItemsTint", L.UNUSABLEITEMSTINT_DESC, {
-    enabled = true,
-    bandages = true,
-    bags = true,
-    bank = true,
-    merchant = true,
-    auction = false,
-    loot = false,
-})
-module.title = L.UNUSABLEITEMSTINT_TITLE
-module.category = "items"
-module.added = "0.8.0"
+-- Its settings' prefix in Item Marks' (`unusableBags`).
+local PREFIX = "unusable"
 
-module.options = {
-    { key = "bandages", name = L.UNUSABLEITEMSTINT_BANDAGES, description = L.UNUSABLEITEMSTINT_BANDAGES_DESC,
-        added = "2.0.0" },
-    ItemButtons.PlaceOption("bags", { description = L.UNUSABLEITEMSTINT_BAGS_DESC }),
-    ItemButtons.PlaceOption("bank", { description = L.UNUSABLEITEMSTINT_BANK_DESC }),
-    ItemButtons.PlaceOption("merchant", { description = L.UNUSABLEITEMSTINT_MERCHANT_DESC }),
-    ItemButtons.PlaceOption("auction", { description = L.UNUSABLEITEMSTINT_AUCTION_DESC, added = "0.9.0" }),
-    ItemButtons.PlaceOption("loot", { description = L.UNUSABLEITEMSTINT_LOOT_DESC, added = "0.9.0" }),
-}
+local module = ns.modules.ItemMarks:NewPart({
+    key = "unusableTint", name = L.UNUSABLEITEMSTINT_TITLE, description = L.UNUSABLEITEMSTINT_DESC,
+    section = L.UNUSABLEITEMSTINT_TITLE, added = "0.8.0",
+}, {
+    unusableBandages = true,
+    unusableBags = true,
+    unusableBank = true,
+    unusableMerchant = true,
+    unusableAuction = false,
+    unusableLoot = false,
+})
+
+module:AddOptions({
+    { key = "unusableBandages", name = L.UNUSABLEITEMSTINT_BANDAGES,
+        description = L.UNUSABLEITEMSTINT_BANDAGES_DESC, added = "2.0.0" },
+    ItemButtons.PlaceOption("bags", { description = L.UNUSABLEITEMSTINT_BAGS_DESC }, PREFIX),
+    ItemButtons.PlaceOption("bank", { description = L.UNUSABLEITEMSTINT_BANK_DESC }, PREFIX),
+    ItemButtons.PlaceOption("merchant", { description = L.UNUSABLEITEMSTINT_MERCHANT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("auction", { description = L.UNUSABLEITEMSTINT_AUCTION_DESC, added = "0.9.0" }, PREFIX),
+    ItemButtons.PlaceOption("loot", { description = L.UNUSABLEITEMSTINT_LOOT_DESC, added = "0.9.0" }, PREFIX),
+})
 
 local TINT = { 0.9, 0, 0 } -- Blizzard's merchant tint for an item you can't use
 
@@ -150,7 +152,7 @@ local bandaged, bandagedUntil = false, nil
 
 -- Whether bandages get the tint now.
 local function bandagesTinted()
-    return bandaged and module.db.bandages
+    return bandaged and module.db.unusableBandages
 end
 
 -- `a` is the merchant's item index, the auction row's item ID, or the loot slot (ItemButtons.Walk).
@@ -179,7 +181,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a)
         link = not locked and link
     end
     tints:Set(icon, link and unusable(link))
-end)
+end, { prefix = PREFIX })
 module.preview = walk:Preview()
 
 -- Bandages on the action bars --------------------------------------------------------------------
@@ -325,7 +327,7 @@ end
 -- Listens only while the Bandages option is on: the player's auras, the bars, and combat's end.
 -- Core stops these by itself as the module turns off.
 local function syncBandages()
-    local on = module.enabled and module.db.bandages and true or false
+    local on = module.enabled and module.db.unusableBandages and true or false
     if on == listening then
         return
     end
@@ -424,7 +426,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "bandages" then
+    if key == "unusableBandages" then
         syncBandages()
     end
     if self.enabled then

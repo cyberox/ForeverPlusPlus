@@ -1,5 +1,5 @@
--- Disenchant Icons: marks the items you can disenchant with the Disenchant spell's icon in a
--- corner of the item's icon (bottom right by default: gear doesn't stack, so no count sits
+-- Item Marks' Disenchant Icons (a module of its own, DisenchantIcons, in 1.10.0): marks the
+-- items you can disenchant with the Disenchant spell's icon in a corner of the item's icon (bottom right by default: gear doesn't stack, so no count sits
 -- there), in your bags and bank, in the auction house, and in the loot window and loot rolls,
 -- each with its own checkbox. Off by default, and by default only on a character who knows
 -- Enchanting.
@@ -23,28 +23,32 @@ local ItemButtons = ns.ItemButtons
 local Disenchant = ns.Disenchant
 local Prices = ns.Prices
 
-local module = ns.NewModule("DisenchantIcons", L.DISENCHANTICONS_DESC, {
-    enabled = false,
-    enchanter = true, -- only on a character who knows Enchanting
-    skipSold = false, -- leave out an item a vendor pays more for than its materials are worth
-    icon = "roll", -- a key of ICONS, or "none"; set below to one this client has
-    opacity = 100, -- percent, of the icon
-    border = "off", -- a key of COLORS: a color for the item's border, or "off"
-    tooltip = true, -- with a border color: the item's tooltip border in it too
-    corner = "BOTTOMRIGHT", -- free of Upgrade Arrows (top left), Appearance Icons (top right), Already Known (bottom left)
-    size = 18, -- in the bags; other places scale from it
-    padding = 1, -- how far the icon sits in from its corner, in pixels
-    bags = true,
-    bank = true,
-    auction = false,
-    loot = true,
-})
-module.title = L.DISENCHANTICONS_TITLE
-module.presets = { developer = { options = { border = "purple" } } }
-module.category = "professions"
-module.added = "1.10.0"
-
+-- Its settings' prefix in Item Marks' (`disenchantCorner`, `disenchantBags`).
+local PREFIX = "disenchant"
 local SECTION_ITEMS, SECTION_ICON = L.DISENCHANTICONS_SECTION_ITEMS, L.SECTION_ICONS
+
+local module = ns.modules.ItemMarks:NewPart({
+    key = "disenchantIcons", name = L.DISENCHANTICONS_TITLE, description = L.DISENCHANTICONS_DESC,
+    section = L.DISENCHANTICONS_TITLE, added = "1.10.0",
+}, {
+    disenchantIcons = false,
+    disenchantEnchanter = true, -- only on a character who knows Enchanting
+    disenchantSkipSold = false, -- leave out an item a vendor pays more for than its materials are worth
+    disenchantIcon = "roll", -- a key of ICONS, or "none"; set below to one this client has
+    disenchantOpacity = 100, -- percent, of the icon
+    disenchantBorder = "off", -- a key of COLORS: a color for the item's border, or "off"
+    disenchantTooltip = true, -- with a border color: the item's tooltip border in it too
+    -- Free of Upgrade Arrows (top left), Appearance Icons (top right), Already Known (bottom left).
+    disenchantCorner = "BOTTOMRIGHT",
+    disenchantSize = 18, -- in the bags; other places scale from it
+    disenchantPadding = 1, -- how far the icon sits in from its corner, in pixels
+    disenchantBags = true,
+    disenchantBank = true,
+    disenchantAuction = false,
+    disenchantLoot = true,
+})
+module.presets = { developer = { options = { disenchantBorder = "purple" } } }
+local defaults = module.module.defaults -- the part's are Item Marks'
 
 local DISENCHANT = ns.Data.Spell("DISENCHANT")
 
@@ -70,7 +74,7 @@ if not ICON_CHOICES[1] then
     ICON_BY_KEY.spell = SPELL_ICON
     ICON_CHOICES[1] = { SPELL_ICON[1], SPELL_ICON[2] }
 end
-module.defaults.icon = ICON_CHOICES[1][1]
+defaults.disenchantIcon = ICON_CHOICES[1][1]
 ICON_CHOICES[#ICON_CHOICES + 1] = { "none", L.DISENCHANTICONS_ICON_NONE } -- the border alone
 
 -- The border's colors: Blizzard's own quality and text colors. The border is the art Blizzard
@@ -86,32 +90,32 @@ local COLORS = {
 }
 local hasBorder = not GetFileIDFromPath or GetFileIDFromPath(BORDER_FILE) ~= nil
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     {
-        key = "enchanter", name = L.DISENCHANTICONS_ENCHANTER, description = L.DISENCHANTICONS_ENCHANTER_DESC,
-        section = SECTION_ITEMS,
+        key = "disenchantEnchanter", name = L.DISENCHANTICONS_ENCHANTER,
+        description = L.DISENCHANTICONS_ENCHANTER_DESC, section = SECTION_ITEMS,
     },
     {
-        key = "skipSold", name = L.DISENCHANTICONS_SKIP_SOLD, description = L.DISENCHANTICONS_SKIP_SOLD_DESC,
-        section = SECTION_ITEMS,
+        key = "disenchantSkipSold", name = L.DISENCHANTICONS_SKIP_SOLD,
+        description = L.DISENCHANTICONS_SKIP_SOLD_DESC, section = SECTION_ITEMS,
         available = function()
             return Prices.Available()
         end,
         needs = L.AUCTIONPRICES_NEEDED,
     },
     {
-        key = "icon", name = L.DISENCHANTICONS_ICON, description = L.DISENCHANTICONS_ICON_DESC,
+        key = "disenchantIcon", name = L.DISENCHANTICONS_ICON, description = L.DISENCHANTICONS_ICON_DESC,
         section = SECTION_ICON, choices = ICON_CHOICES,
     },
-    ns.Frames.OpacityOption("opacity", {
+    ns.Frames.OpacityOption("disenchantOpacity", {
         name = L.DISENCHANTICONS_OPACITY, description = L.DISENCHANTICONS_OPACITY_DESC,
         section = SECTION_ICON,
         shown = function(db)
-            return db.icon ~= "none"
+            return db.disenchantIcon ~= "none"
         end,
     }),
     {
-        key = "border", name = L.DISENCHANTICONS_BORDER, description = L.DISENCHANTICONS_BORDER_DESC,
+        key = "disenchantBorder", name = L.DISENCHANTICONS_BORDER, description = L.DISENCHANTICONS_BORDER_DESC,
         section = SECTION_ICON,
         choices = {
             { "off", L.DISENCHANTICONS_BORDER_NONE },
@@ -127,21 +131,21 @@ module.options = ns.Options({
         needs = L.SETTINGS_NEEDS_CLIENT,
     },
     {
-        key = "tooltip", name = L.DISENCHANTICONS_TOOLTIP, description = L.DISENCHANTICONS_TOOLTIP_DESC,
-        section = SECTION_ICON, requires = "border",
+        key = "disenchantTooltip", name = L.DISENCHANTICONS_TOOLTIP, description = L.DISENCHANTICONS_TOOLTIP_DESC,
+        section = SECTION_ICON, requires = "disenchantBorder",
     },
     -- Its own section, with the icon's look above. Gear only, so Already Known never shares it.
     ItemButtons.MarkOptions(module, {
-        section = SECTION_ICON,
+        prefix = PREFIX, section = SECTION_ICON,
         corner = { description = L.DISENCHANTICONS_CORNER_DESC },
         size = { name = L.DISENCHANTICONS_SIZE },
         mark = { marks = { gear = true }, text = L.DISENCHANTICONS_CONFLICT },
     }),
-    ItemButtons.PlaceOption("bags", { description = L.DISENCHANTICONS_BAGS_DESC }),
-    ItemButtons.PlaceOption("bank", { description = L.DISENCHANTICONS_BANK_DESC }),
-    ItemButtons.PlaceOption("auction", { description = L.DISENCHANTICONS_AUCTION_DESC }),
-    ItemButtons.PlaceOption("loot", { description = L.DISENCHANTICONS_LOOT_DESC }),
-})
+    ItemButtons.PlaceOption("bags", { description = L.DISENCHANTICONS_BAGS_DESC }, PREFIX),
+    ItemButtons.PlaceOption("bank", { description = L.DISENCHANTICONS_BANK_DESC }, PREFIX),
+    ItemButtons.PlaceOption("auction", { description = L.DISENCHANTICONS_AUCTION_DESC }, PREFIX),
+    ItemButtons.PlaceOption("loot", { description = L.DISENCHANTICONS_LOOT_DESC }, PREFIX),
+}))
 
 -- Does the tooltip allow it ----------------------------------------------------------------------
 
@@ -197,7 +201,7 @@ end
 -- Skip Better Sold: whether a vendor pays more than the materials are worth on average at auction
 -- prices. Not while what it gives, or a price for each, isn't known: then it's marked.
 local function soldBetter(result)
-    if not (module.db.skipSold and Prices.Available() and result.outcomes) then
+    if not (module.db.disenchantSkipSold and Prices.Available() and result.outcomes) then
         return false
     end
     local sell = Prices.Vendor(result.itemID)
@@ -234,12 +238,12 @@ local styled = setmetatable({}, { __mode = "k" }) -- mark -> the settings it was
 
 local function style(mark)
     local db = module.db
-    local key = db.icon .. "|" .. db.opacity
+    local key = db.disenchantIcon .. "|" .. db.disenchantOpacity
     if styled[mark] == key then
         return
     end
     styled[mark] = key
-    local icon = ICON_BY_KEY[db.icon] or ICON_BY_KEY[module.defaults.icon]
+    local icon = ICON_BY_KEY[db.disenchantIcon] or ICON_BY_KEY[defaults.disenchantIcon]
     if icon.atlas then
         mark:SetAtlas(icon.atlas)
         mark:SetTexCoord(0, 1, 0, 1)
@@ -248,7 +252,7 @@ local function style(mark)
         mark:SetTexture(texture or icon.file)
         mark:SetTexCoord(icon.crop[1], icon.crop[2], icon.crop[3], icon.crop[4])
     end
-    mark:SetAlpha(db.opacity / 100)
+    mark:SetAlpha(db.disenchantOpacity / 100)
 end
 
 -- The border in its color, over the item's own quality border (which fills the icon, as ours).
@@ -272,12 +276,12 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a)
     else
         can = link and disenchantable(link) or false
     end
-    local mark = marks:Set(icon, can and db.icon ~= "none")
+    local mark = marks:Set(icon, can and db.disenchantIcon ~= "none")
     if mark then
         style(mark)
-        ItemButtons.PlaceMark(mark, icon, db)
+        ItemButtons.PlaceMark(mark, icon, db, nil, PREFIX)
     end
-    local color = hasBorder and COLORS[db.border] or nil
+    local color = hasBorder and COLORS[db.disenchantBorder] or nil
     local border = borders:Set(icon, can and color and true or false)
     if border then
         placeBorder(border, icon, color)
@@ -286,7 +290,7 @@ end, {
     places = { "bags", "bank", "auction", "loot" },
     shows = function(place)
         local db = module.db
-        return db[place] and (knowsEnchanting or not db.enchanter)
+        return db[ItemButtons.Key(PREFIX, place)] and (knowsEnchanting or not db.disenchantEnchanter)
     end,
 })
 module.preview = walk:Preview()
@@ -295,10 +299,10 @@ module.preview = walk:Preview()
 -- Quality Border) and asks Lib/ItemTooltip for a color first. Added once; nothing while off.
 ns.ItemTooltip.OnBorderColor(function(item)
     local db = module.db
-    if not (module.enabled and db.tooltip and (knowsEnchanting or not db.enchanter)) then
+    if not (module.enabled and db.disenchantTooltip and (knowsEnchanting or not db.disenchantEnchanter)) then
         return nil, nil, nil
     end
-    local color = hasBorder and COLORS[db.border]
+    local color = hasBorder and COLORS[db.disenchantBorder]
     if not color then
         return nil, nil, nil
     end
@@ -355,7 +359,7 @@ end
 
 -- Registered once; does nothing while the module or Skip Better Sold is off.
 Prices.OnChanged(function()
-    if module.enabled and module.db.skipSold then
+    if module.enabled and module.db.disenchantSkipSold then
         refreshSoon()
     end
 end)

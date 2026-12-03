@@ -1,6 +1,7 @@
--- Appearance Icons: marks gear whose appearance you haven't collected yet with Blizzard's
--- transmogrifier icon in a corner of the item's icon (top right by default, where nothing else of
--- ours or Blizzard's sits), so you wear it once before selling it. It shows in your bags and bank,
+-- Item Marks' Appearance Icons (a module of its own, AppearanceIcons, up to 1.10.0): marks gear
+-- whose appearance you haven't collected yet with Blizzard's transmogrifier icon in a corner of
+-- the item's icon (top right by default, where nothing else of ours or Blizzard's sits), so you
+-- wear it once before selling it. It shows in your bags and bank,
 -- at merchants, in the auction house, and in the loot window and loot rolls, and on the row of a
 -- recipe that makes such gear in the professions window, each with its own checkbox.
 --
@@ -18,44 +19,49 @@ local GetTime = GetTime
 local L = ns.L
 local ItemButtons = ns.ItemButtons
 
-local module = ns.NewModule("AppearanceIcons", L.APPEARANCEICONS_DESC, {
-    enabled = true,
-    corner = "TOPRIGHT", -- free of Upgrade Arrows (top left), Already Known (bottom left), and counts
-    size = 18, -- in the bags; other places scale from it
-    padding = 1, -- how far the icon sits in from its corner, in pixels, as Upgrade Arrows' arrow
-    bags = true,
-    bank = true,
-    merchant = true,
-    auction = true,
-    loot = true,
-    professions = true, -- on a recipe's row in the professions window
-    recipeSpot = "right", -- where on the row: "right" end, "before" the name (and its arrow), or "after" it
-    hideLine = false, -- leave the tooltip's "You haven't collected this appearance" out
+-- Its settings' prefix in Item Marks' (`appearanceCorner`, `appearanceBags`).
+local PREFIX = "appearance"
+
+local module = ns.modules.ItemMarks:NewPart({
+    key = "appearanceIcons", name = L.APPEARANCEICONS_TITLE, description = L.APPEARANCEICONS_DESC,
+    section = L.APPEARANCEICONS_TITLE, added = "1.2.0",
+}, {
+    appearanceCorner = "TOPRIGHT", -- free of Upgrade Arrows (top left), Already Known (bottom left), and counts
+    appearanceSize = 18, -- in the bags; other places scale from it
+    appearancePadding = 1, -- how far the icon sits in from its corner, in pixels, as Upgrade Arrows' arrow
+    appearanceBags = true,
+    appearanceBank = true,
+    appearanceMerchant = true,
+    appearanceAuction = true,
+    appearanceLoot = true,
+    appearanceProfessions = true, -- on a recipe's row in the professions window
+    -- Where on the row: "right" end, "before" the name (and its arrow), or "after" it.
+    appearanceRecipeSpot = "right",
+    appearanceHideLine = false, -- leave the tooltip's "You haven't collected this appearance" out
 })
-module.title = L.APPEARANCEICONS_TITLE
-module.category = "items"
-module.presets = { developer = { options = { hideLine = true } } } -- Hide Tooltip Line
-module.added = "1.2.0"
+module.presets = { developer = { options = { appearanceHideLine = true } } } -- Hide Tooltip Line
 
 local ATLAS = "poi-transmogrifier" -- the transmogrifier on the map (29x36), drawn square
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     -- Its icon lands on gear, and on items Already Known marks too.
     ItemButtons.MarkOptions(module, {
+        prefix = PREFIX,
         corner = { description = L.APPEARANCEICONS_CORNER_DESC },
         size = { name = L.APPEARANCEICONS_SIZE },
         mark = { marks = { gear = true, known = true }, text = L.APPEARANCEICONS_CONFLICT },
     }),
-    ItemButtons.PlaceOption("bags", { description = L.APPEARANCEICONS_BAGS_DESC }),
-    ItemButtons.PlaceOption("bank", { description = L.APPEARANCEICONS_BANK_DESC }),
-    ItemButtons.PlaceOption("merchant", { description = L.APPEARANCEICONS_MERCHANT_DESC }),
-    ItemButtons.PlaceOption("auction", { description = L.APPEARANCEICONS_AUCTION_DESC }),
-    ItemButtons.PlaceOption("loot", { description = L.APPEARANCEICONS_LOOT_DESC }),
-    { key = "professions", name = L.APPEARANCEICONS_PROFESSIONS, description = L.APPEARANCEICONS_PROFESSIONS_DESC,
-        section = L.ICONMARK_SECTION_SHOW },
+    ItemButtons.PlaceOption("bags", { description = L.APPEARANCEICONS_BAGS_DESC }, PREFIX),
+    ItemButtons.PlaceOption("bank", { description = L.APPEARANCEICONS_BANK_DESC }, PREFIX),
+    ItemButtons.PlaceOption("merchant", { description = L.APPEARANCEICONS_MERCHANT_DESC }, PREFIX),
+    ItemButtons.PlaceOption("auction", { description = L.APPEARANCEICONS_AUCTION_DESC }, PREFIX),
+    ItemButtons.PlaceOption("loot", { description = L.APPEARANCEICONS_LOOT_DESC }, PREFIX),
+    { key = "appearanceProfessions", name = L.APPEARANCEICONS_PROFESSIONS,
+        description = L.APPEARANCEICONS_PROFESSIONS_DESC, section = L.ICONMARK_SECTION_SHOW },
     {
-        key = "recipeSpot", name = L.APPEARANCEICONS_RECIPE_SPOT, description = L.APPEARANCEICONS_RECIPE_SPOT_DESC,
-        section = L.ICONMARK_SECTION_SHOW, requires = "professions",
+        key = "appearanceRecipeSpot", name = L.APPEARANCEICONS_RECIPE_SPOT,
+        description = L.APPEARANCEICONS_RECIPE_SPOT_DESC,
+        section = L.ICONMARK_SECTION_SHOW, requires = "appearanceProfessions",
         choices = {
             { "right", L.APPEARANCEICONS_RECIPE_SPOT_RIGHT },
             { "before", L.POSITION_BEFORE_NAME },
@@ -63,10 +69,10 @@ module.options = ns.Options({
         },
     },
     {
-        key = "hideLine", name = L.APPEARANCEICONS_HIDE_LINE, description = L.APPEARANCEICONS_HIDE_LINE_DESC,
-        section = L.SECTION_TOOLTIPS, added = "1.5.0",
+        key = "appearanceHideLine", name = L.APPEARANCEICONS_HIDE_LINE,
+        description = L.APPEARANCEICONS_HIDE_LINE_DESC, section = L.SECTION_TOOLTIPS, added = "1.5.0",
     },
-})
+}))
 
 local RECHECK = 10 -- seconds an answer is believed before a new look
 local WEAPON, ARMOR = 2, 4 -- Enum.ItemClass: only gear has an appearance
@@ -97,7 +103,7 @@ end
 -- as the tooltip is drawn; the lookup above reads the item's tooltip data, which still has it.
 -- Runs before every line of every tooltip, so the option is checked first.
 local function skipLine(_, line)
-    if not module.db.hideLine then
+    if not module.db.appearanceHideLine then
         return false
     end
     local unknown, text = _G.TRANSMOGRIFY_TOOLTIP_APPEARANCE_UNKNOWN, line and line.leftText
@@ -169,7 +175,7 @@ local function setMark(icon, on)
     end
     -- Icon Size is a bag icon's; other icons get it in proportion.
     mark:SetAtlas(ATLAS)
-    ItemButtons.PlaceMark(mark, icon, module.db)
+    ItemButtons.PlaceMark(mark, icon, module.db, nil, PREFIX)
 end
 
 -- Bags, bank, merchants, the auction house, loot, and loot rolls -----------------------------------
@@ -185,7 +191,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, itemID)
         link = link and itemID and "item:" .. itemID
     end
     setMark(icon, link and uncollected(link))
-end)
+end, { prefix = PREFIX })
 module.preview = walk:Preview()
 
 -- Professions -------------------------------------------------------------------------------------
@@ -225,13 +231,13 @@ local function markRow(row, node)
     if not (row and row.Label) then
         return
     end
-    local on = module.enabled and module.db.professions and hasAtlas
+    local on = module.enabled and module.db.appearanceProfessions and hasAtlas
     local recipeID
     if on then
         local info = ns.Professions.RowRecipe(row, node)
         recipeID = info and info.recipeID
     end
-    local spot = module.db.recipeSpot
+    local spot = module.db.appearanceRecipeSpot
     local atEnd = spot ~= "after" and spot ~= "before"
     endColumn:Use(on and atEnd)
     local item = recipeID and outputOf(recipeID)

@@ -1203,6 +1203,116 @@ do
         "hide and fade: Hide Error Messages and its Hide")
 end
 
+-- Layout 43: Item Marks ----------------------------------------------------------------------------
+-- Six modules become parts of Item Marks: Already Known, Unusable Items Tint, and Appearance Icons
+-- were on by default, Upgrade Arrows, Disenchant Icons, and Item Levels off. Each option takes its
+-- part's prefix, since all six had a Corner, a Size, or a Bags. Upgrade Arrows' weights and each
+-- character's trees come along under their own names.
+do
+    local OLD = { "AlreadyKnown", "UnusableItemsTint", "AppearanceIcons", "UpgradeArrows", "DisenchantIcons",
+        "ItemLevels" }
+    local function parts(r)
+        return { r.enabled, r.alreadyKnown, r.unusableTint, r.appearanceIcons, r.upgradeArrows, r.disenchantIcons,
+            r.itemLevels }
+    end
+
+    -- The three that were off turned on, and one setting of each changed.
+    local db = file({ AlreadyKnown = { corner = "TOPLEFT", mail = false },
+        UnusableItemsTint = { bank = false },
+        AppearanceIcons = { size = 20, hideLine = true },
+        UpgradeArrows = { enabled = true, threshold = 10, corner = "BOTTOMRIGHT", downgrades = true },
+        DisenchantIcons = { enabled = true, border = "purple", opacity = 50 },
+        ItemLevels = { enabled = true, corner = "BOTTOMLEFT", smooth = "on" } })
+    local r = read(db, "ItemMarks")
+    same(parts(r), { true, true, true, true, true, true, true }, "item marks: each part as its module was")
+    same({ r.knownCorner, r.knownMail, r.unusableBank, r.appearanceSize, r.appearanceHideLine },
+        { "TOPLEFT", false, false, 20, true }, "item marks: the settings, under their parts' names")
+    same({ r.upgradeThreshold, r.upgradeCorner, r.upgradeDowngrades, r.disenchantBorder, r.disenchantOpacity },
+        { 10, "BOTTOMRIGHT", true, "purple", 50 }, "item marks: Upgrade Arrows' and Disenchant Icons'")
+    same({ r.levelCorner, r.levelSmooth }, { "BOTTOMLEFT", "on" }, "item marks: and Item Levels'")
+    same({ r.knownSize, r.unusableBags, r.appearanceCorner, r.upgradeSize, r.levelSize },
+        { ns.modules.ItemMarks.defaults.knownSize, true, "TOPRIGHT", ns.modules.ItemMarks.defaults.upgradeSize, 14 },
+        "item marks: what wasn't set reads its default")
+    same(saved(db, "ItemMarks"), { knownCorner = "TOPLEFT", knownMail = false, unusableBank = false,
+        appearanceSize = 20, appearanceHideLine = true, upgradeArrows = true, upgradeThreshold = 10,
+        upgradeCorner = "BOTTOMRIGHT", upgradeDowngrades = true, disenchantIcons = true,
+        disenchantBorder = "purple", disenchantOpacity = 50, itemLevels = true, levelCorner = "BOTTOMLEFT",
+        levelSmooth = "on" }, "item marks: nothing else written")
+    gone(db, OLD, "item marks")
+
+    -- One of the three that were on turned off, and an off module's setting kept.
+    db = file({ AlreadyKnown = { enabled = false }, ItemLevels = { size = 18 } })
+    r = read(db, "ItemMarks")
+    same(parts(r), { true, false, true, true, false, false, false }, "item marks: Already Known off stays off")
+    eq(r.levelSize, 18, "item marks: an off module's setting comes along")
+
+    -- All six off: the module goes off with them, as nothing of it was on.
+    db = file({ AlreadyKnown = { enabled = false }, UnusableItemsTint = { enabled = false },
+        AppearanceIcons = { enabled = false } })
+    r = read(db, "ItemMarks")
+    eq(r.enabled and (r.alreadyKnown or r.unusableTint or r.appearanceIcons or r.upgradeArrows
+        or r.disenchantIcons or r.itemLevels), false, "item marks: all six off, nothing of it is on")
+
+    -- Nothing saved: the defaults, and nothing made up.
+    db = file({})
+    eq(saved(db, "ItemMarks"), nil, "item marks: nothing saved, nothing written")
+    same(parts(read(db, "ItemMarks")), { true, true, true, true, false, false, false },
+        "item marks: reads its defaults, the three that were on")
+    gone(db, OLD, "item marks, nothing saved")
+
+    -- The weights the player changed, and a character's trees.
+    db = { version = 11, settings = { UpgradeArrows = { enabled = true } },
+        data = { UpgradeArrows = { weights = { MAGE = { ["1"] = { INT = 2 } } } } } }
+    local char = { version = 11, data = { UpgradeArrows = { trees = { MAGE = "2" } } } }
+    Store.Upgrade(db, char)
+    same(db.data.ItemMarks.weights, { MAGE = { ["1"] = { INT = 2 } } }, "item marks: the changed weights come along")
+    same(char.data, { ItemMarks = { trees = { MAGE = "2" } } }, "item marks: and each character's trees")
+    eq(db.data.UpgradeArrows, nil, "item marks: with nothing left under the old name")
+
+    -- A 1.10.0 export.
+    same(import({ UpgradeArrows = { enabled = true, percent = false }, AlreadyKnown = { style = "tint" },
+        ItemLevels = { enabled = true } }).ItemMarks,
+        { upgradeArrows = true, upgradePercent = false, knownStyle = "tint", itemLevels = true },
+        "item marks: an old export imports as it was")
+    eq(import({ DisenchantIcons = { enabled = true } }).DisenchantIcons, nil, "item marks: with no old name left")
+
+    -- A profile on All Modules Off.
+    db = file({}, { preset = "off", settings = { ItemLevels = { enabled = true } } })
+    same(parts(read(db, "ItemMarks", "p")), { true, false, false, false, false, false, true },
+        "item marks: on All Modules Off, Item Levels alone on is that part alone")
+    db = file({}, { preset = "off" })
+    eq(read(db, "ItemMarks", "p").enabled, false, "item marks: and nothing on leaves it off")
+
+    -- Developer's Defaults: Upgrade Arrows on, and the three options it set.
+    db = file({}, { preset = "developer" })
+    r = read(db, "ItemMarks", "p")
+    same(parts(r), { true, true, true, true, true, false, false },
+        "item marks: Developer's Defaults still turns Upgrade Arrows on")
+    same({ r.appearanceHideLine, r.levelCorner, r.disenchantBorder }, { true, "BOTTOMLEFT", "purple" },
+        "item marks: and has Hide Tooltip Line, Item Levels' corner, and the purple border")
+    db = file({}, { preset = "developer", settings = { UpgradeArrows = { enabled = false } } })
+    eq(read(db, "ItemMarks", "p").upgradeArrows, false, "item marks: a module turned off there stays off")
+
+    -- The Minimap Button's quick toggle pick goes to the part's switch.
+    db = { version = 42, settings = {}, data = { MinimapButton = { quickToggles = { ItemLevels = true } } },
+        seenModules = { UpgradeArrows = "1.10.0" } }
+    Store.Upgrade(db, { version = 42 })
+    same(db.data.MinimapButton.quickToggles, { ["ItemMarks:itemLevels"] = true },
+        "item marks: a quick toggle pick follows its module to the part's switch")
+    eq(db.seenModules.UpgradeArrows, nil, "item marks: and the old names leave the modules seen")
+
+    -- The old names lead to the parts. An option 1.10.0 never had isn't answered for.
+    local to = Store.MovedModule("UpgradeArrows")
+    same({ to.module, to.part, to.options.threshold, to.options.armorType },
+        { "ItemMarks", "upgradeArrows", "upgradeThreshold", nil }, "item marks: Upgrade Arrows and its Threshold")
+    to = Store.MovedModule("AlreadyKnown")
+    same({ to.module, to.part, to.options.corner, to.options.tint }, { "ItemMarks", "alreadyKnown", "knownCorner", nil },
+        "item marks: Already Known and its Corner")
+    to = Store.MovedModule("ItemLevels")
+    same({ to.module, to.part, to.options.overAddon }, { "ItemMarks", "itemLevels", "levelOverAddon" },
+        "item marks: Item Levels and its In a Bag Addon's Bags Too")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

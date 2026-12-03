@@ -96,7 +96,9 @@ ns.Store = Store
 -- Chat Buttons, and Chat Edit Box opened out.
 -- Version 42 makes Hide and Fade of Hide Bag and Menu Bars, Hide Stance Bar, Hide Unit Frames,
 -- Hide Damage Meter, Hide Zone Text, Hide Error Messages, and Hide Beta Feedback.
-Store.VERSION = 42
+-- Version 43 makes Item Marks of Already Known, Unusable Items Tint, Appearance Icons, Upgrade
+-- Arrows, Disenchant Icons, and Item Levels.
+Store.VERSION = 43
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
