@@ -282,7 +282,6 @@ Modules\Character\Professions\UnlearnedRecipes.lua
 Modules\Interface\CombatAlert.lua
 Modules\Interface\MovableWindows.lua
 Modules\Interface\MacroIconSearch.lua
-Modules\System\MovableFramerate.lua
 Modules\Character\XPRepBars\XPRepBars.lua
 Modules\Character\XPRepBars\XPBarText.lua
 Modules\Character\XPRepBars\RepBarText.lua
@@ -301,9 +300,11 @@ Modules\Interface\HideMenuBars.lua
 Modules\Interface\HideDamageMeter.lua
 Modules\Interface\HideZoneText.lua
 Modules\Interface\HideErrors.lua
-Modules\Interface\EditModeGlow.lua
+Modules\Interface\EditMode\EditMode.lua
+Modules\Interface\EditMode\DimBoxes.lua
+Modules\Interface\EditMode\SharedLayout.lua
+Modules\Interface\EditMode\Framerate.lua
 Modules\Interface\TextStyle.lua
-Modules\Interface\SharedEditModeLayout.lua
 Modules\Interface\LayoutVisibility.lua
 Modules\Character\CharacterWindow\CharacterWindow.lua
 Modules\Character\CharacterWindow\Durability.lua

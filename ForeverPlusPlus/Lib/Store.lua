@@ -75,7 +75,8 @@ ns.Store = Store
 -- Version 29 merges Party Invites, Whisper Invite, and Auto Decline into Invites.
 -- Version 30 merges XP Bar Text and Reputation Bar Text into XP and Reputation Bars.
 -- Version 31 merges Spell Ranks, Action Bar Colors, and Short Keybinds into Action Bars.
-Store.VERSION = 31
+-- Version 32 merges Dim Edit Mode Boxes and Movable Framerate into Edit Mode.
+Store.VERSION = 32
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

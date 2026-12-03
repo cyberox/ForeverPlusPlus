@@ -743,6 +743,33 @@ do
     eq(to.module .. "." .. to.options.size, "ActionBars.rankSize", "actionbars: Spell Ranks' Badge Size by its old name")
 end
 
+-- Layout 32: Edit Mode -----------------------------------------------------------------------------
+-- Edit Mode Glow (Dim Edit Mode Boxes) and Movable Framerate, both off by default, become Edit
+-- Mode's parts under the keys they had. Shared Edit Mode Layout, never released, is a new part, off.
+do
+    local function parts(r)
+        return { r.enabled, r.dimBoxes, r.framerate, r.sharedLayout }
+    end
+    local db = file({ EditModeGlow = { enabled = true, opacity = 15, panel = false },
+        MovableFramerate = { enabled = true, moved = true, x = 12, y = -30, scale = 140 } })
+    local r = read(db, "EditMode")
+    same(parts(r), { true, true, true, false }, "editmode: both parts on, the new one off")
+    same({ r.opacity, r.panel }, { 15, false }, "editmode: the boxes' settings")
+    same({ r.moved, r.x, r.y, r.scale }, { true, 12, -30, 140 }, "editmode: where the framerate was put")
+    gone(db, { "EditModeGlow", "MovableFramerate" }, "editmode")
+
+    db = file({ MovableFramerate = { enabled = true } })
+    same(parts(read(db, "EditMode")), { true, false, true, false }, "editmode: Movable Framerate alone")
+    db = file({})
+    eq(saved(db, "EditMode"), nil, "editmode: nothing saved, nothing written")
+    same(import({ EditModeGlow = { enabled = true, opacity = 0 } }).EditMode,
+        { dimBoxes = true, opacity = 0 }, "editmode: an old export imports as it was")
+
+    db = file({}, { preset = "developer" })
+    r = read(db, "EditMode", "p")
+    same({ r.dimBoxes, r.opacity }, { false, 100 }, "editmode: Developer's Defaults still only sets the opacity")
+end
+
 -- Old names ---------------------------------------------------------------------------------------
 -- Auto Decline's Party Invites went with its module, to Party Invites' Decline Other Invites.
 do

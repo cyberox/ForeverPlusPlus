@@ -49,6 +49,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Chat Tools**: Chat Copy, Chat History, and Chat Arrow Keys are one module, Chat Tools, each a part of it with its own checkbox.
 - **XP and Reputation Bars**: XP Bar Text and Reputation Bar Text are one module, XP and Reputation Bars, each a part of it with its own checkbox and its own options.
 - **Action Bars**: Spell Ranks, Action Bar Colors, Keybind Text, and Cooldown Numbers are one module, Action Bars, each a part of it with its own checkbox and its own options.
+- **Edit Mode**: Dim Edit Mode Boxes, Shared Edit Mode Layout, and Movable Framerate are one module, Edit Mode, each a part of it with its own checkbox.
 - **Invites**: Auto Accept Invites (now Party Invites), Whisper Invite, and Auto Decline are one module, Invites, each a part of it with its own checkbox and its own Chat Messages. Auto Decline's Party Invites is now Party Invites' Decline Other Invites, so Party Invites can be on only to decline.
 
 ### Fixed

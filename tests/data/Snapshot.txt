@@ -12,6 +12,8 @@ data ConsoleVariables.snapshot | profile
 data ControllerMode.applied | character
 data ControllerMode.modes | account
 data DungeonNameplates.saved | account
+data EditMode.profiles | account
+data EditMode.shared | account
 data ErrorCatcher.layout | account
 data ErrorCatcher.saved | account
 data FishingKey.saved | account
@@ -52,8 +54,6 @@ data RecipeShopping.crafts | character
 data RecipeShopping.hidden | character
 data Screenshots.cvars | account
 data Screenshots.pending | account
-data SharedEditModeLayout.profiles | account
-data SharedEditModeLayout.shared | account
 data SkipCinematics.seen | account
 data TalentPlanner.builds | character
 data Trainers.closed | character
@@ -104,7 +104,7 @@ module DruidManaBar | Druid Mana Bar | units | on
 module DungeonNameplates | Dungeon Nameplates | units | off
 module EasyDelete | Easy Delete | items | off
 module EditBoxOnTop | Chat Edit Box | chat | off
-module EditModeGlow | Dim Edit Mode Boxes | interface | off
+module EditMode | Edit Mode | interface | on
 module Enchanting | Enchanting | professions | on
 module ErrorCatcher | Error Catcher | system | on
 module FastLoot | Fast Loot | automation | on
@@ -138,7 +138,6 @@ module MemoryTest | Memory Test | nil | always
 module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
-module MovableFramerate | Movable Framerate | interface | off
 module MovableWindows | Movable Windows | interface | off
 module NameplateColors | Nameplate Colors | units | off
 module NameplateComboPoints | Nameplate Combo Points | units | on
@@ -162,7 +161,6 @@ module QuickPost | Quick Post | items | off
 module RecipeShopping | Recipe Shopping | professions | off
 module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
-module SharedEditModeLayout | Shared Edit Mode Layout | interface | off
 module ShortChannelNames | Short Channel Names | chat | off
 module SkipCinematics | Skip Cinematics | automation | off
 module TaintWatcher | Taint Watcher | developer | off
@@ -415,8 +413,13 @@ option DruidManaBar.outline | dropdown "global" of global,default,,OUTLINE,THICK
 option DruidManaBar.smooth | dropdown "global" of global,on,off
 option DruidManaBar.text | checkbox true
 option DungeonNameplates.battlegrounds | checkbox false
-option EditModeGlow.opacity | slider 40 in 0..100 step 5
-option EditModeGlow.panel | checkbox true
+option EditMode.byProfile | checkbox false | part sharedLayout
+option EditMode.opacity | slider 40 in 0..100 step 5 | part dimBoxes
+option EditMode.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part framerate
+option EditMode.panel | checkbox true | part dimBoxes
+option EditMode.scale | slider 100 in 50..200 step 10 | part framerate
+option EditMode.sharedLayoutChat | checkbox true | part sharedLayout
+option EditMode.smooth | dropdown "global" of global,on,off | part framerate
 option Enchanting.bind | checkbox false | part autoConfirm
 option Enchanting.equipBind | checkbox false | part autoConfirm
 option Enchanting.quality | dropdown "blue" of green,blue,purple | part quickDisenchant
@@ -707,9 +710,6 @@ option Mounts.trinket | checkbox true | part mountGear
 option Mounts.trinketNoUse | checkbox true | part mountGear
 option Mounts.trinketSlot | dropdown "14" of 13,14 | part mountGear
 option Mounts.unshift | checkbox false | part autoDismount
-option MovableFramerate.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE
-option MovableFramerate.scale | slider 100 in 50..200 step 10
-option MovableFramerate.smooth | dropdown "global" of global,on,off
 option MovableWindows.area | dropdown "anywhere" of anywhere,title
 option MovableWindows.dragOpacity | slider 100 in 10..100 step 5
 option MovableWindows.moveKey | dropdown "shift" of shift,ctrl,alt,none
@@ -934,8 +934,6 @@ option QuickPost.quest | checkbox false
 option QuickPost.tipCut | checkbox true
 option QuickPost.tipVendor | checkbox true
 option RecipeShopping.vendor | checkbox true
-option SharedEditModeLayout.byProfile | checkbox false
-option SharedEditModeLayout.chat | checkbox true
 option ShortChannelNames.chatTypes | checkbox true
 option ShortChannelNames.style | dropdown "numberInitials" of number,letter,initials,name,both,numberInitials,numberName
 option SkipCinematics.chat | checkbox true
@@ -1192,6 +1190,9 @@ part ChatTools.copy | checkbox true
 part ChatTools.history | checkbox true
 part EditBoxOnTop.onTop | checkbox true
 part EditBoxOnTop.undimmed | checkbox false
+part EditMode.dimBoxes | checkbox false
+part EditMode.framerate | checkbox false
+part EditMode.sharedLayout | checkbox false
 part Enchanting.autoConfirm | checkbox false
 part Enchanting.quickDisenchant | checkbox false
 part FishingKey.doubleClick | checkbox true
@@ -1258,6 +1259,9 @@ setting DungeonNameplates.friendlyNpcs | true
 setting DungeonNameplates.friendlyPlayers | true
 setting DungeonNameplates.minions | false
 setting DungeonNameplates.minorEnemies | false
+setting EditMode.moved | false
+setting EditMode.x | 0
+setting EditMode.y | 0
 setting FishingKey.x | 0
 setting FishingKey.y | -200
 setting FlightTimer.x | 0
@@ -1271,9 +1275,6 @@ setting LootRolls.x | 0
 setting LootRolls.y | -170
 setting Macros.smartBuffX | 0
 setting Macros.smartBuffY | -180
-setting MovableFramerate.moved | false
-setting MovableFramerate.x | 0
-setting MovableFramerate.y | 0
 setting QuestItemButton.x | 0
 setting QuestItemButton.y | -150
 setting Waypoints.x | 0

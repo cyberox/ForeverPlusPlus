@@ -293,6 +293,11 @@ L.HIDEERRORS_HIDE_DESC = "„Fähigkeitsfehler“: die beim Einsatz von Fähigke
 L.HIDEERRORS_HIDE_ABILITY = "Fähigkeitsfehler"
 L.HIDEERRORS_HIDE_ALL = "Alle Fehler"
 
+-- EditMode, the module (Lib/EditMode.lua's strings, EDITMODE_SCALE and the rest, are in Core.lua)
+L.EDITMODE_TITLE = "Bearbeitungsmodus"
+L.EDITMODE_DESC = "Dämpft die Rahmen des Bearbeitungsmodus, nutzt ein Layout auf jedem Charakter "
+    .. "und verschiebt den Bildratentext."
+
 -- EditModeGlow
 L.DIMEDITMODE_TITLE = "Gedämpfte Rahmen im Bearbeitungsmodus"
 L.EDITMODEGLOW_TITLE = "Leuchten im Bearbeitungsmodus"

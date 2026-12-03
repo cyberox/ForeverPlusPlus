@@ -1,5 +1,5 @@
--- Movable Framerate: Blizzard's framerate text (Ctrl+R) can be moved and resized in Edit Mode, like
--- Blizzard's own frames. On Forever FramerateFrame sits in the bottom-right corner of WorldFrame
+-- Edit Mode's Movable Framerate (a module of its own, MovableFramerate, up to 1.10.0): Blizzard's
+-- framerate text (Ctrl+R) can be moved and resized in Edit Mode, like Blizzard's own frames. On Forever FramerateFrame sits in the bottom-right corner of WorldFrame
 -- (its XML anchor; FramerateFrameMixin:UpdatePosition is a no-op there, while Retail's moves it
 -- beside the micro menu), and Edit Mode has no system for it, so a frame of ours stands in for it
 -- in Edit Mode: until the player moves it, ours follows Blizzard's text; once moved, the text
@@ -12,8 +12,11 @@ local CreateFrame, UIParent = CreateFrame, UIParent
 
 local L = ns.L
 
-local module = ns.NewModule("MovableFramerate", L.MOVABLEFRAMERATE_DESC, {
-    enabled = false,
+local module = ns.modules.EditMode:NewPart({
+    key = "framerate", name = L.MOVABLEFRAMERATE_TITLE, description = L.MOVABLEFRAMERATE_DESC,
+    section = L.MOVABLEFRAMERATE_TITLE,
+}, {
+    framerate = false,
     moved = false, -- false while the text stays where Blizzard puts it
     x = 0, -- its offset from the center of the screen, once moved
     y = 0,
@@ -21,13 +24,11 @@ local module = ns.NewModule("MovableFramerate", L.MOVABLEFRAMERATE_DESC, {
     outline = "global", -- the text: ns.Fonts.GLOBAL, Text Style's, else Blizzard's own
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
 })
-module.title = L.MOVABLEFRAMERATE_TITLE
-module.category = "interface"
 
-module.options = ns.Options({
+module:AddOptions(ns.Options({
     ns.EditMode.ScaleOption(), -- Edit Mode's slider too
     ns.Fonts.TextOptions(nil, { added = "2.0.0" }),
-})
+}))
 
 local ADDON = "Blizzard_FramerateFrame"
 local SAMPLE = 144 -- a wide framerate, to size the Edit Mode box

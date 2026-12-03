@@ -1,5 +1,5 @@
--- Edit Mode Glow: dims the blue (gold once picked) boxes Edit Mode draws over every frame it moves,
--- so the frames' own edges show through and can be lined up. Our own frames' boxes (Lib/EditMode)
+-- Edit Mode's Dim Edit Mode Boxes (a module of its own, EditModeGlow, up to 1.10.0): dims the
+-- blue (gold once picked) boxes Edit Mode draws over every frame it moves, so the frames' own edges show through and can be lined up. Our own frames' boxes (Lib/EditMode)
 -- dim with them. A row under Blizzard's Edit Mode window, laid out like its Show Grid row, has a
 -- Show Glow checkbox that hides the boxes until Edit Mode closes, and the same slider as Settings.
 --
@@ -19,21 +19,24 @@ local CreateFrame, UIParent = CreateFrame, UIParent
 
 local L = ns.L
 
-local module = ns.NewModule("EditModeGlow", L.EDITMODEGLOW_DESC, {
-    enabled = false,
+local module = ns.modules.EditMode:NewPart({
+    key = "dimBoxes", name = L.DIMEDITMODE_TITLE, description = L.EDITMODEGLOW_DESC,
+    section = L.DIMEDITMODE_TITLE,
+}, {
+    dimBoxes = false,
     opacity = 40,
     panel = true,
 })
-module.title = L.DIMEDITMODE_TITLE
 module.presets = { developer = { options = { opacity = 100 } } }
-module.category = "interface"
 module.added = "1.10.0"
 
-module.options = {
-    ns.Frames.OpacityOption("opacity", { name = L.EDITMODEGLOW_OPACITY, description = L.EDITMODEGLOW_OPACITY_DESC,
-        min = 0 }),
+local opacityOption = ns.Frames.OpacityOption("opacity", { name = L.EDITMODEGLOW_OPACITY,
+    description = L.EDITMODEGLOW_OPACITY_DESC, min = 0 })
+
+module:AddOptions({
+    opacityOption,
     { key = "panel", name = L.EDITMODEGLOW_PANEL, description = L.EDITMODEGLOW_PANEL_DESC },
-}
+})
 
 function module:IsAvailable()
     return EditModeManagerFrame ~= nil and type(EditModeManagerFrame.registeredSystemFrames) == "table"
@@ -114,12 +117,12 @@ local function newPanel()
     label:SetText(L.EDITMODEGLOW_SHOW)
 
     -- The Opacity option's own range and format, as Settings draws it.
-    local slider, load = ns.SettingsKit.NewSlider(frame, 300, module.options[1], function()
+    local slider, load = ns.SettingsKit.NewSlider(frame, 300, opacityOption, function()
         return module.db.opacity
     end, function(value)
         if value ~= module.db.opacity then
             frame.adjusting = true
-            ns.SetOption(module.name, "opacity", value)
+            ns.SetOption("EditMode", "opacity", value)
             frame.adjusting = false
         end
     end)

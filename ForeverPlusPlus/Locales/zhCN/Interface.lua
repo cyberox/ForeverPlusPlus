@@ -238,6 +238,10 @@ L.HIDEERRORS_HIDE_DESC = "“技能错误”：使用技能和攻击时的错误
 L.HIDEERRORS_HIDE_ABILITY = "技能错误"
 L.HIDEERRORS_HIDE_ALL = "所有错误"
 
+-- EditMode, the module (Lib/EditMode.lua's strings, EDITMODE_SCALE and the rest, are in Core.lua)
+L.EDITMODE_TITLE = "编辑模式"
+L.EDITMODE_DESC = "调暗编辑模式绘制的方框，所有角色使用同一个布局，并移动帧数文字。"
+
 -- EditModeGlow
 L.DIMEDITMODE_TITLE = "调暗编辑模式方框"
 L.EDITMODEGLOW_TITLE = "编辑模式高亮"

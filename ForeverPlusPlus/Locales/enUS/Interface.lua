@@ -295,6 +295,11 @@ L.HIDEERRORS_HIDE_DESC = "Ability Errors: the ones from using abilities and atta
 L.HIDEERRORS_HIDE_ABILITY = "Ability Errors"
 L.HIDEERRORS_HIDE_ALL = "All Errors"
 
+-- EditMode, the module (Lib/EditMode.lua's strings, EDITMODE_SCALE and the rest, are in Core.lua)
+L.EDITMODE_TITLE = "Edit Mode"
+L.EDITMODE_DESC = "Dim the boxes Edit Mode draws, use one layout on every character, and move the "
+    .. "framerate text."
+
 -- EditModeGlow
 L.DIMEDITMODE_TITLE = "Dim Edit Mode Boxes"
 L.EDITMODEGLOW_TITLE = "Edit Mode Glow" -- the module's title up to 1.10.0, for the changelog

@@ -267,6 +267,11 @@ L.HIDEERRORS_HIDE_DESC = "'능력 오류': 사정 거리 밖이나 마나 부족
 L.HIDEERRORS_HIDE_ABILITY = "능력 오류"
 L.HIDEERRORS_HIDE_ALL = "모든 오류"
 
+-- EditMode, the module (Lib/EditMode.lua's strings, EDITMODE_SCALE and the rest, are in Core.lua)
+L.EDITMODE_TITLE = "편집 모드"
+L.EDITMODE_DESC = "편집 모드가 그리는 상자를 흐리게 하고, 모든 캐릭터에서 같은 구성을 사용하며, "
+    .. "프레임률 표시를 옮깁니다."
+
 -- EditModeGlow
 L.DIMEDITMODE_TITLE = "편집 모드 상자 흐리게"
 L.EDITMODEGLOW_TITLE = "편집 모드 강조"

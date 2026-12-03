@@ -280,6 +280,11 @@ L.HIDEERRORS_HIDE_DESC = "«Ошибки способностей»: при ис
 L.HIDEERRORS_HIDE_ABILITY = "Ошибки способностей"
 L.HIDEERRORS_HIDE_ALL = "Все ошибки"
 
+-- EditMode, the module (Lib/EditMode.lua's strings, EDITMODE_SCALE and the rest, are in Core.lua)
+L.EDITMODE_TITLE = "Режим редактирования"
+L.EDITMODE_DESC = "Приглушать рамки режима редактирования, использовать один макет на всех "
+    .. "персонажах и перемещать текст частоты кадров."
+
 -- EditModeGlow
 L.DIMEDITMODE_TITLE = "Приглушенные рамки режима редактирования"
 L.EDITMODEGLOW_TITLE = "Подсветка в режиме редактирования"

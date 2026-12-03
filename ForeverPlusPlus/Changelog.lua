@@ -208,6 +208,8 @@ ns.changelog = {
                 { L.CATEGORY_ACTIONBARS, "Spell Ranks, Action Bar Colors, Keybind Text, and Cooldown "
                     .. "Numbers are one module, Action Bars, each a part of it with its own checkbox "
                     .. "and its own options." },
+                { L.EDITMODE_TITLE, "Dim Edit Mode Boxes, Shared Edit Mode Layout, and Movable "
+                    .. "Framerate are one module, Edit Mode, each a part of it with its own checkbox." },
                 { L.INVITES_TITLE, "Auto Accept Invites (now Party Invites), Whisper Invite, and Auto "
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "

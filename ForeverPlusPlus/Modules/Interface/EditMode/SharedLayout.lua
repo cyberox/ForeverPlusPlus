@@ -1,4 +1,4 @@
--- Shared Edit Mode Layout: every character uses the Edit Mode layout picked last on any of them.
+-- Edit Mode's Shared Edit Mode Layout: every character uses the Edit Mode layout picked last on any of them.
 -- Blizzard keeps which layout is in use for each character, so a layout picked, made, or renamed on
 -- one leaves the others on their old one. This remembers, for the account, the layout last in use
 -- on any character, and at login switches to it when this character uses another.
@@ -25,10 +25,13 @@ local ipairs, format = ipairs, string.format
 local L = ns.L
 local EditMode, Gamepad = ns.EditMode, ns.Gamepad
 
-local module = ns.NewModule("SharedEditModeLayout", L.SHAREDEDITMODE_DESC, {
-    enabled = false,
+local module = ns.modules.EditMode:NewPart({
+    key = "sharedLayout", name = L.SHAREDEDITMODE_TITLE, description = L.SHAREDEDITMODE_DESC,
+    section = L.SHAREDEDITMODE_TITLE,
+}, {
+    sharedLayout = false,
     byProfile = false, -- a layout for each Forever++ profile, switched to with the profile
-    chat = true,
+    sharedLayoutChat = true,
     -- Interface ("gamepad" or "mkb") -> the key of the layout last in use on it. Data, for the
     -- account, since the point is every character.
     shared = {},
@@ -36,15 +39,13 @@ local module = ns.NewModule("SharedEditModeLayout", L.SHAREDEDITMODE_DESC, {
     -- too, not `perProfile`: a profile's layout is the same on every character that uses it.
     profiles = {},
 })
-module.title = L.SHAREDEDITMODE_TITLE
-module.category = "interface"
 module.added = "2.0.0"
+module.chatKey = "sharedLayoutChat"
 
-module.options = {
-    { key = "byProfile", name = L.SHAREDEDITMODE_BY_PROFILE, description = L.SHAREDEDITMODE_BY_PROFILE_DESC,
-        added = "2.0.0" },
-    ns.ChatOption({ description = L.SHAREDEDITMODE_CHAT_DESC }),
-}
+module:AddOptions({
+    { key = "byProfile", name = L.SHAREDEDITMODE_BY_PROFILE, description = L.SHAREDEDITMODE_BY_PROFILE_DESC },
+    ns.ChatOption({ key = "sharedLayoutChat", description = L.SHAREDEDITMODE_CHAT_DESC }),
+})
 
 function module:IsAvailable()
     local C = _G.C_EditMode
@@ -158,10 +159,11 @@ function module:OnOptionChanged(key)
     end
 end
 
--- Turned on while playing, not at login (this comes before the look above): the layout this
--- character uses now is the one to share, rather than one remembered from before.
+-- Turned on while playing, not at login (this comes before the look above), by its own checkbox
+-- or with Edit Mode: the layout this character uses now is the one to share, rather than one
+-- remembered from before.
 ns.OnModuleChanged(function(name, key)
-    if name == module.name and key == nil and module.enabled then
+    if name == "EditMode" and (key == nil or key == "sharedLayout") and module.enabled then
         rememberNow()
     end
 end)
