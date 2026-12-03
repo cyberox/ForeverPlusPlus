@@ -701,6 +701,11 @@ module.preview = {
             else
                 show(plate, false)
             end
+            -- The sample plates are smaller than real ones, and the indicator with them.
+            box = indicators[plate]
+            if box then
+                box:SetScale(stage.markScale)
+            end
         end
     end,
 }

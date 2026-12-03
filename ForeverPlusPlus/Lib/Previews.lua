@@ -829,10 +829,13 @@ Previews.NewStage("buffs", {
 -- `hover` (the one under the mouse while Mouse Over is ticked). `Previews.PlateHovered` says
 -- whether a plate is under the mouse: the real mouse, or else that one.
 
--- The bar near a real plate's size, so a mark a module sizes for a real plate (Quest Nameplates'
--- icon and count) isn't big beside it: at 60 by 10 the marks dwarfed the bars.
-local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 132, 50, 3
-local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 84, 11
+-- Smaller than a real plate, so three fit across the page with room between the bars for what a
+-- module puts beside one. A mark a module sizes for a real plate (Quest Nameplates' icon and
+-- count) is drawn at `stage.markScale` of that, or it's big beside these bars; wider bars pushed
+-- the marks out of the box.
+local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 110, 46, 3
+local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 60, 10
+local PLATE_MARK_SCALE = 0.75
 local PLATE_BAR = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
 local DRAGONS = { elite = "nameplates-icon-elite-gold", worldboss = "nameplates-icon-elite-gold",
     rare = "nameplates-icon-elite-silver" }
@@ -853,6 +856,7 @@ local PLATE_COLORS = { player = { 0, 0, 1 }, npc = { 0, 1, 0 } }
 
 local function buildPlates(stage, frame)
     stage.plates = {}
+    stage.markScale = PLATE_MARK_SCALE
     for index, sample in ipairs(PLATES) do
         local plate = CreateFrame("Frame", nil, frame)
         plate:SetSize(PLATE_WIDTH, PLATE_HEIGHT)
