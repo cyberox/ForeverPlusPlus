@@ -139,8 +139,15 @@ Also done: `quickToggle`. A module and each checkbox part is a switch (`ns.Switc
 `"Module:part"`), which the Minimap Button lists and saves by, and Favorites will too. A merge
 re-keys the player's quick toggle picks to the part's id (`Store.Rekey(root, old, "New:part", db)`).
 
-**Still to do:** `preview` and which part's the shelf shows, a part's tool page (`BuildPage`), and
-`screenshot`.
+And `preview` and `screenshot`: a part declares its own, it paints with the others on its stage,
+and `Previews.Of(module, part)` says which one a page shows (the module's own, else its first
+part's, or a named part's). The old page shows that one; the part picker comes with the new page.
+
+**Left for P4:** a part's tool page (`BuildPage`). Only Upgrade Arrows needs it, in the last merge,
+and the sidebar pages are rebuilt in P4, where a tool page opens from a button in its module.
+Until then a part that has one sets it on its module (`ns.modules.ItemMarks.BuildPage`).
+
+P2 is done.
 
 Each gets a check in the `core_*` specs. The Settings page (old and new) reads them from the part.
 Also: the `modules` spec learns the part fields, and `docs/settings.md` gets the part rules.

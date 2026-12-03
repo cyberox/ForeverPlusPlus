@@ -248,15 +248,22 @@ for _, name in ipairs(ns.order or {}) do
         end
     end
     -- A preview (`module.preview`) paints a stage Lib/Previews.lua has.
-    if module.preview ~= nil then
-        local preview = module.preview
-        if type(preview) ~= "table" or (preview.paint ~= nil and type(preview.paint) ~= "function") then
-            problem("preview needs a stage, and a paint that is a function")
-        elseif not ns.Previews.Has(module) then
-            problem("preview's stage %s isn't one of Lib/Previews.lua's, or needs a paint function",
-                tostring(preview.stage))
-        elseif preview.situations ~= nil and type(preview.situations) ~= "table" then
-            problem("preview's situations are a list of the stage's situation keys")
+    -- A part declares one the same way (`part.preview`).
+    local previews = { { "preview", module.preview, nil } }
+    for _, part in ipairs(module.parts or {}) do
+        previews[#previews + 1] = { "part " .. tostring(part.key) .. "'s preview", rawget(part, "preview"), part.key }
+    end
+    for _, entry in ipairs(previews) do
+        local label, preview, part = entry[1], entry[2], entry[3]
+        if preview ~= nil then
+            if type(preview) ~= "table" or (preview.paint ~= nil and type(preview.paint) ~= "function") then
+                problem("%s needs a stage, and a paint that is a function", label)
+            elseif part and not ns.Previews.Has(module, part) or not part and ns.Previews.Of(module) ~= module then
+                problem("%s's stage %s isn't one of Lib/Previews.lua's, or needs a paint function", label,
+                    tostring(preview.stage))
+            elseif preview.situations ~= nil and type(preview.situations) ~= "table" then
+                problem("%s's situations are a list of the stage's situation keys", label)
+            end
         end
     end
     -- A preset (`module.presets`) is one Lib/Presets.lua registered, turns the module on or off with

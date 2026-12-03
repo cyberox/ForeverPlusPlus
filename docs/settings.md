@@ -145,6 +145,8 @@ A part declares what a module declares, on itself, in its own file, and it joins
 | `part.locked` | Kept off, its checkbox greyed out; its notices still show. |
 | `part:Problem()` | The module's name shows red while the part is on and it's true. |
 | `part:OnLoad()` | Called at login after the module's. |
+| `part.preview = { stage, paint }` | The part's own preview, as a module's. It paints on its stage with every other module's and part's there, `on` true while the part is on. The module's page shows the module's own preview, else its first part's (`ns.Previews.Of(module)`); `Previews.Of(module, key)` and `NewShelf(parent, module, width, key)` give one part's, and `Previews.Parts(module)` the parts that have one, for a page that lets the player pick. |
+| `part.screenshot` | The part's own screenshot scene, shown with its module and that part on. |
 | `part.quickToggle = "loot"` | Puts the part in that group of the Minimap Button's quick toggles by default, as a module's does. A checkbox part only. |
 | `part.chatKey` | The key of the part's own Chat Messages checkbox (`ns.ChatOption({ key = ..., description = ... })`, true in the part's defaults), which `part:Print` reads in place of `chat`. Without it a part's lines follow the module's `chat`. |
 

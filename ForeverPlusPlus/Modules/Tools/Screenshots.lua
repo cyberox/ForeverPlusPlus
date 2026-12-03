@@ -153,12 +153,24 @@ local function allScenes()
         scenes[#scenes + 1] = scene
     end
     for _, name in ipairs(ns.order) do
-        local scene = ns.modules[name].screenshot
+        local module = ns.modules[name]
+        local scene = module.screenshot
         if scene and not scene.modules then
             scene = setmetatable({ modules = { [name] = {} } }, { __index = scene })
         end
         if scene then
             scenes[#scenes + 1] = scene
+        end
+        -- A part's own scene (`part.screenshot`): without `modules` it shows its module with that
+        -- part on.
+        for _, part in ipairs(module.parts or {}) do
+            local own = rawget(part, "screenshot")
+            if own and not own.modules then
+                own = setmetatable({ modules = { [name] = { [part.key] = true } } }, { __index = own })
+            end
+            if own then
+                scenes[#scenes + 1] = own
+            end
         end
     end
     scenes[#scenes + 1] = SETTINGS_SCENE

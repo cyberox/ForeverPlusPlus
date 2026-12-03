@@ -5,7 +5,10 @@
 -- our tainted call, and nothing protected, so it draws in combat too. The player's own interface
 -- is never touched.
 --
--- A module paints a stage by declaring `module.preview = { stage = "actionbar", paint = fn }`.
+-- A module paints a stage by declaring `module.preview = { stage = "actionbar", paint = fn }`, and
+-- a part of one the same way on itself (`part.preview`): it paints with its module's others on
+-- that stage, with `on` true while the part is. A module's page shows the module's own preview,
+-- else its first part's (`Previews.Of`), or one part's by its key.
 -- `paint(stage, on)` draws on the stage's samples with the same functions that draw on the real
 -- frames, never a copy of them, so the sample can't show what the game won't; with `on` false it
 -- takes its drawing off. Only what the module decides from the character (whether an item is
@@ -63,13 +66,64 @@ function Previews.NewStage(name, def)
     stages[name] = stage
 end
 
----Whether `module` has a preview on a stage there is: one it paints, or a live one.
----@param module table
----@return boolean
-function Previews.Has(module)
-    local preview = module.preview
-    local stage = preview and stages[preview.stage]
+-- Whether a declared preview is on a stage there is: one it paints, or a live one.
+local function usable(preview)
+    local stage = type(preview) == "table" and stages[preview.stage]
     return stage and (preview.paint or stage.def.live) and true or false
+end
+
+-- A module's previews: its own, then each of its parts' that declares one (`part.preview`, as a
+-- module's). Each is { owner = the module or part, preview = what it declared }.
+local function previewsOf(module)
+    local list = {}
+    if module.preview then
+        list[1] = { owner = module, preview = module.preview }
+    end
+    for _, part in ipairs(module.parts or {}) do
+        local preview = rawget(part, "preview")
+        if preview then
+            list[#list + 1] = { owner = part, preview = preview }
+        end
+    end
+    return list
+end
+
+---The preview a module's page shows: the one of its part `part` (the part's key) when given, else
+---the module's own, else that of its first part to have one. Nil when there's none on a stage
+---there is.
+---@param module table
+---@param part? string a part's key
+---@return table? owner the module or part that declared it
+---@return table? preview
+function Previews.Of(module, part)
+    for _, entry in ipairs(previewsOf(module)) do
+        local key = entry.owner ~= module and entry.owner.key or nil
+        if (part == nil or part == key) and usable(entry.preview) then
+            return entry.owner, entry.preview
+        end
+    end
+end
+
+---Whether `module`, or its part `part`, has a preview on a stage there is (see Previews.Of).
+---@param module table
+---@param part? string a part's key
+---@return boolean
+function Previews.Has(module, part)
+    return Previews.Of(module, part) ~= nil
+end
+
+---The keys of a module's parts that have a preview of their own, in order, for a page that lets
+---the player pick which one its shelf shows.
+---@param module table
+---@return string[] keys
+function Previews.Parts(module)
+    local keys = {}
+    for _, entry in ipairs(previewsOf(module)) do
+        if entry.owner ~= module and usable(entry.preview) then
+            keys[#keys + 1] = entry.owner.key
+        end
+    end
+    return keys
 end
 
 local bare = setmetatable({}, { __mode = "k" }) -- a live stage's tooltip -> true while compared
@@ -94,12 +148,13 @@ function Previews.Paint(name)
     stage.painting = true
     ns.Call(stage.def.reset, stage) -- through Call, so an error can't leave `painting` set
     for _, key in ipairs(ns.order) do
-        local module = ns.modules[key]
-        local preview = module.preview
-        -- A stage of the page's module alone (`def.own`) is painted by that one, on or off.
-        if preview and preview.stage == name and preview.paint
-            and (not stage.def.own or module == stage.module) then
-            ns.Call(preview.paint, stage, stage.def.own or not stage.compare and module.enabled and true or false)
+        for _, entry in ipairs(previewsOf(ns.modules[key])) do
+            local owner, preview = entry.owner, entry.preview
+            -- A stage of the page's module or part alone (`def.own`) is painted by that one, on or
+            -- off. A part counts as on while it and its module are.
+            if preview.stage == name and preview.paint and (not stage.def.own or owner == stage.owner) then
+                ns.Call(preview.paint, stage, stage.def.own or not stage.compare and owner.enabled and true or false)
+            end
         end
     end
     -- What a stage draws from the modules' work, once they have all had their turn.
@@ -262,9 +317,11 @@ end
 ---@param parent table
 ---@param module table one `Previews.Has` is true for
 ---@param width number
+---@param part? string the key of the part whose preview it shows (see Previews.Of)
 ---@return table shelf
-function Previews.NewShelf(parent, module, width)
-    local stage = stages[module.preview.stage]
+function Previews.NewShelf(parent, module, width, part)
+    local owner, declared = Previews.Of(module, part)
+    local stage = stages[declared.stage]
     local def = stage.def
     -- The shelf is only the box's place in the page. The box itself is over the page, a child of
     -- a frame over the scroll frame (overlayOf) and not of anything that scrolls: it follows the
@@ -331,7 +388,7 @@ function Previews.NewShelf(parent, module, width)
     end
 
     -- The situations this module's page shows: those its preview lists, or all of them.
-    local listed = module.preview.situations
+    local listed = declared.situations
     local shows = {}
     for _, situation in ipairs(def.situations or {}) do
         shows[situation[1]] = not listed
@@ -416,7 +473,7 @@ function Previews.NewShelf(parent, module, width)
         -- A dropdown starts each page on what that page's module asks for (`preview.start`), or
         -- its own default: an item the module's lines are about.
         if stage.shelf ~= shelf then
-            local start = module.preview.start
+            local start = declared.start
             for _, situation in ipairs(def.situations or {}) do
                 if situation.choices then
                     local key = situation[1]
@@ -424,7 +481,7 @@ function Previews.NewShelf(parent, module, width)
                 end
             end
         end
-        stage.shelf, stage.module = shelf, module
+        stage.shelf, stage.owner, stage.preview = shelf, owner, declared
         stage.apply = apply
         apply()
         -- The stage's height is the stage's, and this shelf may have last shown it at another.
@@ -1478,19 +1535,19 @@ local function resetFrameStage(stage)
     for _, sample in pairs(stage.samples) do
         sample:Hide()
     end
-    local module = stage.module
-    local preview = module and module.preview
+    -- The page's module or part, and the preview it declared: each has a sample of its own.
+    local owner, preview = stage.owner, stage.preview
     stage.sample = nil
-    if not (preview and preview.build) then
+    if not (owner and preview and preview.build) then
         return
     end
-    local sample = stage.samples[module.name]
+    local sample = stage.samples[owner]
     if not sample then
         sample = preview.build(stage.frame)
         if not sample then
             return
         end
-        stage.samples[module.name] = sample
+        stage.samples[owner] = sample
     end
     -- In the page, whatever strata and place its module gives the real one.
     sample:SetParent(stage.frame)
