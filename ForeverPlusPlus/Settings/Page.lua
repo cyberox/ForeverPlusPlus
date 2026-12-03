@@ -43,10 +43,11 @@ local TAB_TOP, TAB_HEIGHT = 6, 24 -- the tab row, from the page's top
 local BODY_TOP = 40 -- where the list and the page start, under the tabs
 local BACK_ROOM = 18 -- a tool page's Back button, over the page
 local HEAD = 56 --the module's head: its title's line, and its buttons' under it
+local HEAD_LINE = 30 -- the title's line alone, where the buttons are on it (our window)
+local HEAD_BUTTONS = 84 + 8 + 110 + 8 -- Defaults and Open Page, where they're on the title's line
 local BAND_INDENT = 8 -- a part's rows, in from its band's checkbox
 local DESCRIPTION_LINES = 4 -- a description is cut off after these, with the rest in its tooltip
 local MAX_RESULTS = 30 -- a search shows this many, and says how many more there are
-local ROUND = "Interface\\CharacterFrame\\TempPortraitAlphaMask" -- Mainline's portrait mask
 
 -- A module's color in a list or a head: red while it can't work (`Problem`, its notice says why;
 -- on or off, since a module can turn itself off for it), white while it's on, gray while not.
@@ -367,8 +368,18 @@ function S.NewPage(frame, formName)
     head:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + 2))
     head:SetSize(paneWidth, HEAD)
     local pane = Kit.NewScroll(frame)
-    pane:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + HEAD + 6))
     pane:SetPoint("BOTTOMRIGHT", -paneRight, 8)
+    -- The page starts under the head: under its one line where the form has the room to put the
+    -- head's buttons on the title's line (our window), so the description comes right after the
+    -- title, and under both lines otherwise, and for a search, whose chips are the second line.
+    local headLines -- 1 or 2, as the pane is placed
+    local function placePane(lines)
+        if lines ~= headLines then
+            headLines = lines
+            pane:SetPoint("TOPLEFT", paneLeft, -(BODY_TOP + (lines == 1 and HEAD_LINE or HEAD) + 6))
+        end
+    end
+    placePane(2)
     local content = CreateFrame("Frame", nil, pane)
     content:SetSize(paneWidth, 1)
     pane:SetScrollChild(content)
@@ -410,7 +421,11 @@ function S.NewPage(frame, formName)
     headTitle:SetWordWrap(false)
     local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -13)
-    local headNew = S.newLabel(head, headTitle, paneWidth - 34 - 110) -- made again by page.Resize
+    -- The title's room: short of the count, and of the buttons where they're on its line.
+    local function titleRoom()
+        return paneWidth - 34 - 110 - (form.window and HEAD_BUTTONS or 0)
+    end
+    local headNew = S.newLabel(head, headTitle, titleRoom()) -- made again by page.Resize
     -- The whole search's results are named here in the head's place.
     local resultsTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     resultsTitle:SetPoint("TOPLEFT", head, "TOPLEFT", 4, -6)
@@ -427,13 +442,21 @@ function S.NewPage(frame, formName)
                 function() resetModule(name) end)
         end
     end)
-    defaults:SetPoint("BOTTOMRIGHT", 0, 2)
     local openPage = newButton(head, L.SETTINGS_OPEN_PAGE, 110, function()
         if selected then
             page.OpenTool(selected)
         end
     end)
-    openPage:SetPoint("BOTTOMLEFT", 0, 2)
+    if form.window then
+        -- On the title's line, at its right, with the count before them.
+        defaults:SetPoint("TOPRIGHT", 0, -2)
+        openPage:SetPoint("RIGHT", defaults, "LEFT", -8, 0)
+        headCount:ClearAllPoints()
+        headCount:SetPoint("RIGHT", defaults, "LEFT", -10, 0)
+    else
+        defaults:SetPoint("BOTTOMRIGHT", 0, 2)
+        openPage:SetPoint("BOTTOMLEFT", 0, 2)
+    end
 
     function drawHead()
         local module = selected and ns.modules[selected]
@@ -675,8 +698,7 @@ function S.NewPage(frame, formName)
     end
 
     -- A module's row: its checkbox, its name (white while it's on, gray while off, red while it
-    -- can't work), a gold dot while something of it differs from the profile's base, NEW while
-    -- something in it is, and its parts on of its parts. Clicking it shows the module.
+    -- can't work), NEW while something in it is, and its parts on of its parts. Clicking it shows the module.
     local function newModuleRow(stack, name)
         local module = ns.modules[name]
         local row = Kit.NewListButton(stack, function() return selected == name end)
@@ -693,26 +715,14 @@ function S.NewPage(frame, formName)
         text:SetText(module.title or name)
         local count = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         count:SetPoint("RIGHT", -4, 0)
-        local dot = row:CreateTexture(nil, "OVERLAY")
-        dot:SetSize(7, 7)
-        dot:SetColorTexture(gold.r, gold.g, gold.b, 1)
-        if row.CreateMaskTexture then
-            local mask = row:CreateMaskTexture()
-            mask:SetTexture(ROUND, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-            mask:SetAllPoints(dot)
-            dot:AddMaskTexture(mask)
-        end
-        local room = form.list - form.row - 2 - 46 -- the dot's and the count's
+        local room = form.list - form.row - 2 - 36 -- the count's
         local mark = S.newMark(row, text, room, function() return Model.IsNew(name) end)
         addCutTooltip(row, text, module.title or name)
         S.bind(name, function()
             text:SetTextColor(moduleColor(module))
             local on, total = Model.PartCount(module)
             count:SetText(total and format("%d/%d", on, total) or "")
-            local reach = mark()
-            dot:ClearAllPoints()
-            dot:SetPoint("LEFT", text, "LEFT", min(ns.Text.Width(text), text:GetWidth()) + reach + 5, 0)
-            dot:SetShown(Model.Changed(module))
+            mark()
         end)
         row:SetScript("OnClick", function()
             if selected ~= name then
@@ -928,6 +938,7 @@ function S.NewPage(frame, formName)
         listScroll:SetShown(plain)
         edge:SetShown(plain)
         pane:SetShown(plain)
+        placePane((form.window and not searching) and 1 or 2)
         profile:SetAlpha(plain and 1 or 0)
         listScroll:SetAlpha(searching and 0.4 or 1)
         resultsTitle:SetShown(plain and searching ~= nil)
@@ -1080,7 +1091,7 @@ function S.NewPage(frame, formName)
         resultsTitle:SetWidth(paneWidth - 8)
         chipRow:SetWidth(paneWidth)
         headNew(false)
-        headNew = S.newLabel(head, headTitle, paneWidth - 34 - 110)
+        headNew = S.newLabel(head, headTitle, titleRoom())
         for name, view in pairs(views) do
             S.unbind(name, view.Refresh)
             view:Hide()

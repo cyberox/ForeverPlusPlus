@@ -334,9 +334,17 @@ function Previews.NewShelf(parent, module, width, part)
     Frames.StyleBox(box, true, 80)
     box:EnableMouse(true)
     Kit.AddTooltip(box, L.PREVIEW_TITLE, def.description or L.PREVIEW_DESC)
-    -- Solid while it's held at the top, so the rows under it don't show through.
+    -- Solid while it's held at the top, so the rows under it don't show through: across the
+    -- whole page and a little under the box, since the box is narrower than the page and the
+    -- rows would show beside it and over its edge.
     local backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
-    backing:SetAllPoints()
+    if overlay then
+        backing:SetPoint("TOPLEFT", overlay, "TOPLEFT", 0, 0)
+        backing:SetPoint("RIGHT", overlay, "RIGHT", 0, 0)
+        backing:SetPoint("BOTTOM", box, "BOTTOM", 0, -4)
+    else
+        backing:SetAllPoints()
+    end
     backing:SetColorTexture(0, 0, 0, 1)
     backing:Hide()
     local placedX, placedY

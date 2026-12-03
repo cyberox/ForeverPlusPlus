@@ -201,7 +201,6 @@ The window, at a larger row size, with one column in focus at a time.
 | Checkbox on a module | Turns the whole module on or off. Off, its parts keep their own ticks and grey out. |
 | Checkbox on a part | Turns that part on or off. |
 | `6/6` | Parts on, of parts. A module with no parts shows nothing there. |
-| Gold dot | Something in it differs from the profile's base (`ns.BaseValue`). |
 | NEW | Added or changed in a version the player hasn't looked at. |
 | Red title | `Problem()`: it's on and can't work. |
 | Padlock | `locked`: the game broke it. |
