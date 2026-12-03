@@ -408,7 +408,10 @@ module.preview = {
             addFill(bar)
         end
         draw(bar, on and sampleXP() or nil)
-        ns.StatusBars.FitSample(bar, sampleTexts[bar], GAP)
+        -- Wider bars for text that needs them, and the quest fill again for the new width.
+        if on and ns.StatusBars.FitSample(stage, sampleTexts[bar]) then
+            draw(bar, sampleXP())
+        end
         ns.StatusBars.SampleSolid(module, bar, on)
         bar.tooltip = on and module.db.tooltip and sampleTooltip or nil
     end,

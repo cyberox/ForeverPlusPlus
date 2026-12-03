@@ -1612,18 +1612,44 @@ local function newStatusBar(stage, parent, value, top, fillAtlas, r, g, b)
     return bar
 end
 
+-- The game's bars are wider than the page (571 to our 380), and a module's text can need all of
+-- that. So the bars are as wide as the page until a module asks for more (`stage.Widen`), and a
+-- wider pair slides slowly from end to end behind the stage's edges, at its real size: shrunk to
+-- fit, the text couldn't be read, and broken in two it wasn't the bar's.
+local STATUS_PAN = 12 -- seconds from one end to the other and back
+
+-- Makes both bars `width` wide, with their lines and the rested XP to match.
+local function sizeStatus(stage, width)
+    stage.barWidth = width
+    stage.strip:SetWidth(width)
+    for _, bar in ipairs({ stage.reputation, stage.experience }) do
+        bar:SetWidth(width)
+        for index, line in ipairs(bar.dividers) do
+            line:SetPoint("CENTER", bar, "LEFT", index * width / (STATUS_DIVIDERS + 1), 0)
+        end
+    end
+    local xp = Previews.STATUS.experience
+    stage.rested:SetWidth(width * xp.rested / xp.max)
+end
+
 local function buildStatus(stage, frame)
     local xp, rep = Previews.STATUS.experience, Previews.STATUS.reputation
     local reputation = _G.C_Reputation
     local data = reputation and reputation.GetFactionDataByID and reputation.GetFactionDataByID(rep.id)
     rep.name = data and ns.IsText(data.name, true) and data.name or _G.REPUTATION or ""
 
-    stage.reputation = newStatusBar(stage, frame, rep.value, rep.max,
+    -- The bars are on a strip that slides behind the stage's edges while it's wider than them.
+    frame:SetClipsChildren(true)
+    local strip = CreateFrame("Frame", nil, frame)
+    strip:SetSize(STATUS_WIDTH, STATUS_HEIGHT * 2 + STATUS_GAP + 4)
+    strip:SetPoint("TOPLEFT")
+    stage.strip = strip
+    stage.reputation = newStatusBar(stage, strip, rep.value, rep.max,
         "UI-HUD-ExperienceBar-Fill-Reputation-Faction-Green", 0.1, 0.7, 0.1)
-    stage.reputation:SetPoint("TOP", frame, "TOP", 0, -2)
-    stage.experience = newStatusBar(stage, frame, xp.current, xp.max,
+    stage.reputation:SetPoint("TOPLEFT", strip, "TOPLEFT", 0, -2)
+    stage.experience = newStatusBar(stage, strip, xp.current, xp.max,
         "UI-HUD-ExperienceBar-Fill-Rested", 0, 0.39, 0.88)
-    stage.experience:SetPoint("TOP", stage.reputation, "BOTTOM", 0, -STATUS_GAP)
+    stage.experience:SetPoint("TOPLEFT", stage.reputation, "BOTTOMLEFT", 0, -STATUS_GAP)
     -- Rested XP ahead of the fill, as Blizzard's bar shows it (ExhaustionLevelFillBar).
     local status = stage.experience.StatusBar
     local rested = status:CreateTexture(nil, "ARTWORK")
@@ -1631,11 +1657,39 @@ local function buildStatus(stage, frame)
     rested:SetAlpha(0.45)
     rested:SetPoint("TOPLEFT", status:GetStatusBarTexture(), "TOPRIGHT")
     rested:SetPoint("BOTTOMLEFT", status:GetStatusBarTexture(), "BOTTOMRIGHT")
-    rested:SetWidth(STATUS_WIDTH * xp.rested / xp.max)
+    stage.rested = rested
+    sizeStatus(stage, STATUS_WIDTH)
+
+    ---Makes the bars at least `width` wide for this painting, for text that needs it. Returns
+    ---whether they grew, for a module to draw again what it sized to the bar.
+    ---@param width number
+    ---@return boolean
+    function stage.Widen(width)
+        if ns.IsNumber(width) and width > stage.barWidth then
+            sizeStatus(stage, ceil(width))
+            return true
+        end
+        return false
+    end
+
+    -- Slides a wider strip from end to end, easing at each, and holds still under the mouse.
+    local at = 0
+    frame:SetScript("OnUpdate", function(_, elapsed)
+        local over = stage.barWidth - STATUS_WIDTH
+        local x = 0
+        if over > 0 then
+            if not stage.hovered then
+                at = at + elapsed
+            end
+            x = over * (0.5 - 0.5 * math.cos(at / STATUS_PAN * 2 * math.pi))
+        end
+        strip:SetPoint("TOPLEFT", frame, "TOPLEFT", -x, 0)
+    end)
 end
 
 -- Each bar as Blizzard draws it: its lines on, and its own text only under the mouse.
 local function resetStatus(stage)
+    sizeStatus(stage, STATUS_WIDTH)
     local xp, rep = Previews.STATUS.experience, Previews.STATUS.reputation
     local progress = _G.REPUTATION_PROGRESS_FORMAT or "%s / %s"
     stage.experience.OverlayFrame.Text:SetFormattedText(_G.XP_STATUS_BAR_TEXT or "XP: %d/%d",
@@ -1653,8 +1707,7 @@ end
 
 Previews.NewStage("statusbar", {
     width = STATUS_WIDTH,
-    -- With room under the experience bar for its text's second line (StatusBars.FitSample).
-    height = STATUS_HEIGHT * 2 + STATUS_GAP + 4 + 12,
+    height = STATUS_HEIGHT * 2 + STATUS_GAP + 4,
     build = buildStatus,
     reset = resetStatus,
 })
