@@ -20,6 +20,8 @@
 -- draw it in those situations (`reset`), then the modules paint. A module's page shows only the
 -- situations its preview lists (`preview.situations`, a list of their keys; all of them without
 -- one), and the sample is in none of the others there, so a page shows what its module changes.
+-- A module's page shows the situations of every part of it on that stage. `stage.page` is the
+-- module whose page the stage is on.
 --
 -- A live stage (`def.live`) is the real thing instead: a tooltip of our own that the game fills in,
 -- so every module's tooltip hooks draw on it as on any tooltip, with nothing to paint. A module
@@ -435,8 +437,25 @@ function Previews.NewShelf(parent, module, width, part, side)
         box:SetPoint("BOTTOMRIGHT", -4, 0)
     end
 
-    -- The situations this module's page shows: those its preview lists, or all of them.
+    -- The situations this module's page shows: those its preview lists, or all of them. A page
+    -- of a whole module shows those of every part of it that paints the same stage, since they
+    -- all draw on the one sample.
     local listed = declared.situations
+    if part == nil and listed then
+        local union = {}
+        for _, entry in ipairs(previewsOf(module)) do
+            if entry.preview.stage == declared.stage and usable(entry.preview) then
+                if not entry.preview.situations then
+                    union = nil
+                    break
+                end
+                for _, key in ipairs(entry.preview.situations) do
+                    union[#union + 1] = key
+                end
+            end
+        end
+        listed = union
+    end
     local shows = {}
     for _, situation in ipairs(def.situations or {}) do
         shows[situation[1]] = not listed
@@ -560,6 +579,9 @@ function Previews.NewShelf(parent, module, width, part, side)
             end
         end
         stage.shelf, stage.owner, stage.preview = shelf, owner, declared
+        -- The module whose page it's on, for a part that changes the whole sample (one that
+        -- hides it) and so draws only on its own module's page.
+        stage.page = module
         stage.apply = apply
         apply()
         -- The stage's height is the stage's, and this shelf may have last shown it at another.
@@ -1080,6 +1102,7 @@ end
 local function resetPlates(stage)
     for _, plate in ipairs(stage.plates) do
         local color = PLATE_COLORS[plate.sample.friendly]
+        plate.HealthBarsContainer:SetScale(1)
         if color then
             plate.healthBar:SetStatusBarColor(color[1], color[2], color[3])
             ns.PlateLabel.Clear(plate)
@@ -1112,6 +1135,7 @@ Previews.NewStage("nameplate", {
     height = ceil(3 * PLATE_HEIGHT * PLATE_SCALE),
     situations = {
         { "mouseover", L.PREVIEW_MOUSEOVER },
+        { "dungeon", L.PREVIEW_DUNGEON },
     },
     build = buildPlates,
     reset = resetPlates,
@@ -2260,6 +2284,17 @@ local function resetUnits(stage)
         bar.max = index == 1 and target.healthMax or target.powerMax
         bar.bar:SetValue(bar.value / bar.max)
     end
+    -- The player hurt and short of mana, or with both full (`stage.full`, for a module that
+    -- draws by it).
+    stage.full = stage.situation.full and true or false
+    for _, bar in ipairs(stage.player.bars) do
+        bar.base = bar.base or bar.value
+        bar.value = stage.full and bar.max or bar.base
+        bar.bar:SetValue(bar.value / bar.max)
+    end
+    for _, frame in ipairs(stage.frames) do
+        frame:SetAlpha(1)
+    end
     local selection = SELECTION[target.class and "player" or target.reaction or "friendly"]
     stage.target.TargetFrameContent.TargetFrameContentMain.ReputationColor:SetVertexColor(
         selection[1], selection[2], selection[3])
@@ -2309,6 +2344,8 @@ Previews.NewStage("unitframes", {
     height = ceil((UNIT_ROW + PARTY_HEIGHT) * UNIT_SCALE),
     situations = {
         { "target", choices = unitTargets, default = "player", width = 160 },
+        { "combat", L.PREVIEW_COMBAT, false },
+        { "full", L.PREVIEW_FULL },
     },
     build = buildUnits,
     reset = resetUnits,

@@ -275,13 +275,37 @@ local function show(entry, frame, value)
     frame:SetAlpha(value)
 end
 
-local function wanted(entry, frame)
+-- Whether a frame shows, by the options and what's so: `forced` (Edit Mode, a controller), in
+-- combat, the player hurt or with a power away from rest, the mouse over it. The real frames and
+-- the Settings page's sample both go by this.
+local function shows(key, forced, combat, isHurt, power, mouse)
     local db = module.db
-    return ns.EditMode.IsActive() or ns.Gamepad.On()
-        or (db.unitCombat and InCombatLockdown())
-        or (entry.key == "unitPlayer" and ((db.unitHurt and hurt()) or (db.unitPower and powerAway())))
-        or mouseOver(entry, frame)
+    return (forced or mouse or (db.unitCombat and combat)
+        or (key == "unitPlayer" and ((db.unitHurt and isHurt) or (db.unitPower and power)))) and true or false
 end
+
+local function wanted(entry, frame)
+    return shows(entry.key, ns.EditMode.IsActive() or ns.Gamepad.On(), InCombatLockdown(), hurt(), powerAway(),
+        mouseOver(entry, frame))
+end
+
+-- The sample player and target frames, hidden and shown as the real ones would be in the
+-- sample's situations: in combat, hurt and short of mana, the mouse over one.
+module.preview = {
+    stage = "unitframes",
+    situations = { "combat", "full" },
+    paint = function(stage, on)
+        -- On Hide and Fade's page only: another module's page keeps the frames it draws on.
+        on = on and stage.page == ns.modules.HideAndFade
+        for _, entry in ipairs(frames) do
+            local sample = entry.key == "unitPlayer" and stage.player or stage.target
+            local shown = not (on and module.db[entry.key])
+                or shows(entry.key, false, stage.situation.combat, not stage.full, not stage.full,
+                    stage.hovered == sample)
+            sample:SetAlpha(shown and 1 or hidden())
+        end
+    end,
+}
 
 local function set(entry, value)
     entry.alpha = value

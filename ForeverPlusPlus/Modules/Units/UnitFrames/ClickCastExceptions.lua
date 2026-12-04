@@ -30,7 +30,7 @@
 -- held the same six checkboxes at first, and was taken out: a whole second window for that.
 local _, ns = ...
 
-local _G, ipairs, setmetatable = _G, ipairs, setmetatable
+local _G, ipairs, pairs, setmetatable = _G, ipairs, pairs, setmetatable
 local CreateFrame = CreateFrame
 
 local L = ns.L
@@ -163,6 +163,55 @@ end
 local function queueApply()
     ns.AfterCombat(applyAll)
 end
+
+-- The module's page: our buttons can't be seen in the game, so the sample frames that would have
+-- one are outlined, by the options.
+local SAMPLES = { clickPlayer = "player", clickTarget = "target", clickParty = "party" }
+local outlines = setmetatable({}, { __mode = "k" }) -- a sample frame -> its outline's four edges
+
+local function outline(sample, shown)
+    local edges = outlines[sample]
+    if not edges then
+        if not shown then
+            return
+        end
+        edges = {}
+        for index, points in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" },
+            { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+            local edge = sample.overlay:CreateTexture(nil, "OVERLAY")
+            edge:SetColorTexture(1, 0.82, 0, 0.9)
+            edge:SetPoint(points[1])
+            edge:SetPoint(points[2])
+            if index <= 2 then
+                edge:SetHeight(2)
+            else
+                edge:SetWidth(2)
+            end
+            edges[index] = edge
+        end
+        outlines[sample] = edges
+    end
+    for _, edge in ipairs(edges) do
+        edge:SetShown(shown)
+    end
+end
+
+module.preview = {
+    stage = "unitframes",
+    situations = {},
+    paint = function(stage, on)
+        for key, name in pairs(SAMPLES) do
+            local shown = on and module.db[key] == true
+            if name == "party" then
+                for _, member in ipairs(stage.party) do
+                    outline(member, shown)
+                end
+            else
+                outline(stage[name], shown)
+            end
+        end
+    end,
+}
 
 function module:OnEnable()
     if _G.EditModeManagerFrame then

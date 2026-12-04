@@ -496,6 +496,7 @@ end
 -- the real frames. The target is whichever the page's dropdown picks, so an NPC's bar shows too.
 module.preview = {
     stage = "unitframes",
+    situations = { "target" },
     paint = function(stage, on)
         sampleOn = on
         for _, frame in ipairs(stage.frames) do

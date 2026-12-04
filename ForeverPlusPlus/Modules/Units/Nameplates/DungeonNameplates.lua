@@ -119,6 +119,24 @@ local function apply()
     end)
 end
 
+-- The module's page: the sample's friendly plates with the small bar of Blizzard's Simplified
+-- form, for the kinds picked, while the sample is In a Dungeon. A look-alike: the real ones are
+-- the game's own, drawn from the CVar. The sample has no minion or minor enemy.
+local SAMPLE_KINDS = { player = "friendlyPlayers", npc = "friendlyNpcs" }
+local SIMPLIFIED = 0.6 -- a simplified bar's size beside a full one's, by eye
+
+module.preview = {
+    stage = "nameplate",
+    situations = { "dungeon" },
+    paint = function(stage, on)
+        for _, plate in ipairs(stage.plates) do
+            local key = SAMPLE_KINDS[plate.sample.friendly]
+            local simplified = on and stage.situation.dungeon and key and settings[key]
+            plate.HealthBarsContainer:SetScale(simplified and SIMPLIFIED or 1)
+        end
+    end,
+}
+
 function module:OnEnable()
     -- Into or out of an instance is always a loading screen.
     self:On("PLAYER_ENTERING_WORLD", apply)

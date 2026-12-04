@@ -405,6 +405,7 @@ end
 
 module.preview = {
     stage = "unitframes",
+    situations = { "target" },
     paint = function(stage, on)
         if not samplePlayer then
             samplePlayer = sampleSide(player, stage.player, "PlayerFrameContainer", "PlayerFrameContent",

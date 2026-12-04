@@ -122,6 +122,7 @@ end
 -- one real plate that is lit.
 module.preview = {
     stage = "nameplate",
+    situations = { "mouseover" },
     paint = function(stage, on)
         for _, plate in ipairs(stage.plates) do
             -- Made only for a plate that is lit, or was.
