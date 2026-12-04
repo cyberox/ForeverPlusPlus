@@ -935,12 +935,15 @@ function S.NewPage(frame, formName)
         local previews, shelves = {}, {}
         if preview then
             local owner = ns.Previews.Of(module)
-            previews[1] = { label = owner == module and (module.title or name) or owner.name,
-                stage = ns.Previews.StageOf(module) }
-            local staged, names = { [previews[1].stage] = true }, {}
+            local names = {}
             for _, part in ipairs(Model.Parts(module)) do
                 names[part.key] = part.name
             end
+            -- The page's own is named for the module, or for the part it is the preview of (a
+            -- part's `name` is its module's, so its title comes from the model's parts).
+            previews[1] = { label = owner ~= module and names[owner.key] or module.title or name,
+                stage = ns.Previews.StageOf(module) }
+            local staged = { [previews[1].stage] = true }
             for _, key in ipairs(ns.Previews.Parts(module)) do
                 local stage = ns.Previews.StageOf(module, key)
                 if stage and not staged[stage] then
