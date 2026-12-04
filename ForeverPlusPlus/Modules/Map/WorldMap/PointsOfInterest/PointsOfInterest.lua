@@ -818,6 +818,7 @@ end
 -- zone crossings.
 module.preview = {
     stage = "worldmap",
+    situations = { "shift" }, -- the click hints on an icon's tooltip
     paint = function(stage, on)
         if on then
             stage.Pins("pointsOfInterest"):Draw(fill)

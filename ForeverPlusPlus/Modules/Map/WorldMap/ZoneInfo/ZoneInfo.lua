@@ -285,17 +285,20 @@ local function detailHeld()
     return Keys.IsDown(module.db.detailKey) or ns.Gamepad.On()
 end
 
+-- The rows are drawn for `held`, whether the detail key counts as held: detailHeld() on the real
+-- map, and that or the Detail Key Held situation on the Settings page's sample.
+
 -- Whether a gathering row shows: its setting is "always", "known" and the player has the
 -- profession (a rank), or "key" with the profession while the detail key is held.
-local function shows(key, rank)
+local function shows(key, rank, held)
     local mode = module.db[key]
     return mode == "always" or (mode == "known" and rank ~= nil)
-        or (mode == "key" and rank ~= nil and detailHeld())
+        or (mode == "key" and rank ~= nil and held)
 end
 
 -- Whether a row that isn't about a profession shows: "always", or "key" while the key is held.
-local function visible(mode)
-    return mode == "always" or (mode == "key" and detailHeld())
+local function visible(mode, held)
+    return mode == "always" or (mode == "key" and held)
 end
 
 local function range(rank, low, high, fishing)
@@ -308,16 +311,16 @@ end
 
 -- Fishing, and Skinning from the zone's level range, each as its setting says; together in one
 -- row.
-local function skillsRow(zone, low, high)
+local function skillsRow(zone, low, high, held)
     local db, parts = module.db, {}
     local rank, name, own = Professions.Rank(Professions.FISHING)
     -- "known" needs the skill; "key" doesn't, unlike the gathering rows (see shows).
-    if zone.fish and (visible(db.fishing) or (db.fishing == "known" and rank ~= nil)) then
+    if zone.fish and (visible(db.fishing, held) or (db.fishing == "known" and rank ~= nil)) then
         parts[#parts + 1] = icon(Professions.FISHING, own, NoBreak(format(L.ZONEINFO_SKILL,
             name or L.ZONEINFO_FISHING_NAME, range(rank, zone.fish, zone.fishHigh, true))))
     end
     rank, name, own = Professions.Rank(Professions.SKINNING)
-    if shows("skinning", rank) and low then
+    if shows("skinning", rank, held) and low then
         parts[#parts + 1] = icon(Professions.SKINNING, own, NoBreak(format(L.ZONEINFO_SKILL,
             name or L.ZONEINFO_SKINNING_NAME, range(rank, Professions.SkinningNeed(low),
                 Professions.SkinningNeed(high)))))
@@ -343,9 +346,9 @@ end
 
 -- The zone's herbs or ores, each colored by how hard it is at the player's skill, or nil when
 -- `key`'s setting hides them (see shows) or the zone has none.
-local function gatherRow(key, line, ids, items)
+local function gatherRow(held, key, line, ids, items)
     local rank, _, own = Professions.Rank(line)
-    if not (shows(key, rank) and ids and #ids > 0) then
+    if not (shows(key, rank, held) and ids and #ids > 0) then
         return nil
     end
     local names = {}
@@ -401,7 +404,7 @@ end
 
 -- The rows under the zone's name, in order. The zone's dungeons and raids are a row each, as
 -- Points of Interest lists them, so a row never wraps through a name or a level range.
-local function rows(zone, low, high)
+local function rows(zone, low, high, held)
     local list = {}
     local function add(text, indent, gap)
         if text then
@@ -412,17 +415,17 @@ local function rows(zone, low, high)
         local color, text = territory(zone)
         add(color and colored(color, text))
     end
-    add(skillsRow(zone, low, high))
+    add(skillsRow(zone, low, high, held))
     for _, gather in ipairs({
         { "herbs", Professions.HERBALISM, zone.herbs, internal.herbs },
         { "ore", Professions.MINING, zone.ores, internal.ores },
     }) do
         -- A list that runs to a second row lines up under its names, not its icon.
-        for i, row in ipairs(gatherRow(unpack(gather)) or {}) do
+        for i, row in ipairs(gatherRow(held, unpack(gather)) or {}) do
             add(row, i > 1)
         end
     end
-    if visible(module.db.zoneDungeons) then
+    if visible(module.db.zoneDungeons, held) then
         for i, instance in ipairs(zone.dungeons or {}) do
             add(instanceLine(instance), false, i == 1 and #list > 0 and SECTION_GAP or nil)
         end
@@ -581,8 +584,8 @@ local function foldLook(frame, folded)
 end
 
 -- Draws a panel (the real one, or the Settings page's sample) about the zone map `mapID`, hidden
--- for a map that isn't one of the data's zones.
-local function fill(frame, mapID)
+-- for a map that isn't one of the data's zones, with the rows the detail key shows when `held`.
+local function fill(frame, mapID, held)
     local zone = mapID and internal.zones[mapID]
     if not zone then
         frame:Hide()
@@ -620,7 +623,7 @@ local function fill(frame, mapID)
     if module.db.levels and low then
         title = format(L.ZONEINFO_TITLE_LEVELS, title, levelText(low, high))
     end
-    local list = folded and {} or rows(zone, low, high)
+    local list = folded and {} or rows(zone, low, high, held)
     -- As wide as the longest line, up to MAX_WIDTH; longer lines wrap. The title leaves room for
     -- the button beside it.
     local beside = hasButton and BUTTON + BUTTON_GAP or 0
@@ -687,16 +690,19 @@ end
 local function draw(mapID)
     shown = mapID or false
     shownHeld = detailHeld()
-    fill(panel, mapID)
+    fill(panel, mapID, shownHeld)
 end
 
 -- The part's page: a panel of its own over the sample map, drawn by the same code about the
 -- sample's zone. It sits in its corner as on the real map without Blizzard's coordinates, which
 -- the sample doesn't have. Its button folds the real panel too, as the fold is one for both.
+-- The detail key's rows show while the key is held, as on the real map (the stage is drawn again
+-- as a key goes up or down), or while Detail Key Held is ticked, or Shift Held with Shift the key.
 local samplePanel
 
 module.preview = {
     stage = "worldmap",
+    situations = { "detail" },
     paint = function(stage, on)
         if not (samplePanel or on) then
             return
@@ -707,7 +713,10 @@ module.preview = {
             return
         end
         place(samplePanel, 8)
-        fill(samplePanel, zoneOf(stage.map:GetMapID()))
+        local situation = stage.situation
+        local held = detailHeld() or situation.detail
+            or (module.db.detailKey == "shift" and situation.shift)
+        fill(samplePanel, zoneOf(stage.map:GetMapID()), held and true or false)
     end,
 }
 

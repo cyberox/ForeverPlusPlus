@@ -23,6 +23,12 @@
 -- `stage.SetPlayerSize(size)` draws it that many pixels on screen, `stage.PLAYER_SIZE` at first.
 -- `stage.container` is a frame over the map where the map window's own frames go, as the world
 -- map's ScrollContainer is, scaled down less than the map, so their text can still be read.
+--
+-- On the real map, held keys change what our modules show: Shift adds the icons' tooltip lines
+-- and click hints (Lib/MapPins.lua), and Zone Info's detail key its rows. The sample answers to
+-- the real keys too, drawn again as one goes up or down, and its situations hold one for the
+-- sample alone: Shift Held (`stage.map.shiftHeld`, which MapPins counts as Shift on a sample's
+-- icons) and Detail Key Held (Zone Info's).
 local _, ns = ...
 
 local ipairs, pairs, type, ceil, floor = ipairs, pairs, type, math.ceil, math.floor
@@ -203,11 +209,21 @@ local function reset(stage)
         sample:Release()
     end
     stage.SetPlayerSize(PLAYER_SIZE)
+    -- Shift Held: the icons' tooltips as with Shift held (MapPins reads it).
+    stage.map.shiftHeld = stage.situation.shift and true or false
 end
 
 ns.Previews.NewStage("worldmap", {
     width = WIDTH,
     height = HEIGHT,
+    -- The keys held over the map: what a module shows only while one is. Each counts as held for
+    -- the sample alone, on top of the real key, which works on the sample too.
+    situations = {
+        { "shift", ns.L.PREVIEW_SHIFT_HELD, false },
+        { "detail", ns.L.PREVIEW_DETAIL_HELD, false },
+    },
     build = build,
     reset = reset,
+    -- A key going up or down: a module reads the real keys as it paints (Zone Info's detail key).
+    events = { "MODIFIER_STATE_CHANGED" },
 })

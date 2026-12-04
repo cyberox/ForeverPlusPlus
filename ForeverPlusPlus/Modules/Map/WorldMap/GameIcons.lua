@@ -164,6 +164,7 @@ end
 -- Blizzard's other icons to size.
 module.preview = {
     stage = "worldmap",
+    situations = {}, -- no key changes the arrow
     paint = function(stage, on)
         stage.SetPlayerSize(stage.PLAYER_SIZE * unitPercent("player", on) / 100)
     end,

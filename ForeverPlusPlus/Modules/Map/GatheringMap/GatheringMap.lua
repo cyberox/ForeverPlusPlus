@@ -694,10 +694,11 @@ function provider.Shown(node)
 end
 provider.Icon = itemIcon
 
--- Whether a tooltip line set to `key` ("always", "shift", or "never") shows now.
-local function wants(key)
+-- Whether a tooltip line set to `key` ("always", "shift", or "never") shows now, `held` saying
+-- whether Shift counts as held.
+local function wants(key, held)
     local when = module.db[key]
-    return when == "always" or (when == "shift" and ns.Keys.Detail())
+    return when == "always" or (when == "shift" and held)
 end
 
 ---A node's name as its tooltip's title: gold, as the minimap's own tooltip names a node.
@@ -735,29 +736,35 @@ internal.Requires = requiresLine
 
 ---The lines under a node's name in its tooltip, as Blizzard's Sell Price line lays them out: a
 ---label and its value, each line shown always, with Shift held, or never as its option says.
----`yards` is how far the node is, where that's known (the minimap).
+---`yards` is how far the node is, where that's known (the minimap). `held` is whether the lines
+---shown with Shift show: Shift (ns.Keys.Detail) when not given, or what the world map's pin says
+---(Lib/MapPins.lua, where the Settings page's sample map can count Shift as held).
 ---@param node table
 ---@param yards? number
+---@param held? boolean
 ---@return table lines
-function internal.TooltipLines(node, yards)
+function internal.TooltipLines(node, yards, held)
+    if held == nil then
+        held = ns.Keys.Detail()
+    end
     local Tip = ns.MapTooltip
     local lines = {}
     -- Gathering Map's own line and option: it isn't Gathering Skill Tooltips' (modules don't read
     -- each other), which colors the game's line on the node in the world.
-    if wants("tipSkill") then
+    if wants("tipSkill", held) then
         lines[#lines + 1] = requiresLine(node)
     end
     if node.count == 0 then
         lines[#lines + 1] = Tip.Detail(L.GATHERINGMAP_SEEN)
-    elseif wants("tipGathered") then
+    elseif wants("tipGathered", held) then
         lines[#lines + 1] = Tip.Pair(L.GATHERINGMAP_TIP_GATHERED, node.count == 1 and L.GATHERINGMAP_TIP_ONCE
             or format(ns.Text.Plural(L.GATHERINGMAP_TIP_TIMES, node.count), node.count))
     end
-    if node.time and wants("tipLast") then
+    if node.time and wants("tipLast", held) then
         lines[#lines + 1] = Tip.Pair(L.GATHERINGMAP_TIP_LAST, ns.Text.Ago(time() - node.time))
     end
     -- A spot that spawned more than one vein (Tin and Silver): the others, with their gathers.
-    if node.names and wants("tipAlso") then
+    if node.names and wants("tipAlso", held) then
         for name, count in pairs(node.names) do
             if name ~= node.name then
                 lines[#lines + 1] = Tip.Pair(L.GATHERINGMAP_TIP_ALSO,
@@ -765,7 +772,7 @@ function internal.TooltipLines(node, yards)
             end
         end
     end
-    if yards and wants("tipDistance") then
+    if yards and wants("tipDistance", held) then
         lines[#lines + 1] = Tip.Pair(L.GATHERINGMAP_TIP_DISTANCE, ns.Text.Yards(yards))
     end
     -- Click hints only while Shift is held, as on every map icon. The world map's come from

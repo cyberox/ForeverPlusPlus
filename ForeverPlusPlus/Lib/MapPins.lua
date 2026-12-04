@@ -231,13 +231,24 @@ local function hints(info)
     return list
 end
 
+-- Whether a pin's tooltip shows its Shift lines: Shift, or always with the controller interface
+-- on, and on a sample map also while its Shift Held situation is ticked (`map.shiftHeld`, set by
+-- Lib/PreviewMap.lua), which counts as Shift for that sample alone.
+local function detailHeld(pin)
+    if ns.Keys.Detail() then
+        return true
+    end
+    return pin.sample and pin.sample.map.shiftHeld and true or false
+end
+
 local function showTooltip(pin)
     local info = pin.info
+    local held = detailHeld(pin)
     local lines = info.lines
     if type(lines) == "function" then
-        lines = lines(info)
+        lines = lines(info, held)
     end
-    if ns.Keys.Detail() then -- Shift, or always with the controller interface on
+    if held then
         -- A copy: the lines are the module's, and may be kept from one draw to the next.
         local all = {}
         for _, line in ipairs(lines or {}) do
@@ -349,7 +360,8 @@ local function onLeave(pin)
     end
 end
 
--- With `sample`, a pin of a sample map (MapPins.NewSample): it shows its tooltip and takes no click.
+-- With `sample` (the sample it's of), a pin of a sample map (MapPins.NewSample): it shows its
+-- tooltip and takes no click.
 local function newPin(canvas, sample)
     local pin = CreateFrame("Frame", nil, canvas)
     pin.ringAbove = true -- every pin of a layer shares one frame level (SetArt)
@@ -562,7 +574,7 @@ function Layer:Add(map, x, y, info, fromMap, fromX, fromY)
     self.count = self.count + 1
     local pin = self.pins[self.count]
     if not pin then
-        pin = newPin(map:GetCanvas(), self.map ~= nil)
+        pin = newPin(map:GetCanvas(), self.map and self or nil)
         self.pins[self.count] = pin
     end
     pin.x, pin.y, pin.info = x, y, info
@@ -795,7 +807,8 @@ end
 ---`add(x, y, info)` for each pin: x and y from 0 to 1 across the map, and info
 ---`{ atlas, size, title, kind, lines, desaturated }` (size in pixels on screen; the title, its
 ---kind, and lines of tooltip text under it, as `ns.MapTooltip.Show` takes them, `lines` also as
----`fn(info)` giving them when the tooltip shows; desaturated to gray the icon). In place of
+---`fn(info, held)` giving them when the tooltip shows, `held` whether to show what Shift shows
+---(Shift, the controller interface, or a sample map's Shift Held); desaturated to gray the icon). In place of
 ---`atlas`, `texture` (a file ID or path, such as an item icon) with `trim` to cut off an item
 ---icon's edge. Any pin can also have `round` (drawn round), `color` ({ r, g, b } it's tinted),
 ---`alpha`, `rotation` (radians counterclockwise, for art that points a way), `ring` (the
@@ -846,7 +859,8 @@ end
 ---Pins on a map that isn't the world map. `map` answers what a layer asks of the world map:
 ---`GetCanvas()`, the frame they go on, x and y from 0 to 1 across it; `GetMapID()`;
 ---`GetCanvasScale()`, the canvas's scale on screen, so an icon's `size` is its size on screen; and
----optionally `GetPinFrameLevelsManager()`. `sample:Draw(fill)` draws, `sample:Release()` takes
+---optionally `GetPinFrameLevelsManager()`. `map.shiftHeld`, when true, has the pins' tooltips
+---show what they show with Shift held. `sample:Draw(fill)` draws, `sample:Release()` takes
 ---them off. Not among the layers the controller's cursor looks through.
 ---@param map table
 ---@return table sample

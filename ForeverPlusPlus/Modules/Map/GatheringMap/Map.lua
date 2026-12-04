@@ -49,9 +49,10 @@ local function shiftClick(pin, button)
     end
 end
 
--- A pin's tooltip lines, worked out when it's shown so Shift can change them.
-local function linesFor(info)
-    return internal.TooltipLines(info.node)
+-- A pin's tooltip lines, worked out when it's shown so Shift can change them (`held`, from
+-- Lib/MapPins.lua).
+local function linesFor(info, held)
+    return internal.TooltipLines(info.node, nil, held and true or false)
 end
 
 local function infoFor(node, size, zone)
@@ -133,6 +134,7 @@ end
 
 module.preview = {
     stage = "worldmap",
+    situations = { "shift" }, -- a node's tooltip lines With Shift, and its click hints
     paint = function(stage, on)
         if on and module.db.worldMap then
             stage.Pins("gatheringMap"):Draw(sampleFill)

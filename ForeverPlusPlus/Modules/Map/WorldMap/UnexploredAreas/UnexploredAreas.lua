@@ -263,6 +263,7 @@ local sampleOverlay
 
 module.preview = {
     stage = "worldmap",
+    situations = {}, -- no key changes the areas
     paint = function(stage, on)
         if not (sampleOverlay or on) then
             return

@@ -631,6 +631,7 @@ end
 
 module.preview = {
     stage = "worldmap",
+    situations = {}, -- Shift adds nothing to the sample quests' tooltips
     paint = function(stage, on)
         local db = module.db
         if on and db.pins then

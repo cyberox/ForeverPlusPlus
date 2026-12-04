@@ -220,6 +220,7 @@ end
 
 module.preview = {
     stage = "worldmap",
+    situations = { "shift" }, -- the click hints on an icon's tooltip
     paint = function(stage, on)
         if on and module.db.pins then
             stage.Pins("townsfolk"):Draw(sampleFill)
