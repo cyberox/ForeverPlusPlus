@@ -244,13 +244,40 @@ local function newProvider(overlay)
     })
 end
 
-local function newOverlay(map)
+-- An overlay on a map's canvas; with `sample`, on the Settings page's sample map, which no data
+-- provider draws.
+local function newOverlay(map, sample)
     local frame = CreateFrame("Frame", nil, map:GetCanvas())
     frame:SetAllPoints()
     local overlay = setmetatable({ map = map, frame = frame, textures = {}, count = 0 }, Overlay)
-    overlay.provider = newProvider(overlay)
+    if not sample then
+        overlay.provider = newProvider(overlay)
+    end
     return overlay
 end
+
+-- The part's page: the sample map's areas its character hasn't explored (the east of Elwynn
+-- Forest, and any of the west they haven't been to), drawn by the overlay that draws the real
+-- map's, in the tint chosen.
+local sampleOverlay
+
+module.preview = {
+    stage = "worldmap",
+    paint = function(stage, on)
+        if not (sampleOverlay or on) then
+            return
+        end
+        sampleOverlay = sampleOverlay or newOverlay(stage.map, true)
+        sampleOverlay:Release()
+        if on and stage.artID and stage.layer then
+            local explored = {}
+            for _, area in ipairs(stage.exploredAreas) do
+                explored[areaKey(area[1], area[2], area[3], area[4])] = true
+            end
+            sampleOverlay:DrawAreas(stage.artID, stage.layer, explored)
+        end
+    end,
+}
 
 -- Turning on and off ------------------------------------------------------------------------------
 
