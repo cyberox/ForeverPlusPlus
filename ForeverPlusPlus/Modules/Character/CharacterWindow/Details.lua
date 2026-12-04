@@ -10,7 +10,7 @@
 local _, ns = ...
 
 local _G, pairs, ipairs, tonumber, CreateFrame = _G, pairs, ipairs, tonumber, CreateFrame
-local setmetatable, pcall = setmetatable, pcall
+local setmetatable, pcall, format, UnitName = setmetatable, pcall, string.format, UnitName
 local GetInventoryItemLink, GetInventorySlotInfo = GetInventoryItemLink, GetInventorySlotInfo
 local C_Item = C_Item
 
@@ -87,9 +87,9 @@ local function build(holder, marks, prefix)
     end
 end
 
--- One slot's marks, for what `unit` wears there.
-local function show(marks, unit)
-    local link = unit and GetInventoryItemLink(unit, marks.slot)
+-- One slot's marks, for an item's link (nil for an empty slot). A sample's teaches nothing and waits
+-- for nothing: its stage paints again as an item's info comes in.
+local function showLink(marks, link, sample)
     if not ns.IsText(link, true) then
         marks.level:Hide()
         marks.enchant:Hide()
@@ -99,7 +99,7 @@ local function show(marks, unit)
     local level, quality
     if module.db.itemLevel then
         level, quality = ns.Equipment.ItemLevel(link)
-        if level == nil then
+        if level == nil and not sample then
             waiting = true
         end
     end
@@ -119,7 +119,7 @@ local function show(marks, unit)
         if enchantOf(link) > 0 then
             color = _G.GREEN_FONT_COLOR
             -- An enchant on a kind of item the seed doesn't have: a patch added one.
-            if kind and ENCHANTABLE:Get(kind) == nil then
+            if kind and not sample and ENCHANTABLE:Get(kind) == nil then
                 ENCHANTABLE:Learn(kind, true)
             end
         elseif kind and ENCHANTABLE:Get(kind) then
@@ -130,6 +130,11 @@ local function show(marks, unit)
         marks.enchant:SetTextColor(color:GetRGB())
     end
     marks.enchant:SetShown(color and true or false)
+end
+
+-- One slot's marks, for what `unit` wears there.
+local function show(marks, unit)
+    showLink(marks, unit and GetInventoryItemLink(unit, marks.slot))
 end
 
 -- IsVisible, not IsShown: the holder stays shown while the window is closed, and its OnShow reads
@@ -228,6 +233,45 @@ local function onInventory(_, unit)
         updatePlayer()
     end
 end
+
+-- The preview: three made-up worn items on the character frame's slots, each with its marks and
+-- durability bar drawn by the code above and Durability.lua's. An enchant is the link's second
+-- field; any ID but 0 reads as one.
+local SAMPLE_GEAR = {
+    { id = ns.GameData.Item(12640, "Lionheart Helm"), quality = 4, enchant = 2583, durability = 0.9 },
+    { id = ns.GameData.Item(19019, "Thunderfury, Blessed Blade of the Windseeker"), quality = 5,
+        durability = 0.4 },
+    { id = ns.GameData.Item(12784, "Arcanite Reaper"), quality = 3, enchant = 1900, durability = 0.15 },
+}
+local samples = setmetatable({}, { __mode = "k" }) -- a sample row -> its marks and bar
+
+module.preview = {
+    stage = "window",
+    kind = "slot",
+    title = function()
+        return UnitName("player")
+    end,
+    rows = function()
+        local rows = {}
+        for index, item in ipairs(SAMPLE_GEAR) do
+            rows[index] = { id = item.id, quality = item.quality, durability = item.durability,
+                link = format("item:%d:%d", item.id, item.enchant or 0) }
+        end
+        return rows
+    end,
+    paint = function(stage, shown)
+        for _, row in ipairs(stage.rows) do
+            local sample = samples[row]
+            if not sample then
+                sample = { marks = makeMarks(row, row.Button, nil, "RIGHT"),
+                    bar = internal.makeDurabilityBar(row, row.Button, "RIGHT") }
+                samples[row] = sample
+            end
+            showLink(sample.marks, shown and row.spec.link or nil, true)
+            internal.drawDurability(sample.bar, row.spec.durability, shown)
+        end
+    end,
+}
 
 -- The events the marks want while either of them is on. updatePlayer() does nothing while the
 -- window is closed.

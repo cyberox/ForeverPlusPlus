@@ -24,6 +24,9 @@
 --   `GetElementData()`, `{ buttonType, info = spec.info }`. A spec is `{ info, active }`: `info` as
 --   C_GossipInfo gives a quest (`questID`, `title`, `questLevel`, `isTrivial`, `isComplete`), and
 --   `active` for one the character has taken.
+-- - `slot`, a worn item's slot of the character frame (PaperDollItemSlotButtonTemplate), with the
+--   item's name beside it: `Button`, a 37 pixel square with `icon` and `IconBorder`, and `Name`.
+--   A spec is `{ id, quality }`, with what a module reads of the item (its link, durability).
 -- A spec with `added` is a row only a module adds (an unlearned recipe): hidden as Blizzard draws
 -- the list, and shown by the module that adds it. Every spec's other fields are what a module
 -- would otherwise ask the game about the row (the character's skill, a recipe's profit), read by
@@ -36,7 +39,7 @@
 local _, ns = ...
 
 local _G, ipairs, pairs, type, format = _G, ipairs, pairs, type, string.format
-local CreateFrame, UnitLevel = CreateFrame, UnitLevel
+local CreateFrame, UnitLevel, C_Item = CreateFrame, UnitLevel, C_Item
 
 local HasAtlas = ns.Frames.HasAtlas
 
@@ -44,7 +47,10 @@ local WIDTH = 320
 local WINDOW_PAD = 10 -- around the window on the stage
 local TITLE = 28 -- the title bar
 local INSET = 6 -- the inset's edge to its rows
-local ROW_HEIGHT = { recipe = 20, gossip = 20 }
+local ROW_HEIGHT = { recipe = 20, gossip = 20, slot = 43 }
+local SLOT_SIZE = 37 -- the character frame's item slots (PaperDollItemSlotButtonTemplate)
+local SLOT_EMPTY = "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
+local QUALITY_BORDER = "Interface\\Common\\WhiteIconFrame" -- an item button's quality border
 
 -- Blizzard's art for a recipe row's selection and mouse-over (ProfessionsRecipeListTemplates.xml)
 -- and the old quest title highlight, which every client has, where the atlas is missing.
@@ -210,9 +216,53 @@ local function drawGossip(row, spec, _)
     row:UpdateTitleForQuest(info.questID, info.title or "", info.isIgnored, info.isTrivial)
 end
 
+-- Gear slots -------------------------------------------------------------------------------------
+
+local function newSlotRow(_, parent)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetHeight(ROW_HEIGHT.slot)
+    local button = CreateFrame("Frame", nil, row)
+    button:SetSize(SLOT_SIZE, SLOT_SIZE)
+    button:SetPoint("LEFT", 2, 0)
+    local back = button:CreateTexture(nil, "BACKGROUND")
+    back:SetAllPoints()
+    back:SetTexture(SLOT_EMPTY)
+    local icon = button:CreateTexture(nil, "BORDER")
+    icon:SetAllPoints()
+    button.icon = icon
+    local border = button:CreateTexture(nil, "OVERLAY")
+    border:SetAllPoints()
+    border:SetTexture(QUALITY_BORDER)
+    button.IconBorder = border
+    row.Button = button
+    local name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    name:SetPoint("LEFT", button, "RIGHT", 12, 0)
+    name:SetPoint("RIGHT", -4, 0)
+    name:SetJustifyH("LEFT")
+    name:SetWordWrap(false)
+    row.Name = name
+    return row
+end
+
+-- A worn item as the character frame's slot draws it: its icon in the quality's border, and its
+-- name beside it in the quality's color.
+local function drawSlot(row, spec, _)
+    local icon = C_Item.GetItemIconByID(spec.id)
+    row.Button.icon:SetTexture(icon)
+    local color = ns.Colors.Quality(spec.quality)
+    row.Button.IconBorder:SetVertexColor(color.r, color.g, color.b)
+    local name = C_Item.GetItemNameByID(spec.id)
+    if not name and C_Item.RequestLoadItemDataByID then
+        C_Item.RequestLoadItemDataByID(spec.id)
+    end
+    row.Name:SetText(name or "")
+    row.Name:SetTextColor(color.r, color.g, color.b)
+end
+
 local KINDS = {
     recipe = { new = newRecipeRow, draw = drawRecipe },
     gossip = { new = newGossipRow, draw = drawGossip },
+    slot = { new = newSlotRow, draw = drawSlot },
 }
 
 -- The stage ------------------------------------------------------------------------------------------

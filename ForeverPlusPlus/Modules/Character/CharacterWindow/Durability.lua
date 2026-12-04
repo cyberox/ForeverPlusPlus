@@ -23,8 +23,8 @@ local container -- our frame on the paper doll; bars are children, so they hide 
 ---@type table<number, table>
 local bars = {} -- inventory slot id -> StatusBar
 
-local function makeBar(button, side)
-    local bar = CreateFrame("StatusBar", nil, container)
+local function makeBar(parent, button, side)
+    local bar = CreateFrame("StatusBar", nil, parent)
     bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
     bar:SetMinMaxValues(0, 1)
     local bg = bar:CreateTexture(nil, "BACKGROUND")
@@ -48,6 +48,22 @@ local function makeBar(button, side)
     return bar
 end
 
+-- One bar for how whole its item is (nil for one without durability), shown only below `below`.
+local function drawBar(bar, fraction, below)
+    if fraction and fraction < below then
+        bar:SetValue(fraction)
+        -- Green at full, yellow at half, red at zero.
+        if fraction > 0.5 then
+            bar:SetStatusBarColor((1 - fraction) * 2, 1, 0)
+        else
+            bar:SetStatusBarColor(1, fraction * 2, 0)
+        end
+        bar:Show()
+    else
+        bar:Hide()
+    end
+end
+
 -- IsVisible, not IsShown: the container stays shown while the window is closed, and its OnShow
 -- reads them when the window opens.
 local function update()
@@ -56,20 +72,16 @@ local function update()
     end
     local below = SHOW_BELOW[module.db.durability] or SHOW_BELOW.always
     for slot, bar in pairs(bars) do
-        local fraction = ns.Durability.Fraction(slot)
-        if fraction and fraction < below then
-            bar:SetValue(fraction)
-            -- Green at full, yellow at half, red at zero.
-            if fraction > 0.5 then
-                bar:SetStatusBarColor((1 - fraction) * 2, 1, 0)
-            else
-                bar:SetStatusBarColor(1, fraction * 2, 0)
-            end
-            bar:Show()
-        else
-            bar:Hide()
-        end
+        drawBar(bar, ns.Durability.Fraction(slot), below)
     end
+end
+
+-- The preview's: a bar beside a sample slot, and drawn for its made-up durability as update()
+-- draws a worn item's, while `on` and the `durability` option isn't off.
+internal.makeDurabilityBar = makeBar
+function internal.drawDurability(bar, fraction, on)
+    local below = on and SHOW_BELOW[module.db.durability] or 0
+    drawBar(bar, fraction, below)
 end
 
 local function build()
@@ -84,7 +96,7 @@ local function build()
             local button = _G["Character" .. name]
             local ok, slot = pcall(GetInventorySlotInfo, name)
             if button and ok and slot then
-                bars[slot] = makeBar(button, side)
+                bars[slot] = makeBar(container, button, side)
             end
         end
     end
