@@ -176,6 +176,24 @@ local function release(button)
     end
 end
 
+-- Whether a kind of button fades with the rest: another addon's (`addon`) always, Blizzard's
+-- (`blizzard`) and Forever++'s own (`own`) by their options. The real buttons and the Settings
+-- page's sample ones go by this.
+local function fades(kind)
+    if kind == "blizzard" then
+        return module.db.blizzard and true or false
+    elseif kind == "own" then
+        return module.db.own and true or false
+    end
+    return true
+end
+
+-- The alpha the buttons fade to: all there while the mouse is over the minimap or one of them,
+-- else none.
+local function alphaFor(over)
+    return over and 1 or 0
+end
+
 -- Looks for the buttons now. One that's gone from the edge (hidden, dragged onto the map) or out
 -- of the choice gets its alpha back.
 local function scan()
@@ -186,7 +204,7 @@ local function scan()
     local mine = ownButton()
     if mine then
         skip[mine] = true
-        if module.db.own and mine:IsShown() then
+        if fades("own") and mine:IsShown() then
             found[mine] = true
         end
     end
@@ -197,7 +215,7 @@ local function scan()
             end
         end
     end
-    if module.db.blizzard then
+    if fades("blizzard") then
         for _, button in pairs(blizzardButtons()) do
             if button then
                 found[button] = true
@@ -277,14 +295,35 @@ local function poll()
     end
     if mouseOver() then
         away = 0
-        fadeTo(1)
+        fadeTo(alphaFor(true))
     else
         away = away + POLL
         if away >= HOLD then
-            fadeTo(0)
+            fadeTo(alphaFor(false))
         end
     end
 end
+
+-- The sample minimap on the Settings page (Lib/PreviewMinimap.lua): its buttons faded as the real
+-- ones are, by kind, all there in Mouse Over (or with the real mouse over it). The fade's timing
+-- isn't shown. Forever's day and night indicator isn't on the sample.
+module.preview = {
+    stage = "minimap",
+    situations = { "mouseover" },
+    paint = function(stage, on)
+        if not on then
+            return
+        end
+        local alpha = alphaFor(stage.situation.mouseover)
+        for kind, buttons in pairs(stage.buttons) do
+            if fades(kind) then
+                for _, button in ipairs(buttons) do
+                    button:SetAlpha(alpha)
+                end
+            end
+        end
+    end,
+}
 
 function module:IsAvailable()
     return _G.Minimap ~= nil
