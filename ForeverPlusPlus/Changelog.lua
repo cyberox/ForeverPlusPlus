@@ -19,7 +19,7 @@ ns.changelog = {
                     .. "summoned, a random favorite, or any. It waits while you cast, eat, or drink, "
                     .. "never summons in battlegrounds, and leaves a pet you dismissed yourself alone "
                     .. "until you change zones." },
-                { L.SMARTMACROS_TITLE, "Smart Buff's Summon Your Pet, on by default for Hunters and "
+                { L.SMARTMACROS_TITLE, "Smart Buff's Summon Your Pet, off by default, for Hunters and "
                     .. "Warlocks, makes a missing pet one more thing the macro and its Reminder "
                     .. "Button cast: Call Pet, Revive Pet once the pet is dead, or the demon you "
                     .. "summoned last (the Imp when you have no Soul Shard). It never asks while "
@@ -39,7 +39,7 @@ ns.changelog = {
                     .. "over when combat ends, and a stone still cooling down is left out until it's "
                     .. "ready, so the potion comes first meanwhile. Thanks to Bisonsky65995 for the "
                     .. "idea." },
-                { L.FASTLOOT_TITLE, "Hide Loot Window, on by default, keeps the loot window from "
+                { L.FASTLOOT_TITLE, "Hide Loot Window, off by default, keeps the loot window from "
                     .. "flashing on screen while everything is taken at once. It shows as soon as "
                     .. "anything is left to loot by hand: a roll, master loot, a bind on pickup item "
                     .. "to confirm, or bags too full for the rest." },
@@ -188,7 +188,7 @@ ns.changelog = {
                 { L.MOVABLEWINDOWS_TITLE, "Opacity While Dragging makes a window see-through while "
                     .. "you drag it, so you can see what's behind it as you place it. At 100%, the "
                     .. "default, it doesn't fade." },
-                { L.UPGRADEARROWS_TITLE, "Only My Armor Type, on by default, keeps the arrows off "
+                { L.UPGRADEARROWS_TITLE, "Only My Armor Type, off by default, keeps the arrows off "
                     .. "armor lighter than the heaviest your class can wear now, so a Warrior following "
                     .. "them stays in mail, then plate once they learn it at 40, instead of ending up "
                     .. "in leather. Cloaks, rings, necks, trinkets, weapons, and shields are judged as "
@@ -216,14 +216,14 @@ ns.changelog = {
                     .. "items that bind when equipped and aren't bound to you yet, in your bags, the "
                     .. "bank, and the loot window, with the letters BoE or a coin. Gray and white "
                     .. "items are left out unless you turn them on. Thanks to xh43k for the idea." },
-                { L.XPREPBARS_TITLE, "Click to Open Reputation, on by default, opens the Reputation "
+                { L.XPREPBARS_TITLE, "Click to Open Reputation, off by default, opens the Reputation "
                     .. "tab of your character window at the watched faction when you click the "
                     .. "reputation bar, out of combat. Thanks to xh43k for the idea." },
-                { L.QUESTPINS_TITLE, "Experience, on by default, adds what a quest gives at your "
+                { L.QUESTPINS_TITLE, "Experience, off by default, adds what a quest gives at your "
                     .. "level to the details a pin's tooltip shows with Shift, and what the quests "
                     .. "after it in its chain give together. It's an estimate, and shows nothing at "
                     .. "the level cap. Thanks to xh43k for the idea." },
-                { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, on by default, "
+                { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, off by default, "
                     .. "draws the flight masters you haven't discovered yet in gray. Thanks to xh43k "
                     .. "for the idea." },
             } },

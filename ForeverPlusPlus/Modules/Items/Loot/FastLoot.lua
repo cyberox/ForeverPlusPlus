@@ -40,7 +40,7 @@ local L = ns.L
 local module = ns.modules.Loot:NewPart({
     key = "fastLoot", name = L.FASTLOOT_TITLE, description = L.FASTLOOT_DESC,
     section = L.FASTLOOT_TITLE,
-}, { hideWindow = true, fastLootLog = false })
+}, { hideWindow = false, fastLootLog = false })
 module.quickToggle = "loot"
 
 -- With the game's auto loot off, only loot taken while holding its modifier is fast, which looks

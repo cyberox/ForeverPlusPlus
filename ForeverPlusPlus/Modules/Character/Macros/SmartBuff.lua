@@ -72,7 +72,7 @@ local module = macros:NewPart({
     smartBuffRecast = 50, -- percent of a buff's full length left below which it counts as missing
     smartBuffNPCs = false, -- a targeted NPC or pet is buffed, not skipped
     smartBuffTanks = "tanksOrYou", -- who gets a buff only worth casting on a tank (Thorns)
-    smartBuffPet = true, -- a Hunter's or Warlock's missing pet is brought back first
+    smartBuffPet = false, --a Hunter's or Warlock's missing pet is brought back first
     -- What's learned of the pet, for each character: { demon = the summon cast last, hasPet =
     -- a Hunter has one (true, false, or nil unknown), dismissed = dismissed on purpose }.
     smartBuffPetState = {},

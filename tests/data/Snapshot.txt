@@ -527,7 +527,7 @@ option ItemMarks.unusableJournal | checkbox true | part unusableTint
 option ItemMarks.unusableLoot | checkbox false | part unusableTint
 option ItemMarks.unusableMerchant | checkbox true | part unusableTint
 option ItemMarks.upgradeAhead | slider 5 in 1..20 step 1 | part upgradeArrows
-option ItemMarks.upgradeArmorType | checkbox true | part upgradeArrows
+option ItemMarks.upgradeArmorType | checkbox false | part upgradeArrows
 option ItemMarks.upgradeAuction | checkbox true | part upgradeArrows
 option ItemMarks.upgradeBags | checkbox true | part upgradeArrows
 option ItemMarks.upgradeBank | checkbox true | part upgradeArrows
@@ -577,7 +577,7 @@ option Loot.fade | checkbox true | part lootLog
 option Loot.fastLootLog | checkbox false | part fastLoot | debug
 option Loot.group | checkbox false | part lootLog
 option Loot.hideInChat | checkbox false | part lootLog
-option Loot.hideWindow | checkbox true | part fastLoot
+option Loot.hideWindow | checkbox false | part fastLoot
 option Loot.items | checkbox true | part lootLog
 option Loot.keep | checkbox false | part lootLog
 option Loot.keepDuration | slider 30 in 15..300 step 15 | part lootLog
@@ -621,7 +621,7 @@ option Macros.smartBuffKey | checkbox true | part smartBuff
 option Macros.smartBuffNPCs | checkbox false | part smartBuff
 option Macros.smartBuffOpacity | slider 80 in 0..100 step 5 | part smartBuff
 option Macros.smartBuffOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part smartBuff
-option Macros.smartBuffPet | checkbox true | part smartBuff
+option Macros.smartBuffPet | checkbox false | part smartBuff
 option Macros.smartBuffRecast | slider 50 in 0..90 step 5 | part smartBuff
 option Macros.smartBuffReminder | checkbox false | part smartBuff
 option Macros.smartBuffReminderWhen | dropdown "always" of always,group,solo | part smartBuff
@@ -814,7 +814,7 @@ option QuestPins.detailCount | slider 3 in 1..10 step 1
 option QuestPins.detailNext | checkbox true
 option QuestPins.detailObjectives | checkbox true
 option QuestPins.detailTurnIn | checkbox true
-option QuestPins.detailXP | checkbox true
+option QuestPins.detailXP | checkbox false
 option QuestPins.detailsAlways | checkbox false
 option QuestPins.dungeon | checkbox false
 option QuestPins.explored | checkbox false
@@ -1070,7 +1070,7 @@ option WorldMap.dungeonsWorld | checkbox true | part pointsOfInterest
 option WorldMap.faction | dropdown "name" of off,name,line | part zoneInfo
 option WorldMap.fadeOpacity | slider 50 in 10..90 step 5
 option WorldMap.fishing | dropdown "known" of always,known,key,off | part zoneInfo
-option WorldMap.flightGray | checkbox true | part pointsOfInterest
+option WorldMap.flightGray | checkbox false | part pointsOfInterest
 option WorldMap.flightMasters | checkbox true | part pointsOfInterest
 option WorldMap.flightMastersWorld | checkbox false | part pointsOfInterest
 option WorldMap.flightSize | slider 80 in 50..200 step 10 | part pointsOfInterest
@@ -1134,7 +1134,7 @@ option XPRepBars.questBar | checkbox true | part xpText
 option XPRepBars.questColor | checkbox true | part xpText
 option XPRepBars.quests | dropdown "complete" of complete,all,off | part xpText
 option XPRepBars.repAlways | checkbox true | part repText
-option XPRepBars.repClick | checkbox true | part repText
+option XPRepBars.repClick | checkbox false | part repText
 option XPRepBars.repOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part repText
 option XPRepBars.repPercent | checkbox true | part repText
 option XPRepBars.repRate | checkbox false | part repText
