@@ -3,7 +3,7 @@
 -- is on.
 local _, ns = ...
 
-local pairs = pairs
+local pairs, ipairs, select, time = pairs, ipairs, select, time
 local C_Map = C_Map
 
 local module = ns.modules.GatheringMap
@@ -105,6 +105,40 @@ local function fill(mapID, add)
 end
 
 local layer = MapPins.New(fill)
+
+-- The page's sample: made-up nodes of Elwynn Forest on the Settings page's sample map, so the
+-- icons show before any are found, each shown and drawn as a real node is (internal.ShownOnWorld,
+-- infoFor): herbs, Copper Veins by the mines, a chest, and a Peacebloom gathered two minutes ago.
+-- Named by Data/Professions.lua's English names, which the skill and item are found by. `ago` is
+-- how many seconds since it was last gathered.
+local SAMPLE = {
+    { name = "Peacebloom", kind = "herb", x = 0.25, y = 0.7, count = 4, ago = 3 * 3600 },
+    { name = "Silverleaf", kind = "herb", x = 0.62, y = 0.82, count = 2, ago = 86400 },
+    { name = "Peacebloom", kind = "herb", x = 0.72, y = 0.56, count = 1, ago = 120 },
+    { name = "Copper Vein", kind = "ore", x = 0.61, y = 0.49, count = 3, ago = 2 * 3600 },
+    { name = "Copper Vein", kind = "ore", x = 0.39, y = 0.79, count = 1, ago = 5 * 86400 },
+    { name = "Battered Chest", kind = "treasure", x = 0.27, y = 0.86, count = 1, ago = 2 * 86400 },
+}
+
+local function sampleFill(mapID, add)
+    local size = MAP_PIXELS * module.db.mapSize / 100
+    local now = time()
+    for _, node in ipairs(SAMPLE) do
+        node.time = now - node.ago
+        if internal.ShownOnWorld(node) then
+            add(node.x, node.y, infoFor(node, size, mapID))
+        end
+    end
+end
+
+module.preview = {
+    stage = "worldmap",
+    paint = function(stage, on)
+        if on and module.db.worldMap then
+            stage.Pins("gatheringMap"):Draw(sampleFill)
+        end
+    end,
+}
 
 local function apply()
     if module.enabled and module.db.worldMap then
