@@ -145,6 +145,18 @@ function Previews.StageOf(module, part)
     return declared and declared.stage or nil
 end
 
+---The name of a module's preview (or its part's), for its tab on a page with more than one: what
+---the sample is, never the part that draws on it, since others do too. The preview's own
+---(`preview.tab`: a quest giver's list on the `window` stage), else its stage's (`def.tab`: the
+---Quest Tracker), else nil, for a sample only its own module or part makes (the `frame` stage).
+---@param module table
+---@param part? string a part's key
+---@return string?
+function Previews.TabOf(module, part)
+    local _, declared = Previews.Of(module, part)
+    return declared and (declared.tab or stages[declared.stage].def.tab) or nil
+end
+
 ---The keys of a module's parts that have a preview of their own, in order, for a page that lets
 ---the player pick which one its shelf shows.
 ---@param module table
@@ -843,6 +855,7 @@ local function buildBag(stage, frame)
 end
 
 Previews.NewStage("bag", {
+    tab = L.BAGS_TITLE,
     width = BAG_COLUMNS * BAG_ICON + (BAG_COLUMNS - 1) * BAG_GAP,
     height = 2 * BAG_ICON + BAG_GAP,
     build = buildBag,
@@ -984,6 +997,7 @@ local function resetBar(stage)
 end
 
 Previews.NewStage("actionbar", {
+    tab = L.CATEGORY_ACTIONBARS,
     width = #ACTIONS * ACTION + (#ACTIONS - 1) * ACTION_GAP,
     height = ACTION,
     situations = {
@@ -1229,6 +1243,7 @@ function Previews.PlateHovered(stage, plate)
 end
 
 Previews.NewStage("nameplate", {
+    tab = L.NAMEPLATES_TITLE,
     tall = true,
     width = ceil(PLATE_COLUMNS * PLATE_WIDTH * PLATE_SCALE),
     height = ceil(3 * PLATE_HEIGHT * PLATE_SCALE),
@@ -1762,6 +1777,7 @@ local function layoutChat(stage)
 end
 
 Previews.NewStage("chat", {
+    tab = L.CHATWINDOW_TITLE,
     tall = true,
     width = CHAT_WIDTH,
     height = 150,
@@ -2485,6 +2501,7 @@ local function unitTargets()
 end
 
 Previews.NewStage("unitframes", {
+    tab = L.UNITFRAMES_TITLE,
     tall = true,
     width = ceil(UNIT_WIDTH * 2 * UNIT_SCALE),
     height = ceil((UNIT_ROW + PARTY_HEIGHT) * UNIT_SCALE),
@@ -2751,6 +2768,7 @@ local function resetTracker(stage)
 end
 
 Previews.NewStage("questtracker", {
+    tab = L.QUESTTRACKER_TITLE,
     tall = true,
     width = 400,
     height = 300,
@@ -2918,6 +2936,7 @@ local function tooltipBuilder(name)
 end
 
 Previews.NewStage("unittooltip", {
+    tab = L.TOOLTIPS_TITLE,
     live = true,
     tall = true,
     description = L.PREVIEW_LIVE_DESC,
@@ -3008,6 +3027,7 @@ local function tipItems()
 end
 
 Previews.NewStage("itemtooltip", {
+    tab = L.ITEMTOOLTIPS_TITLE,
     live = true,
     tall = true,
     description = L.PREVIEW_LIVE_DESC,

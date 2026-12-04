@@ -939,16 +939,20 @@ function S.NewPage(frame, formName)
             for _, part in ipairs(Model.Parts(module)) do
                 names[part.key] = part.name
             end
-            -- The page's own is named for the module, or for the part it is the preview of (a
-            -- part's `name` is its module's, so its title comes from the model's parts).
-            previews[1] = { label = owner ~= module and names[owner.key] or module.title or name,
+            -- Each is named for what its sample is (Previews.TabOf: the Quest Tracker), since
+            -- more than one part draws on it. One with no name of its own is named for the
+            -- module, or for the part it is the preview of (a part's `name` is its module's, so
+            -- its title comes from the model's parts).
+            previews[1] = { label = ns.Previews.TabOf(module)
+                or (owner ~= module and names[owner.key] or module.title or name),
                 stage = ns.Previews.StageOf(module) }
             local staged = { [previews[1].stage] = true }
             for _, key in ipairs(ns.Previews.Parts(module)) do
                 local stage = ns.Previews.StageOf(module, key)
                 if stage and not staged[stage] then
                     staged[stage] = true
-                    previews[#previews + 1] = { part = key, label = names[key] or key, stage = stage }
+                    previews[#previews + 1] = { part = key, stage = stage,
+                        label = ns.Previews.TabOf(module, key) or names[key] or key }
                 end
             end
         end

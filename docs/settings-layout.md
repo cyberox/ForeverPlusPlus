@@ -142,7 +142,8 @@ panel. Both can be open at once, and both redraw from the same data.
   [settings.md](settings.md) has the rule.
 - A page with more than one preview (its own, and a part's on another stage: Hide and Fade's
   sketch and Hide Unit Frames' frames) shows them in that one place, a tab each over it, named for
-  the module or the part. The one picked shows, for the session, and going to a part shows the one
+  what the sample is (`Previews.TabOf`: the preview's `tab`, else its stage's: Quest Tracker, Quest
+  Givers, Unit Frames), else for the module or the part. The one picked shows, for the session, and going to a part shows the one
   it draws on. They were a box under each part's band, which made a page of boxes.
 - Profiles, Changelog, and About have no sidebar here. They are three tabs at the right end of the
   tab row, and each opens its page inside the window.

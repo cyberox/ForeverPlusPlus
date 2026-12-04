@@ -86,6 +86,7 @@ end
 -- quest taken and not finished with the gray ?. The page shows that preview, under Quest Levels.
 module.preview = {
     stage = "window", kind = "gossip", title = ns.Previews.GiverTitle, rows = ns.Previews.GiverQuests,
+    tab = L.QUESTGIVERS_TITLE,
     paint = function(stage, on)
         for _, row in ipairs(stage.rows) do
             apply(row, on and row.spec.active and inProgress(row.info) or false)

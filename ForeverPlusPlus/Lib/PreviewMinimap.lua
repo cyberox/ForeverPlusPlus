@@ -333,6 +333,7 @@ local function after(stage)
 end
 
 ns.Previews.NewStage("minimap", {
+    tab = ns.L.SECTION_MINIMAP,
     width = WIDTH,
     height = HEIGHT,
     situations = {

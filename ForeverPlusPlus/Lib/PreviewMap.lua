@@ -214,6 +214,7 @@ local function reset(stage)
 end
 
 ns.Previews.NewStage("worldmap", {
+    tab = ns.L.SECTION_WORLDMAP,
     width = WIDTH,
     height = HEIGHT,
     -- The keys held over the map: what a module shows only while one is. Each counts as held for
