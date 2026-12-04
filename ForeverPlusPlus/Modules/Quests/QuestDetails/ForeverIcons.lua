@@ -262,7 +262,9 @@ local function markTracker()
 end
 
 -- Its preview: the sample tracker's titles (Lib/Previews.lua's questtracker stage), one of them a
--- quest new to Forever. Its other places are quest givers' windows.
+-- quest new to Forever. On Quest Details' page it marks the sample quest giver's list too (Quest
+-- Levels' preview, Lib/PreviewWindow.lua's window stage), after the list's titles are set, as it
+-- marks a real list after Blizzard fills it.
 module.preview = {
     stage = "questtracker",
     situations = {},
@@ -271,6 +273,13 @@ module.preview = {
             mark(block.HeaderText, block.id, "tracker", not on)
         end
     end,
+    also = {
+        window = function(stage, on)
+            for _, row in ipairs(stage.rows) do
+                mark(row:GetFontString(), row.info and row.info.questID, "givers", not on)
+            end
+        end,
+    },
 }
 
 -- A quest giver's list, the gossip way (most NPCs).

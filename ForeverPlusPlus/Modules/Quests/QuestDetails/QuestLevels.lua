@@ -12,7 +12,7 @@
 -- quest log's gray through red); Blizzard's prefix function and its other callers are untouched.
 local _, ns = ...
 
-local type, sub = type, string.sub
+local type, sub, ipairs = type, string.sub, ipairs
 local GetQuestDifficultyColor = GetQuestDifficultyColor
 
 local L = ns.L
@@ -53,13 +53,15 @@ end
 ---The tag for a quest, such as "[12] ", or nil while its level isn't known.
 ---@param questID number?
 ---@param level number? the level the list gave, for when the quest log can't say
+---@param sample? boolean a Settings preview's made-up quest, which the quest log isn't asked about
 ---@return string?
-local function prefixFor(questID, level)
+local function prefixFor(questID, level, sample)
     if type(questID) ~= "number" or questID <= 0 then
         return nil
     end
     -- The quest log's tag uses the difficulty level, so prefer it.
-    local difficulty = C_QuestLog.GetQuestDifficultyLevel and C_QuestLog.GetQuestDifficultyLevel(questID)
+    local difficulty = not sample and C_QuestLog.GetQuestDifficultyLevel
+        and C_QuestLog.GetQuestDifficultyLevel(questID)
     if type(difficulty) == "number" and difficulty > 0 then
         level = difficulty
     end
@@ -98,12 +100,31 @@ end
 
 -- The gossip window. Blizzard's Setup formats the title (gray for trivial quests) and sizes the
 -- row; doing it again with the tag inside keeps both right, for the rows and the one it measures.
-local function tagGossip(button, info)
-    local prefix = info and prefixFor(info.questID, info.questLevel)
+-- `sample` is a Settings preview's made-up quest (see prefixFor).
+local function tagQuestButton(button, info, sample)
+    local prefix = info and prefixFor(info.questID, info.questLevel, sample)
     if prefix and info.title and button.UpdateTitleForQuest then
         button:UpdateTitleForQuest(info.questID, prefix .. info.title, info.isIgnored, info.isTrivial)
     end
 end
+
+-- The hook on Setup, which takes the button's quest info alone.
+local function tagGossip(button, info)
+    tagQuestButton(button, info)
+end
+
+-- Its preview: a quest giver's list on the window stage (Lib/PreviewWindow.lua), each title tagged
+-- as the gossip window's are. Gray Quest Icons and Forever Quest Icons draw on the same list.
+module.preview = {
+    stage = "window", kind = "gossip", title = ns.Previews.GiverTitle, rows = ns.Previews.GiverQuests,
+    paint = function(stage, on)
+        if on then
+            for _, row in ipairs(stage.rows) do
+                tagQuestButton(row, row.info, true)
+            end
+        end
+    end,
+}
 
 -- The greeting window. Its last word on each title is the button's SetText, so the tag goes in
 -- right after that, before anything hooked to the panel's OnShow (Forever Quest Icons) sees it.

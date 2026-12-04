@@ -36,7 +36,7 @@
 local _, ns = ...
 
 local _G, ipairs, pairs, type, format = _G, ipairs, pairs, type, string.format
-local CreateFrame = CreateFrame
+local CreateFrame, UnitLevel = CreateFrame, UnitLevel
 
 local HasAtlas = ns.Frames.HasAtlas
 
@@ -302,6 +302,43 @@ local function after(stage)
     if stage.resize and height ~= stage.height then
         stage.resize(height)
     end
+end
+
+-- A quest giver's quests ----------------------------------------------------------------------------
+-- The made-up quests of the questtracker stage's kind (Previews.lua), as a quest giver offers them,
+-- for every part that draws on a quest giver's list: one at the character's level, one a little
+-- above it and new to Forever (its ID past original Classic's last), one taken and still in
+-- progress, and one so far below it that the game calls it trivial. Levels follow the character's.
+-- The others' IDs are under original Classic's last, so no module takes them for Forever's; what a
+-- module would ask the quest log about them comes from here instead.
+local GIVER_QUESTS = {
+    { questID = 7, title = ns.L.PREVIEW_QUEST_5, level = 0 },
+    { questID = 100000002, title = ns.L.PREVIEW_QUEST_6, level = 2 },
+    { questID = 8, title = ns.L.PREVIEW_QUEST_7, level = 1, active = true },
+    { questID = 9, title = ns.L.PREVIEW_QUEST_8, level = -8, isTrivial = true },
+}
+
+---The rows of a quest giver's list for a `gossip` preview: `{ info, active }` each, `info` as
+---C_GossipInfo gives a quest (`questID`, `title`, `questLevel`, `isTrivial`, `isComplete`).
+---@return table[]
+function ns.Previews.GiverQuests()
+    local level = UnitLevel("player")
+    local base = ns.IsNumber(level) and level > 10 and level or 10
+    local rows = {}
+    for index, quest in ipairs(GIVER_QUESTS) do
+        rows[index] = {
+            active = quest.active,
+            info = { questID = quest.questID, title = quest.title, questLevel = base + quest.level,
+                isTrivial = quest.isTrivial or false, isComplete = false, isIgnored = false },
+        }
+    end
+    return rows
+end
+
+---A quest giver's window's title: the game's own word for quests.
+---@return string?
+function ns.Previews.GiverTitle()
+    return _G.QUESTS_LABEL or _G.TRACKER_HEADER_QUESTS
 end
 
 ns.Previews.NewStage("window", {

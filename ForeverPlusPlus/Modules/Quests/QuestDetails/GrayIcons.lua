@@ -13,7 +13,7 @@
 -- icons: 16 by 16, from the icon's left edge.
 local _, ns = ...
 
-local setmetatable, type, select = setmetatable, type, select
+local setmetatable, type, select, ipairs = setmetatable, type, select, ipairs
 
 local L = ns.L
 
@@ -81,6 +81,17 @@ local function inProgress(info)
     end
     return not complete
 end
+
+-- Its preview: the quest giver's list Quest Levels' preview draws (Lib/PreviewWindow.lua), the
+-- quest taken and not finished with the gray ?. The page shows that preview, under Quest Levels.
+module.preview = {
+    stage = "window", kind = "gossip", title = ns.Previews.GiverTitle, rows = ns.Previews.GiverQuests,
+    paint = function(stage, on)
+        for _, row in ipairs(stage.rows) do
+            apply(row, on and row.spec.active and inProgress(row.info) or false)
+        end
+    end,
+}
 
 -- The gossip window (most NPCs): runs after Blizzard set the button's icon.
 local function markGossipButton(button, info)
