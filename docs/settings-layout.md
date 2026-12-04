@@ -8,8 +8,8 @@ controller.
 
 Built so far: the page in Blizzard's panel (`Settings/Page.lua`) with the state chips, without the
 shelf's fixed height; and the window (`Settings/Window.lua`) as the same page at its own sizes,
-resized by its corner, with its own Profiles, Changelog, and About, without the shelf at the side.
-The controller form is not built.
+resized by its corner, with its own Profiles, Changelog, and About, and a tall preview beside the
+options. The controller form is not built: it's the one part of this file that is still a plan.
 
 **No On This Page.** The dropdown in the panel and the rail of part names in the window were built
 and taken out on 2026-12-03: the list's rows under the picked module already lead to each part.
@@ -19,9 +19,8 @@ The diagrams and tables below that show either are from before that.
 2026-12-03: the tabs are the nine groups only, and the diagrams below that still show a Home tab
 are from before that. In the window, Profiles, Changelog, and About are three tabs at the right end
 of the tab row, each opening its page inside the window, and the search box and the profile in use
-are in the strip under the title. [settings-groups.md](settings-groups.md) says what goes on the page,
-[settings-previews.md](settings-previews.md) what each preview shows, and `plan.md` (repo root) the
-order of work. Sizes are in game units, taken from the mock-ups, and are to be checked in game.
+are in the strip under the title. [settings-groups.md](settings-groups.md) says what goes on the page.
+Sizes are in game units, taken from the mock-ups, and are to be checked in game.
 
 ## The parts of the page
 
@@ -189,7 +188,12 @@ The window, at a larger row size, with one column in focus at a time.
 | A list row | 34 tall; an option row 38 |
 | Shelf | On top only: at this row size the side shelf leaves too little room for labels |
 
-- The legend along the bottom is written with the player's own button art (`ns.Gamepad`).
+- The legend along the bottom is written with the player's own button art (`ns.Gamepad`): D-pad
+  moves, A selects, B goes back, X turns on or off (or resets an option), the bumpers change
+  group, the triggers change part.
+- The window only, while the controller interface is on (`ns.Gamepad.On`). Blizzard's panel has
+  its own controller handling and is left alone. Sliders and dropdowns are worked by the D-pad;
+  menus and popups go through `ns.Menus` and `ns.Confirm` as today.
 - The pane follows focus: moving down the list shows each module's page without a press, so a
   player reads what a module is before opening it.
 - A dropdown opens as our own list (`ns.Menus`), a popup as our own frame (`ns.Confirm`), as today.

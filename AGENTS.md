@@ -45,7 +45,6 @@ There is no build step or library folder. Plain Lua, loaded straight from the TO
 | `docs/settings-audit.md` | Where the modules' look options differed, what was made the same, and what was left and why. |
 | `docs/settings-groups.md` | The 2.0 Settings page's map: the nine groups, each one's modules, and which of 1.10.0's modules became their parts. |
 | `docs/settings-layout.md` | The 2.0 Settings page's layout, with diagrams: the list and the module's page, in Blizzard's panel, our own window, and with a controller. The panel's page and the window are built; the controller form is not. Its Home tab, Favorites, and What's New tour were built and taken out. |
-| `docs/settings-previews.md` | The 2.0 preview notes: what every module and part shows in the preview shelf, the stages that exist and those to build, and the pieces to share. Not built yet. |
 | `docs/forever-api.md` | What we know about the Forever client API, with sources and how sure we are. |
 | `docs/api.md` | The public API for addon authors. Keep it the same as `API.lua`. |
 | `docs/questiedb.md` | The QuestieDB addon's API as read from its source, how `Lib/QuestieDB.lua` uses it, and the in-game checks still to do. |

@@ -49,7 +49,6 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 - In the window the head is one line: Open Page, the parts' count, and Defaults are at the right of the title's line, so the description starts right under the title. The panel has Defaults and the count on the title's line too (the count goes for a title too long to fit beside it), and has no room for Open Page there, so a module with a page of its own keeps that button on a second line. A search's chips are a second line in both.
 - The list has no mark for a module the player changed: a gold dot was tried and read as noise. The undo arrows on the rows and the search's Changed chip say it.
 - In the window the list and the page each sit in one of Blizzard's sunken boxes (`ns.Frames.Inset`, its marble swapped for a little see-through black), since nothing of Blizzard's is behind them there. The window itself is flat and a little see-through as Blizzard's Settings panel is (`PANEL_BACKGROUND_COLOR` in place of a portrait window's rock, read from the client), so the boxes are the darker parts of it. The panel has Blizzard's own background and gets none.
-- Not built yet: the preview at the side, and those three pages inside the window ([settings-layout.md](settings-layout.md)).
 
 ## Opening at a place
 
