@@ -281,6 +281,17 @@ local function refresh()
     end
 end
 
+-- The line a stack destroyed says in chat: its link, and what a vendor would have paid.
+local function deletedText(link, value)
+    return format(L.JUNKDELETE_DELETED, link, ns.Money(value))
+end
+
+-- The Settings page's example: a made-up gray stack, once the client has the item.
+function module:example()
+    local link = ns.Previews.ItemLink(ns.Previews.ITEM.junk)
+    return link and deletedText(link, 87) or nil
+end
+
 -- Destroys the stack the button names, only if its slot still holds it, unlocked, and it's what
 -- lands on the cursor. Anything else puts it back and looks again. It runs from a click: the
 -- button's, or the Yes of the popup the Confirm option asks first.
@@ -312,7 +323,7 @@ local function destroy(want)
     end
     button:Hide() -- until the bags answer (BAG_UPDATE_DELAYED)
     corner:Hide()
-    module:Print(format(L.JUNKDELETE_DELETED, want.link, ns.Money(want.value)))
+    module:Print(deletedText(want.link, want.value))
 end
 
 local function onClick()

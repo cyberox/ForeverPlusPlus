@@ -671,7 +671,7 @@ end
 -- under the mouse. Loot of every kind the options tell apart: a gray item, common ones, a rare
 -- and an epic, a group member's, coin, reputation, and experience.
 local FEED = {
-    { id = ns.GameData.Item(7074, "Chipped Claw"), count = 3 },
+    { id = ns.Previews.ITEM.junk, count = 3 },
     { id = SAMPLES[1].id, count = 4 },
     { copper = SAMPLE_COPPER },
     { experience = 340 },

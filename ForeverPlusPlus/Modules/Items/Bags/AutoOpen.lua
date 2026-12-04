@@ -173,19 +173,33 @@ end
 local opened, order = {}, {} -- link -> how many this run, and the links in the order opened
 local timer = ns.Frames.Timer(module)
 
--- One chat line for the run: "Opened [Big-mouth Clam] x3, [Small Barnacled Clam]."
+-- One chat line for a run: "Opened [Big-mouth Clam] x3, [Small Barnacled Clam]." `links` in the
+-- order opened, and `counts` how many of each.
+local function openedText(links, counts)
+    local parts = {}
+    for i, link in ipairs(links) do
+        local count = counts[link]
+        parts[i] = count > 1 and format(L.AUTOOPEN_COUNT, link, count) or link
+    end
+    return format(L.AUTOOPEN_OPENED, concat(parts, ", "))
+end
+
+-- The Settings page's example: two made-up lockboxes opened, once the client has the item.
+function module:example()
+    local link = ns.Previews.ItemLink(ns.Previews.ITEM.lockbox)
+    return link and openedText({ link }, { [link] = 2 }) or nil
+end
+
 local function report()
     if #order == 0 then
         return
     end
-    local parts = {}
+    local text = openedText(order, opened)
     for i, link in ipairs(order) do
-        local count = opened[link]
-        parts[i] = count > 1 and format(L.AUTOOPEN_COUNT, link, count) or link
         opened[link] = nil
         order[i] = nil
     end
-    module:Print(format(L.AUTOOPEN_OPENED, concat(parts, ", ")))
+    module:Print(text)
 end
 
 local function step()

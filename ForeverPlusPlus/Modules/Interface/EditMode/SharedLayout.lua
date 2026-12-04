@@ -88,6 +88,22 @@ local function remember(layouts, active)
     end
 end
 
+-- The line a switch says in chat: `text` SHAREDEDITMODE_SWITCHED, or _PROFILE for a profile's.
+local function switchedText(text, name)
+    return format(text, name)
+end
+
+-- The Settings page's example: a switch to the first of the player's layouts (a preset), as A
+-- Layout for Each Profile says it.
+function module:example()
+    for _, layout in ipairs((EditMode.Layouts())) do
+        if layout.name then
+            return switchedText(self.db.byProfile and L.SHAREDEDITMODE_SWITCHED_PROFILE
+                or L.SHAREDEDITMODE_SWITCHED, layout.name)
+        end
+    end
+end
+
 -- Switch to the remembered layout when this character uses another, saying so with `text`. True
 -- when one was remembered and is in use or switched to.
 local function follow(layouts, active, text)
@@ -99,7 +115,7 @@ local function follow(layouts, active, text)
     EditMode.SetLayout(key)
     for _, layout in ipairs(layouts) do
         if layout.key == key then
-            module:Print(format(text, layout.name))
+            module:Print(switchedText(text, layout.name))
             break
         end
     end

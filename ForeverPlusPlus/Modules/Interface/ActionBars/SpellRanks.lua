@@ -222,6 +222,17 @@ local function scanBoth()
     return scanned
 end
 
+-- A line said in chat about `count` spells: `forms` SPELLRANKS_REPLACED or SPELLRANKS_FOUND.
+local function countText(forms, count)
+    return format(ns.Text.Plural(forms, count), count)
+end
+
+-- The Settings page's example: a level up's new ranks, put on the bars with Highest Rank on Bars
+-- on, else counted.
+function module:example()
+    return countText(self.db.replace and L.SPELLRANKS_REPLACED or L.SPELLRANKS_FOUND, 3)
+end
+
 local function refresh()
     if not module.enabled then
         return
@@ -256,11 +267,11 @@ local function refresh()
         module.replace = false
     end
     if replaced > 0 then
-        module:Print(format(ns.Text.Plural(L.SPELLRANKS_REPLACED, replaced), replaced))
+        module:Print(countText(L.SPELLRANKS_REPLACED, replaced))
     end
     -- Say it once when a level or a new spell adds marks, not on every bar change.
     if #lowSlots > lastCount and module.announce then
-        module:Print(format(ns.Text.Plural(L.SPELLRANKS_FOUND, #lowSlots), #lowSlots))
+        module:Print(countText(L.SPELLRANKS_FOUND, #lowSlots))
     end
     lastCount = #lowSlots
     module.announce = false

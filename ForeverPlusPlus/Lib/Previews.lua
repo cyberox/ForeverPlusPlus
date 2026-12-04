@@ -2869,12 +2869,29 @@ local TIP_ITEMS = {
 
 ---Items of the list that one module's lines are about, for its preview to start on
 ---(`preview.start = { item = ... }`): a locked box and a herb, for Gathering Skill Tooltips, and
----a Waylaid Crate.
+---a Waylaid Crate. And a gray item (in ItemSparse, build 1.60.1.71139), not in the list, for a
+---module's example of a chat line about junk (`module.example`).
 Previews.ITEM = {
     lockbox = Item(4633, "Heavy Bronze Lockbox"),
     herb = Item(2447, "Peacebloom"),
     crate = Item(210771, "Waylaid Supplies: Copper Bars"),
+    junk = Item(7074, "Chipped Claw"),
 }
+
+---An item's link as chat shows it, for a module's example of a chat line (`module.example`), or
+---nil while the client hasn't loaded the item yet (it's asked for, so a later look has it).
+---@param id number
+---@return string? link
+function Previews.ItemLink(id)
+    local link = C_Item.GetItemInfo and select(2, C_Item.GetItemInfo(id))
+    if ns.IsText(link, true) then
+        return link
+    end
+    if C_Item.RequestLoadItemDataByID then
+        C_Item.RequestLoadItemDataByID(id)
+    end
+    return nil
+end
 for _, key in ipairs({ "lockbox", "herb", "crate" }) do
     TIP_ITEMS[#TIP_ITEMS + 1] = Previews.ITEM[key]
 end
