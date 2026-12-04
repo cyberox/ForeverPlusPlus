@@ -771,6 +771,29 @@ function S.NewPage(frame, formName)
             end
             view.updates[#view.updates + 1] = shelf.Refresh
         end
+        -- A part whose preview is on another stage than the page's own has it under its band,
+        -- in the page as a row is. A stage is one frame, so the page shows each once.
+        local staged = {}
+        if preview then
+            staged[ns.Previews.StageOf(module)] = true
+        end
+        local function addPartShelf(partKey)
+            local stage = not module.locked and ns.Previews.Has(module, partKey)
+                and ns.Previews.StageOf(module, partKey)
+            if not stage or staged[stage] then
+                return
+            end
+            staged[stage] = true
+            local shelf = ns.Previews.NewShelf(view, module, viewWidth, partKey, true)
+            addEntry(view, shelf, nil, 6)
+            function shelf.OnResize()
+                if views[selected] == view then
+                    layoutStack(view)
+                    content:SetHeight(view:GetHeight())
+                end
+            end
+            view.updates[#view.updates + 1] = shelf.Refresh
+        end
         local function on()
             return module.db.enabled and not module.locked and true or false
         end
@@ -796,6 +819,7 @@ function S.NewPage(frame, formName)
             elseif kind == "band" then
                 addBand(view, module, row)
                 addNotices(view, module, row.part.key)
+                addPartShelf(row.part.key)
             elseif kind == "option" then
                 S.addOptionRow(view, module, row.option, byKey, done, nil, indent)
             elseif kind == "conflict" then

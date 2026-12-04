@@ -129,6 +129,16 @@ function Previews.Has(module, part)
     return Previews.Of(module, part) ~= nil
 end
 
+---The name of the stage a module's preview (or its part's) is on, or nil with none. A page shows
+---a stage once, so a part whose stage the page already shows gets no shelf of its own.
+---@param module table
+---@param part? string a part's key
+---@return string?
+function Previews.StageOf(module, part)
+    local _, declared = Previews.Of(module, part)
+    return declared and declared.stage or nil
+end
+
 ---The keys of a module's parts that have a preview of their own, in order, for a page that lets
 ---the player pick which one its shelf shows.
 ---@param module table
@@ -605,7 +615,7 @@ function Previews.NewShelf(parent, module, width, part, side)
         stage.frame:SetShown(not folded())
         function stage.sync()
             for _, control in ipairs(controls) do
-                if control.Sync then
+                if type(control.Sync) == "function" then
                     control.Sync()
                 end
             end
