@@ -22,7 +22,6 @@ local LIST_LEFT, LIST_ROW = 7, 20 -- a split page's list, and its rows
 -- Camelot skins may lack some: every one is probed (ns.Frames.HasAtlas) before it's drawn, with a
 -- plain drawing in its place. The plus and minus are files, the category list's own.
 local ART = {
-    categoryHeader = "Options_CategoryHeader_1", -- SettingsCategoryListHeaderTemplate, 30 tall
     listActive = "Options_List_Active", -- a selected category button
     listHover = "Options_List_Hover", -- one under the mouse
     divider = "Options_HorizontalDivider", -- under a Settings page's title
@@ -551,9 +550,9 @@ function Kit.NewListButton(list, isSelected)
     return row
 end
 
----Blizzard's category list header (SettingsCategoryListHeaderTemplate's art, drawn with a texture
----of ours): a plate `width` wide and 30 tall with its label in `header.Label`, set by the caller.
----Probe: without the atlas, the label over a faint gold line.
+---The header over a category list, as Blizzard's SettingsCategoryListHeaderTemplate: `width` wide
+---and 30 tall, its label (`header.Label`, set by the caller) in that template's font over the
+---Settings divider. Probe: without the divider's atlas, a faint gold line.
 ---@param parent table
 ---@param width number
 ---@return table header
@@ -564,22 +563,22 @@ function Kit.NewListHeader(parent, width)
     local label = header:CreateFontString(nil, "OVERLAY", font)
     label:SetJustifyH("LEFT")
     label:SetWordWrap(false)
-    if hasAtlas(ART.categoryHeader) then
-        local plate = header:CreateTexture(nil, "ARTWORK")
-        plate:SetAtlas(ART.categoryHeader)
-        plate:SetAllPoints()
-        label:SetPoint("LEFT", 20, -1)
-        label:SetWidth(width - 24)
+    -- Not Blizzard's plate (Options_CategoryHeader_1): seen in the Forever client (2026-12-04), it
+    -- is a thin dark bar over the label, not a plate behind it. The Settings divider under the
+    -- label instead, as under a page's title.
+    local line = header:CreateTexture(nil, "ARTWORK")
+    if hasAtlas(ART.divider) then
+        line:SetAtlas(ART.divider)
+        line:SetHeight(2)
     else
         local gold = NORMAL_FONT_COLOR
-        local line = header:CreateTexture(nil, "ARTWORK")
         line:SetColorTexture(gold.r, gold.g, gold.b, 0.25)
         line:SetHeight(1)
-        line:SetPoint("BOTTOMLEFT", 4, 2)
-        line:SetPoint("BOTTOMRIGHT", -4, 2)
-        label:SetPoint("LEFT", 4, 0)
-        label:SetWidth(width - 8)
     end
+    line:SetPoint("BOTTOMLEFT", 4, 2)
+    line:SetPoint("BOTTOMRIGHT", -4, 2)
+    label:SetPoint("LEFT", 8, 1)
+    label:SetWidth(width - 12)
     header.Label = label
     return header
 end

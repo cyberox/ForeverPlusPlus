@@ -204,7 +204,7 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 
 | Piece | Blizzard's | Without the atlas |
 | --- | --- | --- |
-| Group plate over the list | `SettingsCategoryListHeaderTemplate`: `Options_CategoryHeader_1`, 30 tall, `GameFontHighlightMedium` at x 20 | the label over a faint gold line |
+| Group header over the list | `SettingsCategoryListHeaderTemplate`'s size and font (30 tall, `GameFontHighlightMedium`) over `Options_HorizontalDivider`. Not its plate, `Options_CategoryHeader_1`: in the Forever client that is a thin dark bar over the label | the label over a faint gold line |
 | A module's row | `SettingsCategoryListButtonTemplate`: gold `GameFontNormal`, `Options_List_Active` picked, `Options_List_Hover` under the mouse, the `UI-MinusButton-UP` / `UI-PlusButton-UP` toggle | no highlight |
 | A part's row | `GameFontHighlightSmall`, white, as Blizzard's subcategories | the same |
 | Head | the title in `GameFontHighlightHuge`, `Options_HorizontalDivider` along the pane's top | a faint gold line |
