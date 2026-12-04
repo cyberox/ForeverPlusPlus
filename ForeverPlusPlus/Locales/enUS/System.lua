@@ -165,6 +165,10 @@ L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "Show Customize... at the bottom of the qu
 L.MINIMAPBUTTON_MENU_PROFILES = "Profiles in Menu"
 L.MINIMAPBUTTON_MENU_PROFILES_DESC = "Show the Profile submenu in the quick toggles, for switching "
     .. "profiles, once you have more than one."
+L.MINIMAPBUTTON_WEIGHTS = "Stat Weights: %s" -- the tree Upgrade Arrows judges gear by, or Auto
+L.MINIMAPBUTTON_MENU_WEIGHTS = "Stat Weights in Menu"
+L.MINIMAPBUTTON_MENU_WEIGHTS_DESC = "Show the Stat Weights submenu in the quick toggles, for switching "
+    .. "the talent tree Upgrade Arrows judges gear by."
 -- The tooltip's hints: what a click does, then the click.
 L.MINIMAPBUTTON_HINT_SETTINGS = "Open Settings"
 L.MINIMAPBUTTON_HINT_WELCOME = "About Forever++"

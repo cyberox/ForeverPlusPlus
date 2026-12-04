@@ -198,6 +198,9 @@ ns.changelog = {
                     .. "too, so Hunters' arrows no longer undervalue it. The stat weights page says "
                     .. "which weights Spell Power and Attack Power count toward. Thanks to xh43k for "
                     .. "the report." },
+                { L.MINIMAPBUTTON_TITLE, "Stat Weights in Menu, off by default, adds a Stat Weights "
+                    .. "submenu to the quick toggles for switching the talent tree Upgrade Arrows "
+                    .. "judges gear by, such as a Druid's Feral Bear. Thanks to xh43k for the idea." },
                 { L.ITEMMARKS_TITLE, "Upgrade Arrows, Unusable Items Tint, Already Known, Appearance "
                     .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
                     .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "

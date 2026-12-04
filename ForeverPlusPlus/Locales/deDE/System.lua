@@ -158,6 +158,10 @@ L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "Zeigt „Anpassen ...“ am Ende der Schn
 L.MINIMAPBUTTON_MENU_PROFILES = "Profile im Menü"
 L.MINIMAPBUTTON_MENU_PROFILES_DESC = "Zeigt das Untermenü „Profil“ in den Schnellschaltern zum Wechseln "
     .. "der Profile, sobald Ihr mehr als eines habt."
+L.MINIMAPBUTTON_WEIGHTS = "Wertegewichtung: %s" -- the tree Upgrade Arrows judges gear by, or Auto
+L.MINIMAPBUTTON_MENU_WEIGHTS = "Wertegewichtung im Menü"
+L.MINIMAPBUTTON_MENU_WEIGHTS_DESC = "Zeigt das Untermenü „Wertegewichtung“ in den Schnellschaltern zum Wechseln "
+    .. "des Talentbaums, nach dem Verbesserungspfeile Ausrüstung bewertet."
 -- The tooltip's hints: what a click does, then the click.
 L.MINIMAPBUTTON_HINT_SETTINGS = "Einstellungen öffnen"
 L.MINIMAPBUTTON_HINT_WELCOME = "Über Forever++"

@@ -142,6 +142,9 @@ L.MINIMAPBUTTON_MENU_CUSTOMIZE = "菜单中显示自定义"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "在快捷开关底部显示“自定义……”。关闭时，用下面的“自定义”按钮选择。"
 L.MINIMAPBUTTON_MENU_PROFILES = "菜单中显示配置"
 L.MINIMAPBUTTON_MENU_PROFILES_DESC = "当你有不止一个配置时，在快捷开关中显示“配置”子菜单，用来切换配置。"
+L.MINIMAPBUTTON_WEIGHTS = "属性权重：%s" -- the tree Upgrade Arrows judges gear by, or Auto
+L.MINIMAPBUTTON_MENU_WEIGHTS = "菜单中显示属性权重"
+L.MINIMAPBUTTON_MENU_WEIGHTS_DESC = "在快捷开关中显示“属性权重”子菜单，用来切换“升级箭头”判断装备所用的天赋系。"
 -- The tooltip's hints: what a click does, then the click.
 L.MINIMAPBUTTON_HINT_SETTINGS = "打开设置"
 L.MINIMAPBUTTON_HINT_WELCOME = "关于Forever++"

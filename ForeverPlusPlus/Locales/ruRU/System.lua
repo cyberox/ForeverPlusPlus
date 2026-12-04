@@ -157,6 +157,10 @@ L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "Показывать «Настроить
 L.MINIMAPBUTTON_MENU_PROFILES = "Профили в меню"
 L.MINIMAPBUTTON_MENU_PROFILES_DESC = "Показывать в быстрых переключателях подменю «Профиль» для смены "
     .. "профиля, когда у вас их больше одного."
+L.MINIMAPBUTTON_WEIGHTS = "Веса характеристик: %s" -- the tree Upgrade Arrows judges gear by, or Auto
+L.MINIMAPBUTTON_MENU_WEIGHTS = "Веса характеристик в меню"
+L.MINIMAPBUTTON_MENU_WEIGHTS_DESC = "Показывать в быстрых переключателях подменю «Веса характеристик» для смены "
+    .. "ветки талантов, по которой модуль «Стрелки улучшений» оценивает снаряжение."
 -- The tooltip's hints: what a click does, then the click.
 L.MINIMAPBUTTON_HINT_SETTINGS = "Открыть настройки"
 L.MINIMAPBUTTON_HINT_WELCOME = "О Forever++"

@@ -7,7 +7,7 @@
 -- Modules page, which uses the same slider and dropdown templates.
 local _, ns = ...
 
-local ipairs, pairs, format, tonumber, tostring, abs = ipairs, pairs, string.format, tonumber, tostring, math.abs
+local ipairs, pairs, format, tonumber, abs = ipairs, pairs, string.format, tonumber, math.abs
 local _G, CreateFrame = _G, CreateFrame
 
 local L = ns.L
@@ -79,33 +79,8 @@ local function className(class)
     return ns.IsText(name, true) and name or class
 end
 
--- A talent tab's name: the live one for the character's own class, else ours.
-local function tabName(class, index)
-    if class == playerClass() then
-        local tabs = Talents.Tabs()
-        local tab = tabs and tabs[index]
-        if tab and tab.name ~= "" then
-            return tab.name
-        end
-    end
-    return internal.TabName(class, index)
-end
-
--- The Tree dropdown's choices for a class, each with its value: Auto (the character's own class
--- only), each talent tab, and Bear for a Druid.
-local function treeChoices(class)
-    local list = {}
-    if class == playerClass() then
-        list[#list + 1] = { value = "auto", name = L.UPGRADEARROWS_PROFILE_AUTO }
-    end
-    for i = 1, 3 do
-        list[#list + 1] = { value = tostring(i), index = i, name = tabName(class, i) }
-    end
-    if class == "DRUID" then
-        list[#list + 1] = { value = "bear", bear = true, name = L.UPGRADEARROWS_PROFILE_BEAR }
-    end
-    return list
-end
+-- A talent tab's name, and the Tree dropdown's choices for a class (UpgradeArrows.lua).
+local tabName, treeChoices = internal.TreeName, internal.TreeChoices
 
 -- The Tree dropdown's value for a class: the character's saved tree choice for its own, else
 -- what was picked here.

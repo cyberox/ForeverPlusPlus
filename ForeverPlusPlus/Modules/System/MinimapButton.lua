@@ -35,6 +35,7 @@ local module = ns.NewModule("MinimapButton", L.MINIMAPBUTTON_DESC, {
     menuOrder = "groups", -- the quick toggles by what you're doing, by category, or A to Z
     menuCustomize = true, -- Customize... at the bottom of the quick toggles
     menuProfiles = true, -- the Profile submenu, once there is more than one profile
+    menuWeights = false, -- the Stat Weights submenu, while Upgrade Arrows is on
     -- Keys held with a click, while Error Catcher is on.
     errorsKey = "shift", -- shows the errors
     clearModifier = "ctrl", -- clears this session's errors
@@ -378,11 +379,40 @@ local function offeredLists(byCategory)
     return lists
 end
 
--- A Profile submenu to switch this character's profile, only once there is more than one.
+-- A Stat Weights submenu to switch the tree Upgrade Arrows judges gear by, as its weights page's
+-- Tree dropdown does (its provider), while that part is on. `divided` is whether the Profile
+-- submenu before it drew the divider already.
+local function addWeights(root, divided)
+    local upgrades = module.db.menuWeights and ns.Providers.Get("upgrades")
+    if not (upgrades and upgrades.Trees) then
+        return
+    end
+    local trees, picked = upgrades.Trees(), upgrades.Tree()
+    local name = ""
+    for _, tree in ipairs(trees) do
+        if tree.value == picked then
+            name = tree.name
+        end
+    end
+    if not divided then
+        root:CreateDivider()
+    end
+    local sub = root:CreateButton(format(L.MINIMAPBUTTON_WEIGHTS, name))
+    for _, tree in ipairs(trees) do
+        sub:CreateRadio(tree.name, function(value)
+            return upgrades.Tree() == value
+        end, function(value)
+            upgrades.SetTree(value)
+        end, tree.value)
+    end
+end
+
+-- A Profile submenu to switch this character's profile, only once there is more than one. True
+-- when it's shown.
 local function addProfiles(root)
     local Profiles = ns.Profiles
     if not module.db.menuProfiles or Profiles.Count() < 2 then
-        return
+        return false
     end
     root:CreateDivider()
     local sub = root:CreateButton(format(L.MINIMAPBUTTON_PROFILE, Profiles.Name(Profiles.Current())))
@@ -393,6 +423,7 @@ local function addProfiles(root)
             Profiles.SwitchAndSay(value)
         end, id)
     end
+    return true
 end
 
 local function quickMenuItems(_, root)
@@ -422,7 +453,7 @@ local function quickMenuItems(_, root)
         end
     end
     addGameToggles(root)
-    addProfiles(root)
+    addWeights(root, addProfiles(root))
     if not module.db.menuCustomize then
         return
     end
@@ -862,6 +893,16 @@ module.options = {
         description = L.MINIMAPBUTTON_MENU_PROFILES_DESC,
         added = "1.7.0",
     },
+    {
+        key = "menuWeights",
+        name = L.MINIMAPBUTTON_MENU_WEIGHTS,
+        description = L.MINIMAPBUTTON_MENU_WEIGHTS_DESC,
+        available = function()
+            return ns.Providers.Get("upgrades") ~= nil
+        end,
+        needs = L.SETTINGS_NEEDS_MODULE:format(L.UPGRADEARROWS_TITLE),
+        added = "2.0.0",
+    },
     Keys.Option("errorsKey", { name = L.MINIMAPBUTTON_ERRORS_KEY, description = L.MINIMAPBUTTON_ERRORS_KEY_DESC }),
     -- Changed: a click instead of a right-click, and Shift is a choice.
     Keys.Option("clearModifier", { name = L.MINIMAPBUTTON_CLEAR_KEY, description = L.MINIMAPBUTTON_CLEAR_KEY_DESC,
@@ -892,6 +933,7 @@ local SECTIONS = {
     keysLeftClick = L.MINIMAPBUTTON_SECTION_BUTTON,
     menuSide = L.MINIMAPBUTTON_SECTION_TOGGLES, menuOrder = L.MINIMAPBUTTON_SECTION_TOGGLES,
     menuCustomize = L.MINIMAPBUTTON_SECTION_TOGGLES, menuProfiles = L.MINIMAPBUTTON_SECTION_TOGGLES,
+    menuWeights = L.MINIMAPBUTTON_SECTION_TOGGLES,
     errorsKey = L.MINIMAPBUTTON_SECTION_ERRORS, clearModifier = L.MINIMAPBUTTON_SECTION_ERRORS,
     clearAllKey = L.MINIMAPBUTTON_SECTION_ERRORS,
 }

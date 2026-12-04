@@ -143,6 +143,9 @@ L.MINIMAPBUTTON_MENU_CUSTOMIZE = "選單中顯示自訂"
 L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "在快速切換的最下方顯示「自訂...」。關閉時，請用下方的「自訂」按鈕選擇。"
 L.MINIMAPBUTTON_MENU_PROFILES = "選單中顯示設定檔"
 L.MINIMAPBUTTON_MENU_PROFILES_DESC = "當你有一個以上的設定檔時，在快速切換中顯示「設定檔」子選單，用來切換設定檔。"
+L.MINIMAPBUTTON_WEIGHTS = "屬性權重：%s" -- the tree Upgrade Arrows judges gear by, or Auto
+L.MINIMAPBUTTON_MENU_WEIGHTS = "選單中顯示屬性權重"
+L.MINIMAPBUTTON_MENU_WEIGHTS_DESC = "在快速切換中顯示「屬性權重」子選單，用來切換「升級箭頭」評估裝備所用的天賦樹。"
 -- The tooltip's hints: what a click does, then the click.
 L.MINIMAPBUTTON_HINT_SETTINGS = "開啟設定"
 L.MINIMAPBUTTON_HINT_WELCOME = "關於Forever++"

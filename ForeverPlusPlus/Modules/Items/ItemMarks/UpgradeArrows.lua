@@ -261,6 +261,40 @@ function internal.ProfileChoice()
     return fitsClass(class, choice) and choice or "auto"
 end
 
+---A talent tab's name: the live one for the character's own class, else ours.
+---@param class string
+---@param index number 1 to 3
+---@return string
+function internal.TreeName(class, index)
+    if class == internal.PlayerClass() then
+        local tabs = Talents.Tabs()
+        local tab = tabs and tabs[index]
+        if tab and tab.name ~= "" then
+            return tab.name
+        end
+    end
+    return internal.TabName(class, index)
+end
+
+---The tree choices for a class, each `{ value, name }` (and `index` or `bear`): Auto (the
+---character's own class only), each talent tab, and Bear for a Druid. For the weights page's
+---Tree dropdown and the Minimap Button's Stat Weights submenu.
+---@param class string
+---@return table[]
+function internal.TreeChoices(class)
+    local list = {}
+    if class == internal.PlayerClass() then
+        list[#list + 1] = { value = "auto", name = L.UPGRADEARROWS_PROFILE_AUTO }
+    end
+    for i = 1, 3 do
+        list[#list + 1] = { value = tostring(i), index = i, name = internal.TreeName(class, i) }
+    end
+    if class == "DRUID" then
+        list[#list + 1] = { value = "bear", bear = true, name = L.UPGRADEARROWS_PROFILE_BEAR }
+    end
+    return list
+end
+
 -- Reads the profile the tree choice and the talents give. Guessed (the first tab) while
 -- there's no talent data or no points spent, so it's read again when talents change.
 local function updateProfile()
@@ -434,6 +468,20 @@ local provider = {
         end
         return { key = profile.key, class = profile.class, tab = not profile.bear and profile.index or nil,
             bear = profile.bear and true or false, guess = profile.guess and true or false, weights = weights }
+    end,
+    -- The character's tree choice, for a menu of ours (the Minimap Button's Stat Weights): every
+    -- choice as `{ value, name }`, the one picked, and picking one as the weights page does.
+    Trees = function()
+        return internal.TreeChoices(internal.PlayerClass())
+    end,
+    Tree = function()
+        return internal.ProfileChoice()
+    end,
+    SetTree = function(value)
+        internal.SetProfile(value)
+        if internal.ProfileChanged then
+            internal.ProfileChanged() -- the weights page, while it's open
+        end
     end,
 }
 

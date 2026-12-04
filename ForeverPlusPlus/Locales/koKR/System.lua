@@ -150,6 +150,10 @@ L.MINIMAPBUTTON_MENU_CUSTOMIZE_DESC = "빠른 전환 맨 아래에 '항목 선�
 L.MINIMAPBUTTON_MENU_PROFILES = "메뉴에 프로필"
 L.MINIMAPBUTTON_MENU_PROFILES_DESC = "프로필이 둘 이상이면 빠른 전환에 프로필을 전환하는 '프로필' 하위 메뉴를 "
     .. "표시합니다."
+L.MINIMAPBUTTON_WEIGHTS = "능력치 가중치: %s" -- the tree Upgrade Arrows judges gear by, or Auto
+L.MINIMAPBUTTON_MENU_WEIGHTS = "메뉴에 능력치 가중치"
+L.MINIMAPBUTTON_MENU_WEIGHTS_DESC = "빠른 전환에 '업그레이드 화살표'가 장비를 판단하는 특성 계열을 바꾸는 "
+    .. "'능력치 가중치' 하위 메뉴를 표시합니다."
 -- The tooltip's hints: what a click does, then the click.
 L.MINIMAPBUTTON_HINT_SETTINGS = "설정 열기"
 L.MINIMAPBUTTON_HINT_WELCOME = "Forever++ 정보"
