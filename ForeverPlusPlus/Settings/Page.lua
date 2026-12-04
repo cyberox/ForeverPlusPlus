@@ -209,6 +209,9 @@ function S.NewPage(frame, formName)
     -- What's folded, for the session only: a module whose parts the list doesn't show (its minus
     -- clicked), and per module the parts whose bands are folded on its page (name -> key -> true).
     local listFolded, bandsFolded = {}, {}
+    -- A module's preview, for the session: `big` while its column is made wider by its corner
+    -- button, and `at`, which of its previews shows. Kept here since the view is built again.
+    local previewState = {}
     local choose, setGroup, arrange, drawHead
 
     -- Places -----------------------------------------------------------------------------------
@@ -906,7 +909,15 @@ function S.NewPage(frame, formName)
         local preview = ns.Previews.Has(module) and not module.locked
         local side = preview and form.window and ns.Previews.Beside(module, nil, SIDE_WIDTH)
             and paneWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS
-        viewWidth = side and paneWidth - SIDE_WIDTH - SIDE_GAP or paneWidth
+        -- The column's width: made bigger by the box's corner button, all the options can spare
+        -- (they keep SIDE_OPTIONS, so everything can still be set beside the bigger sample).
+        local state = previewState[name] or {}
+        previewState[name] = state
+        local column = SIDE_WIDTH
+        if side and state.big then
+            column = max(SIDE_WIDTH, paneWidth - SIDE_OPTIONS - SIDE_GAP)
+        end
+        viewWidth = side and paneWidth - column - SIDE_GAP or paneWidth
         local view = Kit.NewView(content, viewWidth)
         view:SetPoint("TOPLEFT")
         view.controlLeft = viewWidth - form.control - S.RESET_SIZE
@@ -938,7 +949,7 @@ function S.NewPage(frame, formName)
                 end
             end
         end
-        view.previewAt = 1
+        view.previewAt = previews[state.at or 1] and state.at or 1
         local function relayout()
             if views[selected] == view then
                 layoutStack(view)
@@ -951,6 +962,7 @@ function S.NewPage(frame, formName)
                 return
             end
             view.previewAt = at
+            state.at = at
             if view.shelf then
                 view.shelf = shelves[at]
             end
@@ -958,7 +970,7 @@ function S.NewPage(frame, formName)
             view.Refresh()
         end
         if #previews > 1 then
-            previewTabs = newPreviewTabs(view, side and SIDE_WIDTH or paneWidth, previews, showPreview)
+            previewTabs = newPreviewTabs(view, side and column or paneWidth, previews, showPreview)
         end
         ---Shows the preview a part draws on, where the page has more than one: its own, or the
         ---one on the stage it paints.
@@ -976,7 +988,7 @@ function S.NewPage(frame, formName)
             local holder = CreateFrame("Frame", nil, pane)
             holder:SetPoint("TOPRIGHT", pane, "TOPRIGHT", 0, -2)
             holder:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 0)
-            holder:SetWidth(SIDE_WIDTH)
+            holder:SetWidth(column)
             holder:SetClipsChildren(true)
             holder:SetFrameLevel(pane:GetFrameLevel() + 10)
             holder:Hide()
@@ -987,35 +999,29 @@ function S.NewPage(frame, formName)
                 top = PREVIEW_TABS + 2
             end
             for at, each in ipairs(previews) do
-                local shelf = ns.Previews.NewShelf(holder, module, SIDE_WIDTH, each.part, true)
+                local shelf = ns.Previews.NewShelf(holder, module, column, each.part, true)
                 shelf:SetPoint("TOPRIGHT", 0, -top)
                 shelf:SetShown(at == view.previewAt)
                 shelves[at] = shelf
-            end
-            -- The box's corner button makes the column the whole page, over the options, with
-            -- the sample drawn as big as fits it (up to twice its size), and small again: for the
-            -- session, and for a look at a sample too small in the column (the world map).
-            local cover = holder:CreateTexture(nil, "BACKGROUND")
-            cover:SetAllPoints()
-            cover:SetColorTexture(0, 0, 0, 1)
-            cover:Hide()
-            local function setExpanded(on)
-                view.expanded = on or nil
-                local wide = on and paneWidth or SIDE_WIDTH
-                holder:SetWidth(wide)
-                holder:SetFrameLevel(pane:GetFrameLevel() + (on and 60 or 10))
-                holder:EnableMouse(on and true or false) -- nothing under it takes a click
-                cover:SetShown(on and true or false)
-                view:SetAlpha(on and 0 or 1)
-                for _, shelf in ipairs(shelves) do
+                -- The box's corner button makes the column bigger, with the sample drawn as big
+                -- as fits it (up to twice its size), and small again: for the session, and for a
+                -- look at a sample too small in the column (the world map). The options keep
+                -- their least width beside it, so the page is built again at the new widths.
+                if state.big and column > SIDE_WIDTH then
                     if shelf.SetExpanded then
-                        shelf.SetExpanded(on)
+                        shelf.SetExpanded(true)
                     end
-                    shelf.Fit(wide, on and 2 or 1, on and holder:GetHeight() - top or nil)
+                    shelf.Fit(column, 2, (pane:GetHeight() or 0) > 0 and pane:GetHeight() - top or nil)
                 end
-            end
-            for _, shelf in ipairs(shelves) do
-                shelf.OnExpand = setExpanded
+                function shelf.OnExpand(on)
+                    state.big = on or nil
+                    S.unbind(name, view.Refresh)
+                    view:Hide()
+                    views[name] = nil
+                    if selected == name then
+                        choose(name)
+                    end
+                end
             end
             view:HookScript("OnShow", function() holder:Show() end)
             view:HookScript("OnHide", function() holder:Hide() end)
