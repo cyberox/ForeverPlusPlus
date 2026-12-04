@@ -5,7 +5,7 @@
 -- frame, under a data provider of our own, on each map's canvas.
 local _, ns = ...
 
-local ceil, ipairs, pairs, setmetatable, type = math.ceil, ipairs, pairs, setmetatable, type
+local ipairs, pairs, setmetatable, type = ipairs, pairs, setmetatable, type
 local CreateFrame, C_Map, C_MapExplorationInfo = CreateFrame, C_Map, C_MapExplorationInfo
 
 local L = ns.L
@@ -137,23 +137,6 @@ local function learn(artID, textures)
     end
 end
 
--- A tile's size on the map and in its file, like Blizzard's own explored areas: a full tile fills
--- its file; the last in a row or column is what's left, in a file rounded up to a power of two.
-local function tileSize(total, tile, index, count)
-    if index < count then
-        return tile, tile
-    end
-    local size = total % tile
-    if size == 0 then
-        size = tile
-    end
-    local file = 16
-    while file < size do
-        file = file * 2
-    end
-    return size, file
-end
-
 -- Drawing on one map -----------------------------------------------------------------------------
 
 local Overlay = {}
@@ -181,48 +164,50 @@ function Overlay:Texture()
     return texture
 end
 
--- One area (as in Data.lua), in its tiles.
+-- One area (as in Data.lua), in its tiles, as Blizzard draws an explored one.
 function Overlay:Add(area, tileWidth, tileHeight, r, g, b)
-    local width, height, x, y = area[1], area[2], area[3], area[4]
-    local wide, tall = ceil(width / tileWidth), ceil(height / tileHeight)
-    for row = 1, tall do
-        local pixelHeight, fileHeight = tileSize(height, tileHeight, row, tall)
-        for column = 1, wide do
-            local pixelWidth, fileWidth = tileSize(width, tileWidth, column, wide)
-            local texture = self:Texture()
-            texture:SetTexture(area[4 + (row - 1) * wide + column], nil, nil, "TRILINEAR")
-            texture:SetSize(pixelWidth, pixelHeight)
-            texture:SetTexCoord(0, pixelWidth / fileWidth, 0, pixelHeight / fileHeight)
-            texture:ClearAllPoints()
-            texture:SetPoint("TOPLEFT", x + tileWidth * (column - 1),
-                -(y + tileHeight * (row - 1)))
-            texture:SetVertexColor(r, g, b)
-            texture:Show()
-        end
+    self.next = self.next or function()
+        return self:Texture()
+    end
+    ns.WorldMap.DrawArea(self.next, area, tileWidth, tileHeight, r, g, b)
+end
+
+-- The map's art ID and its art layer shown now, or nil.
+function Overlay:Layer()
+    local map = self.map
+    local mapID = map:GetMapID()
+    local artID = mapID and C_Map.GetMapArtID(mapID)
+    if not artID then
+        return nil
+    end
+    self.layerIndex = map:GetCanvasContainer():GetCurrentLayerIndex()
+    local layers = C_Map.GetMapArtLayers(mapID)
+    local layer = layers and layers[self.layerIndex]
+    if layer then
+        return artID, layer
     end
 end
 
 -- Draws the unexplored areas of the map it shows now.
 function Overlay:Draw()
     self:Release()
-    local map = self.map
-    local mapID = map:GetMapID()
-    local artID = mapID and C_Map.GetMapArtID(mapID)
+    local artID, layer = self:Layer()
     if not artID then
         return
     end
-    self.layerIndex = map:GetCanvasContainer():GetCurrentLayerIndex()
-    local layers = C_Map.GetMapArtLayers(mapID)
-    local layer = layers and layers[self.layerIndex]
-    if not layer then
-        return
-    end
     local explored = {}
-    local textures = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures(mapID)
+    local textures = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures(self.map:GetMapID())
     for _, info in ipairs(textures or {}) do
         explored[areaKey(info.textureWidth, info.textureHeight, info.offsetX, info.offsetY)] = true
     end
     learn(artID, textures)
+    self:DrawAreas(artID, layer, explored)
+end
+
+-- Draws every area of the map art `artID` that isn't in `explored` (a set of areaKey's), in the
+-- tiles of its art layer `layer`.
+function Overlay:DrawAreas(artID, layer, explored)
+    local map = self.map
     local areas = areasOf(artID)
     -- Just under Blizzard's explored areas: above the map art, and below the explored art, so an
     -- unexplored area's rectangle never covers the edge of an explored one that overlaps it.

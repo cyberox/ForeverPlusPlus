@@ -812,6 +812,19 @@ local function fill(mapID, add)
     end
 end
 
+-- The part's page: its icons on the sample map, drawn by the fill that draws the real map's, from
+-- the same data for the sample's zone, so each kind's checkbox, size, and opacity show as they
+-- would there. Elwynn Forest has Stormwind's icon and the Stockade's, spirit healers, and its
+-- zone crossings.
+module.preview = {
+    stage = "worldmap",
+    paint = function(stage, on)
+        if on then
+            stage.Pins("pointsOfInterest"):Draw(fill)
+        end
+    end,
+}
+
 local layer
 
 internal.refresh = function()

@@ -4,7 +4,7 @@
 local _, ns = ...
 
 local ipairs, pairs, tonumber, setmetatable = ipairs, pairs, tonumber, setmetatable
-local sqrt, atan2, pi = math.sqrt, math.atan2, math.pi
+local sqrt, atan2, pi, ceil = math.sqrt, math.atan2, math.pi, math.ceil
 local UnitFactionGroup, CreateFromMixins = UnitFactionGroup, CreateFromMixins
 local InCombatLockdown, GetTime = InCombatLockdown, GetTime
 local FACTION_ALLIANCE, FACTION_HORDE = FACTION_ALLIANCE, FACTION_HORDE
@@ -444,6 +444,63 @@ function WorldMap.Explored(mapID, x, y)
     spot:SetXY(x, y)
     local areas = at(mapID, spot)
     return type(areas) == "table" and #areas > 0
+end
+
+-- Map art ----------------------------------------------------------------------------------------
+
+---A tile's size on the map and in its file, as Blizzard draws an explored area's tiles: a full
+---tile (`index` under `count`) fills its file; the last in a row or column is what's left of
+---`total`, in a file rounded up to a power of two.
+---@param total number the area's width (or height) in map pixels
+---@param tile number the map's tile width (or height)
+---@param index number which tile along it, from 1
+---@param count number how many tiles it takes
+---@return number size in map pixels
+---@return number file the file's size
+function WorldMap.TileSize(total, tile, index, count)
+    if index < count then
+        return tile, tile
+    end
+    local size = total % tile
+    if size == 0 then
+        size = tile
+    end
+    local file = 16
+    while file < size do
+        file = file * 2
+    end
+    return size, file
+end
+
+---Draws one area of a zone's map art in its tiles, tinted `r`, `g`, `b`: an explored area as the
+---world map draws it, or one Unexplored Areas draws. `area` is { width, height, x, y, file IDs... },
+---its size and top left corner in map pixels and its tiles' files by row. `texture()` gives the
+---next texture to draw a tile with, on a frame the size of the map's canvas. Unexplored Areas and
+---the Settings page's sample map (Lib/PreviewMap.lua) both draw with it.
+---@param texture fun(): table
+---@param area table
+---@param tileWidth number
+---@param tileHeight number
+---@param r number
+---@param g number
+---@param b number
+function WorldMap.DrawArea(texture, area, tileWidth, tileHeight, r, g, b)
+    local width, height, x, y = area[1], area[2], area[3], area[4]
+    local wide, tall = ceil(width / tileWidth), ceil(height / tileHeight)
+    for row = 1, tall do
+        local pixelHeight, fileHeight = WorldMap.TileSize(height, tileHeight, row, tall)
+        for column = 1, wide do
+            local pixelWidth, fileWidth = WorldMap.TileSize(width, tileWidth, column, wide)
+            local tile = texture()
+            tile:SetTexture(area[4 + (row - 1) * wide + column], nil, nil, "TRILINEAR")
+            tile:SetSize(pixelWidth, pixelHeight)
+            tile:SetTexCoord(0, pixelWidth / fileWidth, 0, pixelHeight / fileHeight)
+            tile:ClearAllPoints()
+            tile:SetPoint("TOPLEFT", x + tileWidth * (column - 1), -(y + tileHeight * (row - 1)))
+            tile:SetVertexColor(r, g, b)
+            tile:Show()
+        end
+    end
 end
 
 local sizes = {} -- mapID -> { width, height } in yards, or false: a map's size never changes

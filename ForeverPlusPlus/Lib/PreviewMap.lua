@@ -1,0 +1,191 @@
+-- The world map stage of Lib/Previews.lua: a small zone map for the Settings pages of the modules
+-- that draw on the world map, which their own code draws on. Its own file, since Previews.lua is
+-- at Lua's limit of 200 locals.
+--
+-- The map is Elwynn Forest's own art, as the world map draws it: its art layer's tiles
+-- (C_Map.GetMapArtLayers and GetMapArtLayerTextures, plain data calls, which the OpenMap addon
+-- draws Forever's maps with), and over them the areas the character has explored
+-- (C_MapExplorationInfo.GetExploredMapTextures) drawn as Blizzard's exploration layer draws them
+-- (WorldMap.DrawArea). The sample character has been only to the west of the zone so far: an
+-- explored area in the east is left off, so Unexplored Areas has something to draw on any
+-- character. A client without the art gets plain parchment.
+--
+-- `stage.canvas` is the map's canvas in map pixels (the art layer's size, 1002 by 668 for a
+-- Classic zone), scaled down to the stage, and `stage.map` answers what our code asks of the world
+-- map (GetCanvas, GetMapID, GetCanvasScale, GetPinFrameLevelsManager, GetCanvasContainer), so a
+-- module's layer of icons draws on it through MapPins.NewSample: `stage.Pins(key)` is a sample
+-- layer of the module's own, its pins taken off before each paint, and a module paints with
+-- `stage.Pins(key):Draw(fill)`, its real fill handed made-up data where the real data could be
+-- missing. Icons are their size on screen, as on the real map, over a map smaller than the real
+-- one. `stage.exploredAreas` lists the explored areas drawn, each { width, height, x, y } in map
+-- pixels, and `stage.artID` and `stage.layer` are the art they're from. `stage.player` is where
+-- the player's arrow stands, x and y from 0 to 1, in Goldshire.
+local _, ns = ...
+
+local ipairs, pairs, type, ceil, floor = ipairs, pairs, type, math.ceil, math.floor
+local CreateFrame, C_Map, C_MapExplorationInfo = CreateFrame, C_Map, C_MapExplorationInfo
+
+local WorldMap, MapPins = ns.WorldMap, ns.MapPins
+
+local WIDTH, HEIGHT = 400, 260
+local MAP_HEIGHT = 256 -- the map on the stage, as tall as fits with an edge around it
+-- Elwynn Forest, the quest tracker stage's first zone too: towns, roads, a capital, and art every
+-- client has.
+local ZONE = ns.GameData.Map(1429, "Elwynn Forest")
+local ART_WIDTH, ART_HEIGHT = 1002, 668 -- a Classic zone's art layer, when the game doesn't say
+local TILE = 256
+local PARCHMENT = { 0.75, 0.66, 0.48 }
+-- The share of the map's width the sample character has explored, from the west.
+local EXPLORED_WEST = 0.55
+local PLAYER_X, PLAYER_Y = 0.42, 0.66 -- Goldshire
+local PLAYER_SIZE = 24 -- the arrow, pixels on screen
+local PLAYER_FACING = 2.4 -- radians counterclockwise from north: toward Northshire
+local PLAYER_ATLAS = "UI-WorldMapArrow" -- the group members pin's own art (as the OpenMap addon uses)
+local PLAYER_FILE = "Interface\\WorldMap\\WorldMapArrow"
+-- Frame levels over the canvas, as the world map's pin frame levels manager gives them: the
+-- explored areas, our icons (a dungeon entrance's), and the player's arrow over all of them.
+local LEVELS = { PIN_FRAME_LEVEL_MAP_EXPLORATION = 3, PIN_FRAME_LEVEL_DUNGEON_ENTRANCE = 6 }
+local OTHER_LEVEL, PLAYER_LEVEL = 5, 12
+
+-- The art layer the map is drawn from, or nil.
+local function artLayer()
+    local layers = C_Map.GetMapArtLayers and C_Map.GetMapArtLayers(ZONE)
+    return layers and layers[1]
+end
+
+-- The base art: the layer's tiles by row, each a full tile cut off at the canvas's edge.
+local function drawArt(canvas, layer)
+    local files = layer and C_Map.GetMapArtLayerTextures and C_Map.GetMapArtLayerTextures(ZONE, 1)
+    if not (files and #files > 0) then
+        local plain = canvas:CreateTexture(nil, "BACKGROUND")
+        plain:SetAllPoints()
+        plain:SetColorTexture(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3])
+        return
+    end
+    local tileWidth, tileHeight = layer.tileWidth or TILE, layer.tileHeight or TILE
+    local columns = ceil(canvas:GetWidth() / tileWidth)
+    for index, file in ipairs(files) do
+        local tile = canvas:CreateTexture(nil, "BACKGROUND")
+        tile:SetTexture(file, nil, nil, "TRILINEAR")
+        tile:SetSize(tileWidth, tileHeight)
+        local row, column = floor((index - 1) / columns), (index - 1) % columns
+        tile:SetPoint("TOPLEFT", column * tileWidth, -row * tileHeight)
+    end
+end
+
+-- The explored areas the game lists, in the west of the map only, as Blizzard's exploration
+-- layer draws them. Returns them, { width, height, x, y } each.
+local function drawExplored(stage, frame, layer)
+    local listed = layer and C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures
+        and C_MapExplorationInfo.GetExploredMapTextures(ZONE)
+    local drawn, textures = {}, {}
+    local function texture()
+        local made = frame:CreateTexture(nil, "ARTWORK")
+        textures[#textures + 1] = made
+        return made
+    end
+    local west = stage.canvas:GetWidth() * EXPLORED_WEST
+    for _, info in ipairs(listed or {}) do
+        local width, height, x, y = info.textureWidth, info.textureHeight, info.offsetX, info.offsetY
+        local files = info.fileDataIDs
+        if width and height and x and y and type(files) == "table" and #files > 0
+            and not info.isShownByMouseOver and x + width / 2 < west then
+            local area = { width, height, x, y }
+            for _, file in ipairs(files) do
+                area[#area + 1] = file
+            end
+            WorldMap.DrawArea(texture, area, layer.tileWidth or TILE, layer.tileHeight or TILE, 1, 1, 1)
+            drawn[#drawn + 1] = { width, height, x, y }
+        end
+    end
+    return drawn
+end
+
+local function build(stage, frame)
+    local layer = artLayer()
+    local artWidth = layer and layer.layerWidth or ART_WIDTH
+    local artHeight = layer and layer.layerHeight or ART_HEIGHT
+    local scale = MAP_HEIGHT / artHeight
+    stage.layer = layer
+    stage.artID = C_Map.GetMapArtID and C_Map.GetMapArtID(ZONE)
+
+    -- A dark edge around the map, as the world map's frame has.
+    local edge = frame:CreateTexture(nil, "BACKGROUND")
+    edge:SetColorTexture(0, 0, 0, 0.8)
+    edge:SetSize(artWidth * scale + 2, MAP_HEIGHT + 2)
+    edge:SetPoint("CENTER")
+
+    local canvas = CreateFrame("Frame", nil, frame)
+    canvas:SetSize(artWidth, artHeight)
+    canvas:SetScale(scale)
+    canvas:SetPoint("CENTER")
+    canvas:SetClipsChildren(true)
+    stage.canvas = canvas
+    drawArt(canvas, layer)
+
+    local base = canvas:GetFrameLevel()
+    local manager = {
+        GetValidFrameLevel = function(_, name)
+            return base + (LEVELS[name] or OTHER_LEVEL)
+        end,
+    }
+    local container = {
+        GetCurrentLayerIndex = function()
+            return 1
+        end,
+    }
+    stage.map = {
+        GetCanvas = function() return canvas end,
+        GetMapID = function() return ZONE end,
+        GetCanvasScale = function() return scale end,
+        GetPinFrameLevelsManager = function() return manager end,
+        GetCanvasContainer = function() return container end,
+    }
+
+    local explored = CreateFrame("Frame", nil, canvas)
+    explored:SetAllPoints()
+    explored:SetFrameLevel(base + LEVELS.PIN_FRAME_LEVEL_MAP_EXPLORATION)
+    stage.exploredAreas = drawExplored(stage, explored, layer)
+
+    local player = CreateFrame("Frame", nil, canvas)
+    player:SetFrameLevel(base + PLAYER_LEVEL)
+    player:SetSize(PLAYER_SIZE / scale, PLAYER_SIZE / scale)
+    player:SetPoint("CENTER", canvas, "TOPLEFT", artWidth * PLAYER_X, -artHeight * PLAYER_Y)
+    local arrow = player:CreateTexture(nil, "ARTWORK")
+    arrow:SetAllPoints()
+    if ns.Frames.HasAtlas(PLAYER_ATLAS) then
+        arrow:SetAtlas(PLAYER_ATLAS)
+    else
+        arrow:SetTexture(PLAYER_FILE)
+    end
+    arrow:SetRotation(PLAYER_FACING)
+    stage.player = { x = PLAYER_X, y = PLAYER_Y }
+
+    local samples = {} -- a module's key -> its sample layer
+    stage.samples = samples
+    ---A module's own layer of icons on the map, made the first time it's asked for.
+    ---@param key string the module's or part's key
+    ---@return table sample MapPins.NewSample's
+    function stage.Pins(key)
+        local sample = samples[key]
+        if not sample then
+            sample = MapPins.NewSample(stage.map)
+            samples[key] = sample
+        end
+        return sample
+    end
+end
+
+-- The map as Blizzard draws it: none of our icons.
+local function reset(stage)
+    for _, sample in pairs(stage.samples) do
+        sample:Release()
+    end
+end
+
+ns.Previews.NewStage("worldmap", {
+    width = WIDTH,
+    height = HEIGHT,
+    build = build,
+    reset = reset,
+})

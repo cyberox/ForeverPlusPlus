@@ -246,3 +246,12 @@ _, angle = WorldMap.Toward(1000, 500, 0.5, 0.5, 0.6, 0.5)
 near(angle, 3 * math.pi / 2, "east is three quarters")
 yards = WorldMap.Toward(1000, 500, 0.2, 0.2, 0.2, 0.2)
 near(yards, 0, "same spot")
+
+-- TileSize: an area 600 wide in 256 pixel tiles is two full tiles and 88 pixels in a 128 file.
+local function tile(...)
+    return table.concat({ WorldMap.TileSize(...) }, ",")
+end
+eq(tile(600, 256, 1, 3), "256,256", "tile: a full one fills its file")
+eq(tile(600, 256, 3, 3), "88,128", "tile: the last is what's left, in a power of two")
+eq(tile(512, 256, 2, 2), "256,256", "tile: a last one that fits exactly is whole")
+eq(tile(10, 256, 1, 1), "10,16", "tile: no file under 16")

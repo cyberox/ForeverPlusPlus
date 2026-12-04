@@ -287,7 +287,7 @@ end
 -- While the mouse is on the pin: takes clicks or lets them through as the keys held say, and
 -- shows its tooltip again when Shift goes up or down, for lines shown only with Shift.
 local function watchKeys(pin)
-    if pin.SetMouseClickEnabled then
+    if pin.SetMouseClickEnabled and not pin.sample then
         setMouse(pin, "SetMouseClickEnabled", takesClick(pin.info))
     end
     local shift = IsShiftKeyDown() and true or false
@@ -302,7 +302,7 @@ end
 
 local function onMouseUp(pin, button)
     local info = pin.info
-    if not info then
+    if not info or pin.sample then
         return
     end
     if IsControlKeyDown() and (info.ctrlClick or info.waypoint) then
@@ -349,9 +349,11 @@ local function onLeave(pin)
     end
 end
 
-local function newPin(canvas)
+-- With `sample`, a pin of a sample map (MapPins.NewSample): it shows its tooltip and takes no click.
+local function newPin(canvas, sample)
     local pin = CreateFrame("Frame", nil, canvas)
     pin.ringAbove = true -- every pin of a layer shares one frame level (SetArt)
+    pin.sample = sample
     pin.texture = pin:CreateTexture(nil, "ARTWORK")
     pin.texture:SetAllPoints()
     pin.highlight = pin:CreateTexture(nil, "OVERLAY")
@@ -560,7 +562,7 @@ function Layer:Add(map, x, y, info, fromMap, fromX, fromY)
     self.count = self.count + 1
     local pin = self.pins[self.count]
     if not pin then
-        pin = newPin(map:GetCanvas())
+        pin = newPin(map:GetCanvas(), self.map ~= nil)
         self.pins[self.count] = pin
     end
     pin.x, pin.y, pin.info = x, y, info
@@ -812,4 +814,42 @@ function MapPins.New(fill)
     local layer = setmetatable({ fill = fill, pins = {}, count = 0 }, Layer)
     layers[#layers + 1] = layer
     return layer
+end
+
+-- Samples ---------------------------------------------------------------------------------------
+-- A layer's icons on a map of our own instead of the world map: the Settings page's sample map
+-- (Lib/PreviewMap.lua), where a module's own fill draws its real icons from made-up data. The
+-- pins are made, placed, and dressed as a layer's are (Layer:Add, SetArt), and show the same
+-- tooltip, but take no click: what a click does is for the real map.
+
+local Sample = setmetatable({}, { __index = Layer })
+Sample.__index = Sample
+
+---Takes the sample's pins off and puts on those `fill(mapID, add)` gives, as a layer's fill does,
+---with the sample map's ID.
+---@param fill fun(mapID: number, add: fun(x: number, y: number, info: table))
+function Sample:Draw(fill)
+    self:Release()
+    local map = self.map
+    fill(map:GetMapID(), function(x, y, info)
+        self:Add(map, x, y, info)
+    end)
+end
+
+---Places the pins again, after the sample map's size or scale changed.
+function Sample:Place()
+    for i = 1, self.count do
+        place(self.pins[i], self.map)
+    end
+end
+
+---Pins on a map that isn't the world map. `map` answers what a layer asks of the world map:
+---`GetCanvas()`, the frame they go on, x and y from 0 to 1 across it; `GetMapID()`;
+---`GetCanvasScale()`, the canvas's scale on screen, so an icon's `size` is its size on screen; and
+---optionally `GetPinFrameLevelsManager()`. `sample:Draw(fill)` draws, `sample:Release()` takes
+---them off. Not among the layers the controller's cursor looks through.
+---@param map table
+---@return table sample
+function MapPins.NewSample(map)
+    return setmetatable({ map = map, pins = {}, count = 0 }, Sample)
 end
