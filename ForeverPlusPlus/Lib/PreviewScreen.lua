@@ -21,6 +21,8 @@
 --   `textSubzone`, `textPvp`), and `stage.errorLines`, three red errors as the game words them,
 --   each `{ id, text, fontString }`: one of using an ability, one of another kind, and one always
 --   worth seeing. A module fades a line with its font string's alpha.
+-- - `stage.EditBoxes()`: Edit Mode's box over every frame, as Blizzard draws them while Edit Mode
+--   is open (Lib/EditMode's `SampleBox`, the minimap's picked), shown until the next `reset`.
 -- Mouse Over and In Combat are the situations, both off at first.
 local _, ns = ...
 
@@ -32,6 +34,7 @@ local L = ns.L
 local WIDTH, HEIGHT = 400, 225
 local SCREEN_W, SCREEN_H = 384, 216 -- the sketch, 16 by 9
 local GHOST = 0.12 -- the outline left where a hidden box is
+local EDIT_SCALE = 0.4 -- Edit Mode's box art, on the sketch's small boxes
 
 -- Each box: its key, where it is as shares of the screen (left, top, width, height), and its
 -- name. The zone text and the errors are named by their lines.
@@ -192,6 +195,29 @@ local function build(stage, frame)
     function stage.Over(key)
         return stage.situation.mouseover and true or (stage.hovered ~= nil and stage.hovered == stage.boxes[key])
     end
+
+    local editBoxes
+    ---Edit Mode's box over every frame, as Blizzard draws them while Edit Mode is open, the
+    ---minimap's picked (gold). Shown until the next reset.
+    ---@return table[] selections
+    function stage.EditBoxes()
+        if not editBoxes then
+            editBoxes = {}
+            for _, def in ipairs(BOXES) do
+                editBoxes[#editBoxes + 1] = ns.EditMode.SampleBox(stage.boxes[def[1]], def[1] == "minimap",
+                    EDIT_SCALE)
+            end
+        end
+        for _, selection in ipairs(editBoxes) do
+            selection:Show()
+        end
+        return editBoxes
+    end
+    function stage.HideEditBoxes()
+        for _, selection in ipairs(editBoxes or {}) do
+            selection:Hide()
+        end
+    end
 end
 
 -- The screen as Blizzard draws it: every box and line there, and no Edit Mode. The bug report
@@ -210,6 +236,7 @@ local function reset(stage)
     for _, line in ipairs(stage.errorLines) do
         line.fontString:SetAlpha(1)
     end
+    stage.HideEditBoxes()
 end
 
 ns.Previews.NewStage("screen", {

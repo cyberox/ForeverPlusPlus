@@ -329,6 +329,28 @@ function EditMode.SetGlow(alpha)
     end
 end
 
+---Edit Mode's box over a frame of a sample (the Settings page's sketch of the screen), drawn by the
+---code that draws our frames' boxes: blue, or gold while `selected`, its art at `scale` of its size
+---so it suits a small frame. It takes no mouse and shows no label. Dim it with EditMode.DimBox.
+---@param frame table
+---@param selected boolean
+---@param scale number
+---@return table selection
+function EditMode.SampleBox(frame, selected, scale)
+    local selection = CreateFrame("Frame", nil, frame)
+    selection:SetScale(scale)
+    selection:SetAllPoints(frame)
+    selection:SetFrameLevel(frame:GetFrameLevel() + 10)
+    selection.info = { label = "" }
+    selection.hint = selection:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    selection.tint = selection:CreateTexture(nil, "BACKGROUND")
+    selection.tint:SetAllPoints()
+    selection.tint:Hide()
+    look(selection, selected)
+    selection.hint:Hide()
+    return selection
+end
+
 local pick, deselect, refreshDialog
 
 local function newSelection(frame, info)

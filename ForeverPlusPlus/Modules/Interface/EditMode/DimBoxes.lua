@@ -45,8 +45,10 @@ end
 local hidden = false -- Show Glow unchecked under the Edit Mode window, until Edit Mode closes
 local panel
 
-local function strength()
-    if not module.enabled then
+-- How strongly the boxes show, 0 to 1, while the part is `on`: 1 (Blizzard's look) while it's off.
+-- The real boxes and the Settings page's sample ones go by this.
+local function strength(on)
+    if not on then
         return 1
     end
     if hidden then
@@ -55,8 +57,27 @@ local function strength()
     return module.db.opacity / 100
 end
 
+-- The page's preview: the sketch of the screen (Lib/PreviewScreen.lua) as it looks in Edit Mode,
+-- each of Blizzard's frames in its box, dimmed as the real boxes are. On Edit Mode's page only: on
+-- Hide and Fade's, the sketch is the screen out of Edit Mode.
+module.preview = {
+    stage = "screen",
+    situations = {},
+    paint = function(stage, on)
+        if stage.page ~= module.module then
+            return
+        end
+        local alpha = strength(on)
+        for _, selection in ipairs(stage.EditBoxes()) do
+            ns.EditMode.DimBox(selection, alpha)
+            -- The plain tint that stands in on a client without Edit Mode's art.
+            selection.tint:SetAlpha(alpha)
+        end
+    end,
+}
+
 local function dim(selection)
-    local alpha = strength()
+    local alpha = strength(module.enabled)
     ns.EditMode.DimBox(selection, alpha)
     ns.EditMode.DimBox(selection.MouseOverHighlight, alpha)
 end
@@ -71,7 +92,7 @@ local function apply()
             dim(selection)
         end
     end
-    ns.EditMode.SetGlow(strength())
+    ns.EditMode.SetGlow(strength(module.enabled))
 end
 
 -- The row under the Edit Mode window ---------------------------------------------------------
