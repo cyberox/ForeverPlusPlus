@@ -593,9 +593,11 @@ function S.NewPage(frame, formName)
     headTitle:SetWordWrap(false)
     local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -(HEAD_TOP + 13))
-    -- The title's room: short of the count, and of the buttons where they're on its line.
-    local function titleRoom()
-        return paneWidth - 34 - 110 - 24 - (form.window and HEAD_BUTTONS or 0)
+    -- The title's room: short of the count, and of the buttons on its line (Defaults, and in our
+    -- window Open Page too). `wide`, without the count: the panel drops it for a title that
+    -- doesn't fit beside it, since the list's row has it too.
+    local function titleRoom(wide)
+        return paneWidth - 34 - (wide and 8 or 110 + 24) - (form.window and HEAD_BUTTONS or 84 + 8)
     end
     -- An info icon after the title for a module with limits (Model.Limits), each a line of its
     -- tooltip: what it waits for or can't do, which is the same whatever is set, kept out of the
@@ -621,6 +623,7 @@ function S.NewPage(frame, formName)
     end)
     headInfo:SetScript("OnLeave", Kit.HideTooltip)
     local headNew = S.newLabel(head, headTitle, titleRoom()) -- made again by page.Resize
+    local headNewWide = S.newLabel(head, headTitle, titleRoom(true)) -- the same, without the count
     -- The whole search's results are named here in the head's place.
     local resultsTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     resultsTitle:SetPoint("TOPLEFT", head, "TOPLEFT", 4, -6)
@@ -642,15 +645,18 @@ function S.NewPage(frame, formName)
             page.OpenTool(selected)
         end
     end)
+    -- Defaults on the title's line, at its right, with the count before it. Open Page beside it
+    -- in our window, and on a line of its own under the title in the panel, which hasn't the room.
+    defaults:SetPoint("TOPRIGHT", 0, -(HEAD_TOP + 2))
     if form.window then
-        -- On the title's line, at its right, with the count before them.
-        defaults:SetPoint("TOPRIGHT", 0, -(HEAD_TOP + 2))
         openPage:SetPoint("RIGHT", defaults, "LEFT", -8, 0)
-        headCount:ClearAllPoints()
-        headCount:SetPoint("RIGHT", defaults, "LEFT", -10, 0)
     else
-        defaults:SetPoint("BOTTOMRIGHT", 0, 2)
         openPage:SetPoint("BOTTOMLEFT", 0, 2)
+    end
+    -- The module's own tool page, which the head's Open Page button opens.
+    local function ownPage(module)
+        local own = module and Model.Pages(module)[1]
+        return own and not own.part and own or nil
     end
 
     function drawHead()
@@ -666,16 +672,24 @@ function S.NewPage(frame, formName)
         headLock:SetShown(locked)
         headTitle:SetText(module.title or selected)
         headTitle:SetTextColor(moduleColor(module))
-        local after = headNew(Model.ModuleNew(selected))
+        local own = ownPage(module)
+        local on, total = Model.PartCount(module)
+        -- The panel drops the count for a title too long to fit beside it.
+        local isNew = Model.ModuleNew(selected)
+        local tight = not form.window and total ~= nil
+            and ns.Text.Width(headTitle) + (isNew and 44 or 0) + 2 > titleRoom()
+        headNew(false)
+        headNewWide(false)
+        local after = (tight and headNewWide or headNew)(isNew)
+        headCount:SetShown(not tight)
+        headCount:ClearAllPoints()
+        headCount:SetPoint("RIGHT", (form.window and own) and openPage or defaults, "LEFT", -10, 0)
         headInfo:SetShown(#Model.Limits(module) > 0)
         headInfo:ClearAllPoints()
         headInfo:SetPoint("LEFT", headTitle, "LEFT",
             min(ns.Text.Width(headTitle), headTitle:GetWidth()) + after + 4, 0)
-        local on, total = Model.PartCount(module)
         headCount:SetText(total and format(L.SETTINGS_PARTS_ON, on, total) or "")
         defaults:SetEnabled(not locked)
-        local own = Model.Pages(module)[1]
-        own = own and not own.part and own or nil
         openPage:SetShown(own ~= nil)
         openPage:SetEnabled(Model.PageOpen(module))
     end
@@ -1426,7 +1440,10 @@ function S.NewPage(frame, formName)
         listScroll:SetShown(plain)
         edge:SetShown(plain)
         pane:SetShown(plain)
-        placePane((form.window and not searching) and 1 or 2)
+        -- One line, but for a search (its chips are the second) and, in the panel, a module with
+        -- a page of its own, whose Open Page button is under the title.
+        local second = searching or (not form.window and ownPage(selected and ns.modules[selected]) ~= nil)
+        placePane(second and 2 or 1)
         placeBoxes(tool ~= nil) -- one of our window's own pages keeps both
         profile:SetAlpha((plain or form.window) and 1 or 0)
         listScroll:SetAlpha(searching and 0.4 or 1)
@@ -1621,6 +1638,8 @@ function S.NewPage(frame, formName)
         chipRow:SetWidth(paneWidth)
         headNew(false)
         headNew = S.newLabel(head, headTitle, titleRoom())
+        headNewWide(false)
+        headNewWide = S.newLabel(head, headTitle, titleRoom(true))
         for name, view in pairs(views) do
             S.unbind(name, view.Refresh)
             view:Hide()
