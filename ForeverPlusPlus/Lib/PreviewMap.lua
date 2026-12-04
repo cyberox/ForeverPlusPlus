@@ -19,7 +19,8 @@
 -- missing. Icons are their size on screen, as on the real map, over a map smaller than the real
 -- one. `stage.exploredAreas` lists the explored areas drawn, each { width, height, x, y } in map
 -- pixels, and `stage.artID` and `stage.layer` are the art they're from. `stage.player` is where
--- the player's arrow stands, x and y from 0 to 1, on the road east of Goldshire.
+-- the player's arrow stands, x and y from 0 to 1, on the road east of Goldshire;
+-- `stage.SetPlayerSize(size)` draws it that many pixels on screen, `stage.PLAYER_SIZE` at first.
 -- `stage.container` is a frame over the map where the map window's own frames go, as the world
 -- map's ScrollContainer is, scaled down less than the map, so their text can still be read.
 local _, ns = ...
@@ -163,7 +164,13 @@ local function build(stage, frame)
 
     local player = CreateFrame("Frame", nil, canvas)
     player:SetFrameLevel(base + PLAYER_LEVEL)
-    player:SetSize(PLAYER_SIZE / scale, PLAYER_SIZE / scale)
+    stage.PLAYER_SIZE = PLAYER_SIZE
+    ---Draws the player's arrow `size` pixels on screen.
+    ---@param size number
+    function stage.SetPlayerSize(size)
+        player:SetSize(size / scale, size / scale)
+    end
+    stage.SetPlayerSize(PLAYER_SIZE)
     player:SetPoint("CENTER", canvas, "TOPLEFT", artWidth * PLAYER_X, -artHeight * PLAYER_Y)
     local arrow = player:CreateTexture(nil, "ARTWORK")
     arrow:SetAllPoints()
@@ -190,11 +197,12 @@ local function build(stage, frame)
     end
 end
 
--- The map as Blizzard draws it: none of our icons.
+-- The map as Blizzard draws it: none of our icons, and the arrow at its own size.
 local function reset(stage)
     for _, sample in pairs(stage.samples) do
         sample:Release()
     end
+    stage.SetPlayerSize(PLAYER_SIZE)
 end
 
 ns.Previews.NewStage("worldmap", {

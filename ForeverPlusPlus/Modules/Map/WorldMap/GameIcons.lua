@@ -137,6 +137,14 @@ local function apply(pin)
     end
 end
 
+-- The percent a unit's arrow or dot is drawn at: its slider's while the part is on (`on`).
+local function unitPercent(unit, on)
+    if not on then
+        return 100
+    end
+    return unit == "player" and module.db.gamePlayerSize or module.db.gameGroupSize
+end
+
 -- The player's arrow and the group's dots, after Blizzard sizes them: its own sizes (the data
 -- provider's) times the player's percents.
 local function syncSizes(pin)
@@ -144,17 +152,22 @@ local function syncSizes(pin)
     if not (provider and map and provider.EnumerateUnitPinSizes) or locked(pin) then
         return
     end
-    local db, on, scale = module.db, module.enabled, map:GetCanvasScale()
+    local on, scale = module.enabled, map:GetCanvasScale()
     for unit, size in provider:EnumerateUnitPinSizes() do
         if provider:ShouldShowUnit(unit) then
-            local percent = 100
-            if on then
-                percent = unit == "player" and db.gamePlayerSize or db.gameGroupSize
-            end
-            pin:SetPinSize(unit, size * percent / 100 / scale)
+            pin:SetPinSize(unit, size * unitPercent(unit, on) / 100 / scale)
         end
     end
 end
+
+-- The part's page: the sample map's player arrow at Player Arrow's size. The sample has none of
+-- Blizzard's other icons to size.
+module.preview = {
+    stage = "worldmap",
+    paint = function(stage, on)
+        stage.SetPlayerSize(stage.PLAYER_SIZE * unitPercent("player", on) / 100)
+    end,
+}
 
 -- Whether every slider is where Blizzard has things: nothing to hook until one moves.
 local function idle()
