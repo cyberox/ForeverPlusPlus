@@ -5,7 +5,7 @@
 -- setting, layout 29).
 local _, ns = ...
 
-local format = string.format
+local format, ipairs = string.format, ipairs
 local CancelDuel = CancelDuel
 
 local L = ns.L
@@ -43,6 +43,24 @@ local function who(name)
     return L.AUTODECLINE_SOMEONE
 end
 
+-- The line a request turned down says in chat: `text` the kind's, with who asked.
+local function declinedText(text, name)
+    return format(text, who(name))
+end
+
+-- The Settings page's example: a request of each kind that's on, from a made-up player.
+local EXAMPLES = { { "duels", L.AUTODECLINE_DECLINED }, { "guildInvites", L.AUTODECLINE_DECLINED_GUILD_INVITE },
+    { "guildCharters", L.AUTODECLINE_DECLINED_CHARTER } }
+function module:example()
+    local lines = {}
+    for i, kind in ipairs(EXAMPLES) do
+        if self.db[kind[1]] then
+            lines[#lines + 1] = declinedText(kind[2], ns.Previews.SPEAKERS[i].name)
+        end
+    end
+    return lines
+end
+
 -- Blizzard shows the duel popup on the same event, before ours runs (it registered first). A duel
 -- gives only a name, so friends and guildmates are found by name.
 local function onDuel(_, name)
@@ -52,7 +70,7 @@ local function onDuel(_, name)
     end
     CancelDuel()
     ns.ClosePopup("DUEL_REQUESTED")
-    module:Print(format(L.AUTODECLINE_DECLINED, who(name)))
+    module:Print(declinedText(L.AUTODECLINE_DECLINED, name))
 end
 
 -- Friends and guildmates aren't let through: a guild invite from a friend is still a guild
@@ -67,7 +85,7 @@ local function onGuildInvite(_, name)
     if GuildInviteFrame then
         ns.ClosePopup(GuildInviteFrame)
     end
-    module:Print(format(L.AUTODECLINE_DECLINED_GUILD_INVITE, who(name)))
+    module:Print(declinedText(L.AUTODECLINE_DECLINED_GUILD_INVITE, name))
 end
 
 -- PETITION_SHOW also fires when the player opens a charter of their own, so only a guild charter
@@ -81,7 +99,7 @@ local function onPetition()
         return
     end
     ClosePetition()
-    module:Print(format(L.AUTODECLINE_DECLINED_CHARTER, who(originator)))
+    module:Print(declinedText(L.AUTODECLINE_DECLINED_CHARTER, originator))
 end
 
 -- At a fresh login the player isn't in a guild yet when the module turns on, so the roster is

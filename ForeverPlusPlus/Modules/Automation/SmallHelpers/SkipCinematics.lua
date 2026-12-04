@@ -99,6 +99,11 @@ local function shouldSkip(list, key)
     return skip
 end
 
+-- The Settings page's example: a cinematic skipped.
+function module:example()
+    return L.SKIPCINEMATICS_SKIPPED_CINEMATIC
+end
+
 local movieFrame -- MovieFrame, once a movie has started with the module on
 
 -- After MovieFrame:PlayMovie. movieID is only set when the movie really started.

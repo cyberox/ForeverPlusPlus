@@ -94,6 +94,16 @@ function internal.OnRoster()
     module:Print(format(L.WHISPERINVITE_CONVERTED, pending.name))
 end
 
+-- The line an invite sent says in chat.
+local function invitedText(name)
+    return format(L.WHISPERINVITE_INVITED, name)
+end
+
+-- The Settings page's example: a made-up player whispered and was invited.
+function module:example()
+    return invitedText(ns.Previews.SPEAKERS[3].name)
+end
+
 -- Whether the player named `name` (as the group knows them: no realm on the player's own) is in
 -- the group already.
 local function inGroup(name)
@@ -124,7 +134,7 @@ local function answer(name, friend, guildmate, invite)
     local shown = match(name, "^([^%-]+)") or name
     if action == "invite" then
         invite()
-        module:Print(format(L.WHISPERINVITE_INVITED, shown))
+        module:Print(invitedText(shown))
     elseif action == "convert" then
         if GroupInvites.ConvertToRaid() then
             stopConverting()

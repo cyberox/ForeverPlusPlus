@@ -28,13 +28,20 @@ local function who(name)
     return L.AUTODECLINE_SOMEONE
 end
 
+---The line an invite turned down says in chat, for the part's example too.
+---@param name string?
+---@return string
+function internal.DeclinedText(name)
+    return format(L.AUTODECLINE_DECLINED_INVITE, who(name))
+end
+
 local function onInvite(invite)
     if module.db.spareFriends and (GroupInvites.FromFriend(invite) or GroupInvites.FromGuildmate(invite)) then
         return false
     end
     DeclineGroup()
     GroupInvites.Close()
-    module:Print(format(L.AUTODECLINE_DECLINED_INVITE, who(invite.name)))
+    module:Print(internal.DeclinedText(invite.name))
     return true
 end
 

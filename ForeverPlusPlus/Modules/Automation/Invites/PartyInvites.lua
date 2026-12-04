@@ -62,6 +62,24 @@ local function who(name)
     return name or L.AUTOACCEPT_SOMEONE
 end
 
+-- The line a party joined says in chat.
+local function joinedText(name)
+    return format(L.AUTOACCEPT_JOINED, who(name))
+end
+
+-- The Settings page's example: an invite accepted from a made-up friend, while it accepts any,
+-- and one turned down from a stranger while Decline Other Invites is on (Decline.lua's line).
+function module:example()
+    local db, speakers, lines = self.db, ns.Previews.SPEAKERS, {}
+    if db.friends or db.guild then
+        lines[1] = joinedText(speakers[2].name)
+    end
+    if db.declineOthers then
+        lines[#lines + 1] = internal.DeclinedText(speakers[4].name)
+    end
+    return lines
+end
+
 local onRoster, onCancel
 
 local function stop()
@@ -79,7 +97,7 @@ function onRoster()
     local name = pending.name
     stop()
     GroupInvites.Close()
-    module:Print(format(L.AUTOACCEPT_JOINED, who(name)))
+    module:Print(joinedText(name))
 end
 
 -- The inviter took it back, or it timed out.

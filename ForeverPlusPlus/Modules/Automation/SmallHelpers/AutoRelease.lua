@@ -99,6 +99,11 @@ local function release()
     module:Print(L.AUTORELEASE_RELEASED)
 end
 
+-- The Settings page's example: a death in a battleground, released.
+function module:example()
+    return L.AUTORELEASE_RELEASED
+end
+
 local function onDead()
     cancel()
     offered = false
