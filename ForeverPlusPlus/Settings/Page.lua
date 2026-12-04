@@ -890,14 +890,14 @@ function S.NewPage(frame, formName)
         -- window leaves the options the room, and stays there while they scroll beside it: over
         -- them it pushed them off the page. The view is made that much narrower.
         local preview = ns.Previews.Has(module) and not module.locked
-        local side = preview and form.window and ns.Previews.Tall(module)
+        local side = preview and form.window and ns.Previews.Beside(module, nil, SIDE_WIDTH)
             and paneWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS
         viewWidth = side and paneWidth - SIDE_WIDTH - SIDE_GAP or paneWidth
         local view = Kit.NewView(content, viewWidth)
         view:SetPoint("TOPLEFT")
         view.controlLeft = viewWidth - form.control - S.RESET_SIZE
         view.scroll, view.scrollContent = pane, content
-        view.top = 2
+        view.top = 8 -- room between the head's divider and the description
         addDescription(view, module)
         addNotices(view, module)
         addExample(view, module, nil, function()

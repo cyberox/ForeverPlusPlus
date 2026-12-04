@@ -275,6 +275,26 @@ ns.Fonts.OnGlobalChanged(paintSoon)
 -- The shelf ---------------------------------------------------------------------------------------
 
 local PAD = 10
+
+---Whether a module's preview (or its part's) can go in a column `width` wide beside the options:
+---a tall one (Previews.Tall), or one whose stage fits the column at four fifths of its own size or
+---more (a window, the minimap, the map), where a wide one (the action bar) would be drawn too
+---small to read.
+---@param module table
+---@param part? string a part's key
+---@param width number the column's
+---@return boolean
+function Previews.Beside(module, part, width)
+    local _, declared = Previews.Of(module, part)
+    if not declared then
+        return false
+    end
+    if Previews.Tall(module, part) then
+        return true
+    end
+    return (width - 8 - 2 * PAD) / stages[declared.stage].def.width >= 0.8
+end
+
 local CHECK = 22
 -- The most of the page's height a box may take and still stay at its top (shelf.Holds).
 local HOLD_SHARE = 0.5

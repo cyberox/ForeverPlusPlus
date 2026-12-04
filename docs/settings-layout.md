@@ -136,8 +136,9 @@ panel. Both can be open at once, and both redraw from the same data.
   part names beside the page in place of the dropdown, and the shelf at the side, so it takes no
   height from the options.
 - As built, the page picks: a tall preview (the quest tracker, a tooltip, the chat window, the unit
-  frames, the nameplates, the loot frames) goes at the side where there's room, and a wide, short
-  one (the status bars, the Compass Bar) stays on top. It isn't the player's choice;
+  frames, the nameplates, the loot frames) goes at the side where there's room, and so does any
+  other that fits the column at four fifths of its size or more (a window, the minimap, the map).
+  Only one too wide for that (the action bar) stays on top. It isn't the player's choice;
   [settings.md](settings.md) has the rule.
 - A page with more than one preview (its own, and a part's on another stage: Hide and Fade's
   sketch and Hide Unit Frames' frames) shows them in that one place, a tab each over it, named for
