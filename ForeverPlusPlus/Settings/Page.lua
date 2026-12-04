@@ -13,7 +13,7 @@
 local _, ns = ...
 
 local ipairs, pairs, format, type = ipairs, pairs, string.format, type
-local min, max, sort, wipe = math.min, math.max, table.sort, wipe
+local min, max, sort, wipe, concat = math.min, math.max, table.sort, wipe, table.concat
 local CreateFrame = CreateFrame
 local C_Timer = C_Timer
 local L = ns.L
@@ -660,6 +660,43 @@ function S.NewPage(frame, formName)
         end
     end
 
+    -- What a module that acts by itself says in chat, as an example with made-up values
+    -- (Model.Example): a small gray label, then each line as chat shows it, the addon's name in
+    -- front, in the chat font and wrapped to the view. Hidden while it would say nothing as set;
+    -- dimmed while `live()` is false (the module off, or a part's band's part).
+    local function addExample(view, module, partKey, live)
+        local owner = module
+        if partKey ~= nil then
+            owner = module.partsByKey and module.partsByKey[partKey]
+        end
+        if module.locked or not (owner and owner.example) then
+            return
+        end
+        local indent = partKey and BAND_INDENT or 0
+        local row = CreateFrame("Frame", nil, view)
+        row:SetWidth(viewWidth)
+        local label = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        label:SetPoint("TOPLEFT", 4 + indent, -2)
+        label:SetText(L.PREVIEW_EXAMPLE)
+        local font = ChatFontNormal and "ChatFontNormal" or "GameFontHighlightSmall"
+        local text = row:CreateFontString(nil, "OVERLAY", font)
+        text:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -3)
+        text:SetWidth(viewWidth - 12 - indent)
+        text:SetJustifyH("LEFT")
+        local said = {}
+        addEntry(view, row, function() return #said > 0 end, 6)
+        view.updates[#view.updates + 1] = function()
+            said = Model.Example(module, partKey)
+            local lines = {}
+            for i, line in ipairs(said) do
+                lines[i] = ns.PrintText(line)
+            end
+            text:SetText(concat(lines, "\n"))
+            row:SetHeight(label:GetStringHeight() + 3 + text:GetStringHeight() + 4)
+            row:SetAlpha(live() and 1 or 0.5)
+        end
+    end
+
     -- A part's band: a faint line, its checkbox and name (a dropdown part's name, and its
     -- dropdown in the control column), and how many options are under it.
     local function addBand(view, module, row)
@@ -741,6 +778,9 @@ function S.NewPage(frame, formName)
         view.top = 2
         addDescription(view, module)
         addNotices(view, module)
+        addExample(view, module, nil, function()
+            return module.db.enabled and not module.locked and true or false
+        end)
         if side then
             -- In the scroll frame but not in what it scrolls, and cut off at its edges.
             local holder = CreateFrame("Frame", nil, pane)
@@ -819,6 +859,9 @@ function S.NewPage(frame, formName)
             elseif kind == "band" then
                 addBand(view, module, row)
                 addNotices(view, module, row.part.key)
+                addExample(view, module, row.part.key, function()
+                    return on() and ns.PartOn(module, row.part.key)
+                end)
                 addPartShelf(row.part.key)
             elseif kind == "option" then
                 S.addOptionRow(view, module, row.option, byKey, done, nil, indent)

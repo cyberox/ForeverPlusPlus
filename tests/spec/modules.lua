@@ -268,6 +268,26 @@ for _, name in ipairs(ns.order or {}) do
             end
         end
     end
+    -- An example of a chat line (`module.example`, `part.example`) is a function that, as the module
+    -- is set by default, gives a line or a list of them without an error.
+    local examples = { { "example", rawget(module, "example") } }
+    for _, part in ipairs(module.parts or {}) do
+        examples[#examples + 1] = { "part " .. tostring(part.key) .. "'s example", rawget(part, "example"), part }
+    end
+    for _, entry in ipairs(examples) do
+        local label, example, owner = entry[1], entry[2], entry[3] or module
+        if example ~= nil then
+            -- Not logged in here, so it reads the defaults as its db.
+            local ok, said = pcall(example, setmetatable({ db = module.defaults }, { __index = owner }))
+            if type(example) ~= "function" then
+                problem("%s isn't a function", label)
+            elseif not ok then
+                problem("%s errors: %s", label, tostring(said))
+            elseif said ~= nil and type(said) ~= "string" and type(said) ~= "table" then
+                problem("%s gives %s, not a line or a list of them", label, type(said))
+            end
+        end
+    end
     -- A preset (`module.presets`) is one Lib/Presets.lua registered, turns the module on or off with
     -- a boolean, and sets options the module has (a part's included, as byKey has them) to values
     -- that fit them, and not data or one of Blizzard's settings, which presets never touch.

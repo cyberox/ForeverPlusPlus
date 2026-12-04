@@ -117,11 +117,33 @@ local function finish()
     ns.CVars.Restore(module.db.saved, HDR) -- back on, if this shot turned it off
 end
 
+-- The line a shot says in chat, with what it was for.
+local function takenText(why)
+    return format(L.AUTOSCREENSHOT_TAKEN, why)
+end
+
 function onShot(event)
     finish()
     -- Said now rather than when asked, so the chat line isn't in the picture.
     if event == "SCREENSHOT_SUCCEEDED" and reason then
-        module:Print(format(L.AUTOSCREENSHOT_TAKEN, reason))
+        module:Print(takenText(reason))
+    end
+end
+
+-- The Settings page's example: a shot for the first of the events that's on, by the name each
+-- shot is said with. Nothing while none is.
+local EXAMPLES = {
+    { "levelUp", L.AUTOSCREENSHOT_LEVEL_UP }, { "achievement", L.AUTOSCREENSHOT_ACHIEVEMENT },
+    { "bossKill", L.AUTOSCREENSHOT_BOSS_KILL }, { "loot", L.AUTOSCREENSHOT_LOOT },
+    { "reputation", L.AUTOSCREENSHOT_REPUTATION }, { "pvpRank", L.AUTOSCREENSHOT_PVP_RANK },
+    { "title", L.AUTOSCREENSHOT_NEW_TITLE }, { "battleground", L.AUTOSCREENSHOT_BATTLEGROUND },
+    { "death", L.AUTOSCREENSHOT_DEATH },
+}
+function module:example()
+    for _, event in ipairs(EXAMPLES) do
+        if self.db[event[1]] then
+            return takenText(event[2])
+        end
     end
 end
 

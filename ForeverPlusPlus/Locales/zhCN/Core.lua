@@ -225,6 +225,7 @@ L.PREVIEW_TITLE = "预览" -- the header over it
 L.PREVIEW_DESC = "一个内容虚构的示例，按你当前的设置绘制。你自己的界面保持不变。"
 L.PREVIEW_COMPARE = "按住对比" -- a button
 L.PREVIEW_COMPARE_DESC = "按住可查看没有 Forever++ 时的示例。"
+L.PREVIEW_EXAMPLE = "聊天中的示例：" -- over a line with made-up numbers: what a module that acts by itself says in chat
 L.PREVIEW_RANGE = "超出范围" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "法力不足" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "冷却中" -- a checkbox: the sample spells are on cooldown

@@ -238,6 +238,7 @@ L.PREVIEW_TITLE = "Vorschau" -- the header over it
 L.PREVIEW_DESC = "Ein Beispiel mit erfundenem Inhalt, so gezeichnet, wie Eure Einstellungen gerade sind. Euer eigenes Interface bleibt, wie es ist."
 L.PREVIEW_COMPARE = "Zum Vergleichen halten" -- a button
 L.PREVIEW_COMPARE_DESC = "Haltet die Taste gedrückt, um das Beispiel ohne Forever++ zu sehen."
+L.PREVIEW_EXAMPLE = "Beispiel im Chat:" -- over a line with made-up numbers: what a module that acts by itself says in chat
 L.PREVIEW_RANGE = "Außer Reichweite" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "Nicht genug Mana" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "Abklingzeit läuft" -- a checkbox: the sample spells are on cooldown

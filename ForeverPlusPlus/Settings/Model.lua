@@ -217,6 +217,34 @@ function Model.OptionNoticeShown(module, notice)
     return value ~= nil and value ~= false and value ~= "off"
 end
 
+---What a module, or its part `partKey`, would say in chat as its options are now: the lines its
+---`example` gives, made with its own format strings and made-up values, without the addon's name
+---in front (ns.PrintText adds it). Empty when it has no `example`, when that says nothing as
+---things are set, while its Chat Messages checkbox is off (`ChatOn`), and for a locked module.
+---@param module table
+---@param partKey? string
+---@return string[] lines
+function Model.Example(module, partKey)
+    local owner = module
+    if partKey ~= nil then
+        owner = module.partsByKey and module.partsByKey[partKey]
+    end
+    if not owner or type(owner.example) ~= "function" or module.locked or not owner:ChatOn() then
+        return {}
+    end
+    local said = ns.Call(owner.example, owner) -- an error is reported, and shows nothing
+    if type(said) == "string" then
+        return { said }
+    end
+    local lines = {}
+    for _, line in ipairs(type(said) == "table" and said or {}) do
+        if type(line) == "string" then
+            lines[#lines + 1] = line
+        end
+    end
+    return lines
+end
+
 -- The option `key` of `module`, or nil.
 local function optionOf(module, key)
     for _, option in ipairs(module and module.options or {}) do

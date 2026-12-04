@@ -58,6 +58,23 @@ local function buybackRoom()
     return BUYBACK_SLOTS - kept
 end
 
+-- The line a visit says in chat: how many were sold and for how much, and how many were left for
+-- want of room on the buyback list. Nil when there was no junk.
+local function soldText(sold, total, left)
+    if sold > 0 and left > 0 then
+        return format(Plural(L.AUTOSELLJUNK_SOLD_FULL, sold), sold, money(total), left)
+    elseif sold > 0 then
+        return format(Plural(L.AUTOSELLJUNK_SOLD, sold), sold, money(total))
+    elseif left > 0 then
+        return format(Plural(L.AUTOSELLJUNK_FULL, left), left)
+    end
+end
+
+-- The Settings page's example: made-up junk sold.
+function module:example()
+    return soldText(7, 1385, 0)
+end
+
 local function onMerchantShow()
     if ns.Keys.IsDown(module.db.sellJunkSkipKey) then
         return
@@ -78,12 +95,9 @@ local function onMerchantShow()
             end
         end
     end, true)
-    if sold > 0 and left > 0 then
-        module:Print(format(Plural(L.AUTOSELLJUNK_SOLD_FULL, sold), sold, money(total), left))
-    elseif sold > 0 then
-        module:Print(format(Plural(L.AUTOSELLJUNK_SOLD, sold), sold, money(total)))
-    elseif left > 0 then
-        module:Print(format(Plural(L.AUTOSELLJUNK_FULL, left), left))
+    local text = soldText(sold, total, left)
+    if text then
+        module:Print(text)
     end
 end
 

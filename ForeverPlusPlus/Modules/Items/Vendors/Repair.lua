@@ -73,17 +73,27 @@ local function stopWaiting()
     module:Off("MERCHANT_CLOSED", stopWaiting)
 end
 
+-- The line a repair says in chat: what it cost, and whether the guild bank paid.
+local function repairedText(cost, guild)
+    return format(guild and L.AUTOREPAIR_REPAIRED_GUILD or L.AUTOREPAIR_REPAIRED, money(cost))
+end
+
+-- The Settings page's example: a made-up repair, paid as Funds says.
+function module:example()
+    return repairedText(34217, self.db.funds == "guild")
+end
+
 local function repairOwn(cost)
     if GetMoney() < cost then
         module:Print(format(L.AUTOREPAIR_NO_MONEY, money(cost)))
         return
     end
     RepairAllItems()
-    module:Print(format(L.AUTOREPAIR_REPAIRED, money(cost)))
+    module:Print(repairedText(cost))
 end
 
 function onDurability()
-    module:Print(format(L.AUTOREPAIR_REPAIRED_GUILD, money(pending)))
+    module:Print(repairedText(pending, true))
     stopWaiting()
 end
 
@@ -94,7 +104,7 @@ local function checkGuildRepair()
     stopWaiting()
     local left, canRepair = GetRepairAllCost()
     if not canRepair or left <= 0 then
-        module:Print(format(L.AUTOREPAIR_REPAIRED_GUILD, money(cost)))
+        module:Print(repairedText(cost, true))
     elseif module.db.funds == "guildFirst" then
         repairOwn(left)
     else

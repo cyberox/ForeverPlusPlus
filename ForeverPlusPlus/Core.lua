@@ -29,10 +29,18 @@ function ns.PrintLine(text)
     print((ns.Chat and ns.Chat.Stamp() or "") .. text)
 end
 
+---A line with the addon's name in front, as ns.Print writes it in chat: for the Settings page's
+---example of a module's line (`module.example`).
+---@param message string
+---@return string
+function ns.PrintText(message)
+    return format("|cff33d0ffForever++|r %s", message)
+end
+
 ---Prints a line in chat with the addon's name in front.
 ---@param message string
 function ns.Print(message)
-    ns.PrintLine(format("|cff33d0ffForever++|r %s", message))
+    ns.PrintLine(ns.PrintText(message))
 end
 
 ---"On" in green or "Off" in red, for a module's state.
@@ -811,9 +819,16 @@ end
 ---these puts `chat = true` in its defaults and `ns.ChatOption(...)` in its options.
 ---@param message string
 function Module:Print(message)
-    if self.db[self.chatKey or "chat"] ~= false and not quietModules then
+    if self:ChatOn() and not quietModules then
         ns.Print(message)
     end
+end
+
+---Whether the module's Chat Messages checkbox is on (a part's own, `chatKey`, or its module's),
+---so that `module:Print` shows its lines. The Settings page's example of a line reads it too.
+---@return boolean
+function Module:ChatOn()
+    return self.db[self.chatKey or "chat"] ~= false
 end
 
 ---The "Chat Messages" checkbox (key `chat`) for a module that uses `module:Print`. A part with a
@@ -906,8 +921,9 @@ end
 ---keeps it off and takes its checkbox, options, notices, and buttons out of Settings and `/fpp`
 ---on this client), `part.locked` (kept off, its notices still shown),
 ---`part:Problem()` (the module's name shows red while the part is on and it's true),
----`part:OnLoad()`, and `part.chatKey` (the key of its own Chat Messages checkbox, see
----ns.ChatOption).
+---`part:OnLoad()`, `part.chatKey` (the key of its own Chat Messages checkbox, see
+---ns.ChatOption), and `part:example()` (the line it says in chat, which the Settings page shows
+---under its band; Model.Example reads it from the part).
 ---@param toggle table the checkbox option: `key`, `name`, `description`, and `section`, the header its options go under, and `choices` for a dropdown
 ---@param defaults? table its settings; a checkbox defaults to on, a dropdown's default goes here
 ---@return table part

@@ -220,6 +220,34 @@ do
     fake.locked = true
     same(Model.Limits(fake), {}, "limits: none for a locked module, whose notice says why")
 end
+
+-- Examples: what a module or part would say in chat, as its options are now.
+do
+    same(Model.Example(bags), {}, "example: none for a module without one")
+    function bags:example()
+        return self.db.deep and "Sorted deep." or nil
+    end
+    bags.db.deep = true
+    same(Model.Example(bags), { "Sorted deep." }, "example: one line, as a list")
+    bags.db.deep = nil
+    same(Model.Example(bags), {}, "example: none while it would say nothing as set")
+    function counter:example()
+        return { "Counted 12 slots.", 3, "4 free." }
+    end
+    same(Model.Example(bags, "counter"), { "Counted 12 slots.", "4 free." }, "example: a part's, only its strings")
+    same(Model.Example(bags, "junk"), {}, "example: none for a part without one")
+    same(Model.Example(bags, "gone"), {}, "example: none for a part that isn't there")
+    counter.chatKey = "counterBig"
+    same(Model.Example(bags, "counter"), {}, "example: none while its own Chat Messages checkbox is off")
+    counter.chatKey = nil
+    bags.db.chat = false
+    same(Model.Example(bags), {}, "example: none while its module's Chat Messages checkbox is off")
+    bags.db.chat = nil
+    bags.locked = true
+    same(Model.Example(bags), {}, "example: none for a locked module")
+    bags.locked = nil
+    bags.example, counter.example = nil, nil
+end
 same(found("big"), { "option:Bags/counter.counterBig" }, "search: a part's option, with its part")
 same(found("trace"), {}, "search: not a Debug page option")
 eq(Model.Search("big")[1].path, "Items > Bags > Slot Counter", "search: a path of group, module, and part")

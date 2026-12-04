@@ -236,6 +236,7 @@ L.PREVIEW_TITLE = "Предпросмотр" -- the header over it
 L.PREVIEW_DESC = "Образец с выдуманным содержимым, нарисованный по вашим текущим настройкам. Ваш собственный интерфейс остаётся как есть."
 L.PREVIEW_COMPARE = "Удерживайте для сравнения" -- a button
 L.PREVIEW_COMPARE_DESC = "Удерживайте, чтобы увидеть образец без Forever++."
+L.PREVIEW_EXAMPLE = "Пример в чате:" -- over a line with made-up numbers: what a module that acts by itself says in chat
 L.PREVIEW_RANGE = "Вне радиуса действия" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "Не хватает маны" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "Восстанавливается" -- a checkbox: the sample spells are on cooldown
