@@ -742,7 +742,7 @@ L.UPGRADEARROWS_PERCENT_ICON_DESC = "Schreibt die Verbesserung zusätzlich neben
 L.UPGRADEARROWS_PROFILE = "Gewichtung"
 L.UPGRADEARROWS_PROFILE_DESC = "Nach wessen Wertegewichtung Ausrüstung bewertet wird: nach dem "
     .. "Talentbaum mit den meisten Punkten oder nach einem gewählten. Wilder Kampf (Bär) ist für einen "
-    .. "Druiden, der tankt."
+    .. "Druiden, der tankt. Primäre und sekundäre Talente merken sich jeweils ihre eigene Wahl."
 L.UPGRADEARROWS_PROFILE_AUTO = "Automatisch (nach Talenten)"
 L.UPGRADEARROWS_PROFILE_TREE = "Baum %d" -- a talent tab, before its name is known
 L.UPGRADEARROWS_PROFILE_BEAR = "Wilder Kampf (Bär, Druide)"

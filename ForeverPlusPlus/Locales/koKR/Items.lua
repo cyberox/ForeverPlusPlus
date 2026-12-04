@@ -683,7 +683,8 @@ L.UPGRADEARROWS_PERCENT_ICON_DESC = "아이콘의 화살표 옆에 +12%처럼 �
     .. "장비에는 백분율이 없습니다."
 L.UPGRADEARROWS_PROFILE = "가중치 세트"
 L.UPGRADEARROWS_PROFILE_DESC = "장비를 판단할 능력치 가중치입니다. 포인트를 가장 많이 투자한 특성 계열, 또는 "
-    .. "직접 고른 것입니다. '야성 곰'은 방어 전담 드루이드용입니다."
+    .. "직접 고른 것입니다. '야성 곰'은 방어 전담 드루이드용입니다. "
+    .. "특성 1과 특성 2는 각각 따로 선택을 기억합니다."
 L.UPGRADEARROWS_PROFILE_AUTO = "자동 (특성 기준)"
 L.UPGRADEARROWS_PROFILE_TREE = "계열 %d" -- a talent tab, before its name is known
 L.UPGRADEARROWS_PROFILE_BEAR = "야성 곰 (드루이드)"

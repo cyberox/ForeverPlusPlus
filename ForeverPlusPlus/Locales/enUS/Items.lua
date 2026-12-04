@@ -735,7 +735,8 @@ L.UPGRADEARROWS_PERCENT_ICON_DESC = "Also write the upgrade beside the arrow on 
     .. "An upgrade over an empty slot has no percentage."
 L.UPGRADEARROWS_PROFILE = "Profile"
 L.UPGRADEARROWS_PROFILE_DESC = "Whose stat weights to judge gear by: your talent tree with the most "
-    .. "points, or one you pick. Feral Bear is for a Druid who tanks."
+    .. "points, or one you pick. Feral Bear is for a Druid who tanks. Your primary and secondary "
+    .. "talents each keep their own pick."
 L.UPGRADEARROWS_PROFILE_AUTO = "Auto (by talents)"
 L.UPGRADEARROWS_PROFILE_TREE = "Tree %d" -- a talent tab, before its name is known
 L.UPGRADEARROWS_PROFILE_BEAR = "Feral Bear (Druid)"

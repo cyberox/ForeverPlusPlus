@@ -623,7 +623,7 @@ L.UPGRADEARROWS_PERCENT_ICON = "百分比"
 L.UPGRADEARROWS_PERCENT_ICON_DESC = "也在圖示上的箭頭旁寫出升級幅度，例如+12%。空欄位的升級沒有百分比。"
 L.UPGRADEARROWS_PROFILE = "權重方案"
 L.UPGRADEARROWS_PROFILE_DESC = "用哪一套屬性權重判斷裝備：你點數最多的天賦樹，或你選擇的一套。"
-    .. "「野性熊」適合擔任坦克的德魯伊。"
+    .. "「野性熊」適合擔任坦克的德魯伊。主要天賦和第二天賦各自保留自己的選擇。"
 L.UPGRADEARROWS_PROFILE_AUTO = "自動（依天賦）"
 L.UPGRADEARROWS_PROFILE_TREE = "天賦樹%d" -- a talent tab, before its name is known
 L.UPGRADEARROWS_PROFILE_BEAR = "野性熊（德魯伊）"

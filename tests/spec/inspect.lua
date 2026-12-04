@@ -93,6 +93,13 @@ eq(entry and entry.tabs and #entry.tabs, 3, "inspect: the talent tabs of the ins
 local best = ns.Talents.Dominant(nil, entry and entry.tabs)
 eq(best and best.name, "Fury", "inspect: the tree with the most points")
 eq(handlers.INSPECT_READY, nil, "inspect: INSPECT_READY let go once answered")
+
+-- The talent set in use.
+eq(ns.Talents.Group(), 1, "talents: the first set while the client doesn't say")
+GetActiveSpecGroup = function() return 2 end
+eq(ns.Talents.Group(), 2, "talents: the second set")
+C_SpecializationInfo = { GetActiveSpecGroup = function() return nil end }
+eq(ns.Talents.Group(), 1, "talents: no answer is the first set")
 eq(Inspect.Get("Player-1"), entry, "inspect: the answer is kept by GUID")
 eq(Inspect.Request("mouseover", remember), entry, "inspect: a kept answer asks nothing")
 eq(#sent, 1, "inspect: still one request")

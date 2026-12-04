@@ -198,6 +198,9 @@ ns.changelog = {
                     .. "too, so Hunters' arrows no longer undervalue it. The stat weights page says "
                     .. "which weights Spell Power and Attack Power count toward. Thanks to xh43k for "
                     .. "the report." },
+                { L.UPGRADEARROWS_TITLE, "Your primary and secondary talents each keep their own "
+                    .. "tree pick on the stat weights page, so switching talents switches the "
+                    .. "weights with them. Thanks to xh43k for the idea." },
                 { L.MINIMAPBUTTON_TITLE, "Stat Weights in Menu, off by default, adds a Stat Weights "
                     .. "submenu to the quick toggles for switching the talent tree Upgrade Arrows "
                     .. "judges gear by, such as a Druid's Feral Bear. Thanks to xh43k for the idea." },

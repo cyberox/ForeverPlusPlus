@@ -14,13 +14,9 @@ local internal = module.internal
 
 -- internal.earned: talent points earned (spent and unspent) when last counted, to notice a new one.
 
--- The active spec group, as the talent window's primary and secondary tabs. Probe: Mainline's
--- names. That their numbers match the window's tab keys, which plans are saved by, is Unverified.
-local function activeGroup()
-    local get = C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup or GetActiveSpecGroup
-    local group = get and get()
-    return group and readable(group) and group or 1
-end
+-- The talent set in use, as the talent window's primary and secondary tabs, which plans are
+-- saved by (Lib/Talents.lua).
+local activeGroup = ns.Talents.Group
 
 -- Counts the points earned, and when there's a new one, names the plan's next talent in chat.
 function internal.checkPoints()

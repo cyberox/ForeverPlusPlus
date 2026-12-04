@@ -92,6 +92,16 @@ function Talents.Dominant(configID, tabs)
     return best, total
 end
 
+---The talent set in use, as the talent window's Primary and Secondary tabs: 1, or 2 on the
+---second (dual specialization). Probe: Mainline's names; 1 without them. That its numbers match
+---the window's tab keys is Unverified (docs/forever-api.md, Talents).
+---@return number
+function Talents.Group()
+    local get = C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup or GetActiveSpecGroup
+    local group = get and get()
+    return ns.IsNumber(group) and group or 1
+end
+
 ---The points in each tab, in the tabs' order, joined with slashes: "17/26/8".
 ---@param tabs table[] what Tabs gave
 ---@return string

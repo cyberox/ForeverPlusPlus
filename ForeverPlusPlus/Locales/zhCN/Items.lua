@@ -615,6 +615,7 @@ L.UPGRADEARROWS_PERCENT_ICON = "百分比"
 L.UPGRADEARROWS_PERCENT_ICON_DESC = "也在图标上的箭头旁写出提升幅度，例如+12%。对空栏位的升级没有百分比。"
 L.UPGRADEARROWS_PROFILE = "权重方案"
 L.UPGRADEARROWS_PROFILE_DESC = "按谁的属性权重判断装备：你投入点数最多的天赋系，或你自选的一个。“野性熊”适合坦克德鲁伊。"
+    .. "主天赋和副天赋各自保留自己的选择。"
 L.UPGRADEARROWS_PROFILE_AUTO = "自动（按天赋）"
 L.UPGRADEARROWS_PROFILE_TREE = "天赋系%d" -- a talent tab, before its name is known
 L.UPGRADEARROWS_PROFILE_BEAR = "野性熊（德鲁伊）"

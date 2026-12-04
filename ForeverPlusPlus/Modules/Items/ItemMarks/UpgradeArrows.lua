@@ -62,7 +62,8 @@ local module = ns.modules.ItemMarks:NewPart({
     weights = {}, -- data: profile key -> { stat -> weight }, what the player changed
     -- data, per character: class -> the tree picked ("1" to "3", or "bear"); none is Auto (the
     -- tab with the most points). By class too, so a choice can only count for the class it was
-    -- made for.
+    -- made for. The second talent set's pick is under "CLASS:2" (treeKey), so each set keeps
+    -- its own and switching talents switches the weights.
     trees = {},
 })
 module.presets = { developer = { enabled = true } }
@@ -253,11 +254,19 @@ function internal.ResolveProfile(class, choice)
     return internal.Profile(class, 1), true
 end
 
----The character's tree choice: "auto", "1" to "3", or "bear" (a Druid's only).
+-- What a class's tree choice is kept under: the class for the first talent set, as every release
+-- kept it, and "CLASS:2" for the second.
+local function treeKey(class)
+    local group = Talents.Group()
+    return group > 1 and class .. ":" .. group or class
+end
+
+---The character's tree choice for the talent set in use: "auto", "1" to "3", or "bear" (a
+---Druid's only).
 ---@return string
 function internal.ProfileChoice()
     local class = internal.PlayerClass()
-    local choice = module.db.trees[class]
+    local choice = module.db.trees[treeKey(class)]
     return fitsClass(class, choice) and choice or "auto"
 end
 
@@ -955,12 +964,12 @@ function internal.WeightsChanged()
     end
 end
 
----Picks the character's profile ("auto", "1" to "3", or "bear"), from the weights page. Auto,
----or a choice that doesn't fit the class, saves nothing.
+---Picks the character's profile ("auto", "1" to "3", or "bear") for the talent set in use, from
+---the weights page. Auto, or a choice that doesn't fit the class, saves nothing.
 ---@param value string
 function internal.SetProfile(value)
     local class = internal.PlayerClass()
-    module.db.trees[class] = value ~= "auto" and fitsClass(class, value) and value or nil
+    module.db.trees[treeKey(class)] =value ~= "auto" and fitsClass(class, value) and value or nil
     internal.WeightsChanged()
 end
 
