@@ -973,6 +973,10 @@ local function onRowEnter(row)
     if entry.vendor and not entry.hidden then
         GameTooltip:AddLine(L.RECIPESHOPPING_VENDOR_NOTE, 1, 1, 1, true)
     end
+    if entry.sample then -- the Settings page's: no click does anything there
+        GameTooltip:Show()
+        return
+    end
     if not entry.hidden then
         GameTooltip:AddLine(L.RECIPESHOPPING_HINT_SEARCH, GREEN_FONT_COLOR:GetRGB())
     end
@@ -1019,11 +1023,15 @@ local function onBuyClick(button)
     end
 end
 
-local function buildRow(row)
-    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    row:SetScript("OnClick", onRowClick)
+-- A row's parts and scripts. A sample's row (the Settings page's) shows its item's tooltip but
+-- takes no click, and its count changes nothing that's kept.
+local function buildRow(row, sample)
     row:SetScript("OnEnter", onRowEnter)
     row:SetScript("OnLeave", GameTooltip_Hide)
+    if not sample then
+        row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        row:SetScript("OnClick", onRowClick)
+    end
     AuctionPanel.BuildRow(row, L.RECIPESHOPPING_BUY)
     -- On the icon's bottom right corner, where Blizzard's item buttons put a mark: nothing in the
     -- row's text can push it out of sight.
@@ -1032,13 +1040,15 @@ local function buildRow(row)
     row.vendor:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 3, -3)
     row.vendor:SetTexture(VENDOR_ICON)
     row.vendor:Hide()
-    row.button:SetScript("OnClick", onBuyClick)
-    row.button:SetScript("OnEnter", showBuyTooltip)
-    row.button:SetScript("OnLeave", GameTooltip_Hide)
+    if not sample then
+        row.button:SetScript("OnClick", onBuyClick)
+        row.button:SetScript("OnEnter", showBuyTooltip)
+        row.button:SetScript("OnLeave", GameTooltip_Hide)
+    end
     -- A recipe's count, in the button column: centered on it, the arrows reaching a little past.
     row.count = newSpinner(row, function(value)
         local entry = row.entry
-        if entry and entry.recipeID then
+        if entry and entry.recipeID and not sample then
             setCrafts(entry.recipeID, value)
             entry.crafts = craftsOf(entry.recipeID)
             row.info:SetText(format(ns.Text.Plural(L.RECIPESHOPPING_CRAFTS_INFO, entry.crafts), entry.crafts))
@@ -1062,7 +1072,7 @@ local function updateBuyButton(row)
         row.button:SetEnabled(true)
     else
         row.button:SetText(L.RECIPESHOPPING_BUY)
-        row.button:SetEnabled(not buyBlocked(entry))
+        row.button:SetEnabled(entry.sample or not buyBlocked(entry))
     end
     if GameTooltip:IsOwned(row.button) then
         showBuyTooltip(row.button)
@@ -1130,6 +1140,31 @@ function refreshButtons()
     end
 end
 
+-- The shopping list's summary in a view's top row (`into`, the real view's parts or a sample's):
+-- how many materials, and what those with a price cost in all.
+local function shoppingSummary(into, list)
+    local total, priced = 0, 0
+    for _, entry in ipairs(list) do
+        if entry.price then
+            total = total + entry.price * entry.need
+            priced = priced + 1
+        end
+    end
+    if #list > 0 then
+        local first = format(ns.Text.Plural(L.RECIPESHOPPING_SUMMARY, #list), #list)
+        into.setSummary(first, priced > 0 and format(L.RECIPESHOPPING_SUMMARY_TOTAL, ns.Money(total)) or nil)
+    else
+        into.setSummary()
+    end
+end
+
+-- The bottom row under the shopping list: Recipes and Hidden, each with its count.
+local function listButtons(into, recipes, hidden)
+    AuctionPanel.FitButton(into.recipes, format(L.RECIPESHOPPING_RECIPES, recipes), 80)
+    AuctionPanel.FitButton(into.toggle, format(L.RECIPESHOPPING_HIDDEN, hidden), 80)
+    into.toggle:Show()
+end
+
 local function refresh()
     if not (panel and open and AuctionPanel.Shows(view)) then
         return
@@ -1148,12 +1183,8 @@ local function refresh()
         parts.setSummary(#list > 0 and format(ns.Text.Plural(L.RECIPESHOPPING_RECIPES_SUMMARY, #list), #list) or nil)
         parts.empty:SetText(#list == 0 and L.RECIPESHOPPING_EMPTY_UNTRACKED or "")
     else
-        local total, priced, soonest, now = 0, 0, nil, time()
+        local soonest, now = nil, time()
         for _, entry in ipairs(list) do
-            if entry.price then
-                total = total + entry.price * entry.need
-                priced = priced + 1
-            end
             if entry.check then
                 local left = entry.check.at + CHECK_AGE - now
                 soonest = soonest and min(soonest, left) or left
@@ -1166,11 +1197,8 @@ local function refresh()
         end
         if rescan then
             parts.setSummary(format(L.RECIPESHOPPING_RESCANNING, rescan.done, rescan.total))
-        elseif #list > 0 then
-            local first = format(ns.Text.Plural(L.RECIPESHOPPING_SUMMARY, #list), #list)
-            parts.setSummary(first, priced > 0 and format(L.RECIPESHOPPING_SUMMARY_TOTAL, ns.Money(total)) or nil)
         else
-            parts.setSummary()
+            shoppingSummary(parts, list)
         end
         if #list > 0 then
             parts.empty:SetText("")
@@ -1185,9 +1213,7 @@ local function refresh()
         AuctionPanel.FitButton(parts.recipes, L.RECIPESHOPPING_BACK, 80)
         parts.toggle:Hide()
     else
-        AuctionPanel.FitButton(parts.recipes, format(L.RECIPESHOPPING_RECIPES, #recipes), 80)
-        AuctionPanel.FitButton(parts.toggle, format(L.RECIPESHOPPING_HIDDEN, count), 80)
-        parts.toggle:Show()
+        listButtons(parts, #recipes, count)
     end
     updateRescan()
 end
@@ -1203,31 +1229,109 @@ local function showRescanTooltip(owner)
     GameTooltip:Show()
 end
 
-local function build(content)
-    local rescanButton, setTop = AuctionPanel.TopRow(content, L.RECIPESHOPPING_RESCAN, toggleRescan)
-    rescanButton:SetScript("OnEnter", showRescanTooltip)
-    rescanButton:SetScript("OnLeave", GameTooltip_Hide)
-    parts.rescan, parts.setSummary = rescanButton, setTop
-    parts.scrollBox, parts.empty = AuctionPanel.List(content, initRow)
+-- A sample's row: built as a sample's the first time, then drawn as any row.
+local function initSampleRow(row, entry)
+    if not row.icon then
+        buildRow(row, true)
+    end
+    initRow(row, entry)
+end
+
+-- The view's top row, list, and bottom row in `content`, kept in `into`: the real view's, or with
+-- `sample` the Settings page's, whose buttons do nothing and which has no buy box.
+local function buildContent(content, into, sample)
+    local rescanButton, setTop = AuctionPanel.TopRow(content, L.RECIPESHOPPING_RESCAN,
+        not sample and toggleRescan or nil)
+    if not sample then
+        rescanButton:SetScript("OnEnter", showRescanTooltip)
+        rescanButton:SetScript("OnLeave", GameTooltip_Hide)
+    end
+    into.rescan, into.setSummary = rescanButton, setTop
+    into.scrollBox, into.empty = AuctionPanel.List(content, sample and initSampleRow or initRow)
 
     -- The bottom row, in line with the top row, clear of the border: Recipes (Back off the list)
     -- and Hidden beside it.
-    local recipes = ns.Frames.Button(content, nil, 80, function()
+    local recipes = ns.Frames.Button(content, nil, 80, not sample and function()
         showing = not showing and "recipes" or nil
         refresh()
-    end)
+    end or nil)
     recipes:SetPoint("BOTTOMLEFT", 11, 7)
-    parts.recipes = recipes
-    local toggle = ns.Frames.Button(content, nil, 80, function()
+    into.recipes = recipes
+    local toggle = ns.Frames.Button(content, nil, 80, not sample and function()
         showing = "hidden"
         refresh()
-    end)
+    end or nil)
     toggle:SetPoint("LEFT", recipes, "RIGHT", 4, 0)
-    parts.toggle = toggle
+    into.toggle = toggle
+end
 
+local function build(content)
+    buildContent(content, parts)
     buildBox(content)
     panel = content
 end
+
+-- The panel on the module's page: a second one, built as the real one is, with made-up tracked
+-- recipes' materials at made-up prices, drawn by the real rows. One of them a vendor sells, which
+-- Include Vendor Materials leaves out, and one with a price a check just found.
+local SAMPLE_ROWS = 4
+local SAMPLE_RECIPES, SAMPLE_HIDDEN = 2, 0
+local SAMPLE = {
+    { id = ns.Previews.ITEM.cloth, need = 12, have = 3, price = 140 },
+    { id = ns.Previews.ITEM.bar, need = 6, have = 0, price = 2250, checked = 18 },
+    { id = ns.Previews.ITEM.herb, need = 8, have = 2, price = 95 },
+    { id = ns.Previews.ITEM.thread, need = 4, have = 0, price = 10, vendor = true },
+}
+
+-- The made-up list as Include Vendor Materials has it, by name as the real one is.
+local function sampleList()
+    local list, now = {}, time()
+    for _, sample in ipairs(SAMPLE) do
+        if not (sample.vendor and not module.db.shopVendor) then
+            list[#list + 1] = {
+                sample = true, itemID = sample.id, name = itemName(sample.id), need = sample.need,
+                have = sample.have, price = sample.price, vendor = sample.vendor,
+                icon = C_Item.GetItemIconByID(sample.id), quality = C_Item.GetItemQualityByID(sample.id),
+                check = sample.checked and { at = now - sample.checked, price = sample.price, available = 40 },
+            }
+        end
+    end
+    sort(list, byName)
+    return list
+end
+
+module.preview = {
+    stage = "frame",
+    side = true, -- a tall panel: beside the options where the page has the room
+    build = function(parent)
+        local shell = AuctionPanel.NewShell(parent)
+        local ROW = AuctionPanel.ROW_HEIGHT
+        -- As tall as the top row, SAMPLE_ROWS rows, and the bottom row (AuctionPanel.List).
+        shell:SetHeight(AuctionPanel.TOP + ROW * (SAMPLE_ROWS + 1) + 2 + 6 + 34)
+        if shell.CloseButton then
+            shell.CloseButton:EnableMouse(false) -- it would hide the sample
+        end
+        AuctionPanel.SetTitle(shell, L.RECIPESHOPPING_TITLE)
+        local content = CreateFrame("Frame", nil, shell)
+        content:SetAllPoints(shell)
+        shell.parts = {}
+        buildContent(content, shell.parts, true)
+        if C_Item.RequestLoadItemDataByID then
+            for _, sample in ipairs(SAMPLE) do
+                C_Item.RequestLoadItemDataByID(sample.id)
+            end
+        end
+        return shell
+    end,
+    paint = function(stage)
+        local into, list = stage.sample.parts, sampleList()
+        into.scrollBox:SetDataProvider(_G.CreateDataProvider(list))
+        into.empty:SetText("")
+        shoppingSummary(into, list)
+        listButtons(into, SAMPLE_RECIPES, SAMPLE_HIDDEN)
+        AuctionPanel.FitButton(into.rescan, L.RECIPESHOPPING_RESCAN, 72)
+    end,
+}
 
 -- Opening and closing --------------------------------------------------------------------------
 

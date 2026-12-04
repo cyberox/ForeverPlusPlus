@@ -154,7 +154,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `PreviewMap.lua` | | The `worldmap` stage of `Previews`: a zone's map in its own art, with the character's explored areas in its west, a player arrow, and a map our layers of icons draw on with their real fill (`stage.Pins`, through `MapPins.NewSample`). |
 | `Cooldowns.lua` | `Cooldowns` | The game's own cooldown numbers, never their time: the frame a button draws them with (`Of`), their size as a percent and fit to the icon (`Scale`, `ScaleFor`), set and put back (`SetTextScale`, `ResetAll`), and a module's own button's cooldown frame, whose numbers follow Cooldown Numbers (`New`). |
 | `StatusBars.lua` | `StatusBars` | Blizzard's experience and reputation bars: the Solid Bar option that takes the divider lines off one, and a font string of ours over each bar of a kind for a module's own bar text (`Texts`, and `NewText` for one bar), and a sample bar's lines by Solid Bar (`SampleSolid`) and the sample bars made wide enough for its text (`FitSample`). |
-| `AuctionPanel.lua` | `AuctionPanel` | The one panel beside the auction house that modules share, a view each with a tab under it when more than one is on (`Add`, `Remove`, `Shows`), its reopen button, and the layout the views share (`TopRow`, `List`, `BuildRow`, `SetInfo`). |
+| `AuctionPanel.lua` | `AuctionPanel` | The one panel beside the auction house that modules share, a view each with a tab under it when more than one is on (`Add`, `Remove`, `Shows`), its reopen button, the panel's frame and title for a view's preview to build a second one (`NewShell`, `SetTitle`), and the layout the views share (`TopRow`, `List`, `BuildRow`, `SetInfo`). |
 
 **Items**
 

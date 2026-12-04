@@ -2876,6 +2876,10 @@ Previews.ITEM = {
     herb = Item(2447, "Peacebloom"),
     crate = Item(210771, "Waylaid Supplies: Copper Bars"),
     junk = Item(7074, "Chipped Claw"),
+    -- Crafting materials, for Recipe Shopping's made-up list (in ItemSparse, build 1.60.1.71139).
+    cloth = TIP_ITEMS[6], -- Linen Cloth
+    bar = Item(2840, "Copper Bar"),
+    thread = Item(2320, "Coarse Thread"),
 }
 
 ---An item's link as chat shows it, for a module's example of a chat line (`module.example`), or

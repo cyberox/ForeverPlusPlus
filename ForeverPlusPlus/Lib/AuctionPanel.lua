@@ -79,13 +79,16 @@ function AuctionPanel.Shows(view)
     return open and panel ~= nil and selected == view and panel:IsShown() and not closed or false
 end
 
-local function setTitle(title)
+---Writes a view's title in a panel's title bar, after the addon's name in gray.
+---@param shell table the panel, or a sample of it (NewShell)
+---@param title string
+function AuctionPanel.SetTitle(shell, title)
     local gray = ns.Colors.GRAY
     local text = format(ns.L.FRAMES_WINDOW_TITLE, ns.Colors.Code(gray[1], gray[2], gray[3]) .. ns.title .. "|r", title)
-    if panel.SetTitle then
-        panel:SetTitle(text)
-    elseif panel.TitleText then
-        panel.TitleText:SetText(text)
+    if shell.SetTitle then
+        shell:SetTitle(text)
+    elseif shell.TitleText then
+        shell.TitleText:SetText(text)
     end
 end
 
@@ -141,7 +144,7 @@ function layout()
     if not (selected and indexOf(selected)) then
         selected = views[1]
     end
-    setTitle(selected.title)
+    AuctionPanel.SetTitle(panel, selected.title)
     local previous
     for _, view in ipairs(views) do
         view.content:SetShown(view == selected)
@@ -168,15 +171,15 @@ function layout()
     end
 end
 
-local function build()
-    local house = frame()
-    if panel or not house then
-        return
-    end
-    local ok, f = pcall(CreateFrame, "Frame", nil, house, "ButtonFrameTemplate")
-    if not (ok and f) then
-        f = CreateFrame("Frame", nil, house, "BasicFrameTemplateWithInset")
-    end
+---The panel's frame, with no view in it: Blizzard's window border and title bar, `WIDTH` wide and
+---hidden. The panel beside the auction house is one, and a view's sample on its Settings page
+---another, which the caller sizes and places.
+---@param parent table
+---@return table
+function AuctionPanel.NewShell(parent)
+    local ok, made = pcall(CreateFrame, "Frame", nil, parent, "ButtonFrameTemplate")
+    ---@type table
+    local f = ok and made or CreateFrame("Frame", nil, parent, "BasicFrameTemplateWithInset")
     if _G.ButtonFrameTemplate_HidePortrait then
         _G.ButtonFrameTemplate_HidePortrait(f)
     end
@@ -187,9 +190,18 @@ local function build()
     -- Our own frame: PanelTabButtonTemplate's OnShow sizes its tabs from these.
     f.tabPadding, f.minTabWidth = TAB_PADDING, TAB_MIN_WIDTH
     f:SetWidth(AuctionPanel.WIDTH)
+    f:Hide()
+    return f
+end
+
+local function build()
+    local house = frame()
+    if panel or not house then
+        return
+    end
+    local f = AuctionPanel.NewShell(house)
     f:SetPoint("TOPLEFT", house, "TOPRIGHT", 0, 0)
     f:SetPoint("BOTTOMLEFT", house, "BOTTOMRIGHT", 0, 0)
-    f:Hide()
     panel = f
 
     reopen = ns.Frames.Button(house, nil, 100, function()
