@@ -195,6 +195,16 @@ local function hiddenCount()
     return count
 end
 
+-- The line hiding pins says in chat.
+local function hidText(count)
+    return format(ns.Text.Plural(L.QUESTPINS_HID, count), count)
+end
+
+-- The Settings page's example: one pin hidden from its menu.
+function module:example()
+    return hidText(1)
+end
+
 ---Hides quests' pins for this character, and says so in chat.
 ---@param ids number[]
 function internal.Hide(ids)
@@ -206,7 +216,7 @@ function internal.Hide(ids)
         end
     end
     if count > 0 then
-        module:Print(format(ns.Text.Plural(L.QUESTPINS_HID, count), count))
+        module:Print(hidText(count))
         internal.Changed()
     end
 end

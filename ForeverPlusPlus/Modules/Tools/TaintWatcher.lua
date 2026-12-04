@@ -89,17 +89,27 @@ local function describe(group)
     return format(L.TAINTWATCHER_LINE, path, note.by or L.TAINTWATCHER_UNKNOWN)
 end
 
+-- The line a value found as it's written says in chat.
+local function foundText(group)
+    return format(L.TAINTWATCHER_FOUND, describe(group))
+end
+
+-- The Settings page's example: one of the watched values (the quest log's open quest, as the
+-- strings' note has it), written by us.
+function module:example()
+    return foundText({ note = { path = "QuestMapFrame.questID", by = addonName }, more = 0 })
+end
+
 local function check()
     local first = #watcher.notes + 1
     if watcher:Check() > 0 then
         local groups = ns.Taint.Groups(watcher.notes, first)
         for i, group in ipairs(groups) do
-            local line = describe(group)
             if i <= REPORTS then
-                ns.Errors.Report(format(L.TAINTWATCHER_REPORT, line))
+                ns.Errors.Report(format(L.TAINTWATCHER_REPORT, describe(group)))
             end
             if started and i <= CHAT_LINES then
-                module:Print(format(L.TAINTWATCHER_FOUND, line))
+                module:Print(foundText(group))
             end
         end
         if not started then

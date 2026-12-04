@@ -122,6 +122,16 @@ local function shownLine(message)
     return (short(message):gsub("|", "||"))
 end
 
+-- The line an error caught says in chat: its first line.
+local function caughtText(message)
+    return format(L.ERRORCATCHER_CAUGHT, shownLine(message))
+end
+
+-- The Settings page's example: a made-up addon's error, as the game words a Lua error.
+function module:example()
+    return caughtText("Interface/AddOns/MyAddon/Main.lua:42: attempt to index a nil value")
+end
+
 -- Messages whose stack this session's saved entry already has: a repeat is only counted (store),
 -- so its stack and locals aren't captured again.
 local captured = {}
@@ -157,7 +167,7 @@ local function store(entry, announce)
     end
     if announce and GetTime() - lastAnnounced >= ANNOUNCE_EVERY then
         lastAnnounced = GetTime()
-        module:Print(format(L.ERRORCATCHER_CAUGHT, shownLine(entry.message)))
+        module:Print(caughtText(entry.message))
         playSound()
     end
     changed()
