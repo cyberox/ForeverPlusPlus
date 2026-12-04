@@ -281,7 +281,7 @@ When unsure whether an API exists, check it in game (`/dump C_Foo`, `/api`) or f
 - Keep changes scoped to the request. Don't reformat or revert unrelated code.
 - One module per change the player can see. A module must work, and be removable, on its own.
 - Plumbing that a second module could want goes in `Lib/`, not inside a module. Modules never reach into each other; they share only `Lib/`, `Core.lua`, and `Commands.lua`.
-- Default to on only for changes nearly everyone wants; otherwise `enabled = false`.
+- Everything new is off by default: a new module, a new part, and a new option that changes what the player sees or what the addon does. The NEW mark tells players it's there. Players asked for this (CurseForge, 2026-12-04): features turning on by themselves after an update kept causing them problems. A fix to something that's already on isn't a new thing, and what a release shipped on stays on.
 - When replacing behavior, delete the old path: no shims or renamed-key fallbacks in module code. Rename or drop a setting freely; the core clears settings for modules and options that no longer exist, and a dropdown whose saved value isn't a choice any more goes back to its default.
 - Add a new file to the TOC, after `Core.lua` and `Commands.lua` and before `Init.lua`: `Locales/` first (`enUS/` before other languages), then `Data/`, then `Lib/`, then `Modules/`.
 - Record things learned about the Forever client in `docs/forever-api.md`, tagged with how you know. Promote a fact to "How Forever differs from Classic" only when it changes how code must be written.
