@@ -131,12 +131,16 @@ local function setFont(text, font, alpha)
 end
 
 -- What the list shows, as elements: { header, total }, { subheader }, { note }, or { entry, kind }.
-local function elements()
-    local class, player = TrainerSpells.Player()
+-- For the character, or for `class`, `player`, and `isKnown` as TrainerSpells.List takes them (a
+-- Settings preview's made-up character).
+local function elements(class, player, isKnown)
+    if not class then
+        class, player = TrainerSpells.Player()
+    end
     if not class then
         return {}
     end
-    local sets = TrainerSpells.List(class, player, TrainerSpells.IsKnown)
+    local sets = TrainerSpells.List(class, player, isKnown or TrainerSpells.IsKnown)
     local db, out = module.db, {}
     if db.available then
         local total, complete = TrainerSpells.Total(sets.available)
@@ -386,12 +390,9 @@ end
 -- The strip of paper the page shows: as tall as the paper, as wide as the panel's shape asks,
 -- from the curled outer edge (mirrored when the panel is on the window's left, so the curl is on
 -- the outside there too). Coordinates are the atlas file's, from its place in the file.
-local function fitPage()
-    if not page then
-        return
-    end
+local function fitTexture(texture, mirrored)
     local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(PAGE)
-    local width, height = page:GetSize()
+    local width, height = texture:GetSize()
     if not (info and info.leftTexCoord and width and height and width > 0 and height > 0) then
         return
     end
@@ -408,10 +409,16 @@ local function fitPage()
         return t + (b - t) * y / ATLAS_HEIGHT
     end
     local left, right = u(PAPER_RIGHT - span), u(PAPER_RIGHT)
-    if pageMirrored then
+    if mirrored then
         left, right = right, left
     end
-    page:SetTexCoord(left, right, v(PAPER_TOP), v(PAPER_BOTTOM))
+    texture:SetTexCoord(left, right, v(PAPER_TOP), v(PAPER_BOTTOM))
+end
+
+local function fitPage()
+    if page then
+        fitTexture(page, pageMirrored)
+    end
 end
 
 -- Beside the window, on the side with room for it.
@@ -592,6 +599,31 @@ local function buildTab(window, book)
     end
 end
 
+-- How tall an element's row is.
+local function extentOf(element)
+    if element.entry then
+        return ROW_HEIGHT
+    end
+    return element.header and HEADER_HEIGHT or element.note and NOTE_HEIGHT or SUBHEADER_HEIGHT
+end
+
+-- The page's texture on `frame`, inside its border. Returns it, and whether it's the paper's art,
+-- whose coordinates follow its size (fitTexture), and not the plain color where that's missing.
+local function pageTexture(frame)
+    local texture = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+    texture:SetPoint("TOPLEFT", PAGE_LEFT, PAGE_TOP)
+    texture:SetPoint("BOTTOMRIGHT", PAGE_RIGHT, PAGE_BOTTOM)
+    if HasAtlas(PAGE) and C_Texture and C_Texture.GetAtlasInfo then
+        -- The atlas for its file, then coordinates of our own within that file (fitTexture): an
+        -- atlas texture takes file coordinates from SetTexCoord, as What's Training's mirrored
+        -- tabs rely on.
+        texture:SetAtlas(PAGE)
+        return texture, true
+    end
+    texture:SetColorTexture(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3], 1)
+    return texture, false
+end
+
 -- The spellbook's page in place of the template's dark ground and sunken inset, under the
 -- frame's border (the NineSlice is a child frame, so it draws over the panel's own textures).
 local function paintPage(frame)
@@ -601,19 +633,18 @@ local function paintPage(frame)
     if frame.TopTileStreaks then
         frame.TopTileStreaks:Hide() -- BORDER layer: it would draw over the page
     end
-    local texture = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-    texture:SetPoint("TOPLEFT", PAGE_LEFT, PAGE_TOP)
-    texture:SetPoint("BOTTOMRIGHT", PAGE_RIGHT, PAGE_BOTTOM)
-    if HasAtlas(PAGE) and C_Texture and C_Texture.GetAtlasInfo then
-        -- The atlas for its file, then coordinates of our own within that file (fitPage): an
-        -- atlas texture takes file coordinates from SetTexCoord, as What's Training's mirrored
-        -- tabs rely on.
-        texture:SetAtlas(PAGE)
+    local texture, paper = pageTexture(frame)
+    if paper then
         page = texture
         frame:SetScript("OnSizeChanged", fitPage) -- our own frame
-    else
-        texture:SetColorTexture(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3], 1)
     end
+end
+
+-- The panel's title: "Forever++: Trainer Spells", the addon's name in gray.
+local function panelTitle()
+    local gray = ns.Colors.GRAY
+    return format(L.FRAMES_WINDOW_TITLE, ns.Colors.Code(gray[1], gray[2], gray[3]) .. ns.title .. "|r",
+        L.TRAINERSPELLS_TITLE)
 end
 
 local function build(window, book)
@@ -629,9 +660,7 @@ local function build(window, book)
     if _G.ButtonFrameTemplate_HidePortrait then
         pcall(_G.ButtonFrameTemplate_HidePortrait, panel)
     end
-    local gray = ns.Colors.GRAY
-    local title = format(L.FRAMES_WINDOW_TITLE, ns.Colors.Code(gray[1], gray[2], gray[3]) .. ns.title .. "|r",
-        L.TRAINERSPELLS_TITLE)
+    local title = panelTitle()
     if panel.SetTitle then
         panel:SetTitle(title)
     elseif panel.TitleText then
@@ -661,14 +690,89 @@ local function build(window, book)
     local view = _G.CreateScrollBoxListLinearView()
     view:SetElementInitializer("Button", initRow)
     view:SetElementExtentCalculator(function(_, element)
-        if element.entry then
-            return ROW_HEIGHT
-        end
-        return element.header and HEADER_HEIGHT or element.note and NOTE_HEIGHT or SUBHEADER_HEIGHT
+        return extentOf(element)
     end)
     _G.ScrollUtil.InitScrollBoxListWithScrollBar(box, bar, view)
     scrollBox = box
 end
+
+-- The preview ----------------------------------------------------------------------------------
+-- A second panel on Settings' frame stage (Lib/Previews.lua): its title and page in a plain frame
+-- (the template's border and close button aren't drawn), and the list's first rows drawn by
+-- initRow, laid out as the scroll box lays them. The list is the one this part's options make for
+-- a made-up character of the player's class and race at level 20, who knows every spell trainers
+-- teach before level 18; costs are those class trainers showed, as the real panel's are.
+
+local SAMPLE_LEVEL, SAMPLE_KNOWN_BELOW = 20, 18
+local SAMPLE_ROWS = 6 -- the list's first rows
+local TITLE_HEIGHT = 21 -- the template's title bar, over the page (PAGE_TOP)
+
+local function sampleElements()
+    local class, player = TrainerSpells.Player()
+    if not class then
+        return {}
+    end
+    local levels = {}
+    for _, spell in ipairs(TrainerSpells.Spells(class)) do
+        levels[spell.id] = spell.level
+    end
+    local made = { level = SAMPLE_LEVEL, race = player.race, faction = player.faction }
+    local list = elements(class, made, function(id)
+        return (levels[id] or SAMPLE_LEVEL) < SAMPLE_KNOWN_BELOW
+    end)
+    local shown = {}
+    for index = 1, #list < SAMPLE_ROWS and #list or SAMPLE_ROWS do
+        shown[index] = list[index]
+    end
+    return shown
+end
+
+module.preview = {
+    stage = "frame",
+    side = true, -- a tall panel: beside the options where the page has room
+    build = function(parent)
+        local frame = CreateFrame("Frame", nil, parent)
+        frame:SetWidth(WIDTH)
+        local bar = frame:CreateTexture(nil, "BACKGROUND")
+        bar:SetPoint("TOPLEFT")
+        bar:SetPoint("TOPRIGHT")
+        bar:SetHeight(TITLE_HEIGHT)
+        bar:SetColorTexture(0, 0, 0, 0.85)
+        local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        title:SetPoint("TOP", 0, -5)
+        title:SetText(panelTitle())
+        local texture, paper = pageTexture(frame)
+        if paper then
+            frame:SetScript("OnSizeChanged", function()
+                fitTexture(texture, false)
+            end)
+        end
+        frame.rows = {}
+        return frame
+    end,
+    paint = function(stage)
+        local frame, list = stage.sample, sampleElements()
+        local y = -LIST_TOP
+        for index, element in ipairs(list) do
+            local row = frame.rows[index]
+            if not row then
+                row = CreateFrame("Button", nil, frame)
+                frame.rows[index] = row
+            end
+            local height = extentOf(element)
+            row:SetSize(WIDTH - LIST_LEFT + LIST_RIGHT, height)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", LIST_LEFT, -y)
+            initRow(row, element)
+            row:Show()
+            y = y + height
+        end
+        for index = #list + 1, #frame.rows do
+            frame.rows[index]:Hide()
+        end
+        frame:SetHeight(y + LIST_BOTTOM)
+    end,
+}
 
 ---Builds the panel once Blizzard's spellbook has loaded, and follows the spellbook from then on.
 function internal.Attach()

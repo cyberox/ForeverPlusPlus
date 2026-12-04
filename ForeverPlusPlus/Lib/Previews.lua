@@ -1793,8 +1793,8 @@ Previews.NewStage("frame", {
     build = function() end,
     reset = resetFrameStage,
     after = layoutFrameStage,
-    -- An item a sample shows arriving (Loot Log's made-up loot).
-    events = { "GET_ITEM_INFO_RECEIVED" },
+    -- An item or a spell a sample shows arriving (Loot Log's made-up loot, Trainer Spells' list).
+    events = { "GET_ITEM_INFO_RECEIVED", "SPELL_DATA_LOAD_RESULT" },
 })
 
 -- The status bar stage ----------------------------------------------------------------------------
