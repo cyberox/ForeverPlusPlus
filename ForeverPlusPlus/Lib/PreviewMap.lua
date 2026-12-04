@@ -20,6 +20,8 @@
 -- one. `stage.exploredAreas` lists the explored areas drawn, each { width, height, x, y } in map
 -- pixels, and `stage.artID` and `stage.layer` are the art they're from. `stage.player` is where
 -- the player's arrow stands, x and y from 0 to 1, on the road east of Goldshire.
+-- `stage.container` is a frame over the map where the map window's own frames go, as the world
+-- map's ScrollContainer is, scaled down less than the map, so their text can still be read.
 local _, ns = ...
 
 local ipairs, pairs, type, ceil, floor = ipairs, pairs, type, math.ceil, math.floor
@@ -46,6 +48,7 @@ local PLAYER_FILE = "Interface\\WorldMap\\WorldMapArrow"
 -- explored areas, our icons (a dungeon entrance's), and the player's arrow over all of them.
 local LEVELS = { PIN_FRAME_LEVEL_MAP_EXPLORATION = 3, PIN_FRAME_LEVEL_DUNGEON_ENTRANCE = 6 }
 local OTHER_LEVEL, PLAYER_LEVEL = 5, 12
+local CONTAINER_SCALE = 0.75 -- `stage.container`'s
 
 -- The art layer the map is drawn from, or nil.
 local function artLayer()
@@ -129,7 +132,7 @@ local function build(stage, frame)
             return base + (LEVELS[name] or OTHER_LEVEL)
         end,
     }
-    local container = {
+    local layers = {
         GetCurrentLayerIndex = function()
             return 1
         end,
@@ -139,8 +142,19 @@ local function build(stage, frame)
         GetMapID = function() return ZONE end,
         GetCanvasScale = function() return scale end,
         GetPinFrameLevelsManager = function() return manager end,
-        GetCanvasContainer = function() return container end,
+        GetCanvasContainer = function() return layers end,
     }
+
+    -- Over the map, where the map window's own frames go (Zone Info's panel), at a scale that
+    -- makes the map the width of a map window a little smaller than the real one: on the
+    -- stage's map at the real window's, the panel's text would be too small to read.
+    local container = CreateFrame("Frame", nil, frame)
+    container:SetScale(CONTAINER_SCALE)
+    container:SetSize(artWidth * scale / CONTAINER_SCALE, MAP_HEIGHT / CONTAINER_SCALE)
+    container:SetPoint("CENTER")
+    container:SetFrameLevel(base + PLAYER_LEVEL + 2)
+    container:SetClipsChildren(true)
+    stage.container = container
 
     local explored = CreateFrame("Frame", nil, canvas)
     explored:SetAllPoints()

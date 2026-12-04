@@ -509,12 +509,12 @@ local function newPanel(parent)
     return frame
 end
 
--- The panel's row `i`, made when the zone first needs that many.
-local function rowAt(i)
-    local row = panel.rows[i]
+-- A panel's row `i`, made when the zone first needs that many.
+local function rowAt(frame, i)
+    local row = frame.rows[i]
     if not row then
-        row = panel:CreateFontString(nil, "OVERLAY", "GameTooltipText")
-        panel.rows[i] = row
+        row = frame:CreateFontString(nil, "OVERLAY", "GameTooltipText")
+        frame.rows[i] = row
     end
     return row
 end
@@ -547,59 +547,65 @@ local function bottomLeftOffset()
     return COORDS_BOTTOM + rows * COORDS_ROW + 8
 end
 
-local anchored -- where the panel sits now: the corner and how far up, or nil to place it again
+local anchored = setmetatable({}, { __mode = "k" }) -- a panel -> where it sits: corner, how far up, scale
 
-local function anchor()
+-- Puts a panel in its corner of its parent, at its size; `bottomLeft` is how far up it sits in
+-- the bottom left corner.
+local function place(frame, bottomLeft)
     local corner, scale = module.db.corner, module.db.scale / 100
     -- Only the bottom left has Blizzard's coordinates to clear.
-    local offset = corner == "BOTTOMLEFT" and bottomLeftOffset() or 8
+    local offset = corner == "BOTTOMLEFT" and bottomLeft or 8
     local key = corner .. offset .. ":" .. scale
-    if key == anchored then
+    if key == anchored[frame] then
         return
     end
-    anchored = key
+    anchored[frame] = key
     -- Offsets are in the panel's own scale, so divide to keep them the same on screen.
-    panel:SetScale(scale)
-    panel:ClearAllPoints()
+    frame:SetScale(scale)
+    frame:ClearAllPoints()
     -- 8 pixels in from each edge it's against; none along the edge it's centered on.
     local x = corner:find("RIGHT") and -8 or corner:find("LEFT") and 8 or 0
     local y = corner:find("TOP") and -offset or corner:find("BOTTOM") and offset or 0
-    panel:SetPoint(corner, panel:GetParent(), corner, x / scale, y / scale)
+    frame:SetPoint(corner, frame:GetParent(), corner, x / scale, y / scale)
+end
+
+local function anchor()
+    place(panel, bottomLeftOffset())
 end
 
 -- The minus button while the rows show, the plus while folded.
-local function foldLook(folded)
+local function foldLook(frame, folded)
     local look = folded and "Plus" or "Minus"
-    panel.fold:SetNormalTexture("Interface\\Buttons\\UI-" .. look .. "Button-Up")
-    panel.fold:SetPushedTexture("Interface\\Buttons\\UI-" .. look .. "Button-Down")
+    frame.fold:SetNormalTexture("Interface\\Buttons\\UI-" .. look .. "Button-Up")
+    frame.fold:SetPushedTexture("Interface\\Buttons\\UI-" .. look .. "Button-Down")
 end
 
-local function draw(mapID)
-    shown = mapID or false
-    shownHeld = detailHeld()
+-- Draws a panel (the real one, or the Settings page's sample) about the zone map `mapID`, hidden
+-- for a map that isn't one of the data's zones.
+local function fill(frame, mapID)
     local zone = mapID and internal.zones[mapID]
     if not zone then
-        panel:Hide()
+        frame:Hide()
         return
     end
-    panel:SetAlpha(module.db.opacity / 100)
+    frame:SetAlpha(module.db.opacity / 100)
     -- With the button hidden the panel can't be opened again, so it shows open, keeping the fold
     -- for when the button comes back.
     local hasButton = module.db.foldButton
     local folded = hasButton and module.db.folded
-    panel.fold:SetShown(hasButton)
+    frame.fold:SetShown(hasButton)
     -- Folded to only the button: a small box around the plus, with no text.
     if folded and module.db.foldTo == "button" then
-        panel.title:SetText("")
-        for _, row in ipairs(panel.rows) do
+        frame.title:SetText("")
+        for _, row in ipairs(frame.rows) do
             row:Hide()
         end
-        foldLook(true)
-        panel.fold:ClearAllPoints()
-        panel.fold:SetPoint("CENTER")
+        foldLook(frame, true)
+        frame.fold:ClearAllPoints()
+        frame.fold:SetPoint("CENTER")
         local size = BUTTON + (PADDING - 2) * 2
-        panel:SetSize(size, size)
-        panel:Show()
+        frame:SetSize(size, size)
+        frame:Show()
         return
     end
     local info = C_Map.GetMapInfo(mapID)
@@ -618,19 +624,19 @@ local function draw(mapID)
     -- As wide as the longest line, up to MAX_WIDTH; longer lines wrap. The title leaves room for
     -- the button beside it.
     local beside = hasButton and BUTTON + BUTTON_GAP or 0
-    for i = #panel.rows + 1, #list do
-        rowAt(i)
+    for i = #frame.rows + 1, #list do
+        rowAt(frame, i)
     end
     -- The text's look before it's measured.
     local outline, smooth = module.db.zoneInfoOutline, module.db.zoneInfoSmooth
-    ns.Fonts.Apply(panel.title, nil, nil, outline, smooth)
-    for _, row in ipairs(panel.rows) do
+    ns.Fonts.Apply(frame.title, nil, nil, outline, smooth)
+    for _, row in ipairs(frame.rows) do
         ns.Fonts.Apply(row, nil, nil, outline, smooth)
     end
-    panel.title:SetWidth(0)
-    panel.title:SetText(title)
-    local width = textWidth(panel.title) + beside
-    for i, row in ipairs(panel.rows) do
+    frame.title:SetWidth(0)
+    frame.title:SetText(title)
+    local width = textWidth(frame.title) + beside
+    for i, row in ipairs(frame.rows) do
         local entry = list[i]
         row:SetWidth(0)
         row:SetText(entry and entry.text or "")
@@ -640,26 +646,26 @@ local function draw(mapID)
         end
     end
     width = min(width, MAX_WIDTH)
-    panel.title:SetWidth(width - beside)
+    frame.title:SetWidth(width - beside)
     -- In a right corner the text lines up on the right, and a later row of a list is set in from
     -- there, past where the icon is.
     local side = onRight() and "RIGHT" or "LEFT"
     -- The button sits at the edge the panel is anchored to, so folding doesn't move it, and the
     -- title starts past it.
-    panel.title:ClearAllPoints()
-    panel.title:SetPoint("TOP" .. side, side == "RIGHT" and -(PADDING + beside) or PADDING + beside,
+    frame.title:ClearAllPoints()
+    frame.title:SetPoint("TOP" .. side, side == "RIGHT" and -(PADDING + beside) or PADDING + beside,
         -PADDING)
-    panel.title:SetJustifyH(side)
-    local titleHeight = panel.title:GetStringHeight()
+    frame.title:SetJustifyH(side)
+    local titleHeight = frame.title:GetStringHeight()
     local height = PADDING * 2 + titleHeight
-    foldLook(folded)
-    local fold = panel.fold
+    foldLook(frame, folded)
+    local fold = frame.fold
     fold:ClearAllPoints()
-    fold:SetPoint(side, panel, "TOP" .. side, side == "RIGHT" and -(PADDING - 2) or PADDING - 2,
+    fold:SetPoint(side, frame, "TOP" .. side, side == "RIGHT" and -(PADDING - 2) or PADDING - 2,
         -(PADDING + titleHeight / 2))
     -- The first row lines up with the panel's edge, not the title set in from it.
-    local above, aboveIndent = panel.title, beside
-    for i, row in ipairs(panel.rows) do
+    local above, aboveIndent = frame.title, beside
+    for i, row in ipairs(frame.rows) do
         local entry = list[i]
         if entry then
             local indent = entry.indent and INDENT or 0
@@ -674,13 +680,43 @@ local function draw(mapID)
             above, aboveIndent = row, indent
         end
     end
-    panel:SetSize(width + PADDING * 2, height)
-    panel:Show()
+    frame:SetSize(width + PADDING * 2, height)
+    frame:Show()
 end
+
+local function draw(mapID)
+    shown = mapID or false
+    shownHeld = detailHeld()
+    fill(panel, mapID)
+end
+
+-- The part's page: a panel of its own over the sample map, drawn by the same code about the
+-- sample's zone. It sits in its corner as on the real map without Blizzard's coordinates, which
+-- the sample doesn't have. Its button folds the real panel too, as the fold is one for both.
+local samplePanel
+
+module.preview = {
+    stage = "worldmap",
+    paint = function(stage, on)
+        if not (samplePanel or on) then
+            return
+        end
+        samplePanel = samplePanel or newPanel(stage.container)
+        if not on then
+            samplePanel:Hide()
+            return
+        end
+        place(samplePanel, 8)
+        fill(samplePanel, zoneOf(stage.map:GetMapID()))
+    end,
+}
 
 toggleFolded = function()
     module.db.folded = not module.db.folded
-    draw(shown or nil)
+    if panel then
+        draw(shown or nil)
+    end
+    ns.Previews.Paint("worldmap")
 end
 
 -- Blizzard's zone name ------------------------------------------------------------------------
