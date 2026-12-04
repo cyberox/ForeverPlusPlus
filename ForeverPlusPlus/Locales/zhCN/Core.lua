@@ -244,6 +244,7 @@ L.PREVIEW_PLATE_NPC = "友方NPC"
 L.PREVIEW_COMBAT = "战斗中" -- a checkbox: the sample is shown as it looks while you're in combat
 L.PREVIEW_FULL = "生命值和法力值全满" -- a checkbox: the sample player has lost no health or mana
 L.PREVIEW_DUNGEON = "在地下城中" -- a checkbox: the sample is shown as it looks inside a dungeon
+L.PREVIEW_AFTER_WHILE = "一段时间后" -- a checkbox: the sample chat is shown once nothing new has been said for a while, when its lines fade out
 L.PREVIEW_QUEST_1 = "狼群逼近"
 L.PREVIEW_QUEST_1_A = "消灭野狼：%d/%d"
 L.PREVIEW_QUEST_1_B = "狼皮：%d/%d"

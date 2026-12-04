@@ -118,6 +118,31 @@ local function save()
     module.db.historyLines = saved
 end
 
+-- The line after the lines put back, while Show Divider is on: its text and color.
+local function divider()
+    if module.db.divider then
+        return L.CHATHISTORY_DIVIDER, 0.6, 0.6, 0.6
+    end
+end
+
+-- The divider in the sample window, after its lines from before.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        local text, r, g, b = divider()
+        if not (on and text) then
+            return
+        end
+        for _, line in ipairs(stage.lines) do
+            if line.kind == "history" then
+                line.text, line.hidden = text, false
+                line.fontString:SetTextColor(r, g, b)
+            end
+        end
+    end,
+}
+
 local function restore(_, isLogin, isReload)
     if not (isLogin or isReload) then
         return
@@ -130,8 +155,9 @@ local function restore(_, isLogin, isReload)
                     add(frame, line[1], line[2], line[3], line[4])
                 end
             end
-            if module.db.divider then
-                add(frame, L.CHATHISTORY_DIVIDER, 0.6, 0.6, 0.6)
+            local text, r, g, b = divider()
+            if text then
+                add(frame, text, r, g, b)
             end
         end
     end

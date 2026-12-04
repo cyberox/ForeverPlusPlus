@@ -68,6 +68,17 @@ local function onLeave(frame)
     end
 end
 
+-- The mouse over a link in the sample window's lines shows its tooltip as over a real window's.
+module.preview = {
+    stage = "chat",
+    situations = {},
+    paint = function(stage, on)
+        if on then
+            stage.linkEnter, stage.linkLeave = onEnter, onLeave
+        end
+    end,
+}
+
 local function apply(frame)
     module:HookScript(frame, "OnHyperlinkEnter", onEnter)
     module:HookScript(frame, "OnHyperlinkLeave", onLeave)

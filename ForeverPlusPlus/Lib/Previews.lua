@@ -1145,9 +1145,15 @@ Previews.NewStage("nameplate", {
 -- A chat window with a few lines from made-up players. `stage.lines` lists them: `text`, the line
 -- as the game writes it into a window (its links and color codes in it), which a module rewrites
 -- in place with the function that rewrites a real window's lines; `kind` ("notice", "channel",
--- "guild", "party", "system"); `hidden`, set by a module that takes the line out; and `fontString`,
--- for one that styles the text. `stage.levels` has the speakers' levels by name, which a real line
--- gives through its sender, and `stage.window` is the window, with the `Background` a real one has.
+-- "guild", "party", "system", and "history", an empty line hidden until a module writes into it
+-- the line it adds after lines from before); `hidden`, set by a module that takes the line out;
+-- and `fontString`, for one that styles the text. `stage.levels` has the speakers' levels by name,
+-- which a real line gives through its sender, and `stage.window` is the window, with the
+-- `Background` a real one has and a real one's `SetFading` and `GetFading`: while the After a
+-- While situation is on and the window fades, its lines are faded out as Blizzard's are once
+-- nothing new has come in for a while. The mouse over a link in a line calls `stage.linkEnter(window,
+-- link)` and leaving it `stage.linkLeave(window)`, which a module sets as it paints, as a real
+-- window's OnHyperlinkEnter and OnHyperlinkLeave.
 -- Each line is the client's own format string filled in, so the modules' patterns find it in any
 -- language. The lines are laid out once every module has painted (`after`), and the stage is as
 -- tall as they are.
@@ -1247,6 +1253,8 @@ local function chatLines()
         { "party", "PARTY", format(clientText("CHAT_PARTY_GET", "|Hchannel:PARTY|h[Party]|h %s: "),
             speakerLink(4, "PARTY")) .. format("[[%d] %s (%d)] |cffffff00|Hquest:%d:0|h[%s]|h|r",
             CHAT_QUEST_LEVEL, quest, CHAT_QUEST, CHAT_QUEST, quest) },
+        -- Where a line a module adds after the lines from before goes (Chat History's divider).
+        { "history", nil, "" },
         { "system", "SYSTEM", format(clientText("ERR_LEARN_SPELL_S", "You have learned a new spell: %s."),
             spell) },
         { "system", "SYSTEM", format(clientText("DUEL_WINNER_KNOCKOUT", "%1$s has defeated %2$s in a duel"),
@@ -1375,6 +1383,28 @@ local function buildChat(stage, frame)
     background:SetAllPoints()
     background:SetColorTexture(0, 0, 0, CHAT_BACKGROUND)
     window.Background = background
+    -- A real window's fading of old lines (ScrollingMessageFrame's), which resetChat turns on.
+    function window.SetFading(self, fading)
+        self.fading = fading and true or false
+    end
+    function window.GetFading(self)
+        return self.fading
+    end
+    -- The links in the lines answer the mouse as a real window's do.
+    window:EnableMouse(true)
+    window:SetHyperlinksEnabled(true)
+    window:SetScript("OnHyperlinkEnter", function(self, link)
+        if stage.linkEnter then
+            stage.linkEnter(self, link)
+        end
+    end)
+    window:SetScript("OnHyperlinkLeave", function(self)
+        if stage.linkLeave then
+            stage.linkLeave(self)
+        elseif GameTooltip:GetOwner() == self then
+            GameTooltip:Hide()
+        end
+    end)
     stage.window = window
     stage.levels = {}
     for _, speaker in ipairs(SPEAKERS) do
@@ -1463,11 +1493,15 @@ local function resetChat(stage)
         end
     end
     for _, line in ipairs(stage.lines) do
-        line.text, line.hidden = line.base, false
+        line.text, line.hidden = line.base, line.kind == "history"
         if file and size then
             line.fontString:SetFont(file, size, flags)
         end
     end
+
+    -- Lines fade as a window's do by default, and no module's link tooltips yet.
+    stage.window:SetFading(true)
+    stage.linkEnter, stage.linkLeave = nil, nil
 
     -- The tabs as Blizzard dims them, the one in front lit.
     local window, mouse = stage.window, stage.situation.mouseover and true or false
@@ -1574,11 +1608,23 @@ end
 -- the stage as tall as it all is.
 local function layoutChat(stage)
     local window = stage.window
+    -- After a While, with the window fading: the older lines gone and the newest two on their way
+    -- out, as Blizzard fades each line once it has shown for its time (a look-alike of a moment
+    -- of that fade: the sample's lines are never old).
+    local fading = stage.situation.aged and window:GetFading()
+    local left = 0
+    for _, line in ipairs(stage.lines) do
+        if not line.hidden then
+            left = left + 1
+        end
+    end
     local y = CHAT_PAD
     for _, line in ipairs(stage.lines) do
         local region = line.fontString
         region:SetShown(not line.hidden)
         if not line.hidden then
+            region:SetAlpha(fading and (left == 1 and 0.6 or left == 2 and 0.3 or 0) or 1)
+            left = left - 1
             region:SetText(line.text)
             region:ClearAllPoints()
             region:SetPoint("TOPLEFT", window, "TOPLEFT", CHAT_PAD, -y)
@@ -1623,6 +1669,7 @@ Previews.NewStage("chat", {
     situations = {
         { "mouseover", L.PREVIEW_MOUSEOVER },
         { "othertab", L.PREVIEW_OTHER_TAB, false },
+        { "aged", L.PREVIEW_AFTER_WHILE, false },
     },
     build = buildChat,
     reset = resetChat,

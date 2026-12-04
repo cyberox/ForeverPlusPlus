@@ -300,6 +300,7 @@ L.PREVIEW_PLATE_NPC = "Friendly NPC"
 L.PREVIEW_COMBAT = "In Combat" -- a checkbox: the sample is shown as it looks while you're in combat
 L.PREVIEW_FULL = "Full Health and Mana" -- a checkbox: the sample player has lost no health or mana
 L.PREVIEW_DUNGEON = "In a Dungeon" -- a checkbox: the sample is shown as it looks inside a dungeon
+L.PREVIEW_AFTER_WHILE = "After a While" -- a checkbox: the sample chat is shown once nothing new has been said for a while, when its lines fade out
 -- the sample quest tracker's quests, made up, and their objectives as the tracker writes them
 L.PREVIEW_QUEST_1 = "Wolves at the Door"
 L.PREVIEW_QUEST_1_A = "%d/%d Wolves slain"

@@ -255,6 +255,7 @@ L.PREVIEW_PLATE_NPC = "Дружественный NPC"
 L.PREVIEW_COMBAT = "В бою" -- a checkbox: the sample is shown as it looks while you're in combat
 L.PREVIEW_FULL = "Полные здоровье и мана" -- a checkbox: the sample player has lost no health or mana
 L.PREVIEW_DUNGEON = "В подземелье" -- a checkbox: the sample is shown as it looks inside a dungeon
+L.PREVIEW_AFTER_WHILE = "Спустя время" -- a checkbox: the sample chat is shown once nothing new has been said for a while, when its lines fade out
 L.PREVIEW_QUEST_1 = "Волки у порога"
 L.PREVIEW_QUEST_1_A = "Убито волков: %d/%d"
 L.PREVIEW_QUEST_1_B = "Волчьи шкуры: %d/%d"

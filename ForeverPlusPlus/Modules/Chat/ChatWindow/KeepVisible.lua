@@ -27,6 +27,18 @@ local function apply(frame)
     frame:SetFading(false)
 end
 
+-- The sample window's lines kept on screen After a While, as a real window's: the stage fades
+-- them while the window fades.
+module.preview = {
+    stage = "chat",
+    situations = { "aged" },
+    paint = function(stage, on)
+        if on then
+            apply(stage.window)
+        end
+    end,
+}
+
 function module:OnEnable()
     -- A window that was reset or added later starts with Blizzard's fading. Leaving chat with a
     -- gamepad turns fading back on (FloatingChatFrameMixin:UnfocusGamepad), on each window's copy.

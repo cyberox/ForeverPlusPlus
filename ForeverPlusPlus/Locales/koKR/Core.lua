@@ -248,6 +248,7 @@ L.PREVIEW_PLATE_NPC = "우호적 NPC"
 L.PREVIEW_COMBAT = "전투 중" -- a checkbox: the sample is shown as it looks while you're in combat
 L.PREVIEW_FULL = "생명력과 마나 가득" -- a checkbox: the sample player has lost no health or mana
 L.PREVIEW_DUNGEON = "던전 안" -- a checkbox: the sample is shown as it looks inside a dungeon
+L.PREVIEW_AFTER_WHILE = "잠시 후" -- a checkbox: the sample chat is shown once nothing new has been said for a while, when its lines fade out
 L.PREVIEW_QUEST_1 = "문 앞의 늑대"
 L.PREVIEW_QUEST_1_A = "늑대 처치: %d/%d"
 L.PREVIEW_QUEST_1_B = "늑대 가죽: %d/%d"
