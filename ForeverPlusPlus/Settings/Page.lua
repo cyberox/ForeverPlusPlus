@@ -623,30 +623,39 @@ function S.NewPage(frame, formName)
     -- at the option.
     -- The module's own are at the top of its page, less its limits, which the head's info icon
     -- holds (Model.Limits); a part's (`partKey`) are under that part's band.
-    local function addNotices(view, module, partKey)
+    local function addNotice(view, module, notice, shown)
         local name = module.name
+        local target = notice.goTo and not notice.button
+            and Model.Option(ns.modules[notice.goTo.module], notice.goTo.key)
+        if target then
+            S.addGrayRow(view, notice.text, shown, format(L.SETTINGS_CONFLICT_GO, target.name),
+                function()
+                    page.Open(Model.Resolve(notice.goTo.module, notice.goTo.key))
+                end, notice.description)
+        else
+            S.addGrayRow(view, notice.text, shown, notice.button, function()
+                notice.fn()
+                ns.RefreshSetting(name)
+                -- A CVar can change a moment later (ns.CVars waits out combat).
+                if C_Timer then
+                    C_Timer.After(0.2, function() ns.RefreshSetting(name) end)
+                end
+            end, notice.description)
+        end
+    end
+
+    -- One about a single option (`notice.option`) is under that option's row (a `notice` row of
+    -- Model.Rows), unless the option isn't on the page (a Debug one, or gone).
+    local function addNotices(view, module, partKey)
         local limits = {}
         for _, notice in ipairs(Model.Limits(module)) do
             limits[notice] = true
         end
         for _, notice in ipairs(Model.Notices(module)) do
-            local target = notice.goTo and not notice.button
-                and Model.Option(ns.modules[notice.goTo.module], notice.goTo.key)
-            if notice.part ~= partKey or limits[notice] then -- not here
-            elseif target then
-                S.addGrayRow(view, notice.text, notice.shown, format(L.SETTINGS_CONFLICT_GO, target.name),
-                    function()
-                        page.Open(Model.Resolve(notice.goTo.module, notice.goTo.key))
-                    end, notice.description)
-            else
-                S.addGrayRow(view, notice.text, notice.shown, notice.button, function()
-                    notice.fn()
-                    ns.RefreshSetting(name)
-                    -- A CVar can change a moment later (ns.CVars waits out combat).
-                    if C_Timer then
-                        C_Timer.After(0.2, function() ns.RefreshSetting(name) end)
-                    end
-                end, notice.description)
+            local option = notice.option ~= nil and Model.Option(module, notice.option)
+            local under = option and not option.debug
+            if notice.part == partKey and not limits[notice] and not under then
+                addNotice(view, module, notice, notice.shown)
             end
         end
     end
@@ -795,6 +804,11 @@ function S.NewPage(frame, formName)
                     return Model.ConflictShown(module, row)
                 end, not row.beside and format(L.SETTINGS_CONFLICT_GO, row.other.name) or nil, function()
                     page.Open(Model.Resolve(to, row.conflict.key))
+                end)
+            elseif kind == "notice" then
+                local notice = row.notice
+                addNotice(view, module, notice, function()
+                    return Model.OptionNoticeShown(module, notice)
                 end)
             elseif kind == "action" then
                 local action = row.action

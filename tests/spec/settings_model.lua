@@ -207,8 +207,16 @@ do
     local always = { text = "Waits for combat." }
     local list = { always, { text = "Off.", shown = nothing }, { text = "Turn on.", button = "Go", fn = nothing },
         { text = "Elsewhere.", goTo = { module = "Bags", key = "sort" } }, { text = "A part's.", part = "junk" } }
+    list[#list + 1] = { text = "An option's.", option = "sort" }
     local fake = { notice = list }
     same(Model.Limits(fake), { always }, "limits: only the always-there notice with nothing to press")
+    -- A notice about one option shows while that option is on, or by its own `shown`.
+    local about = { option = "sort" }
+    eq(Model.OptionNoticeShown({ db = { sort = "name" } }, about), true, "option notice: a dropdown that isn't off")
+    eq(Model.OptionNoticeShown({ db = { sort = "off" } }, about), false, "option notice: a dropdown at off")
+    eq(Model.OptionNoticeShown({ db = { sort = false } }, about), false, "option notice: a checkbox unticked")
+    eq(Model.OptionNoticeShown({ db = { sort = false } }, { option = "sort", shown = function() return 1 end }),
+        true, "option notice: its own shown decides")
     fake.locked = true
     same(Model.Limits(fake), {}, "limits: none for a locked module, whose notice says why")
 end

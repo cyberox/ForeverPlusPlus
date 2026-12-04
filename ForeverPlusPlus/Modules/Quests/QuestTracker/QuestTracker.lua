@@ -108,7 +108,7 @@ module.notice = {
     {
         text = L.QUESTTRACKER_ZONE_HEADERS_NOTICE,
         description = L.QUESTTRACKER_ZONE_HEADERS_NOTICE_DESC,
-        shown = function() return module.db.zoneHeaders and true or false end,
+        option = "zoneHeaders",
     },
 }
 

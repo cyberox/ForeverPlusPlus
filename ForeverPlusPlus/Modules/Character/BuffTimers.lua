@@ -34,11 +34,11 @@ module.notice = {
     { text = L.BUFFTIMERS_NOTICE, description = L.BUFFTIMERS_NOTICE_DESC },
     {
         text = L.BUFFTIMERS_SORT_NOTICE, description = L.BUFFTIMERS_SORT_NOTICE_DESC,
-        shown = function() return module.db.sort ~= "off" end,
+        option = "sort", -- under Sort, while it sorts
     },
     {
         text = L.BUFFTIMERS_HIDE_NOTICE, description = L.BUFFTIMERS_HIDE_NOTICE_DESC,
-        shown = function() return module.db.hideTracking end,
+        option = "hideTracking",
     },
 }
 

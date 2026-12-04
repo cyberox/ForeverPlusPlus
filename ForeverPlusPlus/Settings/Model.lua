@@ -197,11 +197,24 @@ function Model.Limits(module)
         return limits
     end
     for _, notice in ipairs(Model.Notices(module)) do
-        if not (notice.part or notice.shown or notice.button or notice.goTo) then
+        if not (notice.part or notice.option or notice.shown or notice.button or notice.goTo) then
             limits[#limits + 1] = notice
         end
     end
     return limits
+end
+
+---Whether a notice about one option (`notice.option`) shows: by its own `shown`, or without one
+---while the option is on (a checkbox ticked, a dropdown not at "off").
+---@param module table
+---@param notice table
+---@return boolean
+function Model.OptionNoticeShown(module, notice)
+    if notice.shown then
+        return notice.shown() and true or false
+    end
+    local value = module.db[notice.option]
+    return value ~= nil and value ~= false and value ~= "off"
 end
 
 -- The option `key` of `module`, or nil.
@@ -223,6 +236,8 @@ Model.Option = optionOf
 --- - `conflict`: under an option, `conflict` (one of its `conflicts`), `other` (the option it
 ---   clashes with), `otherModule` (that option's module, when it's another's), and `beside`, true
 ---   when the other is within two rows and needs no button to reach.
+--- - `notice`: under an option, after its conflicts, `notice` (one of the module's notices that
+---   names it with `option`).
 --- - `action`: a button (`action`, and `index`, its place in `module.actions`).
 --- - `page`: a part's tool page (`page`, one of Model.Pages).
 --- - `text`: a line of gray text (`text`): a part with no options says what it does, a module with
@@ -383,6 +398,15 @@ function Model.Rows(module)
             if other then
                 out[#out + 1] = { kind = "conflict", option = row.option, conflict = conflict, other = other,
                     otherModule = otherModule and conflict.module or nil, beside = beside, partKey = row.partKey }
+            end
+        end
+        -- And the notices about it, or about the slider in its row.
+        if row.kind == "option" then
+            for _, notice in ipairs(Model.Notices(module)) do
+                if notice.option ~= nil
+                    and (notice.option == row.option.key or (row.pair and notice.option == row.pair.key)) then
+                    out[#out + 1] = { kind = "notice", option = row.option, notice = notice, partKey = row.partKey }
+                end
             end
         end
     end
