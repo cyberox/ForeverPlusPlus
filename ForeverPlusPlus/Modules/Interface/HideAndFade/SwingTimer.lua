@@ -46,6 +46,14 @@ local function wanted()
     return style == nil or (style == "ranged" and module.db.swingHunters)
 end
 
+-- The swing timer on Hide and Fade's sketch of the screen, hidden as this character's would be:
+-- it goes by the class the player is on now.
+module.module.internal.sketch.swingTimer = function(stage, on)
+    if on and wanted() then
+        stage.Fade("swing", 0)
+    end
+end
+
 -- Fades one bar's art, after Blizzard set it for range. Not in Edit Mode, where it's placed.
 local function fade(bar)
     if hidden and module.enabled and not bar.isInEditMode then

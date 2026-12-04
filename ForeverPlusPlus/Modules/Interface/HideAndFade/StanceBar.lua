@@ -54,10 +54,23 @@ local function setMouse()
     end
 end
 
+-- Whether the bar is hidden: always, but while the mouse is over it with Show on Mouseover. The
+-- real bar and Hide and Fade's sketch go by this.
+local function hides(mouse)
+    return not (module.db.stanceMouseover and mouse)
+end
+
 local function apply()
-    local hide = module.enabled and not (module.db.stanceMouseover and over)
+    local hide = module.enabled and hides(over)
     StanceBar:SetAlpha(hide and 0 or 1)
     ns.AfterCombat(setMouse)
+end
+
+-- The stance bar on Hide and Fade's sketch of the screen.
+module.module.internal.sketch.stanceBar = function(stage, on)
+    if on and hides(stage.Over("stance")) then
+        stage.Fade("stance", 0)
+    end
 end
 
 -- While the bar shows for the mouse: fades it again once the mouse is off it.

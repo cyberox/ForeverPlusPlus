@@ -246,6 +246,7 @@ L.PREVIEW_COMBAT = "戰鬥中" -- a checkbox: the sample is shown as it looks wh
 L.PREVIEW_FULL = "生命力和法力全滿" -- a checkbox: the sample player has lost no health or mana
 L.PREVIEW_DUNGEON = "在地城中" -- a checkbox: the sample is shown as it looks inside a dungeon
 L.PREVIEW_AFTER_WHILE = "一段時間後" -- a checkbox: the sample chat is shown once nothing new has been said for a while, when its lines fade out
+L.PREVIEW_STANCE_BAR = "形態列" -- a box on a sketch of the screen: where Blizzard's stance bar (stances, forms, auras) sits
 L.PREVIEW_QUEST_1 = "狼群逼近"
 L.PREVIEW_QUEST_1_A = "消滅野狼：%d/%d"
 L.PREVIEW_QUEST_1_B = "狼皮：%d/%d"

@@ -12,6 +12,8 @@
 -- module.
 local _, ns = ...
 
+local ipairs = ipairs
+
 local L = ns.L
 local Store = ns.Store
 
@@ -21,6 +23,28 @@ local module = ns.NewModule("HideAndFade", L.HIDEANDFADE_DESC, {
 module.title = L.HIDEANDFADE_TITLE
 module.group = "interface"
 -- No `added`: its parts are older than it.
+
+-- The page's preview: the sketch of the screen (Lib/PreviewScreen.lua), each frame on it hidden or
+-- faded as the parts would the real one. A part draws its frames on it through its painter in
+-- `internal.sketch`, by its key (`draw(stage, on)`, on while the part is), with the code that
+-- decides for the real frame. Hide Unit Frames also has the unit frames under its band.
+-- On this page only: on Edit Mode's, the sketch is the screen in Edit Mode, where every frame shows.
+module.internal = { sketch = {} }
+module.preview = {
+    stage = "screen",
+    situations = { "mouseover", "combat" },
+    paint = function(stage, on)
+        if stage.page ~= module then
+            return
+        end
+        for _, part in ipairs(module.parts or {}) do
+            local draw = module.internal.sketch[part.key]
+            if draw then
+                draw(stage, on and ns.PartOn(module, part.key))
+            end
+        end
+    end,
+}
 
 -- A notice two parts share, once: shown while the controller interface is on and either is.
 local function shared(notice, first, second)

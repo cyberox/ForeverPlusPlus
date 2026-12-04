@@ -163,6 +163,14 @@ local function hideButton()
     end
 end
 
+-- The bug report button on Hide and Fade's sketch of the screen, hidden with Bug Report Button as
+-- hideButton hides the real one.
+module.module.internal.sketch.betaFeedback = function(stage, on)
+    if on and module.db.betaButton then
+        stage.Fade("beta", 0)
+    end
+end
+
 -- Puts the button back if we hid it.
 local function showButton()
     if reporter and buttonWasShown then

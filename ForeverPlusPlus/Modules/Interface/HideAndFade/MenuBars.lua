@@ -87,15 +87,31 @@ local function setMouse(bar)
     end
 end
 
+-- Whether the bar its option `key` names is hidden: its option on, Edit Mode closed, and the
+-- mouse not over it with Show on Mouseover. The real bars and Hide and Fade's sketch go by this.
+local function hides(key, editMode, over)
+    return module.db[key] and not editMode and not (module.db.menuMouseover and over) and true or false
+end
+
 function apply(bar)
     local frame = bar.frame()
     if not (frame and bar.buttons) then
         return
     end
-    local hide = module.enabled and module.db[bar.key] and not ns.EditMode.IsActive()
-        and not (module.db.menuMouseover and bar.over)
+    local hide = module.enabled and hides(bar.key, ns.EditMode.IsActive(), bar.over)
     frame:SetAlpha(hide and 0 or 1)
     ns.AfterCombat(function() setMouse(bar) end)
+end
+
+-- The bag bar and the micro menu on Hide and Fade's sketch of the screen.
+local SKETCH = { menuBags = "bags", menuMicro = "micro" }
+module.module.internal.sketch.menuBars = function(stage, on)
+    for _, bar in ipairs(bars) do
+        local key = SKETCH[bar.key]
+        if on and hides(bar.key, false, stage.Over(key)) then
+            stage.Fade(key, 0)
+        end
+    end
 end
 
 local function applyAll()

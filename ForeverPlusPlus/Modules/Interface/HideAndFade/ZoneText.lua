@@ -36,9 +36,25 @@ local PARTS = {
     textPvp = { "PVPInfoTextString", "PVPArenaTextString" },
 }
 
+-- Whether the words of an option's key are hidden. The real ones and Hide and Fade's sketch go by
+-- this.
+local function hides(key)
+    return module.db[key] and true or false
+end
+
+-- The zone text's lines on Hide and Fade's sketch of the screen.
+module.module.internal.sketch.zoneText = function(stage, on)
+    for key in pairs(PARTS) do
+        local line = stage.zoneLines[key]
+        if on and line and hides(key) then
+            line:SetAlpha(0)
+        end
+    end
+end
+
 local function apply()
     for key, names in pairs(PARTS) do
-        local hide = module.enabled and module.db[key]
+        local hide = module.enabled and hides(key)
         for _, name in ipairs(names) do
             local text = _G[name]
             if text and text.SetAlpha then

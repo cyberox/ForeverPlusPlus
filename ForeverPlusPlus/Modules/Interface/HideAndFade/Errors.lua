@@ -110,6 +110,15 @@ local function hidden(id, message)
     return ABILITY[id] or id:find(OUT_OF) ~= nil
 end
 
+-- The red errors on Hide and Fade's sketch of the screen, each hidden as the real one would be.
+module.module.internal.sketch.errorMessages = function(stage, on)
+    for _, line in ipairs(stage.errorLines) do
+        if on and hidden(line.id, line.text) then
+            line.fontString:SetAlpha(0)
+        end
+    end
+end
+
 local function onError(_, messageType, message)
     local frame = UIErrorsFrame
     if not (frame and frame.TryDisplayMessage) then

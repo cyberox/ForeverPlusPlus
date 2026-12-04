@@ -100,10 +100,21 @@ local function mouseOver(frame)
     return false
 end
 
+-- Whether the meter shows: `forced` (Edit Mode, a controller), in combat with its option, or the
+-- mouse over it. The real meter and Hide and Fade's sketch go by this.
+local function shows(forced, combat, mouse)
+    return (forced or (module.db.meterCombat and combat) or mouse) and true or false
+end
+
 local function wanted(frame)
-    return ns.EditMode.IsActive() or ns.Gamepad.On()
-        or (module.db.meterCombat and InCombatLockdown())
-        or mouseOver(frame)
+    return shows(ns.EditMode.IsActive() or ns.Gamepad.On(), InCombatLockdown(), mouseOver(frame))
+end
+
+-- The damage meter on Hide and Fade's sketch of the screen.
+module.module.internal.sketch.damageMeter = function(stage, on)
+    if on and not shows(false, stage.situation.combat, stage.Over("meter")) then
+        stage.Fade("meter", 0)
+    end
 end
 
 local function poll()

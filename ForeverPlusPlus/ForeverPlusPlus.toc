@@ -171,6 +171,7 @@ Lib\Cooldowns.lua
 Lib\Previews.lua
 Lib\PreviewMap.lua
 Lib\PreviewMinimap.lua
+Lib\PreviewScreen.lua
 Lib\StatusBars.lua
 Lib\Spellbook.lua
 Lib\Generated\ClassSpells.lua

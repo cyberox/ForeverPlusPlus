@@ -307,6 +307,19 @@ module.preview = {
     end,
 }
 
+-- The player and target frames on Hide and Fade's sketch of the screen, by the same rule. The
+-- sketch's player is at full health and power.
+local SKETCH = { unitPlayer = "player", unitTarget = "target" }
+module.module.internal.sketch.unitFrames = function(stage, on)
+    for _, entry in ipairs(frames) do
+        local key = SKETCH[entry.key]
+        if on and module.db[entry.key]
+            and not shows(entry.key, false, stage.situation.combat, false, false, stage.Over(key)) then
+            stage.Fade(key, hidden())
+        end
+    end
+end
+
 local function set(entry, value)
     entry.alpha = value
     local frame = entry.frame()
