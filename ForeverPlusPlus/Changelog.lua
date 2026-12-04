@@ -304,6 +304,13 @@ ns.changelog = {
                     .. "Decline Other Invites, so Party Invites can be on only to decline." },
             } },
             { L.CHANGELOG_FIXED, {
+                { L.AUCTIONHOUSE_TITLE, "Recipe Shopping's buy box stays above a long list, where "
+                    .. "the rows under it took the click on Buy Now. Thanks to sam-sly for the "
+                    .. "report." },
+                { L.HIDEANDFADE_TITLE, "Hide Unit Frames' Show When Hurt shows the player frame "
+                    .. "while you're hurt out of combat, such as while eating, where the game kept "
+                    .. "your health from addons and the frame stayed hidden. Thanks to Elboufda for "
+                    .. "the report." },
                 { L.UPGRADEARROWS_TITLE, "Auto (by talents) follows a change between your primary "
                     .. "and secondary specialization, where it could stay on the old one's tree until "
                     .. "you picked Auto again. The weights page follows too while it's open. Thanks "

@@ -75,6 +75,8 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Fixed
 
+- **Auction House**: Recipe Shopping's buy box stays above a long list, where the rows under it took the click on Buy Now. Thanks to sam-sly for the report.
+- **Hide and Fade**: Hide Unit Frames' Show When Hurt shows the player frame while you're hurt out of combat, such as while eating, where the game kept your health from addons and the frame stayed hidden. Thanks to Elboufda for the report.
 - **Upgrade Arrows**: Auto (by talents) follows a change between your primary and secondary specialization, where it could stay on the old one's tree until you picked Auto again. The weights page follows too while it's open. Thanks to xh43k for the report.
 - In a battleground, "players have joined the battle" could print every frame with a Lua error, after Chat Filters hid a channel notice or the "Interface action failed because of an AddOn" line was taken out of chat. Lines are now emptied in place instead of removed, which leaves the chat window untainted. Thanks to boktai1000.
 - **XP Bar Text**: Solid Bar keeps the divider lines off after a first login, when they could come back until a reload. The same for Reputation Bar Text.

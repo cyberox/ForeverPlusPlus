@@ -16,8 +16,12 @@
 -- frame's. Where the mouse is gets checked a few times a second while the module is on, by each
 -- frame's box and its shown children's (IsMouseOver), and by the target's aura buttons. A frame
 -- shows in Edit Mode, where it's moved, and with the controller interface on, where no mouse can
--- bring it back. Health is read only for Show When Hurt, and only when readable: in combat it can
--- be secret, and Show in Combat covers that time.
+-- bring it back.
+--
+-- Show When Hurt compares health when it reads. A player reported the frame hiding while hurt out
+-- of combat (GitHub #73), so health looks to be secret there too, as mana is; then the player
+-- frame's alpha goes through a step curve the client evaluates (UnitHealthPercent), as a secret
+-- power's does below.
 --
 -- Show for Mana, Rage, or Energy shows the player frame while a power is away from where it
 -- rests: mana or energy below full, or any rage. A Druid's mana counts in every form, beside the
@@ -27,12 +31,18 @@
 -- evaluates (UnitPowerPercent): 1 away from rest, and the alpha we'd give it otherwise at rest. A
 -- fade below 1 then never dims a frame the power is keeping shown. One alpha takes one curve, so
 -- with two secret powers (a Druid in a form) mana's is the one used. Asked for on GitHub (#73).
+--
+-- Secret health and a secret power are two curves for the one alpha, and nothing an addon may
+-- call joins two secrets (a curve's points can't be secret from addon code). So which one the
+-- alpha follows goes by which is changing: UNIT_HEALTH and the power events come while each
+-- regenerates and stop once it rests. Health changing alone: health's curve. Both changing: the
+-- frame is shown outright. Otherwise the power's, as before.
 local _, ns = ...
 
 local _G, ipairs, setmetatable, pcall, floor = _G, ipairs, setmetatable, pcall, math.floor
-local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
+local CreateFrame, InCombatLockdown, GetTime = CreateFrame, InCombatLockdown, GetTime
 local UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax = UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax
-local UnitPowerPercent, UnitPowerType = UnitPowerPercent, UnitPowerType
+local UnitPowerPercent, UnitPowerType, UnitHealthPercent = UnitPowerPercent, UnitPowerType, UnitHealthPercent
 
 local L = ns.L
 
@@ -67,6 +77,8 @@ module:AddOptions({
 -- Meter does.
 local FADE_IN, FADE_OUT, HOLD = 0.15, 0.2, 1
 local POLL = 0.1 -- seconds between looks at where the mouse is
+local RECENT = 3 -- seconds health or a power counts as changing after its last event (a regen tick is 2)
+local HEALTH, BOTH = -1, -2 -- what the alpha follows, beside a power's number (0 and up)
 local POWERS = Enum and Enum.PowerType or {}
 local MANA = POWERS.Mana or 0
 -- The powers that count, and whether each rests at empty (rage) or at full.
@@ -122,10 +134,26 @@ local function mouseOver(entry, frame)
     return false
 end
 
--- Whether the player's health is known to be below full. A secret value counts as full.
+-- Whether the player's health is known to be below full. A secret value counts as full here, and
+-- goes through a curve instead.
 local function hurt()
     local health, most = UnitHealth("player"), UnitHealthMax("player")
     return ns.IsNumber(health) and ns.IsNumber(most) and health < most
+end
+
+local function healthSecret()
+    return not (ns.IsNumber(UnitHealth("player")) and ns.IsNumber(UnitHealthMax("player")))
+end
+
+-- When the player's health and power last changed (GetTime), from their events.
+local healthAt, powerAt = -RECENT, -RECENT
+
+local function onHealth()
+    healthAt = GetTime()
+end
+
+local function onPower()
+    powerAt = GetTime()
 end
 
 -- The powers that count now: mana when the player has any (a readable max above 0, which a
@@ -169,7 +197,7 @@ local curves = { [true] = {}, [false] = {} }
 local curvesFailed = false -- UnitPowerPercent or SetAlpha refused a curve once; numbers from then on
 
 local function restCurve(kind, rest)
-    local empty = EMPTY[kind]
+    local empty = EMPTY[kind] or false -- health rests at full
     local step = floor(rest * 20 + 0.5)
     local curve = curves[empty][step]
     if curve == nil then
@@ -185,8 +213,8 @@ end
 
 -- The power the player frame's alpha goes through: the first that counts now and is secret, mana
 -- before the bar's own. Nil when the option is off or every one reads.
-local function secretPower(entry)
-    if entry.key ~= "unitPlayer" or curvesFailed or not UnitPowerPercent or not module.db.unitPower then
+local function secretPower()
+    if not UnitPowerPercent or not module.db.unitPower then
         return nil
     end
     local mana, own = powers()
@@ -199,14 +227,42 @@ local function secretPower(entry)
     return nil
 end
 
-local function setPowerAlpha(frame, kind, curve)
-    frame:SetAlpha(UnitPowerPercent("player", kind, false, curve))
+-- What the player frame's alpha follows while it would be hidden: a secret power's number, HEALTH
+-- for secret health, BOTH while both are changing, or nil when nothing that counts is secret.
+local function secretDriver(entry)
+    if entry.key ~= "unitPlayer" or curvesFailed then
+        return nil
+    end
+    local power = secretPower()
+    if not (module.db.unitHurt and UnitHealthPercent and healthSecret()) then
+        return power
+    end
+    if power == nil then
+        return HEALTH
+    end
+    local now = GetTime()
+    if now - healthAt < RECENT then
+        return now - powerAt < RECENT and BOTH or HEALTH
+    end
+    return power
 end
 
--- Gives a frame `value`, or for the player frame watching a secret power, 1 while that power is
--- away from rest.
+local function setPowerAlpha(frame, kind, curve)
+    if kind == HEALTH then
+        frame:SetAlpha(UnitHealthPercent("player", true, curve))
+    else
+        frame:SetAlpha(UnitPowerPercent("player", kind, false, curve))
+    end
+end
+
+-- Gives a frame `value`, or for the player frame watching secret health or a secret power, 1
+-- while that is away from rest.
 local function show(entry, frame, value)
-    local kind = value < 1 and secretPower(entry)
+    local kind = value < 1 and secretDriver(entry)
+    if kind == BOTH then
+        frame:SetAlpha(1)
+        return
+    end
     if kind then
         local curve = restCurve(kind, value)
         if curve then
@@ -276,8 +332,8 @@ local function poll()
                     fadeTo(entry, hidden())
                 end
             end
-            -- Between fades, a secret power's curve is read again here, as often as the mouse is.
-            if entry.alpha == entry.goal and entry.alpha < 1 and secretPower(entry) then
+            -- Between fades, a secret's curve is read again here, as often as the mouse is.
+            if entry.alpha == entry.goal and entry.alpha < 1 and secretDriver(entry) then
                 show(entry, frame, entry.alpha)
             end
         end
@@ -318,6 +374,11 @@ function module:OnEnable()
         fader = CreateFrame("Frame")
         fader:Hide()
         fader:SetScript("OnUpdate", ns.Profiler.Wrap(self, onFade))
+    end
+    self:OnUnit("UNIT_HEALTH", { "player" }, onHealth)
+    self:OnUnit("UNIT_POWER_UPDATE", { "player" }, onPower)
+    if ns.HasEvent("UNIT_POWER_FREQUENT") then
+        self:OnUnit("UNIT_POWER_FREQUENT", { "player" }, onPower)
     end
     apply()
     watcher:Show()

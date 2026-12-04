@@ -842,7 +842,9 @@ local function buildBox(content)
     local box = ns.Frames.TemplateBox(content, "DialogBorderDarkTemplate")
     box:SetSize(WIDTH - 30, 132)
     box:SetPoint("CENTER", content, "CENTER", 0, 10)
-    box:SetFrameLevel(content:GetFrameLevel() + 30)
+    -- A strata of its own: a scroll list gives each row a higher frame level than the one before,
+    -- so a long list's rows passed any level given here and took the box's clicks (GitHub #80).
+    box:SetFrameStrata("DIALOG")
     box:EnableMouse(true)
     box:Hide()
     local bg = box:CreateTexture(nil, "BACKGROUND", nil, -8)
