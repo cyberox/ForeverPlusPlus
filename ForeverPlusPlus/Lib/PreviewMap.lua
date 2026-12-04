@@ -19,7 +19,7 @@
 -- missing. Icons are their size on screen, as on the real map, over a map smaller than the real
 -- one. `stage.exploredAreas` lists the explored areas drawn, each { width, height, x, y } in map
 -- pixels, and `stage.artID` and `stage.layer` are the art they're from. `stage.player` is where
--- the player's arrow stands, x and y from 0 to 1, in Goldshire.
+-- the player's arrow stands, x and y from 0 to 1, on the road east of Goldshire.
 local _, ns = ...
 
 local ipairs, pairs, type, ceil, floor = ipairs, pairs, type, math.ceil, math.floor
@@ -37,7 +37,7 @@ local TILE = 256
 local PARCHMENT = { 0.75, 0.66, 0.48 }
 -- The share of the map's width the sample character has explored, from the west.
 local EXPLORED_WEST = 0.55
-local PLAYER_X, PLAYER_Y = 0.42, 0.66 -- Goldshire
+local PLAYER_X, PLAYER_Y = 0.53, 0.72 -- on the road east of Goldshire
 local PLAYER_SIZE = 24 -- the arrow, pixels on screen
 local PLAYER_FACING = 2.4 -- radians counterclockwise from north: toward Northshire
 local PLAYER_ATLAS = "UI-WorldMapArrow" -- the group members pin's own art (as the OpenMap addon uses)

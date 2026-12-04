@@ -591,14 +591,14 @@ local turnInLayer = MapPins.New(fillTurnIns)
 -- turnInArt). Their levels are against a character of at least level 10.
 local SAMPLE_QUESTS = {
     { title = L.PREVIEW_QUEST_1, kind = "normal", level = 0, x = 0.476, y = 0.418 },
-    { title = L.PREVIEW_QUEST_2, kind = "class", level = 1, x = 0.43, y = 0.6 },
+    { title = L.PREVIEW_QUEST_2, kind = "class", level = 1, x = 0.52, y = 0.6 },
     { title = L.PREVIEW_QUEST_4, kind = "normal", level = 3, required = 2, x = 0.645, y = 0.7 },
     { title = L.PREVIEW_QUEST_5, kind = "repeatable", level = 0, x = 0.84, y = 0.66 },
-    { title = L.PREVIEW_QUEST_6, kind = "profession", level = 0, x = 0.385, y = 0.67 },
+    { title = L.PREVIEW_QUEST_6, kind = "profession", level = 0, x = 0.3, y = 0.66 },
     { title = L.PREVIEW_QUEST_7, kind = "instance", level = 4, x = 0.56, y = 0.52 },
     { title = L.PREVIEW_QUEST_8, kind = "normal", level = -8, x = 0.43, y = 0.83 },
 }
-local SAMPLE_TURN_IN = { title = L.PREVIEW_QUEST_3, level = -4, x = 0.475, y = 0.63 }
+local SAMPLE_TURN_IN = { title = L.PREVIEW_QUEST_3, level = -4, x = 0.49, y = 0.655 }
 
 local function sampleFill(_, add)
     local player = max(UnitLevel("player") or 0, 10)

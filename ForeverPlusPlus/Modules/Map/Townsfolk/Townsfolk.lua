@@ -156,10 +156,23 @@ local function mapsFor(mapID, db)
     return maps
 end
 
+-- An entry's icon as its kind draws it, at Icon Size and Opacity, with its tooltip: the name, its
+-- kind at the right unless that's the name (a mailbox), and its title under it when that says
+-- more (a trainer's "Expert Blacksmith"; an innkeeper's title is only "Innkeeper").
+local function infoFor(entry, kind)
+    local db = module.db
+    local name, title = entry.name or kind.name, entry.title
+    return {
+        atlas = atlasOf(kind), size = PIXELS * db.size / 100, alpha = db.alpha / 100, title = name,
+        kind = name ~= kind.name and kind.name or nil,
+        lines = title and title ~= kind.name and { MapTooltip.Detail(title) } or nil,
+        waypoint = true,
+    }
+end
+
 local function fill(mapID, add)
     local db = module.db
     local side = ns.WorldMap.PlayerSide()
-    local size, alpha = PIXELS * db.size / 100, db.alpha / 100
     for _, zone in ipairs(mapsFor(mapID, db)) do
         for _, spot in ipairs(internal.byMap[zone] or {}) do
             local entry = spot.entry
@@ -169,20 +182,50 @@ local function fill(mapID, add)
                 x, y = MapPins.Translate(zone, mapID, x, y)
             end
             if kind and x then
-                -- The name, its kind at the right unless that's the name (a mailbox), and its
-                -- title under it when that says more (a trainer's "Expert Blacksmith"; an
-                -- innkeeper's title is only "Innkeeper").
-                local name, title = entry.name or kind.name, entry.title
-                add(x, y, {
-                    atlas = atlasOf(kind), size = size, alpha = alpha, title = name,
-                    kind = name ~= kind.name and kind.name or nil,
-                    lines = title and title ~= kind.name and { MapTooltip.Detail(title) } or nil,
-                    waypoint = true,
-                })
+                add(x, y, infoFor(entry, kind))
             end
         end
     end
 end
+
+-- The page's sample: made-up townsfolk of Goldshire on the Settings page's sample map, so the
+-- icons show without QuestieDB's data, each as its kind's checkbox and the real rules say
+-- (kindOf: the class trainer is the character's own class's, the profession trainer
+-- Herbalism's). Each is named by its kind, as a mailbox is.
+local SAMPLE = {
+    { kinds = { innkeeper = true }, x = 0.44, y = 0.65 },
+    { kinds = { mailbox = true }, x = 0.41, y = 0.61 },
+    { kinds = { repair = true }, x = 0.4, y = 0.69 },
+    { kinds = { class = true }, class = "player", x = 0.455, y = 0.7 },
+    { kinds = { profession = true }, line = "herb", x = 0.375, y = 0.64 },
+    { kinds = { stable = true }, x = 0.45, y = 0.605 },
+    { kinds = { food = true }, x = 0.425, y = 0.735 },
+}
+
+local function sampleFill(_, add)
+    local db = module.db
+    for _, spot in ipairs(SAMPLE) do
+        local entry = { kinds = spot.kinds }
+        if spot.class then
+            entry.class = select(2, UnitClass("player"))
+        elseif spot.line then
+            entry.line = ns.Professions.KindLine(spot.line)
+        end
+        local kind = kindOf(entry, db)
+        if kind then
+            add(spot.x, spot.y, infoFor(entry, kind))
+        end
+    end
+end
+
+module.preview = {
+    stage = "worldmap",
+    paint = function(stage, on)
+        if on and module.db.pins then
+            stage.Pins("townsfolk"):Draw(sampleFill)
+        end
+    end,
+}
 
 local layer
 
