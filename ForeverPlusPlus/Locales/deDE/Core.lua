@@ -474,6 +474,7 @@ L.HOME_CREDITS = "Mitwirkende"
 L.HOME_AUTHOR = "Autor"
 L.HOME_FIXES = "Fehlerbehebungen" -- what someone in the credits added
 L.HOME_RUSSIAN = "Russische Übersetzung" -- what someone in the credits added
+L.HOME_TESTING = "Fehlermeldungen und Tests" -- what someone in the credits added
 L.HOME_EVERYONE = "Alle" -- the last name in the credits: the players
 L.HOME_EVERYONE_THANKS = "Danke für die vielen Fehlermeldungen, Wünsche und Rückmeldungen."
 L.HOME_WORKS_WITH = "Funktioniert mit"

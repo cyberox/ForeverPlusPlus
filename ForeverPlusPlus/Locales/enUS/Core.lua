@@ -556,6 +556,7 @@ L.HOME_CREDITS = "Credits"
 L.HOME_AUTHOR = "Author"
 L.HOME_FIXES = "Bug fixes" -- what someone in the credits added
 L.HOME_RUSSIAN = "Russian translation" -- what someone in the credits added
+L.HOME_TESTING = "Bug reports and testing" -- what someone in the credits added
 L.HOME_EVERYONE = "Everyone" -- the last name in the credits: the players
 L.HOME_EVERYONE_THANKS = "Thank you for the constant bug reports, requests, and feedback."
 L.HOME_WORKS_WITH = "Works With"

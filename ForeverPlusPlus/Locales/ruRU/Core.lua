@@ -463,6 +463,7 @@ L.HOME_CREDITS = "Благодарности"
 L.HOME_AUTHOR = "Автор"
 L.HOME_FIXES = "Исправления ошибок" -- what someone in the credits added
 L.HOME_RUSSIAN = "Русский перевод" -- what someone in the credits added
+L.HOME_TESTING = "Сообщения об ошибках и тестирование" -- what someone in the credits added
 L.HOME_EVERYONE = "Все игроки" -- the last name in the credits: the players
 L.HOME_EVERYONE_THANKS = "Спасибо за постоянные сообщения об ошибках, предложения и отзывы."
 L.HOME_WORKS_WITH = "Совместимость"

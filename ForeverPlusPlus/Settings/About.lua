@@ -50,6 +50,7 @@ local CREDITS = {
     { "cyberox", concat({ L.TOOLTIPS_QUEST_LINES, L.QUESTPINS_TITLE, L.QUESTREPUTATION_TITLE }, ", ") },
     { "justggman", L.HOME_RUSSIAN },
     { "boktai1000", L.HOME_FIXES },
+    { "xh43k", L.HOME_TESTING }, -- their name on Discord and CurseForge
 }
 
 -- The other addons a module reads when the player has them, and what for.

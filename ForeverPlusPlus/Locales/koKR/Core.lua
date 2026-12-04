@@ -451,6 +451,7 @@ L.HOME_CREDITS = "제작진"
 L.HOME_AUTHOR = "제작자"
 L.HOME_FIXES = "버그 수정" -- what someone in the credits added
 L.HOME_RUSSIAN = "러시아어 번역" -- what someone in the credits added
+L.HOME_TESTING = "버그 신고 및 테스트" -- what someone in the credits added
 L.HOME_EVERYONE = "모두" -- the last name in the credits: the players
 L.HOME_EVERYONE_THANKS = "끊임없이 버그를 신고하고, 기능을 요청하고, 의견을 보내 주셔서 감사합니다."
 L.HOME_WORKS_WITH = "함께 쓰는 애드온"

@@ -149,6 +149,7 @@ Thanks to everyone who has added to Forever++ (also on the in-game About page):
 - [cyberox](https://github.com/cyberox): Tooltips' Quest Lines option, the Quest Pins and Quest Reputation modules, and the first draft of the plugin API.
 - [justggman](https://github.com/justggman): a native speaker's read and rewording of the Russian translation.
 - [boktai1000](https://github.com/boktai1000): found and fixed the chat taint behind the battleground summary printing every frame.
+- xh43k (on Discord and CurseForge): bug reports, ideas, and testing.
 
 ## Contributing
 
