@@ -300,6 +300,7 @@ module.notice = {
         text = L.PROFESSIONS_NO_PRICES,
         description = L.PROFESSIONS_NO_PRICES_DESC,
         goTo = { module = "AuctionHouse", key = "auctionPrices" },
+        part = "crafting", -- under Crafting Costs' band
         shown = function()
             return ns.PartOn(module, "crafting") and not ns.Prices.Available()
         end,

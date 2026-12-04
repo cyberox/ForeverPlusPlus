@@ -96,14 +96,8 @@ module:AddOptions({
     },
 })
 
--- What the game's data can and can't say, once on the Modules page while the part is on.
-professions.notice[#professions.notice + 1] = {
-    text = L.PROFESSIONS_UNLEARNED_LIMITS,
-    description = L.PROFESSIONS_UNLEARNED_LIMITS_DESC,
-    shown = function()
-        return ns.PartOn(professions, "unlearnedRecipes")
-    end,
-}
+-- What the game's data can and can't say, under the part's band while it's on.
+module.notice = { text = L.PROFESSIONS_UNLEARNED_LIMITS, description = L.PROFESSIONS_UNLEARNED_LIMITS_DESC }
 
 local craftingPage, ownList = List.Page, List.OwnList
 

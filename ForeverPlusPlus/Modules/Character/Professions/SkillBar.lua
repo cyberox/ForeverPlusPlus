@@ -47,14 +47,8 @@ module:AddOptions({
     },
 })
 
--- The levels are an estimate, said once on the Modules page while the part is on.
-professions.notice[#professions.notice + 1] = {
-    text = L.PROFESSIONS_BAR_ESTIMATE,
-    description = L.PROFESSIONS_BAR_ESTIMATE_DESC,
-    shown = function()
-        return ns.PartOn(professions, "skillBar")
-    end,
-}
+-- The levels are an estimate, said under the part's band while it's on.
+module.notice = { text = L.PROFESSIONS_BAR_ESTIMATE, description = L.PROFESSIONS_BAR_ESTIMATE_DESC }
 
 -- Levels -------------------------------------------------------------------------------------------
 
