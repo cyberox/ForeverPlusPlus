@@ -1200,17 +1200,29 @@ local LOCK_NUDGE = 2   -- a disabled recipe's lock has that much empty at its le
 
 local columns = {}                                -- every column, nearest the row's end first
 local placed = setmetatable({}, { __mode = "k" }) -- row -> { [column] = { region, width, x } }
+-- A Settings preview's sample row -> { [column] = in use }: which columns it has, apart from the
+-- real list's (Column:Use with a row).
+local sampleUse = setmetatable({}, { __mode = "k" })
 
 local Column = {}
 Column.__index = Column
 
+-- Whether a column takes its space on `row`: on a sample row as its own say, else as the list's.
+local function inUse(column, row)
+    local own = row and sampleUse[row]
+    if own then
+        return own[column] or false
+    end
+    return column.used
+end
+
 -- How far a column's right edge is from the row's end: past every column in use before it.
-local function offsetOf(column)
+local function offsetOf(column, row)
     local x = 0
     for _, other in ipairs(columns) do
         if other == column then
             return x + other.gap
-        elseif other.used then
+        elseif inUse(other, row) then
             x = x + other.gap + other.width
         end
     end
@@ -1238,7 +1250,7 @@ local function layout(row)
         reserved = ROW_PADDING
         local last -- the furthest-left column this row shows something in
         for column, entry in pairs(here) do
-            entry.x = offsetOf(column)
+            entry.x = offsetOf(column, row)
             local need = entry.x + entry.width + LABEL_GAP
             if need > reserved then
                 reserved, last = need, column
@@ -1266,10 +1278,22 @@ end
 ---Whether the column takes its space on the rows: true while the module draws in it at all (its
 ---option is on, and the open list can have it). Off, what it had on the rows is forgotten (the
 ---module hides its own regions) and the columns left of it move right. Cheap to call again with
----the same answer.
+---the same answer. With `row`, a Settings preview's sample row, only that row is told, and the real
+---list's rows are left as they are.
 ---@param on any
-function Column:Use(on)
+---@param row? table a sample recipe row
+function Column:Use(on, row)
     on = on and true or false
+    if row then
+        local own = sampleUse[row] or {}
+        sampleUse[row] = own
+        own[self] = on
+        if not on and placed[row] then
+            placed[row][self] = nil
+        end
+        layout(row)
+        return
+    end
     if self.used == on then
         return
     end

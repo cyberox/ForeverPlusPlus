@@ -320,12 +320,8 @@ local numbers = ns.ItemButtons.Overlays(function(row)
     return internal.StyleText(text)
 end)
 
-local function rowNumber(row, node)
-    if not (row and row.Label) then
-        return
-    end
-    local info = Professions.RowRecipe(row, node)
-    local recipe = module.enabled and info and not info.learned and shown[info.recipeID]
+-- Draws the skill `recipe` (one of `shown`, or nil) takes to learn on its row.
+local function drawNumber(row, recipe)
     local value = recipe and recipe.state ~= "unknown" and recipe.need or nil
     local text = numbers:Set(row, value)
     if text then
@@ -334,6 +330,34 @@ local function rowNumber(row, node)
     end
     learnColumn:Place(row, text)
 end
+
+local function rowNumber(row, node)
+    if not (row and row.Label) then
+        return
+    end
+    local info = Professions.RowRecipe(row, node)
+    drawNumber(row, module.enabled and info and not info.learned and shown[info.recipeID])
+end
+
+-- Its preview, on the sample recipe list (internal.Preview): with Show Unlearned ticked, the
+-- unlearned row the stage leaves hidden, with the skill it takes, whether that's now, soon, or
+-- later by the made-up skill and this part's Within. The sample's learned rows stay, whatever Show
+-- Learned says.
+module.preview = internal.Preview(function(stage, on)
+    local show = on and module.db.unlearnedShow
+    for _, row in ipairs(stage.rows) do
+        local spec, recipe = row.spec, nil
+        if not row.info.learned then
+            row:SetShown(show and true or false)
+            if show then
+                recipe = { need = spec.learn, state = Professions.LearnState(spec.learn, spec.skill, spec.max,
+                    module.db.unlearnedWithin) }
+            end
+        end
+        learnColumn:Use(show, row)
+        drawNumber(row, recipe)
+    end
+end)
 
 local ROW_HOOKS = { Init = rowNumber }
 

@@ -49,17 +49,10 @@ local function tint(row, r, g, b)
     end
 end
 
-local function paint(row, node)
-    if not (row and row.Label) then
-        return
-    end
-    if not module.enabled then
-        tint(row)
-        return
-    end
-    local info = Professions.RowRecipe(row, node)
+-- Colors a row for its recipe `info`, in a list that has skill-ups (`listed`) or not.
+local function colorRow(row, info, listed)
     local all = internal.DifficultyColors()
-    if not (all and info and info.learned and not info.disabled and internal.ListHasSkillUps()) then
+    if not (all and info and info.learned and not info.disabled and listed) then
         tint(row)
         return
     end
@@ -84,6 +77,29 @@ local function paint(row, node)
         row.Count:SetVertexColor(r, g, b)
     end
 end
+
+local function paint(row, node)
+    if not (row and row.Label) then
+        return
+    end
+    if not module.enabled then
+        tint(row)
+        return
+    end
+    colorRow(row, Professions.RowRecipe(row, node), internal.ListHasSkillUps())
+end
+
+-- Its preview, with every part's on the same sample recipe list (internal.PREVIEW): each row
+-- colored by its made-up recipe, in a list that has skill-ups.
+module.preview = internal.Preview(function(stage, on)
+    for _, row in ipairs(stage.rows) do
+        if on then
+            colorRow(row, row.info, true)
+        else
+            tint(row)
+        end
+    end
+end)
 
 local function onLeave(row)
     paint(row)

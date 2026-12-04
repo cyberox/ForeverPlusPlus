@@ -105,6 +105,18 @@ ok(not narrowProfit.shown, "rows: no room for the profit, so it's hidden")
 ok(narrowNumber.shown, "rows: the number still fits")
 eq(narrow.Label.width, 120 - 26 - (18 + 20 + 6), "rows: the name ends before the number")
 
+-- A Settings preview's sample row has its own columns in use, apart from the list's.
+local sample = newRow(300, 400)
+local sampleProfit = region()
+profit:Use(true, sample)
+profit:Place(sample, sampleProfit, 50)
+eq(sampleProfit.x, -4, "rows: a sample row counts only its own columns in use")
+number:Use(true, sample)
+eq(sampleProfit.x, -(2 + 20 + 4), "rows: a column a sample row uses moves the others on it")
+number:Use(false, sample)
+eq(sampleProfit.x, -4, "rows: and out of use on it, they move back")
+ok(number.used and icon.used, "rows: a sample row's columns leave the list's as they were")
+
 -- The recipe a row is about, at its best known rank, and the recipe form.
 local rank1, rank2 = { recipeID = 1 }, { recipeID = 2 }
 eq(Professions.BestRank(rank1), rank1, "rows: without Blizzard's Professions, a recipe is itself")

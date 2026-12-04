@@ -1,0 +1,316 @@
+-- The window stage of Lib/Previews.lua: one of Blizzard's windows with a list of rows in it (a
+-- profession's recipes, a quest giver's quests), for the Settings pages of the modules that draw
+-- on those rows, which their own code draws on. Its own file, since Previews.lua is at Lua's limit
+-- of 200 locals.
+--
+-- A window holds what the page's module declares, so the stage is the page's (`def.paged`): only
+-- the page's module and its parts paint it, each with `on` as it is, and Hold to Compare draws it
+-- with all of them off, as Blizzard would. A module declares
+-- `preview = { stage = "window", kind = "recipe", title = text, rows = fn(), paint = fn }`, and
+-- each part of it that draws on the same rows the same, with the same `rows` (the page shows the
+-- first one's). `title` is the window's title, or a function giving it; `rows()` gives the rows'
+-- made-up content, asked again each paint (an item's name may have loaded since). A part that
+-- paints another stage too gives its paint for this one in `preview.also.window`. Each row is a frame of ours shaped as Blizzard's row of that kind where
+-- our code reads it, so a module's row code runs on it as it is:
+-- - `recipe`, a row of the professions window's recipe list (ProfessionsRecipeListRecipeMixin, the
+--   `forever` UI source's Blizzard_ProfessionsTemplates): `Label`, `Count`, `SkillUps`,
+--   `LockedIcon`, `SelectedOverlay`, `HighlightOverlay`, and `GetElementData()`, a node whose
+--   `GetData()` is `{ recipeInfo = spec.info }`. A spec is `{ info, count, selected }`: `info` a
+--   made-up recipe info (`recipeID`, `name`, `learned`, `relativeDifficulty`, `canSkillUp`,
+--   `maxTrivialLevel`, ...), `count` how many the bags make, `selected` the row picked. Drawn as
+--   Blizzard draws it: the name in the recipe color, an unlearned one's in DISABLED_FONT_COLOR.
+-- - `gossip`, a quest in a quest giver's list (GossipSharedQuestButtonMixin, Blizzard_GossipFrame):
+--   `Icon`, its font string (`GetFontString()`), Blizzard's `UpdateTitleForQuest`, and
+--   `GetElementData()`, `{ buttonType, info = spec.info }`. A spec is `{ info, active }`: `info` as
+--   C_GossipInfo gives a quest (`questID`, `title`, `questLevel`, `isTrivial`, `isComplete`), and
+--   `active` for one the character has taken.
+-- A spec with `added` is a row only a module adds (an unlearned recipe): hidden as Blizzard draws
+-- the list, and shown by the module that adds it. Every spec's other fields are what a module
+-- would otherwise ask the game about the row (the character's skill, a recipe's profit), read by
+-- its paint.
+--
+-- What our code draws on: `stage.rows`, the rows of the page's list in order, each with `spec`
+-- and `info` (its spec's). The rows a paint leaves shown are stacked from the top, and the stage
+-- is as tall as they are. A row under the mouse is lit as Blizzard's is, and drawn again as the
+-- mouse leaves it. There are no situations.
+local _, ns = ...
+
+local _G, ipairs, pairs, type, format = _G, ipairs, pairs, type, string.format
+local CreateFrame = CreateFrame
+
+local HasAtlas = ns.Frames.HasAtlas
+
+local WIDTH = 320
+local WINDOW_PAD = 10 -- around the window on the stage
+local TITLE = 28 -- the title bar
+local INSET = 6 -- the inset's edge to its rows
+local ROW_HEIGHT = { recipe = 20, gossip = 20 }
+
+-- Blizzard's art for a recipe row's selection and mouse-over (ProfessionsRecipeListTemplates.xml)
+-- and the old quest title highlight, which every client has, where the atlas is missing.
+local RECIPE_SELECTED, RECIPE_HOVER = "Professions_Recipe_Active", "Professions_Recipe_Hover"
+local TITLE_HIGHLIGHT = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+-- A quest giver's icons (QuestUtil's): one to take, one ready to hand in, one still in progress.
+local ICON_AVAILABLE = "Interface\\GossipFrame\\AvailableQuestIcon"
+local ICON_COMPLETE = "Interface\\GossipFrame\\ActiveQuestIcon"
+local ICON_PROGRESS = "SideInProgressquesticon"
+-- The parchment a quest giver's list is on, and the plain one where that atlas is missing.
+local PARCHMENT_ATLAS, PARCHMENT_FILE = "QuestBG-Parchment", "Interface\\QuestFrame\\QuestBG"
+-- The inset's backdrop under a recipe list (ButtonFrameTemplate's inset).
+local MARBLE = "Interface\\FrameGeneral\\UI-Background-Marble"
+
+-- A texture in Blizzard's atlas, or `file` where this client hasn't the atlas.
+local function setArt(texture, atlas, file)
+    if HasAtlas(atlas) then
+        texture:SetAtlas(atlas)
+    else
+        texture:SetTexture(file)
+    end
+end
+
+local function color(name, r, g, b)
+    local c = _G[name]
+    if c and c.GetRGB then
+        return c:GetRGB()
+    end
+    return r, g, b
+end
+
+-- Recipe rows ----------------------------------------------------------------------------------
+
+local function newRecipeRow(stage, parent)
+    local row = CreateFrame("Button", nil, parent)
+    row:SetHeight(ROW_HEIGHT.recipe)
+    local label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    label:SetPoint("LEFT", 12, 0)
+    label:SetJustifyH("LEFT")
+    label:SetWordWrap(false)
+    row.Label = label
+    local count = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    count:SetPoint("LEFT", label, "RIGHT", 0, 0)
+    row.Count = count
+    -- Blizzard's skill-up arrow, which Forever's recipes leave empty, and the lock of a recipe
+    -- that can't be made: neither on a sample.
+    local skillUps = CreateFrame("Frame", nil, row)
+    skillUps:SetSize(1, 1)
+    skillUps:SetPoint("LEFT", count, "RIGHT")
+    skillUps:Hide()
+    row.SkillUps = skillUps
+    local lock = row:CreateTexture(nil, "ARTWORK")
+    lock:SetSize(16, 16)
+    lock:SetPoint("RIGHT", -2, 0)
+    lock:Hide()
+    row.LockedIcon = lock
+    local selected = row:CreateTexture(nil, "BACKGROUND")
+    selected:SetAllPoints()
+    setArt(selected, RECIPE_SELECTED, TITLE_HIGHLIGHT)
+    row.SelectedOverlay = selected
+    local hover = row:CreateTexture(nil, "BACKGROUND", nil, 1)
+    hover:SetAllPoints()
+    setArt(hover, RECIPE_HOVER, TITLE_HIGHLIGHT)
+    hover:SetBlendMode("ADD")
+    hover:Hide()
+    row.HighlightOverlay = hover
+    local node = {}
+    function node.GetData()
+        return { recipeInfo = row.info }
+    end
+    function row.GetElementData()
+        return node
+    end
+    -- Blizzard's OnEnter: the name white and the row lit; its OnLeave puts them back, and the
+    -- modules' hooks after it draw again.
+    row:SetScript("OnEnter", function(self)
+        self.HighlightOverlay:Show()
+        self.Label:SetVertexColor(color("HIGHLIGHT_FONT_COLOR", 1, 1, 1))
+        self.Count:SetVertexColor(color("HIGHLIGHT_FONT_COLOR", 1, 1, 1))
+    end)
+    row:SetScript("OnLeave", function(self)
+        self.HighlightOverlay:Hide()
+        ns.Previews.Paint(stage.name)
+    end)
+    return row
+end
+
+-- A recipe row as Blizzard's Init draws it: the name in the recipe color (an unlearned one's in
+-- DISABLED_FONT_COLOR), the craftable count after it, as wide as the row leaves the name.
+local function drawRecipe(row, spec, width)
+    local info = spec.info
+    row.Label:SetText(info.name or "")
+    row.Count:SetText(spec.count and spec.count > 0 and format(" [%d]", spec.count) or "")
+    row.Count:SetShown(spec.count ~= nil and spec.count > 0)
+    local r, g, b
+    if not info.learned or info.disabled then
+        r, g, b = color("DISABLED_FONT_COLOR", 0.5, 0.5, 0.5)
+    else
+        r, g, b = color("PROFESSION_RECIPE_COLOR", 1, 1, 1)
+    end
+    row.Label:SetTextColor(1, 1, 1)
+    row.Label:SetVertexColor(r, g, b)
+    row.Count:SetTextColor(1, 1, 1)
+    row.Count:SetVertexColor(r, g, b)
+    for _, key in ipairs({ "SelectedOverlay", "HighlightOverlay" }) do
+        row[key]:SetDesaturated(false)
+        row[key]:SetVertexColor(1, 1, 1)
+    end
+    row.SelectedOverlay:SetShown(spec.selected and true or false)
+    row.HighlightOverlay:SetShown(row:IsMouseOver())
+    local room = width - 12 - 10 - (row.Count:IsShown() and row.Count:GetStringWidth() or 0)
+    local full = row.Label:GetStringWidth()
+    row.Label:SetWidth(full < room and full or room)
+end
+
+-- Quest rows -------------------------------------------------------------------------------------
+
+local function newGossipRow(_, parent)
+    local row = CreateFrame("Button", nil, parent)
+    row:SetHeight(ROW_HEIGHT.gossip)
+    local icon = row:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(16, 16)
+    icon:SetPoint("LEFT", 3, 0)
+    row.Icon = icon
+    local text = row:CreateFontString(nil, "ARTWORK")
+    text:SetFontObject(_G.QuestFontNormalSmall or _G.GameFontBlack or _G.GameFontNormal)
+    text:SetPoint("LEFT", 23, 0)
+    text:SetPoint("RIGHT", -4, 0)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(false)
+    row:SetFontString(text)
+    row:SetHighlightTexture(TITLE_HIGHLIGHT, "ADD")
+    local data = {}
+    function row.GetElementData()
+        return data
+    end
+    row.data = data
+    ---Blizzard's GossipSharedQuestButtonMixin:UpdateTitleForQuest: the title in the list's color,
+    ---gray with "(low level)" for a trivial quest, as the client's own format strings write it.
+    function row:UpdateTitleForQuest(_, titleText, isIgnored, isTrivial)
+        local display = isIgnored and _G.IGNORED_QUEST_DISPLAY or isTrivial and _G.TRIVIAL_QUEST_DISPLAY
+            or _G.NORMAL_QUEST_DISPLAY
+        self:SetText(ns.IsText(display, true) and format(display, titleText) or titleText)
+    end
+    return row
+end
+
+-- A quest row as Blizzard's Setup draws it: its icon and its title, which its font string fits
+-- to the row's width.
+local function drawGossip(row, spec, _)
+    local info = spec.info
+    row.data.buttonType = spec.active and _G.GOSSIP_BUTTON_TYPE_ACTIVE_QUEST or _G.GOSSIP_BUTTON_TYPE_AVAILABLE_QUEST
+    row.data.info = info
+    row.Icon:SetAlpha(1)
+    row.Icon:SetDesaturated(false)
+    if not spec.active then
+        row.Icon:SetTexture(ICON_AVAILABLE)
+    elseif info.isComplete then
+        row.Icon:SetTexture(ICON_COMPLETE)
+    else
+        setArt(row.Icon, ICON_PROGRESS, ICON_AVAILABLE)
+    end
+    row:UpdateTitleForQuest(info.questID, info.title or "", info.isIgnored, info.isTrivial)
+end
+
+local KINDS = {
+    recipe = { new = newRecipeRow, draw = drawRecipe },
+    gossip = { new = newGossipRow, draw = drawGossip },
+}
+
+-- The stage ------------------------------------------------------------------------------------------
+
+local function build(stage, frame)
+    -- The window: a tooltip's border round a solid background, and over it, above the border's
+    -- pieces, its title and the inset the rows are in.
+    local box = ns.Frames.StyledBox(frame)
+    box:SetPoint("TOPLEFT", WINDOW_PAD, -WINDOW_PAD)
+    box:SetPoint("BOTTOMRIGHT", -WINDOW_PAD, WINDOW_PAD)
+    ns.Frames.StyleBox(box, true, 100)
+    local window = CreateFrame("Frame", nil, box)
+    window:SetAllPoints()
+    window:SetFrameLevel(box:GetFrameLevel() + 5)
+    local title = window:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("TOP", 0, -8)
+    title:SetPoint("LEFT", 12, 0)
+    title:SetPoint("RIGHT", -12, 0)
+    title:SetWordWrap(false)
+    stage.titleText = title
+    local inset = CreateFrame("Frame", nil, window)
+    inset:SetPoint("TOPLEFT", 8, -TITLE)
+    inset:SetPoint("BOTTOMRIGHT", -8, 8)
+    local back = inset:CreateTexture(nil, "BACKGROUND")
+    back:SetAllPoints()
+    stage.insetBack = back
+    stage.inset = inset
+    stage.pools = {} -- kind -> its rows, made as a page needs them
+    stage.rows = {}
+end
+
+-- The page's rows as Blizzard draws its list: every one of them there and drawn by its spec, but
+-- those only a module adds.
+local function reset(stage)
+    local preview = stage.preview or {}
+    local kind = KINDS[preview.kind] and preview.kind or "recipe"
+    local specs = type(preview.rows) == "function" and preview.rows() or {}
+    for _, pool in pairs(stage.pools) do
+        for _, row in ipairs(pool) do
+            row:Hide()
+        end
+    end
+    local pool = stage.pools[kind] or {}
+    stage.pools[kind] = pool
+    stage.rows = {}
+    local width = WIDTH - 2 * WINDOW_PAD - 16 - 2 * INSET
+    for index, spec in ipairs(specs) do
+        local row = pool[index]
+        if not row then
+            row = KINDS[kind].new(stage, stage.inset)
+            pool[index] = row
+        end
+        row:SetWidth(width)
+        row.spec, row.info = spec, spec.info
+        KINDS[kind].draw(row, spec, width)
+        row:SetShown(not spec.added)
+        stage.rows[index] = row
+    end
+    local title = preview.title
+    if type(title) == "function" then
+        title = title()
+    end
+    stage.titleText:SetText(ns.IsText(title, true) and title or "")
+    if kind == "gossip" then
+        setArt(stage.insetBack, PARCHMENT_ATLAS, PARCHMENT_FILE)
+        stage.insetBack:SetVertexColor(1, 1, 1, 1)
+    else
+        stage.insetBack:SetTexture(MARBLE, "REPEAT", "REPEAT")
+        stage.insetBack:SetHorizTile(true)
+        stage.insetBack:SetVertTile(true)
+        stage.insetBack:SetVertexColor(1, 1, 1, 1)
+    end
+    stage.kind = kind
+end
+
+-- The rows the modules left shown, from the top, and the stage as tall as they are.
+local function after(stage)
+    local y, step = INSET, ROW_HEIGHT[stage.kind] or 20
+    for _, row in ipairs(stage.rows) do
+        if row:IsShown() then
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", stage.inset, "TOPLEFT", INSET, -y)
+            y = y + step
+        end
+    end
+    local height = 2 * WINDOW_PAD + TITLE + 8 + y + INSET
+    if stage.resize and height ~= stage.height then
+        stage.resize(height)
+    end
+end
+
+ns.Previews.NewStage("window", {
+    paged = true,
+    width = WIDTH,
+    height = 180,
+    build = build,
+    reset = reset,
+    after = after,
+    -- A row's name may be an item's, which comes in after the first paint.
+    events = { "GET_ITEM_INFO_RECEIVED" },
+})

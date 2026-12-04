@@ -572,20 +572,27 @@ end)
 
 local waiting = {} -- itemIDs made by a recipe whose item data is loading: { [itemID] = true }
 
--- What the list is sorted by: "profit", "cost", "kind", or nil for Blizzard's order.
-local function ordering()
-    local by = module.enabled and module.db.craftingSort
+-- What the list is sorted by: "profit", "cost", "kind", or nil for Blizzard's order. `on` is
+-- whether the part draws, for a Settings preview; it's `module.enabled` when not given.
+local function ordering(on)
+    if on == nil then
+        on = module.enabled
+    end
+    local by = on and module.db.craftingSort
     return (by == "profit" or by == "cost" or by == "kind") and by or nil
 end
 
 -- The number the list is sorted by, which the rows then show: "profit", "cost", or nil.
-local function sorting()
-    local by = ordering()
+local function sorting(on)
+    local by = ordering(on)
     return by ~= "kind" and by or nil
 end
 
-local function rowsOn()
-    return module.enabled and (module.db.craftingRows or sorting() ~= nil)
+local function rowsOn(on)
+    if on == nil then
+        on = module.enabled
+    end
+    return on and (module.db.craftingRows or sorting(on) ~= nil)
 end
 
 -- A recipe's sums, or nil. Not kept while the item it makes is still loading, since its merchant
@@ -615,15 +622,28 @@ local function costOf(recipeID)
 end
 
 -- The value a row shows and the list sorts by, for a recipe at the rank its row stands for. Not for
--- a recipe the player doesn't know (Unlearned Recipes' rows): it can't be made yet.
-local function rowValue(info, by)
+-- a recipe the player doesn't know (Unlearned Recipes' rows): it can't be made yet. `costs` and
+-- `profits` give a recipe's, by its ID: costOf and profitOf when not given.
+local function rowValue(info, by, costs, profits)
     if not (info and info.learned and info.recipeID) then
         return nil
     end
     if by == "cost" then
-        return costOf(info.recipeID)
+        return (costs or costOf)(info.recipeID)
     end
-    return profitOf(info.recipeID)
+    return (profits or profitOf)(info.recipeID)
+end
+
+-- Draws `value` (nil for none), the profit or the cost as `by` says, in the row's column, which is
+-- in use or not (`used`). `sample` is a Settings preview's row, whose column is its own.
+local function drawValue(row, value, by, used, sample)
+    profitColumn:Use(used, sample and row or nil)
+    local text = rowTexts:Set(row, value)
+    if text then
+        local color = by == "cost" and WHITE or profitColor(value)
+        text:SetText(color:WrapTextInColorCode(ns.MoneyShort(value)))
+    end
+    profitColumn:Place(row, text, text and text:GetStringWidth())
 end
 
 local function profitRow(row, node)
@@ -634,14 +654,23 @@ local function profitRow(row, node)
     if rowsOn() then
         value = rowValue(Professions.RowRecipe(row, node), by)
     end
-    profitColumn:Use(rowsOn())
-    local text = rowTexts:Set(row, value)
-    if text then
-        local color = by == "cost" and WHITE or profitColor(value)
-        text:SetText(color:WrapTextInColorCode(ns.MoneyShort(value)))
-    end
-    profitColumn:Place(row, text, text and text:GetStringWidth())
+    drawValue(row, value, by, rowsOn())
 end
+
+-- Its preview, on the sample recipe list (internal.Preview): each known row's made-up profit, or
+-- its cost while the list is sorted by cost. The sample isn't sorted.
+module.preview = internal.Preview(function(stage, on)
+    local by, shown = sorting(on), rowsOn(on)
+    for _, row in ipairs(stage.rows) do
+        local spec = row.spec
+        local value = shown and rowValue(row.info, by, function()
+            return spec.cost
+        end, function()
+            return spec.profit
+        end) or nil
+        drawValue(row, value, by, shown, true)
+    end
+end)
 
 -- Sort Recipe List ----------------------------------------------------------------------------------
 -- Each category's recipes by profit (highest first) or cost (lowest first), the same numbers the

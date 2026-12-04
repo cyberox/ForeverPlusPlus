@@ -190,6 +190,7 @@ do
         end,
         NewModule = function() return {} end,
         Fonts = { Follow = function() end }, -- the parts' text look, which this spec doesn't use
+        GameData = ns.GameData, Professions = ns.Professions, -- the preview's sample recipes
     }
     T.load("Modules/Character/Professions/Professions", into)
 

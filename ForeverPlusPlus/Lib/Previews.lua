@@ -14,6 +14,9 @@
 -- takes its drawing off. Only what the module decides from the character (whether an item is
 -- known, whether a spell is in range) comes from the sample instead. Every module of a stage
 -- paints it, on or off, so a module's page shows the sample as the game would with all of them.
+-- A stage whose content is the page's own (`def.paged`: the window stage's rows, a list each
+-- module fills its own way) is painted only by the page's module and its parts. A part that draws
+-- on a second stage gives its paint for it in `preview.also` (`{ window = fn }`).
 --
 -- A stage's situations are the states an option only shows in (out of range, on cooldown), each a
 -- checkbox under the sample. Before each pass the stage puts every sample back as Blizzard would
@@ -51,7 +54,9 @@ local stages = {} -- name -> stage
 ---events that paint it again while it shows, and `def.after(stage)` runs once the modules have
 ---painted, for a stage that draws from what they left (the chat stage's lines).
 ---`def.live` is a stage the game fills in, which no module paints, and `def.description` its
----tooltip in place of the shared one.
+---tooltip in place of the shared one. `def.own` is a stage of the page's module or part alone,
+---always painted on and with no Hold to Compare; `def.paged` one of the page's module and its
+---parts alone, each painted on as it is (see Previews.Paint).
 ---@param name string
 ---@param def table
 function Previews.NewStage(name, def)
@@ -175,12 +180,18 @@ function Previews.Paint(name)
     stage.painting = true
     ns.Call(stage.def.reset, stage) -- through Call, so an error can't leave `painting` set
     for _, key in ipairs(ns.order) do
-        for _, entry in ipairs(previewsOf(ns.modules[key])) do
+        local module = ns.modules[key]
+        for _, entry in ipairs(previewsOf(module)) do
             local owner, preview = entry.owner, entry.preview
+            -- Its paint for this stage: the one of the stage it declared, or one it gives for
+            -- another (`preview.also[name]`), for a part that draws on two stages.
+            local paint = preview.stage == name and preview.paint or preview.also and preview.also[name]
             -- A stage of the page's module or part alone (`def.own`) is painted by that one, on or
-            -- off. A part counts as on while it and its module are.
-            if preview.stage == name and preview.paint and (not stage.def.own or owner == stage.owner) then
-                ns.Call(preview.paint, stage, stage.def.own or not stage.compare and owner.enabled and true or false)
+            -- off. One of the page's module alone (`def.paged`) is painted by that module and its
+            -- parts, each on as it is. A part counts as on while it and its module are.
+            if paint and (not stage.def.own or owner == stage.owner)
+                and (not stage.def.paged or module == stage.page) then
+                ns.Call(paint, stage, stage.def.own or not stage.compare and owner.enabled and true or false)
             end
         end
     end

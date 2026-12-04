@@ -49,9 +49,11 @@ local function grayAt(info)
     end
 end
 
--- Whether a recipe gets a gray level shown: a known one, in a list with skill-ups.
-local function counts(info)
-    return info and info.learned and not info.disabled and grayAt(info) and internal.ListHasSkillUps()
+-- Whether a recipe gets a gray level shown: a known one, in a list with skill-ups (`listed`, the
+-- open list's when not given).
+local function counts(info, listed)
+    return info and info.learned and not info.disabled and grayAt(info)
+        and (listed or listed == nil and internal.ListHasSkillUps())
 end
 
 -- Rows -------------------------------------------------------------------------------------------
@@ -72,30 +74,55 @@ local function numbersOn()
     return module.enabled and module.db.skillUpsRows ~= "off"
 end
 
-local function rowNumber(row, node)
-    if not (row and row.Label) then
-        return
-    end
-    local value
-    if numbersOn() then
-        local info = Professions.RowRecipe(row, node)
-        local gray = counts(info) and info.canSkillUp and grayAt(info)
-        value = gray
-        if gray and module.db.skillUpsRows == "left" then
-            local skill = skillOf(info.recipeID)
-            value = skill and gray - skill
-            if value and value <= 0 then
-                value = nil -- the colors say it can still skill up; trust them over the sum
-            end
+-- The number a row shows for `info`, as Row Number says: `skill(recipeID)` gives the character's
+-- skill, asked only when it's needed, and `listed` whether the list has skill-ups (the open
+-- list's when not given).
+local function numberFor(info, skill, listed)
+    local gray = counts(info, listed) and info.canSkillUp and grayAt(info)
+    local value = gray
+    if gray and module.db.skillUpsRows == "left" then
+        local have = skill(info.recipeID)
+        value = have and gray - have
+        if value and value <= 0 then
+            value = nil -- the colors say it can still skill up; trust them over the sum
         end
     end
-    numberColumn:Use(numbersOn() and internal.ListHasSkillUps())
+    return value
+end
+
+-- Draws `value` (nil for none) in the row's column, which is in use or not (`used`). `sample` is
+-- a Settings preview's row, whose column is its own.
+local function drawNumber(row, value, used, sample)
+    numberColumn:Use(used, sample and row or nil)
     local text = numbers:Set(row, value)
     if text then
         text:SetText(value)
     end
     numberColumn:Place(row, text)
 end
+
+local function rowNumber(row, node)
+    if not (row and row.Label) then
+        return
+    end
+    local value
+    if numbersOn() then
+        value = numberFor(Professions.RowRecipe(row, node), skillOf)
+    end
+    drawNumber(row, value, numbersOn() and internal.ListHasSkillUps())
+end
+
+-- Its preview, on the sample recipe list (internal.Preview): each known row's number at the
+-- made-up skill, in a list that has skill-ups.
+module.preview = internal.Preview(function(stage, on)
+    local shown = on and module.db.skillUpsRows ~= "off"
+    for _, row in ipairs(stage.rows) do
+        local value = shown and numberFor(row.info, function()
+            return row.spec.skill
+        end, true) or nil
+        drawNumber(row, value, shown, true)
+    end
+end)
 
 local ROW_HOOKS = { Init = rowNumber }
 

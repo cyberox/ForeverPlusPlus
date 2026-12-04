@@ -8,7 +8,7 @@
 local _, ns = ...
 
 local type, ipairs, pairs, sort, setmetatable = type, ipairs, pairs, table.sort, setmetatable
-local C_TradeSkillUI = C_TradeSkillUI
+local C_TradeSkillUI, C_Item = C_TradeSkillUI, C_Item
 
 local L = ns.L
 
@@ -262,6 +262,63 @@ function internal.PlaceOnForm(form, order, region, fit)
         end
         previous = item
     end
+end
+
+-- The preview --------------------------------------------------------------------------------------
+-- A recipe list of Alchemy on Lib/PreviewWindow.lua's window stage, which every part with rows
+-- paints with its own row code, each on as it is: five known recipes across the difficulty colors
+-- and one not learned yet, which only Unlearned Recipes adds. Each is named by the item it makes,
+-- as the game names it. What the parts would ask the game is made up beside it: `skill`, the
+-- character's Alchemy (85 of 150), `profit` and `cost` a craft's, as Crafting Costs sums them, and
+-- `learn` the skill it takes to learn. Classic items every client has (build 1.60.1, wago.tools).
+
+local Item = ns.GameData.Item
+local ALCHEMY = 171 -- the skill line
+local SKILL, SKILL_MAX = 85, 150
+local D = ns.Professions.DIFFICULTY
+local SAMPLE = {
+    { item = Item(2459, "Swiftness Potion"), difficulty = D.OPTIMAL, gray = 135, profit = 4200, cost = 1800, count = 2 },
+    { item = Item(858, "Lesser Healing Potion"), difficulty = D.MEDIUM, gray = 115, profit = 950, cost = 600,
+        count = 5, selected = true },
+    { item = Item(5997, "Elixir of Minor Defense"), difficulty = D.EASY, gray = 95, profit = -150, cost = 450 },
+    { item = Item(2455, "Minor Mana Potion"), difficulty = D.TRIVIAL, gray = 65, profit = 300, cost = 120, count = 3 },
+    { item = Item(118, "Minor Healing Potion"), difficulty = D.TRIVIAL, gray = 55, profit = 80, cost = 40 },
+    { item = Item(929, "Healing Potion"), unlearned = true, learn = 110 },
+}
+
+-- The rows' specs, for the window stage: each a recipe info as the game gives one, with the
+-- made-up numbers beside it.
+local function sampleRows()
+    local rows = {}
+    for index, sample in ipairs(SAMPLE) do
+        local name = C_Item.GetItemNameByID(sample.item)
+        if not name and C_Item.RequestLoadItemDataByID then
+            C_Item.RequestLoadItemDataByID(sample.item)
+        end
+        rows[index] = {
+            info = {
+                recipeID = -index, name = name or "", learned = not sample.unlearned,
+                relativeDifficulty = sample.difficulty, maxTrivialLevel = sample.gray or 0,
+                canSkillUp = sample.difficulty ~= nil and sample.difficulty ~= D.TRIVIAL,
+            },
+            count = sample.count, selected = sample.selected, added = sample.unlearned,
+            skill = SKILL, max = SKILL_MAX, profit = sample.profit, cost = sample.cost, learn = sample.learn,
+        }
+    end
+    return rows
+end
+
+---A part's preview on the sample recipe list: `paint(stage, on)` draws on `stage.rows` (see
+---Lib/PreviewWindow.lua), each row's `spec` holding the made-up numbers above.
+---@param paint fun(stage: table, on: boolean)
+---@return table preview
+function internal.Preview(paint)
+    return {
+        stage = "window", kind = "recipe", rows = sampleRows, paint = paint,
+        title = function()
+            return ns.Professions.LineName(ALCHEMY)
+        end,
+    }
 end
 
 -- What Professions offers outside itself while it's on (ns.Providers), for the public API: a
