@@ -9,7 +9,7 @@
 local _, ns = ...
 
 local ipairs, format, concat, max = ipairs, string.format, table.concat, math.max
-local CreateFrame = CreateFrame
+local CreateFrame, C_Timer = CreateFrame, C_Timer
 local L = ns.L
 local S = ns.SettingsUI
 local Kit = ns.SettingsKit
@@ -533,6 +533,12 @@ function S.BuildProfiles(frame, shape)
     Kit.AddEntry(stack, note, nil, 12)
 
     draw()
+    -- Again a frame later: on the first visit in our window the selected profile's side stayed
+    -- blank until the tab was opened again (Cameron, 2026-12-04), as the Changelog page's notes
+    -- did, as if the page isn't laid out yet while it's being built.
+    if C_Timer then
+        C_Timer.After(0, draw)
+    end
     frame:HookScript("OnShow", draw)
 end
 
