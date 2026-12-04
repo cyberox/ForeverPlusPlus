@@ -661,6 +661,16 @@ end
 
 -- The mode ---------------------------------------------------------------------------------------
 
+-- The line turning the mode on or off says in chat, with `key`, the one that casts.
+local function modeText(on, key)
+    return on and format(L.FISHINGKEY_ON, keyName(key) or "") or L.FISHINGKEY_OFF
+end
+
+-- The Settings page's example: the mode turned on, with the key as Key says.
+function module:example()
+    return modeText(true, self.db.key)
+end
+
 -- Turns fishing mode on or off: the key, the game settings, and the gear follow. `quiet` says
 -- nothing in chat (the module turning off).
 setMode = function(on, quiet)
@@ -673,7 +683,7 @@ setMode = function(on, quiet)
     holdSettings()
     drawToggle()
     if not quiet then
-        module:Print(on and format(L.FISHINGKEY_ON, keyName(module.db.key) or "") or L.FISHINGKEY_OFF)
+        module:Print(modeText(on, module.db.key))
     end
     start(on and "fish" or "normal")
 end

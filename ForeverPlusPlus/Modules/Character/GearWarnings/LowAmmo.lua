@@ -174,19 +174,30 @@ local function ammoLink()
     return lastLink
 end
 
+-- The chat line for `level` ("out" or low), naming the ammo when its link can be read.
+local function chatText(level, link, count)
+    if level == "out" then
+        return link and format(L.LOWAMMOWARNING_OUT_ITEM, link) or L.LOWAMMOWARNING_OUT_AMMO
+    end
+    return link and format(ns.Text.Plural(L.LOWAMMOWARNING_LOW_ITEM, count), link, count)
+        or format(ns.Text.Plural(L.LOWAMMOWARNING_LOW_AMMO, count), count)
+end
+
+-- The Settings page's example: one under the count it warns at, as the preview's kept line is.
+function module:example()
+    return chatText("low", nil, self.db.lowAmmoThreshold - 1)
+end
+
 ---Says the warning for `level` in every way the player turned on; `quiet` (the first look after
 ---logging in) only in chat, or on screen when chat is off, and without the sound.
 local function warn(level, count, quiet)
     local db = module.db
     count = count or 0
-    local link = ammoLink()
-    local chat, alert
+    local chat = chatText(level, ammoLink(), count)
+    local alert
     if level == "out" then
-        chat = link and format(L.LOWAMMOWARNING_OUT_ITEM, link) or L.LOWAMMOWARNING_OUT_AMMO
         alert = L.LOWAMMOWARNING_ALERT_OUT
     else
-        chat = link and format(ns.Text.Plural(L.LOWAMMOWARNING_LOW_ITEM, count), link, count)
-            or format(ns.Text.Plural(L.LOWAMMOWARNING_LOW_AMMO, count), count)
         alert = format(ns.Text.Plural(L.LOWAMMOWARNING_ALERT_LOW, count), count)
     end
     module:Print(chat) -- nothing while Chat Messages is off

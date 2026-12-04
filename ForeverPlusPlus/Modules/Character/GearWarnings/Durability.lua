@@ -64,19 +64,30 @@ local function itemLink(slot)
     return ns.IsText(link, true) and link or nil
 end
 
+-- The chat line for `level` ("broken" or low), naming the item when its link can be read.
+local function chatText(level, link, percent)
+    if level == "broken" then
+        return link and format(L.DURABILITYWARNING_BROKEN_ITEM, link) or L.DURABILITYWARNING_BROKEN_GEAR
+    end
+    return link and format(L.DURABILITYWARNING_LOW_ITEM, link, percent)
+        or format(L.DURABILITYWARNING_LOW_GEAR, percent)
+end
+
+-- The Settings page's example: gear just under Warn Below.
+function module:example()
+    return chatText("low", nil, self.db.durabilityThreshold - 1)
+end
+
 ---Says the warning for `level` in every way the player turned on; `quiet` (the first look after
 ---logging in) only in chat, or on screen when chat is off, and without the sound.
 local function warn(level, lowest, slot, quiet)
     local db = module.db
     local percent = floor((lowest or 0) * 100)
-    local link = itemLink(slot)
-    local chat, alert
+    local chat = chatText(level, itemLink(slot), percent)
+    local alert
     if level == "broken" then
-        chat = link and format(L.DURABILITYWARNING_BROKEN_ITEM, link) or L.DURABILITYWARNING_BROKEN_GEAR
         alert = L.DURABILITYWARNING_ALERT_BROKEN
     else
-        chat = link and format(L.DURABILITYWARNING_LOW_ITEM, link, percent)
-            or format(L.DURABILITYWARNING_LOW_GEAR, percent)
         alert = format(L.DURABILITYWARNING_ALERT_LOW, percent)
     end
     module:Print(chat) -- nothing while Chat Messages is off
