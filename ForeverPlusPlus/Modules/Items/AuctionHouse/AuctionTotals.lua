@@ -55,23 +55,53 @@ local function totals()
     return listed, sold
 end
 
+-- Our line for these sums, in the module's font, marked as only part of them while `partial`.
+local function draw(fontString, listed, sold, partial)
+    ns.Fonts.Apply(fontString, nil, nil, module.db.totalsOutline, module.db.totalsSmooth)
+    local white = HIGHLIGHT_FONT_COLOR
+    local text = format(L.AUCTIONTOTALS_FORMAT,
+        white:WrapTextInColorCode(ns.Money(listed)), white:WrapTextInColorCode(ns.Money(sold)))
+    if partial then
+        text = format(L.AUCTIONTOTALS_PARTIAL, text)
+    end
+    fontString:SetText(text)
+end
+
 local function refresh()
     if not label then
         return
     end
-    ns.Fonts.Apply(label, nil, nil, module.db.totalsOutline, module.db.totalsSmooth)
     local listed, sold = totals()
-    local white = HIGHLIGHT_FONT_COLOR
-    local text = format(L.AUCTIONTOTALS_FORMAT,
-        white:WrapTextInColorCode(ns.Money(listed)), white:WrapTextInColorCode(ns.Money(sold)))
     -- The game hands the list over a part at a time when it's long; until it has it all, the
     -- sums are of what's here so far.
     local full = C_AuctionHouse.HasFullOwnedAuctionResults
-    if full and not full() then
-        text = format(L.AUCTIONTOTALS_PARTIAL, text)
-    end
-    label:SetText(text)
+    draw(label, listed, sold, full and not full() and true or false)
 end
+
+-- Its preview, on Settings' frame stage (Lib/Previews.lua): the line beside a Cancel Auction
+-- button of its own that cancels nothing, greyed out as Blizzard's is with no auction picked, for
+-- made-up sums: 12 gold 50 silver still up, and 3 gold 20 silver sold.
+local SAMPLE_LISTED, SAMPLE_SOLD = 125000, 32000
+local SAMPLE_BUTTON = 140
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local frame = CreateFrame("Frame", nil, parent)
+        frame:SetSize(SAMPLE_BUTTON, 22)
+        local cancel = ns.Frames.Button(frame, _G.CANCEL_AUCTION, SAMPLE_BUTTON)
+        cancel:SetPoint("RIGHT")
+        cancel:Disable()
+        local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        text:SetPoint("RIGHT", cancel, "LEFT", -GAP, 0)
+        frame.text = text
+        return frame
+    end,
+    paint = function(stage)
+        local frame = stage.sample
+        draw(frame.text, SAMPLE_LISTED, SAMPLE_SOLD, false)
+        frame:SetWidth(frame.text:GetStringWidth() + GAP + SAMPLE_BUTTON)
+    end,
+}
 
 -- A child of Cancel Auction, so it shows on the Auctions tab and hides on Bids as the button does.
 local function build()
