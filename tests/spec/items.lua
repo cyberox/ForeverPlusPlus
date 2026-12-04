@@ -329,6 +329,12 @@ for _, key in ipairs(ItemStats.ORDER) do
 end
 eq(ItemStats.Score({ STR = 5, SP = 5, ARMOR = 34 }, { STR = 1, SP = 2 }), 15, "score: weighted sum")
 eq(ItemStats.Score({}, { STR = 1 }), 0, "score: nothing")
+
+-- Plain Attack Power is melee and ranged; Ranged Attack Power is ranged alone.
+local power = ItemStats.Normalize({ ITEM_MOD_ATTACK_POWER_SHORT = 40, ITEM_MOD_RANGED_ATTACK_POWER_SHORT = 7 })
+eq(power.AP, 40, "normalize: attack power is melee")
+eq(power.RAP, 47, "normalize: and ranged, with ranged attack power added")
+eq(ItemStats.Score(power, { AP = 0.1, RAP = 0.5 }), 27.5, "score: a hunter's attack power counts both ways")
 eq(ItemStats.Slotted({ DPS = 10, STR = 1 }, "INVTYPE_WEAPONOFFHAND").DPS_OFF, 10, "score: off-hand dps")
 eq(ItemStats.Slotted({ DPS = 10 }, "INVTYPE_WEAPONOFFHAND").DPS, nil, "score: off-hand dps moved")
 eq(ItemStats.Slotted({ DPS = 10 }, "INVTYPE_RANGEDRIGHT").DPS_RANGED, 10, "score: ranged dps")

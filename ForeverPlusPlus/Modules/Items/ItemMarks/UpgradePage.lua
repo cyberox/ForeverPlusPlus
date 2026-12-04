@@ -29,6 +29,13 @@ local GROUPS = {
     { L.UPGRADEARROWS_GROUP_RESISTANCES, { "RES_FIRE", "RES_NATURE", "RES_FROST", "RES_SHADOW", "RES_ARCANE" } },
 }
 
+-- A gray line under a group's header while both of its two weights show: the stat on an item
+-- that counts toward both (Lib/ItemStats.lua's KEYS), so nobody looks for a third slider.
+local NOTES = {
+    [L.UPGRADEARROWS_GROUP_RANGED] = { L.UPGRADEARROWS_PAGE_ATTACK_POWER, "AP", "RAP" },
+    [L.UPGRADEARROWS_GROUP_SPELL] = { L.UPGRADEARROWS_PAGE_SPELL_POWER, "SP", "HEAL" },
+}
+
 -- The classes the Class dropdown lists, in Blizzard's order.
 local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
 
@@ -251,6 +258,18 @@ local function newHeader(parent, text)
     return header
 end
 
+-- A group's note (NOTES), as tall as its text at the page's width.
+local function newNote(parent, note)
+    local row = CreateFrame("Frame", nil, parent)
+    local text = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    text:SetPoint("TOPLEFT", 8, -2)
+    text:SetWidth(parent:GetWidth() - 16)
+    text:SetJustifyH("LEFT")
+    text:SetText(format(note[1], L["UPGRADEARROWS_STAT_" .. note[2]], L["UPGRADEARROWS_STAT_" .. note[3]]))
+    row:SetSize(parent:GetWidth(), (text:GetStringHeight() or 10) + 6)
+    return row
+end
+
 -- Refreshing --------------------------------------------------------------------------------------
 
 local function refreshRow(stat)
@@ -461,6 +480,12 @@ function module:BuildPage(frame)
             end
             return false
         end, 8)
+        local note = NOTES[group[1]]
+        if note then
+            Kit.AddEntry(ui.content, newNote(ui.content, note), function()
+                return rowShown(note[2]) and rowShown(note[3])
+            end)
+        end
         for _, stat in ipairs(stats) do
             local row = newRow(ui.content, stat)
             ui.rows[stat] = row

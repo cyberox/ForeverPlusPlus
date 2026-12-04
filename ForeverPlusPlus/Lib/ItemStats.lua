@@ -22,6 +22,10 @@ ns.ItemStats = ItemStats
 -- game), so the plain keys give both ours, and a set of weights prices each side. Spell Power
 -- is "damage and healing" on Forever (a wand's "Increases damage and healing done by magical
 -- spells and effects by up to 2" read as it, Gear Probe, build 70425), so it gives healing too.
+-- Plain Attack Power is melee and ranged, as in Classic: Hunter mail has it (Raptorbane Armor),
+-- only 20 items have Ranged Attack Power (rifles, Rhok'delar, Swift Flight Bracers), none has
+-- both, and the client names a Melee Attack Power stat apart (ItemSparse and GlobalStrings,
+-- build 71139; not seen on a Hunter's sheet yet), so it gives both of ours.
 -- A key that gives more than one of ours is a list. A key not here is remembered in `unknown`
 -- for debugging.
 ItemStats.KEYS = {
@@ -32,7 +36,7 @@ ItemStats.KEYS = {
     ITEM_MOD_SPIRIT_SHORT = "SPI",
     ITEM_MOD_HEALTH_SHORT = "HEALTH",
     ITEM_MOD_MANA_SHORT = "MANA",
-    ITEM_MOD_ATTACK_POWER_SHORT = "AP",
+    ITEM_MOD_ATTACK_POWER_SHORT = { "AP", "RAP" },
     ITEM_MOD_RANGED_ATTACK_POWER_SHORT = "RAP",
     ITEM_MOD_SPELL_POWER_SHORT = { "SP", "HEAL" },
     ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = "SP",

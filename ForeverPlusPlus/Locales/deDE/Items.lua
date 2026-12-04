@@ -796,6 +796,8 @@ L.UPGRADEARROWS_PAGE_NOTE = "Ein Gewicht ist, was ein Punkt des Werts wert ist, 
 L.UPGRADEARROWS_PAGE_GUIDE = "Die Pfeile sind eine schnelle Orientierung, keine Simulation: Die "
     .. "Standardwerte sind ein Ausgangspunkt aus Werten von Classic, passt sie also Eurer Spielweise "
     .. "an."
+L.UPGRADEARROWS_PAGE_SPELL_POWER = "Zaubermacht auf einem Gegenstand zählt für zwei Gewichte: %s und %s."
+L.UPGRADEARROWS_PAGE_ATTACK_POWER = "Angriffskraft auf einem Gegenstand zählt für zwei Gewichte: %s und %s."
 L.UPGRADEARROWS_PAGE_CLASS = "Klasse"
 L.UPGRADEARROWS_PAGE_CLASS_DESC = "Wessen Gewichte gezeigt werden. Die Gewichte einer anderen Klasse "
     .. "bleiben erhalten, für wenn Ihr sie spielt."

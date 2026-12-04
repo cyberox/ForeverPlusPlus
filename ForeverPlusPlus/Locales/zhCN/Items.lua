@@ -654,6 +654,8 @@ L.UPGRADEARROWS_PAGE_USED_GUESS = "当前按%s判断装备，这是在你分配�
 L.UPGRADEARROWS_PAGE_NOTE = "权重是该属性每一点的价值，几率类属性则是每1%的价值。物品的得分是其属性乘以这些权重之和，"
     .. "箭头表示得分比你身上的更高。"
 L.UPGRADEARROWS_PAGE_GUIDE = "箭头只是快速参考，并非模拟：默认值是根据经典旧世属性价值得出的起点，请按你的玩法调整。"
+L.UPGRADEARROWS_PAGE_SPELL_POWER = "物品上的法术强度会计入两项权重：%s和%s。"
+L.UPGRADEARROWS_PAGE_ATTACK_POWER = "物品上的攻击强度会计入两项权重：%s和%s。"
 L.UPGRADEARROWS_PAGE_CLASS = "职业"
 L.UPGRADEARROWS_PAGE_CLASS_DESC = "显示哪个职业的权重。其他职业的权重会保留，供你玩该职业时使用。"
 L.UPGRADEARROWS_PAGE_TREE = "天赋系"

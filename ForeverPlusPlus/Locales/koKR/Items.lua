@@ -727,6 +727,8 @@ L.UPGRADEARROWS_PAGE_NOTE = "가중치는 그 능력치 1포인트, 또는 확�
     .. "능력치에 이 가중치를 곱한 값이며, 화살표는 착용 중인 장비보다 점수가 높다는 뜻입니다."
 L.UPGRADEARROWS_PAGE_GUIDE = "화살표는 시뮬레이션이 아닌 간단한 안내입니다. 기본값은 클래식 능력치 가치에서 "
     .. "출발한 값이므로 자신의 플레이에 맞추십시오."
+L.UPGRADEARROWS_PAGE_SPELL_POWER = "아이템의 주문력은 두 가중치에 모두 반영됩니다: %s, %s."
+L.UPGRADEARROWS_PAGE_ATTACK_POWER = "아이템의 전투력은 두 가중치에 모두 반영됩니다: %s, %s."
 L.UPGRADEARROWS_PAGE_CLASS = "직업"
 L.UPGRADEARROWS_PAGE_CLASS_DESC = "가중치를 볼 직업입니다. 다른 직업의 가중치는 그 직업을 플레이할 때를 위해 "
     .. "보관됩니다."

@@ -194,6 +194,10 @@ ns.changelog = {
                     .. "in leather. Cloaks, rings, necks, trinkets, weapons, and shields are judged as "
                     .. "before. Turn it off to have any armor you can wear judged by its stats alone. "
                     .. "Thanks to xh43k for the idea." },
+                { L.UPGRADEARROWS_TITLE, "Attack Power on an item counts as ranged attack power "
+                    .. "too, so Hunters' arrows no longer undervalue it. The stat weights page says "
+                    .. "which weights Spell Power and Attack Power count toward. Thanks to xh43k for "
+                    .. "the report." },
                 { L.ITEMMARKS_TITLE, "Upgrade Arrows, Unusable Items Tint, Already Known, Appearance "
                     .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
                     .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "

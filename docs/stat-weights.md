@@ -11,6 +11,7 @@ These are Forever++'s own numbers, worked out from Classic 1.x mechanics and For
   - Melee and Hunters: 1 attack power is 0.5, so 1 Strength is 1.0 for a class that gets 2 attack power from it.
   - Casters: 1 spell damage is 1.0. Healers: 1 healing is 1.0. Tanks: 1 Stamina is 1.0.
 - Strength, Agility, Stamina, and Intellect aren't set by hand for your own class. They're worked out from what the game says one point gives your character (attack power, crit, dodge, armor, shield block value, health, spell crit, mana) times those stats' weights, and change as you level. The tables below show them at Classic level 60 rates.
+- Two stats on gear count toward two weights each, since each gives both: Spell Power ("damage and healing") toward Spell Damage and Healing, and plain Attack Power toward Attack Power and Ranged Attack Power. So a Hunter's 0.1 for Attack Power is only its melee half, and the stat weights page says so under the Spells and Ranged headers. That plain Attack Power is ranged too is read from the item table (build 71139: Hunter mail has it, only 20 items have Ranged Attack Power, none has both), not yet seen on a Hunter's sheet.
 - Weights are linear: they don't know about caps. Hit is worth less once you reach 8% (melee) or 17% (spells) against raid bosses, and Defense less past being uncrittable.
 
 ## What was wrong

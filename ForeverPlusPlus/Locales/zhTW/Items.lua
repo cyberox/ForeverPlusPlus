@@ -664,6 +664,8 @@ L.UPGRADEARROWS_PAGE_NOTE = "權重是該屬性每一點（機率類屬性則為
     .. "箭頭代表分數比你身上的更高。"
 L.UPGRADEARROWS_PAGE_GUIDE = "箭頭只是快速參考，不是模擬器：預設值是以經典版屬性價值為起點，"
     .. "請依你的玩法調整。"
+L.UPGRADEARROWS_PAGE_SPELL_POWER = "物品上的法術能量會計入兩項權重：%s和%s。"
+L.UPGRADEARROWS_PAGE_ATTACK_POWER = "物品上的攻擊強度會計入兩項權重：%s和%s。"
 L.UPGRADEARROWS_PAGE_CLASS = "職業"
 L.UPGRADEARROWS_PAGE_CLASS_DESC = "要顯示哪個職業的權重。其他職業的權重會保留，供你玩該職業時使用。"
 L.UPGRADEARROWS_PAGE_TREE = "天賦樹"

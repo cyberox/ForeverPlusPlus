@@ -781,6 +781,12 @@ L.UPGRADEARROWS_PAGE_NOTE = "A weight is what one point of the stat is worth, or
     .. "what you wear."
 L.UPGRADEARROWS_PAGE_GUIDE = "The arrows are a quick guide, not a sim: the defaults are a starting point "
     .. "from Classic stat values, so tune them to how you play."
+-- An item stat that counts toward two of the page's weights, then those two weights' names. Spell
+-- Power is the game's name for the stat (ITEM_MOD_SPELL_POWER_SHORT in English); no tag, since
+-- that string is a phrase in Russian and the client's other one is hyphenated in German.
+L.UPGRADEARROWS_PAGE_SPELL_POWER = "Spell Power on an item counts toward two weights: %s and %s."
+-- [quotes: STAT_ATTACK_POWER]
+L.UPGRADEARROWS_PAGE_ATTACK_POWER = "Attack Power on an item counts toward two weights: %s and %s."
 L.UPGRADEARROWS_PAGE_CLASS = "Class"
 L.UPGRADEARROWS_PAGE_CLASS_DESC = "Whose weights to show. Another class's weights are kept for when "
     .. "you play it."
