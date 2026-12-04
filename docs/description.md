@@ -6,9 +6,9 @@ Small improvements to the default UI for **WoW: Forever**, made to look like Bli
 
 Forever++ isn't a UI replacement: no new unit frames, action bars, or skins. It adds to Blizzard's own windows with Blizzard's fonts, art, and colors, so you can't tell where the game stops and the addon starts. It needs no setup: the first time you log in it asks once which modules to start with (Recommended Defaults, All Modules Off, or Developer's Defaults), and never again. Install it and play.
 
-- **Over 120 modules**, each one turned on or off in the game's Settings, with no `/reload`.
-- **Deep customization**: most modules have their own options, all in Blizzard's Settings panel under Options > AddOns > Forever++.
-- **Sensible defaults**: the changes nearly everyone wants are on; the rest are there when you want them.
+- **About 60 modules made of over 130 parts**, each one turned on or off by itself, with no `/reload`.
+- **Deep customization**: most have their own options, all on one page: type `/fpp` for the Forever++ window, or find the same page in the game's Options > AddOns > Forever++.
+- **Sensible defaults**: the changes nearly everyone wants are on, and the rest are there when you want them. Anything a later update adds starts off, marked NEW, until you turn it on.
 - **Light**: a module that's off costs nothing.
 - **Six languages**: English, German, Korean, Russian, and Simplified and Traditional Chinese. Forever++ follows your game's language, or pick another on its About page.
 
@@ -27,7 +27,7 @@ A setting you change stays changed, even if a later update changes its default; 
 
 ## Modules
 
-Everything is on by default except where noted. Each module can be turned off, and most have more options than listed here; each option is explained in Settings.
+Everything is on by default except where noted, and anything a later update adds starts off, marked NEW in Settings, until you turn it on. Each module can be turned off, and most have more options than listed here; each option is explained in Settings.
 
 ### Action Bars
 
@@ -42,7 +42,7 @@ Everything is on by default except where noted. Each module can be turned off, a
 ### Character
 
 - **Buff Timers**: Shows the time left under buffs and debuffs as a clock (1:23) instead of rounded minutes. Can sort buffs by time left and hide tracking buffs.
-- **Smart Macros**: Makes the macros you turn on and keeps them up to date. Smart Buff casts the right buff at the best rank for the player you target (Might for Warriors, Wisdom for mana users, and so on), skipping buffs they already have and keeping Thorns for tanks, and can buff your whole party or raid from one key, with a group version when enough are missing it, and show a button for the next buff. For a Hunter or Warlock it first calls, revives, or summons a missing pet or demon. Health and Mana keep two macros on the best healthstone or potion in combat and the best conjured or plain food and drink out of it. Off by default.
+- **Smart Macros**: Makes the macros you turn on and keeps them up to date. Smart Buff casts the right buff at the best rank for the player you target (Might for Warriors, Wisdom for mana users, and so on), skipping buffs they already have and keeping Thorns for tanks, and can buff your whole party or raid from one key, with a group version when enough are missing it, and show a button for the next buff. For a Hunter or Warlock, Summon Your Pet (off by default) first calls, revives, or summons a missing pet or demon. Health and Mana keep two macros on the best healthstone or potion in combat and the best conjured or plain food and drink out of it. Off by default.
 - **XP and Reputation Bars**: Two parts. XP Bar Text shows your experience on the bar all the time, with the percent, rested XP, and the XP of quests ready to turn in; its tooltip adds XP per hour and time to level. Reputation Bar Text shows your reputation on the bar all the time, with the percent and your standing, gives the bar a tooltip, and optionally moves the bar to the faction you last gained reputation with.
 - **Character Window**: Moves the Equipment, Titles, and Pet tabs to the side, shows your name in class color as the title, and puts a durability bar beside each item. Can show each item's level and whether it's enchanted, here and when you inspect someone, and color the weapon skills you have equipped.
 - **Gear Warnings**: Two parts. Durability Warning warns you once when worn gear drops below a durability you pick (25% by default), and again when it breaks: red text, and optionally a chat line and a sound. Low Ammo Warning, off by default, does the same when the arrows or bullets in your ammo slot drop below a count you pick (200 by default) and when they run out, with a count that stays on screen while you're low.

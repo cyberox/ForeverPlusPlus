@@ -301,6 +301,7 @@ When unsure whether an API exists, check it in game (`/dump C_Foo`, `/api`) or f
 - A seed kept by hand is a table in `Data/` (`ns.Data.<name>`), not in the Lib file or module that uses it. That file makes the `ns.GameData` set from it. Never keep the same list or ID in two places.
 - A lone ID gets `ns.GameData.Spell(id, "Name")` (or `Item`, `Map`), which Self Test checks. One that a second file needs goes in `Data/Spells.lua` and is read with `ns.Data.Spell("KEY")`.
 - Say where a seed came from (build and source) in a comment, beside the data.
+
 **Migrations.** When a release renames or merges a module or setting the player chose, or one holding data they built up, migrate it.
 
 - `ns.Migrate(version, fn)`, in the module that now owns it, moves the old saved values at login, before the core clears them.
