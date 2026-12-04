@@ -114,7 +114,7 @@ L.GATHERINGTRACKING_BLOCKED = "게임이 '추적 유지'의 추적 변경을 막
 -- SmallHelpers
 L.SMALLHELPERS_TITLE = "작은 도우미"
 L.SMALLHELPERS_DESC = "무기를 집어넣고, 전장에서 자동으로 이동하며, 동영상을 건너뛰고, 애완동물을 "
-    .. "꺼내 두고, 소리 장치를 따라갑니다."
+    .. "꺼내 두고, 특성에 맞춰 장비를 바꾸고, 소리 장치를 따라갑니다."
 
 -- AutoStow
 L.AUTOSTOW_TITLE = "무기 자동 집어넣기"
@@ -157,6 +157,18 @@ L.AUTOCOMPANION_NOTICE_DESC = "전장이나 투기장에서는 소환하지 않�
     .. "소환하지 않습니다."
 L.AUTOCOMPANION_BLOCKED = "게임이 '애완동물 자동 소환'의 소환을 막았습니다."
 L.AUTOCOMPANION_BLOCKED_DESC = "/reload 할 때까지 멈춥니다."
+
+-- TalentGear
+L.TALENTGEAR_TITLE = "특성별 장비 구성"
+L.TALENTGEAR_DESC = "특성 1과 특성 2 사이를 전환할 때 장비 구성 하나를 착용합니다. 장비 구성은 "
+    .. "장비 관리창에서 만들며, 선택은 캐릭터별로 저장됩니다."
+L.TALENTGEAR_PRIMARY = "특성 1"
+L.TALENTGEAR_SECONDARY = "특성 2"
+L.TALENTGEAR_SET_DESC = "이 특성으로 전환할 때 착용할 장비 구성을 선택합니다."
+L.TALENTGEAR_NONE = "없음"
+L.TALENTGEAR_NOTICE = "전투 중에는 장비를 바꿀 수 없으므로 전투가 끝난 뒤 착용합니다."
+L.TALENTGEAR_CHAT_DESC = "어떤 장비 구성을 착용했는지 대화창에 알립니다."
+L.TALENTGEAR_EQUIPPED = "%s 착용."
 
 -- MountGear
 L.MOUNTGEAR_TITLE = "탈것 속도 장비"

@@ -102,7 +102,7 @@ L.GATHERINGTRACKING_BLOCKED = "游戏阻止了“保持追踪开启”更改追�
 
 -- SmallHelpers
 L.SMALLHELPERS_TITLE = "小帮手"
-L.SMALLHELPERS_DESC = "收起武器，在战场中释放灵魂，跳过过场动画，让小伙伴一直跟着你，并跟随你的声音设备。"
+L.SMALLHELPERS_DESC = "收起武器，在战场中释放灵魂，跳过过场动画，让小伙伴一直跟着你，随天赋更换装备，并跟随你的声音设备。"
 
 -- AutoStow
 L.AUTOSTOW_TITLE = "自动收起武器"
@@ -136,6 +136,17 @@ L.AUTOCOMPANION_NOTICE = "在你战斗、骑乘、潜行、施法、进食或以
 L.AUTOCOMPANION_NOTICE_DESC = "绝不在战场或竞技场中召唤，也不会在你亲自解散后立刻召唤。"
 L.AUTOCOMPANION_BLOCKED = "游戏阻止了“自动召唤小伙伴”召唤小伙伴。"
 L.AUTOCOMPANION_BLOCKED_DESC = "它会停止工作，直到/reload。"
+
+-- TalentGear
+L.TALENTGEAR_TITLE = "天赋装备方案"
+L.TALENTGEAR_DESC = "在主天赋和副天赋之间切换时，穿上你的一套装备配置方案。方案在装备管理中创建，选择按角色分别保存。"
+L.TALENTGEAR_PRIMARY = "主天赋"
+L.TALENTGEAR_SECONDARY = "副天赋"
+L.TALENTGEAR_SET_DESC = "选择切换到此天赋时要穿上的装备配置方案。"
+L.TALENTGEAR_NONE = "无"
+L.TALENTGEAR_NOTICE = "战斗中无法更换装备，因此会在战斗结束后再穿上。"
+L.TALENTGEAR_CHAT_DESC = "在聊天中说明穿上了哪套装备配置方案。"
+L.TALENTGEAR_EQUIPPED = "已穿上%s。"
 
 -- MountGear
 L.MOUNTGEAR_TITLE = "坐骑速度装备"

@@ -148,7 +148,7 @@ Forever++ itself and the game client. 6 modules.
 | Error Catcher | itself | on | 2 | none |
 | Controller Mode | itself, with its page | off | 0 | none |
 | Auto Screenshot | itself | off | 15 | none |
-| **Small Helpers** | Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, Follow Sound Device | 2 of 5 | 11 | none |
+| **Small Helpers** | Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, Talent Gear Sets, Follow Sound Device | 2 of 6 | 14 | none |
 
 ## Developer
 

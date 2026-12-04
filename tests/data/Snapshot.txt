@@ -54,6 +54,7 @@ data Screenshots.cvars | account
 data Screenshots.pending | account
 data SmallHelpers.last | character
 data SmallHelpers.seen | account
+data SmallHelpers.talentGearSets | character
 data TalentPlanner.builds | character
 data Trainers.closed | character
 data Waypoints.hidden | character
@@ -895,6 +896,9 @@ option SmallHelpers.skipCinematicsChat | checkbox true | part skipCinematics
 option SmallHelpers.skipKey | dropdown "none" of shift,ctrl,alt,none | part autoRelease
 option SmallHelpers.soundDeviceLog | checkbox false | part followSoundDevice | debug
 option SmallHelpers.stowDelay | slider 5 in 3..30 step 1 | part autoStow
+option SmallHelpers.talentGearChat | checkbox true | part talentGear
+option SmallHelpers.talentGearPrimary | linked | part talentGear
+option SmallHelpers.talentGearSecondary | linked | part talentGear
 option SmallHelpers.watchKey | dropdown "shift" of shift,ctrl,alt,none | part skipCinematics
 option TaintWatcher.chat | checkbox true | debug
 option TaintWatcher.others | checkbox false | debug
@@ -1256,6 +1260,7 @@ part SmallHelpers.autoRelease | checkbox false
 part SmallHelpers.autoStow | checkbox true
 part SmallHelpers.followSoundDevice | checkbox true
 part SmallHelpers.skipCinematics | checkbox false
+part SmallHelpers.talentGear | checkbox false
 part Trainers.trainAll | checkbox false
 part Trainers.trainerSpells | checkbox false
 part UnitFrames.classColors | checkbox true

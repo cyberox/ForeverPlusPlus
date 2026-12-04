@@ -103,7 +103,7 @@ L.GATHERINGTRACKING_BLOCKED = "遊戲阻止「保持追蹤開啟」變更追蹤�
 
 -- SmallHelpers
 L.SMALLHELPERS_TITLE = "小幫手"
-L.SMALLHELPERS_DESC = "收起武器，在戰場中釋放靈魂，跳過過場動畫，讓小寵物一直跟著你，並跟隨你的音效裝置。"
+L.SMALLHELPERS_DESC = "收起武器，在戰場中釋放靈魂，跳過過場動畫，讓小寵物一直跟著你，隨天賦更換裝備，並跟隨你的音效裝置。"
 
 -- AutoStow
 L.AUTOSTOW_TITLE = "自動收武器"
@@ -138,6 +138,17 @@ L.AUTOCOMPANION_NOTICE = "在你戰鬥、騎乘、潛行、施法、進食或以
 L.AUTOCOMPANION_NOTICE_DESC = "絕不在戰場或競技場中召喚，也不會在你親自解散後立刻召喚。"
 L.AUTOCOMPANION_BLOCKED = "遊戲阻止「自動召喚小寵物」召喚小寵物。"
 L.AUTOCOMPANION_BLOCKED_DESC = "它會停止運作，直到/reload。"
+
+-- TalentGear
+L.TALENTGEAR_TITLE = "天賦裝備設定"
+L.TALENTGEAR_DESC = "在主要天賦和第二天賦之間切換時，穿上你的一套裝備設定。裝備設定在裝備管理員中建立，選擇依角色分別儲存。"
+L.TALENTGEAR_PRIMARY = "主要天賦"
+L.TALENTGEAR_SECONDARY = "第二天賦"
+L.TALENTGEAR_SET_DESC = "選擇切換到此天賦時要穿上的裝備設定。"
+L.TALENTGEAR_NONE = "無"
+L.TALENTGEAR_NOTICE = "戰鬥中無法更換裝備，因此會在戰鬥結束後再穿上。"
+L.TALENTGEAR_CHAT_DESC = "在聊天中顯示穿上了哪一套裝備設定。"
+L.TALENTGEAR_EQUIPPED = "已穿上%s。"
 
 -- MountGear
 L.MOUNTGEAR_TITLE = "坐騎速度裝備"

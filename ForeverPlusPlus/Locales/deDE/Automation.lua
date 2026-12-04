@@ -126,7 +126,8 @@ L.GATHERINGTRACKING_BLOCKED = "Das Spiel hat Aufspüren an lassen daran gehinder
 -- SmallHelpers
 L.SMALLHELPERS_TITLE = "Kleine Helfer"
 L.SMALLHELPERS_DESC = "Steckt Eure Waffen weg, lässt Euren Geist auf Schlachtfeldern frei, überspringt "
-    .. "Videosequenzen, hält ein Haustier draußen und folgt Eurem Audiogerät."
+    .. "Videosequenzen, hält ein Haustier draußen, wechselt die Ausrüstung mit Euren Talenten und "
+    .. "folgt Eurem Audiogerät."
 
 -- AutoStow
 L.AUTOSTOW_TITLE = "Waffen automatisch wegstecken"
@@ -173,6 +174,20 @@ L.AUTOCOMPANION_NOTICE_DESC = "Beschwört nie in Schlachtfeldern oder Arenen und
 L.AUTOCOMPANION_BLOCKED = "Das Spiel hat Haustier automatisch beschwören daran gehindert, ein "
     .. "Haustier zu beschwören."
 L.AUTOCOMPANION_BLOCKED_DESC = "Es ruht bis /reload."
+
+-- TalentGear
+L.TALENTGEAR_TITLE = "Ausrüstungssets nach Talenten"
+L.TALENTGEAR_DESC = "Legt eines Eurer Ausrüstungssets an, wenn Ihr zwischen Euren primären und "
+    .. "sekundären Talenten wechselt. Sets werden im Ausrüstungsmanager erstellt, und die Auswahl "
+    .. "wird für jeden Charakter einzeln gespeichert."
+L.TALENTGEAR_PRIMARY = "Erste Talentspezialisierung"
+L.TALENTGEAR_SECONDARY = "Sekundäre Talente"
+L.TALENTGEAR_SET_DESC = "Wählt das Ausrüstungsset, das beim Wechsel zu diesen Talenten angelegt wird."
+L.TALENTGEAR_NONE = "Keins"
+L.TALENTGEAR_NOTICE = "Im Kampf kann keine Ausrüstung gewechselt werden, daher wird ein Set erst "
+    .. "nach dem Kampf angelegt."
+L.TALENTGEAR_CHAT_DESC = "Meldet im Chat, welches Ausrüstungsset angelegt wurde."
+L.TALENTGEAR_EQUIPPED = "%s angelegt."
 
 -- MountGear
 L.MOUNTGEAR_TITLE = "Reittempo-Ausrüstung"

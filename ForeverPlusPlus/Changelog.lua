@@ -204,6 +204,10 @@ ns.changelog = {
                 { L.MINIMAPBUTTON_TITLE, "Stat Weights in Menu, off by default, adds a Stat Weights "
                     .. "submenu to the quick toggles for switching the talent tree Upgrade Arrows "
                     .. "judges gear by, such as a Druid's Feral Bear. Thanks to xh43k for the idea." },
+                { L.SMALLHELPERS_TITLE, "Talent Gear Sets, a new part, off by default, puts on an "
+                    .. "equipment set you pick when you switch between your primary and secondary "
+                    .. "talents, one set for each, kept per character. A switch in combat waits for "
+                    .. "the fight to end. Thanks to xh43k for the idea." },
                 { L.ITEMMARKS_TITLE, "Upgrade Arrows, Unusable Items Tint, Already Known, Appearance "
                     .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
                     .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "

@@ -543,3 +543,31 @@ eq(Equipment.IsLighterArmor("INVTYPE_LEGS", ARMOR, MAIL, PLATE), true, "lighter:
 eq(Equipment.IsLighterArmor("INVTYPE_CLOAK", ARMOR, CLOTH, PLATE), false, "lighter: never a cloak")
 eq(Equipment.IsLighterArmor("INVTYPE_FINGER", ARMOR, 0, PLATE), false, "lighter: never a ring")
 eq(Equipment.IsLighterArmor("INVTYPE_LEGS", ARMOR, LEATHER, nil), false, "lighter: nothing when the heaviest is unknown")
+
+-- Equipment sets: listed by name, and put on by name unless worn already.
+C_EquipmentSet = nil
+eq(Equipment.HasSets(), false, "sets: none without the client's API")
+same(Equipment.Sets(), {}, "sets: an empty list then")
+eq(Equipment.UseSet("Tank"), nil, "sets: and nothing to put on")
+local used = {}
+C_EquipmentSet = {
+    GetEquipmentSetIDs = function() return { 0, 3 } end,
+    GetEquipmentSetInfo = function(id)
+        if id == 0 then
+            return "Tank", 132341, 0, true
+        end
+        return "Cat", 132115, 3, false
+    end,
+    UseEquipmentSet = function(id) used[#used + 1] = id end,
+}
+eq(Equipment.HasSets(), true, "sets: with the client's API")
+same(Equipment.Sets(), {
+    { id = 0, name = "Tank", icon = 132341, worn = true },
+    { id = 3, name = "Cat", icon = 132115, worn = false },
+}, "sets: each with its name and whether it's worn")
+eq(Equipment.UseSet("Cat"), true, "sets: a set is put on by name")
+same(used, { 3 }, "sets: by its ID")
+eq(Equipment.UseSet("Tank"), false, "sets: a worn set is left alone")
+eq(Equipment.UseSet("Heal"), nil, "sets: no set of that name")
+eq(#used, 1, "sets: nothing else was put on")
+C_EquipmentSet = nil

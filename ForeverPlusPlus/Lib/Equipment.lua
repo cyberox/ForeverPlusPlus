@@ -575,3 +575,50 @@ function Equipment.Rivals(link, invType)
     end
     return alternatives
 end
+
+-- Equipment sets ------------------------------------------------------------------------------
+-- The sets the player saves in Blizzard's Equipment Manager. Forever has C_EquipmentSet (another
+-- installed addon lists and saves sets with it, 1.60.1); UseEquipmentSet is Mainline's and
+-- **unverified** in game here, so everything probes.
+
+---Whether this client has equipment sets an addon can put on.
+---@return boolean
+function Equipment.HasSets()
+    local sets = _G.C_EquipmentSet
+    return sets ~= nil and sets.GetEquipmentSetIDs ~= nil and sets.GetEquipmentSetInfo ~= nil
+        and sets.UseEquipmentSet ~= nil
+end
+
+---The character's equipment sets, in the Equipment Manager's order.
+---@return { id: number, name: string, icon: any, worn: boolean }[]
+function Equipment.Sets()
+    local out = {}
+    if not Equipment.HasSets() then
+        return out
+    end
+    local sets = _G.C_EquipmentSet
+    for _, id in ipairs(sets.GetEquipmentSetIDs() or {}) do
+        local name, icon, _, worn = sets.GetEquipmentSetInfo(id)
+        if ns.IsText(name, true) then
+            out[#out + 1] = { id = id, name = name, icon = icon, worn = worn == true }
+        end
+    end
+    return out
+end
+
+---Puts an equipment set on, by its name. The game changes no gear in combat (weapons aside), so
+---call it out of combat.
+---@param name string
+---@return boolean? asked true when the game was asked, false when the set is worn already, nil when there's no such set
+function Equipment.UseSet(name)
+    for _, set in ipairs(Equipment.Sets()) do
+        if set.name == name then
+            if set.worn then
+                return false
+            end
+            _G.C_EquipmentSet.UseEquipmentSet(set.id)
+            return true
+        end
+    end
+    return nil
+end

@@ -251,6 +251,7 @@ Modules\Automation\SmallHelpers\AutoStow.lua
 Modules\Automation\SmallHelpers\AutoRelease.lua
 Modules\Automation\SmallHelpers\SkipCinematics.lua
 Modules\Automation\SmallHelpers\AutoCompanion.lua
+Modules\Automation\SmallHelpers\TalentGear.lua
 Modules\Automation\SmallHelpers\FollowSoundDevice.lua
 Modules\Quests\QuestGivers\QuestGivers.lua
 Modules\Quests\QuestGivers\AutoQuest.lua
