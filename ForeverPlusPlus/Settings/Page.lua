@@ -45,6 +45,59 @@ local EXTRAS = {
     { "about", "ABOUT", "BuildAbout" },
 }
 
+-- The tabs over a page's preview where it has more than one (its own, and a part's on another
+-- stage): one each, named for the module or the part, the one showing in gold over a gold line.
+-- `row.paint(at)` marks the one showing. Where they don't fit `width`, each gets an equal share
+-- and its name is cut short.
+local PREVIEW_TABS = 20
+local function newPreviewTabs(parent, width, previews, onPick)
+    local gold = NORMAL_FONT_COLOR
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(width, PREVIEW_TABS)
+    local tabs, total = {}, 0
+    for i, preview in ipairs(previews) do
+        local tab = CreateFrame("Button", nil, row)
+        local text = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        text:SetPoint("CENTER")
+        text:SetWordWrap(false)
+        text:SetText(preview.label)
+        tab.text, tab.wide = text, ns.Text.Width(text) + 14
+        total = total + tab.wide + 2
+        local line = tab:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(gold.r, gold.g, gold.b, 1)
+        line:SetHeight(1)
+        line:SetPoint("BOTTOMLEFT", 4, 0)
+        line:SetPoint("BOTTOMRIGHT", -4, 0)
+        tab.line = line
+        local glow = tab:CreateTexture(nil, "HIGHLIGHT")
+        glow:SetAllPoints()
+        glow:SetColorTexture(1, 1, 1, 0.06)
+        tab:SetScript("OnClick", function()
+            if PlaySound and SOUNDKIT then
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+            end
+            onPick(i)
+        end)
+        tabs[i] = tab
+    end
+    local share = total > width and math.floor((width - 4) / #tabs) - 2 or nil
+    local left = 4
+    for _, tab in ipairs(tabs) do
+        local wide = share and min(tab.wide, share) or tab.wide
+        tab:SetSize(wide, PREVIEW_TABS)
+        tab.text:SetWidth(wide - 8)
+        tab:SetPoint("LEFT", left, 0)
+        left = left + wide + 2
+    end
+    function row.paint(at)
+        for i, tab in ipairs(tabs) do
+            tab.line:SetShown(i == at)
+            tab.text:SetTextColor((i == at and gold or HIGHLIGHT_FONT_COLOR):GetRGB())
+        end
+    end
+    return row
+end
+
 -- A tool page is drawn once, by its owner's `BuildPage`, whichever page first opens it, and moved
 -- to the page that shows it: a module draws one page and keeps its widgets. It's the size the
 -- panel gives it in either, so it's laid out the same in both.
@@ -54,8 +107,9 @@ local TOOL_WIDTH, TOOL_HEIGHT = 615, 560 -- the panel's canvas, where it can't b
 local TAB_TOP, TAB_HEIGHT = 6, 24 -- the tab row, from the page's top
 local BODY_TOP = 40 -- where the list and the page start, under the tabs
 local BACK_ROOM = 18 -- a tool page's Back button, over the page
-local HEAD = 56 --the module's head: its title's line, and its buttons' under it
-local HEAD_LINE = 30 -- the title's line alone, where the buttons are on it (our window)
+local HEAD = 66 --the module's head: its title's line, and its buttons' under it
+local HEAD_LINE = 40 -- the title's line alone, where the buttons are on it (our window)
+local HEAD_TOP = 5 -- the room over the title's line, so the large title isn't tight under the tabs
 local HEAD_BUTTONS = 84 + 8 + 110 + 8 -- Defaults and Open Page, where they're on the title's line
 local BAND_INDENT = 8 -- a part's rows, in from its band's checkbox
 local BAR_HEIGHT = 26 -- a part's expand bar, in its band
@@ -501,6 +555,9 @@ function S.NewPage(frame, formName)
             view.Refresh()
             arrange()
         end
+        if partKey and view.ShowPreview then
+            view.ShowPreview(partKey)
+        end
         S.goToOption(view, key)
     end
 
@@ -510,7 +567,7 @@ function S.NewPage(frame, formName)
             S.setEnabled(selected, checked)
         end
     end)
-    headBox:SetPoint("TOPLEFT", 0, 0)
+    headBox:SetPoint("TOPLEFT", 0, -HEAD_TOP)
     local headLock = S.newLock(head, headBox, 26)
     headBox:HookScript("OnEnter", function(self)
         local module = selected and ns.modules[selected]
@@ -535,7 +592,7 @@ function S.NewPage(frame, formName)
     headTitle:SetJustifyH("LEFT")
     headTitle:SetWordWrap(false)
     local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-    headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -13)
+    headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -(HEAD_TOP + 13))
     -- The title's room: short of the count, and of the buttons where they're on its line.
     local function titleRoom()
         return paneWidth - 34 - 110 - 24 - (form.window and HEAD_BUTTONS or 0)
@@ -587,7 +644,7 @@ function S.NewPage(frame, formName)
     end)
     if form.window then
         -- On the title's line, at its right, with the count before them.
-        defaults:SetPoint("TOPRIGHT", 0, -2)
+        defaults:SetPoint("TOPRIGHT", 0, -(HEAD_TOP + 2))
         openPage:SetPoint("RIGHT", defaults, "LEFT", -8, 0)
         headCount:ClearAllPoints()
         headCount:SetPoint("RIGHT", defaults, "LEFT", -10, 0)
@@ -788,9 +845,10 @@ function S.NewPage(frame, formName)
                 dropdown:SetPoint("LEFT", band, "LEFT", view.controlLeft + 6, -2)
             end
         else
-            box = newCheckbox(bar, 26, function(checked) S.setOption(module, option, checked) end)
-            box:SetPoint("LEFT", 2, 0)
-            title:SetPoint("LEFT", box, "RIGHT", 4, 0)
+            -- Smaller than the bar, with room around it: the bar's own height pressed on it.
+            box = newCheckbox(bar, 20, function(checked) S.setOption(module, option, checked) end)
+            box:SetPoint("LEFT", 7, 0)
+            title:SetPoint("LEFT", box, "RIGHT", 5, 0)
             if row.count > 0 then
                 count:SetText(format(ns.Text.Plural(L.SETTINGS_OPTION_COUNT, row.count), row.count))
             end
@@ -845,6 +903,60 @@ function S.NewPage(frame, formName)
         addExample(view, module, nil, function()
             return module.db.enabled and not module.locked and true or false
         end)
+        -- The page's previews: its own, then each part's that is on another stage (a stage is one
+        -- frame, so the page shows each once). They share the one place, the page's own, with a
+        -- tab each over it where there's more than one, and the one picked shows (for the
+        -- session). Under each part's band they made a page of boxes.
+        local previews, shelves = {}, {}
+        if preview then
+            local owner = ns.Previews.Of(module)
+            previews[1] = { label = owner == module and (module.title or name) or owner.name,
+                stage = ns.Previews.StageOf(module) }
+            local staged, names = { [previews[1].stage] = true }, {}
+            for _, part in ipairs(Model.Parts(module)) do
+                names[part.key] = part.name
+            end
+            for _, key in ipairs(ns.Previews.Parts(module)) do
+                local stage = ns.Previews.StageOf(module, key)
+                if stage and not staged[stage] then
+                    staged[stage] = true
+                    previews[#previews + 1] = { part = key, label = names[key] or key, stage = stage }
+                end
+            end
+        end
+        view.previewAt = 1
+        local function relayout()
+            if views[selected] == view then
+                layoutStack(view)
+                content:SetHeight(view:GetHeight())
+            end
+        end
+        local previewTabs
+        local function showPreview(at)
+            if at == view.previewAt or not shelves[at] then
+                return
+            end
+            view.previewAt = at
+            if view.shelf then
+                view.shelf = shelves[at]
+            end
+            relayout()
+            view.Refresh()
+        end
+        if #previews > 1 then
+            previewTabs = newPreviewTabs(view, side and SIDE_WIDTH or paneWidth, previews, showPreview)
+        end
+        ---Shows the preview a part draws on, where the page has more than one: its own, or the
+        ---one on the stage it paints.
+        function view.ShowPreview(partKey)
+            local stage = ns.Previews.Has(module, partKey) and ns.Previews.StageOf(module, partKey)
+            for at, each in ipairs(previews) do
+                if each.part == partKey or (stage and each.stage == stage) then
+                    showPreview(at)
+                    return
+                end
+            end
+        end
         if side then
             -- In the scroll frame but not in what it scrolls, and cut off at its edges.
             local holder = CreateFrame("Frame", nil, pane)
@@ -854,49 +966,48 @@ function S.NewPage(frame, formName)
             holder:SetClipsChildren(true)
             holder:SetFrameLevel(pane:GetFrameLevel() + 10)
             holder:Hide()
-            local shelf = ns.Previews.NewShelf(holder, module, SIDE_WIDTH, nil, true)
-            shelf:SetPoint("TOPRIGHT")
+            local top = 0
+            if previewTabs then
+                previewTabs:SetParent(holder)
+                previewTabs:SetPoint("TOPLEFT")
+                top = PREVIEW_TABS + 2
+            end
+            for at, each in ipairs(previews) do
+                local shelf = ns.Previews.NewShelf(holder, module, SIDE_WIDTH, each.part, true)
+                shelf:SetPoint("TOPRIGHT", 0, -top)
+                shelf:SetShown(at == view.previewAt)
+                shelves[at] = shelf
+            end
             view:HookScript("OnShow", function() holder:Show() end)
             view:HookScript("OnHide", function() holder:Hide() end)
             view.updates[#view.updates + 1] = function()
                 holder:SetShown(view:IsVisible())
-                shelf.Refresh()
+                for at, shelf in ipairs(shelves) do
+                    shelf:SetShown(at == view.previewAt)
+                end
+                if previewTabs then
+                    previewTabs.paint(view.previewAt)
+                end
+                shelves[view.previewAt].Refresh()
             end
         elseif preview then
-            local shelf = ns.Previews.NewShelf(view, module, paneWidth)
-            addEntry(view, shelf, nil, 10)
-            view.shelf = shelf
-            -- A live preview grows and shrinks to what it shows: the rows under it move with it.
-            function shelf.OnResize()
-                if views[selected] == view then
-                    layoutStack(view)
-                    content:SetHeight(view:GetHeight())
+            if previewTabs then
+                addEntry(view, previewTabs, nil, 8)
+            end
+            for at, each in ipairs(previews) do
+                local shelf = ns.Previews.NewShelf(view, module, paneWidth, each.part)
+                addEntry(view, shelf, function() return at == view.previewAt end, previewTabs and 2 or 10)
+                -- A live preview grows and shrinks to what it shows: the rows under it move with it.
+                shelf.OnResize = relayout
+                shelves[at] = shelf
+            end
+            view.shelf = shelves[1]
+            view.updates[#view.updates + 1] = function()
+                if previewTabs then
+                    previewTabs.paint(view.previewAt)
                 end
+                shelves[view.previewAt].Refresh()
             end
-            view.updates[#view.updates + 1] = shelf.Refresh
-        end
-        -- A part whose preview is on another stage than the page's own has it under its band,
-        -- in the page as a row is. A stage is one frame, so the page shows each once.
-        local staged = {}
-        if preview then
-            staged[ns.Previews.StageOf(module)] = true
-        end
-        local function addPartShelf(partKey)
-            local stage = not module.locked and ns.Previews.Has(module, partKey)
-                and ns.Previews.StageOf(module, partKey)
-            if not stage or staged[stage] then
-                return
-            end
-            staged[stage] = true
-            local shelf = ns.Previews.NewShelf(view, module, viewWidth, partKey, true)
-            addEntry(view, shelf, nil, 6)
-            function shelf.OnResize()
-                if views[selected] == view then
-                    layoutStack(view)
-                    content:SetHeight(view:GetHeight())
-                end
-            end
-            view.updates[#view.updates + 1] = shelf.Refresh
         end
         local function on()
             return module.db.enabled and not module.locked and true or false
@@ -927,7 +1038,6 @@ function S.NewPage(frame, formName)
                 addExample(view, module, row.part.key, function()
                     return on() and ns.PartOn(module, row.part.key)
                 end)
-                addPartShelf(row.part.key)
             elseif kind == "option" then
                 S.addOptionRow(view, module, row.option, byKey, done, nil, indent)
             elseif kind == "conflict" then
@@ -956,7 +1066,7 @@ function S.NewPage(frame, formName)
             elseif kind == "text" then
                 S.addLine(view, "GameFontDisable", row.text)
             end
-            -- A part's rows (its notices, example, preview, options, Open row, and buttons) go
+            -- A part's rows (its notices, example, options, Open row, and buttons) go
             -- while its band is folded: all but the band itself.
             local partKey = row.partKey
             if partKey then
@@ -994,7 +1104,11 @@ function S.NewPage(frame, formName)
     -- Whether the list shows a module's parts under it: while it's the one picked, and its minus
     -- hasn't folded them away.
     local function partsListed(name)
-        return selected == name and not listFolded[name]
+        local set = listFolded[name]
+        if set ~= nil then
+            return not set
+        end
+        return selected == name
     end
     local toggles = {} -- a module's list toggle -> its module, put right in arrange
 
@@ -1010,7 +1124,9 @@ function S.NewPage(frame, formName)
         -- Picking it lists its parts again, folded or not before.
         local function pick()
             local folded = listFolded[name]
-            listFolded[name] = nil
+            if folded then
+                listFolded[name] = nil
+            end
             if selected ~= name then
                 choose(name)
             elseif folded then
@@ -1018,13 +1134,10 @@ function S.NewPage(frame, formName)
             end
         end
         if #Model.Parts(module) > 0 then
+            -- Only lists the parts or folds them away: it never shows the module, picked or not.
             local toggle = Kit.NewListToggle(row, TOGGLE, function()
-                if partsListed(name) then
-                    listFolded[name] = true
-                    arrange()
-                else
-                    pick()
-                end
+                listFolded[name] = partsListed(name)
+                arrange()
             end)
             toggle:SetPoint("LEFT", 1, 0)
             toggle:HookScript("OnEnter", function() Kit.Hover(row, true) end)
@@ -1093,7 +1206,15 @@ function S.NewPage(frame, formName)
             mark()
         end)
         row:SetScript("OnClick", function()
-            goTo(part.key, part.key)
+            if selected == name then
+                goTo(part.key, part.key)
+            else
+                -- Listed under a module that isn't the one shown (its plus): shows it there.
+                local listed = listFolded[name]
+                page.Open(name, part.key)
+                listFolded[name] = listed
+                arrange()
+            end
         end)
         return row
     end

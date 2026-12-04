@@ -139,6 +139,10 @@ panel. Both can be open at once, and both redraw from the same data.
   frames, the nameplates, the loot frames) goes at the side where there's room, and a wide, short
   one (the status bars, the Compass Bar) stays on top. It isn't the player's choice;
   [settings.md](settings.md) has the rule.
+- A page with more than one preview (its own, and a part's on another stage: Hide and Fade's
+  sketch and Hide Unit Frames' frames) shows them in that one place, a tab each over it, named for
+  the module or the part. The one picked shows, for the session, and going to a part shows the one
+  it draws on. They were a box under each part's band, which made a page of boxes.
 - Profiles, Changelog, and About have no sidebar here. They are three tabs at the right end of the
   tab row, and each opens its page inside the window.
 - The search box is in the strip under the window's title, at its right, with the profile in use at
