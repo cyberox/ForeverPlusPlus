@@ -925,9 +925,25 @@ function S.NewPage(frame, formName)
         view.top = 8 -- room between the head's divider and the description
         addDescription(view, module)
         addNotices(view, module)
-        addExample(view, module, nil, function()
-            return module.db.enabled and not module.locked and true or false
-        end)
+        -- An example of what it says in chat goes right under its Chat Messages row, the
+        -- checkbox that turns the line off. Only one with no such row keeps the old place: the
+        -- module's here, a part's under its band.
+        local rows = Model.Rows(module)
+        local chatRows = {} -- by part key, false for the module's own
+        local function chatKey(partKey)
+            local part = partKey and module.partsByKey and module.partsByKey[partKey]
+            return part and part.chatKey or not part and (module.chatKey or "chat") or nil
+        end
+        for _, row in ipairs(rows) do
+            if row.kind == "option" and row.option.key == chatKey(row.partKey) then
+                chatRows[row.partKey or false] = true
+            end
+        end
+        if not chatRows[false] then
+            addExample(view, module, nil, function()
+                return module.db.enabled and not module.locked and true or false
+            end)
+        end
         -- The page's previews: its own, then each part's that is on another stage (a stage is one
         -- frame, so the page shows each once). They share the one place, the page's own, with a
         -- tab each over it where there's more than one, and the one picked shows (for the
@@ -1070,7 +1086,7 @@ function S.NewPage(frame, formName)
                 byKey[option.key] = option
             end
         end
-        for _, row in ipairs(Model.Rows(module)) do
+        for _, row in ipairs(rows) do
             local kind = row.kind
             local indent = row.partKey and BAND_INDENT or 0
             local from = #view.entries -- what this row adds, after it
@@ -1087,11 +1103,16 @@ function S.NewPage(frame, formName)
             elseif kind == "band" then
                 addBand(view, module, row)
                 addNotices(view, module, row.part.key)
-                addExample(view, module, row.part.key, function()
-                    return on() and ns.PartOn(module, row.part.key)
-                end)
+                if not chatRows[row.part.key] then
+                    addExample(view, module, row.part.key, function()
+                        return on() and ns.PartOn(module, row.part.key)
+                    end)
+                end
             elseif kind == "option" then
                 S.addOptionRow(view, module, row.option, byKey, done, nil, indent)
+                if row.option.key == chatKey(row.partKey) then
+                    addExample(view, module, row.partKey, live)
+                end
             elseif kind == "conflict" then
                 local to = row.otherModule or name
                 S.addGrayRow(view, row.conflict.text, function()
