@@ -9,9 +9,10 @@
 -- zoom buttons at the map's bottom right, shown while the mouse is over it. Around the edge, where
 -- LibDBIcon puts them, two addons' buttons and Forever++'s own, placed by LibDBIcon's own rule for
 -- the map's shape. The sizes are Mainline's; that they match Forever's to the pixel is Unverified,
--- and the day and night indicator isn't drawn. The map is a piece of Elwynn Forest's own art
--- around Goldshire, at about the minimap's zoom, with the player's arrow in its middle; a client
--- without the art gets a plain fill.
+-- and the day and night indicator isn't drawn. The map is one of the game's own minimap tiles of
+-- Elwynn Forest (TERRAIN), with the player's arrow in its middle; without it, a piece of the
+-- zone's map art around Goldshire at about the minimap's zoom, and a client without that gets a
+-- plain fill.
 --
 -- What our code draws on, shaped as the real thing is where it reaches in:
 -- - `stage.minimap`, the map, 198 pixels across as Blizzard's: a frame with `SetMaskTexture`, as
@@ -50,6 +51,12 @@ local FILL = { 0.27, 0.33, 0.2 } -- the map without its art: a grassy green
 local ZONE = ns.GameData.Map(1429, "Elwynn Forest")
 local CENTER_X, CENTER_Y, ZOOM = 0.53, 0.72, 140
 local TILE = 256
+-- The minimap's own picture of the ground: one of the tiles the game draws the minimap from, of
+-- Elwynn Forest west of Goldshire (world/minimaps/azeroth/map31_49.blp, 533 yards across, a little
+-- more than the minimap shows at its first zoom). The file's ID is wago.tools' (2026-12-03), where
+-- it is listed for Classic and Mainline; that Forever's client has it is Unverified, so the map
+-- art stays as what's drawn when SetTexture says it didn't load.
+local TERRAIN = 204454
 -- LibDBIcon's radius past the map's edge, and the angles its buttons sit at here (degrees, from
 -- the right going counterclockwise): two addons', and Forever++'s at LibDBIcon's default.
 local EDGE_RADIUS = 5
@@ -188,7 +195,16 @@ local function build(stage, frame)
     fill:SetAllPoints()
     fill:SetColorTexture(FILL[1], FILL[2], FILL[3])
     fill:AddMaskTexture(mask)
-    drawMapArt(map, mask)
+    -- The ground as the minimap itself draws it, where the client has the tile; else the zone's
+    -- map art.
+    local ground = map:CreateTexture(nil, "BACKGROUND", nil, 2)
+    ground:SetAllPoints()
+    if ground:SetTexture(TERRAIN, nil, nil, "TRILINEAR") then
+        ground:AddMaskTexture(mask)
+    else
+        ground:Hide()
+        drawMapArt(map, mask)
+    end
     local arrow = map:CreateTexture(nil, "OVERLAY")
     arrow:SetSize(24, 24)
     arrow:SetPoint("CENTER")
