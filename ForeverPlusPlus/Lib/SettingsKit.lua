@@ -551,14 +551,14 @@ function Kit.NewListButton(list, isSelected)
 end
 
 ---The header over a category list, as Blizzard's SettingsCategoryListHeaderTemplate: `width` wide
----and 24 tall (its 30 left too much over the name), its label (`header.Label`, set by the caller) in that template's font over the
+---and 30 tall (the name low in it, with room under its line), its label (`header.Label`, set by the caller) in that template's font over the
 ---Settings divider. Probe: without the divider's atlas, a faint gold line.
 ---@param parent table
 ---@param width number
 ---@return table header
 function Kit.NewListHeader(parent, width)
     local header = CreateFrame("Frame", nil, parent)
-    header:SetSize(width, 24)
+    header:SetSize(width, 30)
     local font = _G.GameFontHighlightMedium and "GameFontHighlightMedium" or "GameFontHighlight"
     local label = header:CreateFontString(nil, "OVERLAY", font)
     label:SetJustifyH("LEFT")
@@ -575,9 +575,10 @@ function Kit.NewListHeader(parent, width)
         line:SetColorTexture(gold.r, gold.g, gold.b, 0.25)
         line:SetHeight(1)
     end
-    line:SetPoint("BOTTOMLEFT", 4, 2)
-    line:SetPoint("BOTTOMRIGHT", -4, 2)
-    label:SetPoint("BOTTOMLEFT", 8, 7)
+    -- Six under the line, so the first row isn't right against it.
+    line:SetPoint("BOTTOMLEFT", 4, 8)
+    line:SetPoint("BOTTOMRIGHT", -4, 8)
+    label:SetPoint("BOTTOMLEFT", 8, 13)
     label:SetWidth(width - 12)
     header.Label = label
     return header
