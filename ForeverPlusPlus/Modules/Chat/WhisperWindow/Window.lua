@@ -616,6 +616,12 @@ local function newMessages(parent)
         if SetItemRef then
             SetItemRef(link, text, mouse, self)
         end
+        -- [Show Message] on a whisper the game held back: Blizzard's handler has let the line
+        -- through and put it back in its own chat windows, so read it into ours.
+        local line = tonumber(link:match("^censoredmessage:(%d+)"))
+        if line then
+            internal.Uncensor(line)
+        end
     end)
     messages:SetScript("OnHyperlinkEnter", function(self, link)
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")

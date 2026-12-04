@@ -307,6 +307,9 @@ ns.changelog = {
                 { L.AUCTIONHOUSE_TITLE, "Recipe Shopping's buy box stays above a long list, where "
                     .. "the rows under it took the click on Buy Now. Thanks to sam-sly for the "
                     .. "report." },
+                { L.WHISPERWINDOW_TITLE, "[Show Message] on a whisper the game held back as "
+                    .. "potentially inappropriate shows the message in the window, where the "
+                    .. "click did nothing. Thanks to sam-sly for the report." },
                 { L.HIDEANDFADE_TITLE, "Hide Unit Frames' Show When Hurt shows the player frame "
                     .. "while you're hurt out of combat, such as while eating, where the game kept "
                     .. "your health from addons and the frame stayed hidden. Thanks to Elboufda for "

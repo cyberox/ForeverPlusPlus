@@ -226,7 +226,8 @@ local function add(conversation, kind, text)
         text = text:sub(1, MAX_STORED)
     end
     local messages = conversation.messages
-    messages[#messages + 1] = { time = time(), kind = kind, text = text }
+    local message = { time = time(), kind = kind, text = text }
+    messages[#messages + 1] = message
     while #messages > MAX_MESSAGES do
         tremove(messages, 1)
     end
@@ -235,6 +236,25 @@ local function add(conversation, kind, text)
         conversation.unread = (conversation.unread or 0) + 1
     end
     internal.Changed(conversation)
+    return message
+end
+
+-- This session's incoming whispers by the chat's line ID, for a line the game held back: its
+-- [Show Message] link names that ID. Not saved: a line ID means nothing after a reload.
+local byLine = setmetatable({}, { __mode = "v" })
+
+---Shows a whisper the game held back as potentially inappropriate, once its [Show Message] link
+---has been clicked and Blizzard's handler has let it through (ItemRef's `censoredmessage`, which
+---puts the text back in the chat windows but knows nothing of ours).
+---@param lineID number
+function internal.Uncensor(lineID)
+    local entry = byLine[lineID]
+    local read = C_ChatInfo and C_ChatInfo.GetChatLineText
+    local text = entry and read and read(lineID)
+    if ns.IsText(text, true) then
+        entry.message.text = text
+        internal.Changed(entry.conversation)
+    end
 end
 
 ---Marks a conversation read.
@@ -460,7 +480,7 @@ local function setReplyTarget(name, chatType)
     end
 end
 
-local function onWhisper(event, text, sender, _, _, _, _, _, _, _, _, _, guid, bnSenderID)
+local function onWhisper(event, text, sender, _, _, _, _, _, _, _, _, lineID, guid, bnSenderID)
     local conversation = whisperConversation(event, text, sender, bnSenderID)
     if not conversation then
         return
@@ -472,7 +492,10 @@ local function onWhisper(event, text, sender, _, _, _, _, _, _, _, _, _, guid, b
         conversation.class = classOf(guid) or conversation.class
     end
     if incoming then
-        add(conversation, "in", text)
+        local message = add(conversation, "in", text)
+        if ns.IsNumber(lineID) then
+            byLine[lineID] = { conversation = conversation, message = message }
+        end
     else
         addSent(conversation, text)
     end
