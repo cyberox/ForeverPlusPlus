@@ -992,6 +992,31 @@ function S.NewPage(frame, formName)
                 shelf:SetShown(at == view.previewAt)
                 shelves[at] = shelf
             end
+            -- The box's corner button makes the column the whole page, over the options, with
+            -- the sample drawn as big as fits it (up to twice its size), and small again: for the
+            -- session, and for a look at a sample too small in the column (the world map).
+            local cover = holder:CreateTexture(nil, "BACKGROUND")
+            cover:SetAllPoints()
+            cover:SetColorTexture(0, 0, 0, 1)
+            cover:Hide()
+            local function setExpanded(on)
+                view.expanded = on or nil
+                local wide = on and paneWidth or SIDE_WIDTH
+                holder:SetWidth(wide)
+                holder:SetFrameLevel(pane:GetFrameLevel() + (on and 60 or 10))
+                holder:EnableMouse(on and true or false) -- nothing under it takes a click
+                cover:SetShown(on and true or false)
+                view:SetAlpha(on and 0 or 1)
+                for _, shelf in ipairs(shelves) do
+                    if shelf.SetExpanded then
+                        shelf.SetExpanded(on)
+                    end
+                    shelf.Fit(wide, on and 2 or 1, on and holder:GetHeight() - top or nil)
+                end
+            end
+            for _, shelf in ipairs(shelves) do
+                shelf.OnExpand = setExpanded
+            end
             view:HookScript("OnShow", function() holder:Show() end)
             view:HookScript("OnHide", function() holder:Hide() end)
             view.updates[#view.updates + 1] = function()

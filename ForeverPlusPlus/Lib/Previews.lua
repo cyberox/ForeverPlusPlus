@@ -575,6 +575,30 @@ function Previews.NewShelf(parent, module, width, part, side)
         foldLabel:SetPoint("LEFT", box, "TOPLEFT", PAD, -FOLDED / 2)
         foldLabel:SetText(L.PREVIEW_TITLE)
     end
+    -- A column's box has a button in that corner instead, which the page makes it bigger by
+    -- (shelf.Fit): `shelf.OnExpand(expanded)` is the page's, called on its click. Not on a live
+    -- stage, whose tooltip sizes itself.
+    local expand
+    if side and not def.live then
+        expand = CreateFrame("Button", nil, box)
+        expand:SetSize(22, 22)
+        expand:SetPoint("TOPRIGHT", -2, -2)
+        expand:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight", "ADD")
+        expand:SetFrameLevel(box:GetFrameLevel() + 20)
+        ---Draws the button as the one that makes the box bigger, or small again.
+        function shelf.SetExpanded(on)
+            shelf.expanded = on and true or false
+            local name = on and "Smaller" or "Bigger"
+            expand:SetNormalTexture("Interface\\Buttons\\UI-Panel-" .. name .. "Button-Up")
+            expand:SetPushedTexture("Interface\\Buttons\\UI-Panel-" .. name .. "Button-Down")
+        end
+        shelf.SetExpanded(false)
+        expand:SetScript("OnClick", function()
+            if shelf.OnExpand then
+                shelf.OnExpand(not shelf.expanded)
+            end
+        end)
+    end
     local laidOut
     local function layout()
         local closed = folded()
@@ -609,6 +633,31 @@ function Previews.NewShelf(parent, module, width, part, side)
         return true
     end
     layout()
+
+    ---Makes the shelf `to` wide, its stage drawn as big as fits that, up to `most` times its own
+    ---size (1 without it), and no taller than leaves the controls their room in `room`. For a
+    ---column the page makes bigger and small again.
+    ---@param to number
+    ---@param most? number
+    ---@param room? number the height there is
+    function shelf.Fit(to, most, room)
+        width = to
+        scale = min(most or 1, (width - 8 - 2 * PAD) / def.width)
+        if room then
+            scale = max(0.5, min(scale, (room - 4 * PAD - 60) / (stage.height or def.height)))
+        end
+        laidOut = nil
+        local shown = stage.shelf == shelf and stage.frame
+        if shown then
+            stage.frame:SetScale(scale)
+            stage.frame:ClearAllPoints()
+            stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD / scale)
+        end
+        layout()
+        if shown then
+            Previews.Paint(stage.name)
+        end
+    end
 
     -- The one stage frame comes to the shelf that shows.
     local function attach()
