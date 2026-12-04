@@ -138,17 +138,21 @@ local function close()
     offer = nil
 end
 
--- Shows `amount`, held between one bundle and the most, and what it costs.
+-- Shows `amount` of `item` on popup `p`, held between one bundle and the most, and what it costs.
+local function drawAmount(p, item, amount)
+    local limit = p.limit
+    amount = floor((tonumber(amount) or 0) / item.bundle) * item.bundle
+    amount = max(item.bundle, min(amount, limit))
+    p.amount = amount
+    p.box:SetText(tostring(amount))
+    p.box:SetCursorPosition(#tostring(amount))
+    p.left:SetEnabled(amount > item.bundle)
+    p.right:SetEnabled(amount < limit)
+    p.cost:SetText(item.price > 0 and ns.Money(item.price * amount / item.bundle) or "")
+end
+
 local function setAmount(amount)
-    local limit = popup.limit
-    amount = floor((tonumber(amount) or 0) / offer.bundle) * offer.bundle
-    amount = max(offer.bundle, min(amount, limit))
-    popup.amount = amount
-    popup.box:SetText(tostring(amount))
-    popup.box:SetCursorPosition(#tostring(amount))
-    popup.left:SetEnabled(amount > offer.bundle)
-    popup.right:SetEnabled(amount < limit)
-    popup.cost:SetText(offer.price > 0 and ns.Money(offer.price * amount / offer.bundle) or "")
+    drawAmount(popup, offer, amount)
 end
 
 local function step(direction)
@@ -176,8 +180,8 @@ local function accept()
     end
 end
 
-local function arrow(side)
-    local button = CreateFrame("Button", nil, popup)
+local function arrow(parent, side)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(16, 16)
     local base = "Interface\\MoneyFrame\\Arrow-" .. side
     button:SetNormalTexture(base .. "-Up")
@@ -186,8 +190,8 @@ local function arrow(side)
     return button
 end
 
-local function button(text, onClick, tip)
-    local b = ns.Frames.Button(popup, text, 64, onClick)
+local function button(parent, text, onClick, tip)
+    local b = ns.Frames.Button(parent, text, 64, onClick)
     b:SetHeight(24)
     if tip then
         b:SetScript("OnEnter", function(self)
@@ -204,42 +208,77 @@ end
 
 -- Blizzard's split popup, made taller for a row of buttons and a line for the cost: its art
 -- stretched to fit, its arrows, and its buttons' size (Blizzard_FrameXML/Camelot/StackSplitFrame.xml).
-local function makePopup()
-    popup = CreateFrame("Frame", nil, MerchantFrame)
-    popup:SetSize(172, 146)
-    popup:SetFrameStrata("HIGH")
-    popup:SetToplevel(true)
-    popup:SetClampedToScreen(true)
-    popup:EnableMouse(true)
-    popup:EnableMouseWheel(true)
-    popup:Hide()
-    local art = popup:CreateTexture(nil, "BACKGROUND")
+-- With `real` false it's a Settings preview's: drawn the same, but nothing on it buys or answers
+-- a click, and its box takes no typing.
+local wire -- below: what the real popup answers
+local function newPopup(parent, real)
+    local p = CreateFrame("Frame", nil, parent)
+    p:SetSize(172, 146)
+    p:SetFrameStrata("HIGH")
+    p:SetToplevel(true)
+    p:SetClampedToScreen(true)
+    p:EnableMouse(true)
+    p:EnableMouseWheel(real and true or false) -- a sample's leaves the wheel to the page under it
+    p:Hide()
+    local art = p:CreateTexture(nil, "BACKGROUND")
     art:SetTexture("Interface\\MoneyFrame\\UI-MoneyFrame")
     art:SetTexCoord(0, 0.671875, 0, 0.75)
     art:SetAllPoints()
 
     -- The stretched art's inset box is about 46 tall, from 23 to 69 below the top: the amount in
     -- its upper half and the cost in its lower, both centered.
-    popup.left = arrow("Left")
-    popup.left:SetPoint("RIGHT", popup, "TOPLEFT", 27, -37)
-    popup.left:SetScript("OnClick", function()
-        step(-1)
-    end)
-    popup.right = arrow("Right")
-    popup.right:SetPoint("LEFT", popup, "TOPLEFT", 150, -37)
-    popup.right:SetScript("OnClick", function()
-        step(1)
-    end)
+    p.left = arrow(p, "Left")
+    p.left:SetPoint("RIGHT", p, "TOPLEFT", 27, -37)
+    p.right = arrow(p, "Right")
+    p.right:SetPoint("LEFT", p, "TOPLEFT", 150, -37)
 
-    local box = CreateFrame("EditBox", nil, popup)
-    box:SetPoint("LEFT", popup.left, "RIGHT", 4, 0)
-    box:SetPoint("RIGHT", popup.right, "LEFT", -4, 0)
+    local box = CreateFrame("EditBox", nil, p)
+    box:SetPoint("LEFT", p.left, "RIGHT", 4, 0)
+    box:SetPoint("RIGHT", p.right, "LEFT", -4, 0)
     box:SetHeight(20)
     box:SetFontObject("GameFontHighlight")
     box:SetJustifyH("CENTER")
     box:SetNumeric(true)
     box:SetMaxLetters(5)
     box:SetAutoFocus(false)
+    p.box = box
+
+    p.cost = p:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    p.cost:SetPoint("CENTER", p, "TOP", 0, -54)
+
+    local stackButton = button(p, L.BULKBUY_STACK, real and function()
+        if offer then
+            setAmount(offer.stack)
+        end
+    end, L.BULKBUY_STACK_DESC)
+    stackButton:SetPoint("TOPRIGHT", p, "TOP", -3, -78)
+    local maxButton = button(p, L.BULKBUY_MAX, real and function()
+        if offer then
+            setAmount(popup.limit)
+        end
+    end, L.BULKBUY_MAX_DESC)
+    maxButton:SetPoint("TOPLEFT", p, "TOP", 5, -78)
+    local okay = button(p, OKAY, real and accept)
+    okay:SetPoint("TOPRIGHT", p, "TOP", -3, -102)
+    local cancel = button(p, CANCEL, real and close)
+    cancel:SetPoint("TOPLEFT", p, "TOP", 5, -102)
+    if real then
+        wire(p)
+    else
+        box:EnableMouse(false)
+    end
+    return p
+end
+
+-- What the real popup answers: its arrows, the box, the wheel, and closing.
+function wire(p)
+    p.left:SetScript("OnClick", function()
+        step(-1)
+    end)
+    p.right:SetScript("OnClick", function()
+        step(1)
+    end)
+    local box = p.box
     box:SetScript("OnEnterPressed", accept)
     box:SetScript("OnEscapePressed", close)
     box:SetScript("OnEditFocusLost", function()
@@ -257,36 +296,33 @@ local function makePopup()
             popup.cost:SetText(offer.price > 0 and ns.Money(offer.price * floor(amount / offer.bundle)) or "")
         end
     end)
-    popup.box = box
-
-    popup.cost = popup:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    popup.cost:SetPoint("CENTER", popup, "TOP", 0, -54)
-
-    local stackButton = button(L.BULKBUY_STACK, function()
-        if offer then
-            setAmount(offer.stack)
-        end
-    end, L.BULKBUY_STACK_DESC)
-    stackButton:SetPoint("TOPRIGHT", popup, "TOP", -3, -78)
-    local maxButton = button(L.BULKBUY_MAX, function()
-        if offer then
-            setAmount(popup.limit)
-        end
-    end, L.BULKBUY_MAX_DESC)
-    maxButton:SetPoint("TOPLEFT", popup, "TOP", 5, -78)
-    local okay = button(OKAY, accept)
-    okay:SetPoint("TOPRIGHT", popup, "TOP", -3, -102)
-    local cancel = button(CANCEL, close)
-    cancel:SetPoint("TOPLEFT", popup, "TOP", 5, -102)
-
-    popup:SetScript("OnMouseWheel", function(_, delta)
+    p:SetScript("OnMouseWheel", function(_, delta)
         step(delta > 0 and 1 or -1)
     end)
-    popup:SetScript("OnHide", function()
+    p:SetScript("OnHide", function()
         offer = nil
         box:ClearFocus()
     end)
 end
+
+local function makePopup()
+    popup = newPopup(MerchantFrame, true)
+end
+
+-- Its preview, on Settings' frame stage (Lib/Previews.lua): a popup of its own that buys nothing,
+-- 20 of an item at 25 copper each picked, of the 60 the money and bags would take.
+local SAMPLE = { bundle = 1, stack = 20, price = 25 }
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local p = newPopup(parent, false)
+        p.limit = 60
+        return p
+    end,
+    paint = function(stage)
+        drawAmount(stage.sample, SAMPLE, SAMPLE.stack)
+    end,
+}
 
 local function open(itemButton, item, limit)
     if not popup then
