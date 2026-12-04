@@ -266,6 +266,10 @@ L.PREVIEW_QUEST_2_A = "%d/%d Kisten geborgen"
 L.PREVIEW_QUEST_3 = "Ein Brief zum Überbringen"
 L.PREVIEW_QUEST_4 = "Die Mine säubern"
 L.PREVIEW_QUEST_4_A = "%d/%d Kobolde getötet"
+L.PREVIEW_QUEST_5 = "Mehr Brot für die Taverne"
+L.PREVIEW_QUEST_6 = "Kräuter für die Heilerin"
+L.PREVIEW_QUEST_7 = "Ärger in der Tiefe"
+L.PREVIEW_QUEST_8 = "Ein verlorener Ring"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Oben links"

@@ -264,6 +264,10 @@ L.PREVIEW_QUEST_2_A = "Найдено ящиков: %d/%d"
 L.PREVIEW_QUEST_3 = "Доставить письмо"
 L.PREVIEW_QUEST_4 = "Зачистка рудника"
 L.PREVIEW_QUEST_4_A = "Убито кобольдов: %d/%d"
+L.PREVIEW_QUEST_5 = "Ещё хлеба для таверны"
+L.PREVIEW_QUEST_6 = "Травы для целительницы"
+L.PREVIEW_QUEST_7 = "Беда в глубинах"
+L.PREVIEW_QUEST_8 = "Потерянное кольцо"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "Слева вверху"

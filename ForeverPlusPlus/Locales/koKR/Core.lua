@@ -257,6 +257,10 @@ L.PREVIEW_QUEST_2_A = "상자 회수: %d/%d"
 L.PREVIEW_QUEST_3 = "편지 전달"
 L.PREVIEW_QUEST_4 = "광산 소탕"
 L.PREVIEW_QUEST_4_A = "코볼트 처치: %d/%d"
+L.PREVIEW_QUEST_5 = "여관에 빵을 더"
+L.PREVIEW_QUEST_6 = "치유사를 위한 약초"
+L.PREVIEW_QUEST_7 = "지하의 골칫거리"
+L.PREVIEW_QUEST_8 = "잃어버린 반지"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "왼쪽 위"

@@ -219,9 +219,7 @@ function internal.Check(id)
         return false, "hidden"
     end
     local kind = internal.Category(id)
-    if kind == "holiday" and not db.holiday or kind == "instance" and not db.dungeon or kind == "class" and not db.class
-        or kind == "profession" and not db.profession or kind == "normal" and not db.normal
-        or kind == "repeatable" and not db.repeatable or kind == "pvp" and not db.pvp then
+    if not internal.KindShown(kind) then
         return false, "kind"
     elseif kind == "war" and not (db.warEffort and (db.warEffortAlways or warEffortSeen())) then
         return false, "war effort"
@@ -259,20 +257,63 @@ function internal.Check(id)
         return false, "level"
     end
     local upcoming = info.required ~= nil and player < info.required
-    if upcoming and not (db.upcoming and info.required - player <= db.upcomingLevels) then
+    if upcoming and not internal.UpcomingShown(player, info.required) then
         return false, "level"
     end
     if db.reputation and not reputationMet(info) then
         return false, "reputation"
     end
-    local level = levelOf(id, info)
-    local low = level ~= nil and db.low ~= "off" and player - level >= db.lowGap
+    local shown, low = internal.LevelShown(player, levelOf(id, info))
+    if not shown then
+        return false, low
+    end
+    return true, upcoming and "upcoming" or low
+end
+
+-- Each kind's checkbox, by internal.Category. The war effort's is asked on its own.
+local KIND_KEYS = {
+    holiday = "holiday", instance = "dungeon", class = "class", profession = "profession",
+    normal = "normal", repeatable = "repeatable", pvp = "pvp",
+}
+
+---Whether quests of a kind (internal.Category's) show, by their checkbox. True for the war
+---effort's, which Check asks about on its own.
+---@param kind string
+---@return boolean
+function internal.KindShown(kind)
+    local key = KIND_KEYS[kind]
+    return key == nil or module.db[key] == true
+end
+
+---Whether a quest that needs level `required` shows for a player of level `player` under it, by
+---Upcoming Quests.
+---@param player number
+---@param required number
+---@return boolean
+function internal.UpcomingShown(player, required)
+    local db = module.db
+    return db.upcoming and required - player <= db.upcomingLevels or false
+end
+
+---Whether a quest of level `level` (nil for one whose level isn't known) shows for a player of
+---level `player`, by Low-Level Quests and Hide High-Level Quests: true, with "low" for one shown
+---faded; or false with "low" or "high".
+---@param player number
+---@param level number?
+---@return boolean
+---@return string? why
+function internal.LevelShown(player, level)
+    if not level then
+        return true
+    end
+    local db = module.db
+    local low = db.low ~= "off" and player - level >= db.lowGap
     if low and db.low == "hide" then
         return false, "low"
-    elseif level and db.hideHigh and level - player >= db.highGap then
+    elseif db.hideHigh and level - player >= db.highGap then
         return false, "high"
     end
-    return true, upcoming and "upcoming" or low and "low" or nil
+    return true, low and "low" or nil
 end
 
 ---The level a quest needs, for an upcoming one's tooltip line.

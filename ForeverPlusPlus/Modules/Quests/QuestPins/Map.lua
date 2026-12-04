@@ -11,7 +11,7 @@ local type, pairs, ipairs, format, tostring = type, pairs, ipairs, string.format
 local sort = table.sort
 local C_Map = C_Map
 local GetQuestDifficultyColor, HIGHLIGHT_FONT_COLOR = GetQuestDifficultyColor, HIGHLIGHT_FONT_COLOR
-local UnitLevel, GetMaxPlayerLevel = UnitLevel, GetMaxPlayerLevel
+local UnitLevel, GetMaxPlayerLevel, max = UnitLevel, GetMaxPlayerLevel, math.max
 
 local L = ns.L
 local QuestieDB = ns.QuestieDB
@@ -145,35 +145,54 @@ local function kindOf(quests)
     return nil
 end
 
-local function look(quests)
-    local kind = kindOf(quests)
+-- The color of a pin of a kind (nil for a plain one) whose first quest is of level `level`.
+local function colorOf(kind, level)
     local mode = module.db.color
     if mode == "plain" then
-        return kind, nil
+        return nil
     elseif mode == "difficulty" then
-        local level = internal.Level(quests[1])
         local color = level and GetQuestDifficultyColor(level)
-        return kind, color and { color.r, color.g, color.b } or nil
+        return color and { color.r, color.g, color.b } or nil
     end
     if kind == "class" then
         local color = ns.Colors.Class("player")
-        return kind, color and { color:GetRGB() } or nil
+        return color and { color:GetRGB() } or nil
     end
-    return kind, kind and TINT[kind] or nil
+    return kind and TINT[kind] or nil
+end
+
+local function look(quests)
+    local kind = kindOf(quests)
+    return kind, colorOf(kind, internal.Level(quests[1]))
+end
+
+-- A ! pin's art in `info`, as Lib/MapPins takes it: in `color` at Icon Size and Opacity. One of
+-- only upcoming or low-level quests (`faded`, its first quest's note from internal.Check) is
+-- faded, and a low-level one gray, as the game draws a quest too low to matter.
+local function pinArt(info, color, faded)
+    local db = module.db
+    if faded == "low" then
+        color = nil
+    end
+    info.atlas, info.size, info.color = "QuestNormal", PIN_PIXELS * db.size / 100, color
+    info.desaturated = color ~= nil or faded == "low"
+    info.alpha = (faded and db.fadeAlpha or db.alpha) / 100
+    return info
 end
 
 -- Tooltip -----------------------------------------------------------------------------------------
 
--- A quest's title with its level, and the color of how hard it is for the player.
-local function questTitle(id)
-    local title = internal.Title(id)
-    local level = internal.Level(id)
-    local color = HIGHLIGHT_FONT_COLOR
-    if level then
-        title = format("%s %s", ns.Quests.LevelTag(id, level), title)
-        color = GetQuestDifficultyColor(level)
+-- A quest's title with its level, and the color of how hard it is for the player. `id` gives
+-- the level's tag (nil for the sample's made-up quests).
+local function titled(title, level, id)
+    if not level then
+        return title, HIGHLIGHT_FONT_COLOR
     end
-    return title, color
+    return format("%s %s", ns.Quests.LevelTag(id, level), title), GetQuestDifficultyColor(level)
+end
+
+local function questTitle(id)
+    return titled(internal.Title(id), internal.Level(id), id)
 end
 
 local function questLine(id)
@@ -430,7 +449,6 @@ local function fill(mapID, add)
     local _, px, py = WorldMap.PlayerPosition(mapID)
     px, py = px or 0.5, py or 0.5
     local width, height = canvasSize()
-    local size = PIN_PIXELS * db.size / 100
     local checked = {}
     local upcoming = {} -- quest ID -> "upcoming" (shown ahead of its level) or "low" (far under the player's)
     local pins = {}
@@ -465,20 +483,15 @@ local function fill(mapID, add)
         end)
         local kind, color = look(pin.quests)
         -- A pin of only upcoming or low-level quests is faded; one quest worth taking now makes
-        -- it whole. Low-level ones are gray too, as the game draws a quest too low to matter.
-        local faded = upcoming[pin.quests[1]]
-        if faded == "low" then
-            color = nil
-        end
-        add(pin.x, pin.y, {
-            atlas = "QuestNormal", size = size, color = color, desaturated = color ~= nil or faded == "low",
-            alpha = (faded and db.fadeAlpha or db.alpha) / 100, upcoming = upcoming,
+        -- it whole.
+        add(pin.x, pin.y, pinArt({
+            upcoming = upcoming,
             title = questLine(pin.quests[1]), kind = kind and KIND_NAME[kind] or nil,
             lines = tooltipLines, ctrlClick = ctrlClick, shiftClick = shiftClick,
             shiftHint = L.QUESTPINS_HINT_HIDE, quests = pin.quests, count = pin.count,
             anchorMap = pin.map, anchorX = pin.sx, anchorY = pin.sy,
             giverKind = pin.kind, giverID = pin.id,
-        })
+        }, color, upcoming[pin.quests[1]]))
     end
 end
 
@@ -491,6 +504,13 @@ local layer = MapPins.New(fill)
 
 -- Blizzard's yellow ? for a quest to hand in, beside the QuestNormal ! of the other layer.
 local TURN_IN_ATLAS = MapPins.Atlas("QuestTurnin", "UI-QuestIcon-TurnIn-Normal")
+
+-- A ? pin's art in `info`: at the ! pins' Icon Size and Opacity.
+local function turnInArt(info)
+    local db = module.db
+    info.atlas, info.size, info.alpha = TURN_IN_ATLAS, PIN_PIXELS * db.size / 100, db.alpha / 100
+    return info
+end
 local TURN_IN_GROUPS = 6 -- the most pins one finisher gets on a map, as Group Nearby Spawns' default
 
 local function turnInLines(info)
@@ -550,20 +570,77 @@ local function fillTurnIns(mapID, add)
             end
         end
     end
-    local size = PIN_PIXELS * db.size / 100
     for _, pin in ipairs(stack(pins)) do
         sort(pin.quests)
-        add(pin.x, pin.y, {
-            atlas = TURN_IN_ATLAS, size = size, alpha = db.alpha / 100,
+        add(pin.x, pin.y, turnInArt({
             title = questLine(pin.quests[1]), kind = L.QUESTPINS_KIND_TURN_IN,
             lines = turnInLines, ctrlClick = ctrlClick, quests = pin.quests, count = pin.count,
             anchorMap = pin.map, anchorX = pin.sx, anchorY = pin.sy,
             giverKind = pin.kind, giverID = pin.id,
-        })
+        }))
     end
 end
 
 local turnInLayer = MapPins.New(fillTurnIns)
+
+-- The page's sample ---------------------------------------------------------------------------
+-- Made-up quests about Elwynn Forest on the Settings page's sample map, so the pins show without
+-- QuestieDB's data: each kind's ! in its color, a quest coming up and a low-level one, and a ?
+-- for the tracker sample's quest that's ready. Which show, and how, goes by the rules and the art
+-- the real pins go by (internal.KindShown, UpcomingShown, LevelShown; colorOf, pinArt,
+-- turnInArt). Their levels are against a character of at least level 10.
+local SAMPLE_QUESTS = {
+    { title = L.PREVIEW_QUEST_1, kind = "normal", level = 0, x = 0.476, y = 0.418 },
+    { title = L.PREVIEW_QUEST_2, kind = "class", level = 1, x = 0.43, y = 0.6 },
+    { title = L.PREVIEW_QUEST_4, kind = "normal", level = 3, required = 2, x = 0.645, y = 0.7 },
+    { title = L.PREVIEW_QUEST_5, kind = "repeatable", level = 0, x = 0.84, y = 0.66 },
+    { title = L.PREVIEW_QUEST_6, kind = "profession", level = 0, x = 0.385, y = 0.67 },
+    { title = L.PREVIEW_QUEST_7, kind = "instance", level = 4, x = 0.56, y = 0.52 },
+    { title = L.PREVIEW_QUEST_8, kind = "normal", level = -8, x = 0.43, y = 0.83 },
+}
+local SAMPLE_TURN_IN = { title = L.PREVIEW_QUEST_3, level = -4, x = 0.475, y = 0.63 }
+
+local function sampleFill(_, add)
+    local player = max(UnitLevel("player") or 0, 10)
+    for _, quest in ipairs(SAMPLE_QUESTS) do
+        local level, required = player + quest.level, quest.required and player + quest.required
+        local shown, low = internal.KindShown(quest.kind), nil
+        if shown and required then
+            shown = internal.UpcomingShown(player, required)
+        end
+        if shown then
+            shown, low = internal.LevelShown(player, level)
+        end
+        if shown then
+            local lines
+            if required then
+                lines = { MapTooltip.Note(format(L.QUESTPINS_REQUIRES_LEVEL, required)) }
+            end
+            add(quest.x, quest.y, pinArt({
+                title = { titled(quest.title, level) }, kind = KIND_NAME[quest.kind], lines = lines,
+            }, colorOf(quest.kind, level), required and "upcoming" or low))
+        end
+    end
+end
+
+local function sampleTurnIns(_, add)
+    local quest = SAMPLE_TURN_IN
+    local level = max(UnitLevel("player") or 0, 10) + quest.level
+    add(quest.x, quest.y, turnInArt({ title = { titled(quest.title, level) }, kind = L.QUESTPINS_KIND_TURN_IN }))
+end
+
+module.preview = {
+    stage = "worldmap",
+    paint = function(stage, on)
+        local db = module.db
+        if on and db.pins then
+            stage.Pins("questPins"):Draw(sampleFill)
+        end
+        if on and db.turnIns then
+            stage.Pins("questPinsTurnIns"):Draw(sampleTurnIns)
+        end
+    end,
+}
 
 local function applyLayer(which, on)
     if on then

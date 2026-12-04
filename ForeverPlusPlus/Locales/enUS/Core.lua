@@ -310,6 +310,12 @@ L.PREVIEW_QUEST_2_A = "%d/%d Crates recovered"
 L.PREVIEW_QUEST_3 = "A Letter to Deliver"
 L.PREVIEW_QUEST_4 = "Clearing the Mine"
 L.PREVIEW_QUEST_4_A = "%d/%d Kobolds slain"
+-- more made-up quests, on the sample world map: one to do again, a profession's, a dungeon's, and
+-- an easy one
+L.PREVIEW_QUEST_5 = "More Bread for the Inn"
+L.PREVIEW_QUEST_6 = "Herbs for the Healer"
+L.PREVIEW_QUEST_7 = "Trouble Below"
+L.PREVIEW_QUEST_8 = "A Lost Ring"
 -- Where something sits, the choices of every corner, side, or position dropdown (a mark's Corner,
 -- Bag Slot Counter's Text Position, a recipe icon's place, Zone Info's panel, the Minimap Button's
 -- menu side), so each place reads the same.

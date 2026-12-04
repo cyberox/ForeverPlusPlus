@@ -319,3 +319,19 @@ same(internal.BlizzardMarks(1411), {}, "turn-ins: nothing while questPOI is off"
 C_QuestLog.GetQuestsOnMap = nil
 cvars.questPOI = "1"
 same(internal.BlizzardMarks(1411), {}, "turn-ins: a client without GetQuestsOnMap")
+
+-- The rules alone, as the Settings page's sample map asks them of its made-up quests.
+eq(internal.KindShown("normal"), true, "sample: a kind that's on")
+db.repeatable = false
+eq(internal.KindShown("repeatable"), false, "sample: a kind that's off")
+db.repeatable = true
+eq(internal.KindShown("war"), true, "sample: the war effort is asked on its own")
+eq(internal.UpcomingShown(30, 32), true, "sample: two levels short, shown")
+eq(internal.UpcomingShown(30, 34), false, "sample: four levels short, not")
+same({ internal.LevelShown(30, 30) }, { true }, "sample: at the player's level")
+same({ internal.LevelShown(30, 24) }, { false, "low" }, "sample: low, hidden")
+db.low = "fade"
+same({ internal.LevelShown(30, 24) }, { true, "low" }, "sample: low, faded")
+db.low = "hide"
+same({ internal.LevelShown(30, 35) }, { false, "high" }, "sample: high")
+same({ internal.LevelShown(30, nil) }, { true }, "sample: no level")

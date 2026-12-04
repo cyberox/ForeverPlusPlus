@@ -253,6 +253,10 @@ L.PREVIEW_QUEST_2_A = "找回货箱：%d/%d"
 L.PREVIEW_QUEST_3 = "送一封信"
 L.PREVIEW_QUEST_4 = "清理矿洞"
 L.PREVIEW_QUEST_4_A = "消灭狗头人：%d/%d"
+L.PREVIEW_QUEST_5 = "再给旅店送些面包"
+L.PREVIEW_QUEST_6 = "医者的草药"
+L.PREVIEW_QUEST_7 = "地下的麻烦"
+L.PREVIEW_QUEST_8 = "遗失的戒指"
 -- A mark on an item or action button icon (Lib/ItemButtons.lua): its corner, size, and padding,
 -- the same in every module that has one.
 L.POSITION_TOPLEFT = "左上"
