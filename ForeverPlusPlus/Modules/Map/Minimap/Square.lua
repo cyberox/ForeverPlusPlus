@@ -174,7 +174,6 @@ local squared = false -- whether the minimap is square because of us
 -- HUD's until it lets go, so nothing here touches the map meanwhile, and the border, the sun, and
 -- the mail icon, which would follow it to the middle of the screen, go back to Blizzard's.
 local held = false
-local border -- our frame around the minimap, made the first time it's needed
 local reach = 0 -- how far the border drawn reaches past the map's edge, in the map's pixels
 
 -- Whether the border, the sun, and the mail icon go by the square map now.
@@ -206,77 +205,104 @@ function module:IsAvailable()
     return Minimap and Minimap.SetMaskTexture and true or false
 end
 
-local function setArt(alpha)
+-- The round frame's textures there are.
+local function realArt()
+    local list = {}
     for _, name in ipairs(ART) do
         local texture = _G[name]
         if texture and texture.SetAlpha then
-            texture:SetAlpha(alpha)
+            list[#list + 1] = texture
         end
+    end
+    return list
+end
+
+-- Squares a map, or gives it Blizzard's round mask back: its mask, and its round frame's art
+-- (`art`, a list of textures) faded or back. The real minimap's, and the Settings page's sample's
+-- (Lib/PreviewMinimap.lua), which has a SetMaskTexture as the minimap does.
+local function setShape(map, art, square)
+    if square then
+        map:SetMaskTexture(SQUARE_MASK)
+    else
+        map:SetMaskTexture(ns.Frames.HasAtlas(ROUND_MASK_ATLAS) and ROUND_MASK_ATLAS or ROUND_MASK_FILE)
+    end
+    for _, texture in ipairs(art) do
+        texture:SetAlpha(square and 0 or 1)
     end
 end
 
--- Our frames around the minimap: one for a backdrop and one for a nine-slice frame, since a frame
--- keeps a layout's pieces once it has them. Over the map, under the icons and buttons addons put
--- on it (ours sit 4 and more up).
-local slices
-local function newFrame(template)
-    local frame = CreateFrame("Frame", nil, Minimap, template)
-    frame:SetFrameLevel(Minimap:GetFrameLevel() + 2)
+-- Our frames around a map, `frames.map`: one for a backdrop (`border`) and one for a nine-slice
+-- frame (`slices`), since a frame keeps a layout's pieces once it has them, each made the first
+-- time it's needed. Over the map, under the icons and buttons addons put on it (ours sit 4 and more
+-- up). The real minimap has one set, and the Settings page's sample another.
+local function newFrame(map, template)
+    local frame = CreateFrame("Frame", nil, map, template)
+    frame:SetFrameLevel(map:GetFrameLevel() + 2)
     return frame
 end
 
--- The minimap with `outset` (in the frame's own scale) all round.
-local function around(frame, outset)
+-- The map with `outset` (in the frame's own scale) all round.
+local function around(frame, map, outset)
     frame:ClearAllPoints()
-    frame:SetPoint("TOPLEFT", Minimap, "TOPLEFT", -outset, outset)
-    frame:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", outset, -outset)
+    frame:SetPoint("TOPLEFT", map, "TOPLEFT", -outset, outset)
+    frame:SetPoint("BOTTOMRIGHT", map, "BOTTOMRIGHT", outset, -outset)
 end
 
-local function drawLayout(layout, atlas, outset, scale)
-    slices = slices or newFrame()
+-- Each returns how far the border reaches past the map's edge, in the map's pixels.
+local function drawLayout(frames, layout, atlas, outset, scale)
+    frames.slices = frames.slices or newFrame(frames.map)
+    local slices = frames.slices
     slices:SetScale(scale)
     NineSliceUtil.ApplyLayout(slices, NineSliceUtil.GetLayout(layout))
     local info = C_Texture.GetAtlasInfo(atlas)
     local out = (info and info.width or 0) * outset
-    around(slices, out)
-    reach = out * scale
+    around(slices, frames.map, out)
     slices:Show()
+    return out * scale
 end
 
-local function drawBackdrop(style, scale)
-    border = border or newFrame("BackdropTemplate")
+local function drawBackdrop(frames, style, scale)
+    frames.border = frames.border or newFrame(frames.map, "BackdropTemplate")
+    local border = frames.border
     border:SetScale(scale)
     local backdrop = _G[style.backdrop or ""]
     border:SetBackdrop({
         edgeFile = type(backdrop) == "table" and backdrop.edgeFile or style.file,
         edgeSize = style.size,
     })
-    around(border, style.outset)
-    reach = style.outset * scale
+    around(border, frames.map, style.outset)
     border:Show()
+    return style.outset * scale
 end
 
-local function drawBorder()
-    local style = framed() and STYLES[module.db.border]
-    reach = 0
-    if border then
-        border:Hide()
+-- Draws the border `key` names around a map at Border Size, or none (`key` nil, false, or none).
+-- Returns how far it reaches past the map's edge, in the map's pixels.
+local function drawBorderOn(frames, key)
+    local style = key and STYLES[key]
+    if frames.border then
+        frames.border:Hide()
     end
-    if slices then
-        slices:Hide()
+    if frames.slices then
+        frames.slices:Hide()
     end
     if not style then
-        return
+        return 0
     end
     local scale = module.db.borderScale / 100
     if style.faction then
         local faction = FACTION_LAYOUTS[UnitFactionGroup("player") or ""] or FACTION_LAYOUTS.Neutral
-        drawLayout(faction.layout, faction.atlas, style.outset, scale)
+        return drawLayout(frames, faction.layout, faction.atlas, style.outset, scale)
     elseif style.layout then
-        drawLayout(style.layout, style.atlas, style.outset, scale)
-    else
-        drawBackdrop(style, scale)
+        return drawLayout(frames, style.layout, style.atlas, style.outset, scale)
     end
+    return drawBackdrop(frames, style, scale)
+end
+
+local borders -- the real minimap's border frames, made the first time they're needed
+
+local function drawBorder()
+    borders = borders or { map = Minimap }
+    reach = drawBorderOn(borders, framed() and module.db.border)
 end
 
 -- The header's size -----------------------------------------------------------------------------
@@ -577,6 +603,18 @@ local MAIL_CORNERS = { -- the option's value -> the point, and which way is in
 }
 local mailHome -- Blizzard's anchors for it, while it's in a corner
 
+-- Puts a mail row (Blizzard's, or the sample's of the same shape) in a corner of `map`.
+local function toCorner(frame, map, corner)
+    -- The icon is at the row's top left, so the row's empty right and bottom hang past the corner.
+    local icon = frame.MailFrame and frame.MailFrame.MailIcon
+    local spareX = icon and frame:GetWidth() - icon:GetWidth() or 0
+    local spareY = icon and frame:GetHeight() - icon:GetHeight() or 0
+    local point, inX, inY = corner[1], corner[2], corner[3]
+    frame:ClearAllPoints()
+    frame:SetPoint(point, map, point, inX * MAIL_INSET + (inX < 0 and spareX or 0),
+        inY * MAIL_INSET - (inY > 0 and spareY or 0))
+end
+
 local function placeMail()
     local frame = MinimapCluster and MinimapCluster.IndicatorFrame
     if not frame then
@@ -591,15 +629,32 @@ local function placeMail()
         return
     end
     mailHome = mailHome or ns.Frames.GetPoints(frame)
-    -- The icon is at the row's top left, so the row's empty right and bottom hang past the corner.
-    local icon = frame.MailFrame and frame.MailFrame.MailIcon
-    local spareX = icon and frame:GetWidth() - icon:GetWidth() or 0
-    local spareY = icon and frame:GetHeight() - icon:GetHeight() or 0
-    local point, inX, inY = corner[1], corner[2], corner[3]
-    frame:ClearAllPoints()
-    frame:SetPoint(point, Minimap, point, inX * MAIL_INSET + (inX < 0 and spareX or 0),
-        inY * MAIL_INSET - (inY > 0 and spareY or 0))
+    toCorner(frame, Minimap, corner)
 end
+
+-- The sample minimap on the Settings page (Lib/PreviewMinimap.lua), squared, framed, and its mail
+-- icon put in its corner by the code that does it to the real one. Its own border frames, on the
+-- sample. The rest (the gap to the header, its size, the sun) is about where the real map sits on
+-- the screen, which the sample doesn't show.
+local sampleBorders -- the sample map's border frames
+module.preview = {
+    stage = "minimap",
+    situations = {},
+    paint = function(stage, on)
+        sampleBorders = sampleBorders or { map = stage.minimap }
+        -- As the real one: left to another addon that shapes the minimap.
+        local square = on and not otherShape()
+        if square then
+            setShape(stage.minimap, stage.art, true)
+            stage.shape = getShape()
+            local corner = MAIL_CORNERS[module.db.mail]
+            if corner then
+                toCorner(stage.mail, stage.minimap, corner)
+            end
+        end
+        drawBorderOn(sampleBorders, square and module.db.border)
+    end,
+}
 
 
 -- Squares the minimap while the module is on (again after Blizzard set its own mask, as it does
@@ -624,12 +679,10 @@ local function update()
     local want = module.enabled and not other
     local was = squared
     if want then
-        Minimap:SetMaskTexture(SQUARE_MASK)
-        setArt(0)
+        setShape(Minimap, realArt(), true)
         _G.GetMinimapShape = getShape
     elseif was and not other then
-        Minimap:SetMaskTexture(ns.Frames.HasAtlas(ROUND_MASK_ATLAS) and ROUND_MASK_ATLAS or ROUND_MASK_FILE)
-        setArt(1)
+        setShape(Minimap, realArt(), false)
         _G.GetMinimapShape = nil
     end
     squared = want
