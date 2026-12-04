@@ -10,6 +10,10 @@
 --
 -- A search shows what it finds in the page's place, the list dimmed behind it, and a result opens
 -- where it is. A tool page (`BuildPage`) takes the whole page under the tabs, with a Back button.
+--
+-- Drawn in Blizzard's own Settings panel art (Kit.ART): the list's category header and buttons,
+-- the page title's font and divider, a part's band as the expand bar, and the rows' hover wash.
+-- The list's minus and a band's bar fold for the session only, nothing saved.
 local _, ns = ...
 
 local ipairs, pairs, format, type = ipairs, pairs, string.format, type
@@ -54,6 +58,8 @@ local HEAD = 56 --the module's head: its title's line, and its buttons' under it
 local HEAD_LINE = 30 -- the title's line alone, where the buttons are on it (our window)
 local HEAD_BUTTONS = 84 + 8 + 110 + 8 -- Defaults and Open Page, where they're on the title's line
 local BAND_INDENT = 8 -- a part's rows, in from its band's checkbox
+local BAR_HEIGHT = 26 -- a part's expand bar, in its band
+local TOGGLE = 16 -- the plus and minus before a module's checkbox in the list, and the room it takes
 -- A tall preview's column at the pane's right in our window, the room between it and the options,
 -- and the least width the options keep (a label, a control, and the undo arrow) for it to go there.
 local SIDE_WIDTH, SIDE_GAP, SIDE_OPTIONS = 360, 12, 400
@@ -61,12 +67,13 @@ local DESCRIPTION_LINES = 4 -- a description is cut off after these, with the re
 local MAX_RESULTS = 30 -- a search shows this many, and says how many more there are
 
 -- A module's color in a list or a head: red while it can't work (`Problem`, its notice says why;
--- on or off, since a module can turn itself off for it), white while it's on, gray while not.
-local function moduleColor(module)
+-- on or off, since a module can turn itself off for it), `onColor` while it's on (white without
+-- one: the head's title; the list's names are gold, as Blizzard's category buttons), gray while not.
+local function moduleColor(module, onColor)
     if RED_FONT_COLOR and module.Problem and module:Problem() then
         return RED_FONT_COLOR:GetRGB()
     elseif module.db.enabled and not module.locked then
-        return HIGHLIGHT_FONT_COLOR:GetRGB()
+        return (onColor or HIGHLIGHT_FONT_COLOR):GetRGB()
     end
     return DISABLED_FONT_COLOR:GetRGB()
 end
@@ -145,6 +152,9 @@ function S.NewPage(frame, formName)
     local searching -- the search text while there is one
     local tool -- the tool page that shows in the page's place: one of Model.Pages
     local tabs, lists, rows, views, tools = {}, {}, {}, {}, {}
+    -- What's folded, for the session only: a module whose parts the list doesn't show (its minus
+    -- clicked), and per module the parts whose bands are folded on its page (name -> key -> true).
+    local listFolded, bandsFolded = {}, {}
     local choose, setGroup, arrange, drawHead
 
     -- Places -----------------------------------------------------------------------------------
@@ -336,8 +346,20 @@ function S.NewPage(frame, formName)
         local glow = tab:CreateTexture(nil, "HIGHLIGHT")
         glow:SetAllPoints()
         glow:SetColorTexture(1, 1, 1, 0.06)
+        -- A small dot at the label's top right while a module in the group is marked NEW (the
+        -- list's marks go with it). Probe: without the atlas, no dot.
+        local dot
+        if ns.Frames.HasAtlas(Kit.ART.newDot) then
+            dot = tab:CreateTexture(nil, "OVERLAY")
+            dot:SetAtlas(Kit.ART.newDot)
+            dot:SetSize(12, 12)
+            dot:SetPoint("CENTER", text, "TOPRIGHT", 3, -1)
+        end
         function tab.paint()
             local open = group == key and not searching and not extra
+            if dot then
+                dot:SetShown(Model.GroupNew(key))
+            end
             line:SetShown(open)
             if open then
                 text:SetTextColor(gold:GetRGB())
@@ -466,12 +488,20 @@ function S.NewPage(frame, formName)
         end
     end)
 
-    -- Scrolls the page to a part's band, or an option's row, and lights it for a moment.
-    local function goTo(key)
+    -- Scrolls the page to a part's band, or an option's row, and lights it for a moment: an option
+    -- of a part (`partKey`) whose band is folded opens it first.
+    local function goTo(key, partKey)
         local view = selected and views[selected]
-        if view and key then
-            S.goToOption(view, key)
+        if not (view and key) then
+            return
         end
+        local folds = bandsFolded[selected]
+        if partKey and folds and folds[partKey] then
+            folds[partKey] = nil
+            view.Refresh()
+            arrange()
+        end
+        S.goToOption(view, key)
     end
 
     -- The head: one for the page, drawn again for whichever module shows.
@@ -489,8 +519,19 @@ function S.NewPage(frame, formName)
         end
     end)
     headBox:HookScript("OnLeave", Kit.HideTooltip)
-    local headTitle = head:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    -- In Blizzard's Settings page title's font, with its divider along the pane's top, under the
+    -- head whichever line the pane starts under. Probe: without the atlas, a faint gold line.
+    local headTitle = head:CreateFontString(nil, "OVERLAY", "GameFontHighlightHuge")
     headTitle:SetPoint("LEFT", headBox, "RIGHT", 4, 0)
+    local headDivider = head:CreateTexture(nil, "ARTWORK")
+    if ns.Frames.HasAtlas(Kit.ART.divider) then
+        headDivider:SetAtlas(Kit.ART.divider, true)
+    else
+        headDivider:SetColorTexture(gold.r, gold.g, gold.b, 0.25)
+        headDivider:SetHeight(1)
+    end
+    headDivider:SetPoint("BOTTOMLEFT", pane, "TOPLEFT", 0, 1)
+    headDivider:SetPoint("BOTTOMRIGHT", pane, "TOPRIGHT", 0, 1)
     headTitle:SetJustifyH("LEFT")
     headTitle:SetWordWrap(false)
     local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
@@ -697,47 +738,66 @@ function S.NewPage(frame, formName)
         end
     end
 
-    -- A part's band: a faint line, its checkbox and name (a dropdown part's name, and its
-    -- dropdown in the control column), and how many options are under it.
+    -- Whether a part's band is folded on its module's page, and folding or opening it.
+    local function bandFolded(name, partKey)
+        return partKey ~= nil and bandsFolded[name] ~= nil and bandsFolded[name][partKey] == true
+    end
+    local function foldBand(name, partKey, fold)
+        bandsFolded[name] = bandsFolded[name] or {}
+        bandsFolded[name][partKey] = fold or nil
+    end
+
+    -- A part's band: Blizzard's expand bar (Kit.NewExpandBar) with its checkbox and name in gold
+    -- (a dropdown part's name, and its dropdown in the control column), NEW, and how many options
+    -- are under it toward its right, the undo arrow after it. A click on the bar, not on its
+    -- controls, folds the part's rows away and opens them again, its arrow following.
     local function addBand(view, module, row)
         local part, option = row.part, row.part.option
         local band = CreateFrame("Frame", nil, view)
         band:SetSize(viewWidth, 32)
         band:EnableMouse(true)
-        local line = band:CreateTexture(nil, "ARTWORK")
-        line:SetColorTexture(gold.r, gold.g, gold.b, 0.2)
-        line:SetHeight(1)
-        line:SetPoint("TOPLEFT", 0, 0)
-        line:SetPoint("TOPRIGHT", 0, 0)
+        local bar = Kit.NewExpandBar(band, BAR_HEIGHT)
+        bar:SetPoint("LEFT", 0, -2)
+        bar:SetPoint("RIGHT", -(S.RESET_SIZE + 4), -2)
+        bar:SetScript("OnClick", function()
+            local fold = not bandFolded(module.name, part.key)
+            foldBand(module.name, part.key, fold)
+            bar.SetOpen(not fold)
+            if PlaySound and SOUNDKIT then
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+            end
+            arrange()
+        end)
         local function on()
             return ns.OptionOn(module, option)
         end
-        local title = band:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+        -- Gold on the bar, as Blizzard's; white over the plain line where the client hasn't it.
+        local title = bar:CreateFontString(nil, "OVERLAY", bar.art and "GameFontNormal" or "GameFontHighlightLarge")
         title:SetJustifyH("LEFT")
         title:SetWordWrap(false)
         title:SetText(part.name)
-        local count = band:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        count:SetPoint("RIGHT", -(S.RESET_SIZE + 6), -2)
+        local count = bar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        count:SetPoint("RIGHT", -(bar.capWidth + 4), 0)
         local box, dropdown
         local room = viewWidth - 34 - 110
         if part.dropdown then
-            title:SetPoint("LEFT", 4, -2)
+            title:SetPoint("LEFT", 8, 0)
             room = view.controlLeft - 12
-            dropdown = S.newDropdown(band, module, option, min(180, form.control - 16))
+            dropdown = S.newDropdown(bar, module, option, min(180, form.control - 16))
             if dropdown then
-                dropdown:SetPoint("LEFT", view.controlLeft + 6, -2)
+                dropdown:SetPoint("LEFT", band, "LEFT", view.controlLeft + 6, -2)
             end
         else
-            box = newCheckbox(band, 26, function(checked) S.setOption(module, option, checked) end)
-            box:SetPoint("LEFT", 0, -2)
+            box = newCheckbox(bar, 26, function(checked) S.setOption(module, option, checked) end)
+            box:SetPoint("LEFT", 2, 0)
             title:SetPoint("LEFT", box, "RIGHT", 4, 0)
             if row.count > 0 then
                 count:SetText(format(ns.Text.Plural(L.SETTINGS_OPTION_COUNT, row.count), row.count))
             end
         end
-        local mark = S.newMark(band, title, room, function() return Model.PartNew(module, part.key) end)
+        local mark = S.newMark(bar, title, room, function() return Model.PartNew(module, part.key) end)
         S.addResetButton(view, band, module, option, nil, on)
-        Kit.AddTooltip(band, part.name, S.optionDescription(option), box or dropdown)
+        Kit.AddTooltip(bar, part.name, S.optionDescription(option), box or dropdown)
         view.updates[#view.updates + 1] = function()
             local live = on()
             if box then
@@ -749,14 +809,18 @@ function S.NewPage(frame, formName)
                 dropdown:SetEnabled(live)
             end
             if module.db.enabled and not module.locked and ns.PartOn(module, part.key) then
-                title:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+                title:SetTextColor((bar.art and gold or HIGHLIGHT_FONT_COLOR):GetRGB())
             else
                 title:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
             end
+            bar.SetOpen(not bandFolded(module.name, part.key))
             mark()
         end
         addEntry(view, band, nil, 14)
-        view.optionRows[part.key] = S.addFound(view, band)
+        -- Lit on the bar, over its art (the band's own texture would be under the bar).
+        local found = S.addFound(view, bar)
+        found.highlight:SetDrawLayer("BORDER")
+        view.optionRows[part.key] = found
     end
 
     -- The module on the right: its description, notices, and preview, then its rows as the model
@@ -846,6 +910,7 @@ function S.NewPage(frame, formName)
         for _, row in ipairs(Model.Rows(module)) do
             local kind = row.kind
             local indent = row.partKey and BAND_INDENT or 0
+            local from = #view.entries -- what this row adds, after it
             -- A part's rows grey out with it.
             local live = on
             if row.partKey then
@@ -891,6 +956,20 @@ function S.NewPage(frame, formName)
             elseif kind == "text" then
                 S.addLine(view, "GameFontDisable", row.text)
             end
+            -- A part's rows (its notices, example, preview, options, Open row, and buttons) go
+            -- while its band is folded: all but the band itself.
+            local partKey = row.partKey
+            if partKey then
+                for i = from + 1, #view.entries do
+                    local entry = view.entries[i]
+                    if not (kind == "band" and i == from + 1) then
+                        local shown = entry.shown
+                        entry.shown = function()
+                            return not bandFolded(name, partKey) and (not shown or shown())
+                        end
+                    end
+                end
+            end
         end
         S.bind(name, view.Refresh)
         viewWidth = paneWidth
@@ -912,38 +991,68 @@ function S.NewPage(frame, formName)
         end
     end
 
-    -- A module's row: its checkbox, its name (white while it's on, gray while off, red while it
-    -- can't work), NEW while something in it is, and its parts on of its parts. Clicking it shows the module.
+    -- Whether the list shows a module's parts under it: while it's the one picked, and its minus
+    -- hasn't folded them away.
+    local function partsListed(name)
+        return selected == name and not listFolded[name]
+    end
+    local toggles = {} -- a module's list toggle -> its module, put right in arrange
+
+    -- A module's row, as Blizzard's category buttons: a plus or minus for a module with parts (the
+    -- minus while its parts are listed under it, the plus otherwise; the same room left empty
+    -- without), its checkbox, its name (gold while it's on, gray while off, red while it can't
+    -- work), NEW while something in it is, and its parts on of its parts. Clicking it shows the
+    -- module, and lists its parts again.
     local function newModuleRow(stack, name)
         local module = ns.modules[name]
         local row = Kit.NewListButton(stack, function() return selected == name end)
         row:SetHeight(form.row)
+        -- Picking it lists its parts again, folded or not before.
+        local function pick()
+            local folded = listFolded[name]
+            listFolded[name] = nil
+            if selected ~= name then
+                choose(name)
+            elseif folded then
+                arrange()
+            end
+        end
+        if #Model.Parts(module) > 0 then
+            local toggle = Kit.NewListToggle(row, TOGGLE, function()
+                if partsListed(name) then
+                    listFolded[name] = true
+                    arrange()
+                else
+                    pick()
+                end
+            end)
+            toggle:SetPoint("LEFT", 1, 0)
+            toggle:HookScript("OnEnter", function() Kit.Hover(row, true) end)
+            toggle:HookScript("OnLeave", function() Kit.Hover(row, false) end)
+            toggles[toggle] = name
+        end
         local box = S.newModuleCheck(row, name, form.row)
-        box:SetPoint("LEFT", 0, 0)
+        box:SetPoint("LEFT", TOGGLE + 1, 0)
         -- The checkbox takes the mouse from the row, so it keeps the row's highlight.
         box:HookScript("OnEnter", function() Kit.Hover(row, true) end)
         box:HookScript("OnLeave", function() Kit.Hover(row, false) end)
-        local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        local text = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         text:SetPoint("LEFT", box, "RIGHT", 2, 0)
         text:SetJustifyH("LEFT")
         text:SetWordWrap(false)
         text:SetText(module.title or name)
         local count = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         count:SetPoint("RIGHT", -4, 0)
-        local room = form.list - form.row - 2 - 36 -- the count's
+        local room = form.list - TOGGLE - 1 - form.row - 2 - 36 -- the count's
         local mark = S.newMark(row, text, room, function() return Model.IsNew(name) end)
         addCutTooltip(row, text, module.title or name)
         S.bind(name, function()
-            text:SetTextColor(moduleColor(module))
+            text:SetTextColor(moduleColor(module, gold))
             local on, total = Model.PartCount(module)
             count:SetText(total and format("%d/%d", on, total) or "")
             mark()
         end)
-        row:SetScript("OnClick", function()
-            if selected ~= name then
-                choose(name)
-            end
-        end)
+        row:SetScript("OnClick", pick)
         return row
     end
 
@@ -953,7 +1062,7 @@ function S.NewPage(frame, formName)
         local module = ns.modules[name]
         local row = Kit.NewListButton(stack, function() return false end)
         row:SetHeight(form.part)
-        local indent = 14
+        local indent = TOGGLE + 1 + 14 -- in from its module's checkbox, past the plus and minus
         local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         text:SetJustifyH("LEFT")
         text:SetWordWrap(false)
@@ -984,13 +1093,15 @@ function S.NewPage(frame, formName)
             mark()
         end)
         row:SetScript("OnClick", function()
-            goTo(part.key)
+            goTo(part.key, part.key)
         end)
         return row
     end
 
-    -- A group's list, made the first time its tab opens: each module, with its parts under it
-    -- while it's the one picked.
+    -- A group's list, made the first time its tab opens: Blizzard's category header naming the
+    -- group (Kit.NewListHeader, the tab's own label; a search leaves the group's list dimmed
+    -- under its results, so it keeps naming it), then each module, with its parts under it while
+    -- they're listed (partsListed).
     local function listOf(key)
         local stack = lists[key]
         if stack then
@@ -999,11 +1110,14 @@ function S.NewPage(frame, formName)
         stack = Kit.NewStack(listContent, form.list, 1)
         stack:SetPoint("TOPLEFT")
         stack.bottom = 8
+        local plate = Kit.NewListHeader(stack, form.list)
+        plate.Label:SetText(Kit.GROUP_NAMES[key])
+        addEntry(stack, plate)
         for _, name in ipairs(Model.Modules(key)) do
             rows[name] = newModuleRow(stack, name)
             addEntry(stack, rows[name], nil, 2)
             for _, part in ipairs(Model.Parts(ns.modules[name])) do
-                addEntry(stack, newPartRow(stack, name, part), function() return selected == name end)
+                addEntry(stack, newPartRow(stack, name, part), function() return partsListed(name) end)
             end
         end
         lists[key] = stack
@@ -1219,6 +1333,9 @@ function S.NewPage(frame, formName)
         end
         local stack = listOf(group)
         stack:Show()
+        for toggle, name in pairs(toggles) do
+            toggle.SetOpen(partsListed(name))
+        end
         layoutStack(stack)
         listContent:SetHeight(stack:GetHeight())
         for name, view in pairs(views) do
@@ -1317,8 +1434,9 @@ function S.NewPage(frame, formName)
             search:SetText("")
         end
         searching, tool, extra = nil, nil, nil
+        listFolded[name] = nil
         setGroup(Kit.GroupOf(module), name)
-        goTo(key or partKey)
+        goTo(key or partKey, partKey)
     end
 
     ---Shows one of our window's own pages in the page's place: "profiles", "changelog", or

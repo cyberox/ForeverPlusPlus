@@ -538,6 +538,7 @@ local function addResetButton(view, row, module, option, pair, on)
         button:SetEnabled(on())
         icon:SetDesaturated(not on())
     end
+    return button
 end
 S.addResetButton = addResetButton
 
@@ -607,7 +608,11 @@ local function addOptionRow(view, module, option, byKey, done, gate, base)
         row:SetHeight(max(ROW_HEIGHT, label:GetStringHeight() + 8))
     end
     local room = view:GetWidth() - left - RESET_SIZE
-    addResetButton(view, row, module, option, paired and pair or nil, on)
+    -- Blizzard's hover wash, from just left of the name to the row's end, over the row and its
+    -- controls alike (each follows it as it's made below).
+    local _, hover = Kit.AddHoverWash(row, indent)
+    hover(addResetButton(view, row, module, option, paired and pair or nil, on))
+    hover(box)
     if box then
         updates[#updates + 1] = function()
             box:SetChecked(module.db[option.key] and true or false)
@@ -621,6 +626,9 @@ local function addOptionRow(view, module, option, byKey, done, gate, base)
         done[pair.key] = true
         local slider = newSlider(row, module, pair, sliderWidth(row, pair, room, 36))
         if slider then
+            hover(slider.Slider)
+            hover(slider.Back)
+            hover(slider.Forward)
             slider:SetPoint("LEFT", box, "RIGHT", 6, 0)
             updates[#updates + 1] = function()
                 slider:SetValue(module.db[pair.key])
@@ -632,6 +640,9 @@ local function addOptionRow(view, module, option, byKey, done, gate, base)
         if not slider then
             return row -- leave the option at its default without one
         end
+        hover(slider.Slider)
+        hover(slider.Back)
+        hover(slider.Forward)
         slider:SetPoint("LEFT", left + 6, 0)
         updates[#updates + 1] = function()
             slider:SetValue(module.db[option.key])
@@ -643,6 +654,7 @@ local function addOptionRow(view, module, option, byKey, done, gate, base)
         if not dropdown then
             return row
         end
+        hover(dropdown)
         dropdown:SetPoint("LEFT", left + 6, 0)
         updates[#updates + 1] = function()
             dropdown:GenerateMenu()

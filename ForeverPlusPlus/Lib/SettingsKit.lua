@@ -15,6 +15,30 @@ ns.SettingsKit = Kit
 
 local LIST_LEFT, LIST_ROW = 7, 20 -- a split page's list, and its rows
 
+-- Blizzard's own Settings panel art, by what it is, in one place. Read from Mainline's source
+-- (Gethe/wow-ui-source, live: Blizzard_Settings_Shared's Blizzard_CategoryList.xml and .lua,
+-- Blizzard_SettingControls.xml, Blizzard_SettingsList.xml, and Blizzard_SettingsDefinitions_Frame's
+-- Keybindings.lua for the expand arrow's two states). Not checked in the Forever client, whose
+-- Camelot skins may lack some: every one is probed (ns.Frames.HasAtlas) before it's drawn, with a
+-- plain drawing in its place. The plus and minus are files, the category list's own.
+local ART = {
+    categoryHeader = "Options_CategoryHeader_1", -- SettingsCategoryListHeaderTemplate, 30 tall
+    listActive = "Options_List_Active", -- a selected category button
+    listHover = "Options_List_Hover", -- one under the mouse
+    divider = "Options_HorizontalDivider", -- under a Settings page's title
+    expandLeft = "Options_ListExpand_Left", -- SettingsExpandableSectionTemplate's bar
+    expandMiddle = "_Options_ListExpand_Middle",
+    expandRight = "Options_ListExpand_Right", -- the right cap, its arrow folded
+    expandRightOpen = "Options_ListExpand_Right_Expanded", -- the right cap, its arrow open
+    newDot = "communities-icon-notification", -- the dot the Communities button marks news with
+    minus = "Interface\\Buttons\\UI-MinusButton-UP", -- SettingsCategoryListButtonTemplate's Toggle
+    minusDown = "Interface\\Buttons\\UI-MinusButton-DOWN",
+    plus = "Interface\\Buttons\\UI-PlusButton-UP",
+    plusDown = "Interface\\Buttons\\UI-PlusButton-DOWN",
+    toggleHighlight = "Interface\\Buttons\\UI-PlusButton-Hilight",
+}
+Kit.ART = ART
+
 -- Groups ----------------------------------------------------------------------------------------
 -- The Settings page's groups, its tabs:a module's `group`, its label, and a line
 -- saying what's in it, in the order of the tabs (by place on screen, then Forever++ itself, then
@@ -71,7 +95,7 @@ function Kit.AddPageTitle(frame, text, shape)
     title:SetPoint("TOPLEFT", 7, -22)
     title:SetText(text)
     local divider = frame:CreateTexture(nil, "ARTWORK")
-    divider:SetAtlas("Options_HorizontalDivider", true)
+    divider:SetAtlas(ART.divider, true)
     divider:SetPoint("TOP", 0, -50)
     return title
 end
@@ -492,9 +516,9 @@ end
 function Kit.Paint(row)
     local atlas
     if row.isSelected() then
-        atlas = "Options_List_Active"
+        atlas = ART.listActive
     elseif row.over then
-        atlas = "Options_List_Hover"
+        atlas = ART.listHover
     end
     if atlas and hasAtlas(atlas) then
         row.highlight:SetAtlas(atlas)
@@ -525,6 +549,156 @@ function Kit.NewListButton(list, isSelected)
     row:SetScript("OnEnter", function() Kit.Hover(row, true) end)
     row:SetScript("OnLeave", function() Kit.Hover(row, false) end)
     return row
+end
+
+---Blizzard's category list header (SettingsCategoryListHeaderTemplate's art, drawn with a texture
+---of ours): a plate `width` wide and 30 tall with its label in `header.Label`, set by the caller.
+---Probe: without the atlas, the label over a faint gold line.
+---@param parent table
+---@param width number
+---@return table header
+function Kit.NewListHeader(parent, width)
+    local header = CreateFrame("Frame", nil, parent)
+    header:SetSize(width, 30)
+    local font = _G.GameFontHighlightMedium and "GameFontHighlightMedium" or "GameFontHighlight"
+    local label = header:CreateFontString(nil, "OVERLAY", font)
+    label:SetJustifyH("LEFT")
+    label:SetWordWrap(false)
+    if hasAtlas(ART.categoryHeader) then
+        local plate = header:CreateTexture(nil, "ARTWORK")
+        plate:SetAtlas(ART.categoryHeader)
+        plate:SetAllPoints()
+        label:SetPoint("LEFT", 20, -1)
+        label:SetWidth(width - 24)
+    else
+        local gold = NORMAL_FONT_COLOR
+        local line = header:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(gold.r, gold.g, gold.b, 0.25)
+        line:SetHeight(1)
+        line:SetPoint("BOTTOMLEFT", 4, 2)
+        line:SetPoint("BOTTOMRIGHT", -4, 2)
+        label:SetPoint("LEFT", 4, 0)
+        label:SetWidth(width - 8)
+    end
+    header.Label = label
+    return header
+end
+
+---The small plus and minus button of Blizzard's category list (its Toggle), `size` square,
+---calling `onClick()`. `toggle.SetOpen(open)` shows the minus while what it folds is open, the
+---plus while not. Files, not atlases: the category list's own, old enough to be on every client.
+---@param parent table
+---@param size number
+---@param onClick fun()
+---@return table toggle
+function Kit.NewListToggle(parent, size, onClick)
+    local toggle = CreateFrame("Button", nil, parent)
+    toggle:SetSize(size, size)
+    toggle:SetHighlightTexture(ART.toggleHighlight, "ADD")
+    function toggle.SetOpen(open)
+        toggle:SetNormalTexture(open and ART.minus or ART.plus)
+        toggle:SetPushedTexture(open and ART.minusDown or ART.plusDown)
+    end
+    toggle.SetOpen(false)
+    toggle:SetScript("OnClick", function()
+        if PlaySound and SOUNDKIT then
+            PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        end
+        onClick()
+    end)
+    return toggle
+end
+
+---Blizzard's expand bar (SettingsExpandableSectionTemplate's three slices, drawn with textures of
+---ours, none of its scripts), a button `height` tall whose right cap carries the arrow:
+---`bar.SetOpen(open)` points it open or folded. Under the mouse, the same three again added on at
+---0.4, as ListHeaderThreeSliceTemplate lights. `bar.capWidth` is the room the cap takes at its
+---right. Probe: without the atlases, a faint gold line on top and the category list's plus and
+---minus at the right (`bar.art` false).
+---@param parent table
+---@param height number
+---@return table bar
+function Kit.NewExpandBar(parent, height)
+    local bar = CreateFrame("Button", nil, parent)
+    bar:SetHeight(height)
+    bar.art = hasAtlas(ART.expandLeft) and hasAtlas(ART.expandMiddle) and hasAtlas(ART.expandRight)
+        and hasAtlas(ART.expandRightOpen)
+    if bar.art then
+        -- Left and right at their own size, the middle stretched between them, all centered.
+        local function slices(layer)
+            local left = bar:CreateTexture(nil, layer)
+            left:SetAtlas(ART.expandLeft, true)
+            left:SetPoint("LEFT")
+            local right = bar:CreateTexture(nil, layer)
+            right:SetAtlas(ART.expandRight, true)
+            right:SetPoint("RIGHT")
+            local middle = bar:CreateTexture(nil, layer)
+            middle:SetAtlas(ART.expandMiddle, true)
+            middle:SetPoint("LEFT", left, "RIGHT")
+            middle:SetPoint("RIGHT", right, "LEFT")
+            return left, middle, right
+        end
+        local _, _, right = slices("BACKGROUND")
+        local glowLeft, glowMiddle, glowRight = slices("HIGHLIGHT")
+        for _, glow in ipairs({ glowLeft, glowMiddle, glowRight }) do
+            glow:SetBlendMode("ADD")
+            glow:SetAlpha(0.4)
+        end
+        bar.capWidth = max(right:GetWidth(), 16)
+        function bar.SetOpen(open)
+            local atlas = open and ART.expandRightOpen or ART.expandRight
+            right:SetAtlas(atlas, true)
+            glowRight:SetAtlas(atlas, true)
+        end
+    else
+        local gold = NORMAL_FONT_COLOR
+        local line = bar:CreateTexture(nil, "ARTWORK")
+        line:SetColorTexture(gold.r, gold.g, gold.b, 0.2)
+        line:SetHeight(1)
+        line:SetPoint("TOPLEFT")
+        line:SetPoint("TOPRIGHT")
+        local glow = bar:CreateTexture(nil, "HIGHLIGHT")
+        glow:SetAllPoints()
+        glow:SetColorTexture(1, 1, 1, 0.06)
+        local sign = bar:CreateTexture(nil, "ARTWORK")
+        sign:SetSize(14, 14)
+        sign:SetPoint("RIGHT", -4, 0)
+        bar.capWidth = 22
+        function bar.SetOpen(open)
+            sign:SetTexture(open and ART.minus or ART.plus)
+        end
+    end
+    bar.SetOpen(true)
+    return bar
+end
+
+---Blizzard's hover wash on a Settings row (HoverBackgroundTemplate: white at 0.1), from `left`
+---in from the row's left to its right edge, shown while the mouse is over the row or one of its
+---controls: each one given to `follow(frame)`, the second return (nil is skipped).
+---@param row table
+---@param left number
+---@return table wash
+---@return fun(frame: table?) follow
+function Kit.AddHoverWash(row, left)
+    local wash = row:CreateTexture(nil, "BACKGROUND")
+    wash:SetColorTexture(1, 1, 1, 0.1)
+    wash:SetPoint("TOPLEFT", left, 0)
+    wash:SetPoint("BOTTOMRIGHT")
+    wash:Hide()
+    local function enter()
+        wash:Show()
+    end
+    local function leave()
+        wash:Hide()
+    end
+    local function follow(frame)
+        if frame and frame.HookScript then
+            frame:HookScript("OnEnter", enter)
+            frame:HookScript("OnLeave", leave)
+        end
+    end
+    follow(row)
+    return wash, follow
 end
 
 ---A split page's list row in grey for when it lists nothing, with its `text` set by the page.

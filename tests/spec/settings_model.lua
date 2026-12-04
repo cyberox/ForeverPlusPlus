@@ -179,6 +179,8 @@ eq(Model.ModuleNew("Bags"), false, "new: which isn't new itself")
 eq(Model.IsNew(Model.Option(bags, "counterBig")), true, "new: the option")
 eq(Model.PartNew(bags, "counter") and not Model.PartNew(bags, "junk"), true, "new: and its part")
 eq(Model.FirstNew(), "Bags", "new: the first in the page's order")
+eq(Model.GroupNew("items") and not Model.GroupNew("character"), true,
+    "new: a group's tab is marked while a module in it is")
 eq(Model.See("Zed"), true, "new: seeing a module")
 eq(Model.IsNew("Zed"), false, "new: takes its marks away")
 eq(Model.See("Bags") and Model.IsNew("Bags"), true, "new: but not what isn't released yet")
@@ -186,6 +188,7 @@ eq(Model.See("Alpha"), false, "new: nothing to see in one with no marks")
 Model.ResetSeen()
 eq(tostring(Model.IsNew("Zed")) .. tostring(next(core.db.seenModules)), "falsenil",
     "new: reset goes back to the release before, which had it, and forgets what was seen since")
+eq(Model.GroupNew("items"), true, "new: a group's tab keeps its mark while one module in it is marked")
 eq(Model.LastRelease(), "0.8.0", "new: the last release is the newest with a date")
 
 -- Search.

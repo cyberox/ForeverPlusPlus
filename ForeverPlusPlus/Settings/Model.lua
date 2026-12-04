@@ -630,6 +630,18 @@ function Model.PartNew(module, key)
     return false
 end
 
+---Whether a group holds a module marked NEW (Model.IsNew), for a mark on its tab.
+---@param group string a group's key
+---@return boolean
+function Model.GroupNew(group)
+    for _, name in ipairs(Model.Modules(group)) do
+        if Model.IsNew(name) then
+            return true
+        end
+    end
+    return false
+end
+
 ---Saves that the player has seen a module, and drops its marks. Does nothing for one that has
 ---none.
 ---@param name string

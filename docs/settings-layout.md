@@ -190,15 +190,34 @@ The window, at a larger row size, with one column in focus at a time.
 - The search box is reached with the D-pad at the top of the list. There is no on-screen keyboard
   of ours: it uses the system's, where the client offers one.
 
+## Blizzard's art
+
+Since 2026-12-04 the page is drawn in Blizzard's own Settings panel art, from textures of ours
+(never Blizzard's templates with their scripts), its layout as before. The atlas names are in
+`SettingsKit.ART`, read from Mainline's source (Gethe/wow-ui-source, live) and not yet seen on
+Forever; each is probed, with a plain drawing in its place where the client lacks it.
+
+| Piece | Blizzard's | Without the atlas |
+| --- | --- | --- |
+| Group plate over the list | `SettingsCategoryListHeaderTemplate`: `Options_CategoryHeader_1`, 30 tall, `GameFontHighlightMedium` at x 20 | the label over a faint gold line |
+| A module's row | `SettingsCategoryListButtonTemplate`: gold `GameFontNormal`, `Options_List_Active` picked, `Options_List_Hover` under the mouse, the `UI-MinusButton-UP` / `UI-PlusButton-UP` toggle | no highlight |
+| A part's row | `GameFontHighlightSmall`, white, as Blizzard's subcategories | the same |
+| Head | the title in `GameFontHighlightHuge`, `Options_HorizontalDivider` along the pane's top | a faint gold line |
+| A part's band | `SettingsExpandableSectionTemplate`'s bar: `Options_ListExpand_Left`, `_Options_ListExpand_Middle`, `Options_ListExpand_Right` (folded) or `_Right_Expanded` (open), the three again in ADD at 0.4 under the mouse | the old faint line, the title white and large, the plus or minus at the right |
+| An option's row | its name in gold `GameFontNormal`, a white wash at 0.1 under the mouse (`HoverBackgroundTemplate`) | the same (no atlas) |
+| A tab | a 12 px `communities-icon-notification` dot at the label's top right while its group has something NEW | no dot |
+
 ## The list
 
 ```
- [x] Item Marks  *            6/6      <- module: checkbox, title, changed dot, parts on / parts
-   [x] Already Known                   <- part: checkbox, title            (only under the picked module)
-   [x] Appearance Icons  NEW
- [x] Item Tooltips            7/11
- [ ] Loot                     0/3      <- off: gray title, its parts unticked
- [L] Hide Beta Feedback                <- locked: a padlock for a checkbox
+ [ Items                         ]     <- the group's plate (Blizzard's category header)
+ - [x] Item Marks  NEW         6/6     <- module: minus (parts listed), checkbox, gold title, parts on / parts
+       [x] Already Known               <- part: checkbox, title  (only under the picked module, unfolded)
+       [x] Appearance Icons  NEW
+ + [x] Item Tooltips          7/11     <- plus: parts not listed
+   [x] A Module                        <- no parts: no toggle, the same indent
+ + [ ] Loot                    0/3     <- off: gray title, its parts unticked
+   [L] Hide Beta Feedback              <- locked: a padlock for a checkbox
 ```
 
 | Mark | Means |
@@ -212,6 +231,9 @@ The window, at a larger row size, with one column in focus at a time.
 | Not listed | `IsAvailable()` is false on this client. |
 
 - A click on a module picks it and opens its parts. A click on a part scrolls the page to its band.
+- The minus folds the picked module's parts away; the plus, or a click on the module, lists them
+  again. The plus on another module picks it. Session only, nothing saved.
+- A search keeps the group's list dimmed under its results, so the plate keeps naming the group.
 - Order: as [settings-groups.md](settings-groups.md) lists them, the most used first, not by
   alphabet. Parts in the order their bands show.
 - A right click on a module: Add to Favorites, Reset to Defaults, Copy Link (a `/fpp` line).
@@ -243,13 +265,13 @@ The window, at a larger row size, with one column in focus at a time.
 
 | Piece | Rules |
 | --- | --- |
-| Head | The module's checkbox and title, "on of total" for its parts, On This Page (panel) or the rail (window), Defaults for this module. A module with a tool page has an Open button here. |
+| Head | The module's checkbox and title (Blizzard's page title font), "on of total" for its parts, Defaults for this module, and Blizzard's divider under it. A module with a tool page has an Open button here. |
 | Description | Four lines at most. For a merged module it names its parts. |
 | Notices | The module's own, then any part's whose part is on. Gray rows, with a button or Go To. |
 | Shelf | One preview: the picked part's when a part is picked, else the module's. Hold to Compare shows it with the module off. Absent when there's nothing to show. |
-| Band | A part: its checkbox, title, option count. Its options under it, under the part's section headers. A part with no options is a band with its description as one line. |
+| Band | A part, as Blizzard's expand bar: its checkbox, gold title, NEW, option count toward the right, the arrow in the right cap, the undo arrow after the bar. Its options under it, under the part's section headers. A part with no options is a band with its description as one line. A click on the bar (not its controls) folds everything under it and opens it again, for the session; going to a place in a folded part opens it. |
 | Options with no part | A module's own options come first, under an Options band, before the parts. |
-| Option row | Label at the left, control in the control column, an undo arrow when it differs from the base. NEW after the label. A `requires` option is indented one step under what it needs. |
+| Option row | Label in gold at the left, control in the control column, an undo arrow when it differs from the base. NEW after the label. A `requires` option is indented one step under what it needs. A faint white wash across it while the mouse is over it or its control. |
 | Greyed out | Everything under a part that is off, and the whole page while the module is off. Still readable, still scrolls. |
 | Conflict | A gray row under the option, as today. |
 | Buttons | A part's `actions` at the bottom of its band; a module's at the bottom of the page. |
