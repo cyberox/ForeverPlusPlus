@@ -2880,6 +2880,10 @@ Previews.ITEM = {
     cloth = TIP_ITEMS[6], -- Linen Cloth
     bar = Item(2840, "Copper Bar"),
     thread = Item(2320, "Coarse Thread"),
+    -- Rewards a quest might offer, for Best Quest Reward's made-up choice.
+    reaper = TIP_ITEMS[1], -- Arcanite Reaper
+    helm = TIP_ITEMS[2], -- Lionheart Helm
+    potion = TIP_ITEMS[5], -- Major Healing Potion
 }
 
 ---An item's link as chat shows it, for a module's example of a chat line (`module.example`), or
