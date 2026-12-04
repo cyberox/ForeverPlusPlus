@@ -559,21 +559,18 @@ local function setUpWindow(frame, opts)
     end
 end
 
----One of our windows in Blizzard's frame with a portrait (the addon's icon), a sunken box, and a
----strip for buttons at the bottom, as the game's own lists use. Probe: an older template if this
----client doesn't have it. Named, so Escape closes it. It's dragged by any part of it, stays on
----the screen, and comes back where the player left it when its module gives `layout`.
----
----`layout` is a function, not the table: the module's saved data mustn't be kept past a profile
----switch. Give the table a default of `{}` in the module's defaults, which makes it data.
----@param name string the window's global name
+---The frame of a PortraitWindow alone, in `parent`: Blizzard's frame with the addon's icon as its
+---portrait and the title after the addon's name, with none of what makes it a window (dragging,
+---a place kept, Escape). For a second one of a window in a Settings preview, built with the
+---window's own code; give no `name` there. PortraitWindow makes its windows with it.
+---@param parent table
 ---@param title string
----@param opts { width: number, height: number, strata: string?, layout: (fun(): table)?, resize: number[]? } `resize` is the least width and height, then the most, and adds Blizzard's grip
+---@param name? string a global name
 ---@return table frame
-function Frames.PortraitWindow(name, title, opts)
-    local ok, f = pcall(CreateFrame, "Frame", name, UIParent, "ButtonFrameTemplate")
+function Frames.PortraitFrame(parent, title, name)
+    local ok, f = pcall(CreateFrame, "Frame", name, parent, "ButtonFrameTemplate")
     if not (ok and f) then
-        f = CreateFrame("Frame", name, UIParent, "BasicFrameTemplateWithInset")
+        f = CreateFrame("Frame", name, parent, "BasicFrameTemplateWithInset")
     end
     if f.SetPortraitToAsset then
         pcall(f.SetPortraitToAsset, f, ns.icon)
@@ -597,6 +594,22 @@ function Frames.PortraitWindow(name, title, opts)
     elseif f.TitleText then
         f.TitleText:SetText(title)
     end
+    return f
+end
+
+---One of our windows in Blizzard's frame with a portrait (the addon's icon), a sunken box, and a
+---strip for buttons at the bottom, as the game's own lists use. Probe: an older template if this
+---client doesn't have it. Named, so Escape closes it. It's dragged by any part of it, stays on
+---the screen, and comes back where the player left it when its module gives `layout`.
+---
+---`layout` is a function, not the table: the module's saved data mustn't be kept past a profile
+---switch. Give the table a default of `{}` in the module's defaults, which makes it data.
+---@param name string the window's global name
+---@param title string
+---@param opts { width: number, height: number, strata: string?, layout: (fun(): table)?, resize: number[]? } `resize` is the least width and height, then the most, and adds Blizzard's grip
+---@return table frame
+function Frames.PortraitWindow(name, title, opts)
+    local f = Frames.PortraitFrame(UIParent, title, name)
     setUpWindow(f, opts)
     return f
 end

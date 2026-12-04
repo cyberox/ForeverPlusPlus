@@ -733,7 +733,6 @@ local filter = SESSION
 local list = {} -- the errors the filter shows, newest first
 local selected -- the entry open on the right
 local reporting = false -- whether the text box holds the bug report instead of the error
-local shownText = "" -- what the text box holds, put back if it's typed in
 
 -- The latest session before this one that caught anything.
 local function lastSession(data)
@@ -771,56 +770,68 @@ local function indexOf(entry)
     end
 end
 
-local function setEditText(text)
-    shownText = text
-    window.edit:SetText(text)
-    window.edit:SetCursorPosition(0)
-    window.scroll:SetVerticalScroll(0)
+-- What a window's text box holds (`f.shownText`, put back if it's typed in), from its top.
+local function setEditText(f, text)
+    f.shownText = text
+    f.edit:SetText(text)
+    f.edit:SetCursorPosition(0)
+    f.scroll:SetVerticalScroll(0)
 end
 
--- The right side: the picked entry, or a note that there's nothing.
-local function showDetails()
-    local f = window
-    local entry = selected
+-- A window's right side (the real one's, or the Settings page's sample's): `entry`, the
+-- `position`th of the `count` its list shows, or a note that there's nothing. `any` is whether
+-- anything is saved, for the Clear button.
+local function drawDetails(f, entry, position, count, any)
     f.hint:SetText("")
-    reporting = false
     if not entry then
         f.kind:SetText("")
         f.position:SetText("")
         f.message:SetText(L.ERRORCATCHER_NONE)
         f.meta:SetText("")
-        setEditText("")
+        setEditText(f, "")
         f.copy:SetEnabled(false)
     else
         local kind = kindOf(entry)
         f.kind:SetText(kind.name)
         f.kind:SetTextColor(kind.r, kind.g, kind.b)
-        f.position:SetText(format(L.ERRORCATCHER_POSITION, indexOf(entry) or 0, #list))
+        f.position:SetText(format(L.ERRORCATCHER_POSITION, position, count))
         f.message:SetText(shownLine(entry.message))
         f.meta:SetText(seenText(entry))
-        setEditText(entryText(entry))
+        setEditText(f, entryText(entry))
         f.copy:SetEnabled(true)
     end
-    local data = saved()
-    f.clear:SetEnabled(data ~= nil and #data.errors > 0)
+    f.clear:SetEnabled(any)
 end
 
--- Marks the picked row in the list.
-local function markRows()
-    window.scrollBox:ForEachFrame(function(row)
-        row.selected:SetShown(row.entry == selected)
+-- The right side: the picked entry, or a note that there's nothing.
+local function showDetails()
+    reporting = false
+    local data = saved()
+    drawDetails(window, selected, selected and indexOf(selected) or 0, #list,
+        data ~= nil and #data.errors > 0)
+end
+
+-- Marks a window's picked row in its list.
+local function markRows(f, chosen)
+    f.scrollBox:ForEachFrame(function(row)
+        row.selected:SetShown(row.entry == chosen)
     end)
 end
 
 local function pick(entry)
     selected = entry
-    markRows()
+    markRows(window, selected)
     showDetails()
+end
+
+-- Beside the portrait: how many errors this session, and saved.
+local function drawSummary(f, session, total)
+    f.summary:SetText(format(L.ERRORCATCHER_SUMMARY, session, total))
 end
 
 local function summary()
     local data = saved()
-    window.summary:SetText(format(L.ERRORCATCHER_SUMMARY, sessionCount(), data and #data.errors or 0))
+    drawSummary(window, sessionCount(), data and #data.errors or 0)
 end
 
 -- Rebuilds the list. `follow` opens the newest error if the newest was open, so new ones show
@@ -836,7 +847,7 @@ function refreshWindow(follow)
         selected = list[1]
     end
     window.scrollBox:SetDataProvider(CreateDataProvider(list), ScrollBoxConstants.RetainScrollPosition)
-    markRows()
+    markRows(window, selected)
     summary()
     if window.filter.GenerateMenu then
         window.filter:GenerateMenu() -- the counts in the dropdown's text
@@ -863,15 +874,20 @@ local FILTERS = {
 
 -- Blizzard's dropdown for the session filter, with how many errors each shows. Probe:
 -- WowStyle1DropdownTemplate is Mainline's; without it, a button that steps through the choices.
-local function newFilter(parent)
-    return ns.SettingsKit.NewDropdown(parent, 180, function()
+-- With `sample` (the Settings page's), its counts are `sample(which)`'s and it takes no mouse:
+-- it stands for no saved errors and no filter.
+local function newFilter(parent, sample)
+    local count = sample or function(which)
+        return #filtered(which)
+    end
+    local dropdown = ns.SettingsKit.NewDropdown(parent, 180, function()
         local list = {}
         for i, choice in ipairs(FILTERS) do
-            list[i] = { choice[1], format(L.ERRORCATCHER_FILTER, choice[2], #filtered(choice[1])) }
+            list[i] = { choice[1], format(L.ERRORCATCHER_FILTER, choice[2], count(choice[1])) }
         end
         return list
     end, function()
-        return filter
+        return sample and SESSION or filter
     end, setFilter, function()
         local b = ns.Frames.Button(parent, FILTERS[1][2], 180)
         b:SetScript("OnClick", function(self)
@@ -886,14 +902,20 @@ local function newFilter(parent)
         end)
         return b
     end)
+    if sample and dropdown then
+        dropdown:EnableMouse(false)
+    end
+    return dropdown
 end
 
 local newInset, rowTexture = ns.Frames.Inset, ns.Frames.RowTexture
 
 local ROW_HEIGHT = 38
 
--- A row's parts, and its click, which picks its entry: none for a sample's row (the Settings
--- page's), which stands for no saved entry.
+local pickSample -- a click on a row of the Settings page's sample (set with the sample, below)
+
+-- A row's parts, and its click, which picks its entry: in the window, or for a sample's row (the
+-- Settings page's), in the sample, whose entries are made up and saved nowhere.
 local function buildRow(row, sample)
     row.selected = rowTexture(row, "BACKGROUND", "Options_List_Active", 1, 0.82, 0, 0.15)
     row:SetHighlightTexture(rowTexture(row, "HIGHLIGHT", "Options_List_Hover", 1, 1, 1, 0.08))
@@ -906,40 +928,49 @@ local function buildRow(row, sample)
     row.message:SetPoint("BOTTOMRIGHT", -6, 6)
     row.message:SetJustifyH("LEFT")
     row.message:SetWordWrap(false)
-    if not sample then
-        row:SetScript("OnClick", function(self)
+    row:SetScript("OnClick", function(self)
+        if sample then
+            pickSample(self.entry)
+        else
             pick(self.entry)
-        end)
-    end
+        end
+    end)
 end
 
-local function initRow(row, entry)
-    if not row.kind then
-        buildRow(row)
-    end
+-- A row drawn for `entry`, marked while it's `chosen`.
+local function drawRow(row, entry, chosen)
     row.entry = entry
     local kind = kindOf(entry)
     row.kind:SetText(kind.name)
     row.kind:SetTextColor(kind.r, kind.g, kind.b)
     row.info:SetText(format(L.ERRORCATCHER_ROW_INFO, entry.count or 1, age(entry)))
     row.message:SetText(shownLine(entry.message))
-    row.selected:SetShown(entry == selected)
+    row.selected:SetShown(entry == chosen)
 end
+
+local function initRow(row, entry)
+    if not row.kind then
+        buildRow(row)
+    end
+    drawRow(row, entry, selected)
+end
+
+local sampleChosen -- the entry picked in the Settings page's sample
 
 local function initSampleRow(row, entry)
     if not row.kind then
         buildRow(row, true)
     end
-    initRow(row, entry)
+    drawRow(row, entry, sampleChosen)
 end
 
 local LIST_WIDTH = 270
 
--- The list of errors: Blizzard's sunken box `LIST_WIDTH` wide, and a scroll box of rows in it
--- drawn by `init`. The caller places the box. Returns it and the scroll box.
-local function newList(parent, init)
+-- The list of errors: Blizzard's sunken box `width` wide, and a scroll box of rows in it drawn
+-- by `init`. The caller places the box. Returns it and the scroll box.
+local function newList(parent, init, width)
     local listInset = newInset(parent)
-    listInset:SetWidth(LIST_WIDTH)
+    listInset:SetWidth(width)
     local scrollBox = CreateFrame("Frame", nil, listInset, "WowScrollBoxList")
     scrollBox:SetPoint("TOPLEFT", 3, -3)
     scrollBox:SetPoint("BOTTOMRIGHT", -18, 3)
@@ -953,35 +984,13 @@ local function newList(parent, init)
     return listInset, scrollBox
 end
 
--- The window's list on the module's page: a second one, built as the real one is, with made-up
--- entries the real rows draw, kept nowhere: a Lua error caught three times and a blocked action.
-local SAMPLE_ROWS = 3
-
-module.preview = {
-    stage = "frame",
-    build = function(parent)
-        local list, scrollBox = newList(parent, initSampleRow)
-        list:SetHeight(ROW_HEIGHT * SAMPLE_ROWS + 6)
-        list.scrollBox = scrollBox
-        return list
-    end,
-    paint = function(stage)
-        local now = time()
-        stage.sample.scrollBox:SetDataProvider(CreateDataProvider({
-            { kind = "error", message = SAMPLE_ERROR, count = 3, time = now - 90 },
-            { kind = "blocked", time = now - 600, count = 1, message = format(L.ERRORCATCHER_BLOCKED,
-                "ADDON_ACTION_BLOCKED", "MyAddon", "CastSpellByName()") },
-        }))
-    end,
-}
-
 -- Puts the bug report in the text box, selected, so Ctrl+C copies it. Addons can't write to the
 -- clipboard themselves.
 local function copyReport()
     if not selected then
         return
     end
-    setEditText(reportText(selected))
+    setEditText(window, reportText(selected))
     reporting = true
     window.edit:SetFocus()
     window.edit:HighlightText()
@@ -991,22 +1000,19 @@ end
 -- Named so Escape can close it (ns.Frames.CloseOnEscape).
 local WINDOW_NAME = "ForeverPlusPlusErrorCatcher"
 
-local function newWindow()
-    local f = ns.Frames.PortraitWindow(WINDOW_NAME, L.ERRORCATCHER_TITLE, {
-        width = 780,
-        height = 500,
-        layout = function() return module.db.layout end,
-    })
-    window = f
-
+-- What's inside a window's frame `f`: the real window's, or with `sample` the Settings page's
+-- sample's (made smaller, its list `listWidth` wide), whose list draws made-up entries and whose
+-- dropdown and buttons are drawn but do nothing. `sample` is the dropdown's counts there (see
+-- newFilter).
+local function buildWindow(f, listWidth, sample)
     -- Beside the portrait: how many errors, and which sessions the list shows.
     f.summary = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.summary:SetPoint("TOPLEFT", 66, -38)
-    f.filter = newFilter(f)
+    f.filter = newFilter(f, sample)
     f.filter:SetPoint("TOPRIGHT", -12, -31)
 
     -- The list, on the left.
-    local listInset, scrollBox = newList(f, initRow)
+    local listInset, scrollBox = newList(f, sample and initSampleRow or initRow, listWidth)
     listInset:SetPoint("TOPLEFT", 4, -60)
     listInset:SetPoint("BOTTOMLEFT", 4, 28)
     f.scrollBox = scrollBox
@@ -1058,10 +1064,14 @@ local function newWindow()
     -- Read only: typing puts the text back.
     edit:SetScript("OnTextChanged", function(self, userInput)
         if userInput then
-            self:SetText(shownText)
+            self:SetText(f.shownText or "")
             self:HighlightText()
         end
     end)
+    -- The sample's text is only to look at: no focus, no selecting.
+    if sample then
+        edit:EnableMouse(false)
+    end
     scroll:SetScrollChild(edit)
     scroll:SetScript("OnSizeChanged", function(_, width)
         edit:SetWidth(width)
@@ -1069,16 +1079,117 @@ local function newWindow()
     f.edit, f.scroll = edit, scroll
 
     -- The strip at the bottom.
-    f.clear = ns.Frames.Button(f, L.ERRORCATCHER_CLEAR, 110, confirmClear)
+    f.clear = ns.Frames.Button(f, L.ERRORCATCHER_CLEAR, 110, not sample and confirmClear or nil)
     f.clear:SetPoint("BOTTOMLEFT", 4, 4)
-    f.copy = ns.Frames.Button(f, L.ERRORCATCHER_COPY, 140, copyReport)
+    f.copy = ns.Frames.Button(f, L.ERRORCATCHER_COPY, 140, not sample and copyReport or nil)
     f.copy:SetPoint("BOTTOMRIGHT", -6, 4)
     f.hint = f:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
     f.hint:SetPoint("RIGHT", f.copy, "LEFT", -10, 0)
+end
 
+local function newWindow()
+    local f = ns.Frames.PortraitWindow(WINDOW_NAME, L.ERRORCATCHER_TITLE, {
+        width = 780,
+        height = 500,
+        layout = function() return module.db.layout end,
+    })
+    window = f
+    buildWindow(f, LIST_WIDTH)
     f:Hide()
     return f
 end
+
+-- The Settings page's preview: the window in small, a second one built by the same code
+-- (buildWindow, drawn by drawRow, drawDetails, and drawSummary), with made-up entries kept
+-- nowhere, one of each kind the window lists: another addon's Lua error caught three times, with
+-- its stack and locals, a blocked action with what was going on, a Lua warning, and a taint
+-- Taint Watcher found. The error is open at first; a click on a row opens that one, in the sample.
+-- Smaller than the window, so the frame stage needn't shrink its text much to fit it.
+local SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLE_LIST = 460, 290, 190
+
+-- Made-up debugging text, as the game words it: English in every language, as SAMPLE_ERROR is.
+local SAMPLE_STACK = "[Interface/AddOns/MyAddon/Main.lua]:42: in function 'UpdateBar'\n"
+    .. "[Interface/AddOns/MyAddon/Main.lua]:17: in function <Interface/AddOns/MyAddon/Main.lua:15>"
+local SAMPLE_LOCALS = "self = MyAddonBar {\n 0 = <userdata>\n}\nvalue = nil"
+local SAMPLE_WARNING = "Interface/AddOns/MyAddon/Main.xml:12 Couldn't find inherited node \"MyAddonTemplate\""
+local SAMPLE_TAINT = "Tainted: QuestMapFrame.questID, written by MyAddon."
+
+local sampleFrame -- the sample's window, once built
+local sampleEntries -- its entries, newest first, made when it's first drawn
+
+-- The entries, their times from now.
+local function newSampleEntries()
+    local now = time()
+    local none = L.ERRORCATCHER_CONTEXT_NONE
+    local context = concat({
+        format(L.ERRORCATCHER_BLOCKED_OTHER, "MyAddon"),
+        format(L.ERRORCATCHER_CONTEXT_COMBAT, L.ERRORCATCHER_CONTEXT_YES),
+        format(L.ERRORCATCHER_CONTEXT_INSTANCE, none),
+        format(L.ERRORCATCHER_CONTEXT_MOUSE, "MultiBarBottomLeftButton3"),
+        format(L.ERRORCATCHER_CONTEXT_MENUS, none),
+    }, "\n")
+    return {
+        { kind = "error", message = SAMPLE_ERROR, stack = SAMPLE_STACK, locals = SAMPLE_LOCALS,
+            count = 3, session = 12, first = now - 400, time = now - 90 },
+        { kind = "taint", message = SAMPLE_TAINT, context = context, count = 1, session = 12,
+            first = now - 240, time = now - 240 },
+        { kind = "blocked", message = format(L.ERRORCATCHER_BLOCKED, "ADDON_ACTION_BLOCKED", "MyAddon",
+            "CastSpellByName()"), context = context, count = 1, session = 12, first = now - 600,
+            time = now - 600 },
+        { kind = "warning", message = SAMPLE_WARNING, count = 1, session = 12, first = now - 900,
+            time = now - 900 },
+    }
+end
+
+-- Opens `entry` on the sample's right side and marks its row.
+local function showSample(entry)
+    local f = sampleFrame
+    sampleChosen = entry
+    local position = 0
+    for i, each in ipairs(sampleEntries) do
+        if each == entry then
+            position = i
+        end
+    end
+    markRows(f, entry)
+    drawDetails(f, entry, position, #sampleEntries, true)
+end
+
+pickSample = function(entry)
+    if sampleFrame and entry then
+        showSample(entry)
+    end
+end
+
+module.preview = {
+    stage = "frame",
+    side = true, -- a tall window: beside the options where the page has the room
+    build = function(parent)
+        local f = ns.Frames.PortraitFrame(parent, L.ERRORCATCHER_TITLE)
+        f:SetSize(SAMPLE_WIDTH, SAMPLE_HEIGHT)
+        -- Only to look at: its close button closes nothing.
+        if f.CloseButton then
+            f.CloseButton:EnableMouse(false)
+        end
+        sampleFrame = f
+        sampleEntries = newSampleEntries()
+        sampleChosen = sampleEntries[1]
+        -- Every entry is this session's: none in the one before.
+        buildWindow(f, SAMPLE_LIST, function(which)
+            return which == LAST and 0 or #sampleEntries
+        end)
+        return f
+    end,
+    paint = function(stage)
+        local f = stage.sample
+        drawSummary(f, #sampleEntries, #sampleEntries)
+        f.scrollBox:SetDataProvider(CreateDataProvider(sampleEntries))
+        if f.filter.GenerateMenu then
+            f.filter:GenerateMenu()
+        end
+        showSample(sampleChosen)
+    end,
+}
 
 local function toggleWindow()
     if window and window:IsShown() then
