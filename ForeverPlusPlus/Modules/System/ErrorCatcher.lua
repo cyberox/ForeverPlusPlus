@@ -127,9 +127,11 @@ local function caughtText(message)
     return format(L.ERRORCATCHER_CAUGHT, shownLine(message))
 end
 
--- The Settings page's example: a made-up addon's error, as the game words a Lua error.
+-- A made-up addon's error, as the game words a Lua error: the Settings page's example and preview.
+local SAMPLE_ERROR = "Interface/AddOns/MyAddon/Main.lua:42: attempt to index a nil value"
+
 function module:example()
-    return caughtText("Interface/AddOns/MyAddon/Main.lua:42: attempt to index a nil value")
+    return caughtText(SAMPLE_ERROR)
 end
 
 -- Messages whose stack this session's saved entry already has: a repeat is only counted (store),
@@ -890,7 +892,9 @@ local newInset, rowTexture = ns.Frames.Inset, ns.Frames.RowTexture
 
 local ROW_HEIGHT = 38
 
-local function buildRow(row)
+-- A row's parts, and its click, which picks its entry: none for a sample's row (the Settings
+-- page's), which stands for no saved entry.
+local function buildRow(row, sample)
     row.selected = rowTexture(row, "BACKGROUND", "Options_List_Active", 1, 0.82, 0, 0.15)
     row:SetHighlightTexture(rowTexture(row, "HIGHLIGHT", "Options_List_Hover", 1, 1, 1, 0.08))
     row.kind = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -902,9 +906,11 @@ local function buildRow(row)
     row.message:SetPoint("BOTTOMRIGHT", -6, 6)
     row.message:SetJustifyH("LEFT")
     row.message:SetWordWrap(false)
-    row:SetScript("OnClick", function(self)
-        pick(self.entry)
-    end)
+    if not sample then
+        row:SetScript("OnClick", function(self)
+            pick(self.entry)
+        end)
+    end
 end
 
 local function initRow(row, entry)
@@ -919,6 +925,55 @@ local function initRow(row, entry)
     row.message:SetText(shownLine(entry.message))
     row.selected:SetShown(entry == selected)
 end
+
+local function initSampleRow(row, entry)
+    if not row.kind then
+        buildRow(row, true)
+    end
+    initRow(row, entry)
+end
+
+local LIST_WIDTH = 270
+
+-- The list of errors: Blizzard's sunken box `LIST_WIDTH` wide, and a scroll box of rows in it
+-- drawn by `init`. The caller places the box. Returns it and the scroll box.
+local function newList(parent, init)
+    local listInset = newInset(parent)
+    listInset:SetWidth(LIST_WIDTH)
+    local scrollBox = CreateFrame("Frame", nil, listInset, "WowScrollBoxList")
+    scrollBox:SetPoint("TOPLEFT", 3, -3)
+    scrollBox:SetPoint("BOTTOMRIGHT", -18, 3)
+    local scrollBar = CreateFrame("EventFrame", nil, listInset, "MinimalScrollBar")
+    scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 6, -2)
+    scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 6, 2)
+    local view = CreateScrollBoxListLinearView()
+    view:SetElementExtent(ROW_HEIGHT)
+    view:SetElementInitializer("Button", init)
+    ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
+    return listInset, scrollBox
+end
+
+-- The window's list on the module's page: a second one, built as the real one is, with made-up
+-- entries the real rows draw, kept nowhere: a Lua error caught three times and a blocked action.
+local SAMPLE_ROWS = 3
+
+module.preview = {
+    stage = "frame",
+    build = function(parent)
+        local list, scrollBox = newList(parent, initSampleRow)
+        list:SetHeight(ROW_HEIGHT * SAMPLE_ROWS + 6)
+        list.scrollBox = scrollBox
+        return list
+    end,
+    paint = function(stage)
+        local now = time()
+        stage.sample.scrollBox:SetDataProvider(CreateDataProvider({
+            { kind = "error", message = SAMPLE_ERROR, count = 3, time = now - 90 },
+            { kind = "blocked", time = now - 600, count = 1, message = format(L.ERRORCATCHER_BLOCKED,
+                "ADDON_ACTION_BLOCKED", "MyAddon", "CastSpellByName()") },
+        }))
+    end,
+}
 
 -- Puts the bug report in the text box, selected, so Ctrl+C copies it. Addons can't write to the
 -- clipboard themselves.
@@ -936,8 +991,6 @@ end
 -- Named so Escape can close it (ns.Frames.CloseOnEscape).
 local WINDOW_NAME = "ForeverPlusPlusErrorCatcher"
 
-local LIST_WIDTH = 270
-
 local function newWindow()
     local f = ns.Frames.PortraitWindow(WINDOW_NAME, L.ERRORCATCHER_TITLE, {
         width = 780,
@@ -953,21 +1006,9 @@ local function newWindow()
     f.filter:SetPoint("TOPRIGHT", -12, -31)
 
     -- The list, on the left.
-    local listInset = newInset(f)
+    local listInset, scrollBox = newList(f, initRow)
     listInset:SetPoint("TOPLEFT", 4, -60)
     listInset:SetPoint("BOTTOMLEFT", 4, 28)
-    listInset:SetWidth(LIST_WIDTH)
-
-    local scrollBox = CreateFrame("Frame", nil, listInset, "WowScrollBoxList")
-    scrollBox:SetPoint("TOPLEFT", 3, -3)
-    scrollBox:SetPoint("BOTTOMRIGHT", -18, 3)
-    local scrollBar = CreateFrame("EventFrame", nil, listInset, "MinimalScrollBar")
-    scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 6, -2)
-    scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 6, 2)
-    local view = CreateScrollBoxListLinearView()
-    view:SetElementExtent(ROW_HEIGHT)
-    view:SetElementInitializer("Button", initRow)
-    ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
     f.scrollBox = scrollBox
 
     -- The picked error, on the right.
