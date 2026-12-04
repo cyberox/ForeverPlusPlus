@@ -312,16 +312,26 @@ local function setMouse()
     end
 end
 
-local function mainShows()
-    local choice = module.enabled and main or "always"
-    if choice == "always" or dragging or EditMode.IsActive() then
+-- Whether a frame with a Visible choice shows, in combat or out of it by `combat`: Always, In
+-- Combat, Out of Combat, or not at all (Hidden, and In Group, which the sketch's character never
+-- is). Action Bar 1 and Hide and Fade's sketch go by this.
+local function choiceShows(choice, combat)
+    if choice == "always" then
         return true
     elseif choice == "combat" then
-        return fighting
+        return combat and true or false
     elseif choice == "nocombat" then
-        return not fighting
+        return not combat
     end
     return false
+end
+
+local function mainShows()
+    local choice = module.enabled and main or "always"
+    if dragging or EditMode.IsActive() then
+        return true
+    end
+    return choiceShows(choice, fighting)
 end
 
 -- Fades the bar or brings it back, as its choice says now.
@@ -525,6 +535,33 @@ function module:OnDisable()
     cache = nil
     main, dragging = nil, false
     showMain()
+end
+
+-- Hide and Fade's sketch of the screen: Action Bar 1 by its choice here while the part is on, and
+-- Action Bar 2, the damage meter, and the swing timer by their Visible settings in the layout in
+-- use, which are Blizzard's and so drawn whether the part is on or not. The micro menu, the bags,
+-- and the unit frames are their own parts' to draw.
+local SKETCH = { bar2 = "bar2", meter = "meter", swing = "swing" } -- a BLIZZARD row's key -> its box
+parent.internal.sketch.layoutVisibility = function(stage, on)
+    local combat = stage.situation.combat
+    if on and not choiceShows(main or "always", combat) then
+        stage.Fade("bar1", 0)
+    end
+    if not module:IsAvailable() then
+        return
+    end
+    local layout = current().layout
+    for _, row in ipairs(BLIZZARD) do
+        local box = SKETCH[row.key]
+        local kind = box and resolve(row.kind)
+        if kind then
+            local _, value = inLayout(row, layout)
+            local choice = value ~= nil and kind.choice[value]
+            if choice and not choiceShows(choice, combat) then
+                stage.Fade(box, 0)
+            end
+        end
+    end
 end
 
 -- A frame hidden or shown under its own part is the layout's choice too.
