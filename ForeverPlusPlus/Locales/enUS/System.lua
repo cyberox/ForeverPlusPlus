@@ -281,3 +281,28 @@ L.KEEPAUDIOSYNCED_LOG_RESTART = "restarting the sound"
 L.MOVABLEFRAMERATE_TITLE = "Movable Framerate"
 L.MOVABLEFRAMERATE_DESC = "Move and resize the framerate text (Ctrl+R) in Edit Mode, like "
     .. "Blizzard's own frames. Until you move it, it stays where Blizzard puts it."
+
+-- AuctionatorCompatibility. Auctionator, Pawn, and Cheap Upgrades are other addons' names, and
+-- Forever++ the name of the one Pawn scale: none is translated.
+L.AUCTIONATORCOMPAT_TITLE = "Auctionator Compatibility"
+L.AUCTIONATORCOMPAT_DESC = "Stand in for the Auctionator addon while it isn't installed, so other addons "
+    .. "made to read Auctionator's prices read Auction House's Auction Prices instead."
+L.AUCTIONATORCOMPAT_INSTALLED = "Auctionator is installed, so there is nothing to stand in for."
+L.AUCTIONATORCOMPAT_INSTALLED_DESC = "Other addons read Auctionator itself."
+L.AUCTIONATORCOMPAT_NO_PRICES_DESC = "Without auction prices there is nothing to give other addons."
+L.AUCTIONATORCOMPAT_LIMITS = "Other addons see Auctionator as installed, with its prices only."
+L.AUCTIONATORCOMPAT_LIMITS_DESC = "Auctionator's searches and shopping lists aren't here, so an addon "
+    .. "that uses them may show an error. After turning this on, /reload so addons that look for "
+    .. "Auctionator at login find it."
+
+-- PawnCompatibility
+L.PAWNCOMPAT_TITLE = "Pawn Compatibility"
+L.PAWNCOMPAT_DESC = "Stand in for the Pawn addon while it isn't installed, so other addons made to read "
+    .. "Pawn's stat weights and upgrades read Upgrade Arrows' instead, as one Pawn scale called Forever++."
+L.PAWNCOMPAT_INSTALLED = "Pawn is installed, so there is nothing to stand in for."
+L.PAWNCOMPAT_INSTALLED_DESC = "Other addons read Pawn itself."
+L.PAWNCOMPAT_NEEDS = "Needs Item Marks' Upgrade Arrows."
+L.PAWNCOMPAT_NEEDS_DESC = "Without Upgrade Arrows there are no stat weights or upgrades to give other addons."
+L.PAWNCOMPAT_LIMITS = "Other addons see Pawn as installed, with one scale."
+L.PAWNCOMPAT_LIMITS_DESC = "Pawn's window, its own scales, and gems aren't here, so an addon that uses "
+    .. "them may show an error."

@@ -317,6 +317,7 @@ function step()
         stallTimer:Start(STALL, onStall)
     else
         finishScan(L.AUCTIONPRICES_SCANNED)
+        ns.Prices.Scanned() -- the whole house is in the client's browse results now
     end
 end
 

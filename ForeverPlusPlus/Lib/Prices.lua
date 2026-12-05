@@ -85,6 +85,10 @@ local DAY = 86400
 -- Auctionator's API, or nil when it isn't loaded. Looked up at each call, not at load, since it
 -- can load after us (OptionalDeps should load it first).
 local function auctionatorAPI()
+    -- Our own stand-in for it (Auctionator Compatibility) gives our prices back: not Auctionator.
+    if ns.StandIns.Owns("Auctionator") then
+        return nil
+    end
     local auctionator = _G.Auctionator
     local api = type(auctionator) == "table" and type(auctionator.API) == "table" and auctionator.API.v1
     if type(api) == "table" and type(api.GetAuctionPriceByItemID) == "function" then
@@ -133,6 +137,23 @@ end
 ---changed.
 function Prices.Changed()
     for _, fn in ipairs(listeners) do
+        ns.Call(fn)
+    end
+end
+
+local scanListeners = {} -- functions told when a scan of the whole house finishes
+
+---Calls `fn()` when a scan of the whole auction house has run to its end, while the browse
+---results it read are still the client's (C_AuctionHouse.GetBrowseResults). Not for a scan that
+---was stopped or got no answer.
+---@param fn function
+function Prices.OnScanned(fn)
+    scanListeners[#scanListeners + 1] = fn
+end
+
+---Tells the listeners a scan of the whole house finished (from the source that ran it).
+function Prices.Scanned()
+    for _, fn in ipairs(scanListeners) do
         ns.Call(fn)
     end
 end

@@ -224,3 +224,20 @@ changes = 0
 Prices.Learn(4305, 99)
 eq(changes, 0, "learn: nothing from a source that keeps no prices")
 Prices.SetSource(nil)
+
+-- A scan of the whole house that ran to its end.
+local scans = 0
+Prices.OnScanned(function() scans = scans + 1 end)
+Prices.Scanned()
+eq(scans, 1, "scanned: listeners hear of a finished scan")
+
+-- Our own stand-in for Auctionator (Auctionator Compatibility) isn't Auctionator: its prices are
+-- ours, so reading them as Auctionator's would go round in a circle.
+Auctionator = nil
+local standIn = { API = { v1 = { GetAuctionPriceByItemID = function() return 1 end } } }
+ns.StandIns.Claim("Auctionator", standIn)
+eq(Prices.AuctionatorLoaded(), false, "auctionator: our stand-in doesn't count as it")
+ns.StandIns.Release("Auctionator")
+Auctionator = standIn
+eq(Prices.AuctionatorLoaded(), true, "auctionator: the same table set by someone else does")
+Auctionator = nil

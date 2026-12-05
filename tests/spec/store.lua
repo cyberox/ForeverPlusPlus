@@ -396,3 +396,20 @@ do
     eq(table.concat({ Store.MovedOption("Chat", "font") }, "."), "Fonts.face", "store: a moved option")
     eq(Store.MovedOption("Chat", "size"), nil, "store: one that didn't move")
 end
+
+-- Whether the saved file has a module on, read before login (Store.SavedOn).
+do
+    local db = {
+        settings = { Compat = { enabled = true }, Other = { enabled = false }, Plain = { size = 2 } },
+        profiles = { raid = { settings = { Other = { enabled = true } } } },
+    }
+    eq(Store.SavedOn(db, {}, "Compat"), true, "saved on: on in the Default profile")
+    eq(Store.SavedOn(db, {}, "Other"), false, "saved on: saved off")
+    eq(Store.SavedOn(db, {}, "Plain"), false, "saved on: never set, so its default (off)")
+    eq(Store.SavedOn(db, {}, "Missing"), false, "saved on: no settings at all")
+    eq(Store.SavedOn(db, { profile = "raid" }, "Other"), true, "saved on: on in the character's profile")
+    eq(Store.SavedOn(db, { profile = "raid" }, "Compat"), false, "saved on: off in that profile")
+    eq(Store.SavedOn(db, { profile = "gone" }, "Compat"), true, "saved on: a profile that's gone reads Default")
+    eq(Store.SavedOn(nil, nil, "Compat"), false, "saved on: no saved file")
+    eq(Store.SavedOn(db, nil, "Compat"), false, "saved on: a character never seen")
+end

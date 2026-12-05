@@ -67,6 +67,7 @@ data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
 module ActionBars | Action Bars | interface | on
 module AuctionHouse | Auction House | items | on
+module AuctionatorCompatibility | Auctionator Compatibility | system | off
 module AutoScreenshot | Auto Screenshot | system | off
 module Bags | Bags | items | on
 module BuffTimers | Buff Timers | interface | on
@@ -102,6 +103,7 @@ module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
 module Nameplates | Nameplates | units | on
+module PawnCompatibility | Pawn Compatibility | system | off
 module Professions | Professions | character | on
 module Profiler | CPU Profiler | developer | off
 module QuestDetails | Quest Details | quests | on

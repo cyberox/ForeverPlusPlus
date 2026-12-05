@@ -28,6 +28,8 @@ local DYNAMIC = {
     ["ForeverPlusPlus/Modules/Automation/Fishing/ModeKey.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Modules/Character/Enchanting/QuickDisenchant.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Lib/GameToggles.lua"] = '"BINDING_NAME_" .. BINDING',
+    -- Another addon's globals, only where nothing is set (Pawn's, Auctionator's)
+    ["ForeverPlusPlus/Lib/StandIns.lua"] = "name",
 }
 
 -- Lua 5.1 as the game has it: no io, os, require, dofile, or loadfile. A file that needs one of

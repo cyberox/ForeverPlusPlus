@@ -130,6 +130,23 @@ function Store.Root(db, id)
     return db
 end
 
+---Whether the saved file has a module turned on for this character's profile, read straight from
+---the saved variables before login has loaded anything (they load before our files do). Only for
+---a module that is off by default and that no preset turns on, and only a hint: a character with
+---no saved file yet reads as off, and login decides for real.
+---@param db any ForeverPlusPlusDB as saved
+---@param char any ForeverPlusPlusCharDB as saved
+---@param name string a module's name
+---@return boolean
+function Store.SavedOn(db, char, name)
+    if type(db) ~= "table" or type(char) ~= "table" then
+        return false
+    end
+    local settings = Store.Root(db, char.profile).settings
+    local saved = type(settings) == "table" and settings[name]
+    return type(saved) == "table" and saved.enabled == true
+end
+
 ---The preset a profile is based on (Lib/Presets.lua), when this version has it. A name saved by a
 ---newer version, or of a preset since removed, reads as none, and stays saved for that version.
 ---@param db? table ForeverPlusPlusDB
