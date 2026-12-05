@@ -412,6 +412,8 @@ L.QUESTPINS_TURN_INS_DESC = "Show a ? on the world map where each quest in your 
     .. "handed in. The world map's filter menu has the same switch."
 L.QUESTPINS_TURN_INS_CONTINENTS_DESC = "Also show the ? pins on continent maps, whether or not the ! "
     .. "pins show there."
+L.QUESTPINS_MINIMAP_DESC = "Also show the ! and ? pins on the minimap, past where the game marks quest "
+    .. "givers itself."
 L.QUESTPINS_BLIZZARD_OFF = "Blizzard's quest markers on the map are off." -- a gray row, with a button
 L.QUESTPINS_BLIZZARD_OFF_DESC = "Blizzard's own map shows quest areas, and the few turn-ins the game "
     .. "knows of, only while they're on. The ? pins mark every quest either way."

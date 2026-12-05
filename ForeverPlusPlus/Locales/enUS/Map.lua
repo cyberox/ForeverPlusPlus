@@ -79,6 +79,8 @@ L.POI_DUNGEONS = "Dungeons" -- [game: DUNGEONS]
 L.POI_DUNGEONS_DESC = "Dungeon entrances, with their level range colored against yours."
 L.POI_RAIDS = "Raids" -- [game: RAIDS]
 L.POI_RAIDS_DESC = "Raid entrances."
+L.POI_MINIMAP_INSTANCES_DESC = "Also show the dungeon and raid entrances on the minimap, each kind while its "
+    .. "box above is on."
 L.POI_DUNGEON_MAPS = "Dungeon Maps"
 L.POI_DUNGEON_MAPS_DESC = "Click a dungeon or raid icon to see its map, drawn from the game's own "
     .. "map art. One the game has no art for opens in the DungeonJournal addon, if you have it."
@@ -116,6 +118,8 @@ L.POI_ZEPPELINS = "Zeppelins"
 L.POI_ZEPPELINS_DESC = "Zeppelin towers, with where the zeppelin goes."
 L.POI_TRAMS = "Deeprun Tram" -- [game: DUNGEON_FLOOR_DEEPRUNTRAM1]
 L.POI_TRAMS_DESC = "The Deeprun Tram's stations in Stormwind and Ironforge, at the boats' size."
+L.POI_MINIMAP_TRAVEL_DESC = "Also show the boats, zeppelins, and tram stations on the minimap, each kind "
+    .. "while its box above is on."
 L.POI_CROSSINGS = "Zone Crossings"
 L.POI_CROSSINGS_DESC = "Arrows where a road, tunnel, pass, or open ground leads into the next zone; "
     .. "click one to see that zone's map. A few ways, such as a city's lift, are missed."

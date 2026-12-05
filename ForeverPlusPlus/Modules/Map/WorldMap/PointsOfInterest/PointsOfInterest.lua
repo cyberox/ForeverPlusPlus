@@ -40,6 +40,10 @@ local module = ns.modules.WorldMap:NewPart({
     shipSize = 80,
     shipsWorld = false,
     trams = true, -- the Deeprun Tram's stations, at the boats' size
+    -- On the minimap too (Minimap.lua): the dungeons and raids, and the boats, zeppelins, and tram,
+    -- each kind while its own checkbox is on.
+    minimapInstances = false,
+    minimapTravel = false,
     -- Arrows where a zone can be walked out of into the next. Off until checked in game: the
     -- points are worked out from the ground (Lib/Generated/ZoneCrossings.lua), not seen.
     crossings = false,
@@ -179,6 +183,10 @@ for _, rows in ipairs({
     { openMap },
     { section = INSTANCES, kind("dungeons", "dungeonSize", L.POI_DUNGEONS, L.POI_DUNGEONS_DESC) },
     { section = INSTANCES, kind("raids", "raidSize", L.POI_RAIDS, L.POI_RAIDS_DESC) },
+    { section = INSTANCES, {
+        key = "minimapInstances", name = L.MAPPINS_MINIMAP, description = L.POI_MINIMAP_INSTANCES_DESC,
+        added = "2.0.0",
+    } },
     -- The client has no dungeon maps to open, so a click shows the dungeon's art in our own view,
     -- or hands the dungeon to the addon that draws them.
     { section = INSTANCES, {
@@ -215,6 +223,9 @@ for _, rows in ipairs({
     { section = TRAVEL, kind("zeppelins", "zeppelinSize", L.POI_ZEPPELINS, L.POI_ZEPPELINS_DESC) },
     { section = TRAVEL, {
         key = "trams", name = L.POI_TRAMS, description = L.POI_TRAMS_DESC, added = "1.6.1",
+    }, {
+        key = "minimapTravel", name = L.MAPPINS_MINIMAP, description = L.POI_MINIMAP_TRAVEL_DESC,
+        added = "2.0.0",
     } },
     -- Zone maps only: on a continent every zone's arrows at once would be clutter, two at each
     -- crossing (one on each side of the border), so there's no On Continent Maps.
@@ -462,6 +473,7 @@ end
 local function forPlayer(faction)
     return faction == "N" or faction == ns.WorldMap.PlayerSide() or module.db.otherFaction
 end
+internal.forPlayer = forPlayer
 
 -- How close (in percent of the map) a point the game knows is to one in the data for the two to
 -- be the same.
@@ -580,6 +592,7 @@ end
 local function isInstance(point)
     return point[1] == "dungeon" or point[1] == "raid"
 end
+internal.isInstance = isInstance
 
 -- The instances the data places somewhere, by their entry in Lib/Instances.lua, once asked. The
 -- rest (Forever dungeons whose entrance isn't known) are left to the game's own icons.
@@ -971,11 +984,13 @@ function module:OnEnable()
     self:On("TAXIMAP_CLOSED", function() layer:Refresh() end)
     listenForLeyLines(self)
     ns.Providers.Set("flightPoints", flightPoints)
+    internal.minimap()
 end
 
 function module:OnDisable()
     ns.Providers.Set("flightPoints", nil)
     layer:Disable()
+    internal.minimap()
     ns.MapPins.RefreshMap() -- Blizzard's city icons back
 end
 
@@ -983,6 +998,7 @@ function module:OnOptionChanged(key)
     if key == "leyLines" then
         listenForLeyLines(self)
     end
+    internal.minimap()
     if key:find("^capital") or key:find("^dungeon") or key:find("^raid") then
         ns.MapPins.RefreshMap() -- ours and Blizzard's, both redrawn
     else

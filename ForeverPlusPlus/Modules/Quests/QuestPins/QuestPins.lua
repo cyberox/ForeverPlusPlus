@@ -6,8 +6,9 @@
 --
 -- This file holds the module, its options, and what changes the pins. Index.lua reads QuestieDB
 -- into a map-by-map list of givers, Rules.lua says which quests the player can take, TurnIns.lua
--- which quests in the log are ready and where they go, Map.lua draws both kinds of pin, and
--- Tooltips.lua adds the NPC tooltip lines. They share module.internal.
+-- which quests in the log are ready and where they go, Map.lua draws both kinds of pin, Minimap.lua
+-- draws them on the minimap too, and Tooltips.lua adds the NPC tooltip lines. They share
+-- module.internal.
 local _, ns = ...
 
 local pairs, type, format, tonumber, tostring = pairs, type, string.format, tonumber, tostring
@@ -23,6 +24,7 @@ local module = ns.NewModule("QuestPins", L.QUESTPINS_DESC, {
     worldMap = true, -- on world and continent maps too
     turnIns = true, -- a ? where a quest in the log that's ready is handed in; the filter menu's too
     turnInsWorldMap = true, -- the ? on continent maps too
+    minimap = false, -- both kinds on the minimap too, past where the game marks quest givers (Minimap.lua)
     clusters = true, -- one pin for each group of nearby spawns of a giver
     clusterLimit = 6, -- the most pins one giver gets on a map
     size = 60, -- percent of PIN_PIXELS
@@ -114,6 +116,8 @@ module.options = ns.Options({
         section = PINS, added = "1.10.0",
         continents = { key = "turnInsWorldMap", description = L.QUESTPINS_TURN_INS_CONTINENTS_DESC },
     }),
+    { key = "minimap", name = L.MAPPINS_MINIMAP, description = L.QUESTPINS_MINIMAP_DESC, section = PINS,
+        added = "2.0.0" },
 
     { key = "normal", name = L.QUESTPINS_NORMAL, description = L.QUESTPINS_NORMAL_DESC, requires = "pins",
         section = KINDS },

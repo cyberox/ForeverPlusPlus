@@ -825,6 +825,7 @@ option QuestPins.highGap | slider 5 in 3..14 step 1
 option QuestPins.holiday | checkbox false
 option QuestPins.low | dropdown "hide" of hide,fade,off
 option QuestPins.lowGap | slider 6 in 3..15 step 1
+option QuestPins.minimap | checkbox false
 option QuestPins.normal | checkbox true
 option QuestPins.npcTooltips | checkbox true
 option QuestPins.pins | checkbox true
@@ -1104,6 +1105,8 @@ option WorldMap.leyLineSize | slider 80 in 50..200 step 10 | part pointsOfIntere
 option WorldMap.leyLines | dropdown "skyborne" of skyborne,everyone,off | part pointsOfInterest
 option WorldMap.leyLinesWorld | checkbox false | part pointsOfInterest
 option WorldMap.mapFade | cvar mapFade
+option WorldMap.minimapInstances | checkbox false | part pointsOfInterest
+option WorldMap.minimapTravel | checkbox false | part pointsOfInterest
 option WorldMap.opacity | slider 80 in 10..100 step 5 | part zoneInfo
 option WorldMap.openMap | checkbox true | part pointsOfInterest
 option WorldMap.ore | dropdown "known" of always,known,key,off | part zoneInfo

@@ -129,7 +129,8 @@ L.MAPPINS_OPACITY_DESC = "Насколько плотными выглядят �
 L.MAPPINS_CONTINENTS = "На картах континентов"
 L.MAPPINS_CONTINENTS_DESC = "Показывать значки также на картах континентов и мира, а не только на "
     .. "картах зон."
-L.TOOLTIP_ALIGN = "Выравнивание"
+L.MAPPINS_MINIMAP = "Показывать на мини-карте"
+L.TOOLTIP_ALIGN ="Выравнивание"
 L.TOOLTIP_ALIGN_RIGHT = "У правого края"
 L.TOOLTIP_ALIGN_INLINE = "После подписи"
 -- Lib/Sounds.lua: the alert sounds, in every Sound dropdown

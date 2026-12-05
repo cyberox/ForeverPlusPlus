@@ -401,6 +401,8 @@ L.QUESTPINS_TURN_INS_DESC = "Zeigt ein ? auf der Weltkarte, wo jede abgabebereit
     .. "abgegeben wird. Das Filtermenü der Weltkarte hat denselben Schalter."
 L.QUESTPINS_TURN_INS_CONTINENTS_DESC = "Zeigt die ?-Nadeln auch auf Kontinentkarten, ob die !-Nadeln "
     .. "dort erscheinen oder nicht."
+L.QUESTPINS_MINIMAP_DESC = "Zeigt die !- und ?-Nadeln auch auf der Minikarte, jenseits der Entfernung, "
+    .. "in der das Spiel Questgeber selbst markiert."
 L.QUESTPINS_BLIZZARD_OFF = "Blizzards Questmarkierungen auf der Karte sind aus."
 L.QUESTPINS_BLIZZARD_OFF_DESC = "Blizzards eigene Karte zeigt Questgebiete und die wenigen Abgaben, die "
     .. "das Spiel kennt, nur solange sie an sind. Die ?-Nadeln markieren so oder so jede Quest."

@@ -180,6 +180,9 @@ local function pinArt(info, color, faded)
     return info
 end
 
+-- The minimap's pins (Minimap.lua) look as these do.
+internal.PinLook, internal.PinArt = look, pinArt
+
 -- Tooltip -----------------------------------------------------------------------------------------
 
 -- A quest's title with its level, and the color of how hard it is for the player. `id` gives
@@ -511,6 +514,7 @@ local function turnInArt(info)
     info.atlas, info.size, info.alpha = TURN_IN_ATLAS, PIN_PIXELS * db.size / 100, db.alpha / 100
     return info
 end
+internal.TurnInArt = turnInArt
 local TURN_IN_GROUPS = 6 -- the most pins one finisher gets on a map, as Group Nearby Spawns' default
 
 local function turnInLines(info)
