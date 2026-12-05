@@ -159,6 +159,12 @@ local function addModuleRow(view, module)
         end
     end
     Kit.AddTooltip(row, module.title or name, module.description, box)
+    -- The hover wash an option's row has, over the row and its controls alike.
+    local wash, hover = Kit.AddHoverWash(row, 0)
+    hover(box)
+    hover(reset or nil)
+    view.hovers = view.hovers or {}
+    view.hovers[row] = { wash, hover }
     addEntry(view, row)
 end
 
@@ -230,7 +236,8 @@ function S.NewPage(frame, formName)
             else
                 S.addOptionRow(view, module, Model.Option(module, result.key or result.partKey), NONE, {})
             end
-            view.entries[#view.entries].gap = 6
+            local rowEntry = view.entries[#view.entries]
+            rowEntry.gap = 6
             -- Where it is, under it: a click opens it there.
             local path = CreateFrame("Button", nil, view)
             path:SetSize(wide, 13)
@@ -246,6 +253,13 @@ function S.NewPage(frame, formName)
                 page.Open(result.name, result.partKey, result.key)
             end)
             addEntry(view, path, nil, -3)
+            -- One hover wash for the place: the row's reaches down over its path, and shows under
+            -- the mouse on either, so the two read as one result.
+            local hover = view.hovers and view.hovers[rowEntry.frame]
+            if hover then
+                hover[1]:SetPoint("BOTTOMRIGHT", path, "BOTTOMRIGHT")
+                hover[2](path)
+            end
             tag(key, from)
             made[key] = true
             if not bound[result.name] then

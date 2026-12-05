@@ -624,7 +624,10 @@ local function addOptionRow(view, module, option, byKey, done, gate, base)
     local room = view:GetWidth() - left - RESET_SIZE
     -- Blizzard's hover wash, from just left of the name to the row's end, over the row and its
     -- controls alike (each follows it as it's made below).
-    local _, hover = Kit.AddHoverWash(row, indent)
+    local wash, hover = Kit.AddHoverWash(row, indent)
+    -- Kept for a list that puts more under the row (a search result's path): `{ wash, follow }`.
+    view.hovers = view.hovers or {}
+    view.hovers[row] = { wash, hover }
     hover(addResetButton(view, row, module, option, paired and pair or nil, on))
     hover(box)
     if box then
