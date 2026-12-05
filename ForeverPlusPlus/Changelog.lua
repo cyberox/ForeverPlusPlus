@@ -215,6 +215,13 @@ ns.changelog = {
                 { L.CHARACTERWINDOW_TITLE, "Hit Cap, a new part, off by default. The Hit Chance "
                     .. "tooltip shows how far your hit is from the raid boss cap for the way your "
                     .. "class fights: red with what's missing, green once capped." },
+                { L.QUESTPINS_TITLE, "Show on Minimap, a new option, off by default, puts the ! "
+                    .. "and ? pins on the minimap too. They show only past the range where the game "
+                    .. "marks quest givers itself, and leave a ? to the game where it marks the "
+                    .. "quest." },
+                { L.WORLDMAP_TITLE, "Points of Interest has two Show on Minimap options, off by "
+                    .. "default: one for dungeon and raid entrances, and one for boats, zeppelins, "
+                    .. "and the Deeprun Tram." },
                 { L.UNUSABLEITEMSTINT_TITLE, "Bandages, a new option, off by default, tints your "
                     .. "bandages red on your action bars and in your bags while you can't be "
                     .. "bandaged again." },
