@@ -500,7 +500,9 @@ function S.NewPage(frame, formName)
     -- Keeps the shown module's preview at the top of the pane once the page scrolls past it, so it
     -- stays in view beside the options it shows.
     pane:HookScript("OnVerticalScroll", function()
-        local view = selected and views[selected]
+        -- Not under a search's results: the module's page is hidden then, and placing its preview
+        -- would show the preview's backing over them.
+        local view = not searching and selected and views[selected]
         if view and view.shelf then
             view.shelf.Place()
         end
