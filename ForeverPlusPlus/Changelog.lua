@@ -251,6 +251,9 @@ ns.changelog = {
                     .. "upgrades, as one Pawn scale called Forever++. With it on, Cheap Upgrades' "
                     .. "Use Pawn's Stat Weights judges gear by your Forever++ weights, with nothing "
                     .. "to export or import." },
+                { L.CHANGELOG_SETTINGS, "Color settings show a small swatch of each color in their "
+                    .. "dropdown, and a new Custom... choice opens the game's color picker to "
+                    .. "choose any color." },
                 { L.CHANGELOG_SETTINGS, "All Modules Off, a new preset, turns every module off, so "
                     .. "Forever++ changes nothing until you turn modules on. A fresh install asks "
                     .. "once, at its first login, whether to start from it or from Recommended "
