@@ -94,6 +94,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - A box with the Player Frame border style (Smart Buff's Reminder Button by default, and any box you set to it) has a black background, as the player frame's bars do, so at Background Opacity 100% it matches the player frame. It was the tooltip's dark blue. The Tooltip style keeps the tooltip's color.
 - **Unusable Items Tint**: A bandage's red on your action bars stays inside the button's rounded frame. It filled the square corners outside the frame.
 - **Unusable Items Tint**: Items in your bank are tinted the first time you open it. An item the game hadn't loaded yet was taken as usable until a reload. Thanks to xh43k for the report.
+- **Unusable Items Tint**: A recipe you don't have the profession skill for yet is tinted red wherever its tooltip puts the requirement. Some cooking recipes at a vendor were left untinted. Thanks to xh43k for the report.
 - **Loot Rolls**: The roll counts at the corners of the Need, Greed, and Pass buttons are drawn over the buttons. They were drawn under them, so the buttons covered them.
 - **Mount Speed Gear**: Your own trinket, gloves, or boots go back on more reliably when you get off: a swap the game turned down right after dismounting is tried again, and getting off just as the mount gear was going on no longer leaves it on.
 - **Item Tooltips**: Sell Price no longer adds a second sell price line when another addon has already drawn its own in place of the game's.

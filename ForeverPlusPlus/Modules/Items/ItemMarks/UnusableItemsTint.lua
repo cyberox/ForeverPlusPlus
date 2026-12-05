@@ -27,7 +27,7 @@
 local _, ns = ...
 
 local _G, wipe, select, pairs, max = _G, wipe, select, pairs, math.max
-local C_Item, GetTime, UnitName = C_Item, GetTime, UnitName
+local C_Item, GetTime, UnitName, UnitLevel = C_Item, GetTime, UnitName, UnitLevel
 
 local L = ns.L
 local ItemButtons, ActionButtons, Consumables = ns.ItemButtons, ns.ActionButtons, ns.Consumables
@@ -78,6 +78,30 @@ local function isUse(text)
     return use and ns.IsText(text) and text:sub(1, #use) == use or false
 end
 
+-- A "Requires Cooking (25)" line is the recipe's own wherever the tooltip puts it: a food has a
+-- "Use:" line and blank lines of its own, so where the item a recipe makes ends can't be told
+-- for every recipe, and a recipe whose skill line fell inside it was taken for one you can learn
+-- (a vendor's cooking recipes needing 25, at 24). The pattern is the client's own string, so it
+-- matches in any language.
+local skillPattern
+local function isSkillLine(text)
+    if not ns.IsText(text) then
+        return false
+    end
+    if not skillPattern then
+        skillPattern = "^%s*" .. ns.Text.FormatPattern(_G.ITEM_MIN_SKILL or "Requires %s (%d)") .. "%s*$"
+    end
+    return text:find(skillPattern) ~= nil
+end
+
+-- Whether the item's own level is above the player's: the game's data for the item, so a
+-- recipe with a level of its own doesn't depend on where its "Requires Level" line is either.
+local function tooLowLevel(link)
+    local minLevel = C_Item.GetItemInfo and select(5, C_Item.GetItemInfo(link))
+    local level = UnitLevel("player")
+    return ns.IsNumber(minLevel) and ns.IsNumber(level) and level < minLevel
+end
+
 -- True when a line is red, false when none is, nil while the game has no tooltip for the item
 -- yet (not cached), so that isn't taken for "usable".
 local function tooltipUnusable(link)
@@ -87,6 +111,9 @@ local function tooltipUnusable(link)
     end
     local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(link)
     local recipe = classID == RECIPE
+    if recipe and tooLowLevel(link) then
+        return true
+    end
     local crafted = false -- inside a recipe's crafted item
     local alreadyKnown = _G.ITEM_SPELL_KNOWN
     for i = 2, #lines do -- line 1 is the name, in its quality color
@@ -99,7 +126,8 @@ local function tooltipUnusable(link)
                 crafted = true
             end
         end
-        if not crafted and not (alreadyKnown and ns.IsReadable(text) and text == alreadyKnown)
+        if (not crafted or isSkillLine(text))
+            and not (alreadyKnown and ns.IsReadable(text) and text == alreadyKnown)
             and ItemButtons.IsRedLine(line) then
             return true
         end
