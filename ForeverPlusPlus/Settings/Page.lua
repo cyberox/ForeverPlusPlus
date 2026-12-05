@@ -51,27 +51,13 @@ local EXTRAS = {
 -- and its name is cut short.
 local PREVIEW_TABS = 20
 local function newPreviewTabs(parent, width, previews, onPick)
-    local gold = NORMAL_FONT_COLOR
     local row = CreateFrame("Frame", nil, parent)
     row:SetSize(width, PREVIEW_TABS)
     local tabs, total = {}, 0
     for i, preview in ipairs(previews) do
-        local tab = CreateFrame("Button", nil, row)
-        local text = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        text:SetPoint("CENTER")
-        text:SetWordWrap(false)
-        text:SetText(preview.label)
-        tab.text, tab.wide = text, ns.Text.Width(text) + 14
+        local tab = Kit.NewTab(row, preview.label, "GameFontHighlightSmall", 14, PREVIEW_TABS, 1)
+        tab.text:SetWordWrap(false)
         total = total + tab.wide + 2
-        local line = tab:CreateTexture(nil, "ARTWORK")
-        line:SetColorTexture(gold.r, gold.g, gold.b, 1)
-        line:SetHeight(1)
-        line:SetPoint("BOTTOMLEFT", 4, 0)
-        line:SetPoint("BOTTOMRIGHT", -4, 0)
-        tab.line = line
-        local glow = tab:CreateTexture(nil, "HIGHLIGHT")
-        glow:SetAllPoints()
-        glow:SetColorTexture(1, 1, 1, 0.06)
         tab:SetScript("OnClick", function()
             if PlaySound and SOUNDKIT then
                 PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -91,8 +77,7 @@ local function newPreviewTabs(parent, width, previews, onPick)
     end
     function row.paint(at)
         for i, tab in ipairs(tabs) do
-            tab.line:SetShown(i == at)
-            tab.text:SetTextColor((i == at and gold or HIGHLIGHT_FONT_COLOR):GetRGB())
+            tab.SetOpen(i == at)
         end
     end
     return row
@@ -339,29 +324,11 @@ function S.NewPage(frame, formName)
         local right = -28
         for i = #EXTRAS, 1, -1 do
             local key = EXTRAS[i][1]
-            local tab = CreateFrame("Button", nil, frame)
-            local text = tab:CreateFontString(nil, "OVERLAY", form.tabFont)
-            text:SetPoint("CENTER")
-            text:SetText(L[EXTRAS[i][2]])
-            tab:SetSize(ns.Text.Width(text) + form.tabPad, TAB_HEIGHT)
+            local tab = Kit.NewTab(frame, L[EXTRAS[i][2]], form.tabFont, form.tabPad, TAB_HEIGHT, 2)
             tab:SetPoint("TOPRIGHT", right, -TAB_TOP)
             right = right - tab:GetWidth()
-            local line = tab:CreateTexture(nil, "ARTWORK")
-            line:SetColorTexture(gold.r, gold.g, gold.b, 1)
-            line:SetHeight(2)
-            line:SetPoint("BOTTOMLEFT", 4, 0)
-            line:SetPoint("BOTTOMRIGHT", -4, 0)
-            local glow = tab:CreateTexture(nil, "HIGHLIGHT")
-            glow:SetAllPoints()
-            glow:SetColorTexture(1, 1, 1, 0.06)
             function tab.paint()
-                local open = extra == key
-                line:SetShown(open)
-                if open then
-                    text:SetTextColor(gold:GetRGB())
-                else
-                    text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
-                end
+                tab.SetOpen(extra == key)
             end
             tab:SetScript("OnClick", function()
                 page.OpenExtra(key)
@@ -387,22 +354,11 @@ function S.NewPage(frame, formName)
     local tabsWidth = 0
     for _, entry in ipairs(Kit.GROUPS) do
         local key, label, blurb = entry[1], entry[2], entry[3]
-        local tab = CreateFrame("Button", nil, tabRow)
-        local text = tab:CreateFontString(nil, "OVERLAY", form.tabFont)
-        text:SetPoint("CENTER")
-        text:SetText(label)
-        tab:SetSize(ns.Text.Width(text) + form.tabPad, TAB_HEIGHT)
+        local tab = Kit.NewTab(tabRow, label, form.tabFont, form.tabPad, TAB_HEIGHT, 2)
+        local text = tab.text
         tab:SetPoint("LEFT", tabsWidth, 0)
         tab.left = tabsWidth
         tabsWidth = tabsWidth + tab:GetWidth()
-        local line = tab:CreateTexture(nil, "ARTWORK")
-        line:SetColorTexture(gold.r, gold.g, gold.b, 1)
-        line:SetHeight(2)
-        line:SetPoint("BOTTOMLEFT", 4, 0)
-        line:SetPoint("BOTTOMRIGHT", -4, 0)
-        local glow = tab:CreateTexture(nil, "HIGHLIGHT")
-        glow:SetAllPoints()
-        glow:SetColorTexture(1, 1, 1, 0.06)
         -- A small dot at the label's top right while a module in the group is marked NEW (the
         -- list's marks go with it). Probe: without the atlas, no dot.
         local dot
@@ -417,12 +373,7 @@ function S.NewPage(frame, formName)
             if dot then
                 dot:SetShown(Model.GroupNew(key))
             end
-            line:SetShown(open)
-            if open then
-                text:SetTextColor(gold:GetRGB())
-            else
-                text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
-            end
+            tab.SetOpen(open)
         end
         tab:SetScript("OnClick", function()
             if search then
@@ -1338,29 +1289,11 @@ function S.NewPage(frame, formName)
     local chipLeft = 0
     for _, entry in ipairs(STATES) do
         local key, label = entry[1], entry[2]
-        local chip = CreateFrame("Button", nil, chipRow)
-        local text = chip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        text:SetPoint("CENTER")
-        text:SetText(label)
-        chip:SetSize(ns.Text.Width(text) + 14, 20)
+        local chip = Kit.NewTab(chipRow, label, "GameFontHighlightSmall", 14, 20, 1)
         chip:SetPoint("LEFT", chipLeft, 0)
         chipLeft = chipLeft + chip:GetWidth() + 2
-        local line = chip:CreateTexture(nil, "ARTWORK")
-        line:SetColorTexture(gold.r, gold.g, gold.b, 1)
-        line:SetHeight(1)
-        line:SetPoint("BOTTOMLEFT", 4, 0)
-        line:SetPoint("BOTTOMRIGHT", -4, 0)
-        local glow = chip:CreateTexture(nil, "HIGHLIGHT")
-        glow:SetAllPoints()
-        glow:SetColorTexture(1, 1, 1, 0.06)
         function chip.paint()
-            local on = (state or "all") == key
-            line:SetShown(on)
-            if on then
-                text:SetTextColor(gold:GetRGB())
-            else
-                text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
-            end
+            chip.SetOpen((state or "all") == key)
         end
         chip:SetScript("OnClick", function()
             state = key ~= "all" and key or nil

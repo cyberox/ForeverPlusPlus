@@ -550,6 +550,40 @@ function Kit.NewListButton(list, isSelected)
     return row
 end
 
+---A tab of a row of them: a button as wide as its label and `pad`, `height` tall, with the label
+---(`tab.text`) in `font`, a faint glow under the mouse, and a gold line `thick` pixels thick along
+---its bottom while it's the open one. `tab.wide` is its width, and `tab.SetOpen(on)` shows the
+---line and turns the label gold, else white. The caller places it and gives it its click.
+---@param parent table
+---@param label string
+---@param font string a font object's name
+---@param pad number
+---@param height number
+---@param thick number
+---@return table tab
+function Kit.NewTab(parent, label, font, pad, height, thick)
+    local gold = NORMAL_FONT_COLOR
+    local tab = CreateFrame("Button", nil, parent)
+    local text = tab:CreateFontString(nil, "OVERLAY", font)
+    text:SetPoint("CENTER")
+    text:SetText(label)
+    tab.text, tab.wide = text, ns.Text.Width(text) + pad
+    tab:SetSize(tab.wide, height)
+    local line = tab:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(gold.r, gold.g, gold.b, 1)
+    line:SetHeight(thick)
+    line:SetPoint("BOTTOMLEFT", 4, 0)
+    line:SetPoint("BOTTOMRIGHT", -4, 0)
+    local glow = tab:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints()
+    glow:SetColorTexture(1, 1, 1, 0.06)
+    function tab.SetOpen(on)
+        line:SetShown(on)
+        text:SetTextColor((on and gold or HIGHLIGHT_FONT_COLOR):GetRGB())
+    end
+    return tab
+end
+
 ---The header over a category list, as Blizzard's SettingsCategoryListHeaderTemplate: `width` wide
 ---and 30 tall (the name low in it, with room under its line), its label (`header.Label`, set by the caller) in that template's font over the
 ---Settings divider. Probe: without the divider's atlas, a faint gold line.
