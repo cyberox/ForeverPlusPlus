@@ -1,10 +1,12 @@
 local _, ns = ...
 
 -- Whether Forever++ works with each other addon it knows, for the Lib files and modules that do.
--- The Other Addons module (Modules/System/OtherAddons) has a part per addon, and this file is
--- how the rest of the addon reads them without reaching into that module, as Lib/Fonts.lua reads
--- Text Style: `OtherAddons.On(key)` where an addon is looked for, and `OtherAddons.OnChanged` for
--- code that has to draw again when the player turns one on or off.
+-- The Compatible Addons module (Modules/System/CompatibleAddons) has a part per addon, and this
+-- file is how the rest of the addon reads them without reaching into that module, as
+-- Lib/Fonts.lua reads Text Style: `OtherAddons.On(key)` where an addon is looked for, and
+-- `OtherAddons.OnChanged` for code that has to draw again when the player turns one on or off.
+-- Standing in for an addon that isn't installed (API Compatibility, Lib/StandIns.lua) isn't here:
+-- that is about addons the player doesn't have.
 --
 -- Off means we leave that addon alone: no marks on its buttons, nothing read from it. It never
 -- means pretending the addon isn't installed where that would make us fight it (Movable Windows
@@ -19,9 +21,9 @@ local pairs, ipairs = pairs, ipairs
 local OtherAddons = {}
 ns.OtherAddons = OtherAddons
 
-local MODULE = "OtherAddons"
+local MODULE = "CompatibleAddons"
 
----Each addon's key (its part's in the Other Addons module) and whether it's used by default.
+---Each addon's key (its part's in the Compatible Addons module) and whether it's used by default.
 OtherAddons.DEFAULTS = {
     bagAddons = true,
     openMap = true,
@@ -32,7 +34,7 @@ OtherAddons.DEFAULTS = {
 }
 
 -- The item marks that can show in another addon's window, by the prefix their walk has
--- (ItemButtons.Walk's `opts.prefix`): the end of the option's key in the Other Addons module
+-- (ItemButtons.Walk's `opts.prefix`): the end of the option's key in the Compatible Addons module
 -- (`journalUpgrade`, `polestarKnown`).
 local MARKS = {
     upgrade = "Upgrade", unusable = "Unusable", known = "Known", appearance = "Appearance",
@@ -47,7 +49,7 @@ local function module()
     return ready and ns.modules and ns.modules[MODULE] or nil
 end
 
----Whether we work with an addon: its part in the Other Addons module is on, and the module is.
+---Whether we work with an addon: its part in the Compatible Addons module is on, and the module is.
 ---Its default before login.
 ---@param key string one of OtherAddons.DEFAULTS
 ---@return boolean
@@ -90,7 +92,7 @@ function OtherAddons.OnChanged(fn)
     listeners[#listeners + 1] = fn
 end
 
----Tells the listeners that an addon's part or options changed. The Other Addons module's.
+---Tells the listeners that an addon's part or options changed. The Compatible Addons module's.
 ---@param key string
 function OtherAddons.Changed(key)
     for _, fn in ipairs(listeners) do
@@ -98,7 +100,7 @@ function OtherAddons.Changed(key)
     end
 end
 
----Says the module's settings are there to read. The Other Addons module's, from its OnLoad.
+---Says the module's settings are there to read. The Compatible Addons module's, from its OnLoad.
 function OtherAddons.Ready()
     ready = true
 end

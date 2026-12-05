@@ -12,9 +12,6 @@ L.INSTANCES_RANGE = "%d-%d" -- lowest, highest
 -- WorldMap: one module, a part each for Points of Interest, Zone Info, Unexplored Areas, and
 -- Coordinates. Each part's title heads its section in Settings, over its Enabled checkbox.
 L.WORLDMAP_DESC = "在世界地圖上加入地標、區域資訊面板、未探索區域和座標。"
-L.WORLDMAP_OPENMAP = "圖示遍布OpenMap地圖"
-L.WORLDMAP_OPENMAP_DESC = "使用OpenMap插件時，除了其地圖中央的區域，也顯示周圍區域的所有Forever++圖示：任務、"
-    .. "採集點、城鎮居民和地標。"
 L.WORLDMAP_FADE = "移動時淡化地圖"
 L.WORLDMAP_FADE_DESC = "開著世界地圖移動時讓它淡化，滑鼠指向它時除外。這是遊戲本身的設定，所以在這裡變更，那裡也會跟著變更。"
 L.WORLDMAP_FADE_OPACITY = "淡化時的不透明度"

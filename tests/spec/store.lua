@@ -406,8 +406,6 @@ do
     eq(Store.SavedOn(db, {}, "Compat"), true, "saved on: on in the Default profile")
     eq(Store.SavedOn(db, {}, "Other"), false, "saved on: saved off")
     eq(Store.SavedOn(db, {}, "Plain"), false, "saved on: never set, so its default (off)")
-    eq(Store.SavedOn(db, {}, "Plain", nil, true), true, "saved on: never set, in a module that is on by default")
-    eq(Store.SavedOn(db, {}, "Other", nil, true), false, "saved on: saved off, in a module that is on by default")
     eq(Store.SavedOn(db, {}, "Missing"), false, "saved on: no settings at all")
     eq(Store.SavedOn(db, { profile = "raid" }, "Other"), true, "saved on: on in the character's profile")
     eq(Store.SavedOn(db, { profile = "raid" }, "Compat"), false, "saved on: off in that profile")

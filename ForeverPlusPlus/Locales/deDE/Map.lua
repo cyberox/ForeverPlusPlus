@@ -13,10 +13,6 @@ L.INSTANCES_RANGE = "%d-%d" -- lowest, highest
 -- Coordinates. Each part's title heads its section in Settings, over its Enabled checkbox.
 L.WORLDMAP_DESC = "Ergänzt die Weltkarte um interessante Orte, ein Zoneninfo-Feld, unerforschte "
     .. "Gebiete und Koordinaten."
-L.WORLDMAP_OPENMAP = "Symbole auf der ganzen OpenMap-Karte"
-L.WORLDMAP_OPENMAP_DESC = "Zeigt mit dem Addon OpenMap alle Symbole von Forever++ auch aus den Zonen "
-    .. "neben der in der Mitte seiner Karte, nicht nur aus dieser: Quests, Sammelstellen, "
-    .. "Stadtbewohner und interessante Orte."
 L.WORLDMAP_FADE = "Kartentransparenz beim Bewegen"
 L.WORLDMAP_FADE_DESC = "Macht die Weltkarte durchsichtiger, solange sie beim Bewegen offen ist, außer die "
     .. "Maus ist darüber. Dies ist die eigene Einstellung des Spiels, daher ändert eine Änderung hier sie auch dort."

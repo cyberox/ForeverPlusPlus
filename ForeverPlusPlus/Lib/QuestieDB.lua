@@ -115,7 +115,7 @@ local function unused()
 end
 
 local function api()
-    -- The Other Addons module's QuestieDB part is off: nothing is read from it.
+    -- The Compatible Addons module's QuestieDB part is off: nothing is read from it.
     if unused() then
         return nil
     end
@@ -156,7 +156,7 @@ local function addon()
     return installed, loaded, loadable, onDemand
 end
 
----Whether the QuestieDB addon has loaded, whatever the Other Addons module says of it and
+---Whether the QuestieDB addon has loaded, whatever the Compatible Addons module says of it and
 ---whether or not it fits: for that module's part, which says so without the addon.
 ---@return boolean
 function QuestieDB.Installed()
@@ -167,7 +167,7 @@ end
 ---(installed but turned off in the AddOns list, or it couldn't load), `"waiting"` (installed and
 ---loaded on demand, not loaded yet), `"contract"` (a version without our contract), or `"shape"`
 ---(its API lacks something we call). And `"unused"`: it's installed, and the player turned its
----part of the Other Addons module off, so we read nothing from it.
+---part of the Compatible Addons module (or the module) off, so we read nothing from it.
 ---@return string
 function QuestieDB.Status()
     if unused() and QuestieDB.Installed() then
@@ -1171,7 +1171,7 @@ function QuestieDB.Notices()
         {
             text = L.QUESTIEDB_UNUSED,
             description = L.QUESTIEDB_UNUSED_DESC,
-            goTo = { module = "OtherAddons", key = "questieDB" },
+            goTo = { module = "CompatibleAddons", key = "questieDB" },
             shown = function()
                 return QuestieDB.Status() == "unused"
             end,
@@ -1179,7 +1179,7 @@ function QuestieDB.Notices()
     }
 end
 
----Whether QuestieDB is installed and the player turned its part of the Other Addons module off,
+---Whether QuestieDB is installed and the player turned its part of the Compatible Addons module off,
 ---for a module's `Problem()`: it's on and has nothing to read.
 ---@return boolean
 function QuestieDB.Unused()
@@ -1195,8 +1195,8 @@ end
 ---@param module table
 function QuestieDB.Require(module)
     module.notice = QuestieDB.Notices()
-    -- A lock is for an addon that isn't there, which only a reload changes. The Other Addons
-    -- part isn't read as files load (Status never says "unused" before login) and is the
+    -- A lock is for an addon that isn't there, which only a reload changes. The Compatible
+    -- Addons part isn't read as files load (Status never says "unused" before login) and is the
     -- player's to change live, so it's a problem with a notice, never a lock.
     local now = QuestieDB.Status()
     if now == "missing" or now == "off" then

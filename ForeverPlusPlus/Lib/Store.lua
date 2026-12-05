@@ -132,25 +132,20 @@ end
 
 ---Whether the saved file has a module turned on for this character's profile, read straight from
 ---the saved variables before login has loaded anything (they load before our files do). Only for
----a module that no preset changes (off by default, or on with `moduleOn`), and only a hint: a character with
+---a module that is off by default and that no preset turns on, and only a hint: a character with
 ---no saved file yet reads as off, and login decides for real.
 ---@param db any ForeverPlusPlusDB as saved
 ---@param char any ForeverPlusPlusCharDB as saved
 ---@param name string a module's name
 ---@param key? string a checkbox part of it, off by default, that must be on too
----@param moduleOn? boolean true for a module that is on by default (and stays on in every preset): only a saved off counts as off
 ---@return boolean
-function Store.SavedOn(db, char, name, key, moduleOn)
+function Store.SavedOn(db, char, name, key)
     if type(db) ~= "table" or type(char) ~= "table" then
         return false
     end
     local settings = Store.Root(db, char.profile).settings
     local saved = type(settings) == "table" and settings[name]
-    if type(saved) ~= "table" then
-        return false
-    end
-    local on = saved.enabled == true or (moduleOn == true and saved.enabled == nil)
-    return on and (key == nil or saved[key] == true)
+    return type(saved) == "table" and saved.enabled == true and (key == nil or saved[key] == true)
 end
 
 ---The preset a profile is based on (Lib/Presets.lua), when this version has it. A name saved by a

@@ -12,9 +12,6 @@ L.INSTANCES_RANGE = "%d-%d" -- lowest, highest
 -- WorldMap: one module, a part each for Points of Interest, Zone Info, Unexplored Areas, and
 -- Coordinates. Each part's title heads its section in Settings, over its Enabled checkbox.
 L.WORLDMAP_DESC = "在世界地图上添加关注点、区域信息面板、未探索区域和坐标。"
-L.WORLDMAP_OPENMAP = "图标遍布OpenMap地图"
-L.WORLDMAP_OPENMAP_DESC = "使用OpenMap插件时，除了其地图中央的区域，也显示周围区域的所有Forever++图标：任务、"
-    .. "采集点、城镇居民和关注点。"
 L.WORLDMAP_FADE = "移动时地图透明"
 L.WORLDMAP_FADE_DESC = "打开世界地图移动时让它变透明，鼠标指向它时除外。这是游戏自己的设置，因此在这里更改，那里也会随之更改。"
 L.WORLDMAP_FADE_OPACITY = "透明时的不透明度"

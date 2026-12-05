@@ -1,4 +1,4 @@
--- OtherAddons: whether we work with each other addon, read from the Other Addons module's parts,
+-- OtherAddons: whether we work with each other addon, read from the Compatible Addons module's parts,
 -- with what 1.10.0 did by itself before login, and who hears of a change.
 local T = ...
 local ns, eq = T.ns, T.eq
@@ -27,7 +27,7 @@ eq(OtherAddons.MarkKey("journal", nil), nil, "mark key: none for a walk with no 
 local modules, partOn = ns.modules, ns.PartOn
 local db = { enabled = true, bagAddons = true, polestar = true, journal = false, questieDB = true,
     polestarUpgrade = true, polestarKnown = false, journalUpgrade = true }
-ns.modules = { OtherAddons = { db = db } }
+ns.modules = { CompatibleAddons = { db = db } }
 ns.PartOn = function(module, key)
     return module.db[key]
 end

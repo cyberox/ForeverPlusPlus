@@ -151,19 +151,19 @@ end
 
 -- A frame later: Total RP 3 starts itself at login too, and its core can't be listened to before.
 local function useRoleplay(plates, on)
-    -- Not while the Other Addons module's Total RP 3 part is off.
+    -- Not while the Compatible Addons module's Total RP 3 part is off.
     roleplayUsers[plates] = on and ns.OtherAddons.On("totalRP3") or nil
     C_Timer.After(0, syncRoleplay)
 end
 
----Whether the Total RP 3 addon's nameplate data is here, whatever the Other Addons module says
+---Whether the Total RP 3 addon's nameplate data is here, whatever the Compatible Addons module says
 ---of it: for that module's part, which says so without the addon.
 ---@return boolean
 function FriendlyPlates.RoleplayInstalled()
     return roleplayCore() ~= nil
 end
 
----Whether the Total RP 3 addon's nameplate data is here and we use it (the Other Addons module's
+---Whether the Total RP 3 addon's nameplate data is here and we use it (the Compatible Addons module's
 ---Total RP 3 part), for an option that needs it.
 ---@return boolean
 function FriendlyPlates.HasRoleplay()

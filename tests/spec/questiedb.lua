@@ -311,26 +311,30 @@ local works = {}
 Q.Require(works)
 eq(works.locked == nil and works:Problem() == false, true, "questiedb: a module that needs it works with it")
 
--- Turned off in Other Addons: installed, and nothing is read from it. A problem with a notice on
--- the modules that need it, never a lock, since the player turns it back on live.
+-- Turned off in Compatible Addons: installed, and nothing is read from it. A problem with a notice
+-- on the modules that need it, never a lock, since the player turns it back on live.
 local realModules, realPartOn = ns.modules, ns.PartOn
-ns.modules = { OtherAddons = { db = { enabled = true, questieDB = false } } }
+ns.modules = { CompatibleAddons = { db = { enabled = true, questieDB = false } } }
 ns.PartOn = function(module, key)
     return module.db[key]
 end
 ns.OtherAddons.Ready()
 Q.Reset()
-eq(Q.Status(), "unused", "questiedb: turned off in Other Addons")
+eq(Q.Status(), "unused", "questiedb: turned off in Compatible Addons")
 eq(Q.IsReady() or Q.IsAvailable(), false, "questiedb: unused isn't ready or available")
 eq(Q.Quest(900001), nil, "questiedb: unused reads no quest")
 eq(Q.Unused() and works:Problem(), true, "questiedb: unused is a problem for a module that needs it")
 eq(works.locked, nil, "questiedb: unused never locks a module")
 local unusedNotices = Q.Notices()
-eq(unusedNotices[3].shown() and unusedNotices[3].goTo.module == "OtherAddons" and unusedNotices[3].goTo.key == "questieDB",
-    true, "questiedb: the unused notice goes to its part")
-ns.modules.OtherAddons.db.questieDB = true
+eq(unusedNotices[3].shown() and unusedNotices[3].goTo.module == "CompatibleAddons"
+    and unusedNotices[3].goTo.key == "questieDB", true, "questiedb: the unused notice goes to its part")
+ns.modules.CompatibleAddons.db.questieDB = true
 Q.Reset()
 eq(Q.Status() == "ready" and not works:Problem(), true, "questiedb: turned back on, it's read again")
+-- The whole module off reads the same as its part off.
+ns.modules.CompatibleAddons.db.enabled = false
+Q.Reset()
+eq(Q.Status(), "unused", "questiedb: Compatible Addons off is unused too")
 ns.modules, ns.PartOn = realModules, realPartOn
 ns.OtherAddons.Reset()
 Q.Reset()

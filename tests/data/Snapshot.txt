@@ -65,6 +65,7 @@ data Windows.scales | profile
 data Windows.sets | account
 data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
+module APICompatibility | API Compatibility | system | off
 module ActionBars | Action Bars | interface | on
 module AuctionHouse | Auction House | items | on
 module AutoScreenshot | Auto Screenshot | system | off
@@ -78,6 +79,7 @@ module ChatWindow | Chat Window | chat | on
 module CombatAlert | Combat Alert | interface | off
 module Commands | Slash Commands | system | on
 module CompassBar | Compass Bar | map | off
+module CompatibleAddons | Compatible Addons | system | on
 module ConsoleVariables | Console Variables | developer | off
 module ControllerMode | Controller Mode | system | off
 module CurrencyBar | Currency Bar | interface | off
@@ -102,7 +104,6 @@ module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
 module Nameplates | Nameplates | units | on
-module OtherAddons | Other Addons | system | on
 module Professions | Professions | character | on
 module Profiler | CPU Profiler | developer | off
 module QuestDetails | Quest Details | quests | on
@@ -298,6 +299,18 @@ option CompassBar.scale | slider 100 in 50..200 step 10
 option CompassBar.smooth | dropdown "global" of global,on,off
 option CompassBar.ticks | dropdown "dots" of dots,lines,off
 option CompassBar.width | slider 600 in 300..1200 step 20
+option CompatibleAddons.journalAppearance | checkbox false | part journal
+option CompatibleAddons.journalBind | checkbox false | part journal
+option CompatibleAddons.journalKnown | checkbox false | part journal
+option CompatibleAddons.journalLevel | checkbox false | part journal
+option CompatibleAddons.journalUnusable | checkbox false | part journal
+option CompatibleAddons.journalUpgrade | checkbox false | part journal
+option CompatibleAddons.polestarAppearance | checkbox false | part polestar
+option CompatibleAddons.polestarBind | checkbox false | part polestar
+option CompatibleAddons.polestarKnown | checkbox false | part polestar
+option CompatibleAddons.polestarLevel | checkbox false | part polestar
+option CompatibleAddons.polestarUnusable | checkbox false | part polestar
+option CompatibleAddons.polestarUpgrade | checkbox true | part polestar
 option ConsoleVariables.chat | checkbox true
 option CurrencyBar.background | slider 100 in 0..100 step 5
 option CurrencyBar.border | checkbox true
@@ -735,18 +748,6 @@ option Nameplates.questSize | slider 90 in 50..200 step 10 | part quests
 option Nameplates.questSmooth | dropdown "global" of global,on,off | part quests
 option Nameplates.questSpacing | slider 8 in 0..10 step 1 | part quests
 option Nameplates.questTestIcons | checkbox false | part quests | debug
-option OtherAddons.journalAppearance | checkbox false | part journal
-option OtherAddons.journalBind | checkbox false | part journal
-option OtherAddons.journalKnown | checkbox false | part journal
-option OtherAddons.journalLevel | checkbox false | part journal
-option OtherAddons.journalUnusable | checkbox false | part journal
-option OtherAddons.journalUpgrade | checkbox false | part journal
-option OtherAddons.polestarAppearance | checkbox false | part polestar
-option OtherAddons.polestarBind | checkbox false | part polestar
-option OtherAddons.polestarKnown | checkbox false | part polestar
-option OtherAddons.polestarLevel | checkbox false | part polestar
-option OtherAddons.polestarUnusable | checkbox false | part polestar
-option OtherAddons.polestarUpgrade | checkbox true | part polestar
 option Professions.craftingFlat | checkbox false | part crafting
 option Professions.craftingOutdated | checkbox false | part crafting
 option Professions.craftingRows | checkbox true | part crafting
@@ -1160,6 +1161,8 @@ option XPRepBars.xpRate | checkbox false | part xpText
 option XPRepBars.xpSmooth | dropdown "global" of global,on,off | part xpText
 option XPRepBars.xpSolid | checkbox false | part xpText
 option XPRepBars.xpTooltip | checkbox true | part xpText
+part APICompatibility.auctionator | checkbox false
+part APICompatibility.pawn | checkbox false
 part ActionBars.colors | checkbox false
 part ActionBars.cooldownNumbers | checkbox false
 part ActionBars.keybindText | checkbox false
@@ -1197,6 +1200,12 @@ part ChatWindow.keepVisible | checkbox true
 part ChatWindow.resize | checkbox true
 part ChatWindow.socialButton | checkbox true
 part ChatWindow.undimmedEditBox | checkbox false
+part CompatibleAddons.bagAddons | checkbox true
+part CompatibleAddons.journal | checkbox true
+part CompatibleAddons.openMap | checkbox true
+part CompatibleAddons.polestar | checkbox false
+part CompatibleAddons.questieDB | checkbox true
+part CompatibleAddons.totalRP3 | checkbox true
 part EditMode.dimBoxes | checkbox false
 part EditMode.framerate | checkbox false
 part EditMode.sharedLayout | checkbox false
@@ -1253,14 +1262,6 @@ part Nameplates.highlight | checkbox false
 part Nameplates.npcs | checkbox true
 part Nameplates.players | checkbox true
 part Nameplates.quests | checkbox true
-part OtherAddons.auctionator | checkbox false
-part OtherAddons.bagAddons | checkbox true
-part OtherAddons.journal | checkbox true
-part OtherAddons.openMap | checkbox true
-part OtherAddons.pawn | checkbox false
-part OtherAddons.polestar | checkbox false
-part OtherAddons.questieDB | checkbox true
-part OtherAddons.totalRP3 | checkbox true
 part Professions.crafting | checkbox true
 part Professions.recipeColors | checkbox true
 part Professions.skillBar | checkbox true

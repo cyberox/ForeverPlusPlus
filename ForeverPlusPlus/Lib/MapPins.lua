@@ -152,7 +152,7 @@ local seamless = true -- MapPins.SetSeamless
 local REACH = 1
 
 ---Whether our icons from the zones beside the one under OpenMap's view are drawn too (on unless
----the player turns it off; the Other Addons module's OpenMap part is the checkbox).
+---the player turns it off; the Compatible Addons module's OpenMap part is the checkbox).
 ---@param on boolean
 function MapPins.SetSeamless(on)
     on = on and true or false

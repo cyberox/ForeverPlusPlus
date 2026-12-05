@@ -15,7 +15,7 @@ saved settings, and today's modules are its parts.
 | Level | In the layout | Count |
 | --- | --- | --- |
 | Group | A tab across the top | 9 |
-| Module | A row in the left list, with a checkbox and "on / total" for its parts | 57 |
+| Module | A row in the left list, with a checkbox and "on / total" for its parts | 59 |
 | Part | A checkbox nested under its module in the list, and a band heading its options on the page | 131 of today's modules, plus the parts some already have |
 | Option | A row under its part, under the part's section headers | as today |
 
@@ -139,7 +139,7 @@ Your gear, spells, and professions. 9 modules.
 
 ## System
 
-Forever++ itself and the game client. 6 modules.
+Forever++ itself, the game client, and the other addons beside it. 8 modules.
 
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
@@ -149,7 +149,8 @@ Forever++ itself and the game client. 6 modules.
 | Controller Mode | itself, with its page | off | 0 | none |
 | Auto Screenshot | itself | off | 15 | none |
 | **Small Helpers** | Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, Talent Gear Sets, Follow Sound Device | 2 of 6 | 14 | none |
-| **Other Addons** | Bag Addons, Icons Across OpenMap's Map, DungeonJournal, Polestar, QuestieDB, Total RP 3, Auctionator, Pawn (all new in 2.0.0) | on, 5 of 8 | 0 | none |
+| **Compatible Addons** | Bag Addons, DungeonJournal, OpenMap (World Map's Icons Across OpenMap's Map up to 1.10.0), Polestar, QuestieDB, Total RP 3 (all new in 2.0.0) | on, 5 of 6 | 12 | none |
+| **API Compatibility** | Auctionator, Pawn (all new in 2.0.0) | off, 0 of 2 | 0 | none |
 
 ## Developer
 
@@ -180,9 +181,9 @@ Tools for finding what's wrong. 4 modules.
 | Quests | 4 | 2 | 8 |
 | Chat | 6 | 4 | 20 |
 | Character | 9 | 4 | 13 |
-| System | 6 | 1 | 10 |
+| System | 8 | 1 | 10 |
 | Developer | 4 | 0 | 4 |
-| **All** | **57** | **26** | **131**, and the four Debug tools make 135 |
+| **All** | **59** | **26** | **131**, and the four Debug tools make 135 |
 
 ## What changed from the artifact's map
 

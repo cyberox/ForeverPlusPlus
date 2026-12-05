@@ -204,8 +204,8 @@ local PLACE_NAMES = {
 ---module, its description says what that module does there. List them bags, bank, merchant,
 ---auction, loot, then the module's own (mail, quests). Give it a `description` in `extra`. With
 ---`prefix`, its key takes it (`ItemButtons.Key`: `knownBags`), as a mark that is a part's does.
----Another addon's window (journal, polestar) has no checkbox here: those are in the Other Addons
----module, under the addon's part (Lib/OtherAddons.lua).
+---Another addon's window (journal, polestar) has no checkbox here: those are in the Compatible
+---Addons module, under the addon's part (Lib/OtherAddons.lua).
 ---@param place string bags, bank, merchant, auction, loot, mail, or quests
 ---@param extra? table
 ---@param prefix? string
@@ -520,7 +520,7 @@ local function journalContent()
     end
 end
 
----Whether the DungeonJournal addon is there, whatever the Other Addons module says of it: for
+---Whether the DungeonJournal addon is there, whatever the Compatible Addons module says of it: for
 ---that module's part, which says so without the addon.
 ---@return boolean
 function ItemButtons.JournalInstalled()
@@ -530,7 +530,7 @@ function ItemButtons.JournalInstalled()
     return addons and addons.IsAddOnLoaded and addons.IsAddOnLoaded(JOURNAL) and true or false
 end
 
----Whether the DungeonJournal addon is there and we work with it (the Other Addons module's
+---Whether the DungeonJournal addon is there and we work with it (the Compatible Addons module's
 ---DungeonJournal part).
 ---@return boolean
 function ItemButtons.HasJournal()
@@ -643,7 +643,7 @@ local function polestarWindow()
     end
 end
 
----Whether the Polestar addon is there, whatever the Other Addons module says of it: for that
+---Whether the Polestar addon is there, whatever the Compatible Addons module says of it: for that
 ---module's part, which says so without the addon.
 ---@return boolean
 function ItemButtons.PolestarInstalled()
@@ -651,7 +651,7 @@ function ItemButtons.PolestarInstalled()
     return addons and addons.IsAddOnLoaded and addons.IsAddOnLoaded(POLESTAR) and true or false
 end
 
----Whether the Polestar addon is there and we work with it (the Other Addons module's Polestar
+---Whether the Polestar addon is there and we work with it (the Compatible Addons module's Polestar
 ---part).
 ---@return boolean
 function ItemButtons.HasPolestar()
@@ -1086,7 +1086,7 @@ end
 -- Every place at once ----------------------------------------------------------------------------
 
 local PLACES = { "bags", "bank", "merchant", "auction", "loot", "journal", "polestar" }
--- Another addon's window: on by its part in the Other Addons module and the mark's checkbox
+-- Another addon's window: on by its part in the Compatible Addons module and the mark's checkbox
 -- there (Lib/OtherAddons.lua), never by a Show On checkbox of the mark's own.
 local ADDON_PLACES = { journal = true, polestar = true }
 
@@ -1097,8 +1097,8 @@ local ADDON_PLACES = { journal = true, polestar = true }
 ---merchant's item index; false too when the Buyback tab draws on the same buttons), auction (the
 ---link with the row's random suffix, `a` the item ID), or loot (`a` the loot slot, nil for a loot
 ---roll), or journal (the DungeonJournal addon's loot lists: the plain item, `a` its ID), or
----polestar (the Polestar addon's item tiles, the same). Those two are on by the Other Addons
----module (`ns.OtherAddons.Shows(place, opts.prefix)`). Another place is on while `module.db[place]` is, the key its Show On checkbox has
+---polestar (the Polestar addon's item tiles, the same). Those two are on by the Compatible
+---Addons module (`ns.OtherAddons.Shows(place, opts.prefix)`). Another place is on while `module.db[place]` is, the key its Show On checkbox has
 ---(`PlaceOption`, with `opts.prefix` when the checkboxes have one), unless `opts.shows(place)`
 ---answers. With `opts.addonBags`, a bag addon's bags
 ---and bank are marked only while it answers true, for a mark the bag addon may draw itself (an
@@ -1149,7 +1149,7 @@ function ItemButtons.Walk(module, mark, opts)
         if opts and opts.addonBags and not opts.addonBags() then
             bags, bank = false, false
         end
-        -- The Other Addons module's Bag Addons part is off: the same, so the marks come off.
+        -- The Compatible Addons module's Bag Addons part is off: the same, so the marks come off.
         if not ns.OtherAddons.On("bagAddons") then
             bags, bank = false, false
         end

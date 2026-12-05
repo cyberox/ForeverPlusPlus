@@ -17,10 +17,6 @@ L.INSTANCES_RANGE = "%d-%d" -- lowest, highest
 L.WORLDMAP_TITLE = "World Map" -- [game: WORLDMAP_BUTTON]
 L.WORLDMAP_DESC = "Add points of interest, a zone info panel, unexplored areas, and coordinates to "
     .. "the world map."
-L.WORLDMAP_OPENMAP = "Icons Across OpenMap's Map"
-L.WORLDMAP_OPENMAP_DESC = "With the OpenMap addon, show every Forever++ icon from the zones beside "
-    .. "the one in the middle of its map too, not only that zone's: quests, gathering nodes, "
-    .. "townsfolk, and points of interest."
 L.WORLDMAP_FADE = "Fade Map When Moving" -- [game: MAP_FADE_TEXT]
 L.WORLDMAP_FADE_DESC = "Fade the world map while you move with it open, unless the mouse is over it. "
     .. "This is the game's own setting, so changing it here changes it there too."

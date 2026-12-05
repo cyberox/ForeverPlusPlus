@@ -308,7 +308,7 @@ local function eachAddon(fn)
 end
 
 ---Whether a bag addon whose buttons we know has loaded, drawing the bags yet or not (one may make
----its frames the first time the bags open): for the Other Addons module's Bag Addons part, which
+---its frames the first time the bags open): for the Compatible Addons module's Bag Addons part, which
 ---says so without one.
 ---@return boolean
 function BagAddons.Installed()

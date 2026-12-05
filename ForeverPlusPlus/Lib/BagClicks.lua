@@ -202,7 +202,7 @@ function Set:Update()
             end
         end
     end
-    -- A bag addon's buttons too, unless the Other Addons module's Bag Addons part is off.
+    -- A bag addon's buttons too, unless the Compatible Addons module's Bag Addons part is off.
     if not ns.OtherAddons.On("bagAddons") then
         return
     end
