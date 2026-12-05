@@ -317,6 +317,8 @@ L.SETTINGS_RESET_TO = "По умолчанию: %s"
 L.SETTINGS_RESET_PAIR = "%s, %s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "Включено" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "Выключено"
+L.COLOR_CUSTOM_PICK = "Свой..." -- a color dropdown's last entry, which opens the color picker
+L.COLOR_CUSTOM = "Свой" -- that entry, and the dropdown, once the player picked a color of their own
 L.SETTINGS_NO_MATCH = "Ничего не найдено по запросу «%s»." -- the search text
 L.SETTINGS_MORE_RESULTS = "и еще %d" -- under a search's results: how many more it found than it lists
 -- The Settings page: a tab per group, a module's head, and its parts

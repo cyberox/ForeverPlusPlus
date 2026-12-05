@@ -309,6 +309,8 @@ L.SETTINGS_RESET_TO = "기본값: %s" -- what the option goes back to
 L.SETTINGS_RESET_PAIR = "%s, %s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "선택" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "선택 안 함"
+L.COLOR_CUSTOM_PICK = "사용자 지정..." -- a color dropdown's last entry, which opens the color picker
+L.COLOR_CUSTOM = "사용자 지정" -- that entry, and the dropdown, once the player picked a color of their own
 L.SETTINGS_NO_MATCH = "\"%s\"에 해당하는 항목이 없습니다." -- the search text
 L.SETTINGS_MORE_RESULTS = "외 %d개" -- under a search's results: how many more it found than it lists
 -- The Settings page: a tab per group, a module's head, and its parts

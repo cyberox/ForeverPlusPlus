@@ -103,6 +103,15 @@ local UNIT_COLORS = {
     { "off", L.TOOLTIPS_COLOR_OFF },
 }
 
+-- Rank Color's choices (ns.Colors.Option). "same" is a rule: the rank takes the line's color, the
+-- guild's gray or a guildmate's green.
+local GRAY = ns.Colors.GRAY
+local RANK_COLORS = {
+    { "same", L.TOOLTIPS_GUILD_RANK_COLOR_SAME, rule = { GRAY, ns.Colors.GUILD_GREEN } },
+    { "gray", L.TOOLTIPS_GUILD_RANK_COLOR_GRAY, GRAY[1], GRAY[2], GRAY[3] },
+    { "white", L.TOOLTIPS_GUILD_RANK_COLOR_WHITE, 1, 1, 1 },
+}
+
 module.options = ns.Options({
     { key = "border", name = L.TOOLTIPS_BORDER, description = L.TOOLTIPS_BORDER_DESC,
         choices = UNIT_COLORS, section = L.TOOLTIPS_SECTION_BORDERS },
@@ -130,15 +139,10 @@ module.options = ns.Options({
             { "before", L.TOOLTIPS_GUILD_RANK_BEFORE },
         },
     },
-    {
-        key = "guildRankColor", name = L.TOOLTIPS_GUILD_RANK_COLOR, description = L.TOOLTIPS_GUILD_RANK_COLOR_DESC,
+    ns.Colors.Option("guildRankColor", RANK_COLORS, {
+        name = L.TOOLTIPS_GUILD_RANK_COLOR, description = L.TOOLTIPS_GUILD_RANK_COLOR_DESC,
         section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "2.0.0",
-        choices = {
-            { "same", L.TOOLTIPS_GUILD_RANK_COLOR_SAME },
-            { "gray", L.TOOLTIPS_GUILD_RANK_COLOR_GRAY },
-            { "white", L.TOOLTIPS_GUILD_RANK_COLOR_WHITE },
-        },
-    },
+    }),
     { key = "guildRankMine", name = L.TOOLTIPS_GUILD_RANK_MINE, description = L.TOOLTIPS_GUILD_RANK_MINE_DESC,
         section = L.TOOLTIPS_SECTION_TEXT, requires = "guildRank", added = "2.0.0" },
     { key = "levelColor", name = L.TOOLTIPS_LEVEL_COLOR, description = L.TOOLTIPS_LEVEL_COLOR_DESC,
@@ -433,16 +437,12 @@ local function addTitle(tooltip, data, unit)
     return shown
 end
 
--- Rank Color's choices as color codes. "same" has none: the rank takes the line's color.
-local RANK_CODES = {
-    gray = ns.Colors.Code(GUILD_COLOR[1], GUILD_COLOR[2], GUILD_COLOR[3]),
-    white = ns.Colors.Code(1, 1, 1),
-}
-
--- The <Guild> line's text with the rank on it, as Rank Style and Rank Color say.
+-- The <Guild> line's text with the rank on it, as Rank Style and Rank Color say. "same" has no
+-- color code: the rank takes the line's color.
 local function withRank(text, rank)
     local db = module.db
-    local code = RANK_CODES[db.guildRankColor]
+    local r, g, b = ns.Colors.Read(RANK_COLORS, db.guildRankColor)
+    local code = r and ns.Colors.Code(r, g, b)
     local style = db.guildRankStyle
     if not code then
         if style == "before" then

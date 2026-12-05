@@ -12,14 +12,13 @@ local module = itemTooltips:NewPart({
     key = "sellPrice", name = L.SELLPRICE_TITLE, description = L.SELLPRICE_DESC,
     section = L.SELLPRICE_TITLE,
 }, {
-    sellPriceColor = "white", -- the quantity's color: "gray", "white", or "gold"
+    sellPriceColor = "white", -- the quantity's color: "gray", "white", "gold", or "#rrggbb"
 })
 
 module:AddOptions({
-    {
-        key = "sellPriceColor", name = L.PRICE_COLOR, description = L.PRICE_COLOR_DESC,
-        choices = ItemTooltip.COLOR_CHOICES,
-    },
+    ns.Colors.Option("sellPriceColor", ItemTooltip.COLOR_CHOICES, {
+        name = L.PRICE_COLOR, description = L.PRICE_COLOR_DESC,
+    }),
 })
 
 -- One item's vendor price. Item info has it per item; the line's own price is the fallback

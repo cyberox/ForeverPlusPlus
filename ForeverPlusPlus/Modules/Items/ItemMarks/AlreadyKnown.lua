@@ -45,6 +45,18 @@ local function hasCheck(db)
     return db.knownStyle ~= "tint"
 end
 
+-- Tint Color's choices (ns.Colors.Option). Each multiplies the icon (MOD blend), so every color
+-- also darkens it a little; "dark" only darkens, leaving the check above it the brightest thing
+-- on the icon.
+local TINTS = {
+    { "green", L.ALREADYKNOWN_TINT_GREEN, 0.45, 1, 0.45 },
+    { "dark", L.ALREADYKNOWN_TINT_DARK, 0.3, 0.3, 0.3 },
+    { "red", L.ALREADYKNOWN_TINT_RED, 1, 0.4, 0.4 },
+    { "gold", L.ALREADYKNOWN_TINT_GOLD, 1, 0.82, 0.35 },
+    { "blue", L.ALREADYKNOWN_TINT_BLUE, 0.45, 0.65, 1 },
+}
+local GREEN = { 0.45, 1, 0.45 }
+
 module:AddOptions(ns.Options({
     {
         key = "knownStyle", name = L.ALREADYKNOWN_STYLE, description = L.ALREADYKNOWN_STYLE_DESC,
@@ -55,20 +67,13 @@ module:AddOptions(ns.Options({
             { "both", L.ALREADYKNOWN_STYLE_BOTH },
         },
     },
-    {
-        key = "knownTint", name = L.ALREADYKNOWN_TINT, description = L.ALREADYKNOWN_TINT_DESC,
+    ns.Colors.Option("knownTint", TINTS, {
+        name = L.ALREADYKNOWN_TINT, description = L.ALREADYKNOWN_TINT_DESC,
         section = L.ICONMARK_SECTION_MARK, added = "2.0.0",
-        choices = {
-            { "green", L.ALREADYKNOWN_TINT_GREEN },
-            { "dark", L.ALREADYKNOWN_TINT_DARK },
-            { "red", L.ALREADYKNOWN_TINT_RED },
-            { "gold", L.ALREADYKNOWN_TINT_GOLD },
-            { "blue", L.ALREADYKNOWN_TINT_BLUE },
-        },
         shown = function(db)
             return db.knownStyle ~= "check"
         end,
-    },
+    }),
     -- Its check lands on items Upgrade Arrows and Appearance Icons mark too, never on the gear
     -- Disenchant Icons and Item Levels mark.
     ItemButtons.MarkOptions(module, {
@@ -85,15 +90,6 @@ module:AddOptions(ns.Options({
     ItemButtons.PlaceOption("journal", nil, PREFIX),
 }))
 
--- Each multiplies the icon (MOD blend), so every color also darkens it a little; "dark" only
--- darkens, leaving the check above it the brightest thing on the icon.
-local TINTS = {
-    green = { 0.45, 1, 0.45 },
-    dark = { 0.3, 0.3, 0.3 },
-    red = { 1, 0.4, 0.4 },
-    gold = { 1, 0.82, 0.35 },
-    blue = { 0.45, 0.65, 1 },
-}
 local CHECK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready" -- Blizzard's ready check mark
 local RECHECK = 10 -- seconds an item that isn't known is believed before it's looked at again
 
@@ -196,7 +192,7 @@ end
 -- Each tint is colored as it shows (setMark), so a Tint Color change reaches the ones made. The
 -- check is on the OVERLAY layer's top sublevel, above the tint (the icon's layer, one up).
 local tints = ItemButtons.Overlays(function(icon)
-    return ItemButtons.Tint(icon, TINTS.green)
+    return ItemButtons.Tint(icon, GREEN)
 end)
 local checks = ItemButtons.Overlays(function(icon)
     local check = icon:GetParent():CreateTexture(nil, "OVERLAY", nil, 7)
@@ -211,8 +207,11 @@ local function setMark(icon, on)
     local style = db.knownStyle
     local tint = tints:Set(icon, on and style ~= "check")
     if tint then
-        local color = TINTS[db.knownTint] or TINTS.green
-        tint:SetColorTexture(color[1], color[2], color[3])
+        local r, g, b = ns.Colors.Read(TINTS, db.knownTint)
+        if not r then
+            r, g, b = GREEN[1], GREEN[2], GREEN[3]
+        end
+        tint:SetColorTexture(r, g, b)
     end
     local check = checks:Set(icon, on and style ~= "tint")
     if check then

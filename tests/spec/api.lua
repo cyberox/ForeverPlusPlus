@@ -52,6 +52,7 @@ do
         { key = "tint", name = "Tint", description = "A tint.", toggle = true,
             choices = { { "off", "Off" }, { "red", "Red" }, { "gray", "Gray" } } },
         { key = "padding", name = "Padding", min = 0, max = 10 },
+        { key = "knownTint", name = "Tint Color", choices = { { "green", "Green", 0, 1, 0 } }, swatches = true },
     }
     local marksParts = {
         { key = "arrows", toggle = marksOptions[1] },
@@ -321,6 +322,8 @@ do
     eq(withParts.options[1].part, "arrows", "api: a part's own checkbox names its part")
     eq(withParts.options[2].part, "arrows", "api: and so does an option under it")
     eq(withParts.options[4].part, nil, "api: the module's own option names none")
+    eq(withParts.options[5].color, true, "api: a color option says so")
+    eq(withParts.options[4].color, nil, "api: another option doesn't")
     eq(full and #full.parts, 0, "api: no parts for a module without them")
     eq(old and #old.parts, 0, "api: nor for an old name")
     local parts = {}

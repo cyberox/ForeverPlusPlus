@@ -97,7 +97,7 @@ do
     strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 
     local core = {}
-    for _, path in ipairs({ "Core", "Commands", "Locales/enUS/Core", "Lib/Presets", "Lib/Store", "Lib/Profiles",
+    for _, path in ipairs({ "Core", "Commands", "Locales/enUS/Core", "Lib/Options", "Lib/Presets", "Lib/Store", "Lib/Profiles",
         "Lib/Frames", "Lib/Players", "Lib/CVars", "Lib/Text", "Lib/Secret", "Lib/Plugins" }) do
         T.load(path, core)
     end

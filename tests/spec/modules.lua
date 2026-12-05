@@ -89,7 +89,7 @@ end
 -- Every field an option may have (AGENTS.md's Options table, and what Core adds to a part's).
 local OPTION_FIELDS = {}
 for field in ([[key name description choices min max step format requires slider shown available
-    needs section subsection added changed cvar linked debug debugSection conflicts part toggle]]):gmatch("%S+") do
+    needs section subsection added changed cvar linked debug debugSection conflicts part toggle swatches]]):gmatch("%S+") do
     OPTION_FIELDS[field] = true
 end
 
@@ -191,6 +191,26 @@ for _, name in ipairs(ns.order or {}) do
             end
             if not found then
                 problem("%s's default %s isn't one of its choices", key, tostring(default))
+            end
+            -- A color option's choice is one color (r, g, b from 0 to 1), one read when needed
+            -- (`rgb`), a rule (`rule`, its stripes), or none of those (no square).
+            for _, choice in ipairs(option.swatches and option.choices or {}) do
+                if choice[3] ~= nil then
+                    for i = 3, 5 do
+                        if type(choice[i]) ~= "number" or choice[i] < 0 or choice[i] > 1 then
+                            problem("%s's color %s isn't r, g, b from 0 to 1", key, tostring(choice[1]))
+                        end
+                    end
+                end
+                if choice.rgb ~= nil and type(choice.rgb) ~= "function" then
+                    problem("%s's color %s has an rgb that isn't a function", key, tostring(choice[1]))
+                end
+                if choice.rule ~= nil and (type(choice.rule) ~= "table" or #choice.rule == 0) then
+                    problem("%s's color %s has a rule with no colors", key, tostring(choice[1]))
+                end
+                if ns.Colors.IsCustom(choice[1]) then
+                    problem("%s's choice %s reads as a color of the player's own", key, tostring(choice[1]))
+                end
             end
         elseif option.min then
             if not (type(option.max) == "number" and option.min < option.max) then

@@ -371,6 +371,8 @@ L.SETTINGS_RESET_TO = "Default: %s" -- what the option goes back to
 L.SETTINGS_RESET_PAIR = "%s, %s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "Checked" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "Unchecked"
+L.COLOR_CUSTOM_PICK = "Custom..." -- a color dropdown's last entry, which opens the color picker
+L.COLOR_CUSTOM = "Custom" -- that entry, and the dropdown, once the player picked a color of their own
 L.SETTINGS_NO_MATCH = "Nothing matches \"%s\"." -- the search text
 L.SETTINGS_MORE_RESULTS = "and %d more" -- under a search's results: how many more it found than it lists
 -- The Settings page: a tab per group, a module's head, and its parts

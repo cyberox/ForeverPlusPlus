@@ -373,8 +373,26 @@ local function newSlider(parent, module, option, width)
     end))
 end
 
--- Blizzard's menu dropdown for an option with `choices` (Kit.NewDropdown). Probe: Mainline's.
+-- Blizzard's menu dropdown for an option with `choices` (Kit.NewDropdown), or for a color option
+-- (`swatches`) one with each color's square and Custom... (Kit.NewColorDropdown). Probe: Mainline's.
 local function newDropdown(parent, module, option, width)
+    if option.swatches then
+        local function get()
+            return module.db[option.key]
+        end
+        return Kit.NewColorDropdown(parent, width, option, get, function(value)
+            setOption(module, option, value)
+        end, function(value)
+            -- The picker's Cancel: what was there. At its base it was most likely never set, so
+            -- forget the choice rather than save the base as one.
+            if value == ns.BaseValue(module, option.key) then
+                ns.ResetOption(module.name, option.key)
+                ns.RefreshSetting(module.name)
+            elseif value ~= get() then
+                setOption(module, option, value)
+            end
+        end)
+    end
     return Kit.NewDropdown(parent, width, function()
         return option.choices
     end, function()

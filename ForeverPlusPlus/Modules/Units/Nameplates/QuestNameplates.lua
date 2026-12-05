@@ -77,9 +77,10 @@ local ATLASES = {
 -- (ns.Fonts.Flags).
 local FONTS = ns.Nameplates.FONTS
 
+-- Count Color's choices (ns.Colors.Option).
 local COLORS = {
-    gold = { 1, 0.82, 0 },
-    white = { 1, 1, 1 },
+    { "gold", L.QUESTNAMEPLATES_COLOR_GOLD, 1, 0.82, 0 },
+    { "white", L.QUESTNAMEPLATES_COLOR_WHITE, 1, 1, 1 },
 }
 
 -- A dropdown's choices, leaving out any whose art or font this client hasn't got. The first is
@@ -150,11 +151,10 @@ module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
         section = L.SECTION_ICONS,
         min = 0, max = 10, step = 1, format = L.ICONMARK_PIXELS, added = "1.10.0",
     },
-    {
-        key = "color", name = L.QUESTNAMEPLATES_COLOR, description = L.QUESTNAMEPLATES_COLOR_DESC,
+    ns.Colors.Option("color", COLORS, {
+        name = L.QUESTNAMEPLATES_COLOR, description = L.QUESTNAMEPLATES_COLOR_DESC,
         section = L.SECTION_TEXT, added = "1.10.0",
-        choices = { { "gold", L.QUESTNAMEPLATES_COLOR_GOLD }, { "white", L.QUESTNAMEPLATES_COLOR_WHITE } },
-    },
+    }),
     ns.Fonts.TextOptions(nil, {
         section = L.SECTION_TEXT, added = "2.0.0",
         outline = { description = L.QUESTNAMEPLATES_OUTLINE_DESC, choices = outlineChoices(), added = "1.10.0" },
@@ -588,7 +588,12 @@ local function place(box, frame, current, needed, kind, percent)
     if done then
         text:SetTextColor(0.1, 1, 0.1)
     else
-        text:SetTextColor(unpack(COLORS[db.color] or COLORS.gold))
+        local r, g, b = ns.Colors.Read(COLORS, db.color)
+        if r then
+            text:SetTextColor(r, g, b)
+        else
+            text:SetTextColor(1, 0.82, 0)
+        end
     end
     -- A finished objective has nothing remaining, so it shows its count either way.
     if db.progress == "count" or (done and db.progress == "remaining") then

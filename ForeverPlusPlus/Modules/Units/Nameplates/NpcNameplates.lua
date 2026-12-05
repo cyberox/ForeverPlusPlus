@@ -35,25 +35,28 @@ ns.Migrate(5, function(db)
     ns.FriendlyPlates.MigrateHealthBar(db.settings and db.settings.NpcNameplates)
 end)
 
+-- Name Color's choices (ns.Colors.Option): the green of friendly NPC names in the world, white,
+-- and the reaction's, a rule.
+local NAME_COLORS = {
+    { "green", L.PLATES_COLOR_GREEN, 0.1, 1, 0.1 },
+    { "white", L.PLATES_COLOR_WHITE, 1, 1, 1 },
+    { "reaction", L.PLATES_COLOR_REACTION, rule = ns.Colors.RULE_REACTION },
+}
+
 -- Laid out like Player Nameplates: general, the name, then the title line, then summons.
 module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
     ns.FriendlyPlates.Options(L.NPCNAMEPLATES_HEALTH_BAR_DESC),
-    {
-        key = "nameColor", name = L.PLATES_NAME_COLOR, description = L.NPCNAMEPLATES_NAME_COLOR_DESC,
-        choices = {
-            { "green", L.PLATES_COLOR_GREEN },
-            { "white", L.PLATES_COLOR_WHITE },
-            { "reaction", L.PLATES_COLOR_REACTION },
-        },
+    ns.Colors.Option("nameColor", NAME_COLORS, {
+        name = L.PLATES_NAME_COLOR, description = L.NPCNAMEPLATES_NAME_COLOR_DESC,
         section = L.PLATES_SECTION_NAME, changed = "1.10.0",
-    },
+    }),
     ns.PlateLabel.NameSizeOption({ section = L.PLATES_SECTION_NAME }),
     ns.PlateLabel.OutlineOption({ section = L.PLATES_SECTION_NAME }),
     ns.PlateLabel.SubtitleOptions("titles", {
         section = L.NPCNAMEPLATES_SECTION_TITLE,
         show = { name = L.NPCNAMEPLATES_TITLES, description = L.NPCNAMEPLATES_TITLES_DESC },
         color = { key = "titleColor", name = L.NPCNAMEPLATES_TITLE_COLOR, description = L.NPCNAMEPLATES_TITLE_COLOR_DESC,
-            first = { "name", L.NPCNAMEPLATES_TITLE_COLOR_NAME } },
+            first = { "name", L.NPCNAMEPLATES_TITLE_COLOR_NAME, rule = ns.Colors.RULE_REACTION } },
     }),
     {
         key = "skipPets", name = L.NPCNAMEPLATES_SKIP_PETS, description = L.NPCNAMEPLATES_SKIP_PETS_DESC,
@@ -75,11 +78,6 @@ module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
     },
 })))
 
-local NAME_COLORS = {
-    green = { 0.1, 1, 0.1 }, -- the green of friendly NPC names in the world
-    white = { 1, 1, 1 },
-}
-local TITLE_COLORS = ns.FriendlyPlates.SUBTITLE_COLORS
 local UnitSelectionColor = UnitSelectionColor
 
 -- r, g, b for the name. Reaction is the color the game's tooltip gives the NPC's name (orange for
@@ -97,8 +95,11 @@ local function nameColor(unit)
             return r, g, b
         end
     end
-    local color = NAME_COLORS[choice] or NAME_COLORS.green
-    return color[1], color[2], color[3]
+    local r, g, b = ns.Colors.Read(NAME_COLORS, choice)
+    if r then
+        return r, g, b
+    end
+    return 0.1, 1, 0.1 -- the green, for reaction without a unit
 end
 
 local style = { icons = false }
@@ -114,7 +115,11 @@ function style.Subtitle(unit)
 end
 
 function style.SubtitleColor(unit)
-    return TITLE_COLORS[settings.titleColor] or { nameColor(unit) }
+    local r, g, b = ns.Colors.Read(ns.PlateLabel.SUBTITLE_COLORS, settings.titleColor)
+    if r then
+        return { r, g, b }
+    end
+    return { nameColor(unit) } -- "name"
 end
 
 -- Blizzard's friendly NPC nameplates can be turned off after this module turns them on, and then

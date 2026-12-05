@@ -18,6 +18,21 @@ function ns.OptionWith(option, extra)
     return option
 end
 
+---Whether a dropdown option takes `value`: one of its choices, or for a color option (`swatches`,
+---ns.Colors.Option) a color of the player's own ("#rrggbb"). What the saved-value checks, an
+---imported profile, and `/fpp set` all go by.
+---@param option table an option with `choices`
+---@param value any
+---@return boolean
+function ns.IsChoice(option, value)
+    for _, choice in ipairs(option.choices) do
+        if choice[1] == value then
+            return true
+        end
+    end
+    return option.swatches and ns.Colors ~= nil and ns.Colors.IsCustom(value) or false
+end
+
 ---A copy of `extra` without the fields named in `own`: what a helper for a group of options puts
 ---on every option of the group, `own` being the fields that are one option's alone.
 ---@param extra? table

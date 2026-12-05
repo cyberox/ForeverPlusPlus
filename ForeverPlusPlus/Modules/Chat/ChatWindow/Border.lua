@@ -70,10 +70,32 @@ local COLORS = {
     { "red", L.CHATBORDER_COLOR_RED, global = "RED_FONT_COLOR", 1, 0.1, 0.1 },
 }
 
-local COLOR, COLOR_CHOICES = {}, {}
+-- A color table's r, g, b, or nil when it isn't one.
+local function rgbOf(color)
+    if type(color) == "table" and type(color.r) == "number" and type(color.g) == "number"
+        and type(color.b) == "number" then
+        return color.r, color.g, color.b
+    end
+end
+
+-- Each color as a color option's choice reads it (ns.Colors.Option): Blizzard's global when it's
+-- there, else the color written out; the class color when it can be read. The art as Blizzard
+-- drew it has none, so no square.
 for _, color in ipairs(COLORS) do
-    COLOR[color[1]] = color
-    COLOR_CHOICES[#COLOR_CHOICES + 1] = { color[1], color[2] }
+    local global = color.global
+    if global then
+        color.rgb = function()
+            local r, g, b = rgbOf(_G[global])
+            if r then
+                return r, g, b
+            end
+            return color[3], color[4], color[5]
+        end
+    elseif color[1] == "class" then
+        color.rgb = function()
+            return rgbOf(ns.Colors.Class("player"))
+        end
+    end
 end
 
 ---The chosen color, as the border's vertex color: white leaves the art as Blizzard drew it.
@@ -81,21 +103,9 @@ end
 ---@return number g
 ---@return number b
 local function borderColor()
-    local key = module.db.borderColor
-    local color
-    if key == "class" then
-        color = ns.Colors.Class("player")
-    else
-        local fixed = COLOR[key]
-        local known = fixed and fixed.global and _G[fixed.global]
-        if type(known) == "table" then
-            color = known
-        elseif fixed and fixed[3] then
-            return fixed[3], fixed[4], fixed[5]
-        end
-    end
-    if color and type(color.r) == "number" and type(color.g) == "number" and type(color.b) == "number" then
-        return color.r, color.g, color.b
+    local r, g, b = ns.Colors.Read(COLORS, module.db.borderColor)
+    if r and g and b then
+        return r, g, b
     end
     return 1, 1, 1
 end
@@ -107,12 +117,10 @@ module:AddOptions({
         description = L.CHATBORDER_STYLE_DESC,
         choices = CHOICES,
     },
-    {
-        key = "borderColor",
+    ns.Colors.Option("borderColor", COLORS, {
         name = L.CHATBORDER_COLOR,
         description = L.CHATBORDER_COLOR_DESC,
-        choices = COLOR_CHOICES,
-    },
+    }),
     ns.Frames.OpacityOption("borderOpacity", {
         name = L.CHATBORDER_OPACITY,
         description = L.CHATBORDER_OPACITY_DESC,

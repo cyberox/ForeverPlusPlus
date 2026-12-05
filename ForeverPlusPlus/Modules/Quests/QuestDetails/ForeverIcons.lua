@@ -70,10 +70,12 @@ local ICONS = {
     star = { atlas = "campcollection-icon-star", aspect = 20 / 19, height = 1.1 },
 }
 
--- Colors for an icon with `tint`, as the texture's vertex color.
+-- Colors for an icon with `tint`, as the texture's vertex color (ns.Colors.Option). The art's
+-- own colors have no square.
 local COLORS = {
-    gold = { 255, 209, 0 }, -- NORMAL_FONT_COLOR, Blizzard's gold text
-    blue = { 64, 190, 230 }, -- the medallion's blue
+    { "art", L.FOREVERQUESTICONS_COLOR_ART },
+    { "gold", L.FOREVERQUESTICONS_COLOR_GOLD, 1, 209 / 255, 0 }, -- NORMAL_FONT_COLOR, Blizzard's gold text
+    { "blue", L.FOREVERQUESTICONS_COLOR_BLUE, 64 / 255, 190 / 255, 230 / 255 }, -- the medallion's blue
 }
 
 local options = {
@@ -88,19 +90,14 @@ local options = {
         },
         changed = "1.5.0", -- more icons, and the Forever logo in blue by default
     },
-    {
-        key = "color", name = L.FOREVERQUESTICONS_COLOR, description = L.FOREVERQUESTICONS_COLOR_DESC,
-        choices = {
-            { "art", L.FOREVERQUESTICONS_COLOR_ART },
-            { "gold", L.FOREVERQUESTICONS_COLOR_GOLD },
-            { "blue", L.FOREVERQUESTICONS_COLOR_BLUE },
-        },
+    ns.Colors.Option("color", COLORS, {
+        name = L.FOREVERQUESTICONS_COLOR, description = L.FOREVERQUESTICONS_COLOR_DESC,
         shown = function(db)
             local icon = ICONS[db.foreverIcon]
             return icon ~= nil and icon.tint == true
         end,
         added = "1.5.0",
-    },
+    }),
 }
 for _, args in ipairs({
     { "log", L.FOREVERQUESTICONS_LOG, L.FOREVERQUESTICONS_LOG_DESC },
@@ -165,9 +162,12 @@ local function iconFor(fontString, percent, place)
     local markup = format("|T%s:%d:%d:0:%d:%d:%d:%d:%d:%d:%d", file, height, width, lift, TEXELS, TEXELS,
         floor(l * TEXELS + 0.5), floor(r * TEXELS + 0.5), floor(t * TEXELS + 0.5),
         floor(b * TEXELS + 0.5))
-    local color = icon.tint and COLORS[module.db.color]
-    if color then
-        markup = markup .. format(":%d:%d:%d", color[1], color[2], color[3])
+    if icon.tint then
+        local cr, cg, cb = ns.Colors.Read(COLORS, module.db.color)
+        if cr then
+            markup = markup .. format(":%d:%d:%d", floor(cr * 255 + 0.5), floor(cg * 255 + 0.5),
+                floor(cb * 255 + 0.5))
+        end
     end
     return markup .. "|t"
 end

@@ -35,12 +35,13 @@ function ItemTooltip.AlignOption(key, extra)
     }, extra)
 end
 
----The choices of a price line's Color option, the color its quantity ("x20") takes: the names
----AddPrice and ColorText take.
+---The choices of a price line's Color option (ns.Colors.Option), the color its quantity ("x20")
+---takes: the names AddPrice and ColorText take, each with Blizzard's color it stands for. The
+---option also takes a color of the player's own ("#rrggbb"), which they take too.
 ItemTooltip.COLOR_CHOICES = {
-    { "gray", L.PRICE_COLOR_GRAY },
-    { "white", L.PRICE_COLOR_WHITE },
-    { "gold", L.PRICE_COLOR_GOLD },
+    { "gray", L.PRICE_COLOR_GRAY, rgb = function() return GRAY_FONT_COLOR:GetRGB() end },
+    { "white", L.PRICE_COLOR_WHITE, rgb = function() return HIGHLIGHT_FONT_COLOR:GetRGB() end },
+    { "gold", L.PRICE_COLOR_GOLD, rgb = function() return NORMAL_FONT_COLOR:GetRGB() end },
 }
 
 local styleSource -- fn() -> mode, align, from Item Tooltips
@@ -486,21 +487,25 @@ end
 function ItemTooltip.AddPrice(tooltip, data, name, unitPrice, mode, align, color, note)
     local count = priceCount(tooltip, data, mode)
     local amount = unitPrice * count
-    local quantity = (COLORS[color] or GRAY_FONT_COLOR):WrapTextInColorCode(format(L.PRICE_QUANTITY, count))
+    local quantity = ItemTooltip.ColorText(format(L.PRICE_QUANTITY, count), color)
     -- The padding goes before the quantity, so the "x20"s line up.
     local label = format(L.PRICE_LINE, name .. padding(tooltip, name), quantity)
     local value = money(amount)
     emit(tooltip, align, label, note and (note .. "  " .. value) or value)
 end
 
----Text in a quantity color by its name ("gray", "white", or "gold"; gray for another) or in
----{ r, g, b }: the colors AddInfo and the price lines' choices use.
+---Text in a quantity color by its name ("gray", "white", or "gold"; gray for another), a color of
+---the player's own ("#rrggbb"), or { r, g, b }: the colors AddInfo and the price lines' choices use.
 ---@param text string
 ---@param color string|table
 ---@return string
 function ItemTooltip.ColorText(text, color)
     if type(color) == "table" then
         return ns.Colors.Code(color[1], color[2], color[3]) .. text .. "|r"
+    end
+    local r, g, b = ns.Colors.ParseCustom(color)
+    if r then
+        return ns.Colors.Code(r, g, b) .. text .. "|r"
     end
     return (COLORS[color] or GRAY_FONT_COLOR):WrapTextInColorCode(text)
 end

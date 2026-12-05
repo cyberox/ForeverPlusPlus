@@ -142,13 +142,13 @@ option ActionBars.short | checkbox true | part keybindText
 option ActionBars.spellRanksChat | checkbox true | part spellRanks
 option ActionBars.style | dropdown "badge" of badge,tint | part spellRanks
 option ActionBars.tooltip | checkbox true | part spellRanks
-option AuctionHouse.auctionColor | dropdown "gold" of gray,white,gold | part auctionPrices
+option AuctionHouse.auctionColor | dropdown "gold" of gray,white,gold,#rrggbb | part auctionPrices
 option AuctionHouse.auctionator | checkbox false | part auctionPrices
 option AuctionHouse.hideJunk | checkbox false | part auctionPrices
 option AuctionHouse.postPrice | dropdown "seen" of seen,check | part quickPost
 option AuctionHouse.postQuest | checkbox false | part quickPost
 option AuctionHouse.scanAge | dropdown "right" of right,inline,price,off | part auctionPrices
-option AuctionHouse.scanAgeColor | dropdown "age" of age,gray,white,gold | part auctionPrices
+option AuctionHouse.scanAgeColor | dropdown "age" of age,gray,white,gold,#rrggbb | part auctionPrices
 option AuctionHouse.scanAgeRedHours | slider 12 in 1..48 step 1 | part auctionPrices
 option AuctionHouse.scanButton | checkbox false | part auctionPrices
 option AuctionHouse.scanChat | checkbox true | part auctionPrices
@@ -236,7 +236,7 @@ option ChatText.style | dropdown "numberInitials" of number,letter,initials,name
 option ChatTools.divider | checkbox true | part history
 option ChatTools.lines | slider 100 in 25..125 step 25 | part history
 option ChatTools.stamps | checkbox false | part copy
-option ChatWindow.borderColor | dropdown "default" of default,class,gold,gray,black,blue,green,red | part chatBorder
+option ChatWindow.borderColor | dropdown "default" of default,class,gold,gray,black,blue,green,red,#rrggbb | part chatBorder
 option ChatWindow.borderEditBox | checkbox true | part chatBorder
 option ChatWindow.borderEditBoxChannel | checkbox true | part chatBorder
 option ChatWindow.borderFade | checkbox true | part chatBorder
@@ -344,7 +344,7 @@ option FlightTimer.barBackground | slider 80 in 0..100 step 5
 option FlightTimer.barBorder | checkbox true
 option FlightTimer.barBorderSize | slider 100 in 50..200 step 10
 option FlightTimer.barBorderStyle | dropdown "tooltip" of hud,tooltip
-option FlightTimer.barColor | dropdown "gold" of gold,class,blue,green,red,purple,gray
+option FlightTimer.barColor | dropdown "gold" of gold,class,blue,green,red,purple,gray,#rrggbb
 option FlightTimer.estimates | checkbox true
 option FlightTimer.landingSound | checkbox false
 option FlightTimer.landingSoundKind | dropdown "readycheck" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
@@ -487,7 +487,7 @@ option ItemMarks.bindStyle | dropdown "text" of text,coin | part bindMarks
 option ItemMarks.disenchantAuction | checkbox false | part disenchantIcons
 option ItemMarks.disenchantBags | checkbox true | part disenchantIcons
 option ItemMarks.disenchantBank | checkbox true | part disenchantIcons
-option ItemMarks.disenchantBorder | dropdown "off" of off,purple,blue,green,gold,white | part disenchantIcons
+option ItemMarks.disenchantBorder | dropdown "off" of off,purple,blue,green,gold,white,#rrggbb | part disenchantIcons
 option ItemMarks.disenchantCorner | dropdown "BOTTOMRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part disenchantIcons
 option ItemMarks.disenchantEnchanter | checkbox true | part disenchantIcons
 option ItemMarks.disenchantIcon | dropdown "roll" of roll,rune,none | part disenchantIcons
@@ -507,7 +507,7 @@ option ItemMarks.knownMerchant | checkbox true | part alreadyKnown
 option ItemMarks.knownPadding | slider 1 in 0..10 step 1 | part alreadyKnown
 option ItemMarks.knownSize | slider 18 in 8..32 step 2 | part alreadyKnown
 option ItemMarks.knownStyle | dropdown "check" of check,tint,both | part alreadyKnown
-option ItemMarks.knownTint | dropdown "green" of green,dark,red,gold,blue | part alreadyKnown
+option ItemMarks.knownTint | dropdown "green" of green,dark,red,gold,blue,#rrggbb | part alreadyKnown
 option ItemMarks.levelAuction | checkbox false | part itemLevels
 option ItemMarks.levelBags | checkbox true | part itemLevels
 option ItemMarks.levelBank | checkbox true | part itemLevels
@@ -560,7 +560,7 @@ option ItemTooltips.questLines | slider 3 in 1..10 step 1 | part itemQuests
 option ItemTooltips.questsDone | checkbox true | part itemQuests
 option ItemTooltips.questsInLog | checkbox true | part itemQuests
 option ItemTooltips.questsOpen | checkbox false | part itemQuests
-option ItemTooltips.sellPriceColor | dropdown "white" of gray,white,gold | part sellPrice
+option ItemTooltips.sellPriceColor | dropdown "white" of gray,white,gold,#rrggbb | part sellPrice
 option ItemTooltips.shortCombat | checkbox true | part shortStats
 option ItemTooltips.shortRegen | checkbox true | part shortStats
 option ItemTooltips.shortSkill | checkbox true | part shortStats
@@ -661,11 +661,11 @@ option Mounts.trinket | checkbox true | part mountGear
 option Mounts.trinketNoUse | checkbox true | part mountGear
 option Mounts.trinketSlot | dropdown "14" of 13,14 | part mountGear
 option Mounts.unshift | checkbox false | part autoDismount
-option Nameplates.colorBoss | dropdown "purple" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
-option Nameplates.colorCaster | dropdown "blue" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
-option Nameplates.colorElite | dropdown "orange" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
+option Nameplates.colorBoss | dropdown "purple" of off,purple,lightblue,blue,orange,yellow,green,pink,white,#rrggbb | part colors
+option Nameplates.colorCaster | dropdown "blue" of off,purple,lightblue,blue,orange,yellow,green,pink,white,#rrggbb | part colors
+option Nameplates.colorElite | dropdown "orange" of off,purple,lightblue,blue,orange,yellow,green,pink,white,#rrggbb | part colors
 option Nameplates.colorPreview | dropdown "off" of off,boss,rare,elite,caster | part colors | debug
-option Nameplates.colorRare | dropdown "lightblue" of off,purple,lightblue,blue,orange,yellow,green,pink,white | part colors
+option Nameplates.colorRare | dropdown "lightblue" of off,purple,lightblue,blue,orange,yellow,green,pink,white,#rrggbb | part colors
 option Nameplates.comboIcon | dropdown "classic" of classic,rogue,rogueBlue,red,yellow,green | part comboPoints
 option Nameplates.comboPosition | dropdown "below" of above,below | part comboPoints
 option Nameplates.comboPreview | checkbox false | part comboPoints | debug
@@ -682,13 +682,13 @@ option Nameplates.npcHealthBar | dropdown "hurt" of always,hurt,combat,never | p
 option Nameplates.npcLevel | dropdown "before" of before,after,off | part npcs
 option Nameplates.npcLevelFrame | dropdown "none" of none,badge,round | part npcs
 option Nameplates.npcLevelSize | slider 100 in 50..200 step 10 | part npcs
-option Nameplates.npcNameColor | dropdown "reaction" of green,white,reaction | part npcs
+option Nameplates.npcNameColor | dropdown "reaction" of green,white,reaction,#rrggbb | part npcs
 option Nameplates.npcNameSize | slider 80 in 50..200 step 10 | part npcs
 option Nameplates.npcOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part npcs
 option Nameplates.npcSkipCompanions | checkbox false | part npcs
 option Nameplates.npcSkipPets | checkbox false | part npcs
 option Nameplates.npcSkipTotems | checkbox false | part npcs
-option Nameplates.npcTitleColor | dropdown "name" of name,gray,green | part npcs
+option Nameplates.npcTitleColor | dropdown "name" of name,gray,green,#rrggbb | part npcs
 option Nameplates.npcTitles | dropdown "always" of always,hidden,off | part npcs
 option Nameplates.playerBuffs | dropdown "above" of above,before,after,blizzard | part players
 option Nameplates.playerCenterLine | checkbox false | part players | debug
@@ -699,14 +699,14 @@ option Nameplates.playerDimAmount | slider 30 in 10..60 step 5 | part players
 option Nameplates.playerDimOthers | checkbox true | part players
 option Nameplates.playerEnemyBar | checkbox false | part players
 option Nameplates.playerEnemyClassIcon | checkbox false | part players
-option Nameplates.playerEnemyColor | dropdown "off" of off,class,level,red,orange,yellow,green,blue,purple,pink,white | part players
+option Nameplates.playerEnemyColor | dropdown "off" of off,class,level,red,orange,yellow,green,blue,purple,pink,white,#rrggbb | part players
 option Nameplates.playerEnemyFlagged | checkbox false | part players
 option Nameplates.playerFriendBar | checkbox false | part players
-option Nameplates.playerFriendColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white | part players
+option Nameplates.playerFriendColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white,#rrggbb | part players
 option Nameplates.playerGroupBar | checkbox false | part players
-option Nameplates.playerGroupColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white | part players
+option Nameplates.playerGroupColor | dropdown "off" of off,class,red,orange,yellow,green,blue,purple,pink,white,#rrggbb | part players
 option Nameplates.playerGroupIcon | dropdown "role" of role,looking | part players
-option Nameplates.playerGuildColor | dropdown "gray" of gray,green | part players
+option Nameplates.playerGuildColor | dropdown "gray" of gray,green,#rrggbb | part players
 option Nameplates.playerGuildHighlight | checkbox true | part players
 option Nameplates.playerGuildNames | dropdown "always" of always,hidden,off | part players
 option Nameplates.playerHealthBar | dropdown "hurt" of always,hurt,combat,never | part players
@@ -717,7 +717,7 @@ option Nameplates.playerLevel | dropdown "before" of before,after,off | part pla
 option Nameplates.playerLevelFrame | dropdown "none" of none,badge,round | part players
 option Nameplates.playerLevelSize | slider 100 in 50..200 step 10 | part players
 option Nameplates.playerLightRogue | checkbox false | part players
-option Nameplates.playerNameColor | dropdown "class" of class,white | part players
+option Nameplates.playerNameColor | dropdown "class" of class,white,#rrggbb | part players
 option Nameplates.playerNameSize | slider 80 in 50..200 step 10 | part players
 option Nameplates.playerOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part players
 option Nameplates.playerRecentAllies | dropdown "icon" of off,color,icon | part players
@@ -727,7 +727,7 @@ option Nameplates.playerRoleplayName | checkbox true | part players
 option Nameplates.playerSocialIcons | checkbox true | part players
 option Nameplates.playerTestIcons | dropdown "off" of off,group,friend | part players | debug
 option Nameplates.playerTitles | checkbox false | part players
-option Nameplates.questColor | dropdown "gold" of gold,white | part quests
+option Nameplates.questColor | dropdown "gold" of gold,white,#rrggbb | part quests
 option Nameplates.questCompleted | checkbox true | part quests
 option Nameplates.questCompletedCount | checkbox true | part quests
 option Nameplates.questDrops | checkbox true | part quests
@@ -765,7 +765,7 @@ option Professions.unlearnedShow | checkbox false | part unlearnedRecipes
 option Professions.unlearnedSoon | checkbox true | part unlearnedRecipes
 option Professions.unlearnedUnknown | checkbox true | part unlearnedRecipes
 option Professions.unlearnedWithin | slider 25 in 5..75 step 5 | part unlearnedRecipes
-option QuestDetails.color | dropdown "blue" of art,gold,blue | part foreverIcons
+option QuestDetails.color | dropdown "blue" of art,gold,blue,#rrggbb | part foreverIcons
 option QuestDetails.corner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part bestQuestReward
 option QuestDetails.details | checkbox true | part foreverIcons
 option QuestDetails.detailsSize | slider 60 in 50..300 step 10 | part foreverIcons
@@ -875,7 +875,7 @@ option QuestTracker.zone | checkbox false
 option QuestTracker.zoneAlign | dropdown "left" of left,quest,center
 option QuestTracker.zoneBelow | slider 5 in 0..20 step 1
 option QuestTracker.zoneCollapse | dropdown "right" of off,left,right
-option QuestTracker.zoneColor | dropdown "gold" of white,gold,gray
+option QuestTracker.zoneColor | dropdown "gold" of white,gold,gray,#rrggbb
 option QuestTracker.zoneCount | dropdown "name" of off,before,name,right
 option QuestTracker.zoneHeaders | checkbox false
 option QuestTracker.zoneLine | checkbox true
@@ -923,7 +923,7 @@ option Tooltips.factionColor | checkbox true
 option Tooltips.friends | checkbox true
 option Tooltips.guildColor | dropdown "all" of mine,all,off
 option Tooltips.guildRank | checkbox false
-option Tooltips.guildRankColor | dropdown "same" of same,gray,white
+option Tooltips.guildRankColor | dropdown "same" of same,gray,white,#rrggbb
 option Tooltips.guildRankMine | checkbox false
 option Tooltips.guildRankStyle | dropdown "brackets" of brackets,dash,before
 option Tooltips.healthFit | dropdown "shorten" of shorten,widen
@@ -994,7 +994,7 @@ option UnitFrames.healthBars | checkbox true | part classColors
 option UnitFrames.levelSize | slider 80 in 50..200 step 10 | part portraitDragons
 option UnitFrames.liftColors | checkbox false | part classColors
 option UnitFrames.nameBackgrounds | checkbox true | part classColors
-option UnitFrames.nameColor | dropdown "default" of default,white,class | part classColors
+option UnitFrames.nameColor | dropdown "default" of default,white,class,#rrggbb | part classColors
 option UnitFrames.npcBars | checkbox true | part classColors
 option UnitFrames.offlineFriends | checkbox true | part classColors
 option UnitFrames.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part druidManaBar
@@ -1123,7 +1123,7 @@ option WorldMap.spiritHealers | checkbox true | part pointsOfInterest
 option WorldMap.spiritHealersWorld | checkbox false | part pointsOfInterest
 option WorldMap.spiritSize | slider 70 in 50..200 step 10 | part pointsOfInterest
 option WorldMap.tint | checkbox true | part unexploredAreas
-option WorldMap.tintColor | dropdown "gray" of gray,blue,gold,green,red,purple | part unexploredAreas
+option WorldMap.tintColor | dropdown "gray" of gray,blue,gold,green,red,purple,#rrggbb | part unexploredAreas
 option WorldMap.tintStrength | slider 70 in 10..100 step 10 | part unexploredAreas
 option WorldMap.trams | checkbox true | part pointsOfInterest
 option WorldMap.travelClicks | checkbox true | part pointsOfInterest

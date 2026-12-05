@@ -235,13 +235,16 @@ local function optionInfo(module, option, key)
         max = option.max,
         -- The part it belongs to: a part's own checkbox or dropdown, and the options under it.
         part = not key and (option.part or option.toggle and option.key) or nil,
+        -- A color option (2.0.0): its value may be a color of the player's own, "#rrggbb".
+        color = option.swatches and true or nil,
     }
 end
 
 ---A module in full: { name, title, description, category, enabled, locked, problem, options,
 ---parts }, where options is a list of { key, name, kind ("checkbox", "dropdown", or "slider"),
 ---value, default, choices (a dropdown's values), min, max, part (the key of the part it belongs
----to) }, as the Settings page shows them, and parts (added in 2.0.0) a list of { key, name,
+---to), color (added in 2.0.0: true on a dropdown that also takes a color of the player's own,
+---"#rrggbb", as its value) }, as the Settings page shows them, and parts (added in 2.0.0) a list of { key, name,
 ---description, kind ("checkbox" or "dropdown"), enabled (as IsPartEnabled), locked } in the page's
 ---order, empty for a module with none and for an old name. Nil for a module that isn't there.
 export("GetModuleInfo", function(name)

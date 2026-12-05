@@ -40,6 +40,24 @@ local module = ns.NewModule("FlightTimer", L.FLIGHTTIMER_DESC, {
 })
 module.perCharacter = { resume = true }
 module.title = L.FLIGHTTIMER_TITLE
+
+-- The bar's colors (ns.Colors.Option): gold is the cast bar's, the others near Blizzard's own bars
+-- (mana, health), and the character's class color.
+local GOLD = { 1, 0.7, 0 }
+local BAR_COLORS = {
+    { "gold", L.FLIGHTTIMER_COLOR_GOLD, GOLD[1], GOLD[2], GOLD[3] },
+    { "class", L.FLIGHTTIMER_COLOR_CLASS, rgb = function()
+        local class = ns.Colors.Class("player")
+        if class then
+            return class.r, class.g, class.b
+        end
+    end },
+    { "blue", L.FLIGHTTIMER_COLOR_BLUE, 0.2, 0.5, 1 },
+    { "green", L.FLIGHTTIMER_COLOR_GREEN, 0.1, 0.75, 0.1 },
+    { "red", L.FLIGHTTIMER_COLOR_RED, 0.85, 0.15, 0.15 },
+    { "purple", L.FLIGHTTIMER_COLOR_PURPLE, 0.64, 0.3, 0.9 },
+    { "gray", L.FLIGHTTIMER_COLOR_GRAY, 0.6, 0.6, 0.6 },
+}
 module.group = "map"
 -- Sound on Landing is for tabbing out on a long flight, which the game keeps quiet unless its
 -- Sound in Background is on: a notice with its button while Sound on Landing is.
@@ -79,31 +97,12 @@ module.options = ns.Options({
     -- The bar: its scale (Edit Mode's slider too), text, color, and box.
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
     ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, requires = "bar", added = "2.0.0" }),
-    {
-        key = "barColor", name = L.FLIGHTTIMER_COLOR, description = L.FLIGHTTIMER_COLOR_DESC,
+    ns.Colors.Option("barColor", BAR_COLORS, {
+        name = L.FLIGHTTIMER_COLOR, description = L.FLIGHTTIMER_COLOR_DESC,
         section = L.EDITMODE_SECTION, added = "1.6.1",
-        choices = {
-            { "gold", L.FLIGHTTIMER_COLOR_GOLD },
-            { "class", L.FLIGHTTIMER_COLOR_CLASS },
-            { "blue", L.FLIGHTTIMER_COLOR_BLUE },
-            { "green", L.FLIGHTTIMER_COLOR_GREEN },
-            { "red", L.FLIGHTTIMER_COLOR_RED },
-            { "purple", L.FLIGHTTIMER_COLOR_PURPLE },
-            { "gray", L.FLIGHTTIMER_COLOR_GRAY },
-        },
-    },
+    }),
     ns.Frames.BoxOptions("bar", { section = L.EDITMODE_SECTION, added = "1.10.0", style = { added = "2.0.0" } }),
 })
-
--- The bar's colors: gold is the cast bar's, the others near Blizzard's own bars (mana, health).
-local BAR_COLORS = {
-    gold = { 1, 0.7, 0 },
-    blue = { 0.2, 0.5, 1 },
-    green = { 0.1, 0.75, 0.1 },
-    red = { 0.85, 0.15, 0.15 },
-    purple = { 0.64, 0.3, 0.9 },
-    gray = { 0.6, 0.6, 0.6 },
-}
 
 local WIDTH, HEIGHT = 208, 16 -- about Blizzard's cast bar
 -- The dark band behind the bar's empty part, at its darkest with no background at all, so the bar
@@ -242,13 +241,11 @@ end
 -- A bar's color, box, and text as the options say: the real one's, or the sample's on the
 -- module's page.
 local function style(bar)
-    local color = BAR_COLORS[module.db.barColor]
-    if module.db.barColor == "class" then
-        local class = ns.Colors.Class("player")
-        color = class and { class.r, class.g, class.b }
+    local r, g, b = ns.Colors.Read(BAR_COLORS, module.db.barColor)
+    if not r then
+        r, g, b = GOLD[1], GOLD[2], GOLD[3]
     end
-    color = color or BAR_COLORS.gold
-    bar.fill:SetStatusBarColor(color[1], color[2], color[3])
+    bar.fill:SetStatusBarColor(r, g, b)
     local background = module.db.barBackground
     ns.Frames.StyleBox(bar, module.db.barBorder, background, module.db.barBorderStyle,
         module.db.barBorderSize)

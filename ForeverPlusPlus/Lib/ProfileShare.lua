@@ -244,12 +244,7 @@ local function fits(option, value)
     if kind == "checkbox" then
         return type(value) == "boolean"
     elseif kind == "dropdown" then
-        for _, choice in ipairs(option.choices) do
-            if choice[1] == value then
-                return true
-            end
-        end
-        return false
+        return ns.IsChoice(option, value)
     end
     return finite(value) and value >= option.min and value <= option.max
 end

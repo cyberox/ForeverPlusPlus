@@ -41,36 +41,33 @@ local module = ns.modules.Nameplates:NewPart({
 local settings = ns.Prefixed.View(module, PREFIX)
 module.quickToggle = "nameplates"
 
--- The colors a kind can have, each unlike the ones Blizzard's own bars mean something by: hostile
--- red, tapped gray, and its threat colors. The names are the nameplate options' shared ones.
-local COLORS = {
-    purple = { 0.70, 0.30, 0.95 },
-    lightblue = { 0.45, 0.80, 1.00 },
-    blue = { 0.30, 0.50, 1.00 },
-    orange = { 1.00, 0.55, 0.10 },
-    yellow = { 1.00, 0.90, 0.20 },
-    green = { 0.30, 0.90, 0.35 },
-    pink = { 1.00, 0.50, 0.80 },
-    white = { 1.00, 1.00, 1.00 },
-}
+-- The colors a kind can have (ns.Colors.Option), each unlike the ones Blizzard's own bars mean
+-- something by: hostile red, tapped gray, and its threat colors. The names are the nameplate
+-- options' shared ones. Off has no square.
 local CHOICES = {
     { "off", L.NAMEPLATECOLORS_OFF },
-    { "purple", L.PLATES_COLOR_PURPLE },
-    { "lightblue", L.NAMEPLATECOLORS_LIGHT_BLUE },
-    { "blue", L.PLATES_COLOR_BLUE },
-    { "orange", L.PLATES_COLOR_ORANGE },
-    { "yellow", L.PLATES_COLOR_YELLOW },
-    { "green", L.PLATES_COLOR_GREEN },
-    { "pink", L.PLATES_COLOR_PINK },
-    { "white", L.PLATES_COLOR_WHITE },
+    { "purple", L.PLATES_COLOR_PURPLE, 0.70, 0.30, 0.95 },
+    { "lightblue", L.NAMEPLATECOLORS_LIGHT_BLUE, 0.45, 0.80, 1.00 },
+    { "blue", L.PLATES_COLOR_BLUE, 0.30, 0.50, 1.00 },
+    { "orange", L.PLATES_COLOR_ORANGE, 1.00, 0.55, 0.10 },
+    { "yellow", L.PLATES_COLOR_YELLOW, 1.00, 0.90, 0.20 },
+    { "green", L.PLATES_COLOR_GREEN, 0.30, 0.90, 0.35 },
+    { "pink", L.PLATES_COLOR_PINK, 1.00, 0.50, 0.80 },
+    { "white", L.PLATES_COLOR_WHITE, 1.00, 1.00, 1.00 },
 }
 
+-- A kind's value as { r, g, b }, or nil for Off.
+local function colorOf(value)
+    local r, g, b = ns.Colors.Read(CHOICES, value)
+    return r and { r, g, b } or nil
+end
+
 module:AddOptions(ns.Prefixed.Options(PREFIX, {
-    { key = "boss", name = L.NAMEPLATECOLORS_BOSS, description = L.NAMEPLATECOLORS_BOSS_DESC, choices = CHOICES },
-    { key = "rare", name = L.NAMEPLATECOLORS_RARE, description = L.NAMEPLATECOLORS_RARE_DESC, choices = CHOICES },
-    { key = "elite", name = L.NAMEPLATECOLORS_ELITE, description = L.NAMEPLATECOLORS_ELITE_DESC, choices = CHOICES },
-    { key = "caster", name = L.NAMEPLATECOLORS_CASTER, description = L.NAMEPLATECOLORS_CASTER_DESC,
-        choices = CHOICES },
+    ns.Colors.Option("boss", CHOICES, { name = L.NAMEPLATECOLORS_BOSS, description = L.NAMEPLATECOLORS_BOSS_DESC }),
+    ns.Colors.Option("rare", CHOICES, { name = L.NAMEPLATECOLORS_RARE, description = L.NAMEPLATECOLORS_RARE_DESC }),
+    ns.Colors.Option("elite", CHOICES, { name = L.NAMEPLATECOLORS_ELITE, description = L.NAMEPLATECOLORS_ELITE_DESC }),
+    ns.Colors.Option("caster", CHOICES, { name = L.NAMEPLATECOLORS_CASTER,
+        description = L.NAMEPLATECOLORS_CASTER_DESC }),
     { key = "preview", name = L.NAMEPLATECOLORS_PREVIEW, description = L.NAMEPLATECOLORS_PREVIEW_DESC,
         choices = {
             { "off", L.NAMEPLATECOLORS_OFF },
@@ -109,7 +106,7 @@ end
 local function kindFor(classification, isBoss, hasMana)
     local db = settings
     -- A kind set to Off isn't colored, and the mob counts as the next kind it also is.
-    local boss, rare, elite, caster = COLORS[db.boss], COLORS[db.rare], COLORS[db.elite], COLORS[db.caster]
+    local boss, rare, elite, caster = db.boss ~= "off", db.rare ~= "off", db.elite ~= "off", db.caster ~= "off"
     if boss and (classification == "worldboss" or isBoss) then
         return "boss"
     elseif rare and (classification == "rare" or classification == "rareelite") then
@@ -148,7 +145,7 @@ module.preview = {
             local kind = on and not sample.friendly and kindFor(sample.classification or "normal", false, function()
                 return sample.caster
             end)
-            local color = kind and COLORS[settings[kind]]
+            local color = kind and colorOf(settings[kind])
             if color then
                 plate.healthBar:SetStatusBarColor(color[1], color[2], color[3])
             end
@@ -216,7 +213,7 @@ local function paint(bar)
         return
     end
     -- The preview shows a kind that's set to Off too, in the color it starts with.
-    local color = COLORS[settings[kind]] or COLORS[DEFAULTS[kind]]
+    local color = colorOf(settings[kind]) or colorOf(DEFAULTS[kind])
     painting = true
     bar:SetStatusBarColor(color[1], color[2], color[3])
     painting = false

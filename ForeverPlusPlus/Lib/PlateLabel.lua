@@ -101,18 +101,26 @@ end
 
 local SUBTITLE_OWN = { show = true, color = true } -- SubtitleOptions' fields for one option only
 
+---The subtitle Color's own choices (ns.Colors.Option), Gray and Green, for a module to read its
+---value with `ns.Colors.Read`. A `first` of the module's own isn't in it, and reads nil.
+PlateLabel.SUBTITLE_COLORS = {
+    { "gray", L.PLATES_COLOR_GRAY, ns.Colors.GRAY[1], ns.Colors.GRAY[2], ns.Colors.GRAY[3] },
+    { "green", L.PLATES_COLOR_GREEN, ns.Colors.GUILD_GREEN[1], ns.Colors.GUILD_GREEN[2], ns.Colors.GUILD_GREEN[3] },
+}
+
 ---A plate's subtitle line (a player's guild, an NPC's title) as one group for `ns.Options`, the
 ---same in every plate module: its dropdown (`SUBTITLE_CHOICES`), then its Color nested under it,
----Gray or Green. `extra`'s fields go on both (`section`); `extra.show` on the dropdown (its `name`
----and `description`), and `extra.color` on the Color (its `key`, `name`, `description`, and
----`first`, a choice of the module's own listed before Gray, such as the name's color).
+---a color option (ns.Colors.Option) of Gray and Green. `extra`'s fields go on both (`section`);
+---`extra.show` on the dropdown (its `name` and `description`), and `extra.color` on the Color (its
+---`key`, `name`, `description`, and `first`, a choice of the module's own listed before Gray, such
+---as the name's color, with its `rule`).
 ---@param key string the dropdown's key
 ---@param extra table
 ---@return table group
 function PlateLabel.SubtitleOptions(key, extra)
     local all = ns.FieldsExcept(extra, SUBTITLE_OWN)
-    local color = ns.OptionWith(ns.OptionWith({ requires = key }, all), extra.color)
-    color.choices = { { "gray", L.PLATES_COLOR_GRAY }, { "green", L.PLATES_COLOR_GREEN } }
+    local color = ns.OptionWith(ns.OptionWith({ requires = key, swatches = true }, all), extra.color)
+    color.choices = { PlateLabel.SUBTITLE_COLORS[1], PlateLabel.SUBTITLE_COLORS[2] }
     if color.first then
         tinsert(color.choices, 1, color.first)
         color.first = nil

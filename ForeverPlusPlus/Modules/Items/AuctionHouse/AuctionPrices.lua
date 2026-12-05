@@ -61,10 +61,9 @@ end)
 
 -- The price line, then its age, then scanning, then Chat Messages.
 module:AddOptions({
-    {
-        key = "auctionColor", name = L.PRICE_COLOR, description = L.PRICE_COLOR_DESC,
-        choices = ItemTooltip.COLOR_CHOICES,
-    },
+    ns.Colors.Option("auctionColor", ItemTooltip.COLOR_CHOICES, {
+        name = L.PRICE_COLOR, description = L.PRICE_COLOR_DESC,
+    }),
     { key = "hideJunk", name = L.AUCTIONPRICES_JUNK, description = L.AUCTIONPRICES_JUNK_DESC, added = "1.0.1" },
     {
         key = "scanAge", name = L.AUCTIONPRICES_SCAN_AGE, description = L.AUCTIONPRICES_SCAN_AGE_DESC,
@@ -76,16 +75,14 @@ module:AddOptions({
             { "off", L.AUCTIONPRICES_SCAN_AGE_OFF },
         },
     },
-    {
-        key = "scanAgeColor", name = L.AUCTIONPRICES_SCAN_AGE_COLOR,
-        description = L.AUCTIONPRICES_SCAN_AGE_COLOR_DESC, requires = "scanAge",
-        choices = {
-            { "age", L.AUCTIONPRICES_SCAN_AGE_COLOR_AGE },
-            { "gray", L.PRICE_COLOR_GRAY },
-            { "white", L.PRICE_COLOR_WHITE },
-            { "gold", L.PRICE_COLOR_GOLD },
-        },
-    },
+    ns.Colors.Option("scanAgeColor", {
+        -- By age, green to red: a rule, its square those colors.
+        { "age", L.AUCTIONPRICES_SCAN_AGE_COLOR_AGE, rule = { { 0, 1, 0 }, { 1, 1, 0 }, { 1, 0, 0 } } },
+        ItemTooltip.COLOR_CHOICES[1], ItemTooltip.COLOR_CHOICES[2], ItemTooltip.COLOR_CHOICES[3],
+    }, {
+        name = L.AUCTIONPRICES_SCAN_AGE_COLOR, description = L.AUCTIONPRICES_SCAN_AGE_COLOR_DESC,
+        requires = "scanAge",
+    }),
     {
         key = "scanAgeRedHours", name = L.AUCTIONPRICES_SCAN_AGE_RED,
         description = L.AUCTIONPRICES_SCAN_AGE_RED_DESC, requires = "scanAge",

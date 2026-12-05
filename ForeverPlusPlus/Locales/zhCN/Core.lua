@@ -302,6 +302,8 @@ L.SETTINGS_RESET_TO = "默认：%s" -- what the option goes back to
 L.SETTINGS_RESET_PAIR = "%s，%s" -- a checkbox's default, then its slider's, in one row
 L.SETTINGS_CHECKED = "勾选" -- a checkbox's default
 L.SETTINGS_UNCHECKED = "不勾选"
+L.COLOR_CUSTOM_PICK = "自定义..." -- a color dropdown's last entry, which opens the color picker
+L.COLOR_CUSTOM = "自定义" -- that entry, and the dropdown, once the player picked a color of their own
 L.SETTINGS_NO_MATCH = "没有与“%s”匹配的内容。" -- the search text
 L.SETTINGS_MORE_RESULTS = "还有%d项" -- under a search's results: how many more it found than it lists
 -- The Settings page: a tab per group, a module's head, and its parts

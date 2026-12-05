@@ -60,14 +60,12 @@ module:AddOptions({
         section = PARTS, added = "1.10.0" },
     { key = "liftColors", name = L.CLASSCOLORS_LIFT, description = L.CLASSCOLORS_LIFT_DESC,
         section = PARTS, requires = "healthBars", added = "1.10.0" },
-    {
-        key = "nameColor", name = L.CLASSCOLORS_NAMES, description = L.CLASSCOLORS_NAMES_DESC, section = PARTS,
-        choices = {
-            { "default", L.CLASSCOLORS_NAMES_DEFAULT },
-            { "white", L.CLASSCOLORS_NAMES_WHITE },
-            { "class", L.CLASSCOLORS_NAMES_CLASS },
-        },
-    },
+    -- A color option (ns.Colors.Option): Blizzard's own has no square, the class is a rule.
+    ns.Colors.Option("nameColor", {
+        { "default", L.CLASSCOLORS_NAMES_DEFAULT },
+        { "white", L.CLASSCOLORS_NAMES_WHITE, 1, 1, 1 },
+        { "class", L.CLASSCOLORS_NAMES_CLASS, rule = ns.Colors.RULE_CLASS },
+    }, { name = L.CLASSCOLORS_NAMES, description = L.CLASSCOLORS_NAMES_DESC, section = PARTS }),
     { key = "nameBackgrounds", name = L.CLASSCOLORS_NAME_BG, description = L.CLASSCOLORS_NAME_BG_DESC, section = PARTS },
     { key = "socialNames", name = L.CLASSCOLORS_SOCIAL, description = L.CLASSCOLORS_SOCIAL_DESC, section = PARTS,
         added = "0.8.0" },
@@ -390,6 +388,20 @@ local function colorText(text, color)
     end
 end
 
+local custom = {} -- "#rrggbb" -> its ColorMixin, made once
+
+-- Name Color's value as a color when it's one of the player's own, else nil.
+local function customColor(value)
+    if not ns.Colors.IsCustom(value) then
+        return nil
+    end
+    if custom[value] == nil then
+        local r, g, b = ns.Colors.ParseCustom(value)
+        custom[value] = r and CreateColor(r, g, b) or false
+    end
+    return custom[value] or nil
+end
+
 local function paintName(frame)
     local text = frame.name
     if not text then
@@ -401,6 +413,8 @@ local function paintName(frame)
         color = frameOn(frame, frame.unit) and WHITE or nil
     elseif choice == "class" then
         color = wanted(frame, frame.unit, "names")
+    elseif frameOn(frame, frame.unit) then
+        color = customColor(choice) -- a color of the player's own, or nil
     end
     colorText(text, color)
 end

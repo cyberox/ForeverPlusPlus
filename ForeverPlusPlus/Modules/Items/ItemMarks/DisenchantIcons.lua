@@ -81,14 +81,25 @@ ICON_CHOICES[#ICON_CHOICES + 1] = { "none", L.DISENCHANTICONS_ICON_NONE } -- the
 -- draws an item's quality with (WhiteIconFrame), drawn over the item's own so it reads as the
 -- item's border in another color. Blizzard's border itself is left alone: ours covers it.
 local BORDER_FILE = "Interface\\Common\\WhiteIconFrame"
-local COLORS = {
-    purple = { 0.64, 0.21, 0.93 }, -- epic quality
-    blue = { 0, 0.44, 0.87 }, -- rare quality
-    green = { 0.12, 1, 0 }, -- uncommon quality
-    gold = { 1, 0.82, 0 }, -- NORMAL_FONT_COLOR
-    white = { 1, 1, 1 },
-}
 local hasBorder = not GetFileIDFromPath or GetFileIDFromPath(BORDER_FILE) ~= nil
+-- Border's choices (ns.Colors.Option); None has no square.
+local COLORS = {
+    { "off", L.DISENCHANTICONS_BORDER_NONE },
+    { "purple", L.DISENCHANTICONS_COLOR_PURPLE, 0.64, 0.21, 0.93 }, -- epic quality
+    { "blue", L.DISENCHANTICONS_COLOR_BLUE, 0, 0.44, 0.87 }, -- rare quality
+    { "green", L.DISENCHANTICONS_COLOR_GREEN, 0.12, 1, 0 }, -- uncommon quality
+    { "gold", L.DISENCHANTICONS_COLOR_GOLD, 1, 0.82, 0 }, -- NORMAL_FONT_COLOR
+    { "white", L.DISENCHANTICONS_COLOR_WHITE, 1, 1, 1 },
+}
+
+-- The border's color as { r, g, b }, or nil for none (or a client without the border's art).
+local function borderColor()
+    if not hasBorder then
+        return nil
+    end
+    local r, g, b = ns.Colors.Read(COLORS, module.db.disenchantBorder)
+    return r and { r, g, b } or nil
+end
 
 module:AddOptions(ns.Options({
     {
@@ -114,22 +125,14 @@ module:AddOptions(ns.Options({
             return db.disenchantIcon ~= "none"
         end,
     }),
-    {
-        key = "disenchantBorder", name = L.DISENCHANTICONS_BORDER, description = L.DISENCHANTICONS_BORDER_DESC,
+    ns.Colors.Option("disenchantBorder", COLORS, {
+        name = L.DISENCHANTICONS_BORDER, description = L.DISENCHANTICONS_BORDER_DESC,
         section = SECTION_ICON,
-        choices = {
-            { "off", L.DISENCHANTICONS_BORDER_NONE },
-            { "purple", L.DISENCHANTICONS_COLOR_PURPLE },
-            { "blue", L.DISENCHANTICONS_COLOR_BLUE },
-            { "green", L.DISENCHANTICONS_COLOR_GREEN },
-            { "gold", L.DISENCHANTICONS_COLOR_GOLD },
-            { "white", L.DISENCHANTICONS_COLOR_WHITE },
-        },
         available = function()
             return hasBorder
         end,
         needs = L.SETTINGS_NEEDS_CLIENT,
-    },
+    }),
     {
         key = "disenchantTooltip", name = L.DISENCHANTICONS_TOOLTIP, description = L.DISENCHANTICONS_TOOLTIP_DESC,
         section = SECTION_ICON, requires = "disenchantBorder",
@@ -281,7 +284,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, a)
         style(mark)
         ItemButtons.PlaceMark(mark, icon, db, nil, PREFIX)
     end
-    local color = hasBorder and COLORS[db.disenchantBorder] or nil
+    local color = borderColor()
     local border = borders:Set(icon, can and color and true or false)
     if border then
         placeBorder(border, icon, color)
@@ -302,7 +305,7 @@ ns.ItemTooltip.OnBorderColor(function(item)
     if not (module.enabled and db.disenchantTooltip and (knowsEnchanting or not db.disenchantEnchanter)) then
         return nil, nil, nil
     end
-    local color = hasBorder and COLORS[db.disenchantBorder]
+    local color = borderColor()
     if not color then
         return nil, nil, nil
     end

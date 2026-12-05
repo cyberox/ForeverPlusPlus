@@ -50,6 +50,9 @@ local function describe(option, default)
                 values[#values + 1] = tostring(choice[1])
             end
         end
+        if option.swatches then
+            values[#values + 1] = "#rrggbb" -- a color option also takes a color of the player's own
+        end
         parts[1] = "dropdown " .. show(default) .. " of " .. concat(values, ",")
     elseif option.min then
         parts[1] = format("slider %s in %s..%s step %s", show(default), tostring(option.min), tostring(option.max),

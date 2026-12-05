@@ -20,13 +20,14 @@ local module = ns.modules.WorldMap:NewPart({
 })
 
 -- The tint colors at full strength. Gray by default: unexplored areas read as faded, not colored.
+-- Tint Color's choices (ns.Colors.Option).
 local COLORS = {
-    gray = { 0.5, 0.5, 0.5 },
-    blue = { 0.4, 0.55, 1 },
-    gold = { 1, 0.8, 0.35 },
-    green = { 0.5, 1, 0.45 },
-    red = { 1, 0.4, 0.35 },
-    purple = { 0.75, 0.45, 1 },
+    { "gray", L.UNEXPLORED_GRAY, 0.5, 0.5, 0.5 },
+    { "blue", L.UNEXPLORED_BLUE, 0.4, 0.55, 1 },
+    { "gold", L.UNEXPLORED_GOLD, 1, 0.8, 0.35 },
+    { "green", L.UNEXPLORED_GREEN, 0.5, 1, 0.45 },
+    { "red", L.UNEXPLORED_RED, 1, 0.4, 0.35 },
+    { "purple", L.UNEXPLORED_PURPLE, 0.75, 0.45, 1 },
 }
 
 module:AddOptions({
@@ -37,18 +38,9 @@ module:AddOptions({
         description = L.UNEXPLORED_STRENGTH_DESC, requires = "tint", min = 10, max = 100, step = 10, format = "%d%%",
         changed = "0.8.0", -- named Tint Strength
     },
-    {
-        key = "tintColor", name = L.UNEXPLORED_COLOR, description = L.UNEXPLORED_COLOR_DESC,
-        requires = "tint",
-        choices = {
-            { "gray", L.UNEXPLORED_GRAY },
-            { "blue", L.UNEXPLORED_BLUE },
-            { "gold", L.UNEXPLORED_GOLD },
-            { "green", L.UNEXPLORED_GREEN },
-            { "red", L.UNEXPLORED_RED },
-            { "purple", L.UNEXPLORED_PURPLE },
-        },
-    },
+    ns.Colors.Option("tintColor", COLORS, {
+        name = L.UNEXPLORED_COLOR, description = L.UNEXPLORED_COLOR_DESC, requires = "tint",
+    }),
 })
 
 -- Shared with Data.lua: `overlays`, by map art ID.
@@ -62,10 +54,12 @@ local function tintColor()
     if not db.tint then
         return 1, 1, 1
     end
-    local color = COLORS[db.tintColor] or COLORS.gray
+    local r, g, b = ns.Colors.Read(COLORS, db.tintColor)
+    if not r then
+        r, g, b = 0.5, 0.5, 0.5
+    end
     local strength = db.tintStrength / 100
-    return 1 - (1 - color[1]) * strength, 1 - (1 - color[2]) * strength,
-        1 - (1 - color[3]) * strength
+    return 1 - (1 - r) * strength, 1 - (1 - g) * strength, 1 - (1 - b) * strength
 end
 
 -- The maps it draws on, with the load-on-demand Blizzard addon each comes with. `frame` is only

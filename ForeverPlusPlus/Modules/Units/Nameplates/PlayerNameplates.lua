@@ -73,37 +73,35 @@ end)
 
 -- The colors Group Member Names and Enemy Player Names offer: our own, light enough to read over
 -- the world with the name's outline.
-local NAME_COLORS = {
-    red = { 1, 0.25, 0.25 },
-    orange = { 1, 0.6, 0.2 },
-    yellow = { 1, 0.9, 0.3 },
-    green = { 0.4, 1, 0.4 },
-    blue = { 0.4, 0.7, 1 },
-    purple = { 0.75, 0.5, 1 },
-    pink = { 1, 0.55, 0.8 },
-    white = { 1, 1, 1 },
-}
-
--- A new list each call, so each option has its own. With `level`, Level too: the game's
--- difficulty color for the player's level against yours (ns.Colors.Difficulty).
+-- A new list each call, so each option has its own, of color option choices (ns.Colors.Option):
+-- Off (Blizzard's own, no square), each player's class color (ns.Colors.Class, a rule), and the
+-- colors. With `level`, Level too: the game's difficulty color for the player's level against
+-- yours (ns.Colors.Difficulty), a rule.
 local function nameColorChoices(level)
     local choices = {
         { "off", L.PLAYERNAMEPLATES_COLOR_OFF },
-        { "class", L.PLAYERNAMEPLATES_NAME_COLOR_CLASS }, -- each player's own (ns.Colors.Class)
-        { "red", L.PLATES_COLOR_RED },
-        { "orange", L.PLATES_COLOR_ORANGE },
-        { "yellow", L.PLATES_COLOR_YELLOW },
-        { "green", L.PLATES_COLOR_GREEN },
-        { "blue", L.PLATES_COLOR_BLUE },
-        { "purple", L.PLATES_COLOR_PURPLE },
-        { "pink", L.PLATES_COLOR_PINK },
-        { "white", L.PLATES_COLOR_WHITE },
+        { "class", L.PLAYERNAMEPLATES_NAME_COLOR_CLASS, rule = ns.Colors.RULE_CLASS },
+        { "red", L.PLATES_COLOR_RED, 1, 0.25, 0.25 },
+        { "orange", L.PLATES_COLOR_ORANGE, 1, 0.6, 0.2 },
+        { "yellow", L.PLATES_COLOR_YELLOW, 1, 0.9, 0.3 },
+        { "green", L.PLATES_COLOR_GREEN, 0.4, 1, 0.4 },
+        { "blue", L.PLATES_COLOR_BLUE, 0.4, 0.7, 1 },
+        { "purple", L.PLATES_COLOR_PURPLE, 0.75, 0.5, 1 },
+        { "pink", L.PLATES_COLOR_PINK, 1, 0.55, 0.8 },
+        { "white", L.PLATES_COLOR_WHITE, 1, 1, 1 },
     }
     if level then
-        table.insert(choices, 3, { "level", L.PLAYERNAMEPLATES_COLOR_LEVEL })
+        table.insert(choices, 3, { "level", L.PLAYERNAMEPLATES_COLOR_LEVEL, rule = ns.Colors.RULE_DIFFICULTY })
     end
     return choices
 end
+local NAME_COLORS = nameColorChoices(true) -- every choice, to read a value by (ns.Colors.Read)
+
+-- Name Color's choices: each player's class color, or white.
+local PLAIN_COLORS = {
+    { "class", L.PLAYERNAMEPLATES_NAME_COLOR_CLASS, rule = ns.Colors.RULE_CLASS },
+    { "white", L.PLATES_COLOR_WHITE, 1, 1, 1 },
+}
 
 -- General first, then the name, its colors, the guild line, and the icons beside the name.
 module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
@@ -136,32 +134,29 @@ module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
         available = ns.FriendlyPlates.HasRoleplay, needs = format(L.SETTINGS_NEEDS_ADDON, "Total RP 3"),
     },
     -- Name Colors: who gets which color, the plain Name Color first.
-    {
-        key = "nameColor", name = L.PLATES_NAME_COLOR, description = L.PLAYERNAMEPLATES_NAME_COLOR_DESC,
-        choices = { { "class", L.PLAYERNAMEPLATES_NAME_COLOR_CLASS }, { "white", L.PLATES_COLOR_WHITE } },
-        -- The name over the bar is always white (style.BarNameColor).
+    -- The name over the bar is always white (style.BarNameColor).
+    ns.Colors.Option("nameColor", PLAIN_COLORS, {
+        name = L.PLATES_NAME_COLOR, description = L.PLAYERNAMEPLATES_NAME_COLOR_DESC,
         section = L.SECTION_NAMECOLORS, shown = ns.FriendlyPlates.HasNameView,
-    },
+    }),
     {
         key = "lightRogue", name = L.PLAYERNAMEPLATES_LIGHT_ROGUE, description = L.PLAYERNAMEPLATES_LIGHT_ROGUE_DESC,
         section = L.SECTION_NAMECOLORS, added = "1.0.1",
         shown = function(db) return db.nameColor == "class" and ns.FriendlyPlates.HasNameView(db) end,
     },
-    {
-        key = "groupColor", name = L.PLAYERNAMEPLATES_GROUP_COLOR,
-        description = L.PLAYERNAMEPLATES_GROUP_COLOR_DESC,
-        choices = nameColorChoices(), section = L.SECTION_NAMECOLORS, added = "1.9.0",
-    },
+    ns.Colors.Option("groupColor", nameColorChoices(), {
+        name = L.PLAYERNAMEPLATES_GROUP_COLOR, description = L.PLAYERNAMEPLATES_GROUP_COLOR_DESC,
+        section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    }),
     {
         key = "groupBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
         description = L.PLAYERNAMEPLATES_GROUP_BAR_DESC,
         requires = "groupColor", section = L.SECTION_NAMECOLORS, added = "1.9.0",
     },
-    {
-        key = "friendColor", name = L.PLAYERNAMEPLATES_FRIEND_COLOR,
-        description = L.PLAYERNAMEPLATES_FRIEND_COLOR_DESC,
-        choices = nameColorChoices(), section = L.SECTION_NAMECOLORS, added = "1.9.0",
-    },
+    ns.Colors.Option("friendColor", nameColorChoices(), {
+        name = L.PLAYERNAMEPLATES_FRIEND_COLOR, description = L.PLAYERNAMEPLATES_FRIEND_COLOR_DESC,
+        section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    }),
     {
         key = "friendBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
         description = L.PLAYERNAMEPLATES_FRIEND_BAR_DESC,
@@ -176,11 +171,10 @@ module:AddOptions(ns.Prefixed.Options(PREFIX, ns.Options({
         },
         section = L.SECTION_NAMECOLORS,
     },
-    {
-        key = "enemyColor", name = L.PLAYERNAMEPLATES_ENEMY_COLOR,
-        description = L.PLAYERNAMEPLATES_ENEMY_COLOR_DESC,
-        choices = nameColorChoices(true), section = L.SECTION_NAMECOLORS, added = "1.9.0",
-    },
+    ns.Colors.Option("enemyColor", nameColorChoices(true), {
+        name = L.PLAYERNAMEPLATES_ENEMY_COLOR, description = L.PLAYERNAMEPLATES_ENEMY_COLOR_DESC,
+        section = L.SECTION_NAMECOLORS, added = "1.9.0",
+    }),
     {
         key = "enemyBar", name = L.PLAYERNAMEPLATES_COLOR_BAR,
         description = L.PLAYERNAMEPLATES_ENEMY_BAR_DESC,
@@ -346,10 +340,7 @@ local function groupColor(unit)
         end
         return nil
     end
-    local color = NAME_COLORS[choice]
-    if color then
-        return color[1], color[2], color[3]
-    end
+    return ns.Colors.Read(NAME_COLORS, choice)
 end
 
 function style.NameColor(unit)
@@ -374,6 +365,11 @@ function style.NameColor(unit)
         if color then
             return color:GetRGB()
         end
+        return 1, 1, 1
+    end
+    local cr, cg, cb = ns.Colors.Read(PLAIN_COLORS, settings.nameColor)
+    if cr then
+        return cr, cg, cb
     end
     return 1, 1, 1
 end
@@ -443,9 +439,14 @@ end
 
 function style.SubtitleColor(unit)
     local db = settings
-    local scheme = GUILD_COLORS[db.guildColor] and db.guildColor or "gray"
+    local r, g, b = ns.Colors.ParseCustom(db.guildColor)
+    -- A color of the player's own: guildmates still stand out in the gray scheme's green.
+    local scheme = r and "gray" or GUILD_COLORS[db.guildColor] and db.guildColor or "gray"
     if db.guildHighlight and Units.IsGuildmate(unit) then
         return GUILDMATE_COLORS[scheme]
+    end
+    if r then
+        return { r, g, b }
     end
     return GUILD_COLORS[scheme]
 end
@@ -605,9 +606,8 @@ local function wantedColor(plate, part)
         end
         return nil
     end
-    local color = choice and NAME_COLORS[choice]
-    if color then
-        return color[1], color[2], color[3]
+    if choice then
+        return ns.Colors.Read(NAME_COLORS, choice)
     end
 end
 

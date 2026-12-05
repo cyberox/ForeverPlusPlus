@@ -88,6 +88,18 @@ eq(Share.Validate({ v = 1, name = "", s = "x" }).name, ns.L.PROFILES_IMPORTED, "
 eq(Share.Validate({ v = 1, s = { Win = { size = 20, mode = "a", x = 5 } } }).settings.Win.x, 5,
     "share: a setting without an option keeps its default's type")
 
+-- A color option (ns.Colors.Option) takes a color of the player's own, "#rrggbb", through an
+-- export and an import; a dropdown without swatches doesn't, nor does a broken color.
+ns.modules.Paint = { name = "Paint", defaults = { enabled = true, tint = "gold", mode = "gold" }, options = {
+    ns.Colors.Option("tint", { { "gold", "Gold", 1, 0.82, 0 } }),
+    { key = "mode", choices = { { "gold", "Gold" } } },
+} }
+local painted = Share.Decode(Share.Encode("Paint", { Paint = { tint = "#a0b0c0", mode = "#a0b0c0" } }, {}))
+same(Share.Validate(painted).settings.Paint, { tint = "#a0b0c0" },
+    "share: a color of the player's own round-trips; a dropdown without swatches drops it")
+same(Share.Validate({ v = 1, s = { Paint = { tint = "#a0b0c" } } }).settings, {}, "share: a broken color is dropped")
+ns.modules.Paint = nil
+
 -- A profile based on a preset: the export holds the link and what the preset gives, so it looks
 -- the same imported where the preset isn't there.
 ns.Presets.Register("spec", { title = "Spec" })

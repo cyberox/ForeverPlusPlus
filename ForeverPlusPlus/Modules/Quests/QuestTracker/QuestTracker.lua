@@ -92,6 +92,26 @@ module.presets = { developer = { options = {
 module.perCharacter = { hidden = true, done = true, state = true, zoneCollapsed = true }
 module.internal = {} -- what this folder's files share
 local internal = module.internal
+
+-- Zone Color's choices (ns.Colors.Option), for ZoneHeaders.lua: Blizzard's white and gold text,
+-- and a gray between the objectives' two grays, so it reads as neither.
+internal.ZONE_COLORS = {
+    { "white", L.QUESTTRACKER_ZONE_COLOR_WHITE, rgb = function()
+        local color = _G.HIGHLIGHT_FONT_COLOR
+        if color then
+            return color.r, color.g, color.b
+        end
+        return 1, 1, 1
+    end },
+    { "gold", L.QUESTTRACKER_ZONE_COLOR_GOLD, rgb = function()
+        local color = _G.NORMAL_FONT_COLOR
+        if color then
+            return color.r, color.g, color.b
+        end
+        return 1, 0.82, 0
+    end },
+    { "gray", L.QUESTTRACKER_ZONE_COLOR_GRAY, 0.7, 0.7, 0.7 },
+}
 ns.Fonts.MigrateSmooth("QuestTracker", "smooth")
 ns.Fonts.Follow(module, function(self)
     self:OnOptionChanged("font")
@@ -291,18 +311,12 @@ module.options = ns.Options({
         section = ZONES,
         requires = "zoneHeaders",
     }),
-    {
-        key = "zoneColor",
+    ns.Colors.Option("zoneColor", internal.ZONE_COLORS, {
         name = L.QUESTTRACKER_ZONE_COLOR,
         description = L.QUESTTRACKER_ZONE_COLOR_DESC,
         section = ZONES,
         requires = "zoneHeaders",
-        choices = {
-            { "white", L.QUESTTRACKER_ZONE_COLOR_WHITE },
-            { "gold", L.QUESTTRACKER_ZONE_COLOR_GOLD },
-            { "gray", L.QUESTTRACKER_ZONE_COLOR_GRAY },
-        },
-    },
+    }),
     -- Global follows the tracker's own Outline and Smooth Text, which its font already carries.
     ns.Fonts.TextOptions("zone", { section = ZONES, requires = "zoneHeaders" }),
     {

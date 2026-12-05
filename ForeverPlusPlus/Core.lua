@@ -409,11 +409,7 @@ local function checkValues(module)
         -- A `linked` value isn't ours to mend: a reset would write wherever it's kept.
         local kind = not option.linked and ns.OptionKind(option)
         if kind == "dropdown" then
-            local valid = false
-            for _, choice in pairs(option.choices) do
-                valid = valid or choice[1] == value
-            end
-            if not valid then
+            if not ns.IsChoice(option, value) then
                 module.db[option.key] = nil -- back to the default: the choice is gone
             end
         elseif kind == "slider" then

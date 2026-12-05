@@ -279,6 +279,66 @@ function Kit.NewDropdown(parent, width, list, get, set, fallback)
     end, fallback)
 end
 
+---Blizzard's menu dropdown for a color option (`ns.Colors.Option`): each choice with its square
+---before its name, and after a divider Custom..., which opens Blizzard's color picker at the
+---color shown. While a color of the player's own is chosen, that entry, and so the dropdown's own
+---text, reads Custom with its square. `get()` is the value saved, `set(value)` saves one (each
+---color the picker moves to), and `restore(value)` puts back what was there when the picker is
+---cancelled. With the controller interface on, Custom... is left out (a color already chosen
+---stays shown, its picker greyed out): Blizzard's picker isn't one the controller's focus can
+---reach, and opened by an addon it would break that focus as Blizzard's menus do (Lib/Menus.lua).
+---@param parent table
+---@param width? number
+---@param option table the color option, with its `choices`
+---@param get fun(): any
+---@param set fun(value: any)
+---@param restore fun(value: any)
+---@return table? dropdown
+function Kit.NewColorDropdown(parent, width, option, get, set, restore)
+    local Colors, L = ns.Colors, ns.L
+    local function pick()
+        local before = get()
+        local r, g, b = Colors.Read(option, before)
+        if not r then
+            r, g, b = 1, 1, 1 -- a rule has no one color to start from
+        end
+        Colors.OpenPicker(r, g, b, function(nr, ng, nb)
+            local value = Colors.CustomValue(nr, ng, nb)
+            if value ~= get() then
+                set(value)
+            end
+        end, function()
+            restore(before)
+        end)
+    end
+    return Kit.NewMenuDropdown(parent, width, function(_, root)
+        for _, choice in ipairs(option.choices) do
+            root:CreateRadio(Colors.ChoiceText(choice), function(value)
+                return get() == value
+            end, function(value)
+                set(value)
+            end, choice[1])
+        end
+        local r, g, b = Colors.ParseCustom(get())
+        local gamepad = ns.Gamepad.On()
+        if gamepad and not r then
+            return
+        end
+        root:CreateDivider()
+        local text = r and (Colors.Swatch({ { r, g, b } }) .. " " .. L.COLOR_CUSTOM) or L.COLOR_CUSTOM_PICK
+        local custom = root:CreateRadio(text, function()
+            return Colors.IsCustom(get())
+        end, function()
+            if not ns.Gamepad.On() then
+                pick()
+            end
+        end, "#custom")
+        if gamepad then
+            custom:SetEnabled(false)
+        end
+    end)
+end
+
 ---A slider's value as its label shows it: `spec.format` (a format string such as "%d%%", or a
 ---function of the value, for labels like "Never" at 0), or the number.
 ---@param spec table `{ min, max, step, format }`, such as a slider option

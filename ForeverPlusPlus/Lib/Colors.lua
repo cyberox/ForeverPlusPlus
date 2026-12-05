@@ -2,7 +2,8 @@
 -- nameplate and in a tooltip), and color codes for text.
 local _, ns = ...
 
-local _G, format, floor, max = _G, string.format, math.floor, math.max
+local _G, format, floor, max, min = _G, string.format, math.floor, math.max, math.min
+local type, tonumber, ipairs, concat = type, tonumber, ipairs, table.concat
 local UnitLevel, GetQuestDifficultyColor, QuestDifficultyColors =
     UnitLevel, GetQuestDifficultyColor, QuestDifficultyColors
 local RECENT_ALLY_FONT_COLOR, UnitClass, C_ClassColor = RECENT_ALLY_FONT_COLOR, UnitClass, C_ClassColor
@@ -242,4 +243,169 @@ function Colors.PlayerClass(unit)
     if readable(player) and player then
         return Colors.Class(unit)
     end
+end
+
+-- Color options --------------------------------------------------------------------------------
+-- A dropdown whose choices are colors (`Colors.Option`): each choice carries the color it stands
+-- for, which Settings draws as a small square before its name, and after a divider Custom...
+-- opens Blizzard's color picker. A color of the player's own is saved in the option's own key as
+-- "#rrggbb", so it's one setting like any other choice: the undo arrow, Defaults, a profile, and
+-- an exported profile carry it, and every saved value that was a choice before still means the
+-- same. A module reads the color with `Colors.Read`, never by matching the value itself.
+
+---The r, g, b of a color of the player's own as a color option saves it ("#rrggbb", either case),
+---or nil for anything else (a choice's name, a broken value).
+---@param value any
+---@return number? r 0 to 1
+---@return number? g
+---@return number? b
+function Colors.ParseCustom(value)
+    if type(value) ~= "string" then
+        return nil
+    end
+    local r, g, b = value:match("^#(%x%x)(%x%x)(%x%x)$")
+    if not r then
+        return nil
+    end
+    return tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255
+end
+
+-- A channel from 0 to 1 as a byte, out of range or not a number brought in.
+local function byte(c)
+    c = tonumber(c) or 0
+    return floor(min(max(c, 0), 1) * 255 + 0.5)
+end
+
+---A color as a color option saves one of the player's own: "#rrggbb", lowercase.
+---@param r number 0 to 1
+---@param g number
+---@param b number
+---@return string
+function Colors.CustomValue(r, g, b)
+    return format("#%02x%02x%02x", byte(r), byte(g), byte(b))
+end
+
+---A color option (Settings' `swatches` field): a dropdown of `choices`, each `{ value, text, r, g,
+---b }` for one color, or `{ value, text, rgb = fn }` for a color read from the game when it's
+---needed (`fn()` returns r, g, b, or nil when it can't be read now), or `{ value, text, rule =
+---{ {r, g, b}, ... } }` for a choice that is a rule rather than one color (by class, the name's
+---color, Blizzard's own art), whose square is those colors in stripes. It also takes a color of
+---the player's own, from Custom... `extra` as for any option helper.
+---@param key string
+---@param choices table[]
+---@param extra? table
+---@return table option
+function Colors.Option(key, choices, extra)
+    return ns.OptionWith({ key = key, choices = choices, swatches = true }, extra)
+end
+
+-- The color one choice stands for, nil for a rule or one that can't be read now.
+local function choiceColor(choice)
+    if choice.rgb then
+        return choice.rgb()
+    elseif type(choice[3]) == "number" then
+        return choice[3], choice[4], choice[5]
+    end
+end
+
+---The r, g, b a color option's value stands for: a color of the player's own, or the choice's
+---own color. Nil for a rule choice, which the module works out itself, and for a value that is
+---neither (the module's default then applies).
+---@param choices table[] the option's choices, or the option
+---@param value any
+---@return number? r
+---@return number? g
+---@return number? b
+function Colors.Read(choices, value)
+    local r, g, b = Colors.ParseCustom(value)
+    if r then
+        return r, g, b
+    end
+    for _, choice in ipairs(choices.choices or choices) do
+        if choice[1] == value then
+            return choiceColor(choice)
+        end
+    end
+end
+
+---Whether a color option's value is a color of the player's own.
+---@param value any
+---@return boolean
+function Colors.IsCustom(value)
+    return Colors.ParseCustom(value) ~= nil
+end
+
+-- The stripes of rules more than one option has, as a choice's `rule`: by class (a warrior's tan,
+-- a mage's blue, a paladin's pink), by reaction (hostile, neutral, friendly), and by a level's
+-- difficulty (green, yellow, red).
+Colors.RULE_CLASS = { { 0.78, 0.61, 0.43 }, { 0.25, 0.78, 0.92 }, { 0.96, 0.55, 0.73 } }
+Colors.RULE_REACTION = { { 1, 0.25, 0.25 }, { 1, 1, 0 }, { 0.25, 1, 0.25 } }
+Colors.RULE_DIFFICULTY = { { 0.25, 0.75, 0.25 }, { 1, 1, 0 }, { 1, 0.1, 0.1 } }
+
+local SQUARE = "Interface\\Buttons\\WHITE8X8"
+local SWATCH_SIZE = 12
+local RULE = { { 1, 0.3, 0.3 }, { 1, 0.82, 0 }, { 0.3, 0.6, 1 } } -- a rule's stripes without its own
+
+-- One strip of a square, `width` wide, in r, g, b: a texture escape tinted by its last fields.
+local function strip(width, r, g, b)
+    return format("|T%s:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t", SQUARE, SWATCH_SIZE, width, byte(r), byte(g), byte(b))
+end
+
+---The small square of a color as text, a texture escape, to go before a choice's name in a menu
+---and on a dropdown's own text. Several colors are a square of stripes (a rule's), one each.
+---@param colors table[] { {r, g, b}, ... }, at least one
+---@return string
+function Colors.Swatch(colors)
+    local count = #colors
+    local width = floor(SWATCH_SIZE / count)
+    local out = {}
+    for i, color in ipairs(colors) do
+        -- The last stripe takes what's left, so the square is SWATCH_SIZE wide.
+        out[i] = strip(i == count and SWATCH_SIZE - width * (count - 1) or width, color[1], color[2], color[3])
+    end
+    return concat(out)
+end
+
+---A color option's choice as its menu and dropdown show it: its square, then its name. A rule's
+---square is its stripes; a color that can't be read now has no square.
+---@param choice table
+---@return string
+function Colors.ChoiceText(choice)
+    local r, g, b = choiceColor(choice)
+    if r then
+        return Colors.Swatch({ { r, g, b } }) .. " " .. choice[2]
+    elseif choice.rule then
+        return Colors.Swatch(type(choice.rule) == "table" and choice.rule or RULE) .. " " .. choice[2]
+    end
+    return choice[2]
+end
+
+---Opens Blizzard's color picker at r, g, b. `changed(r, g, b)` hears each color the player moves
+---to, and Okay's; `cancelled()` hears Cancel, to put back what was there. False when this client
+---hasn't the picker (probe: SetupColorPickerAndShow is 10.2.5's and later). Called only from a
+---click in Settings, never in a module's own code, so its taint stays with the picker's own
+---closures (the way AceGUI's color widget opens it, read in the OpenMap addon's copy).
+---@param r number
+---@param g number
+---@param b number
+---@param changed fun(r: number, g: number, b: number)
+---@param cancelled fun()
+---@return boolean opened
+function Colors.OpenPicker(r, g, b, changed, cancelled)
+    local picker = _G.ColorPickerFrame
+    if not (picker and picker.SetupColorPickerAndShow and picker.GetColorRGB) then
+        return false
+    end
+    picker:Hide() -- another caller's picker closes first, as AceGUI's does
+    picker:SetupColorPickerAndShow({
+        r = r, g = g, b = b,
+        hasOpacity = false,
+        swatchFunc = function()
+            changed(picker:GetColorRGB())
+        end,
+        cancelFunc = function()
+            cancelled()
+        end,
+    })
+    return true
 end

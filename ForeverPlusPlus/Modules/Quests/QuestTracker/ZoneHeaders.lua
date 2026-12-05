@@ -37,7 +37,6 @@ local _, ns = ...
 
 local type, pairs, ceil, format, setmetatable, wipe = type, pairs, math.ceil, string.format, setmetatable, wipe
 local CreateFrame, PlaySound, SOUNDKIT = CreateFrame, PlaySound, SOUNDKIT
-local HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR = HIGHLIGHT_FONT_COLOR, NORMAL_FONT_COLOR
 local L = ns.L
 local Quests = ns.Quests
 local module = ns.modules.QuestTracker
@@ -174,11 +173,6 @@ local ATLAS_OPEN = "ui-questtrackerbutton-secondary-collapse" -- shown while the
 local ATLAS_SHUT = "ui-questtrackerbutton-secondary-expand"
 local ATLAS_GLOW = "ui-questtrackerbutton-yellow-highlight"
 
-local COLORS = {
-    white = HIGHLIGHT_FONT_COLOR,
-    gold = NORMAL_FONT_COLOR,
-    gray = { r = 0.7, g = 0.7, b = 0.7 }, -- between the objectives' two grays, so it reads as neither
-}
 
 -- A click on a header: its zone collapses or opens again.
 local function onHeaderClick(button)
@@ -242,16 +236,19 @@ local function headerText(frame, view, n)
     -- font object's flags already carry: so Global here is the tracker's own look.
     local font = _G.ObjectiveTrackerLineFont
     local file, size, flags = font:GetFont()
-    local color = COLORS[db.zoneColor] or COLORS.gold
+    local r, g, b = ns.Colors.Read(internal.ZONE_COLORS, db.zoneColor)
+    if not r then
+        r, g, b = ns.Colors.Read(internal.ZONE_COLORS, "gold")
+    end
     for _, part in pairs({ text, text.count }) do
         part:SetFontObject(font)
         if file and size then
             part:SetFont(file, size * db.zoneSize / 100, ns.Fonts.Flags(flags, db.zoneOutline, db.zoneSmooth))
         end
-        part:SetTextColor(color.r, color.g, color.b)
+        part:SetTextColor(r, g, b)
     end
-    text.left:SetColorTexture(color.r, color.g, color.b, LINE_ALPHA)
-    text.right:SetColorTexture(color.r, color.g, color.b, LINE_ALPHA)
+    text.left:SetColorTexture(r, g, b, LINE_ALPHA)
+    text.right:SetColorTexture(r, g, b, LINE_ALPHA)
     return text
 end
 

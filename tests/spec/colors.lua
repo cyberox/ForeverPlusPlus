@@ -71,3 +71,58 @@ game.dead.npc = true
 eq(ns.Colors.Reaction("npc").r, 0.5, "a dead NPC is gray")
 game.dead.npc, game.reactions.npc = nil, nil
 FACTION_BAR_COLORS = nil
+
+-- Color options: a color of the player's own as "#rrggbb", read back, and each choice's square.
+local C = ns.Colors
+local function rgb(...)
+    local r, g, b = ...
+    return r and string.format("%.2f %.2f %.2f", r, g, b) or "nil"
+end
+eq(rgb(C.ParseCustom("#ff8000")), "1.00 0.50 0.00", "ParseCustom reads #rrggbb")
+eq(rgb(C.ParseCustom("#FF8000")), "1.00 0.50 0.00", "ParseCustom takes either case")
+for _, bad in ipairs({ "ff8000", "#ff800", "#ff80000", "#gg8000", "gold", "", 12, false }) do
+    eq(C.ParseCustom(bad), nil, "ParseCustom refuses " .. tostring(bad))
+end
+eq(C.CustomValue(1, 0.5, 0), "#ff8000", "CustomValue writes #rrggbb, lowercase")
+eq(C.CustomValue(2, -1, 0.2), "#ff0033", "CustomValue brings channels into range")
+eq(rgb(C.ParseCustom(C.CustomValue(0.25, 0.5, 0.75))), "0.25 0.50 0.75", "a color round-trips")
+eq(C.IsCustom("#000000") and not C.IsCustom("black"), true, "IsCustom")
+
+local choices = {
+    { "gold", "Gold", 1, 0.82, 0 },
+    { "live", "Live", rgb = function() return 0, 0, 1 end },
+    { "gone", "Gone", rgb = function() return nil end },
+    { "class", "By Class", rule = C.RULE_CLASS },
+    { "art", "Art" },
+}
+local option = C.Option("tint", choices, { name = "Tint", section = "Look" })
+eq(option.key .. option.name .. option.section, "tintTintLook", "Option takes the key and extra's fields")
+eq(option.swatches and option.choices == choices, true, "Option is a dropdown of its choices with swatches")
+eq(rgb(C.Read(choices, "gold")), "1.00 0.82 0.00", "Read: a choice's own color")
+eq(rgb(C.Read(option, "live")), "0.00 0.00 1.00", "Read: one read when needed, from the option too")
+eq(rgb(C.Read(choices, "class")), "nil", "Read: a rule is the module's to work out")
+eq(rgb(C.Read(choices, "art")), "nil", "Read: as is a choice with no color")
+eq(rgb(C.Read(choices, "#0000ff")), "0.00 0.00 1.00", "Read: a color of the player's own")
+eq(rgb(C.Read(choices, "nope")), "nil", "Read: nothing for a value that is neither")
+
+eq(ns.IsChoice(option, "gold") and ns.IsChoice(option, "#a0b0c0"), true, "IsChoice: a choice and a color")
+eq(ns.IsChoice(option, "#a0b0c"), false, "IsChoice: not a broken color")
+eq(ns.IsChoice({ choices = choices }, "#a0b0c0"), false, "IsChoice: a dropdown without swatches takes no color")
+
+local function squares(text)
+    local n = 0
+    for _ in text:gmatch("|T") do
+        n = n + 1
+    end
+    return n
+end
+eq(C.ChoiceText(choices[1]), "|TInterface\\Buttons\\WHITE8X8:12:12:0:0:8:8:0:8:0:8:255:209:0|t Gold",
+    "ChoiceText: a color's square, tinted, before its name")
+eq(squares(C.ChoiceText(choices[4])), 3, "ChoiceText: a rule's square is a stripe of each color")
+eq(C.ChoiceText(choices[3]), "Gone", "ChoiceText: a color that can't be read has no square")
+eq(C.ChoiceText(choices[5]), "Art", "ChoiceText: nor does a choice with no color")
+local widths = 0
+for width in C.Swatch(C.RULE_CLASS):gmatch(":12:(%d+):0:0:") do
+    widths = widths + tonumber(width)
+end
+eq(widths, 12, "Swatch: the stripes make one square")

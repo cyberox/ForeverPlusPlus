@@ -218,6 +218,9 @@ local function describe(module, option)
     for i, choice in ipairs(option.choices) do
         keys[i] = choice[1]
     end
+    if option.swatches then
+        keys[#keys + 1] = "#rrggbb" -- a color of the player's own
+    end
     return tostring(value), concat(keys, ", ")
 end
 
@@ -291,6 +294,9 @@ local function set(rest, flip)
             if choice[1]:lower() == value then
                 new = choice[1]
             end
+        end
+        if new == nil and ns.IsChoice(option, value) then
+            new = value -- a color of the player's own, "#rrggbb", lowercased above
         end
     elseif value then
         new = booleans[value]
