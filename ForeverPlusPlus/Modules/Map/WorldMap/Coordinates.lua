@@ -6,8 +6,8 @@
 -- its code.
 local _, ns = ...
 
-local ipairs, max, min = ipairs, math.max, math.min
-local CreateFrame = CreateFrame
+local ipairs, max, min, floor, format, setmetatable = ipairs, math.max, math.min, math.floor, string.format, setmetatable
+local CreateFrame, GetCVarBool = CreateFrame, GetCVarBool
 
 local L = ns.L
 
@@ -74,6 +74,59 @@ local function newBar(border)
     end
     return frame
 end
+
+-- The part's page: our two lines in the sample map window's title bar, made by the same newBar,
+-- with the sample's player arrow's coordinates and a made-up spot for the cursor, in the game's
+-- own words and as Blizzard's checkboxes are set. Nothing while the part is off: where Blizzard's
+-- panel then sits on the map isn't drawn.
+local SAMPLE_CURSOR = { 0.42, 0.65 } -- Goldshire
+local sampleBars = setmetatable({}, { __mode = "k" }) -- a stage's window -> our bar on it
+
+local function sampleText(decimal, whole, tenths, spot)
+    local form = tenths and decimal or whole
+    if not ns.IsText(form, true) then
+        return ""
+    end
+    local x, y = spot[1] * 100, spot[2] * 100
+    if not tenths then
+        x, y = floor(x + 0.5), floor(y + 0.5)
+    end
+    return format(form, x, y)
+end
+
+module.preview = {
+    stage = "worldmap",
+    situations = {}, -- no key changes the lines
+    paint = function(stage, on)
+        local window = stage.window
+        if not (window and window.TitleContainer) then
+            return -- a client without the window's template
+        end
+        local sample = sampleBars[window]
+        if not sample then
+            if not on then
+                return
+            end
+            sample = newBar(window)
+            sampleBars[window] = sample
+        end
+        sample:SetShown(on)
+        if not on then
+            return
+        end
+        local tenths = GetCVarBool("coordsByTenths")
+        local db = module.db
+        for _, line in ipairs({ sample.player, sample.cursor }) do
+            ns.Fonts.Apply(line, nil, nil, db.coordsOutline, db.coordsSmooth)
+        end
+        sample.player:SetShown(GetCVarBool(MAP_CVARS[1]))
+        sample.player:SetText(sampleText(_G.WORLD_MAP_PLAYER_COORDS, _G.WORLD_MAP_PLAYER_COORDS_INTEGER,
+            tenths, { stage.player.x, stage.player.y }))
+        sample.cursor:SetShown(GetCVarBool(MAP_CVARS[2]))
+        sample.cursor:SetText(sampleText(_G.WORLD_MAP_CURSOR_COORDS, _G.WORLD_MAP_CURSOR_COORDS_INTEGER,
+            tenths, SAMPLE_CURSOR))
+    end,
+}
 
 local textWidth = ns.Text.Width
 

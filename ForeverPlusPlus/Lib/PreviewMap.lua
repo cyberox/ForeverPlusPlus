@@ -22,6 +22,8 @@
 -- pixels, and `stage.artID` and `stage.layer` are the art they're from. `stage.player` is where
 -- the player's arrow stands, x and y from 0 to 1, on the road east of Goldshire;
 -- `stage.SetPlayerSize(size)` draws it that many pixels on screen, `stage.PLAYER_SIZE` at first.
+-- `stage.window` is the map window's frame (nil without its template), with Blizzard's
+-- `TitleContainer`, for what a module puts in the title bar (Coordinates).
 -- `stage.container` is a frame over the map where the map window's own frames go, as the world
 -- map's ScrollContainer is, scaled down less than the map, so their text can still be read.
 --
@@ -37,13 +39,15 @@ local CreateFrame, C_Map, C_MapExplorationInfo = CreateFrame, C_Map, C_MapExplor
 
 local WorldMap, MapPins = ns.WorldMap, ns.MapPins
 
-local WIDTH, HEIGHT = 400, 300
+local WIDTH, HEIGHT = 400, 316
 local MAP_HEIGHT = 250 -- the map on the stage, 375 wide: as big as fits inside its window
--- The map window round it, smaller than life so its title bar doesn't take the page: the real
+-- The map window round it, a little smaller than life so its title bar doesn't take the page, but
+-- big enough that the title and what a module writes beside it can be read (at 0.6 they
+-- couldn't, 2026-12-04): the real
 -- window is 702 wide round a map of 698. In its own units, the map starts WINDOW_TOP under its top
 -- (TITLE_CANVAS_SPACER_FRAME_HEIGHT) and WINDOW_SIDE inside its left, right, and bottom
 -- (Blizzard_WorldMap.xml, wow-ui-source's `forever` branch, read 2026-12-04).
-local WINDOW_SCALE, WINDOW_TOP, WINDOW_SIDE = 0.6, 67, 2
+local WINDOW_SCALE, WINDOW_TOP, WINDOW_SIDE = 0.8, 67, 2
 local WINDOW_BOTTOM = 4 -- the map's bottom above the stage's
 -- Elwynn Forest, the quest tracker stage's first zone too: towns, roads, a capital, and art every
 -- client has.
@@ -152,6 +156,7 @@ local function drawWindow(frame, area, level)
     if border.SetTitle and ns.IsText(title, true) then
         border:SetTitle(title)
     end
+    return border
 end
 
 local function build(stage, frame)
@@ -207,7 +212,7 @@ local function build(stage, frame)
     container:SetFrameLevel(base + PLAYER_LEVEL + 2)
     container:SetClipsChildren(true)
     stage.container = container
-    drawWindow(frame, area, base + PLAYER_LEVEL + 4)
+    stage.window = drawWindow(frame, area, base + PLAYER_LEVEL + 4)
 
     local explored = CreateFrame("Frame", nil, canvas)
     explored:SetAllPoints()
