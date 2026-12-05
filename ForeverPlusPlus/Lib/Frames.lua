@@ -36,6 +36,22 @@ function Frames.FirstAtlas(...)
     end
 end
 
+---Shows a texture as an atlas where this client has it, else as a file (when one is given).
+---@param texture table
+---@param atlas? string
+---@param file? string|number
+---@return boolean atlas whether the atlas was used
+function Frames.SetArt(texture, atlas, file)
+    if atlas and Frames.HasAtlas(atlas) then
+        texture:SetAtlas(atlas)
+        return true
+    end
+    if file then
+        texture:SetTexture(file)
+    end
+    return false
+end
+
 ---Whether this client has a Blizzard template (Mainline's).
 ---@param name string
 ---@return boolean

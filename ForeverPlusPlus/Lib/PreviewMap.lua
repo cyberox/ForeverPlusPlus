@@ -180,11 +180,7 @@ local function build(stage, frame)
     player:SetPoint("CENTER", canvas, "TOPLEFT", artWidth * PLAYER_X, -artHeight * PLAYER_Y)
     local arrow = player:CreateTexture(nil, "ARTWORK")
     arrow:SetAllPoints()
-    if ns.Frames.HasAtlas(PLAYER_ATLAS) then
-        arrow:SetAtlas(PLAYER_ATLAS)
-    else
-        arrow:SetTexture(PLAYER_FILE)
-    end
+    ns.Frames.SetArt(arrow, PLAYER_ATLAS, PLAYER_FILE)
     arrow:SetRotation(PLAYER_FACING)
     stage.player = { x = PLAYER_X, y = PLAYER_Y }
 

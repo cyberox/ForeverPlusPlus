@@ -41,7 +41,6 @@ local _, ns = ...
 local _G, ipairs, pairs, type, format = _G, ipairs, pairs, type, string.format
 local CreateFrame, UnitLevel, C_Item = CreateFrame, UnitLevel, C_Item
 
-local HasAtlas = ns.Frames.HasAtlas
 
 local WIDTH = 320
 local WINDOW_PAD = 10 -- around the window on the stage
@@ -65,14 +64,7 @@ local PARCHMENT_ATLAS, PARCHMENT_FILE = "QuestBG-Parchment", "Interface\\QuestFr
 -- The inset's backdrop under a recipe list (ButtonFrameTemplate's inset).
 local MARBLE = "Interface\\FrameGeneral\\UI-Background-Marble"
 
--- A texture in Blizzard's atlas, or `file` where this client hasn't the atlas.
-local function setArt(texture, atlas, file)
-    if HasAtlas(atlas) then
-        texture:SetAtlas(atlas)
-    else
-        texture:SetTexture(file)
-    end
-end
+local setArt = ns.Frames.SetArt -- Blizzard's atlas, or a file where this client hasn't it
 
 local function color(name, r, g, b)
     local c = _G[name]

@@ -64,17 +64,7 @@ local ADDON_ANGLES = { 150, 190 }
 local OWN_ANGLE = 225
 local ADDON_ICONS = { "Interface\\Icons\\INV_Misc_Book_09", "Interface\\Icons\\INV_Misc_Bag_10" }
 
--- A texture shown as an atlas when the client has it, else as a file.
-local function art(texture, atlas, file)
-    if atlas and Frames.HasAtlas(atlas) then
-        texture:SetAtlas(atlas)
-        return true
-    end
-    if file then
-        texture:SetTexture(file)
-    end
-    return false
-end
+local art = Frames.SetArt -- an atlas when the client has it, else a file
 
 -- The art around Goldshire, cut from the zone's tiles into `map`, each piece under `mask`. Nothing
 -- when the client won't say what the art is.
@@ -160,21 +150,6 @@ local function newHeaderButton(parent, atlas, w, h)
         icon:SetSize(w - 4, h - 4)
     end
     return button
-end
-
--- Follows the mouse over the minimap (`stage.mouse`), which is Mouse Over too: the buttons, which
--- take the mouse themselves, are asked with it.
-local function followMouse(stage, frame)
-    frame:SetScript("OnUpdate", function(self)
-        local over = self:IsMouseOver() and true or false
-        if over ~= (stage.mouse or false) then
-            stage.mouse = over
-            if stage.apply then
-                stage.apply()
-            end
-            ns.Previews.Paint(stage.name)
-        end
-    end)
 end
 
 local function build(stage, frame)
@@ -304,7 +279,9 @@ local function build(stage, frame)
     stage.buttons = { addon = addon, own = { own }, blizzard = { tracking, calendar } }
     stage.edge = { addon[1], addon[2], own }
 
-    followMouse(stage, cluster)
+    -- The mouse over the minimap (`stage.mouse`) is Mouse Over too: the buttons, which take the
+    -- mouse themselves, are asked with it.
+    ns.Previews.FollowMouse(stage, cluster)
 end
 
 -- The minimap as Blizzard draws it: round in its ring, the mail under the zone's name, every button

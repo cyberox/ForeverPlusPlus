@@ -60,7 +60,7 @@
 1	ForeverPlusPlus/Lib/Frames.lua: warning[return-mismatch] expected return type `table`, got `Frame & BasicFrameTemplateWithInset | T | string`
 1	ForeverPlusPlus/Lib/Frames.lua: warning[return-mismatch] expected return type `table`, got `T | string`
 1	ForeverPlusPlus/Lib/Prices.lua: warning[return-mismatch] expected return type `number?`, got `string?`
-1	ForeverPlusPlus/Lib/Previews.lua: warning[type-mismatch] expected `string?` for parameter 'prefix', got `number`
+1	ForeverPlusPlus/Lib/PreviewBars.lua: warning[type-mismatch] expected `string?` for parameter 'prefix', got `number`
 1	ForeverPlusPlus/Lib/Secret.lua: warning[type-mismatch] expected `table` for parameter 'aura', got `AuraData | nil | string`
 1	ForeverPlusPlus/Lib/WorldMap.lua: warning[type-mismatch] expected `UiMapPoint` for parameter 'point', got `UiMapPoint | {position: Vector2DMixin, uiMapID: number}`
 1	ForeverPlusPlus/Modules/Character/Professions/UnlearnedRecipes.lua: warning[missing-parameter] missing argument for parameter 'callback'
