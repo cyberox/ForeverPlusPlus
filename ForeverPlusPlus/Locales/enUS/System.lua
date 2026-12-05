@@ -282,9 +282,12 @@ L.MOVABLEFRAMERATE_TITLE = "Movable Framerate"
 L.MOVABLEFRAMERATE_DESC = "Move and resize the framerate text (Ctrl+R) in Edit Mode, like "
     .. "Blizzard's own frames. Until you move it, it stays where Blizzard puts it."
 
--- AuctionatorCompatibility. Auctionator, Pawn, and Cheap Upgrades are other addons' names, and
--- Forever++ the name of the one Pawn scale: none is translated.
-L.AUCTIONATORCOMPAT_TITLE = "Auctionator Compatibility"
+-- APICompatibility. Auctionator and Pawn are other addons' names, and its parts' names as they
+-- are; Forever++ is the name of the one Pawn scale. None is translated.
+L.APICOMPAT_TITLE = "API Compatibility"
+L.APICOMPAT_DESC = "Stand in for other addons that aren't installed, so addons made to read them "
+    .. "read Forever++ instead."
+L.AUCTIONATORCOMPAT_TITLE = "Auctionator"
 L.AUCTIONATORCOMPAT_DESC = "Stand in for the Auctionator addon while it isn't installed, so other addons "
     .. "made to read Auctionator's prices read Auction House's Auction Prices instead."
 L.AUCTIONATORCOMPAT_INSTALLED = "Auctionator is installed, so there is nothing to stand in for."
@@ -294,9 +297,7 @@ L.AUCTIONATORCOMPAT_LIMITS = "Other addons see Auctionator as installed, with it
 L.AUCTIONATORCOMPAT_LIMITS_DESC = "Auctionator's searches and shopping lists aren't here, so an addon "
     .. "that uses them may show an error. After turning this on, /reload so addons that look for "
     .. "Auctionator at login find it."
-
--- PawnCompatibility
-L.PAWNCOMPAT_TITLE = "Pawn Compatibility"
+L.PAWNCOMPAT_TITLE = "Pawn"
 L.PAWNCOMPAT_DESC = "Stand in for the Pawn addon while it isn't installed, so other addons made to read "
     .. "Pawn's stat weights and upgrades read Upgrade Arrows' instead, as one Pawn scale called Forever++."
 L.PAWNCOMPAT_INSTALLED = "Pawn is installed, so there is nothing to stand in for."

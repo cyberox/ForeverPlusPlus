@@ -1,4 +1,4 @@
--- Pawn Compatibility: off by default. Stands in for the Pawn addon while it isn't installed, so
+-- API Compatibility's Pawn: off by default. Stands in for the Pawn addon while it isn't installed, so
 -- an addon made to read Pawn's stat weights and upgrades reads Item Marks' Upgrade Arrows instead.
 -- It sets Pawn's globals (through Lib/StandIns.lua, never over the real ones): the saved table
 -- `PawnCommon` with one scale, "Forever++", whose Values are the stat weights in use in Pawn's stat
@@ -26,12 +26,13 @@ local C_Item, UnitClass, UnitName = C_Item, UnitClass, UnitName
 local L = ns.L
 local StandIns, ItemStats, Equipment = ns.StandIns, ns.ItemStats, ns.Equipment
 
-local module = ns.NewModule("PawnCompatibility", L.PAWNCOMPAT_DESC, {
-    enabled = false,
+local parent = ns.modules.APICompatibility
+local module = parent:NewPart({
+    key = "pawn", name = L.PAWNCOMPAT_TITLE, description = L.PAWNCOMPAT_DESC,
+    section = L.PAWNCOMPAT_TITLE,
+}, {
+    pawn = false,
 })
-module.title = L.PAWNCOMPAT_TITLE
-module.group = "system"
-module.added = "2.0.0"
 
 local SCALE = ns.title -- the scale's name in Pawn's list, and what it's shown as
 local VERSION = 2.1413 -- Pawn's own number for the version this was read from (2.14.13)
@@ -300,7 +301,7 @@ local function listen()
         end
         if had ~= (upgrades() ~= nil) then -- Upgrade Arrows turned on or off: the name's red, or not
             had = upgrades() ~= nil
-            ns.RefreshSetting(module.name)
+            ns.RefreshSetting(parent.name)
         end
     end)
 end

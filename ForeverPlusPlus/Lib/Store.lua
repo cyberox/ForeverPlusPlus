@@ -137,14 +137,15 @@ end
 ---@param db any ForeverPlusPlusDB as saved
 ---@param char any ForeverPlusPlusCharDB as saved
 ---@param name string a module's name
+---@param key? string a checkbox part of it, off by default, that must be on too
 ---@return boolean
-function Store.SavedOn(db, char, name)
+function Store.SavedOn(db, char, name, key)
     if type(db) ~= "table" or type(char) ~= "table" then
         return false
     end
     local settings = Store.Root(db, char.profile).settings
     local saved = type(settings) == "table" and settings[name]
-    return type(saved) == "table" and saved.enabled == true
+    return type(saved) == "table" and saved.enabled == true and (key == nil or saved[key] == true)
 end
 
 ---The preset a profile is based on (Lib/Presets.lua), when this version has it. A name saved by a

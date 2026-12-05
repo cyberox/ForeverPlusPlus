@@ -246,8 +246,11 @@ L.MOVABLEFRAMERATE_TITLE = "프레임률 이동"
 L.MOVABLEFRAMERATE_DESC = "블리자드 기본 개체창처럼 편집 모드에서 프레임률 표시(Ctrl+R)의 위치와 크기를 바꿉니다. "
     .. "옮기기 전까지는 블리자드가 놓는 자리에 그대로 있습니다."
 
--- AuctionatorCompatibility
-L.AUCTIONATORCOMPAT_TITLE = "Auctionator 호환"
+-- APICompatibility
+L.APICOMPAT_TITLE = "API 호환"
+L.APICOMPAT_DESC = "설치되어 있지 않은 다른 애드온의 자리를 대신하여, 그 애드온의 데이터를 읽도록 만들어진 "
+    .. "애드온이 Forever++의 데이터를 읽게 합니다."
+L.AUCTIONATORCOMPAT_TITLE = "Auctionator"
 L.AUCTIONATORCOMPAT_DESC = "Auctionator 애드온이 설치되어 있지 않을 때 그 자리를 대신하여, Auctionator의 가격을 "
     .. "읽도록 만들어진 다른 애드온이 '경매장'의 '경매 가격'을 읽게 합니다."
 L.AUCTIONATORCOMPAT_INSTALLED = "Auctionator가 설치되어 있어 대신할 것이 없습니다."
@@ -256,9 +259,7 @@ L.AUCTIONATORCOMPAT_NO_PRICES_DESC = "경매 가격이 없으면 다른 애드�
 L.AUCTIONATORCOMPAT_LIMITS = "다른 애드온에는 Auctionator가 설치된 것으로 보이며, 가격만 제공합니다."
 L.AUCTIONATORCOMPAT_LIMITS_DESC = "Auctionator의 검색과 구매 목록은 없으므로, 이를 사용하는 애드온은 오류를 "
     .. "표시할 수 있습니다. 켠 뒤에 /reload 하면 접속할 때 Auctionator를 찾는 애드온도 찾을 수 있습니다."
-
--- PawnCompatibility
-L.PAWNCOMPAT_TITLE = "Pawn 호환"
+L.PAWNCOMPAT_TITLE = "Pawn"
 L.PAWNCOMPAT_DESC = "Pawn 애드온이 설치되어 있지 않을 때 그 자리를 대신하여, Pawn의 능력치 가중치와 업그레이드를 "
     .. "읽도록 만들어진 다른 애드온이 '업그레이드 화살표'의 것을 읽게 합니다. Forever++라는 이름의 Pawn 가중치 "
     .. "하나로 제공됩니다."

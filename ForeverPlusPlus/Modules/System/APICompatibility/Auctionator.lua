@@ -1,4 +1,4 @@
--- Auctionator Compatibility: off by default. Stands in for the Auctionator addon while it isn't
+-- API Compatibility's Auctionator: off by default. Stands in for the Auctionator addon while it isn't
 -- installed, so an addon made to read Auctionator's prices reads Auction House's Auction Prices
 -- instead. It sets the global `Auctionator` (through Lib/StandIns.lua, never over the real one)
 -- with the price half of Auctionator's public API, `Auctionator.API.v1` (Auctionator 358,
@@ -14,7 +14,7 @@
 --     calls when Auctionator is there. Auctionator's sends C_AuctionHouse.ReplicateItems, and so
 --     does this, so the button does what it did.
 -- It registers at its own login, which comes before ours, so the global is set as this file
--- loads when the saved file says the module is on, and taken away again at login if it isn't.
+-- loads when the saved file says the part is on, and taken away again at login if it isn't.
 local _, ns = ...
 
 local type, error, time, floor = type, error, time, math.floor
@@ -23,12 +23,14 @@ local C_Item, C_AuctionHouse = C_Item, C_AuctionHouse
 local L = ns.L
 local Prices, StandIns = ns.Prices, ns.StandIns
 
-local module = ns.NewModule("AuctionatorCompatibility", L.AUCTIONATORCOMPAT_DESC, {
-    enabled = false,
+local parent = ns.modules.APICompatibility
+local KEY = "auctionator"
+local module = parent:NewPart({
+    key = KEY, name = L.AUCTIONATORCOMPAT_TITLE, description = L.AUCTIONATORCOMPAT_DESC,
+    section = L.AUCTIONATORCOMPAT_TITLE,
+}, {
+    [KEY] = false,
 })
-module.title = L.AUCTIONATORCOMPAT_TITLE
-module.group = "system"
-module.added = "2.0.0"
 
 local GLOBAL = "Auctionator"
 
@@ -58,7 +60,7 @@ module.notice = {
 
 -- The stand-in ------------------------------------------------------------------------------------
 -- One table for the session, so an addon that kept it, or registered on its bus, before a profile
--- switch turned the module off and on is still heard after. While the module is off every
+-- switch turned the part off and on is still heard after. While the part is off every
 -- function answers as Auctionator does with no data: nil.
 
 local active = false
@@ -229,7 +231,7 @@ local function listen()
         end
         if had ~= Prices.Available() then -- Auction Prices turned on or off: the name's red, or not
             had = Prices.Available()
-            ns.RefreshSetting(module.name)
+            ns.RefreshSetting(parent.name)
         end
     end)
     -- Our scan is the browse of everything that Auctionator's own scan is, so its results are
@@ -245,12 +247,12 @@ end
 
 -- Before login, for an addon that looks for Auctionator at its own (see the top of the file).
 -- The saved variables are loaded by now (the TOC's LoadSavedVariablesFirst).
-if ns.Store.SavedOn(_G.ForeverPlusPlusDB, _G.ForeverPlusPlusCharDB, module.name) then
+if ns.Store.SavedOn(_G.ForeverPlusPlusDB, _G.ForeverPlusPlusCharDB, parent.name, KEY) then
     StandIns.Claim(GLOBAL, standIn)
 end
 
 function module:OnLoad()
-    if not self.db.enabled then
+    if not (self.db.enabled and ns.PartOn(parent, KEY)) then
         StandIns.Release(GLOBAL) -- the saved file said on, and the profile in use says off
     end
 end

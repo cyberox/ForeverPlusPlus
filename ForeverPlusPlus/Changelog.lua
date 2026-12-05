@@ -226,18 +226,18 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, off by default, "
                     .. "draws the flight masters you haven't discovered yet in gray. Thanks to xh43k "
                     .. "for the idea." },
-                { L.AUCTIONATORCOMPAT_TITLE, "A new module, off by default, that stands in for the "
-                    .. "Auctionator addon while it isn't installed, so other addons made to read "
-                    .. "Auctionator's prices read Auction House's Auction Prices instead. Cheap "
-                    .. "Upgrades takes our scan as it took Auctionator's, so one scan of the auction "
-                    .. "house serves both. Auctionator's searches and shopping lists aren't part of "
-                    .. "it. Thanks to xh43k for the idea." },
-                { L.PAWNCOMPAT_TITLE, "A new module, off by default, that stands in for the Pawn "
-                    .. "addon while it isn't installed, so other addons made to read Pawn's stat "
-                    .. "weights and upgrades read Upgrade Arrows' instead, as one Pawn scale called "
-                    .. "Forever++. With it on, Cheap Upgrades' Use Pawn's Stat Weights judges gear by "
-                    .. "your Forever++ weights, with nothing to export or import. Thanks to xh43k "
-                    .. "for the idea." },
+                { L.APICOMPAT_TITLE, "A new module, off by default, that stands in for another addon "
+                    .. "while it isn't installed, so addons made to read that addon read Forever++ "
+                    .. "instead. It has two parts, each off by default too. Thanks to xh43k for the "
+                    .. "idea." },
+                { L.APICOMPAT_TITLE, "Auctionator gives other addons Auction House's Auction Prices "
+                    .. "through Auctionator's own price functions. Cheap Upgrades takes our scan as "
+                    .. "it took Auctionator's, so one scan of the auction house serves both. "
+                    .. "Auctionator's searches and shopping lists aren't part of it." },
+                { L.APICOMPAT_TITLE, "Pawn gives other addons Upgrade Arrows' stat weights and "
+                    .. "upgrades, as one Pawn scale called Forever++. With it on, Cheap Upgrades' "
+                    .. "Use Pawn's Stat Weights judges gear by your Forever++ weights, with nothing "
+                    .. "to export or import." },
                 { L.CHANGELOG_SETTINGS, "All Modules Off, a new preset, turns every module off, so "
                     .. "Forever++ changes nothing until you turn modules on. A fresh install asks "
                     .. "once, at its first login, whether to start from it or from Recommended "

@@ -230,8 +230,10 @@ L.MOVABLEFRAMERATE_TITLE = "可移動幀率顯示"
 L.MOVABLEFRAMERATE_DESC = "像暴雪本身的框架一樣，在編輯模式中移動幀數文字（Ctrl+R）並調整大小。"
     .. "在你移動它之前，它會留在暴雪原本的位置。"
 
--- AuctionatorCompatibility
-L.AUCTIONATORCOMPAT_TITLE = "Auctionator 相容"
+-- APICompatibility
+L.APICOMPAT_TITLE = "API 相容"
+L.APICOMPAT_DESC = "在未安裝其他插件時代替它們，讓原本讀取這些插件資料的插件改為讀取 Forever++ 的資料。"
+L.AUCTIONATORCOMPAT_TITLE = "Auctionator"
 L.AUCTIONATORCOMPAT_DESC = "在未安裝 Auctionator 插件時代替它，讓原本讀取 Auctionator 價格的其他插件"
     .. "改為讀取「拍賣場」的「拍賣價格」。"
 L.AUCTIONATORCOMPAT_INSTALLED = "已安裝 Auctionator，無需代替。"
@@ -240,9 +242,7 @@ L.AUCTIONATORCOMPAT_NO_PRICES_DESC = "沒有拍賣價格，就沒有可提供給
 L.AUCTIONATORCOMPAT_LIMITS = "其他插件會認為已安裝 Auctionator，但只有價格。"
 L.AUCTIONATORCOMPAT_LIMITS_DESC = "這裡沒有 Auctionator 的搜尋和購物清單，使用它們的插件可能會顯示錯誤。"
     .. "開啟後請 /reload，讓在登入時尋找 Auctionator 的插件能找到它。"
-
--- PawnCompatibility
-L.PAWNCOMPAT_TITLE = "Pawn 相容"
+L.PAWNCOMPAT_TITLE = "Pawn"
 L.PAWNCOMPAT_DESC = "在未安裝 Pawn 插件時代替它，讓原本讀取 Pawn 屬性權重和升級判斷的其他插件"
     .. "改為讀取「升級箭頭」的資料，以一個名為 Forever++ 的 Pawn 權重方案提供。"
 L.PAWNCOMPAT_INSTALLED = "已安裝 Pawn，無需代替。"

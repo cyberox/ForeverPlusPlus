@@ -125,8 +125,7 @@ Everything is on by default except where noted, and anything a later update adds
 - **Minimap Button**: A Forever++ button on the minimap or in the addon compartment. Click it for a menu of quick toggles you can customize, with game settings such as NPC Names and Enable Interact Key, or right-click for settings. It shows how many errors Error Catcher caught.
 - **Slash Commands**: Adds `/rl` to reload the UI, `/clear` to empty the chat window, `/kb` to open Quick Keybind Mode, and `/pull 10` to start the game's pull countdown, each with its own checkbox.
 - **Controller Mode**: A Settings page that keeps a setup for the controller interface and one for keyboard and mouse: a Forever++ profile, an Edit Mode layout, and a set of addons each. Logging in on the other interface switches to its profile and layout, and asks to reload only when the addons loaded aren't its set. Off by default.
-- **Auctionator Compatibility**: Stands in for the Auctionator addon while it isn't installed, so addons made to read Auctionator's prices, or its scan as Cheap Upgrades does, read Auction House's Auction Prices instead. Off by default.
-- **Pawn Compatibility**: Stands in for the Pawn addon while it isn't installed, so addons made to read Pawn's stat weights and upgrades, as Cheap Upgrades does, read Upgrade Arrows' instead, as one Pawn scale called Forever++. Off by default.
+- **API Compatibility**: Two parts, both off by default, that stand in for an addon that isn't installed, so addons made to read it, such as Cheap Upgrades, read Forever++ instead. Auctionator gives Auction House's Auction Prices and our scan. Pawn gives Upgrade Arrows' stat weights and upgrades, as one Pawn scale called Forever++. Off by default.
 
 ### Units
 

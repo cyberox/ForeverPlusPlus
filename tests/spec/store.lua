@@ -412,4 +412,9 @@ do
     eq(Store.SavedOn(db, { profile = "gone" }, "Compat"), true, "saved on: a profile that's gone reads Default")
     eq(Store.SavedOn(nil, nil, "Compat"), false, "saved on: no saved file")
     eq(Store.SavedOn(db, nil, "Compat"), false, "saved on: a character never seen")
+    eq(Store.SavedOn(db, {}, "Compat", "part"), false, "saved on: a part never set")
+    db.settings.Compat.part = true
+    eq(Store.SavedOn(db, {}, "Compat", "part"), true, "saved on: the module and its part")
+    db.settings.Compat.enabled = false
+    eq(Store.SavedOn(db, {}, "Compat", "part"), false, "saved on: a part of a module that's off")
 end

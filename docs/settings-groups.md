@@ -149,8 +149,7 @@ Forever++ itself and the game client. 6 modules.
 | Controller Mode | itself, with its page | off | 0 | none |
 | Auto Screenshot | itself | off | 15 | none |
 | **Small Helpers** | Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, Talent Gear Sets, Follow Sound Device | 2 of 6 | 14 | none |
-| Auctionator Compatibility | itself (new in 2.0.0) | off | 0 | none |
-| Pawn Compatibility | itself (new in 2.0.0) | off | 0 | none |
+| **API Compatibility** | Auctionator, Pawn (all new in 2.0.0) | off, 0 of 2 | 0 | none |
 
 ## Developer
 

@@ -231,7 +231,7 @@ Prices.OnScanned(function() scans = scans + 1 end)
 Prices.Scanned()
 eq(scans, 1, "scanned: listeners hear of a finished scan")
 
--- Our own stand-in for Auctionator (Auctionator Compatibility) isn't Auctionator: its prices are
+-- Our own stand-in for Auctionator (API Compatibility's) isn't Auctionator: its prices are
 -- ours, so reading them as Auctionator's would go round in a circle.
 Auctionator = nil
 local standIn = { API = { v1 = { GetAuctionPriceByItemID = function() return 1 end } } }

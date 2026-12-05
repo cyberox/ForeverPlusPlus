@@ -261,8 +261,11 @@ L.MOVABLEFRAMERATE_DESC = "Перемещать текст частоты кад
     .. "редактирования, как собственные рамки Blizzard. Пока вы его не переместите, он остается там, "
     .. "где его ставит Blizzard."
 
--- AuctionatorCompatibility
-L.AUCTIONATORCOMPAT_TITLE = "Совместимость с Auctionator"
+-- APICompatibility
+L.APICOMPAT_TITLE = "Совместимость API"
+L.APICOMPAT_DESC = "Заменять другие модификации, пока они не установлены, чтобы модификации, "
+    .. "читающие их данные, получали данные Forever++."
+L.AUCTIONATORCOMPAT_TITLE = "Auctionator"
 L.AUCTIONATORCOMPAT_DESC = "Заменять модификацию Auctionator, пока она не установлена, чтобы другие "
     .. "модификации, читающие цены Auctionator, получали «Цены аукциона» модуля «Аукцион»."
 L.AUCTIONATORCOMPAT_INSTALLED = "Auctionator установлен, поэтому заменять нечего."
@@ -272,9 +275,7 @@ L.AUCTIONATORCOMPAT_LIMITS = "Другие модификации видят Auc
 L.AUCTIONATORCOMPAT_LIMITS_DESC = "Поиска и списков покупок Auctionator здесь нет, поэтому модификация, "
     .. "которая ими пользуется, может показать ошибку. После включения выполните /reload, чтобы "
     .. "модификации, ищущие Auctionator при входе, нашли его."
-
--- PawnCompatibility
-L.PAWNCOMPAT_TITLE = "Совместимость с Pawn"
+L.PAWNCOMPAT_TITLE = "Pawn"
 L.PAWNCOMPAT_DESC = "Заменять модификацию Pawn, пока она не установлена, чтобы другие модификации, "
     .. "читающие веса характеристик и улучшения Pawn, получали данные «Стрелок улучшений» в виде одной "
     .. "шкалы Pawn под названием Forever++."

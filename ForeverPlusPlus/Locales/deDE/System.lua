@@ -261,8 +261,11 @@ L.MOVABLEFRAMERATE_DESC = "Verschiebt den Bildratentext (Strg+R) im Bearbeitungs
     .. "Größe, wie bei Blizzards eigenen Rahmen. Bis Ihr ihn verschiebt, bleibt er, wo Blizzard ihn "
     .. "hinsetzt."
 
--- AuctionatorCompatibility
-L.AUCTIONATORCOMPAT_TITLE = "Auctionator-Kompatibilität"
+-- APICompatibility
+L.APICOMPAT_TITLE = "API-Kompatibilität"
+L.APICOMPAT_DESC = "Vertritt andere Addons, solange sie nicht installiert sind, damit Addons, die "
+    .. "deren Daten lesen, stattdessen die von Forever++ lesen."
+L.AUCTIONATORCOMPAT_TITLE = "Auctionator"
 L.AUCTIONATORCOMPAT_DESC = "Vertritt das Addon Auctionator, solange es nicht installiert ist, damit andere "
     .. "Addons, die Auctionators Preise lesen, stattdessen „Auktionspreise“ vom Auktionshaus lesen."
 L.AUCTIONATORCOMPAT_INSTALLED = "Auctionator ist installiert, es gibt also nichts zu vertreten."
@@ -272,9 +275,7 @@ L.AUCTIONATORCOMPAT_LIMITS = "Andere Addons sehen Auctionator als installiert, n
 L.AUCTIONATORCOMPAT_LIMITS_DESC = "Auctionators Suchen und Einkaufslisten gibt es hier nicht, ein Addon, "
     .. "das sie nutzt, kann daher einen Fehler anzeigen. Führt nach dem Einschalten /reload aus, damit "
     .. "Addons, die beim Einloggen nach Auctionator suchen, es finden."
-
--- PawnCompatibility
-L.PAWNCOMPAT_TITLE = "Pawn-Kompatibilität"
+L.PAWNCOMPAT_TITLE = "Pawn"
 L.PAWNCOMPAT_DESC = "Vertritt das Addon Pawn, solange es nicht installiert ist, damit andere Addons, die "
     .. "Pawns Wertegewichtung und Verbesserungen lesen, stattdessen die der Verbesserungspfeile lesen, "
     .. "als eine Pawn-Skala namens Forever++."
