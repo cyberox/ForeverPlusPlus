@@ -39,15 +39,16 @@ local CreateFrame, C_Map, C_MapExplorationInfo = CreateFrame, C_Map, C_MapExplor
 
 local WorldMap, MapPins = ns.WorldMap, ns.MapPins
 
-local WIDTH, HEIGHT = 400, 316
+local WIDTH, HEIGHT = 400, 276
 local MAP_HEIGHT = 250 -- the map on the stage, 375 wide: as big as fits inside its window
 -- The map window round it, a little smaller than life so its title bar doesn't take the page, but
 -- big enough that the title and what a module writes beside it can be read (at 0.6 they
 -- couldn't, 2026-12-04): the real
 -- window is 702 wide round a map of 698. In its own units, the map starts WINDOW_TOP under its top
--- (TITLE_CANVAS_SPACER_FRAME_HEIGHT) and WINDOW_SIDE inside its left, right, and bottom
--- (Blizzard_WorldMap.xml, wow-ui-source's `forever` branch, read 2026-12-04).
-local WINDOW_SCALE, WINDOW_TOP, WINDOW_SIDE = 0.8, 67, 2
+-- (the title bar's height, where the template's own background starts) and WINDOW_SIDE inside its
+-- left, right, and bottom (Blizzard_WorldMap.xml, wow-ui-source's `forever` branch, read
+-- 2026-12-04).
+local WINDOW_SCALE, WINDOW_TOP, WINDOW_SIDE = 0.8, 21, 2
 local WINDOW_BOTTOM = 4 -- the map's bottom above the stage's
 -- Elwynn Forest, the quest tracker stage's first zone too: towns, roads, a capital, and art every
 -- client has.
@@ -122,18 +123,25 @@ local function drawExplored(stage, frame, layer)
     return drawn
 end
 
--- The map window round the map: Blizzard's own frame of the windowed world map
--- (WorldMapFrame.BorderFrame, a PortraitFrameTemplate with the quest log's book as its portrait
--- and "Map & Quest Log" for a title), made from its template at WINDOW_SCALE and placed as
--- Blizzard_WorldMap.xml places the map in it. Over the map, as Blizzard's is, with its
--- background moved under (as WorldMapMixin:OnLoad does), and deaf to the mouse: its close button
--- would hide it. The navigation bar beside the portrait isn't drawn. Probe: a client without the
--- template gets the map alone.
+-- The map window round the map: Blizzard's own frame of the world map (WorldMapFrame.BorderFrame,
+-- a PortraitFrameTemplate titled "Map & Quest Log"), made from its template at WINDOW_SCALE, in
+-- the border the maximized map has, with no portrait (WorldMapMixin:Maximize), and the map right
+-- under its title bar. The real window has its navigation bar between the two, which isn't drawn:
+-- with the portrait and the room left for the bar, the sample had a wide empty band over the map
+-- (2026-12-04). Over the map, as Blizzard's is, with its background moved under (as
+-- WorldMapMixin:OnLoad does), and deaf to the mouse: its close button would hide it. Probe: a
+-- client without the template or that border gets the map alone.
 local function drawWindow(frame, area, level)
     local ok, border = pcall(CreateFrame, "Frame", nil, frame, "PortraitFrameTemplate")
     if not (ok and border) then
         return
     end
+    if not (border.SetBorder and border.SetPortraitShown
+            and pcall(border.SetBorder, border, "ButtonFrameTemplateNoPortrait")) then
+        border:Hide()
+        return
+    end
+    border:SetPortraitShown(false)
     border:SetScale(WINDOW_SCALE)
     border:SetFrameLevel(level)
     border:SetSize(area:GetWidth() / WINDOW_SCALE + 2 * WINDOW_SIDE,
@@ -148,9 +156,6 @@ local function drawWindow(frame, area, level)
     end
     if border.TopTileStreaks then
         border.TopTileStreaks:Hide()
-    end
-    if border.SetPortraitToAsset then
-        pcall(border.SetPortraitToAsset, border, "Interface\\QuestFrame\\UI-QuestLog-BookIcon")
     end
     local title = _G.MAP_AND_QUEST_LOG or _G.WORLD_MAP
     if border.SetTitle and ns.IsText(title, true) then
