@@ -5,6 +5,56 @@ local ns, eq, near, game = T.ns, T.eq, T.near, T.game
 
 local ItemStats, Equipment, Talents = ns.ItemStats, ns.Equipment, ns.Talents
 
+-- The Polestar addon's item tiles (Lib/ItemButtons.lua, EachPolestarRow): read from its global by
+-- fields it doesn't promise, so anything missing or of another shape is no tiles, never an error.
+do
+    local Each = ns.ItemButtons.EachPolestarRow
+    local function read()
+        local list = {}
+        Each(function(icon, id)
+            list[#list + 1] = icon.name .. "=" .. tostring(id)
+        end)
+        table.sort(list)
+        return table.concat(list, " ")
+    end
+    local function icon(name)
+        return { name = name, GetDrawLayer = function() return "ARTWORK" end }
+    end
+    local function tile(name, shown, fields)
+        local frame = { Icon = icon(name), IsVisible = function() return shown end }
+        for key, value in pairs(fields) do
+            frame[key] = value
+        end
+        return frame
+    end
+    local before = rawget(_G, "Polestar")
+    _G.Polestar = nil
+    eq(read(), "", "polestar: nothing without the addon")
+    _G.Polestar = { UI = "moved" }
+    eq(read(), "", "polestar: nothing when a field isn't what it was")
+    _G.Polestar = { UI = { Picker = { details = "moved" }, DungeonsSection = { blocks = { 5, { Tiles = 7 } } } } }
+    eq(read(), "", "polestar: nothing when a list isn't what it was")
+    local drops = { tile("drop", true, { psID = 400 }) }
+    _G.Polestar = { UI = {
+        Picker = { details = { Rewards = {
+            tile("axe", true, { psReward = { item = 100 } }),
+            tile("stance", true, { psReward = { spell = 2458 } }),
+            tile("stale", false, { psReward = { item = 300 } }),
+            { Icon = "moved" },
+        } } },
+        DungeonsSection = {
+            blocks = { { Tiles = { tile("quest", true, { psID = 200 }), tile("text", true, { psID = "x" }) } },
+                { Tiles = drops } },
+            bossLootTiles = drops,
+            atts = { { Tiles = { tile("key", true, { psID = 500 }) } } },
+        },
+        Lookup = { details = { Icon = icon("picked"), Well = { psItem = 600, IsVisible = function() return true end } } },
+    } }
+    eq(read(), "axe=100 drop=400 key=500 picked=600 quest=200 stale=nil stance=nil text=nil",
+        "polestar: each tile once with its item, none for a spell, a hidden tile, or an ID that isn't a number")
+    _G.Polestar = before
+end
+
 -- A mark's size keeps in proportion to the icon it's on (Lib/ItemButtons.lua, MarkSize).
 do
     local MarkSize = ns.ItemButtons.MarkSize

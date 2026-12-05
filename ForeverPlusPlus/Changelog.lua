@@ -212,6 +212,10 @@ ns.changelog = {
                     .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
                     .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "
                     .. "under Show On, off by default. Thanks to xh43k for the idea." },
+                { L.ITEMMARKS_TITLE, "Upgrade Arrows also marks the items in the Polestar addon's "
+                    .. "window, if you have it: a guide's rewards, a dungeon's quest rewards and "
+                    .. "boss drops, and the item Lookup shows. A Polestar checkbox under Show On, "
+                    .. "off by default. Thanks to xh43k for the idea." },
                 { L.CHARACTERWINDOW_TITLE, "Hit Cap, a new part, off by default. The Hit Chance "
                     .. "tooltip shows how far your hit is from the raid boss cap for the way your "
                     .. "class fights: red with what's missing, green once capped." },

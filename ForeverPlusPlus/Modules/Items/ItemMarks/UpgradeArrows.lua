@@ -58,6 +58,7 @@ local module = ns.modules.ItemMarks:NewPart({
     upgradeLoot = true,
     upgradeQuests = true,
     upgradeJournal = false,
+    upgradePolestar = false,
     upgradeAuction = true,
     weights = {}, -- data: profile key -> { stat -> weight }, what the player changed
     -- data, per character: class -> the tree picked ("1" to "3", or "bear"); none is Auto (the
@@ -194,6 +195,7 @@ module:AddOptions(ns.Options({
     ItemButtons.PlaceOption("loot", { description = L.UPGRADEARROWS_LOOT_DESC }, PREFIX),
     ItemButtons.PlaceOption("quests", { description = L.UPGRADEARROWS_QUESTS_DESC }, PREFIX),
     ItemButtons.PlaceOption("journal", nil, PREFIX),
+    ItemButtons.PlaceOption("polestar", nil, PREFIX),
 }))
 
 -- Gray rows in Settings: that the arrows are an estimate, and, while the UpgradeArrow addon is
@@ -601,7 +603,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, bag)
         link = false
     end
     setArrow(arrows, icon, link and markOf(link))
-end, { prefix = PREFIX })
+end, { prefix = PREFIX, places = { "bags", "bank", "merchant", "auction", "loot", "journal", "polestar" } })
 module.preview = walk:Preview()
 
 -- Quest rewards ---------------------------------------------------------------------------------

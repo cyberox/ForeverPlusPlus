@@ -199,14 +199,16 @@ local PLACE_NAMES = {
     mail = L.ICONMARK_PLACE_MAIL,
     quests = L.ICONMARK_PLACE_QUESTS,
     journal = L.ICONMARK_PLACE_JOURNAL,
+    polestar = L.ICONMARK_PLACE_POLESTAR,
 }
 
 ---A place's checkbox in a mark's Show On section (key `place`): its name is the same in every
 ---module, its description says what that module does there. List them bags, bank, merchant,
 ---auction, loot, then the module's own (mail, quests), then journal (the DungeonJournal addon's
----loot lists, which brings its own description). Give it a `description` in `extra`. With
+---loot lists) and polestar (the Polestar addon's item tiles), each of which brings its own
+---description. Give another a `description` in `extra`. With
 ---`prefix`, its key takes it (`ItemButtons.Key`: `knownBags`), as a mark that is a part's does.
----@param place string bags, bank, merchant, auction, loot, mail, quests, or journal
+---@param place string bags, bank, merchant, auction, loot, mail, quests, journal, or polestar
 ---@param extra? table
 ---@param prefix? string
 ---@return table option
@@ -219,6 +221,11 @@ function ItemButtons.PlaceOption(place, extra, prefix)
         option.description = L.ICONMARK_PLACE_JOURNAL_DESC
         option.available = ItemButtons.HasJournal
         option.needs = format(L.SETTINGS_NEEDS_ADDON, L.ICONMARK_PLACE_JOURNAL)
+        option.added = "2.0.0"
+    elseif place == "polestar" then
+        option.description = L.ICONMARK_PLACE_POLESTAR_DESC
+        option.available = ItemButtons.HasPolestar
+        option.needs = format(L.SETTINGS_NEEDS_ADDON, L.ICONMARK_PLACE_POLESTAR)
         option.added = "2.0.0"
     end
     return withExtra(option, extra)
@@ -614,6 +621,150 @@ function ItemButtons.CancelJournal(update)
     end
 end
 
+-- Polestar ----------------------------------------------------------------------------------------
+-- The item tiles of the Polestar addon's window (Polestar 0.4.4.2, read from its source
+-- 2026-12-05, github.com/fitzforge/polestar): a guide's rewards in its details pane, a dungeon's
+-- quest rewards, a boss's drops, and an attunement's item, and the icon of the item Lookup has
+-- picked. Its namespace is the global `Polestar`, and each tile is a button with `Icon`, its
+-- texture, and the item's ID on a field of the tile, set again each time it's painted. None of
+-- that is promised (its docs: everything outside Polestar.API "may change in any release"), so
+-- every step is checked and a field that moved means no tiles, never an error. As with the
+-- DungeonJournal addon, its window is made the first time it opens and nothing says when a tile
+-- was painted, so a frame of ours in its window looks a few times a second while it shows.
+
+local POLESTAR = "Polestar"
+
+local function field(from, key)
+    local value = type(from) == "table" and from[key]
+    return type(value) == "table" and value or nil
+end
+
+-- Its window (the global frame PolestarPicker), once it has made it.
+local function polestarWindow()
+    local frame = rawget(_G, "PolestarPicker") -- another addon's: not always there
+    if type(frame) == "table" and type(frame.IsVisible) == "function" then
+        return frame
+    end
+end
+
+---Whether the Polestar addon is there, for an option that needs it.
+---@return boolean
+function ItemButtons.HasPolestar()
+    local addons = _G.C_AddOns
+    return addons and addons.IsAddOnLoaded and addons.IsAddOnLoaded(POLESTAR) and true or false
+end
+
+---Calls `fn(icon, itemID)` for each item tile of the Polestar addon's window. `itemID` is nil
+---for a tile that isn't showing an item now (hidden, or showing a spell or a line of text).
+---@param fn fun(icon: table, itemID: number?)
+function ItemButtons.EachPolestarRow(fn)
+    local ui = field(rawget(_G, POLESTAR), "UI")
+    if not ui then
+        return
+    end
+    local done = {} -- a list of tiles can be reached two ways (a boss's drops)
+    local function tile(frame, icon, id)
+        if type(icon) == "table" and type(icon.GetDrawLayer) == "function" and not done[icon]
+            and type(frame.IsVisible) == "function" then
+            done[icon] = true
+            id = frame:IsVisible() and type(id) == "number" and id or nil
+            fn(icon, id)
+        end
+    end
+    local function tiles(list, read)
+        if type(list) ~= "table" then
+            return
+        end
+        for _, each in ipairs(list) do
+            if type(each) == "table" then
+                tile(each, each.Icon, read(each))
+            end
+        end
+    end
+    local function byID(each)
+        return each.psID
+    end
+    -- A guide's rewards: a tile's entry has `item`, or a spell or text.
+    tiles(field(field(field(ui, "Picker"), "details"), "Rewards"), function(each)
+        return type(each.psReward) == "table" and each.psReward.item
+    end)
+    -- Dungeons: each quest block's rewards, the open boss's drops, each attunement's item.
+    local dungeons = field(ui, "DungeonsSection")
+    for _, block in ipairs(field(dungeons, "blocks") or {}) do
+        tiles(field(block, "Tiles"), byID)
+    end
+    tiles(field(dungeons, "bossLootTiles"), byID)
+    for _, head in ipairs(field(dungeons, "atts") or {}) do
+        tiles(field(head, "Tiles"), byID)
+    end
+    -- Lookup: the picked result's icon, an item's only while its well says so.
+    local details = field(field(ui, "Lookup"), "details")
+    local well = field(details, "Well")
+    if well then
+        tile(well, details.Icon, well.psItem)
+    end
+end
+
+local polestarUpdates = {} -- update -> true, for each walk marking the tiles
+local polestarWatcher, polestarFinder, polestarSeen
+
+local function polestarLook()
+    local ids = {}
+    ItemButtons.EachPolestarRow(function(_, id)
+        ids[#ids + 1] = id or 0
+    end)
+    local now = concat(ids, ",")
+    if now ~= polestarSeen then
+        polestarSeen = now
+        for update in pairs(polestarUpdates) do
+            update()
+        end
+    end
+end
+
+-- Our frame in its window, once the addon has made it. Returns whether it has.
+local function polestarAttach()
+    local window = polestarWindow()
+    if not window then
+        return false
+    end
+    if not polestarWatcher then
+        polestarWatcher = _G.CreateFrame("Frame", nil, window)
+        polestarWatcher:SetScript("OnUpdate", ns.Frames.Throttled(0.25, polestarLook))
+    end
+    polestarWatcher:Show()
+    return true
+end
+
+---Runs `update()` as the Polestar addon's window shows other items, until
+---`ItemButtons.CancelPolestar(update)`. Nothing without the addon.
+---@param update fun()
+function ItemButtons.HookPolestar(update)
+    if not (ItemButtons.HasPolestar() and _G.C_Timer) then
+        return
+    end
+    polestarUpdates[update] = true
+    if not polestarAttach() and not polestarFinder then
+        -- Its window isn't made yet: look for it once a second until it is.
+        polestarFinder = _G.C_Timer.NewTicker(1, function(ticker)
+            if polestarAttach() or not next(polestarUpdates) then
+                ticker:Cancel()
+                polestarFinder = nil
+            end
+        end)
+    end
+end
+
+---Stops running `update` for the Polestar addon's window.
+---@param update fun()
+function ItemButtons.CancelPolestar(update)
+    polestarUpdates[update] = nil
+    if not next(polestarUpdates) and polestarWatcher then
+        polestarWatcher:Hide()
+        polestarSeen = nil
+    end
+end
+
 -- Loot ------------------------------------------------------------------------------------------
 
 -- A loot window row's icon, its loot slot, and the item's link.
@@ -938,7 +1089,9 @@ local PLACES = { "bags", "bank", "merchant", "auction", "loot", "journal" }
 ---off), and `place` is bags (`a`, `b` the bag and slot), bank (the tab and slot), merchant (`a` the
 ---merchant's item index; false too when the Buyback tab draws on the same buttons), auction (the
 ---link with the row's random suffix, `a` the item ID), or loot (`a` the loot slot, nil for a loot
----roll), or journal (the DungeonJournal addon's loot lists: the plain item, `a` its ID). A place is on while `module.db[place]` is, the key its Show On checkbox has
+---roll), or journal (the DungeonJournal addon's loot lists: the plain item, `a` its ID), or
+---polestar (the Polestar addon's item tiles, the same; only for a walk that lists it in
+---`opts.places`). A place is on while `module.db[place]` is, the key its Show On checkbox has
 ---(`PlaceOption`, with `opts.prefix` when the checkboxes have one), unless `opts.shows(place)`
 ---answers. With `opts.addonBags`, a bag addon's bags
 ---and bank are marked only while it answers true, for a mark the bag addon may draw itself (an
@@ -1017,6 +1170,12 @@ function ItemButtons.Walk(module, mark, opts)
             mark(icon, on and itemID and "item:" .. itemID, "journal", itemID)
         end)
     end
+    local function updatePolestar()
+        local on = shows("polestar")
+        ItemButtons.EachPolestarRow(function(icon, itemID)
+            mark(icon, on and itemID and "item:" .. itemID, "polestar", itemID)
+        end)
+    end
 
     local walk = {}
 
@@ -1042,6 +1201,9 @@ function ItemButtons.Walk(module, mark, opts)
         end
         if has.journal then
             ItemButtons.HookJournal(updateJournal)
+        end
+        if has.polestar then
+            ItemButtons.HookPolestar(updatePolestar)
         end
     end
 
@@ -1069,11 +1231,15 @@ function ItemButtons.Walk(module, mark, opts)
         if has.journal then
             updateJournal()
         end
+        if has.polestar then
+            updatePolestar()
+        end
     end
 
     function walk:Stop()
         ItemButtons.CancelAuction(updateAuction)
         ItemButtons.CancelJournal(updateJournal)
+        ItemButtons.CancelPolestar(updatePolestar)
     end
 
     ---The module's `preview` on the bag stage (Lib/Previews.lua): each sample item marked by

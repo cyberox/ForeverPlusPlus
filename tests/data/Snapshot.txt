@@ -544,6 +544,7 @@ option ItemMarks.upgradeMerchant | checkbox true | part upgradeArrows
 option ItemMarks.upgradeOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part upgradeArrows
 option ItemMarks.upgradePadding | slider 1 in 0..10 step 1 | part upgradeArrows
 option ItemMarks.upgradePercent | checkbox false | part upgradeArrows
+option ItemMarks.upgradePolestar | checkbox false | part upgradeArrows
 option ItemMarks.upgradeQuests | checkbox true | part upgradeArrows
 option ItemMarks.upgradeReagentBag | checkbox true | part upgradeArrows
 option ItemMarks.upgradeScores | checkbox false | part upgradeArrows
