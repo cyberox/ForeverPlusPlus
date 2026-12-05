@@ -228,3 +228,61 @@ do
     FarmHud, C_Timer = nil, nil
     Minimap.GetParent, Minimap.HookScript = nil, nil
 end
+
+do
+    -- Yards from the player on a zone 1000 yards wide and 500 tall.
+    local v = { x = 0.5, y = 0.5, width = 1000, height = 500, scale = 1, angle = 0, half = 100, mapID = 1 }
+    eq(Pins.Yards(v, 0.53, 0.58), 50, "yards: 30 east and 40 south is 50")
+
+    -- A layer: what it finds within reach, nearest first, and what it draws.
+    local module = {}
+    local items
+    local def = {
+        find = function(_, add)
+            for _, item in ipairs(items) do
+                add(item, item.x, item.y)
+            end
+        end,
+    }
+    local layer = Pins.NewLayer(module, def)
+    eq(module.timers and module.timers[1], layer, "layer: one of its module's timers, so it stops with it")
+    local far, near, edge, beyond = { x = 0.6, y = 0.5 }, { x = 0.51, y = 0.5 }, { x = 0.5, y = 0.35 },
+        { x = 0.5, y = 0.1 }
+    items = { far, near, edge, beyond }
+    layer:Find(v)
+    local order = {}
+    for i, entry in ipairs(layer.found) do
+        order[i] = entry.item == near and "near" or entry.item == edge and "edge" or entry.item == far and "far"
+            or "beyond"
+    end
+    -- Reach is 1.5 radii (150): far is 100 right, edge 75 up, beyond 200 up.
+    eq(table.concat(order, ","), "near,edge,far", "layer: within reach, nearest first")
+
+    local drawn = {}
+    local function each(size)
+        drawn = {}
+        return layer:Each(v, size, function(item, right, up, state)
+            drawn[#drawn + 1] = (item == near and "near" or item == edge and "edge" or "far") .. "@" .. right
+                .. ":" .. up .. (state and ("=" .. tostring(state)) or "")
+        end)
+    end
+    -- On a round minimap 200 across, a 10 pixel icon is drawn only 5 inside the edge.
+    eq(each(10), 2, "layer: two on the minimap")
+    eq(table.concat(drawn, ","), "near@10:0,edge@0:75", "layer: far, at the edge, isn't drawn")
+    -- An icon over one drawn before it isn't drawn: near is 10 from the middle.
+    items = { near, { x = 0.505, y = 0.5 } }
+    layer:Find(v)
+    eq(each(16), 1, "layer: the farther of two overlapping icons is left out")
+    def.overlap = false
+    eq(each(16), 2, "layer: both, with overlap off")
+    -- A layer's own place: here, everything at the edge, with a state its style goes by.
+    items = { far }
+    layer:Find(v)
+    def.place = function(_, _, _, _, right, up)
+        return right * 0.9, up, "edge"
+    end
+    each(10)
+    eq(drawn[1], "far@90:0=edge", "layer: where its place puts it, with its state")
+    def.place = function() return nil end
+    eq(each(10), 0, "layer: nothing its place leaves out")
+end

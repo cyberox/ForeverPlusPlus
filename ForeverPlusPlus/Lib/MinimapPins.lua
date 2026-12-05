@@ -5,16 +5,18 @@
 -- while an addon says so, with word to whoever places buttons on its edge when that changes. Whether
 -- a farming HUD (ForeverFarmHUD, FarmHud) has taken the minimap into the middle of the screen, with
 -- word when it does and lets go. Also the tracking menu's entries and the gold ring around an icon.
--- Nothing is listened to until a module first asks.
+-- And layers (NewLayer): a module's icons near the player, drawn from those spots each frame they
+-- could have moved, in a pool of frames over the minimap that take no mouse. Nothing is listened
+-- to, and no frame made, until a module first asks.
 --
 -- The names of the game's dots under the mouse aren't readable: since build 70959 the minimap's
 -- mouseover (C_TooltipInfo.GetMinimapMouseover and the tooltip it fills) is secret.
 local _, ns = ...
 
 local sin, cos, pairs, ipairs, next, type = math.sin, math.cos, pairs, ipairs, next, type
-local abs, max, sqrt, _G = math.abs, math.max, math.sqrt, _G
+local abs, max, sqrt, _G, sort, setmetatable = math.abs, math.max, math.sqrt, _G, table.sort, setmetatable
 local Minimap, GetCVarBool, GetPlayerFacing, GetUnitSpeed = Minimap, GetCVarBool, GetPlayerFacing, GetUnitSpeed
-local C_Minimap, GetCursorPosition = C_Minimap, GetCursorPosition
+local C_Minimap, GetCursorPosition, CreateFrame = C_Minimap, GetCursorPosition, CreateFrame
 
 local readable = ns.IsReadable
 
@@ -88,6 +90,16 @@ function MinimapPins.ToMinimap(v, x, y)
     local north = (v.y - y) * v.height * v.scale
     local c, s = cos(v.angle), sin(v.angle)
     return east * c + north * s, north * c - east * s
+end
+
+---How many yards a spot on the view's map is from the player.
+---@param v table a view
+---@param x number
+---@param y number
+---@return number yards
+function MinimapPins.Yards(v, x, y)
+    local east, south = (x - v.x) * v.width, (y - v.y) * v.height
+    return sqrt(east * east + south * south)
 end
 
 ---Minimap units right and up of the minimap's center as a spot on the view's map.
@@ -324,5 +336,276 @@ function MinimapPins.NewMotion()
             end
         end
         return false
+    end
+end
+
+-- Layers -----------------------------------------------------------------------------------------
+-- A module's icons on the minimap, each drawn from its spot on the zone map and the player's own,
+-- so they're exact through moving, turning, and zooming. Which icons are near is worked out again
+-- each second, after a zoom, a change of shape, a farming HUD taking the minimap or letting it go,
+-- and when the module says so (Refresh); their spots on the minimap every frame while the player
+-- moves or turns, and not at all while they stand still.
+--
+-- The icons take no mouse, so the mouse always reaches the minimap: its own tooltip, its clicks
+-- and pings, and the game's dots (a node, a party member, a quest giver) under ours. A module
+-- that wants a tooltip on its icons adds to the minimap's (Gathering Map's, by the cursor's spot).
+--
+-- Every layer's frame is a child of the minimap, so a farming HUD that takes the minimap takes our
+-- icons with it, and its pins are anchored to the minimap itself, so they stay on it under a HUD
+-- that leaves the minimap's children at home (FarmHud).
+
+local NEAR = 1.5 -- icons this many minimap radii away are followed, so one walked toward appears
+local REFRESH = 1 -- seconds between looks for the icons near the player
+local OVERLAP = 0.75 -- icons closer than this share of their size overlap: only the first shows
+
+local Layer = {}
+Layer.__index = Layer
+
+local function byFar(a, b)
+    return a.far2 < b.far2
+end
+
+---Looks for the layer's icons near the player on view `v`, nearest first, so where icons overlap
+---the one nearest the player is the one drawn. No frames: the tests call it.
+---@param v table a view
+function Layer:Find(v)
+    local reach = v.half * (self.def.near or NEAR)
+    self.reach2, self.v, self.count = reach * reach, v, 0
+    self.def.find(v, self.add)
+    local found = self.found
+    for i = self.count + 1, #found do
+        found[i] = nil
+    end
+    sort(found, byFar)
+    self.mapID = v.mapID
+end
+
+-- Whether a spot is on an icon already placed this frame.
+local function overlaps(spots, right, up, count, gap)
+    for i = 1, count, 2 do
+        local dr, du = spots[i] - right, spots[i + 1] - up
+        if dr * dr + du * du < gap * gap then
+            return true
+        end
+    end
+    return false
+end
+
+---Calls `fn(item, right, up, state, i)` for each icon found that's drawn now on view `v`, nearest
+---first, at `size` pixels: on the minimap (or where the layer's `place` puts it), and not on an
+---icon placed before it, `i` counting them. Returns how many. No frames: the tests call it.
+---@param v table a view
+---@param size number
+---@param fn fun(item: any, right: number, up: number, state: any, i: number)
+---@return number count
+function Layer:Each(v, size, fn)
+    local def, spots = self.def, self.spots
+    local place, inset = def.place, size / 2
+    local gap = def.overlap ~= false and size * (def.overlap or OVERLAP)
+    local shown, count = 0, 0
+    for i = 1, #self.found do
+        local entry = self.found[i]
+        local right, up = MinimapPins.ToMinimap(v, entry.x, entry.y)
+        local state
+        if place then
+            right, up, state = place(v, entry.item, entry.x, entry.y, right, up, size)
+        elseif not MinimapPins.Inside(right, up, inset) then
+            right = nil
+        end
+        if right and not (gap and overlaps(spots, right, up, count, gap)) then
+            spots[count + 1], spots[count + 2] = right, up
+            count = count + 2
+            shown = shown + 1
+            fn(entry.item, right, up, state, shown)
+        end
+    end
+    return shown
+end
+
+local function hidePins(layer, from)
+    local pins = layer.pins
+    for i = from, #pins do
+        local pin = pins[i]
+        if pin.item ~= nil then
+            pin.item = nil
+            pin:Hide()
+        end
+    end
+end
+
+local function getPin(layer, i)
+    local pin = layer.pins[i]
+    if not pin then
+        pin = CreateFrame("Frame", nil, layer.frame)
+        pin:EnableMouse(false)
+        -- A level of its own over a few, so each pin draws whole, its art and anything on it (a
+        -- ring), over the one before: at one level the game draws every pin's art before every
+        -- ring, and a neighbor's ring could land between a pin's icon and its ring (in game,
+        -- 2026-11-07). Only a few, so many pins can't climb over the minimap's own buttons.
+        pin:SetFrameLevel(layer.frame:GetFrameLevel() + 1 + (i - 1) % (layer.def.levels or 12))
+        local texture = pin:CreateTexture(nil, "ARTWORK")
+        texture:SetAllPoints()
+        pin.texture = texture
+        layer.pins[i] = pin
+    end
+    return pin
+end
+
+-- Draws an icon for each one found that's drawn now. A pin is styled again only when it shows
+-- another item, its state changed, or the layer asked (`restyle`), and moved only when its spot
+-- changed.
+local function draw(layer, v)
+    local def = layer.def
+    if def.prepare then
+        def.prepare(v)
+    end
+    local size, restyle = def.size(), layer.restyle
+    local shown = layer:Each(v, size, function(item, right, up, state, i)
+        local pin = getPin(layer, i)
+        if restyle or pin.item ~= item or pin.state ~= state then
+            pin.item, pin.state = item, state
+            def.style(pin, item, state, size)
+            pin:Show()
+            pin.right = nil
+        end
+        if pin.right ~= right or pin.up ~= up then
+            pin.right, pin.up = right, up
+            pin:SetPoint("CENTER", Minimap, "CENTER", right, up)
+        end
+    end)
+    hidePins(layer, shown + 1)
+end
+
+local function update(layer, elapsed)
+    layer.sinceRefresh = layer.sinceRefresh + elapsed
+    local due = layer.sinceRefresh >= REFRESH
+    if not (due or layer.redraw or layer.moved()) then
+        return
+    end
+    local v = MinimapPins.View(layer.def.mapID and layer.def.mapID())
+    if not v then
+        hidePins(layer, 1)
+        return
+    end
+    if due or layer.redraw or v.mapID ~= layer.mapID then
+        layer.sinceRefresh = 0
+        layer:Find(v)
+        -- What decides an icon's look can change with time (a node gathered lately fades): each
+        -- look for icons styles them again.
+        layer.restyle = true
+    end
+    draw(layer, v)
+    layer.redraw, layer.restyle = false, false
+end
+
+---A layer of `module`'s icons on the minimap (see Layers above). It draws nothing until Enable,
+---and turns off by itself when its module (or part) does. `def`:
+--- - `find(v, add)`: calls `add(item, x, y)` for each icon there could be on view `v`'s map
+---   (`v.mapID`), `x` and `y` its spot there (0 to 1). `item` is the module's own (a table it keeps,
+---   which the layer never writes to).
+--- - `style(pin, item, state, size)`: sets a pin's look, its art in `pin.texture` (as
+---   ns.MapPins.SetArt takes it) and its size.
+--- - `size()`: the icons' size in pixels, for how far inside the edge one must be and how close
+---   two may be.
+--- - `place(v, item, x, y, right, up, size)`, optional: where an icon is drawn, `right, up, state`
+---   (`state` anything its style goes by), or nil to leave it out. Without it, an icon is drawn
+---   where it is when it's on the minimap.
+--- - `prepare(v)`, optional: called before each frame's drawing, to read the module's settings once.
+--- - `mapID()`, optional: the map to look on (one the player is on), else the player's.
+--- - `level` (frame levels over the minimap, 1), `levels` (how many the pins spread over, 12),
+---   `near` (minimap radii followed, 1.5), `overlap` (a share of the size, 0.75, or false).
+---@param module table
+---@param def table
+---@return table layer
+function MinimapPins.NewLayer(module, def)
+    local layer = setmetatable({
+        module = module, def = def, pins = {}, found = {}, spots = {}, count = 0,
+        sinceRefresh = REFRESH, redraw = true, restyle = true, moved = MinimapPins.NewMotion(),
+    }, Layer)
+    -- What `def.find` calls: keeps an icon within reach, in a record reused from look to look.
+    layer.add = function(item, x, y)
+        local right, up = MinimapPins.ToMinimap(layer.v, x, y)
+        local far2 = right * right + up * up
+        if far2 <= layer.reach2 then
+            local count = layer.count + 1
+            layer.count = count
+            local entry = layer.found[count]
+            if not entry then
+                entry = {}
+                layer.found[count] = entry
+            end
+            entry.item, entry.x, entry.y, entry.far2 = item, x, y, far2
+        end
+    end
+    layer.changed = function()
+        layer:Refresh()
+    end
+    -- Core cancels a module's timers when it turns off (Frames.Timer): this is one of them.
+    local timers = module.timers
+    if not timers then
+        timers = {}
+        module.timers = timers
+    end
+    timers[#timers + 1] = layer
+    return layer
+end
+
+---Draws the layer's icons, looking for them anew; again while on, it looks again and styles every
+---icon anew, as after one of the module's settings changes.
+function Layer:Enable()
+    if not self.frame then
+        self.frame = CreateFrame("Frame", nil, Minimap)
+        self.frame:SetAllPoints(Minimap)
+        self.frame:SetFrameLevel(Minimap:GetFrameLevel() + (self.def.level or 1))
+        self.frame:EnableMouse(false)
+        local layer = self
+        -- Timed while the Profiler records, as the module's own code.
+        self.update = ns.Profiler.Wrap(self.module, function(_, elapsed)
+            update(layer, elapsed)
+        end)
+    end
+    if not self.enabled then
+        self.enabled = true
+        self.frame:SetScript("OnUpdate", self.update)
+        self.frame:Show()
+        self.module:On("MINIMAP_UPDATE_ZOOM", self.changed)
+        MinimapPins.OnShapeChanged(self.changed, true)
+        MinimapPins.OnHUDChanged(self.changed, true)
+    end
+    self.redraw, self.restyle = true, true
+end
+
+---Takes the layer's icons off the minimap, and stops looking for them.
+function Layer:Disable()
+    if not self.enabled then
+        return
+    end
+    self.enabled = false
+    self.frame:SetScript("OnUpdate", nil)
+    self.frame:Hide()
+    hidePins(self, 1)
+    self.found, self.count, self.mapID = {}, 0, nil
+    self.module:Off("MINIMAP_UPDATE_ZOOM", self.changed)
+    MinimapPins.OnShapeChanged(self.changed, false)
+    MinimapPins.OnHUDChanged(self.changed, false)
+end
+
+-- Core's name for it, when the module turns off.
+Layer.Cancel = Layer.Disable
+
+---Enable or Disable.
+---@param on any
+function Layer:Set(on)
+    if on then
+        self:Enable()
+    else
+        self:Disable()
+    end
+end
+
+---Looks for the icons again and styles them anew on the next frame, while the layer is on.
+function Layer:Refresh()
+    if self.enabled then
+        self.redraw, self.restyle = true, true
     end
 end
