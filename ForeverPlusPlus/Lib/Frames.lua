@@ -9,7 +9,7 @@ local _, ns = ...
 local select, ipairs, tinsert, CreateFrame, C_Timer = select, ipairs, table.insert, CreateFrame, C_Timer
 local pcall, UIParent, format = pcall, UIParent, string.format
 local setmetatable, type, unpack, InCombatLockdown = setmetatable, type, unpack, InCombatLockdown
-local pairs, min, max = pairs, math.min, math.max
+local min, max = math.min, math.max
 local getmetatable, hooksecurefunc = getmetatable, hooksecurefunc
 
 local L = ns.L
@@ -428,17 +428,9 @@ local BOX_OWN = { border = true, style = true, background = true }
 function Frames.BoxOptions(prefix, extra)
     extra = extra or {}
     local function keyOf(name)
-        if prefix and prefix ~= "" then
-            return prefix .. name:sub(1, 1):upper() .. name:sub(2)
-        end
-        return name
+        return ns.Prefixed.Key(prefix, name)
     end
-    local all = {}
-    for field, value in pairs(extra) do
-        if not BOX_OWN[field] then
-            all[field] = value
-        end
-    end
+    local all = ns.FieldsExcept(extra, BOX_OWN)
     local border = keyOf("border")
     local nested = withExtra(withExtra({}, all), { requires = border })
     local group = {

@@ -5,7 +5,7 @@
 -- Nothing is made until a layer is enabled.
 local _, ns = ...
 
-local ipairs, pairs, select, type = ipairs, pairs, select, type
+local ipairs, select, type = ipairs, select, type
 local setmetatable, hooksecurefunc = setmetatable, hooksecurefunc
 local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
 local C_Map, GameTooltip = C_Map, GameTooltip
@@ -71,12 +71,7 @@ local LAYER_MAKERS = {
 ---@param extra table
 ---@return table group
 function MapPins.LayerOptions(show, extra)
-    local all = {}
-    for field, value in pairs(extra) do
-        if not LAYER_OWN[field] then
-            all[field] = value
-        end
-    end
+    local all = ns.FieldsExcept(extra, LAYER_OWN)
     local group = {}
     local showKey = show
     if type(show) == "table" then

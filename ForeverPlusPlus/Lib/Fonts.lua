@@ -225,6 +225,8 @@ local withExtra = ns.OptionWith
 
 -- The Smooth Text key beside an Outline key: `outline` and `smooth`, or `fooOutline` and
 -- `fooSmooth`, as every module names the pair.
+local TEXT_OWN = { outline = true, smooth = true } -- TextOptions' fields for one option only
+
 local function smoothKey(key)
     if key == "outline" then
         return "smooth"
@@ -274,13 +276,8 @@ end
 ---@param extra? table
 ---@return table group
 function Fonts.TextOptions(prefix, extra)
-    local outline = (prefix and prefix ~= "") and prefix .. "Outline" or "outline"
-    local both, own = {}, { outline = true, smooth = true }
-    for field, value in pairs(extra or {}) do
-        if not own[field] then
-            both[field] = value
-        end
-    end
+    local outline = ns.Prefixed.Key(prefix, "outline")
+    local both = ns.FieldsExcept(extra, TEXT_OWN)
     extra = extra or {}
     return {
         withExtra(Fonts.OutlineOption(outline, both), extra.outline),

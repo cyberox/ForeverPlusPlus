@@ -37,12 +37,7 @@ local keeper -- the holder whose db.saved has the player's values, or nil
 function FishingSound.Options(extra)
     local L = ns.L
     extra = extra or {}
-    local both = {}
-    for field, value in pairs(extra) do
-        if field ~= "louder" and field ~= "volume" then
-            both[field] = value
-        end
-    end
+    local both = ns.FieldsExcept(extra, { louder = true, volume = true })
     local with = ns.OptionWith
     return {
         with(with({

@@ -9,6 +9,13 @@ local Prefixed = ns.Prefixed
 eq(Prefixed.Key("player", "healthBar"), "playerHealthBar", "key: the prefix, then the key capitalized")
 eq(Prefixed.Key(nil, "healthBar") .. Prefixed.Key("", "level"), "healthBarlevel", "key: no prefix leaves it")
 eq(Prefixed.Plain("player", "playerHealthBar"), "healthBar", "plain: the key back")
+
+-- What a group helper puts on every option: `extra` without the fields one option owns.
+local extra = { section = "S", added = "1.0.0", border = { name = "B" }, shown = false }
+local all = ns.FieldsExcept(extra, { border = true })
+eq(tostring(all.section) .. tostring(all.added) .. tostring(all.border) .. tostring(all.shown), "S1.0.0nilfalse",
+    "fields: all but the owned ones, a false kept")
+eq(all ~= extra and next(ns.FieldsExcept(nil, {})) == nil, true, "fields: a copy, and none for no extra")
 eq(Prefixed.Plain("player", "players"), nil, "plain: a longer word isn't under the prefix")
 eq(Prefixed.Plain("player", "npcLevel"), nil, "plain: nor another part's key")
 eq(Prefixed.Plain("player", "player"), nil, "plain: nor the prefix alone")

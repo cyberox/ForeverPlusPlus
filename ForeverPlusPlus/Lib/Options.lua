@@ -18,6 +18,21 @@ function ns.OptionWith(option, extra)
     return option
 end
 
+---A copy of `extra` without the fields named in `own`: what a helper for a group of options puts
+---on every option of the group, `own` being the fields that are one option's alone.
+---@param extra? table
+---@param own table<string, boolean>
+---@return table
+function ns.FieldsExcept(extra, own)
+    local all = {}
+    for field, value in pairs(extra or {}) do
+        if not own[field] then
+            all[field] = value
+        end
+    end
+    return all
+end
+
 -- A part's settings under its prefix ------------------------------------------------------------------
 -- Parts of one module share its settings, so two parts that were modules with the same setting
 -- names (Player and NPC Nameplates: `healthBar`, `nameSize`, `level`) each keep theirs under a

@@ -34,7 +34,7 @@
 -- Labels are kept per Blizzard unit frame and shared by every module, since plates are pooled.
 local _, ns = ...
 
-local ipairs, pairs, setmetatable, unpack, floor = ipairs, pairs, setmetatable, unpack, math.floor
+local ipairs, setmetatable, unpack, floor = ipairs, setmetatable, unpack, math.floor
 local tinsert = table.insert
 local type, lower, format = type, string.lower, string.format
 local CreateFrame, UnitLevel, UnitClass = CreateFrame, UnitLevel, UnitClass
@@ -99,6 +99,8 @@ function PlateLabel.OutlineOption(extra)
     }, extra))
 end
 
+local SUBTITLE_OWN = { show = true, color = true } -- SubtitleOptions' fields for one option only
+
 ---A plate's subtitle line (a player's guild, an NPC's title) as one group for `ns.Options`, the
 ---same in every plate module: its dropdown (`SUBTITLE_CHOICES`), then its Color nested under it,
 ---Gray or Green. `extra`'s fields go on both (`section`); `extra.show` on the dropdown (its `name`
@@ -108,12 +110,7 @@ end
 ---@param extra table
 ---@return table group
 function PlateLabel.SubtitleOptions(key, extra)
-    local all = {}
-    for field, value in pairs(extra) do
-        if field ~= "show" and field ~= "color" then
-            all[field] = value
-        end
-    end
+    local all = ns.FieldsExcept(extra, SUBTITLE_OWN)
     local color = ns.OptionWith(ns.OptionWith({ requires = key }, all), extra.color)
     color.choices = { { "gray", L.PLATES_COLOR_GRAY }, { "green", L.PLATES_COLOR_GREEN } }
     if color.first then

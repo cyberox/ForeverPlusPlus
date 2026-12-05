@@ -167,11 +167,9 @@ local MARK_OWN = { corner = true, size = true, padding = true, mark = true, pref
 ---@param extra table
 ---@return table group
 function ItemButtons.MarkOptions(module, extra)
-    local all = { section = L.ICONMARK_SECTION_MARK }
-    for field, value in pairs(extra) do
-        if not MARK_OWN[field] then
-            all[field] = value
-        end
+    local all = ns.FieldsExcept(extra, MARK_OWN)
+    if all.section == nil then
+        all.section = L.ICONMARK_SECTION_MARK
     end
     local prefix = extra.prefix
     local function own(key)
