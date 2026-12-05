@@ -171,7 +171,7 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Fade Map When Moving, the game's own setting, is on the World "
                     .. "Map page too, with Faded Opacity under it to set how solid the map stays "
                     .. "while you move: the game always fades it to 50%." },
-                { L.WORLDMAP_TITLE, "Game Icons, a new part, sets how big and how solid the game's "
+                { L.WORLDMAP_TITLE, "Game Icons, a new part, off by default, sets how big and how solid the game's "
                     .. "own icons on the world map are, with a slider for each kind: quests, quest "
                     .. "givers, the map pin, flight masters, dungeon entrances, towns and "
                     .. "landmarks, rares and treasures, and your corpse and graveyards. Player "
@@ -211,7 +211,10 @@ ns.changelog = {
                 { L.ITEMMARKS_TITLE, "Upgrade Arrows, Unusable Items Tint, Already Known, Appearance "
                     .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
                     .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "
-                    .. "under Show On. Thanks to xh43k for the idea." },
+                    .. "under Show On, off by default. Thanks to xh43k for the idea." },
+                { L.UNUSABLEITEMSTINT_TITLE, "Bandages, a new option, off by default, tints your "
+                    .. "bandages red on your action bars and in your bags while you can't be "
+                    .. "bandaged again." },
                 { L.ITEMMARKS_TITLE, "Bind on Equip Marks, a new part, off by default, marks the "
                     .. "items that bind when equipped and aren't bound to you yet, in your bags, the "
                     .. "bank, and the loot window, with the letters BoE or a coin. Gray and white "
@@ -384,8 +387,6 @@ ns.changelog = {
                     .. "and any box you set to it) has a black background, as the player frame's bars "
                     .. "do, so at Background Opacity 100% it matches the player frame. It was the "
                     .. "tooltip's dark blue. The Tooltip style keeps the tooltip's color.",
-                { L.UNUSABLEITEMSTINT_TITLE, "A bandage's red on your action bars stays inside the "
-                    .. "button's rounded frame. It filled the square corners outside the frame." },
                 { L.UNUSABLEITEMSTINT_TITLE, "Items in your bank are tinted the first time you open "
                     .. "it. An item the game hadn't loaded yet was taken as usable until a reload. "
                     .. "Thanks to xh43k for the report." },

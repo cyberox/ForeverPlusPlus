@@ -57,7 +57,7 @@ local module = ns.modules.ItemMarks:NewPart({
     upgradeMerchant = true,
     upgradeLoot = true,
     upgradeQuests = true,
-    upgradeJournal = true,
+    upgradeJournal = false,
     upgradeAuction = true,
     weights = {}, -- data: profile key -> { stat -> weight }, what the player changed
     -- data, per character: class -> the tree picked ("1" to "3", or "bear"); none is Auto (the

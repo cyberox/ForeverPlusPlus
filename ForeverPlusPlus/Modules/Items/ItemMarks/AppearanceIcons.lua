@@ -34,7 +34,7 @@ local module = ns.modules.ItemMarks:NewPart({
     appearanceMerchant = true,
     appearanceAuction = true,
     appearanceLoot = true,
-    appearanceJournal = true,
+    appearanceJournal = false,
     appearanceProfessions = true, -- on a recipe's row in the professions window
     -- Where on the row: "right" end, "before" the name (and its arrow), or "after" it.
     appearanceRecipeSpot = "right",

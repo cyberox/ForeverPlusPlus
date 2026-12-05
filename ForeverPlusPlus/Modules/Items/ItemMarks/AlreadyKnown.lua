@@ -37,7 +37,7 @@ local module = ns.modules.ItemMarks:NewPart({
     knownBags = true,
     knownMail = true,
     knownLoot = true,
-    knownJournal = true,
+    knownJournal = false,
 })
 
 -- The check's corner, size, and padding matter only while the mark has a check.

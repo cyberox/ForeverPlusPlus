@@ -39,13 +39,13 @@ local module = ns.modules.ItemMarks:NewPart({
     key = "unusableTint", name = L.UNUSABLEITEMSTINT_TITLE, description = L.UNUSABLEITEMSTINT_DESC,
     section = L.UNUSABLEITEMSTINT_TITLE, added = "0.8.0",
 }, {
-    unusableBandages = true,
+    unusableBandages = false,
     unusableBags = true,
     unusableBank = true,
     unusableMerchant = true,
     unusableAuction = false,
     unusableLoot = false,
-    unusableJournal = true,
+    unusableJournal = false,
 })
 
 module:AddOptions({

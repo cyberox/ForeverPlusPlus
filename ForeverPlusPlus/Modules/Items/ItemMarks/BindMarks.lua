@@ -38,7 +38,7 @@ local module = ns.modules.ItemMarks:NewPart({
     bindBags = true,
     bindBank = true,
     bindLoot = true,
-    bindJournal = true,
+    bindJournal = false,
 })
 
 -- Blizzard's coin from the loot roll's Greed button: something to sell.

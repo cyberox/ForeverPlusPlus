@@ -35,7 +35,7 @@ local module = ns.modules.ItemMarks:NewPart({
     levelMerchant = true,
     levelAuction = false, -- its icons are small
     levelLoot = true,
-    levelJournal = true,
+    levelJournal = false,
     levelOverAddon = false, -- in the bags of a bag addon that draws item levels itself, too
 })
 module.presets = { developer = { options = { levelCorner = "BOTTOMLEFT" } } }

@@ -41,7 +41,7 @@ local KINDS = {
 }
 local GROUP_TEMPLATE = "GroupMembersPinTemplate"
 
-local defaults = { gamePlayerSize = 100, gameGroupSize = 100 }
+local defaults = { gameIcons = false, gamePlayerSize = 100, gameGroupSize = 100 }
 local byTemplate = {} -- template -> its kind
 for _, kind in ipairs(KINDS) do
     kind.size, kind.alpha = "game" .. kind.key .. "Size", "game" .. kind.key .. "Alpha"
