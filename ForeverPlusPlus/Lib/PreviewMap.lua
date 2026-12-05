@@ -8,7 +8,8 @@
 -- (C_MapExplorationInfo.GetExploredMapTextures) drawn as Blizzard's exploration layer draws them
 -- (WorldMap.DrawArea). The sample character has been only to the west of the zone so far: an
 -- explored area in the east is left off, so Unexplored Areas has something to draw on any
--- character. A client without the art gets plain parchment.
+-- character. A client without the art gets plain parchment. Round it is the world map's own
+-- window, from Blizzard's template (drawWindow).
 --
 -- `stage.canvas` is the map's canvas in map pixels (the art layer's size, 1002 by 668 for a
 -- Classic zone), scaled down to the stage, and `stage.map` answers what our code asks of the world
@@ -36,8 +37,14 @@ local CreateFrame, C_Map, C_MapExplorationInfo = CreateFrame, C_Map, C_MapExplor
 
 local WorldMap, MapPins = ns.WorldMap, ns.MapPins
 
-local WIDTH, HEIGHT = 400, 260
-local MAP_HEIGHT = 256 -- the map on the stage, as tall as fits with an edge around it
+local WIDTH, HEIGHT = 400, 300
+local MAP_HEIGHT = 250 -- the map on the stage, 375 wide: as big as fits inside its window
+-- The map window round it, smaller than life so its title bar doesn't take the page: the real
+-- window is 702 wide round a map of 698. In its own units, the map starts WINDOW_TOP under its top
+-- (TITLE_CANVAS_SPACER_FRAME_HEIGHT) and WINDOW_SIDE inside its left, right, and bottom
+-- (Blizzard_WorldMap.xml, wow-ui-source's `forever` branch, read 2026-12-04).
+local WINDOW_SCALE, WINDOW_TOP, WINDOW_SIDE = 0.6, 67, 2
+local WINDOW_BOTTOM = 4 -- the map's bottom above the stage's
 -- Elwynn Forest, the quest tracker stage's first zone too: towns, roads, a capital, and art every
 -- client has.
 local ZONE = ns.GameData.Map(1429, "Elwynn Forest")
@@ -111,6 +118,42 @@ local function drawExplored(stage, frame, layer)
     return drawn
 end
 
+-- The map window round the map: Blizzard's own frame of the windowed world map
+-- (WorldMapFrame.BorderFrame, a PortraitFrameTemplate with the quest log's book as its portrait
+-- and "Map & Quest Log" for a title), made from its template at WINDOW_SCALE and placed as
+-- Blizzard_WorldMap.xml places the map in it. Over the map, as Blizzard's is, with its
+-- background moved under (as WorldMapMixin:OnLoad does), and deaf to the mouse: its close button
+-- would hide it. The navigation bar beside the portrait isn't drawn. Probe: a client without the
+-- template gets the map alone.
+local function drawWindow(frame, area, level)
+    local ok, border = pcall(CreateFrame, "Frame", nil, frame, "PortraitFrameTemplate")
+    if not (ok and border) then
+        return
+    end
+    border:SetScale(WINDOW_SCALE)
+    border:SetFrameLevel(level)
+    border:SetSize(area:GetWidth() / WINDOW_SCALE + 2 * WINDOW_SIDE,
+        area:GetHeight() / WINDOW_SCALE + WINDOW_TOP + WINDOW_SIDE)
+    border:SetPoint("TOPLEFT", area, "TOPLEFT", -WINDOW_SIDE, WINDOW_TOP)
+    border:EnableMouse(false)
+    if border.CloseButton then
+        border.CloseButton:EnableMouse(false)
+    end
+    if border.Bg then
+        border.Bg:SetParent(frame)
+    end
+    if border.TopTileStreaks then
+        border.TopTileStreaks:Hide()
+    end
+    if border.SetPortraitToAsset then
+        pcall(border.SetPortraitToAsset, border, "Interface\\QuestFrame\\UI-QuestLog-BookIcon")
+    end
+    local title = _G.MAP_AND_QUEST_LOG or _G.WORLD_MAP
+    if border.SetTitle and ns.IsText(title, true) then
+        border:SetTitle(title)
+    end
+end
+
 local function build(stage, frame)
     local layer = artLayer()
     local artWidth = layer and layer.layerWidth or ART_WIDTH
@@ -119,13 +162,15 @@ local function build(stage, frame)
     stage.layer = layer
     stage.artID = C_Map.GetMapArtID and C_Map.GetMapArtID(ZONE)
 
-    -- A dark edge around the map, as the world map's frame has.
-    local edge = frame:CreateTexture(nil, "BACKGROUND")
-    edge:SetColorTexture(0, 0, 0, 0.8)
-    edge:SetSize(artWidth * scale + 2, MAP_HEIGHT + 2)
-    edge:SetPoint("CENTER")
+    -- Where the map is on the stage, black under it as under the world map's.
+    local area = CreateFrame("Frame", nil, frame)
+    area:SetSize(artWidth * scale, MAP_HEIGHT)
+    area:SetPoint("BOTTOM", 0, WINDOW_BOTTOM)
+    local under = area:CreateTexture(nil, "BACKGROUND")
+    under:SetAllPoints()
+    under:SetColorTexture(0, 0, 0, 1)
 
-    local canvas = CreateFrame("Frame", nil, frame)
+    local canvas = CreateFrame("Frame", nil, area)
     canvas:SetSize(artWidth, artHeight)
     canvas:SetScale(scale)
     canvas:SetPoint("CENTER")
@@ -155,13 +200,14 @@ local function build(stage, frame)
     -- Over the map, where the map window's own frames go (Zone Info's panel), at a scale that
     -- makes the map the width of a map window a little smaller than the real one: on the
     -- stage's map at the real window's, the panel's text would be too small to read.
-    local container = CreateFrame("Frame", nil, frame)
+    local container = CreateFrame("Frame", nil, area)
     container:SetScale(CONTAINER_SCALE)
     container:SetSize(artWidth * scale / CONTAINER_SCALE, MAP_HEIGHT / CONTAINER_SCALE)
     container:SetPoint("CENTER")
     container:SetFrameLevel(base + PLAYER_LEVEL + 2)
     container:SetClipsChildren(true)
     stage.container = container
+    drawWindow(frame, area, base + PLAYER_LEVEL + 4)
 
     local explored = CreateFrame("Frame", nil, canvas)
     explored:SetAllPoints()
