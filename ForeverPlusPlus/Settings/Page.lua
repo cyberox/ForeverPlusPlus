@@ -273,6 +273,15 @@ function S.NewPage(frame, formName)
                 onNote()
             end
         end)
+        -- Lit under the mouse while a click does something, as a result's path is.
+        last:SetScript("OnEnter", function()
+            if onNote then
+                lastText:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+            end
+        end)
+        last:SetScript("OnLeave", function()
+            lastText:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
+        end)
         addEntry(view, last, function() return note ~= nil end)
 
         ---Shows `results`, the first `cap` of them, and `text` under them (nil for none), which
@@ -300,6 +309,7 @@ function S.NewPage(frame, formName)
                 return a.order < b.order
             end)
             lastText:SetText(text or "")
+            lastText:SetTextColor(DISABLED_FONT_COLOR:GetRGB())
             view.Refresh()
             layoutStack(view)
         end
@@ -1281,6 +1291,9 @@ function S.NewPage(frame, formName)
     end
     newFound()
     local state -- the state the search is narrowed to (one of STATES), nil for any
+    -- The results are ranked best first (Model.Search); past the first MAX_RESULTS, "and N more"
+    -- lists the rest when clicked, until the text or the chip changes.
+    local showAll = false
     local chipRow = CreateFrame("Frame", nil, frame)
     chipRow:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 0, 2)
     chipRow:SetSize(paneWidth, 20)
@@ -1297,6 +1310,7 @@ function S.NewPage(frame, formName)
         end
         chip:SetScript("OnClick", function()
             state = key ~= "all" and key or nil
+            showAll = false
             pane:SetVerticalScroll(0)
             drawResults()
         end)
@@ -1305,13 +1319,18 @@ function S.NewPage(frame, formName)
 
     function drawResults()
         local list = searching and Model.Search(searching, state) or {}
-        local text
+        local text, more
+        local cap = showAll and #list or MAX_RESULTS
         if #list == 0 then
             text = format(L.SETTINGS_NO_MATCH, searching or "")
-        elseif #list > MAX_RESULTS then
-            text = format(L.SETTINGS_MORE_RESULTS, #list - MAX_RESULTS)
+        elseif #list > cap then
+            text = format(L.SETTINGS_MORE_RESULTS, #list - cap)
+            more = function()
+                showAll = true
+                drawResults()
+            end
         end
-        found.Set(list, MAX_RESULTS, text)
+        found.Set(list, cap, text, more)
         resultsTitle:SetText(format("%s (%d)", _G.SEARCH or "", #list))
         content:SetHeight(found.view:GetHeight())
         for _, chip in ipairs(chips) do
@@ -1524,6 +1543,7 @@ function S.NewPage(frame, formName)
 
     local function searchFor(text)
         searching = text ~= "" and text or nil
+        showAll = false
         if searching then
             tool, extra = nil, nil
             pane:SetVerticalScroll(0)

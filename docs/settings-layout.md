@@ -302,6 +302,8 @@ had.
 - The box in the tab row searches every module, part, and option by name and description, and
   shows results in the page's place, with the list dimmed. Escape, or emptying the box, goes back to where the player was.
 - A result's path is Group > Module > Part.
+- Results from every group are one list, best match first: a title that is the text, starts with
+  it, or has a word starting with it, before one that only mentions it (`Model.NameRank`).
 - Two filter chips under the box, from design F4: **State** (All, On, Off, Changed, New) and
   **Kind** only if module kinds are ever written down. State is in 2.0; Kind is not.
 

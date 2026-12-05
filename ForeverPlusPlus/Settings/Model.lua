@@ -749,12 +749,41 @@ local function inState(state, module, partKey, option)
     return true
 end
 
----Searches every module, part, and option by name and description (a module by its notices too).
----Each result is `{ kind, name, partKey, key, title, path }`: `kind` is "module", "part", or
----"option", `name` the module's, `key` the option's, and `path` where it is (Model.Path). In the
----page's order, a module before its parts and options. With `state` ("on", "off", "changed",
----"new"), only what is in that state, and with no text everything that is: modules and parts for
----on and off, options too for changed and new.
+---How well a name answers a search, lower first: 1 the whole name, 2 its start, 3 the start of a
+---word in it, 4 anywhere in it, nil not in it. Both lowercased. A word starts after a space or an
+---ASCII punctuation mark; a language written without spaces finds it anywhere, which is 4.
+---@param name string
+---@param find string
+---@return number? rank
+function Model.NameRank(name, find)
+    if name == find then
+        return 1
+    end
+    local at = name:find(find, 1, true)
+    if not at then
+        return nil
+    elseif at == 1 then
+        return 2
+    end
+    while at do
+        if name:sub(at - 1, at - 1):find("[%s%p]") then
+            return 3
+        end
+        at = name:find(find, at + 1, true)
+    end
+    return 4
+end
+
+local KIND_ORDER = { module = 1, part = 2, option = 3 }
+
+---Searches every module, part, and option by name and description (a module by its notices too),
+---in every group, whatever tab is open. Each result is `{ kind, name, partKey, key, title, path,
+---rank }`: `kind` is "module", "part", or "option", `name` the module's, `key` the option's,
+---`path` where it is (Model.Path), and `rank` how well its title answers the text (Model.NameRank,
+---5 for a hit only in its description or notices). Ranked best first; among the same rank a
+---module before a part before an option, then in the page's order. With `state` ("on", "off",
+---"changed", "new"), only what is in that state, and with no text everything that is, in the
+---page's order: modules and parts for on and off, options too for changed and new.
 ---@param text? string
 ---@param state? string
 ---@return table[] results
@@ -768,6 +797,11 @@ function Model.Search(text, state)
     local function has(haystack)
         return not find or haystack:find(find, 1, true) ~= nil
     end
+    local function add(result)
+        result.rank = find and Model.NameRank(ns.Text.Lower(result.title or ""), find) or 5
+        result.order = #results + 1
+        results[#results + 1] = result
+    end
     for _, name in ipairs(Model.All()) do
         local module = ns.modules[name]
         local own = { lower(module.title or name, module.description) }
@@ -775,23 +809,33 @@ function Model.Search(text, state)
             own[#own + 1] = Model.NoticeText(notice)
         end
         if has(table.concat(own, "\n")) and inState(state, module) then
-            results[#results + 1] = { kind = "module", name = name, title = module.title or name,
-                path = Model.Path(module) }
+            add({ kind = "module", name = name, title = module.title or name, path = Model.Path(module) })
         end
         for _, option in ipairs(not module.locked and shownOptions(module) or {}) do
             if has(Model.OptionText(option)) then
                 if option.toggle then
                     if inState(state, module, option.key) then
-                        results[#results + 1] = { kind = "part", name = name, partKey = option.key,
-                            title = option.name, path = Model.Path(module) }
+                        add({ kind = "part", name = name, partKey = option.key, title = option.name,
+                            path = Model.Path(module) })
                     end
                 elseif withOptions and inState(state, module, option.part, option) then
-                    results[#results + 1] = { kind = "option", name = name, partKey = option.part,
-                        key = option.key, title = option.name, path = Model.Path(module, option.part) }
+                    add({ kind = "option", name = name, partKey = option.part, key = option.key,
+                        title = option.name, path = Model.Path(module, option.part) })
                 end
             end
         end
     end
+    if not find then
+        return results
+    end
+    sort(results, function(a, b)
+        if a.rank ~= b.rank then
+            return a.rank < b.rank
+        elseif a.kind ~= b.kind then
+            return KIND_ORDER[a.kind] < KIND_ORDER[b.kind]
+        end
+        return a.order < b.order
+    end)
     return results
 end
 

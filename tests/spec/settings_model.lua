@@ -65,6 +65,15 @@ tool.alwaysOn = true
 local old = core.NewModule("Old", "Old.", { enabled = true })
 old.title, old.category = "Old", "professions"
 function old:BuildPage() end
+-- One in another group, for the search's ranking.
+local look = core.NewModule("Look", "Draws text with an outline.", { enabled = true, outline = false,
+    textOutline = false, glow = false })
+look.title, look.group = "Look", "interface"
+look.options = {
+    { key = "glow", name = "Glow", description = "Adds an outline glow." },
+    { key = "textOutline", name = "Text Outline" },
+    { key = "outline", name = "Outline" },
+}
 
 core.changelog = { { version = "0.9.0" }, { version = "0.8.0", date = "2026-01-01" },
     { version = "0.7.0", date = "2025-12-01" } }
@@ -74,7 +83,7 @@ c.Login()
 same(Model.Modules("items"), { "Bags", "Alpha", "Zed" },
     "groups: the order's modules first, then the rest by title, and no tool")
 same(Model.Modules("character"), { "Old" }, "groups: a category that's gone leads to its group")
-same(Model.All(), { "Bags", "Alpha", "Zed", "Old" }, "groups: every module, in the tabs' order")
+same(Model.All(), { "Look", "Bags", "Alpha", "Zed", "Old" },"groups: every module, in the tabs' order")
 same({ Model.GroupCount("items") }, { 2, 3 }, "groups: modules on, of modules")
 eq(Kit.GROUPS[3][2] .. ": " .. Kit.GROUPS[3][3], "Items: Bags, loot, vendors, and the auction house",
     "groups: a title and a blurb each")
@@ -260,6 +269,23 @@ same(found(nil, "changed"), { "module:Bags", "option:Bags.sort", "part:Bags/junk
 same(found(nil, "new"), { "module:Bags", "part:Bags/counter", "option:Bags/counter.counterBig" },
     "search: everything new, a part with something new in it too")
 same(found("zed", "on"), {}, "search: a state narrows what the text finds")
+
+-- Ranking: how well a name answers the text, then a module before a part before an option, then
+-- the page's order, every group in one list.
+eq(Model.NameRank("outline", "outline"), 1, "rank: the whole name")
+eq(Model.NameRank("outline color", "outline"), 2, "rank: its start")
+eq(Model.NameRank("text outline", "outline"), 3, "rank: a word's start")
+eq(Model.NameRank("(outline)", "outline"), 3, "rank: a word's start after punctuation")
+eq(Model.NameRank("nooutline", "outline"), 4, "rank: anywhere in it")
+eq(Model.NameRank("bold", "outline"), nil, "rank: not in it")
+do
+    same(found("OUTLINE"), { "option:Look.outline", "option:Look.textOutline", "module:Look", "option:Look.glow" },
+        "search: the whole name first, a word's start, then a hit in a description, module first")
+    same(found("s"), { "part:Bags/counter", "option:Bags.sort", "option:Bags.sizeOn", "option:Bags.size",
+        "module:Bags", "module:Look", "module:Zed", "part:Bags/junk", "option:Look.glow" },
+        "search: every group in one list, ranked")
+    eq(Model.Search("outline")[1].path, "Interface > Look", "search: a result says where it is")
+end
 
 -- A place by name, from any release.
 core.Store.ModuleMoved("OldCounter", { module = "Bags", part = "counter", options = { big = "counterBig" } })

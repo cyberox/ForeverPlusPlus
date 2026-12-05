@@ -209,6 +209,9 @@ How every name, description, choice, and notice is worded, so the pages read as 
 ## Search
 
 - The search box at the end of the tabs looks through every module, whatever tab is open: each one's title and description, its parts, its options (names and descriptions), and its notices (text and tooltip). `Model.Search` does it, in any language we ship (`ns.Text.Lower`).
-- What it finds shows in the page's place, the list dimmed behind it, a moment after the last key. Each result works where it is: a module's or a part's checkbox, an option's own control with its undo arrow. Under it is where it is ("Items > Item Marks > Upgrade Arrows"). At most thirty show, with how many more there are under them.
+- What it finds shows in the page's place, the list dimmed behind it, a moment after the last key. Each result works where it is: a module's or a part's checkbox, an option's own control with its undo arrow. Under it is where it is ("Items > Item Marks > Upgrade Arrows").
+- Results from every group are one list, ranked by how well the title answers the text (`Model.NameRank`): the whole title, then its start, then the start of a word in it, then anywhere in it, then a hit only in a description or notice. Among the same rank a module comes before a part before an option, then the page's order. So "outline" lists the options named Outline before those that only mention it.
+- At most thirty show, with how many more there are under them; clicking that line lists the rest, until the text or the chip changes.
+- Emptying the box goes back to the group and module that were open.
 - The chips over the results narrow them to a state: All, On, Off, Changed, New (`Model.Search`'s `state`).
 - Clicking where a result is clears the search and opens that place (`ns.OpenSettings`'s way): the group, the module, and the part's band or the option's row, lit for a moment. A tab is another way out of a search.
