@@ -226,6 +226,12 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, off by default, "
                     .. "draws the flight masters you haven't discovered yet in gray. Thanks to xh43k "
                     .. "for the idea." },
+                { L.CHANGELOG_SETTINGS, "All Modules Off, a new preset, turns every module off, so "
+                    .. "Forever++ changes nothing until you turn modules on. A fresh install asks "
+                    .. "once, at its first login, whether to start from it or from Recommended "
+                    .. "Defaults, for players whose UI replacement such as ElvUI already does some "
+                    .. "of the same things. Cancel keeps Recommended Defaults, and updating from an "
+                    .. "older version asks nothing." },
                 "For addon authors: the public API knows a module's parts. IsPartEnabled says "
                     .. "whether one is working, GetModuleInfo lists a module's parts and says which "
                     .. "part each option belongs to, and the PART_TOGGLED callback tells when one "
