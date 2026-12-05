@@ -45,6 +45,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **XP and Reputation Bars**: Click to Open Reputation, off by default, opens the Reputation tab of your character window at the watched faction when you click the reputation bar, out of combat. Thanks to xh43k for the idea.
 - **Quest Pins**: Experience, off by default, adds what a quest gives at your level to the details a pin's tooltip shows with Shift, and what the quests after it in its chain give together. It's an estimate, and shows nothing at the level cap. Thanks to xh43k for the idea.
 - **World Map**: Points of Interest's Gray Out Undiscovered, off by default, draws the flight masters you haven't discovered yet in gray. Thanks to xh43k for the idea.
+- For addon authors: the public API knows a module's parts. `IsPartEnabled` says whether one is working, `GetModuleInfo` lists a module's parts and says which part each option belongs to, and the `PART_TOGGLED` callback tells when one starts or stops.
 
 ### Changed
 

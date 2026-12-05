@@ -202,6 +202,19 @@ local function findOption(module, key)
     end
 end
 
+-- The part `key` of a module, when this client gets it.
+local function findPart(module, key)
+    local part = type(key) == "string" and module.partsByKey and module.partsByKey[key]
+    if part and not part.unavailable then
+        return part
+    end
+end
+
+-- Whether a part is working: its module is on, and so is its own checkbox or dropdown.
+local function partEnabled(module, part)
+    return module.enabled and module.db ~= nil and ns.PartOn(module, part.key) and true or false
+end
+
 -- One option as GetModuleInfo lists it, under `key` (its old key, for a moved module).
 local function optionInfo(module, option, key)
     local choices
@@ -220,13 +233,17 @@ local function optionInfo(module, option, key)
         choices = choices,
         min = option.min,
         max = option.max,
+        -- The part it belongs to: a part's own checkbox or dropdown, and the options under it.
+        part = not key and (option.part or option.toggle and option.key) or nil,
     }
 end
 
----A module in full: { name, title, description, category, enabled, locked, problem, options },
----where options is a list of { key, name, kind ("checkbox", "dropdown", or "slider"), value,
----default, choices (a dropdown's values), min, max }, as the Modules page shows them. Nil for a
----module that isn't there.
+---A module in full: { name, title, description, category, enabled, locked, problem, options,
+---parts }, where options is a list of { key, name, kind ("checkbox", "dropdown", or "slider"),
+---value, default, choices (a dropdown's values), min, max, part (the key of the part it belongs
+---to) }, as the Settings page shows them, and parts (added in 2.0.0) a list of { key, name,
+---description, kind ("checkbox" or "dropdown"), enabled (as IsPartEnabled), locked } in the page's
+---order, empty for a module with none and for an old name. Nil for a module that isn't there.
 export("GetModuleInfo", function(name)
     local module = findModule(name)
     local moved
@@ -253,6 +270,21 @@ export("GetModuleInfo", function(name)
             end
         end
     end
+    local parts = {}
+    if not moved then
+        for _, part in ipairs(module.parts or {}) do
+            if not part.unavailable then
+                parts[#parts + 1] = {
+                    key = part.key,
+                    name = part.toggle.name,
+                    description = part.toggle.description,
+                    kind = part.dropdown and "dropdown" or "checkbox",
+                    enabled = partEnabled(module, part),
+                    locked = part.locked and true or false,
+                }
+            end
+        end
+    end
     local enabled = module.enabled and true or false
     local title, description = module.title or name, module.description
     if moved then
@@ -270,7 +302,21 @@ export("GetModuleInfo", function(name)
         locked = module.locked and true or false,
         problem = module.Problem and module:Problem() and true or false,
         options = options,
+        parts = parts,
     }
+end)
+
+---Whether one of a module's parts is working (added in 2.0.0): its module is on, and so is the
+---part's own checkbox (or its dropdown, at anything but "off"). `key` is the part's key, as
+---GetModuleInfo's `parts` lists them ("ItemMarks", "upgradeArrows"). Nil for a module or part
+---Forever++ doesn't have or this client doesn't get.
+export("IsPartEnabled", function(name, key)
+    local module = findModule(name)
+    local part = module and findPart(module, key)
+    if not part then
+        return nil
+    end
+    return partEnabled(module, part)
 end)
 
 ---One of a module's options as the player set it (or, unset, what the profile's preset says, or
@@ -939,6 +985,8 @@ end)
 --   UPGRADES_UPDATED  upgrade scores changed: gear, level, talents, weights, Upgrade Arrows'
 --                     options, or it turned on or off (at most twice a second)
 --   MODULE_TOGGLED    name, enabled: the player turned a module on or off
+--   PART_TOGGLED      name, key, enabled: one of a module's parts started or stopped working (as
+--                     IsPartEnabled): its own checkbox or dropdown, or its module turning on or off
 --   OPTION_CHANGED    name, key, value: the player changed one of a module's options
 --   WAYPOINT_CHANGED  the map pin was set, moved, or cleared, by anyone
 --   GATHERING_NODES_UPDATED  Gathering Map's nodes changed: a gather, a forget, an import, or it
@@ -990,15 +1038,48 @@ end
 
 local EVENTS = { READY = true, PRICES_UPDATED = true, UPGRADES_UPDATED = true, MODULE_TOGGLED = true,
     OPTION_CHANGED = true, WAYPOINT_CHANGED = true, GATHERING_NODES_UPDATED = true, GATHERED = true,
-    FLIGHT_STARTED = true, FLIGHT_ENDED = true, PROFILE_CHANGED = true }
+    FLIGHT_STARTED = true, FLIGHT_ENDED = true, PROFILE_CHANGED = true, PART_TOGGLED = true }
 local callbacks = {} -- event -> owner -> fn
 local profileName -- the profile name PROFILE_CHANGED last told (or READY's), so a rename of another isn't told
+
+-- Whether each part was working when last looked at, "Module:part" -> boolean, so PART_TOGGLED
+-- is told only for a part that changed: a module's toggle takes its parts with it, and a
+-- dropdown part moving between two choices stays on. Noted at READY and when someone first
+-- registers, without telling; a part first seen later isn't told that once.
+local partStates = {}
+
+local function syncParts(name, module, tell)
+    if not module.db then
+        return -- before its saved settings are there
+    end
+    for _, part in ipairs(module.parts or {}) do
+        if not part.unavailable then
+            local id = name .. ":" .. part.key
+            local on, was = partEnabled(module, part), partStates[id]
+            if was ~= on then
+                partStates[id] = on
+                if tell and was ~= nil then
+                    API.Fire("PART_TOGGLED", name, part.key, on)
+                end
+            end
+        end
+    end
+end
+
+local function notePartStates()
+    for _, name in ipairs(ns.order) do
+        syncParts(name, ns.modules[name], false)
+    end
+end
+
+listen.PART_TOGGLED = notePartStates
 
 ---Calls every function registered for `event`, each wrapped so one failing can't stop the rest.
 ---@param event string
 function API.Fire(event, ...)
     if event == "READY" then
         profileName = ns.Profiles.Name(ns.Profiles.Current())
+        notePartStates()
     end
     local owners = callbacks[event]
     if not owners then
@@ -1077,6 +1158,8 @@ ns.Profiles.OnChanged(function(switched)
     local name = ns.Profiles.Name(ns.Profiles.Current())
     if switched or name ~= profileName then
         profileName = name
+        -- Parts the new profile has on or off aren't told one by one, as its options aren't.
+        notePartStates()
         API.Fire("PROFILE_CHANGED", name)
     end
 end)
@@ -1088,6 +1171,7 @@ ns.OnModuleChanged(function(name, key)
     elseif findOption(module, key) then
         API.Fire("OPTION_CHANGED", name, key, module.db[key])
     end
+    syncParts(name, module, true)
 end)
 
 -- Plugins ----------------------------------------------------------------------------------------

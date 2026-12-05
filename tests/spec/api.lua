@@ -44,13 +44,35 @@ do
             { key = "crafting", name = "Crafting Costs" },
         },
     }
+    -- A module of two parts, as Core's NewPart leaves them: a checkbox and a dropdown, with a
+    -- third this client doesn't get.
+    local marksOptions = {
+        { key = "arrows", name = "Upgrade Arrows", description = "Arrows.", toggle = true },
+        { key = "arrowSize", name = "Size", min = 8, max = 32, part = "arrows" },
+        { key = "tint", name = "Tint", description = "A tint.", toggle = true,
+            choices = { { "off", "Off" }, { "red", "Red" }, { "gray", "Gray" } } },
+        { key = "padding", name = "Padding", min = 0, max = 10 },
+    }
+    local marksParts = {
+        { key = "arrows", toggle = marksOptions[1] },
+        { key = "tint", toggle = marksOptions[3], dropdown = true },
+        { key = "retail", toggle = { key = "retail", name = "Retail Only" }, unavailable = true },
+    }
+    local marks = {
+        title = "Item Marks", description = "Marks on items.", group = "items", enabled = true,
+        defaults = { enabled = true, arrows = true, arrowSize = 16, tint = "off", padding = 2 },
+        db = { enabled = true, arrows = true, arrowSize = 16, tint = "off", padding = 2, retail = true },
+        options = marksOptions, parts = marksParts,
+        partsByKey = { arrows = marksParts[1], tint = marksParts[2], retail = marksParts[3] },
+    }
     api = setmetatable({
         modules = {
             ItemTooltips = tooltips,
             Professions = professions,
             Gone = { title = "Gone", unavailable = true, defaults = {} },
+            ItemMarks = marks,
         },
-        order = { "ItemTooltips", "Professions", "Gone" },
+        order = { "ItemTooltips", "Professions", "Gone", "ItemMarks" },
         version = "1.0.0",
         L = setmetatable({ PROFESSIONS_COLORS = "Recipe Colors", PROFESSIONS_COLORS_DESC = "Colors." },
             { __index = ns.L }),
@@ -96,7 +118,7 @@ do
     eq(v1.IsModuleEnabled("ItemTooltips"), true, "api: a module that's on")
     eq(v1.IsModuleEnabled("Nope"), nil, "api: a module that isn't there")
     local listed = v1.GetModules()
-    eq(#listed, 2, "api: modules leave out unavailable ones")
+    eq(#listed, 3, "api: modules leave out unavailable ones")
     eq(listed[1].title, "Item Tooltips", "api: a module's title")
     eq(listed[1].category, "items", "api: its category is its group on the Settings page")
     eq(listed[2].name, "Professions", "api: a moved module is listed by its new name only")
@@ -281,6 +303,48 @@ do
     moduleChanged("ItemTooltips", "trace") -- a debug option isn't told
     eq(table.concat(toggled, ","), "ItemTooltips:false", "api: MODULE_TOGGLED")
     eq(table.concat(changed, ","), "ItemTooltips.align=inline", "api: OPTION_CHANGED, not for debug options")
+
+    -- Parts: whether one is working, a module's parts in full, and PART_TOGGLED only on a change.
+    eq(v1.IsPartEnabled("ItemMarks", "arrows"), true, "api: a part that's on")
+    eq(v1.IsPartEnabled("ItemMarks", "tint"), false, "api: a dropdown part at off")
+    eq(v1.IsPartEnabled("ItemMarks", "retail"), nil, "api: a part this client doesn't get")
+    eq(v1.IsPartEnabled("ItemMarks", "padding"), nil, "api: an option isn't a part")
+    eq(v1.IsPartEnabled("ItemTooltips", "sell"), nil, "api: nor is one of a module without parts")
+    eq(v1.IsPartEnabled("Nope", "arrows"), nil, "api: no part of a module that isn't there")
+    local withParts = v1.GetModuleInfo("ItemMarks")
+    eq(withParts and #withParts.parts, 2, "api: a module's parts, without one this client doesn't get")
+    local arrows, tint = withParts.parts[1], withParts.parts[2]
+    eq(arrows.key .. "," .. arrows.name .. "," .. arrows.description .. "," .. arrows.kind
+        .. "," .. tostring(arrows.enabled) .. "," .. tostring(arrows.locked),
+        "arrows,Upgrade Arrows,Arrows.,checkbox,true,false", "api: a part in full")
+    eq(tint.kind .. "," .. tostring(tint.enabled), "dropdown,false", "api: a dropdown part")
+    eq(withParts.options[1].part, "arrows", "api: a part's own checkbox names its part")
+    eq(withParts.options[2].part, "arrows", "api: and so does an option under it")
+    eq(withParts.options[4].part, nil, "api: the module's own option names none")
+    eq(full and #full.parts, 0, "api: no parts for a module without them")
+    eq(old and #old.parts, 0, "api: nor for an old name")
+    local parts = {}
+    v1.RegisterCallback("PART_TOGGLED", function(_, name, key, on)
+        parts[#parts + 1] = name .. ":" .. key .. "=" .. tostring(on)
+    end)
+    marks.db.tint = "red"
+    moduleChanged("ItemMarks", "tint")
+    marks.db.tint = "gray"
+    moduleChanged("ItemMarks", "tint") -- still on: not told
+    marks.db.arrowSize = 20
+    moduleChanged("ItemMarks", "arrowSize") -- an option under a part isn't its toggle
+    marks.enabled = false
+    moduleChanged("ItemMarks", nil) -- its parts go with it
+    marks.db.arrows = false
+    moduleChanged("ItemMarks", "arrows") -- already off with its module
+    marks.enabled = true
+    moduleChanged("ItemMarks", nil)
+    eq(table.concat(parts, " "), "ItemMarks:tint=true ItemMarks:arrows=false ItemMarks:tint=false "
+        .. "ItemMarks:tint=true", "api: PART_TOGGLED for each part that started or stopped")
+    eq(v1.IsPartEnabled("ItemMarks", "arrows"), false, "api: a part that's off")
+    marks.partsByKey.arrows.locked = true
+    marks.db.arrows = true
+    eq(v1.GetModuleInfo("ItemMarks").parts[1].locked, true, "api: a locked part says so")
 
     -- The profile in use, and PROFILE_CHANGED on a switch or its rename, not another's.
     local savedDB = api.db
@@ -544,10 +608,10 @@ do
         GetLevelColor GetModuleInfo GetModuleOption GetModules GetPlayerClassColor GetPlayerInfo
         GetPlayerPosition GetPluginKit GetPresets GetProfessionSkill GetProfile GetProfilePreset
         GetRecipeLevels GetSkinningSkill GetTalentTabs GetUpgradeProfile GetVersion GetWaypoint
-        GetWaypointTarget GetWorldNodeInfo GetZoneInfo HasAuctionPrices HasUpgradeScores IsModuleEnabled IsReady OpenSettings
+        GetWaypointTarget GetWorldNodeInfo GetZoneInfo HasAuctionPrices HasUpgradeScores IsModuleEnabled IsPartEnabled IsReady OpenSettings
         RegisterCallback RegisterModule SetWaypoint UnregisterCallback]]
     local EVENTS = [[READY PRICES_UPDATED UPGRADES_UPDATED MODULE_TOGGLED OPTION_CHANGED WAYPOINT_CHANGED
-        GATHERING_NODES_UPDATED GATHERED FLIGHT_STARTED FLIGHT_ENDED PROFILE_CHANGED]]
+        GATHERING_NODES_UPDATED GATHERED FLIGHT_STARTED FLIGHT_ENDED PROFILE_CHANGED PART_TOGGLED]]
     local source = T.Read(T.ROOT .. "API.lua") or ""
     local docs = T.Read("docs/api.md") or ""
     local exported = {}

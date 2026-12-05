@@ -226,6 +226,10 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, off by default, "
                     .. "draws the flight masters you haven't discovered yet in gray. Thanks to xh43k "
                     .. "for the idea." },
+                "For addon authors: the public API knows a module's parts. IsPartEnabled says "
+                    .. "whether one is working, GetModuleInfo lists a module's parts and says which "
+                    .. "part each option belongs to, and the PART_TOGGLED callback tells when one "
+                    .. "starts or stops.",
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Forever++ has a window of its own. /fpp and the Minimap Button "
