@@ -466,6 +466,9 @@ L.RECIPESHOPPING_DESC = "경매장 옆에, 추적하는 제조법에 아직 모�
 L.RECIPESHOPPING_VENDOR = "상인 판매 재료"
 L.RECIPESHOPPING_VENDOR_DESC = "상인이 파는 재료도 아이콘에 상인 가방을 붙여 보여 줍니다. 상인이 더 싼 "
     .. "경우가 많기 때문입니다. 끄면 빼고 보여 줍니다."
+L.RECIPESHOPPING_HAVE_ALL = "가지고 있는 재료"
+L.RECIPESHOPPING_HAVE_ALL_DESC = "이미 충분히 가지고 있는 재료도 아직 사야 할 재료 뒤에 보여 줍니다. "
+    .. "그러면 목록에 추적 중인 제조법에 필요한 재료가 모두 나옵니다."
 L.RECIPESHOPPING_LIMITS = "실제 합계를 보여 준 뒤, 두 번째 클릭에서만 구매합니다."
 L.RECIPESHOPPING_LIMITS_DESC = "구매 버튼은 먼저 모자란 만큼의 가격을 경매장에 물어 합계를 보여 주며, "
     .. "'지금 구매'를 클릭하기 전에는 아무것도 사지 않습니다. 거래 물품은 경매장이 제시한 가격에 한 번에 "
@@ -496,6 +499,7 @@ L.RECIPESHOPPING_CRAFTS_INFO = { "%d회 제작에 필요한 재료" }
 L.RECIPESHOPPING_ROW_INFO = "필요 %d   개당 %s" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "필요 %d   아직 가격 없음"
 L.RECIPESHOPPING_ROW_NONE = "필요 %d   판매 중인 것 없음"
+L.RECIPESHOPPING_ROW_HAVE = "보유 %d / 필요 %d"
 L.RECIPESHOPPING_HIDDEN_INFO = "목록에서 뺌"
 L.RECIPESHOPPING_ITEM = "아이템 %d" -- an item ID, while its name loads
 L.RECIPESHOPPING_SEARCH_MENU = "경매장에서 검색"

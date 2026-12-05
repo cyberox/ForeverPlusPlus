@@ -496,6 +496,9 @@ L.RECIPESHOPPING_DESC = "Рядом с аукционом показывать �
 L.RECIPESHOPPING_VENDOR = "Товары торговцев"
 L.RECIPESHOPPING_VENDOR_DESC = "Показывать и материалы, которые продает торговец, с сумкой торговца на "
     .. "значке, ведь у торговца они часто дешевле. Если выключено, они не показываются."
+L.RECIPESHOPPING_HAVE_ALL = "Материалы, которые у вас есть"
+L.RECIPESHOPPING_HAVE_ALL_DESC = "Показывать и материалы, которых у вас уже достаточно, после тех, что еще "
+    .. "нужно купить, чтобы в списке было все, что нужно отслеживаемым рецептам."
 L.RECIPESHOPPING_LIMITS = "Покупает только по вашему второму щелчку, показав настоящую сумму."
 L.RECIPESHOPPING_LIMITS_DESC = "Кнопка «Купить» сначала запрашивает у аукциона цену того, чего не "
     .. "хватает, и показывает сумму; ничего не покупается, пока вы не нажмете «Купить сейчас». Товар "
@@ -532,6 +535,7 @@ L.RECIPESHOPPING_CRAFTS_INFO = { "Материалы на %d изготовле�
 L.RECIPESHOPPING_ROW_INFO = "Нужно %d   %s за штуку" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Нужно %d   Цены пока нет"
 L.RECIPESHOPPING_ROW_NONE = "Нужно %d   Нет в продаже"
+L.RECIPESHOPPING_ROW_HAVE = "Есть %d из %d"
 L.RECIPESHOPPING_HIDDEN_INFO = "Убран из списка"
 L.RECIPESHOPPING_ITEM = "Предмет %d" -- an item ID, while its name loads
 L.RECIPESHOPPING_SEARCH_MENU = "Найти на аукционе"

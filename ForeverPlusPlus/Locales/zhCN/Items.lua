@@ -413,6 +413,9 @@ L.RECIPESHOPPING_DESC = "在拍卖行旁列出你追踪的配方仍缺少的材�
 L.RECIPESHOPPING_VENDOR = "商人出售的材料"
 L.RECIPESHOPPING_VENDOR_DESC = "也列出商人出售的材料，并在其图标上显示商人的袋子，因为商人那里往往更便宜。"
     .. "关闭则不列出它们。"
+L.RECIPESHOPPING_HAVE_ALL = "你已有的材料"
+L.RECIPESHOPPING_HAVE_ALL_DESC = "也列出你已经足够的材料，排在还需购买的材料之后，"
+    .. "这样列表就是你追踪的配方所需的全部材料。"
 L.RECIPESHOPPING_LIMITS = "只在你第二次点击时购买，并先显示真实总价。"
 L.RECIPESHOPPING_LIMITS_DESC = "购买按钮会先向拍卖行询问仍缺少数量的价格并显示总价；在你点击“立即购买”之前不会"
     .. "买任何东西。商品按拍卖行报出的价格一次全部买下，其他物品每次点击买一件拍卖，即有一口价的最便宜那件。"
@@ -440,6 +443,7 @@ L.RECIPESHOPPING_CRAFTS_INFO = { "制作%d次所需的材料" }
 L.RECIPESHOPPING_ROW_INFO = "需要%d   每个%s" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "需要%d   暂无价格"
 L.RECIPESHOPPING_ROW_NONE = "需要%d   无人出售"
+L.RECIPESHOPPING_ROW_HAVE = "已有%d，需要%d"
 L.RECIPESHOPPING_HIDDEN_INFO = "已排除在列表之外"
 L.RECIPESHOPPING_ITEM = "物品%d" -- an item ID, while its name loads
 L.RECIPESHOPPING_SEARCH_MENU = "在拍卖行中搜索"

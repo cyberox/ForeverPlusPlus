@@ -59,6 +59,7 @@ local module = ns.modules.AuctionHouse:NewPart({
 }, {
     recipeShopping = false,
     shopVendor = true, -- list materials a vendor sells (marked); false leaves them out
+    shopHave = false, -- list materials the player has enough of too, after those to buy
     -- Data, not settings: [itemID] = true for each material kept off the list, per character.
     shopHidden = {},
     -- Data, not settings: [recipeID] = how many crafts to shop for, per character; none is one.
@@ -76,6 +77,8 @@ module:AddOptions({
     { key = "shopVendor", name = L.RECIPESHOPPING_VENDOR, description = L.RECIPESHOPPING_VENDOR_DESC,
         available = function() return QuestieDB.IsAvailable() end,
         needs = format(L.SETTINGS_NEEDS_ADDON, "QuestieDB") },
+    { key = "shopHave", name = L.RECIPESHOPPING_HAVE_ALL, description = L.RECIPESHOPPING_HAVE_ALL_DESC,
+        added = "2.0.0" },
 })
 
 module.notice = {
@@ -140,8 +143,11 @@ local function itemName(itemID)
     return C_Item.GetItemNameByID(itemID) or format(L.RECIPESHOPPING_ITEM, itemID)
 end
 
+-- By name, those the player has enough of (Materials You Have) after those to buy.
 local function byName(a, b)
-    if a.name ~= b.name then
+    if (a.need == 0) ~= (b.need == 0) then
+        return b.need == 0
+    elseif a.name ~= b.name then
         return a.name < b.name
     end
     return a.itemID < b.itemID
@@ -152,24 +158,27 @@ end
 local tracked = 0 -- reagent slots of tracked recipes when last read
 
 -- Every material still short for the crafts asked for, by name, less those kept off the list (and
--- vendor ones, by option).
+-- vendor ones, by option). With Materials You Have, those the player has enough of come after
+-- them (`need` 0): nothing to buy, so no price.
 local function shoppingList()
     local slots = Professions.TrackedReagents(module.db.crafts)
     tracked = #slots
     local list, now, hidden = {}, time(), module.db.shopHidden
-    for _, entry in ipairs(Professions.Missing(slots, Professions.ReagentCount)) do
+    for _, entry in ipairs(Professions.Missing(slots, Professions.ReagentCount, module.db.shopHave)) do
         local itemID = entry.itemID
         entry.vendor = soldByVendor(itemID)
         if not hidden[itemID] and not (entry.vendor and not module.db.shopVendor) then
             entry.name = itemName(itemID)
             entry.icon = C_Item.GetItemIconByID(itemID)
             entry.quality = C_Item.GetItemQualityByID(itemID)
-            local check = freshCheck(itemID, now)
-            entry.check = check
-            if check then
-                entry.price = check.price or nil
-            else
-                entry.price, entry.seenAt = Prices.Auction(itemID)
+            if entry.need > 0 then
+                local check = freshCheck(itemID, now)
+                entry.check = check
+                if check then
+                    entry.price = check.price or nil
+                else
+                    entry.price, entry.seenAt = Prices.Auction(itemID)
+                end
             end
             list[#list + 1] = entry
         end
@@ -515,9 +524,11 @@ local function toggleRescan()
     end
     rescan = { done = 0, total = 0, items = {} }
     for _, entry in ipairs(shoppingList()) do
-        rescan.items[entry.itemID] = true
-        rescan.total = rescan.total + 1
-        queueCheck(entry)
+        if entry.need > 0 then
+            rescan.items[entry.itemID] = true
+            rescan.total = rescan.total + 1
+            queueCheck(entry)
+        end
     end
     if rescan and rescan.total == 0 then
         rescan = nil
@@ -1097,14 +1108,19 @@ local function initRow(row, entry)
         end
         return
     end
-    row.button:Show()
+    local have = not entry.hidden and entry.need == 0 -- enough of it: nothing to buy
+    row.button:SetShown(not have)
     if row.count then
         row.count:Hide()
     end
     local color = ns.Colors.Quality(entry.quality)
     row.name:SetTextColor(color.r, color.g, color.b)
     row.vendor:SetShown(entry.vendor and not entry.hidden or false)
-    if entry.hidden then
+    if have then
+        AuctionPanel.SetInfo(row, ns.Colors.Text(GREEN_FONT_COLOR,
+            format(L.RECIPESHOPPING_ROW_HAVE, entry.have, entry.required)))
+        return
+    elseif entry.hidden then
         row.info:SetText(L.RECIPESHOPPING_HIDDEN_INFO)
     else
         local text, short
@@ -1143,15 +1159,18 @@ end
 -- The shopping list's summary in a view's top row (`into`, the real view's parts or a sample's):
 -- how many materials, and what those with a price cost in all.
 local function shoppingSummary(into, list)
-    local total, priced = 0, 0
+    local total, priced, short = 0, 0, 0
     for _, entry in ipairs(list) do
+        if entry.need > 0 then
+            short = short + 1
+        end
         if entry.price then
             total = total + entry.price * entry.need
             priced = priced + 1
         end
     end
-    if #list > 0 then
-        local first = format(ns.Text.Plural(L.RECIPESHOPPING_SUMMARY, #list), #list)
+    if short > 0 then
+        local first = format(ns.Text.Plural(L.RECIPESHOPPING_SUMMARY, short), short)
         into.setSummary(first, priced > 0 and format(L.RECIPESHOPPING_SUMMARY_TOTAL, ns.Money(total)) or nil)
     else
         into.setSummary()
@@ -1426,7 +1445,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "shopVendor" and open then
+    if (key == "shopVendor" or key == "shopHave") and open then
         queueRefresh()
     end
 end

@@ -154,6 +154,7 @@ option AuctionHouse.scanButton | checkbox false | part auctionPrices
 option AuctionHouse.scanChat | checkbox true | part auctionPrices
 option AuctionHouse.scanInterval | slider 15 in 15..120 step 15 | part auctionPrices
 option AuctionHouse.scanOnOpen | checkbox true | part auctionPrices
+option AuctionHouse.shopHave | checkbox false | part recipeShopping
 option AuctionHouse.shopVendor | checkbox true | part recipeShopping
 option AuctionHouse.tipCut | checkbox true | part quickPost
 option AuctionHouse.tipVendor | checkbox true | part quickPost

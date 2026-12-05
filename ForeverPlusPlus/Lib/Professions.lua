@@ -1462,11 +1462,13 @@ end
 ---The shopping list of reagent slots: each item to buy (a slot's first), the slots that take it
 ---added up, less what the player has of any item they take (`count(itemID)`, each item counted
 ---once). Only items still short, in the order the slots first name them:
----`{ itemID, required, have, need, recipes = { name, ... } }`.
+---`{ itemID, required, have, need, recipes = { name, ... } }`. With `all`, those the player has
+---enough of too, each with `need` 0.
 ---@param slots table[] from TrackedReagents
 ---@param count fun(itemID: number): number
+---@param all? boolean
 ---@return table[]
-function Professions.Missing(slots, count)
+function Professions.Missing(slots, count, all)
     local byItem, order = {}, {}
     for _, slot in ipairs(slots) do
         local itemID = slot.itemIDs[1]
@@ -1491,9 +1493,9 @@ function Professions.Missing(slots, count)
         for id in pairs(entry.takes) do
             have = have + count(id)
         end
-        if have < entry.required then
+        if have < entry.required or all then
             list[#list + 1] = { itemID = entry.itemID, required = entry.required, have = have,
-                need = entry.required - have, recipes = entry.recipes }
+                need = have < entry.required and entry.required - have or 0, recipes = entry.recipes }
         end
     end
     return list

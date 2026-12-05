@@ -505,6 +505,9 @@ L.RECIPESHOPPING_DESC = "Neben dem Auktionshaus die Materialien zeigen, die den 
 L.RECIPESHOPPING_VENDOR = "Händlerwaren"
 L.RECIPESHOPPING_VENDOR_DESC = "Auch Materialien zeigen, die ein Händler verkauft, mit einem "
     .. "Händlerbeutel auf ihrem Symbol, da ein Händler oft günstiger ist. Aus blendet sie aus."
+L.RECIPESHOPPING_HAVE_ALL = "Vorhandene Materialien"
+L.RECIPESHOPPING_HAVE_ALL_DESC = "Auch Materialien zeigen, von denen Ihr schon genug habt, nach denen, "
+    .. "die noch zu kaufen sind, sodass die Liste alles enthält, was Eure verfolgten Rezepte brauchen."
 L.RECIPESHOPPING_LIMITS = "Kauft nur mit Eurem zweiten Klick, nachdem der echte Gesamtpreis gezeigt wurde."
 L.RECIPESHOPPING_LIMITS_DESC = "Kaufen fragt das Auktionshaus zuerst nach dem Preis dessen, was noch "
     .. "fehlt, und zeigt den Gesamtpreis; gekauft wird erst, wenn Ihr auf „Jetzt kaufen“ klickt. Eine "
@@ -537,6 +540,7 @@ L.RECIPESHOPPING_CRAFTS_INFO = { "Materialien für %d Herstellung", "Materialien
 L.RECIPESHOPPING_ROW_INFO = "Noch %d   je %s" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Noch %d   Noch kein Preis"
 L.RECIPESHOPPING_ROW_NONE = "Noch %d   Nichts angeboten"
+L.RECIPESHOPPING_ROW_HAVE = "%d von %d vorhanden"
 L.RECIPESHOPPING_HIDDEN_INFO = "Aus der Liste genommen"
 L.RECIPESHOPPING_ITEM = "Gegenstand %d" -- an item ID, while its name loads
 L.RECIPESHOPPING_SEARCH_MENU = "Im Auktionshaus suchen"

@@ -71,6 +71,12 @@ list = Professions.Missing(slots, function(itemID)
     return owned[itemID] or 0
 end)
 eq(#list, 0, "trackedneeds: enough for three crafts")
+list = Professions.Missing(slots, function(itemID)
+    return owned[itemID] or 0
+end, true)
+eq(#list, 2, "trackedneeds: all lists what the player has enough of too")
+same({ list[1].itemID, list[1].required, list[1].have, list[1].need }, { 2318, 14, 14, 0 },
+    "trackedneeds: one the player has enough of needs none")
 slots = Professions.TrackedReagents({ [100] = 4, [200] = 2 })
 list = Professions.Missing(slots, function(itemID)
     return owned[itemID] or 0

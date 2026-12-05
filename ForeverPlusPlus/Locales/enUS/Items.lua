@@ -504,7 +504,10 @@ L.RECIPESHOPPING_DESC = "Beside the auction house, list the materials the recipe
 L.RECIPESHOPPING_VENDOR = "Vendor Materials"
 L.RECIPESHOPPING_VENDOR_DESC = "List materials a vendor sells too, with a vendor's bag on their icon, "
     .. "since a vendor is often cheaper. Off leaves them out."
-L.RECIPESHOPPING_LIMITS = "Buys only on your second click, after showing the real total."
+L.RECIPESHOPPING_HAVE_ALL = "Materials You Have"
+L.RECIPESHOPPING_HAVE_ALL_DESC = "List materials you already have enough of too, after those still to "
+    .. "buy, so the list is everything your tracked recipes need."
+L.RECIPESHOPPING_LIMITS ="Buys only on your second click, after showing the real total."
 L.RECIPESHOPPING_LIMITS_DESC = "Buy first asks the auction house for the price of what's still needed "
     .. "and shows the total; nothing is bought until you click Buy Now. A trade good is bought all at "
     .. "once at the price the auction house quoted, anything else one auction a click, the cheapest with "
@@ -534,6 +537,7 @@ L.RECIPESHOPPING_CRAFTS_INFO = { "Materials for %d craft", "Materials for %d cra
 L.RECIPESHOPPING_ROW_INFO = "Need %d   %s each" -- how many are still needed, the price for one
 L.RECIPESHOPPING_ROW_NO_PRICE = "Need %d   No price yet"
 L.RECIPESHOPPING_ROW_NONE = "Need %d   None listed"
+L.RECIPESHOPPING_ROW_HAVE = "Have %d of %d" -- a material you have enough of: how many, of how many needed
 L.RECIPESHOPPING_HIDDEN_INFO = "Kept off the list"
 L.RECIPESHOPPING_ITEM = "Item %d" -- an item ID, while its name loads
 L.RECIPESHOPPING_SEARCH_MENU = "Search the Auction House"

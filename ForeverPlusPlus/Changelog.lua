@@ -215,6 +215,10 @@ ns.changelog = {
                 { L.CHARACTERWINDOW_TITLE, "Hit Cap, a new part, off by default. The Hit Chance "
                     .. "tooltip shows how far your hit is from the raid boss cap for the way your "
                     .. "class fights: red with what's missing, green once capped." },
+                { L.RECIPESHOPPING_TITLE, "Materials You Have, a new option, off by default, lists "
+                    .. "the materials you already have enough of too, after those still to buy, "
+                    .. "each with how many you have of how many are needed. Thanks to sam-sly for "
+                    .. "the idea." },
                 { L.QUESTPINS_TITLE, "Show on Minimap, a new option, off by default, puts the ! "
                     .. "and ? pins on the minimap too. They show only past the range where the game "
                     .. "marks quest givers itself, and leave a ? to the game where it marks the "
