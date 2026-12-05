@@ -1169,6 +1169,7 @@ part Bags.bagSlotCounter | checkbox true
 part Bags.comprehendScrolls | checkbox true
 part Bags.easyDelete | checkbox false
 part Bags.junkDelete | checkbox false
+part CharacterWindow.hitCap | checkbox false
 part ChatText.chatFilters | checkbox false
 part ChatText.chatLevels | checkbox false
 part ChatText.chatLinkTooltips | checkbox true

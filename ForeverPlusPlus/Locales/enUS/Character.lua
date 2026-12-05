@@ -41,6 +41,21 @@ L.CHARACTERWINDOW_ENCHANTS_DESC = "Mark each item that can be enchanted: green w
 L.CHARACTERWINDOW_ENCHANT_MARK = "E" -- one letter for "enchant", on the item's icon
 L.CHARACTERWINDOW_INSPECT = "Inspect Window"
 L.CHARACTERWINDOW_INSPECT_DESC = "Show them on the items of a player you inspect too."
+L.CHARACTERWINDOW_HITCAP = "Hit Cap"
+-- [quotes: STAT_HIT_CHANCE]
+L.CHARACTERWINDOW_HITCAP_DESC = "On the Hit Chance tooltip, show how far your hit is from the cap "
+    .. "against raid bosses, for the way your class fights."
+L.CHARACTERWINDOW_HITCAP_NOTICE = "Shows only once you have some hit."
+L.CHARACTERWINDOW_HITCAP_NOTICE_DESC = "The game lists your hit chance among your stats only while it's "
+    .. "above zero. The caps are the ones its tooltip gives for raid bosses."
+-- The labels of the tooltip's lines, with the cap's state at the right.
+L.CHARACTERWINDOW_HITCAP_MELEE = "Melee Hit Cap:"
+L.CHARACTERWINDOW_HITCAP_DUAL = "Dual Wield Hit Cap:" -- a dual wielder's auto attacks
+L.CHARACTERWINDOW_HITCAP_RANGED = "Ranged Hit Cap:"
+L.CHARACTERWINDOW_HITCAP_SPELL = "Spell Hit Cap:"
+L.CHARACTERWINDOW_HITCAP_SHORT = "%s short" -- the hit still missing, "1.50%"
+L.CHARACTERWINDOW_HITCAP_CAPPED = "Capped"
+L.CHARACTERWINDOW_HITCAP_OVER = "(%s over)" -- after Capped: the hit past the cap, "0.50%"
 
 -- Gear Warnings
 L.GEARWARNINGS_TITLE = "Gear Warnings"

@@ -127,7 +127,7 @@ Your gear, spells, and professions. 9 modules.
 
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
-| Character Window | itself | on | 10 | none |
+| Character Window | itself, with its part: Hit Cap | on | 11 | none |
 | **Gear Warnings** | Durability Warning, Low Ammo Warning | 1 of 2 | 14 | frame |
 | Smart Macros | itself, with its parts: Smart Buff, Health and Mana | off | 26 | frame |
 | Talent Planner | itself | on | 3 | none |

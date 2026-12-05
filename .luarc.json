@@ -468,6 +468,7 @@
     "SetItemRef",
     "ChatFontNormal",
     "IsFalling",
+    "IsDualWielding",
     "ChatFrame_AddMessageEventFilter",
     "ChatFrame_RemoveMessageEventFilter",
     "seterrorhandler",

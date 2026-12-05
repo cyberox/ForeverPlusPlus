@@ -93,6 +93,7 @@ Data\ZoneInfo.lua
 Data\Townsfolk.lua
 Data\ZoneCrossings.lua
 Data\TrainerSpells.lua
+Data\HitCaps.lua
 Lib\Options.lua
 Lib\Presets.lua
 Lib\Store.lua
@@ -165,6 +166,7 @@ Lib\Durability.lua
 Lib\Ammo.lua
 Lib\Talents.lua
 Lib\Inspect.lua
+Lib\HitCap.lua
 Lib\ActionButtons.lua
 Lib\IconStyle.lua
 Lib\Cooldowns.lua
@@ -327,6 +329,7 @@ Modules\Character\CharacterWindow\CharacterWindow.lua
 Modules\Character\CharacterWindow\Durability.lua
 Modules\Character\CharacterWindow\Details.lua
 Modules\Character\CharacterWindow\Skills.lua
+Modules\Character\CharacterWindow\HitCap.lua
 Modules\Character\GearWarnings\GearWarnings.lua
 Modules\Character\GearWarnings\Durability.lua
 Modules\Character\GearWarnings\LowAmmo.lua
