@@ -95,6 +95,18 @@ do
         fontInputBox = false }, "chat window: nothing else written")
     gone(db, OLD, "chat window")
 
+    -- The Minimap Button's picks, kept by module name: each goes to its own part through both
+    -- rounds, never to the first part of the module in between.
+    db = { version = 11, settings = {}, data = { MinimapButton = { quickToggles = { ChatTabResize = true,
+        HideChatTabs = true, HideChatButtons = false, SocialButton = true, UndimmedEditBox = true,
+        QuestLevels = false, FishingCast = true, FishingKey = false } } } }
+    Store.Upgrade(db, { version = 11 })
+    same(db.data.MinimapButton.quickToggles, { ["ChatWindow:resize"] = true, ["ChatWindow:hideTabs"] = true,
+        ["ChatWindow:hideButtons"] = false, ["ChatWindow:socialButton"] = true,
+        ["ChatWindow:undimmedEditBox"] = true, ["QuestDetails:questLevels"] = false,
+        ["FishingKey:doubleClick"] = true, ["FishingKey:modeKey"] = false },
+        "merges: a quick toggle pick follows its module to its part through two rounds")
+
     -- The tabs: each alone, with Resizable Chat Tabs off.
     db = file({ ChatTabResize = { enabled = false }, HideChatTabs = { enabled = true } })
     same(parts(read(db, "ChatWindow")), { true, true, false, false, true, "off", true, false, true, false, false, true },

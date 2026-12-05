@@ -61,7 +61,11 @@ Store.Move(12, function(root, db)
         Store.Put(root, "ChatTabResize", "hideTabs", hide and true or false)
         Store.Put(root, "ChatTabResize", "combatLog", hideLog and "hidden" or moveLog and "movable" or "off")
     end
-    for _, old in ipairs({ "HideChatTabs", "HideCombatLogTab", "MovableCombatLogTab" }) do
+    -- Each one's entry in a table kept by module name goes to its own part, which layout 41 then
+    -- takes to Chat Window's. Without this they'd all land on Resizable Tabs.
+    for old, part in pairs({ HideChatTabs = "hideTabs", HideCombatLogTab = "combatLog",
+        MovableCombatLogTab = "combatLog" }) do
+        Store.Rekey(root, old, "ChatTabResize:" .. part)
         Store.MoveModule(root, old, "ChatTabResize", {}, db)
     end
 end)
@@ -79,6 +83,8 @@ Store.Move(13, function(root, db)
         Store.Put(root, "ChatButtonsEveryTab", "hideButtons", hide and true or false)
         Store.Put(root, "ChatButtonsEveryTab", "socialButton", social and true or false)
     end
+    Store.Rekey(root, "HideChatButtons", "ChatButtonsEveryTab:hideButtons")
+    Store.Rekey(root, "SocialButton", "ChatButtonsEveryTab:socialButton")
     Store.MoveModule(root, "HideChatButtons", "ChatButtonsEveryTab", {}, db)
     Store.MoveModule(root, "SocialButton", "ChatButtonsEveryTab", {}, db)
 end)
@@ -94,6 +100,7 @@ Store.Move(14, function(root, db)
         Store.Put(root, "EditBoxOnTop", "onTop", onTop and true or false)
         Store.Put(root, "EditBoxOnTop", "undimmed", undimmed and true or false)
     end
+    Store.Rekey(root, "UndimmedEditBox", "EditBoxOnTop:undimmed")
     Store.MoveModule(root, "UndimmedEditBox", "EditBoxOnTop", {}, db)
 end)
 

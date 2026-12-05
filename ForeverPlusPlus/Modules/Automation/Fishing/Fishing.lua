@@ -100,6 +100,10 @@ Store.Move(15, function(root, db)
         own.saved = into
         data.FishingKey = own
     end
+    -- Each one's entry in a table kept by module name goes to its part. Fishing Key's too: the
+    -- name is the whole module's now.
+    Store.Rekey(root, "FishingKey", "FishingKey:modeKey")
+    Store.Rekey(root, "FishingCast", "FishingKey:doubleClick")
     Store.MoveModule(root, "FishingCast", "FishingKey", { "speed", "combatWarning" }, db)
 end)
 Store.ModuleMoved("FishingCast", { module = "FishingKey", part = "doubleClick",

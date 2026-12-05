@@ -35,6 +35,8 @@ Store.Move(18, function(root, db)
         Store.Put(root, "ForeverQuestIcons", "foreverIcons", icons and true or false)
         Store.Put(root, "ForeverQuestIcons", "questLevels", levels and true or false)
     end
+    -- Its entry in a table kept by module name goes to its own part, for layout 37 to take along.
+    Store.Rekey(root, "QuestLevels", "ForeverQuestIcons:questLevels")
     Store.MoveModule(root, "QuestLevels", "ForeverQuestIcons", { levelColor = "color" }, db)
 end)
 
