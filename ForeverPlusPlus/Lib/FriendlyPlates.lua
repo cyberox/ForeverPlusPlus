@@ -157,7 +157,7 @@ local function useRoleplay(plates, on)
 end
 
 ---Whether the Total RP 3 addon's nameplate data is here, whatever the Other Addons module says
----of it: for that module's part, which is only there with the addon.
+---of it: for that module's part, which says so without the addon.
 ---@return boolean
 function FriendlyPlates.RoleplayInstalled()
     return roleplayCore() ~= nil

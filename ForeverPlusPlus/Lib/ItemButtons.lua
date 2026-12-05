@@ -521,7 +521,7 @@ local function journalContent()
 end
 
 ---Whether the DungeonJournal addon is there, whatever the Other Addons module says of it: for
----that module's part, which is only there with the addon.
+---that module's part, which says so without the addon.
 ---@return boolean
 function ItemButtons.JournalInstalled()
     -- Asked of the client itself: `ns.AddOns.IsLoaded` counts everything as loaded on a client
@@ -644,7 +644,7 @@ local function polestarWindow()
 end
 
 ---Whether the Polestar addon is there, whatever the Other Addons module says of it: for that
----module's part, which is only there with the addon.
+---module's part, which says so without the addon.
 ---@return boolean
 function ItemButtons.PolestarInstalled()
     local addons = _G.C_AddOns

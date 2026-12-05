@@ -237,6 +237,7 @@ L.OTHERADDONS_DESC = "與你安裝的其他插件配合：在它們的視窗中�
 L.OTHERADDONS_BAGS_TITLE = "背包插件"
 L.OTHERADDONS_BAGS_DESC = "把Forever++給背包物品加上的物品標示和點擊操作，也放到Baganator、GW2 UI、Bagnon、"
     .. "Bagnonium、BetterBags和ArkInventory的物品按鈕上。"
+L.OTHERADDONS_BAGS_NEEDS = "需要其中一個背包插件。"
 L.OTHERADDONS_JOURNAL_DESC = "從世界地圖的地城圖示在DungeonJournal插件中打開地城地圖，"
     .. "並在它的掉落列表中顯示此處勾選的物品標示。"
 L.OTHERADDONS_POLESTAR_DESC = "在Polestar插件視窗的物品上顯示此處勾選的物品標示。"

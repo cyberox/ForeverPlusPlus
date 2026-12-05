@@ -9,7 +9,7 @@
 --     folder (they were the API Compatibility module before 2.0.0 shipped).
 -- The parts here do nothing themselves. The code that works with each addon is in Lib/ and asks
 -- `ns.OtherAddons.On(key)` (Lib/OtherAddons.lua), which reads these checkboxes; this file tells
--- it when one changed. A part is only there with its addon, except the stand-ins.
+-- it when one changed. Every part is always listed; one whose addon is missing says what it needs.
 --
 -- On by default, and it stays on in All Modules Off: the bag addons, OpenMap, DungeonJournal's
 -- maps, QuestieDB, and Total RP 3 were used whenever they were there before this module, and a
@@ -66,60 +66,76 @@ local function markSettings(place, description, on)
     return defaults, options
 end
 
-local function newPart(key, name, description, defaults, available)
+-- Every part is always there, so a player can see what we work with before they have the addon:
+-- without it the part does nothing (the Lib code checks for the addon itself) and a notice under
+-- its band says what it needs.
+local function newPart(key, name, description, defaults, needs, installed)
     defaults = defaults or {}
     defaults[key] = OtherAddons.DEFAULTS[key]
     local part = module:NewPart({ key = key, name = name, description = description, section = name },
         defaults)
     part.added = "2.0.0"
-    part.IsAvailable = available
+    part.notice = { {
+        text = needs,
+        shown = function()
+            return not installed()
+        end,
+    } }
     return part
 end
 
-newPart("bagAddons", L.OTHERADDONS_BAGS_TITLE, L.OTHERADDONS_BAGS_DESC, nil, function()
-    return ns.BagAddons.Installed()
-end)
+-- The addons' own names, the same in every language.
+local function needsAddon(name)
+    return format(L.SETTINGS_NEEDS_ADDON, name)
+end
 
-newPart("openMap", L.WORLDMAP_OPENMAP, L.WORLDMAP_OPENMAP_DESC, nil, function()
+newPart("bagAddons", L.OTHERADDONS_BAGS_TITLE, L.OTHERADDONS_BAGS_DESC, nil, L.OTHERADDONS_BAGS_NEEDS,
+    function()
+        return ns.BagAddons.Installed()
+    end)
+
+newPart("openMap", L.WORLDMAP_OPENMAP, L.WORLDMAP_OPENMAP_DESC, nil, needsAddon("OpenMap"), function()
     return ns.WorldMap.OpenMap() ~= nil
 end)
 
 do
     local defaults, options = markSettings("journal", L.ICONMARK_PLACE_JOURNAL_DESC)
-    local part = newPart("journal", L.ICONMARK_PLACE_JOURNAL, L.OTHERADDONS_JOURNAL_DESC, defaults, function()
-        return ns.ItemButtons.JournalInstalled()
-    end)
+    local part = newPart("journal", L.ICONMARK_PLACE_JOURNAL, L.OTHERADDONS_JOURNAL_DESC, defaults,
+        needsAddon("DungeonJournal"), function()
+            return ns.ItemButtons.JournalInstalled()
+        end)
     part:AddOptions(options)
 end
 
 do
     local defaults, options = markSettings("polestar", L.ICONMARK_PLACE_POLESTAR_DESC, "upgrade")
     local part = newPart("polestar", L.ICONMARK_PLACE_POLESTAR, L.OTHERADDONS_POLESTAR_DESC, defaults,
-        function()
+        needsAddon("Polestar"), function()
             return ns.ItemButtons.PolestarInstalled()
         end)
     part:AddOptions(options)
 end
 
 do
-    local part = newPart("questieDB", "QuestieDB", L.OTHERADDONS_QUESTIEDB_DESC, nil, function()
-        return ns.QuestieDB.Installed()
-    end)
+    local part = newPart("questieDB", "QuestieDB", L.OTHERADDONS_QUESTIEDB_DESC, nil, needsAddon("QuestieDB"),
+        function()
+            return ns.QuestieDB.Installed()
+        end)
     -- Its limits, for the player who wonders why a quest is missing: always there.
-    part.notice = {
-        { text = L.OTHERADDONS_QUESTIEDB_WARNING, description = L.OTHERADDONS_QUESTIEDB_WARNING_DESC },
-        {
-            text = L.QUESTIEDB_PROBLEM,
-            description = L.QUESTIEDB_PROBLEM_DESC,
-            shown = ns.QuestieDB.Problem,
-        },
+    part.notice[#part.notice + 1] = {
+        text = L.OTHERADDONS_QUESTIEDB_WARNING, description = L.OTHERADDONS_QUESTIEDB_WARNING_DESC,
+    }
+    part.notice[#part.notice + 1] = {
+        text = L.QUESTIEDB_PROBLEM,
+        description = L.QUESTIEDB_PROBLEM_DESC,
+        shown = ns.QuestieDB.Problem,
     }
     function part:Problem()
         return ns.QuestieDB.Problem()
     end
 end
 
-newPart("totalRP3", "Total RP 3", L.OTHERADDONS_TRP3_DESC, nil, function()
+newPart("totalRP3", "Total RP 3", L.OTHERADDONS_TRP3_DESC, nil, needsAddon("Total RP 3"), function()
     return ns.FriendlyPlates.RoleplayInstalled()
 end)
 

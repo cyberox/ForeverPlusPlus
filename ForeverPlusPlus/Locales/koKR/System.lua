@@ -253,6 +253,7 @@ L.OTHERADDONS_DESC = "사용 중인 다른 애드온과 함께 작동합니다: 
 L.OTHERADDONS_BAGS_TITLE = "가방 애드온"
 L.OTHERADDONS_BAGS_DESC = "Forever++가 가방 아이템에 더하는 아이템 표시와 클릭 동작을 Baganator, GW2 UI, "
     .. "Bagnon, Bagnonium, BetterBags, ArkInventory의 아이템 버튼에도 넣습니다."
+L.OTHERADDONS_BAGS_NEEDS = "이 가방 애드온 중 하나가 필요합니다."
 L.OTHERADDONS_JOURNAL_DESC = "세계 지도의 던전 아이콘에서 던전 지도를 DungeonJournal 애드온으로 열고, "
     .. "여기서 선택한 아이템 표시를 그 전리품 목록에 표시합니다."
 L.OTHERADDONS_POLESTAR_DESC = "여기서 선택한 아이템 표시를 Polestar 애드온 창의 아이템에 표시합니다."

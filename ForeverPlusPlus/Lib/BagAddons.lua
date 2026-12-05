@@ -309,7 +309,7 @@ end
 
 ---Whether a bag addon whose buttons we know has loaded, drawing the bags yet or not (one may make
 ---its frames the first time the bags open): for the Other Addons module's Bag Addons part, which
----is only there with one.
+---says so without one.
 ---@return boolean
 function BagAddons.Installed()
     for _, adapter in ipairs(ADAPTERS) do

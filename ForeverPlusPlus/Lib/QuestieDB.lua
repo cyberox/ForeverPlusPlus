@@ -157,7 +157,7 @@ local function addon()
 end
 
 ---Whether the QuestieDB addon has loaded, whatever the Other Addons module says of it and
----whether or not it fits: for that module's part, which is only there with the addon.
+---whether or not it fits: for that module's part, which says so without the addon.
 ---@return boolean
 function QuestieDB.Installed()
     return type(LibQuestieDB) == "table"

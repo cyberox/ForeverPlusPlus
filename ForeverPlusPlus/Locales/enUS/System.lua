@@ -291,6 +291,7 @@ L.OTHERADDONS_DESC = "Work with the other addons you have: draw in their windows
 L.OTHERADDONS_BAGS_TITLE = "Bag Addons"
 L.OTHERADDONS_BAGS_DESC = "Put the item marks and the click actions Forever++ adds to bag items on the "
     .. "item buttons of Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, and ArkInventory too."
+L.OTHERADDONS_BAGS_NEEDS = "Needs one of those bag addons."
 L.OTHERADDONS_JOURNAL_DESC = "Open dungeon maps in the DungeonJournal addon from the world map's dungeon "
     .. "icons, and show the item marks checked here on its loot lists."
 L.OTHERADDONS_POLESTAR_DESC = "Show the item marks checked here on the items in the Polestar addon's "
