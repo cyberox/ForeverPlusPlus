@@ -117,12 +117,13 @@ local function isMountGear(link, slot)
 end
 
 -- The first bag slot whose item passes `test(link)`: bag, slot, link, and whether it's locked.
-local function findInBags(test)
+-- Unbound gear is left, since putting it on would ask first, unless `wasWorn`: an item we took
+-- off was worn already, so one still unbound never binds (Goblin Jumper Cables) and nothing asks.
+local function findInBags(test, wasWorn)
     return ns.Bags.Each(function(bag, slot, info)
         local link = info and info.hyperlink
         if ns.IsText(link, true) and test(link) then
-            -- Unbound gear would ask before it's worn; leave it.
-            if info.isBound == false then
+            if info.isBound == false and not wasWorn then
                 return nil
             end
             return bag, slot, link, ns.IsTrueOrSecret(info.isLocked)
@@ -197,7 +198,7 @@ local function takeOff(slot)
     end
     local bag, bagSlot, _, locked = findInBags(function(candidate)
         return itemKey(candidate) == record.back
-    end)
+    end, true)
     if not bag then
         module.db.worn[slot] = nil
         module:Print(format(L.MOUNTGEAR_MISSING, ns.IsText(record.link, true) and record.link or record.back))

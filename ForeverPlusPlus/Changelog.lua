@@ -417,6 +417,9 @@ ns.changelog = {
                     .. "you get off: a swap the game turned down right after dismounting is tried "
                     .. "again, and getting off just as the mount gear was going on no longer leaves "
                     .. "it on." },
+                { L.MOUNTGEAR_TITLE, "A trinket that never binds, such as Goblin Jumper Cables, goes "
+                    .. "back on when you get off. It was left in your bags with a message that it "
+                    .. "couldn't be found. Thanks to sam-sly for the report." },
                 { L.ITEMTOOLTIPS_TITLE, "Sell Price no longer adds a second sell price line when "
                     .. "another addon has already drawn its own in place of the game's." },
                 { L.QUESTITEMBUTTON_TITLE, "The button shows range and use as an action button does: "

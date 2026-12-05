@@ -107,6 +107,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Unusable Items Tint**: A recipe you don't have the profession skill for yet is tinted red wherever its tooltip puts the requirement. Some cooking recipes at a vendor were left untinted. Thanks to xh43k for the report.
 - **Loot Rolls**: The roll counts at the corners of the Need, Greed, and Pass buttons are drawn over the buttons. They were drawn under them, so the buttons covered them.
 - **Mount Speed Gear**: Your own trinket, gloves, or boots go back on more reliably when you get off: a swap the game turned down right after dismounting is tried again, and getting off just as the mount gear was going on no longer leaves it on.
+- **Mount Speed Gear**: A trinket that never binds, such as Goblin Jumper Cables, goes back on when you get off. It was left in your bags with a message that it couldn't be found. Thanks to sam-sly for the report.
 - **Item Tooltips**: Sell Price no longer adds a second sell price line when another addon has already drawn its own in place of the game's.
 - **Quest Item Button**: The button shows range and use as an action button does: its key goes red while your target is out of the item's range, and the icon goes gray when you can't use the item or blue without the mana. With Action Bar Colors on, the whole icon takes that module's tints too.
 - **Quest Item Button**: An item in your bags is no longer offered once its quest is ready to hand in. Skip Finished Quests, on by default, turns that off for a quest that needs its item at the hand-in.
