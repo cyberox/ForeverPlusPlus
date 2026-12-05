@@ -13,52 +13,100 @@ local SPEAKERS = Previews.SPEAKERS
 
 -- The nameplate stage -------------------------------------------------------------------------------
 -- Six enemy NPCs' plates and three friendly ones (`sample.friendly`: two players, one hurt, and
--- an NPC with a `title`), each shaped as Blizzard's UnitFrame is where Nameplates.Parts and our
--- modules look: `name`, `HealthBarsContainer` with its `healthBar` (on the plate too),
--- `classificationIndicator`, the dragon at the bar's left end of an elite, rare, or boss, and on
--- a friendly one `LevelFrame` with its `LevelText`. `stage.target` is the one targeted: the
--- sample's `target` at first, then whichever the player clicks.
+-- an NPC with a `title`), drawn as Forever's default nameplate style (Thin) draws one, from
+-- Blizzard_NamePlates.xml, Blizzard_NamePlateUnitFrame.lua's UpdateAnchors, and Camelot's
+-- Blizzard_NamePlateLevelFrame.xml (wow-ui-source's `forever` branch, read 2026-12-04): a bar 10
+-- tall in the cooldown manager's bar art over its dark backing, the name centered over the bar and
+-- the level box, the boxed level 5 past the bar's right end, an elite's, rare's, or boss's dragon
+-- (20 by 20) at its left end, and the white border round the target's bar with the others'
+-- darkened a little. Only the bar is shorter than a real one, so two plates fit across the page
+-- with room beside each for what a module puts there.
+--
+-- Each is shaped as Blizzard's UnitFrame is where Nameplates.Parts and our modules look: `name`,
+-- `HealthBarsContainer` with its `healthBar` (on the plate too), `classificationIndicator`,
+-- `PlayerLevelDiffFrame` (the boxed level, which fades with the bar), and on a friendly one
+-- `LevelFrame` with its `LevelText`, empty as it is outside the Classic style. `stage.target` is
+-- the one targeted: the sample's `target` at first, then whichever the player clicks.
 -- `stage.plates` lists them, each with `sample`: `classification` (as UnitClassification gives
--- it), `caster`, `quest` ({ current, needed, kind, percent }, an objective's progress), and
--- `hover` (the one under the mouse while Mouse Over is ticked). `Previews.PlateHovered` says
--- whether a plate is under the mouse: the real mouse, or else that one.
+-- it), `caster`, `level` (against the character's; false for a skull), `quest` ({ current,
+-- needed, kind, percent }, an objective's progress), and `hover` (the one under the mouse while
+-- Mouse Over is ticked). `Previews.PlateHovered` says whether a plate is under the mouse: the
+-- real mouse, or else that one.
 
--- Smaller than a real plate, so three fit across the page with room between the bars for what a
--- module puts beside one. A mark a module sizes for a real plate (Quest Nameplates' icon and
--- count) is drawn at `stage.markScale` of that, or it's big beside these bars; wider bars pushed
--- the marks out of the box.
-local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS = 110, 46, 3
-local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 60, 10
+-- A mark a module sizes for a real plate (Quest Nameplates' icon and count) is drawn at
+-- `stage.markScale` of that, or it's big beside these shorter bars; wider bars pushed the marks
+-- out of the box.
+local PLATE_WIDTH, PLATE_HEIGHT, PLATE_COLUMNS, PLATE_ROWS = 176, 46, 2, 5
+local PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT = 74, 10 -- SMALL_HEALTH_BAR_HEIGHT; a real bar is 173 wide
+local PLATE_LEVEL_WIDTH, PLATE_LEVEL_GAP = 28, 5 -- LEVEL_INDICATOR_WIDTH, and the level box's anchor
+local PLATE_DRAGON = 20 -- ClassificationFrame's size
 -- The whole sample a little bigger than laid out, as far as the page has room: at its own size
 -- the name-only friendly plates were hard to read. The marks stay the size they were on the page.
 local PLATE_SCALE = 1.05
 local PLATE_MARK_SCALE = 0.75 / PLATE_SCALE
-local PLATE_BAR = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
+local PLATE_BAR_FILE = "Interface\\TargetingFrame\\UI-TargetingFrame-BarFill"
+local PLATE_BAR, PLATE_BAR_BACK = "UI-HUD-CoolDownManager-Bar", "UI-HUD-CoolDownManager-Bar-BG"
+local PLATE_SELECTED = "UI-HUD-Nameplates-Selected" -- NamePlateConstants.SELECTED_BORDER_ATLAS
+local PLATE_DESELECTED = "ui-hud-nameplates-deselected-overlay"
+local PLATE_SKULL = "ui-hud-nameplates-levelindicator-skull"
 local DRAGONS = { elite = "nameplates-icon-elite-gold", worldboss = "nameplates-icon-elite-gold",
     rare = "nameplates-icon-elite-silver" }
 
 local PLATES = {
-    { name = L.PREVIEW_PLATE_QUEST, health = 1, quest = { 3, 8, "monster" } },
-    { name = L.PREVIEW_PLATE_ENEMY, health = 0.7, hover = true },
-    { name = L.PREVIEW_PLATE_CASTER, health = 1, caster = true, quest = { 8, 8, "done" } },
-    { name = L.PREVIEW_PLATE_ELITE, health = 0.85, classification = "elite", quest = { 5, 10, "item" } },
-    { name = L.PREVIEW_PLATE_RARE, health = 1, classification = "rare", target = true },
-    { name = L.PREVIEW_PLATE_BOSS, health = 0.55, classification = "worldboss" },
-    { name = L.PREVIEW_PLATE_PLAYER, health = 1, friendly = "player" },
-    { name = L.PREVIEW_PLATE_HURT, health = 0.6, friendly = "player" },
-    { name = L.PREVIEW_PLATE_NPC, health = 1, friendly = "npc", title = L.TOWNSFOLK_INNKEEPER },
+    { name = L.PREVIEW_PLATE_QUEST, health = 1, level = 0, quest = { 3, 8, "monster" } },
+    { name = L.PREVIEW_PLATE_ENEMY, health = 0.7, level = -4, hover = true },
+    { name = L.PREVIEW_PLATE_CASTER, health = 1, level = 1, caster = true, quest = { 8, 8, "done" } },
+    { name = L.PREVIEW_PLATE_ELITE, health = 0.85, level = 3, classification = "elite", quest = { 5, 10, "item" } },
+    { name = L.PREVIEW_PLATE_RARE, health = 1, level = 2, classification = "rare", target = true },
+    { name = L.PREVIEW_PLATE_BOSS, health = 0.55, level = false, classification = "worldboss" },
+    { name = L.PREVIEW_PLATE_PLAYER, health = 1, level = 0, friendly = "player" },
+    { name = L.PREVIEW_PLATE_HURT, health = 0.6, level = 0, friendly = "player" },
+    { name = L.PREVIEW_PLATE_NPC, health = 1, level = 0, friendly = "npc", title = L.TOWNSFOLK_INNKEEPER },
 }
 -- Blizzard's bar colors: a hostile NPC's red, a friendly player's blue, a friendly NPC's green.
 local PLATE_COLORS = { player = { 0, 0, 1 }, npc = { 0, 1, 0 } }
+
+-- The boxed level past a bar's right end (Camelot's NameplateLevelFrame), a child of the bar's
+-- container so it fades with the bar on a plate showing only a name.
+local function plateLevel(container, bar)
+    local box = CreateFrame("Frame", nil, container)
+    box:SetPoint("TOPLEFT", bar, "TOPRIGHT", PLATE_LEVEL_GAP, 3)
+    box:SetPoint("BOTTOMLEFT", bar, "BOTTOMRIGHT", PLATE_LEVEL_GAP, -2)
+    box:SetWidth(PLATE_LEVEL_WIDTH)
+    local art = box:CreateTexture(nil, "BACKGROUND")
+    art:SetAllPoints()
+    -- Forever's own box first, then Mainline's. Probe: without either, a dark box.
+    local atlas = Frames.FirstAtlas("ui-hud-nameplates-levelindicator-rectangle-c60",
+        "ui-hud-nameplates-levelindicator")
+    if atlas then
+        art:SetAtlas(atlas)
+    else
+        art:SetColorTexture(0, 0, 0, 0.7)
+    end
+    box.playerLevelDiffIcon = art
+    local text = box:CreateFontString(nil, "OVERLAY")
+    text:SetFontObject(_G.SystemFont_NamePlateLevel or _G.GameFontNormalSmall)
+    text:SetPoint("CENTER")
+    box.playerLevelDiffText = text
+    local skull = box:CreateTexture(nil, "OVERLAY")
+    skull:SetSize(18, 18)
+    skull:SetPoint("CENTER")
+    if not Frames.SetArt(skull, PLATE_SKULL, "Interface\\TargetingFrame\\UI-TargetingFrame-Skull") then
+        skull:SetSize(14, 14)
+    end
+    box.highLevelTexture = skull
+    return box
+end
 
 local function buildPlates(stage, frame)
     stage.plates = {}
     stage.markScale = PLATE_MARK_SCALE
     local holder = CreateFrame("Frame", nil, frame)
     holder:SetScale(PLATE_SCALE)
-    holder:SetSize(PLATE_COLUMNS * PLATE_WIDTH, 3 * PLATE_HEIGHT)
+    holder:SetSize(PLATE_COLUMNS * PLATE_WIDTH, PLATE_ROWS * PLATE_HEIGHT)
     holder:SetPoint("TOPLEFT")
     frame = holder
+    local border = _G.NAMEPLATE_BORDER_TARGET_COLOR
     for index, sample in ipairs(PLATES) do
         local plate = CreateFrame("Frame", nil, frame)
         plate:SetSize(PLATE_WIDTH, PLATE_HEIGHT)
@@ -69,41 +117,72 @@ local function buildPlates(stage, frame)
         container:SetSize(PLATE_BAR_WIDTH, PLATE_BAR_HEIGHT)
         local dragon = DRAGONS[sample.classification]
         dragon = dragon and Frames.HasAtlas(dragon) and dragon
-        -- A dragon hangs off the bar's left end, so its plate sits right by half of what shows of
-        -- it: bar and dragon together are then in the middle of the cell, as the other rows are.
-        container:SetPoint("CENTER", dragon and 6 or 0, -7)
-        local back = container:CreateTexture(nil, "BACKGROUND")
-        back:SetPoint("TOPLEFT", -1, 1)
-        back:SetPoint("BOTTOMRIGHT", 1, -1)
-        back:SetColorTexture(0, 0, 0, 0.7)
+        -- The dragon, the bar, and the level box together sit in the middle of the cell.
+        local content = (dragon and PLATE_DRAGON or 0) + PLATE_BAR_WIDTH + PLATE_LEVEL_GAP + PLATE_LEVEL_WIDTH
+        container:SetPoint("CENTER", (dragon and PLATE_DRAGON or 0) + PLATE_BAR_WIDTH / 2 - content / 2, -7)
         local bar = CreateFrame("StatusBar", nil, container)
         bar:SetAllPoints()
-        bar:SetStatusBarTexture(PLATE_BAR)
+        bar:SetStatusBarTexture(PLATE_BAR_FILE)
+        Frames.SetArt(bar:GetStatusBarTexture(), PLATE_BAR)
         bar:SetMinMaxValues(0, 1)
         bar:SetValue(sample.health)
+        -- The backing reaches past the bar as Blizzard's does (UpdateAnchors). Probe: without the
+        -- atlas, a dark edge round the bar.
+        local back = bar:CreateTexture(nil, "BACKGROUND")
+        if Frames.SetArt(back, PLATE_BAR_BACK) then
+            back:SetPoint("TOPLEFT", -2, 3)
+            back:SetPoint("BOTTOMRIGHT", 6, -6)
+        else
+            back:SetPoint("TOPLEFT", -1, 1)
+            back:SetPoint("BOTTOMRIGHT", 1, -1)
+            back:SetColorTexture(0, 0, 0, 0.7)
+        end
+        -- The target's border round the backing, and the overlay that darkens every other bar
+        -- (NamePlateHealthBarMixin:UpdateSelectionBorder). Probe: neither without its atlas.
+        if Frames.HasAtlas(PLATE_SELECTED) then
+            local selected = bar:CreateTexture(nil, "OVERLAY")
+            selected:SetAtlas(PLATE_SELECTED)
+            selected:SetPoint("TOPLEFT", back, "TOPLEFT", -1, 1)
+            selected:SetPoint("BOTTOMRIGHT", back, "BOTTOMRIGHT", -3, 3)
+            if border then
+                selected:SetVertexColor(border.r, border.g, border.b)
+            end
+            bar.selectedBorder = selected
+        end
+        if Frames.HasAtlas(PLATE_DESELECTED) then
+            local dimmed = bar:CreateTexture(nil, "OVERLAY")
+            dimmed:SetAtlas(PLATE_DESELECTED)
+            dimmed:SetPoint("TOPLEFT", 0, 1)
+            dimmed:SetPoint("BOTTOMRIGHT", 0, -1)
+            bar.deselectedOverlay = dimmed
+        end
         container.healthBar = bar
         plate.healthBar = bar
         plate.HealthBarsContainer = container
+        plate.PlayerLevelDiffFrame = plateLevel(container, bar)
         local name = plate:CreateFontString(nil, "OVERLAY")
-        -- The family Blizzard's plates give a name on Forever (Lib/Nameplates.lua).
+        -- The family Blizzard's plates give a name on Forever (Lib/Nameplates.lua), centered over
+        -- the bar and the level box (the Above Health Bar anchors, with Forever's justification).
         name:SetFontObject(ns.Nameplates.FONTS.OUTLINE)
-        name:SetPoint("BOTTOM", container, "TOP", 0, 3)
+        name:SetPoint("BOTTOM", container, "TOP", (PLATE_LEVEL_GAP + PLATE_LEVEL_WIDTH) / 2, 2)
         name:SetText(sample.name)
         plate.name = name
         if sample.friendly then
-            -- The level at the bar's end, which a friendly plate module draws beside the name.
+            -- The level in the bar's end with the Classic health bar only, so empty here; a
+            -- friendly plate module draws its own level by the name from it.
             local level = CreateFrame("Frame", nil, plate)
-            level:SetSize(16, PLATE_BAR_HEIGHT)
-            level:SetPoint("LEFT", container, "RIGHT", 3, 0)
-            level.LevelText = level:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-            level.LevelText:SetPoint("LEFT")
+            level:SetSize(15, 15)
+            level:SetPoint("RIGHT", container, "RIGHT")
+            level.LevelText = level:CreateFontString(nil, "OVERLAY")
+            level.LevelText:SetFontObject(_G.SystemFont_NamePlateLevel or _G.GameFontNormalSmall)
+            level.LevelText:SetPoint("CENTER")
             plate.LevelFrame = level
         end
         if dragon then
             local mark = container:CreateTexture(nil, "OVERLAY")
             mark:SetAtlas(dragon)
-            mark:SetSize(16, 16)
-            mark:SetPoint("RIGHT", container, "LEFT", 3, 0)
+            mark:SetSize(PLATE_DRAGON, PLATE_DRAGON)
+            mark:SetPoint("RIGHT", container, "LEFT")
             plate.classificationIndicator = mark
         end
         -- The plate under the real mouse is `stage.hovered`, and a click targets one.
@@ -120,10 +199,14 @@ local function buildPlates(stage, frame)
 end
 
 -- An enemy NPC's bar in Blizzard's hostile red, and its name white. A friendly one's in its own
--- color with the character's level at its end, and without the label a plate module gave it.
+-- color, without the label a plate module gave it. Every plate's level in its box, in the color
+-- of how hard it is for the character, the target's bar bordered and the others' darkened.
 local function resetPlates(stage)
+    local own = UnitLevel("player")
+    own = ns.IsNumber(own) and own or 1
     for _, plate in ipairs(stage.plates) do
-        local color = PLATE_COLORS[plate.sample.friendly]
+        local sample = plate.sample
+        local color = PLATE_COLORS[sample.friendly]
         plate.HealthBarsContainer:SetScale(1)
         if color then
             plate.healthBar:SetStatusBarColor(color[1], color[2], color[3])
@@ -131,11 +214,27 @@ local function resetPlates(stage)
             plate.HealthBarsContainer:SetAlpha(1)
             plate.name:SetAlpha(1)
             plate.LevelFrame:SetAlpha(1)
-            plate.LevelFrame.LevelText:SetText(UnitLevel("player"))
         else
             plate.healthBar:SetStatusBarColor(1, 0, 0)
         end
         plate.name:SetTextColor(1, 1, 1)
+        local box = plate.PlayerLevelDiffFrame
+        local level = sample.level and max(own + sample.level, 1)
+        box.highLevelTexture:SetShown(not level)
+        box.playerLevelDiffText:SetText(level or "")
+        local hard = level and not sample.friendly and ns.Colors.Difficulty(level)
+        if hard then
+            box.playerLevelDiffText:SetTextColor(hard.r, hard.g, hard.b)
+        else
+            box.playerLevelDiffText:SetTextColor(1, 0.82, 0)
+        end
+        local bar = plate.healthBar
+        if bar.selectedBorder then
+            bar.selectedBorder:SetShown(plate == stage.target)
+        end
+        if bar.deselectedOverlay then
+            bar.deselectedOverlay:SetShown(plate ~= stage.target)
+        end
     end
 end
 
@@ -155,7 +254,7 @@ Previews.NewStage("nameplate", {
     tab = L.NAMEPLATES_TITLE,
     tall = true,
     width = ceil(PLATE_COLUMNS * PLATE_WIDTH * PLATE_SCALE),
-    height = ceil(3 * PLATE_HEIGHT * PLATE_SCALE),
+    height = ceil(PLATE_ROWS * PLATE_HEIGHT * PLATE_SCALE),
     situations = {
         { "mouseover", L.PREVIEW_MOUSEOVER },
         { "dungeon", L.PREVIEW_DUNGEON },
