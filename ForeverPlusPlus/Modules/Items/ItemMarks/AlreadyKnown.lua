@@ -37,7 +37,6 @@ local module = ns.modules.ItemMarks:NewPart({
     knownBags = true,
     knownMail = true,
     knownLoot = true,
-    knownJournal = false,
 })
 
 -- The check's corner, size, and padding matter only while the mark has a check.
@@ -87,7 +86,6 @@ module:AddOptions(ns.Options({
     ItemButtons.PlaceOption("auction", { description = L.ALREADYKNOWN_AUCTION_DESC }, PREFIX),
     ItemButtons.PlaceOption("loot", { description = L.ALREADYKNOWN_LOOT_DESC, changed = "0.9.0" }, PREFIX),
     ItemButtons.PlaceOption("mail", { description = L.ALREADYKNOWN_MAIL_DESC }, PREFIX),
-    ItemButtons.PlaceOption("journal", nil, PREFIX),
 }))
 
 local CHECK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready" -- Blizzard's ready check mark
@@ -238,7 +236,7 @@ local walk = ItemButtons.Walk(module, function(icon, link, place, itemID)
         link = link and itemID and "item:" .. itemID
     end
     setMark(icon, link and itemKnown(link))
-end, { places = { "merchant", "auction", "bags", "loot", "journal" }, prefix = PREFIX })
+end, { places = { "merchant", "auction", "bags", "loot", "journal", "polestar" }, prefix = PREFIX })
 module.preview = walk:Preview()
 
 -- Mail ------------------------------------------------------------------------------------------

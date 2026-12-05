@@ -1,4 +1,4 @@
--- API Compatibility's Pawn: off by default. Stands in for the Pawn addon while it isn't installed, so
+-- Other Addons' Pawn: off by default. Stands in for the Pawn addon while it isn't installed, so
 -- an addon made to read Pawn's stat weights and upgrades reads Item Marks' Upgrade Arrows instead.
 -- It sets Pawn's globals (through Lib/StandIns.lua, never over the real ones): the saved table
 -- `PawnCommon` with one scale, "Forever++", whose Values are the stat weights in use in Pawn's stat
@@ -26,7 +26,7 @@ local C_Item, UnitClass, UnitName = C_Item, UnitClass, UnitName
 local L = ns.L
 local StandIns, ItemStats, Equipment = ns.StandIns, ns.ItemStats, ns.Equipment
 
-local parent = ns.modules.APICompatibility
+local parent = ns.modules.OtherAddons
 local module = parent:NewPart({
     key = "pawn", name = L.PAWNCOMPAT_TITLE, description = L.PAWNCOMPAT_DESC,
     section = L.PAWNCOMPAT_TITLE,

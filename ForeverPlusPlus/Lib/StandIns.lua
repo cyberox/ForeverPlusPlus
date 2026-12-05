@@ -3,7 +3,7 @@
 -- two stand-ins share that has no frames in it: our stat weights and an item's stats in Pawn's
 -- stat names, a price's age as Auctionator counts it, and a small event bus shaped as
 -- Auctionator's. A global is only ever set where nothing is, and only taken away while it's still
--- the value we set, so the real addon is never written over. API Compatibility's two parts,
+-- the value we set, so the real addon is never written over. Other Addons' two stand-in parts,
 -- Auctionator and Pawn, are what use it.
 local _, ns = ...
 

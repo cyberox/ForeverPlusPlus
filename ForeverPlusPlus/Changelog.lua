@@ -210,12 +210,13 @@ ns.changelog = {
                     .. "the fight to end. Thanks to xh43k for the idea." },
                 { L.ITEMMARKS_TITLE, "Upgrade Arrows, Unusable Items Tint, Already Known, Appearance "
                     .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
-                    .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "
-                    .. "under Show On, off by default. Thanks to xh43k for the idea." },
-                { L.ITEMMARKS_TITLE, "Upgrade Arrows also marks the items in the Polestar addon's "
+                    .. "DungeonJournal addon, if you have it, each with a checkbox under Other "
+                    .. "Addons' DungeonJournal, off by default. Thanks to xh43k for the idea." },
+                { L.ITEMMARKS_TITLE, "The same marks also go on the items in the Polestar addon's "
                     .. "window, if you have it: a guide's rewards, a dungeon's quest rewards and "
-                    .. "boss drops, and the item Lookup shows. A Polestar checkbox under Show On, "
-                    .. "off by default. Thanks to xh43k for the idea." },
+                    .. "boss drops, and the item Lookup shows. Turn on Other Addons' Polestar, off "
+                    .. "by default, which starts with Upgrade Arrows. Thanks to xh43k for the "
+                    .. "idea." },
                 { L.CHARACTERWINDOW_TITLE, "Hit Cap, a new part, off by default. The Hit Chance "
                     .. "tooltip shows how far your hit is from the raid boss cap for the way your "
                     .. "class fights: red with what's missing, green once capped." },
@@ -247,15 +248,22 @@ ns.changelog = {
                 { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, off by default, "
                     .. "draws the flight masters you haven't discovered yet in gray. Thanks to xh43k "
                     .. "for the idea." },
-                { L.APICOMPAT_TITLE, "A new module, off by default, that stands in for another addon "
+                { L.OTHERADDONS_TITLE, "A new module with everything Forever++ does with another "
+                    .. "addon in one place, a part for each addon, so you can turn any of it off: "
+                    .. "the bag addons, OpenMap, DungeonJournal, Polestar, QuestieDB, and Total RP "
+                    .. "3. What already worked with an addon stays on. Icons Across OpenMap's Map "
+                    .. "moved here from World Map's Points of Interest, and keeps your choice." },
+                { L.OTHERADDONS_TITLE, "Turning QuestieDB off here stops Forever++ reading it, and "
+                    .. "the modules that need it, such as Quest Pins and Townsfolk, stop working "
+                    .. "until you turn it back on." },
+                { L.OTHERADDONS_TITLE, "Two more parts, each off by default, stand in for an addon "
                     .. "while it isn't installed, so addons made to read that addon read Forever++ "
-                    .. "instead. It has two parts, each off by default too. Thanks to xh43k for the "
-                    .. "idea." },
-                { L.APICOMPAT_TITLE, "Auctionator gives other addons Auction House's Auction Prices "
+                    .. "instead. Thanks to xh43k for the idea." },
+                { L.OTHERADDONS_TITLE, "Auctionator gives other addons Auction House's Auction Prices "
                     .. "through Auctionator's own price functions. Cheap Upgrades takes our scan as "
                     .. "it took Auctionator's, so one scan of the auction house serves both. "
                     .. "Auctionator's searches and shopping lists aren't part of it." },
-                { L.APICOMPAT_TITLE, "Pawn gives other addons Upgrade Arrows' stat weights and "
+                { L.OTHERADDONS_TITLE, "Pawn gives other addons Upgrade Arrows' stat weights and "
                     .. "upgrades, as one Pawn scale called Forever++. With it on, Cheap Upgrades' "
                     .. "Use Pawn's Stat Weights judges gear by your Forever++ weights, with nothing "
                     .. "to export or import." },

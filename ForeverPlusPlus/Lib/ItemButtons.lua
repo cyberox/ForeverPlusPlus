@@ -198,17 +198,15 @@ local PLACE_NAMES = {
     loot = L.ICONMARK_PLACE_LOOT,
     mail = L.ICONMARK_PLACE_MAIL,
     quests = L.ICONMARK_PLACE_QUESTS,
-    journal = L.ICONMARK_PLACE_JOURNAL,
-    polestar = L.ICONMARK_PLACE_POLESTAR,
 }
 
 ---A place's checkbox in a mark's Show On section (key `place`): its name is the same in every
 ---module, its description says what that module does there. List them bags, bank, merchant,
----auction, loot, then the module's own (mail, quests), then journal (the DungeonJournal addon's
----loot lists) and polestar (the Polestar addon's item tiles), each of which brings its own
----description. Give another a `description` in `extra`. With
+---auction, loot, then the module's own (mail, quests). Give it a `description` in `extra`. With
 ---`prefix`, its key takes it (`ItemButtons.Key`: `knownBags`), as a mark that is a part's does.
----@param place string bags, bank, merchant, auction, loot, mail, quests, journal, or polestar
+---Another addon's window (journal, polestar) has no checkbox here: those are in the Other Addons
+---module, under the addon's part (Lib/OtherAddons.lua).
+---@param place string bags, bank, merchant, auction, loot, mail, or quests
 ---@param extra? table
 ---@param prefix? string
 ---@return table option
@@ -216,18 +214,6 @@ function ItemButtons.PlaceOption(place, extra, prefix)
     local option = {
         key = ItemButtons.Key(prefix, place), name = PLACE_NAMES[place], section = L.ICONMARK_SECTION_SHOW,
     }
-    if place == "journal" then
-        -- Another addon's window: the same words in every module, and greyed out without it.
-        option.description = L.ICONMARK_PLACE_JOURNAL_DESC
-        option.available = ItemButtons.HasJournal
-        option.needs = format(L.SETTINGS_NEEDS_ADDON, L.ICONMARK_PLACE_JOURNAL)
-        option.added = "2.0.0"
-    elseif place == "polestar" then
-        option.description = L.ICONMARK_PLACE_POLESTAR_DESC
-        option.available = ItemButtons.HasPolestar
-        option.needs = format(L.SETTINGS_NEEDS_ADDON, L.ICONMARK_PLACE_POLESTAR)
-        option.added = "2.0.0"
-    end
     return withExtra(option, extra)
 end
 
@@ -534,13 +520,21 @@ local function journalContent()
     end
 end
 
----Whether the DungeonJournal addon is there, for an option that needs it.
+---Whether the DungeonJournal addon is there, whatever the Other Addons module says of it: for
+---that module's part, which is only there with the addon.
 ---@return boolean
-function ItemButtons.HasJournal()
+function ItemButtons.JournalInstalled()
     -- Asked of the client itself: `ns.AddOns.IsLoaded` counts everything as loaded on a client
     -- that can't say, and this is "is it really there".
     local addons = _G.C_AddOns
     return addons and addons.IsAddOnLoaded and addons.IsAddOnLoaded(JOURNAL) and true or false
+end
+
+---Whether the DungeonJournal addon is there and we work with it (the Other Addons module's
+---DungeonJournal part).
+---@return boolean
+function ItemButtons.HasJournal()
+    return ns.OtherAddons.On("journal") and ItemButtons.JournalInstalled()
 end
 
 ---Calls `fn(icon, itemID)` for each row of the DungeonJournal addon's loot list. `itemID` is nil
@@ -596,7 +590,9 @@ end
 ---`ItemButtons.CancelJournal(update)`. Nothing without the addon.
 ---@param update fun()
 function ItemButtons.HookJournal(update)
-    if not (ItemButtons.HasJournal() and _G.C_Timer) then
+    -- Whether or not its part is on now: a hook isn't made again when it's turned on later, and
+    -- the walk asks before it marks anything.
+    if not (ItemButtons.JournalInstalled() and _G.C_Timer) then
         return
     end
     journalUpdates[update] = true
@@ -647,11 +643,19 @@ local function polestarWindow()
     end
 end
 
----Whether the Polestar addon is there, for an option that needs it.
+---Whether the Polestar addon is there, whatever the Other Addons module says of it: for that
+---module's part, which is only there with the addon.
 ---@return boolean
-function ItemButtons.HasPolestar()
+function ItemButtons.PolestarInstalled()
     local addons = _G.C_AddOns
     return addons and addons.IsAddOnLoaded and addons.IsAddOnLoaded(POLESTAR) and true or false
+end
+
+---Whether the Polestar addon is there and we work with it (the Other Addons module's Polestar
+---part).
+---@return boolean
+function ItemButtons.HasPolestar()
+    return ns.OtherAddons.On("polestar") and ItemButtons.PolestarInstalled()
 end
 
 ---Calls `fn(icon, itemID)` for each item tile of the Polestar addon's window. `itemID` is nil
@@ -740,7 +744,7 @@ end
 ---`ItemButtons.CancelPolestar(update)`. Nothing without the addon.
 ---@param update fun()
 function ItemButtons.HookPolestar(update)
-    if not (ItemButtons.HasPolestar() and _G.C_Timer) then
+    if not (ItemButtons.PolestarInstalled() and _G.C_Timer) then -- as HookJournal
         return
     end
     polestarUpdates[update] = true
@@ -1081,7 +1085,10 @@ end
 
 -- Every place at once ----------------------------------------------------------------------------
 
-local PLACES = { "bags", "bank", "merchant", "auction", "loot", "journal" }
+local PLACES = { "bags", "bank", "merchant", "auction", "loot", "journal", "polestar" }
+-- Another addon's window: on by its part in the Other Addons module and the mark's checkbox
+-- there (Lib/OtherAddons.lua), never by a Show On checkbox of the mark's own.
+local ADDON_PLACES = { journal = true, polestar = true }
 
 ---One walk over every place a module marks items in, so each module writes only what its mark
 ---is. `mark(icon, link, place, a, b)` is called for each item button as its window draws: `link`
@@ -1090,8 +1097,8 @@ local PLACES = { "bags", "bank", "merchant", "auction", "loot", "journal" }
 ---merchant's item index; false too when the Buyback tab draws on the same buttons), auction (the
 ---link with the row's random suffix, `a` the item ID), or loot (`a` the loot slot, nil for a loot
 ---roll), or journal (the DungeonJournal addon's loot lists: the plain item, `a` its ID), or
----polestar (the Polestar addon's item tiles, the same; only for a walk that lists it in
----`opts.places`). A place is on while `module.db[place]` is, the key its Show On checkbox has
+---polestar (the Polestar addon's item tiles, the same). Those two are on by the Other Addons
+---module (`ns.OtherAddons.Shows(place, opts.prefix)`). Another place is on while `module.db[place]` is, the key its Show On checkbox has
 ---(`PlaceOption`, with `opts.prefix` when the checkboxes have one), unless `opts.shows(place)`
 ---answers. With `opts.addonBags`, a bag addon's bags
 ---and bank are marked only while it answers true, for a mark the bag addon may draw itself (an
@@ -1110,8 +1117,15 @@ function ItemButtons.Walk(module, mark, opts)
         has[place] = true
         keys[place] = ItemButtons.Key(opts and opts.prefix, place)
     end
-    local shows = opts and opts.shows or function(place)
+    local own = opts and opts.shows or function(place)
         return module.db[keys[place]]
+    end
+    local prefix = opts and opts.prefix
+    local function shows(place)
+        if ADDON_PLACES[place] then
+            return ns.OtherAddons.Shows(place, prefix)
+        end
+        return own(place)
     end
 
     local function updateBag(frame)
@@ -1133,6 +1147,10 @@ function ItemButtons.Walk(module, mark, opts)
         local bags, bank, linkOf = shows("bags"), shows("bank"), _G.C_Container.GetContainerItemLink
         -- Left to the bag addon: off there as an unchecked place is, so a mark made before goes.
         if opts and opts.addonBags and not opts.addonBags() then
+            bags, bank = false, false
+        end
+        -- The Other Addons module's Bag Addons part is off: the same, so the marks come off.
+        if not ns.OtherAddons.On("bagAddons") then
             bags, bank = false, false
         end
         ItemButtons.EachAddonBagButton(function(_, icon, bag, slot, inBank)
@@ -1178,6 +1196,13 @@ function ItemButtons.Walk(module, mark, opts)
     end
 
     local walk = {}
+
+    -- The player turned an addon's part on or off, or a mark's checkbox under it: mark again.
+    ns.OtherAddons.OnChanged(function()
+        if module.enabled then
+            walk:Refresh()
+        end
+    end)
 
     function walk:Hook()
         if has.merchant then

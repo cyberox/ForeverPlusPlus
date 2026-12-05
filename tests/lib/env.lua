@@ -15,7 +15,7 @@ Env.ROOT = "ForeverPlusPlus/"
 Env.LOCALES = { "Core", "Map" }
 Env.DATA = { "Instances", "Professions", "Spells" } -- the hand-kept data those Lib files read
 Env.LIBS = {
-    "Options", "Secret", "Colors", "Text", "GameData", "WorldMap", "Generated/InstanceLevels", "Instances", "Chat", "TalentPlan", "Errors",
+    "Options", "OtherAddons", "Secret", "Colors", "Text", "GameData", "WorldMap", "Generated/InstanceLevels", "Instances", "Chat", "TalentPlan", "Errors",
     "Prices", "Providers", "Generated/DisenchantBrackets", "Disenchant", "Presets", "Store", "Keys", "Generated/RecipeKinds", "Professions", "ItemStats", "Equipment", "StandIns",
     "Talents", "Quests", "Taxi", "Generated/TaxiRoutes", "ItemButtons", "Gathering",
 }

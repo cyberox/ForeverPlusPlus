@@ -151,15 +151,33 @@ end
 
 -- A frame later: Total RP 3 starts itself at login too, and its core can't be listened to before.
 local function useRoleplay(plates, on)
-    roleplayUsers[plates] = on and true or nil
+    -- Not while the Other Addons module's Total RP 3 part is off.
+    roleplayUsers[plates] = on and ns.OtherAddons.On("totalRP3") or nil
     C_Timer.After(0, syncRoleplay)
 end
 
----Whether the Total RP 3 addon's nameplate data is here, for an option that needs it.
+---Whether the Total RP 3 addon's nameplate data is here, whatever the Other Addons module says
+---of it: for that module's part, which is only there with the addon.
 ---@return boolean
-function FriendlyPlates.HasRoleplay()
+function FriendlyPlates.RoleplayInstalled()
     return roleplayCore() ~= nil
 end
+
+---Whether the Total RP 3 addon's nameplate data is here and we use it (the Other Addons module's
+---Total RP 3 part), for an option that needs it.
+---@return boolean
+function FriendlyPlates.HasRoleplay()
+    return ns.OtherAddons.On("totalRP3") and roleplayCore() ~= nil
+end
+
+-- The Total RP 3 part turned on or off: each of our plates asks again whether it listens.
+ns.OtherAddons.OnChanged(function(key)
+    if key == "totalRP3" then
+        for plates in pairs(active) do
+            plates:SyncRoleplay()
+        end
+    end
+end)
 
 ---The name Total RP 3 gives a unit: the one on the player's roleplay profile, as its own name
 ---settings write it, with its out of character mark where that setting is on. Nil without the

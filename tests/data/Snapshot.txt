@@ -65,7 +65,6 @@ data Windows.scales | profile
 data Windows.sets | account
 data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
-module APICompatibility | API Compatibility | system | off
 module ActionBars | Action Bars | interface | on
 module AuctionHouse | Auction House | items | on
 module AutoScreenshot | Auto Screenshot | system | off
@@ -103,6 +102,7 @@ module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
 module Mounts | Mounts | map | on
 module Nameplates | Nameplates | units | on
+module OtherAddons | Other Addons | system | on
 module Professions | Professions | character | on
 module Profiler | CPU Profiler | developer | off
 module QuestDetails | Quest Details | quests | on
@@ -467,7 +467,6 @@ option ItemMarks.appearanceBags | checkbox true | part appearanceIcons
 option ItemMarks.appearanceBank | checkbox true | part appearanceIcons
 option ItemMarks.appearanceCorner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part appearanceIcons
 option ItemMarks.appearanceHideLine | checkbox false | part appearanceIcons
-option ItemMarks.appearanceJournal | checkbox false | part appearanceIcons
 option ItemMarks.appearanceLoot | checkbox true | part appearanceIcons
 option ItemMarks.appearanceMerchant | checkbox true | part appearanceIcons
 option ItemMarks.appearancePadding | slider 1 in 0..10 step 1 | part appearanceIcons
@@ -478,7 +477,6 @@ option ItemMarks.bindBags | checkbox true | part bindMarks
 option ItemMarks.bindBank | checkbox true | part bindMarks
 option ItemMarks.bindCommon | checkbox false | part bindMarks
 option ItemMarks.bindCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part bindMarks
-option ItemMarks.bindJournal | checkbox false | part bindMarks
 option ItemMarks.bindLoot | checkbox true | part bindMarks
 option ItemMarks.bindOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part bindMarks
 option ItemMarks.bindPadding | slider 1 in 0..10 step 1 | part bindMarks
@@ -501,7 +499,6 @@ option ItemMarks.disenchantTooltip | checkbox true | part disenchantIcons
 option ItemMarks.knownAuction | checkbox true | part alreadyKnown
 option ItemMarks.knownBags | checkbox true | part alreadyKnown
 option ItemMarks.knownCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part alreadyKnown
-option ItemMarks.knownJournal | checkbox false | part alreadyKnown
 option ItemMarks.knownLoot | checkbox true | part alreadyKnown
 option ItemMarks.knownMail | checkbox true | part alreadyKnown
 option ItemMarks.knownMerchant | checkbox true | part alreadyKnown
@@ -513,7 +510,6 @@ option ItemMarks.levelAuction | checkbox false | part itemLevels
 option ItemMarks.levelBags | checkbox true | part itemLevels
 option ItemMarks.levelBank | checkbox true | part itemLevels
 option ItemMarks.levelCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part itemLevels
-option ItemMarks.levelJournal | checkbox false | part itemLevels
 option ItemMarks.levelLoot | checkbox true | part itemLevels
 option ItemMarks.levelMerchant | checkbox true | part itemLevels
 option ItemMarks.levelOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part itemLevels
@@ -525,7 +521,6 @@ option ItemMarks.unusableAuction | checkbox false | part unusableTint
 option ItemMarks.unusableBags | checkbox true | part unusableTint
 option ItemMarks.unusableBandages | checkbox false | part unusableTint
 option ItemMarks.unusableBank | checkbox true | part unusableTint
-option ItemMarks.unusableJournal | checkbox false | part unusableTint
 option ItemMarks.unusableLoot | checkbox false | part unusableTint
 option ItemMarks.unusableMerchant | checkbox true | part unusableTint
 option ItemMarks.upgradeAhead | slider 5 in 1..20 step 1 | part upgradeArrows
@@ -537,14 +532,12 @@ option ItemMarks.upgradeCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLE
 option ItemMarks.upgradeDownCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part upgradeArrows
 option ItemMarks.upgradeDowngrades | checkbox true | part upgradeArrows
 option ItemMarks.upgradeHigher | checkbox true | part upgradeArrows
-option ItemMarks.upgradeJournal | checkbox false | part upgradeArrows
 option ItemMarks.upgradeLater | dropdown "gray" of gray,same | part upgradeArrows
 option ItemMarks.upgradeLoot | checkbox true | part upgradeArrows
 option ItemMarks.upgradeMerchant | checkbox true | part upgradeArrows
 option ItemMarks.upgradeOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part upgradeArrows
 option ItemMarks.upgradePadding | slider 1 in 0..10 step 1 | part upgradeArrows
 option ItemMarks.upgradePercent | checkbox false | part upgradeArrows
-option ItemMarks.upgradePolestar | checkbox false | part upgradeArrows
 option ItemMarks.upgradeQuests | checkbox true | part upgradeArrows
 option ItemMarks.upgradeReagentBag | checkbox true | part upgradeArrows
 option ItemMarks.upgradeScores | checkbox false | part upgradeArrows
@@ -742,6 +735,18 @@ option Nameplates.questSize | slider 90 in 50..200 step 10 | part quests
 option Nameplates.questSmooth | dropdown "global" of global,on,off | part quests
 option Nameplates.questSpacing | slider 8 in 0..10 step 1 | part quests
 option Nameplates.questTestIcons | checkbox false | part quests | debug
+option OtherAddons.journalAppearance | checkbox false | part journal
+option OtherAddons.journalBind | checkbox false | part journal
+option OtherAddons.journalKnown | checkbox false | part journal
+option OtherAddons.journalLevel | checkbox false | part journal
+option OtherAddons.journalUnusable | checkbox false | part journal
+option OtherAddons.journalUpgrade | checkbox false | part journal
+option OtherAddons.polestarAppearance | checkbox false | part polestar
+option OtherAddons.polestarBind | checkbox false | part polestar
+option OtherAddons.polestarKnown | checkbox false | part polestar
+option OtherAddons.polestarLevel | checkbox false | part polestar
+option OtherAddons.polestarUnusable | checkbox false | part polestar
+option OtherAddons.polestarUpgrade | checkbox true | part polestar
 option Professions.craftingFlat | checkbox false | part crafting
 option Professions.craftingOutdated | checkbox false | part crafting
 option Professions.craftingRows | checkbox true | part crafting
@@ -1110,7 +1115,6 @@ option WorldMap.mapFade | cvar mapFade
 option WorldMap.minimapInstances | checkbox false | part pointsOfInterest
 option WorldMap.minimapTravel | checkbox false | part pointsOfInterest
 option WorldMap.opacity | slider 80 in 10..100 step 5 | part zoneInfo
-option WorldMap.openMap | checkbox true | part pointsOfInterest
 option WorldMap.ore | dropdown "known" of always,known,key,off | part zoneInfo
 option WorldMap.otherFaction | checkbox false | part pointsOfInterest
 option WorldMap.raidSize | slider 80 in 50..200 step 10 | part pointsOfInterest
@@ -1156,8 +1160,6 @@ option XPRepBars.xpRate | checkbox false | part xpText
 option XPRepBars.xpSmooth | dropdown "global" of global,on,off | part xpText
 option XPRepBars.xpSolid | checkbox false | part xpText
 option XPRepBars.xpTooltip | checkbox true | part xpText
-part APICompatibility.auctionator | checkbox false
-part APICompatibility.pawn | checkbox false
 part ActionBars.colors | checkbox false
 part ActionBars.cooldownNumbers | checkbox false
 part ActionBars.keybindText | checkbox false
@@ -1251,6 +1253,14 @@ part Nameplates.highlight | checkbox false
 part Nameplates.npcs | checkbox true
 part Nameplates.players | checkbox true
 part Nameplates.quests | checkbox true
+part OtherAddons.auctionator | checkbox false
+part OtherAddons.bagAddons | checkbox true
+part OtherAddons.journal | checkbox true
+part OtherAddons.openMap | checkbox true
+part OtherAddons.pawn | checkbox false
+part OtherAddons.polestar | checkbox false
+part OtherAddons.questieDB | checkbox true
+part OtherAddons.totalRP3 | checkbox true
 part Professions.crafting | checkbox true
 part Professions.recipeColors | checkbox true
 part Professions.skillBar | checkbox true

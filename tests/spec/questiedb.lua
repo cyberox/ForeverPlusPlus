@@ -230,7 +230,7 @@ eq(Q.DropRates(700001), nil, "questiedb: no drops without it")
 same(Q.QuestsUnlockedBy(900000), {}, "questiedb: no quest links without it")
 local needs = {}
 Q.Require(needs)
-eq(needs.locked == true and needs.lockedText ~= nil and needs:Problem() == true and #needs.notice == 2, true,
+eq(needs.locked == true and needs.lockedText ~= nil and needs:Problem() == true and #needs.notice == 3, true,
     "questiedb: a module that needs it is locked and red without it")
 local notices = Q.Notices()
 eq(notices[1].shown() and not notices[2].shown(), true, "questiedb: the missing notice shows")
@@ -310,6 +310,30 @@ eq(Q.Status() == "ready" and Q.IsReady() and not Q.Problem(), true, "questiedb: 
 local works = {}
 Q.Require(works)
 eq(works.locked == nil and works:Problem() == false, true, "questiedb: a module that needs it works with it")
+
+-- Turned off in Other Addons: installed, and nothing is read from it. A problem with a notice on
+-- the modules that need it, never a lock, since the player turns it back on live.
+local realModules, realPartOn = ns.modules, ns.PartOn
+ns.modules = { OtherAddons = { db = { enabled = true, questieDB = false } } }
+ns.PartOn = function(module, key)
+    return module.db[key]
+end
+ns.OtherAddons.Ready()
+Q.Reset()
+eq(Q.Status(), "unused", "questiedb: turned off in Other Addons")
+eq(Q.IsReady() or Q.IsAvailable(), false, "questiedb: unused isn't ready or available")
+eq(Q.Quest(900001), nil, "questiedb: unused reads no quest")
+eq(Q.Unused() and works:Problem(), true, "questiedb: unused is a problem for a module that needs it")
+eq(works.locked, nil, "questiedb: unused never locks a module")
+local unusedNotices = Q.Notices()
+eq(unusedNotices[3].shown() and unusedNotices[3].goTo.module == "OtherAddons" and unusedNotices[3].goTo.key == "questieDB",
+    true, "questiedb: the unused notice goes to its part")
+ns.modules.OtherAddons.db.questieDB = true
+Q.Reset()
+eq(Q.Status() == "ready" and not works:Problem(), true, "questiedb: turned back on, it's read again")
+ns.modules, ns.PartOn = realModules, realPartOn
+ns.OtherAddons.Reset()
+Q.Reset()
 eq(notices[1].shown() or notices[2].shown(), false, "questiedb: no notices while ready")
 same(Q.Info(), { status = "ready", version = "9.9.9", contract = 4, minContract = 1, readMode = "baked" },
     "questiedb: info")

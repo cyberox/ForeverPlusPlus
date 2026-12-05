@@ -149,7 +149,7 @@ Forever++ itself and the game client. 6 modules.
 | Controller Mode | itself, with its page | off | 0 | none |
 | Auto Screenshot | itself | off | 15 | none |
 | **Small Helpers** | Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, Talent Gear Sets, Follow Sound Device | 2 of 6 | 14 | none |
-| **API Compatibility** | Auctionator, Pawn (all new in 2.0.0) | off, 0 of 2 | 0 | none |
+| **Other Addons** | Bag Addons, Icons Across OpenMap's Map, DungeonJournal, Polestar, QuestieDB, Total RP 3, Auctionator, Pawn (all new in 2.0.0, each shown with its addon) | on, 5 of 8 | 0 | none |
 
 ## Developer
 

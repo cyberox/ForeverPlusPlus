@@ -1,4 +1,4 @@
--- API Compatibility's Auctionator: off by default. Stands in for the Auctionator addon while it isn't
+-- Other Addons' Auctionator: off by default. Stands in for the Auctionator addon while it isn't
 -- installed, so an addon made to read Auctionator's prices reads Auction House's Auction Prices
 -- instead. It sets the global `Auctionator` (through Lib/StandIns.lua, never over the real one)
 -- with the price half of Auctionator's public API, `Auctionator.API.v1` (Auctionator 358,
@@ -23,7 +23,7 @@ local C_Item, C_AuctionHouse = C_Item, C_AuctionHouse
 local L = ns.L
 local Prices, StandIns = ns.Prices, ns.StandIns
 
-local parent = ns.modules.APICompatibility
+local parent = ns.modules.OtherAddons
 local KEY = "auctionator"
 local module = parent:NewPart({
     key = KEY, name = L.AUCTIONATORCOMPAT_TITLE, description = L.AUCTIONATORCOMPAT_DESC,
@@ -247,7 +247,8 @@ end
 
 -- Before login, for an addon that looks for Auctionator at its own (see the top of the file).
 -- The saved variables are loaded by now (the TOC's LoadSavedVariablesFirst).
-if ns.Store.SavedOn(_G.ForeverPlusPlusDB, _G.ForeverPlusPlusCharDB, parent.name, KEY) then
+-- The module is on unless the saved file says off.
+if ns.Store.SavedOn(_G.ForeverPlusPlusDB, _G.ForeverPlusPlusCharDB, parent.name, KEY, true) then
     StandIns.Claim(GLOBAL, standIn)
 end
 

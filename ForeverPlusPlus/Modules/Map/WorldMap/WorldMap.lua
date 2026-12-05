@@ -11,7 +11,6 @@ local Store = ns.Store
 
 local module = ns.NewModule("WorldMap", L.WORLDMAP_DESC, {
     enabled = true,
-    openMap = true, -- with the OpenMap addon, every Forever++ icon from the zones beside the view's too
     fadeOpacity = 50, -- percent of the map that shows while it's faded for moving; 50 is the game's
 })
 module.title = L.WORLDMAP_TITLE
@@ -155,17 +154,9 @@ local function follow(map)
 end
 
 function module:OnEnable()
-    ns.MapPins.SetSeamless(self.db.openMap)
     ns.WorldMap.WhenLoaded(follow)
 end
 
 function module:OnDisable()
-    ns.MapPins.SetSeamless(true)
     ns.WorldMap.Cancel(follow)
-end
-
-function module:OnOptionChanged(key)
-    if key == "openMap" then
-        ns.MapPins.SetSeamless(self.db.openMap)
-    end
 end

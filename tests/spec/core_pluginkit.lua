@@ -61,6 +61,7 @@ core.WorldMap = {
 -- slots for it to find and overlays that remember what shows.
 local shown, placed = {}, {}
 local iconOne, iconTwo = {}, {}
+T.load("Lib/OtherAddons", core)
 T.load("Lib/ItemButtons", core)
 for name, fn in pairs({
     Overlays = function()

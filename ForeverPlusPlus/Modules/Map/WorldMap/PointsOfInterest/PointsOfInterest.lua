@@ -170,17 +170,7 @@ local options = {}
 local INSTANCES, CITIES, TRAVEL, OTHER = L.POI_SECTION_INSTANCES, L.POI_SECTION_CITIES,
     L.POI_SECTION_TRAVEL, L.POI_SECTION_OTHER
 local chat = ns.ChatOption({ description = L.POI_CHAT_DESC, requires = "leyLines" })
--- World Map's own setting (its default and its change are WorldMap.lua's), first in Points of
--- Interest with no header of its own: it's about map icons, and alone it would be a section of one.
--- It shows only with OpenMap installed.
-local openMap = {
-    key = "openMap", name = L.WORLDMAP_OPENMAP, description = L.WORLDMAP_OPENMAP_DESC, added = "1.10.0",
-    shown = function()
-        return ns.WorldMap.OpenMap() ~= nil
-    end,
-}
 for _, rows in ipairs({
-    { openMap },
     { section = INSTANCES, kind("dungeons", "dungeonSize", L.POI_DUNGEONS, L.POI_DUNGEONS_DESC) },
     { section = INSTANCES, kind("raids", "raidSize", L.POI_RAIDS, L.POI_RAIDS_DESC) },
     { section = INSTANCES, {

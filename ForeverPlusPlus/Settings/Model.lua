@@ -30,7 +30,7 @@ local ORDER = {
     character = { "CharacterWindow", "GearWarnings", "Macros", "TalentPlanner", "Trainers", "Professions",
         "Gathering", "FishingKey", "Enchanting" },
     system = { "MinimapButton", "Commands", "ErrorCatcher", "ControllerMode", "AutoScreenshot", "SmallHelpers",
-        "APICompatibility" },
+        "OtherAddons" },
     developer = { "ConsoleVariables", "Profiler", "TaintWatcher", "Debug" },
 }
 Model.ORDER = ORDER

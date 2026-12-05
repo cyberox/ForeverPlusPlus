@@ -482,3 +482,5 @@ L.QUESTIEDB_LOCKED = "已鎖定：這個模組需要QuestieDB插件。請下載�
 L.QUESTIEDB_PROBLEM = "這個版本的QuestieDB與Forever++不相容。"
 L.QUESTIEDB_PROBLEM_DESC = "QuestieDB已開啟，但它回應的方式與Forever++讀取的方式不符。"
     .. "請更新兩者中較舊的那一個。"
+L.QUESTIEDB_UNUSED = "QuestieDB已在「其他插件」中關閉。"
+L.QUESTIEDB_UNUSED_DESC = "QuestieDB已安裝，但「其他插件」模組中它的部分已關閉，因此不會從中讀取任何資料。"

@@ -509,3 +509,6 @@ L.QUESTIEDB_LOCKED = "Заблокирован: этому модулю нужн
 L.QUESTIEDB_PROBLEM = "Эта версия QuestieDB не подходит для Forever++."
 L.QUESTIEDB_PROBLEM_DESC = "QuestieDB включена, но отвечает не так, как ожидает Forever++. "
     .. "Обновите ту из двух, что старее."
+L.QUESTIEDB_UNUSED = "QuestieDB выключена в модуле «Другие модификации»."
+L.QUESTIEDB_UNUSED_DESC = "QuestieDB установлена, но ее часть модуля «Другие модификации» выключена, "
+    .. "поэтому из нее ничего не читается."

@@ -290,6 +290,10 @@ end
 -- DungeonJournal ---------------------------------------------------------------------------------
 
 local function journal()
+    -- The Other Addons module's DungeonJournal part is off: as without the addon.
+    if not ns.OtherAddons.On("journal") then
+        return nil
+    end
     local shared = global("ForeverDungeonJournal_NS")
     if type(shared) == "table" and type(shared.OpenDungeonMap) == "function"
         and type(shared.DungeonFromInstanceName) == "function" and type(shared.DUNGEON_MAPS) == "table"

@@ -479,3 +479,5 @@ L.QUESTIEDB_NEEDED_DESC = "它的任务、生物、物品和物体数据来自Qu
 L.QUESTIEDB_LOCKED = "已锁定：此模块需要QuestieDB插件。请下载后重新加载。"
 L.QUESTIEDB_PROBLEM = "此版本的QuestieDB与Forever++不兼容。"
 L.QUESTIEDB_PROBLEM_DESC = "QuestieDB已开启，但它的回应方式与Forever++读取的方式不符。请更新两者中较旧的那个。"
+L.QUESTIEDB_UNUSED = "QuestieDB已在“其他插件”中关闭。"
+L.QUESTIEDB_UNUSED_DESC = "QuestieDB已安装，但“其他插件”模块中它的部分已关闭，因此不会从中读取任何数据。"

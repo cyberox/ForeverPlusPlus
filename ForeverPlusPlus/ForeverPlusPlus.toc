@@ -95,6 +95,7 @@ Data\ZoneCrossings.lua
 Data\TrainerSpells.lua
 Data\HitCaps.lua
 Lib\Options.lua
+Lib\OtherAddons.lua
 Lib\Presets.lua
 Lib\Store.lua
 Lib\Profiles.lua
@@ -194,6 +195,7 @@ Lib\Generated\TaxiRoutes.lua
 Lib\RealmTime.lua
 Lib\Arrival.lua
 Modules\System\ErrorCatcher.lua
+Modules\System\OtherAddons\OtherAddons.lua
 Modules\Tools\Debug.lua
 Modules\Tools\ConsoleVariables\ConsoleVariables.lua
 Modules\Tools\ConsoleVariables\Popular.lua
@@ -362,9 +364,8 @@ Modules\Character\Trainers\TrainerSpellsPanel.lua
 Modules\Character\Trainers\TrainAll.lua
 Modules\System\Commands.lua
 Modules\System\MinimapButton.lua
-Modules\System\APICompatibility\APICompatibility.lua
-Modules\System\APICompatibility\Auctionator.lua
-Modules\System\APICompatibility\Pawn.lua
+Modules\System\OtherAddons\Auctionator.lua
+Modules\System\OtherAddons\Pawn.lua
 Modules\Chat\ChatTools\ChatTools.lua
 Modules\Chat\ChatTools\Copy.lua
 Modules\Chat\ChatTools\History.lua

@@ -521,3 +521,6 @@ L.QUESTIEDB_LOCKED = "Gesperrt: Dieses Modul benötigt das Addon QuestieDB. Lade
 L.QUESTIEDB_PROBLEM = "Diese Version von QuestieDB passt nicht zu Forever++."
 L.QUESTIEDB_PROBLEM_DESC = "QuestieDB ist an, antwortet aber nicht so, wie Forever++ es liest. "
     .. "Aktualisiert das ältere der beiden."
+L.QUESTIEDB_UNUSED = "QuestieDB ist unter Andere Addons ausgeschaltet."
+L.QUESTIEDB_UNUSED_DESC = "QuestieDB ist installiert, aber sein Teil des Moduls Andere Addons ist aus, "
+    .. "also wird nichts daraus gelesen."

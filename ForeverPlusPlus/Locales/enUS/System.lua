@@ -282,11 +282,27 @@ L.MOVABLEFRAMERATE_TITLE = "Movable Framerate"
 L.MOVABLEFRAMERATE_DESC = "Move and resize the framerate text (Ctrl+R) in Edit Mode, like "
     .. "Blizzard's own frames. Until you move it, it stays where Blizzard puts it."
 
--- APICompatibility. Auctionator and Pawn are other addons' names, and its parts' names as they
--- are; Forever++ is the name of the one Pawn scale. None is translated.
-L.APICOMPAT_TITLE = "API Compatibility"
-L.APICOMPAT_DESC = "Stand in for other addons that aren't installed, so addons made to read them "
-    .. "read Forever++ instead."
+-- OtherAddons. Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, ArkInventory, DungeonJournal,
+-- Polestar, QuestieDB, Total RP 3, Auctionator, and Pawn are other addons' names, and some of
+-- its parts' names as they are; Forever++ is the name of the one Pawn scale. None is translated.
+L.OTHERADDONS_TITLE = "Other Addons"
+L.OTHERADDONS_DESC = "Work with the other addons you have: draw in their windows, read their data, or "
+    .. "stand in for one that isn't installed. Each addon is a part you can turn off by itself."
+L.OTHERADDONS_BAGS_TITLE = "Bag Addons"
+L.OTHERADDONS_BAGS_DESC = "Put the item marks and the click actions Forever++ adds to bag items on the "
+    .. "item buttons of Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, and ArkInventory too."
+L.OTHERADDONS_JOURNAL_DESC = "Open dungeon maps in the DungeonJournal addon from the world map's dungeon "
+    .. "icons, and show the item marks checked here on its loot lists."
+L.OTHERADDONS_POLESTAR_DESC = "Show the item marks checked here on the items in the Polestar addon's "
+    .. "window."
+L.OTHERADDONS_QUESTIEDB_DESC = "Read quest, creature, item, and object data from the QuestieDB addon, for "
+    .. "the modules and options that need it. With this off they have nothing to read."
+L.OTHERADDONS_QUESTIEDB_WARNING = "QuestieDB's data is its authors' own, not the game's."
+L.OTHERADDONS_QUESTIEDB_WARNING_DESC = "Where a quest, a creature, or a drop is missing or in the wrong "
+    .. "place, it is that way in QuestieDB, and an update of QuestieDB is what mends it. Experience from "
+    .. "a quest is an estimate."
+L.OTHERADDONS_TRP3_DESC = "Read the roleplay name, name color, and profile icon the Total RP 3 addon "
+    .. "gives a player, for the nameplate options that need them."
 L.AUCTIONATORCOMPAT_TITLE = "Auctionator"
 L.AUCTIONATORCOMPAT_DESC = "Stand in for the Auctionator addon while it isn't installed, so other addons "
     .. "made to read Auctionator's prices read Auction House's Auction Prices instead."

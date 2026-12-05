@@ -202,6 +202,10 @@ function Set:Update()
             end
         end
     end
+    -- A bag addon's buttons too, unless the Other Addons module's Bag Addons part is off.
+    if not ns.OtherAddons.On("bagAddons") then
+        return
+    end
     ns.BagAddons.EachButton(function(button, bag, slot, bank)
         local itemID = not bank and C_Container.GetContainerItemID(bag, slot)
         local value = itemID and match(itemID, bag, slot)
@@ -265,6 +269,13 @@ function BagClicks.New(module, match, click, wanted, hover)
     set.clear = function()
         set:Clear()
     end
+    -- The Bag Addons part turned on or off: lay them again (a queued run does nothing while the
+    -- module is off).
+    ns.OtherAddons.OnChanged(function(key)
+        if key == "bagAddons" and set.module.enabled then
+            set.refresh()
+        end
+    end)
     return set
 end
 

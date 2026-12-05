@@ -1,0 +1,209 @@
+-- Other Addons: everything Forever++ does with another addon, a part per addon, so each can be
+-- turned off when that addon changes under us and so the next addon is one more part here and
+-- not a checkbox in six places. Three kinds:
+--   we draw in its windows: Bag Addons (marks and click overlays on a bag addon's item buttons),
+--     OpenMap (our map icons across its stitched map), DungeonJournal (dungeon maps opened in
+--     it, and item marks on its loot lists), Polestar (item marks on its item tiles);
+--   we read its data: QuestieDB, Total RP 3;
+--   we stand in for it while it isn't installed: Auctionator and Pawn, each a file in this
+--     folder (they were the API Compatibility module before 2.0.0 shipped).
+-- The parts here do nothing themselves. The code that works with each addon is in Lib/ and asks
+-- `ns.OtherAddons.On(key)` (Lib/OtherAddons.lua), which reads these checkboxes; this file tells
+-- it when one changed. A part is only there with its addon, except the stand-ins.
+--
+-- On by default, and it stays on in All Modules Off: the bag addons, OpenMap, DungeonJournal's
+-- maps, QuestieDB, and Total RP 3 were used whenever they were there before this module, and a
+-- player who turns Item Marks on expects its marks in their bag addon. What's new is off: the
+-- item marks in DungeonJournal, Polestar, and the stand-ins.
+local _, ns = ...
+
+local pairs, ipairs, format = pairs, ipairs, string.format
+local C_Timer = C_Timer
+
+local L = ns.L
+local OtherAddons, Store = ns.OtherAddons, ns.Store
+
+local module = ns.NewModule("OtherAddons", L.OTHERADDONS_DESC, {
+    enabled = true,
+})
+module.title = L.OTHERADDONS_TITLE
+module.group = "system"
+module.added = "2.0.0"
+module.presets = { off = { enabled = true } }
+
+-- The parts -------------------------------------------------------------------------------------
+
+-- A checkbox per item mark that can show in another addon's window, under its part: the mark's
+-- own name, greyed out while that part of Item Marks is off.
+local MARKS = {
+    { "upgrade", "upgradeArrows", L.UPGRADEARROWS_TITLE },
+    { "unusable", "unusableTint", L.UNUSABLEITEMSTINT_TITLE },
+    { "known", "alreadyKnown", L.ALREADYKNOWN_TITLE },
+    { "appearance", "appearanceIcons", L.APPEARANCEICONS_TITLE },
+    { "level", "itemLevels", L.ITEMLEVELS_TITLE },
+    { "bind", "bindMarks", L.BINDMARKS_TITLE },
+}
+
+local function markOn(partKey)
+    local marks = ns.modules.ItemMarks
+    return marks ~= nil and marks.db.enabled and ns.PartOn(marks, partKey) and true or false
+end
+
+-- `on` is the marks on by default with the part: none, or the one the place was made for.
+local function markSettings(place, description, on)
+    local defaults, options = {}, {}
+    for _, mark in ipairs(MARKS) do
+        local key = OtherAddons.MarkKey(place, mark[1])
+        defaults[key] = on == mark[1]
+        options[#options + 1] = {
+            key = key, name = mark[3], description = description,
+            available = function()
+                return markOn(mark[2])
+            end,
+            needs = format(L.SETTINGS_NEEDS_MODULE, L.ITEMMARKS_TITLE),
+        }
+    end
+    return defaults, options
+end
+
+local function newPart(key, name, description, defaults, available)
+    defaults = defaults or {}
+    defaults[key] = OtherAddons.DEFAULTS[key]
+    local part = module:NewPart({ key = key, name = name, description = description, section = name },
+        defaults)
+    part.added = "2.0.0"
+    part.IsAvailable = available
+    return part
+end
+
+newPart("bagAddons", L.OTHERADDONS_BAGS_TITLE, L.OTHERADDONS_BAGS_DESC, nil, function()
+    return ns.BagAddons.Installed()
+end)
+
+newPart("openMap", L.WORLDMAP_OPENMAP, L.WORLDMAP_OPENMAP_DESC, nil, function()
+    return ns.WorldMap.OpenMap() ~= nil
+end)
+
+do
+    local defaults, options = markSettings("journal", L.ICONMARK_PLACE_JOURNAL_DESC)
+    local part = newPart("journal", L.ICONMARK_PLACE_JOURNAL, L.OTHERADDONS_JOURNAL_DESC, defaults, function()
+        return ns.ItemButtons.JournalInstalled()
+    end)
+    part:AddOptions(options)
+end
+
+do
+    local defaults, options = markSettings("polestar", L.ICONMARK_PLACE_POLESTAR_DESC, "upgrade")
+    local part = newPart("polestar", L.ICONMARK_PLACE_POLESTAR, L.OTHERADDONS_POLESTAR_DESC, defaults,
+        function()
+            return ns.ItemButtons.PolestarInstalled()
+        end)
+    part:AddOptions(options)
+end
+
+do
+    local part = newPart("questieDB", "QuestieDB", L.OTHERADDONS_QUESTIEDB_DESC, nil, function()
+        return ns.QuestieDB.Installed()
+    end)
+    -- Its limits, for the player who wonders why a quest is missing: always there.
+    part.notice = {
+        { text = L.OTHERADDONS_QUESTIEDB_WARNING, description = L.OTHERADDONS_QUESTIEDB_WARNING_DESC },
+        {
+            text = L.QUESTIEDB_PROBLEM,
+            description = L.QUESTIEDB_PROBLEM_DESC,
+            shown = ns.QuestieDB.Problem,
+        },
+    }
+    function part:Problem()
+        return ns.QuestieDB.Problem()
+    end
+end
+
+newPart("totalRP3", "Total RP 3", L.OTHERADDONS_TRP3_DESC, nil, function()
+    return ns.FriendlyPlates.RoleplayInstalled()
+end)
+
+-- Moves -------------------------------------------------------------------------------------------
+
+-- 1.10.0's World Map had the OpenMap checkbox (`openMap`, on by default), under Points of
+-- Interest.
+Store.Move(45, function(root)
+    Store.MoveKeys(root, "WorldMap", "OtherAddons", { "openMap" })
+end)
+Store.OptionMoved("WorldMap", "openMap", "OtherAddons", "openMap")
+
+-- Following the checkboxes ------------------------------------------------------------------------
+
+local last = {} -- key -> what it read when last looked at
+local queued = false
+
+-- Every module off and on again, as a profile switch does (and with nothing swapped): what reads
+-- QuestieDB draws from it as it turns on, so that's how it stops and starts.
+local function restart()
+    ns.ChangeProfile(function() end)
+end
+
+local quiet = false -- the next look only notes what it finds
+
+-- What changed since the last look, told to whoever works with that addon. Quietly at login, and
+-- after a profile switch or our own restart: every module has turned on again by then and read
+-- it fresh.
+local function look()
+    queued = false
+    local silent = quiet
+    quiet = false
+    local now, quest = OtherAddons.State(), false
+    for key, on in pairs(now) do
+        if last[key] ~= on then
+            last[key] = on
+            if not silent then
+                quest = quest or key == "questieDB"
+                OtherAddons.Changed(key)
+            end
+        end
+    end
+    ns.MapPins.SetSeamless(now.openMap)
+    if quest then
+        ns.AfterCombat(restart)
+    end
+end
+
+-- On the next frame: a part hears it's turning off before the setting that says so is saved, and
+-- a profile switch is over by then.
+local function queue()
+    if ns.switching then
+        quiet = true
+    end
+    if queued then
+        return
+    end
+    queued = true
+    if C_Timer then
+        C_Timer.After(0, look)
+    else
+        look()
+    end
+end
+
+-- At login, once each part knows whether its addon is there (set right after this): what
+-- everything reads to begin with, noted without telling anyone.
+function module:OnLoad()
+    OtherAddons.Ready()
+    quiet = true
+    queue()
+end
+
+module.OnEnable, module.OnDisable = queue, queue
+for _, part in ipairs(module.parts) do
+    part.OnEnable, part.OnDisable = queue, queue
+end
+
+-- A mark's checkbox under DungeonJournal or Polestar: the marks draw again.
+function module:OnOptionChanged(key)
+    for _, place in ipairs({ "journal", "polestar" }) do
+        if key ~= place and key:sub(1, #place) == place then
+            OtherAddons.Changed(place)
+        end
+    end
+    queue()
+end

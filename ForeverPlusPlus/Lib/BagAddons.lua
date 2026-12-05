@@ -307,6 +307,19 @@ local function eachAddon(fn)
     end
 end
 
+---Whether a bag addon whose buttons we know has loaded, drawing the bags yet or not (one may make
+---its frames the first time the bags open): for the Other Addons module's Bag Addons part, which
+---is only there with one.
+---@return boolean
+function BagAddons.Installed()
+    for _, adapter in ipairs(ADAPTERS) do
+        if loaded(adapter.name) then
+            return true
+        end
+    end
+    return false
+end
+
 ---Whether a bag addon whose buttons we know is loaded and drawing the bags.
 ---@return boolean
 function BagAddons.Loaded()

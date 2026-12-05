@@ -85,7 +85,7 @@ local DAY = 86400
 -- Auctionator's API, or nil when it isn't loaded. Looked up at each call, not at load, since it
 -- can load after us (OptionalDeps should load it first).
 local function auctionatorAPI()
-    -- Our own stand-in for it (API Compatibility's Auctionator) gives our prices back: not Auctionator.
+    -- Our own stand-in for it (Other Addons' Auctionator) gives our prices back: not Auctionator.
     if ns.StandIns.Owns("Auctionator") then
         return nil
     end

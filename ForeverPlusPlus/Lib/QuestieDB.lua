@@ -110,7 +110,15 @@ end
 
 -- LibQuestieDB once it's there and checked, else nil. The verdict is kept: the installed addon
 -- can't change without a /reload.
+local function unused()
+    return not ns.OtherAddons.On("questieDB")
+end
+
 local function api()
+    -- The Other Addons module's QuestieDB part is off: nothing is read from it.
+    if unused() then
+        return nil
+    end
     if lib then
         return status == "ready" and lib or nil
     end
@@ -148,12 +156,23 @@ local function addon()
     return installed, loaded, loadable, onDemand
 end
 
+---Whether the QuestieDB addon has loaded, whatever the Other Addons module says of it and
+---whether or not it fits: for that module's part, which is only there with the addon.
+---@return boolean
+function QuestieDB.Installed()
+    return type(LibQuestieDB) == "table"
+end
+
 ---Where QuestieDB stands: `"ready"` (its API answers), `"missing"` (not installed), `"off"`
 ---(installed but turned off in the AddOns list, or it couldn't load), `"waiting"` (installed and
 ---loaded on demand, not loaded yet), `"contract"` (a version without our contract), or `"shape"`
----(its API lacks something we call).
+---(its API lacks something we call). And `"unused"`: it's installed, and the player turned its
+---part of the Other Addons module off, so we read nothing from it.
 ---@return string
 function QuestieDB.Status()
+    if unused() and QuestieDB.Installed() then
+        return "unused"
+    end
     if api() then
         return "ready"
     end
@@ -1149,7 +1168,22 @@ function QuestieDB.Notices()
             description = L.QUESTIEDB_PROBLEM_DESC,
             shown = QuestieDB.Problem,
         },
+        {
+            text = L.QUESTIEDB_UNUSED,
+            description = L.QUESTIEDB_UNUSED_DESC,
+            goTo = { module = "OtherAddons", key = "questieDB" },
+            shown = function()
+                return QuestieDB.Status() == "unused"
+            end,
+        },
     }
+end
+
+---Whether QuestieDB is installed and the player turned its part of the Other Addons module off,
+---for a module's `Problem()`: it's on and has nothing to read.
+---@return boolean
+function QuestieDB.Unused()
+    return QuestieDB.Status() == "unused"
 end
 
 ---Sets a module up as one that can't work without QuestieDB, called as its file loads: it gets
@@ -1161,13 +1195,16 @@ end
 ---@param module table
 function QuestieDB.Require(module)
     module.notice = QuestieDB.Notices()
+    -- A lock is for an addon that isn't there, which only a reload changes. The Other Addons
+    -- part isn't read as files load (Status never says "unused" before login) and is the
+    -- player's to change live, so it's a problem with a notice, never a lock.
     local now = QuestieDB.Status()
     if now == "missing" or now == "off" then
         module.locked = true
         module.lockedText = L.QUESTIEDB_LOCKED
     end
     function module:Problem()
-        return self.locked or QuestieDB.Problem()
+        return self.locked or QuestieDB.Problem() or QuestieDB.Unused()
     end
 end
 

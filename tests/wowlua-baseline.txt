@@ -11,7 +11,7 @@
 2	ForeverPlusPlus/Lib/Frames.lua: warning[undefined-global] undefined global 'BACKDROP_TOOLTIP_16_16_5555'
 1	ForeverPlusPlus/Lib/ItemStats.lua: warning[undefined-field] undefined field 'BLOCK_VALUE_PER_STRENGTH' on class '_G'
 1	ForeverPlusPlus/Lib/Players.lua: warning[undefined-field] undefined field 'guid' on class 'WhoInfo'
-2	ForeverPlusPlus/Lib/QuestieDB.lua: warning[undefined-global] undefined global 'LibQuestieDB'
+3	ForeverPlusPlus/Lib/QuestieDB.lua: warning[undefined-global] undefined global 'LibQuestieDB'
 1	ForeverPlusPlus/Lib/SettingsKit.lua: warning[undefined-field] undefined field 'SetScrollChild' on class 'Frame'
 1	ForeverPlusPlus/Modules/Character/CharacterWindow/CharacterWindow.lua: warning[undefined-field] undefined field 'CharacterFrameLeftPaneHost' on class '_G'
 1	ForeverPlusPlus/Modules/Character/CharacterWindow/CharacterWindow.lua: warning[undefined-field] undefined field 'CharacterModelScene' on class 'PaperDollFrame'
