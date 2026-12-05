@@ -598,7 +598,6 @@ local function snapshot(preset)
     end
     return settings
 end
-Profiles.Snapshot = snapshot
 
 -- Bases a profile on `preset`, or (nil) on none, keeping what the player sees: before the link
 -- goes, what the preset gave and the player hadn't set becomes their own choice.

@@ -66,12 +66,6 @@ local function indexOf(view)
     return nil
 end
 
----Whether the auction house is open, with the panel built.
----@return boolean
-function AuctionPanel.IsOpen()
-    return open and panel ~= nil
-end
-
 ---Whether the panel shows this view now.
 ---@param view table
 ---@return boolean

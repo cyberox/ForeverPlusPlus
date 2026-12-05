@@ -383,7 +383,6 @@ function draw()
         drawPage()
     end
 end
-S.DrawProfiles = draw
 
 ---Draws the Profiles page, the first time it's shown.
 ---@param frame table the empty page

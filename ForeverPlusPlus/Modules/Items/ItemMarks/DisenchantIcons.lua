@@ -338,9 +338,7 @@ local refreshSoon = ns.Frames.Coalesce(function()
         forget = false
         forgetNo()
     end
-    if module.enabled then
-        refresh()
-    end
+    refresh()
 end, 0.5, module)
 
 local function onSkillChanged()

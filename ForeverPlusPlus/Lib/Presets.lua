@@ -226,31 +226,6 @@ function Presets.Resolve(name)
     return out
 end
 
----A preset as ns.ApplyPreset takes it: the modules it turns on, in load order, and per module the
----option values it sets.
----@param name string
----@return string[] enables
----@return table<string, table<string, any>> options
-function Presets.Flat(name)
-    local resolved = Presets.Resolve(name)
-    local enables, options = {}, {}
-    for _, moduleName in ipairs(ns.order or {}) do
-        local values = resolved[moduleName]
-        if values then
-            if values.enabled == true then
-                enables[#enables + 1] = moduleName
-            end
-            for key, value in pairs(values) do
-                if key ~= "enabled" then
-                    options[moduleName] = options[moduleName] or {}
-                    options[moduleName][key] = value
-                end
-            end
-        end
-    end
-    return enables, options
-end
-
 -- Popups ----------------------------------------------------------------------------------------
 -- The Defaults popup offers the presets in a menu behind one button (Presets...), so it stays the
 -- size of a plain confirmation. The New Profile popup offers a button per preset while they fit,

@@ -1,5 +1,5 @@
 -- Presets: registering, `extends` chains, what a preset says for a module's on/off and options,
--- the flat form ns.ApplyPreset takes, and the popup buttons (a menu once there are too many).
+-- and the popup buttons (a menu once there are too many).
 local T = ...
 local ns, eq, same, raises = T.ns, T.eq, T.same, T.raises
 local Presets = ns.Presets
@@ -79,16 +79,13 @@ eq(Presets.Value("developer", "Broken", "x"), 2, "presets: a locked module's opt
 eq(Presets.Value("developer", "Tool", "x"), nil, "presets: not an always-on tool's")
 eq(Presets.Value("developer", "Gone", "x"), nil, "presets: not one this client doesn't get")
 
--- Everything a preset says, and the flat form ns.ApplyPreset takes.
+-- Everything a preset says.
 same(Presets.Resolve("streamer"), {
     Bags = { enabled = false, size = 8, mode = "b" },
     Chat = { fade = true },
     Broken = { x = 2 },
 }, "presets: resolved along the chain")
 same(Presets.Resolve("nothing"), {}, "presets: nothing for one that isn't there")
-local enables, options = Presets.Flat("developer")
-same(enables, { "Bags" }, "presets: flat: the modules it turns on, in load order")
-same(options, { Bags = { size = 4, mode = "b" }, Broken = { x = 2 } }, "presets: flat: the values it sets")
 
 -- All Modules Off: every module off with none of them naming it, options at their defaults.
 eq(Presets.Enabled("off", "Bags"), false, "presets: off turns off a module with presets")
@@ -100,8 +97,6 @@ eq(Presets.Value("off", "Chat", "fade"), nil, "presets: off leaves options at th
 same(Presets.Resolve("off"), {
     Bags = { enabled = false }, Chat = { enabled = false }, Plain = { enabled = false },
 }, "presets: off resolved: every module it may speak for, off")
-enables, options = Presets.Flat("off")
-eq(#enables .. "," .. tostring(next(options)), "0,nil", "presets: flat: off turns nothing on and sets nothing")
 
 -- The popup buttons: one each while they fit, else one that opens a menu of them all.
 local picked = {}

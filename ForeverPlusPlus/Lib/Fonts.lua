@@ -114,19 +114,11 @@ end
 ---Tells every module that follows Global that its values changed. Text Style's alone.
 function Fonts.GlobalChanged()
     for _, fn in ipairs(globalListeners) do
-        if ns.Call then
-            ns.Call(fn)
-        else
-            fn()
-        end
+        ns.Call(fn)
     end
     for module, fn in pairs(followers) do
         if module.enabled then
-            if ns.Call then
-                ns.Call(fn, module)
-            else
-                fn(module)
-            end
+            ns.Call(fn, module)
         end
     end
 end

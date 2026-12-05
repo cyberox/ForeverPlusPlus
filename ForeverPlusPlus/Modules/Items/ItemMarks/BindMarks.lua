@@ -139,11 +139,7 @@ local function refresh()
 end
 ns.Fonts.Follow(module, refresh)
 
-local refreshSoon = ns.Frames.Coalesce(function()
-    if module.enabled then
-        refresh()
-    end
-end, 0.5, module)
+local refreshSoon = ns.Frames.Coalesce(refresh, 0.5, module)
 
 -- Item data arrives a little after a window opens: look again, only for an item we couldn't
 -- answer for yet.

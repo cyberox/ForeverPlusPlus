@@ -30,9 +30,6 @@ core.SetOption("Plain", "mode", "a")
 core.ApplyPreset()
 eq(saved.Plain == nil or (saved.Plain.enabled == nil and saved.Plain.mode == nil), true,
     "choices: a preset forgets what it puts back to the default")
-core.ApplyPreset({ "Plain" }, { Plain = { mode = "b" } })
-eq(saved.Plain and saved.Plain.mode, "b", "choices: and saves what it sets otherwise")
-core.ApplyPreset()
 
 -- A `cvar` checkbox reads and sets the CVar; in combat it reads the choice until combat ends,
 -- and the module, the API's listeners and the page hear about it then.

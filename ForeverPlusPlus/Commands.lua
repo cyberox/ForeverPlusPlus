@@ -17,12 +17,11 @@ local L = ns.L
 
 -- Bases the profile in use on `preset` (nil for none), puts every module's options
 -- (`module.options`) back to what a reset gives (ns.BaseValue: the preset's value, else the
--- default) with `options` on top, and turns the modules on or off as their base says, or on for
--- those in `enable`. What it puts back is forgotten, not saved as a choice, so a later release's
--- better default, or a preset that grew, reaches it; what it sets otherwise (an override, a module
--- in `enable`) is saved like the player's own choice. Modules that are always on, data, and
--- options kept somewhere else (`cvar`, one of Blizzard's settings, and `linked`) are left as they are.
-local function reset(preset, enable, options)
+-- default), and turns the modules on or off as their base says. What it puts back is forgotten,
+-- not saved as a choice, so a later release's better default, or a preset that grew, reaches it.
+-- Modules that are always on, data, and options kept somewhere else (`cvar`, one of Blizzard's
+-- settings, and `linked`) are left as they are.
+local function reset(preset)
     local before = {}
     for _, name in ipairs(ns.order) do
         local module = ns.modules[name]
@@ -40,32 +39,16 @@ local function reset(preset, enable, options)
     local changed = {}
     for _, entry in ipairs(before) do
         local module, key, was = entry[1], entry[2], entry[3]
-        local base = ns.BaseValue(module, key)
-        local overrides = options and options[module.name]
-        local value = overrides and overrides[key]
-        if value == nil or type(value) == "table" then
-            value = base
-        end
-        if value == base then
-            module.db[key] = nil -- forgotten: the base reads back
-        else
-            module.db[key] = value
-        end
-        if was ~= value then
+        module.db[key] = nil -- forgotten: the base reads back
+        if was ~= ns.BaseValue(module, key) then
             changed[#changed + 1] = entry
         end
-    end
-    local wanted = {}
-    for _, name in ipairs(enable or {}) do
-        wanted[name] = true
     end
     ns.switching = true -- modules turning off here weren't turned off by hand (Core)
     for _, name in ipairs(ns.order) do
         local module = ns.modules[name]
-        local base = ns.BaseValue(module, "enabled") and true or false
-        local on = wanted[name] or base
-        ns.SetEnabled(name, on)
-        if on == base and not (module.alwaysOn or module.unavailable) then
+        ns.SetEnabled(name, ns.BaseValue(module, "enabled") and true or false)
+        if not (module.alwaysOn or module.unavailable) then
             module.db.enabled = nil -- at its base: forgotten, not a choice
         end
     end
@@ -81,21 +64,18 @@ local function reset(preset, enable, options)
     end
 end
 
----Puts the profile in use (Lib/Profiles.lua) back to the modules' defaults, then turns on the
----modules in `enable` and sets the option values in `options`; the other profiles stay as they
----are. Without either, it's Recommended Defaults in the Defaults popup. The profile is based on no
----preset afterwards. Everything else a module saves stays: data (prices, seen cinematics, chat
----history) and what's set in Edit Mode (positions and scale). Applies live, like the checkboxes.
----@param enable? string[] module names to turn on whatever their default is
----@param options? table<string, table<string, any>> per module, option values used instead of its defaults
-function ns.ApplyPreset(enable, options)
-    reset(nil, enable, options)
+---Puts the profile in use (Lib/Profiles.lua) back to the modules' defaults, Recommended Defaults
+---in the Defaults popup; the other profiles stay as they are. The profile is based on no preset
+---afterwards. Everything else a module saves stays: data (prices, seen cinematics, chat history)
+---and what's set in Edit Mode (positions and scale). Applies live, like the checkboxes.
+function ns.ApplyPreset()
+    reset(nil)
 end
 
 ---Bases the profile in use on a preset (Lib/Presets.lua) and puts it back to it: every option
 ---the player set reads the preset's value, else its default, and the modules are on as the preset
----says. It looks as ns.ApplyPreset(Presets.Flat(name)) would leave it, but stays based on the
----preset, so what a later release adds to it reaches this profile. Applies live.
+---says. It stays based on the preset, so what a later release adds to it reaches this profile.
+---Applies live.
 ---@param name string
 ---@return boolean done false for a preset this version doesn't have
 function ns.UsePreset(name)

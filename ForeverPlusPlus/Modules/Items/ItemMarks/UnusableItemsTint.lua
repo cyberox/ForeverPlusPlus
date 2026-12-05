@@ -418,9 +418,7 @@ local refreshSoon = ns.Frames.Coalesce(function()
         forget = false
         forgetUnusable()
     end
-    if module.enabled then
-        refresh()
-    end
+    refresh()
 end, 0.5, module)
 
 local function onPlayerChanged()

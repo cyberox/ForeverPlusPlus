@@ -299,11 +299,7 @@ local function refresh()
     end
 end
 
-local refreshSoon = ns.Frames.Coalesce(function()
-    if module.enabled then
-        refresh()
-    end
-end, 0.5, module)
+local refreshSoon = ns.Frames.Coalesce(refresh, 0.5, module)
 
 -- Item data arrives a little after a window opens; look again once it has. This fires for every
 -- item the game loads (the auction house loads hundreds), so only for an item we couldn't answer

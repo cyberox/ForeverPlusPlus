@@ -111,11 +111,7 @@ local function scanBank()
 end
 
 -- Many slots change at once when items move; one scan on the next frame covers them all.
-local queueNext = ns.Frames.Coalesce(function()
-    if module.enabled then
-        scanBank()
-    end
-end, nil, module)
+local queueNext = ns.Frames.Coalesce(scanBank, nil, module)
 
 local function queueScan()
     if bankOpen then

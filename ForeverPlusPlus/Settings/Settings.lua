@@ -43,10 +43,8 @@ ns.SettingsUI = S
 local mainCategory -- the Settings page, the top Forever++ entry, for /fpp
 local mainPage -- that page, once it's been shown (S.NewPage)
 local mainFrame -- and the frame Blizzard's panel shows it in
-local changelogCategory -- the Changelog page, for the window's button
 local pending -- where it opens, asked for before it was built: { name, partKey, key, tool }
 local aboutCategory -- the About page, for ns.OpenAbout
-local profilesCategory -- the Profiles page, for the window's button
 
 -- Opens a Forever++ page (after combat, if the player is in combat).
 local function open(category)
@@ -316,7 +314,6 @@ local function addPageDefaults(frame)
     return button
 end
 S.addPageDefaults = addPageDefaults
-S.askDefaults = askDefaults
 
 -- A padlock, Blizzard's own (the group finder's, the quest log's), for a locked module. Probe: the
 -- atlases are Mainline's, seen in the Forever UI source (build 70862); the file is older art.
@@ -414,7 +411,6 @@ local function scrollTo(scroll, content, frame, onlyIfHidden, shelf)
         scroll:SetVerticalScroll(min(max(top - inner - 4, 0), range))
     end)
 end
-S.scrollTo = scrollTo
 
 -- Rows ----------------------------------------------------------------------------------------
 -- A view (Kit.NewView) is a stack of rows: a name on the left and its control after, from
@@ -870,8 +866,8 @@ function ns.RegisterSettings()
     local category = Settings.RegisterCanvasLayoutCategory(canvasFrame(buildMain), ns.title)
     mainCategory = category
     if Settings.RegisterCanvasLayoutSubcategory then
-        profilesCategory = addCanvasPage(category, L.PROFILES, S.BuildProfiles)
-        changelogCategory = addCanvasPage(category, L.CHANGELOG, S.BuildChangelog)
+        addCanvasPage(category, L.PROFILES, S.BuildProfiles)
+        addCanvasPage(category, L.CHANGELOG, S.BuildChangelog)
         aboutCategory = addCanvasPage(category, L.ABOUT, S.BuildAbout)
     end
     Settings.RegisterAddOnCategory(category)
@@ -943,18 +939,6 @@ local function openExtra(key, category)
         return true
     end
     return open(category)
-end
-
----Opens the Profiles page.
----@return boolean opened false when this client's Settings can't open to it
-function S.openProfiles()
-    return openExtra("profiles", profilesCategory)
-end
-
----Opens the Changelog page.
----@return boolean opened false when this client's Settings can't open to it
-function S.openChangelog()
-    return openExtra("changelog", changelogCategory)
 end
 
 ---Opens the Forever++ About page.

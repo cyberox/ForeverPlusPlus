@@ -36,13 +36,6 @@ function S.windowShown()
     return window ~= nil and window:IsShown() and true or false
 end
 
----Hides the window, if it's there.
-function S.hideWindow()
-    if window then
-        window:Hide()
-    end
-end
-
 ---Shows the window, made the first time, and returns its page (S.NewPage's).
 ---@return table page
 function S.showWindow()
