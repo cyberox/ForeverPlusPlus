@@ -285,6 +285,47 @@ do
         "module:Bags", "module:Look", "module:Zed", "part:Bags/junk", "option:Look.glow" },
         "search: every group in one list, ranked")
     eq(Model.Search("outline")[1].path, "Interface > Look", "search: a result says where it is")
+    -- The same results laid out by where they are: a heading per group, a bar per module, and
+    -- under it its parts and options found.
+    local function laid(group)
+        local items, groups = Model.SearchLayout(Model.Search("s"), group)
+        local list, counts, total = {}, {}, 0
+        for i, item in ipairs(items) do
+            if item.kind == "group" then
+                list[i] = "group:" .. item.key
+            elseif item.kind == "module" then
+                list[i] = string.format("module:%s %d%s", item.name, item.count, item.matched and " matched" or "")
+            else
+                list[i] = item.kind .. ":" .. item.name .. "." .. (item.key or item.partKey)
+            end
+        end
+        for i, each in ipairs(groups) do
+            counts[i] = each.key .. " " .. each.count
+            total = total + each.count
+        end
+        return list, counts, total
+    end
+    local list, counts, total = laid()
+    eq(total, #Model.Search("s"), "search layout: the groups' counts add up to every result")
+    eq(list[1]:match("^group:") ~= nil, true, "search layout: a group's heading first")
+    eq(list[2]:match("^module:") ~= nil, true, "search layout: then a module's bar")
+    local seen, at = {}, {}
+    for i, line in ipairs(list) do
+        seen[line], at[line] = true, i
+    end
+    eq(seen["module:Bags 5 matched"], true, "search layout: a module found by itself, with how many of its rows were")
+    eq(seen["module:Look 1 matched"], true, "search layout: each module once")
+    eq(at["part:Bags.counter"] == at["module:Bags 5 matched"] + 1, true,
+        "search layout: a module's rows under its bar, best first")
+    eq(at["option:Look.glow"] == at["module:Look 1 matched"] + 1, true, "search layout: an option under its own module")
+    local narrowed, all = laid("items")
+    same(all, counts, "search layout: every group with a result is counted, narrowed or not")
+    eq(narrowed[1], "group:items", "search layout: narrowed to a group, its heading")
+    for i, line in ipairs(narrowed) do
+        eq(i == 1 or line:match("^group:") == nil, true, "search layout: narrowed, no other group's heading")
+        eq(line:match("Look") == nil, true, "search layout: narrowed, no other group's modules")
+    end
+    same((Model.SearchLayout({})), {}, "search layout: nothing for nothing")
 end
 
 -- A place by name, from any release.

@@ -575,8 +575,9 @@ end
 -- One of the module's options, with `byKey` for the option it's under (`requires`) or the slider
 -- in its row (`slider`), and `done` for those already drawn. With `gate`, it's also off while that
 -- returns false (the Debug module's rows, off with Debug). `base` moves it in from the left, for
--- an option under a part's band.
-local function addOptionRow(view, module, option, byKey, done, gate, base)
+-- an option under a part's band, and `name` is the row's label in place of the option's name (a
+-- search result's, with where it is after it).
+local function addOptionRow(view, module, option, byKey, done, gate, base, name)
     local parent = option.requires and byKey[option.requires]
     -- Greyed out as ns.OptionOn says: with the module, its part, what it needs, and every option
     -- it's under.
@@ -596,7 +597,7 @@ local function addOptionRow(view, module, option, byKey, done, gate, base)
     local left = controlLeft(view)
     -- `shown`: an option that only matters with others set a certain way is only there then.
     local shown = option.shown and function() return option.shown(module.db) and true or false end
-    local row, label = addRow(view, option.name, indent, on, shown)
+    local row, label = addRow(view, name or option.name, indent, on, shown)
     local updates = view.updates
     local pair = option.slider and byKey[option.slider]
     -- Lit for a moment when something goes to it (S.goToOption).
@@ -624,10 +625,7 @@ local function addOptionRow(view, module, option, byKey, done, gate, base)
     local room = view:GetWidth() - left - RESET_SIZE
     -- Blizzard's hover wash, from just left of the name to the row's end, over the row and its
     -- controls alike (each follows it as it's made below).
-    local wash, hover = Kit.AddHoverWash(row, indent)
-    -- Kept for a list that puts more under the row (a search result's path): `{ wash, follow }`.
-    view.hovers = view.hovers or {}
-    view.hovers[row] = { wash, hover }
+    local _, hover = Kit.AddHoverWash(row, indent)
     hover(addResetButton(view, row, module, option, paired and pair or nil, on))
     hover(box)
     if box then

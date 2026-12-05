@@ -839,6 +839,75 @@ function Model.Search(text, state)
     return results
 end
 
+---A search's results laid out by group and module, for a list that shows where each is by what
+---it's under. `items`, in the order to draw them: `{ kind = "group", key, name, count }`, then
+---for each of its modules `{ kind = "module", name, title, count, matched }` (`count` its parts
+---and options found, `matched` whether the module itself was) and those results themselves. Groups
+---in the page's order; a group's modules best match first, then in the page's order; a module's
+---results as they came. `groups` is every group with a result, `{ key, name, count }`, whatever
+---`group` narrows the items to.
+---@param results table[] from Model.Search
+---@param group? string only this group's items
+---@return table[] items
+---@return table[] groups
+function Model.SearchLayout(results, group)
+    local page, byGroup = {}, {}
+    for i, name in ipairs(Model.All()) do
+        page[name] = i
+    end
+    for _, result in ipairs(results) do
+        local module = ns.modules[result.name]
+        local key = Kit.GroupOf(module)
+        local found = byGroup[key]
+        if not found then
+            found = { count = 0, modules = {}, byName = {} }
+            byGroup[key] = found
+        end
+        found.count = found.count + 1
+        local entry = found.byName[result.name]
+        if not entry then
+            entry = { name = result.name, title = module.title or result.name, count = 0, matched = false,
+                rank = result.rank or 5, rows = {} }
+            found.byName[result.name] = entry
+            found.modules[#found.modules + 1] = entry
+        end
+        if result.rank and result.rank < entry.rank then
+            entry.rank = result.rank
+        end
+        if result.kind == "module" then
+            entry.matched = true
+        else
+            entry.count = entry.count + 1
+            entry.rows[#entry.rows + 1] = result
+        end
+    end
+    local items, groups = {}, {}
+    for _, each in ipairs(Kit.GROUPS) do
+        local key = each[1]
+        local found = byGroup[key]
+        if found then
+            groups[#groups + 1] = { key = key, name = Kit.GROUP_NAMES[key], count = found.count }
+            if not group or group == key then
+                sort(found.modules, function(a, b)
+                    if a.rank ~= b.rank then
+                        return a.rank < b.rank
+                    end
+                    return (page[a.name] or 0) < (page[b.name] or 0)
+                end)
+                items[#items + 1] = { kind = "group", key = key, name = Kit.GROUP_NAMES[key], count = found.count }
+                for _, entry in ipairs(found.modules) do
+                    items[#items + 1] = { kind = "module", name = entry.name, title = entry.title,
+                        count = entry.count, matched = entry.matched }
+                    for _, result in ipairs(entry.rows) do
+                        items[#items + 1] = result
+                    end
+                end
+            end
+        end
+    end
+    return items, groups
+end
+
 -- A place by name -----------------------------------------------------------------------------------
 
 ---Where a module's name, and an option's key in it, lead today: a name from any release, through

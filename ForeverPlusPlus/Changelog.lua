@@ -280,9 +280,9 @@ ns.changelog = {
                     .. "long list of categories, and each tab lists its modules, with the picked "
                     .. "module's parts under it. A module's page has each part under a checkbox of its "
                     .. "own, and a Defaults button for that module alone. "
-                    .. "The search box finds modules, parts, and options in every group, best match "
+                    .. "The search box finds modules, parts, and options in every group and lists them under their module, best match "
                     .. "first, each result can be changed right in the list, and All, On, Off, "
-                    .. "Changed, and New narrow it. Console Variables, Controller Mode, CPU Profiler, Debug, Gathering Map, "
+                    .. "Changed, New, and a group's name narrow it.Console Variables, Controller Mode, CPU Profiler, Debug, Gathering Map, "
                     .. "and Upgrade Arrows' stat weights open from a button on their module, not from "
                     .. "the sidebar." },
                 { L.VENDORS_TITLE, "Auto Repair, Auto Sell Junk, Bulk Buy, and Wide Vendor Window are "

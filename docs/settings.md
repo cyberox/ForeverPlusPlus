@@ -27,7 +27,7 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
   - **Notices have three places.** A module's own with a condition or a button are rows at the top. Its limits, the ones always there with nothing to press (`Model.Limits`), are lines in the tooltip of an info icon after the title, since they read the same whatever is set. A part's are rows under that part's band (`notice.part`), next to what they are about. A locked module keeps its notice as a row, as it says why.
 - **Defaults** in the head asks, then puts that module alone back: every option to its base (`ns.BaseValue`), forgotten as a choice, and the module on or off as the profile starts it. Collected data, and Blizzard's own settings among its options (`cvar`, `linked`), stay.
 - The page opens on the first module with something NEW, else where the player last was (`ns.db.settingsModule`, `ns.db.settingsGroup`), and each tab remembers the module last picked in it until a reload.
-- A search's list of places is one piece (`newPlaces` in `Page.lua`): a row is made the first time its place is listed and kept, so a list that changes only shows and orders what it has.
+- A search's list of places is one piece (`newPlaces` in `Page.lua`): a heading, a bar, or a row is made the first time its place is listed and kept, so a list that changes only shows and orders what it has.
 - There is no Home tab, no Favorites, and no tour of what's new: all three were built for 2.0 and taken out before it shipped. Don't add them back unasked.
 
 ## Tool pages
@@ -215,9 +215,11 @@ How every name, description, choice, and notice is worded, so the pages read as 
 ## Search
 
 - The search box at the end of the tabs looks through every module, whatever tab is open: each one's title and description, its parts, its options (names and descriptions), and its notices (text and tooltip). `Model.Search` does it, in any language we ship (`ns.Text.Lower`).
-- What it finds shows in the page's place, the list dimmed behind it, a moment after the last key. Each result works where it is: a module's or a part's checkbox, an option's own control with its undo arrow. Under it is where it is ("Items > Item Marks > Upgrade Arrows").
-- Results from every group are one list, ranked by how well the title answers the text (`Model.NameRank`): the whole title, then its start, then the start of a word in it, then anywhere in it, then a hit only in a description or notice. Among the same rank a module comes before a part before an option, then the page's order. So "outline" lists the options named Outline before those that only mention it.
-- At most thirty show, with how many more there are under them; clicking that line lists the rest, until the text or the chip changes.
+- What it finds shows in the page's place, the list dimmed behind it, a moment after the last key. Each result works where it is: a module's or a part's checkbox, an option's own control with its undo arrow.
+- Results are ranked by how well the title answers the text (`Model.NameRank`): the whole title, then its start, then the start of a word in it, then anywhere in it, then a hit only in a description or notice. Among the same rank a module comes before a part before an option, then the page's order.
+- They are laid out by where they are (`Model.SearchLayout`), not as one flat list, which sixty options all named Outline made hard to read: a small heading per group, in the tabs' order; under it a bar per module that has a result (Blizzard's expand bar, as a part's band: its checkbox, its name, how many of its parts and options were found, its undo arrow after it), the module with the best result first; and under the bar its parts and options found, best first, an option's part after its name in gray. A click on a bar folds its rows, for the session.
+- At most thirty rows show, the list ending with the module that reaches thirty, with how many more results there are under them; clicking that line lists the rest, until the text or a chip changes.
+- After the state chips, a chip per group with a result, with how many, while more than one group has any: a click narrows the list to that group, a second one widens it again. Where they don't all fit they lose their counts, and then the last ones.
 - Emptying the box goes back to the group and module that were open.
 - The chips over the results narrow them to a state: All, On, Off, Changed, New (`Model.Search`'s `state`).
-- Clicking where a result is clears the search and opens that place (`ns.OpenSettings`'s way): the group, the module, and the part's band or the option's row, lit for a moment. A tab is another way out of a search.
+- Clicking a module's name on its bar, or a row off its controls, clears the search and opens that place (`ns.OpenSettings`'s way): the group, the module, and the part's band or the option's row, lit for a moment. A tab is another way out of a search.

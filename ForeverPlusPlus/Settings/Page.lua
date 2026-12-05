@@ -129,48 +129,7 @@ local STATES = {
     { "changed", L.SETTINGS_STATE_CHANGED }, { "new", L.SETTINGS_STATE_NEW },
 }
 
--- How far down a search result's controls move to sit level with its two lines: half of what the
--- path line adds under the row (its 13 less the 3 it tucks in).
-local PATH_DROP = 5
-
--- A module's row in a list of places: its name, its checkbox in the control column, and the undo
--- arrow while it isn't on or off as the profile starts it.
-local function addModuleRow(view, module)
-    local name = module.name
-    local row = CreateFrame("Frame", nil, view)
-    row:EnableMouse(true)
-    row:SetSize(view:GetWidth(), 26)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("LEFT", 4, 0)
-    label:SetWidth(view.controlLeft - 8)
-    label:SetJustifyH("LEFT")
-    label:SetWordWrap(false)
-    label:SetText(module.title or name)
-    local box = S.newModuleCheck(row, name, 30)
-    box:SetPoint("LEFT", view.controlLeft, 0)
-    local function base()
-        return ns.BaseValue(module, "enabled") and true or false
-    end
-    local reset = not module.locked and Kit.NewResetButton(row, S.RESET_SIZE, function()
-        ns.SetEnabled(name, base())
-        module.db.enabled = nil -- at its base: forgotten, not a choice
-        ns.RefreshSetting(name)
-    end)
-    view.updates[#view.updates + 1] = function()
-        label:SetFontObject(module.db.enabled and not module.locked and "GameFontNormal" or "GameFontDisable")
-        if reset then
-            reset:SetShown((module.db.enabled and true or false) ~= base())
-        end
-    end
-    Kit.AddTooltip(row, module.title or name, module.description, box)
-    -- The hover wash an option's row has, over the row and its controls alike.
-    local wash, hover = Kit.AddHoverWash(row, 0)
-    hover(box)
-    hover(reset or nil)
-    view.hovers = view.hovers or {}
-    view.hovers[row] = { wash, hover }
-    addEntry(view, row)
-end
+local RESULT_INDENT = 18 -- a search result's row, in from its module's bar
 
 ---Draws a Settings page in `frame` and returns it: `Open(name, partKey, key)` shows a module,
 ---scrolled to a part or an option of it; `OpenTool(name, partKey)` shows its tool page, or a
@@ -210,75 +169,123 @@ function S.NewPage(frame, formName)
     local choose, setGroup, arrange, drawHead
 
     -- Places -----------------------------------------------------------------------------------
-    -- A list of places on the page (Model.Search's results): each a row that works where it is, a
-    -- module's or a part's checkbox or an option's own control with its undo arrow, and under it
-    -- where it is, which opens it there. A row is made the first time its place is listed and
-    -- kept, so a list that changes only shows and orders what it has.
-    local function newPlaces(parent, wide)
+    -- A list of places on the page (Model.SearchLayout's items), laid out by where they are: a
+    -- small heading per group; under it a bar per module (Blizzard's expand bar, as a part's band:
+    -- the module's checkbox and its name, which opens it, how many of its parts and options were
+    -- found, and its undo arrow after it; a click on the bar folds its rows for the session); and
+    -- under that each part and option found, a row that works where it is, an option's part after
+    -- its name in gray. A click on a row, off its controls, opens it on its module's page. Each is
+    -- made the first time it's listed and kept, so a list that changes only shows and orders what
+    -- it has. `resized()` is called after its height changes by itself (a bar folded).
+    local resultsFolded = {} -- [module name] = true while its bar is folded; kept past a Resize
+    local function newPlaces(parent, wide, resized)
         local view = Kit.NewView(parent, wide)
         view.controlLeft = wide - form.control - S.RESET_SIZE
         view.top, view.bottom = 2, 6
         local places = { view = view }
-        local at, made, bound = {}, {}, {}
-        local limit, note, onNote = 0, nil, nil
+        local at, made, bound, listed, bands = {}, {}, {}, {}, {}
+        local note, onNote = nil, nil
         local NONE = {}
-        local function tag(key, from)
-            for i = from + 1, #view.entries do
-                local entry = view.entries[i]
-                entry.key, entry.order = key, i
-                entry.shown = function()
-                    local index = at[key]
-                    return index ~= nil and index <= limit
-                end
+        local function follow(name)
+            if not bound[name] then
+                bound[name] = true
+                S.bind(name, view.Refresh)
             end
         end
-        local function make(result, key)
-            local module = ns.modules[result.name]
+        local function tag(key, from, shown)
+            for i = from + 1, #view.entries do
+                local entry = view.entries[i]
+                entry.key, entry.order, entry.shown = key, i, shown
+            end
+            made[key] = true
+        end
+        local function makeGroup(item, key)
             local from = #view.entries
-            if result.kind == "module" then
-                addModuleRow(view, module)
-            else
-                S.addOptionRow(view, module, Model.Option(module, result.key or result.partKey), NONE, {})
-            end
-            local rowEntry = view.entries[#view.entries]
-            rowEntry.gap = 6
-            -- Where it is, under it: a click opens it there.
-            local path = CreateFrame("Button", nil, view)
-            path:SetSize(wide, 13)
-            local text = path:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-            text:SetPoint("LEFT", 14, 2)
-            text:SetWidth(wide - 20)
-            text:SetJustifyH("LEFT")
-            text:SetWordWrap(false)
-            text:SetText(result.path)
-            path:SetScript("OnEnter", function() text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB()) end)
-            path:SetScript("OnLeave", function() text:SetTextColor(DISABLED_FONT_COLOR:GetRGB()) end)
-            path:SetScript("OnClick", function()
-                page.Open(result.name, result.partKey, result.key)
+            local heading = CreateFrame("Frame", nil, view)
+            heading:SetSize(wide, 18)
+            local text = heading:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+            text:SetPoint("BOTTOMLEFT", 4, 2)
+            text:SetText(item.name)
+            addEntry(view, heading, nil, 8)
+            tag(key, from, function() return at[key] ~= nil end)
+        end
+        local function makeModule(item, key)
+            local name = item.name
+            local module = ns.modules[name]
+            local from = #view.entries
+            local band = CreateFrame("Frame", nil, view)
+            band:SetSize(wide, BAR_HEIGHT + 2)
+            local bar = Kit.NewExpandBar(band, BAR_HEIGHT)
+            bar:SetPoint("LEFT")
+            bar:SetPoint("RIGHT", -(S.RESET_SIZE + 4), 0)
+            bar:SetScript("OnClick", function()
+                resultsFolded[name] = not resultsFolded[name] or nil
+                bar.SetOpen(not resultsFolded[name])
+                if PlaySound and SOUNDKIT then
+                    PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+                end
+                places.Layout()
             end)
-            addEntry(view, path, nil, -3)
-            -- One hover wash for the place: the row's reaches down over its path, and shows under
-            -- the mouse on either, so the two read as one result.
-            local hover = view.hovers and view.hovers[rowEntry.frame]
-            if hover then
-                hover[1]:SetPoint("BOTTOMRIGHT", path, "BOTTOMRIGHT")
-                hover[2](path)
+            local box = S.newModuleCheck(bar, name, 20)
+            box:SetPoint("LEFT", 7, 0)
+            -- Its name: gold on the bar as a part's band has it, white over the plain line, and a
+            -- button of its own, which opens the module.
+            local lit = bar.art and NORMAL_FONT_COLOR or HIGHLIGHT_FONT_COLOR
+            local open = CreateFrame("Button", nil, bar)
+            local title = open:CreateFontString(nil, "OVERLAY", bar.art and "GameFontNormal" or "GameFontHighlightLarge")
+            title:SetPoint("LEFT")
+            title:SetJustifyH("LEFT")
+            title:SetWordWrap(false)
+            title:SetText(item.title)
+            open:SetPoint("LEFT", box, "RIGHT", 5, 0)
+            open:SetSize(min(ns.Text.Width(title) + 4, wide - 180), BAR_HEIGHT - 6)
+            title:SetWidth(open:GetWidth())
+            local function paint()
+                local on = module.db.enabled and not module.locked
+                title:SetTextColor((on and lit or DISABLED_FONT_COLOR):GetRGB())
             end
-            -- The row's controls (its checkbox, dropdown, or slider, and its undo arrow) sit level
-            -- with the middle of the two lines, not with the name alone.
-            local row = rowEntry.frame
-            for _, child in ipairs({ row:GetChildren() }) do
-                local point, to, toPoint, x, y = child:GetPoint(1)
-                if to == row and child:GetNumPoints() == 1 then
-                    child:SetPoint(point, to, toPoint, x, y - PATH_DROP)
+            open:SetScript("OnEnter", function() title:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB()) end)
+            open:SetScript("OnLeave", paint)
+            open:SetScript("OnClick", function()
+                page.Open(name)
+            end)
+            local count = bar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+            count:SetPoint("RIGHT", -(bar.capWidth + 4), 0)
+            local function base()
+                return ns.BaseValue(module, "enabled") and true or false
+            end
+            local reset = not module.locked and Kit.NewResetButton(band, S.RESET_SIZE, function()
+                ns.SetEnabled(name, base())
+                module.db.enabled = nil -- at its base: forgotten, not a choice
+                ns.RefreshSetting(name)
+            end)
+            view.updates[#view.updates + 1] = function()
+                paint()
+                if reset then
+                    reset:SetShown((module.db.enabled and true or false) ~= base())
                 end
             end
-            tag(key, from)
-            made[key] = true
-            if not bound[result.name] then
-                bound[result.name] = true
-                S.bind(result.name, view.Refresh)
+            Kit.AddTooltip(bar, item.title, module.description, box)
+            bands[name] = { bar = bar, count = count }
+            addEntry(view, band, nil, 4)
+            follow(name)
+            tag(key, from, function() return at[key] ~= nil end)
+        end
+        local function makeRow(result, key)
+            local name = result.name
+            local module = ns.modules[name]
+            local from = #view.entries
+            local option = Model.Option(module, result.key or result.partKey)
+            local part = result.kind == "option" and result.partKey and Model.Option(module, result.partKey)
+            local label = part and part.name and format("%s  |cff808080%s|r", option.name, part.name) or nil
+            local row = S.addOptionRow(view, module, option, NONE, {}, nil, RESULT_INDENT, label)
+            if row then
+                row:HookScript("OnMouseUp", function()
+                    page.Open(name, result.partKey, result.key)
+                end)
             end
+            follow(name)
+            tag(key, from, function() return listed[key] == true and not resultsFolded[name] end)
         end
 
         ---Stops following the modules it listed: for a list that's being thrown away.
@@ -311,18 +318,53 @@ function S.NewPage(frame, formName)
         end)
         addEntry(view, last, function() return note ~= nil end)
 
-        ---Shows `results`, the first `cap` of them, and `text` under them (nil for none), which
-        ---calls `click` when clicked.
-        function places.Set(results, cap, text, click)
+        ---Shows `items` (Model.SearchLayout's) up to `cap` rows of parts and options, the modules
+        ---after the one that reaches it left out, and under them what `noteFor(shown)` gives:
+        ---a line of text (nil for none) and what a click on it does. `shown` is how many results
+        ---are listed, a module found by itself counting as one.
+        function places.Set(items, cap, noteFor)
             wipe(at)
-            limit, note, onNote = cap or #results, text, click
-            for i, result in ipairs(results) do
-                local key = format("%s:%s", result.name, result.key or result.partKey or "")
-                at[key] = i
-                if i <= limit and not made[key] then
-                    make(result, key)
+            wipe(listed)
+            local rows, shown, emptyGroup = 0, 0, nil
+            for i, item in ipairs(items) do
+                if item.kind == "group" then
+                    emptyGroup = "g:" .. item.key
+                    at[emptyGroup] = i
+                    if not made[emptyGroup] then
+                        makeGroup(item, emptyGroup)
+                    end
+                elseif item.kind == "module" then
+                    if rows >= cap then
+                        break
+                    end
+                    emptyGroup = nil
+                    local key = "m:" .. item.name
+                    at[key] = i
+                    if not made[key] then
+                        makeModule(item, key)
+                    end
+                    local band = bands[item.name]
+                    band.count:SetText(item.count > 0
+                        and format(ns.Text.Plural(L.SETTINGS_MATCH_COUNT, item.count), item.count) or "")
+                    band.bar.SetOpen(not resultsFolded[item.name])
+                    if item.matched then
+                        shown = shown + 1
+                    end
+                elseif rows < cap then
+                    rows, shown = rows + 1, shown + 1
+                    local key = format("%s:%s", item.name, item.key or item.partKey or "")
+                    at[key], listed[key] = i, true
+                    if not made[key] then
+                        makeRow(item, key)
+                    end
                 end
             end
+            if emptyGroup then
+                at[emptyGroup] = nil -- its first module is past the cap: no heading over nothing
+            end
+            local text
+            text, onNote = noteFor(shown)
+            note = text
             -- In the list's order, each place's rows together, what isn't listed after them.
             local huge = math.huge
             for i, entry in ipairs(view.entries) do
@@ -344,6 +386,9 @@ function S.NewPage(frame, formName)
         ---Lays its rows out again, as they are.
         function places.Layout()
             layoutStack(view)
+            if resized then
+                resized()
+            end
         end
         return places
     end
@@ -1314,7 +1359,11 @@ function S.NewPage(frame, formName)
     -- state. It's drawn a moment after the last key, so typing a word draws its results once.
     local found -- made again by page.Resize
     local function newFound()
-        found = newPlaces(content, paneWidth)
+        found = newPlaces(content, paneWidth, function()
+            if found and searching then
+                content:SetHeight(found.view:GetHeight())
+            end
+        end)
         found.view:SetPoint("TOPLEFT")
         found.view:Hide()
     end
@@ -1345,26 +1394,90 @@ function S.NewPage(frame, formName)
         end)
         chips[#chips + 1] = chip
     end
+    -- After them, a chip for each group with something found, with how many: a click narrows the
+    -- list to that group, and a second one widens it again. None while only one group has any.
+    local groupKey -- the group the search is narrowed to, nil for all
+    local groupChips = {}
+    for _, entry in ipairs(Kit.GROUPS) do
+        local key = entry[1]
+        local chip = Kit.NewTab(chipRow, entry[2], "GameFontHighlightSmall", 14, 20, 1)
+        chip.key = key
+        chip:SetScript("OnClick", function()
+            groupKey = groupKey ~= key and key or nil
+            showAll = false
+            pane:SetVerticalScroll(0)
+            drawResults()
+        end)
+        chip:Hide()
+        groupChips[#groupChips + 1] = chip
+    end
+    -- With their counts while they all fit the row, by name alone otherwise, and those that still
+    -- don't fit left out (the headings in the list name every group all the same).
+    local function placeGroupChips(groups)
+        local byKey = {}
+        for _, group in ipairs(groups) do
+            byKey[group.key] = group
+        end
+        local function lay(counted)
+            local x = chipLeft + 12
+            for _, chip in ipairs(groupChips) do
+                local group = byKey[chip.key]
+                if group then
+                    chip.text:SetText(counted and format("%s |cff808080%d|r", group.name, group.count) or group.name)
+                    chip:SetWidth(ns.Text.Width(chip.text) + 14)
+                    chip.left = x
+                    x = x + chip:GetWidth() + 2
+                end
+            end
+            return x
+        end
+        if lay(true) > paneWidth then
+            lay(false)
+        end
+        for _, chip in ipairs(groupChips) do
+            local shown = #groups > 1 and byKey[chip.key] ~= nil and chip.left + chip:GetWidth() <= paneWidth
+            chip:SetShown(shown)
+            if shown then
+                chip:ClearAllPoints()
+                chip:SetPoint("LEFT", chip.left, 0)
+                chip.SetOpen(groupKey == chip.key)
+            end
+        end
+    end
 
     function drawResults()
         local list = searching and Model.Search(searching, state) or {}
-        local text, more
-        local cap = showAll and #list or MAX_RESULTS
-        if #list == 0 then
-            text = format(L.SETTINGS_NO_MATCH, searching or "")
-        elseif #list > cap then
-            text = format(L.SETTINGS_MORE_RESULTS, #list - cap)
-            more = function()
-                showAll = true
-                drawResults()
+        local items, groups = Model.SearchLayout(list, groupKey)
+        local total = #list
+        if groupKey then
+            total = nil
+            for _, group in ipairs(groups) do
+                if group.key == groupKey then
+                    total = group.count
+                end
+            end
+            if not total then -- nothing in that group any more: every group again
+                groupKey = nil
+                items = Model.SearchLayout(list)
+                total = #list
             end
         end
-        found.Set(list, cap, text, more)
-        resultsTitle:SetText(format("%s (%d)", _G.SEARCH or "", #list))
+        found.Set(items, showAll and math.huge or MAX_RESULTS, function(shown)
+            if total == 0 then
+                return format(L.SETTINGS_NO_MATCH, searching or "")
+            elseif shown < total then
+                return format(L.SETTINGS_MORE_RESULTS, total - shown), function()
+                    showAll = true
+                    drawResults()
+                end
+            end
+        end)
+        resultsTitle:SetText(format("%s (%d)", _G.SEARCH or "", total))
         content:SetHeight(found.view:GetHeight())
         for _, chip in ipairs(chips) do
             chip.paint()
         end
+        placeGroupChips(groups)
     end
     local settle = ns.Frames.Coalesce(function()
         if searching then
