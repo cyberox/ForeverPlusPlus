@@ -212,6 +212,9 @@ ns.changelog = {
                     .. "Icons, Item Levels, and Bind on Equip Marks also mark the loot lists of the "
                     .. "DungeonJournal addon, if you have it, each with a DungeonJournal checkbox "
                     .. "under Show On, off by default. Thanks to xh43k for the idea." },
+                { L.CHARACTERWINDOW_TITLE, "Hit Cap, a new part, off by default. The Hit Chance "
+                    .. "tooltip shows how far your hit is from the raid boss cap for the way your "
+                    .. "class fights: red with what's missing, green once capped." },
                 { L.UNUSABLEITEMSTINT_TITLE, "Bandages, a new option, off by default, tints your "
                     .. "bandages red on your action bars and in your bags while you can't be "
                     .. "bandaged again." },
