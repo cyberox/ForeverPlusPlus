@@ -129,6 +129,10 @@ local STATES = {
     { "changed", L.SETTINGS_STATE_CHANGED }, { "new", L.SETTINGS_STATE_NEW },
 }
 
+-- How far down a search result's controls move to sit level with its two lines: half of what the
+-- path line adds under the row (its 13 less the 3 it tucks in).
+local PATH_DROP = 5
+
 -- A module's row in a list of places: its name, its checkbox in the control column, and the undo
 -- arrow while it isn't on or off as the profile starts it.
 local function addModuleRow(view, module)
@@ -259,6 +263,15 @@ function S.NewPage(frame, formName)
             if hover then
                 hover[1]:SetPoint("BOTTOMRIGHT", path, "BOTTOMRIGHT")
                 hover[2](path)
+            end
+            -- The row's controls (its checkbox, dropdown, or slider, and its undo arrow) sit level
+            -- with the middle of the two lines, not with the name alone.
+            local row = rowEntry.frame
+            for _, child in ipairs({ row:GetChildren() }) do
+                local point, to, toPoint, x, y = child:GetPoint(1)
+                if to == row and child:GetNumPoints() == 1 then
+                    child:SetPoint(point, to, toPoint, x, y - PATH_DROP)
+                end
             end
             tag(key, from)
             made[key] = true
