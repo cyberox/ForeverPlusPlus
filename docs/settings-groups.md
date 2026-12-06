@@ -15,7 +15,7 @@ saved settings, and today's modules are its parts.
 | Level | In the layout | Count |
 | --- | --- | --- |
 | Group | A tab across the top | 9 |
-| Module | A row in the left list, with a checkbox and "on / total" for its parts | 60 |
+| Module | A row in the left list, with a checkbox and "on / total" for its parts | 61 |
 | Part | A checkbox nested under its module in the list, and a band heading its options on the page | 131 of today's modules, plus the parts some already have |
 | Option | A row under its part, under the part's section headers | as today |
 
@@ -185,7 +185,7 @@ Tools for finding what's wrong. 4 modules.
 | Character | 9 | 4 | 13 |
 | System | 8 | 1 | 10 |
 | Developer | 4 | 0 | 4 |
-| **All** | **60** | **27** | **131**, and the four Debug tools make 135 |
+| **All** | **61** | **28** | **131**, and the four Debug tools make 135 |
 
 ## What changed from the artifact's map
 

@@ -295,7 +295,7 @@ ns.changelog = {
                     .. "Trainer Spells, and Gathering Map already named." },
                 { L.APICOMPAT_TITLE, "A new module, off by default, that stands in for another addon "
                     .. "while it isn't installed, so addons made to read that addon read Forever++ "
-                    .. "instead. It has two parts, each off by default too. Thanks to xh43k for the "
+                    .. "instead. It has three parts, each off by default too. Thanks to xh43k for the "
                     .. "idea." },
                 { L.APICOMPAT_TITLE, "Auctionator gives other addons Auction House's Auction Prices "
                     .. "through Auctionator's own price functions. Cheap Upgrades takes our scan as "
