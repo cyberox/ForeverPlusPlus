@@ -9,6 +9,7 @@ L.CONSOLEVARIABLES_TITLE = "Konsolenvariablen"
 -- Debug (its title, L.DEBUG, is in Core.lua)
 L.DEBUG_DESC = "Zeigt die Debug-Optionen jedes Moduls und die Testwerkzeuge (Selbsttest, "
     .. "Ausrüstungsprüfung, Screenshots) auf einer eigenen Seite und schaltet ihre Befehle ein."
+L.DEBUG_COMMAND = "öffnet die Debug-Seite"
 L.DEBUG_NOTICE = "Das Ausschalten von Debug setzt jede Debug-Option auf Standard zurück." -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "Damit nichts, was hier eingestellt ist, unbemerkt weiterwirkt."
 -- ConsoleVariables
@@ -218,6 +219,8 @@ L.SCREENSHOTS_DESC = "Macht nacheinander Screenshots von Forever++ in den Fenste
 
 -- Controller Mode
 L.CONTROLLERMODE_TITLE = "Controller-Modus"
+L.CONTROLLERMODE_COMMAND = "öffnet die Seite von Controller-Modus, um festzulegen, was jede Oberfläche "
+    .. "verwendet"
 L.CONTROLLERMODE_DESC = "Hält eine Einrichtung für die Controller-Oberfläche und eine für Tastatur und "
     .. "Maus: je ein Profil von Forever++, ein Layout des Bearbeitungsmodus und ein Addon-Set. Beim "
     .. "Einloggen mit der anderen Oberfläche wird zu deren Einrichtung gewechselt."

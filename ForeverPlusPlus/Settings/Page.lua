@@ -275,6 +275,21 @@ function S.NewPage(frame, formName)
             local name = result.name
             local module = ns.modules[name]
             local from = #view.entries
+            if result.kind == "page" then
+                -- A tool page: its title and an Open button, greyed while it can't be opened. The
+                -- button, or a click on the row, opens it, or its module while it can't open.
+                local function open()
+                    page.Open(name, result.partKey)
+                    page.OpenTool(name, result.partKey)
+                end
+                local row = S.addButtonRow(view, result.title, function()
+                    return Model.PageOpen(module, result.partKey)
+                end, nil, L.SETTINGS_OPEN, open, L.SETTINGS_OPEN_PAGE, nil, RESULT_INDENT)
+                row:HookScript("OnMouseUp", open)
+                follow(name)
+                tag(key, from, function() return listed[key] == true and not resultsFolded[name] end)
+                return
+            end
             local option = Model.Option(module, result.key or result.partKey)
             local part = result.kind == "option" and result.partKey and Model.Option(module, result.partKey)
             local label = part and part.name and format("%s  |cff808080%s|r", option.name, part.name) or nil
@@ -352,7 +367,9 @@ function S.NewPage(frame, formName)
                     end
                 elseif rows < cap then
                     rows, shown = rows + 1, shown + 1
-                    local key = format("%s:%s", item.name, item.key or item.partKey or "")
+                    -- A page's apart from its part's, which has the same key.
+                    local key = format("%s%s:%s", item.kind == "page" and "p:" or "", item.name,
+                        item.key or item.partKey or "")
                     at[key], listed[key] = i, true
                     if not made[key] then
                         makeRow(item, key)
@@ -937,12 +954,23 @@ function S.NewPage(frame, formName)
     -- gives them.
     local function buildView(name)
         local module = ns.modules[name]
-        -- A sample of what the module changes, drawn by its own code (Lib/Previews.lua). A tall
-        -- one (the quest tracker, a tooltip) goes in a column at the pane's right where our
-        -- window leaves the options the room, and stays there while they scroll beside it: over
-        -- them it pushed them off the page. The view is made that much narrower.
-        local preview = ns.Previews.Has(module) and not module.locked
-        local side = preview and form.window and ns.Previews.Beside(module, nil, SIDE_WIDTH)
+        -- A sample of what the module changes, drawn by its own code (Lib/Previews.lua), where it
+        -- belongs (Previews.Places): one of the whole page (the module's own, or a stage several
+        -- of its parts paint) in the page's one place, and one that is a part's alone in that
+        -- part's band, over its options, so a page never shows one part's sample over another's.
+        -- A tall one of the page's (the quest tracker, a tooltip) goes in a column at the pane's
+        -- right where our window leaves the options the room, and stays there while they scroll
+        -- beside it: over them it pushed them off the page. The view is made that much narrower.
+        local listedParts = {}
+        for _, part in ipairs(Model.Parts(module)) do
+            listedParts[part.key] = true
+        end
+        local pagePreviews, bandPreviews = ns.Previews.Places(module, listedParts)
+        if module.locked then
+            pagePreviews, bandPreviews = {}, {}
+        end
+        local preview = #pagePreviews > 0
+        local side = preview and form.window and ns.Previews.Beside(module, pagePreviews[1].part, SIDE_WIDTH)
             and paneWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS
         -- The column's width: made bigger by the box's corner button, all the options can spare
         -- (they keep SIDE_OPTIONS, so everything can still be set beside the bigger sample).
@@ -979,33 +1007,18 @@ function S.NewPage(frame, formName)
                 return module.db.enabled and not module.locked and true or false
             end)
         end
-        -- The page's previews: its own, then each part's that is on another stage (a stage is one
-        -- frame, so the page shows each once). They share the one place, the page's own, with a
-        -- tab each over it where there's more than one, and the one picked shows (for the
-        -- session). Under each part's band they made a page of boxes.
+        -- The whole page's previews (Previews.Places: the module's own, then each stage more than
+        -- one of its parts paints, once, since a stage is one frame). They share the one place,
+        -- the page's own, with a tab each over it where there's more than one, and the one
+        -- picked shows (for the session). A part's alone is in its band instead (addBandShelf).
         local previews, shelves = {}, {}
-        if preview then
-            local owner = ns.Previews.Of(module)
-            local names = {}
-            for _, part in ipairs(Model.Parts(module)) do
-                names[part.key] = part.name
-            end
-            -- Each is named for what its sample is (Previews.TabOf: the Quest Tracker), since
-            -- more than one part draws on it. One with no name of its own is named for the
-            -- module, or for the part it is the preview of (a part's `name` is its module's, so
-            -- its title comes from the model's parts).
-            previews[1] = { label = ns.Previews.TabOf(module)
-                or (owner ~= module and names[owner.key] or module.title or name),
-                stage = ns.Previews.StageOf(module) }
-            local staged = { [previews[1].stage] = true }
-            for _, key in ipairs(ns.Previews.Parts(module)) do
-                local stage = ns.Previews.StageOf(module, key)
-                if stage and not staged[stage] then
-                    staged[stage] = true
-                    previews[#previews + 1] = { part = key, stage = stage,
-                        label = ns.Previews.TabOf(module, key) or names[key] or key }
-                end
-            end
+        -- Each is named for what its sample is (Previews.TabOf: the Quest Tracker), since more
+        -- than one part draws on it. One with no name of its own is the whole module's, and named
+        -- for it.
+        for _, each in ipairs(pagePreviews) do
+            local key = each.part
+            previews[#previews + 1] = { part = key, stage = ns.Previews.StageOf(module, key),
+                label = ns.Previews.TabOf(module, key) or module.title or name }
         end
         view.previewAt = previews[state.at or 1] and state.at or 1
         local function relayout()
@@ -1031,8 +1044,11 @@ function S.NewPage(frame, formName)
             previewTabs = newPreviewTabs(view, side and column or paneWidth, previews, showPreview)
         end
         ---Shows the preview a part draws on, where the page has more than one: its own, or the
-        ---one on the stage it paints.
+        ---one on the stage it paints. Not for a part whose sample is in its band.
         function view.ShowPreview(partKey)
+            if bandPreviews[partKey] then
+                return
+            end
             local stage = ns.Previews.Has(module, partKey) and ns.Previews.StageOf(module, partKey)
             for at, each in ipairs(previews) do
                 if each.part == partKey or (stage and each.stage == stage) then
@@ -1104,7 +1120,7 @@ function S.NewPage(frame, formName)
                 shelf.OnResize = relayout
                 shelves[at] = shelf
             end
-            view.shelf = shelves[1]
+            view.shelf = shelves[view.previewAt]
             view.updates[#view.updates + 1] = function()
                 if previewTabs then
                     previewTabs.paint(view.previewAt)
@@ -1142,6 +1158,15 @@ function S.NewPage(frame, formName)
                     addExample(view, module, row.part.key, function()
                         return on() and ns.PartOn(module, row.part.key)
                     end)
+                end
+                -- A sample that is this part's alone (Previews.Places), over its options: it
+                -- scrolls away with them, and goes while the band is folded, as they do. Its
+                -- stage is drawn the first time the band shows, and kept.
+                if bandPreviews[row.part.key] then
+                    local shelf = ns.Previews.NewShelf(view, module, viewWidth, row.part.key, nil, true)
+                    addEntry(view, shelf, nil, 8)
+                    shelf.OnResize = relayout
+                    view.updates[#view.updates + 1] = shelf.Refresh
                 end
             elseif kind == "option" then
                 S.addOptionRow(view, module, row.option, byKey, done, nil, indent)
@@ -1327,10 +1352,41 @@ function S.NewPage(frame, formName)
         return row
     end
 
+    -- A tool page's row under its module (Model.Pages, while Model.PageOpen): in as far as a part's, its title in
+    -- the parts' font, and the arrow Blizzard's menus mark an entry that opens more with at its
+    -- right. A click opens the page. Listed while it can be opened, whether the module's parts are
+    -- listed or not, so a page is one click from its group's tab.
+    local PAGE_ARROW = "Interface\\ChatFrame\\ChatFrameExpandArrow"
+    local function newPageRow(stack, name, entry)
+        local row = Kit.NewListButton(stack, function() return false end)
+        row:SetHeight(form.part)
+        local indent = TOGGLE + 1 + 14 + form.part + 2 -- where a part's name starts
+        local arrow = row:CreateTexture(nil, "ARTWORK")
+        arrow:SetTexture(PAGE_ARROW)
+        arrow:SetSize(12, 12)
+        arrow:SetPoint("RIGHT", -6, 0)
+        local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        text:SetPoint("LEFT", indent, 0)
+        text:SetPoint("RIGHT", arrow, "LEFT", -4, 0)
+        text:SetJustifyH("LEFT")
+        text:SetWordWrap(false)
+        text:SetText(entry.title)
+        Kit.AddTooltip(row, entry.title, L.SETTINGS_OPEN_PAGE)
+        row:SetScript("OnClick", function()
+            if PlaySound and SOUNDKIT then
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+            end
+            page.Open(name, entry.part)
+            page.OpenTool(name, entry.part)
+        end)
+        return row
+    end
+
     -- A group's list, made the first time its tab opens: Blizzard's category header naming the
     -- group (Kit.NewListHeader, the tab's own label; a search leaves the group's list dimmed
     -- under its results, so it keeps naming it), then each module, with its parts under it while
-    -- they're listed (partsListed).
+    -- they're listed (partsListed), and a row for each tool page that can be opened: the module's
+    -- own right under it, a part's after that part's row.
     local function listOf(key)
         local stack = lists[key]
         if stack then
@@ -1343,10 +1399,24 @@ function S.NewPage(frame, formName)
         plate.Label:SetText(Kit.GROUP_NAMES[key])
         addEntry(stack, plate)
         for _, name in ipairs(Model.Modules(key)) do
+            local module = ns.modules[name]
             rows[name] = newModuleRow(stack, name)
             addEntry(stack, rows[name], nil, 2)
-            for _, part in ipairs(Model.Parts(ns.modules[name])) do
+            local pagesOf = {} -- a part's key, or false for the module's own -> its page
+            for _, entry in ipairs(Model.Pages(module)) do
+                pagesOf[entry.part or false] = entry
+            end
+            local function addPage(entry)
+                if entry then
+                    addEntry(stack, newPageRow(stack, name, entry), function()
+                        return Model.PageOpen(module, entry.part)
+                    end)
+                end
+            end
+            addPage(pagesOf[false])
+            for _, part in ipairs(Model.Parts(module)) do
                 addEntry(stack, newPartRow(stack, name, part), function() return partsListed(name) end)
+                addPage(pagesOf[part.key])
             end
         end
         lists[key] = stack

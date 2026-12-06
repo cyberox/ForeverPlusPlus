@@ -7,8 +7,9 @@
 --
 -- A module paints a stage by declaring `module.preview = { stage = "actionbar", paint = fn }`, and
 -- a part of one the same way on itself (`part.preview`): it paints with its module's others on
--- that stage, with `on` true while the part is. A module's page shows the module's own preview,
--- else its first part's (`Previews.Of`), or one part's by its key.
+-- that stage, with `on` true while the part is. A module's page shows each where it belongs
+-- (`Previews.Places`): the module's own, and a stage several of its parts paint, in the page's one
+-- place; a part's alone in that part's band, over its options.
 -- `paint(stage, on)` draws on the stage's samples with the same functions that draw on the real
 -- frames, never a copy of them, so the sample can't show what the game won't; with `on` false it
 -- takes its drawing off. Only what the module decides from the character (whether an item is
@@ -43,6 +44,41 @@ local Previews = {}
 ns.Previews = Previews
 
 local stages = {} -- name -> stage
+-- A stage of one module's or part's own (`def.own`: the frame stage) has a copy per owner, so two
+-- parts' samples on one page each have a frame of their own to show at once (each in its band).
+-- Made the first time that owner's preview shows, and kept.
+local copies = {} -- name -> { [owner] = stage }
+
+-- A stage's state as it starts: its situations as their defaults.
+local function newState(name, def)
+    -- `chosen` is what the player ticked; `situation` is that, for the situations the page shows.
+    local stage = { name = name, def = def, situation = {}, chosen = {} }
+    for _, situation in ipairs(def.situations or {}) do
+        if situation.choices then
+            stage.chosen[situation[1]] = situation.default
+        else
+            stage.chosen[situation[1]] = situation[3] ~= false
+        end
+        stage.situation[situation[1]] = stage.chosen[situation[1]]
+    end
+    return stage
+end
+
+-- The stage a preview of `owner` shows on: the one stage of its name, or its owner's own copy.
+local function stageFor(name, owner)
+    local stage = stages[name]
+    if not stage.def.own then
+        return stage
+    end
+    copies[name] = copies[name] or setmetatable({}, { __mode = "k" })
+    local copy = copies[name][owner]
+    if not copy then
+        copy = newState(name, stage.def)
+        copy.owner = owner
+        copies[name][owner] = copy
+    end
+    return copy
+end
 
 ---Adds a stage. `def.build(stage, frame)` makes its samples in `frame` (`def.width` by
 ---`def.height`) the first time a shelf shows it; `def.reset(stage)` draws them as Blizzard would in
@@ -58,17 +94,7 @@ local stages = {} -- name -> stage
 ---@param name string
 ---@param def table
 function Previews.NewStage(name, def)
-    -- `chosen` is what the player ticked; `situation` is that, for the situations the page shows.
-    local stage = { name = name, def = def, situation = {}, chosen = {} }
-    for _, situation in ipairs(def.situations or {}) do
-        if situation.choices then
-            stage.chosen[situation[1]] = situation.default
-        else
-            stage.chosen[situation[1]] = situation[3] ~= false
-        end
-        stage.situation[situation[1]] = stage.chosen[situation[1]]
-    end
-    stages[name] = stage
+    stages[name] = newState(name, def)
 end
 
 -- Whether a declared preview is on a stage there is: one it paints, or a live one.
@@ -154,18 +180,46 @@ function Previews.TabOf(module, part)
     return declared and (declared.tab or stages[declared.stage].def.tab) or nil
 end
 
----The keys of a module's parts that have a preview of their own, in order, for a page that lets
----the player pick which one its shelf shows.
+---Where each of a module's previews goes on its page, so what a shelf shows belongs to what's
+---around it. `page` is the previews of the whole page, for its one place (on top, or the column
+---beside the options), in order, each `{ part = key }` (nil for the module's own): the module's
+---own, then a stage that more than one part of it paints (all its marks on the one bag), once
+---each. `bands` is the parts whose sample is theirs alone (`[key] = true`), drawn in their band
+---over their options: a stage only that part paints on this page, or a stage of its own (the
+---frame stage). A part on the stage of the module's own preview has no shelf of its own.
+---`listed`, the parts that have a band on the page (`[key] = true`), leaves the others out.
 ---@param module table
----@return string[] keys
-function Previews.Parts(module)
-    local keys = {}
+---@param listed? table
+---@return table[] page
+---@return table bands
+function Previews.Places(module, listed)
+    local entries, painters = {}, {}
     for _, entry in ipairs(previewsOf(module)) do
-        if entry.owner ~= module and usable(entry.preview) then
-            keys[#keys + 1] = entry.owner.key
+        local part = entry.owner ~= module and entry.owner.key or nil
+        if usable(entry.preview) and (part == nil or not listed or listed[part]) then
+            entries[#entries + 1] = { part = part, preview = entry.preview }
+            local stage = entry.preview.stage
+            painters[stage] = (painters[stage] or 0) + 1
+            -- A part that draws on another stage too (`preview.also`) shares that one.
+            for other in pairs(entry.preview.also or {}) do
+                painters[other] = (painters[other] or 0) + 1
+            end
         end
     end
-    return keys
+    local page, bands, placed = {}, {}, {}
+    for _, entry in ipairs(entries) do
+        local stage = entry.preview.stage
+        if entry.part == nil then
+            page[#page + 1] = { part = nil }
+            placed[stage] = true
+        elseif stages[stage].def.own or painters[stage] < 2 then
+            bands[entry.part] = true
+        elseif not placed[stage] then
+            page[#page + 1] = { part = entry.part }
+            placed[stage] = true
+        end
+    end
+    return page, bands
 end
 
 local bare = setmetatable({}, { __mode = "k" }) -- a live stage's tooltip -> true while compared
@@ -193,10 +247,20 @@ Previews.SPEAKERS = {
     { name = "Gorrik Ashpaw", class = "HUNTER", level = 41 },
 }
 
----Draws a stage again while it shows: as Blizzard would have it, then each module's part.
+local paintStage
+
+---Draws a stage again while it shows: as Blizzard would have it, then each module's part. Each
+---copy of an owner's own stage that shows too.
 ---@param name string
 function Previews.Paint(name)
-    local stage = stages[name]
+    paintStage(stages[name])
+    for _, copy in pairs(copies[name] or {}) do
+        paintStage(copy)
+    end
+end
+
+function paintStage(stage)
+    local name = stage and stage.name
     -- Not from inside itself: a sample moved or hidden under the mouse as the stage is drawn
     -- tells of the mouse leaving it, which would paint again.
     if not (stage and stage.frame and stage.frame:IsVisible()) or stage.painting then
@@ -281,21 +345,42 @@ function Previews.FollowMouse(stage, frame)
     end)
 end
 
+local function paintAgain(stage)
+    -- A dropdown's text may be an item's name that has only now loaded.
+    if stage.sync and stage.frame and stage.frame:IsVisible() then
+        stage.sync()
+    end
+    -- The same content drawn again as its data comes in: a live stage keeps its fit.
+    stage.again = true
+    paintStage(stage)
+    stage.again = nil
+end
 local function paintShown()
     for name, stage in pairs(stages) do
-        -- A dropdown's text may be an item's name that has only now loaded.
-        if stage.sync and stage.frame and stage.frame:IsVisible() then
-            stage.sync()
+        paintAgain(stage)
+        for _, copy in pairs(copies[name] or {}) do
+            paintAgain(copy)
         end
-        -- The same content drawn again as its data comes in: a live stage keeps its fit.
-        stage.again = true
-        Previews.Paint(name)
-        stage.again = nil
     end
 end
 -- An item's data arriving, or Text Style changing, after the modules drew.
 local paintSoon = Frames.Coalesce(paintShown, 0.3)
 ns.Fonts.OnGlobalChanged(paintSoon)
+
+-- A stage's events (`def.events`) are heard while any shelf shows it: counted, since two copies
+-- of an owner's own stage can show at once and one going mustn't stop the other's.
+local listening = {} -- event -> how many shown stages want it
+local function listen(def, on)
+    for _, event in ipairs(def.events or {}) do
+        local count = (listening[event] or 0) + (on and 1 or -1)
+        listening[event] = max(count, 0)
+        if on and count == 1 then
+            ns.On(event, paintSoon)
+        elseif not on and count == 0 then
+            ns.Off(event, paintSoon)
+        end
+    end
+end
 
 -- The shelf ---------------------------------------------------------------------------------------
 
@@ -404,22 +489,25 @@ end
 
 ---A module's preview for its Settings page: a box `width` wide with the stage it paints, the
 ---stage's situations as checkboxes under it, and a button that shows the sample without us while
----it's held. The stage's frame is one, moved to whichever shelf shows. `shelf.Refresh()` draws it
----again, after an option changed.
+---it's held. The stage's frame is one (one per owner for a stage of its own, the frame stage),
+---moved to whichever shelf shows. `shelf.Refresh()` draws it again, after an option changed.
 ---
 ---On top of a page the box can be folded to a strip by the button in its corner, for every
----preview at once and kept for the account (`ns.db.previewFolded`). With `side`, the shelf is a
----column beside the options instead: `parent` is a frame that doesn't scroll, the box is the
+---preview at once and kept for the account (`ns.db.previewFolded`), and stays at the top of the
+---page while its options scroll under it. With `scrolls` (a part's own, in its band) it scrolls
+---away with its band instead, since the bands under it aren't its part's. With `side`, the shelf
+---is a column beside the options instead: `parent` is a frame that doesn't scroll, the box is the
 ---shelf's own and never folds, and a stage wider than the column is drawn smaller to fit it.
 ---@param parent table
 ---@param module table one `Previews.Has` is true for
 ---@param width number
 ---@param part? string the key of the part whose preview it shows (see Previews.Of)
 ---@param side? boolean
+---@param scrolls? boolean
 ---@return table shelf
-function Previews.NewShelf(parent, module, width, part, side)
+function Previews.NewShelf(parent, module, width, part, side, scrolls)
     local owner, declared = Previews.Of(module, part)
-    local stage = stages[declared.stage]
+    local stage = stageFor(declared.stage, owner)
     local def = stage.def
     -- The one stage frame is drawn at this shelf's scale while this shelf shows it.
     local scale = side and min(1, (width - 8 - 2 * PAD) / def.width) or 1
@@ -487,10 +575,10 @@ function Previews.NewShelf(parent, module, width, part, side)
     end
     ---Whether the box stays at the top of the page once the shelf scrolls past it. Not a box
     ---that would take most of the page (a tall tooltip's): that one scrolls away with its shelf,
-    ---or there would be no room left for the options it shows.
+    ---or there would be no room left for the options it shows, nor one in a part's band.
     ---@return boolean
     function shelf.Holds()
-        if not overlay then
+        if not overlay or scrolls then
             return false
         end
         local room, height = overlay:GetHeight(), box:GetHeight()
@@ -514,9 +602,9 @@ function Previews.NewShelf(parent, module, width, part, side)
 
     -- The situations this module's page shows: those its preview lists, or all of them. A page
     -- of a whole module shows those of every part of it that paints the same stage, since they
-    -- all draw on the one sample.
+    -- all draw on the one sample, whichever part's preview the shelf was made for.
     local listed = declared.situations
-    if part == nil and listed then
+    if listed then
         local union = {}
         for _, entry in ipairs(previewsOf(module)) do
             if entry.preview.stage == declared.stage and usable(entry.preview) then
@@ -735,8 +823,9 @@ function Previews.NewShelf(parent, module, width, part, side)
             end
         end
         stage.sync()
-        for _, event in ipairs(def.events or {}) do
-            ns.On(event, paintSoon)
+        if not stage.listening then
+            stage.listening = true
+            listen(def, true)
         end
         Previews.Paint(stage.name)
     end
@@ -772,8 +861,9 @@ function Previews.NewShelf(parent, module, width, part, side)
     shelf:HookScript("OnHide", function()
         if stage.shelf == shelf then
             stage.shelf = nil
-            for _, event in ipairs(def.events or {}) do
-                ns.Off(event, paintSoon)
+            if stage.listening then
+                stage.listening = nil
+                listen(def, false)
             end
         end
     end)

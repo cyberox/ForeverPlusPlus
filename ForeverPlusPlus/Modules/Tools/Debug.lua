@@ -42,3 +42,7 @@ end
 function module:OnDisable()
     resetDebugOptions()
 end
+
+ns.AddCommand("debug", "", L.DEBUG_COMMAND, function()
+    ns.OpenPage(module.name)
+end, module.name)

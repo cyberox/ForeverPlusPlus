@@ -644,6 +644,7 @@ L.GATHERINGMAP_PAGE_NOTE = "Hakt ein Vorkommen oder eine ganze Art ab, um sie f�
     .. "beiden Karten auszublenden. Ausgeblendete Vorkommen bleiben für alle Eure Charaktere gemerkt "
     .. "und kehren zurück, wenn Ihr sie wieder anhakt."
 L.GATHERINGMAP_PAGE_SEARCH = "Vorkommen suchen"
+L.GATHERINGMAP_PAGE_COMMAND = "öffnet die Seite von Sammelkarte mit den gemerkten Vorkommen"
 L.GATHERINGMAP_PAGE_HERBS = "Kräuter"
 L.GATHERINGMAP_PAGE_ORE = "Erz"
 L.GATHERINGMAP_PAGE_TREASURE = "Schätze"

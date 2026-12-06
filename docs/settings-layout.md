@@ -139,11 +139,17 @@ panel. Both can be open at once, and both redraw from the same data.
   other that fits the column at four fifths of its size or more (a window, the minimap, the map).
   Only one too wide for that (the action bar) stays on top. It isn't the player's choice;
   [settings.md](settings.md) has the rule.
-- A page with more than one preview (its own, and a part's on another stage: Hide and Fade's
-  sketch and Hide Unit Frames' frames) shows them in that one place, a tab each over it, named for
-  what the sample is (`Previews.TabOf`: the preview's `tab`, else its stage's: Quest Tracker, Quest
-  Givers, Unit Frames), else for the module or the part. The one picked shows, for the session, and going to a part shows the one
-  it draws on. They were a box under each part's band, which made a page of boxes.
+- The page's one place holds only the whole page's previews (`Previews.Places`): the module's own,
+  and a stage more than one of its parts paints. Where there's more than one, a tab each over it,
+  named for what the sample is (`Previews.TabOf`: the preview's `tab`, else its stage's: Quest
+  Tracker, Quest Givers, Unit Frames), else for the module. The one picked shows, for the session,
+  and going to a part shows the one it draws on.
+- A part's sample that is its alone (a stage only it paints on this page, or a frame of its own:
+  Vendors' Bulk Buy popup, Hide Unit Frames' frames beside Hide and Fade's sketch) is in its band,
+  between its notices and its options, at the band's width, and scrolls away with them: a sample
+  at the top of a page belongs to the whole page, never to one part. Since 2026-12-06, from a
+  player's report of Bulk Buy's popup over Vendors' repair and junk options. Every part's sample
+  in its band, on a stage they all share, made a page of boxes: those stay one at the top.
 - Profiles, Changelog, and About have no sidebar here. They are three tabs at the right end of the
   tab row, and each opens its page inside the window.
 - The search box is in the strip under the window's title, at its right, with the profile in use at
@@ -224,6 +230,8 @@ Forever; each is probed, with a plain drawing in its place where the client lack
  - [x] Item Marks  NEW         6/6     <- module: minus (parts listed), checkbox, gold title, parts on / parts
        [x] Already Known               <- part: checkbox, title  (only under the picked module, unfolded)
        [x] Appearance Icons  NEW
+       [x] Upgrade Arrows
+           Upgrade Arrows            >  <- a part's tool page: its title, the menus' arrow (while it can open)
  + [x] Item Tooltips          7/11     <- plus: parts not listed
    [x] A Module                        <- no parts: no toggle, the same indent
  + [ ] Loot                    0/3     <- off: gray title, its parts unticked
@@ -239,8 +247,15 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 | Red title | `Problem()`: it's on and can't work. |
 | Padlock | `locked`: the game broke it. |
 | Not listed | `IsAvailable()` is false on this client. |
+| `>` after a title | A tool page (`BuildPage`): a click opens it in the page's place. |
 
 - A click on a module picks it and opens its parts. A click on a part scrolls the page to its band.
+- A tool page that can be opened (its module, and its part, on) has a row under its module whether
+  the module is picked or its parts are listed or not, so it is one click from the group's tab
+  (Console Variables, the CPU Profiler, Debug, Controller Mode, Gathering Map, Upgrade Arrows'
+  weights): the module's own right under the module, a part's after that part's row, or under
+  the module while the parts are folded away. Added on 2026-12-06, from a player's report that
+  Upgrade Arrows' weights were four clicks away. It's a way in, not a sidebar entry or a tab.
 - The minus folds the picked module's parts away; the plus, or a click on the module, lists them
   again. The plus on another module picks it. Session only, nothing saved.
 - A search keeps the group's list dimmed under its results, so the plate keeps naming the group.
@@ -278,7 +293,7 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 | Head | The module's checkbox and title (Blizzard's page title font), "on of total" for its parts, Defaults for this module, and Blizzard's divider under it. A module with a tool page has an Open button here. |
 | Description | Four lines at most. For a merged module it names its parts. |
 | Notices | The module's own, then any part's whose part is on. Gray rows, with a button or Go To. |
-| Shelf | One preview: the picked part's when a part is picked, else the module's. Hold to Compare shows it with the module off. Absent when there's nothing to show. |
+| Shelf | The whole page's preview (the module's own, or a stage several parts paint), with a tab each where there's more than one. Hold to Compare shows it with the module off. Absent when there's nothing to show. A part's own sample is in its band instead. |
 | Band | A part, as Blizzard's expand bar: its checkbox, gold title, NEW, option count toward the right, the arrow in the right cap, the undo arrow after the bar. Its options under it, under the part's section headers. A part with no options is a band with its description as one line. A click on the bar (not its controls) folds everything under it and opens it again, for the session; going to a place in a folded part opens it. |
 | Options with no part | A module's own options come first, under an Options band, before the parts. |
 | Option row | Label in gold at the left, control in the control column, an undo arrow when it differs from the base. NEW after the label. A `requires` option is indented one step under what it needs. A faint white wash across it while the mouse is over it or its control. |
@@ -300,6 +315,7 @@ had.
 ## Search
 
 - The box in the tab row searches every module, part, and option by name and description, and
+  every tool page by its title (with an Open button that lands on the page), and
   shows results in the page's place, with the list dimmed. Escape, or emptying the box, goes back to where the player was.
 - Results are grouped by where they are: a small heading per group, a bar per module with its
   parts and options found under it, and a chip per group with a result to narrow the list to it

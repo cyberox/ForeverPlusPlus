@@ -810,3 +810,7 @@ function module:BuildPage(frame)
     frame:HookScript("OnShow", refresh)
     refresh()
 end
+
+ns.AddCommand("nodes", "", L.GATHERINGMAP_PAGE_COMMAND, function()
+    ns.OpenPage(module.name)
+end, module.name)

@@ -270,6 +270,23 @@ same(found(nil, "changed"), { "module:Bags", "option:Bags.sort", "part:Bags/junk
 same(found(nil, "new"), { "module:Bags", "part:Bags/counter", "option:Bags/counter.counterBig" },
     "search: everything new, a part with something new in it too")
 same(found("zed", "on"), {}, "search: a state narrows what the text finds")
+-- Tool pages, by their title alone: a part's with its part, a module's own with none.
+same(found("counts"), { "page:Bags/counter", "part:Bags/counter" },
+    "search: a part's tool page by its title, before the part its description names")
+eq(Model.Search("counts")[1].path, "Items > Bags > Slot Counter", "search: a page's path names its part")
+same(found("counts", "on"), { "page:Bags/counter", "part:Bags/counter" }, "search: a page whose part is on, for On")
+same(found("counts", "off"), {}, "search: not for Off while its part is on")
+same(found("counts", "changed"), {}, "search: a page has nothing to change")
+do
+    local list = found("old")
+    eq(list[1] .. " " .. list[2], "module:Old page:Old", "search: a module's own page after its module")
+    old.locked = true
+    same(found("old"), { "module:Old" }, "search: no page of a locked module")
+    old.locked = nil
+end
+for _, result in ipairs(Model.Search(nil, "on")) do
+    eq(result.kind ~= "page", true, "search: a state with no text lists no pages")
+end
 
 -- Ranking: how well a name answers the text, then a module before a part before an option, then
 -- the page's order, every group in one list.
@@ -283,8 +300,8 @@ do
     same(found("OUTLINE"), { "option:Look.outline", "option:Look.textOutline", "module:Look", "option:Look.glow" },
         "search: the whole name first, a word's start, then a hit in a description, module first")
     same(found("s"), { "part:Bags/counter", "option:Bags.sort", "option:Bags.sizeOn", "option:Bags.size",
-        "module:Bags", "module:Look", "module:Zed", "part:Bags/junk", "option:Look.glow" },
-        "search: every group in one list, ranked")
+        "module:Bags", "page:Bags/counter", "module:Look", "module:Zed", "part:Bags/junk", "option:Look.glow" },
+        "search: every group in one list, ranked, a tool page by its title")
     eq(Model.Search("outline")[1].path, "Interface > Look", "search: a result says where it is")
     -- The same results laid out by where they are: a heading per group, a bar per module, and
     -- under it its parts and options found.
@@ -314,9 +331,10 @@ do
     for i, line in ipairs(list) do
         seen[line], at[line] = true, i
     end
-    eq(seen["module:Bags 5 matched"], true, "search layout: a module found by itself, with how many of its rows were")
+    eq(seen["module:Bags 6 matched"], true, "search layout: a module found by itself, with how many of its rows were")
     eq(seen["module:Look 1 matched"], true, "search layout: each module once")
-    eq(at["part:Bags.counter"] == at["module:Bags 5 matched"] + 1, true,
+    eq(seen["page:Bags.counter"], true, "search layout: a tool page under its module, by its part")
+    eq(at["part:Bags.counter"] == at["module:Bags 6 matched"] + 1, true,
         "search layout: a module's rows under its bar, best first")
     eq(at["option:Look.glow"] == at["module:Look 1 matched"] + 1, true, "search layout: an option under its own module")
     local narrowed, all = laid("items")
