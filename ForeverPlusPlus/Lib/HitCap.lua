@@ -96,6 +96,105 @@ function HitCap.Kinds(class, style, tab, dualWielding)
     return { kind }
 end
 
+-- Upgrade scores ----------------------------------------------------------------------------------
+-- Upgrade Arrows' Hit Cap: hit past the cap misses nothing more, so an item's hit counts only as far
+-- as it fills what the rest of the worn gear leaves under the cap.
+
+-- Lib/ItemStats.lua's key for each kind's hit: gear's Hit is both, a weight set prices one.
+HitCap.STAT = { melee = "HIT", dual = "HIT", ranged = "HIT", spell = "SPELLHIT" }
+
+---Of `kinds` (HitCap.Kinds), the one an upgrade score caps hit at: the one with the highest cap,
+---past which hit counts for nothing. A dual wielder's is dual wielding's, since hit past the
+---special attacks' cap still lands white hits; the weights price that hit as they always have.
+---@param kinds string[]
+---@param caps table one of HitCap.Caps' tables, `boss` or `level`
+---@return string? kind
+function HitCap.ScoreKind(kinds, caps)
+    local best
+    for _, kind in ipairs(kinds) do
+        if caps[kind] and (not best or caps[kind] > caps[best]) then
+            best = kind
+        end
+    end
+    return best
+end
+
+---The part of `hit` that still counts toward `cap`, on top of `base`: the character's hit without
+---the items it would replace. Negative hit counts in full.
+---@param hit number the hit of the item, with any partner for the other hand
+---@param base number
+---@param cap number
+---@return number
+function HitCap.Counting(hit, base, cap)
+    if hit <= 0 then
+        return hit
+    end
+    local room = cap - base
+    if room <= 0 then
+        return 0
+    end
+    return hit < room and hit or room
+end
+
+---How much an upgrade score counts hit past the cap: `weight` times the hit that doesn't count,
+---to take off a score made with the full hit. A worn item and the one that would replace it are
+---both judged on the same `base`, the hit without the worn item.
+---@param hit number
+---@param base number
+---@param cap number
+---@param weight number the weight set's for HitCap.STAT[kind]
+---@return number
+function HitCap.Excess(hit, base, cap, weight)
+    return (hit - HitCap.Counting(hit, base, cap)) * weight
+end
+
+-- The character's hit of a kind, in percent, as the character window's Hit Chance adds it up
+-- (docs/forever-api.md, Hit): gear's rating plus the hit modifiers (talents, racials, buffs).
+local HIT_READS = {
+    melee = { "CR_HIT_MELEE", "GetHitModifier" },
+    ranged = { "CR_HIT_RANGED", "GetRangedHitModifier" },
+    spell = { "CR_HIT_SPELL", "GetSpellHitModifier" },
+}
+
+local function readHit(kind)
+    local read = HIT_READS[kind]
+    local index, bonus, modifier = _G[read[1]], _G.GetCombatRatingBonus, _G[read[2]]
+    if not (ns.IsNumber(index) and type(bonus) == "function" and type(modifier) == "function") then
+        return nil
+    end
+    local rating, extra = bonus(index), modifier()
+    -- Secret in combat, maybe: then nothing is known.
+    if not (ns.IsNumber(rating) and ns.IsNumber(extra)) then
+        return nil
+    end
+    return rating + extra
+end
+
+---Whether the client gives the character's hit, so upgrade scores can cap it.
+---@return boolean
+function HitCap.CanRead()
+    return type(_G.GetCombatRatingBonus) == "function" and type(_G.GetHitModifier) == "function"
+        and ns.IsNumber(_G.CR_HIT_MELEE)
+end
+
+---The character's hit of `kind` now, in percent, or nil when the game doesn't say (secret, or no
+---such call). Dual wielding's is the lower hand's.
+---@param kind string
+---@return number?
+function HitCap.Hit(kind)
+    if kind == "dual" then
+        local main = readHit("melee")
+        local offhand = _G.GetOffhandHitModifier
+        local rating = main and type(offhand) == "function" and _G.GetCombatRatingBonus(_G.CR_HIT_MELEE)
+        local extra = rating and offhand()
+        if ns.IsNumber(rating) and ns.IsNumber(extra) then
+            return math.min(main, rating + extra)
+        end
+        return main
+    end
+    return HIT_READS[kind] and readHit(kind) or nil
+end
+
 ---How a hit chance stands against a cap, both in percent and plain numbers (never secret):
 ---"short", "capped", or "over", and by how much, to the hundredth the tooltip shows.
 ---@param hit number

@@ -124,6 +124,8 @@ These come from Upgrade Arrows while it's on. They use the same stat weights for
 | `GetItemScore(item)` | The item's score by the weights in use, whether or not it could be an upgrade. Nil while Upgrade Arrows is off or the client hasn't loaded the item. |
 | `GetUpgradeProfile()` | The weights in use: `{ key ("MAGE:3"), class, tab, bear, guess, weights }`. `weights` maps stats in short keys (`"STR"`, `"SP"`, `"HIT"`, as in [stat-weights.md](stat-weights.md)) to their weight. `guess` is true while there are no talent points to go by. |
 
+With Upgrade Arrows' Hit Cap on (since 2.0.0, off by default), `GetItemUpgradeInfo`'s `score` and `equippedScore` count an item's hit, and the worn item's, only up to the player's hit cap on top of the rest of their worn hit; `GetItemScore`, with no worn gear to count against, keeps all of it.
+
 Scores change when gear, level, talents, weights, or Upgrade Arrows' options change. `UPGRADES_UPDATED` says when. While Compatible Addons' Forever Leveling BiS is on, the weights in use (and so every score, and `GetUpgradeProfile().weights`) are that addon's for the player's spec, in the same short keys, and change when it says its own did.
 
 ## Flight times

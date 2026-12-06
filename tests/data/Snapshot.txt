@@ -572,6 +572,7 @@ option ItemMarks.upgradeCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLE
 option ItemMarks.upgradeDownCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part upgradeArrows
 option ItemMarks.upgradeDowngrades | checkbox true | part upgradeArrows
 option ItemMarks.upgradeHigher | checkbox true | part upgradeArrows
+option ItemMarks.upgradeHitCap | checkbox false | part upgradeArrows
 option ItemMarks.upgradeLater | dropdown "gray" of gray,same | part upgradeArrows
 option ItemMarks.upgradeLoot | checkbox true | part upgradeArrows
 option ItemMarks.upgradeMerchant | checkbox true | part upgradeArrows
