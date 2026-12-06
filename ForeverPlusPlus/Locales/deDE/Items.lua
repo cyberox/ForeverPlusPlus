@@ -510,6 +510,8 @@ L.QUICKPOST_HIDDEN_EMPTY = "Keine Gegenstände aus der Liste genommen. Rechtskli
 L.QUICKPOST_HIDDEN = "Ausgeblendet (%d)"
 L.QUICKPOST_BACK = "Zurück"
 L.QUICKPOST_ROW_INFO = "x%d   je %s" -- how many in the bags, the price for one
+-- After the quantity box: how many in the bags, the price for one.
+L.QUICKPOST_ROW_INFO_OF = "/ %d   je %s"
 L.QUICKPOST_HIDDEN_INFO = "x%d in Euren Taschen"
 L.QUICKPOST_ITEM = "Gegenstand %d" -- an item ID, while its name loads
 L.QUICKPOST_SEARCH_MENU = "Im Auktionshaus suchen"
@@ -548,6 +550,8 @@ L.QUICKPOST_STOP = "Anhalten"
 L.QUICKPOST_RESCAN_DESC = "Prüft den niedrigsten Preis jedes gelisteten Gegenstands und der Gegenstände, "
     .. "deren letzter Preis älter als ein Tag ist, mit je einer Suche."
 L.QUICKPOST_RESCANNING = "Preise werden geprüft: %d von %d"
+L.QUICKPOST_QUANTITY_DESC = "Wie viele eingestellt werden. Jedes Mal, wenn Ihr das Auktionshaus öffnet, "
+    .. "sind es zuerst alle."
 
 -- RecipeShopping
 L.RECIPESHOPPING_TITLE = "Rezepteinkauf"

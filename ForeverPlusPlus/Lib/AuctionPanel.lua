@@ -443,13 +443,15 @@ local INFO_WIDTH = AuctionPanel.WIDTH - 35 - (7 + AuctionPanel.ROW_HEIGHT - 8 + 
     - (4 + AuctionPanel.BUTTON_WIDTH + 6)
 
 ---Sets a row's info line, or `short` in its place when the whole text wouldn't fit: a price in
----gold, silver, and copper runs past the line's end, where it would be cut off.
+---gold, silver, and copper runs past the line's end, where it would be cut off. `indent` is room
+---a view's own control takes at the line's start (Quick Post's quantity box), in pixels.
 ---@param row table
 ---@param text string
 ---@param short? string
-function AuctionPanel.SetInfo(row, text, short)
+---@param indent? number
+function AuctionPanel.SetInfo(row, text, short, indent)
     row.info:SetText(text)
-    if short and row.info:GetStringWidth() > INFO_WIDTH then
+    if short and row.info:GetStringWidth() > INFO_WIDTH - (indent or 0) then
         row.info:SetText(short)
     end
 end

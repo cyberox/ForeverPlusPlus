@@ -498,6 +498,8 @@ L.QUICKPOST_HIDDEN_EMPTY = "No items are kept off the list. Right-click an item 
 L.QUICKPOST_HIDDEN = "Hidden (%d)"
 L.QUICKPOST_BACK = "Back"
 L.QUICKPOST_ROW_INFO = "x%d   %s each" -- how many in the bags, the price for one
+-- After the quantity box: how many in the bags, the price for one.
+L.QUICKPOST_ROW_INFO_OF = "/ %d   %s each"
 L.QUICKPOST_HIDDEN_INFO = "x%d in your bags"
 L.QUICKPOST_ITEM = "Item %d" -- an item ID, while its name loads
 L.QUICKPOST_SEARCH_MENU = "Search the Auction House"
@@ -536,6 +538,7 @@ L.QUICKPOST_RESCAN_DESC = "Checks the lowest price of every item listed, and of 
     .. "over a day old, one search each."
 L.QUICKPOST_RESCANNING = "Checking prices: %d of %d"
 L.QUICKPOST_QUANTITY = "Quantity" -- [game: AUCTION_HOUSE_QUANTITY_LABEL]
+L.QUICKPOST_QUANTITY_DESC = "How many to post. It starts at all of them each time you open the auction house."
 L.QUICKPOST_UNIT_PRICE = "Unit Price" -- [game: AUCTION_HOUSE_UNIT_PRICE_LABEL]
 L.QUICKPOST_TOTAL_PRICE = "Total Price" -- [game: AUCTION_HOUSE_TOTAL_PRICE_LABEL]
 L.QUICKPOST_CUT = "Auction House Cut:" -- [game: AUCTION_HOUSE_CUT_COLON]

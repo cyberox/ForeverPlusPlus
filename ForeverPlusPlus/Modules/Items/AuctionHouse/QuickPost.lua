@@ -13,7 +13,8 @@
 -- thing and nothing ever posts by itself. Blizzard's Sell tab isn't used: putting the item in it
 -- means calling its frame's SetPostItem from our code, which taints what that frame does next and
 -- still leaves a second click on its own button. Its price is Blizzard's; ours is the one the row
--- and the button's tooltip show.
+-- and the button's tooltip show. A commodity posts all of it unless the player lowers the number
+-- in its row's quantity box (see The quantity box).
 --
 -- When the game wants a post confirmed (AUCTION_HOUSE_POST_WARNING: on this client, the weekly
 -- maintenance warning), Blizzard's own popup shows, and its Accept confirms only what its sell
@@ -169,6 +170,21 @@ local function postQuantity(entry)
     return entry.count
 end
 
+-- How many of a commodity the player chose to post, by item, from the row's quantity box: nil
+-- for all of them, the default. Kept only while the auction house is open, as Blizzard's Sell
+-- tab starts each item afresh.
+local chosen = {}
+
+-- How many a click posts now: the player's choice, from 1 up to what postQuantity allows.
+local function quantityOf(entry)
+    local most = postQuantity(entry)
+    local want = entry.commodity and chosen[entry.itemID]
+    if want then
+        return max(1, min(want, most))
+    end
+    return most
+end
+
 local function deposit(entry, quantity)
     local location = newLocation(entry.bag, entry.slot)
     if not location:IsValid() then
@@ -316,7 +332,7 @@ local function blocked(entry)
     if sellTabPending() then
         return L.QUICKPOST_SELL_TAB
     end
-    local cost = deposit(entry, postQuantity(entry))
+    local cost = deposit(entry, quantityOf(entry))
     if cost and GetMoney() < cost then
         return L.QUICKPOST_NO_DEPOSIT
     end
@@ -346,7 +362,7 @@ local function post(entry)
     if not C_AuctionHouse.IsSellItemValid(location, true) then -- true: the game says why
         return
     end
-    local quantity = postQuantity(entry)
+    local quantity = quantityOf(entry)
     local args, needsConfirm
     if entry.commodity then
         args = { location, duration(), quantity, entry.price }
@@ -519,7 +535,7 @@ local function showPostTooltip(button)
     end
     GameTooltip:SetText(entry.link or entry.name)
     local db = module.db
-    local quantity = postQuantity(entry)
+    local quantity = quantityOf(entry)
     local total = entry.price * quantity
     local now = time()
     local check = freshCheck(entry.itemID, now)
@@ -667,25 +683,139 @@ local function updatePostButton(row)
     end
 end
 
+-- The quantity box -----------------------------------------------------------------------------
+-- A commodity row with more than one starts its info line with how many to post: a box of
+-- Blizzard's (InputBoxTemplate, as the Sell tab's Quantity box is), then "/ 20" for how many are
+-- in the bags. It starts at all of them, so a player who never touches it posts as before; typing
+-- or the mouse wheel over it changes it, from 1 to all. Anything else is one auction a click
+-- already, so its row has no box. The post itself stays in the Post button's click.
+
+local BOX_TEMPLATE = "InputBoxTemplate"
+local BOX_WIDTH, BOX_HEIGHT = 34, 16
+-- The template's art reaches 5 px left of the box; the box sits so that art lines up with the
+-- name, and the info line's text starts 4 px after it. BOX_INDENT is the room that takes.
+local BOX_LEFT = 6 + 5
+local BOX_INDENT = 5 + BOX_WIDTH + 4
+
+local filling = false -- a box is being written from its row, not typed in
+
+local function showQuantityTooltip(box)
+    GameTooltip:SetOwner(box, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L.QUICKPOST_QUANTITY)
+    GameTooltip:AddLine(L.QUICKPOST_QUANTITY_DESC, 1, 1, 1, true)
+    GameTooltip:Show()
+end
+
+-- Writes what a click posts now into the row's box.
+local function fillBox(box, entry)
+    filling = true
+    box:SetText(format("%d", quantityOf(entry)))
+    filling = false
+end
+
+-- The player's number for the row's item, kept from 1 to all, and all kept as nothing. The Post
+-- button and its tooltip follow (the deposit is for the new number).
+local function choose(row, value)
+    local entry = row.entry
+    if not (entry and entry.commodity and not entry.hidden and value) then
+        return
+    end
+    local most = postQuantity(entry)
+    value = max(1, min(value, most))
+    chosen[entry.itemID] = value < most and value or nil
+    updatePostButton(row)
+end
+
+-- The row's box, or false on a client without the template. Our own frame: its scripts are hooked
+-- over the template's (which clear focus on Escape and highlight the text on focus).
+local function newQuantityBox(row)
+    if not ns.Frames.HasTemplate(BOX_TEMPLATE) then
+        return false
+    end
+    local box = CreateFrame("EditBox", nil, row, BOX_TEMPLATE)
+    box:SetSize(BOX_WIDTH, BOX_HEIGHT)
+    box:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", BOX_LEFT, -1)
+    box:SetAutoFocus(false)
+    box:SetNumeric(true)
+    box:SetMaxLetters(5)
+    box:SetJustifyH("CENTER")
+    box:SetFontObject("GameFontHighlightSmall")
+    box:HookScript("OnTextChanged", function(self, userInput)
+        if userInput and not filling then
+            choose(row, tonumber(self:GetText()))
+        end
+    end)
+    -- Leaving it shows the number a click posts: an empty box, or one past all, is set right.
+    box:HookScript("OnEditFocusLost", function(self)
+        if row.entry and not row.entry.hidden then
+            fillBox(self, row.entry)
+        end
+    end)
+    box:HookScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+    end)
+    box:EnableMouseWheel(true)
+    box:HookScript("OnMouseWheel", function(self, delta)
+        local entry = row.entry
+        if entry and not entry.hidden then
+            choose(row, quantityOf(entry) + (delta > 0 and 1 or -1))
+            fillBox(self, entry)
+        end
+    end)
+    box:HookScript("OnEnter", showQuantityTooltip)
+    box:HookScript("OnLeave", GameTooltip_Hide)
+    box:Hide()
+    return box
+end
+
+-- Shows the box on a commodity row with more than one, and puts the info line after it, or where
+-- BuildRow put it.
+local function placeBox(row, entry)
+    local box = row.quantity
+    local boxed = box and not entry.hidden and entry.commodity and entry.count > 1 or false
+    if box then
+        -- A row the list gave another item: what was being typed was for the one before.
+        if box:HasFocus() and (not boxed or row.boxItem ~= entry.itemID) then
+            box:ClearFocus()
+        end
+        box:SetShown(boxed)
+        if boxed and not box:HasFocus() then
+            fillBox(box, entry)
+        end
+        row.boxItem = entry.itemID
+    end
+    row.info:ClearAllPoints()
+    if boxed then
+        row.info:SetPoint("LEFT", box, "RIGHT", 4, 0)
+    else
+        row.info:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 6, 1)
+    end
+    row.info:SetPoint("RIGHT", row.button, "LEFT", -6, 0)
+    return boxed
+end
+
 local function initRow(row, entry)
     if not row.icon then
         buildRow(row)
+        row.quantity = newQuantityBox(row)
     end
     row.entry = entry
     row.icon:SetTexture(entry.icon or 134400) -- the question mark, while the item loads
     row.name:SetText(entry.name)
     local color = ns.Colors.Quality(entry.quality)
     row.name:SetTextColor(color.r, color.g, color.b)
+    local boxed = placeBox(row, entry)
     if entry.hidden then
         row.info:SetText(format(L.QUICKPOST_HIDDEN_INFO, entry.count or 0))
     else
-        local text = format(L.QUICKPOST_ROW_INFO, entry.count, ns.Money(entry.price))
-        local short = format(L.QUICKPOST_ROW_INFO, entry.count, ns.MoneyShort(entry.price))
+        local line = boxed and L.QUICKPOST_ROW_INFO_OF or L.QUICKPOST_ROW_INFO
+        local text = format(line, entry.count, ns.Money(entry.price))
+        local short = format(line, entry.count, ns.MoneyShort(entry.price))
         local mark = entry.check and checkMark()
         if mark then
             text, short = text .. " " .. mark, short .. " " .. mark
         end
-        AuctionPanel.SetInfo(row, text, short)
+        AuctionPanel.SetInfo(row, text, short, boxed and BOX_INDENT or nil)
     end
     updatePostButton(row)
 end
@@ -884,6 +1014,7 @@ end
 -- Checks stop with the auction house; prices checked stay fresh for their two minutes.
 local function onClose()
     open, pending = false, nil
+    chosen = {} -- the next visit starts at all of each item again
     stopChecks()
     AuctionSearch.Hold(OWNER, nil)
     expiryTimer:Cancel()

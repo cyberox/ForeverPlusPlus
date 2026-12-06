@@ -499,6 +499,8 @@ L.QUICKPOST_HIDDEN_EMPTY = "Из списка ничего не убрано. Щ
 L.QUICKPOST_HIDDEN = "Скрытые (%d)"
 L.QUICKPOST_BACK = "Назад"
 L.QUICKPOST_ROW_INFO = "x%d   %s за штуку" -- how many in the bags, the price for one
+-- After the quantity box: how many in the bags, the price for one.
+L.QUICKPOST_ROW_INFO_OF = "/ %d   %s за штуку"
 L.QUICKPOST_HIDDEN_INFO = "x%d в сумках"
 L.QUICKPOST_ITEM = "Предмет %d" -- an item ID, while its name loads
 L.QUICKPOST_SEARCH_MENU = "Найти на аукционе"
@@ -537,6 +539,7 @@ L.QUICKPOST_STOP = "Стоп"
 L.QUICKPOST_RESCAN_DESC = "Проверяет самую низкую цену каждого предмета в списке и предметов, чья "
     .. "последняя цена старше суток, по одному поиску на каждый."
 L.QUICKPOST_RESCANNING = "Проверка цен: %d из %d"
+L.QUICKPOST_QUANTITY_DESC = "Сколько выставить. Каждый раз, когда вы открываете аукцион, здесь сначала все."
 
 -- RecipeShopping
 L.RECIPESHOPPING_TITLE = "Покупки для рецептов"

@@ -420,6 +420,8 @@ L.QUICKPOST_HIDDEN_EMPTY = "沒有排除任何物品。在清單中右鍵點擊�
 L.QUICKPOST_HIDDEN = "已隱藏（%d）"
 L.QUICKPOST_BACK = "返回"
 L.QUICKPOST_ROW_INFO = "x%d   每個%s" -- how many in the bags, the price for one
+-- After the quantity box: how many in the bags, the price for one.
+L.QUICKPOST_ROW_INFO_OF = "/ %d   每個%s"
 L.QUICKPOST_HIDDEN_INFO = "背包中x%d"
 L.QUICKPOST_ITEM = "物品%d" -- an item ID, while its name loads
 L.QUICKPOST_SEARCH_MENU = "在拍賣場中搜尋"
@@ -451,6 +453,7 @@ L.QUICKPOST_RESCAN = "重新查詢"
 L.QUICKPOST_STOP = "停止"
 L.QUICKPOST_RESCAN_DESC = "查詢清單中每件物品的最低價格，以及上次價格已超過一天的物品，每件搜尋一次。"
 L.QUICKPOST_RESCANNING = "正在查詢價格：%d/%d"
+L.QUICKPOST_QUANTITY_DESC = "要上架的數量。每次打開拍賣場時，都從全部開始。"
 
 -- RecipeShopping
 L.RECIPESHOPPING_TITLE = "配方採購"
