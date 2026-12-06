@@ -235,6 +235,10 @@ option ChatText.duels | checkbox true | part chatFilters
 option ChatText.learned | checkbox true | part chatFilters
 option ChatText.levels | checkbox false | part questLinks
 option ChatText.lookup | checkbox true | part chatLevels
+option ChatText.mentionColor | dropdown "orange" of orange,gold,red,green,white,#rrggbb | part mentions
+option ChatText.mentionFlash | checkbox false | part mentions
+option ChatText.mentionName | checkbox true | part mentions
+option ChatText.mentionSound | dropdown "whisper" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck | part mentions
 option ChatText.online | checkbox false | part chatFilters
 option ChatText.position | dropdown "cursor" of cursor,default | part chatLinkTooltips
 option ChatText.style | dropdown "numberInitials" of number,letter,initials,name,both,numberInitials,numberName | part shortChannelNames
@@ -1227,11 +1231,13 @@ part CharacterWindow.hitCap | checkbox false
 part ChatText.chatFilters | checkbox false
 part ChatText.chatLevels | checkbox false
 part ChatText.chatLinkTooltips | checkbox true
+part ChatText.mentions | checkbox false
 part ChatText.questLinks | checkbox true
 part ChatText.shortChannelNames | checkbox false
 part ChatTools.arrowKeys | checkbox true
 part ChatTools.copy | checkbox true
 part ChatTools.history | checkbox true
+part ChatTools.webLinks | checkbox false
 part ChatWindow.chatBorder | checkbox false
 part ChatWindow.chatFont | checkbox true
 part ChatWindow.chatToggle | checkbox false
@@ -1358,6 +1364,7 @@ part XPRepBars.repText | checkbox true
 part XPRepBars.xpText | checkbox true
 setting Bags.x | 330
 setting Bags.y | -330
+setting ChatText.mentionWords | ""
 setting CombatAlert.x | 0
 setting CombatAlert.y | 120
 setting CompassBar.x | 0

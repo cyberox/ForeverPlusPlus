@@ -7,7 +7,8 @@ local _G, ipairs, type, tonumber, gsub, format = _G, ipairs, type, tonumber, str
 local select, pairs, next = select, pairs, next
 local setmetatable, CreateFrame, UIParent, hooksecurefunc = setmetatable, CreateFrame, UIParent, hooksecurefunc
 local byte, find, match, sub = string.byte, string.find, string.match, string.sub
-local min, max, concat = math.min, math.max, table.concat
+local lower = string.lower
+local min, max, concat, sort = math.min, math.max, table.concat, table.sort
 
 local Chat = {}
 ns.Chat = Chat
@@ -481,6 +482,215 @@ end
 ---@return number
 function Chat.ColoredOffset(text, offset)
     return (walk(text, nil, offset))
+end
+
+-- Words and web addresses in a line ---------------------------------------------------------------
+-- What a line says as text, for a module that recolors or links part of it: the text outside its
+-- links, textures, and escape codes. A link's text is the game's or another addon's (a name, an
+-- item), and a code shows nothing or isn't a letter, so neither is ever matched. Each finder gives
+-- byte spans of the line, { from, to }, in order and apart, for Chat.ReplaceSpans. Nothing here may
+-- be given a secret value.
+
+-- The end of each escape that runs to a closing code, by the letter after the pipe: a link (the
+-- second |h, after its text), a texture, an atlas, a Battle.net name, and a grammar escape.
+local ESCAPE_ENDS = { T = "|t", A = "|a", K = "|k", ["1"] = ";", ["4"] = ";" }
+
+---The stretches of a chat line that show as plain text: outside links, textures, atlases,
+---Battle.net names, and every escape code. An escape left open hides the rest of the line.
+---@param text string
+---@return table[] spans each { from, to }, bytes of `text`
+function Chat.PlainSpans(text)
+    local spans, length, start = {}, #text, 1
+    while start <= length do
+        local pipe = find(text, "|", start, true)
+        if not pipe then
+            spans[#spans + 1] = { start, length }
+            break
+        end
+        if pipe > start then
+            spans[#spans + 1] = { start, pipe - 1 }
+        end
+        local letter = sub(text, pipe + 1, pipe + 1)
+        local stop
+        if letter == "H" then
+            local data = find(text, "|h", pipe + 2, true)
+            stop = data and select(2, find(text, "|h", data + 2, true))
+        elseif ESCAPE_ENDS[letter] then
+            stop = select(2, find(text, ESCAPE_ENDS[letter], pipe + 2, true))
+        elseif letter == "c" then
+            local code = codeLength(text, pipe)
+            stop = code and pipe + code - 1 or pipe + 1
+        else
+            stop = pipe + 1 -- |r, an escaped pipe, |n, and any other code of two
+        end
+        start = (stop or length) + 1
+    end
+    return spans
+end
+
+local PLAIN_LETTER_END = 223 -- the last lead byte of a two-byte UTF-8 letter
+
+-- Whether the letter starting at byte i is part of a word: an ASCII letter or digit, or a
+-- two-byte UTF-8 letter (accented Latin, Cyrillic). Chinese and Korean letters are three bytes and
+-- have no spaces between words (a Korean name takes its particle straight after it), so they
+-- never join one.
+local function wordStart(text, i)
+    local b = byte(text, i)
+    if not b then
+        return false
+    elseif b < 128 then
+        return find(text, "^%w", i) ~= nil
+    end
+    return b >= 192 and b <= PLAIN_LETTER_END
+end
+
+-- Whether the letter ending at byte i, no further back than `first`, is part of a word.
+local function wordEnd(text, i, first)
+    while i > first and (byte(text, i) or 0) >= 128 and byte(text, i) < 192 do
+        i = i - 1 -- back over a letter's continuation bytes to its lead
+    end
+    return i >= first and wordStart(text, i)
+end
+
+local function inside(spans, from, to)
+    for _, span in ipairs(spans) do
+        if from <= span[2] and to >= span[1] then
+            return true
+        end
+    end
+    return false
+end
+
+-- Spans in order of where they start, the longest first of two at one place, with any that
+-- overlap one before it left out.
+local function apart(spans)
+    sort(spans, function(a, b)
+        if a[1] ~= b[1] then
+            return a[1] < b[1]
+        end
+        return a[2] > b[2]
+    end)
+    local kept, last = {}, 0
+    for _, span in ipairs(spans) do
+        if span[1] > last then
+            kept[#kept + 1] = span
+            last = span[2]
+        end
+    end
+    return kept
+end
+
+-- A web address: http:// or https:// with a host after it, or www. with a dotted name after it.
+-- It starts after a space or punctuation (not inside a word, an address, or an email) and runs to
+-- the next space, quote, bracket, or letter outside ASCII (Chinese has no space after one), less a
+-- full stop or other mark that ends the sentence.
+local URL_STARTS = { "https?://", "www%." }
+local URL_VALID = { "^https?://[%w%-]", "^www%.[%w%-]+%.%w" }
+local URL_BODY = "^[^%s%c\128-\255\"<>%[%]{}]+"
+local URL_TRAIL = "[%.,;:!%?'\"%)]"
+local URL_BEFORE = "[%w%.%-/@:]"
+
+---Where a chat line's plain text (Chat.PlainSpans) has a web address: http://, https://, or www.,
+---any case, up to the next space, without a mark that ends the sentence. Text already in a link
+---is never one.
+---@param text string
+---@return table[] spans each { from, to }, bytes of `text`
+function Chat.FindURLs(text)
+    local found = {}
+    if not (find(text, "://", 1, true) or find(lower(text), "www.", 1, true)) then
+        return found
+    end
+    local lowered = lower(text)
+    for _, span in ipairs(Chat.PlainSpans(text)) do
+        local at, last = span[1], span[2]
+        while at <= last do
+            local from, kind
+            for index, pattern in ipairs(URL_STARTS) do
+                local s = find(lowered, pattern, at)
+                if s and s <= last and (not from or s < from) then
+                    from, kind = s, index
+                end
+            end
+            if not from then
+                break
+            end
+            local _, to = find(text, URL_BODY, from)
+            to = min(to or from, last)
+            while to > from and find(sub(text, to, to), URL_TRAIL) do
+                to = to - 1
+            end
+            local after = from == span[1] or not find(sub(text, from - 1, from - 1), URL_BEFORE)
+            if after and find(sub(lowered, from, to), URL_VALID[kind]) then
+                found[#found + 1] = { from, to }
+                at = to + 1
+            else
+                at = from + 1
+            end
+        end
+    end
+    return found
+end
+
+---Where a chat line's plain text (Chat.PlainSpans) has any of `words` as a whole word, ignoring
+---case (ns.Text.Lower). A word may be several ("LFM BRD"). Never inside a link or a web address
+---(Chat.FindURLs). Where two overlap, the one that starts first, then the longer, is kept.
+---@param text string
+---@param words string[]
+---@return table[] spans each { from, to }, bytes of `text`
+function Chat.FindWords(text, words)
+    local wanted = {}
+    for _, word in ipairs(words) do
+        if type(word) == "string" and word ~= "" then
+            wanted[#wanted + 1] = ns.Text.Lower(word)
+        end
+    end
+    if #wanted == 0 then
+        return {}
+    end
+    -- Lower keeps every letter's length, so a place in it is the same place in the line.
+    local lowered = ns.Text.Lower(text)
+    local found, urls
+    for _, word in ipairs(wanted) do
+        if find(lowered, word, 1, true) then
+            found = found or {}
+            urls = urls or Chat.FindURLs(text)
+            for _, span in ipairs(Chat.PlainSpans(text)) do
+                local at = span[1]
+                while true do
+                    local from, to = find(lowered, word, at, true)
+                    if not from or to > span[2] then
+                        break
+                    end
+                    if not wordEnd(text, from - 1, span[1]) and not (to < span[2] and wordStart(text, to + 1))
+                        and not inside(urls, from, to) then
+                        found[#found + 1] = { from, to }
+                    end
+                    at = from + 1
+                end
+            end
+        end
+    end
+    return found and apart(found) or {}
+end
+
+---A chat line with each span (in order and apart, as the finders above give them) replaced by
+---`fn(piece)`, the text it covers.
+---@param text string
+---@param spans table[]
+---@param fn fun(piece: string): string
+---@return string
+function Chat.ReplaceSpans(text, spans, fn)
+    if #spans == 0 then
+        return text
+    end
+    local pieces, at = {}, 1
+    for _, span in ipairs(spans) do
+        pieces[#pieces + 1] = sub(text, at, span[1] - 1)
+        pieces[#pieces + 1] = fn(sub(text, span[1], span[2]))
+        at = span[2] + 1
+    end
+    pieces[#pieces + 1] = sub(text, at)
+    return concat(pieces)
 end
 
 -- Message filters --------------------------------------------------------------------------------

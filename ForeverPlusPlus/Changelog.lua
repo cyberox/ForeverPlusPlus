@@ -76,6 +76,15 @@ ns.changelog = {
                     .. "chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, "
                     .. "and the buttons beside them, and shows them again. The chat shows while you type, "
                     .. "and each character remembers." },
+                { L.CHATTEXT_TITLE, "Mentions, a new part, off by default, colors your character's "
+                    .. "name, and keywords you set with its Set Keywords button, when other players "
+                    .. "write them in channels, say, yell, guild, party, raid, or instance chat, and "
+                    .. "plays a sound. Only whole words count, in any case, never inside a link or a "
+                    .. "web address, and never in your own lines. Pick the color and the sound, and "
+                    .. "Flash Taskbar flashes the game's icon on your taskbar too." },
+                { L.CHATTOOLS_TITLE, "Web Links, a new part, off by default, makes web addresses in "
+                    .. "chat (http://, https://, or www.) links in the game's link color. Click one "
+                    .. "and the address shows in a box, selected, ready to copy with Ctrl+C." },
                 { L.UNITFRAMES_TITLE, "Click Cast Exceptions, a new part, off by default, leaves the unit "
                     .. "frames you pick out of Blizzard's click casting, the player and target frames to start "
                     .. "with, so a plain left click targets and a right click opens the menu there while "
