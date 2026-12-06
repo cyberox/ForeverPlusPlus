@@ -278,6 +278,15 @@ ns.changelog = {
                     .. "Defaults, for players whose UI replacement such as ElvUI already does some "
                     .. "of the same things. Cancel keeps Recommended Defaults, and updating from an "
                     .. "older version asks nothing." },
+                { L.ITEMTOOLTIPS_TITLE, "Item Count's Other Characters, off by default, adds a "
+                    .. "line for each of your other characters on the same realm that has the item, "
+                    .. "its name in its class color, with what's in its bags and bank as it left "
+                    .. "them. A character shows once it has logged in with Item Count on, and the "
+                    .. "bank counts Item Count already kept come along. Forget Character drops one "
+                    .. "you deleted." },
+                { L.CURRENCYBAR_TITLE, "All Characters, off by default, lists each of your "
+                    .. "characters' gold in the tooltip, with their total. A character shows once it "
+                    .. "has logged in with it on, and Forget Character drops one you deleted." },
                 "For addon authors: the public API knows a module's parts. IsPartEnabled says "
                     .. "whether one is working, GetModuleInfo lists a module's parts and says which "
                     .. "part each option belongs to, and the PART_TOGGLED callback tells when one "

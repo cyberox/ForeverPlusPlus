@@ -478,6 +478,10 @@ L.CURRENCYBAR_VERTICAL_DESC = "Stapelt Gold und Abzeichen in einer Spalte statt 
 L.CURRENCYBAR_MOUSEOVER = "Bei Mausberührung zeigen"
 L.CURRENCYBAR_MOUSEOVER_DESC = "Verbirgt den Kasten, bis die Maus über seinem Platz ist. Im "
     .. "Bearbeitungsmodus erscheint er weiterhin."
+L.CURRENCYBAR_CHARACTERS = "Alle Charaktere"
+L.CURRENCYBAR_CHARACTERS_DESC = "Zeigt im Tooltip das Gold jedes Eurer Charaktere und die "
+    .. "Summe. Ein Charakter erscheint, sobald er sich mit eingeschalteter Option angemeldet hat."
+L.CURRENCYBAR_TOTAL = "Summe" -- all characters' gold together
 
 -- LocalTime
 L.LOCALCALENDAR_TITLE = "Ortszeit im Kalender"

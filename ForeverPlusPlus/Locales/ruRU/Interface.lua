@@ -452,6 +452,10 @@ L.CURRENCYBAR_VERTICAL_DESC = "Ставить золото и валюты ст�
 L.CURRENCYBAR_MOUSEOVER = "Показывать при наведении"
 L.CURRENCYBAR_MOUSEOVER_DESC = "Скрывать поле, пока курсор не окажется над его местом. В режиме "
     .. "редактирования оно видно."
+L.CURRENCYBAR_CHARACTERS = "Все персонажи"
+L.CURRENCYBAR_CHARACTERS_DESC = "Показывать в подсказке золото каждого вашего персонажа и общую "
+    .. "сумму. Персонаж появляется после входа в игру с включенной настройкой."
+L.CURRENCYBAR_TOTAL = "Всего" -- all characters' gold together
 
 -- LocalTime
 L.LOCALCALENDAR_TITLE = "Местное время в календаре"

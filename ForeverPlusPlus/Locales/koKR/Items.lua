@@ -250,6 +250,9 @@ L.ITEMCOUNT_SEPARATOR = "  " -- between the bag and bank counts
 L.ITEMCOUNT_ICON_COUNT = "%s %d" -- bag or bank icon, count
 L.ITEMCOUNT_IN_BAGS = "가방 %d" -- count
 L.ITEMCOUNT_IN_BANK = "은행 %d" -- count
+L.ITEMCOUNT_OTHERS = "다른 캐릭터"
+L.ITEMCOUNT_OTHERS_DESC = "이 서버에서 이 아이템을 가진 다른 캐릭터마다 직업 색상의 이름으로 한 줄을 더합니다. 아이템 개수를 켠 채로 한 번 "
+    .. "접속한 캐릭터부터 표시됩니다."
 
 -- EasyDelete
 L.EASYDELETE_TITLE = "간편 삭제"

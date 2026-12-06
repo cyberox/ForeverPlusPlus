@@ -435,6 +435,9 @@ L.CURRENCYBAR_VERTICAL_DESC = "골드와 화폐를 가로줄 대신 세로로 �
 L.CURRENCYBAR_MOUSEOVER = "마우스를 올리면 표시"
 L.CURRENCYBAR_MOUSEOVER_DESC = "상자가 있는 곳에 마우스를 올리기 전까지 상자를 숨깁니다. 편집 모드에서는 "
     .. "표시됩니다."
+L.CURRENCYBAR_CHARACTERS = "모든 캐릭터"
+L.CURRENCYBAR_CHARACTERS_DESC = "툴팁에 각 캐릭터의 골드와 합계를 표시합니다. 이 설정을 켠 채로 한 번 접속한 캐릭터부터 표시됩니다."
+L.CURRENCYBAR_TOTAL = "합계" -- all characters' gold together
 
 -- LocalTime
 L.LOCALCALENDAR_TITLE = "달력에 시스템 시간"

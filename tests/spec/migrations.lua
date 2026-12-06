@@ -494,3 +494,27 @@ do
     -- (Item Levels is Item Marks' part since layout 43.)
     eq(db.profiles.raid.settings.ItemMarks.levelSmooth, "off", "2.0.0: and off in a profile")
 end
+
+-- 1.10.0's Item Count kept each character's bank under "Realm-Name" in its own data; from layout
+-- 46 the account's list of characters (Lib/Characters.lua) has them, each under the GUID the
+-- Profiles page knows the character by, so no character's bank is lost.
+do
+    local db = { version = 9,
+        settings = { ItemTooltips = { itemCount = true, bank = true } },
+        data = { ItemTooltips = { banks = {
+            ["Stormforge-Aleth"] = { [2589] = 20, [4306] = 3 },
+            ["Stormforge-Kor"] = { [118] = 5 }, -- a character the Profiles page has forgotten
+        } } },
+        characters = { [who.guid] = { name = "Aleth", realm = "Stormforge", class = "MAGE", level = 41 } },
+    }
+    login(db, { version = 9 })
+    eq(db.data.ItemTooltips.banks, nil, "2.0.0: Item Count's bank counts leave its data")
+    eq(read(db, "ItemTooltips").banks, nil, "2.0.0: and Item Count no longer reads them")
+    eq(read(db, "ItemTooltips").itemCount, true, "2.0.0: Item Count stays on")
+    eq(read(db, "ItemTooltips").others, false, "2.0.0: Other Characters is off")
+    local aleth = db.inventory[who.guid]
+    same(aleth and aleth.bank, { [2589] = 20, [4306] = 3 }, "2.0.0: a character's bank is under its GUID")
+    eq(aleth.class .. aleth.level, "MAGE41", "2.0.0: with its class and level from the Profiles page")
+    same(db.inventory["Stormforge-Kor"], { name = "Kor", realm = "Stormforge", bank = { [118] = 5 } },
+        "2.0.0: one the Profiles page doesn't know keeps its old key until it logs in")
+end

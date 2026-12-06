@@ -221,6 +221,8 @@ L.ITEMCOUNT_SEPARATOR = "  " -- between the bag and bank counts
 L.ITEMCOUNT_ICON_COUNT = "%s %d" -- bag or bank icon, count
 L.ITEMCOUNT_IN_BAGS = "背包%d" -- count
 L.ITEMCOUNT_IN_BANK = "银行%d" -- count
+L.ITEMCOUNT_OTHERS = "其他角色"
+L.ITEMCOUNT_OTHERS_DESC = "为你在此服务器上拥有该物品的每个其他角色添加一行，名字显示为职业颜色。角色需要在开启物品数量时登录过一次才会显示。"
 
 -- EasyDelete
 L.EASYDELETE_TITLE = "轻松摧毁"

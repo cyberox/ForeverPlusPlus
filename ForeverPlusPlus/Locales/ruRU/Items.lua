@@ -265,6 +265,10 @@ L.ITEMCOUNT_SEPARATOR = "  " -- between the bag and bank counts
 L.ITEMCOUNT_ICON_COUNT = "%s %d" -- bag or bank icon, count
 L.ITEMCOUNT_IN_BAGS = "в сумках: %d" -- count
 L.ITEMCOUNT_IN_BANK = "в банке: %d" -- count
+L.ITEMCOUNT_OTHERS = "Другие персонажи"
+L.ITEMCOUNT_OTHERS_DESC = "Добавлять строку для каждого вашего персонажа в этом игровом мире, у "
+    .. "которого есть этот предмет, с именем в цвете его класса. Персонаж появляется после входа в "
+    .. "игру с включенным количеством предметов."
 
 -- EasyDelete
 L.EASYDELETE_TITLE = "Быстрое удаление"

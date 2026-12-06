@@ -411,6 +411,23 @@ local function checkItems()
         info("items.unit-title", "line 2 of the target's tooltip: "
             .. text(tooltip.lines[2] and tooltip.lines[2].leftText))
     end
+    -- What Lib/Characters.lua reads of this character: its key, realm, and gold, the bank's bag
+    -- ids it finds by name, and whether the client counts the bank away from it (the Hearthstone,
+    -- 6948, kept in the bank for this shows it).
+    present("items.characters", { "GetMoney", "UnitGUID", "GetRealmName", "C_Item.GetItemCount",
+        "C_Container.GetContainerNumSlots", "C_Container.GetContainerItemInfo", "Enum.BagIndex" })
+    info("items.character", "UnitGUID " .. text(UnitGUID("player")) .. "; realm " .. join(call("GetRealmName"))
+        .. "; GetMoney " .. join(call("GetMoney")))
+    local bankBags = {}
+    for name, id in pairs(get("Enum.BagIndex") or {}) do
+        if type(name) == "string" and name:find("[Bb]ank") then
+            bankBags[#bankBags + 1] = name .. "=" .. text(id)
+        end
+    end
+    sort(bankBags)
+    info("items.bank-bags", #bankBags > 0 and tconcat(bankBags, " ") or "none")
+    info("items.bank-count", "GetItemCount(6948) " .. join(call("C_Item.GetItemCount", 6948))
+        .. "; with the bank " .. join(call("C_Item.GetItemCount", 6948, true, false, true)))
 end
 
 local function checkPlayers()
@@ -456,7 +473,8 @@ local function checkPlayers()
         "KNOWN_TITLES_UPDATE", "CHAT_MSG_COMBAT_FACTION_CHANGE", "CINEMATIC_START",
         "REPLICATE_ITEM_LIST_UPDATE", "MAP_EXPLORATION_UPDATED", "TAXIMAP_OPENED", "TAXIMAP_CLOSED",
         "PLAYER_DEAD", "UI_ERROR_MESSAGE", "MERCHANT_SHOW", "PLAYER_CONTROL_LOST",
-        "PLAYER_CONTROL_GAINED" }) do
+        "PLAYER_CONTROL_GAINED", "PLAYER_MONEY", "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED",
+        "BANKFRAME_OPENED", "BANKFRAME_CLOSED" }) do
         if pcall(scratch.RegisterEvent, scratch, event) then
             scratch:UnregisterEvent(event)
         else
@@ -547,6 +565,11 @@ local MANUAL = {
         .. "the skill-ups number on each row and the line under the selected recipe's name, and "
         .. "Crafting Costs' totals under its description; screenshot the window.",
     "MANUAL combat: run this test in combat (a dummy is enough): secret.curve, ui.mouse-enabled, cvar changes.",
+    "MANUAL characters: turn on Item Count's Other Characters and Currency Bar's All Characters, "
+        .. "log in on two characters of one realm, open the bank on each, and log out; on the first, "
+        .. "hover an item both hold (the second's line shows its bags and bank), and hover the Currency "
+        .. "Bar (both characters' gold and the total). Run this test away from the bank with a "
+        .. "Hearthstone in it: items.bank-count says whether the client counts the bank from afar.",
     "MANUAL stand and shapeshift: sit, then /cast a spell that needs standing; note whether autoStand "
         .. "stands you, and the cvar.autoStand default logged above.",
 }

@@ -406,6 +406,16 @@ L.PROFILES_MODULES_NOTE = "프로필: %s" -- beside the Modules page's title, wi
 L.DEFAULTS_ASK_PROFILE = "'%s' 프로필의 Forever++ 설정을 기본값으로 되돌리시겠습니까? 이 프로필을 사용하는 "
     .. "모든 캐릭터도 함께 바뀝니다." -- profile
 
+-- Lib/Characters.lua: this account's characters, for Item Count's Other Characters and
+-- Currency Bar's All Characters
+L.CHARACTERS_FORGET = "캐릭터 지우기"
+L.CHARACTERS_FORGET_BUTTON = "지우기"
+L.CHARACTERS_FORGET_DESC = "삭제한 캐릭터처럼 다른 캐릭터 하나를 골라 그 캐릭터의 골드와 아이템을 더 이상 표시하지 않습니다. 다시 접속하면 다시 "
+    .. "나타납니다."
+L.CHARACTERS_FORGET_ASK = "%s 캐릭터를 지우시겠습니까? 다시 접속할 때까지 골드와 아이템이 표시되지 않습니다." -- character
+L.CHARACTERS_NONE = "아직 기억된 다른 캐릭터가 없습니다. 각 캐릭터로 접속하면 추가됩니다."
+L.CHARACTERS_OTHER_REALM = "%s (%s)" -- a character's name, its realm
+
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "변경 내역"
 L.CHANGELOG_RELEASE = "%s (%s)" -- version, date

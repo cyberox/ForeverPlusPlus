@@ -271,6 +271,10 @@ L.ITEMCOUNT_SEPARATOR = "  " -- between the bag and bank counts
 L.ITEMCOUNT_ICON_COUNT = "%s %d" -- bag or bank icon, count
 L.ITEMCOUNT_IN_BAGS = "%d in bags" -- count
 L.ITEMCOUNT_IN_BANK = "%d in bank" -- count
+L.ITEMCOUNT_OTHERS = "Other Characters"
+L.ITEMCOUNT_OTHERS_DESC = "Add a line for each of your other characters on this realm that has "
+    .. "the item, with its name in its class color. A character shows once it has logged in with "
+    .. "Item Count on."
 
 -- EasyDelete
 L.EASYDELETE_TITLE = "Easy Delete"

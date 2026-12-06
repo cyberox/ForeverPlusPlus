@@ -31,7 +31,6 @@ data GearProbe.log | account
 data HideAndFade.layouts | profile
 data ItemMarks.trees | character
 data ItemMarks.weights | account
-data ItemTooltips.banks | account
 data Macros.smartBuffPetState | character
 data Minimap.sun | account
 data MinimapButton.gameToggles | profile
@@ -316,6 +315,7 @@ option CurrencyBar.background | slider 100 in 0..100 step 5
 option CurrencyBar.border | checkbox true
 option CurrencyBar.borderSize | slider 100 in 50..200 step 10
 option CurrencyBar.borderStyle | dropdown "tooltip" of hud,tooltip
+option CurrencyBar.characters | checkbox false
 option CurrencyBar.currencies | checkbox false
 option CurrencyBar.money | checkbox true
 option CurrencyBar.mouseover | checkbox false
@@ -564,6 +564,7 @@ option ItemTooltips.bank | checkbox true | part itemCount
 option ItemTooltips.disenchantEnchanter | checkbox false | part disenchant
 option ItemTooltips.labels | dropdown "icons" of icons,words | part itemCount
 option ItemTooltips.mode | dropdown "stack" of stack,one
+option ItemTooltips.others | checkbox false | part itemCount
 option ItemTooltips.questLines | slider 3 in 1..10 step 1 | part itemQuests
 option ItemTooltips.questsDone | checkbox true | part itemQuests
 option ItemTooltips.questsInLog | checkbox true | part itemQuests

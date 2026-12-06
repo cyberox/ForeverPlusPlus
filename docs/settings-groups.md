@@ -54,7 +54,7 @@ Bars, windows, and what's on screen. 9 modules.
 | **Windows** | Movable Windows, AddOns List, Local Time in Calendar, Macro Icon Search | 3 of 4 | 13 | none |
 | Buff Timers | itself | on | 5 | buffs |
 | Combat Alert | itself | off | 9 | frame |
-| Currency Bar | itself | off | 14 | frame |
+| Currency Bar | itself | off | 15 | frame |
 | Text Style | itself | off | 3 | frame |
 
 ## Units

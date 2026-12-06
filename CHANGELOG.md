@@ -58,6 +58,8 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **API Compatibility**: Pawn gives other addons Upgrade Arrows' stat weights and upgrades, as one Pawn scale called Forever++. With it on, Cheap Upgrades' Use Pawn's Stat Weights judges gear by your Forever++ weights, with nothing to export or import.
 - **Settings**: Color settings show a small swatch of each color in their dropdown, and a new Custom... choice opens the game's color picker to choose any color.
 - **Settings**: All Modules Off, a new preset, turns every module off, so Forever++ changes nothing until you turn modules on. A fresh install asks once, at its first login, whether to start from it or from Recommended Defaults, for players whose UI replacement such as ElvUI already does some of the same things. Cancel keeps Recommended Defaults, and updating from an older version asks nothing.
+- **Item Tooltips**: Item Count's Other Characters, off by default, adds a line for each of your other characters on the same realm that has the item, its name in its class color, with what's in its bags and bank as it left them. A character shows once it has logged in with Item Count on, and the bank counts Item Count already kept come along. Forget Character drops one you deleted.
+- **Currency Bar**: All Characters, off by default, lists each of your characters' gold in the tooltip, with their total. A character shows once it has logged in with it on, and Forget Character drops one you deleted.
 - For addon authors: the public API knows a module's parts. `IsPartEnabled` says whether one is working, `GetModuleInfo` lists a module's parts and says which part each option belongs to, and the `PART_TOGGLED` callback tells when one starts or stops.
 
 ### Changed
