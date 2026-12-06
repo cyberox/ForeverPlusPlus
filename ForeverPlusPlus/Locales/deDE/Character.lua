@@ -57,8 +57,8 @@ L.CHARACTERWINDOW_HITCAP_OVER = "(%s darüber)"
 
 -- Gear Warnings
 L.GEARWARNINGS_TITLE = "Ausrüstungswarnungen"
-L.GEARWARNINGS_DESC = "Warnt Euch, bevor Eure Ausrüstung Euch im Stich lässt: wenn sie bald zerbricht "
-    .. "und wenn Eure Munition zur Neige geht."
+L.GEARWARNINGS_DESC = "Warnt Euch, bevor Eure Ausrüstung Euch im Stich lässt: wenn sie bald "
+    .. "zerbricht und wenn Eure Munition oder Reagenzien zur Neige gehen."
 
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "Haltbarkeitswarnung"
@@ -118,6 +118,36 @@ L.LOWAMMOWARNING_ALERT_OUT = "Keine Munition mehr"
 L.LOWAMMOWARNING_TEST = "Vorschau der Warnung"
 L.LOWAMMOWARNING_TEST_BUTTON = "Test"
 L.LOWAMMOWARNING_TEST_DESC = "Gibt jetzt die Warnung bei knapper Munition aus, auf jede "
+    .. "eingeschaltete Art."
+
+-- Low Reagents Warning
+L.LOWREAGENTS_TITLE = "Reagenzienwarnung"
+L.LOWREAGENTS_DESC = "Warnt Euch, wenn ein Reagenz, das Eure bekannten Zauber verbrauchen, unter "
+    .. "die gewählte Anzahl fällt und wenn es ausgeht, damit Ihr rechtzeitig nachkauft."
+L.LOWREAGENTS_NOTICE = "Nur für Reagenzien, die Ihr seit dem Einloggen dabeihattet."
+L.LOWREAGENTS_NOTICE_DESC = "Ein Zauber, dessen Reagenz Ihr nie dabeihabt, etwa ein Ritual, das "
+    .. "Ihr nicht wirkt, warnt nicht."
+L.LOWREAGENTS_THRESHOLD = "Warnen unter"
+L.LOWREAGENTS_THRESHOLD_DESC = "Warnt, wenn ein Reagenz, über alle Taschen gezählt, unter diese "
+    .. "Anzahl fällt."
+L.LOWREAGENTS_OUT = "Warnen, wenn leer"
+L.LOWREAGENTS_OUT_DESC = "Warnt noch einmal, wenn ein Reagenz ausgeht und die Zauber, die es "
+    .. "brauchen, nicht gewirkt werden können."
+L.LOWREAGENTS_ALERT = "Hinweis auf dem Bildschirm"
+L.LOWREAGENTS_ALERT_DESC = "Zeigt die Warnung rot in der Bildschirmmitte, wo das Spiel „Inventar "
+    .. "ist voll.“ meldet."
+L.LOWREAGENTS_SOUND_DESC = "Spielt mit der Warnung einen Sound ab."
+L.LOWREAGENTS_CHAT_DESC = "Nennt im Chat, welches Reagenz knapp ist und wie viel übrig ist. Ein "
+    .. "Reagenz, das beim Einloggen schon knapp ist, bekommt nur diese Zeile, sobald Ihr geladen "
+    .. "seid."
+L.LOWREAGENTS_LOW_ITEM = { "%s: noch %d übrig.", "%s: noch %d übrig." } -- item link, count
+L.LOWREAGENTS_OUT_ITEM = "%s: keins mehr übrig." -- item link
+L.LOWREAGENTS_ALERT_LOW = { "%s: noch %d übrig", "%s: noch %d übrig" } -- item name, count
+L.LOWREAGENTS_ALERT_OUT = "%s: keins mehr übrig" -- item name
+L.LOWREAGENTS_REAGENT = "Reagenz"
+L.LOWREAGENTS_TEST = "Vorschau der Warnung"
+L.LOWREAGENTS_TEST_BUTTON = "Test"
+L.LOWREAGENTS_TEST_DESC = "Gibt jetzt die Warnung bei knappen Reagenzien aus, auf jede "
     .. "eingeschaltete Art."
 
 -- Talent Planner

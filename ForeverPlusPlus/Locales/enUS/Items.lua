@@ -319,8 +319,8 @@ L.BULKBUY_NOTICE_DESC = "Items that cost tokens or other items keep the game's o
 -- Vendors (its parts: AutoRepair and AutoSellJunk in Automation.lua, BulkBuy above, and WideVendor
 -- in Interface.lua)
 L.VENDORS_TITLE = "Vendors"
-L.VENDORS_DESC = "Repair your gear and sell your junk when you talk to a vendor, buy more than a stack "
-    .. "at once, and see 20 items to a page."
+L.VENDORS_DESC = "Repair your gear, sell your junk, and restock ammo and reagents when you talk to a "
+    .. "vendor, buy more than a stack at once, and see 20 items to a page."
 L.VENDORS_SECTION_WINDOW = "Vendor Window" -- the header over the parts that change the vendor's window
 
 -- ItemTooltips (a part with options of its own is a section named by its title, its checkbox under

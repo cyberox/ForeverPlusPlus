@@ -49,7 +49,7 @@ L.CHARACTERWINDOW_HITCAP_OVER = "（超出%s）"
 
 -- Gear Warnings
 L.GEARWARNINGS_TITLE = "裝備警告"
-L.GEARWARNINGS_DESC = "在裝備出問題之前提醒你：裝備即將損壞時，以及彈藥即將用完時。"
+L.GEARWARNINGS_DESC = "在裝備出問題之前提醒你：裝備即將損壞時，以及彈藥或材料即將用完時。"
 
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "耐久度警告"
@@ -96,6 +96,28 @@ L.LOWAMMOWARNING_ALERT_OUT = "彈藥已用完"
 L.LOWAMMOWARNING_TEST = "預覽警告"
 L.LOWAMMOWARNING_TEST_BUTTON = "測試"
 L.LOWAMMOWARNING_TEST_DESC = "立即以所有已開啟的方式發出彈藥不足警告。"
+
+-- Low Reagents Warning
+L.LOWREAGENTS_TITLE = "材料不足警告"
+L.LOWREAGENTS_DESC = "當你已學會的法術所消耗的材料低於你選擇的數量時，以及用完時警告你，讓你及時補充。"
+L.LOWREAGENTS_NOTICE = "只針對登入後你曾攜帶過的材料。"
+L.LOWREAGENTS_NOTICE_DESC = "你從不攜帶其材料的法術（例如你不施放的儀式）不會發出警告。"
+L.LOWREAGENTS_THRESHOLD = "警告門檻"
+L.LOWREAGENTS_THRESHOLD_DESC = "當某種材料（以所有背包合計）低於這個數量時警告。"
+L.LOWREAGENTS_OUT = "用完時警告"
+L.LOWREAGENTS_OUT_DESC = "當某種材料用完、需要它的法術無法施放時，再警告一次。"
+L.LOWREAGENTS_ALERT = "畫面提示"
+L.LOWREAGENTS_ALERT_DESC = "在畫面中央以紅字顯示警告，也就是遊戲顯示「物品欄已滿。」的位置。"
+L.LOWREAGENTS_SOUND_DESC = "警告時播放音效。"
+L.LOWREAGENTS_CHAT_DESC = "在聊天中顯示哪種材料不足以及剩餘多少。登入時材料已經不足的，在載入完成後只會顯示這一行。"
+L.LOWREAGENTS_LOW_ITEM = { "%s：剩餘%d個。" } -- item link, count
+L.LOWREAGENTS_OUT_ITEM = "%s：已用完。" -- item link
+L.LOWREAGENTS_ALERT_LOW = { "%s：剩餘%d個" } -- item name, count
+L.LOWREAGENTS_ALERT_OUT = "%s：已用完" -- item name
+L.LOWREAGENTS_REAGENT = "材料"
+L.LOWREAGENTS_TEST = "預覽警告"
+L.LOWREAGENTS_TEST_BUTTON = "測試"
+L.LOWREAGENTS_TEST_DESC = "立即以所有已開啟的方式發出材料不足警告。"
 
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "天賦規劃"

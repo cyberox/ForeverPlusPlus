@@ -321,8 +321,9 @@ L.BULKBUY_NOTICE_DESC = "Gegenstände, die Abzeichen oder andere Gegenstände ko
 
 -- Vendors
 L.VENDORS_TITLE = "Händler"
-L.VENDORS_DESC = "Repariert Eure Ausrüstung und verkauft Euren Plunder, wenn Ihr mit einem Händler "
-    .. "sprecht, kauft mehr als einen Stapel auf einmal und zeigt 20 Gegenstände pro Seite."
+L.VENDORS_DESC = "Repariert Eure Ausrüstung, verkauft Euren Plunder und kauft Munition und "
+    .. "Reagenzien nach, wenn Ihr mit einem Händler sprecht, kauft mehr als einen Stapel auf "
+    .. "einmal und zeigt 20 Gegenstände pro Seite."
 L.VENDORS_SECTION_WINDOW = "Händlerfenster"
 
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,

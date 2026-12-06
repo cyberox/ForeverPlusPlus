@@ -314,8 +314,8 @@ L.BULKBUY_NOTICE_DESC = "Для товаров, которые стоят жет
 
 -- Vendors
 L.VENDORS_TITLE = "Торговцы"
-L.VENDORS_DESC = "Чинить снаряжение и продавать хлам при разговоре с торговцем, покупать больше стопки "
-    .. "за раз и видеть 20 предметов на странице."
+L.VENDORS_DESC = "Чинить снаряжение, продавать хлам и пополнять боеприпасы и материалы при "
+    .. "разговоре с торговцем, покупать больше стопки за раз и видеть 20 предметов на странице."
 L.VENDORS_SECTION_WINDOW = "Окно торговца"
 
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,

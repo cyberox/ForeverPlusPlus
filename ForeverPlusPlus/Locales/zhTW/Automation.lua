@@ -65,6 +65,28 @@ L.AUTOSELLJUNK_SOLD_FULL = {
 L.AUTOSELLJUNK_FULL = { -- count
     "買回清單已滿：%d件垃圾物品未賣出。",
 }
+-- Restock (Vendors' part)
+L.RESTOCK_TITLE = "自動補貨"
+L.RESTOCK_DESC = "與出售彈藥或你的法術所需材料的商人交談時，把它們買到你選擇的數量，並在聊天中顯示花費。按住略過按鍵即可略過。"
+L.RESTOCK_NOTICE_DESC = "在戰鬥中與商人交談時不會購買，戰鬥開始時會停止購買。"
+L.RESTOCK_AMMO = "彈藥"
+L.RESTOCK_AMMO_DESC = "補充彈藥欄裡的箭或子彈。"
+L.RESTOCK_AMMO_COUNT = "攜帶彈藥"
+L.RESTOCK_AMMO_COUNT_DESC = "要攜帶多少箭或子彈（以所有背包合計）。"
+L.RESTOCK_REAGENTS = "材料"
+L.RESTOCK_REAGENTS_DESC = "補充你已學會的法術所消耗的每種材料。"
+L.RESTOCK_STACKS = "攜帶疊數"
+L.RESTOCK_STACKS_DESC = "每種材料要攜帶幾整疊。"
+L.RESTOCK_STACKS_VALUE = { "%d疊" } -- count
+L.RESTOCK_LIMIT = "花費上限"
+L.RESTOCK_LIMIT_DESC = "在一位商人那裡最多花費多少。剩下的留到下次再買。"
+L.RESTOCK_LIMIT_NONE = "無上限"
+L.RESTOCK_KEY_DESC = "與商人交談時按住此鍵，即可不購買任何東西。"
+L.RESTOCK_CHAT_DESC = "在聊天中顯示買了什麼、花了多少錢，以及因花費上限或金錢不足而未購買的物品。"
+L.RESTOCK_BOUGHT = "已補貨：%s，花費%s。" -- the items bought, money
+L.RESTOCK_COUNT = "%s x%d" -- item link, how many
+L.RESTOCK_LIMIT_LEFT = "已達花費上限，尚未購買：%s。" -- the items
+L.RESTOCK_NO_MONEY = "金錢不足，無法補貨：%s。" -- the items
 
 -- Gathering
 L.GATHERING_TITLE = "採集"

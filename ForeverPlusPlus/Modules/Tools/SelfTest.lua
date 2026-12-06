@@ -387,6 +387,15 @@ local function checkItems()
     present("items.recipes", { "C_TradeSkillUI.GetRecipeInfo", "C_TradeSkillUI.GetRecipeSchematic",
         "C_TradeSkillUI.GetTradeSkillLineForRecipe", "C_TradeSkillUI.GetAllRecipeIDs",
         "GetMerchantNumItems", "GetMerchantItemID" })
+    -- What Auto Restock and Low Reagents Warning read: buying at a merchant, and the reagents this
+    -- character's known spells need (a Shaman's Reincarnation is a passive), each with the bags' count.
+    present("items.restock", { "BuyMerchantItem", "GetMerchantNumItems", "GetMerchantItemID",
+        "GetMerchantItemMaxStack", "C_MerchantFrame.GetItemInfo", "C_SpellBook.IsSpellKnown", "IsPlayerSpell" })
+    local reagents = {}
+    for _, reagent in ipairs(ns.Reagents.Needed()) do
+        reagents[#reagents + 1] = format("%d x%s", reagent.itemID, text(ns.Reagents.Count(reagent.itemID)))
+    end
+    info("items.reagents", #reagents > 0 and tconcat(reagents, "; ") or "none")
     -- Tracking: which spells are on, for the one-at-a-time question.
     present("items.tracking", { "C_Minimap.GetNumTrackingTypes", "C_Minimap.GetTrackingInfo",
         "C_Minimap.SetTracking" })
