@@ -328,6 +328,10 @@ local function checkMap()
     else
         info("map.atlases", "missing: " .. tconcat(missing, ", ") .. "; found: " .. tconcat(have, ", "))
     end
+    -- The dot Quest Objective Areas draws, the first of these the client has.
+    local dot = ns.Frames.FirstAtlas("PlayerPartyBlip", "WhiteCircle-RaidBlips")
+    info("map.areadot", dot and ("Quest Objective Areas' dot: " .. dot)
+        or "neither PlayerPartyBlip nor WhiteCircle-RaidBlips: Quest Objective Areas tints a square")
 end
 
 local function checkSecrets()

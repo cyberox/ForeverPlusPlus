@@ -813,6 +813,17 @@ option QuestItemButton.nowhere | checkbox true
 option QuestItemButton.scale | slider 100 in 50..200 step 10
 option QuestItemButton.selected | checkbox true
 option QuestPins.alpha | slider 100 in 10..100 step 5
+option QuestPins.areasAlpha | slider 80 in 10..100 step 5 | part objectiveAreas
+option QuestPins.areasColor | dropdown "quest" of quest,gold,red,blue,green,purple,#rrggbb | part objectiveAreas
+option QuestPins.areasDrops | checkbox true | part objectiveAreas
+option QuestPins.areasGroup | dropdown "medium" of small,medium,large,off | part objectiveAreas
+option QuestPins.areasKills | checkbox true | part objectiveAreas
+option QuestPins.areasLimit | slider 10 in 1..30 step 1 | part objectiveAreas
+option QuestPins.areasMinimap | checkbox false | part objectiveAreas
+option QuestPins.areasObjects | checkbox true | part objectiveAreas
+option QuestPins.areasQuests | dropdown "all" of all,tracked,selected | part objectiveAreas
+option QuestPins.areasSize | slider 100 in 50..200 step 10 | part objectiveAreas
+option QuestPins.areasWorldMap | checkbox false | part objectiveAreas
 option QuestPins.chat | checkbox true
 option QuestPins.class | checkbox true
 option QuestPins.clusterLimit | slider 6 in 1..12 step 1
@@ -1275,6 +1286,7 @@ part QuestDetails.questLevels | checkbox true
 part QuestDetails.questReputation | checkbox false
 part QuestGivers.autoGossip | checkbox false
 part QuestGivers.autoQuest | checkbox false
+part QuestPins.objectiveAreas | checkbox false
 part SmallHelpers.autoCompanion | checkbox false
 part SmallHelpers.autoRelease | checkbox false
 part SmallHelpers.autoStow | checkbox true

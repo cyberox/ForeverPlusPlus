@@ -90,7 +90,7 @@ World map, minimap, and getting around. 9 modules.
 | **World Map** | World Map (opens out: Coordinates, Game Icons, Zone Info, Unexplored Areas, Points of Interest), Hide Filter Reset | 2 of 2 | 82 | none |
 | **Minimap** | Square Minimap, Hide Minimap Buttons | 0 of 2 | 9 | none |
 | Townsfolk | itself | off | 18 | none |
-| Quest Pins | itself | off | 37 | none |
+| Quest Pins | itself, with Quest Objective Areas (new in 2.0.0) | off, 0 of 1 | 51 | none |
 | Gathering Map | itself, with its page | on | 30 | none |
 | Waypoints | itself | on | 17 | frame |
 | Compass Bar | itself | off | 34 | frame |

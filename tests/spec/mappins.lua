@@ -53,3 +53,20 @@ eq(keys(MapPins.LayerOptions("capitals", { size = "capitalSize", continents = "c
     "capitalSize<capitals capitalsWorld<capitals", "layer: a checkbox listed elsewhere, and only what it has")
 eq(MapPins.LayerOptions({ key = "a", added = "1.0.0" }, { added = "2.0.0", size = "s" })[1].added, "1.0.0",
     "layer: the checkbox's own field wins")
+
+-- Spread: one icon for each group of spots close together, on a 1000 by 500 pixel map.
+local spots = {
+    { x = 0.110, y = 0.101 }, { x = 0.114, y = 0.102 }, { x = 0.118, y = 0.104 }, -- one square of 32
+    { x = 0.5, y = 0.5 },
+    { x = 0.128, y = 0.101 }, -- the next square over, but within 16 of the first group's spot
+    { x = 0.9, y = 0.9 },
+}
+local groups = MapPins.Spread(spots, 1000, 500, 32)
+eq(#groups, 3, "mappins: Spread groups spots close together")
+eq(groups[1].point, spots[2], "mappins: Spread stands a group at its point nearest its middle")
+eq(#groups[1].points, 4, "mappins: Spread joins a group cut in two by a square's edge")
+eq(groups[2].point == spots[4] and groups[3].point == spots[6], true, "mappins: Spread keeps the order spots came in")
+groups = MapPins.Spread(spots, 1000, 500, 32, 2)
+eq(#groups, 2, "mappins: Spread with a limit makes the squares bigger until it fits")
+eq(#MapPins.Spread(spots, 1000, 500), 6, "mappins: Spread without spacing is a group for every spot")
+eq(#MapPins.Spread({}, 1000, 500, 32, 3), 0, "mappins: Spread of nothing")

@@ -989,14 +989,14 @@ local function readQuestSpots(questID)
     -- What the quest's item is used on, which its objectives may not say: an item objective made
     -- by using it on a creature (a Caged Worg Pup) is dropped by nothing.
     for index, extra in ipairs(quest.extras) do
-        if addSpots(found, extra, { kind = "extra", extra = index, name = extra.text }) then
+        if addSpots(found, extra, { kind = "extra", extra = index, name = extra.text, text = extra.text }) then
             found.known = true
         end
         for i = 1, min(#extra.npcs, MAX_SOURCES) do
-            addSource(found, "npc", extra.npcs[i], { kind = "extra", extra = index })
+            addSource(found, "npc", extra.npcs[i], { kind = "extra", extra = index, text = extra.text })
         end
         for i = 1, min(#extra.objects, MAX_SOURCES) do
-            addSource(found, "object", extra.objects[i], { kind = "extra", extra = index })
+            addSource(found, "object", extra.objects[i], { kind = "extra", extra = index, text = extra.text })
         end
     end
     return found
@@ -1018,7 +1018,7 @@ end
 ---objects its objectives name, of those that drop the items it asks for, and of its extra
 ---objectives' places and creatures (what its item is used on), as spots on `mapID` (a zone's map,
 ---as spawns are kept), or on every map without it. A spot is `{ uiMapID, x, y, kind, objective,
----extra, source, id, name, itemID, itemName }`: x and y 0 to 1; `kind` is `"kill"`, `"object"`,
+---extra, text, source, id, name, itemID, itemName }` (`text` an extra objective's own words): x and y 0 to 1; `kind` is `"kill"`, `"object"`,
 ---`"drop"`, or `"extra"`; `objective` its objective's place in `QuestieDB.Quest`'s `objectives`
 ---(or `extra` in its `extras`); `source` `"npc"` or `"object"` with its `id` and `name` (an extra's
 ---own place has none, and its text for a name); a drop's item as `itemID` and `itemName`. At most
@@ -1083,20 +1083,21 @@ function QuestieDB.TurnInSpots(questID, mapID)
     return list and #list > 0 and list or nil
 end
 
----Which of a quest's objectives (by their place in `QuestieDB.Quest`'s `objectives`) the quest log
----says are finished: each matched to the log's own (C_QuestLog.GetQuestObjectives) of the same
----type, by the creature's, object's, or item's name in the log's text, else by its place among
----those of that type. `{ [index] = true }`, empty while the quest isn't in the log, nothing matches,
----or QuestieDB isn't ready.
+---A quest's objectives (by their place in `QuestieDB.Quest`'s `objectives`) matched to the quest
+---log's own (C_QuestLog.GetQuestObjectives) of the same type: by the creature's, object's, or
+---item's name (a kill credit's text) in the log's text, else by its place among those of that
+---type. `{ [index] = entry }`, each entry the log's own table (`text`, `finished`, `numFulfilled`,
+---`numRequired`, ...); empty while the quest isn't in the log, nothing matches, or QuestieDB isn't
+---ready.
 ---@param questID number
----@return table<number, boolean>
-function QuestieDB.FinishedObjectives(questID)
-    local done = {}
+---@return table<number, table>
+function QuestieDB.LogObjectives(questID)
+    local matched = {}
     local found = spotsOf(questID)
     local log = C_QuestLog
     local list = found and log and log.GetQuestObjectives and log.GetQuestObjectives(questID)
     if type(list) ~= "table" or #list == 0 then
-        return done
+        return matched
     end
     local quest = QuestieDB.Quest(questID)
     local placed = {} -- log type -> how many of ours of that type so far
@@ -1118,10 +1119,22 @@ function QuestieDB.FinishedObjectives(questID)
                     end
                 end
             end
-            local entry = named or atPlace
-            if entry and ns.IsTrue(entry.finished) then
-                done[index] = true
-            end
+            matched[index] = named or atPlace
+        end
+    end
+    return matched
+end
+
+---Which of a quest's objectives (by their place in `QuestieDB.Quest`'s `objectives`) the quest log
+---says are finished, matched as LogObjectives matches them: `{ [index] = true }`, empty while the
+---quest isn't in the log, nothing matches, or QuestieDB isn't ready.
+---@param questID number
+---@return table<number, boolean>
+function QuestieDB.FinishedObjectives(questID)
+    local done = {}
+    for index, entry in pairs(QuestieDB.LogObjectives(questID)) do
+        if ns.IsTrue(entry.finished) then
+            done[index] = true
         end
     end
     return done

@@ -170,6 +170,11 @@ log[1][3].finished = game.secret
 eq(Q.FinishedObjectives(1)[2], nil, "questspots: a secret flag isn't finished")
 game.secret = nil
 log[1][3].finished = true
+local matched = Q.LogObjectives(1)
+eq(matched[1], log[1][2], "questspots: a creature's log line, matched by name")
+eq(matched[3], log[1][4], "questspots: an item's log line")
+eq(matched[4], log[1][1], "questspots: a kill credit's log line, by its text")
+same(Q.LogObjectives(2), {}, "questspots: no log lines for a quest the log doesn't have")
 
 -- The nearest spot --------------------------------------------------------------------------------
 

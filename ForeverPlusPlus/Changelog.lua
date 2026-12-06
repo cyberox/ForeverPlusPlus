@@ -278,6 +278,14 @@ ns.changelog = {
                     .. "Defaults, for players whose UI replacement such as ElvUI already does some "
                     .. "of the same things. Cancel keeps Recommended Defaults, and updating from an "
                     .. "older version asks nothing." },
+                { L.QUESTPINS_TITLE, "Quest Objective Areas, a new part, off by default, puts dots on the world map where "
+                    .. "the quests in your log send you: the creatures to kill, the objects to use, and what "
+                    .. "drops the items they ask for, one dot for each group of spawns. Finished objectives "
+                    .. "are left out, and a dot's tooltip names the quest and its objective. Options pick "
+                    .. "which kinds show, whether for every quest, the tracked ones, or only the selected "
+                    .. "one, how far apart spawns can share a dot, the dots' size, opacity, and color, each "
+                    .. "quest its own or one for all, and whether they show on continent maps and the "
+                    .. "minimap. Ctrl+click a dot to set a map pin there." },
                 "For addon authors: the public API knows a module's parts. IsPartEnabled says "
                     .. "whether one is working, GetModuleInfo lists a module's parts and says which "
                     .. "part each option belongs to, and the PART_TOGGLED callback tells when one "
