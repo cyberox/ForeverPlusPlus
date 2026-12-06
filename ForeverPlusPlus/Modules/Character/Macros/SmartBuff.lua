@@ -39,6 +39,10 @@
 -- until it's abandoned or the game says there's none to call), and a dismiss on purpose (Dismiss
 -- Pet, or the pet frame's Dismiss), which holds until the pet is out again. A Hunter's pet is known
 -- dead from the game's own error when Call Pet fails, or when it reads dead while still out.
+--
+-- With Recast In Combat on, a macro with nothing to cast still holds, behind [combat], your buff
+-- that runs out or is used up mid-fight (Battle Shout, Lightning Shield, Inner Fire), so a press in
+-- combat casts it again (SmartBuffCombat.lua's rule). Out of combat that clause does nothing.
 local _, ns = ...
 
 local ipairs, pairs, format, huge = ipairs, pairs, string.format, math.huge
@@ -76,6 +80,7 @@ local module = macros:NewPart({
     -- What's learned of the pet, for each character: { demon = the summon cast last, hasPet =
     -- a Hunter has one (true, false, or nil unknown), dismissed = dismissed on purpose }.
     smartBuffPetState = {},
+    smartBuffCombat = false, -- with nothing missing, a press in combat recasts a buff that drops mid-fight
     smartBuffGroup = false, -- the fallback buffs your party or raid too, not only you
     smartBuffWide = true, -- a buff's group version when enough in the group would get it
     smartBuffWideMin = 3, -- how many
@@ -118,6 +123,17 @@ local function hasPetClass()
     return readable(class) and ns.Data.smartBuffPets[class] ~= nil or false
 end
 
+-- Whether your class has a buff that runs out mid-fight, so Recast In Combat means something.
+local function hasCombatBuffs()
+    local _, class = UnitClass("player")
+    for _, entry in ipairs(readable(class) and ns.Data.smartBuffs[class] or {}) do
+        if entry.combat then
+            return true
+        end
+    end
+    return false
+end
+
 -- Kept for each character: another's pet isn't yours.
 macros.perCharacter = macros.perCharacter or {}
 macros.perCharacter.smartBuffPetState = true
@@ -146,6 +162,10 @@ module:AddOptions({
     {
         key = "smartBuffPet", name = L.MACROS_SMARTBUFF_PET,
         description = L.MACROS_SMARTBUFF_PET_DESC, shown = hasPetClass, added = "2.0.0",
+    },
+    {
+        key = "smartBuffCombat", name = L.MACROS_SMARTBUFF_COMBAT,
+        description = L.MACROS_SMARTBUFF_COMBAT_DESC, shown = hasCombatBuffs, added = "2.0.0",
     },
     -- Who the macro buffs besides a target, under a Group subsection (a part's section is a
     -- subsection).
@@ -802,17 +822,45 @@ local function iconSpell()
     return nil
 end
 
+-- With Recast In Combat: the buff a press in combat casts again when nothing is missing now, as
+-- { cast, name }, or nil. Of your buffs that run out mid-fight that you know, the one with the
+-- least time left (SmartBuffCombat.lua). Your auras are read now, out of combat.
+local function combatChoice()
+    if not module.db.smartBuffCombat then
+        return nil
+    end
+    local auras = aurasOf("player")
+    local candidates = {}
+    for _, entry in ipairs(BUFFS[playerClass] or {}) do
+        local name = entry.combat and spellName(entry)
+        if name and ranks and ranks[name] then
+            local aura = auras and auras[name]
+            candidates[#candidates + 1] = { entry = entry, name = name, left = aura and aura.left or nil }
+        end
+    end
+    local chosen = internal.CombatBuff(candidates)
+    local cast = chosen and castText(chosen.name, "player")
+    return cast and { cast = cast, name = chosen.name } or nil
+end
+
 -- The macro: the target's buff on a friendly target that can get one, else the fallback's (yours
--- on you, or with Buff Your Group one of the group's). Each press clicks our button first, which
--- says on screen why it can't buff them.
-local function body(target, fallback)
+-- on you, or with Buff Your Group one of the group's), else in combat `combat`'s (Recast In
+-- Combat, only with no fallback). Each press clicks our button first, which says on screen why it
+-- can't buff them.
+local function body(target, fallback, combat)
     local click = "\n/click " .. BUTTON_NAME
+    local inCombat = not fallback and combat and format("[combat,@player] %s", combat.cast)
     if target then
         return format("#showtooltip%s\n/cast [@target,help,nodead] %s%s", click, target,
-            fallback and format("; [@%s] %s", fallback.unit, fallback.cast) or "")
+            fallback and format("; [@%s] %s", fallback.unit, fallback.cast)
+                or inCombat and "; " .. inCombat or "")
     end
     if fallback then
         return format("#showtooltip%s\n/cast [@%s] %s", click, fallback.unit, fallback.cast)
+    end
+    if inCombat then
+        -- Its icon out of combat too, where the clause casts nothing.
+        return format("#showtooltip %s%s\n/cast %s", combat.name, click, inCombat)
     end
     local icon = iconSpell()
     return (icon and format("#showtooltip %s", icon) or "#showtooltip") .. click
@@ -851,7 +899,8 @@ local function explain()
                 or own and L.MACROS_SMARTBUFF_CANT_SELF or L.MACROS_SMARTBUFF_CANT
         end
         Frames.ErrorMessage(format(text, name))
-    elseif not own then
+    elseif not own and not (written and written.combat and InCombatLockdown()) then
+        -- Recast In Combat's clause casts in combat; out of it, nothing is cast.
         Frames.ErrorMessage(buffsGroup() and L.MACROS_SMARTBUFF_NOTHING_GROUP
             or L.MACROS_SMARTBUFF_NOTHING)
     end
@@ -1152,11 +1201,21 @@ local function checkInCombat()
         state = "stale"
         Frames.ErrorMessage(L.MACROS_SMARTBUFF_STALE)
     end
-    if not state and not written.target and not written.self then
+    if not state and not written.target and not written.self and not written.combat then
         state = "none"
     end
     internal.Mark(NAME, state)
 end
+
+-- Recast In Combat: as combat begins, the red X of "nothing to cast" comes off a macro whose
+-- [combat] clause now casts; PLAYER_REGEN_ENABLED's refresh puts it back.
+module:OnWhile("smartBuffCombat", {
+    PLAYER_REGEN_DISABLED = function()
+        if written and written.combat and not written.target and not written.self then
+            internal.Mark(NAME, nil)
+        end
+    end,
+})
 
 -- What a press casts, as { cast, unit, id, buff }: the target's buff (or nil) and the fallback's
 -- (your missing pet, else yours, or with Buff Your Group the group's), the target's single cast,
@@ -1207,11 +1266,12 @@ function refresh(targetChanged)
     else
         rangeTimer:Cancel()
     end
-    local text = body(targetChoice and targetChoice.cast, fallback)
+    local combat = not fallback and combatChoice() or nil
+    local text = body(targetChoice and targetChoice.cast, fallback, combat)
     if internal.Write(NAME, text) then
         lastBody = text
         written = { target = target or false, self = fallback and fallback.cast or false,
-            selfUnit = fallback and fallback.unit }
+            selfUnit = fallback and fallback.unit, combat = combat and combat.cast or false }
         internal.Mark(NAME, not (target or fallback) and "none" or nil)
     end
     -- The Reminder Button: the same, unless a right click hid that buff. Then the next one the
@@ -1507,7 +1567,7 @@ function module:OnOptionChanged(key)
         end
     elseif key == "smartBuffRecast" or key == "smartBuffGroup" or key == "smartBuffWide"
         or key == "smartBuffWideMin" or key == "smartBuffTanks" or key == "smartBuffNPCs"
-        or key == "smartBuffPet" then
+        or key == "smartBuffPet" or key == "smartBuffCombat" then
         queue()
     end
 end

@@ -22,6 +22,12 @@ ns.Data = ns.Data or {}
 --     or you with none. A friendly target you chose gets it either way. Only Thorns, which
 --     does nothing unless its wearer is struck in melee. The other buffs here help everyone of
 --     their `who`.
+--   combat: a buff of your own that runs out or is used up mid-fight, which Smart Buff's Recast In
+--     Combat leaves in the macro for a press in combat. From the wowf client's tables (wago.tools,
+--     build 1.60.1.71139): Battle Shout lasts 3 minutes (SpellMisc's DurationIndex, SpellDuration
+--     180000), Lightning Shield and Inner Fire 10 but with 3 and 20 charges that hits use up
+--     (SpellAuraOptions' ProcCharges). None has SpellMisc's "not in combat" attribute. The other
+--     buffs last 10 minutes or more with no charges (Thorns goes on others).
 ns.Data.smartBuffs = {
     PALADIN = {
         -- Kings first: 10% of every stat beats Might or Wisdom once it's learned.
@@ -35,7 +41,7 @@ ns.Data.smartBuffs = {
     PRIEST = {
         { id = 1243, name = "Power Word: Fortitude", who = "any", stronger = { 21562 }, reach = "all" },
         { id = 14752, name = "Divine Spirit", who = "mana", stronger = { 27681 }, reach = "all" },
-        { id = 588, name = "Inner Fire", who = "self" },
+        { id = 588, name = "Inner Fire", who = "self", combat = true },
     },
     MAGE = {
         { id = 1459, name = "Arcane Intellect", who = "mana", stronger = { 23028 }, reach = "all" },
@@ -51,8 +57,8 @@ ns.Data.smartBuffs = {
         { id = 706, name = "Demon Armor", who = "self", group = "armor" },
         { id = 687, name = "Demon Skin", who = "self", group = "armor" },
     },
-    SHAMAN = { { id = 324, name = "Lightning Shield", who = "self" } },
-    WARRIOR = { { id = 6673, name = "Battle Shout", who = "self" } },
+    SHAMAN = { { id = 324, name = "Lightning Shield", who = "self", combat = true } },
+    WARRIOR = { { id = 6673, name = "Battle Shout", who = "self", combat = true } },
     HUNTER = { { id = 19506, name = "Trueshot Aura", who = "self" } },
 }
 

@@ -300,6 +300,7 @@ Modules\Character\BuffTimers.lua
 Modules\Character\Macros\Macros.lua
 Modules\Character\Macros\SmartBuffGroup.lua
 Modules\Character\Macros\SmartBuffPet.lua
+Modules\Character\Macros\SmartBuffCombat.lua
 Modules\Character\Macros\SmartBuff.lua
 Modules\Character\Macros\Restore.lua
 Modules\Character\Professions\Professions.lua
