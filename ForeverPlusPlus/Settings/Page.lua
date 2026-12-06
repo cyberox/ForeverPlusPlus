@@ -994,13 +994,17 @@ function S.NewPage(frame, formName)
             -- more than one part draws on it. One with no name of its own is named for the
             -- module, or for the part it is the preview of (a part's `name` is its module's, so
             -- its title comes from the model's parts).
-            previews[1] = { label = ns.Previews.TabOf(module)
-                or (owner ~= module and names[owner.key] or module.title or name),
+            local first = owner ~= module and owner.key or nil
+            previews[1] = { part = first, label = ns.Previews.TabOf(module)
+                or (first and names[first] or module.title or name),
                 stage = ns.Previews.StageOf(module) }
             local staged = { [previews[1].stage] = true }
+            -- A stage each part builds a sample of its own on (the frame stage: Loot Log's lines
+            -- and Loot Rolls' roll) shows each part's, as a tab of its own.
             for _, key in ipairs(ns.Previews.Parts(module)) do
                 local stage = ns.Previews.StageOf(module, key)
-                if stage and not staged[stage] then
+                if stage and key ~= first
+                    and (not staged[stage] or ns.Previews.OwnSample(module, key)) then
                     staged[stage] = true
                     previews[#previews + 1] = { part = key, stage = stage,
                         label = ns.Previews.TabOf(module, key) or names[key] or key }
@@ -1033,7 +1037,8 @@ function S.NewPage(frame, formName)
         ---Shows the preview a part draws on, where the page has more than one: its own, or the
         ---one on the stage it paints.
         function view.ShowPreview(partKey)
-            local stage = ns.Previews.Has(module, partKey) and ns.Previews.StageOf(module, partKey)
+            local stage = ns.Previews.Has(module, partKey) and not ns.Previews.OwnSample(module, partKey)
+                and ns.Previews.StageOf(module, partKey)
             for at, each in ipairs(previews) do
                 if each.part == partKey or (stage and each.stage == stage) then
                     showPreview(at)

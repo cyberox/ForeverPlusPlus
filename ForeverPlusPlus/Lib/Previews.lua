@@ -142,6 +142,17 @@ function Previews.StageOf(module, part)
     return declared and declared.stage or nil
 end
 
+---Whether a module's preview (or its part's) is on a stage where each part has a sample of its own
+---(`def.own`: the frame stage, where each one builds its own), so a page shows each part's, where
+---it shows a stage they share once.
+---@param module table
+---@param part? string a part's key
+---@return boolean
+function Previews.OwnSample(module, part)
+    local _, declared = Previews.Of(module, part)
+    return declared and stages[declared.stage].def.own and true or false
+end
+
 ---The name of a module's preview (or its part's), for its tab on a page with more than one: what
 ---the sample is, never the part that draws on it, since others do too. The preview's own
 ---(`preview.tab`: a quest giver's list on the `window` stage), else its stage's (`def.tab`: the

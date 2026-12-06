@@ -143,7 +143,9 @@ panel. Both can be open at once, and both redraw from the same data.
   sketch and Hide Unit Frames' frames) shows them in that one place, a tab each over it, named for
   what the sample is (`Previews.TabOf`: the preview's `tab`, else its stage's: Quest Tracker, Quest
   Givers, Unit Frames), else for the module or the part. The one picked shows, for the session, and going to a part shows the one
-  it draws on. They were a box under each part's band, which made a page of boxes.
+  it draws on. They were a box under each part's band, which made a page of boxes. A stage each
+  part builds a sample of its own on (the frame stage: Loot Log's lines and Loot Rolls' roll, Bag
+  Slot Counter's bags and Delete Junk for Loot's button) gets a tab per part (`Previews.OwnSample`).
 - Profiles, Changelog, and About have no sidebar here. They are three tabs at the right end of the
   tab row, and each opens its page inside the window.
 - The search box is in the strip under the window's title, at its right, with the profile in use at
