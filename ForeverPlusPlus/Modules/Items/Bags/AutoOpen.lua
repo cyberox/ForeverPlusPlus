@@ -147,6 +147,12 @@ end
 -- time, so the rest of it is still opened.
 local tried = {}
 
+-- Items the game refused to let us open (ADDON_ACTION_BLOCKED or ADDON_ACTION_FORBIDDEN after our
+-- use of one): left for the player to open by hand, until a reload.
+local NOTE = "Auto Open Containers: UseContainerItem"
+local refused = {}
+local last -- { itemID, link } of the container just used
+
 local function slotKey(bag, slot)
     return bag * 100 + slot
 end
@@ -160,8 +166,8 @@ local function nextContainer()
             tried[key] = nil
         elseif ns.IsTrue(info.hasLoot) and not info.isLocked and type(info.itemID) == "number" then
             local mark = info.itemID .. ":" .. (info.stackCount or 1)
-            if tried[key] ~= mark and (module.db.openSpecial or not KEPT:Get(info.itemID))
-                and not locked(bag, slot) then
+            if tried[key] ~= mark and not refused[info.itemID]
+                and (module.db.openSpecial or not KEPT:Get(info.itemID)) and not locked(bag, slot) then
                 return bag, slot, info.hyperlink, mark
             end
         end
@@ -213,6 +219,8 @@ local function step()
         return
     end
     tried[slotKey(bag, slot)] = mark
+    last = { itemID = tonumber(mark:match("^%d+")), link = link }
+    ns.Errors.Note(NOTE)
     C_Container.UseContainerItem(bag, slot)
     if ns.IsText(link, true) then
         if not opened[link] then
@@ -224,6 +232,30 @@ local function step()
 end
 
 local look = ns.Frames.Coalesce(step, SETTLE, module)
+
+-- The game refused the container just used: it isn't counted as opened, nor tried again, and the
+-- run goes on to the next after the usual wait.
+local function onRefused(_, addon)
+    if not last or not ns.Errors.Refused(addon, NOTE) then
+        return
+    end
+    if last.itemID then
+        refused[last.itemID] = true
+    end
+    local link = last.link
+    if ns.IsText(link, true) and opened[link] then
+        opened[link] = opened[link] > 1 and opened[link] - 1 or nil
+        if not opened[link] then
+            for i, each in ipairs(order) do
+                if each == link then
+                    table.remove(order, i)
+                    break
+                end
+            end
+        end
+    end
+    last = nil
+end
 
 -- Picking locks ----------------------------------------------------------------------------------
 
@@ -256,6 +288,8 @@ end
 function module:OnEnable()
     self:On("BAG_UPDATE_DELAYED", look)
     self:On("PLAYER_REGEN_ENABLED", look)
+    self:On("ADDON_ACTION_BLOCKED", onRefused)
+    self:On("ADDON_ACTION_FORBIDDEN", onRefused)
     if rogue() then
         self:OnUnit("UNIT_SPELLCAST_SUCCEEDED", { "player" }, onCast)
         overlays:Enable()

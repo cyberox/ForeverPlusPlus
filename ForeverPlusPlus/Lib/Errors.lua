@@ -1,9 +1,10 @@
 -- What Error Catcher shares while it's on, so another module (the minimap button) can show its
 -- counts and open its window without reaching into it. Error Catcher provides; others read and
--- listen. Nothing is provided while Error Catcher is off.
+-- listen. Nothing is provided while Error Catcher is off. And the calls the game may refuse,
+-- noted by the modules that make them (see below).
 local _, ns = ...
 
-local ipairs = ipairs
+local ipairs, type, GetTime = ipairs, type, GetTime
 
 local call = ns.Call -- so one listener's error doesn't stop the others
 
@@ -75,6 +76,60 @@ function Errors.Report(message)
     if source and source.report then
         source.report(message)
         return true
+    end
+    return false
+end
+
+-- Calls the game may refuse ------------------------------------------------------------------------
+-- A module that calls something the game may refuse an addon (taking loot, using a bag item, by
+-- itself) notes it here just before. ADDON_ACTION_BLOCKED and ADDON_ACTION_FORBIDDEN come after
+-- the call, with no stack and often no function name, so the notes are the only way to say which
+-- call it was: Error Catcher writes the recent ones into the entry, and the module that made one
+-- stops repeating it (`Refused`). Kept whether Error Catcher is on or not.
+
+local noted = {} -- { label, at }, oldest first
+local NOTES = 8
+
+---Notes a call the game may refuse, just before it's made.
+---@param label string what's called and for what, in English: "Fast Loot: LootSlot"
+function Errors.Note(label)
+    if #noted >= NOTES then
+        table.remove(noted, 1)
+    end
+    noted[#noted + 1] = { label = label, at = GetTime() }
+end
+
+---The calls noted in the last `seconds`, newest first, each once.
+---@param seconds number
+---@return string[] labels
+function Errors.Recent(seconds)
+    local now, labels, seen = GetTime(), {}, {}
+    for i = #noted, 1, -1 do
+        local note = noted[i]
+        if now - note.at <= seconds and not seen[note.label] then
+            seen[note.label] = true
+            labels[#labels + 1] = note.label
+        end
+    end
+    return labels
+end
+
+---For a module's ADDON_ACTION_BLOCKED or ADDON_ACTION_FORBIDDEN handler: whether the refusal is
+---of the call it noted as `label`, which is true when the game blames us and that call was made
+---in the last `seconds`. The event doesn't say which call, so two modules that each made one in
+---that time both stop, which errs the safe way.
+---@param addon any the event's addon name
+---@param label string
+---@param seconds? number 2 unless given
+---@return boolean
+function Errors.Refused(addon, label, seconds)
+    if type(addon) ~= "string" or addon ~= ns.name then
+        return false
+    end
+    for _, recent in ipairs(Errors.Recent(seconds or 2)) do
+        if recent == label then
+            return true
+        end
     end
     return false
 end

@@ -56,6 +56,7 @@ L.ERRORCATCHER_CONTEXT_MOUSE = "鼠标指向：%s" -- a frame's name, such as Ta
 L.ERRORCATCHER_CONTEXT_MENUS = "打开的菜单：%s" -- menu tags, such as MENU_UNIT_TARGET
 L.ERRORCATCHER_CONTEXT_GAMEPAD = "手柄界面：%s"
 L.ERRORCATCHER_CONTEXT_TAINT_LOG = "污染日志开启：%s"
+L.ERRORCATCHER_CONTEXT_CALLS = "Forever++ 刚刚调用了：%s"
 -- Values in the controller navigation's tables that addon code wrote, each on a line of its own.
 L.ERRORCATCHER_CONTEXT_STATE = "被插件写入的手柄状态：%s"
 -- The value's name, the addon, the time first seen, and the windows open then.

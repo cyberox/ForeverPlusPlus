@@ -57,6 +57,7 @@ L.ERRORCATCHER_CONTEXT_MOUSE = "마우스 위치: %s" -- a frame's name, such as
 L.ERRORCATCHER_CONTEXT_MENUS = "열린 메뉴: %s" -- menu tags, such as MENU_UNIT_TARGET
 L.ERRORCATCHER_CONTEXT_GAMEPAD = "게임패드 인터페이스: %s"
 L.ERRORCATCHER_CONTEXT_TAINT_LOG = "오염 기록 켜짐: %s"
+L.ERRORCATCHER_CONTEXT_CALLS = "Forever++가 방금 호출함: %s"
 -- Values in the controller navigation's tables that addon code wrote, each on a line of its own.
 L.ERRORCATCHER_CONTEXT_STATE = "애드온이 기록한 게임패드 상태: %s"
 -- The value's name, the addon, the time first seen, and the windows open then.

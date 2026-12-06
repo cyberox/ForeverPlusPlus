@@ -61,6 +61,7 @@ L.ERRORCATCHER_CONTEXT_MOUSE = "Maus über: %s" -- a frame's name, such as Targe
 L.ERRORCATCHER_CONTEXT_MENUS = "Offene Menüs: %s" -- menu tags, such as MENU_UNIT_TARGET
 L.ERRORCATCHER_CONTEXT_GAMEPAD = "Controller-Oberfläche: %s"
 L.ERRORCATCHER_CONTEXT_TAINT_LOG = "Taint-Log an: %s"
+L.ERRORCATCHER_CONTEXT_CALLS = "Forever++ hatte gerade aufgerufen: %s"
 -- Values in the controller navigation's tables that addon code wrote, each on a line of its own.
 L.ERRORCATCHER_CONTEXT_STATE = "Von einem Addon geschriebener Controller-Zustand: %s"
 -- The value's name, the addon, the time first seen, and the windows open then.

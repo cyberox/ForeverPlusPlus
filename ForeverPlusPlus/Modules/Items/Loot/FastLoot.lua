@@ -146,10 +146,44 @@ local function showClosing()
     show("LOOT_CLOSED")
 end
 
+-- This loot is left to the game, until it closes: the game refused our pass (seen 2026-12-05,
+-- ADDON_ACTION_FORBIDDEN 26 times in four seconds over an item's loot), or a pass took nothing
+-- and the loot came ready again, which would only repeat it. The game's own auto loot still
+-- takes it, a slot at a time.
+local NOTE = "Fast Loot: LootSlot"
+local stopped -- true for the loot that's open
+local pending -- a pass ran and no slot has been taken since
+
+local function stop(why)
+    stopped = true
+    show(why)
+end
+
+local function onSlotCleared()
+    pending = nil
+end
+
+local function onLootClosed()
+    stopped, pending = nil, nil
+end
+
+local function onRefused(event, addon)
+    if ns.Errors.Refused(addon, NOTE) then
+        stop(event)
+    end
+end
+
 local function onLootReady(_, autoLoot)
     local now = GetTime()
+    if stopped then
+        return
+    end
     if now - last < DELAY then
         log(L.FASTLOOT_LOG_READY, tostring(autoLoot), GetNumLootItems(), L.FASTLOOT_LOG_TOO_SOON)
+        return
+    end
+    if pending then
+        stop("LOOT_READY")
         return
     end
     -- Auto loot is the CVar, flipped while the auto loot modifier (Shift by default) is held.
@@ -159,8 +193,14 @@ local function onLootReady(_, autoLoot)
     end
     last = now
     log(L.FASTLOOT_LOG_READY, tostring(autoLoot), GetNumLootItems(), L.FASTLOOT_LOG_LOOTING)
+    local count = GetNumLootItems()
+    if count < 1 then
+        return
+    end
+    pending = true
+    ns.Errors.Note(NOTE)
     -- Last slot first, so taking one doesn't shift the ones still to take.
-    for i = GetNumLootItems(), 1, -1 do
+    for i = count, 1, -1 do
         LootSlot(i)
     end
 end
@@ -232,11 +272,16 @@ end
 
 function module:OnEnable()
     self:On("LOOT_READY", onLootReady)
+    self:On("LOOT_SLOT_CLEARED", onSlotCleared)
+    self:On("LOOT_CLOSED", onLootClosed)
+    self:On("ADDON_ACTION_BLOCKED", onRefused)
+    self:On("ADDON_ACTION_FORBIDDEN", onRefused)
     hookLootFrame()
 end
 
 function module:OnDisable()
     show(L.FASTLOOT_LOG_WHY_OFF)
+    stopped, pending = nil, nil
 end
 
 function module:OnOptionChanged(key)

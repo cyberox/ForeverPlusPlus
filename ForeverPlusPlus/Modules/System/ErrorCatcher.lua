@@ -361,6 +361,8 @@ local function controllerState()
     return "\n" .. concat(lines, "\n")
 end
 
+local RECENT_CALLS = 5 -- seconds back that a noted call of ours is listed with a blocked action
+
 -- What was going on when an action was blocked, since it comes with no stack: combat, the kind
 -- of instance, the frame under the mouse, the menus open, whether the controller interface was
 -- on, whether the taint log was writing, and what an addon has written into the controller's
@@ -381,6 +383,12 @@ local function blockedContext()
     }
     if gamepadUI() then
         lines[#lines + 1] = format(L.ERRORCATCHER_CONTEXT_STATE, controllerState())
+    end
+    -- The calls of ours the game may refuse that were made just before (ns.Errors.Note): the one
+    -- thing that says which call it was.
+    local calls = ns.Errors.Recent(RECENT_CALLS)
+    if #calls > 0 then
+        lines[#lines + 1] = format(L.ERRORCATCHER_CONTEXT_CALLS, concat(calls, ", "))
     end
     local text = concat(lines, "\n")
     if #text > MAX_CONTEXT then

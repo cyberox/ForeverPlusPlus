@@ -120,6 +120,9 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Minimap Button**: The button no longer shows on ForeverFarmHUD's or FarmHud's map in the middle of the screen, and comes back on the minimap's edge when the HUD is turned off.
 - **Square Minimap**: Leaves the minimap to ForeverFarmHUD or FarmHud while their HUD is on: no border around the HUD, and the map isn't pulled out of it. The square map comes back when the HUD is turned off.
 - **Square Minimap**: With Edit Mode's Header Underneath, the map sits where the round frame's top edge was, and the zone name, tracking, and calendar come up under it. There was a gap above the map, between it and the edge of the screen.
+- **Fast Loot**: When the game refuses to let an addon take some loot, or a try takes nothing, Fast Loot leaves that loot to the game's own auto loot instead of trying again and again. It could raise the same blocked action error many times in a few seconds.
+- **Auto Open Containers**: A container the game refuses to let an addon open is left for you to open, and no longer counted in the Opened message.
+- **Error Catcher**: A blocked action blamed on Forever++ lists what Forever++ had just called, such as Fast Loot taking loot, since the game gives no stack for it.
 
 ## 1.10.0 (2026-11-29)
 

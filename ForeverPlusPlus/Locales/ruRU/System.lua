@@ -60,6 +60,7 @@ L.ERRORCATCHER_CONTEXT_MOUSE = "Под курсором: %s" -- a frame's name, 
 L.ERRORCATCHER_CONTEXT_MENUS = "Открытые меню: %s" -- menu tags, such as MENU_UNIT_TARGET
 L.ERRORCATCHER_CONTEXT_GAMEPAD = "Интерфейс контроллера: %s"
 L.ERRORCATCHER_CONTEXT_TAINT_LOG = "Журнал порчи включен: %s"
+L.ERRORCATCHER_CONTEXT_CALLS = "Forever++ только что вызвал: %s"
 -- Values in the controller navigation's tables that addon code wrote, each on a line of its own.
 L.ERRORCATCHER_CONTEXT_STATE = "Состояние контроллера, записанное модификацией: %s"
 -- The value's name, the addon, the time first seen, and the windows open then.

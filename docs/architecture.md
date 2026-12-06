@@ -200,6 +200,7 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatWindow", part = "hideTabs",
 ### `Errors.lua`
 
 - `ns.Errors`: Error Catcher's counts and window, for the minimap button. `Report(message)` adds an entry that isn't a Lua error (Taint Watcher's finds), and says whether Error Catcher was on to keep it.
+- Calls the game may refuse: a module that calls something the game may refuse an addon by itself (Fast Loot's `LootSlot`, Auto Open Containers' `UseContainerItem`) calls `Note(label)` just before. `ADDON_ACTION_BLOCKED` and `ADDON_ACTION_FORBIDDEN` come after the call with no stack and often no function name, so `Recent(seconds)` is what Error Catcher writes into the entry to say which call it was, and `Refused(addon, label, seconds)` is how the module's own handler of those events knows to stop repeating it.
 
 ### `Taint.lua`
 

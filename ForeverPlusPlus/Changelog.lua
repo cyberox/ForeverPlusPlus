@@ -462,6 +462,15 @@ ns.changelog = {
                     .. "round frame's top edge was, and the zone name, tracking, and calendar come up "
                     .. "under it. There was a gap above the map, between it and the edge of the "
                     .. "screen." },
+                { L.FASTLOOT_TITLE, "When the game refuses to let an addon take some loot, or a try "
+                    .. "takes nothing, Fast Loot leaves that loot to the game's own auto loot instead "
+                    .. "of trying again and again. It could raise the same blocked action error many "
+                    .. "times in a few seconds." },
+                { L.AUTOOPEN_TITLE, "A container the game refuses to let an addon open is left for "
+                    .. "you to open, and no longer counted in the Opened message." },
+                { L.ERRORCATCHER_TITLE, "A blocked action blamed on Forever++ lists what Forever++ had "
+                    .. "just called, such as Fast Loot taking loot, since the game gives no stack for "
+                    .. "it." },
             } },
         },
     },
