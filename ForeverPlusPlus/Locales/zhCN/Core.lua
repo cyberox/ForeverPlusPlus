@@ -230,6 +230,7 @@ L.PREVIEW_EXAMPLE = "聊天中的示例：" -- over a line with made-up numbers:
 L.PREVIEW_RANGE = "超出范围" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "法力不足" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "冷却中" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_MACRO = "增益"
 L.PREVIEW_LIVE_DESC = "一个真实的鼠标提示，按你当前的设置绘制。"
 L.PREVIEW_TARGET = "你的目标" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "鼠标悬停" -- a checkbox: the mouse is over one of the sample nameplates

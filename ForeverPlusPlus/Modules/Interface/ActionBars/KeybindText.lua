@@ -26,6 +26,14 @@
 -- untouched; all of it is still done out of combat, since the label sits on a protected button. A
 -- controller's key is drawn as its icon at a size of the game's own and left alone. At 100% with
 -- no outline or Smooth Text to give (Global with Text Style off), the font isn't touched at all.
+--
+-- Hide Macro Names: the macro's name Blizzard writes across the bottom of a button holding one,
+-- its Name font string (ActionBarActionButtonMixin:Update writes it from C_ActionBar.GetActionText;
+-- nothing of Blizzard's sets its alpha, shows, or hides it: Blizzard_ActionBar's ActionButton.lua
+-- and Mainline/ActionButtonTemplate.xml on the forever branch, read 2026-12-06). It's faded out
+-- with its alpha, which isn't protected, so this works in combat too, and its alpha goes back when
+-- the option or the part turns off. Its text is left as Blizzard writes it. Edit Mode has no
+-- setting for it (EditModeSettingDisplayInfo.lua, same branch).
 local _, ns = ...
 
 local _G, pairs, ipairs, setmetatable, max, ceil = _G, pairs, ipairs, setmetatable, math.max, math.ceil
@@ -43,6 +51,7 @@ local module = ns.modules.ActionBars:NewPart({
     keybindSize = 100, -- percent of Blizzard's own size
     keybindOutline = "global", -- ns.Fonts.GLOBAL: Text Style's, else Blizzard's own
     keybindSmooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
+    hideMacroNames = false, -- the macro names on the buttons faded out
 })
 module.presets = { developer = { enabled = true } }
 module.added = "1.10.0" -- as Short Keybinds
@@ -55,6 +64,8 @@ module:AddOptions(ns.Options({
     ns.Frames.ScaleOption("keybindSize", { name = L.KEYBINDTEXT_SIZE, description = L.KEYBINDTEXT_SIZE_DESC,
         added = "2.0.0" }),
     Fonts.TextOptions("keybind", { added = "2.0.0" }),
+    { key = "hideMacroNames", name = L.KEYBINDTEXT_MACRO_NAMES, description = L.KEYBINDTEXT_MACRO_NAMES_DESC,
+        added = "2.0.0" },
 }))
 
 -- Short Keybinds ---------------------------------------------------------------------------------
@@ -204,6 +215,32 @@ local function update(button)
     style(button)
 end
 
+-- Hide Macro Names --------------------------------------------------------------------------------
+
+local hiddenNames = setmetatable({}, { __mode = "k" }) -- a button's Name -> its alpha before we hid it
+
+-- A button's macro name hidden or back, as the option says now.
+local function syncName(button)
+    local name = button.Name
+    if not (name and name.SetAlpha) then
+        return
+    end
+    local hide = module.enabled and module.db.hideMacroNames
+    if hide and hiddenNames[name] == nil then
+        local before = name:GetAlpha()
+        hiddenNames[name] = ns.IsNumber(before) and before or 1
+        name:SetAlpha(0)
+    elseif not hide and hiddenNames[name] ~= nil then
+        name:SetAlpha(hiddenNames[name])
+        hiddenNames[name] = nil
+    end
+end
+
+-- Every action button's, the controller interface's too.
+local function syncNames()
+    ActionButtons.Each(syncName, true)
+end
+
 -- The sample bar (Lib/Previews.lua), whose labels the stage has just written as Blizzard would:
 -- ours over them as over a real button's, or the font back while this is off.
 module.preview = {
@@ -213,6 +250,9 @@ module.preview = {
         for _, button in ipairs(stage.buttons) do
             if on then
                 update(button)
+                if module.db.hideMacroNames and button.Name then
+                    button.Name:SetAlpha(0)
+                end
             else
                 unstyle(button.HotKey, true)
             end
@@ -226,11 +266,13 @@ function module:OnEnable()
     end)
     syncShort()
     styleAll()
+    syncNames()
     offer()
 end
 
 function module:OnDisable()
     syncShort()
+    syncNames()
     ns.Providers.Set("keybindText", nil)
     ns.AfterCombat(function()
         if module.enabled then
@@ -251,6 +293,8 @@ function module:OnOptionChanged(key)
     end
     if key == "short" then
         syncShort()
+    elseif key == "hideMacroNames" then
+        syncNames()
     else
         styleAll()
         offer()

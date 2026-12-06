@@ -243,6 +243,7 @@ L.PREVIEW_EXAMPLE = "Beispiel im Chat:" -- over a line with made-up numbers: wha
 L.PREVIEW_RANGE = "Außer Reichweite" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "Nicht genug Mana" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "Abklingzeit läuft" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_MACRO = "Buff"
 L.PREVIEW_LIVE_DESC = "Ein echter Tooltip, so gezeichnet, wie Eure Einstellungen gerade sind."
 L.PREVIEW_TARGET = "Euer Ziel" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "Unter dem Mauszeiger" -- a checkbox: the mouse is over one of the sample nameplates

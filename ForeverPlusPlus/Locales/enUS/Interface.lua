@@ -193,9 +193,10 @@ L.ACTIONBARCOLORS_RESOURCE_DESC = "Tint a button blue while you can't pay its co
 
 -- HideAndFade
 L.HIDEANDFADE_TITLE = "Hide and Fade"
-L.HIDEANDFADE_DESC = "Hide or fade pieces of Blizzard's interface: the bag and menu bars, the stance "
-    .. "bar, the player and target frames, the damage meter, the swing timer, zone text, error "
-    .. "messages, and the beta's feedback buttons. One list sets what shows in each Edit Mode layout."
+L.HIDEANDFADE_DESC = "Hide or fade pieces of Blizzard's interface: the bag and menu bars, the "
+    .. "stance bar, the action bars, the player and target frames, the damage meter, the swing "
+    .. "timer, zone text, error messages, and the beta's feedback buttons. One list sets what "
+    .. "shows in each Edit Mode layout."
 
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "Hide Stance Bar"
@@ -250,10 +251,13 @@ L.SHORTKEYBINDS_DESC = "Write the keys on your action buttons in short, so they 
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "Keybind Text"
-L.KEYBINDTEXT_DESC = "Write the keys on your action buttons in short so they fit, and set their "
-    .. "size, outline, and Smooth Text."
+L.KEYBINDTEXT_DESC = "Write the keys on your action buttons in short so they fit, set their size, "
+    .. "outline, and Smooth Text, and hide macro names."
 L.KEYBINDTEXT_SIZE = "Text Size"
 L.KEYBINDTEXT_SIZE_DESC = "How big the keys are, compared with the game's own size."
+L.KEYBINDTEXT_MACRO_NAMES = "Hide Macro Names"
+L.KEYBINDTEXT_MACRO_NAMES_DESC = "Hide the macro names written along the bottom of your action "
+    .. "buttons."
 
 -- CooldownNumbers
 L.COOLDOWNNUMBERS_TITLE = "Cooldown Numbers"
@@ -370,6 +374,37 @@ L.LAYOUTVIS_OURS_DESC = "Hide this in the layout in use. Another part of Hide an
 -- the row for the main action bar, which Edit Mode has no Visible setting for
 L.LAYOUTVIS_MAIN_BAR_DESC = "When this shows in the layout in use. Edit Mode has no such setting for "
     .. "this bar, so it's faded out here instead, and its keys in Key Bindings still work."
+
+-- FadeActionBars
+L.FADEACTIONBARS_TITLE = "Fade Action Bars"
+-- [quotes: KEY_BINDINGS]
+L.FADEACTIONBARS_DESC = "Fade the action bars and the pet bar out until you need them: while the "
+    .. "mouse is over one, in a fight, or with a target. Their keys in Key Bindings still work."
+L.FADEACTIONBARS_MOUSEOVER = "Show on Mouseover"
+L.FADEACTIONBARS_MOUSEOVER_DESC = "Show a faded bar while the mouse is over it, where you can "
+    .. "click it as usual."
+L.FADEACTIONBARS_COMBAT = "Show in Combat"
+L.FADEACTIONBARS_COMBAT_DESC = "Show the bars all through a fight, and fade them again a moment "
+    .. "after the fight ends."
+L.FADEACTIONBARS_TARGET = "Show with a Target"
+L.FADEACTIONBARS_TARGET_DESC = "Show the bars while you have a target, and fade them again a "
+    .. "moment after you clear it."
+L.FADEACTIONBARS_ALPHA = "Faded Opacity"
+L.FADEACTIONBARS_ALPHA_DESC = "How solid a faded bar is. Lower lets the world show through, and "
+    .. "at 0% it's out of sight."
+L.FADEACTIONBARS_SECTION_BARS = "Bars" -- the header over a checkbox for each bar
+-- each action bar's checkbox, named as Layout Visibility's rows are (L.LAYOUTVIS_ACTION_BAR)
+L.FADEACTIONBARS_BAR_DESC = "Fade this action bar."
+L.FADEACTIONBARS_PET = "Pet Bar" -- the game's own name in Edit Mode (HUD_EDIT_MODE_PET_ACTION_BAR_LABEL), as each client writes it
+L.FADEACTIONBARS_PET_DESC = "Fade the bar with your pet's abilities."
+-- a gray row under Action Bar 1 while Layout Visibility's Action Bar 1 fades it too
+L.FADEACTIONBARS_LAYOUT_CONFLICT = "Layout Visibility's Action Bar 1 sets this bar in the layout "
+    .. "in use too, and while it hides the bar, the bar stays hidden."
+-- a gray row under Show on Mouseover while it's off and Faded Opacity is 0
+L.FADEACTIONBARS_NO_MOUSE = "A faded bar can't be clicked."
+L.FADEACTIONBARS_NO_MOUSE_DESC = "Without Show on Mouseover, a bar faded out entirely takes no "
+    .. "clicks, so nothing out of sight is clicked by mistake. A bar that shows partway through "
+    .. "a fight takes clicks again once the fight ends."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Combat Alert"

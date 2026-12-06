@@ -241,6 +241,7 @@ L.PREVIEW_EXAMPLE = "Пример в чате:" -- over a line with made-up numb
 L.PREVIEW_RANGE = "Вне радиуса действия" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "Не хватает маны" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "Восстанавливается" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_MACRO = "Бафф"
 L.PREVIEW_LIVE_DESC = "Настоящая подсказка, нарисованная по вашим текущим настройкам."
 L.PREVIEW_TARGET = "Ваша цель" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "Под курсором" -- a checkbox: the mouse is over one of the sample nameplates

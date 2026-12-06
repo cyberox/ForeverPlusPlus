@@ -109,7 +109,8 @@ Previews.NewStage("bag", {
 -- label at the top right. `stage.buttons` lists them, each with what our modules read off a real
 -- button (`icon`, `HotKey`, `cooldown`) and `sample`: `key` (the raw key its label stands for,
 -- which ActionButtons.LabelKey answers with), and which situation it is in while that one is on
--- (`range`, `mana`, `cooldown` with its seconds), and `lowRank` (a higher rank is known).
+-- (`range`, `mana`, `cooldown` with its seconds), `lowRank` (a higher rank is known), and `macro`
+-- (a macro's name, which the button writes along its bottom as `Name`, as Blizzard's do).
 
 local ACTION = 45
 local ACTION_GAP = 4
@@ -131,7 +132,7 @@ local ACTIONS = {
     { key = "BUTTON4", icon = "Spell_Nature_Polymorph", spell = Spell(118, "Polymorph"), mana = true },
     { key = "NUMPAD1", icon = "Spell_Fire_Fireball", spell = Spell(2136, "Fire Blast"), lowRank = true },
     { key = "CTRL-F", icon = "Spell_Holy_MagicalSentry", spell = Spell(1459, "Arcane Intellect"),
-        cooldown = 90 },
+        cooldown = 90, macro = L.PREVIEW_MACRO },
 }
 
 -- Blizzard's own colors: the key label's gray, its red out of range (ActionButton_
@@ -192,6 +193,14 @@ local function buildBar(stage, frame)
             end
         end)
         button.cooldown = cooldown
+        -- A macro's name, as ActionButtonTemplate's Name.
+        if sample.macro then
+            local name = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline")
+            name:SetSize(36, 10)
+            name:SetPoint("BOTTOM", 0, 2)
+            name:SetText(sample.macro)
+            button.Name = name
+        end
         -- A click casts nothing, but a spell with a cooldown starts it, once.
         if sample.cooldown then
             button:SetScript("OnClick", function()
@@ -223,6 +232,9 @@ local function resetBar(stage)
         -- a string there.
         button.HotKey:SetText(GetBindingText(sample.key, 1))
         button.HotKey:SetVertexColor(key[1], key[2], key[3])
+        if button.Name then
+            button.Name:SetAlpha(1)
+        end
         local running = situation.cooldown and sample.cooldown and true or false
         if running ~= (button.running or false) then
             button.running = running

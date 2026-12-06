@@ -324,8 +324,10 @@ Modules\Interface\ActionBars\Colors.lua
 Modules\Interface\ActionBars\KeybindText.lua
 Modules\Interface\ActionBars\CooldownNumbers.lua
 Modules\Interface\HideAndFade\HideAndFade.lua
+Modules\Interface\HideAndFade\BarFader.lua
 Modules\Interface\HideAndFade\MenuBars.lua
 Modules\Interface\HideAndFade\StanceBar.lua
+Modules\Interface\HideAndFade\FadeActionBars.lua
 Modules\Interface\HideAndFade\UnitFrames.lua
 Modules\Interface\HideAndFade\DamageMeter.lua
 Modules\Interface\HideAndFade\SwingTimer.lua

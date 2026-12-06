@@ -28,14 +28,13 @@
 -- is HasSetting; Blizzard_EditMode/Mainline/EditModePresetLayouts.lua and Shared/
 -- EditModeSystemTemplates.lua in Gethe/wow-ui-source `forever`, read 2026-12-02). The row offers
 -- the other bars' four choices, remembered with the frames above for each layout. MainActionBar
--- holds secure buttons, so it's faded, never hidden: its alpha is nobody else's (nothing in
--- Blizzard_ActionBar or Blizzard_ActionBarController sets it) and can be set at any time. While
--- it's faded, it and what takes the mouse in it stop taking the mouse, as Hide Stance Bar does, so
--- nothing invisible is clicked or blocks a click on the world; that part waits out combat, which
--- PLAYER_REGEN_DISABLED usually comes just before. Its keys in Key Bindings don't go through the
--- mouse and work as before. Like Blizzard's own bars, it shows in Edit Mode and while something is
--- on the cursor to be put on a button (ACTIONBAR_SHOWGRID). A vehicle or form without its own bar
--- puts its buttons on this bar, which then stays faded too.
+-- holds secure buttons, so it's faded, never hidden, through Hide and Fade's action bar fader
+-- (BarFader.lua, which says how), shared with Fade Action Bars: while it's faded out, it and what
+-- takes the mouse in it stop taking the mouse once combat allows, and its keys in Key Bindings work
+-- as before. Like Blizzard's own bars, it shows in Edit Mode and while something is on the cursor
+-- to be put on a button. Where Fade Action Bars fades it too, the less solid wins, so this row's
+-- Hidden or In Combat holds whatever the mouse does. A vehicle or form without its own bar puts its
+-- buttons on this bar, which then stays faded too.
 --
 -- The layout in use is read from EDIT_MODE_LAYOUTS_UPDATED, a frame later (see Shared Edit Mode
 -- Layout), and never as the part turns on: at login and on a profile switch the other parts are
@@ -262,54 +261,17 @@ end
 
 -- Action Bar 1 ------------------------------------------------------------------------------------
 
-local DEPTH = 3 -- how deep what takes the mouse sits in the bar: a button is in a container
+-- Faded through Hide and Fade's action bar fader (BarFader.lua), which Fade Action Bars fades the
+-- bars through too: it shows the bar in Edit Mode, while something is dragged, and while a spell
+-- flyout from it is open, and where both parts fade it, the less solid of the two wins.
+local Fader = parent.internal.barFader
+local MAIN_BAR = Fader.Bar("bar1")
 
 local main -- Action Bar 1's choice in the layout followed, while the module is on; nil for Always
 local fighting = false -- between PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED
-local dragging = false -- between ACTIONBAR_SHOWGRID and ACTIONBAR_HIDEGRID
-local faded = false -- whether we faded the bar
-local mouseOff -- what in the bar we turned the mouse off for, while we have
 
 local function mainBar()
-    local bar = _G.MainActionBar
-    if bar and bar.SetAlpha and bar.EnableMouse then
-        return bar
-    end
-end
-
--- Adds what takes the mouse under `frame` to `list`. Edit Mode's selection boxes are left out:
--- they're Edit Mode's, and the bar shows in Edit Mode anyway.
-local function collect(frame, list, depth)
-    for _, child in ipairs({ frame:GetChildren() }) do
-        if child ~= frame.Selection then
-            if child.IsMouseEnabled and child:IsMouseEnabled() then
-                list[#list + 1] = child
-            end
-            if depth > 1 then
-                collect(child, list, depth - 1)
-            end
-        end
-    end
-end
-
--- Out of combat only: the bar holds secure buttons.
-local function setMouse()
-    local bar = mainBar()
-    if bar and faded and not mouseOff then
-        mouseOff = {}
-        if bar:IsMouseEnabled() then
-            mouseOff[1] = bar
-        end
-        collect(bar, mouseOff, DEPTH)
-        for _, frame in ipairs(mouseOff) do
-            frame:EnableMouse(false)
-        end
-    elseif not faded and mouseOff then
-        for _, frame in ipairs(mouseOff) do
-            frame:EnableMouse(true)
-        end
-        mouseOff = nil
-    end
+    return Fader.Frame(MAIN_BAR)
 end
 
 -- Whether a frame with a Visible choice shows, in combat or out of it by `combat`: Always, In
@@ -326,27 +288,16 @@ local function choiceShows(choice, combat)
     return false
 end
 
-local function mainShows()
-    local choice = module.enabled and main or "always"
-    if dragging or EditMode.IsActive() then
-        return true
+-- What this part wants of a bar, for the fader: nothing but of Action Bar 1 with a choice other
+-- than Always, which shows it or fades it out, with nothing to bring it back by the mouse.
+local function mainAlpha(bar)
+    if bar ~= MAIN_BAR or not module.enabled or main == nil then
+        return nil
     end
-    return choiceShows(choice, fighting)
-end
-
--- Fades the bar or brings it back, as its choice says now.
-local function showMain()
-    local bar = mainBar()
-    if not bar then
-        return
+    if choiceShows(main, fighting) then
+        return 1
     end
-    local fade = not mainShows()
-    -- Also when the bar isn't at the alpha we left it at: something else set it since.
-    if fade ~= faded or (fade and bar:GetAlpha() ~= 0) then
-        faded = fade
-        bar:SetAlpha(fade and 0 or 1)
-    end
-    ns.AfterCombat(setMouse)
+    return 0, true
 end
 
 -- Makes `choice` Action Bar 1's: one of the bars' choices, or anything else for Always Visible.
@@ -357,17 +308,12 @@ local function setMain(choice)
             main = choice
         end
     end
-    showMain()
+    Fader.Update()
 end
 
 local function onCombat(event)
     fighting = event == "PLAYER_REGEN_DISABLED"
-    showMain()
-end
-
-local function onGrid(event)
-    dragging = event == "ACTIONBAR_SHOWGRID"
-    showMain()
+    Fader.Update()
 end
 
 -- The frames the other parts hide -----------------------------------------------------------------
@@ -516,16 +462,7 @@ function module:OnEnable()
         fighting = InCombatLockdown()
         self:On("PLAYER_REGEN_DISABLED", onCombat)
         self:On("PLAYER_REGEN_ENABLED", onCombat)
-        self:On("ACTIONBAR_SHOWGRID", onGrid)
-        self:On("ACTIONBAR_HIDEGRID", onGrid)
-        -- Again once the world is in, in case the game set the bar up after this at a first login.
-        self:On("PLAYER_ENTERING_WORLD", showMain)
-        -- Probe: Edit Mode is Mainline's.
-        local manager = _G.EditModeManagerFrame
-        if manager then
-            self:HookScript(manager, "OnShow", showMain)
-            self:HookScript(manager, "OnHide", showMain)
-        end
+        Fader.Hold(self, mainAlpha)
     end
     follow()
 end
@@ -533,8 +470,8 @@ end
 function module:OnDisable()
     seen = nil
     cache = nil
-    main, dragging = nil, false
-    showMain()
+    main = nil
+    Fader.Release(self)
 end
 
 -- Hide and Fade's sketch of the screen: Action Bar 1 by its choice here while the part is on, and
