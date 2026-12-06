@@ -900,8 +900,37 @@ L.UPGRADEARROWS_UNKNOWN_LIST = "Werte ohne Gewicht: %s"
 
 -- Loot
 L.LOOT_TITLE = "Beute"
-L.LOOT_DESC = "Nimmt alles auf einmal, zeigt eure Beute in ein paar Zeilen auf dem Bildschirm und "
-    .. "platziert die Würfe für Bedarf, Gier und Passen, wo ihr sie haben wollt."
+L.LOOT_DESC = "Nimmt alles auf einmal, zeigt eure Beute in ein paar Zeilen auf dem Bildschirm, "
+    .. "platziert die Würfe für Bedarf, Gier und Passen, wo ihr sie haben wollt, und würfelt für euch Gier "
+    .. "oder Passen auf Beute, die ihr nicht wollt."
+
+-- AutoRoll
+L.AUTOROLL_TITLE = "Automatisch würfeln"
+L.AUTOROLL_DESC = "Würfelt für Euch Gier oder Passen auf Gruppenbeute, nach den Regeln, die Ihr wählt: "
+    .. "auf Ausrüstung, die Ihr nicht benutzen könnt, und auf grüne Gegenstände, die beim Anlegen "
+    .. "gebunden werden."
+L.AUTOROLL_NOTICE = "Würfelt nie Bedarf und nie auf einen Gegenstand, der beim Aufheben gebunden wird."
+L.AUTOROLL_NOTICE_DESC = "Diese Würfe bleiben immer Euch: Für einen Gegenstand, der beim Aufheben "
+    .. "gebunden wird, fragt das Spiel nach Eurer Bestätigung."
+L.AUTOROLL_REFUSED = "Das Spiel hat Automatisch würfeln am Würfeln gehindert."
+L.AUTOROLL_REFUSED_DESC = "Es ruht bis /reload, und bis dahin würfelt Ihr selbst."
+L.AUTOROLL_UNUSABLE = "Unbenutzbare Ausrüstung"
+L.AUTOROLL_UNUSABLE_DESC = "Was auf Rüstung und Waffen gewürfelt wird, die Euer Charakter nicht benutzen "
+    .. "kann, etwa Platte für einen Magier. Ausrüstung, für die Ihr nur eine zu niedrige Stufe habt, "
+    .. "bleibt Euch."
+L.AUTOROLL_GREENS = "Grüne Gegenstände (beim Anlegen gebunden)"
+L.AUTOROLL_GREENS_DESC = "Was auf grüne Gegenstände gewürfelt wird, die beim Anlegen gebunden werden, "
+    .. "auch auf solche, die Ihr benutzen könntet. Unbenutzbare Ausrüstung geht vor."
+L.AUTOROLL_GREED = "Gier" -- a roll
+L.AUTOROLL_PASS = "Passen" -- a roll
+L.AUTOROLL_OFF = "Aus"
+L.AUTOROLL_RAIDS = "Nicht in Schlachtzügen"
+L.AUTOROLL_RAIDS_DESC = "Überlässt Euch jeden Wurf, solange Ihr in einer Schlachtzugsgruppe seid."
+L.AUTOROLL_KEY_DESC = "Haltet diese Taste, wenn ein Wurf erscheint, um selbst zu würfeln."
+L.AUTOROLL_CHAT_DESC = "Nennt im Chat, was auf welchen Gegenstand gewürfelt wurde, und warum."
+L.AUTOROLL_GREED_UNUSABLE = "Gier gewürfelt auf %s: für Euch nicht benutzbar." -- item link
+L.AUTOROLL_PASS_UNUSABLE = "Gepasst bei %s: für Euch nicht benutzbar." -- item link
+L.AUTOROLL_GREED_GREEN = "Gier gewürfelt auf %s: grün und beim Anlegen gebunden." -- item link
 
 -- LootLog
 L.LOOTLOG_TITLE = "Beuteprotokoll"

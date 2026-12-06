@@ -1,7 +1,9 @@
 -- Loot: taking loot and seeing what was taken, in parts: Fast Loot (everything at once, with the
--- loot window hidden meanwhile), Loot Log (what you loot as a few lines on screen), and Loot Rolls
--- (the Need, Greed, and Pass rolls placed in Edit Mode). Each part is a file in this folder,
--- written as the module it was; they share nothing but this page.
+-- loot window hidden meanwhile), Loot Log (what you loot as a few lines on screen), Loot Rolls
+-- (the Need, Greed, and Pass rolls placed in Edit Mode), and Auto Roll (Greed or Pass by itself on
+-- the rolls the player set a rule for). Each part is a file in this folder, the first three written
+-- as the module each was; they share nothing but this page, and Auto Roll's rules file shares
+-- `module.internal.autoRoll` with it.
 --
 -- Up to 1.10.0 these were three modules, FastLoot, LootLog, and LootRolls. The move below (layout
 -- 35) gives each old module's on/off to its part and its settings to this module.
@@ -16,6 +18,7 @@ local module = ns.NewModule("Loot", L.LOOT_DESC, {
 module.title = L.LOOT_TITLE
 module.group = "items"
 -- No `added`: its parts are older than it.
+module.internal = { autoRoll = {} }
 
 -- Layout 35: the three modules become this one's parts. Fast Loot was on by default; Loot Log and
 -- Loot Rolls off, and Loot Rolls on in Developer's Defaults, as their parts are. Loot Log and Loot

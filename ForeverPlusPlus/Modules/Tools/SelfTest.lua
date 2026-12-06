@@ -373,6 +373,9 @@ local function checkItems()
         "C_AuctionHouse.IsThrottledMessageSystemReady", "C_Item.GetItemInfo" })
     info("items.guild", "IsInGuild " .. join(call("IsInGuild")) .. "; withdraw money (-1 is no limit; "
         .. "only meaningful at a bank) " .. join(call("GetGuildBankWithdrawMoney")))
+    -- Loot's Auto Roll: the calls it makes on a group loot roll. Whether the game lets an addon call
+    -- RollOnLoot from START_LOOT_ROLL only a roll can show: the recorder logs both events.
+    present("items.loot-roll", { "RollOnLoot", "GetLootRollItemInfo", "GetLootRollItemLink", "IsInRaid" })
     present("items.lockpicking", { "C_SpellBook.IsSpellKnown", "GetProfessions", "GetProfessionInfo" })
     info("items.pick-lock", "Pick Lock (1804) known: " .. join(call("C_SpellBook.IsSpellKnown", 1804)))
     local skills = {}
@@ -541,6 +544,10 @@ local MANUAL = {
     "MANUAL repair: at a vendor with Auto Repair on, with and without guild funds; the recorder logs "
         .. "UI_ERROR_MESSAGE lines.",
     "MANUAL cinematic: trigger a cinematic with Skip Cinematics on and its Debug option on.",
+    "MANUAL loot roll: in a group, with Loot's Auto Roll on (Gear You Can't Use: Greed), let gear you "
+        .. "can't use drop for a roll; check chat says it rolled Greed, the roll frame went away, and the "
+        .. "recorder shows START_LOOT_ROLL then CANCEL_LOOT_ROLL with no ADDON_ACTION_BLOCKED or "
+        .. "ADDON_ACTION_FORBIDDEN after it.",
     "MANUAL auction: open the Auction House, let Item Tooltips scan auction prices, then post an "
         .. "item; watch that the Sell tab list fills.",
     "MANUAL professions: open a profession with the Professions module on; check the recipe colors, "
@@ -607,6 +614,10 @@ local function onEvent(_, event, ...)
         recordTaxiMap()
     elseif event == "UI_ERROR_MESSAGE" then
         record("UI_ERROR_MESSAGE " .. join(...))
+    elseif event == "START_LOOT_ROLL" then
+        local rollID = ...
+        record(format("START_LOOT_ROLL %s: item info %s; link %s", text(rollID),
+            join(call("GetLootRollItemInfo", rollID)), join(call("GetLootRollItemLink", rollID))))
     elseif event == "CHAT_MSG_SYSTEM" or event == "CHAT_MSG_COMBAT_FACTION_CHANGE" then
         local message = ...
         if event == "CHAT_MSG_COMBAT_FACTION_CHANGE" or (ns.IsText(message)
@@ -665,7 +676,8 @@ local function startRecorder()
         "PLAYER_CONTROL_GAINED", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "DUEL_REQUESTED",
         "CINEMATIC_START", "MAJOR_FACTION_RENOWN_LEVEL_CHANGED", "KNOWN_TITLES_UPDATE",
         "CHAT_MSG_COMBAT_FACTION_CHANGE", "CHAT_MSG_SYSTEM", "UI_ERROR_MESSAGE", "MERCHANT_SHOW",
-        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD" }) do
+        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "START_LOOT_ROLL",
+        "CANCEL_LOOT_ROLL", "CONFIRM_LOOT_ROLL", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
         pcall(recorder.RegisterEvent, recorder, event)
     end
     -- Self Test is always on, so these always run once hooked. Each skips a function this

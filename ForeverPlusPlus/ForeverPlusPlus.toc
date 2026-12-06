@@ -253,6 +253,8 @@ Modules\Items\Loot\Loot.lua
 Modules\Items\Loot\FastLoot.lua
 Modules\Items\Loot\LootLog.lua
 Modules\Items\Loot\LootRolls.lua
+Modules\Items\Loot\AutoRoll.lua
+Modules\Items\Loot\AutoRollRules.lua
 Modules\Interface\Tooltips.lua
 Modules\Character\Gathering\Gathering.lua
 Modules\Character\Gathering\KeepTracking.lua

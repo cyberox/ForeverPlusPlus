@@ -906,8 +906,35 @@ L.UPGRADEARROWS_UNKNOWN_LIST = "Stats without a weight: %s"
 
 -- Loot
 L.LOOT_TITLE = "Loot"
-L.LOOT_DESC = "Take everything at once, see what you loot in a few lines on screen, and place the "
-    .. "Need, Greed, and Pass rolls where you want them."
+L.LOOT_DESC = "Take everything at once, see what you loot in a few lines on screen, place the Need, "
+    .. "Greed, and Pass rolls where you want them, and have Greed or Pass rolled for you on loot you "
+    .. "don't want."
+
+-- AutoRoll
+L.AUTOROLL_TITLE = "Auto Roll"
+L.AUTOROLL_DESC = "Roll Greed or Pass for you on group loot, by the rules you pick: on gear you can't "
+    .. "use, and on green items that bind when equipped."
+L.AUTOROLL_NOTICE = "Never rolls Need, or on an item that binds when picked up."
+L.AUTOROLL_NOTICE_DESC = "Those rolls are always yours: the game asks you to confirm a roll on an item "
+    .. "that binds when picked up."
+L.AUTOROLL_REFUSED = "The game blocked Auto Roll from rolling."
+L.AUTOROLL_REFUSED_DESC = "It stops until /reload, and every roll is yours meanwhile."
+L.AUTOROLL_UNUSABLE = "Gear You Can't Use"
+L.AUTOROLL_UNUSABLE_DESC = "What to roll on armor and weapons your character can't use, such as plate "
+    .. "for a Mage. Gear you're only too low a level for is left to you."
+L.AUTOROLL_GREENS = "Bind on Equip Green Items"
+L.AUTOROLL_GREENS_DESC = "What to roll on green items that bind when equipped, even ones you could "
+    .. "use. Gear You Can't Use comes first."
+L.AUTOROLL_GREED = "Greed" -- a roll
+L.AUTOROLL_PASS = "Pass" -- a roll
+L.AUTOROLL_OFF = "Off"
+L.AUTOROLL_RAIDS = "Not in Raids"
+L.AUTOROLL_RAIDS_DESC = "Leave every roll to you while you're in a raid group."
+L.AUTOROLL_KEY_DESC = "Hold this key as a roll appears to leave it to you."
+L.AUTOROLL_CHAT_DESC = "Say in chat what was rolled on each item, and why."
+L.AUTOROLL_GREED_UNUSABLE = "Rolled Greed on %s, which you can't use." -- item link
+L.AUTOROLL_PASS_UNUSABLE = "Passed on %s, which you can't use." -- item link
+L.AUTOROLL_GREED_GREEN = "Rolled Greed on %s, a green item that binds when equipped." -- item link
 
 -- LootLog
 L.LOOTLOG_TITLE = "Loot Log"
