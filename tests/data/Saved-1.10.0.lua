@@ -1342,4 +1342,199 @@ return {
             tooltip = false,
         },
     },
+    others = {
+        BagSlotCounter = {
+            scale = 110,
+            x = 1001,
+            y = 1002,
+        },
+        CombatAlert = {
+            scale = 110,
+            x = 1003,
+            y = 1004,
+        },
+        CompassBar = {
+            scale = 110,
+            x = 1005,
+            y = 1006,
+        },
+        CurrencyBar = {
+            scale = 130,
+            x = 1007,
+            y = 1008,
+        },
+        FishingKey = {
+            scale = 110,
+            x = 1009,
+            y = 1010,
+        },
+        FlightTimer = {
+            scale = 110,
+            x = 1011,
+            y = 1012,
+        },
+        LootLog = {
+            scale = 110,
+            x = 1013,
+            y = 1014,
+        },
+        LootRolls = {
+            scale = 110,
+            x = 1015,
+            y = 1016,
+        },
+        Macros = {
+            smartBuffScale = 110,
+            smartBuffX = 1017,
+            smartBuffY = 1018,
+        },
+        MovableFramerate = {
+            scale = 110,
+            x = 1019,
+            y = 1020,
+        },
+        QuestItemButton = {
+            scale = 110,
+            x = 1021,
+            y = 1022,
+        },
+        Waypoints = {
+            scale = 110,
+            x = 1023,
+            y = 1024,
+        },
+        WhisperInvite = {
+            keyword = " 1.10.0",
+        },
+    },
+    data = {
+        AddOnsList = {
+            sets = "account",
+        },
+        AutoDismount = {
+            saved = "account",
+        },
+        AutoScreenshot = {
+            saved = "account",
+        },
+        ChatCopy = {
+            layout = "account",
+        },
+        ChatHistory = {
+            saved = "character",
+        },
+        ConsoleVariables = {
+            favorites = "account",
+            locks = "account",
+            snapshot = "character",
+        },
+        ControllerMode = {
+            applied = "character",
+            modes = "account",
+        },
+        DungeonNameplates = {
+            saved = "account",
+        },
+        ErrorCatcher = {
+            layout = "account",
+            saved = "account",
+        },
+        FishingCast = {
+            saved = "account",
+        },
+        FishingKey = {
+            saved = "account",
+            worn = "character",
+        },
+        FlightTimer = {
+            resume = "character",
+            times = "account",
+        },
+        GatheringMap = {
+            hidden = "character",
+            hiddenKinds = "character",
+            hiddenMinimap = "character",
+            hiddenWorld = "character",
+            nodes = "account",
+        },
+        GatheringTracking = {
+            saved = "account",
+        },
+        GearProbe = {
+            log = "account",
+        },
+        ItemTooltips = {
+            banks = "account",
+            houses = "account",
+        },
+        MinimapButton = {
+            gameToggles = "profile",
+            quickToggles = "profile",
+            saved = "account",
+        },
+        MountGear = {
+            worn = "character",
+        },
+        MovableWindows = {
+            positions = "profile",
+            scales = "profile",
+        },
+        NpcNameplates = {
+            saved = "account",
+        },
+        PlayerNameplates = {
+            saved = "account",
+        },
+        Professions = {
+            vendor = "account",
+        },
+        QuestItemButton = {
+            hidden = "character",
+        },
+        QuestItemSparkles = {
+            saved = "account",
+        },
+        QuestPins = {
+            hidden = "character",
+        },
+        QuestTracker = {
+            done = "character",
+            hidden = "character",
+            state = "character",
+        },
+        QuickPost = {
+            hidden = "character",
+        },
+        RecipeShopping = {
+            hidden = "character",
+        },
+        Screenshots = {
+            cvars = "account",
+            pending = "account",
+        },
+        SkipCinematics = {
+            seen = "account",
+        },
+        SquareMinimap = {
+            sun = "account",
+        },
+        TalentPlanner = {
+            builds = "character",
+        },
+        UpgradeArrows = {
+            trees = "character",
+            weights = "account",
+        },
+        Waypoints = {
+            hidden = "character",
+        },
+        WhisperWindow = {
+            conversations = "character",
+            layout = "account",
+        },
+        WorldMap = {
+            learnedNodes = "character",
+            leyLineSpots = "account",
+        },
+    },
 }
