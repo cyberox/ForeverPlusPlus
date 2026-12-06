@@ -1163,6 +1163,7 @@ option XPRepBars.xpSolid | checkbox false | part xpText
 option XPRepBars.xpTooltip | checkbox true | part xpText
 part APICompatibility.auctionator | checkbox false
 part APICompatibility.pawn | checkbox false
+part APICompatibility.tomtom | checkbox false
 part ActionBars.colors | checkbox false
 part ActionBars.cooldownNumbers | checkbox false
 part ActionBars.keybindText | checkbox false

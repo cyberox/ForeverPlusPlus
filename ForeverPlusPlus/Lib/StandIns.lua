@@ -1,10 +1,10 @@
 -- Standing in for another addon that isn't installed: the globals a module sets so addons made
--- to read that addon (Pawn's stat weights, Auctionator's prices) read ours instead, and what the
--- two stand-ins share that has no frames in it: our stat weights and an item's stats in Pawn's
--- stat names, a price's age as Auctionator counts it, and a small event bus shaped as
--- Auctionator's. A global is only ever set where nothing is, and only taken away while it's still
--- the value we set, so the real addon is never written over. API Compatibility's two parts,
--- Auctionator and Pawn, are what use it.
+-- to read that addon (Pawn's stat weights, Auctionator's prices, TomTom's waypoints) use ours
+-- instead, and what the Pawn and Auctionator stand-ins share that has no frames in it: our stat
+-- weights and an item's stats in Pawn's stat names, a price's age as Auctionator counts it, and a
+-- small event bus shaped as Auctionator's. A global is only ever set where nothing is, and only
+-- taken away while it's still the value we set, so the real addon is never written over. API
+-- Compatibility's three parts, Auctionator, Pawn, and TomTom, are what use it.
 local _, ns = ...
 
 local _G, pairs, ipairs, type, floor = _G, pairs, ipairs, type, math.floor

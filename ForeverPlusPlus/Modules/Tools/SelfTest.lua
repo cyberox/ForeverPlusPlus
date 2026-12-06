@@ -247,6 +247,9 @@ local function checkMap()
         "hash_SlashCmdList" })
     present("map.arrow", { "C_Map.GetUserWaypoint", "C_Map.HasUserWaypoint",
         "C_Map.GetPlayerMapPosition", "C_Map.GetMapWorldSize", "GetPlayerFacing" })
+    -- Who has the TomTom global, for API Compatibility's TomTom (docs/forever-api.md).
+    info("map.tomtom", ns.StandIns.Owns("TomTom") and "TomTom is API Compatibility's stand-in"
+        or ns.StandIns.Taken("TomTom") and "TomTom is another addon's" or "no TomTom")
     present("map.questarrow", { "C_SuperTrack.GetSuperTrackedQuestID",
         "C_QuestLog.GetNextWaypoint", "C_QuestLog.GetQuestsOnMap" })
     local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")

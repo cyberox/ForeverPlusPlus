@@ -313,11 +313,12 @@ L.COMPATIBLEADDONS_QUESTIEDB_WARNING_DESC = "Where a quest, a creature, or a dro
 L.COMPATIBLEADDONS_TRP3_DESC = "Read the roleplay names, name colors, and icons players set in the Total "
     .. "RP 3 addon, for the Total RP 3 options of Nameplates' Player Nameplates."
 
--- APICompatibility. Auctionator, Pawn, and Cheap Upgrades are other addons' names, and its parts'
--- names as they are; Forever++ is the name of the one Pawn scale. None is translated.
+-- APICompatibility. Auctionator, Pawn, TomTom, Cheap Upgrades, and Questie are other addons' names,
+-- and its parts' names as they are; Forever++ is the name of the one Pawn scale. None is translated.
 L.APICOMPAT_TITLE = "API Compatibility"
-L.APICOMPAT_DESC = "Stand in for Auctionator or Pawn while it isn't installed, so addons made to read "
-    .. "them, such as Cheap Upgrades, read Forever++'s auction prices and stat weights instead."
+L.APICOMPAT_DESC = "Stand in for Auctionator, Pawn, or TomTom while it isn't installed, so addons made "
+    .. "for them, such as Cheap Upgrades and Questie, use Forever++'s auction prices, stat weights, "
+    .. "and map pin instead."
 L.AUCTIONATORCOMPAT_TITLE = "Auctionator"
 L.AUCTIONATORCOMPAT_DESC = "Stand in for the Auctionator addon while it isn't installed, so other addons "
     .. "made to read Auctionator's prices read Auction House's Auction Prices instead."
@@ -338,3 +339,16 @@ L.PAWNCOMPAT_NEEDS_DESC = "Without Upgrade Arrows there are no stat weights or u
 L.PAWNCOMPAT_LIMITS = "Other addons see Pawn as installed, with one scale."
 L.PAWNCOMPAT_LIMITS_DESC = "Pawn's window, its own scales, and gems aren't here, so an addon that uses "
     .. "them may show an error."
+L.TOMTOMCOMPAT_TITLE = "TomTom"
+L.TOMTOMCOMPAT_DESC = "Stand in for the TomTom addon while it isn't installed, so other addons that "
+    .. "send waypoints to TomTom, such as Questie, put the map pin there instead, for Waypoints' arrow "
+    .. "to follow."
+L.TOMTOMCOMPAT_INSTALLED = "TomTom, or an addon standing in for it, is installed, so there is nothing "
+    .. "to stand in for."
+L.TOMTOMCOMPAT_INSTALLED_DESC = "Other addons send their waypoints to it."
+L.TOMTOMCOMPAT_NO_ARROW = "Waypoints is off, so no arrow points to the map pin."
+L.TOMTOMCOMPAT_NO_ARROW_DESC = "The map pin is still set, with the game's own marker in the world."
+L.TOMTOMCOMPAT_LIMITS = "Other addons see TomTom as installed, with one waypoint at a time."
+L.TOMTOMCOMPAT_LIMITS_DESC = "Each waypoint an addon sends takes the map pin's place. TomTom's own arrow, "
+    .. "waypoint list, and options aren't here, so an addon that uses them may show an error. After "
+    .. "turning this on, /reload so addons that look for TomTom at login find it."

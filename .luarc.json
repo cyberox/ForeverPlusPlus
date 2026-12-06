@@ -228,6 +228,7 @@
     "GetChatTypeIndex",
     "C_AddOns",
     "LibQuestieDB",
+    "TomTom",
     "C_AddOnProfiler",
     "debugprofilestop",
     "UpdateAddOnMemoryUsage",
