@@ -282,6 +282,16 @@ local note
 -- rounding the game's pin may do.
 local SAME_PIN = 0.0001
 
+-- Whether `pin` (C_Map.GetUserWaypoint's) is on `mapID` at x, y.
+local function pinAt(pin, mapID, x, y)
+    if not (pin and pin.uiMapID == mapID and pin.position) then
+        return false
+    end
+    local px, py = pin.position.x, pin.position.y
+    return ns.IsNumber(px) and ns.IsNumber(py) and math.abs(px - x) < SAME_PIN
+        and math.abs(py - y) < SAME_PIN
+end
+
 ---The name the map pin was given when it was set (WorldMap.SetWaypoint's `text`), or nil for a
 ---pin with none, one set another way, or no pin.
 ---@param pin? table the pin (C_Map.GetUserWaypoint's), read now when not given
@@ -293,15 +303,21 @@ function WorldMap.WaypointNote(pin)
     if pin == nil then
         pin = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
     end
-    if not (pin and pin.uiMapID == note.mapID and pin.position) then
-        return nil
-    end
-    local x, y = pin.position.x, pin.position.y
-    if ns.IsNumber(x) and ns.IsNumber(y) and math.abs(x - note.x) < SAME_PIN
-        and math.abs(y - note.y) < SAME_PIN then
+    if pinAt(pin, note.mapID, note.x, note.y) then
         return note.text
     end
     return nil
+end
+
+---Whether the map pin is on `mapID` at x, y (0 to 1), allowing for the rounding the game's pin
+---may do: for something that set the pin there and wants to know it's still there.
+---@param mapID number
+---@param x number
+---@param y number
+---@return boolean
+function WorldMap.PinAt(mapID, x, y)
+    local pin = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
+    return pinAt(pin, mapID, x, y)
 end
 
 ---Puts Blizzard's map pin on `mapID` at x, y (0 to 1) and tracks it, so the game draws the pin

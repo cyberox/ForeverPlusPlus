@@ -384,6 +384,7 @@ Modules\System\MinimapButton.lua
 Modules\System\APICompatibility\APICompatibility.lua
 Modules\System\APICompatibility\Auctionator.lua
 Modules\System\APICompatibility\Pawn.lua
+Modules\System\APICompatibility\TomTom.lua
 Modules\Chat\ChatTools\ChatTools.lua
 Modules\Chat\ChatTools\Copy.lua
 Modules\Chat\ChatTools\History.lua

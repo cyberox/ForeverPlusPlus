@@ -316,6 +316,13 @@ ns.changelog = {
                     .. "default) and again when it runs out, on screen, in chat, or with a sound, as "
                     .. "Low Ammo Warning does. A Warlock's Soul Shards count too. Only reagents you've "
                     .. "carried since logging in warn, so a spell you never use is quiet." },
+                { L.APICOMPAT_TITLE, "TomTom, a new part, off by default, stands in for the TomTom "
+                    .. "addon while it isn't installed, so addons that send waypoints to TomTom, such "
+                    .. "as Questie's Set TomTom Target and Ctrl+click on its map icons, put the map pin "
+                    .. "there instead, named for what it points to, and Waypoints' arrow follows it. "
+                    .. "There's one waypoint at a time, each taking the map pin's place, and TomTom's "
+                    .. "own arrow, waypoint list, and options aren't part of it. /way stays "
+                    .. "Waypoints'." },
                 { L.CHANGELOG_SETTINGS, "Color settings show a small swatch of each color in their "
                     .. "dropdown, and a new Custom... choice opens the game's color picker to "
                     .. "choose any color." },
