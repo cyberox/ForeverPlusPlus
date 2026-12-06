@@ -187,9 +187,20 @@ local FULL_SCREEN = {
 -- branch's Blizzard_WorldMap.lua, checked 2026-11-30), hooked so its size follows.
 local SWITCHES = { "Maximize", "Minimize" }
 
-local function fullScreen(frame, name)
-    local check = FULL_SCREEN[name]
-    return check and check(frame) or false
+-- Windows Blizzard opens at the mouse, by name: while it does, the window is Blizzard's as one
+-- filling the screen is, so a drag of it neither moves it nor is kept, and a place kept from before
+-- stays kept, for when it opens in its own place again. The loot window opens at the mouse with
+-- the game's Loot Under Mouse setting (`lootUnderMouse`) or the controller interface on, a plain
+-- Show after Blizzard's own SetPoint, which a place of ours would otherwise undo
+-- (LootFrameMixin:Open, Blizzard_UIPanels_Game/Mainline/LootFrame.lua, `forever` branch).
+local AT_MOUSE = {
+    LootFrame = function() return ns.CVars.IsOn("lootUnderMouse") or ns.Gamepad.On() end,
+}
+
+-- Whether a window is Blizzard's to place and size now: filling the screen, or opened at the mouse.
+local function blizzardPlaces(frame, name)
+    local full, mouse = FULL_SCREEN[name], AT_MOUSE[name]
+    return full and full(frame) or mouse and mouse() or false
 end
 
 -- Windows another addon moves and keeps a place for itself, by name: while it's there, the window
@@ -285,11 +296,11 @@ local function canMove(frame)
     if InCombatLockdown() and frame:IsProtected() or owned(nameOf[frame]) then
         return false
     end
-    return not fullScreen(frame, nameOf[frame])
+    return not blizzardPlaces(frame, nameOf[frame])
 end
 
--- A window filling the screen goes back to Blizzard's size, keeping the player's for when it
--- doesn't any more.
+-- A window filling the screen (or opened at the mouse) goes back to Blizzard's size, keeping the
+-- player's for when it doesn't any more.
 local function unscale(frame)
     if baseScale[frame] == nil or InCombatLockdown() and frame:IsProtected() or owned(nameOf[frame]) then
         return
@@ -305,7 +316,7 @@ local function place(frame)
     if placing or frame == dragging or not module.enabled then
         return
     end
-    if fullScreen(frame, nameOf[frame]) then
+    if blizzardPlaces(frame, nameOf[frame]) then
         unscale(frame)
         return
     end

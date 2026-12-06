@@ -1,6 +1,6 @@
 -- Changing game settings (CVars) from a module, putting the player's own values back, keeping
 -- one at a value the player chose (Hold), the player's own choice while a module holds one
--- (Own, Choose, SetOwn), and snapshots of many CVars to put back later (Snapshot, Changes).
+-- (Own, Choose, SetOwn), letting go of one a module no longer sets (Forget, Release), and snapshots of many CVars to put back later (Snapshot, Changes).
 -- Each module keeps the originals in its own saved table (usually a field of module.db), so they
 -- survive a reload and two modules don't lose each other's. Many CVars (nameplates among them)
 -- can't change in combat, so changes made then wait for it to end, in order (ns.AfterCombat).
@@ -193,6 +193,41 @@ function CVars.RestoreAll(saved)
     ns.AfterCombat(function()
         for name, value in pairs(saved) do
             C_CVar.SetCVar(name, value)
+            saved[name] = nil
+        end
+    end)
+end
+
+-- Letting go of a CVar a module no longer sets ------------------------------------------------------
+-- A module that once held a CVar at a value and no longer sets it (the player's to choose now) may
+-- still keep the player's value from then. Anything but the held value in the CVar now is the
+-- player's own choice since, which stands: the kept value is forgotten, never put back over it.
+
+---Forgets the player's value `saved` kept for a CVar once the CVar no longer holds `held`.
+---@param saved table
+---@param names string|string[]
+---@param held string the value the module held it at
+function CVars.Forget(saved, names, held)
+    ns.AfterCombat(function()
+        local name = find(names)
+        if name and saved[name] ~= nil and not CVars.Same(C_CVar.GetCVar(name), held) then
+            saved[name] = nil
+        end
+    end)
+end
+
+---Lets go of a CVar a module held at `held`: puts the player's kept value back only while the CVar
+---still holds `held`, and keeps nothing either way.
+---@param saved table
+---@param names string|string[]
+---@param held string
+function CVars.Release(saved, names, held)
+    ns.AfterCombat(function()
+        local name = find(names)
+        if name and saved[name] ~= nil then
+            if CVars.Same(C_CVar.GetCVar(name), held) then
+                C_CVar.SetCVar(name, saved[name])
+            end
             saved[name] = nil
         end
     end)
