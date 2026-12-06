@@ -470,6 +470,8 @@ L.QUICKPOST_HIDDEN_EMPTY = "목록에서 뺀 아이템이 없습니다. 목록�
 L.QUICKPOST_HIDDEN = "숨김 (%d)"
 L.QUICKPOST_BACK = "뒤로"
 L.QUICKPOST_ROW_INFO = "x%d   개당 %s" -- how many in the bags, the price for one
+-- After the quantity box: how many in the bags, the price for one.
+L.QUICKPOST_ROW_INFO_OF = "/ %d   개당 %s"
 L.QUICKPOST_HIDDEN_INFO = "가방에 x%d"
 L.QUICKPOST_ITEM = "아이템 %d" -- an item ID, while its name loads
 L.QUICKPOST_SEARCH_MENU = "경매장에서 검색"
@@ -506,6 +508,7 @@ L.QUICKPOST_STOP = "중지"
 L.QUICKPOST_RESCAN_DESC = "목록의 모든 아이템과, 마지막 가격이 하루보다 오래된 아이템의 최저가를 "
     .. "아이템마다 한 번씩 검색해 확인합니다."
 L.QUICKPOST_RESCANNING = "가격 확인 중: %d / %d"
+L.QUICKPOST_QUANTITY_DESC = "등록할 수량입니다. 경매장을 열 때마다 전부로 시작합니다."
 
 -- RecipeShopping
 L.RECIPESHOPPING_TITLE = "제조법 장보기"

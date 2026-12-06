@@ -413,6 +413,8 @@ L.QUICKPOST_HIDDEN_EMPTY = "没有排除任何物品。在列表中右键点击�
 L.QUICKPOST_HIDDEN = "已隐藏（%d）"
 L.QUICKPOST_BACK = "返回"
 L.QUICKPOST_ROW_INFO = "x%d   每个%s" -- how many in the bags, the price for one
+-- After the quantity box: how many in the bags, the price for one.
+L.QUICKPOST_ROW_INFO_OF = "/ %d   每个%s"
 L.QUICKPOST_HIDDEN_INFO = "背包中x%d"
 L.QUICKPOST_ITEM = "物品%d" -- an item ID, while its name loads
 L.QUICKPOST_SEARCH_MENU = "在拍卖行中搜索"
@@ -444,6 +446,7 @@ L.QUICKPOST_RESCAN = "重新查询"
 L.QUICKPOST_STOP = "停止"
 L.QUICKPOST_RESCAN_DESC = "查询列表中每件物品的最低价格，以及上次价格已超过一天的物品，每件搜索一次。"
 L.QUICKPOST_RESCANNING = "正在查询价格：%d/%d"
+L.QUICKPOST_QUANTITY_DESC = "要上架的数量。每次打开拍卖行时，都从全部开始。"
 
 -- RecipeShopping
 L.RECIPESHOPPING_TITLE = "配方采购"
