@@ -78,7 +78,7 @@ Bags, loot, vendors, the auction house, and the mailbox. 7 modules.
 | Item Tooltips | itself, with 10 of its parts: Sell Price, Repair Cost, Item Count, Disenchant, Pair Short Lines, Color Stats, Short Stat Text, New in Forever, Quests, Compare Crafted Gear. Auction Prices leaves for Auction House | on | fewer than today's 24 | itemtooltip |
 | **Bags** | Bag Slot Counter, Auto Open Containers, Easy Delete, Delete Junk for Loot, Auto Weapon Buff, Comprehend Scrolls | 2 of 6 | 21 | frame (Bag Slot Counter) |
 | **Loot** | Loot Log, Loot Rolls, Fast Loot, Auto Roll (new in 2.0.0) | 1 of 4 | 44 | frame |
-| **Vendors** | Auto Repair, Auto Sell Junk, Bulk Buy, Wide Vendor Window | 2 of 4 | 7 | none |
+| **Vendors** | Auto Repair, Auto Sell Junk, Auto Restock, Bulk Buy, Wide Vendor Window | 2 of 5 | 14 | none |
 | **Auction House** | Auction Prices (split out of Item Tooltips), Auction Totals, Quick Post, Recipe Shopping, Waylaid Crates (opens out: Bundle Costs, Auction House Category) | 3 of 5 | 7 and Auction Prices' | itemtooltip |
 | **Mail** | new in 2.0.0: Express Clicks, Recipients, Select Mail, Mail Summary | off, 0 of 4 | 2 | window (Select Mail) |
 
@@ -129,7 +129,7 @@ Your gear, spells, and professions. 9 modules.
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
 | Character Window | itself, with its part: Hit Cap | on | 11 | none |
-| **Gear Warnings** | Durability Warning, Low Ammo Warning | 1 of 2 | 14 | frame |
+| **Gear Warnings** | Durability Warning, Low Ammo Warning, Low Reagents Warning | 1 of 3 | 19 | frame |
 | Smart Macros | itself, with its parts: Smart Buff, Health and Mana | off | 26 | frame |
 | Talent Planner | itself | on | 3 | none |
 | **Trainers** | Trainer Spells, Train All | 0 of 2 | 4 | none |

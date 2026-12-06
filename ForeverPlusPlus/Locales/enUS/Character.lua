@@ -60,7 +60,7 @@ L.CHARACTERWINDOW_HITCAP_OVER = "(%s over)" -- after Capped: the hit past the ca
 -- Gear Warnings
 L.GEARWARNINGS_TITLE = "Gear Warnings"
 L.GEARWARNINGS_DESC = "Warn you before your gear lets you down: when it is about to break, and when "
-    .. "your ammo is about to run out."
+    .. "your ammo or reagents are about to run out."
 
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "Durability Warning"
@@ -122,6 +122,33 @@ L.LOWAMMOWARNING_PROBE_DESC = "Print what the client answers for your ranged wea
 L.LOWAMMOWARNING_PROBE_LINE = "Ammo: ranged item %s; ammo slot %s (by name %s), texture %s, item %s, class %s, slot count %s, bag count %s"
 L.LOWAMMOWARNING_PROBE_RESULT = "Ammo: UnitUsesAmmo %s, AmmoNeeded %s; uses ammo %s, count %s"
 -- [/english]
+
+-- Low Reagents Warning
+L.LOWREAGENTS_TITLE = "Low Reagents Warning"
+L.LOWREAGENTS_DESC = "Warn you when a reagent that the spells you know use up drops below the count "
+    .. "you pick, and when it runs out, so you restock in time."
+L.LOWREAGENTS_NOTICE = "Only for reagents you've carried since logging in."
+L.LOWREAGENTS_NOTICE_DESC = "A spell whose reagent you never carry, such as a ritual you don't cast, "
+    .. "gives no warning."
+L.LOWREAGENTS_THRESHOLD = "Warn Below"
+L.LOWREAGENTS_THRESHOLD_DESC = "Warn when a reagent, counted across your bags, drops below this many."
+L.LOWREAGENTS_OUT = "Warn when Out"
+L.LOWREAGENTS_OUT_DESC = "Warn once more when a reagent runs out and the spells that use it can't be "
+    .. "cast."
+L.LOWREAGENTS_ALERT = "On-Screen Alert"
+L.LOWREAGENTS_ALERT_DESC = "Show the warning in red in the middle of the screen, where the game says "
+    .. "\"Inventory is full\"."
+L.LOWREAGENTS_SOUND_DESC = "Play a sound with the warning."
+L.LOWREAGENTS_CHAT_DESC = "Say in chat which reagent is low and how many are left. A reagent that's "
+    .. "already low when you log in gets only this line, once you've loaded in."
+L.LOWREAGENTS_LOW_ITEM = { "%s: %d left.", "%s: %d left." } -- item link, count
+L.LOWREAGENTS_OUT_ITEM = "%s: none left." -- item link
+L.LOWREAGENTS_ALERT_LOW = { "%s: %d left", "%s: %d left" } -- item name, count
+L.LOWREAGENTS_ALERT_OUT = "%s: none left" -- item name
+L.LOWREAGENTS_REAGENT = "Reagent" -- in place of a reagent's name the game hasn't loaded yet
+L.LOWREAGENTS_TEST = "Preview Warning"
+L.LOWREAGENTS_TEST_BUTTON = "Test"
+L.LOWREAGENTS_TEST_DESC = "Give the low reagent warning now, in every way turned on."
 
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "Talent Planner"

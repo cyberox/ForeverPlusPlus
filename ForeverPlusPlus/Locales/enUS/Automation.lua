@@ -99,6 +99,31 @@ L.AUTOSELLJUNK_FULL = { -- count
     "Buyback is full: %d junk item left unsold.",
     "Buyback is full: %d junk items left unsold.",
 }
+-- Restock (Vendors' part)
+L.RESTOCK_TITLE = "Auto Restock"
+L.RESTOCK_DESC = "Buy ammo and the reagents your spells use when you talk to a merchant who sells "
+    .. "them, up to the amounts you pick, and say in chat what they cost. Hold the Skip Key to skip it."
+L.RESTOCK_NOTICE_DESC = "A merchant you talk to in combat is left alone, and buying stops when "
+    .. "combat starts."
+L.RESTOCK_AMMO = "Ammo"
+L.RESTOCK_AMMO_DESC = "Buy more of the arrows or bullets in your ammo slot."
+L.RESTOCK_AMMO_COUNT = "Ammo to Carry"
+L.RESTOCK_AMMO_COUNT_DESC = "How many arrows or bullets to carry, counted across your bags."
+L.RESTOCK_REAGENTS = "Reagents"
+L.RESTOCK_REAGENTS_DESC = "Buy more of each reagent that the spells you know use up."
+L.RESTOCK_STACKS = "Stacks to Carry"
+L.RESTOCK_STACKS_DESC = "How many full stacks of each reagent to carry."
+L.RESTOCK_STACKS_VALUE = { "%d stack", "%d stacks" } -- count
+L.RESTOCK_LIMIT = "Spend Limit"
+L.RESTOCK_LIMIT_DESC = "The most to spend at one merchant. What's left waits for your next visit."
+L.RESTOCK_LIMIT_NONE = "No Limit"
+L.RESTOCK_KEY_DESC = "Hold this key as you talk to the merchant to buy nothing."
+L.RESTOCK_CHAT_DESC = "Say in chat what was bought and what it cost, and what the Spend Limit or "
+    .. "your money left unbought."
+L.RESTOCK_BOUGHT = "Restocked %s for %s." -- the items bought, money
+L.RESTOCK_COUNT = "%s x%d" -- item link, how many
+L.RESTOCK_LIMIT_LEFT = "Spend Limit reached: %s left to buy." -- the items
+L.RESTOCK_NO_MONEY = "Not enough money to restock %s." -- the items
 
 -- Gathering (its parts are GatheringTracking, below, and ProfessionTooltips, in Items.lua)
 L.GATHERING_TITLE = "Gathering"

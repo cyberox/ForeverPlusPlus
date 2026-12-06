@@ -57,6 +57,7 @@ data SmallHelpers.seen | account
 data SmallHelpers.talentGearSets | character
 data TalentPlanner.builds | character
 data Trainers.closed | character
+data Vendors.restockLast | character
 data Waypoints.hidden | character
 data WhisperWindow.conversations | character
 data WhisperWindow.layout | account
@@ -425,6 +426,11 @@ option GearWarnings.lowAmmoAlert | checkbox true | part lowAmmo
 option GearWarnings.lowAmmoChat | checkbox false | part lowAmmo
 option GearWarnings.lowAmmoSound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck | part lowAmmo
 option GearWarnings.lowAmmoThreshold | slider 200 in 50..1000 step 50 | part lowAmmo
+option GearWarnings.lowReagentsAlert | checkbox true | part lowReagents
+option GearWarnings.lowReagentsChat | checkbox false | part lowReagents
+option GearWarnings.lowReagentsOut | checkbox true | part lowReagents
+option GearWarnings.lowReagentsSound | dropdown "off" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck | part lowReagents
+option GearWarnings.lowReagentsThreshold | slider 5 in 1..20 step 1 | part lowReagents
 option GearWarnings.out | checkbox true | part lowAmmo
 option GearWarnings.outline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part lowAmmo
 option GearWarnings.scale | slider 100 in 50..200 step 10 | part lowAmmo
@@ -1039,6 +1045,13 @@ option Vendors.funds | dropdown "guildFirst" of guildFirst,guild,own | part repa
 option Vendors.minCost | dropdown "0" of 0,100,1000,10000 | part repair
 option Vendors.repairChat | checkbox true | part repair
 option Vendors.repairSkipKey | dropdown "shift" of shift,ctrl,alt,none | part repair
+option Vendors.restockAmmo | checkbox true | part restock
+option Vendors.restockAmmoCount | slider 1000 in 200..4000 step 200 | part restock
+option Vendors.restockChat | checkbox true | part restock
+option Vendors.restockLimit | dropdown "100000" of 10000,50000,100000,500000,0 | part restock
+option Vendors.restockReagents | checkbox true | part restock
+option Vendors.restockSkipKey | dropdown "shift" of shift,ctrl,alt,none | part restock
+option Vendors.restockStacks | slider 1 in 1..5 step 1 | part restock
 option Vendors.sellJunkChat | checkbox true | part sellJunk
 option Vendors.sellJunkSkipKey | dropdown "shift" of shift,ctrl,alt,none | part sellJunk
 option Waypoints.arriveYards | slider 10 in 5..100 step 5
@@ -1238,6 +1251,7 @@ part Gathering.keepTracking | checkbox true
 part Gathering.skillTooltips | checkbox true
 part GearWarnings.durability | checkbox true
 part GearWarnings.lowAmmo | checkbox false
+part GearWarnings.lowReagents | checkbox false
 part HideAndFade.betaFeedback | checkbox false
 part HideAndFade.damageMeter | checkbox false
 part HideAndFade.errorMessages | checkbox false
@@ -1317,6 +1331,7 @@ part UnitFrames.partyFrameText | checkbox false
 part UnitFrames.portraitDragons | checkbox false
 part Vendors.bulkBuy | checkbox true
 part Vendors.repair | checkbox true
+part Vendors.restock | checkbox false
 part Vendors.sellJunk | checkbox false
 part Vendors.wideWindow | checkbox false
 part Windows.addonsList | checkbox true

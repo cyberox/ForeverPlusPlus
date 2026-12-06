@@ -1,6 +1,6 @@
--- Vendors: what the addon does at a vendor, in parts: Auto Repair, Auto Sell Junk, Bulk Buy (a
--- bigger buying popup), and Wide Vendor Window (20 items to a page). Each part is a file in this
--- folder, written as the module it was.
+-- Vendors: what the addon does at a vendor, in parts: Auto Repair, Auto Sell Junk, Auto Restock
+-- (ammo and reagents, new in 2.0.0), Bulk Buy (a bigger buying popup), and Wide Vendor Window (20
+-- items to a page). Each part is a file in this folder, the older ones written as the module each was.
 --
 -- Up to 1.10.0 these were four modules: AutoRepair, AutoSellJunk, BulkBuy, and WideVendor. The move
 -- below (layout 19) gives each old module's on/off to its part and its settings to this module.

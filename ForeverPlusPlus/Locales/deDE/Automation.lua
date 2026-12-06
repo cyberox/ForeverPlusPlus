@@ -80,6 +80,34 @@ L.AUTOSELLJUNK_FULL = { -- count
     "Rückkauf ist voll: %d Plunderteil bleibt unverkauft.",
     "Rückkauf ist voll: %d Plunderteile bleiben unverkauft.",
 }
+-- Restock (Vendors' part)
+L.RESTOCK_TITLE = "Automatisch nachkaufen"
+L.RESTOCK_DESC = "Kauft Munition und die Reagenzien Eurer Zauber bis zu den gewählten Mengen nach, "
+    .. "wenn Ihr mit einem Händler sprecht, der sie verkauft, und nennt die Kosten im Chat. Haltet "
+    .. "die Taste zum Überspringen, um es auszulassen."
+L.RESTOCK_NOTICE_DESC = "Ein Händler, mit dem Ihr im Kampf sprecht, wird übergangen, und der Kauf "
+    .. "endet, sobald ein Kampf beginnt."
+L.RESTOCK_AMMO = "Munition"
+L.RESTOCK_AMMO_DESC = "Kauft die Pfeile oder Kugeln in Eurem Munitionsplatz nach."
+L.RESTOCK_AMMO_COUNT = "Mitgeführte Munition"
+L.RESTOCK_AMMO_COUNT_DESC = "Wie viele Pfeile oder Kugeln Ihr dabeihaben wollt, über alle Taschen "
+    .. "gezählt."
+L.RESTOCK_REAGENTS = "Reagenzien"
+L.RESTOCK_REAGENTS_DESC = "Kauft jedes Reagenz nach, das Eure bekannten Zauber verbrauchen."
+L.RESTOCK_STACKS = "Mitgeführte Stapel"
+L.RESTOCK_STACKS_DESC = "Wie viele volle Stapel jedes Reagenzes Ihr dabeihaben wollt."
+L.RESTOCK_STACKS_VALUE = { "%d Stapel", "%d Stapel" } -- count
+L.RESTOCK_LIMIT = "Ausgabenlimit"
+L.RESTOCK_LIMIT_DESC = "Wie viel bei einem Händler höchstens ausgegeben wird. Der Rest wartet auf "
+    .. "Euren nächsten Besuch."
+L.RESTOCK_LIMIT_NONE = "Kein Limit"
+L.RESTOCK_KEY_DESC = "Haltet diese Taste, während Ihr mit dem Händler sprecht, um nichts zu kaufen."
+L.RESTOCK_CHAT_DESC = "Nennt im Chat, was gekauft wurde und was es kostete, und was das "
+    .. "Ausgabenlimit oder Euer Geld ungekauft ließ."
+L.RESTOCK_BOUGHT = "Nachgekauft: %s für %s." -- the items bought, money
+L.RESTOCK_COUNT = "%s x%d" -- item link, how many
+L.RESTOCK_LIMIT_LEFT = "Ausgabenlimit erreicht, noch zu kaufen: %s." -- the items
+L.RESTOCK_NO_MONEY = "Nicht genug Geld zum Nachkaufen: %s." -- the items
 
 -- Gathering
 L.GATHERING_TITLE = "Sammeln"

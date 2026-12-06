@@ -299,8 +299,8 @@ L.BULKBUY_NOTICE_DESC = "토큰이나 다른 아이템이 드는 아이템은 �
 
 -- Vendors
 L.VENDORS_TITLE = "상인"
-L.VENDORS_DESC = "상인과 대화하면 장비를 수리하고 잡동사니를 판매하며, 한 번에 한 묶음보다 많이 사고, "
-    .. "페이지마다 물품을 20개 표시합니다."
+L.VENDORS_DESC = "상인과 대화하면 장비를 수리하고 잡동사니를 판매하며 탄약과 재료를 보충하고, 한 번에 한 묶음보다 많이 사고, 페이지마다 물품을 20개 "
+    .. "표시합니다."
 L.VENDORS_SECTION_WINDOW = "상인 창"
 
 -- Mail

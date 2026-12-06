@@ -266,7 +266,7 @@ L.BULKBUY_NOTICE_DESC = "需要代币或其他物品购买的物品仍使用游�
 
 -- Vendors
 L.VENDORS_TITLE = "商人"
-L.VENDORS_DESC = "与商人交谈时修理装备并出售垃圾，一次购买多于一组，每页显示20件物品。"
+L.VENDORS_DESC = "与商人交谈时修理装备、出售垃圾并补充弹药和材料，一次购买多于一组，每页显示20件物品。"
 L.VENDORS_SECTION_WINDOW = "商人窗口"
 
 -- Mail

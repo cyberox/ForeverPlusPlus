@@ -71,6 +71,28 @@ L.AUTOSELLJUNK_SOLD_FULL = {
 L.AUTOSELLJUNK_FULL = { -- count
     "재매입 목록이 가득 찼습니다: 잡동사니 %d개는 팔지 않았습니다.",
 }
+-- Restock (Vendors' part)
+L.RESTOCK_TITLE = "자동 보충"
+L.RESTOCK_DESC = "탄약이나 주문에 쓰는 재료를 파는 상인과 대화하면 정한 양까지 사고, 든 비용을 대화창에 알립니다. 건너뛰려면 건너뛰기 키를 누르고 있으십시오."
+L.RESTOCK_NOTICE_DESC = "전투 중에 대화한 상인에게서는 사지 않으며, 전투가 시작되면 구매를 멈춥니다."
+L.RESTOCK_AMMO = "탄약"
+L.RESTOCK_AMMO_DESC = "탄약 칸의 화살이나 탄환을 더 삽니다."
+L.RESTOCK_AMMO_COUNT = "지닐 탄약"
+L.RESTOCK_AMMO_COUNT_DESC = "모든 가방을 합쳐 화살이나 탄환을 몇 개 지닐지 정합니다."
+L.RESTOCK_REAGENTS = "재료"
+L.RESTOCK_REAGENTS_DESC = "배운 주문이 소모하는 재료를 종류마다 더 삽니다."
+L.RESTOCK_STACKS = "지닐 묶음"
+L.RESTOCK_STACKS_DESC = "재료마다 가득 찬 묶음을 몇 개 지닐지 정합니다."
+L.RESTOCK_STACKS_VALUE = { "%d묶음" } -- count
+L.RESTOCK_LIMIT = "지출 한도"
+L.RESTOCK_LIMIT_DESC = "상인 한 곳에서 쓸 수 있는 최대 금액입니다. 남은 것은 다음 방문 때 삽니다."
+L.RESTOCK_LIMIT_NONE = "한도 없음"
+L.RESTOCK_KEY_DESC = "상인과 대화할 때 이 키를 누르고 있으면 아무것도 사지 않습니다."
+L.RESTOCK_CHAT_DESC = "산 물품과 비용, 그리고 지출 한도나 돈이 모자라 사지 못한 물품을 대화창에 알립니다."
+L.RESTOCK_BOUGHT = "보충했습니다: %s, 비용 %s." -- the items bought, money
+L.RESTOCK_COUNT = "%s x%d" -- item link, how many
+L.RESTOCK_LIMIT_LEFT = "지출 한도에 도달했습니다. 사지 못한 물품: %s." -- the items
+L.RESTOCK_NO_MONEY = "돈이 부족해 보충하지 못했습니다: %s." -- the items
 
 -- Gathering
 L.GATHERING_TITLE = "채집"

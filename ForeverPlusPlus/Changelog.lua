@@ -269,6 +269,17 @@ ns.changelog = {
                     .. "upgrades, as one Pawn scale called Forever++. With it on, Cheap Upgrades' "
                     .. "Use Pawn's Stat Weights judges gear by your Forever++ weights, with nothing "
                     .. "to export or import." },
+                { L.VENDORS_TITLE, "Auto Restock, a new part, off by default, buys more of the ammo in "
+                    .. "your ammo slot and of the reagents your known spells use up when you talk to a "
+                    .. "merchant who sells them: up to 1000 shots and one full stack of each reagent "
+                    .. "by default, only what fits in your bags, and no more than the Spend Limit for "
+                    .. "the visit (10 gold by default). It says in chat what it bought and what it "
+                    .. "cost. Hold the Skip Key to skip it; it never buys in combat." },
+                { L.GEARWARNINGS_TITLE, "Low Reagents Warning, a new part, off by default, warns once "
+                    .. "when a reagent your known spells use up drops below a count you pick (5 by "
+                    .. "default) and again when it runs out, on screen, in chat, or with a sound, as "
+                    .. "Low Ammo Warning does. A Warlock's Soul Shards count too. Only reagents you've "
+                    .. "carried since logging in warn, so a spell you never use is quiet." },
                 { L.CHANGELOG_SETTINGS, "Color settings show a small swatch of each color in their "
                     .. "dropdown, and a new Custom... choice opens the game's color picker to "
                     .. "choose any color." },

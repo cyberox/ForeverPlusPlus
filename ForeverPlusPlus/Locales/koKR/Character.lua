@@ -54,7 +54,7 @@ L.CHARACTERWINDOW_HITCAP_OVER = "(%s 초과)"
 
 -- Gear Warnings
 L.GEARWARNINGS_TITLE = "장비 경고"
-L.GEARWARNINGS_DESC = "장비가 문제를 일으키기 전에 알려 줍니다. 장비가 곧 파손될 때와 탄약이 떨어져 갈 때입니다."
+L.GEARWARNINGS_DESC = "장비가 문제를 일으키기 전에 알려 줍니다. 장비가 곧 파손될 때와 탄약이나 재료가 떨어져 갈 때입니다."
 
 -- Durability Warning
 L.DURABILITYWARNING_TITLE = "내구도 경고"
@@ -106,6 +106,28 @@ L.LOWAMMOWARNING_ALERT_OUT = "탄약이 다 떨어졌습니다"
 L.LOWAMMOWARNING_TEST = "경고 미리 보기"
 L.LOWAMMOWARNING_TEST_BUTTON = "시험"
 L.LOWAMMOWARNING_TEST_DESC = "켜 둔 모든 방식으로 지금 탄약 부족 경고를 보냅니다."
+
+-- Low Reagents Warning
+L.LOWREAGENTS_TITLE = "재료 부족 경고"
+L.LOWREAGENTS_DESC = "배운 주문이 소모하는 재료가 정한 개수 아래로 떨어질 때와 다 떨어졌을 때 경고해 제때 보충하게 합니다."
+L.LOWREAGENTS_NOTICE = "접속한 뒤 지닌 적이 있는 재료만 경고합니다."
+L.LOWREAGENTS_NOTICE_DESC = "쓰지 않는 의식처럼 재료를 지니지 않는 주문은 경고하지 않습니다."
+L.LOWREAGENTS_THRESHOLD = "경고 기준"
+L.LOWREAGENTS_THRESHOLD_DESC = "재료가 모든 가방을 합쳐 이 개수 아래로 떨어지면 경고합니다."
+L.LOWREAGENTS_OUT = "다 떨어지면 경고"
+L.LOWREAGENTS_OUT_DESC = "재료가 다 떨어져 그 재료가 필요한 주문을 쓸 수 없게 되면 한 번 더 경고합니다."
+L.LOWREAGENTS_ALERT = "화면 알림"
+L.LOWREAGENTS_ALERT_DESC = "게임이 \"소지품이 가득 찼습니다.\"라고 알리는 화면 가운데에 붉은색으로 경고를 표시합니다."
+L.LOWREAGENTS_SOUND_DESC = "경고와 함께 소리를 재생합니다."
+L.LOWREAGENTS_CHAT_DESC = "부족한 재료와 남은 개수를 대화창에 표시합니다. 접속 시 이미 재료가 부족하면 접속이 완료된 후 대화창에서만 알립니다."
+L.LOWREAGENTS_LOW_ITEM = { "%s: %d개 남음." } -- item link, count
+L.LOWREAGENTS_OUT_ITEM = "%s: 다 떨어졌습니다." -- item link
+L.LOWREAGENTS_ALERT_LOW = { "%s: %d개 남음" } -- item name, count
+L.LOWREAGENTS_ALERT_OUT = "%s: 다 떨어짐" -- item name
+L.LOWREAGENTS_REAGENT = "재료"
+L.LOWREAGENTS_TEST = "경고 미리 보기"
+L.LOWREAGENTS_TEST_BUTTON = "시험"
+L.LOWREAGENTS_TEST_DESC = "켜 둔 모든 방식으로 지금 재료 부족 경고를 보냅니다."
 
 -- Talent Planner
 L.TALENTPLANNER_TITLE = "특성 계획"
