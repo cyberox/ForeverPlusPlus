@@ -492,6 +492,12 @@ local function checkUI()
     pcall(scratch.SetMouseMotionEnabled, scratch, true)
     add(a and b and "PASS" or "FAIL", "ui.mouse-enabled", format("SetMouseClickEnabled %s, SetMouseMotionEnabled %s, "
         .. "in combat %s (run this in combat too)", text(a), text(b), text(InCombatLockdown())))
+    -- Hide and Fade's action bar fader (Fade Action Bars, Layout Visibility): the bars it fades, the
+    -- flyout it waits for, and the field the spellbook sets while it's open (above 0 then).
+    present("ui.actionbars", { "MainActionBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight",
+        "MultiBarLeft", "MultiBar5", "MultiBar6", "MultiBar7", "PetActionBar", "SpellFlyout" })
+    info("ui.actionbar-showall", "MultiBarBottomLeft.showAllButtons " .. text(get("MultiBarBottomLeft.showAllButtons"))
+        .. " (run with the spellbook open too)")
     -- Timers and the C_ tables the addon leans on.
     present("ui.c-tables", { "C_Timer.After", "C_AddOns.IsAddOnLoaded", "C_Container", "C_SpecializationInfo",
         "C_Traits", "C_TooltipInfo.GetUnit", "C_NamePlate.GetNamePlates", "C_DamageMeter" })
@@ -547,6 +553,12 @@ local MANUAL = {
         .. "the skill-ups number on each row and the line under the selected recipe's name, and "
         .. "Crafting Costs' totals under its description; screenshot the window.",
     "MANUAL combat: run this test in combat (a dummy is enough): secret.curve, ui.mouse-enabled, cvar changes.",
+    "MANUAL fade action bars: turn on Hide and Fade's Fade Action Bars; check each bar fades, shows under the "
+        .. "mouse and can be clicked, shows in combat with its keys working, and shows while dragging a spell, with "
+        .. "the spellbook open, and with a flyout (a Mage's portals) open from it. Set Layout Visibility's Action "
+        .. "Bar 1 to Hidden and check the mouse doesn't bring it back.",
+    "MANUAL macro names: turn on Keybind Text's Hide Macro Names, check a macro's name is gone from its button, "
+        .. "in combat too, and back when it's turned off.",
     "MANUAL stand and shapeshift: sit, then /cast a spell that needs standing; note whether autoStand "
         .. "stands you, and the cvar.autoStand default logged above.",
 }

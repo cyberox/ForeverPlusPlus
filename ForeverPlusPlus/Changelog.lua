@@ -164,6 +164,15 @@ ns.changelog = {
                     .. "Personal Resource Display, the Swing Timer, and the Damage Meter are Edit "
                     .. "Mode's own Visible settings, which the game already keeps in each layout, "
                     .. "set here without opening Edit Mode. Thanks to xh43k for the idea." },
+                { L.HIDEANDFADE_TITLE, "Fade Action Bars, a new part, off by default, fades the "
+                    .. "action bars you pick, and the pet bar, until you need them: while the "
+                    .. "mouse is over one, all through a fight, or while you have a target, each "
+                    .. "as you choose, with Faded Opacity for how much of a faded bar still "
+                    .. "shows. Their keys still work, and a bar shows while you drag a spell to "
+                    .. "it, while the spellbook is open, and while a flyout from it is open. "
+                    .. "Where Layout Visibility also sets Action Bar 1, its choice wins." },
+                { L.CATEGORY_ACTIONBARS, "Keybind Text's Hide Macro Names, off by default, takes "
+                    .. "the macro names off your action buttons." },
                 { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank to "
                     .. "their guild's line: in brackets, after a dash, or before the guild's name, in "
                     .. "the name's color, gray, or white, and for everyone or only your own guild. "

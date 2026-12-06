@@ -176,9 +176,8 @@ L.ACTIONBARCOLORS_RESOURCE_DESC = "비용을 치를 수 없는 동안 버튼을 
 
 -- HideAndFade
 L.HIDEANDFADE_TITLE = "숨기기 및 흐리게"
-L.HIDEANDFADE_DESC = "블리자드 인터페이스의 일부를 숨기거나 흐리게 합니다: 가방 및 메뉴 막대, 태세 막대, "
-    .. "플레이어 및 대상 창, 피해량 측정기, 공격 타이머, 지역 이름, 오류 메시지, 베타의 피드백 버튼. "
-    .. "편집 모드 구성마다 무엇을 표시할지 정하는 목록도 있습니다."
+L.HIDEANDFADE_DESC = "블리자드 인터페이스의 일부를 숨기거나 흐리게 합니다: 가방 및 메뉴 막대, 태세 막대, 행동 단축바, 플레이어 및 대상 창, 피해량 "
+    .. "측정기, 공격 타이머, 지역 이름, 오류 메시지, 베타의 피드백 버튼. 편집 모드 구성마다 무엇을 표시할지 정하는 목록도 있습니다."
 
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "태세 막대 숨기기"
@@ -227,10 +226,11 @@ L.SHORTKEYBINDS_DESC = "행동 단축 버튼의 단축키를 짧게 써서 버�
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "단축키 글자"
-L.KEYBINDTEXT_DESC = "행동 단축 버튼의 단축키 글자를 들어가도록 짧게 쓰고, 크기, 외곽선, 부드러운 "
-    .. "글자를 정합니다."
+L.KEYBINDTEXT_DESC = "행동 단축 버튼의 단축키 글자를 들어가도록 짧게 쓰고, 크기, 외곽선, 부드러운 글자를 정하며, 매크로 이름을 숨깁니다."
 L.KEYBINDTEXT_SIZE = "글자 크기"
 L.KEYBINDTEXT_SIZE_DESC = "게임 기본 크기와 비교한 단축키 글자의 크기입니다."
+L.KEYBINDTEXT_MACRO_NAMES = "매크로 이름 숨기기"
+L.KEYBINDTEXT_MACRO_NAMES_DESC = "행동 단축 버튼 아래쪽에 표시되는 매크로 이름을 숨깁니다."
 
 -- CooldownNumbers
 L.COOLDOWNNUMBERS_TITLE = "재사용 대기시간 숫자"
@@ -332,6 +332,28 @@ L.LAYOUTVIS_OURS_DESC = "사용 중인 구성에서 이것을 숨깁니다. 숨�
     .. "설정대로 숨기며, 구성에 필요할 때 켜집니다. 부분: %s."
 L.LAYOUTVIS_MAIN_BAR_DESC = "사용 중인 구성에서 이것이 언제 표시되는지입니다. 편집 모드에는 이 단축바에 대한 "
     .. "그런 설정이 없어 여기서 대신 숨기며, 단축키 설정의 키는 그대로 작동합니다."
+
+-- FadeActionBars
+L.FADEACTIONBARS_TITLE = "행동 단축바 흐리게"
+L.FADEACTIONBARS_DESC = "필요할 때까지 행동 단축바와 소환수 단축바를 흐리게 합니다: 마우스를 올렸을 때, 전투 중, 대상이 있을 때 표시합니다. 단축키 "
+    .. "설정의 키는 그대로 작동합니다."
+L.FADEACTIONBARS_MOUSEOVER = "마우스를 올리면 표시"
+L.FADEACTIONBARS_MOUSEOVER_DESC = "마우스가 흐려진 단축바 위에 있는 동안 단축바를 표시해 평소처럼 클릭할 수 있게 합니다."
+L.FADEACTIONBARS_COMBAT = "전투 중 표시"
+L.FADEACTIONBARS_COMBAT_DESC = "전투 내내 단축바를 표시하고, 전투가 끝나고 잠시 뒤 다시 흐리게 합니다."
+L.FADEACTIONBARS_TARGET = "대상이 있으면 표시"
+L.FADEACTIONBARS_TARGET_DESC = "대상이 있는 동안 단축바를 표시하고, 대상을 해제하고 잠시 뒤 다시 흐리게 합니다."
+L.FADEACTIONBARS_ALPHA = "흐려진 단축바 불투명도"
+L.FADEACTIONBARS_ALPHA_DESC = "흐려진 단축바가 얼마나 불투명한지입니다. 낮을수록 월드가 비쳐 보이고, 0%이면 보이지 않습니다."
+L.FADEACTIONBARS_SECTION_BARS = "단축바"
+L.FADEACTIONBARS_BAR_DESC = "이 행동 단축바를 흐리게 합니다."
+L.FADEACTIONBARS_PET = "소환수 단축바"
+L.FADEACTIONBARS_PET_DESC = "소환수의 능력이 있는 단축바를 흐리게 합니다."
+L.FADEACTIONBARS_LAYOUT_CONFLICT = "구성별 표시의 행동 단축바 1도 사용 중인 구성에서 이 단축바를 정하며, 그것이 단축바를 숨기는 동안에는 "
+    .. "단축바가 숨겨진 채로 있습니다."
+L.FADEACTIONBARS_NO_MOUSE = "흐려진 단축바는 클릭할 수 없습니다."
+L.FADEACTIONBARS_NO_MOUSE_DESC = "마우스를 올리면 표시가 꺼져 있으면 완전히 흐려진 단축바는 클릭을 받지 않아, 보이지 않는 것을 실수로 클릭하지 "
+    .. "않습니다. 전투 도중 나타난 단축바는 전투가 끝난 뒤에야 다시 클릭할 수 있습니다."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "전투 알림"

@@ -131,6 +131,7 @@ module XPRepBars | XP and Reputation Bars | interface | on
 option ActionBars.cooldownSize | slider 100 in 50..200 step 10 | part cooldownNumbers
 option ActionBars.corner | dropdown "TOPRIGHT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part spellRanks
 option ActionBars.fit | checkbox true | part cooldownNumbers
+option ActionBars.hideMacroNames | checkbox false | part keybindText
 option ActionBars.keybindOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part keybindText
 option ActionBars.keybindSize | slider 100 in 50..200 step 10 | part keybindText
 option ActionBars.keybindSmooth | dropdown "global" of global,on,off | part keybindText
@@ -431,6 +432,19 @@ option HideAndFade.betaButton | checkbox true | part betaFeedback
 option HideAndFade.betaQuest | checkbox true | part betaFeedback
 option HideAndFade.betaTooltip | checkbox true | part betaFeedback
 option HideAndFade.errorsHide | dropdown "ability" of ability,all | part errorMessages
+option HideAndFade.fadeAlpha | slider 0 in 0..90 step 5 | part fadeActionBars
+option HideAndFade.fadeBar1 | checkbox true | part fadeActionBars
+option HideAndFade.fadeBar2 | checkbox true | part fadeActionBars
+option HideAndFade.fadeBar3 | checkbox true | part fadeActionBars
+option HideAndFade.fadeBar4 | checkbox true | part fadeActionBars
+option HideAndFade.fadeBar5 | checkbox true | part fadeActionBars
+option HideAndFade.fadeBar6 | checkbox true | part fadeActionBars
+option HideAndFade.fadeBar7 | checkbox true | part fadeActionBars
+option HideAndFade.fadeBar8 | checkbox true | part fadeActionBars
+option HideAndFade.fadeCombat | checkbox true | part fadeActionBars
+option HideAndFade.fadeMouseover | checkbox true | part fadeActionBars
+option HideAndFade.fadePet | checkbox true | part fadeActionBars
+option HideAndFade.fadeTarget | checkbox false | part fadeActionBars
 option HideAndFade.layoutBags | linked | part layoutVisibility
 option HideAndFade.layoutBar1 | linked | part layoutVisibility
 option HideAndFade.layoutBar2 | linked | part layoutVisibility
@@ -1220,6 +1234,7 @@ part GearWarnings.lowAmmo | checkbox false
 part HideAndFade.betaFeedback | checkbox false
 part HideAndFade.damageMeter | checkbox false
 part HideAndFade.errorMessages | checkbox false
+part HideAndFade.fadeActionBars | checkbox false
 part HideAndFade.layoutVisibility | checkbox false
 part HideAndFade.menuBars | checkbox false
 part HideAndFade.stanceBar | checkbox false

@@ -234,6 +234,7 @@ L.PREVIEW_EXAMPLE = "채팅 예시:" -- over a line with made-up numbers: what a
 L.PREVIEW_RANGE = "사거리 밖" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "마나 부족" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "재사용 대기 중" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_MACRO = "버프"
 L.PREVIEW_LIVE_DESC = "지금 설정대로 그린 실제 툴팁입니다."
 L.PREVIEW_TARGET = "내 대상" -- a checkbox: the tooltip is your target's while you have one, else your own
 L.PREVIEW_MOUSEOVER = "마우스 오버" -- a checkbox: the mouse is over one of the sample nameplates

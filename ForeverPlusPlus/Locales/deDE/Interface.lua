@@ -193,10 +193,10 @@ L.ACTIONBARCOLORS_RESOURCE_DESC = "Färbt eine Taste blau, solange Ihr ihre Kost
 
 -- HideAndFade
 L.HIDEANDFADE_TITLE = "Ausblenden und Verblassen"
-L.HIDEANDFADE_DESC = "Blendet Teile von Blizzards Interface aus oder lässt sie verblassen: Taschen- und "
-    .. "Menüleiste, Haltungsleiste, Spieler- und Zielfenster, Schadensanzeige, Schwungtimer, Zonentext, "
-    .. "Fehlermeldungen und die Feedback-Knöpfe der Beta. Eine Liste legt fest, was in jedem Layout "
-    .. "des Bearbeitungsmodus zu sehen ist."
+L.HIDEANDFADE_DESC = "Blendet Teile von Blizzards Interface aus oder lässt sie verblassen: "
+    .. "Taschen- und Menüleiste, Haltungsleiste, Aktionsleisten, Spieler- und Zielfenster, "
+    .. "Schadensanzeige, Schwungtimer, Zonentext, Fehlermeldungen und die Feedback-Knöpfe der "
+    .. "Beta. Eine Liste legt fest, was in jedem Layout des Bearbeitungsmodus zu sehen ist."
 
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "Haltungsleiste ausblenden"
@@ -249,10 +249,12 @@ L.SHORTKEYBINDS_DESC = "Schreibt die Tasten auf Euren Aktionsbuttons kurz, damit
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "Tastentext"
-L.KEYBINDTEXT_DESC = "Schreibt die Tasten auf Euren Aktionsbuttons kurz, damit sie passen, und "
-    .. "stellt ihre Größe, ihren Umriss und glatte Schrift ein."
+L.KEYBINDTEXT_DESC = "Schreibt die Tasten auf Euren Aktionsbuttons kurz, damit sie passen, stellt "
+    .. "ihre Größe, ihren Umriss und glatte Schrift ein und blendet Makronamen aus."
 L.KEYBINDTEXT_SIZE = "Textgröße"
 L.KEYBINDTEXT_SIZE_DESC = "Wie groß die Tasten sind, verglichen mit der Größe des Spiels."
+L.KEYBINDTEXT_MACRO_NAMES = "Makronamen ausblenden"
+L.KEYBINDTEXT_MACRO_NAMES_DESC = "Blendet die Makronamen unten auf Euren Aktionsbuttons aus."
 
 -- CooldownNumbers
 L.COOLDOWNNUMBERS_TITLE = "Abklingzeit-Zahlen"
@@ -362,6 +364,35 @@ L.LAYOUTVIS_OURS_DESC = "Blendet dies im verwendeten Layout aus. Das Ausblenden 
 L.LAYOUTVIS_MAIN_BAR_DESC = "Wann dies im verwendeten Layout zu sehen ist. Der Bearbeitungsmodus hat für "
     .. "diese Leiste keine solche Einstellung, daher wird sie hier ausgeblendet, und ihre Tasten aus der "
     .. "„Tastaturbelegung“ funktionieren weiter."
+
+-- FadeActionBars
+L.FADEACTIONBARS_TITLE = "Aktionsleisten verblassen"
+L.FADEACTIONBARS_DESC = "Lässt die Aktionsleisten und den Haustierbalken verblassen, bis Ihr sie "
+    .. "braucht: solange die Maus über einer ist, im Kampf oder mit einem Ziel. Ihre Tasten aus "
+    .. "der „Tastaturbelegung“ funktionieren weiter."
+L.FADEACTIONBARS_MOUSEOVER = "Bei Mausberührung zeigen"
+L.FADEACTIONBARS_MOUSEOVER_DESC = "Zeigt eine verblasste Leiste, solange die Maus darüber ist, "
+    .. "sodass Ihr sie wie gewohnt anklicken könnt."
+L.FADEACTIONBARS_COMBAT = "Im Kampf zeigen"
+L.FADEACTIONBARS_COMBAT_DESC = "Zeigt die Leisten während des ganzen Kampfes und lässt sie kurz "
+    .. "nach dem Kampf wieder verblassen."
+L.FADEACTIONBARS_TARGET = "Mit Ziel zeigen"
+L.FADEACTIONBARS_TARGET_DESC = "Zeigt die Leisten, solange Ihr ein Ziel habt, und lässt sie kurz "
+    .. "danach wieder verblassen."
+L.FADEACTIONBARS_ALPHA = "Deckkraft verblasst"
+L.FADEACTIONBARS_ALPHA_DESC = "Wie deckend eine verblasste Leiste ist. Niedriger lässt die Welt "
+    .. "durchscheinen, und bei 0 % ist sie unsichtbar."
+L.FADEACTIONBARS_SECTION_BARS = "Leisten"
+L.FADEACTIONBARS_BAR_DESC = "Lässt diese Aktionsleiste verblassen."
+L.FADEACTIONBARS_PET = "Haustierbalken"
+L.FADEACTIONBARS_PET_DESC = "Lässt die Leiste mit den Fähigkeiten Eures Begleiters verblassen."
+L.FADEACTIONBARS_LAYOUT_CONFLICT = "„Aktionsleiste 1“ aus „Sichtbarkeit pro Layout“ legt diese "
+    .. "Leiste im verwendeten Layout ebenfalls fest, und solange sie die Leiste ausblendet, "
+    .. "bleibt sie ausgeblendet."
+L.FADEACTIONBARS_NO_MOUSE = "Eine verblasste Leiste lässt sich nicht anklicken."
+L.FADEACTIONBARS_NO_MOUSE_DESC = "Ohne „Bei Mausberührung zeigen“ nimmt eine ganz verblasste "
+    .. "Leiste keine Klicks an, damit nichts Unsichtbares versehentlich angeklickt wird. Eine "
+    .. "Leiste, die mitten im Kampf erscheint, nimmt erst nach dem Kampf wieder Klicks an."
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "Kampfhinweis"

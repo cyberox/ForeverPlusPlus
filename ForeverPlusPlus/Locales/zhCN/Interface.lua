@@ -156,8 +156,8 @@ L.ACTIONBARCOLORS_RESOURCE_DESC = "无法支付按钮技能的消耗时把按钮
 
 -- HideAndFade
 L.HIDEANDFADE_TITLE = "隐藏与淡出"
-L.HIDEANDFADE_DESC = "隐藏或淡出暴雪界面的各个部分：背包栏和菜单栏、姿态条、玩家和目标框体、伤害统计、"
-    .. "自动攻击计时器、区域文字、错误信息，以及测试版的反馈按钮。还有一份列表可设置每个编辑模式布局中显示什么。"
+L.HIDEANDFADE_DESC = "隐藏或淡出暴雪界面的各个部分：背包栏和菜单栏、姿态条、动作条、玩家和目标框体、伤害统计、自动攻击计时"
+    .. "器、区域文字、错误信息，以及测试版的反馈按钮。还有一份列表可设置每个编辑模式布局中显示什么。"
 
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "隐藏姿态条"
@@ -200,9 +200,11 @@ L.SHORTKEYBINDS_DESC = "将动作按钮上的按键写得更短，以便放得�
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "按键文字"
-L.KEYBINDTEXT_DESC = "把动作按钮上的按键文字写成简短形式以便放下，并设置其大小、轮廓线和平滑文字。"
+L.KEYBINDTEXT_DESC = "把动作按钮上的按键文字写成简短形式以便放下，设置其大小、轮廓线和平滑文字，并可隐藏宏名称。"
 L.KEYBINDTEXT_SIZE = "文字大小"
 L.KEYBINDTEXT_SIZE_DESC = "按键文字相对于游戏自身大小的比例。"
+L.KEYBINDTEXT_MACRO_NAMES = "隐藏宏名称"
+L.KEYBINDTEXT_MACRO_NAMES_DESC = "隐藏动作按钮底部显示的宏名称。"
 
 -- CooldownNumbers
 L.COOLDOWNNUMBERS_TITLE = "冷却数字"
@@ -291,6 +293,27 @@ L.LAYOUTVIS_NEEDS = "需要你自己的布局，并且编辑模式已关闭。"
 L.LAYOUTVIS_OURS_DESC = "在当前布局中隐藏它。由“隐藏与淡出”的另一个部分按该部分的选项来隐藏，布局需要时会开启该部分。部分：%s。"
 L.LAYOUTVIS_MAIN_BAR_DESC = "它在当前布局中何时显示。编辑模式没有这根动作条的这项设置，所以改由这里将它淡出隐藏，"
     .. "它在“按键设置”中的按键仍然有效。"
+
+-- FadeActionBars
+L.FADEACTIONBARS_TITLE = "淡出动作条"
+L.FADEACTIONBARS_DESC = "在你需要之前淡出动作条和宠物条：鼠标指向其中一条时、战斗中或有目标时才显示。它们在“按键设置”中的按"
+    .. "键仍然有效。"
+L.FADEACTIONBARS_MOUSEOVER = "鼠标指向时显示"
+L.FADEACTIONBARS_MOUSEOVER_DESC = "鼠标指向淡出的动作条时显示它，可以像平常一样点击。"
+L.FADEACTIONBARS_COMBAT = "战斗中显示"
+L.FADEACTIONBARS_COMBAT_DESC = "整场战斗中都显示这些动作条，战斗结束片刻后再次淡出。"
+L.FADEACTIONBARS_TARGET = "有目标时显示"
+L.FADEACTIONBARS_TARGET_DESC = "在你有目标时显示这些动作条，清除目标片刻后再次淡出。"
+L.FADEACTIONBARS_ALPHA = "淡出时的不透明度"
+L.FADEACTIONBARS_ALPHA_DESC = "淡出的动作条的不透明程度。数值越低，越能透出游戏世界；为0%时完全看不见。"
+L.FADEACTIONBARS_SECTION_BARS = "动作条"
+L.FADEACTIONBARS_BAR_DESC = "淡出这根动作条。"
+L.FADEACTIONBARS_PET = "宠物条"
+L.FADEACTIONBARS_PET_DESC = "淡出带有你宠物技能的动作条。"
+L.FADEACTIONBARS_LAYOUT_CONFLICT = "布局可见性的“动作条 1”也会在当前布局中设置这根动作条；当它隐藏动作条时，动作条保持隐藏。"
+L.FADEACTIONBARS_NO_MOUSE = "淡出的动作条无法点击。"
+L.FADEACTIONBARS_NO_MOUSE_DESC = "未勾选鼠标指向时显示时，完全淡出的动作条不接受点击，以免误点看不见的按钮。战斗中途显示出来的动作条要"
+    .. "到战斗结束后才能再次点击。"
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "战斗提示"

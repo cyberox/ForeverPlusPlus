@@ -159,8 +159,8 @@ L.ACTIONBARCOLORS_RESOURCE_DESC = "無法支付按鈕技能的消耗時將按鈕
 
 -- HideAndFade
 L.HIDEANDFADE_TITLE = "隱藏與淡出"
-L.HIDEANDFADE_DESC = "隱藏或淡出暴雪介面的各個部分：背包列和選單列、形態列、玩家和目標框架、傷害量表、"
-    .. "攻擊計時器、區域文字、錯誤訊息，以及測試版的意見回饋按鈕。還有一份清單可設定每個編輯模式版面中顯示什麼。"
+L.HIDEANDFADE_DESC = "隱藏或淡出暴雪介面的各個部分：背包列和選單列、形態列、快捷列、玩家和目標框架、傷害量表、攻擊計時器、"
+    .. "區域文字、錯誤訊息，以及測試版的意見回饋按鈕。還有一份清單可設定每個編輯模式版面中顯示什麼。"
 
 -- HideStanceBar
 L.HIDESTANCEBAR_TITLE = "隱藏形態列"
@@ -203,9 +203,11 @@ L.SHORTKEYBINDS_DESC = "將快捷按鈕上的按鍵寫得更短，以便放得�
 
 -- KeybindText
 L.KEYBINDTEXT_TITLE = "按鍵文字"
-L.KEYBINDTEXT_DESC = "把快捷按鈕上的按鍵文字寫成簡短形式以便放下，並設定其大小、外框和平滑文字。"
+L.KEYBINDTEXT_DESC = "把快捷按鈕上的按鍵文字寫成簡短形式以便放下，設定其大小、外框和平滑文字，並可隱藏巨集名稱。"
 L.KEYBINDTEXT_SIZE = "文字大小"
 L.KEYBINDTEXT_SIZE_DESC = "按鍵文字相對於遊戲本身大小的比例。"
+L.KEYBINDTEXT_MACRO_NAMES = "隱藏巨集名稱"
+L.KEYBINDTEXT_MACRO_NAMES_DESC = "隱藏快捷按鈕底部顯示的巨集名稱。"
 
 -- CooldownNumbers
 L.COOLDOWNNUMBERS_TITLE = "冷卻數字"
@@ -294,6 +296,27 @@ L.LAYOUTVIS_NEEDS = "需要你自己的版面，而且編輯模式已關閉。"
 L.LAYOUTVIS_OURS_DESC = "在目前版面中隱藏它。由「隱藏與淡出」的另一個部分依該部分的選項來隱藏，版面需要時會開啟該部分。部分：%s。"
 L.LAYOUTVIS_MAIN_BAR_DESC = "它在目前版面中何時顯示。編輯模式沒有這條快捷列的這項設定，所以改由這裡將它淡出隱藏，"
     .. "它在「按鍵設定」中的按鍵仍可使用。"
+
+-- FadeActionBars
+L.FADEACTIONBARS_TITLE = "淡出快捷列"
+L.FADEACTIONBARS_DESC = "在你需要之前淡出快捷列和寵物列：滑鼠指向其中一列時、戰鬥中或有目標時才顯示。它們在「按鍵設定」中的按"
+    .. "鍵仍可使用。"
+L.FADEACTIONBARS_MOUSEOVER = "滑鼠指向時顯示"
+L.FADEACTIONBARS_MOUSEOVER_DESC = "滑鼠指向淡出的快捷列時顯示它，讓你可以照常點擊。"
+L.FADEACTIONBARS_COMBAT = "戰鬥中顯示"
+L.FADEACTIONBARS_COMBAT_DESC = "整場戰鬥都顯示這些快捷列，戰鬥結束片刻後再次淡出。"
+L.FADEACTIONBARS_TARGET = "有目標時顯示"
+L.FADEACTIONBARS_TARGET_DESC = "在你有目標時顯示這些快捷列，清除目標片刻後再次淡出。"
+L.FADEACTIONBARS_ALPHA = "淡出時的不透明度"
+L.FADEACTIONBARS_ALPHA_DESC = "淡出的快捷列的不透明程度。數值越低，越能透出遊戲世界；為0%時完全看不見。"
+L.FADEACTIONBARS_SECTION_BARS = "快捷列"
+L.FADEACTIONBARS_BAR_DESC = "淡出這條快捷列。"
+L.FADEACTIONBARS_PET = "寵物列"
+L.FADEACTIONBARS_PET_DESC = "淡出帶有你寵物技能的快捷列。"
+L.FADEACTIONBARS_LAYOUT_CONFLICT = "版面顯示設定的「快捷列 1」也會在目前版面中設定這條快捷列；當它隱藏快捷列時，快捷列保持隱藏。"
+L.FADEACTIONBARS_NO_MOUSE = "淡出的快捷列無法點擊。"
+L.FADEACTIONBARS_NO_MOUSE_DESC = "未勾選滑鼠指向時顯示時，完全淡出的快捷列不接受點擊，以免誤點看不見的按鈕。戰鬥中途顯示出來的快捷列要"
+    .. "到戰鬥結束後才能再次點擊。"
 
 -- CombatAlert
 L.COMBATALERT_TITLE = "戰鬥提示"

@@ -283,6 +283,7 @@ L.PREVIEW_EXAMPLE = "Example in chat:" -- over a line with made-up numbers: what
 L.PREVIEW_RANGE = "Out of Range" -- a checkbox: the sample target is too far away
 L.PREVIEW_MANA = "Out of Mana" -- a checkbox: the sample spell costs more mana than you have
 L.PREVIEW_COOLDOWN = "On Cooldown" -- a checkbox: the sample spells are on cooldown
+L.PREVIEW_MACRO = "Buff" -- a made-up macro's name on a sample action button, as a player might name one
 -- the tooltip of a preview that is a real tooltip, in place of PREVIEW_DESC
 L.PREVIEW_LIVE_DESC = "A real tooltip, drawn as your settings are now."
 L.PREVIEW_TARGET = "Your Target" -- a checkbox: the tooltip is your target's while you have one, else your own

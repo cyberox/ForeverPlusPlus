@@ -1,9 +1,10 @@
 -- Hide and Fade: what's taken off the screen, in parts: Hide Bag and Menu Bars, Hide Stance Bar,
 -- Hide Unit Frames, Hide Damage Meter, Hide Swing Timer, Hide Zone Text, Hide Error Messages, Hide
--- Beta Feedback, and Layout Visibility (what shows in each Edit Mode layout). Each part is a file
--- in this folder, written as the module it was. They share this page, and Layout Visibility sets
--- two of the others: Hide Bag and Menu Bars and Hide Unit Frames, by their options, which as
--- parts of one module it may.
+-- Beta Feedback, Layout Visibility (what shows in each Edit Mode layout), and Fade Action Bars.
+-- Each part is a file in this folder, written as the module it was. They share this page, and
+-- Layout Visibility sets two of the others: Hide Bag and Menu Bars and Hide Unit Frames, by their
+-- options, which as parts of one module it may. Layout Visibility and Fade Action Bars fade the
+-- action bars through one fader, BarFader.lua, which isn't a part.
 --
 -- Up to 1.10.0 seven of these were modules: HideMenuBars, HideStanceBar, HideUnitFrames,
 -- HideDamageMeter, HideZoneText, HideErrors, and HideBetaFeedback. Hide Swing Timer and Layout
@@ -46,17 +47,26 @@ module.preview = {
     end,
 }
 
--- A notice two parts share, once: shown while the controller interface is on and either is.
-local function shared(notice, first, second)
+-- A notice parts share, once: shown while the controller interface is on and any of them is.
+local function shared(notice, ...)
+    local keys = { ... }
     local controller = notice.shown
     notice.shown = function()
-        return controller() and (ns.PartOn(module, first) or ns.PartOn(module, second))
+        if not controller() then
+            return false
+        end
+        for _, key in ipairs(keys) do
+            if ns.PartOn(module, key) then
+                return true
+            end
+        end
+        return false
     end
     return notice
 end
 module.notice = {
-    -- Blizzard hides the bag bar, the micro menu, and the stance bar itself then.
-    shared(ns.Gamepad.HidesNotice(), "menuBars", "stanceBar"),
+    -- Blizzard hides the bag bar, the micro menu, the stance bar, and the action bars itself then.
+    shared(ns.Gamepad.HidesNotice(), "menuBars", "stanceBar", "fadeActionBars"),
     -- The unit frames and the damage meter come back for the mouse, which isn't there then.
     shared(ns.Gamepad.LimitedNotice(), "unitFrames", "damageMeter"),
 }

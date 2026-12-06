@@ -47,9 +47,9 @@ Bars, windows, and what's on screen. 9 modules.
 
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
-| **Action Bars** | Action Bar Colors, Keybind Text, Spell Ranks, Cooldown Numbers | 1 of 4 | 15 | actionbar |
+| **Action Bars** | Action Bar Colors, Keybind Text, Spell Ranks, Cooldown Numbers | 1 of 4 | 16 | actionbar |
 | **XP and Reputation Bars** | XP Bar Text, Reputation Bar Text | 2 of 2 | 20 | statusbar |
-| **Hide and Fade** | Hide Bag and Menu Bars, Hide Stance Bar, Hide Unit Frames, Hide Damage Meter, Hide Swing Timer, Hide Zone Text, Hide Error Messages, Hide Beta Feedback, Layout Visibility | 0 of 9 | 35 | none |
+| **Hide and Fade** | Hide Bag and Menu Bars, Hide Stance Bar, Fade Action Bars, Hide Unit Frames, Hide Damage Meter, Hide Swing Timer, Hide Zone Text, Hide Error Messages, Hide Beta Feedback, Layout Visibility | 0 of 10 | 48 | none |
 | **Edit Mode** | Dim Edit Mode Boxes, Shared Edit Mode Layout, Movable Framerate | 0 of 3 | 7 | frame (Movable Framerate) |
 | **Windows** | Movable Windows, AddOns List, Local Time in Calendar, Macro Icon Search | 3 of 4 | 13 | none |
 | Buff Timers | itself | on | 5 | buffs |
@@ -190,6 +190,9 @@ Tools for finding what's wrong. 4 modules.
 - **Layout Visibility** is new since the map was drawn. It goes in Hide and Fade: it works through
   Hide Bag and Menu Bars and Hide Unit Frames, and as parts of one module they can share code,
   where as separate modules they couldn't reach into each other.
+- **Fade Action Bars** is new since then too, and goes in Hide and Fade as a part: Interface holds
+  its nine modules already, and it fades the bars through the one fader Layout Visibility's Action
+  Bar 1 uses, so the two agree on a bar both fade.
 - **Chat Tools** is split from Chat Window (Chat Copy, Chat History, Chat Arrow Keys). Chat Window
   would have been 15 checkboxes, the longest list; it's 12 now, all about the window's frame.
 - **Auction Prices** leaves Item Tooltips for Auction House. It reads the auction house and owns
