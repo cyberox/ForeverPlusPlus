@@ -490,3 +490,36 @@ L.TARGETMARKERS_SCALE_DESC = "Wie groß der Ring ist, verglichen mit der eigenen
 L.TARGETMARKERS_CLEAR_ALL = "Alle Weltmarkierungen entfernen"
 L.TARGETMARKERS_ON_GROUND = "%s (am Boden)" -- a raid icon's name, with Shift held: a world marker
 L.TARGETMARKERS_SHIFT_HINT = "Umschalt halten, um eine Weltmarkierung zu setzen" -- under the ring, in a group
+
+-- RareAlert
+L.RAREALERT_TITLE = "Rare-Alarm"
+L.RAREALERT_DESC = "Spielt einen Ton und nennt im Chat, wenn ein rarer oder rarer Elitegegner in der "
+    .. "Nähe ist, mit seinem Ort, und zeigt seinen Namen oben auf dem Bildschirm."
+L.RAREALERT_NOTICE = "Schweigt in Dungeons, Schlachtzügen und auf Schlachtfeldern." -- a gray row atop the module
+L.RAREALERT_NOTICE_DESC = "Ein Rarer, der über seine Namensplakette oder die Maus gefunden wird, steht "
+    .. "dort, wo Ihr steht, da das Spiel Addons nicht sagt, wo er ist."
+L.RAREALERT_PLATES_OFF_DESC = "Blizzards gegnerische Namensplaketten sind aus, daher zeigt kein Rarer "
+    .. "eine Namensplakette, über die er gefunden werden kann."
+L.RAREALERT_NAMEPLATE = "Namensplaketten"
+L.RAREALERT_NAMEPLATE_DESC = "Alarm, wenn die Namensplakette eines Raren erscheint."
+L.RAREALERT_TARGET = "Ziel und Maus"
+L.RAREALERT_TARGET_DESC = "Alarm, wenn Ihr einen Raren ins Ziel nehmt oder mit der Maus auf ihn zeigt."
+L.RAREALERT_VIGNETTE = "Markierungen auf der Minikarte"
+L.RAREALERT_VIGNETTE_DESC = "Alarm, wenn das Spiel einen Raren auf Eurer Minikarte markiert. Nicht "
+    .. "jeder Rare wird markiert."
+L.RAREALERT_ELITE_ONLY = "Nur rare Elitegegner"
+L.RAREALERT_ELITE_ONLY_DESC = "Alarm nur für rare Elitegegner, einfache Rare werden übergangen."
+L.RAREALERT_MINUTES = "Erneuter Alarm nach"
+L.RAREALERT_MINUTES_DESC = "Wie lange es dauert, bis derselbe Rare erneut Alarm gibt."
+L.RAREALERT_SECTION_ALERT = "Alarm"
+L.RAREALERT_SOUND_DESC = "Spielt einen Ton mit dem Alarm."
+L.RAREALERT_WARNING_DESC = "Zeigt den Namen des Raren in großer Schrift oben auf dem Bildschirm, wo "
+    .. "das Spiel eine Schlachtzugswarnung zeigt."
+L.RAREALERT_PIN_DESC = "Setzt Eure Kartenmarkierung auf den Ort des Raren, anstelle der bisherigen."
+L.RAREALERT_CHAT_DESC = "Nennt im Chat, welcher Rare es ist und wo er ist, als Kartenkoordinaten."
+L.RAREALERT_FOUND = "%s: %s" -- the kind of rare, then its name: "Rare Elite: Name"
+L.RAREALERT_LINE = "%s bei %s" -- the line above, then map coordinates: "45.2, 67.8"
+L.RAREALERT_SAMPLE_NAME = "Name des Raren" -- the made-up rare in the example line and the preview
+L.RAREALERT_TEST = "Vorschau des Alarms"
+L.RAREALERT_TEST_BUTTON = "Abspielen"
+L.RAREALERT_TEST_DESC = "Spielt den Alarm für einen erfundenen Raren ab, ohne einen zu finden."

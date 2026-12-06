@@ -521,3 +521,39 @@ L.TARGETMARKERS_SCALE_DESC = "How big the ring is, compared with the game's own 
 L.TARGETMARKERS_CLEAR_ALL = "Clear All World Markers"
 L.TARGETMARKERS_ON_GROUND = "%s on the Ground" -- a raid icon's name, with Shift held: a world marker
 L.TARGETMARKERS_SHIFT_HINT = "Hold Shift to place a world marker" -- under the ring, in a group
+
+-- RareAlert
+L.RAREALERT_TITLE = "Rare Alert"
+L.RAREALERT_DESC = "Play a sound and say in chat when a rare or rare elite is near, with where it is, "
+    .. "and show its name at the top of the screen."
+L.RAREALERT_NOTICE = "Stays quiet in dungeons, raids, and battlegrounds." -- a gray row atop the module
+L.RAREALERT_NOTICE_DESC = "A rare found by its nameplate or the mouse is placed where you stand, since "
+    .. "the game doesn't tell addons where it is."
+L.RAREALERT_PLATES_OFF_DESC = "Blizzard's enemy nameplates are off, so no rare shows a nameplate to "
+    .. "find it by."
+L.RAREALERT_NAMEPLATE = "Nameplates"
+L.RAREALERT_NAMEPLATE_DESC = "Alert when a rare's nameplate shows."
+L.RAREALERT_TARGET = "Target and Mouseover"
+L.RAREALERT_TARGET_DESC = "Alert when you target a rare or point at one with the mouse."
+L.RAREALERT_VIGNETTE = "Minimap Markers"
+L.RAREALERT_VIGNETTE_DESC = "Alert when the game marks a rare on your minimap. Not every rare is marked."
+L.RAREALERT_ELITE_ONLY = "Rare Elites Only"
+L.RAREALERT_ELITE_ONLY_DESC = "Alert only for rare elites, and leave plain rares alone."
+L.RAREALERT_MINUTES = "Alert Again After"
+L.RAREALERT_MINUTES_DESC = "How long before the same rare alerts again."
+L.RAREALERT_SECTION_ALERT = "Alert"
+L.RAREALERT_SOUND_DESC = "Play a sound with the alert."
+L.RAREALERT_WARNING = "Raid Warning" -- [game: RAID_WARNING]
+L.RAREALERT_WARNING_DESC = "Show the rare's name in large text at the top of the screen, where the game "
+    .. "shows a raid warning."
+L.RAREALERT_PIN = "Map Pin" -- [game: MAP_PIN]
+L.RAREALERT_PIN_DESC = "Put your map pin on the rare's spot, in place of the one you had."
+L.RAREALERT_CHAT_DESC = "Say in chat which rare it is, and where it is as map coordinates."
+L.RAREALERT_RARE = "Rare" -- [game: MAP_LEGEND_RARE]
+L.RAREALERT_RAREELITE = "Rare Elite" -- [game: MAP_LEGEND_RAREELITE]
+L.RAREALERT_FOUND = "%s: %s" -- the kind of rare, then its name: "Rare Elite: Name"
+L.RAREALERT_LINE = "%s at %s" -- the line above, then map coordinates: "45.2, 67.8"
+L.RAREALERT_SAMPLE_NAME = "Rare Name" -- the made-up rare in the example line and the preview
+L.RAREALERT_TEST = "Preview Alert"
+L.RAREALERT_TEST_BUTTON = "Play"
+L.RAREALERT_TEST_DESC = "Play the alert for a made-up rare, without finding one."

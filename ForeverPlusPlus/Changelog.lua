@@ -19,6 +19,15 @@ ns.changelog = {
                     .. "summoned, a random favorite, or any. It waits while you cast, eat, or drink, "
                     .. "never summons in battlegrounds, and leaves a pet you dismissed yourself alone "
                     .. "until you change zones." },
+                { L.RAREALERT_TITLE, "A new module, off by default, that tells you when a rare or "
+                    .. "rare elite is near: when its nameplate appears, when you target it or point at "
+                    .. "it with the mouse, or when the game marks it on your minimap. It plays a sound, "
+                    .. "says in chat which rare it is with its map coordinates, and shows its name at the "
+                    .. "top of the screen where raid warnings show, once per rare for the minutes you "
+                    .. "pick (10 to start). Each way of finding one is its own checkbox, Rare Elites Only "
+                    .. "leaves plain rares alone, and Map Pin puts your map pin on the rare. It stays "
+                    .. "quiet in dungeons, raids, and battlegrounds, and skips rares that are dead or "
+                    .. "tapped by someone else." },
                 { L.SMARTMACROS_TITLE, "Smart Buff's Summon Your Pet, off by default, for Hunters and "
                     .. "Warlocks, makes a missing pet one more thing the macro and its Reminder "
                     .. "Button cast: Call Pet, Revive Pet once the pet is dead, or the demon you "

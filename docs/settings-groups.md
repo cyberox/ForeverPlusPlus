@@ -15,7 +15,7 @@ saved settings, and today's modules are its parts.
 | Level | In the layout | Count |
 | --- | --- | --- |
 | Group | A tab across the top | 9 |
-| Module | A row in the left list, with a checkbox and "on / total" for its parts | 59 |
+| Module | A row in the left list, with a checkbox and "on / total" for its parts | 60 |
 | Part | A checkbox nested under its module in the list, and a band heading its options on the page | 131 of today's modules, plus the parts some already have |
 | Option | A row under its part, under the part's section headers | as today |
 
@@ -59,7 +59,7 @@ Bars, windows, and what's on screen. 9 modules.
 
 ## Units
 
-Unit frames, nameplates, and unit tooltips. 4 modules.
+Unit frames, nameplates, unit tooltips, and rares. 5 modules.
 
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
@@ -67,6 +67,7 @@ Unit frames, nameplates, and unit tooltips. 4 modules.
 | **Nameplates** | Player Nameplates, NPC Nameplates, Quest Nameplates, Nameplate Colors, Nameplate Combo Points, Nameplate Highlight, Dungeon Nameplates | 4 of 7 | 69 | nameplate |
 | Tooltips | itself | on | 39 | unittooltip |
 | Target Markers | itself | off | 4 | frame |
+| Rare Alert (new in 2.0.0) | itself | off | 9 | frame |
 
 ## Items
 
@@ -175,7 +176,7 @@ Tools for finding what's wrong. 4 modules.
 | Group | Modules | Of them new names | Today's modules inside |
 | --- | --- | --- | --- |
 | Interface | 9 | 5 | 26 |
-| Units | 4 | 2 | 14 |
+| Units | 5 | 3 | 14 |
 | Items | 6 | 5 | 24 |
 | Map | 9 | 3 | 12 |
 | Quests | 4 | 2 | 8 |
@@ -183,7 +184,7 @@ Tools for finding what's wrong. 4 modules.
 | Character | 9 | 4 | 13 |
 | System | 8 | 1 | 10 |
 | Developer | 4 | 0 | 4 |
-| **All** | **59** | **26** | **131**, and the four Debug tools make 135 |
+| **All** | **60** | **27** | **131**, and the four Debug tools make 135 |
 
 ## What changed from the artifact's map
 

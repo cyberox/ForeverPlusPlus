@@ -187,6 +187,7 @@
     "TRIVIAL_DIFFICULTY_COLOR",
     "UIParent",
     "UIErrorsFrame",
+    "RaidWarningFrame",
     "UISpecialFrames",
     "NUM_CHAT_WINDOWS",
     "CHAT_FRAMES",

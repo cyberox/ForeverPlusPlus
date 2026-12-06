@@ -442,3 +442,35 @@ L.TARGETMARKERS_SCALE_DESC = "게임 자체 크기와 비교한 고리의 크기
 L.TARGETMARKERS_CLEAR_ALL = "모든 위치 표시기 지우기"
 L.TARGETMARKERS_ON_GROUND = "%s 위치 표시기" -- a raid icon's name, with Shift held: a world marker
 L.TARGETMARKERS_SHIFT_HINT = "Shift를 누르고 있으면 위치 표시기를 놓습니다" -- under the ring, in a group
+
+-- RareAlert
+L.RAREALERT_TITLE = "희귀 몬스터 알림"
+L.RAREALERT_DESC = "희귀 또는 희귀 정예 몬스터가 가까이 있으면 소리를 재생하고 위치와 함께 대화창에 "
+    .. "알리며, 화면 위쪽에 이름을 표시합니다."
+L.RAREALERT_NOTICE = "던전, 공격대, 전장에서는 알리지 않습니다." -- a gray row atop the module
+L.RAREALERT_NOTICE_DESC = "게임이 애드온에 위치를 알려주지 않으므로, 이름표나 마우스로 찾은 희귀 "
+    .. "몬스터는 당신이 서 있는 곳에 있는 것으로 표시합니다."
+L.RAREALERT_PLATES_OFF_DESC = "블리자드 적 이름표가 꺼져 있어 이름표로 찾을 수 있는 희귀 몬스터가 없습니다."
+L.RAREALERT_NAMEPLATE = "이름표"
+L.RAREALERT_NAMEPLATE_DESC = "희귀 몬스터의 이름표가 나타나면 알립니다."
+L.RAREALERT_TARGET = "대상 및 마우스오버"
+L.RAREALERT_TARGET_DESC = "희귀 몬스터를 대상으로 잡거나 마우스로 가리키면 알립니다."
+L.RAREALERT_VIGNETTE = "미니맵 표시"
+L.RAREALERT_VIGNETTE_DESC = "게임이 미니맵에 희귀 몬스터를 표시하면 알립니다. 모든 희귀 몬스터가 "
+    .. "표시되지는 않습니다."
+L.RAREALERT_ELITE_ONLY = "희귀 정예만"
+L.RAREALERT_ELITE_ONLY_DESC = "희귀 정예 몬스터만 알리고, 일반 희귀 몬스터는 알리지 않습니다."
+L.RAREALERT_MINUTES = "다시 알리기까지"
+L.RAREALERT_MINUTES_DESC = "같은 희귀 몬스터를 다시 알리기까지의 시간입니다."
+L.RAREALERT_SECTION_ALERT = "알림"
+L.RAREALERT_SOUND_DESC = "알림과 함께 소리를 재생합니다."
+L.RAREALERT_WARNING_DESC = "게임이 공격대 경보를 표시하는 화면 위쪽에 희귀 몬스터의 이름을 큰 글자로 "
+    .. "표시합니다."
+L.RAREALERT_PIN_DESC = "지도 핀을 희귀 몬스터의 위치에 놓습니다. 기존 핀은 대체됩니다."
+L.RAREALERT_CHAT_DESC = "어떤 희귀 몬스터인지와 그 위치를 지도 좌표로 대화창에 알립니다."
+L.RAREALERT_FOUND = "%s: %s" -- the kind of rare, then its name: "Rare Elite: Name"
+L.RAREALERT_LINE = "%s - %s" -- the line above, then map coordinates: "45.2, 67.8"
+L.RAREALERT_SAMPLE_NAME = "희귀 몬스터 이름" -- the made-up rare in the example line and the preview
+L.RAREALERT_TEST = "알림 미리 보기"
+L.RAREALERT_TEST_BUTTON = "재생"
+L.RAREALERT_TEST_DESC = "희귀 몬스터를 찾지 않고도 가상의 희귀 몬스터 알림을 재생합니다."
