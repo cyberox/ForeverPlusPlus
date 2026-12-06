@@ -852,7 +852,8 @@ L.UPGRADEARROWS_LEVELINGBIS_DESC = "Die Gewichte, die Ihr auf der Seite dieses T
     .. "bleiben erhalten, werden aber so lange nicht genutzt."
 L.UPGRADEARROWS_COMMAND = "öffnet die Seite von Verbesserungspfeile mit einem Gewichtsregler pro Wert "
     .. "für jede Klasse und jeden Baum"
-L.UPGRADEARROWS_PAGE_USED = "Ausrüstung wird jetzt bewertet nach: %s" -- a profile's name
+L.UPGRADEARROWS_PAGE_TITLE = "Wertegewichtung" -- the part's own page, on the Settings page's Tools tab
+L.UPGRADEARROWS_PAGE_USED ="Ausrüstung wird jetzt bewertet nach: %s" -- a profile's name
 L.UPGRADEARROWS_PAGE_USED_AUTO = "Ausrüstung wird jetzt bewertet nach: %s, Euer Baum mit den meisten "
     .. "Punkten (%d)." -- name, points
 L.UPGRADEARROWS_PAGE_USED_GUESS = "Ausrüstung wird jetzt bewertet nach: %s, geschätzt, bis Ihr "

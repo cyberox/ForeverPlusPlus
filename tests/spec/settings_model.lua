@@ -105,6 +105,57 @@ core.SetOption("Bags", "counter", false)
 eq(Model.PageOpen(bags, "counter"), false, "pages: not while it's off")
 core.ResetOption("Bags", "counter")
 
+-- The Tools tab: every tool page in the page's order, a module's own before its parts'.
+local function tools()
+    local list = {}
+    for i, tool in ipairs(Model.Tools()) do
+        list[i] = tool.key .. "=" .. tool.title .. (tool.ownerTitle and " (" .. tool.ownerTitle .. ")" or "")
+    end
+    return list
+end
+same(tools(), { "Bags/counter=Counts (Slot Counter)", "Old=Old" },
+    "tools: each page by its title in the page's order, the owner's name where it isn't the title")
+eq(Model.ToolKey("Bags", "counter") .. " " .. Model.ToolKey("Old"), "Bags/counter Old", "tools: a page's key")
+eq(Model.Tool("Bags/counter").owner, counter, "tools: a page by its key, drawn by its part")
+eq(Model.Tool("Bags/junk"), nil, "tools: nothing for a part with no page")
+eq(Model.ToolToOpen().key, "Bags/counter", "tools: the tab opens on the first page that can open")
+eq(Model.ToolToOpen("Old").key, "Old", "tools: or on the one picked last")
+eq(Model.ToolToOpen("Gone").key, "Bags/counter", "tools: not on one that's gone")
+eq(Model.ToolNeeds(Model.Tool("Old")), nil, "tools: a page that can open needs nothing")
+do
+    -- Off, a page stays listed and says what to turn on; Turn On turns that on, and only that.
+    core.SetOption("Bags", "counter", false)
+    eq(#Model.Tools(), 2, "tools: a page whose part is off stays listed")
+    eq(Model.ToolToOpen().key, "Old", "tools: the first page that can open, past one that can't")
+    local tool = Model.Tool("Bags/counter")
+    local text, canTurnOn = Model.ToolNeeds(tool)
+    eq(text, "To open this page, turn on Bags > Slot Counter.", "tools: a part that's off is named with its module")
+    eq(canTurnOn, true, "tools: a checkbox part can be turned on")
+    Model.TurnOnTool(tool)
+    eq(Model.PageOpen(bags, "counter"), true, "tools: Turn On turns the part on")
+    core.ResetOption("Bags", "counter")
+    core.SetEnabled("Bags", false)
+    eq((Model.ToolNeeds(tool)), "To open this page, turn on Bags.", "tools: a module that's off, by its name alone")
+    core.SetOption("Bags", "counter", false)
+    eq((Model.ToolNeeds(tool)), "To open this page, turn on Bags > Slot Counter.", "tools: both off, both named")
+    Model.TurnOnTool(tool)
+    eq(bags.db.enabled and Model.PageOpen(bags, "counter"), true, "tools: Turn On turns the module and its part on")
+    eq(bags.db.junk, false, "tools: and nothing else")
+    core.ResetOption("Bags", "counter")
+    core.SetEnabled("Bags", true)
+    bags.db.enabled = nil
+    -- A page of a locked module or part isn't listed, nor one of a module this client doesn't get.
+    old.locked = true
+    same(tools(), { "Bags/counter=Counts (Slot Counter)" }, "tools: no page of a locked module")
+    old.locked = nil
+    counter.locked = true
+    same(tools(), { "Old=Old" }, "tools: no page of a locked part")
+    counter.locked = nil
+    old.unavailable = true
+    same(tools(), { "Bags/counter=Counts (Slot Counter)" }, "tools: no page of a module this client doesn't get")
+    old.unavailable = nil
+end
+
 -- Rows.
 local function kinds(module)
     local list = {}

@@ -305,8 +305,9 @@ local function newDropdown(frame, width, fill)
     return dropdown, text
 end
 
--- The part's own tool page: an Open button under its band on Item Marks' page.
-module.pageTitle = L.UPGRADEARROWS_TITLE
+-- The part's own tool page, Stat Weights: on the Settings page's Tools tab, and opened from the
+-- Open row under its band on Item Marks' page.
+module.pageTitle = L.UPGRADEARROWS_PAGE_TITLE
 
 ---Draws the page the first time it's shown (called by Settings/Page.lua).
 ---@param frame table the empty page
@@ -315,7 +316,7 @@ function module:BuildPage(frame)
     -- Blizzard's dropdowns fill their menus as soon as they're made, so the class they list for
     -- must be known before then.
     editingClass = editingClass or playerClass()
-    Kit.AddPageTitle(frame, L.UPGRADEARROWS_TITLE)
+    Kit.AddPageTitle(frame, L.UPGRADEARROWS_PAGE_TITLE)
 
     -- Reset Weights at the top right, where the other pages have Defaults: it resets only the shown
     -- profile's weights, never a setting, so it's named for that.

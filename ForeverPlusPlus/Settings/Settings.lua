@@ -2,8 +2,8 @@
 -- short:
 --   Forever++        the Settings page (Page.lua): a tab per group, the group's modules in a list
 --                    with their parts, and the picked module's page. The only place modules turn on
---                    and off. A tool page a module draws itself (`BuildPage`) opens from a button
---                    in its module, in the page's place.
+--                    and off. Every tool page a module draws itself (`BuildPage`) is on its
+--                    Tools tab, after the groups' tabs.
 --     Profiles       which profile this character and new characters use, and the profiles with
 --                    who uses each, to make, rename, delete, share, and move characters between
 --                    (Profiles.lua)
@@ -845,11 +845,10 @@ local function buildMain(frame)
     S.addLive(mainPage)
     local at = pending
     pending = nil
-    if at and at.name then
+    if at and at.tool then
+        mainPage.OpenTool(at.name, at.partKey)
+    elseif at and at.name then
         mainPage.Open(at.name, at.partKey, at.key)
-        if at.tool then
-            mainPage.OpenTool(at.name, at.partKey)
-        end
     end
 end
 
@@ -898,25 +897,23 @@ local function inWindow()
     return S.windowShown() or not (mainFrame and mainFrame:IsVisible())
 end
 
--- Opens the Settings page at a place, or keeps the place for when it's first drawn.
+-- Opens the Settings page at a place, or keeps the place for when it's first drawn: a module,
+-- scrolled to a part or an option, or with `tool`, the module's or part's tool page on the Tools
+-- tab.
 local function openAt(name, partKey, key, tool)
-    if inWindow() then
-        local page = S.showWindow()
-        if name then
+    local function show(page)
+        if tool then
+            page.OpenTool(name, partKey)
+        elseif name then
             page.Open(name, partKey, key)
-            if tool then
-                page.OpenTool(name, partKey)
-            end
         end
+    end
+    if inWindow() then
+        show(S.showWindow())
         return true
     end
     if mainPage then
-        if name then
-            mainPage.Open(name, partKey, key)
-            if tool then
-                mainPage.OpenTool(name, partKey)
-            end
-        end
+        show(mainPage)
     elseif name then
         pending = { name = name, partKey = partKey, key = key, tool = tool }
     end
@@ -937,9 +934,8 @@ function ns.OpenSettings(name, key)
     return openAt(module, partKey, optionKey)
 end
 
----Opens a module's tool page (`BuildPage`), or a part's, on the Settings page: its module is
----picked and the page shown in its place. A page of a module or part that is off can't be
----opened, so its module shows.
+---Opens a module's tool page (`BuildPage`), or a part's, on the Settings page's Tools tab, where
+---a page whose module or part is off says what to turn on, with a button that does.
 ---@param name string a module
 ---@param partKey? string the part whose page it is
 ---@return boolean opened false when this client's Settings can't open to it

@@ -19,6 +19,7 @@ Forever++ isn't a UI replacement: no new unit frames, action bars, or skins. It 
 Type `/fpp` or click the Minimap Button for the Forever++ window, or open Game Menu > Options > AddOns > Forever++ for the same page in the game's options.
 
 - **Forever++**: every module with a checkbox, under a tab per group (Interface, Units, Items, Map, Quests, Chat, Character, System, Developer). Click a module for what it does and its options, with each of its parts under a checkbox of its own. The search box finds a module, a part, or an option in any group, and each result can be changed right in the list.
+- **Tools**: the last tab of the Forever++ page, with every page a module has of its own: Stat Weights (Upgrade Arrows'), Gathering Map, Controller Mode, Console Variables, CPU Profiler, and Debug. A page whose module is off says so, with a button that turns it on.
 - **Profiles**: sets of settings for different characters. Everyone starts on Default. Make more, pick which one each character uses, switch live with no reload, and Export or Import one as a line of text.
 - **Changelog**: what changed in each release.
 - **About**: the version, links, and the language Forever++'s text is in.
