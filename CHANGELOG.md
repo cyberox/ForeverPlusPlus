@@ -78,7 +78,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Smart Macros**: Smart Buff's Recast In Combat, off by default, lets a press in combat recast a buff that ran out mid-fight: Battle Shout, Lightning Shield, or Inner Fire. A press in combat recasts it even while it's still up.
 - **Item Marks**: Upgrade Arrows' Hit Cap, off by default, counts an item's hit only up to your hit cap against raid bosses, on top of the rest of what you wear.
 - **Quick Post**: A commodity's row has a quantity box, so you can post only some of a stack. It starts at all of them, as before.
-- **Settings**: Every tool page (Console Variables, CPU Profiler, Debug, Controller Mode, Gathering Map, Upgrade Arrows' weights) has a row of its own in the list under its module, and the search finds it by name. New commands: `/fpp nodes`, `/fpp controller`, and, with Debug on, `/fpp debug`.
+- **Settings**: Every tool page (Stat Weights, Gathering Map, Controller Mode, Console Variables, CPU Profiler, and Debug) is on a new Tools tab after the groups, two clicks from opening Settings, and a page whose module is off says so, with a button that turns it on. The search finds them by name, and new commands open the rest: `/fpp nodes`, `/fpp controller`, and, with Debug on, `/fpp debug`.
 - **Settings**: A part's preview sits in that part's section, above its options, and the preview at the top of a page is only one that belongs to the whole module, so Vendors no longer shows Bulk Buy's popup over the repair and junk options. Pages with two parts' previews, such as Gear Warnings and Loot, show both. Delete Junk for Loot shows its button on a sample loot window, and Waypoints' sample follows Show As.
 
 ### Changed

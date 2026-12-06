@@ -381,10 +381,12 @@ ns.changelog = {
                     .. "wear." },
                 { L.QUICKPOST_TITLE, "A commodity's row has a quantity box, so you can post only "
                     .. "some of a stack. It starts at all of them, as before." },
-                { L.CHANGELOG_SETTINGS, "Every tool page (Console Variables, CPU Profiler, Debug, "
-                    .. "Controller Mode, Gathering Map, Upgrade Arrows' weights) has a row of its own "
-                    .. "in the list under its module, and the search finds it by name. New commands: "
-                    .. "/fpp nodes, /fpp controller, and, with Debug on, /fpp debug." },
+                { L.CHANGELOG_SETTINGS, "Every tool page (Stat Weights, Gathering Map, Controller "
+                    .. "Mode, Console Variables, CPU Profiler, and Debug) is on a new Tools tab after "
+                    .. "the groups, two clicks from opening Settings, and a page whose module is off "
+                    .. "says so, with a button that turns it on. The search finds them by name, and "
+                    .. "new commands open the rest: /fpp nodes, /fpp controller, and, with Debug on, "
+                    .. "/fpp debug." },
                 { L.CHANGELOG_SETTINGS, "A part's preview sits in that part's section, above its "
                     .. "options, and the preview at the top of a page is only one that belongs to the "
                     .. "whole module, so Vendors no longer shows Bulk Buy's popup over the repair and "
