@@ -37,7 +37,7 @@ local function onUnit(tooltip, data)
     end
     for _, questID in ipairs(npc.questEnds) do
         if internal.InLog(questID) and not internal.Done(questID) and not db.hidden[questID]
-            and internal.IsReady(questID) then
+            and ns.Quests.IsReady(questID) then
             rows[#rows + 1] = row(questID, "?")
         end
     end

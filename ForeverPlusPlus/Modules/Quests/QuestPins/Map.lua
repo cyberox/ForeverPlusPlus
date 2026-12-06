@@ -197,6 +197,7 @@ end
 local function questTitle(id)
     return titled(internal.Title(id), internal.Level(id), id)
 end
+internal.Titled = titled
 
 local function questLine(id)
     return { questTitle(id) }
@@ -440,6 +441,9 @@ local function drawsOn(mapID, continents)
     local types = Enum.UIMapType
     return info ~= nil and info.mapType >= types.Continent and (info.mapType ~= types.Continent or continents)
 end
+
+-- Objective Areas (Objectives.lua) draws on the same maps.
+internal.DrawsOn, internal.MapsFor = drawsOn, mapsFor
 
 local function fill(mapID, add)
     local db = module.db
@@ -708,4 +712,8 @@ end, function(root)
     end, function(on)
         ns.SetOption(module.name, "turnIns", on)
     end, {})
+    -- Quest Objective Areas' dots (Objectives.lua), with its kinds.
+    if internal.FilterAreas then
+        internal.FilterAreas(root)
+    end
 end)

@@ -328,6 +328,10 @@ local function checkMap()
     else
         info("map.atlases", "missing: " .. tconcat(missing, ", ") .. "; found: " .. tconcat(have, ", "))
     end
+    -- The dot Quest Objective Areas draws, the first of these the client has.
+    local dot = ns.Frames.FirstAtlas("PlayerPartyBlip", "WhiteCircle-RaidBlips")
+    info("map.areadot", dot and ("Quest Objective Areas' dot: " .. dot)
+        or "neither PlayerPartyBlip nor WhiteCircle-RaidBlips: Quest Objective Areas tints a square")
 end
 
 local function checkSecrets()
@@ -855,6 +859,24 @@ local function checkQuestieDB()
     local rates = item and Q.DropRates(item.id)
     info("questiedb.drops", rates and format("item %d: NPC %s drops it %s%%", item.id, text(dropped),
         text(dropped and rates[dropped])) or "no drop rates for it")
+    -- Where the selected quest is (Lib/WorldMap.lua's QuestPoint): the game's spot, and QuestieDB's
+    -- estimate, which Waypoints and Compass Bar fall back to.
+    local selected = ns.Quests.Selected()
+    if not selected then
+        skip("questiedb.questpoint", "select a quest in the quest log first")
+        return
+    end
+    local function where(point)
+        return point and format("map %s at %.3f, %.3f", text(point.uiMapID), point.position.x,
+            point.position.y) or "none"
+    end
+    local finished = {}
+    for index in pairs(Q.FinishedObjectives(selected)) do
+        finished[#finished + 1] = tostring(index)
+    end
+    info("questiedb.questpoint", format("quest %d: game %s; QuestieDB %s; ready %s; finished objectives %s",
+        selected, where(ns.WorldMap.QuestPoint(selected, "game")), where(ns.WorldMap.QuestPoint(selected, "questie")),
+        text(ns.Quests.IsReady(selected)), #finished > 0 and tconcat(finished, ", ") or "none"))
 end
 
 -- Running it ---------------------------------------------------------------------------------

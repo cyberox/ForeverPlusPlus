@@ -5,7 +5,7 @@
 -- Nothing is made until a layer is enabled.
 local _, ns = ...
 
-local ipairs, select, type = ipairs, select, type
+local ipairs, select, type, floor = ipairs, select, type, math.floor
 local setmetatable, hooksecurefunc = setmetatable, hooksecurefunc
 local CreateFrame, InCombatLockdown = CreateFrame, InCombatLockdown
 local C_Map, GameTooltip = C_Map, GameTooltip
@@ -95,6 +95,81 @@ end
 ---@return string
 function MapPins.Atlas(...)
     return ns.Frames.FirstAtlas(...) or (select(select("#", ...), ...))
+end
+
+---Points grouped by where they are, for a layer that draws one icon for each group of spots close
+---together: points `{ x, y }` 0 to 1 across a map `width` by `height` pixels, each group the points
+---in one square `spacing` pixels a side, so the icons stand about that far apart. With more groups
+---than `limit`, the squares double until there are no more. A group's spot is its point nearest the
+---group's middle, a place one of them really is, and a group whose spot is within half the
+---squares' side of an earlier one's joins it, so a group cut in two by a square's edge is one icon.
+---Without `spacing`, each point is a group of its own. Each group is `{ x, y, point, points }`,
+---`point` the one it stands at, in the order their first points came.
+---@param points table[]
+---@param width number
+---@param height number
+---@param spacing? number pixels
+---@param limit? number
+---@return table[] groups
+function MapPins.Spread(points, width, height, spacing, limit)
+    local groups = {}
+    if not spacing then
+        for i, point in ipairs(points) do
+            groups[i] = { x = point.x, y = point.y, point = point, points = { point } }
+        end
+        return groups
+    end
+    local size = spacing
+    for _ = 1, 16 do
+        groups = {}
+        local cells = {}
+        for _, point in ipairs(points) do
+            local key = floor(point.x * width / size) .. ":" .. floor(point.y * height / size)
+            local group = cells[key]
+            if not group then
+                group = { points = {} }
+                cells[key] = group
+                groups[#groups + 1] = group
+            end
+            group.points[#group.points + 1] = point
+        end
+        if not limit or #groups <= limit then
+            break
+        end
+        size = size * 2
+    end
+    local joined = {}
+    local reach = (size / 2) ^ 2
+    for _, group in ipairs(groups) do
+        local sx, sy = 0, 0
+        for _, point in ipairs(group.points) do
+            sx, sy = sx + point.x, sy + point.y
+        end
+        sx, sy = sx / #group.points, sy / #group.points
+        local best, bestD
+        for _, point in ipairs(group.points) do
+            local d = ((point.x - sx) * width) ^ 2 + ((point.y - sy) * height) ^ 2
+            if not bestD or d < bestD then
+                best, bestD = point, d
+            end
+        end
+        local into
+        for _, earlier in ipairs(joined) do
+            if ((earlier.x - best.x) * width) ^ 2 + ((earlier.y - best.y) * height) ^ 2 < reach then
+                into = earlier
+                break
+            end
+        end
+        if into then
+            for _, point in ipairs(group.points) do
+                into.points[#into.points + 1] = point
+            end
+        else
+            group.x, group.y, group.point = best.x, best.y, best
+            joined[#joined + 1] = group
+        end
+    end
+    return joined
 end
 
 -- Where one map sits on another, by map ID pair, once asked. The layout doesn't change.

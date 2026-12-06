@@ -538,3 +538,45 @@ L.QUESTPINS_DETAIL_TURN_IN = "Turn in to:" -- a label; the NPC or object's name 
 L.QUESTPINS_DETAIL_NEXT = "Leads to:" -- a label; the next quest's title is at the right
 L.QUESTPINS_DETAIL_XP = "Experience:" -- a label; the number is at the right
 L.QUESTPINS_DETAIL_CHAIN_XP = "Rest of chain:" -- a label; the experience of the quests after this one, together
+-- Quest Objective Areas, a part of Quest Pins
+L.QUESTPINS_AREAS = "Quest Objective Areas"
+L.QUESTPINS_AREAS_DESC = "Put dots on the world map where the quests in your log send you: the creatures to kill, the "
+    .. "objects to use, and what drops the items they ask for. Finished objectives are left out."
+L.QUESTPINS_AREAS_QUESTS = "Show For"
+L.QUESTPINS_AREAS_QUESTS_DESC = "Which quests in your log get dots: all of them, the ones the quest tracker "
+    .. "shows, or only the one selected on the map."
+L.QUESTPINS_AREAS_QUESTS_ALL = "All Quests"
+L.QUESTPINS_AREAS_QUESTS_TRACKED = "Tracked Quests"
+L.QUESTPINS_AREAS_QUESTS_SELECTED = "Selected Quest"
+L.QUESTPINS_AREAS_KILLS = "Creatures"
+L.QUESTPINS_AREAS_KILLS_DESC = "Show where the creatures a quest has you kill are, and those its item is used on."
+L.QUESTPINS_AREAS_OBJECTS = "Objects"
+L.QUESTPINS_AREAS_OBJECTS_DESC = "Show where the objects a quest has you use are, and the places it sends you."
+L.QUESTPINS_AREAS_DROPS = "Item Drops"
+L.QUESTPINS_AREAS_DROPS_DESC = "Show where the creatures and objects that drop the items a quest asks for are."
+L.QUESTPINS_AREAS_CONTINENTS_DESC = "Also show the dots on continent maps, not only on zone maps."
+L.QUESTPINS_AREAS_MINIMAP_DESC = "Also show the dots on the minimap."
+L.QUESTPINS_AREAS_SIZE_DESC = "How big the dots are, compared with their normal size."
+L.QUESTPINS_AREAS_ALPHA_DESC = "How solid the dots are. Lower lets the map show through."
+L.QUESTPINS_AREAS_COLOR = "Dot Colors"
+L.QUESTPINS_AREAS_COLOR_DESC = "Give each quest's dots a color of their own, or all of them one color."
+L.QUESTPINS_AREAS_COLOR_QUEST = "By Quest"
+L.QUESTPINS_AREAS_COLOR_GOLD = "Gold"
+L.QUESTPINS_AREAS_COLOR_RED = "Red"
+L.QUESTPINS_AREAS_COLOR_BLUE = "Blue"
+L.QUESTPINS_AREAS_COLOR_GREEN = "Green"
+L.QUESTPINS_AREAS_COLOR_PURPLE = "Purple"
+L.QUESTPINS_AREAS_GROUP = "Group Spawns"
+L.QUESTPINS_AREAS_GROUP_DESC = "How far apart spawns can be and still share one dot. Off puts a dot at every spawn."
+L.QUESTPINS_AREAS_GROUP_SMALL = "Close Together"
+L.QUESTPINS_AREAS_GROUP_MEDIUM = "Nearby"
+L.QUESTPINS_AREAS_GROUP_LARGE = "Far Apart"
+L.QUESTPINS_AREAS_GROUP_OFF = "Off"
+L.QUESTPINS_AREAS_LIMIT = "Max Dots per Objective"
+L.QUESTPINS_AREAS_LIMIT_DESC = "How many dots one objective gets on a map at most. Past that, spawns farther "
+    .. "apart share a dot."
+L.QUESTPINS_AREAS_DROPPED_BY = "Dropped by:" -- a label; the creatures' or objects' names are at the right
+L.QUESTPINS_AREAS_SPAWNS = { -- count, under a dot's tooltip
+    "%d spawn",
+    "%d spawns",
+}

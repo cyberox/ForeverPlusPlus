@@ -5,6 +5,7 @@ local _, ns = ...
 
 local ipairs, pairs, tonumber, setmetatable = ipairs, pairs, tonumber, setmetatable
 local sqrt, atan2, pi, ceil = math.sqrt, math.atan2, math.pi, math.ceil
+local sort, concat = table.sort, table.concat
 local UnitFactionGroup, CreateFromMixins = UnitFactionGroup, CreateFromMixins
 local InCombatLockdown, GetTime = InCombatLockdown, GetTime
 local FACTION_ALLIANCE, FACTION_HORDE = FACTION_ALLIANCE, FACTION_HORDE
@@ -555,15 +556,30 @@ end
 -- A point is a spot on a map the way the map pin (C_Map.GetUserWaypoint) is one:
 -- { uiMapID = mapID, position = { x = x, y = y } }, x and y from 0 to 1.
 
----Where a quest is, as a point: the next stop the game routes through to get there (a quest in
----another zone), or else its spot on the player's map or a map above it, up to the continent.
----Both are the quest's own map icon, from Mainline's C_QuestLog. Nil when the game has none.
----@param questID number
----@return table? point
-function WorldMap.QuestPoint(questID)
-    if not C_QuestLog then
-        return nil
+---The spot of a list nearest a place on the same map, and how far it is in yards: spots `{ x, y }`
+---0 to 1 across and down a map `width` by `height` yards (WorldMap.Size), and the place `x`, `y`
+---the same way. Nil for an empty list.
+---@param spots table[]
+---@param width number
+---@param height number
+---@param x number
+---@param y number
+---@return table? spot
+---@return number? yards
+function WorldMap.Nearest(spots, width, height, x, y)
+    local best, bestSquared
+    for _, spot in ipairs(spots) do
+        local east, south = (spot.x - x) * width, (spot.y - y) * height
+        local squared = east * east + south * south
+        if not bestSquared or squared < bestSquared then
+            best, bestSquared = spot, squared
+        end
     end
+    return best, bestSquared and sqrt(bestSquared)
+end
+
+-- The game's own spot for a quest: its next waypoint, else its icon on the player's map or above.
+local function gameQuestPoint(questID)
     if C_QuestLog.GetNextWaypoint then
         local mapID, x, y = C_QuestLog.GetNextWaypoint(questID)
         if mapID and x and y then
@@ -581,6 +597,131 @@ function WorldMap.QuestPoint(questID)
         end
     end
     return nil
+end
+
+-- QuestieDB's estimate, for the quests the game has no map data for (all but a few of Forever's
+-- own, docs/forever-api.md): who takes a ready quest back, else the nearest spawn on the player's
+-- zone map of what its unfinished objectives have the player go to (Lib/QuestieDB.lua's
+-- TurnInSpots and QuestSpots). Where the zone has none, the first of them on another map, so an
+-- arrow still points the way. Kept for each quest: its spots while the player's zone, whether
+-- it's ready, and which objectives are done stay the same; and the spot picked, looked at again
+-- each ESTIMATE_EVERY seconds, which another takes over from only once it's clearly nearer, so the
+-- point doesn't jump back and forth between two as the player walks between them. The same spot
+-- gives the same point table, so its route (FromPlayer) is worked out once.
+local ESTIMATE_EVERY = 2 -- seconds
+local SWITCH = 0.8 -- another spot takes over once it's nearer than this much of the picked one's yards
+local estimates = {} -- quest ID -> { map, state, spots, spot, point, at }
+
+-- What decides a quest's spots besides the map: "ready", or which objectives are finished.
+local function questState(questID)
+    if ns.Quests.IsReady(questID) then
+        return "ready"
+    end
+    local done = {}
+    for index in pairs(ns.QuestieDB.FinishedObjectives(questID)) do
+        done[#done + 1] = index
+    end
+    sort(done)
+    return "done:" .. concat(done, ",")
+end
+
+-- The spots a quest's point is picked from on `mapID`, and the one to use where there are none.
+local function estimateSpots(questID, mapID, state)
+    local QuestieDB = ns.QuestieDB
+    if state == "ready" then
+        local here = QuestieDB.TurnInSpots(questID, mapID)
+        if here then
+            return here
+        end
+        local anywhere = QuestieDB.TurnInSpots(questID)
+        return nil, anywhere and anywhere[1]
+    end
+    local done = QuestieDB.FinishedObjectives(questID)
+    local function open(list)
+        local out = {}
+        for _, spot in ipairs(list or {}) do
+            if not (spot.objective and done[spot.objective]) then
+                out[#out + 1] = spot
+            end
+        end
+        return out
+    end
+    local here = open(QuestieDB.QuestSpots(questID, mapID))
+    if #here > 0 then
+        return here
+    end
+    return nil, open(QuestieDB.QuestSpots(questID))[1]
+end
+
+local function pointAt(spot)
+    return { uiMapID = spot.uiMapID, position = { x = spot.x, y = spot.y } }
+end
+
+local function estimate(questID)
+    if not (ns.QuestieDB and ns.OtherAddons.On("questieDB") and ns.QuestieDB.IsReady()) then
+        return nil
+    end
+    local mapID, px, py = WorldMap.PlayerZonePosition()
+    if not mapID then
+        return nil -- in an instance, where QuestieDB's spots are no help
+    end
+    local now = GetTime()
+    local kept = estimates[questID]
+    if kept and kept.map == mapID and now >= kept.at and now - kept.at < ESTIMATE_EVERY then
+        return kept.point
+    end
+    local state = questState(questID)
+    if not (kept and kept.map == mapID and kept.state == state) then
+        local spots, away = estimateSpots(questID, mapID, state)
+        kept = { map = mapID, state = state, spots = spots, point = away and pointAt(away) or nil }
+        estimates[questID] = kept
+    end
+    kept.at = now
+    local width, height = WorldMap.Size(mapID)
+    if kept.spots and not width then
+        kept.point = kept.point or pointAt(kept.spots[1])
+    elseif kept.spots then
+        local best, yards = WorldMap.Nearest(kept.spots, width, height, px, py)
+        local held = kept.spot
+        if held and best ~= held then
+            local east, south = (held.x - px) * width, (held.y - py) * height
+            if yards >= SWITCH * sqrt(east * east + south * south) then
+                best = held
+            end
+        end
+        if best ~= held then
+            kept.spot, kept.point = best, pointAt(best)
+        end
+    end
+    return kept.point
+end
+
+---Where a quest is, as a point: the next stop the game routes through to get there (a quest in
+---another zone), or else its spot on the player's map or a map above it, up to the continent.
+---Both are the quest's own map icon, from Mainline's C_QuestLog. Where the game has none, as for
+---nearly every Classic quest, QuestieDB's estimate while Compatible Addons' QuestieDB is on: who
+---takes a ready quest back, else the nearest spawn on the player's zone map of what its unfinished
+---objectives ask for (or, with none there, one on another map). `from` asks for one of them alone:
+---`"game"`, or `"questie"` for the estimate. Nil when neither has one.
+---@param questID number
+---@param from? string `"game"` or `"questie"`
+---@return table? point
+function WorldMap.QuestPoint(questID, from)
+    if not C_QuestLog then
+        return nil
+    end
+    if from ~= "questie" then
+        local point = gameQuestPoint(questID)
+        if point or from == "game" then
+            return point
+        end
+    end
+    return estimate(questID)
+end
+
+---Forgets QuestPoint's estimates, for the tests.
+function WorldMap.ResetEstimates()
+    estimates = {}
 end
 
 ---Where the player's corpse is, as a point: on the player's map or the first map above it that

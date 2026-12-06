@@ -278,25 +278,28 @@ for i = #logged, 1, -1 do
     logged[i] = nil
 end
 
--- Finishers and their spawns, one source a map, each with every quest it takes.
+-- Finishers and their spawns, one source a map, each with every quest it takes. Their spots on
+-- every map as Lib/QuestieDB.lua's TurnInSpots gives them (the questspots spec has how it reads them).
 local Q = ns.QuestieDB
-Q.Quest = function(id)
-    local finishers = {
-        [101] = { npcs = { 7 }, objects = {} },
-        [102] = { npcs = { 7, 8 }, objects = { 9 } },
-    }
-    return finishers[id] and { finishers = finishers[id] } or nil
-end
-Q.Npc = function(id)
-    if id == 7 then
-        return { friendlyTo = "H", spawns = { { uiMapID = 1411, x = 0.5, y = 0.5 }, { uiMapID = 1411, x = 0.52, y = 0.5 },
-            { uiMapID = 1412, x = 0.1, y = 0.2 } } }
-    elseif id == 8 then
-        return { spawns = {} }
+local finisherSpots = {
+    npc7 = { { uiMapID = 1411, x = 0.5, y = 0.5 }, { uiMapID = 1411, x = 0.52, y = 0.5 },
+        { uiMapID = 1412, x = 0.1, y = 0.2 } },
+    object9 = { { uiMapID = 1411, x = 0.3, y = 0.4 } },
+}
+local finishers = { [101] = { { "npc", 7 } }, [102] = { { "npc", 7 }, { "npc", 8 }, { "object", 9 } } }
+Q.TurnInSpots = function(id)
+    if not finishers[id] then
+        return nil
     end
-end
-Q.Object = function(id)
-    return id == 9 and { spawns = { { uiMapID = 1411, x = 0.3, y = 0.4 } } } or nil
+    local list = {}
+    for _, finisher in ipairs(finishers[id]) do
+        local source, sourceID = finisher[1], finisher[2]
+        for _, spawn in ipairs(finisherSpots[source .. sourceID] or {}) do
+            list[#list + 1] = { uiMapID = spawn.uiMapID, x = spawn.x, y = spawn.y, source = source, id = sourceID,
+                friendly = source == "npc" and "H" or nil }
+        end
+    end
+    return list
 end
 local byMap = internal.TurnInSources({ 101, 102, 999 })
 eq(#byMap[1411], 2, "turn-ins: an NPC and an object on the zone")

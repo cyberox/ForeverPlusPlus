@@ -8,7 +8,7 @@
 -- quests may flag no item for the log, which is why the bags are read too.
 --
 -- Which one: the selected (super-tracked) quest's, with that option on; else the quest nearest
--- you, by the game's distance to it (C_QuestLog.GetDistanceSqToQuest), its spot on the map
+-- you, by the game's distance to it (C_QuestLog.GetDistanceSqToQuest), its own spot on the map
 -- (Lib/WorldMap.lua), or the nearest spawn on your zone's map of what QuestieDB says its
 -- objectives are; then a quest with an item but no distance known; then a quest item matched to
 -- no quest. The choice is made again as the log, the bags, or the zone change, and every few
@@ -51,7 +51,7 @@
 local _, ns = ...
 
 local format, ipairs, pairs, next, select, wipe = string.format, ipairs, pairs, next, select, wipe
-local min, sqrt, sort = math.min, math.sqrt, table.sort
+local sqrt, sort = math.sqrt, table.sort
 local CreateFrame, UIParent = CreateFrame, UIParent
 local GetBindingKey, GetBindingText = GetBindingKey, GetBindingText
 local InCombatLockdown, IsShiftKeyDown, GameTooltip = InCombatLockdown, IsShiftKeyDown, GameTooltip
@@ -94,8 +94,6 @@ _G["BINDING_NAME_" .. BINDING] = L.QUESTITEMBUTTON_BINDING
 local QUEST_CLASS = Enum and Enum.ItemClass and Enum.ItemClass.Questitem or 12
 local DELAY = 0.5 -- seconds for a burst of log and bag updates to settle
 local RECHECK = 3 -- seconds between looks at which quest is nearest, while there's a choice
-local MAX_SPOTS = 400 -- the most QuestieDB spawns kept for one quest
-local MAX_SOURCES = 8 -- the most creatures or objects read for one item objective
 local ICON_SIZE = 36 -- drawn as Icon Style and Glow say (Lib/IconStyle.lua)
 local SAMPLE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 local RANGE_TICK = 0.2 -- seconds between range looks, as the tracker's button (TOOLTIP_UPDATE_TIME)
@@ -317,68 +315,6 @@ end
 
 -- Distance ---------------------------------------------------------------------------------------
 
--- What QuestieDB says the quest has you go to (its creatures and objects, those that drop its
--- items, and its extra objectives' places and creatures), as spawns on `mapID`. And whether it's
--- elsewhere: QuestieDB lists a place for it, on a map or inside a dungeon, and none of them is on
--- `mapID`.
-local function questieSpots(questID, mapID)
-    local quest = questOf(questID)
-    if not quest then
-        return false, false
-    end
-    local list, known = {}, false
-    local function addSpawns(entity)
-        if not entity then
-            return
-        end
-        if (entity.spawns and #entity.spawns > 0) or (entity.instances and #entity.instances > 0) then
-            known = true
-        end
-        for _, spawn in ipairs(entity.spawns or {}) do
-            if #list >= MAX_SPOTS then
-                return
-            end
-            if spawn.uiMapID == mapID then
-                list[#list + 1] = spawn
-            end
-        end
-    end
-    for _, objective in ipairs(quest.objectives) do
-        local kind = objective.kind
-        if kind == "npc" then
-            addSpawns(QuestieDB.Npc(objective.id))
-        elseif kind == "object" then
-            addSpawns(QuestieDB.Object(objective.id))
-        elseif kind == "killCredit" then
-            for _, id in ipairs(objective.ids or {}) do
-                addSpawns(QuestieDB.Npc(id))
-            end
-        elseif kind == "item" then
-            local item = QuestieDB.Item(objective.id)
-            if item then
-                for i = 1, min(#item.npcDrops, MAX_SOURCES) do
-                    addSpawns(QuestieDB.Npc(item.npcDrops[i]))
-                end
-                for i = 1, min(#item.objectDrops, MAX_SOURCES) do
-                    addSpawns(QuestieDB.Object(item.objectDrops[i]))
-                end
-            end
-        end
-    end
-    -- What the quest's item is used on, which its objectives may not say: an item objective made
-    -- by using it on a creature (a Caged Worg Pup) is dropped by nothing.
-    for _, extra in ipairs(quest.extras) do
-        addSpawns(extra)
-        for i = 1, min(#extra.npcs, MAX_SOURCES) do
-            addSpawns(QuestieDB.Npc(extra.npcs[i]))
-        end
-        for i = 1, min(#extra.objects, MAX_SOURCES) do
-            addSpawns(QuestieDB.Object(extra.objects[i]))
-        end
-    end
-    return #list > 0 and list or false, known and #list == 0
-end
-
 -- How far the quest is in yards, or nil when nothing says, and then true when it's known to be
 -- far all the same: on another continent, or all of it on other maps than the player's zone.
 -- `here` is where the player stands on their zone's map: { mapID, x, y, width, height }, or nil
@@ -397,10 +333,11 @@ local function distance(questID, here)
         end
     end
     -- Not for a quest on another continent: its point is the way there (a boat), not the quest.
+    -- The game's point alone: QuestieDB's spots are measured below, from where the player is now.
     if not offContinent then
         local point = points[questID]
         if point == nil then
-            point = WorldMap.QuestPoint(questID) or false
+            point = WorldMap.QuestPoint(questID, "game") or false
             points[questID] = point
         end
         local yards = point and WorldMap.FromPlayer(point)
@@ -411,23 +348,19 @@ local function distance(questID, here)
     if not (here and here.width and QuestieDB.IsReady()) then
         return nil, offContinent
     end
+    -- What QuestieDB says the quest has you go to, as spawns on the zone's map (Lib/QuestieDB.lua),
+    -- and whether it's elsewhere: it lists a place for it, and none on this map.
     local list = spots[questID]
     if list == nil then
-        list, elsewhere[questID] = questieSpots(questID, here.mapID)
+        list, elsewhere[questID] = QuestieDB.QuestSpots(questID, here.mapID)
+        list = list or false
         spots[questID] = list
     end
     if not list then
         return nil, offContinent or elsewhere[questID] == true
     end
-    local best
-    for _, spot in ipairs(list) do
-        local east, south = (spot.x - here.x) * here.width, (spot.y - here.y) * here.height
-        local squared = east * east + south * south
-        if not best or squared < best then
-            best = squared
-        end
-    end
-    return best and sqrt(best)
+    local _, yards = WorldMap.Nearest(list, here.width, here.height, here.x, here.y)
+    return yards
 end
 
 local function whereAmI()

@@ -298,6 +298,14 @@ ns.changelog = {
                     .. "Open Selected and Return Selected, one mail action at a time as the game's "
                     .. "own Open All Mail goes, stopping when your bags are full. Mail Summary "
                     .. "says in chat the gold and items you took once you leave the mailbox." },
+                { L.QUESTPINS_TITLE, "Quest Objective Areas, a new part, off by default, puts dots on the world map where "
+                    .. "the quests in your log send you: the creatures to kill, the objects to use, and what "
+                    .. "drops the items they ask for, one dot for each group of spawns. Finished objectives "
+                    .. "are left out, and a dot's tooltip names the quest and its objective. Options pick "
+                    .. "which kinds show, whether for every quest, the tracked ones, or only the selected "
+                    .. "one, how far apart spawns can share a dot, the dots' size, opacity, and color, each "
+                    .. "quest its own or one for all, and whether they show on continent maps and the "
+                    .. "minimap. Ctrl+click a dot to set a map pin there." },
                 "For addon authors: the public API knows a module's parts. IsPartEnabled says "
                     .. "whether one is working, GetModuleInfo lists a module's parts and says which "
                     .. "part each option belongs to, and the PART_TOGGLED callback tells when one "
@@ -392,6 +400,14 @@ ns.changelog = {
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "
                     .. "Decline Other Invites, so Party Invites can be on only to decline." },
+                { L.WAYPOINTS_TITLE, "Follow Selected Quest works for Classic quests too. With the "
+                    .. "QuestieDB addon, the arrow points at who takes a finished quest back, or else "
+                    .. "at the nearest place in your zone where the quest's creatures, objects, or "
+                    .. "item drops are, leaving out objectives you've finished. Before, it pointed "
+                    .. "only at the few quests of Forever's own the game has map data for." },
+                { L.COMPASSBAR_TITLE, "The selected quest shows for Classic quests too, where the "
+                    .. "QuestieDB addon says it is, and All on Map adds your other quests nearby the "
+                    .. "same way." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.AUCTIONHOUSE_TITLE, "Recipe Shopping's buy box stays above a long list, where "
