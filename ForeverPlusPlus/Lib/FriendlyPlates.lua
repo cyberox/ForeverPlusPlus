@@ -7,6 +7,7 @@
 --   local plates = ns.FriendlyPlates.New(module, {
 --       players = true,             -- friendly players, or false for friendly NPCs
 --       cvars = { { names = { "cvarName", "olderName" }, value = "1" }, ... }, -- value may be fn(db)
+--       shows = { "cvarName", "olderName" }, -- the CVar that shows these plates: never set here
 --       style = { NameColor = fn, Subtitle = fn, SubtitleColor = fn, icons = bool },
 --       -- and optionally style.Name, style.RoleplayIcon and style.OwnsRoleplayIcon (see
 --       -- ns.PlateLabel)
@@ -23,6 +24,12 @@
 -- In dungeons and raids friendly plates are forbidden to addons: Blizzard draws its own there
 -- (FORBIDDEN_NAME_PLATE_UNIT_ADDED, never seen by ns.Nameplates), from the same CVars, so a CVar
 -- set here still reaches them, but nothing else does.
+--
+-- Whether the plates show at all (`shows`: Show Friendly Nameplates, Friendly NPC Nameplates) is
+-- the player's, set with the game's own keys and options: the module draws on them while they're
+-- shown, and its notice offers to turn them on. Up to 1.10.0 the modules set it to 1 at every
+-- turning on, so a login turned back on plates the player had turned off; the value they kept
+-- from then is let go (ns.CVars.Forget, Release), never put back over the player's choice since.
 --
 -- New gives the module its OnEnable, OnDisable and OnOptionChanged (unless it has its own
 -- OnDisable or OnOptionChanged). The module's defaults go through FriendlyPlates.Defaults, which
@@ -907,6 +914,9 @@ function Plates:Enable()
         curve, inverse = ns.HealthStepCurve(1, 0), ns.HealthStepCurve(0, 1)
     end
     self:SyncRoleplay()
+    if self.spec.shows then
+        ns.CVars.Forget(self.db.saved, self.spec.shows, "1")
+    end
     self:ApplyCVars()
     for _, event in ipairs(EVENTS) do
         module:On(event, self.onUnitEvent)
@@ -934,6 +944,9 @@ function Plates:Disable()
     active[self] = nil
     useRoleplay(self, false)
     Nameplates.Unregister(self)
+    if self.spec.shows then
+        ns.CVars.Release(self.db.saved, self.spec.shows, "1")
+    end
     ns.CVars.RestoreAll(self.db.saved)
 end
 

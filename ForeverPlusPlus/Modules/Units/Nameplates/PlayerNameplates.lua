@@ -451,8 +451,8 @@ function style.SubtitleColor(unit)
     return GUILD_COLORS[scheme]
 end
 
--- Blizzard's friendly player nameplates can be turned off after this module turns them on (in
--- its options, or with its keybind), and then there are no plates to draw on.
+-- Blizzard's friendly player nameplates, the player's to show or hide (in the game's options, or
+-- with its key): while they're off there are no plates to draw on, which the notice says.
 local SHOW_FRIENDLY = { "nameplateShowFriendlyPlayers", "nameplateShowFriends" }
 
 -- Whether a setting does anything to enemy players' plates.
@@ -778,10 +778,12 @@ module:OnWhile(function() return colorsPlates(settings) end, {
 plates = ns.FriendlyPlates.New(module, {
     players = true,
     prefix = PREFIX,
+    -- Whether friendly players' plates show at all is the player's (the game's Show Friendly
+    -- Nameplates key and checkbox): never set here, and the notice above offers to turn it on.
+    shows = SHOW_FRIENDLY,
     cvars = {
         -- Each entry lists the names the setting has had, newest first; the first one this client
         -- knows is used.
-        { names = SHOW_FRIENDLY, value = "1" },
         { names = { "nameplateShowOnlyNameForFriendlyPlayerUnits", "nameplateShowOnlyNames" }, value = namesOnly },
         -- Blizzard's own name, shown while the bar is up, stays plain white; class color is for ours.
         { names = { "nameplateUseClassColorForFriendlyPlayerUnitNames" }, value = "0" },

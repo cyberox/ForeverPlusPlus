@@ -239,6 +239,37 @@ CVars.Choose("showNpcs", "0")
 eq(next(shared.npcSaved), nil, "track: the player's own choice is forgotten in the part's table")
 eq(cvars.showNpcs, "0", "track: and set")
 
+-- Forget and Release: a module that once held a CVar (friendly plates shown, up to 1.10.0) and no
+-- longer sets it never puts its kept value back over what the player chose since.
+local old = {}
+cvars.showPlates = "0"
+CVars.Set(old, "showPlates", "1") -- as 1.10.0 did, keeping the player's 0
+log()
+cvars.showPlates = "0" -- the player turned them off with the game's key
+CVars.Forget(old, "showPlates", "1")
+eq(log() .. "|" .. tostring(old.showPlates) .. "|" .. cvars.showPlates, "|nil|0",
+    "forget: a CVar the player changed since is theirs, and nothing is kept")
+old.showPlates, cvars.showPlates = "0", "1"
+CVars.Forget(old, "showPlates", "1")
+eq(log() .. "|" .. tostring(old.showPlates), "|0", "forget: still as held, the kept value stays to put back")
+CVars.Release(old, "showPlates", "1")
+eq(log() .. "|" .. tostring(old.showPlates), "showPlates=0|nil", "release: still as held, the kept value goes back")
+old.showPlates, cvars.showPlates = "1", "0"
+CVars.Release(old, "showPlates", "0.000") -- the same number as held
+eq(log() .. "|" .. cvars.showPlates, "showPlates=1|1", "release: held compares as a number")
+old.showPlates, cvars.showPlates = "0", "0"
+CVars.Release(old, "showPlates", "1")
+eq(log() .. "|" .. tostring(old.showPlates) .. "|" .. cvars.showPlates, "|nil|0",
+    "release: changed by the player since, nothing is set and nothing kept")
+CVars.Release(old, "missing", "1")
+eq(log(), "", "release: nothing for a CVar the client lacks")
+old.showPlates, cvars.showPlates = "0", "0"
+inCombat = true
+CVars.Forget(old, "showPlates", "1")
+eq(old.showPlates, "0", "forget: waits for combat to end")
+leaveCombat()
+eq(old.showPlates, nil, "forget: and then forgets")
+
 -- Snapshots: only values off their default are kept, by lowercase name, and the changes since are
 -- what isn't the saved value, or the default for one that was at it.
 local snap = CVars.Snapshot({

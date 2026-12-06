@@ -122,8 +122,8 @@ function style.SubtitleColor(unit)
     return { nameColor(unit) } -- "name"
 end
 
--- Blizzard's friendly NPC nameplates can be turned off after this module turns them on, and then
--- there are no plates to draw on.
+-- Blizzard's friendly NPC nameplates, the player's to show or hide: while they're off there are no
+-- plates to draw on, which the notice says.
 local SHOW_NPCS = { "nameplateShowFriendlyNpcs", "nameplateShowFriendlyNPCs" }
 -- Players' pets, minions, and guardians have a plate only with Blizzard's Minions setting under
 -- Friendly Player Nameplates on, which is off by default (Blizzard_SettingsDefinitions_Frame's
@@ -138,9 +138,10 @@ module.notice = {
 local plates = ns.FriendlyPlates.New(module, {
     players = false,
     prefix = PREFIX,
-    cvars = {
-        { names = SHOW_NPCS, value = "1" },
-    },
+    -- Whether friendly NPCs' plates show at all is the player's (the game's checkbox, and the key
+    -- below): never set here, and the notice above offers to turn it on.
+    shows = SHOW_NPCS,
+    cvars = {},
     style = style,
     -- A player's pet or summon has the player's name in its title ("Thrall's Minion"), which
     -- reads as clutter on a name-only plate.
@@ -171,9 +172,9 @@ module:OnWhile(function() return settings.nameColor == "reaction" end, {
 -- Nameplates.lua), with a key in Key Bindings: the game's own keys switch enemy plates
 -- (NAMEPLATES) and friendly players' (FRIENDNAMEPLATES), but none switches friendly NPCs'
 -- (Bindings_Camelot.xml). It works whether or not this module is on, as the setting is the game's.
--- It reads the CVar as it is now, not the player's value this module keeps while it holds the CVar
--- on: the key shows and hides the plates the player sees. A press is the player's own choice
--- (ns.CVars.Choose), so this module, turned off later, doesn't put back the value it kept over it.
+-- It reads the CVar as it is now: the key shows and hides the plates the player sees. A press is
+-- the player's own choice (ns.CVars.Choose), so a value an older release kept is never put back
+-- over it.
 
 ---The name of the friendly NPC plates CVar this client has, or nil.
 ---@return string|nil
