@@ -323,7 +323,9 @@ L.SETTINGS_OPTION_COUNT = { "설정 %d개" } -- at the end of a part's row
 L.SETTINGS_MATCH_COUNT = { "일치 %d개" } -- on a module's bar in a search's results: how many of its parts and options were found
 L.SETTINGS_OPEN_PAGE = "페이지 열기" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "열기" -- a button beside the name of a part's own page
-L.SETTINGS_BACK = "뒤로" -- a button: from such a page back to the module
+L.SETTINGS_TOOLS = "도구"
+L.SETTINGS_TOOLS_BLURB = "모듈마다 따로 있는 페이지를 한곳에" -- the tab's tooltip
+L.SETTINGS_TOOL_NEEDS = "이 페이지를 열려면 먼저 켜야 합니다: %s" -- a module's name, or "Module > Part"
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
 L.SETTINGS_MODULE_DEFAULTS_ASK = "이 모듈의 설정을 기본값으로 되돌리시겠습니까?\n\n%s" -- the module's name
 -- The states the Settings page's search can be narrowed to

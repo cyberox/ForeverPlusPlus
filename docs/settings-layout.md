@@ -16,8 +16,9 @@ and taken out on 2026-12-03: the list's rows under the picked module already lea
 The diagrams and tables below that show either are from before that.
 
 **No Home tab.** Home, Favorites, and the What's New tour were built and then taken out on
-2026-12-03: the tabs are the nine groups only, and the diagrams below that still show a Home tab
-are from before that. In the window, Profiles, Changelog, and About are three tabs at the right end
+2026-12-03: the tabs are the nine groups, and since 2026-12-06 the Tools tab after them (every
+tool page, see The Tools tab), and the diagrams below that still show a Home tab are from before
+that. In the window, Profiles, Changelog, and About are three tabs at the right end
 of the tab row, each opening its page inside the window, and the search box and the profile in use
 are in the strip under the title. [settings-groups.md](settings-groups.md) says what goes on the page.
 Sizes are in game units, taken from the mock-ups, and are to be checked in game.
@@ -231,7 +232,6 @@ Forever; each is probed, with a plain drawing in its place where the client lack
        [x] Already Known               <- part: checkbox, title  (only under the picked module, unfolded)
        [x] Appearance Icons  NEW
        [x] Upgrade Arrows
-           Upgrade Arrows            >  <- a part's tool page: its title, the menus' arrow (while it can open)
  + [x] Item Tooltips          7/11     <- plus: parts not listed
    [x] A Module                        <- no parts: no toggle, the same indent
  + [ ] Loot                    0/3     <- off: gray title, its parts unticked
@@ -247,15 +247,11 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 | Red title | `Problem()`: it's on and can't work. |
 | Padlock | `locked`: the game broke it. |
 | Not listed | `IsAvailable()` is false on this client. |
-| `>` after a title | A tool page (`BuildPage`): a click opens it in the page's place. |
 
 - A click on a module picks it and opens its parts. A click on a part scrolls the page to its band.
-- A tool page that can be opened (its module, and its part, on) has a row under its module whether
-  the module is picked or its parts are listed or not, so it is one click from the group's tab
-  (Console Variables, the CPU Profiler, Debug, Controller Mode, Gathering Map, Upgrade Arrows'
-  weights): the module's own right under the module, a part's after that part's row, or under
-  the module while the parts are folded away. Added on 2026-12-06, from a player's report that
-  Upgrade Arrows' weights were four clicks away. It's a way in, not a sidebar entry or a tab.
+- Tool pages aren't in a group's list: they are on the Tools tab (below). A row per page under its
+  module was tried on 2026-12-06 and taken out the same day: still hard to find, since the player
+  had to know which group and module a page was under.
 - The minus folds the picked module's parts away; the plus, or a click on the module, lists them
   again. The plus on another module picks it. Session only, nothing saved.
 - A search keeps the group's list dimmed under its results, so the plate keeps naming the group.
@@ -290,7 +286,7 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 
 | Piece | Rules |
 | --- | --- |
-| Head | The module's checkbox and title (Blizzard's page title font), "on of total" for its parts, Defaults for this module, and Blizzard's divider under it. A module with a tool page has an Open button here. |
+| Head | The module's checkbox and title (Blizzard's page title font), "on of total" for its parts, Defaults for this module, and Blizzard's divider under it. A module with a tool page has an Open Page button here, which opens it on the Tools tab. |
 | Description | Four lines at most. For a merged module it names its parts. |
 | Notices | The module's own, then any part's whose part is on. Gray rows, with a button or Go To. |
 | Shelf | The whole page's preview (the module's own, or a stage several parts paint), with a tab each where there's more than one. Hold to Compare shows it with the module off. Absent when there's nothing to show. A part's own sample is in its band instead. |
@@ -304,6 +300,64 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 Only one module is on the page at a time. A seven-part module is a long page: the bands' headers
 stay as the way around it, with On This Page or the rail.
 
+## The Tools tab
+
+Every tool page (`BuildPage`) in one place, so Stat Weights is Settings, Tools, Stat Weights: a
+tab after the nine groups' (in the window, before Profiles, Changelog, and About). Built on
+2026-12-06; [settings.md](settings.md#tool-pages) has the rules. Not a group: it lists pages, not
+modules, so the nine-modules rule, NEW, and the search's group chips don't reach it.
+
+In our window, the pages are a list in the list's place and the picked one is beside it, at the
+panel's width, in the page's box:
+
+```
+| [Interface][Units][Items][Map][Quests][Chat][Character][System][Developer][Tools]  [Profiles]... |
+|------------------------+------------------------------------------------------------------------|
+| [ Tools              ] | Stat Weights                                            [Reset Weights]|
+| Stat Weights  Upgrade A| ===========================================================           |
+| Gathering Map          | Class [Warrior v]   Tree [Arms v]                                      |
+| Controller Mode        | Strength            <------o-----> 1.00                                |
+| Console Variables      | Agility             <---o--------> 0.50                                |
+| CPU Profiler           | ...                                                                    |
+| Debug                  |                                                                        |
++------------------------+------------------------------------------------------------------------+
+  ^ gold while it can open, gray while not; the owner's name small at the right where it isn't
+    the title; the picked row lit as a picked module's is
+```
+
+In Blizzard's panel the canvas is a tool page's own width, with no room for a list beside it, so
+the pages are a row of small tabs over the page instead (an equal share each where they don't all
+fit, the title cut short, the whole of it in the tooltip):
+
+```
+| [Interface][Units][Items][Map][Quests][Chat][Character][System][Developer][Tools] [Search  ] |
+|---------------------------------------------------------------------------------------------|
+|  Stat Weights | Gathering Map | Controller Mode | Console Var.. | CPU Profiler | Debug       |
+|  ============                                                                               |
+|  Stat Weights                                                              [Reset Weights]  |
+|  ===========================================================================                |
+|  Class [Warrior v]   Tree [Arms v]                                                          |
+|  ...                                                                                        |
++---------------------------------------------------------------------------------------------+
+```
+
+A page whose module or part is off keeps its row or tab, gray, and in its place:
+
+```
+|  Stat Weights                                                                       |
+|  ===========================================================================        |
+|  To open this page, turn on Item Marks > Upgrade Arrows.                            |   <- gray
+|  [Turn On]                                                                          |
+```
+
+- The tab opens on the page last picked this session, else the first that can open.
+- Every way to a tool page lands here with it picked: Open Page in a module's head, the Open row
+  under a part's band, a search result, `ns.OpenPage`, and the `/fpp` commands. No Back: a group's
+  tab goes back to the module last picked in it.
+- Ten tabs and the search box share the panel's tab row: where the labels don't fit at the form's
+  room around them, that room shrinks to 6 each, then the search box narrows to 90, and only
+  then does the row scroll.
+
 ## Home
 
 Taken out on 2026-12-03, with Favorites and the What's New tour (git has them: `7f44d6af`,
@@ -315,7 +369,7 @@ had.
 ## Search
 
 - The box in the tab row searches every module, part, and option by name and description, and
-  every tool page by its title (with an Open button that lands on the page), and
+  every tool page by its title (with an Open button that opens it on the Tools tab), and
   shows results in the page's place, with the list dimmed. Escape, or emptying the box, goes back to where the player was.
 - Results are grouped by where they are: a small heading per group, a bar per module with its
   parts and options found under it, and a chip per group with a result to narrow the list to it

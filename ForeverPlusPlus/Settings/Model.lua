@@ -1,7 +1,7 @@
 -- What the Settings page shows, worked out with no frames: the groups and each one's modules in
 -- order, a module's parts and how many are on, its rows (a band per part, section headers, options,
--- conflicts, buttons), what differs from the profile's base, what's marked NEW, the search, and
--- where a name from any release leads. Settings/Page.lua draws what this says, so the decisions are
+-- conflicts, buttons), the Tools tab's pages, what differs from the profile's base, what's marked
+-- NEW, the search, and where a name from any release leads. Settings/Page.lua draws what this says, so the decisions are
 -- here, where the offline tests reach them (tests/spec/settings_model.lua).
 local _, ns = ...
 
@@ -171,6 +171,110 @@ function Model.PageOpen(module, part)
         return false
     end
     return part == nil or ns.PartOn(module, part)
+end
+
+-- The Tools tab ---------------------------------------------------------------------------------
+-- A tab of its own after the nine groups, not a tenth group: every tool page there is, in one
+-- list, so a page is the tab and a click away. Its pages come in the page's order (Model.All: the
+-- groups' order, then each group's), a module's own before its parts', which puts the pages
+-- players use (Upgrade Arrows' weights, Gathering Map, Controller Mode) before the Developer
+-- group's. A page whose module or part is off stays listed, and says what to turn on; one of a
+-- locked module or part, or one this client doesn't get, isn't listed at all.
+
+---A tool page's key in the Tools tab: its module's name, and its part's after a slash.
+---@param name string
+---@param partKey? string
+---@return string
+function Model.ToolKey(name, partKey)
+    return partKey and format("%s/%s", name, partKey) or name
+end
+
+---Every tool page the Tools tab lists, in its order: each `{ key, name, part, owner, title,
+---ownerTitle }`, with `name` its module's, `part` its part's key (nil for the module's own),
+---`owner` what draws it (Model.Pages), and `ownerTitle` the module's or part's name where it
+---isn't the page's title too (the weights' "Upgrade Arrows"), nil where it is.
+---@return table[] tools
+function Model.Tools()
+    local tools = {}
+    for _, name in ipairs(Model.All()) do
+        local module = ns.modules[name]
+        if not module.locked then
+            for _, entry in ipairs(Model.Pages(module)) do
+                local part = entry.part and module.partsByKey and module.partsByKey[entry.part]
+                if not (part and part.locked) then
+                    local owner = part and (part.toggle.name or entry.part) or module.title or name
+                    tools[#tools + 1] = { key = Model.ToolKey(name, entry.part), name = name, part = entry.part,
+                        owner = entry.owner, title = entry.title, ownerTitle = owner ~= entry.title and owner or nil }
+                end
+            end
+        end
+    end
+    return tools
+end
+
+---One of the Tools tab's pages by its key (Model.ToolKey), nil when it isn't listed.
+---@param key? string
+---@return table? tool
+function Model.Tool(key)
+    for _, tool in ipairs(Model.Tools()) do
+        if tool.key == key then
+            return tool
+        end
+    end
+end
+
+---The page the Tools tab opens on: `last`, the one picked last this session, while it's listed,
+---else the first that can open, else the first.
+---@param last? string a key
+---@return table? tool nil when there are none
+function Model.ToolToOpen(last)
+    local tools = Model.Tools()
+    for _, tool in ipairs(tools) do
+        if tool.key == last then
+            return tool
+        end
+    end
+    for _, tool in ipairs(tools) do
+        if Model.PageOpen(ns.modules[tool.name], tool.part) then
+            return tool
+        end
+    end
+    return tools[1]
+end
+
+---What a page that can't open needs turned on, as the gray line its place shows (nil while it can
+---open), and whether its Turn On button can do it: not for a dropdown part, which needs a choice.
+---@param tool table one of Model.Tools
+---@return string? text
+---@return boolean canTurnOn
+function Model.ToolNeeds(tool)
+    local module = ns.modules[tool.name]
+    if Model.PageOpen(module, tool.part) then
+        return nil, false
+    end
+    -- The module, and "> Part" while the part is off too: what the button turns on.
+    local part = tool.part and Model.Option(module, tool.part)
+    local what = module.title or tool.name
+    if part and not ns.PartOn(module, tool.part) then
+        what = format("%s > %s", what, part.name)
+    end
+    return format(L.SETTINGS_TOOL_NEEDS, what), not (part and part.choices)
+end
+
+---Turns on what a tool page needs, as the module's checkbox and the part's do: the module, then
+---the part where it's off. Only from the Tools tab's Turn On button, the player's click.
+---@param tool table one of Model.Tools
+function Model.TurnOnTool(tool)
+    local module = ns.modules[tool.name]
+    if not module.db.enabled then
+        ns.SetEnabled(tool.name, true)
+    end
+    if tool.part and not ns.PartOn(module, tool.part) then
+        local part = Model.Option(module, tool.part)
+        if part and not part.choices then
+            ns.SetOption(tool.name, tool.part, true)
+        end
+    end
 end
 
 -- Rows ----------------------------------------------------------------------------------------------
@@ -861,7 +965,8 @@ local KIND_ORDER = { module = 1, part = 2, page = 3, option = 4 }
 ---same rank a module before a part before a page before an option, then in the page's order. With
 ---`state` ("on", "off", "changed", "new"), only what is in that state, and with no text everything
 ---that is, in the page's order: modules and parts for on and off, options too for changed and new.
----A page is found only by text, and never as changed or new: it has no settings of its own.
+---A page is found only by text, and never as changed or new: it has no settings of its own. A
+---page's result opens it on the Tools tab, as every way to a tool page does (Model.Tools).
 ---@param text? string
 ---@param state? string
 ---@return table[] results
@@ -891,7 +996,9 @@ function Model.Search(text, state)
         end
         if find and not module.locked and state ~= "changed" and state ~= "new" then
             for _, entry in ipairs(Model.Pages(module)) do
-                if lower(entry.title):find(find, 1, true) and inState(state, module, entry.part) then
+                local part = entry.part and module.partsByKey and module.partsByKey[entry.part]
+                if not (part and part.locked) and lower(entry.title):find(find, 1, true)
+                    and inState(state, module, entry.part) then
                     add({ kind = "page", name = name, partKey = entry.part, title = entry.title,
                         path = Model.Path(module, entry.part) })
                 end

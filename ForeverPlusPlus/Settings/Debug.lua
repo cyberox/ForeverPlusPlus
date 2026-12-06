@@ -176,8 +176,8 @@ function S.AddDebugRows(view, debugOn)
     end
 end
 
--- The page, made a tool page of the Debug module so its Open Page button opens it while Debug is
--- on (Model.Pages, read when the Settings page is drawn, after every file has loaded).
+-- The page, made a tool page of the Debug module so it's on the Tools tab and its Open Page button
+-- opens it there (Model.Pages, read when the Settings page is drawn, after every file has loaded).
 ns.modules.Debug.BuildPage = function(_, frame)
     S.BuildDebugPage(frame)
 end

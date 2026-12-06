@@ -316,7 +316,9 @@ L.SETTINGS_OPTION_COUNT = { "%d個選項" } -- at the end of a part's row
 L.SETTINGS_MATCH_COUNT = { "%d項相符" } -- on a module's bar in a search's results: how many of its parts and options were found
 L.SETTINGS_OPEN_PAGE = "開啟頁面" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "開啟" -- a button beside the name of a part's own page
-L.SETTINGS_BACK = "返回" -- a button: from such a page back to the module
+L.SETTINGS_TOOLS = "工具"
+L.SETTINGS_TOOLS_BLURB = "各模組自己的頁面，集中在一處" -- the tab's tooltip
+L.SETTINGS_TOOL_NEEDS = "開啟「%s」後才能開啟此頁面。" -- a module's name, or "Module > Part"
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
 L.SETTINGS_MODULE_DEFAULTS_ASK = "要將這個模組的選項重置為預設值嗎？\n\n%s" -- the module's name
 -- The states the Settings page's search can be narrowed to

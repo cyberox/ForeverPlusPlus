@@ -168,9 +168,10 @@ Tools for finding what's wrong. 4 modules.
 ## Pages that aren't modules
 
 - **Profiles, Changelog, About** stay pages of their own under Forever++ in Blizzard's list.
-- **A module's tool page** (Gathering Map, Upgrade Arrows' stat weights, Controller Mode, Console
-  Variables, CPU Profiler, Debug) opens from a button in that module, and no longer needs a
-  sidebar entry that comes and goes with the module's switch.
+- **A module's tool page** (Upgrade Arrows' Stat Weights, Gathering Map, Controller Mode, Console
+  Variables, CPU Profiler, Debug) is on the Tools tab after the nine groups' (not a group of its
+  own: no module's `group` is Tools), and no longer needs a sidebar entry that comes and goes with
+  the module's switch.
 
 ## The count
 

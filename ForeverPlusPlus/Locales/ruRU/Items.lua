@@ -837,7 +837,8 @@ L.UPGRADEARROWS_LEVELINGBIS_DESC = "Веса характеристик, зад�
     .. "пока не используются."
 L.UPGRADEARROWS_COMMAND = "открыть страницу модуля «Стрелки улучшений» с ползунком веса для каждой "
     .. "характеристики любого класса и ветки"
-L.UPGRADEARROWS_PAGE_USED = "Сейчас снаряжение оценивается по профилю «%s»." -- a profile's name
+L.UPGRADEARROWS_PAGE_TITLE = "Веса характеристик" -- the part's own page, on the Settings page's Tools tab
+L.UPGRADEARROWS_PAGE_USED ="Сейчас снаряжение оценивается по профилю «%s»." -- a profile's name
 L.UPGRADEARROWS_PAGE_USED_AUTO = "Сейчас снаряжение оценивается по профилю «%s» – вашей ветке с "
     .. "наибольшим числом очков (%d)." -- name, points
 L.UPGRADEARROWS_PAGE_USED_GUESS = "Сейчас снаряжение оценивается по профилю «%s» – это предположение, "

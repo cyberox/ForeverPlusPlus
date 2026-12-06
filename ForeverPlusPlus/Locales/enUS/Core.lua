@@ -385,7 +385,11 @@ L.SETTINGS_OPTION_COUNT = { "%d option", "%d options" } -- at the end of a part'
 L.SETTINGS_MATCH_COUNT = { "%d match", "%d matches" } -- on a module's bar in a search's results: how many of its parts and options were found
 L.SETTINGS_OPEN_PAGE = "Open Page" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "Open" -- a button beside the name of a part's own page
-L.SETTINGS_BACK = "Back" -- a button: from such a page back to the module
+-- The Settings page's tab of every module's page of its own (stat weights, Gathering Map, the
+-- developer tools), after the groups' tabs
+L.SETTINGS_TOOLS = "Tools"
+L.SETTINGS_TOOLS_BLURB = "Every page of its own a module has, in one place" -- the tab's tooltip
+L.SETTINGS_TOOL_NEEDS = "To open this page, turn on %s." -- a module's name, or "Module > Part"
 -- The two places the Settings page is drawn: a window of our own, and the game's options.
 L.SETTINGS_MODULE_DEFAULTS_ASK = "Reset this module's options to their defaults?\n\n%s" -- the module's name
 -- The states the Settings page's search can be narrowed to
