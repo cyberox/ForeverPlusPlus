@@ -544,3 +544,17 @@ do
     end
     eq(table.concat(wrong, ", "), "", "overlaps: every entry names a module and part there are")
 end
+
+-- Upgrade Arrows: the trees' own weights say how each fights (Equipment.HandStyle), so a tank's
+-- one-hander is never weighed against its shield.
+do
+    local internal = ns.modules.ItemMarks.partsByKey.upgradeArrows.internal
+    local styles = {}
+    for _, tree in ipairs({ { "WARRIOR", 1 }, { "WARRIOR", 2 }, { "WARRIOR", 3 }, { "PALADIN", 1 },
+        { "PALADIN", 2 }, { "PALADIN", 3 }, { "ROGUE", 2 }, { "SHAMAN", 1 }, { "SHAMAN", 3 } }) do
+        local style = ns.Equipment.HandStyle(internal.Profile(tree[1], tree[2]).defaults)
+        styles[#styles + 1] = ("%s:%d=%s"):format(tree[1], tree[2], tostring(style))
+    end
+    eq(table.concat(styles, " "), "WARRIOR:1=nil WARRIOR:2=dual WARRIOR:3=shield PALADIN:1=nil PALADIN:2=shield "
+        .. "PALADIN:3=nil ROGUE:2=dual SHAMAN:1=nil SHAMAN:3=nil", "upgrade arrows: each tree's hands")
+end
