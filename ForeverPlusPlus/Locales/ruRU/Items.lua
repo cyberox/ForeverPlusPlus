@@ -265,6 +265,10 @@ L.ITEMCOUNT_SEPARATOR = "  " -- between the bag and bank counts
 L.ITEMCOUNT_ICON_COUNT = "%s %d" -- bag or bank icon, count
 L.ITEMCOUNT_IN_BAGS = "в сумках: %d" -- count
 L.ITEMCOUNT_IN_BANK = "в банке: %d" -- count
+L.ITEMCOUNT_OTHERS = "Другие персонажи"
+L.ITEMCOUNT_OTHERS_DESC = "Добавлять строку для каждого вашего персонажа в этом игровом мире, у "
+    .. "которого есть этот предмет, с именем в цвете его класса. Персонаж появляется после входа в "
+    .. "игру с включенным количеством предметов."
 
 -- EasyDelete
 L.EASYDELETE_TITLE = "Быстрое удаление"
@@ -317,6 +321,51 @@ L.VENDORS_TITLE = "Торговцы"
 L.VENDORS_DESC = "Чинить снаряжение и продавать хлам при разговоре с торговцем, покупать больше стопки "
     .. "за раз и видеть 20 предметов на странице."
 L.VENDORS_SECTION_WINDOW = "Окно торговца"
+
+-- Mail
+L.MAIL_TITLE = "Почта"
+L.MAIL_DESC = "Ускорить работу с почтой: забирать или возвращать письмо одним щелчком, выбирать "
+    .. "получателя из меню, открывать или возвращать много писем сразу и видеть в чате, что забрано."
+L.MAIL_REFUSED = "Игра отклонила действие Forever++ с почтой, оно отключено до перезагрузки."
+L.MAIL_REFUSED_DESC = "Игра не позволила аддону забрать, вернуть или вложить почту. Error Catcher "
+    .. "покажет, что было отклонено."
+L.MAIL_ITEM_COUNT = "%s x%d"
+L.MAIL_EXPRESS_TITLE = "Быстрые щелчки"
+L.MAIL_EXPRESS_DESC = "Shift+щелчок по письму забирает всё его содержимое, Ctrl+щелчок отправляет его "
+    .. "обратно, а Alt+щелчок по предмету в сумке вкладывает его в письмо, которое вы пишете. Письма "
+    .. "с оплатой при получении и письма Гейм-мастера остаются вам для открытия."
+L.MAIL_EXPRESS_ITEMS = "Список предметов"
+L.MAIL_EXPRESS_ITEMS_DESC = "Показывать в подсказке письма все его предметы, если их больше одного."
+L.MAIL_EXPRESS_HINT_TAKE = "<Shift щелчок, чтобы забрать всё>"
+L.MAIL_EXPRESS_HINT_RETURN = "<Ctrl щелчок, чтобы вернуть письмо>"
+L.MAIL_EXPRESS_HINT_ATTACH = "<Alt щелчок, чтобы вложить предмет>"
+L.MAIL_RECIPIENTS_TITLE = "Получатели"
+L.MAIL_RECIPIENTS_DESC = "Добавить рядом с полем получателя кнопку с меню: ваши персонажи в этом "
+    .. "мире, последние получатели, друзья и согильдийцы."
+L.MAIL_RECIPIENTS_TIP = "Выберите получателя."
+L.MAIL_RECIPIENTS_CHARACTERS = "Ваши персонажи"
+L.MAIL_RECIPIENTS_RECENT = "Недавние"
+L.MAIL_RECIPIENTS_FRIENDS = "Друзья"
+L.MAIL_RECIPIENTS_GUILD = "Гильдия"
+L.MAIL_RECIPIENTS_NONE = "Пока некого показать."
+L.MAIL_RECIPIENTS_CLEAR = "Недавние получатели"
+L.MAIL_RECIPIENTS_CLEAR_BUTTON = "Очистить"
+L.MAIL_RECIPIENTS_CLEAR_DESC = "Забыть имена, кому вы отправляли почту в этом мире."
+L.MAIL_RECIPIENTS_CLEAR_ASK = "Очистить недавних получателей в этом мире?"
+L.MAIL_RECIPIENTS_CLEAR_MENU = "Очистить недавних получателей"
+L.MAIL_SELECT_TITLE = "Выбор писем"
+L.MAIL_SELECT_DESC = "Добавить флажок к каждому письму во входящих и кнопки, которые открывают или "
+    .. "возвращают все отмеченные письма. Shift+щелчок по флажку отмечает все письма от последнего "
+    .. "отмеченного, Ctrl+щелчок — все письма от этого отправителя."
+L.MAIL_SELECT_OPEN = "Открыть выбранные"
+L.MAIL_SELECT_RETURN = "Вернуть выбранные"
+L.MAIL_SELECT_STOP = "Стоп"
+L.MAIL_SUMMARY_TITLE = "Итог почты"
+L.MAIL_SUMMARY_DESC = "Сообщать в чате, что вы забрали с почты, когда отходите от почтового ящика: "
+    .. "золото и каждый предмет с количеством."
+L.MAIL_SUMMARY_CHAT_DESC = "Сообщать, что забрано за визит к почтовому ящику."
+L.MAIL_SUMMARY_LINE = "С почты: %s"
+L.MAIL_SUMMARY_MORE = { "ещё %d предмет", "ещё %d предмета", "ещё %d предметов" }
 
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and

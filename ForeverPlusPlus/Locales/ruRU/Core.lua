@@ -418,6 +418,18 @@ L.PROFILES_MODULES_NOTE = "Профиль: %s" -- beside the Modules page's titl
 L.DEFAULTS_ASK_PROFILE = "Вернуть настройки Forever++ в профиле «%s» к значениям по умолчанию? "
     .. "Это затронет всех персонажей с этим профилем." -- profile
 
+-- Lib/Characters.lua: this account's characters, for Item Count's Other Characters and
+-- Currency Bar's All Characters
+L.CHARACTERS_FORGET = "Забыть персонажа"
+L.CHARACTERS_FORGET_BUTTON = "Забыть"
+L.CHARACTERS_FORGET_DESC = "Выберите другого своего персонажа, например удаленного, чтобы "
+    .. "больше не показывать его золото и предметы. Он вернется, если снова зайдет в игру."
+L.CHARACTERS_FORGET_ASK = "Забыть персонажа %s? Его золото и предметы не будут показываться, "
+    .. "пока он снова не зайдет в игру." -- character
+L.CHARACTERS_NONE = "Других персонажей пока нет. Зайдите в игру каждым из них, чтобы добавить "
+    .. "его."
+L.CHARACTERS_OTHER_REALM = "%s (%s)" -- a character's name, its realm
+
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "Список изменений"
 L.CHANGELOG_RELEASE = "%s (%s)" -- version, date

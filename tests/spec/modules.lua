@@ -436,9 +436,9 @@ do
         end
     end
     eq(table.concat(missing, " "), "", "modules: every module has a place in its group's order")
-    eq(total, 59, "modules: 59 modules on the Settings page")
+    eq(total, 60, "modules: 60 modules on the Settings page")
     eq(longest <= 9, true, "modules: no group has more than nine modules")
-    eq(#Model.All(), 59, "modules: all of them, group by group")
+    eq(#Model.All(), 60, "modules: all of them, group by group")
 end
 
 -- Zone Info lists a zone's dungeons from where Data/PointsOfInterest.lua places their entrances:

@@ -122,6 +122,7 @@ Lib\GroupInvites.lua
 Lib\Players.lua
 Lib\ItemTooltip.lua
 Lib\Bags.lua
+Lib\Characters.lua
 Lib\BagAddons.lua
 Lib\ItemButtons.lua
 Lib\BagClicks.lua
@@ -253,6 +254,12 @@ Modules\Items\Loot\Loot.lua
 Modules\Items\Loot\FastLoot.lua
 Modules\Items\Loot\LootLog.lua
 Modules\Items\Loot\LootRolls.lua
+Modules\Items\Mail\Mail.lua
+Modules\Items\Mail\Rules.lua
+Modules\Items\Mail\Express.lua
+Modules\Items\Mail\Recipients.lua
+Modules\Items\Mail\Select.lua
+Modules\Items\Mail\Summary.lua
 Modules\Interface\Tooltips.lua
 Modules\Character\Gathering\Gathering.lua
 Modules\Character\Gathering\KeepTracking.lua

@@ -17,6 +17,9 @@
 --       unclaimed = { [module] = { [key] = table } }, -- per-character data from version 1, until
 --                                                     -- each character logs in and takes its own
 --       gameData = { [set] = { values, build } },     -- what play taught Lib/GameData.lua
+--       inventory = { [guid] = { name, realm, class, level, money, seen, bags, bank } },
+--                                                     -- this account's characters' gold and items,
+--                                                     -- kept by Lib/Characters.lua while a module uses it
 --       seenVersion, seenModules, foldedCategories, welcome, pickPreset, changelogByModule, selfTest, ...
 --                                                     -- the core's own
 --   }
@@ -100,7 +103,8 @@ ns.Store = Store
 -- Arrows, Disenchant Icons, and Item Levels.
 -- Version 44 makes Nameplates of Player Nameplates, NPC Nameplates, Quest Nameplates, Nameplate
 -- Colors, Nameplate Combo Points, and Dungeon Nameplates, every setting under its part's prefix.
-Store.VERSION = 45
+-- Version 46 moves Item Count's bank counts into the account's list of characters (Lib/Characters.lua).
+Store.VERSION = 46
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?

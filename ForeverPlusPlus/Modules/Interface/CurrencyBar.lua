@@ -2,10 +2,13 @@
 -- Border Style says), that shows your gold and the
 -- currencies you have ticked "Show on Backpack" in the Currency tab, so they are in view without
 -- opening a window. Hovering it lists your gold and currencies with what this session gained or
--- spent. Which currencies show is Blizzard's own choice, not ours. Move it in Edit Mode.
+-- spent, and with All Characters each of your characters' gold and their total (Lib/Characters.lua,
+-- used only while that's on). Which currencies show is Blizzard's own choice, not ours. Move it in
+-- Edit Mode.
 local _, ns = ...
 
 local GetMoney, GetTime, C_CurrencyInfo, GameTooltip = GetMoney, GetTime, C_CurrencyInfo, GameTooltip
+local ipairs = ipairs
 local CreateFrame, UIParent = CreateFrame, UIParent
 local format, max, floor, abs, tconcat = string.format, math.max, math.floor, math.abs, table.concat
 
@@ -20,6 +23,7 @@ local module = ns.NewModule("CurrencyBar", L.CURRENCYBAR_DESC, {
     tooltip = true,
     session = true,
     perHour = true, -- this session's gold per hour, in the tooltip
+    characters = false, -- every character's gold and their total, in the tooltip
     vertical = false,
     mouseover = false, -- out of sight until the mouse is over it
     scale = 120, -- percent
@@ -52,6 +56,10 @@ module.options = ns.Options({
     {
         key = "perHour", requires = "tooltip", added = "1.1.0",
         name = L.CURRENCYBAR_PER_HOUR, description = L.CURRENCYBAR_PER_HOUR_DESC,
+    },
+    {
+        key = "characters", requires = "tooltip", added = "2.0.0",
+        name = L.CURRENCYBAR_CHARACTERS, description = L.CURRENCYBAR_CHARACTERS_DESC,
     },
     ns.EditMode.ScaleOption(nil, { section = L.EDITMODE_SECTION }),
     ns.Fonts.TextOptions(nil, { section = L.EDITMODE_SECTION, added = "2.0.0" }),
@@ -187,6 +195,27 @@ end
 
 -- The tooltip ----------------------------------------------------------------------------------
 
+-- All Characters: each character's gold, this one's live, in the list's order (this realm's first),
+-- and their total. With no other character known yet, how to add them instead of a total.
+local function addCharacters()
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(L.CURRENCYBAR_CHARACTERS)
+    local here, total, shown = ns.Characters.Realm(), 0, 0
+    for _, character in ipairs(ns.Characters.List()) do
+        if character.money then
+            shown = shown + 1
+            total = total + character.money
+            GameTooltip:AddDoubleLine(ns.Characters.Label(character, here), ns.Money(character.money),
+                1, 1, 1, 1, 1, 1)
+        end
+    end
+    if shown > 1 then
+        GameTooltip:AddDoubleLine(L.CURRENCYBAR_TOTAL, ns.Money(total), 1, 1, 1, 1, 1, 1)
+    else
+        GameTooltip:AddLine(L.CHARACTERS_NONE, 0.8, 0.8, 0.8, true)
+    end
+end
+
 local function showTooltip(owner)
     GameTooltip:SetOwner(owner, "ANCHOR_TOP")
     GameTooltip:SetText(L.CURRENCYBAR_TITLE)
@@ -200,6 +229,9 @@ local function showTooltip(owner)
     local rate = module.db.perHour and perHour(money)
     if rate then
         GameTooltip:AddDoubleLine(L.CURRENCYBAR_PER_HOUR_LINE, rate, 0.8, 0.8, 0.8)
+    end
+    if module.db.characters then
+        addCharacters()
     end
     local header
     for index = 1, MAX_CURRENCIES do
@@ -292,7 +324,20 @@ local function onCurrencies()
     update()
 end
 
+-- The character list is used only while All Characters is on.
+local function useCharacters()
+    if module.enabled and module.db.tooltip and module.db.characters then
+        ns.Characters.Use(module)
+    else
+        ns.Characters.Release(module)
+    end
+end
+
+-- Forgets a deleted character's gold.
+module.actions = { ns.Characters.ForgetAction() }
+
 function module:OnEnable()
+    useCharacters()
     if not frame then
         frame = newFrame(UIParent)
     end
@@ -314,6 +359,7 @@ function module:OnEnable()
 end
 
 function module:OnDisable()
+    ns.Characters.Release(self)
     if frame then
         ns.EditMode.Unregister(frame)
         frame:Hide()
@@ -321,6 +367,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged()
+    useCharacters()
     update()
     fade()
 end

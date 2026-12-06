@@ -388,6 +388,9 @@ L.CURRENCYBAR_VERTICAL = "垂直"
 L.CURRENCYBAR_VERTICAL_DESC = "將金錢和通貨排成一欄，而不是一列。"
 L.CURRENCYBAR_MOUSEOVER = "滑鼠指向時顯示"
 L.CURRENCYBAR_MOUSEOVER_DESC = "隱藏方框，直到滑鼠指向它所在的位置。在編輯模式中仍會顯示。"
+L.CURRENCYBAR_CHARACTERS = "所有角色"
+L.CURRENCYBAR_CHARACTERS_DESC = "在提示資訊中顯示你每個角色的金錢及總數。角色需要在開啟此選項時登入過一次才會顯示。"
+L.CURRENCYBAR_TOTAL = "總計" -- all characters' gold together
 
 -- LocalTime
 L.LOCALCALENDAR_TITLE = "行事曆中的當地時間"

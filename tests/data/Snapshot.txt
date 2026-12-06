@@ -31,8 +31,8 @@ data GearProbe.log | account
 data HideAndFade.layouts | profile
 data ItemMarks.trees | character
 data ItemMarks.weights | account
-data ItemTooltips.banks | account
 data Macros.smartBuffPetState | character
+data Mail.recentRecipients | account
 data Minimap.sun | account
 data MinimapButton.gameToggles | profile
 data MinimapButton.quickToggles | profile
@@ -99,6 +99,7 @@ module ItemMarks | Item Marks | items | on
 module ItemTooltips | Item Tooltips | items | on
 module Loot | Loot | items | on
 module Macros | Smart Macros | character | off
+module Mail | Mail | items | off
 module MemoryTest | Memory Test | nil | always
 module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
@@ -316,6 +317,7 @@ option CurrencyBar.background | slider 100 in 0..100 step 5
 option CurrencyBar.border | checkbox true
 option CurrencyBar.borderSize | slider 100 in 50..200 step 10
 option CurrencyBar.borderStyle | dropdown "tooltip" of hud,tooltip
+option CurrencyBar.characters | checkbox false
 option CurrencyBar.currencies | checkbox false
 option CurrencyBar.money | checkbox true
 option CurrencyBar.mouseover | checkbox false
@@ -564,6 +566,7 @@ option ItemTooltips.bank | checkbox true | part itemCount
 option ItemTooltips.disenchantEnchanter | checkbox false | part disenchant
 option ItemTooltips.labels | dropdown "icons" of icons,words | part itemCount
 option ItemTooltips.mode | dropdown "stack" of stack,one
+option ItemTooltips.others | checkbox false | part itemCount
 option ItemTooltips.questLines | slider 3 in 1..10 step 1 | part itemQuests
 option ItemTooltips.questsDone | checkbox true | part itemQuests
 option ItemTooltips.questsInLog | checkbox true | part itemQuests
@@ -639,6 +642,8 @@ option Macros.smartBuffSmooth | dropdown "global" of global,on,off | part smartB
 option Macros.smartBuffTanks | dropdown "tanksOrYou" of tanksOrYou,tanksAndYou,you,everyone | part smartBuff
 option Macros.smartBuffWide | checkbox true | part smartBuff
 option Macros.smartBuffWideMin | slider 3 in 2..10 step 1 | part smartBuff
+option Mail.expressItemList | checkbox true | part expressClicks
+option Mail.summaryChat | checkbox true | part summary
 option Minimap.blizzard | checkbox false | part hideButtons
 option Minimap.border | dropdown "gold" of gold,metal,diamond,wood,faction,dragon,oribos,dialog,achievement,tooltip,none | part square
 option Minimap.borderScale | slider 100 in 50..150 step 10 | part square
@@ -1251,6 +1256,10 @@ part Loot.lootLog | checkbox false
 part Loot.lootRolls | checkbox false
 part Macros.restore | checkbox false
 part Macros.smartBuff | checkbox true
+part Mail.expressClicks | checkbox false
+part Mail.recipients | checkbox false
+part Mail.select | checkbox false
+part Mail.summary | checkbox false
 part Minimap.hideButtons | checkbox false
 part Minimap.square | checkbox false
 part Mounts.autoDismount | checkbox true

@@ -382,6 +382,9 @@ L.CURRENCYBAR_VERTICAL = "垂直"
 L.CURRENCYBAR_VERTICAL_DESC = "把金币和货币排成一列，而不是一行。"
 L.CURRENCYBAR_MOUSEOVER = "鼠标指向时显示"
 L.CURRENCYBAR_MOUSEOVER_DESC = "隐藏小框，直到鼠标指向它所在的位置。在编辑模式中仍会显示。"
+L.CURRENCYBAR_CHARACTERS = "所有角色"
+L.CURRENCYBAR_CHARACTERS_DESC = "在提示信息中显示你每个角色的金币及总数。角色需要在开启此选项时登录过一次才会显示。"
+L.CURRENCYBAR_TOTAL = "总计" -- all characters' gold together
 
 -- LocalTime
 L.LOCALCALENDAR_TITLE = "日历中的本地时间"

@@ -411,6 +411,44 @@ local function checkItems()
         info("items.unit-title", "line 2 of the target's tooltip: "
             .. text(tooltip.lines[2] and tooltip.lines[2].leftText))
     end
+    -- What Lib/Characters.lua reads of this character: its key, realm, and gold, the bank's bag
+    -- ids it finds by name, and whether the client counts the bank away from it (the Hearthstone,
+    -- 6948, kept in the bank for this shows it).
+    present("items.characters", { "GetMoney", "UnitGUID", "GetRealmName", "C_Item.GetItemCount",
+        "C_Container.GetContainerNumSlots", "C_Container.GetContainerItemInfo", "Enum.BagIndex" })
+    info("items.character", "UnitGUID " .. text(UnitGUID("player")) .. "; realm " .. join(call("GetRealmName"))
+        .. "; GetMoney " .. join(call("GetMoney")))
+    local bankBags = {}
+    for name, id in pairs(get("Enum.BagIndex") or {}) do
+        if type(name) == "string" and name:find("[Bb]ank") then
+            bankBags[#bankBags + 1] = name .. "=" .. text(id)
+        end
+    end
+    sort(bankBags)
+    info("items.bank-bags", #bankBags > 0 and tconcat(bankBags, " ") or "none")
+    info("items.bank-count", "GetItemCount(6948) " .. join(call("C_Item.GetItemCount", 6948))
+        .. "; with the bank " .. join(call("C_Item.GetItemCount", 6948, true, false, true)))
+    -- What the Mail module calls and hooks: the inbox's reads, the takes and returns, attaching,
+    -- the game's own pacing gate, the frame's update methods, and the separator of a full name.
+    present("items.mail", { "GetInboxHeaderInfo", "GetInboxItem", "GetInboxItemLink", "HasInboxItem",
+        "GetInboxNumItems", "InboxItemCanDelete", "TakeInboxMoney", "TakeInboxItem", "AutoLootMailItem",
+        "ReturnInboxItem", "ClickSendMailItemButton", "HasSendMailItem", "SendMail", "HandleModifiedItemClick",
+        "InboxFrameItem_OnEnter", "C_Mail.IsCommandPending", "C_Container.CalculateTotalNumberOfFreeBagSlots",
+        "C_Container.PickupContainerItem" })
+    local inbox = get("InboxFrame")
+    info("items.mail-frame", "InboxFrame:Update " .. text(inbox and type(inbox.Update) == "function")
+        .. "; MailItem1Button " .. text(get("MailItem1Button") ~= nil) .. "; SendMailNameEditBox "
+        .. text(get("SendMailNameEditBox") ~= nil) .. "; OpenAllMail " .. text(inbox and inbox.OpenAllMail ~= nil)
+        .. "; MAILAUTOLOOTTOGGLE " .. join(call("GetModifiedClick", "MAILAUTOLOOTTOGGLE")))
+    info("items.mail-names", "surname separator "
+        .. text(get("Constants.CharacterNameSeparatorConsts.CHARACTERNAME_REALMNAME_SEPARATOR"))
+        .. "; UnitName(player) " .. join(UnitName("player")))
+    local count = get("GetInboxNumItems") and GetInboxNumItems() or 0
+    if count > 0 then
+        info("items.mail-first", "GetInboxHeaderInfo(1) " .. join(GetInboxHeaderInfo(1)))
+    else
+        skip("items.mail-first", "open a mailbox with mail in it to see the first mail's header")
+    end
 end
 
 local function checkPlayers()
@@ -456,7 +494,8 @@ local function checkPlayers()
         "KNOWN_TITLES_UPDATE", "CHAT_MSG_COMBAT_FACTION_CHANGE", "CINEMATIC_START",
         "REPLICATE_ITEM_LIST_UPDATE", "MAP_EXPLORATION_UPDATED", "TAXIMAP_OPENED", "TAXIMAP_CLOSED",
         "PLAYER_DEAD", "UI_ERROR_MESSAGE", "MERCHANT_SHOW", "PLAYER_CONTROL_LOST",
-        "PLAYER_CONTROL_GAINED" }) do
+        "PLAYER_CONTROL_GAINED", "PLAYER_MONEY", "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED",
+        "BANKFRAME_OPENED", "BANKFRAME_CLOSED" }) do
         if pcall(scratch.RegisterEvent, scratch, event) then
             scratch:UnregisterEvent(event)
         else
@@ -547,6 +586,16 @@ local MANUAL = {
         .. "the skill-ups number on each row and the line under the selected recipe's name, and "
         .. "Crafting Costs' totals under its description; screenshot the window.",
     "MANUAL combat: run this test in combat (a dummy is enough): secret.curve, ui.mouse-enabled, cvar changes.",
+    "MANUAL characters: turn on Item Count's Other Characters and Currency Bar's All Characters, "
+        .. "log in on two characters of one realm, open the bank on each, and log out; on the first, "
+        .. "hover an item both hold (the second's line shows its bags and bank), and hover the Currency "
+        .. "Bar (both characters' gold and the total). Run this test away from the bank with a "
+        .. "Hearthstone in it: items.bank-count says whether the client counts the bank from afar.",
+    "MANUAL mail: with Mail's four parts on, at a mailbox: Shift+click and Ctrl+click a mail (a "
+        .. "player's, then a C.O.D. one, then an auction house's), Alt+click a bag item on Send Mail, "
+        .. "pick a name from the menu beside To: and send, check two mails and Open Selected with "
+        .. "full bags and with room, then Return Selected, and walk away; the recorder logs the mail "
+        .. "events, and Mail Summary's line should match what arrived.",
     "MANUAL stand and shapeshift: sit, then /cast a spell that needs standing; note whether autoStand "
         .. "stands you, and the cvar.autoStand default logged above.",
 }
@@ -665,7 +714,8 @@ local function startRecorder()
         "PLAYER_CONTROL_GAINED", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "DUEL_REQUESTED",
         "CINEMATIC_START", "MAJOR_FACTION_RENOWN_LEVEL_CHANGED", "KNOWN_TITLES_UPDATE",
         "CHAT_MSG_COMBAT_FACTION_CHANGE", "CHAT_MSG_SYSTEM", "UI_ERROR_MESSAGE", "MERCHANT_SHOW",
-        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD" }) do
+        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "MAIL_SHOW",
+        "MAIL_CLOSED", "MAIL_SUCCESS", "MAIL_FAILED", "MAIL_SEND_SUCCESS" }) do
         pcall(recorder.RegisterEvent, recorder, event)
     end
     -- Self Test is always on, so these always run once hooked. Each skips a function this

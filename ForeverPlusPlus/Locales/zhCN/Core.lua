@@ -395,6 +395,15 @@ L.PROFILES_IMPORT_DONE = "已导入%s。" -- profile
 L.PROFILES_MODULES_NOTE = "配置：%s" -- beside the Modules page's title, with more than one
 L.DEFAULTS_ASK_PROFILE = "将%s配置的Forever++设置恢复默认？使用该配置的每个角色都会随之改变。" -- profile
 
+-- Lib/Characters.lua: this account's characters, for Item Count's Other Characters and
+-- Currency Bar's All Characters
+L.CHARACTERS_FORGET = "忘记角色"
+L.CHARACTERS_FORGET_BUTTON = "忘记"
+L.CHARACTERS_FORGET_DESC = "选择你的另一个角色（例如已删除的角色），不再显示它的金币和物品。它再次登录后会重新出现。"
+L.CHARACTERS_FORGET_ASK = "忘记%s？在它再次登录前，不再显示它的金币和物品。" -- character
+L.CHARACTERS_NONE = "还没有记住其他角色。登录每个角色即可添加。"
+L.CHARACTERS_OTHER_REALM = "%s (%s)" -- a character's name, its realm
+
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "更新日志"
 L.CHANGELOG_RELEASE = "%s（%s）" -- version, date

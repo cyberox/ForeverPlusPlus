@@ -477,6 +477,10 @@ L.CURRENCYBAR_VERTICAL_DESC = "Stack the gold and currencies in a column instead
 L.CURRENCYBAR_MOUSEOVER = "Show on Mouseover"
 L.CURRENCYBAR_MOUSEOVER_DESC = "Hide the box until the mouse is over where it sits. It still shows "
     .. "in Edit Mode."
+L.CURRENCYBAR_CHARACTERS = "All Characters"
+L.CURRENCYBAR_CHARACTERS_DESC = "Show each of your characters' gold in the tooltip, with their "
+    .. "total. A character shows once it has logged in with this on."
+L.CURRENCYBAR_TOTAL = "Total" -- all characters' gold together
 
 -- LocalTime
 L.LOCALCALENDAR_TITLE = "Local Time in Calendar"

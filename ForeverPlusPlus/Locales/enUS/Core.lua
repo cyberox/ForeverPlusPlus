@@ -511,6 +511,16 @@ L.PROFILES_MODULES_NOTE = "Profile: %s" -- beside the Modules page's title, with
 L.DEFAULTS_ASK_PROFILE = "Put the %s profile's Forever++ settings back to defaults? Every character "
     .. "using it changes too." -- profile
 
+-- Lib/Characters.lua: this account's characters, for Item Count's Other Characters and
+-- Currency Bar's All Characters
+L.CHARACTERS_FORGET = "Forget Character"
+L.CHARACTERS_FORGET_BUTTON = "Forget"
+L.CHARACTERS_FORGET_DESC = "Pick one of your other characters, such as one you deleted, to stop "
+    .. "showing its gold and items. It comes back if it logs in again."
+L.CHARACTERS_FORGET_ASK = "Forget %s? Its gold and items stop showing until it logs in again." -- character
+L.CHARACTERS_NONE = "No other characters are remembered yet. Log in on each one to add it."
+L.CHARACTERS_OTHER_REALM = "%s (%s)" -- a character's name, its realm
+
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "Changelog"
 L.CHANGELOG_RELEASE = "%s (%s)" -- version, date

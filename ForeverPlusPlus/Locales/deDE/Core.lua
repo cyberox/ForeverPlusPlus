@@ -428,6 +428,19 @@ L.PROFILES_MODULES_NOTE = "Profil: %s" -- beside the Modules page's title, with 
 L.DEFAULTS_ASK_PROFILE = "Die Einstellungen von Forever++ im Profil %s auf Standard zurücksetzen? "
     .. "Jeder Charakter, der es verwendet, ändert sich mit." -- profile
 
+-- Lib/Characters.lua: this account's characters, for Item Count's Other Characters and
+-- Currency Bar's All Characters
+L.CHARACTERS_FORGET = "Charakter vergessen"
+L.CHARACTERS_FORGET_BUTTON = "Vergessen"
+L.CHARACTERS_FORGET_DESC = "Wählt einen Eurer anderen Charaktere, etwa einen gelöschten, damit "
+    .. "sein Gold und seine Gegenstände nicht mehr angezeigt werden. Er erscheint wieder, wenn er "
+    .. "sich erneut anmeldet."
+L.CHARACTERS_FORGET_ASK = "%s vergessen? Sein Gold und seine Gegenstände werden nicht mehr "
+    .. "angezeigt, bis er sich wieder anmeldet." -- character
+L.CHARACTERS_NONE = "Noch sind keine anderen Charaktere bekannt. Meldet Euch mit jedem einmal "
+    .. "an, um ihn hinzuzufügen."
+L.CHARACTERS_OTHER_REALM = "%s (%s)" -- a character's name, its realm
+
 -- Settings: Changelog page. The notes themselves are in Changelog.lua.
 L.CHANGELOG = "Änderungen"
 L.CHANGELOG_RELEASE = "%s (%s)" -- version, date

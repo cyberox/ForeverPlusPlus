@@ -1,5 +1,5 @@
 -- The window stage of Lib/Previews.lua: one of Blizzard's windows with a list of rows in it (a
--- profession's recipes, a quest giver's quests), for the Settings pages of the modules that draw
+-- profession's recipes, a quest giver's quests, the mailbox's mail), for the Settings pages of the modules that draw
 -- on those rows, which their own code draws on. Its own file, since Previews.lua is at Lua's limit
 -- of 200 locals.
 --
@@ -27,6 +27,10 @@
 -- - `slot`, a worn item's slot of the character frame (PaperDollItemSlotButtonTemplate), with the
 --   item's name beside it: `Button`, a 37 pixel square with `icon` and `IconBorder`, and `Name`.
 --   A spec is `{ id, quality }`, with what a module reads of the item (its link, durability).
+-- - `inbox`, a mail in the mailbox's inbox (MailItemTemplate, Blizzard_MailFrame/MailFrame.xml): its
+--   bordered row 45 high with `Button` (the 37 pixel icon, with `Icon` and `IconBorder`), `Sender`,
+--   `Subject`, and `ExpireTime`. A spec is `{ sender, subject, days, item, count, checked }`:
+--   `item` the ID whose icon it shows (a letter without one), `checked` for a module that marks it.
 -- A spec with `added` is a row only a module adds (an unlearned recipe): hidden as Blizzard draws
 -- the list, and shown by the module that adds it. Every spec's other fields are what a module
 -- would otherwise ask the game about the row (the character's skill, a recipe's profit), read by
@@ -38,7 +42,7 @@
 -- mouse leaves it. There are no situations.
 local _, ns = ...
 
-local _G, ipairs, pairs, type, format = _G, ipairs, pairs, type, string.format
+local _G, ipairs, pairs, type, tostring, format = _G, ipairs, pairs, type, tostring, string.format
 local CreateFrame, UnitLevel, C_Item = CreateFrame, UnitLevel, C_Item
 
 
@@ -46,10 +50,13 @@ local WIDTH = 320
 local WINDOW_PAD = 10 -- around the window on the stage
 local TITLE = 28 -- the title bar
 local INSET = 6 -- the inset's edge to its rows
-local ROW_HEIGHT = { recipe = 20, gossip = 20, slot = 43 }
+local ROW_HEIGHT = { recipe = 20, gossip = 20, slot = 43, inbox = 45 }
 local SLOT_SIZE = 37 -- the character frame's item slots (PaperDollItemSlotButtonTemplate)
 local SLOT_EMPTY = "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
 local QUALITY_BORDER = "Interface\\Common\\WhiteIconFrame" -- an item button's quality border
+-- A mail row's border and a letter's icon (MailItemTemplate's, MailFrame.xml).
+local MAIL_BORDER = "Interface\\MailFrame\\MailItemBorder"
+local MAIL_LETTER = "Interface\\Icons\\INV_Misc_Note_01"
 
 -- Blizzard's art for a recipe row's selection and mouse-over (ProfessionsRecipeListTemplates.xml)
 -- and the old quest title highlight, which every client has, where the atlas is missing.
@@ -251,10 +258,72 @@ local function drawSlot(row, spec, _)
     row.Name:SetTextColor(color.r, color.g, color.b)
 end
 
+-- Inbox mails -------------------------------------------------------------------------------------
+
+local function newInboxRow(_, parent)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetHeight(ROW_HEIGHT.inbox)
+    -- Blizzard's border in two pieces, the left one round the icon.
+    local left = row:CreateTexture(nil, "BACKGROUND")
+    left:SetTexture(MAIL_BORDER)
+    left:SetTexCoord(0, 0.1640625, 0, 0.75)
+    left:SetSize(42, 48)
+    left:SetPoint("TOPLEFT")
+    local right = row:CreateTexture(nil, "BACKGROUND")
+    right:SetTexture(MAIL_BORDER)
+    right:SetTexCoord(0.1640625, 1, 0, 0.75)
+    right:SetPoint("TOPLEFT", left, "TOPRIGHT")
+    right:SetPoint("BOTTOMRIGHT", 0, -3)
+    local button = CreateFrame("Frame", nil, row)
+    button:SetSize(SLOT_SIZE, SLOT_SIZE)
+    button:SetPoint("TOPLEFT", 4, -3)
+    local icon = button:CreateTexture(nil, "ARTWORK")
+    icon:SetAllPoints()
+    button.Icon = icon
+    local border = button:CreateTexture(nil, "OVERLAY")
+    border:SetAllPoints()
+    border:SetTexture(QUALITY_BORDER)
+    button.IconBorder = border
+    local count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    count:SetPoint("BOTTOMRIGHT", -5, 2)
+    button.Count = count
+    row.Button = button
+    local sender = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    sender:SetPoint("TOPLEFT", 47, -4)
+    sender:SetPoint("RIGHT", -100, 0)
+    sender:SetJustifyH("LEFT")
+    sender:SetWordWrap(false)
+    row.Sender = sender
+    local subject = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    subject:SetPoint("TOPLEFT", sender, "BOTTOMLEFT", 0, -2)
+    subject:SetPoint("RIGHT", -4, 0)
+    subject:SetJustifyH("LEFT")
+    subject:SetWordWrap(false)
+    row.Subject = subject
+    local expire = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallRight")
+    expire:SetPoint("TOPRIGHT", -4, -6)
+    row.ExpireTime = expire
+    return row
+end
+
+-- A mail as the inbox draws it: the first item's icon (a letter's without one) and how many, whom
+-- it's from, what about, and the days left in green.
+local function drawInbox(row, spec, _)
+    local icon = spec.item and C_Item.GetItemIconByID(spec.item)
+    row.Button.Icon:SetTexture(icon or MAIL_LETTER)
+    row.Button.Count:SetText(spec.count and spec.count > 1 and spec.count or "")
+    row.Sender:SetText(spec.sender or "")
+    row.Subject:SetText(spec.subject or "")
+    local days = _G.DAYS_ABBR and format(_G.DAYS_ABBR, spec.days or 30) or tostring(spec.days or 30)
+    row.ExpireTime:SetText(days)
+    row.ExpireTime:SetTextColor(color("GREEN_FONT_COLOR", 0.1, 1, 0.1))
+end
+
 local KINDS = {
     recipe = { new = newRecipeRow, draw = drawRecipe },
     gossip = { new = newGossipRow, draw = drawGossip },
     slot = { new = newSlotRow, draw = drawSlot },
+    inbox = { new = newInboxRow, draw = drawInbox },
 }
 
 -- The stage ------------------------------------------------------------------------------------------

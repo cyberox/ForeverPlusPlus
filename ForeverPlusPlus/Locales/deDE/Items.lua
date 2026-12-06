@@ -272,6 +272,10 @@ L.ITEMCOUNT_SEPARATOR = "  " -- between the bag and bank counts
 L.ITEMCOUNT_ICON_COUNT = "%s %d" -- bag or bank icon, count
 L.ITEMCOUNT_IN_BAGS = "%d in Taschen" -- count
 L.ITEMCOUNT_IN_BANK = "%d in der Bank" -- count
+L.ITEMCOUNT_OTHERS = "Andere Charaktere"
+L.ITEMCOUNT_OTHERS_DESC = "Fügt für jeden Eurer anderen Charaktere auf diesem Realm, der den "
+    .. "Gegenstand besitzt, eine Zeile mit seinem Namen in Klassenfarbe hinzu. Ein Charakter "
+    .. "erscheint, sobald er sich mit eingeschalteter Gegenstandsanzahl angemeldet hat."
 
 -- EasyDelete
 L.EASYDELETE_TITLE = "Einfaches Löschen"
@@ -324,6 +328,52 @@ L.VENDORS_TITLE = "Händler"
 L.VENDORS_DESC = "Repariert Eure Ausrüstung und verkauft Euren Plunder, wenn Ihr mit einem Händler "
     .. "sprecht, kauft mehr als einen Stapel auf einmal und zeigt 20 Gegenstände pro Seite."
 L.VENDORS_SECTION_WINDOW = "Händlerfenster"
+
+-- Mail
+L.MAIL_TITLE = "Post"
+L.MAIL_DESC = "Macht den Briefkasten schneller: Post mit einem Klick nehmen oder zurückschicken, "
+    .. "Empfänger aus einem Menü wählen, viele Briefe auf einmal öffnen oder zurückschicken und im "
+    .. "Chat sehen, was Ihr genommen habt."
+L.MAIL_REFUSED = "Das Spiel hat eine Postaktion von Forever++ abgelehnt; sie ruht bis zum Neuladen."
+L.MAIL_REFUSED_DESC = "Das Spiel hat einem Addon nicht erlaubt, Post zu nehmen, zurückzuschicken oder "
+    .. "anzuhängen. Error Catcher zeigt, was abgelehnt wurde."
+L.MAIL_ITEM_COUNT = "%s x%d"
+L.MAIL_EXPRESS_TITLE = "Schnellklicks"
+L.MAIL_EXPRESS_DESC = "Umschalt+Klick auf einen Brief nimmt alles darin, Strg+Klick schickt ihn zurück, "
+    .. "und Alt+Klick auf einen Gegenstand in den Taschen hängt ihn an den Brief an, den Ihr schreibt. "
+    .. "Nachnahmebriefe und Briefe eines Spielleiters bleiben für Euch zum Öffnen."
+L.MAIL_EXPRESS_ITEMS = "Gegenstandsliste"
+L.MAIL_EXPRESS_ITEMS_DESC = "Listet im Tooltip eines Briefs mit mehr als einem Gegenstand jeden davon auf."
+L.MAIL_EXPRESS_HINT_TAKE = "<Umschalt Klick, um alles zu nehmen>"
+L.MAIL_EXPRESS_HINT_RETURN = "<Strg Klick, um ihn zurückzuschicken>"
+L.MAIL_EXPRESS_HINT_ATTACH = "<Alt Klick, um ihn anzuhängen>"
+L.MAIL_RECIPIENTS_TITLE = "Empfänger"
+L.MAIL_RECIPIENTS_DESC = "Setzt neben das Empfängerfeld einen Knopf mit einem Menü Eurer Charaktere auf "
+    .. "diesem Realm, der zuletzt angeschriebenen Namen, Eurer Freunde und Eurer Gildenmitglieder."
+L.MAIL_RECIPIENTS_TIP = "Wählt, an wen Ihr schickt."
+L.MAIL_RECIPIENTS_CHARACTERS = "Eure Charaktere"
+L.MAIL_RECIPIENTS_RECENT = "Zuletzt"
+L.MAIL_RECIPIENTS_FRIENDS = "Freunde"
+L.MAIL_RECIPIENTS_GUILD = "Gilde"
+L.MAIL_RECIPIENTS_NONE = "Noch niemand aufzulisten."
+L.MAIL_RECIPIENTS_CLEAR = "Letzte Empfänger"
+L.MAIL_RECIPIENTS_CLEAR_BUTTON = "Leeren"
+L.MAIL_RECIPIENTS_CLEAR_DESC = "Vergisst die Namen, an die Ihr auf diesem Realm Post geschickt habt."
+L.MAIL_RECIPIENTS_CLEAR_ASK = "Die letzten Empfänger auf diesem Realm leeren?"
+L.MAIL_RECIPIENTS_CLEAR_MENU = "Letzte Empfänger leeren"
+L.MAIL_SELECT_TITLE = "Briefe auswählen"
+L.MAIL_SELECT_DESC = "Setzt ein Kästchen an jeden Brief im Posteingang, mit Knöpfen, die jeden "
+    .. "angehakten Brief öffnen oder zurückschicken. Umschalt+Klick auf ein Kästchen hakt jeden Brief "
+    .. "ab dem zuletzt angehakten an, Strg+Klick jeden Brief desselben Absenders."
+L.MAIL_SELECT_OPEN = "Auswahl öffnen"
+L.MAIL_SELECT_RETURN = "Auswahl zurück"
+L.MAIL_SELECT_STOP = "Anhalten"
+L.MAIL_SUMMARY_TITLE = "Postübersicht"
+L.MAIL_SUMMARY_DESC = "Sagt im Chat, was Ihr aus der Post genommen habt, sobald Ihr den Briefkasten "
+    .. "verlasst: das Gold und jeden Gegenstand mit seiner Anzahl."
+L.MAIL_SUMMARY_CHAT_DESC = "Sagt, was ein Besuch am Briefkasten eingebracht hat."
+L.MAIL_SUMMARY_LINE = "Aus der Post: %s"
+L.MAIL_SUMMARY_MORE = { "%d weiterer Gegenstand", "%d weitere Gegenstände" }
 
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and

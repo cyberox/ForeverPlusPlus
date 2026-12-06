@@ -271,6 +271,10 @@ L.ITEMCOUNT_SEPARATOR = "  " -- between the bag and bank counts
 L.ITEMCOUNT_ICON_COUNT = "%s %d" -- bag or bank icon, count
 L.ITEMCOUNT_IN_BAGS = "%d in bags" -- count
 L.ITEMCOUNT_IN_BANK = "%d in bank" -- count
+L.ITEMCOUNT_OTHERS = "Other Characters"
+L.ITEMCOUNT_OTHERS_DESC = "Add a line for each of your other characters on this realm that has "
+    .. "the item, with its name in its class color. A character shows once it has logged in with "
+    .. "Item Count on."
 
 -- EasyDelete
 L.EASYDELETE_TITLE = "Easy Delete"
@@ -322,6 +326,51 @@ L.VENDORS_TITLE = "Vendors"
 L.VENDORS_DESC = "Repair your gear and sell your junk when you talk to a vendor, buy more than a stack "
     .. "at once, and see 20 items to a page."
 L.VENDORS_SECTION_WINDOW = "Vendor Window" -- the header over the parts that change the vendor's window
+
+-- Mail (its parts: Express Clicks, Recipients, Select Mail, Mail Summary)
+L.MAIL_TITLE = "Mail"
+L.MAIL_DESC = "Make the mailbox quicker: take or return a mail with one click, pick whom to send to "
+    .. "from a menu, open or return many mails at once, and see in chat what you took."
+L.MAIL_REFUSED = "The game refused a mail action from Forever++, so it stops until you reload."
+L.MAIL_REFUSED_DESC = "The game didn't let an addon take, return, or attach mail. Error Catcher shows "
+    .. "what was refused."
+L.MAIL_ITEM_COUNT = "%s x%d" -- an item, then how many
+L.MAIL_EXPRESS_TITLE = "Express Clicks"
+L.MAIL_EXPRESS_DESC = "Shift+click a mail to take everything in it, Ctrl+click to send it back, and "
+    .. "Alt+click a bag item to attach it to the mail you're writing. Mail you pay for on delivery, "
+    .. "and a Game Master's, stay for you to open."
+L.MAIL_EXPRESS_ITEMS = "Item List"
+L.MAIL_EXPRESS_ITEMS_DESC = "List every item in a mail that holds more than one, in its tooltip."
+L.MAIL_EXPRESS_HINT_TAKE = "<Shift click to take everything>"
+L.MAIL_EXPRESS_HINT_RETURN = "<Ctrl click to return it>"
+L.MAIL_EXPRESS_HINT_ATTACH = "<Alt click to attach it>"
+L.MAIL_RECIPIENTS_TITLE = "Recipients"
+L.MAIL_RECIPIENTS_DESC = "Put a button beside the box for whom a mail is to, with a menu of your "
+    .. "characters on this realm, the names you sent to last, your friends, and your guildmates."
+L.MAIL_RECIPIENTS_TIP = "Pick whom to send to."
+L.MAIL_RECIPIENTS_CHARACTERS = "Your Characters"
+L.MAIL_RECIPIENTS_RECENT = "Recent"
+L.MAIL_RECIPIENTS_FRIENDS = "Friends"
+L.MAIL_RECIPIENTS_GUILD = "Guild"
+L.MAIL_RECIPIENTS_NONE = "No one to list yet."
+L.MAIL_RECIPIENTS_CLEAR = "Recent Recipients"
+L.MAIL_RECIPIENTS_CLEAR_BUTTON = "Clear"
+L.MAIL_RECIPIENTS_CLEAR_DESC = "Forget the names you sent mail to on this realm."
+L.MAIL_RECIPIENTS_CLEAR_ASK = "Clear the recent recipients for this realm?"
+L.MAIL_RECIPIENTS_CLEAR_MENU = "Clear Recent Recipients"
+L.MAIL_SELECT_TITLE = "Select Mail"
+L.MAIL_SELECT_DESC = "Put a checkbox on each mail in the inbox, with buttons that open or return every "
+    .. "mail checked. Shift+click a checkbox to check every mail from the last one checked, and "
+    .. "Ctrl+click to check every mail from that sender."
+L.MAIL_SELECT_OPEN = "Open Selected"
+L.MAIL_SELECT_RETURN = "Return Selected"
+L.MAIL_SELECT_STOP = "Stop"
+L.MAIL_SUMMARY_TITLE = "Mail Summary"
+L.MAIL_SUMMARY_DESC = "Say in chat what you took from the mail once you leave the mailbox: the gold, "
+    .. "and each item with how many."
+L.MAIL_SUMMARY_CHAT_DESC = "Say what a visit to the mailbox took."
+L.MAIL_SUMMARY_LINE = "From the mail: %s" -- the gold and items, in a list
+L.MAIL_SUMMARY_MORE = { "%d more item", "%d more items" }
 
 -- ItemTooltips (a part with options of its own is a section named by its title, its checkbox under
 -- it with the same name: SELLPRICE_TITLE, ITEMCOUNT_TITLE, DISENCHANT_TITLE, SHORTSTATS_TITLE,
