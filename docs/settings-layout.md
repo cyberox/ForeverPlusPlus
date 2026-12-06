@@ -139,11 +139,17 @@ panel. Both can be open at once, and both redraw from the same data.
   other that fits the column at four fifths of its size or more (a window, the minimap, the map).
   Only one too wide for that (the action bar) stays on top. It isn't the player's choice;
   [settings.md](settings.md) has the rule.
-- A page with more than one preview (its own, and a part's on another stage: Hide and Fade's
-  sketch and Hide Unit Frames' frames) shows them in that one place, a tab each over it, named for
-  what the sample is (`Previews.TabOf`: the preview's `tab`, else its stage's: Quest Tracker, Quest
-  Givers, Unit Frames), else for the module or the part. The one picked shows, for the session, and going to a part shows the one
-  it draws on. They were a box under each part's band, which made a page of boxes.
+- The page's one place holds only the whole page's previews (`Previews.Places`): the module's own,
+  and a stage more than one of its parts paints. Where there's more than one, a tab each over it,
+  named for what the sample is (`Previews.TabOf`: the preview's `tab`, else its stage's: Quest
+  Tracker, Quest Givers, Unit Frames), else for the module. The one picked shows, for the session,
+  and going to a part shows the one it draws on.
+- A part's sample that is its alone (a stage only it paints on this page, or a frame of its own:
+  Vendors' Bulk Buy popup, Hide Unit Frames' frames beside Hide and Fade's sketch) is in its band,
+  between its notices and its options, at the band's width, and scrolls away with them: a sample
+  at the top of a page belongs to the whole page, never to one part. Since 2026-12-06, from a
+  player's report of Bulk Buy's popup over Vendors' repair and junk options. Every part's sample
+  in its band, on a stage they all share, made a page of boxes: those stay one at the top.
 - Profiles, Changelog, and About have no sidebar here. They are three tabs at the right end of the
   tab row, and each opens its page inside the window.
 - The search box is in the strip under the window's title, at its right, with the profile in use at
@@ -287,7 +293,7 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 | Head | The module's checkbox and title (Blizzard's page title font), "on of total" for its parts, Defaults for this module, and Blizzard's divider under it. A module with a tool page has an Open button here. |
 | Description | Four lines at most. For a merged module it names its parts. |
 | Notices | The module's own, then any part's whose part is on. Gray rows, with a button or Go To. |
-| Shelf | One preview: the picked part's when a part is picked, else the module's. Hold to Compare shows it with the module off. Absent when there's nothing to show. |
+| Shelf | The whole page's preview (the module's own, or a stage several parts paint), with a tab each where there's more than one. Hold to Compare shows it with the module off. Absent when there's nothing to show. A part's own sample is in its band instead. |
 | Band | A part, as Blizzard's expand bar: its checkbox, gold title, NEW, option count toward the right, the arrow in the right cap, the undo arrow after the bar. Its options under it, under the part's section headers. A part with no options is a band with its description as one line. A click on the bar (not its controls) folds everything under it and opens it again, for the session; going to a place in a folded part opens it. |
 | Options with no part | A module's own options come first, under an Options band, before the parts. |
 | Option row | Label in gold at the left, control in the control column, an undo arrow when it differs from the base. NEW after the label. A `requires` option is indented one step under what it needs. A faint white wash across it while the mouse is over it or its control. |
