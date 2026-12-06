@@ -38,18 +38,44 @@ local function seenLearned()
     return module.db.learnedNodes
 end
 
--- At a flight master, remembers which of the flight points it lists are learned, by node ID.
--- Mainline's node states (Lib/Taxi.lua): ones the master can't fly to are Unreachable.
+-- The flight points this character has seen a flight master list as unreachable and never as
+-- learned, by node ID, saved per character: not discovered yet. The map list's isUndiscovered
+-- almost never says so on Forever (see learned), so this is what Gray Out Undiscovered goes by.
+local function seenUnlearned()
+    return module.db.unlearnedNodes
+end
+
+---Notes a flight master's nodes in `learned` and `unlearned` (sets by node ID): one it can fly to
+---is learned, and one it can't (`unreachable`, its state) is unlearned unless it was ever seen
+---learned. Learned is never taken back: a learned flight point cut off from this master's network
+---reads as unreachable too. Pure, for the tests.
+---@param nodes table[] C_TaxiMap.GetAllTaxiNodes's
+---@param learned table<number, boolean>
+---@param unlearned table<number, boolean>
+---@param unreachable any Enum.FlightPathState.Unreachable
+function internal.noteNodes(nodes, learned, unlearned, unreachable)
+    for _, node in ipairs(nodes) do
+        local id = node.nodeID
+        if id then
+            if node.state ~= unreachable then
+                learned[id] = true
+                unlearned[id] = nil
+            elseif not learned[id] then
+                unlearned[id] = true
+            end
+        end
+    end
+end
+
+-- At a flight master, remembers which of the flight points it lists are learned and which aren't,
+-- by node ID. Mainline's node states (Lib/Taxi.lua): ones the master can't fly to are
+-- Unreachable; on Forever a master lists them too (docs/forever-api.md, 7 of 18 at map 1463).
 function internal.rememberLearned()
     if not Enum.FlightPathState then
         return
     end
-    local seen = seenLearned()
-    for _, node in ipairs((ns.Taxi.Nodes())) do
-        if node.nodeID and node.state ~= Enum.FlightPathState.Unreachable then
-            seen[node.nodeID] = true
-        end
-    end
+    internal.noteNodes((ns.Taxi.Nodes()), seenLearned(), seenUnlearned(),
+        Enum.FlightPathState.Unreachable)
 end
 
 -- The game's flight point for one of the data's, by place: the closest on the map. The node
@@ -67,23 +93,27 @@ local function nodeOf(point)
 end
 
 -- Whether the character has learned the flight master at this point: true when a flight master
--- visit saw its node learned, false when the game's map list calls it undiscovered, else nil.
--- The map list can't say one is learned: on Forever (2026-09-28) it lists the whole continent
--- for a zone (36 for Silverpine) and calls ones never visited discovered.
+-- visit saw its node learned, false when one saw it unreachable or the game's map list calls it
+-- undiscovered, else nil. The map list can't say one is learned: on Forever (2026-09-28) it
+-- lists the whole continent for a zone (36 for Silverpine) and calls ones never visited
+-- discovered, so it almost never says one isn't either.
 function internal.learned(point)
-    if point.node and seenLearned()[point.node] then
+    local learned, unlearned = seenLearned(), seenUnlearned()
+    if point.node and learned[point.node] then
         return true
     end
     local node = nodeOf(point)
-    if not (node and node.nodeID) then
-        return nil
-    end
-    if seenLearned()[node.nodeID] then
+    local id = node and node.nodeID
+    if id and learned[id] then
         return true
     end
-    if node.isUndiscovered then
+    if (point.node and unlearned[point.node]) or (id and unlearned[id]) then
         return false
     end
+    if id and node.isUndiscovered then
+        return false
+    end
+    return nil
 end
 
 -- Flight points a flight master showed --------------------------------------------------------

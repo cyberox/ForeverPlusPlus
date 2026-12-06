@@ -66,6 +66,7 @@ data Windows.scales | profile
 data Windows.sets | account
 data WorldMap.learnedNodes | character
 data WorldMap.leyLineSpots | account
+data WorldMap.unlearnedNodes | character
 module APICompatibility | API Compatibility | system | off
 module ActionBars | Action Bars | interface | on
 module AuctionHouse | Auction House | items | on

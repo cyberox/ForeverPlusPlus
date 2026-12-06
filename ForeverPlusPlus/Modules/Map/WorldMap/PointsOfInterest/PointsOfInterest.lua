@@ -69,11 +69,15 @@ local module = ns.modules.WorldMap:NewPart({
     -- Flight points this character has seen learned at a flight master, by node ID. Data, not a
     -- setting, saved per character.
     learnedNodes = {},
+    -- Flight points a flight master's map listed as ones this character can't fly to and hasn't
+    -- been seen learned, by node ID: not discovered yet, for Gray Out Undiscovered. Data, saved
+    -- per character.
+    unlearnedNodes = {},
     -- Ley lines and elemental convergences found, by map ID: { kind, x, y } in percent. For the
     -- whole account, so every character sees what one found. Data, not a setting.
     leyLineSpots = {},
 })
-ns.modules.WorldMap.perCharacter = { learnedNodes = true }
+ns.modules.WorldMap.perCharacter = { learnedNodes = true, unlearnedNodes = true }
 
 -- Shared with this part's other files: `points` (by map ID), `instances` (by key), and `cities`
 -- (by map ID), from Data/PointsOfInterest.lua; the part as `module`; and the helpers they call
@@ -532,8 +536,10 @@ local function pinFor(point, mapID, world)
             info.atlas = TAXI[point[4]]
             if state == false then
                 info.lines[#info.lines + 1] = MapTooltip.Note(L.POI_FLIGHT_UNLEARNED)
-                -- Gray, with Gray Out Unlearned: only one the game calls undiscovered, never one
-                -- we merely haven't seen at a flight master yet (asked for by xh43k, 2026-12-03).
+                -- Gray, with Gray Out Undiscovered: only one known to be undiscovered (a flight
+                -- master's map listed it as unreachable, or the game's map list says so), never
+                -- one we merely haven't seen at a flight master yet (asked for by xh43k,
+                -- 2026-12-03).
                 info.desaturated = module.db.flightGray
             end
         end
