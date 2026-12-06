@@ -75,11 +75,11 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Auto Roll**: A new part of the Loot module, off by default, that rolls for you on group loot: Greed or Pass on gear your character can't use (Greed to start with), and Greed on green items that bind when equipped if you like. It never rolls Need, never on an item that binds when picked up, and by default never in a raid group; hold the Skip Key as a roll appears to roll yourself. Chat says what it rolled on each item, and why.
 - For addon authors: the public API knows a module's parts. `IsPartEnabled` says whether one is working, `GetModuleInfo` lists a module's parts and says which part each option belongs to, and the `PART_TOGGLED` callback tells when one starts or stops.
 - **Enchanting**: Quick Disenchant, a new part, off by default, disenchants the item in your bags under the mouse with one key, set in Key Bindings under Forever++.
-- **Smart Macros**: Smart Buff's Recast In Combat, off by default, lets a press in combat recast a buff that ran out mid-fight: Battle Shout, Lightning Shield, or Inner Fire. A press in combat recasts it even while it's still up. Thanks to xh43k for the report.
-- **Item Marks**: Upgrade Arrows' Hit Cap, off by default, counts an item's hit only up to your hit cap against raid bosses, on top of the rest of what you wear. Thanks to xh43k for the idea.
-- **Quick Post**: A commodity's row has a quantity box, so you can post only some of a stack. It starts at all of them, as before. Thanks to xh43k for the idea.
-- **Settings**: Every tool page (Console Variables, CPU Profiler, Debug, Controller Mode, Gathering Map, Upgrade Arrows' weights) has a row of its own in the list under its module, and the search finds it by name. New commands: `/fpp nodes`, `/fpp controller`, and, with Debug on, `/fpp debug`. Thanks to xh43k for the idea.
-- **Settings**: A part's preview sits in that part's section, above its options, and the preview at the top of a page is only one that belongs to the whole module, so Vendors no longer shows Bulk Buy's popup over the repair and junk options. Pages with two parts' previews, such as Gear Warnings and Loot, show both. Delete Junk for Loot shows its button on a sample loot window, and Waypoints' sample follows Show As. Thanks to xh43k for the idea.
+- **Smart Macros**: Smart Buff's Recast In Combat, off by default, lets a press in combat recast a buff that ran out mid-fight: Battle Shout, Lightning Shield, or Inner Fire. A press in combat recasts it even while it's still up.
+- **Item Marks**: Upgrade Arrows' Hit Cap, off by default, counts an item's hit only up to your hit cap against raid bosses, on top of the rest of what you wear.
+- **Quick Post**: A commodity's row has a quantity box, so you can post only some of a stack. It starts at all of them, as before.
+- **Settings**: Every tool page (Console Variables, CPU Profiler, Debug, Controller Mode, Gathering Map, Upgrade Arrows' weights) has a row of its own in the list under its module, and the search finds it by name. New commands: `/fpp nodes`, `/fpp controller`, and, with Debug on, `/fpp debug`.
+- **Settings**: A part's preview sits in that part's section, above its options, and the preview at the top of a page is only one that belongs to the whole module, so Vendors no longer shows Bulk Buy's popup over the repair and junk options. Pages with two parts' previews, such as Gear Warnings and Loot, show both. Delete Junk for Loot shows its button on a sample loot window, and Waypoints' sample follows Show As.
 
 ### Changed
 
@@ -146,8 +146,8 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Fast Loot**: When the game refuses to let an addon take some loot, or a try takes nothing, Fast Loot leaves that loot to the game's own auto loot instead of trying again and again. It could raise the same blocked action error many times in a few seconds.
 - **Auto Open Containers**: A container the game refuses to let an addon open is left for you to open, and no longer counted in the Opened message.
 - **Error Catcher**: A blocked action blamed on Forever++ lists what Forever++ had just called, such as Fast Loot taking loot, since the game gives no stack for it.
-- **Nameplates**: Player Nameplates and NPC Nameplates no longer turn Blizzard's friendly player and NPC nameplates back on at every login and reload: hide them with the game's keys and they stay hidden. While they're hidden, the part's options offer a Turn On button. Thanks to xh43k for the report.
-- **Movable Windows**: The loot window is left at the mouse while the game's Loot Under Mouse setting is on: it no longer moves to a saved spot, and a drag isn't saved. Thanks to xh43k for the report.
+- **Nameplates**: Player Nameplates and NPC Nameplates no longer turn Blizzard's friendly player and NPC nameplates back on at every login and reload: hide them with the game's keys and they stay hidden. While they're hidden, the part's options offer a Turn On button.
+- **Movable Windows**: The loot window is left at the mouse while the game's Loot Under Mouse setting is on: it no longer moves to a saved spot, and a drag isn't saved.
 
 ## 1.10.0 (2026-11-29)
 

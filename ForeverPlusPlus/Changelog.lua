@@ -375,25 +375,22 @@ ns.changelog = {
                     .. "Forever++." },
                 { L.MACROS_TITLE, "Smart Buff's Recast In Combat, off by default, lets a press in "
                     .. "combat recast a buff that ran out mid-fight: Battle Shout, Lightning Shield, "
-                    .. "or Inner Fire. A press in combat recasts it even while it's still up. Thanks "
-                    .. "to xh43k for the report." },
+                    .. "or Inner Fire. A press in combat recasts it even while it's still up." },
                 { L.ITEMMARKS_TITLE, "Upgrade Arrows' Hit Cap, off by default, counts an item's hit "
                     .. "only up to your hit cap against raid bosses, on top of the rest of what you "
-                    .. "wear. Thanks to xh43k for the idea." },
+                    .. "wear." },
                 { L.QUICKPOST_TITLE, "A commodity's row has a quantity box, so you can post only "
-                    .. "some of a stack. It starts at all of them, as before. Thanks to xh43k for the "
-                    .. "idea." },
+                    .. "some of a stack. It starts at all of them, as before." },
                 { L.CHANGELOG_SETTINGS, "Every tool page (Console Variables, CPU Profiler, Debug, "
                     .. "Controller Mode, Gathering Map, Upgrade Arrows' weights) has a row of its own "
                     .. "in the list under its module, and the search finds it by name. New commands: "
-                    .. "/fpp nodes, /fpp controller, and, with Debug on, /fpp debug. Thanks to xh43k "
-                    .. "for the idea." },
+                    .. "/fpp nodes, /fpp controller, and, with Debug on, /fpp debug." },
                 { L.CHANGELOG_SETTINGS, "A part's preview sits in that part's section, above its "
                     .. "options, and the preview at the top of a page is only one that belongs to the "
                     .. "whole module, so Vendors no longer shows Bulk Buy's popup over the repair and "
                     .. "junk options. Pages with two parts' previews, such as Gear Warnings and Loot, "
                     .. "show both. Delete Junk for Loot shows its button on a sample loot window, and "
-                    .. "Waypoints' sample follows Show As. Thanks to xh43k for the idea." },
+                    .. "Waypoints' sample follows Show As." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Forever++ has a window of its own. /fpp and the Minimap Button "
@@ -594,11 +591,10 @@ ns.changelog = {
                 { L.NAMEPLATES_TITLE, "Player Nameplates and NPC Nameplates no longer turn "
                     .. "Blizzard's friendly player and NPC nameplates back on at every login and "
                     .. "reload: hide them with the game's keys and they stay hidden. While they're "
-                    .. "hidden, the part's options offer a Turn On button. Thanks to xh43k for the "
-                    .. "report." },
+                    .. "hidden, the part's options offer a Turn On button." },
                 { L.MOVABLEWINDOWS_TITLE, "The loot window is left at the mouse while the game's "
                     .. "Loot Under Mouse setting is on: it no longer moves to a saved spot, and a drag "
-                    .. "isn't saved. Thanks to xh43k for the report." },
+                    .. "isn't saved." },
             } },
         },
     },
