@@ -595,6 +595,10 @@ ns.changelog = {
                 { L.MOVABLEWINDOWS_TITLE, "The loot window is left at the mouse while the game's "
                     .. "Loot Under Mouse setting is on: it no longer moves to a saved spot, and a drag "
                     .. "isn't saved." },
+                { L.ITEMMARKS_TITLE, "Upgrade Arrows compares a tank's one-handed weapons with the "
+                    .. "main hand only, never the shield, and doesn't suggest a two-hander over weapon "
+                    .. "and shield. Fury Warriors and Rogues aren't offered a shield for their off-hand "
+                    .. "weapon." },
             } },
         },
     },
