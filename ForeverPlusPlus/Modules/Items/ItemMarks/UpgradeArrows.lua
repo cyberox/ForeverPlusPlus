@@ -406,7 +406,12 @@ local function compute(link)
         return false
     end
     local score = scoreOf(info)
-    local alternatives, partners = Equipment.Rivals(link, info.slot)
+    -- How the weights fight decides which hand a hand item may take: a Protection Warrior's
+    -- one-hander is the main hand's, never the shield's.
+    local alternatives, partners = Equipment.Rivals(link, info.slot, Equipment.HandStyle(profile.weights))
+    if #alternatives == 0 then
+        return false -- nothing it may replace: a two-hander for weapon and shield
+    end
     -- Against a worn two-hander, a one-hander or an off hand is judged with the best hand item in
     -- your bags for the other hand, as the client's own comparison pairs them.
     local partner, partnerScore

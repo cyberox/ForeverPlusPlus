@@ -4,7 +4,8 @@
 -- an item, an armor piece's type and the heaviest the character can wear (ArmorType,
 -- HeaviestArmor, IsLighterArmor), whether an item has a Use: effect (HasUse), and the worn items
 -- an item competes with (rings and trinkets against the weaker, a two-hander against both hands,
--- a one-hander against either hand when dual wielding), asked of the client's own item
+-- a one-hander against either hand when dual wielding, a hand item only where the character's
+-- way of fighting puts it: HandStyle, HandSlots), asked of the client's own item
 -- comparison first (C_TooltipComparison, the "Equipped" tooltips' source; it answers addon code
 -- on Forever, Gear Probe, build 70425) and worked out from the slot rules when it doesn't answer.
 -- Nothing is cached: the worn links are cheap to read, and they change under us.
@@ -505,27 +506,97 @@ local function clientRivals(link)
     return alternatives
 end
 
+-- What an item in the off hand is: a shield, a weapon, or an off-hand frill (an orb, a tome).
+local OFF_KIND = { INVTYPE_SHIELD = "shield", INVTYPE_WEAPON = "weapon", INVTYPE_WEAPONOFFHAND = "weapon",
+    INVTYPE_HOLDABLE = "frill" }
+-- The off hand each way of fighting wants.
+local STYLE_OFF = { shield = "shield", dual = "weapon" }
+
+---How a set of stat weights fights with its hands: "shield" when they price block (block chance
+---or block value counts only with a shield: Protection Warriors and Paladins), "dual" when they
+---price an off-hand weapon's damage (Fury, the Rogues), or nil when they say neither, or both.
+---@param weights table? stat key -> weight
+---@return string? style
+function Equipment.HandStyle(weights)
+    if type(weights) ~= "table" then
+        return nil
+    end
+    local function priced(key)
+        return type(weights[key]) == "number" and weights[key] > 0
+    end
+    local shield = priced("BLOCK") or priced("BLOCKVALUE")
+    local dual = priced("DPS_OFF")
+    if shield == dual then
+        return nil
+    end
+    return shield and "shield" or "dual"
+end
+
+-- Whether an item of an off-hand kind may take the off hand from what's there, for a way of
+-- fighting. `either` for a one-hander, which has the main hand to go to. With no style, what's
+-- worn decides alone: a one-hander takes only a free off hand or another weapon's; an off-hand-only
+-- item takes whatever's there (a caster switching a shield for an orb). With a style, the kind it
+-- wants, or the same kind as what's worn (like for like is no change of style): so a Protection
+-- Warrior is never offered a weapon for a shield, even while no shield is on, and Fury never a
+-- shield.
+local function offFits(kind, style, offType, either)
+    local worn = OFF_KIND[offType]
+    if not style then
+        return not either or worn == nil or worn == "weapon"
+    end
+    return kind == STYLE_OFF[style] or worn == kind
+end
+
+---Which slots a hand item may replace, as alternatives (each a list of slots whose items it
+---replaces together), for a way of fighting (HandStyle) and what the hands hold. Nil for an item
+---that isn't a hand item; an empty list when it isn't a candidate at all (a two-hander for a
+---shield user holding a one-hander, a weapon for a shield user's off hand). Pure, for tests.
+---@param invType string the candidate's INVTYPE_*
+---@param style string? "shield", "dual", or nil
+---@param mainType string? the main hand's INVTYPE_*, nil when empty
+---@param offType string? the off hand's INVTYPE_*, nil when empty
+---@param canDual boolean whether the character can dual wield now
+---@return table? alternatives
+function Equipment.HandSlots(invType, style, mainType, offType, canDual)
+    if style == "dual" and not canDual then
+        style = nil -- Fury's weights before Dual Wield is learned: the off hand can't hold a weapon
+    end
+    local twoHanded = mainType == "INVTYPE_2HWEAPON"
+    if invType == "INVTYPE_2HWEAPON" then
+        if style == "shield" and not twoHanded then
+            return {} -- never a two-hander for weapon and shield
+        end
+        return { { 16, 17 } }
+    elseif invType == "INVTYPE_WEAPONMAINHAND" then
+        return { { 16 } }
+    elseif invType == "INVTYPE_WEAPON" then
+        -- A worn two-hander fills the off hand too: a one-hander takes its place, not an empty hand.
+        if canDual and not twoHanded and offFits("weapon", style, offType, true) then
+            return { { 16 }, { 17 } }
+        end
+        return { { 16 } }
+    end
+    local kind = OFF_KIND[invType]
+    if not kind then
+        return nil
+    elseif not offFits(kind, style, twoHanded and nil or offType) then
+        return {}
+    elseif twoHanded then
+        return { { 16 } } -- a shield or off-hand item means taking the two-hander off
+    end
+    return { { 17 } }
+end
+
 -- Which slots an item type competes for, by the rules, each a list of slots.
-local function ruleSlots(invType)
+local function ruleSlots(invType, style)
     local slots = SLOTS[invType]
     if not slots then
         return {}
     end
-    if invType == "INVTYPE_2HWEAPON" then
-        return { { 16, 17 } }
-    elseif invType == "INVTYPE_WEAPON" then
-        -- Either hand when dual wielding, unless the off hand holds a shield or an off-hand
-        -- item, which a second weapon shouldn't push out.
-        local off = Equipment.WornType(17)
-        local offIsWeapon = off == nil or off == "INVTYPE_WEAPON" or off == "INVTYPE_WEAPONOFFHAND"
-        -- A worn two-hander fills the off hand too: a one-hander takes its place, not an empty hand.
-        if Equipment.CanDualWield() and offIsWeapon
-            and Equipment.WornType(16) ~= "INVTYPE_2HWEAPON" then
-            return { { 16 }, { 17 } }
-        end
-        return { { 16 } }
-    elseif slots[1] == 17 and Equipment.WornType(16) == "INVTYPE_2HWEAPON" then
-        return { { 16 } } -- a shield or off-hand item means taking the two-hander off
+    local hands = Equipment.HandSlots(invType, style, Equipment.WornType(16), Equipment.WornType(17),
+        Equipment.CanDualWield())
+    if hands then
+        return hands
     elseif #slots == 2 then
         return { { slots[1] }, { slots[2] } } -- rings and trinkets: either
     end
@@ -537,10 +608,11 @@ end
 ---client what the hands hold and whether the character can dual wield.
 ---@param invType string
 ---@param worn fun(slot: number): string?
+---@param style? string how the character fights (HandStyle)
 ---@return table alternatives lists of links
-function Equipment.RuleRivals(invType, worn)
+function Equipment.RuleRivals(invType, worn, style)
     local alternatives = {}
-    for _, slots in ipairs(ruleSlots(invType)) do
+    for _, slots in ipairs(ruleSlots(invType, style)) do
         local links = {}
         for _, slot in ipairs(slots) do
             links[#links + 1] = worn(slot)
@@ -551,23 +623,31 @@ function Equipment.RuleRivals(invType, worn)
 end
 
 ---The worn items an item would replace, as alternatives (lists of links whose scores add up; an
----empty list is an empty slot). From the client's own comparison when it answers, else the rules.
----Second, for a hand item against a worn two-hander, the bag items the client would wear with it
----in the other hand (any one of them), or nil.
+---empty list is an empty slot; no alternatives at all when it's no candidate for how the
+---character fights). From the client's own comparison when it answers, else the rules. Hand items
+---follow the rules and `style`: the client compares a one-hander with both hands whenever the
+---character can dual wield, the shield too. Second, for a hand item against a worn two-hander,
+---the bag items the client would wear with it in the other hand (any one of them), or nil.
 ---@param link string
 ---@param invType string the item's INVTYPE_*
+---@param style? string how the character fights (HandStyle)
 ---@return table alternatives
 ---@return string[]? partners
-function Equipment.Rivals(link, invType)
-    local alternatives, partners = clientRivals(link)
-    if not alternatives then
-        return Equipment.RuleRivals(invType, Equipment.Worn)
+function Equipment.Rivals(link, invType, style)
+    local hands = Equipment.HandSlots(invType, style, Equipment.WornType(16), Equipment.WornType(17),
+        Equipment.CanDualWield())
+    if hands and #hands == 0 then
+        return {}
     end
+    local alternatives, partners = clientRivals(link)
     if partners then
         return alternatives, partners
     end
-    -- An empty slot the item could take (the second ring, a free off hand) beats any rival; the
-    -- client compares with what's worn, so offer it too.
+    if not alternatives or hands then
+        return Equipment.RuleRivals(invType, Equipment.Worn, style)
+    end
+    -- An empty slot the item could take (the second ring or trinket) beats any rival; the client
+    -- compares with what's worn, so offer it too.
     for _, slots in ipairs(ruleSlots(invType)) do
         if #slots == 1 and not Equipment.Worn(slots[1]) then
             alternatives[#alternatives + 1] = {}

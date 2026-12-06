@@ -341,6 +341,58 @@ same(Equipment.RuleRivals("INVTYPE_WEAPON", wornOf), { {} }, "rules: one empty h
 game.worn[17] = "offBlade" -- left there from before the talent was dropped
 same(Equipment.RuleRivals("INVTYPE_WEAPON", wornOf), { {} }, "rules: without dual wield the off hand isn't offered")
 
+-- How weights fight: block means a shield, an off-hand weapon's damage means dual wielding.
+eq(Equipment.HandStyle({ STA = 1, BLOCK = 3, BLOCKVALUE = 0.3, DPS = 2 }), "shield", "style: Protection's weights hold a shield")
+eq(Equipment.HandStyle({ BLOCKVALUE = 0.35 }), "shield", "style: block value alone is a shield")
+eq(Equipment.HandStyle({ STR = 1, DPS = 7, DPS_OFF = 4.5 }), "dual", "style: Fury's weights dual wield")
+eq(Equipment.HandStyle({ STR = 1, DPS = 8, DPS_OFF = 0 }), nil, "style: Arms says neither")
+eq(Equipment.HandStyle({ SP = 1, INT = 0.35 }), nil, "style: a caster says neither")
+eq(Equipment.HandStyle({ BLOCK = 1, DPS_OFF = 1 }), nil, "style: both is neither")
+eq(Equipment.HandStyle({ BLOCK = -1 }), nil, "style: a negative weight prices nothing")
+eq(Equipment.HandStyle(nil), nil, "style: no weights")
+
+-- Which slots a hand item may replace, by the style and what the hands hold (pure).
+local HandSlots = Equipment.HandSlots
+local ONE, TWO, MAIN, OFFW = "INVTYPE_WEAPON", "INVTYPE_2HWEAPON", "INVTYPE_WEAPONMAINHAND", "INVTYPE_WEAPONOFFHAND"
+local SHIELD, FRILL = "INVTYPE_SHIELD", "INVTYPE_HOLDABLE"
+eq(HandSlots("INVTYPE_HEAD", "shield", ONE, SHIELD, true), nil, "hands: not a hand item")
+-- Protection Warrior, a one-hander and a shield, able to dual wield.
+same(HandSlots(ONE, "shield", ONE, SHIELD, true), { { 16 } }, "hands: protection, a one-hander is the main hand's")
+same(HandSlots(TWO, "shield", ONE, SHIELD, true), {}, "hands: protection, never a two-hander for weapon and shield")
+same(HandSlots(SHIELD, "shield", ONE, SHIELD, true), { { 17 } }, "hands: protection, a shield against the shield")
+same(HandSlots(OFFW, "shield", ONE, SHIELD, true), {}, "hands: protection, never an off-hand weapon for the shield")
+same(HandSlots(FRILL, "shield", ONE, SHIELD, true), {}, "hands: protection, never a frill for the shield")
+same(HandSlots(MAIN, "shield", ONE, SHIELD, true), { { 16 } }, "hands: protection, a main-hand weapon")
+-- With the shield off for a moment, still a shield user.
+same(HandSlots(ONE, "shield", ONE, nil, true), { { 16 } }, "hands: protection without its shield, still the main hand")
+same(HandSlots(TWO, "shield", ONE, nil, true), {}, "hands: and still no two-hander")
+same(HandSlots(SHIELD, "shield", ONE, nil, true), { { 17 } }, "hands: a shield for the empty off hand")
+-- Holding what another style would: like for like.
+same(HandSlots(ONE, "shield", ONE, OFFW, true), { { 16 }, { 17 } }, "hands: protection dual wielding now, either hand")
+same(HandSlots(TWO, "shield", TWO, nil, true), { { 16, 17 } }, "hands: protection with a two-hander, against it")
+same(HandSlots(SHIELD, "shield", TWO, nil, true), { { 16 } }, "hands: a shield takes the two-hander off")
+same(HandSlots(FRILL, "shield", TWO, nil, true), {}, "hands: a frill doesn't")
+-- Fury dual wielding.
+same(HandSlots(SHIELD, "dual", ONE, OFFW, true), {}, "hands: fury, never a shield for the off-hand weapon")
+same(HandSlots(SHIELD, "dual", ONE, nil, true), {}, "hands: fury, nor for an empty off hand")
+same(HandSlots(SHIELD, "dual", ONE, SHIELD, true), { { 17 } }, "hands: fury holding a shield, a better one")
+same(HandSlots(ONE, "dual", ONE, OFFW, true), { { 16 }, { 17 } }, "hands: fury, a one-hander for either hand")
+same(HandSlots(ONE, "dual", ONE, SHIELD, true), { { 16 }, { 17 } }, "hands: fury, a second weapon for the shield")
+same(HandSlots(TWO, "dual", ONE, OFFW, true), { { 16, 17 } }, "hands: fury, a two-hander against both")
+-- Fury before Dual Wield: no style, what's worn decides.
+same(HandSlots(SHIELD, "dual", ONE, nil, false), { { 17 } }, "hands: fury unable to dual wield may hold a shield")
+same(HandSlots(ONE, "dual", ONE, nil, false), { { 16 } }, "hands: and a one-hander is the main hand's")
+-- Arms with a two-hander: a one-hander replaces it (with a bag partner, by the client).
+same(HandSlots(ONE, nil, TWO, nil, true), { { 16 } }, "hands: arms, a one-hander against the two-hander")
+same(HandSlots(TWO, nil, TWO, nil, true), { { 16, 17 } }, "hands: arms, a two-hander against the two-hander")
+same(HandSlots(ONE, nil, ONE, SHIELD, true), { { 16 } }, "hands: arms with a shield, the main hand only")
+same(HandSlots(ONE, nil, ONE, OFFW, true), { { 16 }, { 17 } }, "hands: arms dual wielding, either hand")
+-- A caster with an off-hand frill.
+same(HandSlots(ONE, nil, ONE, FRILL, false), { { 16 } }, "hands: a caster's one-hander is the main hand's")
+same(HandSlots(FRILL, nil, ONE, FRILL, false), { { 17 } }, "hands: a frill against the frill")
+same(HandSlots(SHIELD, nil, ONE, FRILL, false), { { 17 } }, "hands: a shaman may switch the frill for a shield")
+same(HandSlots(TWO, nil, ONE, FRILL, false), { { 16, 17 } }, "hands: a staff against weapon and frill")
+
 -- The rules read what's worn only through the function they're given.
 local asked = {}
 Equipment.RuleRivals("INVTYPE_FINGER", function(slot)
@@ -393,15 +445,39 @@ same(Equipment.Rivals("newHelm", "INVTYPE_HEAD"), { { "helm" } }, "client: a hel
 comparison = { method = 0, item = { guid = "gUnknown" } }
 same(Equipment.Rivals("newHelm", "INVTYPE_HEAD"), { {} }, "client: a worn item it can't link")
 
--- A two-hander: the pair it would replace, as one alternative.
+-- A two-hander: the pair it would replace, as one alternative. Hand items follow the rules,
+-- whatever the client pairs.
 comparison = { method = 1, item = { guid = "gMain" }, additionalItems = { { guid = "gOff" } } }
 rivals, partners = Equipment.Rivals("newGreat", "INVTYPE_2HWEAPON")
 same(rivals, { { "sword", "shield" } }, "client: a two-hander against both hands")
 eq(partners, nil, "client: and nothing worn with it")
+game.worn[17] = nil
 comparison = { method = 1, item = { guid = "gMain" } }
 same(Equipment.Rivals("newGreat", "INVTYPE_2HWEAPON"), { { "sword" } }, "client: a two-hander against a lone main hand")
+game.worn[16], game.worn[17] = nil, "shield"
 comparison = { method = 1, additionalItems = { { guid = "gOff" } } }
 same(Equipment.Rivals("newGreat", "INVTYPE_2HWEAPON"), { { "shield" } }, "client: a two-hander against a lone off hand")
+game.worn[16] = "sword"
+
+-- The client compares a one-hander with both hands whenever the character can dual wield, the
+-- shield too: the rules decide, so a weapon never pushes out a shield.
+game.dualWield = true
+comparison = { method = 0, item = { guid = "gMain" }, additionalItems = { { guid = "gOff" } } }
+same(Equipment.Rivals("newSword", "INVTYPE_WEAPON"), { { "sword" } },
+    "client: a one-hander against sword and shield is the main hand's, whatever the client pairs")
+same(Equipment.Rivals("newSword", "INVTYPE_WEAPON", "shield"), { { "sword" } }, "client: the same for a shield user")
+same(Equipment.Rivals("newSword", "INVTYPE_WEAPON", "dual"), { { "sword" }, { "shield" } },
+    "client: Fury may put a second weapon in place of the shield")
+comparison = { method = 1, item = { guid = "gMain" }, additionalItems = { { guid = "gOff" } } }
+same(Equipment.Rivals("newGreat", "INVTYPE_2HWEAPON", "shield"), {},
+    "client: no two-hander for a shield user's weapon and shield")
+comparison = { method = 0, item = { guid = "gOff" } }
+same(Equipment.Rivals("newShield", "INVTYPE_SHIELD", "shield"), { { "shield" } }, "client: a shield against the shield")
+same(Equipment.Rivals("newShield", "INVTYPE_SHIELD", "dual"), { { "shield" } },
+    "client: Fury holding a shield may get a better one")
+game.worn[17] = "offBlade"
+same(Equipment.Rivals("newShield", "INVTYPE_SHIELD", "dual"), {}, "client: but never one for its off-hand weapon")
+game.worn[17], game.dualWield = "shield", false
 
 -- A shield against a worn two-hander: the client pairs it with a main hand from the bags. Those
 -- are worn with it, not rivals.
@@ -431,8 +507,10 @@ Enum.TooltipComparisonMethod = { Single = 10, WithBothHands = 11, WithBagMainHan
 game.worn[17] = "shield"
 comparison = { method = 11, item = { guid = "gMain" }, additionalItems = { { guid = "gOff" } } }
 same(Equipment.Rivals("newGreat", "INVTYPE_2HWEAPON"), { { "sword", "shield" } }, "client: both hands by the client's number")
+comparison = { method = 11, item = { guid = "g1" }, additionalItems = { { guid = "g2" } } }
+same(Equipment.Rivals("newRing", "INVTYPE_FINGER"), { { "ring1", "ring2" } }, "client: the client's both-hands number")
 comparison.method = 1 -- not that method on this client
-same(Equipment.Rivals("newGreat", "INVTYPE_2HWEAPON"), { { "sword" }, { "shield" } },
+same(Equipment.Rivals("newRing", "INVTYPE_FINGER"), { { "ring1" }, { "ring2" } },
     "client: another number is an ordinary comparison")
 comparison = { method = 13, item = { guid = "gMain" }, additionalItems = { { guid = "gBag" } } }
 rivals, partners = Equipment.Rivals("newSword", "INVTYPE_WEAPON")
