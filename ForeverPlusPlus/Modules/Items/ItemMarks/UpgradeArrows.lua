@@ -10,7 +10,11 @@
 -- against the weaker ring and a two-hander against both hands. Scores are kept per item link
 -- and forgotten when what you wear, your level, your talents, or the weights change. Only My
 -- Armor Type leaves armor lighter than the heaviest type the character knows unmarked
--- (Equipment.HeaviestArmor, by the armor proficiency spells).
+-- (Equipment.HeaviestArmor, by the armor proficiency spells). With Hit Cap on, the hit an item and
+-- what it replaces bring counts only up to the character's hit cap against raid bosses
+-- (Lib/HitCap.lua), on top of the hit worn without the replaced item; the comparisons and the
+-- worn item's Score line count it so, while an item's score on its own (the public API's
+-- GetItemScore, Pawn's value) has no gear to count against and keeps the full hit.
 --
 -- The arrow is our own texture over the icon, with the atlas Blizzard's bag buttons keep in a
 -- hidden UpgradeIcon region, in the corner and at the size the Arrow options pick, with the
@@ -19,7 +23,7 @@ local _, ns = ...
 
 local _G, ipairs, pairs, type, wipe, tonumber, tostring = _G, ipairs, pairs, type, wipe, tonumber, tostring
 local format, huge = string.format, math.huge
-local C_Item, UnitClass, UnitLevel = C_Item, UnitClass, UnitLevel
+local C_Item, UnitClass, UnitLevel, IsDualWielding = C_Item, UnitClass, UnitLevel, IsDualWielding
 
 local L = ns.L
 local ItemButtons, ItemStats, Equipment, Talents = ns.ItemButtons, ns.ItemStats, ns.Equipment, ns.Talents
@@ -51,6 +55,7 @@ local module = ns.modules.ItemMarks:NewPart({
     upgradeLater = "gray", -- gear you can't wear yet: a "gray" arrow, or the "same" as an upgrade's
     upgradeTools = true, -- leave profession tools (fishing poles, the Mining Pick) unmarked
     upgradeArmorType = false, --leave armor lighter than the heaviest type the character can wear unmarked
+    upgradeHitCap = false, -- hit past the character's hit cap counts for nothing
     upgradeBags = true,
     upgradeReagentBag = true, -- leave the reagent bag unmarked: it holds profession tools, not gear to wear
     upgradeBank = true,
@@ -134,6 +139,10 @@ module:AddOptions(ns.Options({
     {
         key = "upgradeArmorType", name = L.UPGRADEARROWS_ARMOR, description = L.UPGRADEARROWS_ARMOR_DESC,
         added = "2.0.0",
+    },
+    {
+        key = "upgradeHitCap", name = L.UPGRADEARROWS_HITCAP, description = L.UPGRADEARROWS_HITCAP_DESC,
+        added = "2.0.0", available = ns.HitCap.CanRead, needs = L.SETTINGS_NEEDS_CLIENT,
     },
     {
         key = "upgradeTools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,
@@ -346,6 +355,36 @@ end
 -- again when their spells change, for Only My Armor Type.
 local heaviestArmor
 
+-- Hit Cap: which hit the character's scores cap ({ key, cap, hit, weight }), or nil while the
+-- option is off, the weights don't price that hit, or the hit has never been read. The hit is read
+-- each time scores are worked out, and the last one read stands in while it's secret (in combat).
+local lastHit = {} -- kind -> the hit last read
+local function hitContext()
+    if not module.db.upgradeHitCap then
+        return nil
+    end
+    local class = internal.PlayerClass()
+    -- How the profile fights, not the form a Druid is in now: Bear or Feral (tab 2) in melee.
+    local style = ns.Units.WeaponStyle(class, nil)
+    if class == "DRUID" then
+        style = (profile.bear or profile.index == 2) and "melee" or nil
+    end
+    local caps = ns.HitCap.Caps(class).boss
+    local kinds = ns.HitCap.Kinds(class, style, profile.index, ns.IsTrue(IsDualWielding()))
+    local kind = ns.HitCap.ScoreKind(kinds, caps)
+    local key = kind and ns.HitCap.STAT[kind]
+    local weight = key and profile.weights[key]
+    if not (weight and weight > 0) then
+        return nil
+    end
+    local hit = ns.HitCap.Hit(kind)
+    if hit then
+        lastHit[kind] = hit
+    end
+    hit = hit or lastHit[kind]
+    return hit and { key = key, cap = caps[kind], hit = hit, weight = weight } or nil
+end
+
 -- What an item is worth against what it would replace, or nil while an item involved isn't
 -- cached (noted in `waiting`). False for something that can't be an upgrade: not gear, can't be
 -- used, worn already, or (Only My Armor Type) armor lighter than the character's heaviest. Such
@@ -385,12 +424,24 @@ local function compute(link)
         end
     end
     score = score + (partnerScore or 0)
+    -- Hit Cap: the hit the item brings, with its partner's, counts only as far as the cap leaves
+    -- room above the hit worn without what it replaces; the same for what it replaces.
+    local hit = hitContext()
+    local itemHit = 0
+    if hit then
+        itemHit = info.stats[hit.key] or 0
+        if partner then
+            itemHit = itemHit + (ItemStats.Get(partner).stats[hit.key] or 0)
+        end
+    end
     -- An empty alternative is an empty slot it would fill (the second ring, a free off hand):
-    -- anything usable beats it, even an item whose stats no weight prices.
+    -- anything usable beats it, even an item whose stats no weight prices. Of several, the one
+    -- it gains most against: the weaker ring, or with Hit Cap the one whose hit counts least.
+    local full = score
     local rival, empty = nil, false
     for _, alternative in ipairs(alternatives) do
         empty = empty or #alternative == 0
-        local sum = 0
+        local sum, wornHit = 0, 0
         for _, wornLink in ipairs(alternative) do
             local wornInfo, wornID = ItemStats.Get(wornLink)
             if not wornInfo then
@@ -400,9 +451,16 @@ local function compute(link)
                 return nil
             end
             sum = sum + scoreOf(wornInfo)
+            wornHit = wornHit + (hit and wornInfo.stats[hit.key] or 0)
         end
-        if not rival or sum < rival then
-            rival = sum
+        local mine = full
+        if hit then
+            local base = hit.hit - wornHit
+            mine = full - ns.HitCap.Excess(itemHit, base, hit.cap, hit.weight)
+            sum = sum - ns.HitCap.Excess(wornHit, base, hit.cap, hit.weight)
+        end
+        if not rival or mine - sum > score - rival then
+            score, rival = mine, sum
         end
     end
     rival = rival or 0
@@ -761,8 +819,14 @@ local function onTooltip(tooltip, data)
     if worn then
         local info = ItemStats.Get(worn)
         if info then
+            -- With Hit Cap, its hit as the comparisons count it: on top of the rest of your hit.
+            local score, hit = scoreOf(info), hitContext()
+            if hit then
+                local own = info.stats[hit.key] or 0
+                score = score - ns.HitCap.Excess(own, hit.hit - own, hit.cap, hit.weight)
+            end
             ItemTooltip.AddInfo(tooltip, L.UPGRADEARROWS_SCORE_LINE,
-                format(L.UPGRADEARROWS_SCORE_WORN, scoreText(scoreOf(info))), "right", "gray")
+                format(L.UPGRADEARROWS_SCORE_WORN, scoreText(score)), "right", "gray")
         end
         return
     end
@@ -949,7 +1013,7 @@ function module:OnOptionChanged(key)
     -- The profile isn't an option: it changes through internal.SetProfile. Gear for Later only
     -- changes how a mark looks.
     if key == "upgradeThreshold" or key == "upgradeHigher" or key == "upgradeAhead" or key == "upgradeTools"
-        or key == "upgradeArmorType" then
+        or key == "upgradeArmorType" or key == "upgradeHitCap" then
         forgetScores()
     end
     refreshSoon()

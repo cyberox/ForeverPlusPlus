@@ -573,6 +573,7 @@ option ItemMarks.upgradeCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLE
 option ItemMarks.upgradeDownCorner | dropdown "TOPLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part upgradeArrows
 option ItemMarks.upgradeDowngrades | checkbox true | part upgradeArrows
 option ItemMarks.upgradeHigher | checkbox true | part upgradeArrows
+option ItemMarks.upgradeHitCap | checkbox false | part upgradeArrows
 option ItemMarks.upgradeLater | dropdown "gray" of gray,same | part upgradeArrows
 option ItemMarks.upgradeLoot | checkbox true | part upgradeArrows
 option ItemMarks.upgradeMerchant | checkbox true | part upgradeArrows
@@ -656,6 +657,7 @@ option Macros.smartBuffBackground | checkbox true | part smartBuff
 option Macros.smartBuffBorder | checkbox true | part smartBuff
 option Macros.smartBuffBorderSize | slider 100 in 50..200 step 10 | part smartBuff
 option Macros.smartBuffBorderStyle | dropdown "hud" of hud,tooltip | part smartBuff
+option Macros.smartBuffCombat | checkbox false | part smartBuff
 option Macros.smartBuffDismiss | slider 5 in 1..30 step 1 | part smartBuff
 option Macros.smartBuffGlow | dropdown "none" of none,edge,alert | part smartBuff
 option Macros.smartBuffGroup | checkbox false | part smartBuff
