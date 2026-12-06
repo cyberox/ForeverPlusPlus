@@ -11,6 +11,7 @@ L.CONSOLEVARIABLES_TITLE = "Console Variables"
 -- Debug (its title, L.DEBUG, is in Core.lua)
 L.DEBUG_DESC = "Show every module's debug options and the testing tools (Self Test, Gear Probe, "
     .. "Screenshots) on a page of its own, and turn on their commands."
+L.DEBUG_COMMAND = "open the Debug page"
 L.DEBUG_NOTICE = "Turning Debug off puts every debug option back to its default." -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "So nothing set here goes on working out of sight."
 -- ConsoleVariables
@@ -270,6 +271,7 @@ L.SCREENSHOTS_SCENE_SCREEN = "Screen"
 
 -- Controller Mode
 L.CONTROLLERMODE_TITLE = "Controller Mode"
+L.CONTROLLERMODE_COMMAND = "open Controller Mode's page, to choose what each interface uses"
 L.CONTROLLERMODE_DESC = "Keep one setup for the controller interface and one for keyboard and mouse: a "
     .. "Forever++ profile, an Edit Mode layout, and a set of addons each. Logging in on the other "
     .. "interface switches to its setup."

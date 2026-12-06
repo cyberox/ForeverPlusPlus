@@ -9,6 +9,7 @@ L.CONSOLEVARIABLES_TITLE = "主控台變數"
 -- Debug (its title, L.DEBUG, is in Core.lua)
 L.DEBUG_DESC = "在獨立的頁面中顯示每個模組的偵錯選項和測試工具（自我測試、裝備探測、擷圖），"
     .. "並開啟它們的指令。"
+L.DEBUG_COMMAND = "開啟「偵錯」頁面"
 L.DEBUG_NOTICE = "關閉「偵錯」會將所有偵錯選項恢復為預設值。" -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "這樣在這裡設定的東西就不會在你看不到的地方繼續運作。"
 -- ConsoleVariables
@@ -171,6 +172,7 @@ L.SCREENSHOTS_DESC = "在遊戲本身的視窗中逐一擷取Forever++的畫面�
 
 -- Controller Mode
 L.CONTROLLERMODE_TITLE = "控制器模式"
+L.CONTROLLERMODE_COMMAND = "開啟「控制器模式」的頁面，選擇每種介面使用的設定"
 L.CONTROLLERMODE_DESC = "為控制器介面和鍵盤與滑鼠各保留一套設定：各自的Forever++設定檔、編輯模式版面配置和一組插件。"
     .. "以另一種介面登入時，會切換到它的設定。"
 L.CONTROLLERMODE_NOTE = "選擇每種介面要使用什麼。此角色以另一種介面登入時，Forever++會切換到其設定檔和編輯模式版面配置，"

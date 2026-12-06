@@ -8,6 +8,7 @@ end
 L.CONSOLEVARIABLES_TITLE = "控制台变量"
 -- Debug (its title, L.DEBUG, is in Core.lua)
 L.DEBUG_DESC = "在单独的页面中显示每个模块的调试选项和测试工具（自检、装备探测、截图），并开启它们的命令。"
+L.DEBUG_COMMAND = "打开调试页面"
 L.DEBUG_NOTICE = "关闭调试会把所有调试选项恢复默认。" -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "这样在这里设置的东西就不会在看不见的地方继续生效。"
 
@@ -171,6 +172,7 @@ L.SCREENSHOTS_DESC = "在游戏自己的窗口中依次为Forever++截图，用�
 
 -- Controller Mode
 L.CONTROLLERMODE_TITLE = "手柄模式"
+L.CONTROLLERMODE_COMMAND = "打开“手柄模式”的页面，选择每种界面使用的设置"
 L.CONTROLLERMODE_DESC = "为手柄界面和键盘鼠标各保留一套设置：各自的Forever++配置、编辑模式布局和插件组合。以另一种"
     .. "界面登录时，会切换到它的那套设置。"
 L.CONTROLLERMODE_NOTE = "选择每种界面使用什么。此角色以另一种界面登录时，Forever++会切换到它的配置和编辑模式布局，"

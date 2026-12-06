@@ -224,6 +224,8 @@ Forever; each is probed, with a plain drawing in its place where the client lack
  - [x] Item Marks  NEW         6/6     <- module: minus (parts listed), checkbox, gold title, parts on / parts
        [x] Already Known               <- part: checkbox, title  (only under the picked module, unfolded)
        [x] Appearance Icons  NEW
+       [x] Upgrade Arrows
+           Upgrade Arrows            >  <- a part's tool page: its title, the menus' arrow (while it can open)
  + [x] Item Tooltips          7/11     <- plus: parts not listed
    [x] A Module                        <- no parts: no toggle, the same indent
  + [ ] Loot                    0/3     <- off: gray title, its parts unticked
@@ -239,8 +241,15 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 | Red title | `Problem()`: it's on and can't work. |
 | Padlock | `locked`: the game broke it. |
 | Not listed | `IsAvailable()` is false on this client. |
+| `>` after a title | A tool page (`BuildPage`): a click opens it in the page's place. |
 
 - A click on a module picks it and opens its parts. A click on a part scrolls the page to its band.
+- A tool page that can be opened (its module, and its part, on) has a row under its module whether
+  the module is picked or its parts are listed or not, so it is one click from the group's tab
+  (Console Variables, the CPU Profiler, Debug, Controller Mode, Gathering Map, Upgrade Arrows'
+  weights): the module's own right under the module, a part's after that part's row, or under
+  the module while the parts are folded away. Added on 2026-12-06, from a player's report that
+  Upgrade Arrows' weights were four clicks away. It's a way in, not a sidebar entry or a tab.
 - The minus folds the picked module's parts away; the plus, or a click on the module, lists them
   again. The plus on another module picks it. Session only, nothing saved.
 - A search keeps the group's list dimmed under its results, so the plate keeps naming the group.
@@ -300,6 +309,7 @@ had.
 ## Search
 
 - The box in the tab row searches every module, part, and option by name and description, and
+  every tool page by its title (with an Open button that lands on the page), and
   shows results in the page's place, with the list dimmed. Escape, or emptying the box, goes back to where the player was.
 - Results are grouped by where they are: a small heading per group, a bar per module with its
   parts and options found under it, and a chip per group with a result to narrow the list to it

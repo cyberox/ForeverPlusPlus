@@ -599,6 +599,7 @@ L.GATHERINGMAP_SECTION_NODES = "기억한 채집물" -- sharing and forgetting t
 L.GATHERINGMAP_PAGE_NOTE = "채집물이나 종류 전체의 선택을 해제하면 이 캐릭터의 두 지도에서 숨깁니다. 숨긴 채집물도 "
     .. "모든 캐릭터에 기억되며, 다시 선택하면 돌아옵니다."
 L.GATHERINGMAP_PAGE_SEARCH = "채집물 검색"
+L.GATHERINGMAP_PAGE_COMMAND = "기억한 채집물이 있는 '채집 지도' 페이지 열기"
 L.GATHERINGMAP_PAGE_HERBS = "약초"
 L.GATHERINGMAP_PAGE_ORE = "광석"
 L.GATHERINGMAP_PAGE_TREASURE = "보물"

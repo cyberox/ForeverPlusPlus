@@ -658,6 +658,7 @@ L.GATHERINGMAP_PAGE_NOTE = "Uncheck a node or a whole kind to hide it on both ma
     .. "character. Hidden nodes are still remembered, for all your characters, and come back when "
     .. "you check them again."
 L.GATHERINGMAP_PAGE_SEARCH = "Search nodes"
+L.GATHERINGMAP_PAGE_COMMAND = "open Gathering Map's page of the nodes it remembers"
 L.GATHERINGMAP_PAGE_HERBS = "Herbs"
 L.GATHERINGMAP_PAGE_ORE = "Ore"
 L.GATHERINGMAP_PAGE_TREASURE = "Treasure"

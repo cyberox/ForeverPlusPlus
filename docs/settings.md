@@ -33,9 +33,11 @@ Every rule and behavior of the Settings pages, in full. `AGENTS.md` has the shor
 ## Tool pages
 
 - A page a module draws itself is `module:BuildPage(frame)`, named by `module.pageTitle` or its title. A part can have one of its own the same way (`part:BuildPage`, `part.pageTitle`: Upgrade Arrows' stat weights).
-- It opens in the Settings page's place, under the tabs, with a Back button over its own title: from the Open Page button in its module's head, or the Open row under its part's band. It is drawn the first time it opens.
-- It opens only while its module, and its part, are on (`Model.PageOpen`); the button is greyed out otherwise, and a page that is open closes when either turns off.
-- `ns.OpenPage(name, partKey)` opens one from code (`/fpp cvar`, `/fpp profiler`, `/fpp weights`), and shows the module instead while the page can't open.
+- It opens in the Settings page's place, under the tabs, with a Back button over its own title: from its row in the list, a search result, the Open Page button in its module's head, or the Open row under its part's band. It is drawn the first time it opens.
+- **Its row in the list.** While it can be opened, a tool page has a row of its own in the list under its module, whether the module is picked or its parts are listed or not, so it is one click from its group's tab: in as far as a part's row, its title in the parts' font, and at the row's right the arrow Blizzard's menus mark an entry that opens more with. The module's own page is right under the module's row; a part's is after that part's row while the parts are listed, and under the module while they aren't. It's a way in, never a sidebar entry or a tab: those stay as they are (see The sidebar).
+- **The search finds it** by its title (a result of kind `page`, `Model.Search`), under its module's bar with an Open button, and opens it, or its module while it can't open. Only by text: a page has no settings, so it is never Changed or New.
+- It opens only while its module, and its part, are on (`Model.PageOpen`); the button is greyed out otherwise, its row in the list is gone, and a page that is open closes when either turns off.
+- `ns.OpenPage(name, partKey)` opens one from code, and shows the module instead while the page can't open. Every tool page has a command that does: `/fpp cvar`, `/fpp profiler`, `/fpp debug`, `/fpp controller`, `/fpp nodes` (Gathering Map's), `/fpp weights` (Upgrade Arrows'). A new tool page gets one too, added with `ns.AddCommand` owned by its module, and a row in `README.md`'s commands.
 
 ## The Forever++ window
 

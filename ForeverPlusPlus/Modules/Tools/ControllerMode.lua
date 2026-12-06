@@ -304,3 +304,7 @@ function module:BuildPage(frame)
     Profiles.OnChanged(refresh)
     refresh()
 end
+
+ns.AddCommand("controller", "", L.CONTROLLERMODE_COMMAND, function()
+    ns.OpenPage(module.name)
+end, module.name)

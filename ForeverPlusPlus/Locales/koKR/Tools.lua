@@ -9,6 +9,7 @@ L.CONSOLEVARIABLES_TITLE = "콘솔 변수"
 -- Debug (its title, L.DEBUG, is in Core.lua)
 L.DEBUG_DESC = "모든 모듈의 디버그 옵션과 시험 도구(자체 시험, 장비 조사, 스크린샷)를 전용 "
     .. "페이지에 표시하고, 그 명령어를 켭니다."
+L.DEBUG_COMMAND = "디버그 페이지 열기"
 L.DEBUG_NOTICE = "디버그를 끄면 모든 디버그 옵션이 기본값으로 돌아갑니다." -- a gray row atop the module
 L.DEBUG_NOTICE_DESC = "여기서 설정한 것이 보이지 않는 곳에서 계속 작동하지 않도록 하기 위해서입니다."
 -- ConsoleVariables
@@ -191,6 +192,7 @@ L.SCREENSHOTS_DESC = "Forever++ 페이지와 게시물에 쓸 수 있도록, 게
 
 -- Controller Mode
 L.CONTROLLERMODE_TITLE = "게임패드 모드"
+L.CONTROLLERMODE_COMMAND = "각 인터페이스가 사용할 설정을 고르는 '게임패드 모드' 페이지 열기"
 L.CONTROLLERMODE_DESC = "게임패드 인터페이스용과 키보드 및 마우스용 설정을 따로 둡니다. 각각 Forever++ 프로필, 편집 "
     .. "모드 구성, 애드온 세트입니다. 다른 인터페이스로 접속하면 그 설정으로 전환합니다."
 L.CONTROLLERMODE_NOTE = "인터페이스마다 쓸 것을 고르십시오. 이 캐릭터가 다른 인터페이스로 접속하면 Forever++가 그 "

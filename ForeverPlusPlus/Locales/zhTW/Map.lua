@@ -547,6 +547,7 @@ L.GATHERINGMAP_SECTION_NODES = "記住的採集點" -- sharing and forgetting th
 L.GATHERINGMAP_PAGE_NOTE = "取消勾選某個採集點或整個種類，即可為此角色在兩張地圖上隱藏它。"
     .. "隱藏的採集點仍會為你所有的角色記住，再次勾選時就會回來。"
 L.GATHERINGMAP_PAGE_SEARCH = "搜尋採集點"
+L.GATHERINGMAP_PAGE_COMMAND = "開啟「採集地圖」的頁面，列出它記住的採集點"
 L.GATHERINGMAP_PAGE_HERBS = "草藥"
 L.GATHERINGMAP_PAGE_ORE = "礦石"
 L.GATHERINGMAP_PAGE_TREASURE = "寶箱"

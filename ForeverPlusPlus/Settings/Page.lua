@@ -275,6 +275,21 @@ function S.NewPage(frame, formName)
             local name = result.name
             local module = ns.modules[name]
             local from = #view.entries
+            if result.kind == "page" then
+                -- A tool page: its title and an Open button, greyed while it can't be opened. The
+                -- button, or a click on the row, opens it, or its module while it can't open.
+                local function open()
+                    page.Open(name, result.partKey)
+                    page.OpenTool(name, result.partKey)
+                end
+                local row = S.addButtonRow(view, result.title, function()
+                    return Model.PageOpen(module, result.partKey)
+                end, nil, L.SETTINGS_OPEN, open, L.SETTINGS_OPEN_PAGE, nil, RESULT_INDENT)
+                row:HookScript("OnMouseUp", open)
+                follow(name)
+                tag(key, from, function() return listed[key] == true and not resultsFolded[name] end)
+                return
+            end
             local option = Model.Option(module, result.key or result.partKey)
             local part = result.kind == "option" and result.partKey and Model.Option(module, result.partKey)
             local label = part and part.name and format("%s  |cff808080%s|r", option.name, part.name) or nil
@@ -352,7 +367,9 @@ function S.NewPage(frame, formName)
                     end
                 elseif rows < cap then
                     rows, shown = rows + 1, shown + 1
-                    local key = format("%s:%s", item.name, item.key or item.partKey or "")
+                    -- A page's apart from its part's, which has the same key.
+                    local key = format("%s%s:%s", item.kind == "page" and "p:" or "", item.name,
+                        item.key or item.partKey or "")
                     at[key], listed[key] = i, true
                     if not made[key] then
                         makeRow(item, key)
@@ -1327,10 +1344,41 @@ function S.NewPage(frame, formName)
         return row
     end
 
+    -- A tool page's row under its module (Model.Pages, while Model.PageOpen): in as far as a part's, its title in
+    -- the parts' font, and the arrow Blizzard's menus mark an entry that opens more with at its
+    -- right. A click opens the page. Listed while it can be opened, whether the module's parts are
+    -- listed or not, so a page is one click from its group's tab.
+    local PAGE_ARROW = "Interface\\ChatFrame\\ChatFrameExpandArrow"
+    local function newPageRow(stack, name, entry)
+        local row = Kit.NewListButton(stack, function() return false end)
+        row:SetHeight(form.part)
+        local indent = TOGGLE + 1 + 14 + form.part + 2 -- where a part's name starts
+        local arrow = row:CreateTexture(nil, "ARTWORK")
+        arrow:SetTexture(PAGE_ARROW)
+        arrow:SetSize(12, 12)
+        arrow:SetPoint("RIGHT", -6, 0)
+        local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        text:SetPoint("LEFT", indent, 0)
+        text:SetPoint("RIGHT", arrow, "LEFT", -4, 0)
+        text:SetJustifyH("LEFT")
+        text:SetWordWrap(false)
+        text:SetText(entry.title)
+        Kit.AddTooltip(row, entry.title, L.SETTINGS_OPEN_PAGE)
+        row:SetScript("OnClick", function()
+            if PlaySound and SOUNDKIT then
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+            end
+            page.Open(name, entry.part)
+            page.OpenTool(name, entry.part)
+        end)
+        return row
+    end
+
     -- A group's list, made the first time its tab opens: Blizzard's category header naming the
     -- group (Kit.NewListHeader, the tab's own label; a search leaves the group's list dimmed
     -- under its results, so it keeps naming it), then each module, with its parts under it while
-    -- they're listed (partsListed).
+    -- they're listed (partsListed), and a row for each tool page that can be opened: the module's
+    -- own right under it, a part's after that part's row.
     local function listOf(key)
         local stack = lists[key]
         if stack then
@@ -1343,10 +1391,24 @@ function S.NewPage(frame, formName)
         plate.Label:SetText(Kit.GROUP_NAMES[key])
         addEntry(stack, plate)
         for _, name in ipairs(Model.Modules(key)) do
+            local module = ns.modules[name]
             rows[name] = newModuleRow(stack, name)
             addEntry(stack, rows[name], nil, 2)
-            for _, part in ipairs(Model.Parts(ns.modules[name])) do
+            local pagesOf = {} -- a part's key, or false for the module's own -> its page
+            for _, entry in ipairs(Model.Pages(module)) do
+                pagesOf[entry.part or false] = entry
+            end
+            local function addPage(entry)
+                if entry then
+                    addEntry(stack, newPageRow(stack, name, entry), function()
+                        return Model.PageOpen(module, entry.part)
+                    end)
+                end
+            end
+            addPage(pagesOf[false])
+            for _, part in ipairs(Model.Parts(module)) do
                 addEntry(stack, newPartRow(stack, name, part), function() return partsListed(name) end)
+                addPage(pagesOf[part.key])
             end
         end
         lists[key] = stack

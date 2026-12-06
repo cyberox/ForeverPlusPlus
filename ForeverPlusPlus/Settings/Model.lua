@@ -850,16 +850,18 @@ function Model.NameRank(name, find)
     return 4
 end
 
-local KIND_ORDER = { module = 1, part = 2, option = 3 }
+local KIND_ORDER = { module = 1, part = 2, page = 3, option = 4 }
 
 ---Searches every module, part, and option by name and description (a module by its notices too),
----in every group, whatever tab is open. Each result is `{ kind, name, partKey, key, title, path,
----rank }`: `kind` is "module", "part", or "option", `name` the module's, `key` the option's,
----`path` where it is (Model.Path), and `rank` how well its title answers the text (Model.NameRank,
----5 for a hit only in its description or notices). Ranked best first; among the same rank a
----module before a part before an option, then in the page's order. With `state` ("on", "off",
----"changed", "new"), only what is in that state, and with no text everything that is, in the
----page's order: modules and parts for on and off, options too for changed and new.
+---and every tool page by its title, in every group, whatever tab is open. Each result is `{ kind,
+---name, partKey, key, title, path, rank }`: `kind` is "module", "part", "page", or "option",
+---`name` the module's, `partKey` the part's (a page's part, nil for the module's own), `key` the
+---option's, `path` where it is (Model.Path), and `rank` how well its title answers the text
+---(Model.NameRank, 5 for a hit only in its description or notices). Ranked best first; among the
+---same rank a module before a part before a page before an option, then in the page's order. With
+---`state` ("on", "off", "changed", "new"), only what is in that state, and with no text everything
+---that is, in the page's order: modules and parts for on and off, options too for changed and new.
+---A page is found only by text, and never as changed or new: it has no settings of its own.
 ---@param text? string
 ---@param state? string
 ---@return table[] results
@@ -886,6 +888,14 @@ function Model.Search(text, state)
         end
         if has(table.concat(own, "\n")) and inState(state, module) then
             add({ kind = "module", name = name, title = module.title or name, path = Model.Path(module) })
+        end
+        if find and not module.locked and state ~= "changed" and state ~= "new" then
+            for _, entry in ipairs(Model.Pages(module)) do
+                if lower(entry.title):find(find, 1, true) and inState(state, module, entry.part) then
+                    add({ kind = "page", name = name, partKey = entry.part, title = entry.title,
+                        path = Model.Path(module, entry.part) })
+                end
+            end
         end
         for _, option in ipairs(not module.locked and shownOptions(module) or {}) do
             if has(Model.OptionText(option)) then

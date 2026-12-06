@@ -98,7 +98,7 @@ Type `/fpp` or click the Minimap Button for the Forever++ window, or open Game M
 
 - **Forever++**: every module with a checkbox, under a tab per group (Interface, Units, Items, Map, Quests, Chat, Character, System, Developer). Click a module for what it does and its options, with each of its parts under a checkbox of its own. The search box finds a module, a part, or an option in any group, and each result can be changed right in the list.
 - **Profiles**: sets of settings for different characters. Everyone starts on Default. A profile holds which modules are on, their settings, where you put frames and windows, and the Minimap Button's quick toggles, but not collected data such as auction prices and gathering nodes. Pick the profile this character and new characters use, and Export or Import one as a line of text. Switching is live and waits for combat to end.
-- **Console Variables**, **Controller Mode**, **CPU Profiler**, **Debug**, **Gathering Map**, and **Upgrade Arrows** (Item Marks' stat weights) have pages of their own, each opened with a button on its module while that is on.
+- **Console Variables**, **Controller Mode**, **CPU Profiler**, **Debug**, **Gathering Map**, and **Upgrade Arrows** (Item Marks' stat weights) have pages of their own. While its module is on, each page has a row of its own in the list under that module, one click from the group's tab; the search box finds it by its name, and a button on its module opens it too.
 - **Changelog**: what changed in each release (also in [CHANGELOG.md](CHANGELOG.md)).
 - **About**: the version, links, commands, and the language Forever++'s text is in: English, German, Korean, Russian, or Simplified or Traditional Chinese, following the game's own unless you pick another.
 
@@ -124,6 +124,8 @@ A setting you change stays changed, even if a later update changes its default; 
 | `/fpp resetprices` | Forgets the saved auction prices. |
 | `/fpp cvar [search]` | Opens Console Variables. |
 | `/fpp profiler` | Opens the CPU Profiler. |
+| `/fpp nodes` | Opens Gathering Map's page of the nodes it remembers. |
+| `/fpp controller` | Opens Controller Mode's page. |
 | `/fpp taint` | Lists the values Taint Watcher found. |
 | `/fpp buffs` | Shows how Smart Macros' Smart Buff judges your target (while Smart Macros is on). |
 
@@ -131,6 +133,7 @@ For developers, while Debug is on (each is also a button on the Debug page):
 
 | Command | What it does |
 |---|---|
+| `/fpp debug` | Opens the Debug page. |
 | `/fpp selftest` | Probes the client APIs Forever++ depends on and records events until `/reload`; the log is saved in `ForeverPlusPlusDB.selfTest`. |
 | `/fpp gearprobe` | Saves what the client says about your gear, talent tabs, and stats, for the Upgrade Arrows work (`ForeverPlusPlusDB.data.GearProbe` after `/reload`). Open your bags first. |
 | `/fpp memtest` | Finds which module makes Forever++'s memory climb: measures how fast it grows, then with each module off for about ten seconds in turn, and lists the ones it grows slower without. Nothing is saved; run it again to stop. |

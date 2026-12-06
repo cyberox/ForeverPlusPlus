@@ -631,6 +631,7 @@ L.GATHERINGMAP_PAGE_NOTE = "Снимите флажок с точки или ц�
     .. "для этого персонажа. Скрытые точки по-прежнему запомнены для всех ваших персонажей и "
     .. "вернутся, когда вы снова поставите флажок."
 L.GATHERINGMAP_PAGE_SEARCH = "Поиск точек"
+L.GATHERINGMAP_PAGE_COMMAND = "открыть страницу модуля «Карта сбора» с запомненными точками"
 L.GATHERINGMAP_PAGE_HERBS = "Травы"
 L.GATHERINGMAP_PAGE_ORE = "Руда"
 L.GATHERINGMAP_PAGE_TREASURE = "Сокровища"

@@ -545,6 +545,7 @@ L.GATHERINGMAP_SECTION_NODES = "记住的采集点" -- sharing and forgetting th
 L.GATHERINGMAP_PAGE_NOTE = "取消勾选某个采集点或整个类型，即可在此角色的两张地图上隐藏它。隐藏的采集点仍会为你的所有"
     .. "角色记住，再次勾选后重新出现。"
 L.GATHERINGMAP_PAGE_SEARCH = "搜索采集点"
+L.GATHERINGMAP_PAGE_COMMAND = "打开“采集地图”的页面，列出它记住的采集点"
 L.GATHERINGMAP_PAGE_HERBS = "草药"
 L.GATHERINGMAP_PAGE_ORE = "矿石"
 L.GATHERINGMAP_PAGE_TREASURE = "宝藏"

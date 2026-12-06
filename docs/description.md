@@ -161,6 +161,8 @@ Everything is on by default except where noted, and anything a later update adds
 - `/fpp resetprices`: Forgets the saved auction prices.
 - `/fpp cvar [search]`: Opens Console Variables.
 - `/fpp profiler`: Opens the CPU Profiler.
+- `/fpp nodes`: Opens Gathering Map's page of the nodes it remembers.
+- `/fpp controller`: Opens Controller Mode's page.
 - `/fpp taint`: Lists the values Taint Watcher found.
 - `/fpp buffs`: Shows how Smart Macros' Smart Buff judges your target (while Smart Macros is on).
 
