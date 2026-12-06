@@ -9,7 +9,8 @@
 -- window: short, no wider than the loot window (Item on the Button writes the stack and its value
 -- on its face instead, as wide as they need). Either one's tooltip, above it, names the stack
 -- and its value. One click destroys that stack and no other: the slot is read again at the
--- click, and nothing happens if it changed.
+-- click, and nothing happens if it changed. Its Settings page shows the button as Place has it on a
+-- sample loot window, made by the same functions as the real one.
 --
 -- DeleteCursorItem has restrictions (Blizzard_APIDocumentationGenerated/GameCursorDocumentation.lua,
 -- wow-ui-source `forever` branch): it needs a click, so it runs only from the button's own OnClick,
@@ -17,7 +18,7 @@
 -- popup does. It isn't protected, so a plain button may call it. **Unverified** in game.
 local _, ns = ...
 
-local _G, format, min, max, select = _G, string.format, math.min, math.max, select
+local _G, ipairs, format, min, max, select = _G, ipairs, string.format, math.min, math.max, select
 local C_Container, C_Item, CreateFrame = C_Container, C_Item, CreateFrame
 local GetNumLootItems, GetLootSlotType = GetNumLootItems, GetLootSlotType
 local GetLootSlotLink, GetLootSlotInfo = GetLootSlotLink, GetLootSlotInfo
@@ -138,31 +139,43 @@ local function wanted()
         and not ns.Gamepad.On() and lootNeedsRoom()
 end
 
-local function showTooltip(self)
-    if not target then
+-- The tooltip of a button naming `want` (a target, see above): the real one's, or the sample's.
+local function showTooltip(self, want)
+    if not want then
         return
     end
     -- Above the button, so it covers neither the loot window nor the button.
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(target.name)
+    GameTooltip:SetText(want.name)
     -- Item Tooltips' price line: "Sell Price x3:" in white, the whole stack's value at the right.
-    local quantity = GRAY_FONT_COLOR:WrapTextInColorCode(format(L.PRICE_QUANTITY, target.count))
-    GameTooltip:AddDoubleLine(format(L.PRICE_LINE, L.SELLPRICE_TITLE, quantity), ns.Money(target.value),
+    local quantity = GRAY_FONT_COLOR:WrapTextInColorCode(format(L.PRICE_QUANTITY, want.count))
+    GameTooltip:AddDoubleLine(format(L.PRICE_LINE, L.SELLPRICE_TITLE, quantity), ns.Money(want.value),
         1, 1, 1, 1, 1, 1)
     local green = GREEN_FONT_COLOR
     GameTooltip:AddLine(L.JUNKDELETE_HINT, green.r, green.g, green.b)
     GameTooltip:Show()
 end
 
-local highlightAtlas -- the atlas our corner button's highlight has now
+-- A stack's name as the tooltip's title and the button's face show it: in its quality's color
+-- (gray, or white for White Junk Too), after its icon.
+local function stackName(name, quality, icon)
+    local color = _G.ITEM_QUALITY_COLORS and _G.ITEM_QUALITY_COLORS[quality]
+    if color and color.hex then
+        name = color.hex .. name .. "|r"
+    end
+    if icon then
+        name = format("|T%s:0|t %s", icon, name)
+    end
+    return name
+end
 
 -- The corner button's highlight: the close button's own art for it (read from the close button,
 -- so it's whichever this client gives it), as big as the close button, and over our button as
 -- the close button's is over it. Our frame is FIT times the close button's and NUDGE_Y higher
 -- for the same rows of button (see placeCorner), so the glow is the close button's size, in the
 -- middle across, and NUDGE_Y down from our top. Without that art the delete art's own highlight
--- stays.
-local function placeHighlight(close, width, height)
+-- stays. `corner.atlas` is the atlas its highlight has now.
+local function placeHighlight(corner, close, width, height)
     local theirs = close.GetHighlightTexture and close:GetHighlightTexture()
     local atlas = theirs and theirs.GetAtlas and theirs:GetAtlas()
     if not ns.IsText(atlas, true) then
@@ -171,9 +184,9 @@ local function placeHighlight(close, width, height)
     if not atlas then
         return
     end
-    if atlas ~= highlightAtlas then
+    if atlas ~= corner.atlas then
         corner:SetHighlightAtlas(atlas, "ADD")
-        highlightAtlas = atlas
+        corner.atlas = atlas
     end
     local highlight = corner:GetHighlightTexture()
     if highlight then
@@ -204,8 +217,8 @@ end
 -- a pixel outside the window border's own lit line: one more pixel right (about 0.9 here, a unit
 -- being some 1.15 pixels in those screenshots) puts it on that line, as the close button's
 -- right edge sits on the border's pixels.
-local function placeCorner()
-    local loot = _G.LootFrame
+-- `loot` is the loot window, or the Settings page's sample of it, and `corner` the button on it.
+local function placeCorner(corner, loot)
     local close = loot and loot.ClosePanelButton
     if not (close and close:IsShown()) then
         return
@@ -227,7 +240,36 @@ local function placeCorner()
     corner:ClearAllPoints()
     corner:SetPoint("TOPLEFT", loot, "TOPLEFT", right - closeRight * ratio + NUDGE_X,
         closeTop * ratio - top + NUDGE_Y)
-    placeHighlight(close, width * ratio, height * ratio)
+    placeHighlight(corner, close, width * ratio, height * ratio)
+end
+
+-- The panel button's face for `want`, and its width: the short label no wider than the loot
+-- window `loot`, or with Item on the Button the stack and its value, as wide as they need.
+local function dress(below, want, loot)
+    local widest = MAX_WIDTH
+    if module.db.place ~= "below" then
+        widest = MIN_WIDTH -- unseen: the corner button is the one showing
+    elseif module.db.onButton then
+        below:SetText(format(L.JUNKDELETE_BUTTON, want.name, ns.Money(want.value)))
+    else
+        below:SetText(L.JUNKDELETE_LABEL)
+        local lootWidth = loot:GetWidth()
+        widest = ns.IsNumber(lootWidth) and lootWidth > MIN_WIDTH and lootWidth or LOOT_WIDTH
+    end
+    below:SetWidth(min(widest, max(MIN_WIDTH, below:GetTextWidth() + PADDING)))
+end
+
+-- Shows the button Place says, on `loot`, while there's a stack to name; the other one hides.
+local function showButtons(below, cornerButton, loot, want)
+    local isBelow = module.db.place == "below"
+    if want then
+        dress(below, want, loot)
+    end
+    below:SetShown(want ~= nil and isBelow)
+    if want and not isBelow then
+        placeCorner(cornerButton, loot)
+    end
+    cornerButton:SetShown(want ~= nil and not isBelow)
 end
 
 local function refresh()
@@ -238,43 +280,19 @@ local function refresh()
     if wanted() then
         local bag, slot, info, value = ns.Bags.CheapestJunk(ns.Prices.Vendor, module.db.common)
         if bag then
-            -- The name in its quality's color (gray, or white for White Junk Too), after its
-            -- icon: the tooltip's title, and the button's face with Item on the Button on.
-            local name = C_Item.GetItemNameByID(info.itemID) or info.hyperlink
-            local color = _G.ITEM_QUALITY_COLORS and _G.ITEM_QUALITY_COLORS[info.quality]
-            if color and color.hex then
-                name = color.hex .. name .. "|r"
-            end
-            if info.iconFileID then
-                name = format("|T%s:0|t %s", info.iconFileID, name)
-            end
             target = {
                 bag = bag, slot = slot, link = info.hyperlink, count = info.stackCount,
-                itemID = info.itemID, value = value, name = name,
+                itemID = info.itemID, value = value,
+                name = stackName(C_Item.GetItemNameByID(info.itemID) or info.hyperlink, info.quality,
+                    info.iconFileID),
             }
-            local widest = MAX_WIDTH
-            if module.db.place ~= "below" then
-                widest = MIN_WIDTH -- unseen: the corner button is the one showing
-            elseif module.db.onButton then
-                button:SetText(format(L.JUNKDELETE_BUTTON, name, ns.Money(value)))
-            else
-                button:SetText(L.JUNKDELETE_LABEL)
-                local lootWidth = _G.LootFrame:GetWidth()
-                widest = ns.IsNumber(lootWidth) and lootWidth > MIN_WIDTH and lootWidth or LOOT_WIDTH
-            end
-            button:SetWidth(min(widest, max(MIN_WIDTH, button:GetTextWidth() + PADDING)))
         end
     end
-    local below = module.db.place == "below"
-    button:SetShown(target ~= nil and below)
-    if target and not below then
-        placeCorner()
-    end
-    corner:SetShown(target ~= nil and not below)
+    showButtons(button, corner, _G.LootFrame, target)
     local owner = GameTooltip:GetOwner()
     if owner == button or owner == corner then
         if target and owner:IsShown() then
-            showTooltip(owner)
+            showTooltip(owner, target)
         else
             GameTooltip:Hide()
         end
@@ -342,39 +360,130 @@ local function onClick()
     destroy(want)
 end
 
+-- The two buttons on `loot`: the panel button below it and the corner button, the close button's
+-- mirror (placed each time it shows, placeCorner). Children of the loot window, so they show and
+-- hide with it. `click` is what a click does, and `want()` the stack their tooltip names: the real
+-- ones' on the loot window, a second pair's on the Settings page's sample of it.
+local function newButtons(loot, click, want)
+    local function enter(self)
+        showTooltip(self, want())
+    end
+    local function leave()
+        GameTooltip:Hide()
+    end
+    local below = ns.Frames.Button(loot, nil, MIN_WIDTH, click)
+    below:SetPoint("TOP", loot, "BOTTOM", 0, -4)
+    below:SetScript("OnEnter", enter)
+    below:SetScript("OnLeave", leave)
+    below:Hide()
+
+    local cornerButton = CreateFrame("Button", nil, loot)
+    local close = loot.ClosePanelButton
+    if close then
+        cornerButton:SetFrameLevel(close:GetFrameLevel())
+    end
+    cornerButton:SetSize(CORNER_SIZE, CORNER_SIZE)
+    cornerButton:SetPoint("TOPLEFT", loot, "TOPLEFT", 2, 1)
+    local own = ns.Frames.HasAtlas(ART .. "-c60") and "-c60" or ""
+    cornerButton:SetNormalAtlas(ART .. own)
+    cornerButton:SetPushedAtlas(ART .. "-pressed" .. own)
+    cornerButton:SetHighlightAtlas(ART .. "-highlight", "ADD")
+    if click then
+        cornerButton:SetScript("OnClick", click)
+    end
+    cornerButton:SetScript("OnEnter", enter)
+    cornerButton:SetScript("OnLeave", leave)
+    cornerButton:Hide()
+    return below, cornerButton
+end
+
 local function build()
     local loot = _G.LootFrame
     if button or not loot then
         return
     end
-    -- A child of the loot window, so it shows and hides with it.
-    button = ns.Frames.Button(loot, nil, MIN_WIDTH, onClick)
-    button:SetPoint("TOP", loot, "BOTTOM", 0, -4)
-    button:SetScript("OnEnter", showTooltip)
-    button:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    button:Hide()
-
-    -- The corner button: the close button's mirror. Placed each time it shows (placeCorner).
-    corner = CreateFrame("Button", nil, loot)
-    local close = loot.ClosePanelButton
-    if close then
-        corner:SetFrameLevel(close:GetFrameLevel())
-    end
-    corner:SetSize(CORNER_SIZE, CORNER_SIZE)
-    corner:SetPoint("TOPLEFT", loot, "TOPLEFT", 2, 1)
-    local own = ns.Frames.HasAtlas(ART .. "-c60") and "-c60" or ""
-    corner:SetNormalAtlas(ART .. own)
-    corner:SetPushedAtlas(ART .. "-pressed" .. own)
-    corner:SetHighlightAtlas(ART .. "-highlight", "ADD")
-    corner:SetScript("OnClick", onClick)
-    corner:SetScript("OnEnter", showTooltip)
-    corner:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    corner:Hide()
+    button, corner = newButtons(loot, onClick, function() return target end)
 end
+
+-- The Settings page's preview: a sample loot window with a stack the bags have no room for, and
+-- the buttons, made and shown by the functions that make and show the real ones, naming a
+-- made-up stack of gray junk. A click on them does nothing.
+local SAMPLE_WIDTH, SAMPLE_HEIGHT = 200, 112 -- the sample loot window
+local SAMPLE_BELOW = 4 + 22 -- room under it for the panel button
+local SAMPLE_COUNT, SAMPLE_VALUE = 3, 87 -- the made-up stack, and what a vendor pays for it
+-- What the sample window holds: Classic items Forever has (Previews.ITEM).
+local SAMPLE_LOOT = { { "cloth", 1 }, { "herb", 1 } }
+local QUALITY_BORDER = "Interface\\Common\\WhiteIconFrame"
+
+local sampleWant -- the made-up stack the sample's buttons name
+
+local function newSample(parent)
+    local holder = CreateFrame("Frame", nil, parent)
+    -- Mainline's loot window is a ScrollingFlatPanelTemplate, which is DefaultPanelFlatTemplate
+    -- with a list (docs/forever-api.md): its frame and close button, where the corner button's
+    -- place is read from. Probe: a plain frame with a close button where it isn't.
+    local ok, loot = pcall(CreateFrame, "Frame", nil, holder, "DefaultPanelFlatTemplate")
+    if not (ok and loot) then
+        loot = CreateFrame("Frame", nil, holder, "BasicFrameTemplate")
+        loot.ClosePanelButton = loot.CloseButton
+    end
+    loot:SetSize(SAMPLE_WIDTH, SAMPLE_HEIGHT)
+    loot:SetPoint("TOP")
+    if loot.SetTitle then
+        loot:SetTitle(_G.ITEMS or "")
+    end
+    -- A sample: its close button closes nothing.
+    if loot.ClosePanelButton then
+        loot.ClosePanelButton:EnableMouse(false)
+    end
+    loot.rows = {}
+    for index = 1, #SAMPLE_LOOT do
+        local row = CreateFrame("Frame", nil, loot)
+        row:SetSize(SAMPLE_WIDTH - 24, 36)
+        row:SetPoint("TOPLEFT", 12, -30 - (index - 1) * 40)
+        row.icon = row:CreateTexture(nil, "ARTWORK")
+        row.icon:SetSize(32, 32)
+        row.icon:SetPoint("LEFT")
+        row.border = row:CreateTexture(nil, "OVERLAY")
+        row.border:SetAllPoints(row.icon)
+        row.border:SetTexture(QUALITY_BORDER)
+        row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        row.name:SetPoint("LEFT", row.icon, "RIGHT", 8, 0)
+        row.name:SetPoint("RIGHT")
+        row.name:SetJustifyH("LEFT")
+        loot.rows[index] = row
+    end
+    holder.loot = loot
+    holder.below, holder.corner = newButtons(loot, nil, function() return sampleWant end)
+    return holder
+end
+
+local function paintSample(stage)
+    local holder = stage.sample
+    local loot = holder.loot
+    for index, row in ipairs(loot.rows) do
+        local id = ns.Previews.ITEM[SAMPLE_LOOT[index][1]]
+        row.icon:SetTexture(C_Item.GetItemIconByID(id) or 134400)
+        local quality = C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(id)
+        local color = ns.IsNumber(quality) and _G.ITEM_QUALITY_COLORS and _G.ITEM_QUALITY_COLORS[quality]
+        row.name:SetText(C_Item.GetItemNameByID(id) or "")
+        if color then
+            row.name:SetTextColor(color.r, color.g, color.b)
+            row.border:SetVertexColor(color.r, color.g, color.b)
+        end
+    end
+    local id = ns.Previews.ITEM.junk
+    sampleWant = {
+        count = SAMPLE_COUNT, value = SAMPLE_VALUE,
+        name = stackName(C_Item.GetItemNameByID(id) or "", 0, C_Item.GetItemIconByID(id)),
+    }
+    showButtons(holder.below, holder.corner, loot, sampleWant)
+    local below = module.db.place == "below"
+    local width = below and max(SAMPLE_WIDTH, holder.below:GetWidth()) or SAMPLE_WIDTH
+    holder:SetSize(width, SAMPLE_HEIGHT + (below and SAMPLE_BELOW or 0))
+end
+
+module.preview = { stage = "frame", build = newSample, paint = paintSample }
 
 local function onLoot()
     build()
