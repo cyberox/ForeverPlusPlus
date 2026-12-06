@@ -211,6 +211,9 @@ Previews.ITEM = {
     reaper = TIP_ITEMS[1], -- Arcanite Reaper
     helm = TIP_ITEMS[2], -- Lionheart Helm
     potion = TIP_ITEMS[5], -- Major Healing Potion
+    -- A green that binds when equipped, for Auto Roll's example of a chat line (in the
+    -- ForeverLevelingBiS addon's item data, 2026-12-06; Self Test checks the ID).
+    green = Item(2018, "Skeletal Longsword"),
 }
 
 ---An item's link as chat shows it, for a module's example of a chat line (`module.example`), or

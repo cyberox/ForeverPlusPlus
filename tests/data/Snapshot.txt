@@ -577,6 +577,11 @@ option ItemTooltips.shortRegen | checkbox true | part shortStats
 option ItemTooltips.shortSkill | checkbox true | part shortStats
 option ItemTooltips.shortSpell | checkbox true | part shortStats
 option Loot.align | dropdown "left" of left,right | part lootLog
+option Loot.autoRollChat | checkbox true | part autoRoll
+option Loot.autoRollGreens | dropdown "off" of greed,off | part autoRoll
+option Loot.autoRollRaids | checkbox true | part autoRoll
+option Loot.autoRollSkipKey | dropdown "shift" of shift,ctrl,alt,none | part autoRoll
+option Loot.autoRollUnusable | dropdown "greed" of greed,pass,off | part autoRoll
 option Loot.background | slider 0 in 0..100 step 5 | part lootLog
 option Loot.border | checkbox false | part lootLog
 option Loot.borderSize | slider 100 in 50..200 step 10 | part lootLog
@@ -1262,6 +1267,7 @@ part ItemTooltips.repairCost | checkbox false
 part ItemTooltips.sellPrice | checkbox true
 part ItemTooltips.shortStats | checkbox true
 part ItemTooltips.statColors | checkbox true
+part Loot.autoRoll | checkbox false
 part Loot.fastLoot | checkbox true
 part Loot.lootLog | checkbox false
 part Loot.lootRolls | checkbox false

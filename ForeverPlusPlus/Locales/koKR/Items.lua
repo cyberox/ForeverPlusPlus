@@ -879,7 +879,33 @@ L.UPGRADEARROWS_UNKNOWN_LIST = "가중치가 없는 능력치: %s"
 -- Loot
 L.LOOT_TITLE = "전리품"
 L.LOOT_DESC = "전리품을 한꺼번에 획득하고, 획득한 전리품을 화면에 몇 줄로 표시하며, 입찰, 차비, "
-    .. "포기 주사위를 원하는 곳에 배치합니다."
+    .. "포기 주사위를 원하는 곳에 배치하고, 원하지 않는 전리품에는 차비나 포기를 대신 고릅니다."
+
+-- AutoRoll
+L.AUTOROLL_TITLE = "자동 주사위"
+L.AUTOROLL_DESC = "고른 규칙에 따라 파티 전리품에 차비나 포기를 대신 고릅니다. 사용할 수 없는 장비와 "
+    .. "착용 시 귀속되는 녹색 아이템이 대상입니다."
+L.AUTOROLL_NOTICE = "입찰은 절대 고르지 않으며, 획득 시 귀속되는 아이템에는 주사위를 굴리지 않습니다."
+L.AUTOROLL_NOTICE_DESC = "이런 선택은 언제나 직접 합니다. 획득 시 귀속되는 아이템에 주사위를 굴리면 "
+    .. "게임이 확인을 요청합니다."
+L.AUTOROLL_REFUSED = "게임이 '자동 주사위'의 주사위 굴림을 막았습니다."
+L.AUTOROLL_REFUSED_DESC = "/reload 할 때까지 멈추며, 그동안 모든 선택은 직접 합니다."
+L.AUTOROLL_UNUSABLE = "사용할 수 없는 장비"
+L.AUTOROLL_UNUSABLE_DESC = "캐릭터가 사용할 수 없는 방어구와 무기에 고를 선택입니다. 예: 마법사에게 판금. "
+    .. "레벨만 모자란 장비는 직접 고릅니다."
+L.AUTOROLL_GREENS = "착용 시 귀속 녹색 아이템"
+L.AUTOROLL_GREENS_DESC = "착용 시 귀속되는 녹색 아이템에 고를 선택입니다. 사용할 수 있는 아이템도 "
+    .. "포함됩니다. '사용할 수 없는 장비'가 먼저 적용됩니다."
+L.AUTOROLL_GREED = "차비" -- a roll
+L.AUTOROLL_PASS = "포기" -- a roll
+L.AUTOROLL_OFF = "끄기"
+L.AUTOROLL_RAIDS = "공격대에서는 안 함"
+L.AUTOROLL_RAIDS_DESC = "공격대에 있는 동안에는 모든 선택을 직접 합니다."
+L.AUTOROLL_KEY_DESC = "주사위 굴림이 나타날 때 이 키를 누르고 있으면 직접 고릅니다."
+L.AUTOROLL_CHAT_DESC = "각 아이템에 무엇을 골랐는지와 그 이유를 대화창에 알립니다."
+L.AUTOROLL_GREED_UNUSABLE = "차비 선택: %s (사용할 수 없음)." -- item link
+L.AUTOROLL_PASS_UNUSABLE = "포기 선택: %s (사용할 수 없음)." -- item link
+L.AUTOROLL_GREED_GREEN = "차비 선택: %s (착용 시 귀속 녹색 아이템)." -- item link
 
 -- LootLog
 L.LOOTLOG_TITLE = "전리품 기록"

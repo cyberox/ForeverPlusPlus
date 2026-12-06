@@ -306,6 +306,12 @@ ns.changelog = {
                     .. "one, how far apart spawns can share a dot, the dots' size, opacity, and color, each "
                     .. "quest its own or one for all, and whether they show on continent maps and the "
                     .. "minimap. Ctrl+click a dot to set a map pin there." },
+                { L.AUTOROLL_TITLE, "A new part of the Loot module, off by default, that rolls for "
+                    .. "you on group loot: Greed or Pass on gear your character can't use (Greed to "
+                    .. "start with), and Greed on green items that bind when equipped if you like. It "
+                    .. "never rolls Need, never on an item that binds when picked up, and by default "
+                    .. "never in a raid group; hold the Skip Key as a roll appears to roll yourself. "
+                    .. "Chat says what it rolled on each item, and why." },
                 "For addon authors: the public API knows a module's parts. IsPartEnabled says "
                     .. "whether one is working, GetModuleInfo lists a module's parts and says which "
                     .. "part each option belongs to, and the PART_TOGGLED callback tells when one "

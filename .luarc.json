@@ -24,6 +24,8 @@
     "IsInGroup",
     "GetLootRollItemLink",
     "GetLootRollTimeLeft",
+    "GetLootRollItemInfo",
+    "RollOnLoot",
     "GroupLootContainer",
     "C_LootHistory",
     "ColorManager",

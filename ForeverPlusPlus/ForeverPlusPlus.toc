@@ -260,6 +260,8 @@ Modules\Items\Mail\Express.lua
 Modules\Items\Mail\Recipients.lua
 Modules\Items\Mail\Select.lua
 Modules\Items\Mail\Summary.lua
+Modules\Items\Loot\AutoRoll.lua
+Modules\Items\Loot\AutoRollRules.lua
 Modules\Interface\Tooltips.lua
 Modules\Character\Gathering\Gathering.lua
 Modules\Character\Gathering\KeepTracking.lua

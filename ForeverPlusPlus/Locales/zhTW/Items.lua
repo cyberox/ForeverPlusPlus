@@ -801,7 +801,30 @@ L.UPGRADEARROWS_UNKNOWN_LIST = "沒有權重的屬性：%s"
 
 -- Loot
 L.LOOT_TITLE = "戰利品"
-L.LOOT_DESC = "一次拾取全部物品，在畫面上以幾行顯示你拾取的物品，並把需求、貪婪和放棄的擲骰放在你想要的位置。"
+L.LOOT_DESC = "一次拾取全部物品，在畫面上以幾行顯示你拾取的物品，把需求、貪婪和放棄的擲骰放在你想要的位置，"
+    .. "並替你對不想要的戰利品選擇貪婪或放棄。"
+
+-- AutoRoll
+L.AUTOROLL_TITLE = "自動擲骰"
+L.AUTOROLL_DESC = "依你選的規則，替你對隊伍戰利品選擇貪婪或放棄：你無法使用的裝備，以及裝備後綁定的綠色物品。"
+L.AUTOROLL_NOTICE = "絕不選擇需求，也不對拾取後綁定的物品擲骰。"
+L.AUTOROLL_NOTICE_DESC = "這些擲骰總是由你決定：對拾取後綁定的物品擲骰時，遊戲會要求你確認。"
+L.AUTOROLL_REFUSED = "遊戲阻止「自動擲骰」擲骰。"
+L.AUTOROLL_REFUSED_DESC = "它會停止運作，直到/reload，在此期間每次擲骰都由你決定。"
+L.AUTOROLL_UNUSABLE = "無法使用的裝備"
+L.AUTOROLL_UNUSABLE_DESC = "對你的角色無法使用的護甲和武器選擇什麼，例如法師遇到鎧甲。只是等級不夠的裝備留給你決定。"
+L.AUTOROLL_GREENS = "裝備後綁定的綠色物品"
+L.AUTOROLL_GREENS_DESC = "對裝備後綁定的綠色物品選擇什麼，即使你能使用。「無法使用的裝備」優先。"
+L.AUTOROLL_GREED = "貪婪" -- a roll
+L.AUTOROLL_PASS = "放棄" -- a roll
+L.AUTOROLL_OFF = "關閉"
+L.AUTOROLL_RAIDS = "團隊中不擲骰"
+L.AUTOROLL_RAIDS_DESC = "在團隊中時，所有擲骰都留給你。"
+L.AUTOROLL_KEY_DESC = "擲骰出現時按住此鍵，就由你自己擲骰。"
+L.AUTOROLL_CHAT_DESC = "在聊天中顯示對每件物品擲了什麼，以及原因。"
+L.AUTOROLL_GREED_UNUSABLE = "對%s選擇了貪婪，你無法使用它。" -- item link
+L.AUTOROLL_PASS_UNUSABLE = "對%s選擇了放棄，你無法使用它。" -- item link
+L.AUTOROLL_GREED_GREEN = "對%s選擇了貪婪，它是裝備後綁定的綠色物品。" -- item link
 
 -- LootLog
 L.LOOTLOG_TITLE = "拾取記錄"
