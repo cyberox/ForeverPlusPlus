@@ -492,6 +492,10 @@ local function checkUI()
     pcall(scratch.SetMouseMotionEnabled, scratch, true)
     add(a and b and "PASS" or "FAIL", "ui.mouse-enabled", format("SetMouseClickEnabled %s, SetMouseMotionEnabled %s, "
         .. "in combat %s (run this in combat too)", text(a), text(b), text(InCombatLockdown())))
+    -- Mentions and Web Links: the taskbar flash, a line's sender, the link color, rewriting lines,
+    -- and the click on an addon link (docs/forever-api.md, chat).
+    present("ui.chat-mentions", { "FlashClientIcon", "C_ChatInfo.GetChatLineSenderGUID", "LINK_FONT_COLOR",
+        "ChatFrame1.TransformMessages", "EventRegistry.RegisterCallback" })
     -- Timers and the C_ tables the addon leans on.
     present("ui.c-tables", { "C_Timer.After", "C_AddOns.IsAddOnLoaded", "C_Container", "C_SpecializationInfo",
         "C_Traits", "C_TooltipInfo.GetUnit", "C_NamePlate.GetNamePlates", "C_DamageMeter" })

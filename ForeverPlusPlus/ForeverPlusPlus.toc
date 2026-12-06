@@ -371,12 +371,14 @@ Modules\Chat\ChatTools\ChatTools.lua
 Modules\Chat\ChatTools\Copy.lua
 Modules\Chat\ChatTools\History.lua
 Modules\Chat\ChatTools\ArrowKeys.lua
+Modules\Chat\ChatTools\WebLinks.lua
 Modules\Chat\ChatText\ChatText.lua
 Modules\Chat\ChatText\ShortChannelNames.lua
 Modules\Chat\ChatText\ChatLevels.lua
 Modules\Chat\ChatText\ChatFilters.lua
 Modules\Chat\ChatText\QuestLinks.lua
 Modules\Chat\ChatText\ChatLinkTooltips.lua
+Modules\Chat\ChatText\Mentions.lua
 Modules\Chat\ChatSounds.lua
 Modules\Chat\ChatWindow\ChatWindow.lua
 Modules\Chat\ChatWindow\Font.lua

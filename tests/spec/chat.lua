@@ -227,3 +227,68 @@ do
     ChatFrameUtil = nil
     ERR_LEARN_SPELL_S, DUEL_WINNER_RETREAT, CHAT_YOU_JOINED_NOTICE, MARKED_AFK = nil, nil, nil, nil
 end
+
+-- Chat.PlainSpans, Chat.FindWords, Chat.FindURLs, and Chat.ReplaceSpans: Mentions' and Web Links'
+-- matching, outside links and escape codes
+do
+    local function pieces(text, spans)
+        local out = {}
+        for _, span in ipairs(spans) do
+            out[#out + 1] = text:sub(span[1], span[2])
+        end
+        return table.concat(out, "/")
+    end
+    local line = "|Hchannel:channel:1|h[1. General]|h |Hplayer:Bob:7:CHANNEL:1|h[|cff00ff00Bob|r]|h: hi Ann"
+    eq(pieces(line, Chat.PlainSpans(line)), " /: hi Ann", "plain spans: links and their text left out")
+    eq(pieces("a|cff112233b|rc||d|TIcon:0|te", Chat.PlainSpans("a|cff112233b|rc||d|TIcon:0|te")),
+        "a/b/c/d/e", "plain spans: color codes, an escaped pipe, and a texture left out")
+    eq(pieces("x|A:atlas:0:0|ay|Kq1|kz", Chat.PlainSpans("x|A:atlas:0:0|ay|Kq1|kz")), "x/y/z",
+        "plain spans: an atlas and a Battle.net name left out")
+    eq(pieces("|cnIQ4:a|r b", Chat.PlainSpans("|cnIQ4:a|r b")), "a/ b", "plain spans: a named color left out")
+    eq(pieces("ok |Hitem:1|h[Axe", Chat.PlainSpans("ok |Hitem:1|h[Axe")), "ok ",
+        "plain spans: a link left open hides the rest")
+    eq(#Chat.PlainSpans(""), 0, "plain spans: empty")
+
+    local function words(text, list)
+        return pieces(text, Chat.FindWords(text, list))
+    end
+    eq(words("hi Ann, ann? ANN!", { "Ann" }), "Ann/ann/ANN", "find words: any case")
+    eq(words("Annabel and Joann", { "Ann" }), "", "find words: whole words only")
+    eq(words("Ann's sword", { "Ann" }), "Ann", "find words: before an apostrophe")
+    eq(words(line, { "Bob" }), "", "find words: never in a link's text")
+    eq(words(line, { "general" }), "", "find words: never in a channel link")
+    eq(words("|cff00ff00Ann|r here", { "ann" }), "Ann", "find words: inside a color code")
+    eq(words("LFM BRD need tank", { "lfm brd" }), "LFM BRD", "find words: a keyword of two words")
+    eq(words("lfm brd", { "brd", "lfm brd" }), "lfm brd", "find words: the first and longer of two that overlap")
+    eq(words("see www.brd.com and brd", { "brd" }), "brd", "find words: never in a web address")
+    eq(words("ПРИВЕТ Анна", { "анна" }), "Анна", "find words: Cyrillic in any case")
+    eq(words("Аннушка", { "Анна" }), "", "find words: Cyrillic whole words only")
+    eq(words("Müller kommt", { "müller" }), "Müller", "find words: accented capitals")
+    eq(words("안녕 철수가 왔어", { "철수" }), "철수", "find words: Korean before its particle")
+    eq(words("你好张三", { "张三" }), "张三", "find words: Chinese with no spaces")
+    eq(words("anything", {}), "", "find words: none to find")
+    eq(words("anything", { "" }), "", "find words: a blank word")
+
+    local function urls(text)
+        return pieces(text, Chat.FindURLs(text))
+    end
+    eq(urls("guide at https://example.com/a?b=1 for it"), "https://example.com/a?b=1", "find urls: https")
+    eq(urls("HTTP://Example.com"), "HTTP://Example.com", "find urls: any case")
+    eq(urls("go to www.wowhead.com."), "www.wowhead.com", "find urls: www, without the full stop")
+    eq(urls("(see www.a.org/x), ok"), "www.a.org/x", "find urls: without a closing bracket and comma")
+    eq(urls("two: http://a.com http://b.com"), "http://a.com/http://b.com", "find urls: two")
+    eq(urls("www. is nothing, nor www.x"), "", "find urls: www needs a dotted name")
+    eq(urls("http:// nothing"), "", "find urls: http needs a host")
+    eq(urls("awww.cute.com me@www.a.com"), "", "find urls: not inside a word or an email")
+    eq(urls("|Haddon:x|hhttp://a.com|h plain"), "", "find urls: never in a link")
+    eq(urls("|cff66bbffhttp://a.com|r"), "http://a.com", "find urls: inside a color code")
+    eq(urls("http://a.com|TIcon:0|t"), "http://a.com", "find urls: ends at a code")
+    eq(urls("[http://a.com]"), "http://a.com", "find urls: ends at a square bracket")
+    eq(urls("攻略在www.wowhead.com。好"), "www.wowhead.com", "find urls: Chinese around it, with no spaces")
+    eq(urls("no address here"), "", "find urls: none")
+
+    eq(Chat.ReplaceSpans("hi Ann and Ann", Chat.FindWords("hi Ann and Ann", { "ann" }), function(piece)
+        return "<" .. piece .. ">"
+    end), "hi <Ann> and <Ann>", "replace spans")
+    eq(Chat.ReplaceSpans("same", {}, function() return "x" end), "same", "replace spans: none")
+end

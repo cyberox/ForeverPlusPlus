@@ -8,8 +8,8 @@ end
 
 -- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
 L.CHATTOOLS_TITLE = "Chat Tools"
-L.CHATTOOLS_DESC = "Copy chat as text, keep its latest lines across a login, and use the arrow keys "
-    .. "in the chat box without holding Alt."
+L.CHATTOOLS_DESC = "Copy chat, or a web address in it, as text, keep its latest lines across a login, "
+    .. "and use the arrow keys in the chat box without holding Alt."
 
 -- ChatCopy
 L.CHATCOPY_TITLE = "Chat Copy"
@@ -51,7 +51,7 @@ L.CHATSOUNDS_SOUND_DESC = "The sound played. Lines that come within two seconds 
 -- ChatText
 L.CHATTEXT_TITLE = "Chat Text"
 L.CHATTEXT_DESC = "Change what chat lines say: players' levels, short channel names, tooltips for "
-    .. "links, quest links, and the game's own noise kept out."
+    .. "links, quest links, your name in color, and the game's own noise kept out."
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "Chat Levels"
@@ -121,6 +121,11 @@ L.CHATARROWKEYS_TITLE = "Chat Arrow Keys"
 L.CHATARROWKEYS_DESC = "Use the arrow keys in chat without holding Alt: Up and Down bring back what "
     .. "you sent before, and Left and Right move through the text. They don't move your character "
     .. "while the chat box is open."
+
+-- WebLinks
+L.WEBLINKS_TITLE = "Web Links"
+L.WEBLINKS_DESC = "Turn web addresses in chat into links you can click to copy the address."
+L.WEBLINKS_PROMPT = "Press Ctrl+C to copy this web address."
 
 -- SocialButton
 L.SOCIALBUTTON_TITLE = "Social Button"
@@ -299,6 +304,34 @@ L.CHATLINKTOOLTIPS_POSITION = "Position"
 L.CHATLINKTOOLTIPS_POSITION_DESC = "Where the tooltip shows: at your mouse, or where the game puts "
     .. "its tooltips."
 L.CHATLINKTOOLTIPS_AT_CURSOR = "At the Cursor"
+
+-- Mentions
+L.MENTIONS_TITLE = "Mentions"
+L.MENTIONS_DESC = "Color your name and keywords of your own when other players write them in channels, "
+    .. "say, yell, guild, party, raid, or instance chat, and play a sound."
+L.MENTIONS_NAME = "Your Name"
+L.MENTIONS_NAME_DESC = "Color your character's name, not only your keywords."
+L.MENTIONS_WORDS = "Keywords"
+L.MENTIONS_WORDS_BUTTON = "Set Keywords"
+L.MENTIONS_WORDS_DESC = "Words to color besides your name, such as \"healer\" or \"LFM BRD\". Only whole "
+    .. "words count, and capitals don't matter."
+L.MENTIONS_WORDS_PROMPT = "Keywords to color in chat, separated by commas. Leave it blank for none."
+L.MENTIONS_WORDS_SET = "Mentions: coloring %s in chat." -- the keywords, separated by commas
+L.MENTIONS_WORDS_CLEARED = "Mentions: no keywords now."
+L.MENTIONS_COLOR = "Color"
+L.MENTIONS_COLOR_DESC = "The color of your name and keywords in a chat line."
+L.MENTIONS_COLOR_ORANGE = "Orange"
+L.MENTIONS_COLOR_GOLD = "Gold"
+L.MENTIONS_COLOR_RED = "Red"
+L.MENTIONS_COLOR_GREEN = "Green"
+L.MENTIONS_COLOR_WHITE = "White"
+L.MENTIONS_SOUND_DESC = "The sound played when someone mentions you. Mentions within two seconds of a "
+    .. "sound play nothing."
+L.MENTIONS_FLASH = "Flash Taskbar"
+L.MENTIONS_FLASH_DESC = "Flash the game's icon on your taskbar when someone mentions you while the game "
+    .. "is in the background."
+-- a line in the Settings preview's sample chat: your character's name, and a web address to keep as it is
+L.MENTIONS_SAMPLE = "%s, are you coming to Deadmines? The guide is at www.wowhead.com"
 
 -- WhisperWindow
 L.WHISPERWINDOW_TITLE = "Whisper Window"

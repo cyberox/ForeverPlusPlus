@@ -6,7 +6,7 @@ end
 
 -- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
 L.CHATTOOLS_TITLE = "대화 도구"
-L.CHATTOOLS_DESC = "대화를 텍스트로 복사하고, 다시 접속해도 최근 대화를 유지하며, Alt를 누르지 않고 대화 입력창에서 "
+L.CHATTOOLS_DESC = "대화나 그 안의 웹 주소를 텍스트로 복사하고, 다시 접속해도 최근 대화를 유지하며, Alt를 누르지 않고 대화 입력창에서 "
     .. "방향키를 사용합니다."
 
 -- ChatCopy
@@ -47,7 +47,7 @@ L.CHATSOUNDS_SOUND_DESC = "재생할 소리입니다. 소리가 난 뒤 2초 안
 -- ChatText
 L.CHATTEXT_TITLE = "대화 글"
 L.CHATTEXT_DESC = "대화 줄에 적히는 내용을 바꿉니다: 플레이어 레벨, 짧은 채널 이름, 링크 툴팁, 퀘스트 "
-    .. "링크, 그리고 게임의 잡다한 메시지 감추기."
+    .. "링크, 내 이름 색상 표시, 그리고 게임의 잡다한 메시지 감추기."
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "대화 레벨"
@@ -116,6 +116,11 @@ L.CHATARROWKEYS_TITLE = "대화 방향키"
 L.CHATARROWKEYS_DESC = "Alt를 누르지 않고 대화에서 방향키를 씁니다. 위아래 방향키로 전에 보낸 내용을 "
     .. "불러오고, 왼쪽과 오른쪽 방향키로 글자 사이를 움직입니다. 대화 입력창이 열려 있는 동안 방향키로 캐릭터가 움직이지 "
     .. "않습니다."
+
+-- WebLinks
+L.WEBLINKS_TITLE = "웹 링크"
+L.WEBLINKS_DESC = "대화의 웹 주소를 클릭하면 주소를 복사할 수 있는 링크로 바꿉니다."
+L.WEBLINKS_PROMPT = "Ctrl+C를 눌러 이 웹 주소를 복사하십시오."
 
 -- SocialButton
 L.SOCIALBUTTON_TITLE = "소셜 버튼"
@@ -281,6 +286,31 @@ L.CHATLINKTOOLTIPS_DESC = "대화창의 아이템, 주문, 퀘스트 등의 링�
 L.CHATLINKTOOLTIPS_POSITION = "위치"
 L.CHATLINKTOOLTIPS_POSITION_DESC = "툴팁이 표시될 위치: 마우스 위치, 또는 게임이 툴팁을 표시하는 자리."
 L.CHATLINKTOOLTIPS_AT_CURSOR = "커서 위치"
+
+-- Mentions
+L.MENTIONS_TITLE = "언급 알림"
+L.MENTIONS_DESC = "다른 플레이어가 채널, 일반 대화, 외치기, 길드, 파티, 공격대, 인스턴스 대화에 내 이름이나 "
+    .. "내 키워드를 쓰면 색으로 표시하고 소리를 재생합니다."
+L.MENTIONS_NAME = "내 이름"
+L.MENTIONS_NAME_DESC = "키워드뿐 아니라 캐릭터 이름도 색으로 표시합니다."
+L.MENTIONS_WORDS = "키워드"
+L.MENTIONS_WORDS_BUTTON = "키워드 설정"
+L.MENTIONS_WORDS_DESC = "이름 말고도 색으로 표시할 단어입니다(예: \"힐러\", \"LFM BRD\"). 온전한 단어만 "
+    .. "해당하며 대소문자는 상관없습니다."
+L.MENTIONS_WORDS_PROMPT = "대화에서 색으로 표시할 키워드입니다. 쉼표로 구분합니다. 비워 두면 없습니다."
+L.MENTIONS_WORDS_SET = "언급 알림: 대화에서 색으로 표시합니다: %s"
+L.MENTIONS_WORDS_CLEARED = "언급 알림: 이제 키워드가 없습니다."
+L.MENTIONS_COLOR = "색상"
+L.MENTIONS_COLOR_DESC = "대화 줄에서 내 이름과 키워드의 색상입니다."
+L.MENTIONS_COLOR_ORANGE = "주황색"
+L.MENTIONS_COLOR_GOLD = "금색"
+L.MENTIONS_COLOR_RED = "붉은색"
+L.MENTIONS_COLOR_GREEN = "녹색"
+L.MENTIONS_COLOR_WHITE = "흰색"
+L.MENTIONS_SOUND_DESC = "누군가 나를 언급할 때 재생할 소리입니다. 소리가 난 뒤 2초 안에 온 언급에는 소리가 나지 않습니다."
+L.MENTIONS_FLASH = "작업 표시줄 깜박임"
+L.MENTIONS_FLASH_DESC = "게임이 백그라운드에 있을 때 누군가 나를 언급하면 작업 표시줄의 게임 아이콘을 깜박입니다."
+L.MENTIONS_SAMPLE = "%s, 죽음의 폐광 같이 가요? 공략은 www.wowhead.com 에 있어요"
 
 -- WhisperWindow
 L.WHISPERWINDOW_TITLE = "귓속말 창"

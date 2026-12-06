@@ -115,8 +115,8 @@ Chat windows, messages, and invites. 6 modules.
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
 | **Chat Window** | Chat Tabs (opens out: Resizable Tabs, Hide Tabs, Combat Log Tab), Chat Buttons (opens out: Chat Buttons on Every Tab, Hide Chat Buttons, Social Button), Chat Edit Box (opens out: Edit Box on Top, Undimmed Edit Box), Chat Border, Chat Font, Keep Chat Visible, Chat Toggle | 4 of 7 | 14 | chat |
-| **Chat Tools** | Chat Copy, Chat History, Chat Arrow Keys | 3 of 3 | 3 | chat |
-| **Chat Text** | Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, Chat Filters | 2 of 5 | 12 | chat |
+| **Chat Tools** | Chat Copy, Chat History, Chat Arrow Keys, Web Links | 3 of 4 | 3 | chat |
+| **Chat Text** | Chat Levels, Short Channel Names, Chat Link Tooltips, Quest Links, Chat Filters, Mentions | 2 of 6 | 16 | chat |
 | Chat Sounds | itself | off | 10 | none |
 | Whisper Window | itself | off | 6 | chat |
 | **Invites** | Party Invites (with its part Decline Other Invites), Whisper Invite, Auto Decline | 0 of 3 | 12 | none |

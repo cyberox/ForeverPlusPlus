@@ -6,7 +6,7 @@ end
 
 -- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
 L.CHATTOOLS_TITLE = "聊天工具"
-L.CHATTOOLS_DESC = "把聊天复制为文本，登录后保留最近的聊天内容，并且不用按住Alt就能在聊天输入框中使用方向键。"
+L.CHATTOOLS_DESC = "把聊天或其中的网址复制为文本，登录后保留最近的聊天内容，并且不用按住Alt就能在聊天输入框中使用方向键。"
 
 -- ChatCopy
 L.CHATCOPY_TITLE = "复制聊天"
@@ -41,7 +41,7 @@ L.CHATSOUNDS_SOUND_DESC = "播放的声音。在一次声音后两秒内出现�
 
 -- ChatText
 L.CHATTEXT_TITLE = "聊天文字"
-L.CHATTEXT_DESC = "改变聊天行的内容：玩家等级、简短频道名称、链接的提示信息、任务链接，并挡住游戏自身的杂讯。"
+L.CHATTEXT_DESC = "改变聊天行的内容：玩家等级、简短频道名称、链接的提示信息、任务链接、为你的名字着色，并挡住游戏自身的杂讯。"
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "聊天等级"
@@ -106,6 +106,11 @@ L.CHATHISTORY_DIVIDER_DESC = "在恢复的聊天和新聊天之间显示一条�
 L.CHATARROWKEYS_TITLE = "聊天方向键"
 L.CHATARROWKEYS_DESC = "在聊天中使用方向键而无需按住Alt：上下键可调出你之前发送的内容，左右键可在文字间移动。"
     .. "聊天框打开时，方向键不会移动你的角色。"
+
+-- WebLinks
+L.WEBLINKS_TITLE = "网址链接"
+L.WEBLINKS_DESC = "把聊天中的网址变成链接，点击即可复制网址。"
+L.WEBLINKS_PROMPT = "按Ctrl+C复制这个网址。"
 
 -- SocialButton
 L.SOCIALBUTTON_TITLE = "社交按钮"
@@ -256,6 +261,29 @@ L.CHATLINKTOOLTIPS_DESC = "鼠标指向聊天中的物品、法术、任务或�
 L.CHATLINKTOOLTIPS_POSITION = "位置"
 L.CHATLINKTOOLTIPS_POSITION_DESC = "提示信息显示的位置：鼠标处，或游戏显示提示信息的位置。"
 L.CHATLINKTOOLTIPS_AT_CURSOR = "跟随鼠标"
+
+-- Mentions
+L.MENTIONS_TITLE = "提及提醒"
+L.MENTIONS_DESC = "其他玩家在频道、说、喊、公会、小队、团队或副本聊天中写到你的名字或你的关键词时，为它们着色并播放声音。"
+L.MENTIONS_NAME = "你的名字"
+L.MENTIONS_NAME_DESC = "也为你角色的名字着色，而不只是关键词。"
+L.MENTIONS_WORDS = "关键词"
+L.MENTIONS_WORDS_BUTTON = "设置关键词"
+L.MENTIONS_WORDS_DESC = "除你的名字外要着色的词，例如“治疗”或“LFM BRD”。只算完整的词，不区分大小写。"
+L.MENTIONS_WORDS_PROMPT = "要在聊天中着色的关键词，用逗号分隔。留空则不设。"
+L.MENTIONS_WORDS_SET = "提及提醒：在聊天中为%s着色。"
+L.MENTIONS_WORDS_CLEARED = "提及提醒：现在没有关键词。"
+L.MENTIONS_COLOR = "颜色"
+L.MENTIONS_COLOR_DESC = "你的名字和关键词在聊天行中的颜色。"
+L.MENTIONS_COLOR_ORANGE = "橙色"
+L.MENTIONS_COLOR_GOLD = "金色"
+L.MENTIONS_COLOR_RED = "红色"
+L.MENTIONS_COLOR_GREEN = "绿色"
+L.MENTIONS_COLOR_WHITE = "白色"
+L.MENTIONS_SOUND_DESC = "有人提到你时播放的声音。在一次声音后两秒内的提及不会播放声音。"
+L.MENTIONS_FLASH = "闪烁任务栏"
+L.MENTIONS_FLASH_DESC = "游戏在后台时，有人提到你就让任务栏上的游戏图标闪烁。"
+L.MENTIONS_SAMPLE = "%s，一起去死亡矿井吗？攻略在 www.wowhead.com"
 
 -- WhisperWindow
 L.WHISPERWINDOW_TITLE = "悄悄话窗口"

@@ -6,8 +6,8 @@ end
 
 -- ChatTools (its parts are ChatCopy, below, ChatHistory, and ChatArrowKeys)
 L.CHATTOOLS_TITLE = "Chatwerkzeuge"
-L.CHATTOOLS_DESC = "Kopiert den Chat als Text, behält seine letzten Zeilen über das Einloggen hinweg "
-    .. "und lässt Euch die Pfeiltasten im Chatfeld nutzen, ohne Alt zu halten."
+L.CHATTOOLS_DESC = "Kopiert den Chat oder eine Webadresse darin als Text, behält seine letzten Zeilen über das "
+    .. "Einloggen hinweg und lässt Euch die Pfeiltasten im Chatfeld nutzen, ohne Alt zu halten."
 
 -- ChatCopy
 L.CHATCOPY_TITLE = "Chat kopieren"
@@ -50,7 +50,7 @@ L.CHATSOUNDS_SOUND_DESC = "Der abgespielte Sound. Zeilen, die innerhalb von zwei
 -- ChatText
 L.CHATTEXT_TITLE = "Chattext"
 L.CHATTEXT_DESC = "Ändert, was Chatzeilen sagen: Stufen der Spieler, kurze Kanalnamen, Tooltips für "
-    .. "Links, Questlinks und den spieleigenen Chatlärm, der draußen bleibt."
+    .. "Links, Questlinks, Euren Namen in Farbe und den spieleigenen Chatlärm, der draußen bleibt."
 
 -- ChatLevels
 L.CHATLEVELS_TITLE = "Stufen im Chat"
@@ -124,6 +124,11 @@ L.CHATARROWKEYS_TITLE = "Pfeiltasten im Chat"
 L.CHATARROWKEYS_DESC = "Nutzt die Pfeiltasten im Chat, ohne Alt zu halten: Hoch und Runter holen zurück, "
     .. "was Ihr vorher gesendet habt, und Links und Rechts bewegen sich durch den Text. Sie bewegen "
     .. "Euren Charakter nicht, solange das Chatfeld offen ist."
+
+-- WebLinks
+L.WEBLINKS_TITLE = "Weblinks"
+L.WEBLINKS_DESC = "Macht Webadressen im Chat zu Links, die Ihr anklickt, um die Adresse zu kopieren."
+L.WEBLINKS_PROMPT = "Drückt Strg+C, um diese Webadresse zu kopieren."
 
 -- SocialButton
 L.SOCIALBUTTON_TITLE = "Geselligkeitsknopf"
@@ -311,6 +316,33 @@ L.CHATLINKTOOLTIPS_POSITION = "Position"
 L.CHATLINKTOOLTIPS_POSITION_DESC = "Wo der Tooltip erscheint: an Eurer Maus oder dort, wo das Spiel "
     .. "seine Tooltips zeigt."
 L.CHATLINKTOOLTIPS_AT_CURSOR = "Am Mauszeiger"
+
+-- Mentions
+L.MENTIONS_TITLE = "Erwähnungen"
+L.MENTIONS_DESC = "Färbt Euren Namen und eigene Stichwörter, wenn andere Spieler sie in Kanälen, im Sagen, "
+    .. "Schreien, Gilden-, Gruppen-, Schlachtzugs- oder Instanzchat schreiben, und spielt einen Sound."
+L.MENTIONS_NAME = "Euer Name"
+L.MENTIONS_NAME_DESC = "Färbt auch den Namen Eures Charakters, nicht nur Eure Stichwörter."
+L.MENTIONS_WORDS = "Stichwörter"
+L.MENTIONS_WORDS_BUTTON = "Stichwörter festlegen"
+L.MENTIONS_WORDS_DESC = "Wörter, die neben Eurem Namen gefärbt werden, etwa „Heiler“ oder „LFM BRD“. Nur "
+    .. "ganze Wörter zählen, Groß- und Kleinschreibung spielt keine Rolle."
+L.MENTIONS_WORDS_PROMPT = "Stichwörter, die im Chat gefärbt werden, durch Kommas getrennt. Leer lassen für keine."
+L.MENTIONS_WORDS_SET = "Erwähnungen: Im Chat gefärbt: %s."
+L.MENTIONS_WORDS_CLEARED = "Erwähnungen: Jetzt keine Stichwörter."
+L.MENTIONS_COLOR = "Farbe"
+L.MENTIONS_COLOR_DESC = "Die Farbe Eures Namens und Eurer Stichwörter in einer Chatzeile."
+L.MENTIONS_COLOR_ORANGE = "Orange"
+L.MENTIONS_COLOR_GOLD = "Gold"
+L.MENTIONS_COLOR_RED = "Rot"
+L.MENTIONS_COLOR_GREEN = "Grün"
+L.MENTIONS_COLOR_WHITE = "Weiß"
+L.MENTIONS_SOUND_DESC = "Der abgespielte Sound, wenn Euch jemand erwähnt. Erwähnungen innerhalb von zwei "
+    .. "Sekunden nach einem Sound spielen nichts."
+L.MENTIONS_FLASH = "Taskleiste blinken"
+L.MENTIONS_FLASH_DESC = "Lässt das Symbol des Spiels in der Taskleiste blinken, wenn Euch jemand erwähnt, "
+    .. "während das Spiel im Hintergrund ist."
+L.MENTIONS_SAMPLE = "%s, kommt Ihr mit in die Todesminen? Die Anleitung steht auf www.wowhead.com"
 
 -- WhisperWindow
 L.WHISPERWINDOW_TITLE = "Flüsterfenster"

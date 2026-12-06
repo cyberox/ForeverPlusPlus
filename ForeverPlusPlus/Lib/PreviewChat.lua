@@ -13,10 +13,10 @@ local followMouse = Previews.FollowMouse
 -- A chat window with a few lines from made-up players. `stage.lines` lists them: `text`, the line
 -- as the game writes it into a window (its links and color codes in it), which a module rewrites
 -- in place with the function that rewrites a real window's lines; `kind` ("notice", "channel",
--- "guild", "party", "system", and "history", an empty line hidden until a module writes into it
--- the line it adds after lines from before); `hidden`, set by a module that takes the line out;
--- and `fontString`, for one that styles the text. `stage.levels` has the speakers' levels by name,
--- which a real line gives through its sender, and `stage.window` is the window, with the
+-- "guild", "party", "say", "system", and "history", an empty line hidden until a module writes
+-- into it the line it adds after lines from before); `hidden`, set by a module that takes the line
+-- out; and `fontString`, for one that styles the text. `stage.levels` has the speakers' levels
+-- by name, which a real line gives through its sender, and `stage.window` is the window, with the
 -- `Background` a real one has and a real one's `SetFading` and `GetFading`: while the After a
 -- While situation is on and the window fades, its lines are faded out as Blizzard's are once
 -- nothing new has come in for a while. The mouse over a link in a line calls `stage.linkEnter(window,
@@ -80,6 +80,12 @@ local function speakerLink(index, chatType)
     return "|Hplayer:" .. speaker.name .. ":" .. index .. ":" .. chatType .. "|h[" .. shown .. "]|h"
 end
 
+-- The character's name, or a made-up player's where it can't be read.
+local function playerName()
+    local name = UnitName and UnitName("player")
+    return ns.IsText(name, true) and name or SPEAKERS[1].name
+end
+
 -- The sample lines: { kind, the chat type its color is ChatTypeInfo's for, text }.
 local function chatLines()
     local zone = GetRealZoneText and GetRealZoneText()
@@ -113,6 +119,9 @@ local function chatLines()
         { "party", "PARTY", format(clientText("CHAT_PARTY_GET", "|Hchannel:PARTY|h[Party]|h %s: "),
             speakerLink(4, "PARTY")) .. format("[[%d] %s (%d)] |cffffff00|Hquest:%d:0|h[%s]|h|r",
             CHAT_QUEST_LEVEL, quest, CHAT_QUEST, CHAT_QUEST, quest) },
+        -- Someone saying the character's name, with a web address (Mentions, Web Links).
+        { "say", "SAY", format(clientText("CHAT_SAY_GET", "%s says: "), speakerLink(2, "SAY"))
+            .. format(L.MENTIONS_SAMPLE, playerName()) },
         -- Where a line a module adds after the lines from before goes (Chat History's divider).
         { "history", nil, "" },
         { "system", "SYSTEM", format(clientText("ERR_LEARN_SPELL_S", "You have learned a new spell: %s."),
