@@ -6,7 +6,7 @@
 local _, ns = ...
 
 local ipairs, pairs, type, format, sort = ipairs, pairs, type, string.format, table.sort
-local abs, wipe = math.abs, wipe
+local abs, wipe, next, setmetatable = math.abs, wipe, next, setmetatable
 local L = ns.L
 local Kit = ns.SettingsKit
 
@@ -175,15 +175,91 @@ end
 
 -- Rows ----------------------------------------------------------------------------------------------
 
----A module's notices as a list (ns.Start makes a lone one a list, but this is read before too).
+-- Another addon doing the same job as a module or one of its parts (Data/Overlaps.lua, through
+-- ns.OtherAddons): one gray row each, under the part's band for a part's, shown while ours is on
+-- and the other addon has that feature on too. Only for the addons that are loaded, which is all
+-- of them by the time Settings first asks, after login: the rows are made once per module. A row
+-- per wording, so the addons that share one (the gathering map addons) share a row, and every
+-- other addon gets the shared L.OVERLAP_NOTICE with its name. No popup, and no setting changes.
+local overlapRows = setmetatable({}, { __mode = "k" }) -- module -> its overlap notices
+
+local function addOverlapRows(rows, module, partKey)
+    local byText, order = {}, {}
+    for _, entry in ipairs(ns.OtherAddons.Overlaps(module.name, partKey)) do
+        local addOns = C_AddOns
+        if not entry.quiet and addOns and addOns.IsAddOnLoaded and addOns.IsAddOnLoaded(entry.addon) then
+            local text = entry.text or format(L.OVERLAP_NOTICE, entry.title)
+            if not byText[text] then
+                byText[text] = { text = text, description = entry.description or L.OVERLAP_NOTICE_DESC }
+                order[#order + 1] = byText[text]
+            end
+            local group = byText[text]
+            group[#group + 1] = entry
+        end
+    end
+    for _, group in ipairs(order) do
+        rows[#rows + 1] = {
+            text = group.text, description = group.description, part = partKey, overlap = true,
+            shown = function()
+                if not Model.PageOpen(module, partKey) then
+                    return false
+                end
+                for _, entry in ipairs(group) do
+                    if ns.OtherAddons.OverlapOn(entry) then
+                        return true
+                    end
+                end
+                return false
+            end,
+        }
+    end
+end
+
+---The notices of another addon doing the same job as a module or one of its parts (`overlap`
+---true, `part` the part's key for a part's), made once per module.
+---@param module table
+---@return table[]
+function Model.OverlapNotices(module)
+    local rows = overlapRows[module]
+    if rows then
+        return rows
+    end
+    rows = {}
+    if module.name then
+        addOverlapRows(rows, module, nil)
+        for _, part in ipairs(module.parts or {}) do
+            if not part.unavailable then
+                addOverlapRows(rows, module, part.key)
+            end
+        end
+    end
+    overlapRows[module] = rows
+    return rows
+end
+
+---A module's notices as a list (ns.Start makes a lone one a list, but this is read before too),
+---with the rows of another addon doing the same job after its own (Model.OverlapNotices).
 ---@param module table
 ---@return table[]
 function Model.Notices(module)
     local notices = module.notice
     if type(notices) == "table" and notices[1] == nil and next(notices) ~= nil then
-        return { notices }
+        notices = { notices }
+    elseif type(notices) ~= "table" then
+        notices = {}
     end
-    return type(notices) == "table" and notices or {}
+    local overlaps = Model.OverlapNotices(module)
+    if #overlaps == 0 then
+        return notices
+    end
+    local all = {}
+    for _, notice in ipairs(notices) do
+        all[#all + 1] = notice
+    end
+    for _, notice in ipairs(overlaps) do
+        all[#all + 1] = notice
+    end
+    return all
 end
 
 ---A module's limits: its own notices that are always there and have nothing to press ("waits for

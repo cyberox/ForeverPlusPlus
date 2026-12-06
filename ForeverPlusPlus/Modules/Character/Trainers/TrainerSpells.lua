@@ -9,8 +9,6 @@
 -- from our code would taint the spellbook the player casts from.
 local _, ns = ...
 
-local C_AddOns = C_AddOns
-
 local L = ns.L
 local TrainerSpells = ns.TrainerSpells
 
@@ -33,18 +31,9 @@ module.added = "2.0.0"
 module.internal = {}
 local internal = module.internal
 
--- Whether the What's Training addon is on, which lists the same spells.
-local function whatsTraining()
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("WhatsTraining") and true or false
-end
-
+-- The What's Training addon, which lists the same spells, is Data/Overlaps.lua's.
 module.notice = {
     { text = L.TRAINERSPELLS_NOTICE_COSTS, description = L.TRAINERSPELLS_NOTICE_COSTS_DESC },
-    {
-        text = L.TRAINERSPELLS_NOTICE_WHATSTRAINING,
-        description = L.TRAINERSPELLS_NOTICE_WHATSTRAINING_DESC,
-        shown = whatsTraining,
-    },
 }
 
 module:AddOptions({

@@ -746,6 +746,47 @@ end
 
 -- QuestieDB (Lib/QuestieDB.lua): whether the addon is there and answers, with one record of each
 -- kind read through our wrapper, and whether the maps it puts spawns on are this client's maps.
+-- Other addons doing the same job (Data/Overlaps.lua): what each loaded one's `on` reads now, so
+-- a reading that's always off (or always on) shows against what its own options say; and Forever
+-- Leveling BiS's API, read through Lib/LevelingBiS.lua.
+local function checkOverlaps()
+    section("overlaps")
+    local loaded = 0
+    for _, entry in ipairs(ns.Data.overlaps or {}) do
+        if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(entry.addon) then
+            loaded = loaded + 1
+            info("overlaps." .. entry.addon, format("%s/%s: %s%s", entry.module, text(entry.part),
+                ns.OtherAddons.OverlapOn(entry) and "on" or "off", entry.on and "" or " (loaded is enough)"))
+        end
+    end
+    if loaded == 0 then
+        skip("overlaps.read", "none of the addons in the list is loaded")
+    end
+    local flb = ns.LevelingBiS
+    if not flb.Installed() then
+        skip("overlaps.levelingbis", "Forever Leveling BiS isn't loaded")
+        return
+    end
+    info("overlaps.levelingbis", format("API version %s, its bag arrows %s, our part %s",
+        text(flb.Version()), flb.ShowsArrows() and "on" or "off",
+        ns.OtherAddons.On("levelingBiS") and "on" or "off"))
+    if not ns.OtherAddons.On("levelingBiS") then
+        skip("overlaps.weights", "Compatible Addons' Forever Leveling BiS is off")
+        return
+    end
+    local weights = flb.Weights()
+    if not weights then
+        fail("overlaps.weights", "no weights read back")
+        return
+    end
+    local keys = {}
+    for key, value in pairs(weights) do
+        keys[#keys + 1] = format("%s %s", key, text(value))
+    end
+    sort(keys)
+    pass("overlaps.weights", tconcat(keys, ", "))
+end
+
 local function checkQuestieDB()
     section("questiedb")
     local Q = ns.QuestieDB
@@ -810,7 +851,8 @@ end
 -- Running it ---------------------------------------------------------------------------------
 
 local CHECKS = { checkClient, checkSettings, checkFrames, checkCVars, checkTaxi, checkMap,
-    checkSecrets, checkItems, checkPlayers, checkUI, checkSaved, checkGameData, checkGameText, checkQuestieDB }
+    checkSecrets, checkItems, checkPlayers, checkUI, checkSaved, checkGameData, checkGameText, checkQuestieDB,
+    checkOverlaps }
 
 ---Runs every probe and writes the results to the saved log, starting the recorder.
 ---@return number count how many lines it wrote

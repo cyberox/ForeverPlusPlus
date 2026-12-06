@@ -291,6 +291,17 @@ L.COMPATIBLEADDONS_QUESTIEDB_WARNING_DESC = "Wo eine Quest, eine Kreatur oder ei
 L.COMPATIBLEADDONS_TRP3_DESC = "Liest die Rollenspielnamen, Namensfarben und Symbole, die Spieler im "
     .. "Addon Total RP 3 festlegen, für die Total-RP-3-Optionen von „Spieler-Namensplaketten“ unter "
     .. "„Namensplaketten“."
+L.COMPATIBLEADDONS_LEVELINGBIS_DESC = "Beurteilt die Verbesserungspfeile der Gegenstandsmarkierungen "
+    .. "nach der Wertegewichtung, die das Addon Forever Leveling BiS für Eure Spezialisierung, Stufe und "
+    .. "Waffen nutzt, damit beide Addons Verbesserungen gleich beurteilen."
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS = "Braucht „Verbesserungspfeile“ von den Gegenstandsmarkierungen."
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS_DESC = "Die Gewichte von Forever Leveling BiS bestimmen nur, welche "
+    .. "Gegenstände die Pfeile der Verbesserungspfeile bekommen."
+
+-- Overlaps
+L.OVERLAP_NOTICE = "%s macht das ebenfalls, also schaltet eines der beiden aus."
+L.OVERLAP_NOTICE_DESC = "Beide erledigen dieselbe Aufgabe, also geschieht sie doppelt oder das eine macht "
+    .. "das andere rückgängig. Forever++ ändert an keinem der beiden Addons etwas."
 
 -- APICompatibility
 L.APICOMPAT_TITLE = "API-Kompatibilität"

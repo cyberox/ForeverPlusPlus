@@ -777,6 +777,9 @@ L.UPGRADEARROWS_SCORE_NONE = "%s (nothing worn)"
 L.UPGRADEARROWS_SCORE_WORN = "%s (worn)" -- the score of an item you're wearing
 L.UPGRADEARROWS_OTHER_ADDON = "The UpgradeArrow addon is on too, so upgrades get two arrows."
 L.UPGRADEARROWS_OTHER_ADDON_DESC = "Turn one of the two off to see one arrow on each upgrade."
+L.UPGRADEARROWS_LEVELINGBIS = "Gear is judged by Forever Leveling BiS's stat weights for your spec."
+L.UPGRADEARROWS_LEVELINGBIS_DESC = "The stat weights you set on this part's page are kept, but not used "
+    .. "meanwhile."
 L.UPGRADEARROWS_COMMAND = "open Upgrade Arrows' page, with a weight slider per stat for any class and tree"
 L.UPGRADEARROWS_PAGE_USED = "Judging gear by %s now." -- a profile's name
 L.UPGRADEARROWS_PAGE_USED_AUTO = "Judging gear by %s now, your tree with the most points (%d)." -- name, points

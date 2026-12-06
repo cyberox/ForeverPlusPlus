@@ -149,7 +149,7 @@ Forever++ itself, the game client, and the other addons beside it. 8 modules.
 | Controller Mode | itself, with its page | off | 0 | none |
 | Auto Screenshot | itself | off | 15 | none |
 | **Small Helpers** | Auto Stow, Auto Release, Skip Cinematics, Auto Summon Companion, Talent Gear Sets, Follow Sound Device | 2 of 6 | 14 | none |
-| **Compatible Addons** | Bag Addons, DungeonJournal, OpenMap (World Map's Icons Across OpenMap's Map up to 1.10.0), Polestar, QuestieDB, Total RP 3 (all new in 2.0.0) | on, 5 of 6 | 12 | none |
+| **Compatible Addons** | Bag Addons, DungeonJournal, Forever Leveling BiS, OpenMap (World Map's Icons Across OpenMap's Map up to 1.10.0), Polestar, QuestieDB, Total RP 3 (all new in 2.0.0) | on, 5 of 7 | 12 | none |
 | **API Compatibility** | Auctionator, Pawn (all new in 2.0.0) | off, 0 of 2 | 0 | none |
 
 ## Developer

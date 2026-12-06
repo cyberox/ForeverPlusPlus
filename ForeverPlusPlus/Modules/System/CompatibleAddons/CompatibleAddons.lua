@@ -4,7 +4,8 @@
 --   we draw in its windows: Bag Addons (marks and click overlays on a bag addon's item buttons),
 --     DungeonJournal (dungeon maps opened in it, and item marks on its loot lists), OpenMap (our
 --     map icons across its stitched map), Polestar (item marks on its item tiles);
---   we read its data: QuestieDB, Total RP 3.
+--   we read its data: Forever Leveling BiS (its stat weights, for Upgrade Arrows), QuestieDB,
+--     Total RP 3.
 -- Standing in for an addon that isn't installed is API Compatibility's (Modules/System/
 -- APICompatibility), a module of its own: off by default, and the opposite of this one's job.
 -- The parts here do nothing themselves. The code that works with each addon is in Lib/ and asks
@@ -15,7 +16,7 @@
 -- On by default, and it stays on in All Modules Off: the bag addons, OpenMap, DungeonJournal's
 -- maps, QuestieDB, and Total RP 3 were used whenever they were there before this module, and a
 -- player who turns Item Marks on expects its marks in their bag addon. What's new is off: the
--- item marks in DungeonJournal, and Polestar.
+-- item marks in DungeonJournal, Polestar, and Forever Leveling BiS.
 local _, ns = ...
 
 local pairs, ipairs, format = pairs, ipairs, string.format
@@ -104,6 +105,23 @@ do
             return ns.ItemButtons.JournalInstalled()
         end)
     part:AddOptions(options)
+end
+
+-- Upgrade Arrows judges gear by Forever Leveling BiS's weights (Lib/LevelingBiS.lua), so the two
+-- addons' green arrows agree. Without Upgrade Arrows on there's nothing for them to judge.
+do
+    local part = newPart("levelingBiS", "Forever Leveling BiS", L.COMPATIBLEADDONS_LEVELINGBIS_DESC, nil,
+        needsAddon("Forever Leveling BiS"), function()
+            return ns.LevelingBiS.Installed()
+        end)
+    part.notice[#part.notice + 1] = {
+        text = L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS,
+        description = L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS_DESC,
+        goTo = { module = "ItemMarks", key = "upgradeArrows" },
+        shown = function()
+            return ns.LevelingBiS.Installed() and not markOn("upgradeArrows")
+        end,
+    }
 end
 
 newPart("openMap", "OpenMap", L.COMPATIBLEADDONS_OPENMAP_DESC, nil, needsAddon("OpenMap"), function()

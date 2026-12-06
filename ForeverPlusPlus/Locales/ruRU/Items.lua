@@ -775,6 +775,10 @@ L.UPGRADEARROWS_SCORE_WORN = "%s (надето)" -- the score of an item you're 
 L.UPGRADEARROWS_OTHER_ADDON = "Модификация UpgradeArrow тоже включена, поэтому на улучшениях по две "
     .. "стрелки."
 L.UPGRADEARROWS_OTHER_ADDON_DESC = "Выключите одну из двух, чтобы на каждом улучшении была одна стрелка."
+L.UPGRADEARROWS_LEVELINGBIS = "Снаряжение оценивается по весам характеристик Forever Leveling BiS для "
+    .. "вашей специализации."
+L.UPGRADEARROWS_LEVELINGBIS_DESC = "Веса характеристик, заданные на странице этой части, сохраняются, но "
+    .. "пока не используются."
 L.UPGRADEARROWS_COMMAND = "открыть страницу модуля «Стрелки улучшений» с ползунком веса для каждой "
     .. "характеристики любого класса и ветки"
 L.UPGRADEARROWS_PAGE_USED = "Сейчас снаряжение оценивается по профилю «%s»." -- a profile's name

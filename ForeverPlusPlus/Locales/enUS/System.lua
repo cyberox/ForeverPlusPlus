@@ -285,8 +285,8 @@ L.MOVABLEFRAMERATE_DESC = "Move and resize the framerate text (Ctrl+R) in Edit M
     .. "Blizzard's own frames. Until you move it, it stays where Blizzard puts it."
 
 -- CompatibleAddons. Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, ArkInventory,
--- DungeonJournal, OpenMap, Polestar, QuestieDB, and Total RP 3 are other addons' names, and most
--- of its parts' names as they are. None is translated.
+-- DungeonJournal, Forever Leveling BiS, OpenMap, Polestar, QuestieDB, and Total RP 3 are other
+-- addons' names, and most of its parts' names as they are. None is translated.
 L.COMPATIBLEADDONS_TITLE = "Compatible Addons"
 L.COMPATIBLEADDONS_DESC = "Put Forever++'s item marks and map icons in the windows of the bag, map, and "
     .. "loot addons you have, and read the quest and roleplay data of QuestieDB and Total RP 3."
@@ -312,6 +312,17 @@ L.COMPATIBLEADDONS_QUESTIEDB_WARNING_DESC = "Where a quest, a creature, or a dro
     .. "from a quest is an estimate."
 L.COMPATIBLEADDONS_TRP3_DESC = "Read the roleplay names, name colors, and icons players set in the Total "
     .. "RP 3 addon, for the Total RP 3 options of Nameplates' Player Nameplates."
+L.COMPATIBLEADDONS_LEVELINGBIS_DESC = "Judge Item Marks' Upgrade Arrows by the stat weights the Forever "
+    .. "Leveling BiS addon uses for your spec, level, and weapons, so both addons judge upgrades alike."
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS = "Needs Item Marks' Upgrade Arrows."
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS_DESC = "Forever Leveling BiS's weights only decide which items get "
+    .. "Upgrade Arrows' arrows."
+
+-- Another addon doing the same job as a module or one of its parts (Data/Overlaps.lua): a gray row
+-- under it while both are on.
+L.OVERLAP_NOTICE = "%s does this too, so turn one of them off." -- the other addon's name
+L.OVERLAP_NOTICE_DESC = "Both do the same job, so it's done twice or one undoes the other. Forever++ "
+    .. "changes nothing in either addon."
 
 -- APICompatibility. Auctionator, Pawn, and Cheap Upgrades are other addons' names, and its parts'
 -- names as they are; Forever++ is the name of the one Pawn scale. None is translated.

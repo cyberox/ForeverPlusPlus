@@ -269,6 +269,16 @@ L.COMPATIBLEADDONS_QUESTIEDB_WARNING_DESC = "퀘스트, 생물, 전리품이 없
     .. "되어 있는 것이며, QuestieDB를 업데이트해야 고쳐집니다. 퀘스트 경험치는 추정치입니다."
 L.COMPATIBLEADDONS_TRP3_DESC = "플레이어가 Total RP 3 애드온에서 정한 역할 연기 이름, 이름 색상, 아이콘을 읽어 "
     .. "'이름표'의 '플레이어 이름표'에 있는 Total RP 3 설정에 씁니다."
+L.COMPATIBLEADDONS_LEVELINGBIS_DESC = "Forever Leveling BiS 애드온이 전문화, 레벨, 무기에 맞춰 쓰는 능력치 "
+    .. "가중치로 '아이템 표시'의 '업그레이드 화살표'를 판단하여, 두 애드온이 업그레이드를 똑같이 판단하게 합니다."
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS = "'아이템 표시'의 '업그레이드 화살표'가 필요합니다."
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS_DESC = "Forever Leveling BiS의 가중치는 어떤 아이템에 '업그레이드 "
+    .. "화살표'의 화살표가 붙는지만 정합니다."
+
+-- Overlaps
+L.OVERLAP_NOTICE = "%s도 같은 일을 하므로 둘 중 하나를 끄십시오."
+L.OVERLAP_NOTICE_DESC = "둘 다 같은 일을 하므로 두 번 하거나 하나가 다른 하나를 되돌립니다. Forever++는 어느 "
+    .. "애드온도 바꾸지 않습니다."
 
 -- APICompatibility
 L.APICOMPAT_TITLE = "API 호환"

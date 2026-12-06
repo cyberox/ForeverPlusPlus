@@ -253,6 +253,14 @@ L.COMPATIBLEADDONS_QUESTIEDB_WARNING_DESC = "如果某個任務、生物或掉�
     .. "要靠QuestieDB更新來修正。任務經驗值是估算值。"
 L.COMPATIBLEADDONS_TRP3_DESC = "讀取玩家在Total RP 3插件中設定的角色扮演名字、名字顏色和圖示，"
     .. "供「名條」的「玩家名條」中的Total RP 3選項使用。"
+L.COMPATIBLEADDONS_LEVELINGBIS_DESC = "依Forever Leveling BiS插件為你的專精、等級和武器所用的屬性權重"
+    .. "來判斷「物品標示」的「升級箭頭」，讓兩個插件對升級的判斷一致。"
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS = "需要「物品標示」的「升級箭頭」。"
+L.COMPATIBLEADDONS_LEVELINGBIS_NEEDS_DESC = "Forever Leveling BiS的權重只決定哪些物品顯示「升級箭頭」的箭頭。"
+
+-- Overlaps
+L.OVERLAP_NOTICE = "%s也在做同樣的事，請關閉其中一個。"
+L.OVERLAP_NOTICE_DESC = "兩者做的是同一件事，所以會做兩次，或者一個抵銷另一個。Forever++不會變更任何一個插件。"
 
 -- APICompatibility
 L.APICOMPAT_TITLE = "API 相容"

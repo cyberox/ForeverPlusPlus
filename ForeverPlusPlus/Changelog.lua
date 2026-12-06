@@ -257,6 +257,15 @@ ns.changelog = {
                 { L.COMPATIBLEADDONS_TITLE, "Turning QuestieDB off here stops Forever++ reading it, "
                     .. "and the modules that need it, such as Quest Pins and Townsfolk, stop working "
                     .. "until you turn it back on." },
+                { L.COMPATIBLEADDONS_TITLE, "Forever Leveling BiS, a new part, off by default, has Upgrade Arrows judge gear "
+                    .. "by that addon's stat weights for your spec, so both addons' arrows agree, and "
+                    .. "the arrows change when its weights do. Your own weights stay as you set them for "
+                    .. "when it's off." },
+                { L.CHANGELOG_SETTINGS, "When another addon you have does the same job as a module or part, and both are "
+                    .. "on, its page in Settings says so in a gray line, such as \"Leatrix Plus does this "
+                    .. "too, so turn one of them off.\" Nothing is turned off for you. It knows Leatrix "
+                    .. "Plus, Questie, Prat, and Forever Leveling BiS, and the addons Upgrade Arrows, "
+                    .. "Trainer Spells, and Gathering Map already named." },
                 { L.APICOMPAT_TITLE, "A new module, off by default, that stands in for another addon "
                     .. "while it isn't installed, so addons made to read that addon read Forever++ "
                     .. "instead. It has two parts, each off by default too. Thanks to xh43k for the "

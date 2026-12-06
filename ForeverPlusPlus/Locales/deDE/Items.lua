@@ -787,6 +787,10 @@ L.UPGRADEARROWS_OTHER_ADDON = "Das Addon UpgradeArrow ist ebenfalls an, daher be
     .. "Ausrüstung zwei Pfeile."
 L.UPGRADEARROWS_OTHER_ADDON_DESC = "Schaltet eines der beiden aus, um einen Pfeil pro Verbesserung zu "
     .. "sehen."
+L.UPGRADEARROWS_LEVELINGBIS = "Ausrüstung wird nach der Wertegewichtung von Forever Leveling BiS für "
+    .. "Eure Spezialisierung beurteilt."
+L.UPGRADEARROWS_LEVELINGBIS_DESC = "Die Gewichte, die Ihr auf der Seite dieses Teils festgelegt habt, "
+    .. "bleiben erhalten, werden aber so lange nicht genutzt."
 L.UPGRADEARROWS_COMMAND = "öffnet die Seite von Verbesserungspfeile mit einem Gewichtsregler pro Wert "
     .. "für jede Klasse und jeden Baum"
 L.UPGRADEARROWS_PAGE_USED = "Ausrüstung wird jetzt bewertet nach: %s" -- a profile's name
