@@ -468,6 +468,21 @@ do
     eq(keys(1429), "", "zone dungeons: Elwynn Forest has none")
 end
 
+-- Gray Out Undiscovered: a flight master's nodes noted as learned or not, by state.
+do
+    local note = ns.modules.WorldMap.internal.pointsOfInterest.noteNodes
+    local UNREACHABLE = 2
+    local learned, unlearned = { [5] = true }, { [3] = true }
+    note({ { nodeID = 1, state = 0 }, { nodeID = 2, state = 1 }, { nodeID = 3, state = 1 },
+        { nodeID = 4, state = UNREACHABLE }, { nodeID = 5, state = UNREACHABLE }, { state = 1 } },
+        learned, unlearned, UNREACHABLE)
+    eq(learned[1] and learned[2] and true, true, "flight nodes: current and reachable are learned")
+    eq(learned[3] == true and unlearned[3] == nil, true, "flight nodes: one learned since isn't unlearned")
+    eq(unlearned[4] == true and learned[4] == nil, true, "flight nodes: unreachable is unlearned")
+    eq(learned[5] == true and unlearned[5] == nil, true,
+        "flight nodes: one seen learned stays learned when unreachable")
+end
+
 -- Zone Crossings: the hand-kept rows (Data/ZoneCrossings.lua) laid over the generated arrows.
 do
     local internal = ns.modules.WorldMap.internal.pointsOfInterest
