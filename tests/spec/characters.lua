@@ -139,6 +139,8 @@ for _, character in ipairs(Characters.List()) do
 end
 eq(table.concat(names, " "), "Aleth Dee* Zed Bo", "characters: this realm first, by name")
 eq(Characters.List()[2].money, 7000, "characters: this character's gold read live")
+eq(Characters.List()[2].surname, "Surname", "characters: this character's surname kept (UnitName's second value)")
+eq(Characters.List()[1].surname, nil, "characters: another's surname unknown until it logs in")
 local bo = Characters.List()[4]
 eq(Characters.Label(bo, "Stormforge"):find("(Classic Beta PvE)", 1, true) ~= nil, true,
     "characters: another realm's character's name says its realm")

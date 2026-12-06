@@ -70,7 +70,7 @@ Unit frames, nameplates, and unit tooltips. 4 modules.
 
 ## Items
 
-Bags, loot, vendors, and the auction house. 6 modules.
+Bags, loot, vendors, the auction house, and the mailbox. 7 modules.
 
 | Module | Parts (today's modules) | On by default | Options | Preview |
 | --- | --- | --- | --- | --- |
@@ -80,6 +80,7 @@ Bags, loot, vendors, and the auction house. 6 modules.
 | **Loot** | Loot Log, Loot Rolls, Fast Loot | 1 of 3 | 39 | frame |
 | **Vendors** | Auto Repair, Auto Sell Junk, Bulk Buy, Wide Vendor Window | 2 of 4 | 7 | none |
 | **Auction House** | Auction Prices (split out of Item Tooltips), Auction Totals, Quick Post, Recipe Shopping, Waylaid Crates (opens out: Bundle Costs, Auction House Category) | 3 of 5 | 7 and Auction Prices' | itemtooltip |
+| **Mail** | new in 2.0.0: Express Clicks, Recipients, Select Mail, Mail Summary | off, 0 of 4 | 2 | window (Select Mail) |
 
 ## Map
 
@@ -176,14 +177,14 @@ Tools for finding what's wrong. 4 modules.
 | --- | --- | --- | --- |
 | Interface | 9 | 5 | 26 |
 | Units | 4 | 2 | 14 |
-| Items | 6 | 5 | 24 |
+| Items | 7 | 6 | 24 |
 | Map | 9 | 3 | 12 |
 | Quests | 4 | 2 | 8 |
 | Chat | 6 | 4 | 20 |
 | Character | 9 | 4 | 13 |
 | System | 8 | 1 | 10 |
 | Developer | 4 | 0 | 4 |
-| **All** | **59** | **26** | **131**, and the four Debug tools make 135 |
+| **All** | **60** | **27** | **131**, and the four Debug tools make 135 |
 
 ## What changed from the artifact's map
 

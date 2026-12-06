@@ -287,6 +287,17 @@ ns.changelog = {
                 { L.CURRENCYBAR_TITLE, "All Characters, off by default, lists each of your "
                     .. "characters' gold in the tooltip, with their total. A character shows once it "
                     .. "has logged in with it on, and Forget Character drops one you deleted." },
+                { L.MAIL_TITLE, "A new module in Items, off by default with each of its four "
+                    .. "parts. Express Clicks: Shift+click a mail to take everything in it, "
+                    .. "Ctrl+click to send it back, and Alt+click an item in your bags to attach "
+                    .. "it while you write a mail; a mail's tooltip says so and lists every item "
+                    .. "in a mail of more than one. Mail with C.O.D. and mail from a GM are never "
+                    .. "taken. Recipients: a button beside To: opens a menu of your characters on "
+                    .. "the realm (with their surnames), the names you mailed last there, your "
+                    .. "friends, and your guildmates. Select Mail: a checkbox on each mail, and "
+                    .. "Open Selected and Return Selected, one mail action at a time as the game's "
+                    .. "own Open All Mail goes, stopping when your bags are full. Mail Summary "
+                    .. "says in chat the gold and items you took once you leave the mailbox." },
                 "For addon authors: the public API knows a module's parts. IsPartEnabled says "
                     .. "whether one is working, GetModuleInfo lists a module's parts and says which "
                     .. "part each option belongs to, and the PART_TOGGLED callback tells when one "

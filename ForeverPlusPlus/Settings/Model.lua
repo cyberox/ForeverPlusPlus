@@ -22,7 +22,7 @@ local ORDER = {
     interface = { "ActionBars", "XPRepBars", "HideAndFade", "EditMode", "Windows", "BuffTimers", "CombatAlert",
         "CurrencyBar", "TextStyle" },
     units = { "UnitFrames", "Nameplates", "Tooltips", "TargetMarkers" },
-    items = { "ItemMarks", "ItemTooltips", "Bags", "Loot", "Vendors", "AuctionHouse" },
+    items = { "ItemMarks", "ItemTooltips", "Bags", "Loot", "Vendors", "AuctionHouse", "Mail" },
     map = { "WorldMap", "Minimap", "Townsfolk", "QuestPins", "GatheringMap", "Waypoints", "CompassBar",
         "FlightTimer", "Mounts" },
     quests = { "QuestTracker", "QuestDetails", "QuestItemButton", "QuestGivers" },

@@ -32,6 +32,7 @@ data HideAndFade.layouts | profile
 data ItemMarks.trees | character
 data ItemMarks.weights | account
 data Macros.smartBuffPetState | character
+data Mail.recentRecipients | account
 data Minimap.sun | account
 data MinimapButton.gameToggles | profile
 data MinimapButton.quickToggles | profile
@@ -98,6 +99,7 @@ module ItemMarks | Item Marks | items | on
 module ItemTooltips | Item Tooltips | items | on
 module Loot | Loot | items | on
 module Macros | Smart Macros | character | off
+module Mail | Mail | items | off
 module MemoryTest | Memory Test | nil | always
 module Minimap | Minimap | map | on
 module MinimapButton | Minimap Button | system | on
@@ -640,6 +642,8 @@ option Macros.smartBuffSmooth | dropdown "global" of global,on,off | part smartB
 option Macros.smartBuffTanks | dropdown "tanksOrYou" of tanksOrYou,tanksAndYou,you,everyone | part smartBuff
 option Macros.smartBuffWide | checkbox true | part smartBuff
 option Macros.smartBuffWideMin | slider 3 in 2..10 step 1 | part smartBuff
+option Mail.expressItemList | checkbox true | part expressClicks
+option Mail.summaryChat | checkbox true | part summary
 option Minimap.blizzard | checkbox false | part hideButtons
 option Minimap.border | dropdown "gold" of gold,metal,diamond,wood,faction,dragon,oribos,dialog,achievement,tooltip,none | part square
 option Minimap.borderScale | slider 100 in 50..150 step 10 | part square
@@ -1252,6 +1256,10 @@ part Loot.lootLog | checkbox false
 part Loot.lootRolls | checkbox false
 part Macros.restore | checkbox false
 part Macros.smartBuff | checkbox true
+part Mail.expressClicks | checkbox false
+part Mail.recipients | checkbox false
+part Mail.select | checkbox false
+part Mail.summary | checkbox false
 part Minimap.hideButtons | checkbox false
 part Minimap.square | checkbox false
 part Mounts.autoDismount | checkbox true

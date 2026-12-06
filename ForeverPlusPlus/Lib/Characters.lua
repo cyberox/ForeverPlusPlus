@@ -12,13 +12,14 @@
 -- outside every profile, so switching, copying, exporting, or resetting a profile never touches
 -- it, and `/fpp reset`, which empties ForeverPlusPlusDB, throws it away with the rest.
 --
---   ForeverPlusPlusDB.inventory = { [GUID] = { name, realm, class, level, money, seen,
+--   ForeverPlusPlusDB.inventory = { [GUID] = { name, surname, realm, class, level, money, seen,
 --       bags = { [itemID] = count }, bank = { [itemID] = count } } }
 --
 -- keyed by the character's GUID ("Player-4618-0A1B2C3D"): on Forever a first name isn't one
 -- character (two of an account's characters may share one, with different surnames), and the
 -- realm is the ruleset's name (GetRealmName, "Classic Beta PvE"), never the GUID's realm ID.
--- `class` is the class token ("MAGE"), `money` copper, `seen` time() of the last write. Only
+-- `surname` is UnitName's second value (nil until the character logs in while a module uses the
+-- list), `class` the class token ("MAGE"), `money` copper, `seen` time() of the last write. Only
 -- items with a count are kept; `bank` is nil until the character has opened its bank.
 --
 -- Up to 1.10.0 Item Count kept each character's bank counts under "Realm-Name" in its own data
@@ -160,8 +161,13 @@ local function learnSelf(level)
     if not entry then
         return
     end
-    local name = UnitName and UnitName("player")
+    local name, surname
+    if UnitName then
+        name, surname = UnitName("player")
+    end
     entry.name = ns.IsText(name, true) and name or entry.name
+    -- UnitName's second value is a surname on Forever, not a realm (docs/forever-api.md).
+    entry.surname = ns.IsText(surname, true) and surname or entry.surname
     entry.realm = realmNow() or entry.realm
     if UnitClass then
         local _, class = UnitClass("player")
@@ -364,7 +370,7 @@ end
 
 -- Reading --------------------------------------------------------------------------------------
 
----@alias CharacterInfo { key: string, name: string, realm: string?, class: string?, level: number?, money: number?, seen: number?, current: boolean, bags: number?, bank: number? }
+---@alias CharacterInfo { key: string, name: string, surname: string?, realm: string?, class: string?, level: number?, money: number?, seen: number?, current: boolean, bags: number?, bank: number? }
 
 -- This realm's characters first, then each other realm's by its name; by name within a realm.
 local function byRealmAndName(here)
@@ -383,7 +389,8 @@ local function byRealmAndName(here)
     end
 end
 
----Every character in the list, as copies: `key` (Characters.Forget takes it), `name`, `realm`,
+---Every character in the list, as copies: `key` (Characters.Forget takes it), `name`, `surname`
+---(nil when not known), `realm`,
 ---`class` (a class token, nil when unknown), `level`, `money` (copper, nil until known), `seen`
 ---(time() it was last written), and `current` for this character, whose level and gold are read
 ---live. This realm's characters come first, then each other realm's, by name within a realm.
@@ -399,7 +406,8 @@ function Characters.List()
             end
             if name then
                 list[#list + 1] = {
-                    key = key, name = name, realm = realm, class = entry.class, level = entry.level,
+                    key = key, name = name, surname = entry.surname, realm = realm, class = entry.class,
+                    level = entry.level,
                     money = entry.money, seen = entry.seen, current = key == me,
                 }
             end
