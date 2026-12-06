@@ -901,6 +901,232 @@ function QuestieDB.QuestDrops(questID)
     return out
 end
 
+-- Where a quest is ------------------------------------------------------------------------------
+-- Where QuestieDB says a quest has the player go, and who takes it back, as spots on the maps: for
+-- Quest Item Button's nearest quest, Quest Pins' turn-ins and objective areas, and
+-- WorldMap.QuestPoint's estimate for a quest the game has no map data for. A quest's records don't
+-- change while QuestieDB is loaded, so each quest's spots are read once and kept.
+
+local MAX_SPOTS = 400 -- the most spots kept for one quest on one map
+local MAX_SOURCES = 8 -- the most creatures or objects read for one item objective or extra objective
+
+-- The type the quest log gives an objective (C_QuestLog.GetQuestObjectives) for each of ours.
+local LOG_TYPES = { npc = "monster", killCredit = "monster", object = "object", item = "item",
+    reputation = "reputation" }
+
+local questSpots = {} -- quest ID -> { byMap = { [mapID] = spots }, all, known, names }, or false
+local turnInSpots = {} -- quest ID -> { byMap = { [mapID] = spots }, all }, or false
+
+-- Adds a record's spawns to `into` as spots, `fields` copied onto each, up to MAX_SPOTS a map.
+-- True when the record has a place at all: a spawn on a map, or inside a dungeon.
+local function addSpots(into, record, fields)
+    if not record then
+        return false
+    end
+    for _, spawn in ipairs(record.spawns or {}) do
+        local list = into.byMap[spawn.uiMapID]
+        if not list then
+            list = {}
+            into.byMap[spawn.uiMapID] = list
+        end
+        if #list < MAX_SPOTS then
+            local spot = { uiMapID = spawn.uiMapID, x = spawn.x, y = spawn.y }
+            for key, value in pairs(fields) do
+                spot[key] = value
+            end
+            list[#list + 1] = spot
+            into.all[#into.all + 1] = spot
+        end
+    end
+    return #(record.spawns or {}) > 0 or #(record.instances or {}) > 0
+end
+
+-- A creature's or object's spots for one objective: `kind` is what the player does there.
+local function addSource(into, source, sourceID, fields)
+    local record = source == "npc" and QuestieDB.Npc(sourceID) or QuestieDB.Object(sourceID)
+    fields.source, fields.id, fields.name = source, sourceID, record and record.name
+    if addSpots(into, record, fields) then
+        into.known = true
+    end
+    return record
+end
+
+local function readQuestSpots(questID)
+    local quest = QuestieDB.Quest(questID)
+    if not quest then
+        return false
+    end
+    local found = { byMap = {}, all = {}, known = false, names = {} }
+    for index, objective in ipairs(quest.objectives) do
+        local kind = objective.kind
+        if kind == "npc" then
+            local record = addSource(found, "npc", objective.id, { kind = "kill", objective = index })
+            found.names[index] = record and record.name
+        elseif kind == "object" then
+            local record = addSource(found, "object", objective.id, { kind = "object", objective = index })
+            found.names[index] = record and record.name
+        elseif kind == "killCredit" then
+            for _, npcID in ipairs(objective.ids or {}) do
+                addSource(found, "npc", npcID, { kind = "kill", objective = index })
+            end
+            local credited = QuestieDB.Npc(objective.id)
+            found.names[index] = objective.text or credited and credited.name
+        elseif kind == "item" then
+            local item = QuestieDB.Item(objective.id)
+            found.names[index] = item and item.name
+            if item then
+                for i = 1, min(#item.npcDrops, MAX_SOURCES) do
+                    addSource(found, "npc", item.npcDrops[i], { kind = "drop", objective = index, itemID = item.id,
+                        itemName = item.name })
+                end
+                for i = 1, min(#item.objectDrops, MAX_SOURCES) do
+                    addSource(found, "object", item.objectDrops[i], { kind = "drop", objective = index,
+                        itemID = item.id, itemName = item.name })
+                end
+            end
+        end
+    end
+    -- What the quest's item is used on, which its objectives may not say: an item objective made
+    -- by using it on a creature (a Caged Worg Pup) is dropped by nothing.
+    for index, extra in ipairs(quest.extras) do
+        if addSpots(found, extra, { kind = "extra", extra = index, name = extra.text }) then
+            found.known = true
+        end
+        for i = 1, min(#extra.npcs, MAX_SOURCES) do
+            addSource(found, "npc", extra.npcs[i], { kind = "extra", extra = index })
+        end
+        for i = 1, min(#extra.objects, MAX_SOURCES) do
+            addSource(found, "object", extra.objects[i], { kind = "extra", extra = index })
+        end
+    end
+    return found
+end
+
+local function spotsOf(questID)
+    if not api() or type(questID) ~= "number" then
+        return nil
+    end
+    local found = questSpots[questID]
+    if found == nil then
+        found = readQuestSpots(questID)
+        questSpots[questID] = found
+    end
+    return found or nil
+end
+
+---Where a quest has the player go, as far as QuestieDB knows: the spawns of the creatures and
+---objects its objectives name, of those that drop the items it asks for, and of its extra
+---objectives' places and creatures (what its item is used on), as spots on `mapID` (a zone's map,
+---as spawns are kept), or on every map without it. A spot is `{ uiMapID, x, y, kind, objective,
+---extra, source, id, name, itemID, itemName }`: x and y 0 to 1; `kind` is `"kill"`, `"object"`,
+---`"drop"`, or `"extra"`; `objective` its objective's place in `QuestieDB.Quest`'s `objectives`
+---(or `extra` in its `extras`); `source` `"npc"` or `"object"` with its `id` and `name` (an extra's
+---own place has none, and its text for a name); a drop's item as `itemID` and `itemName`. At most
+---400 a map, and 8 creatures or objects for one item. Our own tables, kept and shared between
+---callers: read them, never change them. Nil for none there, and then whether it's elsewhere:
+---QuestieDB lists a place for it (on a map, or inside a dungeon), and none on `mapID`.
+---@param questID number
+---@param mapID? number
+---@return table[]|nil spots
+---@return boolean elsewhere
+function QuestieDB.QuestSpots(questID, mapID)
+    local found = spotsOf(questID)
+    if not found then
+        return nil, false
+    end
+    local list
+    if mapID == nil then
+        list = found.all
+    else
+        list = found.byMap[mapID]
+    end
+    if not list or #list == 0 then
+        return nil, found.known
+    end
+    return list, false
+end
+
+---Where a quest is handed in, as far as QuestieDB knows: the spawns of each of its finishers (the
+---NPCs and objects it's turned in to) on `mapID`, or on every map without it, as spots `{ uiMapID,
+---x, y, source, id, name, friendly }`: `source` `"npc"` or `"object"` with its `id` and `name`, and
+---`friendly` an NPC's `friendlyTo`. NPCs first, in QuestieDB's order. Kept and shared, as
+---QuestSpots'. Nil for none there.
+---@param questID number
+---@param mapID? number
+---@return table[]|nil spots
+function QuestieDB.TurnInSpots(questID, mapID)
+    if not api() or type(questID) ~= "number" then
+        return nil
+    end
+    local found = turnInSpots[questID]
+    if found == nil then
+        found = false
+        local quest = QuestieDB.Quest(questID)
+        if quest then
+            found = { byMap = {}, all = {} }
+            for _, npcID in ipairs(quest.finishers.npcs) do
+                local record = QuestieDB.Npc(npcID)
+                addSpots(found, record, { source = "npc", id = npcID, name = record and record.name,
+                    friendly = record and record.friendlyTo })
+            end
+            for _, objectID in ipairs(quest.finishers.objects) do
+                local record = QuestieDB.Object(objectID)
+                addSpots(found, record, { source = "object", id = objectID, name = record and record.name })
+            end
+        end
+        turnInSpots[questID] = found
+    end
+    if not found then
+        return nil
+    end
+    local list = mapID == nil and found.all or found.byMap[mapID]
+    return list and #list > 0 and list or nil
+end
+
+---Which of a quest's objectives (by their place in `QuestieDB.Quest`'s `objectives`) the quest log
+---says are finished: each matched to the log's own (C_QuestLog.GetQuestObjectives) of the same
+---type, by the creature's, object's, or item's name in the log's text, else by its place among
+---those of that type. `{ [index] = true }`, empty while the quest isn't in the log, nothing matches,
+---or QuestieDB isn't ready.
+---@param questID number
+---@return table<number, boolean>
+function QuestieDB.FinishedObjectives(questID)
+    local done = {}
+    local found = spotsOf(questID)
+    local log = C_QuestLog
+    local list = found and log and log.GetQuestObjectives and log.GetQuestObjectives(questID)
+    if type(list) ~= "table" or #list == 0 then
+        return done
+    end
+    local quest = QuestieDB.Quest(questID)
+    local placed = {} -- log type -> how many of ours of that type so far
+    for index, objective in ipairs(quest and quest.objectives or {}) do
+        local logType = LOG_TYPES[objective.kind]
+        if logType then
+            placed[logType] = (placed[logType] or 0) + 1
+            local name = found.names[index]
+            local named, atPlace
+            local place = 0
+            for _, entry in ipairs(list) do
+                if type(entry) == "table" and ns.IsText(entry.type) and entry.type == logType then
+                    place = place + 1
+                    if place == placed[logType] then
+                        atPlace = entry
+                    end
+                    if not named and name and ns.IsText(entry.text) and entry.text:find(name, 1, true) then
+                        named = entry
+                    end
+                end
+            end
+            local entry = named or atPlace
+            if entry and ns.IsTrue(entry.finished) then
+                done[index] = true
+            end
+        end
+    end
+    return done
+end
+
 -- Quest links, the other way ------------------------------------------------------------------
 
 -- Quest ID -> the quests that name it, built once from every quest's links: `unlocks` (those that
@@ -1212,5 +1438,6 @@ end
 function QuestieDB.Reset()
     lib, status, zones, drops, links, questXP = nil, nil, nil, nil, nil, nil
     itemIndex, indexIDs, indexNext, itemQuests = nil, nil, nil, {}
+    questSpots, turnInSpots = {}, {}
     waiting, listening = {}, false
 end

@@ -210,7 +210,7 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `WorldMap.lua` | `WorldMap` | The world map, the map tree, map names and sizes, Blizzard's map pin and its name, where the player, a quest, and the corpse are, an area of a zone's map art drawn as the map draws an explored one (`DrawArea`), and our one group in its filter menu (`AddFilter`). |
+| `WorldMap.lua` | `WorldMap` | The world map, the map tree, map names and sizes, Blizzard's map pin and its name, where the player, a quest (`QuestPoint`: the game's spot, else QuestieDB's estimate), and the corpse are, the spot of a list nearest the player (`Nearest`), an area of a zone's map art drawn as the map draws an explored one (`DrawArea`), and our one group in its filter menu (`AddFilter`). |
 | `MapTooltip.lua` | `MapTooltip` | How every tooltip over the world map looks. |
 | `MapPins.lua` | `MapPins` | Layers of our own icons on the world map, what a click on one does (Ctrl+click for the map pin, as the game's own), a layer's options as one group (`LayerOptions`: its checkbox, Icon Size, Opacity, On Continent Maps), the neighbouring zones' icons across the OpenMap addon's map, and a layer's icons on a sample map of our own (`NewSample`). |
 | `MinimapPins.lua` | `MinimapPins` | What the minimap shows, zone-map spots as minimap spots and yards from the player (`Yards`), a module's layer of icons near the player that take no mouse (`NewLayer`), its gold ring, its shape, its tracking menu (`EachTracking`), and whether a farming HUD holds it (`InHUD`, `OnHUDChanged`). |
@@ -219,8 +219,8 @@ One line here says what each file is for. [docs/architecture.md](docs/architectu
 | `Gathering.lua` | `Gathering` | What the player gathers as they gather it, a map's remembered nodes, and nodes as shareable text. |
 | `Taxi.lua` | `Taxi` | The open flight master's flight points, and a flight's estimated time. |
 | `Arrival.lua` | `Arrival` | The time left until the player reaches something, from how fast the distance to it is closing (`New`, `Countdown`). |
-| `Quests.lua` | `Quests` | Which quest Blizzard's quest windows show, a quest's level and tag, whether it's a group quest or a dungeon or raid one (`IsInstance`), quest text with its tokens filled in (`Text`), the quest log header each quest is under (`LogHeaders`), and where a list's zones start (`ZoneStarts`). |
-| `QuestieDB.lua` | `QuestieDB` | The one place we read the separate QuestieDB addon, at run time (`Require` for a module that needs it), with the quests an item is for (`ItemQuests`), a quest's race and class masks (`HasRace`, `HasClass`), and the experience a quest gives at a level (`QuestXP`, an estimate). |
+| `Quests.lua` | `Quests` | Which quest Blizzard's quest windows show, whether a quest in the log can be handed in (`IsReady`), a quest's level and tag, whether it's a group quest or a dungeon or raid one (`IsInstance`), quest text with its tokens filled in (`Text`), the quest log header each quest is under (`LogHeaders`), and where a list's zones start (`ZoneStarts`). |
+| `QuestieDB.lua` | `QuestieDB` | The one place we read the separate QuestieDB addon, at run time (`Require` for a module that needs it), with the quests an item is for (`ItemQuests`), a quest's race and class masks (`HasRace`, `HasClass`), the experience a quest gives at a level (`QuestXP`, an estimate), and where a quest is: its objectives' spawns and its turn-in's as spots on a map (`QuestSpots`, `TurnInSpots`), with the objectives the quest log says are finished (`FinishedObjectives`). |
 
 **Generated**, in `Lib/Generated/` (never edit by hand): `InstanceLevels.lua`, `DisenchantBrackets.lua`, `LockboxSkills.lua`, `ComprehendScrolls.lua`, `WeaponBuffs.lua`, `Restores.lua`, `TaxiRoutes.lua`, `NewItems.lua`, `ExplorableMaps.lua`, `ZoneCrossings.lua`, `ClassSpells.lua`, `RecipeKinds.lua`.
 

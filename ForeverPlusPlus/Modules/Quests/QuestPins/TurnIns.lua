@@ -16,22 +16,6 @@ local QuestieDB = ns.QuestieDB
 local module = ns.modules.QuestPins
 local internal = module.internal
 
----Whether a quest in the log can be handed in now: the game says it's ready or complete, or it
----asks nothing (a quest that only says to go and talk to someone) and hasn't failed.
----@param id number
----@return boolean
-function internal.IsReady(id)
-    if (C_QuestLog.ReadyForTurnIn and C_QuestLog.ReadyForTurnIn(id))
-        or (C_QuestLog.IsComplete and C_QuestLog.IsComplete(id)) then
-        return true
-    end
-    if C_QuestLog.IsFailed and C_QuestLog.IsFailed(id) then
-        return false
-    end
-    local objectives = C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(id)
-    return type(objectives) == "table" and #objectives == 0
-end
-
 ---The quests in the player's log that are ready to hand in, in the log's order, leaving out the
 ---ones the player hid.
 ---@return number[]
@@ -42,65 +26,44 @@ function internal.ReadyQuests()
     for i = 1, count do
         local info = C_QuestLog.GetInfo(i)
         local id = info and not info.isHeader and info.questID
-        if type(id) == "number" and id > 0 and not hidden[id] and internal.IsReady(id) then
+        if type(id) == "number" and id > 0 and not hidden[id] and ns.Quests.IsReady(id) then
             ready[#ready + 1] = id
         end
     end
     return ready
 end
 
----Where quests are handed in, map by map: each finisher of each quest, with all its spawns on that
----map and the quests it takes, as a source `{ kind, id, map, xs, ys, quests, friendly }` like the
----givers Index.lua makes.
+---Where quests are handed in, map by map: each finisher of each quest (QuestieDB.TurnInSpots), with
+---all its spawns on that map and the quests it takes, as a source `{ kind, id, map, xs, ys, quests,
+---friendly }` like the givers Index.lua makes.
 ---@param ready number[] quest IDs
 ---@return table<number, table[]> byMap
 function internal.TurnInSources(ready)
-    local byMap, byFinisher = {}, {}
-    -- A finisher's sources, one a map, made with all its spawns the first time a quest names it.
-    local function sourcesOf(kind, id)
-        local key = kind .. ":" .. id
-        local found = byFinisher[key]
-        if found then
-            return found
-        end
-        found = {}
-        byFinisher[key] = found
-        local record = kind == "npc" and QuestieDB.Npc(id) or QuestieDB.Object(id)
-        local onMap = {}
-        for _, spawn in ipairs(record and record.spawns or {}) do
-            local source = onMap[spawn.uiMapID]
+    local byMap, sources = {}, {}
+    local spawnsFrom = {} -- finisher -> the quest whose spots gave its spawns, so they're added once
+    for _, questID in ipairs(ready) do
+        for _, spot in ipairs(QuestieDB.TurnInSpots(questID) or {}) do
+            local finisher = spot.source .. ":" .. spot.id
+            spawnsFrom[finisher] = spawnsFrom[finisher] or questID
+            local key = finisher .. ":" .. spot.uiMapID
+            local source = sources[key]
             if not source then
-                source = { kind = kind, id = id, map = spawn.uiMapID, xs = {}, ys = {}, quests = {},
-                    friendly = record.friendlyTo }
-                onMap[spawn.uiMapID] = source
-                found[#found + 1] = source
-                local list = byMap[spawn.uiMapID]
+                source = { kind = spot.source, id = spot.id, map = spot.uiMapID, xs = {}, ys = {}, quests = {},
+                    friendly = spot.friendly }
+                sources[key] = source
+                local list = byMap[spot.uiMapID]
                 if not list then
                     list = {}
-                    byMap[spawn.uiMapID] = list
+                    byMap[spot.uiMapID] = list
                 end
                 list[#list + 1] = source
             end
-            source.xs[#source.xs + 1] = spawn.x
-            source.ys[#source.ys + 1] = spawn.y
-        end
-        return found
-    end
-    local function add(kind, id, questID)
-        for _, source in ipairs(sourcesOf(kind, id)) do
+            if spawnsFrom[finisher] == questID then
+                source.xs[#source.xs + 1] = spot.x
+                source.ys[#source.ys + 1] = spot.y
+            end
             if source.quests[#source.quests] ~= questID then
                 source.quests[#source.quests + 1] = questID
-            end
-        end
-    end
-    for _, questID in ipairs(ready) do
-        local quest = QuestieDB.Quest(questID)
-        if quest then
-            for _, npc in ipairs(quest.finishers.npcs) do
-                add("npc", npc, questID)
-            end
-            for _, object in ipairs(quest.finishers.objects) do
-                add("object", object, questID)
             end
         end
     end

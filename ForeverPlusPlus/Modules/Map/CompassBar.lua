@@ -511,16 +511,37 @@ local function addQuests(px, py, selected)
                 point = cachedQuestPoint, important = true }
         end
     end
-    if db.quests ~= "all" or not (zoneMap and C_QuestLog.GetQuestsOnMap) then
+    if db.quests ~= "all" or not zoneMap then
         return
     end
-    for _, quest in ipairs(C_QuestLog.GetQuestsOnMap(zoneMap) or {}) do
+    local function add(questID, x, y)
+        local done = questComplete(questID)
+        targets[#targets + 1] = { kind = done and L.COMPASSBAR_KIND_TURNIN or L.COMPASSBAR_KIND_QUEST,
+            title = questTitle(questID), questID = questID, art = artOf(done and "turnin" or "quest"),
+            x = x, y = y }
+    end
+    local onMap = {}
+    for _, quest in ipairs(C_QuestLog.GetQuestsOnMap and C_QuestLog.GetQuestsOnMap(zoneMap) or {}) do
         local questID, x, y = quest.questID, quest.x, quest.y
+        if readable(questID) and questID then
+            onMap[questID] = true
+        end
         if questID ~= selected and readable(x) and readable(y) and x and y and near(x, y, px, py) then
-            local done = questComplete(questID)
-            targets[#targets + 1] = { kind = done and L.COMPASSBAR_KIND_TURNIN or L.COMPASSBAR_KIND_QUEST,
-                title = questTitle(questID), questID = questID, art = artOf(done and "turnin" or "quest"),
-                x = x, y = y }
+            add(questID, x, y)
+        end
+    end
+    -- The log's quests the game has no spot for, as nearly every Classic quest: QuestieDB's
+    -- estimate on this map, while Compatible Addons' QuestieDB is on (Lib/WorldMap.lua).
+    local count = C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetNumQuestLogEntries() or 0
+    for index = 1, count do
+        local info = C_QuestLog.GetInfo(index)
+        local questID = info and not info.isHeader and not info.isHidden and info.questID or 0
+        if ns.IsNumber(questID) and questID > 0 and questID ~= selected and not onMap[questID] then
+            local point = WorldMap.QuestPoint(questID, "questie")
+            local x, y = point and point.position.x, point and point.position.y
+            if point and point.uiMapID == zoneMap and near(x, y, px, py) then
+                add(questID, x, y)
+            end
         end
     end
 end

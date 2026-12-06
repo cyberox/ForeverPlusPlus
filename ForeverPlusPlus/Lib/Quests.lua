@@ -40,6 +40,26 @@ function Quests.Level(questID)
     end
 end
 
+---Whether a quest in the log can be handed in now: the game says it's ready or complete, or it
+---asks nothing (a quest that only says to go and talk to someone) and hasn't failed.
+---@param questID number
+---@return boolean
+function Quests.IsReady(questID)
+    local log = C_QuestLog
+    if not log then
+        return false
+    end
+    if (log.ReadyForTurnIn and ns.IsTrue(log.ReadyForTurnIn(questID)))
+        or (log.IsComplete and ns.IsTrue(log.IsComplete(questID))) then
+        return true
+    end
+    if log.IsFailed and ns.IsTrue(log.IsFailed(questID)) then
+        return false
+    end
+    local objectives = log.GetQuestObjectives and log.GetQuestObjectives(questID)
+    return type(objectives) == "table" and #objectives == 0
+end
+
 ---The quest log's headers, as its own list groups quests: each quest in the log by ID -> the title
 ---of the header it's under (a zone, or a class, profession, or holiday the log files it under),
 ---and each header's title -> its place among the headers, from 1. The game's own text, in the

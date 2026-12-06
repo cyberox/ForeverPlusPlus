@@ -372,6 +372,14 @@ ns.changelog = {
                     .. "Decline are one module, Invites, each a part of it with its own checkbox and "
                     .. "its own Chat Messages. Auto Decline's Party Invites is now Party Invites' "
                     .. "Decline Other Invites, so Party Invites can be on only to decline." },
+                { L.WAYPOINTS_TITLE, "Follow Selected Quest works for Classic quests too. With the "
+                    .. "QuestieDB addon, the arrow points at who takes a finished quest back, or else "
+                    .. "at the nearest place in your zone where the quest's creatures, objects, or "
+                    .. "item drops are, leaving out objectives you've finished. Before, it pointed "
+                    .. "only at the few quests of Forever's own the game has map data for." },
+                { L.COMPASSBAR_TITLE, "The selected quest shows for Classic quests too, where the "
+                    .. "QuestieDB addon says it is, and All on Map adds your other quests nearby the "
+                    .. "same way." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.AUCTIONHOUSE_TITLE, "Recipe Shopping's buy box stays above a long list, where "
