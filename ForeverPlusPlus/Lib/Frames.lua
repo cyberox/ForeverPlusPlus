@@ -1,9 +1,9 @@
 -- Small frame helpers modules share: probing for Blizzard art and templates, the box tooltips are
 -- drawn in and a box of it whose border (the tooltip's, or the player frame's bronze rim), its
 -- size, and background a player sets, our portrait windows and Escape closing them, Blizzard's panel button, saving and
--- putting back a frame's anchors, red text in the error frame, running something once after a
--- burst of calls, a throttled OnUpdate, a timer that waits for one run at a time, and whether the
--- player is in combat or moving.
+-- putting back a frame's anchors, red text in the error frame, a line in the raid warning's look,
+-- running something once after a burst of calls, a throttled OnUpdate, a timer that waits for one
+-- run at a time, and whether the player is in combat or moving.
 local _, ns = ...
 
 local select, ipairs, tinsert, CreateFrame, C_Timer = select, ipairs, table.insert, CreateFrame, C_Timer
@@ -717,6 +717,108 @@ function Frames.ErrorMessage(text)
     else
         UIErrorsFrame:AddMessage(text, 1, 0.1, 0.1)
     end
+end
+
+-- The raid warning's look, for a line of a module's own. Blizzard's RaidWarningFrame (build 1.60.1,
+-- Blizzard_RaidWarning/RaidWarning.lua on the `forever` branch) shows a raid warning in
+-- GameFontNormalHuge at the top middle of the screen, its text growing from 20 to 30 pixels high in
+-- 0.2 seconds and back in 0.4, held for 10 seconds, and faded out over 3. Its AddMessage isn't
+-- called from here: it writes the frame's own message counter and then moves the private aura
+-- warning anchor (RaidWarningUtil.UpdateCenterScreenAnchors), so our call would taint the next real
+-- raid warning and move a protected anchor in combat. This is a frame of ours in the same look, at
+-- the top of Blizzard's frame (which follows its place in Edit Mode).
+local WARNING_IN, WARNING_GROW, WARNING_SHRINK = 0.2, 0.2, 0.4
+local WARNING_HOLD, WARNING_OUT = 10, 3
+local WARNING_POP = 1.5 -- 30 pixels high at the top of the pop, from 20
+local warning -- the one line Frames.RaidWarning shows, made the first time
+
+---A frame showing one line in the raid warning's look, hidden, with nothing animating it: the one
+---Frames.RaidWarning shows, or a second one for a Settings preview. Write on it with
+---Frames.SetRaidWarning.
+---@param parent table
+---@return table frame with `text`
+function Frames.NewRaidWarning(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetSize(1, 1)
+    f:SetFrameStrata("HIGH")
+    f.text = f:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+    f.text:SetPoint("CENTER")
+    f:Hide()
+    return f
+end
+
+---Writes a line on a frame from Frames.NewRaidWarning, in the raid warning's color (ChatTypeInfo's
+---RAID_WARNING, the player's own pick in chat settings) unless given another, and fits the frame
+---to it.
+---@param f table
+---@param text string
+---@param color? table with r, g, b
+function Frames.SetRaidWarning(f, text, color)
+    color = color or (ChatTypeInfo and ChatTypeInfo.RAID_WARNING) or { r = 1, g = 0.28, b = 0 }
+    f.text:SetText(text)
+    f.text:SetTextColor(color.r, color.g, color.b)
+    local width, height = f.text:GetStringWidth(), f.text:GetStringHeight()
+    if ns.IsNumber(width) and ns.IsNumber(height) then
+        f:SetSize(max(1, width), max(1, height))
+    end
+end
+
+-- The pop, the hold, and the fade of Frames.RaidWarning's frame.
+local function animateWarning(f)
+    local group = f:CreateAnimationGroup()
+    local fadeIn = group:CreateAnimation("Alpha")
+    fadeIn:SetFromAlpha(0)
+    fadeIn:SetToAlpha(1)
+    fadeIn:SetDuration(WARNING_IN)
+    fadeIn:SetOrder(1)
+    local grow = group:CreateAnimation("Scale")
+    local shrink = group:CreateAnimation("Scale")
+    if grow.SetScaleFrom and grow.SetScaleTo then
+        grow:SetScaleFrom(1, 1)
+        grow:SetScaleTo(WARNING_POP, WARNING_POP)
+        grow:SetDuration(WARNING_GROW)
+        grow:SetOrder(1)
+        shrink:SetScaleFrom(WARNING_POP, WARNING_POP)
+        shrink:SetScaleTo(1, 1)
+        shrink:SetDuration(WARNING_SHRINK)
+        shrink:SetOrder(2)
+    end
+    local fadeOut = group:CreateAnimation("Alpha")
+    fadeOut:SetFromAlpha(1)
+    fadeOut:SetToAlpha(0)
+    fadeOut:SetStartDelay(WARNING_HOLD)
+    fadeOut:SetDuration(WARNING_OUT)
+    fadeOut:SetOrder(3)
+    group:SetScript("OnFinished", function()
+        f:Hide()
+    end)
+    return group
+end
+
+---Shows `text` where and as the game shows a raid warning, for 13 seconds, replacing the line this
+---showed before. Nothing of Blizzard's is called or changed (see above). No sound: the caller plays
+---its own.
+---@param text string?
+---@param color? table with r, g, b
+function Frames.RaidWarning(text, color)
+    if not text then
+        return
+    end
+    if not warning then
+        warning = Frames.NewRaidWarning(UIParent)
+        warning.group = animateWarning(warning)
+    end
+    warning:ClearAllPoints()
+    if RaidWarningFrame then
+        warning:SetPoint("TOP", RaidWarningFrame, "TOP")
+    else
+        warning:SetPoint("TOP", UIParent, "TOP", 0, -182)
+    end
+    warning.group:Stop()
+    Frames.SetRaidWarning(warning, text, color)
+    warning:SetAlpha(1)
+    warning:Show()
+    warning.group:Play()
 end
 
 -- Puts a timer in `module.timers`, which Core cancels when the module (or part) turns off.

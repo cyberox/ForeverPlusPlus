@@ -421,6 +421,8 @@ Modules\Units\Nameplates\NameplateComboPoints.lua
 Modules\Units\Nameplates\NameplateHighlight.lua
 Modules\Units\Nameplates\DungeonNameplates.lua
 Modules\Units\TargetMarkers.lua
+Modules\Units\RareAlert\RareAlert.lua
+Modules\Units\RareAlert\RareRules.lua
 Modules\Map\WorldMap\WorldMap.lua
 Modules\Map\WorldMap\Coordinates.lua
 Modules\Map\WorldMap\GameIcons.lua

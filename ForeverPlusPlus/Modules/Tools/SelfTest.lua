@@ -249,6 +249,23 @@ local function checkMap()
         "C_Map.GetPlayerMapPosition", "C_Map.GetMapWorldSize", "GetPlayerFacing" })
     present("map.questarrow", { "C_SuperTrack.GetSuperTrackedQuestID",
         "C_QuestLog.GetNextWaypoint", "C_QuestLog.GetQuestsOnMap" })
+    -- Rare Alert's minimap markers: whether the client has vignettes, and what the ones near are
+    -- (a Classic rare's name, atlas, and objectGUID, near one, say whether they're marked at all).
+    present("map.vignettes", { "C_VignetteInfo.GetVignettes", "C_VignetteInfo.GetVignetteInfo",
+        "C_VignetteInfo.GetVignettePosition" })
+    info("map.vignette-event", "VIGNETTE_MINIMAP_UPDATED " .. text(ns.HasEvent("VIGNETTE_MINIMAP_UPDATED")))
+    local listed, vignettes = call("C_VignetteInfo.GetVignettes")
+    if listed and type(vignettes) == "table" then
+        local seen = {}
+        for i = 1, math.min(#vignettes, 5) do
+            local got, vignette = call("C_VignetteInfo.GetVignetteInfo", vignettes[i])
+            if got and type(vignette) == "table" then
+                seen[#seen + 1] = join(vignette.name, vignette.atlasName, vignette.objectGUID, vignette.type)
+            end
+        end
+        info("map.vignettes-here", format("%d near%s", #vignettes,
+            #seen > 0 and (": " .. tconcat(seen, "; ")) or " (stand by a rare or a treasure and run this again)"))
+    end
     local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     if not mapID then
         skip("map.here", "the player has no map here")

@@ -469,3 +469,36 @@ L.TARGETMARKERS_SCALE_DESC = "Размер кольца по сравнению 
 L.TARGETMARKERS_CLEAR_ALL = "Убрать все метки на земле"
 L.TARGETMARKERS_ON_GROUND = "%s на земле" -- a raid icon's name, with Shift held: a world marker
 L.TARGETMARKERS_SHIFT_HINT = "Удерживайте Shift, чтобы поставить метку на земле" -- under the ring, in a group
+
+-- RareAlert
+L.RAREALERT_TITLE = "Оповещение о редких"
+L.RAREALERT_DESC = "Проигрывать звук и сообщать в чате, когда рядом редкий или редкий элитный "
+    .. "противник, с его местом, и показывать его имя вверху экрана."
+L.RAREALERT_NOTICE = "Молчит в подземельях, рейдах и на полях боя." -- a gray row atop the module
+L.RAREALERT_NOTICE_DESC = "Редкий, найденный по индикатору здоровья или мышью, отмечается там, где "
+    .. "стоите вы: игра не сообщает модификациям, где он."
+L.RAREALERT_PLATES_OFF_DESC = "Вражеские индикаторы здоровья Blizzard выключены, поэтому найти редкого "
+    .. "по индикатору нельзя."
+L.RAREALERT_NAMEPLATE = "Индикаторы здоровья"
+L.RAREALERT_NAMEPLATE_DESC = "Оповещать, когда появляется индикатор здоровья редкого."
+L.RAREALERT_TARGET = "Цель и курсор"
+L.RAREALERT_TARGET_DESC = "Оповещать, когда вы берете редкого в цель или наводите на него курсор."
+L.RAREALERT_VIGNETTE = "Отметки на мини-карте"
+L.RAREALERT_VIGNETTE_DESC = "Оповещать, когда игра отмечает редкого на мини-карте. Отмечаются не все "
+    .. "редкие."
+L.RAREALERT_ELITE_ONLY = "Только редкие элитные"
+L.RAREALERT_ELITE_ONLY_DESC = "Оповещать только о редких элитных, пропуская обычных редких."
+L.RAREALERT_MINUTES = "Повторять через"
+L.RAREALERT_MINUTES_DESC = "Через сколько времени тот же редкий снова вызовет оповещение."
+L.RAREALERT_SECTION_ALERT = "Оповещение"
+L.RAREALERT_SOUND_DESC = "Проигрывать звук вместе с оповещением."
+L.RAREALERT_WARNING_DESC = "Показывать имя редкого крупным текстом вверху экрана, там, где игра "
+    .. "показывает объявления рейду."
+L.RAREALERT_PIN_DESC = "Ставить вашу точку на карте на место редкого вместо прежней."
+L.RAREALERT_CHAT_DESC = "Сообщать в чате, какой это редкий и где он, в координатах карты."
+L.RAREALERT_FOUND = "%s: %s" -- the kind of rare, then its name: "Rare Elite: Name"
+L.RAREALERT_LINE = "%s, координаты %s" -- the line above, then map coordinates: "45.2, 67.8"
+L.RAREALERT_SAMPLE_NAME = "Имя редкого" -- the made-up rare in the example line and the preview
+L.RAREALERT_TEST = "Предпросмотр оповещения"
+L.RAREALERT_TEST_BUTTON = "Показать"
+L.RAREALERT_TEST_DESC = "Показать оповещение о вымышленном редком, не находя его."

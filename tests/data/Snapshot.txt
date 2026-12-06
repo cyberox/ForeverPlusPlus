@@ -113,6 +113,7 @@ module QuestGivers | Quest Givers | quests | on
 module QuestItemButton | Quest Item Button | quests | off
 module QuestPins | Quest Pins | map | off
 module QuestTracker | Quest Tracker | quests | on
+module RareAlert | Rare Alert | units | off
 module Screenshots | Screenshots | nil | always
 module SelfTest | Self Test | nil | always
 module SmallHelpers | Small Helpers | system | on
@@ -920,6 +921,15 @@ option QuestTracker.zoneSize | slider 110 in 50..200 step 10
 option QuestTracker.zoneSmooth | dropdown "global" of global,on,off
 option QuestTracker.zoneSpace | slider 2 in 0..20 step 1
 option QuestTracker.zones | checkbox false
+option RareAlert.chat | checkbox true
+option RareAlert.eliteOnly | checkbox false
+option RareAlert.minutes | slider 10 in 1..60 step 1
+option RareAlert.nameplate | checkbox true
+option RareAlert.pin | checkbox false
+option RareAlert.sound | dropdown "raidwarning" of off,buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
+option RareAlert.target | checkbox true
+option RareAlert.vignette | checkbox true
+option RareAlert.warning | checkbox true
 option SmallHelpers.autoReleaseChat | checkbox true | part autoRelease
 option SmallHelpers.instances | checkbox true | part autoCompanion
 option SmallHelpers.logSheath | checkbox false | part autoStow | debug
