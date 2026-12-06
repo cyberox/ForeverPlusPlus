@@ -7,8 +7,12 @@
 --
 -- Every module that can be turned off has `enabled` flipped; every checkbox is flipped, every
 -- dropdown is on its first choice that isn't the default, every slider at its top (or bottom, when
--- the top is the default), and every other true-or-false setting flipped. Data (prices, positions)
--- is left out: its shape is each module's own, and each merge's own spec covers moving it.
+-- the top is the default), and every other true-or-false setting flipped. A setting that is no
+-- option (a frame's place and scale in Edit Mode, a word set with a button) goes in `others`: a
+-- place (`x`, `y`) a value of its own (1001, 1002, ...), so the spec can find it under whatever
+-- name a move gave it, any other number its default plus 10, and a word with " 1.10.0" after it. Data is listed in `data` by module and key with
+-- where it was kept ("account", "profile", or "character"): its shape is each module's own, so the
+-- spec saves a table of its own there and looks for it after the moves.
 local release = assert(arg and arg[1], "the release's version, as its tag has it")
 local path = assert(arg[2], "the file to write")
 
@@ -68,7 +72,37 @@ for _, name in ipairs(names) do
     out[#out + 1] = ("        %s,"):format(show(name))
 end
 out[#out + 1] = "    },"
-out[#out + 1] = "    settings = {"
+-- A module's list of keys, as a set: `perCharacter` was a set up to 1.10.0 and is a list since.
+local function set(keys)
+    local out = {}
+    for key, value in pairs(keys or {}) do
+        out[type(key) == "number" and value or key] = true
+    end
+    return out
+end
+
+-- Writes `values` ({ [module] = { [key] = value } }) as the table `field`.
+local function section(field, byModule)
+    out[#out + 1] = ("    %s = {"):format(field)
+    for _, name in ipairs(names) do
+        local values = byModule[name]
+        local keys = {}
+        for key in pairs(values or {}) do
+            keys[#keys + 1] = key
+        end
+        table.sort(keys)
+        if #keys > 0 then
+            out[#out + 1] = ("        %s = {"):format(name)
+            for _, key in ipairs(keys) do
+                out[#out + 1] = ("            %s = %s,"):format(key, show(values[key]))
+            end
+            out[#out + 1] = "        },"
+        end
+    end
+    out[#out + 1] = "    },"
+end
+
+local settings, others, data, counter = {}, {}, {}, 1000
 for _, name in ipairs(names) do
     local module = ns.modules[name]
     local values = {}
@@ -85,25 +119,41 @@ for _, name in ipairs(names) do
             values[option.key] = other(option, default)
         end
     end
-    for key, default in pairs(module.defaults) do
-        if values[key] == nil and not elsewhere[key] and type(default) == "boolean" and key ~= "enabled" then
-            values[key] = not default
-        end
-    end
+    local perCharacter, perProfile = set(module.perCharacter), set(module.perProfile)
     local keys = {}
-    for key in pairs(values) do
+    for key in pairs(module.defaults) do
         keys[#keys + 1] = key
     end
     table.sort(keys)
-    if #keys > 0 then
-        out[#out + 1] = ("        %s = {"):format(name)
-        for _, key in ipairs(keys) do
-            out[#out + 1] = ("            %s = %s,"):format(key, show(values[key]))
+    for _, key in ipairs(keys) do
+        local default = module.defaults[key]
+        if values[key] == nil and not elsewhere[key] and key ~= "enabled" then
+            if type(default) == "boolean" then
+                values[key] = not default
+            elseif type(default) == "number" then
+                -- A place on screen can be any number, so each gets one of its own; anything else
+                -- (a scale) its default plus 10, which every scale's range has.
+                local value = default + 10
+                if key == "x" or key == "y" or key:match("[%l%d][XY]$") then
+                    counter = counter + 1
+                    value = counter
+                end
+                others[name] = others[name] or {}
+                others[name][key] = value
+            elseif type(default) == "string" then
+                others[name] = others[name] or {}
+                others[name][key] = default .. " " .. release
+            elseif type(default) == "table" then
+                data[name] = data[name] or {}
+                data[name][key] = perCharacter[key] and "character" or perProfile[key] and "profile" or "account"
+            end
         end
-        out[#out + 1] = "        },"
     end
+    settings[name] = values
 end
-out[#out + 1] = "    },"
+section("settings", settings)
+section("others", others)
+section("data", data)
 out[#out + 1] = "}"
 local file = assert(io.open(path, "wb"))
 file:write(table.concat(out, "\n"), "\n")
