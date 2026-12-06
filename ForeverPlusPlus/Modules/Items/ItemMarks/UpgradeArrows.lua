@@ -19,7 +19,7 @@ local _, ns = ...
 
 local _G, ipairs, pairs, type, wipe, tonumber, tostring = _G, ipairs, pairs, type, wipe, tonumber, tostring
 local format, huge = string.format, math.huge
-local C_AddOns, C_Item, UnitClass, UnitLevel = C_AddOns, C_Item, UnitClass, UnitLevel
+local C_Item, UnitClass, UnitLevel = C_Item, UnitClass, UnitLevel
 
 local L = ns.L
 local ItemButtons, ItemStats, Equipment, Talents = ns.ItemButtons, ns.ItemStats, ns.Equipment, ns.Talents
@@ -194,16 +194,18 @@ module:AddOptions(ns.Options({
     ItemButtons.PlaceOption("quests", { description = L.UPGRADEARROWS_QUESTS_DESC }, PREFIX),
 }))
 
--- Gray rows in Settings: that the arrows are an estimate, and, while the UpgradeArrow addon is
--- on too, that every upgrade gets two arrows.
+local profile -- from internal.Profile (Weights.lua), with `guess` added
+
+-- Gray rows in Settings: that the arrows are an estimate, and whose weights judge gear while
+-- Compatible Addons' Forever Leveling BiS is on. Another addon's arrows on the same items (the
+-- UpgradeArrow addon, Forever Leveling BiS's own) are Data/Overlaps.lua's.
 module.notice = {
     { text = L.UPGRADEARROWS_NOTICE, description = L.UPGRADEARROWS_NOTICE_DESC },
     {
-        text = L.UPGRADEARROWS_OTHER_ADDON,
-        description = L.UPGRADEARROWS_OTHER_ADDON_DESC,
+        text = L.UPGRADEARROWS_LEVELINGBIS,
+        description = L.UPGRADEARROWS_LEVELINGBIS_DESC,
         shown = function()
-            return module.enabled and C_AddOns and C_AddOns.IsAddOnLoaded
-                and ns.IsTrue(C_AddOns.IsAddOnLoaded("UpgradeArrow"))
+            return profile ~= nil and profile.levelingBiS == true
         end,
     },
 }
@@ -222,8 +224,6 @@ local GRAY = { 0.5, 0.5, 0.5 } -- Blizzard's gray font color, for gear you can't
 local PI = math.pi
 
 -- The profile ---------------------------------------------------------------------------------
-
-local profile -- from internal.Profile (Weights.lua), with `guess` added
 
 ---The character's class token, or "?" while the client doesn't say.
 ---@return string
@@ -303,11 +303,18 @@ function internal.TreeChoices(class)
 end
 
 -- Reads the profile the tree choice and the talents give. Guessed (the first tab) while
--- there's no talent data or no points spent, so it's read again when talents change.
+-- there's no talent data or no points spent, so it's read again when talents change. While
+-- Compatible Addons' Forever Leveling BiS is on and that addon answers, its weights for the
+-- player's spec judge gear in place of the profile's own (`levelingBiS`), so both addons' arrows
+-- agree; the weights page still shows and saves the player's own.
 local function updateProfile()
     local guess
     profile, guess = internal.ResolveProfile(internal.PlayerClass(), internal.ProfileChoice())
     profile.guess = guess
+    local theirs = ns.LevelingBiS.Weights()
+    if theirs then
+        profile.weights, profile.levelingBiS = theirs, true
+    end
 end
 
 ---The profile in use, as internal.Profile gives it with `guess` added, for the weights page.
@@ -947,6 +954,17 @@ function module:OnOptionChanged(key)
     end
     refreshSoon()
 end
+
+-- Compatible Addons' Forever Leveling BiS turned on or off, or that addon's weights changed (its
+-- spec, level, weapons, or the player's own weights there): judge everything again.
+ns.OtherAddons.OnChanged(function(key)
+    if key == "levelingBiS" then
+        internal.WeightsChanged()
+    end
+end)
+ns.LevelingBiS.OnChanged(function()
+    internal.WeightsChanged()
+end)
 
 ---Builds the profile again and forgets every score: after a weight, the tree choice, or the
 ---level changes.

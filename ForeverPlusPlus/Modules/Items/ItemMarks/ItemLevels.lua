@@ -41,6 +41,12 @@ module.presets = { developer = { options = { levelCorner = "BOTTOMLEFT" } } }
 -- By the module's old name and key: this runs at layout 11, before Item Marks takes them (43).
 ns.Fonts.MigrateSmooth("ItemLevels", "smooth")
 
+-- A bag addon that's drawing the bags draws item levels on its buttons itself: its overlaps in
+-- Data/Overlaps.lua, which say no notice, since this part keeps to the rest of the bags then.
+local function drawnByBagAddon()
+    return ns.OtherAddons.Overlap("ItemMarks", "itemLevels") ~= nil
+end
+
 module:AddOptions(ns.Options({
     -- Gear only, so Already Known never shares its corner. Its text's look goes with the mark.
     ItemButtons.MarkOptions(module, {
@@ -60,7 +66,7 @@ module:AddOptions(ns.Options({
         key = "levelOverAddon", name = L.ITEMLEVELS_OVER_ADDON, description = L.ITEMLEVELS_OVER_ADDON_DESC,
         section = L.ICONMARK_SECTION_SHOW,
         shown = function()
-            return ns.BagAddons.ShowsItemLevels()
+            return drawnByBagAddon()
         end,
     },
 }))
@@ -114,7 +120,7 @@ end, {
     -- own, with its own size and place, unless the player asks for ours there too: by default
     -- both sat in the top left corner, one over the other (issue #44).
     addonBags = function()
-        return module.db.levelOverAddon or not ns.BagAddons.ShowsItemLevels()
+        return module.db.levelOverAddon or not drawnByBagAddon()
     end,
 })
 module.preview = walk:Preview()

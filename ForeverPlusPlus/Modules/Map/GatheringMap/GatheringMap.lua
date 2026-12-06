@@ -87,24 +87,8 @@ module.added = "1.2.0"
 module.internal = {}
 local internal = module.internal
 
--- Other gathering map addons draw their own icons for the same nodes, so both sets show.
-local OTHERS = { "GatherMate2", "GatherLite", "Gatherer" }
-
-local function otherAddon()
-    for _, name in ipairs(OTHERS) do
-        if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(name) then
-            return name
-        end
-    end
-end
-
-module.notice = {
-    text = L.GATHERINGMAP_OTHER,
-    description = L.GATHERINGMAP_OTHER_DESC,
-    shown = function()
-        return otherAddon() ~= nil
-    end,
-}
+-- Other gathering map addons draw their own icons for the same nodes, so both sets show: the
+-- notice that says so is Data/Overlaps.lua's.
 
 local LOOK, MINIMAP, WORLD = L.SECTION_ICONS, L.SECTION_MINIMAP, L.SECTION_WORLDMAP
 local TIPS = L.SECTION_TOOLTIPS

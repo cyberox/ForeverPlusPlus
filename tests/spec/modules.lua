@@ -517,3 +517,15 @@ do
     end
     eq(table.concat(on, ", "), "", "crossings: no arrow stands on another icon of its map")
 end
+
+-- Data/Overlaps.lua: each entry names a module there is, and a part of it there is.
+do
+    local wrong = {}
+    for _, entry in ipairs(ns.Data.overlaps) do
+        local module = ns.modules[entry.module]
+        if not module or entry.part and not (module.partsByKey and module.partsByKey[entry.part]) then
+            wrong[#wrong + 1] = entry.module .. "/" .. tostring(entry.part) .. " (" .. entry.addon .. ")"
+        end
+    end
+    eq(table.concat(wrong, ", "), "", "overlaps: every entry names a module and part there are")
+end

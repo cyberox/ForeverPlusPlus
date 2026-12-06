@@ -14,6 +14,7 @@ wipe = function(list) -- the client's, which Model.lua keeps as it loads
     end
     return list
 end
+T.load("Lib/OtherAddons", core)
 T.load("Lib/SettingsKit", core)
 T.load("Settings/Model", core)
 local Model, Kit = core.SettingsModel, core.SettingsKit
@@ -326,6 +327,59 @@ do
         eq(line:match("Look") == nil, true, "search layout: narrowed, no other group's modules")
     end
     same((Model.SearchLayout({})), {}, "search layout: nothing for nothing")
+end
+
+-- Another addon doing the same job (Data/Overlaps.lua, through Lib/OtherAddons.lua): a gray row per
+-- wording for a loaded addon, under the part's band for a part's, shown while ours is on and the
+-- other addon's feature is too. Made at the first look, after login, so on a Core of its own.
+do
+    local c2 = T.Core()
+    local ns2 = c2.ns
+    T.load("Locales/enUS/System", ns2)
+    T.load("Lib/OtherAddons", ns2)
+    T.load("Lib/SettingsKit", ns2)
+    T.load("Settings/Model", ns2)
+    local Model2 = ns2.SettingsModel
+    local loadedAddons = { Busy = true, Twin = true, Other = true, Hushed = true }
+    C_AddOns = { IsAddOnLoaded = function(name) return loadedAddons[name] == true end }
+    local busy = { on = true }
+    ns2.Data = { overlaps = {
+        { addon = "Busy", title = "Busy", module = "Lap", part = "dup", on = function() return busy.on end },
+        { addon = "Gone", title = "Gone", module = "Lap", part = "dup" },
+        { addon = "Hushed", title = "Hushed", module = "Lap", part = "dup", quiet = true },
+        { addon = "Twin", title = "Twin", module = "Lap", text = "Another map addon is loaded." },
+        { addon = "Other", title = "Other", module = "Lap", text = "Another map addon is loaded." },
+    } }
+    local lap = ns2.NewModule("Lap", "Laps.", { enabled = true })
+    lap.title, lap.group = "Lap", "items"
+    lap.notice = { text = "Its own.", shown = function() return true end }
+    lap:NewPart({ key = "dup", name = "Dup", description = "Does it twice." }, { dup = true })
+    lap:NewPart({ key = "solo", name = "Solo", description = "Does it once." }, { solo = true })
+    c2.Login()
+    local notices = Model2.Notices(lap)
+    local texts = {}
+    for i, notice in ipairs(notices) do
+        texts[i] = notice.text .. "@" .. tostring(notice.part)
+    end
+    same(texts, { "Its own.@nil", "Another map addon is loaded.@nil", "Busy does this too, so turn one of them off.@dup" },
+        "overlaps: after the module's own, a row per wording, none for an addon not loaded or a quiet one")
+    eq(notices[3].description, ns2.L.OVERLAP_NOTICE_DESC, "overlaps: the shared tooltip")
+    eq(Model2.Notices(lap)[3], notices[3], "overlaps: the same rows each time")
+    eq(#Model2.Limits(lap), 0, "overlaps: never a limit behind the info icon")
+    eq(notices[3].shown(), true, "overlaps: shown while the part and the other addon's feature are on")
+    busy.on = false
+    eq(notices[3].shown(), false, "overlaps: not while the other addon has it off")
+    busy.on = true
+    ns2.SetOption("Lap", "dup", false)
+    eq(notices[3].shown(), false, "overlaps: not while our part is off")
+    ns2.SetOption("Lap", "dup", true)
+    eq(notices[2].shown(), true, "overlaps: a module's, while either addon of its wording is on")
+    loadedAddons.Twin = false
+    eq(notices[2].shown(), true, "overlaps: the other one is enough")
+    ns2.SetEnabled("Lap", false)
+    eq(notices[2].shown(), false, "overlaps: not while our module is off")
+    eq(notices[3].shown(), false, "overlaps: nor its parts'")
+    C_AddOns = nil
 end
 
 -- A place by name, from any release.

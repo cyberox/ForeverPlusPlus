@@ -334,11 +334,12 @@ end
 ---Whether a bag addon that's drawing the bags shows item levels on its buttons itself (an
 ---adapter's `itemLevels`: Baganator and BetterBags do by default), so a mark of ours for the same
 ---thing would sit on top of its own. Whether the player has that turned off in the bag addon
----isn't known here.
+---isn't known here. With `name`, that bag addon only (Data/Overlaps.lua's entries for Item Levels).
+---@param name? string an adapter's name, such as "Baganator"
 ---@return boolean
-function BagAddons.ShowsItemLevels()
+function BagAddons.ShowsItemLevels(name)
     for _, adapter in ipairs(ADAPTERS) do
-        if adapter.itemLevels and adapter.get() then
+        if adapter.itemLevels and (name == nil or adapter.name == name) and adapter.get() then
             return true
         end
     end

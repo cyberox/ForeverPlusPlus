@@ -232,6 +232,7 @@
     "GetChatTypeIndex",
     "C_AddOns",
     "LibQuestieDB",
+    "ForeverLevelingBiS_API",
     "C_AddOnProfiler",
     "debugprofilestop",
     "UpdateAddOnMemoryUsage",

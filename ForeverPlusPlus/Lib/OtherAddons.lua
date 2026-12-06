@@ -14,9 +14,14 @@ local _, ns = ...
 --
 -- What each is while nothing says otherwise (before login, and in the offline tests) is what
 -- 1.10.0 did by itself: the bag addons, OpenMap, DungeonJournal's dungeon maps, QuestieDB, and
--- Total RP 3 were used whenever they were there. Polestar is new, and off.
+-- Total RP 3 were used whenever they were there. Polestar and Forever Leveling BiS are new, and
+-- off.
+--
+-- And another addon doing the same job as one of our modules or parts (`Overlap`, from the list
+-- in Data/Overlaps.lua), for the notice Settings gives it. That only says so: nothing here turns
+-- anything off, in either addon.
 
-local pairs, ipairs = pairs, ipairs
+local pairs, ipairs, pcall = pairs, ipairs, pcall
 
 local OtherAddons = {}
 ns.OtherAddons = OtherAddons
@@ -31,6 +36,7 @@ OtherAddons.DEFAULTS = {
     polestar = false,
     questieDB = true,
     totalRP3 = true,
+    levelingBiS = false,
 }
 
 -- The item marks that can show in another addon's window, by the prefix their walk has
@@ -113,6 +119,56 @@ function OtherAddons.State()
         state[key] = OtherAddons.On(key)
     end
     return state
+end
+
+-- Overlaps ---------------------------------------------------------------------------------------
+
+local function loaded(name)
+    local addOns = C_AddOns
+    return addOns ~= nil and addOns.IsAddOnLoaded ~= nil and addOns.IsAddOnLoaded(name) and true or false
+end
+
+---The overlaps Data/Overlaps.lua lists for a module, or for one of its parts, held now or not.
+---@param module string the module's name
+---@param partKey? string the part's key, nil for the module itself
+---@return table[] entries
+function OtherAddons.Overlaps(module, partKey)
+    local list = {}
+    for _, entry in ipairs(ns.Data and ns.Data.overlaps or {}) do
+        if entry.module == module and entry.part == partKey then
+            list[#list + 1] = entry
+        end
+    end
+    return list
+end
+
+---Whether an overlap holds now: its addon is loaded and, where the entry can tell, has that
+---feature on. An `on` that errors reads as off: the other addon changed under us.
+---@param entry table one of Data/Overlaps.lua's
+---@return boolean
+function OtherAddons.OverlapOn(entry)
+    if not loaded(entry.addon) then
+        return false
+    elseif entry.on == nil then
+        return true
+    end
+    local ok, on = pcall(entry.on)
+    return ok and on and true or false
+end
+
+---The title of another addon doing the same job as a module, or one of its parts, now, with its
+---entry; nil while none does. The first in Data/Overlaps.lua's order.
+---@param module string the module's name
+---@param partKey? string the part's key, nil for the module itself
+---@return string? title
+---@return table? entry
+function OtherAddons.Overlap(module, partKey)
+    for _, entry in ipairs(OtherAddons.Overlaps(module, partKey)) do
+        if OtherAddons.OverlapOn(entry) then
+            return entry.title, entry
+        end
+    end
+    return nil
 end
 
 ---Back to before login, for the tests.

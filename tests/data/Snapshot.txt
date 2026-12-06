@@ -1266,6 +1266,7 @@ part ChatWindow.socialButton | checkbox true
 part ChatWindow.undimmedEditBox | checkbox false
 part CompatibleAddons.bagAddons | checkbox true
 part CompatibleAddons.journal | checkbox true
+part CompatibleAddons.levelingBiS | checkbox false
 part CompatibleAddons.openMap | checkbox true
 part CompatibleAddons.polestar | checkbox false
 part CompatibleAddons.questieDB | checkbox true

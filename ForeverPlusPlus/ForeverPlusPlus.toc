@@ -94,6 +94,7 @@ Data\Townsfolk.lua
 Data\ZoneCrossings.lua
 Data\TrainerSpells.lua
 Data\HitCaps.lua
+Data\Overlaps.lua
 Lib\Options.lua
 Lib\OtherAddons.lua
 Lib\Presets.lua
@@ -192,6 +193,7 @@ Lib\Quests.lua
 Lib\QuestieDB.lua
 Lib\Plugins.lua
 Lib\StandIns.lua
+Lib\LevelingBiS.lua
 Lib\Taxi.lua
 Lib\Generated\TaxiRoutes.lua
 Lib\RealmTime.lua
