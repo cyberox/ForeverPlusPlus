@@ -18,6 +18,10 @@
 -- shows in Edit Mode, where it's moved, and with the controller interface on, where no mouse can
 -- bring it back.
 --
+-- Show with a Target is Fade Action Bars' option of that name, so frames and bars can be set to
+-- show by the same rules (asked for by a tester, 2026-12-07). The poll reads it, as it does the
+-- mouse; no event is needed.
+--
 -- Show When Hurt compares health when it reads. A player reported the frame hiding while hurt out
 -- of combat (GitHub #73), so health looks to be secret there too, as mana is; then the player
 -- frame's alpha goes through a step curve the client evaluates (UnitHealthPercent), as a secret
@@ -40,7 +44,7 @@
 local _, ns = ...
 
 local _G, ipairs, setmetatable, pcall, floor = _G, ipairs, setmetatable, pcall, math.floor
-local CreateFrame, InCombatLockdown, GetTime = CreateFrame, InCombatLockdown, GetTime
+local CreateFrame, InCombatLockdown, GetTime, UnitExists = CreateFrame, InCombatLockdown, GetTime, UnitExists
 local UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax = UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax
 local UnitPowerPercent, UnitPowerType, UnitHealthPercent = UnitPowerPercent, UnitPowerType, UnitHealthPercent
 
@@ -54,6 +58,7 @@ local module = ns.modules.HideAndFade:NewPart({
     unitPlayer = true,
     unitTarget = true,
     unitCombat = true, -- shown all through a fight
+    unitWithTarget = false, -- shown while there's a target, as Fade Action Bars' Show with a Target
     unitHurt = true, -- the player frame shown while health isn't full
     unitPower = true, -- and while mana or energy isn't full, or there's any rage
     unitAlpha = 0, -- percent of a hidden frame that still shows
@@ -65,6 +70,8 @@ module:AddOptions({
     { key = "unitPlayer", name = L.HIDEUNITFRAMES_PLAYER, description = L.HIDEUNITFRAMES_PLAYER_DESC },
     { key = "unitTarget", name = L.HIDEUNITFRAMES_TARGET, description = L.HIDEUNITFRAMES_TARGET_DESC },
     { key = "unitCombat", name = L.HIDEUNITFRAMES_COMBAT, description = L.HIDEUNITFRAMES_COMBAT_DESC },
+    { key = "unitWithTarget", name = L.HIDEUNITFRAMES_WITHTARGET, description = L.HIDEUNITFRAMES_WITHTARGET_DESC,
+        added = "2.0.0" },
     { key = "unitHurt", name = L.HIDEUNITFRAMES_HURT, description = L.HIDEUNITFRAMES_HURT_DESC,
         requires = "unitPlayer" },
     { key = "unitPower", name = L.HIDEUNITFRAMES_POWER, description = L.HIDEUNITFRAMES_POWER_DESC,
@@ -276,17 +283,19 @@ local function show(entry, frame, value)
 end
 
 -- Whether a frame shows, by the options and what's so: `forced` (Edit Mode, a controller), in
--- combat, the player hurt or with a power away from rest, the mouse over it. The real frames and
--- the Settings page's sample both go by this.
-local function shows(key, forced, combat, isHurt, power, mouse)
+-- combat, with a target, the player hurt or with a power away from rest, the mouse over it. The
+-- real frames and the Settings page's sample both go by this.
+local function shows(key, forced, combat, target, isHurt, power, mouse)
     local db = module.db
-    return (forced or mouse or (db.unitCombat and combat)
+    return (forced or mouse or (db.unitCombat and combat) or (db.unitWithTarget and target)
         or (key == "unitPlayer" and ((db.unitHurt and isHurt) or (db.unitPower and power)))) and true or false
 end
 
 local function wanted(entry, frame)
-    return shows(entry.key, ns.EditMode.IsActive() or ns.Gamepad.On(), InCombatLockdown(), hurt(), powerAway(),
-        mouseOver(entry, frame))
+    -- A target that may be there counts, as Fade Action Bars' does: the frame showing for nothing
+    -- costs less than missing one.
+    return shows(entry.key, ns.EditMode.IsActive() or ns.Gamepad.On(), InCombatLockdown(),
+        ns.IsTrueOrSecret(UnitExists("target")), hurt(), powerAway(), mouseOver(entry, frame))
 end
 
 -- The sample player and target frames, hidden and shown as the real ones would be in the
@@ -300,7 +309,7 @@ module.preview = {
         for _, entry in ipairs(frames) do
             local sample = entry.key == "unitPlayer" and stage.player or stage.target
             local shown = not (on and module.db[entry.key])
-                or shows(entry.key, false, stage.situation.combat, not stage.full, not stage.full,
+                or shows(entry.key, false, stage.situation.combat, true, not stage.full, not stage.full,
                     stage.hovered == sample)
             sample:SetAlpha(shown and 1 or hidden())
         end
@@ -308,13 +317,13 @@ module.preview = {
 }
 
 -- The player and target frames on Hide and Fade's sketch of the screen, by the same rule. The
--- sketch's player is at full health and power.
+-- sketch's player is at full health and power, with no target, as Fade Action Bars' sketch has.
 local SKETCH = { unitPlayer = "player", unitTarget = "target" }
 module.module.internal.sketch.unitFrames = function(stage, on)
     for _, entry in ipairs(frames) do
         local key = SKETCH[entry.key]
         if on and module.db[entry.key]
-            and not shows(entry.key, false, stage.situation.combat, false, false, stage.Over(key)) then
+            and not shows(entry.key, false, stage.situation.combat, false, false, false, stage.Over(key)) then
             stage.Fade(key, hidden())
         end
     end

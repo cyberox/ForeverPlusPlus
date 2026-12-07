@@ -206,6 +206,9 @@ ns.changelog = {
                     .. "Together, off by default, shows every faded bar while the mouse is over any "
                     .. "of them, and fades them out together once it leaves. Thanks to xh43k for "
                     .. "the idea." },
+                { L.HIDEANDFADE_TITLE, "Hide Unit Frames' Show with a Target, off by default, "
+                    .. "shows the player and target frames while you have a target, as Fade Action "
+                    .. "Bars' option of that name does for the bars. Thanks to xh43k for the idea." },
                 { L.CATEGORY_ACTIONBARS, "Keybind Text's Hide Macro Names, off by default, takes "
                     .. "the macro names off your action buttons." },
                 { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank to "

@@ -491,6 +491,7 @@ option HideAndFade.unitHurt | checkbox true | part unitFrames
 option HideAndFade.unitPlayer | checkbox true | part unitFrames
 option HideAndFade.unitPower | checkbox true | part unitFrames
 option HideAndFade.unitTarget | checkbox true | part unitFrames
+option HideAndFade.unitWithTarget | checkbox false | part unitFrames
 option Invites.allowFriends | checkbox false | part autoDecline
 option Invites.autoDeclineChat | dropdown "addon" of off,addon,game | part autoDecline
 option Invites.convert | checkbox false | part whisperInvite
