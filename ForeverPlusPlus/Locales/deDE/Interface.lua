@@ -171,6 +171,7 @@ L.TOOLTIPS_QUEST_LINES_DESC = "Zeigt oder verbirgt die Questzeilen (den Namen ei
     .. "wie „- Getötete Eber: 0/8“ und in einer Gruppe, wessen sie sind) in Spieler- und "
     .. "NSC-Tooltips und bei Objekten wie Truhen."
 L.TOOLTIPS_QUEST_LINES_SHOW = "Anzeigen"
+L.TOOLTIPS_QUEST_LINES_GROUP = "Fortschritt der Gruppenmitglieder ausblenden"
 L.TOOLTIPS_QUEST_LINES_UNITS = "Bei Spielern und NSCs ausblenden"
 L.TOOLTIPS_QUEST_LINES_ALL = "Bei Spielern, NSCs und Objekten ausblenden"
 

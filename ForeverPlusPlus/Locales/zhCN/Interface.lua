@@ -138,6 +138,7 @@ L.TOOLTIPS_QUEST_LINES = "任务信息"
 L.TOOLTIPS_QUEST_LINES_DESC = "在玩家和NPC的提示信息中，以及宝箱等物体上，显示或隐藏任务信息（任务名称、"
     .. "“- 杀死野猪：0/8”之类的目标，以及在队伍中属于谁的任务）。"
 L.TOOLTIPS_QUEST_LINES_SHOW = "显示"
+L.TOOLTIPS_QUEST_LINES_GROUP = "隐藏队友的进度"
 L.TOOLTIPS_QUEST_LINES_UNITS = "在玩家和NPC上隐藏"
 L.TOOLTIPS_QUEST_LINES_ALL = "在玩家、NPC和物体上隐藏"
 -- RecipeColors, a part of Professions since 1.5.0: its title stays for its notes in the changelog.

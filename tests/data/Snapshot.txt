@@ -861,6 +861,8 @@ option QuestPins.areasGroup | dropdown "medium" of small,medium,large,off | part
 option QuestPins.areasKills | checkbox true | part objectiveAreas
 option QuestPins.areasLimit | slider 10 in 1..30 step 1 | part objectiveAreas
 option QuestPins.areasMinimap | checkbox false | part objectiveAreas
+option QuestPins.areasMinimapOwnSize | checkbox false | part objectiveAreas
+option QuestPins.areasMinimapSize | slider 100 in 50..200 step 10 | part objectiveAreas
 option QuestPins.areasObjects | checkbox true | part objectiveAreas
 option QuestPins.areasQuests | dropdown "all" of all,tracked,selected | part objectiveAreas
 option QuestPins.areasSize | slider 100 in 50..200 step 10 | part objectiveAreas
@@ -1014,7 +1016,7 @@ option Tooltips.lineAlign | dropdown "right" of right,inline
 option Tooltips.nameColor | dropdown "class" of class,reaction,off
 option Tooltips.nameIcon | checkbox true
 option Tooltips.questCounts | checkbox false
-option Tooltips.questLines | dropdown "show" of show,units,all
+option Tooltips.questLines | dropdown "show" of show,party,units,all
 option Tooltips.scale | slider 100 in 50..200 step 10
 option Tooltips.shortLabels | checkbox false
 option Tooltips.sideIcon | checkbox false

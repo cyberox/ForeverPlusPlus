@@ -36,6 +36,8 @@ local module = parent:NewPart({
     areasDrops = true, -- creatures and objects that drop the items a quest asks for
     areasWorldMap = false, -- on continent maps too
     areasMinimap = false,
+    areasMinimapOwnSize = false, -- the minimap's dots sized by areasMinimapSize, not areasSize
+    areasMinimapSize = 100, -- percent of MINIMAP_PIXELS
     areasSize = 100, -- percent of DOT_PIXELS
     areasAlpha = 80, -- percent
     areasColor = "quest", -- "quest" (each quest its own), one of COLORS, or "#rrggbb"
@@ -74,6 +76,12 @@ module:AddOptions({
     { key = "areasDrops", name = L.QUESTPINS_AREAS_DROPS, description = L.QUESTPINS_AREAS_DROPS_DESC },
     MapPins.ContinentOption("areasWorldMap", { description = L.QUESTPINS_AREAS_CONTINENTS_DESC }),
     { key = "areasMinimap", name = L.MAPPINS_MINIMAP, description = L.QUESTPINS_AREAS_MINIMAP_DESC },
+    { key = "areasMinimapOwnSize", name = L.QUESTPINS_AREAS_MINIMAP_SIZE,
+        description = L.QUESTPINS_AREAS_MINIMAP_SIZE_DESC, requires = "areasMinimap",
+        slider = "areasMinimapSize", added = "2.0.0" },
+    ns.Frames.ScaleOption("areasMinimapSize", { name = L.MAPPINS_SIZE,
+        description = L.QUESTPINS_AREAS_MINIMAP_SIZE_SLIDER_DESC, requires = "areasMinimapOwnSize",
+        added = "2.0.0" }),
     MapPins.SizeOption("areasSize", { description = L.QUESTPINS_AREAS_SIZE_DESC, section = ICONS }),
     MapPins.OpacityOption("areasAlpha", { description = L.QUESTPINS_AREAS_ALPHA_DESC, section = ICONS }),
     Colors.Option("areasColor", COLORS, {
@@ -228,16 +236,24 @@ local function colorOf(quest)
     return quest.color
 end
 
--- A dot's art in `info`, as Lib/MapPins takes it, at `pixels` for 100%.
-local function dotArt(info, color, pixels)
+-- A dot's art in `info`, as Lib/MapPins takes it, at `pixels` for 100% of `percent` (Icon Size's
+-- unless given).
+local function dotArt(info, color, pixels, percent)
     local db = module.db
     if DOT_ATLAS then
         info.atlas, info.texture, info.round = DOT_ATLAS, nil, nil
     else
         info.atlas, info.texture, info.round = nil, DOT_TEXTURE, true
     end
-    info.size, info.color, info.alpha = pixels * db.areasSize / 100, color, db.areasAlpha / 100
+    info.size, info.color, info.alpha = pixels * (percent or db.areasSize) / 100, color, db.areasAlpha / 100
     return info
+end
+
+-- The minimap's dots' size in percent: Minimap Dot Size's own, or Icon Size's while that's off,
+-- so a small Icon Size for the world map needn't leave them too small to see there.
+local function minimapPercent()
+    local db = module.db
+    return db.areasMinimapOwnSize and db.areasMinimapSize or db.areasSize
 end
 
 -- What kind of place a dot is, at the right of its tooltip's title: the checkbox that shows it.
@@ -354,10 +370,10 @@ local minimap = ns.MinimapPins.NewLayer(module, {
         end
     end,
     size = function()
-        return MINIMAP_PIXELS * module.db.areasSize / 100
+        return MINIMAP_PIXELS * minimapPercent() / 100
     end,
     style = function(pin, dot, _, size)
-        dotArt(art, colorOf(dot.quest), MINIMAP_PIXELS)
+        dotArt(art, colorOf(dot.quest), MINIMAP_PIXELS, minimapPercent())
         MapPins.SetArt(pin, art)
         pin:SetSize(size, size)
     end,
