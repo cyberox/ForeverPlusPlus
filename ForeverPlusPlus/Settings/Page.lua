@@ -1318,7 +1318,8 @@ function S.NewPage(frame, formName)
     local function newListRow(stack, isSelected, label, newBox)
         local row = Kit.NewListButton(stack, isSelected)
         row:SetHeight(form.row)
-        local box = newBox and newBox(row, form.row)
+        -- Nil without one, never false: a row's tooltip takes it as a second frame.
+        local box = newBox and newBox(row, form.row) or nil
         if box then
             box:SetPoint("LEFT", TOGGLE + 1, 0)
             -- The checkbox takes the mouse from the row, so it keeps the row's highlight.
