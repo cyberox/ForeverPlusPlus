@@ -162,7 +162,7 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatWindow", part = "hideTabs",
 
 ### `Sounds.lua`
 
-- `ns.Sounds`: Blizzard's alert sounds every Sound dropdown offers (`CHOICES`, or `Sounds()` without Off), the dropdown a module's Sound option is (`Option(key, extra)`, named Sound unless `extra.name` says otherwise, without Off under a `requires` checkbox, its description ending with the one shared sentence that picking a sound plays it, `L.SOUND_PICK_PLAYS`, so the module plays it in its `OnOptionChanged`), and `Play` for the one picked. A module never calls `PlaySound` for an alert the player can pick. `MuteWhisper(holder, mute)` mutes the game's own whisper sound (its one file, through `MuteSoundFile`) while any holder asks, for a module that plays its own sound for whispers; `Play("whisper")` unmutes that file for the moment it plays.
+- `ns.Sounds`: Blizzard's alert sounds every Sound dropdown offers (`CHOICES`, or `Sounds()` without Off), the dropdown a module's Sound option is (`Option(key, extra)`, named Sound unless `extra.name` says otherwise, without Off under a `requires` checkbox, its description ending with the one shared sentence that picking a sound plays it, `L.SOUND_PICK_PLAYS`, so the module plays it in its `OnOptionChanged`), and `Play` for the one picked, on the Master channel and at full volume (the kit's one file through `PlaySoundFile`, since some kits play theirs at half volume or less). A module never calls `PlaySound` for an alert the player can pick. `MuteWhisper(holder, mute)` mutes the game's own whisper sound (its one file, through `MuteSoundFile`) while any holder asks, for a module that plays its own sound for whispers; `Play("whisper")` unmutes that file for the moment it plays.
 
 ### `Confirm.lua`
 

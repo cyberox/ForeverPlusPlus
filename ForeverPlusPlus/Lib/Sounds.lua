@@ -10,18 +10,21 @@ local Sounds = {}
 ns.Sounds = Sounds
 
 -- Blizzard's own error and alert sounds, by SOUNDKIT name (SoundKitConstants.lua, `forever`
--- branch), read when played since a patch can drop one (it then plays nothing). The keys are
--- what modules save, so keep them.
+-- branch), read when played since a patch can drop one (it then plays nothing), and the one file
+-- each kit plays. A kit plays its file at the kit's own volume, which for some is half or less
+-- (Error Buzz's is 0.5, Boss Emote's 0.4: SoundKit's VolumeFloat), too quiet for an alert, so the
+-- file is played on its own, at full volume. Files from SoundKitEntry, one entry per kit, build
+-- 1.60.1.71139 (wago.tools). The keys are what modules save, so keep them.
 local KITS = {
-    buzz = "UI_GARRISON_ARCHITECT_TABLE_BUILDING_PLACEMENT_ERROR",
-    denied = "LFG_DENIED",
-    horn = "UI_GARRISON_TOAST_INVASION_ALERT",
-    boss = "RAID_BOSS_EMOTE_WARNING",
-    raidwarning = "RAID_WARNING",
-    gm = "GM_CHAT_WARNING",
-    alarm = "ALARM_CLOCK_WARNING_3",
-    whisper = "TELL_MESSAGE",
-    readycheck = "READY_CHECK",
+    buzz = { "UI_GARRISON_ARCHITECT_TABLE_BUILDING_PLACEMENT_ERROR", 567415 }, -- interface/error.ogg
+    denied = { "LFG_DENIED", 567420 },
+    horn = { "UI_GARRISON_TOAST_INVASION_ALERT", 1074321 },
+    boss = { "RAID_BOSS_EMOTE_WARNING", 567394 },
+    raidwarning = { "RAID_WARNING", 567397 },
+    gm = { "GM_CHAT_WARNING", 567450 },
+    alarm = { "ALARM_CLOCK_WARNING_3", 567458 },
+    whisper = { "TELL_MESSAGE", 567421 },
+    readycheck = { "READY_CHECK", 567409 },
 }
 
 -- Key, then name, as a dropdown's `choices` take them, "off" first.
@@ -94,19 +97,24 @@ function Sounds.MuteWhisper(holder, mute)
 end
 
 ---Plays the sound `key` (a key of Sounds.CHOICES) on the Master channel, so it's heard with
----sound effects off. Nothing for "off", or a sound this client doesn't have.
+---sound effects off, and at its file's full volume (see KITS). Nothing for "off", or a sound
+---this client doesn't have.
 ---@param key string?
 function Sounds.Play(key)
-    local kit = key and KITS[key]
-    local id = kit and SOUNDKIT and SOUNDKIT[kit]
-    if not (id and PlaySound) then
+    local entry = key and KITS[key]
+    local id = entry and SOUNDKIT and SOUNDKIT[entry[1]]
+    if not (id and (PlaySound or PlaySoundFile)) then
         return
     end
     local muted = key == "whisper" and whisperMuted
     if muted then
         UnmuteSoundFile(WHISPER_FILE)
     end
-    PlaySound(id, "Master")
+    if PlaySoundFile then
+        PlaySoundFile(entry[2], "Master")
+    else
+        PlaySound(id, "Master")
+    end
     if muted then
         MuteSoundFile(WHISPER_FILE)
     end

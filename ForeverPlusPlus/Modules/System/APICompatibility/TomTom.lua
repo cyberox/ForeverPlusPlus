@@ -30,6 +30,11 @@
 --     SetCrazyArrow, then AddWaypoint and RemoveWaypoint as its step changes.
 --   HandyNotes (Nevcairiel/HandyNotes 438a547) and Forever Leveling BiS (1.13.0, Waypoint.lua):
 --     AddWaypoint only.
+--   Not Polestar (fitzforge/polestar e3bc10a, Nav/Bridges.lua, read 2026-12-07): its TomTom options
+--     (nav.tomtom, nav.useTomTomArrow) send to TomTom only while the TomTom addon itself is present
+--     (C_AddOns), skipping any stand-in on purpose (another's would loop), so they do nothing
+--     with ours, and Polestar's arrow stays. Its own TomTom stand-in (nav.answerTomTom, off by
+--     default) takes the global only when no addon has one.
 -- They look for TomTom when they use it, but Questie's option for the shortcut is built once, so
 -- the global is set as this file loads when the saved file says the part is on, as Auctionator's.
 --

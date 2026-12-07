@@ -294,3 +294,4 @@ L.TOMTOMCOMPAT_NO_ARROW_DESC = "地圖標記仍會放置，並顯示遊戲內建
 L.TOMTOMCOMPAT_LIMITS = "其他插件會認為已安裝 TomTom，但一次只有一個導航點。"
 L.TOMTOMCOMPAT_LIMITS_DESC = "插件傳送的每個導航點都會取代目前的地圖標記。這裡沒有 TomTom 內建的箭頭、導航點"
     .. "清單和選項，使用它們的插件可能會顯示錯誤。開啟後請 /reload，讓在登入時尋找 TomTom 的插件能找到它。"
+    .. "Polestar 的 TomTom 選項只在安裝了 TomTom 本身時才有效，因此在這裡不起作用。"
