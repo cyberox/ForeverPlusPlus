@@ -713,6 +713,7 @@ option Nameplates.colorElite | dropdown "orange" of off,purple,lightblue,blue,or
 option Nameplates.colorPreview | dropdown "off" of off,boss,rare,elite,caster | part colors | debug
 option Nameplates.colorRare | dropdown "lightblue" of off,purple,lightblue,blue,orange,yellow,green,pink,white,#rrggbb | part colors
 option Nameplates.comboIcon | dropdown "classic" of classic,rogue,rogueBlue,red,yellow,green | part comboPoints
+option Nameplates.comboOffset | slider 0 in 0..40 step 2 | part comboPoints
 option Nameplates.comboPosition | dropdown "below" of above,below | part comboPoints
 option Nameplates.comboPreview | checkbox false | part comboPoints | debug
 option Nameplates.comboSize | slider 100 in 50..200 step 10 | part comboPoints

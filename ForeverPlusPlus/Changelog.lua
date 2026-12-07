@@ -57,6 +57,9 @@ ns.changelog = {
                     .. "whatever color the bar has. A nameplate showing only a name has its name brightened "
                     .. "instead. Friendly nameplates in dungeons and raids aren't lit, "
                     .. "since the game keeps them from addons there. Thanks to xh43k for the idea." },
+                { L.NAMEPLATES_TITLE, "Nameplate Combo Points' Offset moves the points further from the "
+                    .. "nameplate, clear of the debuffs above it or the cast bar below it. It starts at "
+                    .. "0, where they sit now. Thanks to MalibThalion for the idea." },
                 { L.RECIPESHOPPING_TITLE, "Shop for more than one craft of a recipe. The Recipes button "
                     .. "under the list shows your tracked recipes, each with a count to set how many times "
                     .. "you want to make it, and the list shows what's still missing for that many. The "

@@ -416,6 +416,8 @@ L.NAMEPLATECOMBO_POSITION_ABOVE = "이름 위"
 L.NAMEPLATECOMBO_POSITION_BELOW = "생명력 막대 아래"
 L.NAMEPLATECOMBO_SIZE = "점 크기"
 L.NAMEPLATECOMBO_SIZE_DESC = "게임 자체 크기와 비교한 점의 크기입니다."
+L.NAMEPLATECOMBO_OFFSET = "간격"
+L.NAMEPLATECOMBO_OFFSET_DESC = "점을 이름표에서 더 멀리 옮겨, 위의 약화 효과나 아래의 시전 막대와 겹치지 않게 합니다."
 
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "이름표 강조"

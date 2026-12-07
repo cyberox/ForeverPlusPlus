@@ -441,6 +441,8 @@ L.NAMEPLATECOMBO_POSITION_ABOVE = "Над именем"
 L.NAMEPLATECOMBO_POSITION_BELOW = "Под полосой здоровья"
 L.NAMEPLATECOMBO_SIZE = "Размер приемов серии"
 L.NAMEPLATECOMBO_SIZE_DESC = "Размер точек по сравнению с собственным размером игры."
+L.NAMEPLATECOMBO_OFFSET = "Смещение"
+L.NAMEPLATECOMBO_OFFSET_DESC = "Отодвигает точки дальше от индикатора, чтобы они не закрывали отрицательные эффекты над ним или полосу заклинания под ним."
 
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "Подсветка индикатора"

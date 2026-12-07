@@ -97,6 +97,7 @@ local module = ns.modules.Nameplates:NewPart({
     icon = ICON_CHOICES[1][1], -- Blizzard's own points where the client has the art
     position = "below", -- above the name is where the plate's debuffs go
     size = 100, -- percent
+    offset = 0, -- px further from the plate than the points sit by themselves (issue #84)
     preview = false, -- Debug: made-up points counting up, on any class
 }))
 local settings = ns.Prefixed.View(module, PREFIX)
@@ -112,6 +113,12 @@ module:AddOptions(ns.Prefixed.Options(PREFIX, {
         },
     },
     ns.Frames.ScaleOption("size", { name = L.NAMEPLATECOMBO_SIZE, description = L.NAMEPLATECOMBO_SIZE_DESC }),
+    -- One slider for either Position: it always moves the points away from the plate, past the
+    -- debuffs over the name or the cast bar under the health bar.
+    {
+        key = "offset", name = L.NAMEPLATECOMBO_OFFSET, description = L.NAMEPLATECOMBO_OFFSET_DESC,
+        min = 0, max = 40, step = 2, format = L.ICONMARK_PIXELS, added = "2.0.0",
+    },
     { key = "preview", name = L.NAMEPLATECOMBO_PREVIEW, description = L.NAMEPLATECOMBO_PREVIEW_DESC,
         debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS },
 }))
@@ -303,11 +310,14 @@ local function place(frame, container, name)
     -- On the plate's own frame, beside its health bar: never the plate above it (Lib/Nameplates).
     holder:SetParent(frame)
     holder:ClearAllPoints()
+    -- The holder's offsets are in its own scale, so Offset's pixels are divided by it to stay
+    -- the same distance whatever Point Size is.
+    local extra = settings.offset / (BAR_SCALE * settings.size / 100)
     if settings.position == "below" then
-        holder:SetPoint("TOP", container, "BOTTOM", 0, -OFFSET_BELOW)
+        holder:SetPoint("TOP", container, "BOTTOM", 0, -(OFFSET_BELOW + extra))
     else
         -- Over the name, which sits on the bar: straight on the bar they'd cover it.
-        holder:SetPoint("BOTTOM", name or container, "TOP", 0, OFFSET)
+        holder:SetPoint("BOTTOM", name or container, "TOP", 0, OFFSET + extra)
     end
     applyLook()
     holder:SetFrameLevel(frame:GetFrameLevel() + 5)

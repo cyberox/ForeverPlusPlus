@@ -460,6 +460,8 @@ L.NAMEPLATECOMBO_POSITION_ABOVE = "Über dem Namen"
 L.NAMEPLATECOMBO_POSITION_BELOW = "Unter der Gesundheitsleiste"
 L.NAMEPLATECOMBO_SIZE = "Punktgröße"
 L.NAMEPLATECOMBO_SIZE_DESC = "Wie groß die Punkte sind, verglichen mit der eigenen Größe des Spiels."
+L.NAMEPLATECOMBO_OFFSET = "Versatz"
+L.NAMEPLATECOMBO_OFFSET_DESC = "Rückt die Punkte weiter von der Namensplakette weg, frei von den Schwächungszaubern darüber oder der Zauberleiste darunter."
 
 -- NameplateHighlight
 L.NAMEPLATEHIGHLIGHT_TITLE = "Namensplakettenhervorhebung"

@@ -482,6 +482,8 @@ L.NAMEPLATECOMBO_POSITION_ABOVE = "Above the Name"
 L.NAMEPLATECOMBO_POSITION_BELOW = "Below the Health Bar"
 L.NAMEPLATECOMBO_SIZE = "Point Size"
 L.NAMEPLATECOMBO_SIZE_DESC = "How big the dots are, compared with the game's own size."
+L.NAMEPLATECOMBO_OFFSET = "Offset"
+L.NAMEPLATECOMBO_OFFSET_DESC = "Move the dots further from the nameplate, clear of the debuffs above it or the cast bar below it."
 -- [english]
 L.NAMEPLATECOMBO_PREVIEW = "Preview Combo Points"
 L.NAMEPLATECOMBO_PREVIEW_DESC = "Count made-up combo points up on your target's nameplate, one more each "
