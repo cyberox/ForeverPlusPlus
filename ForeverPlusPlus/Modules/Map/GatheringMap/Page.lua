@@ -389,11 +389,15 @@ local function newPair(parent, width)
     return line
 end
 
+-- Each view is as wide as the pane, and follows it (the page fills the room it's shown in): the
+-- node view's rows through its stack (`stretch`), the kind view's by its OnSizeChanged.
 local function newNodeView(parent, width)
     local view = CreateFrame("Frame", nil, parent)
     view:SetWidth(width)
     view.stack = Kit.NewStack(view, width, 4)
     view.stack:SetPoint("TOPLEFT")
+    view.stack:SetPoint("TOPRIGHT")
+    view.stack.stretch = true
 
     local top = CreateFrame("Frame", nil, view.stack)
     top:SetSize(width, BIG_ICON + 4)
@@ -587,9 +591,11 @@ local function newKindView(parent, width)
     nodesHeader:SetPoint("TOPLEFT", view.note, "BOTTOMLEFT", 0, -16)
     nodesHeader:SetText(L.GATHERINGMAP_SECTION_NODES)
     local above = nodesHeader
+    local actionRows = {}
     for i, action in ipairs(internal.actions) do
         local row = CreateFrame("Frame", nil, view)
         row:SetSize(width, ACTION_ROW)
+        actionRows[i] = row
         row:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -4 or 0)
         local name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         name:SetPoint("LEFT")
@@ -616,6 +622,20 @@ local function newKindView(parent, width)
     view.total:SetPoint("RIGHT", view, "RIGHT")
     view.zones = {}
     view.width = width
+    view:SetScript("OnSizeChanged", function(_, w)
+        if not w or w <= 0 or w == view.width then
+            return
+        end
+        view.width = w
+        view.legend:SetWidth(w)
+        view.note:SetWidth(w)
+        for _, row in ipairs(actionRows) do
+            row:SetWidth(w)
+        end
+        for _, line in ipairs(view.zones) do
+            line:SetWidth(w)
+        end
+    end)
     return view
 end
 
@@ -798,8 +818,10 @@ function module:BuildPage(frame)
     ui.content = split.paneContent
     ui.nodeView = newNodeView(ui.content, split.paneWidth)
     ui.nodeView:SetPoint("TOPLEFT")
+    ui.nodeView:SetPoint("TOPRIGHT")
     ui.kindView = newKindView(ui.content, split.paneWidth)
     ui.kindView:SetPoint("TOPLEFT")
+    ui.kindView:SetPoint("TOPRIGHT")
 
     -- Kept up to date while the page is open: a gather, a forget, or the map's filter.
     internal.OnChanged(function()

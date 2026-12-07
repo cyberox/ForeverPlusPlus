@@ -249,7 +249,7 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 | Not listed | `IsAvailable()` is false on this client. |
 
 - A click on a module picks it and opens its parts. A click on a part scrolls the page to its band.
-- Tool pages aren't in a group's list: they are on the Tools tab (below). A row per page under its
+- Tool pages aren't in a group's list: they are on the Tools tab (below), in the same rows. A row per page under its
   module was tried on 2026-12-06 and taken out the same day: still hard to find, since the player
   had to know which group and module a page was under.
 - The minus folds the picked module's parts away; the plus, or a click on the module, lists them
@@ -307,41 +307,53 @@ tab after the nine groups' (in the window, before Profiles, Changelog, and About
 2026-12-06; [settings.md](settings.md#tool-pages) has the rules. Not a group: it lists pages, not
 modules, so the nine-modules rule, NEW, and the search's group chips don't reach it.
 
-In our window, the pages are a list in the list's place and the picked one is beside it, at the
-panel's width, in the page's box:
+Which pages are listed (the maintainer's call, 2026-12-06): a Developer group page (Console
+Variables, CPU Profiler, Debug) only while its module is on, since its module is turned on on the
+Developer tab; every other page always, with a checkbox in its row that is its module's (or its
+part's) own switch a second time.
+
+In our window, the pages are a list in the list's place, in a group list's own rows, and the
+picked one is beside it, filling the page's box and following the window as it's resized:
 
 ```
 | [Interface][Units][Items][Map][Quests][Chat][Character][System][Developer][Tools]  [Profiles]... |
 |------------------------+------------------------------------------------------------------------|
-| [ Tools              ] | Stat Weights                                            [Reset Weights]|
-| Stat Weights  Upgrade A| ===========================================================           |
-| Gathering Map          | Class [Warrior v]   Tree [Arms v]                                      |
-| Controller Mode        | Strength            <------o-----> 1.00                                |
-| Console Variables      | Agility             <---o--------> 0.50                                |
-| CPU Profiler           | ...                                                                    |
-| Debug                  |                                                                        |
+| [ Tools              ] | Stat Weights                       [Import][Export][x] Show All [Reset]|
+|    [x] Stat Weights Upg| =======================================================================|
+|    [x] Gathering Map   | Class [Warrior v]   Tree [Arms v]                                      |
+|    [ ] Controller Mode | Strength            <------o-----> 1.00                                |
+|        CPU Profiler    | Agility             <---o--------> 0.50                                |
+|                        | ...                                                                    |
 +------------------------+------------------------------------------------------------------------+
-  ^ gold while it can open, gray while not; the owner's name small at the right where it isn't
-    the title; the picked row lit as a picked module's is
+  ^ the rows of a group's list: the plus and minus's room, the checkbox (its module's, or its
+    part's: ticking turns on what the page needs, unticking turns off the part, or the module),
+    the name in gold (gray while it can't open), the owner's name small at the right where a
+    module has its parts count. A Developer page has no checkbox, only its room, and is there
+    only while its module is on (here CPU Profiler; Console Variables and Debug are off).
 ```
 
-In Blizzard's panel the canvas is a tool page's own width, with no room for a list beside it, so
-the pages are a row of small tabs over the page instead (an equal share each where they don't all
-fit, the title cut short, the whole of it in the tooltip):
+The page's title is on the line a module's title is on, its divider where a module's is, and its
+rows start where a module's description does.
+
+In Blizzard's panel the canvas hasn't the width for a list beside the page, so the pages are a
+row of small tabs over the page instead (an equal share each where they don't all fit, the title
+cut short, the whole of it in the tooltip). There's no room for a checkbox in a tab: a page that's
+off says so in its place, with Turn On.
 
 ```
 | [Interface][Units][Items][Map][Quests][Chat][Character][System][Developer][Tools] [Search  ] |
 |---------------------------------------------------------------------------------------------|
-|  Stat Weights | Gathering Map | Controller Mode | Console Var.. | CPU Profiler | Debug       |
+|  Stat Weights | Gathering Map | Controller Mode | CPU Profiler                               |
 |  ============                                                                               |
-|  Stat Weights                                                              [Reset Weights]  |
+|  Stat Weights                                     [Import][Export][x] Show All [Reset]      |
 |  ===========================================================================                |
 |  Class [Warrior v]   Tree [Arms v]                                                          |
 |  ...                                                                                        |
 +---------------------------------------------------------------------------------------------+
 ```
 
-A page whose module or part is off keeps its row or tab, gray, and in its place:
+A page whose module or part is off (not a Developer one, which isn't listed then) keeps its row
+or tab, gray, its checkbox unticked, and in its place:
 
 ```
 |  Stat Weights                                                                       |
@@ -350,10 +362,14 @@ A page whose module or part is off keeps its row or tab, gray, and in its place:
 |  [Turn On]                                                                          |
 ```
 
-- The tab opens on the page last picked this session, else the first that can open.
+- The tab opens on the page last picked this session, else the first that can open. A Developer
+  page that's open when its module turns off gives way to the first.
+- The tab shows only while it lists a page.
 - Every way to a tool page lands here with it picked: Open Page in a module's head, the Open row
-  under a part's band, a search result, `ns.OpenPage`, and the `/fpp` commands. No Back: a group's
-  tab goes back to the module last picked in it.
+  under a part's band, a search result, `ns.OpenPage`, and the `/fpp` commands. A Developer page
+  whose module is off isn't here: its module opens, on the Developer tab. No Back: a group's tab
+  goes back to the module last picked in it.
+- A search typed here shows its results in the page's place; clearing it comes back here.
 - Ten tabs and the search box share the panel's tab row: where the labels don't fit at the form's
   room around them, that room shrinks to 6 each, then the search box narrows to 90, and only
   then does the row scroll.

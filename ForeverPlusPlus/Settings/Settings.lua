@@ -741,9 +741,15 @@ local function addLine(view, font, text, gap, indent)
 end
 S.addOptionRow, S.addButtonRow, S.addLine, S.addGrayRow = addOptionRow, addButtonRow, addLine, addGrayRow
 
----Draws the Debug module's own page, opened from its module: the rows Debug.lua adds (its tools,
----and every module's debug options and buttons, under their sections), scrolling, in the same
----rows as the Settings page's, so they look and work the same.
+-- The control column of the Debug page's rows, from their right edge, as the Settings page's
+-- module pages have theirs (Page.lua's FORMS: the panel's).
+local DEBUG_CONTROL = 170
+
+---Draws the Debug module's own page, a tool page on the Settings page's Tools tab: the rows
+---Debug.lua adds (its tools, and every module's debug options and buttons, under their sections),
+---scrolling, in the same rows as the Settings page's, so they look and work the same. The rows are
+---made at the page's width, so they're made again when that changes (the page fills the room it's
+---shown in, our window's or the panel's).
 ---@param frame table the empty page
 function S.BuildDebugPage(frame)
     local module = ns.modules.Debug
@@ -751,24 +757,52 @@ function S.BuildDebugPage(frame)
     local scroll = Kit.NewScroll(frame)
     scroll:SetPoint("TOPLEFT", 4, -60)
     scroll:SetPoint("BOTTOMRIGHT", -28, 8)
-    local width = frame:GetWidth()
-    width = (width > 0 and width or 615) - 40
-    local view = Kit.NewView(scroll, width)
-    scroll:SetScrollChild(view)
-    S.AddDebugRows(view, function()
+    local function debugOn()
         return module.db.enabled and true or false
-    end)
-    local function update()
-        view.Refresh()
-        layoutStack(view)
     end
-    bind(module.name, update)
-    for other in pairs(view.follows) do
-        if other ~= module.name then
-            bind(other, update)
+    local view, update, built
+    local function build(width)
+        if view then
+            for name in pairs(view.follows) do
+                S.unbind(name, update)
+            end
+            S.unbind(module.name, update)
+            view:Hide()
+        end
+        built = width
+        local each = Kit.NewView(scroll, width)
+        each.controlLeft = width - DEBUG_CONTROL - RESET_SIZE
+        scroll:SetScrollChild(each)
+        S.AddDebugRows(each, debugOn)
+        view = each
+        function update()
+            each.Refresh()
+            layoutStack(each)
+        end
+        bind(module.name, update)
+        for other in pairs(each.follows) do
+            if other ~= module.name then
+                bind(other, update)
+            end
         end
     end
-    frame:HookScript("OnShow", update)
+    local function widthOf()
+        local width = frame:GetWidth()
+        return (width > 0 and width or 615) - 40
+    end
+    build(widthOf())
+    -- Made again once a resize settles, at the new width.
+    local refit = ns.Frames.Coalesce(function()
+        local width = widthOf()
+        if width ~= built then
+            build(width)
+            scroll:SetVerticalScroll(0)
+        end
+    end, 0.1)
+    frame:HookScript("OnSizeChanged", refit)
+    frame:HookScript("OnShow", function()
+        update()
+    end)
 end
 
 ---While `frame` is shown, the modules with a `cvar` option follow that CVar when it changes
@@ -935,7 +969,9 @@ function ns.OpenSettings(name, key)
 end
 
 ---Opens a module's tool page (`BuildPage`), or a part's, on the Settings page's Tools tab, where
----a page whose module or part is off says what to turn on, with a button that does.
+---a page whose module or part is off says what to turn on, with a button that does. A Developer
+---group page whose module is off isn't on the tab: its module opens instead, on the Developer
+---tab, where it's turned on.
 ---@param name string a module
 ---@param partKey? string the part whose page it is
 ---@return boolean opened false when this client's Settings can't open to it
@@ -943,6 +979,9 @@ function ns.OpenPage(name, partKey)
     local module = ns.modules[name]
     if not (module and Model.Listed(module)) then
         return openAt()
+    end
+    if not Model.Tool(Model.ToolKey(name, partKey)) then
+        return openAt(name, partKey)
     end
     return openAt(name, partKey, nil, true)
 end
