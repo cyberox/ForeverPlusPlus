@@ -15,6 +15,7 @@ return {
     require("scrolls"),
     require("weaponbuffs"),
     require("restores"),
+    require("wellfed"),
     require("newitems"),
     require("gametext"),
     require("gamekeys"),

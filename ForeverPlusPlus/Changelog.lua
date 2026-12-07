@@ -33,6 +33,14 @@ ns.changelog = {
                     .. "Button cast: Call Pet, Revive Pet once the pet is dead, or the demon you "
                     .. "summoned last (the Imp when you have no Soul Shard). It never asks while "
                     .. "you're mounted or flying, or after you dismissed the pet yourself." },
+                { L.SMARTMACROS_TITLE, "Food Buff and Sleeping Bag, two new parts, off by default. "
+                    .. "Food Buff keeps a macro that eats the best food in your bags for your level "
+                    .. "that makes you Well Fed, and shows a button that eats it while you aren't Well "
+                    .. "Fed, for the extra experience while leveling (Only While Leveling, on, hides it "
+                    .. "at the highest level). Sleeping Bag shows a button that unrolls your sleeping "
+                    .. "bag while you're leveling and don't have its experience bonus, and with Until "
+                    .. "Fully Rested, until the bonus has stacked 3 times. Both buttons show only out of "
+                    .. "combat, and you place them in Edit Mode. Thanks to xh43k for the idea." },
                 { L.TRAINERSPELLS_TITLE, "A new part of the Trainers module, off by default, that shows the class spells "
                     .. "your trainer teaches in a panel beside the spellbook: what you can learn now, "
                     .. "with what it costs together, what comes at each later level, and what you "

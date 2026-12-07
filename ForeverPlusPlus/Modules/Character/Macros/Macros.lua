@@ -1,5 +1,6 @@
--- Macros: macros Forever++ writes and keeps up to date, one part each (SmartBuff.lua, and
--- Restore.lua's Health and Mana macros). A
+-- Macros: macros Forever++ writes and keeps up to date, one part each (SmartBuff.lua,
+-- Restore.lua's Health and Mana macros, and FoodBuff.lua's), and Sleeping Bag (SleepingBag.lua), a
+-- part with only a button. A
 -- part's macro is a general macro shared by your characters: made when its checkbox turns on, and
 -- deleted for all of them when it turns off. Each character rewrites it for its own class when it
 -- logs in or anything changes. The game doesn't let addons make or change macros in combat, so a

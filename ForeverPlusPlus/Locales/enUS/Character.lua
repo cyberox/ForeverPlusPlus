@@ -391,6 +391,31 @@ L.MACROS_RESTORE_CONJURED_DESC = "Out of combat, use a Mage's conjured food or w
     .. "drink you bought or cooked. Off, whichever gives back the most."
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "Put the Health macro on your cursor, to drop on an action bar."
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "Put the Mana macro on your cursor, to drop on an action bar."
+-- Food Buff
+L.MACROS_FOODBUFF = "Food Buff"
+L.MACROS_FOODBUFF_DESC = "Keep a macro that eats the best food in your bags that gives a buff when "
+    .. "you eat it for 10 seconds. While leveling, the buff also gives more experience."
+-- The macro's name, at most 16 letters. The same in every language: the module finds its macro
+-- by this name, so another name would make a second one.
+-- [english]
+L.MACROS_FOODBUFF_MACRO = "Food - F++"
+-- [/english]
+L.MACROS_FOODBUFF_REMINDER_DESC = "Show a button that eats that food while you don't have its buff, "
+    .. "out of combat."
+L.MACROS_FOODBUFF_LEVELING = "Only While Leveling"
+L.MACROS_FOODBUFF_LEVELING_DESC = "Hide the button at the highest level, where the buff's extra "
+    .. "experience does nothing."
+L.MACROS_FOODBUFF_BUTTON = "Food Buff Button" -- the button's name in Edit Mode
+L.MACROS_FOODBUFF_PICKUP = "Food Buff Macro"
+L.MACROS_FOODBUFF_PICKUP_DESC = "Put the Food Buff macro on your cursor, to drop on an action bar."
+-- Sleeping Bag
+L.MACROS_SLEEPINGBAG = "Sleeping Bag"
+L.MACROS_SLEEPINGBAG_DESC = "Show a button that unrolls your sleeping bag while you're leveling and "
+    .. "don't have its extra experience, out of combat. Rest in the bag for a minute to get it."
+L.MACROS_SLEEPINGBAG_STACKS = "Until Fully Rested"
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "Keep showing the button until the extra experience has stacked 3 "
+    .. "times, not only while you have none."
+L.MACROS_SLEEPINGBAG_BUTTON = "Sleeping Bag Button" -- the button's name in Edit Mode
 
 -- Professions
 L.PROFESSIONS_TITLE = "Professions" -- [game: TRADE_SKILLS]

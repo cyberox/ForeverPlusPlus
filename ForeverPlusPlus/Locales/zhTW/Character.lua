@@ -287,6 +287,24 @@ L.MACROS_RESTORE_CONJURED_DESC = "戰鬥外先用法師製造的食物或水，�
     .. "關閉時使用恢復最多的。"
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "將生命力巨集放到游標上，以便拖放到快捷列。"
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "將法力巨集放到游標上，以便拖放到快捷列。"
+-- Food Buff
+L.MACROS_FOODBUFF = "食物增益"
+L.MACROS_FOODBUFF_DESC = "保留一個巨集，吃掉背包裡最好的增益食物：進食10秒後獲得增益效果。升級期間，該增益"
+    .. "還會提供更多經驗值。"
+-- MACROS_FOODBUFF_MACRO, the macro's own name, is left to enUS (at most 16 letters).
+L.MACROS_FOODBUFF_REMINDER_DESC = "在戰鬥外、你沒有該食物的增益時，顯示一個吃掉這種食物的按鈕。"
+L.MACROS_FOODBUFF_LEVELING = "僅在升級時"
+L.MACROS_FOODBUFF_LEVELING_DESC = "在最高等級時隱藏按鈕，此時增益的額外經驗值沒有作用。"
+L.MACROS_FOODBUFF_BUTTON = "食物增益按鈕"
+L.MACROS_FOODBUFF_PICKUP = "食物增益巨集"
+L.MACROS_FOODBUFF_PICKUP_DESC = "將食物增益巨集放到游標上，以便拖放到快捷列。"
+-- Sleeping Bag
+L.MACROS_SLEEPINGBAG = "睡袋"
+L.MACROS_SLEEPINGBAG_DESC = "在戰鬥外、你升級期間且沒有睡袋的額外經驗值時，顯示一個鋪開睡袋的按鈕。"
+    .. "在睡袋裡休息一分鐘即可獲得。"
+L.MACROS_SLEEPINGBAG_STACKS = "直到充分休息"
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "一直顯示按鈕，直到額外經驗值疊加到3層，而不只是在沒有時顯示。"
+L.MACROS_SLEEPINGBAG_BUTTON = "睡袋按鈕"
 
 -- Professions
 L.PROFESSIONS_DESC = "在專業視窗中加入：依技能提升機率著色的配方、還能提升幾次技能、改變顏色之等級的進度條、"

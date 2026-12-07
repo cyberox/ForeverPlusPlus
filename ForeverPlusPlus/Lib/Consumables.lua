@@ -5,7 +5,10 @@
 -- level (`Best`), and what a health or mana macro uses in and out of combat (`Plan`). `Best` and
 -- `Plan` are only rules, with no calls to the game, so the offline tests run them. And bandages:
 -- which items are (`IsBandage`), whether a cast is one's (`IsBandageSpell`), and whether the
--- player can't be bandaged again yet (`Bandaged`).
+-- player can't be bandaged again yet (`Bandaged`). And the food that makes you Well Fed
+-- (Lib/Generated/WellFed.lua): which items do (`WellFedInfo`), those in the bags
+-- (`WellFedInBags`), the best a level can eat (`BestWellFed`), and whether the player is Well Fed
+-- now (`WellFed`).
 local _, ns = ...
 
 local ipairs, type, select, sort, pcall = ipairs, type, select, table.sort, pcall
@@ -223,6 +226,106 @@ function Consumables.Bandaged()
             local expires = aura.expirationTime
             return true, ns.IsNumber(expires) and expires > 0 and expires or nil
         end
+    end
+    return false
+end
+
+-- Well Fed -----------------------------------------------------------------------------------------
+
+-- Item ID -> { level, itemLevel }: the food and drink that make you Well Fed once you've eaten for
+-- 10 seconds, generated for each build. And every aura named Well Fed, by spell ID. GameData sets,
+-- so Self Test says when the client no longer has one.
+local WELL_FED_FOODS = ns.GameData.New("wellFedFoods", ns.TableData and ns.TableData.wellFedFoods or {},
+    { kind = "item", label = "Well Fed food" })
+local WELL_FED_AURAS = ns.GameData.New("wellFedAuras", ns.TableData and ns.TableData.wellFedAuras or {},
+    { kind = "spell", label = "Well Fed auras" })
+
+---Whether an item makes you Well Fed: the level it needs and its item level, or nil.
+---@param itemID number
+---@return number|nil level
+---@return number itemLevel
+function Consumables.WellFedInfo(itemID)
+    local entry = itemID and WELL_FED_FOODS:Get(itemID)
+    if type(entry) ~= "table" then
+        return nil, 0
+    end
+    return entry[1] or 0, entry[2] or 0
+end
+
+---The food in the bags that makes you Well Fed, one entry per item however many stacks:
+---{ id, level, itemLevel, count }, by ID.
+---@return table[]
+function Consumables.WellFedInBags()
+    local byID, list = {}, {}
+    ns.Bags.Each(function(_, _, info)
+        local id = info and info.itemID
+        if ns.IsNumber(id) then
+            local entry = byID[id]
+            if entry == nil then
+                local level, itemLevel = Consumables.WellFedInfo(id)
+                entry = level and { id = id, level = levelOf(id, level), itemLevel = itemLevel, count = 0 }
+                    or false
+                byID[id] = entry
+                if entry then
+                    list[#list + 1] = entry
+                end
+            end
+            if entry then
+                local count = info.stackCount
+                entry.count = entry.count + (ns.IsNumber(count) and count or 1)
+            end
+        end
+    end)
+    sort(list, function(a, b) return a.id < b.id end)
+    return list
+end
+
+---The best of `items` (WellFedInBags' entries) a character of `level` can eat: the highest item
+---level, which is the stronger buff, then the smaller stack, so one runs out instead of two being
+---kept, then the lower ID.
+---@param items table[]
+---@param level number
+---@return table|nil entry
+function Consumables.BestWellFed(items, level)
+    local best
+    for _, item in ipairs(items) do
+        local count = item.count or 1
+        if (item.level or 0) <= level and count > 0 then
+            local itemLevel, bestLevel = item.itemLevel or 0, best and best.itemLevel or 0
+            if not best or itemLevel > bestLevel
+                or itemLevel == bestLevel and (count < (best.count or 1)
+                    or count == (best.count or 1) and item.id < best.id) then
+                best = item
+            end
+        end
+    end
+    return best
+end
+
+---Whether the player is Well Fed now, from any food: true, false, or nil while the player's auras
+---can't be read (secret, in combat mostly).
+---@return boolean?
+function Consumables.WellFed()
+    if not ns.AurasReadable() then
+        return nil
+    end
+    local fed, unknown = false, false
+    local listed = ns.EachAura("player", "HELPFUL", function(aura)
+        local id = aura.spellId
+        if not ns.IsNumber(id) then
+            unknown = true
+        elseif WELL_FED_AURAS:Get(id) then
+            fed = true
+        end
+    end)
+    if not listed then
+        return nil
+    end
+    if fed then
+        return true
+    end
+    if unknown then
+        return nil
     end
     return false
 end

@@ -350,6 +350,29 @@ L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "Legt das Makro Gesundheit auf Euren Mausz
     .. "einer Aktionsleiste abzulegen."
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "Legt das Makro Mana auf Euren Mauszeiger, um es auf einer "
     .. "Aktionsleiste abzulegen."
+-- Food Buff
+L.MACROS_FOODBUFF = "Essensbuff"
+L.MACROS_FOODBUFF_DESC = "Hält ein Makro, das das beste Essen aus Euren Taschen isst, das einen Buff "
+    .. "gibt, wenn Ihr es 10 Sekunden lang esst. Beim Leveln gibt der Buff auch mehr Erfahrung."
+-- MACROS_FOODBUFF_MACRO, the macro's own name, is left to enUS (at most 16 letters).
+L.MACROS_FOODBUFF_REMINDER_DESC = "Zeigt außerhalb des Kampfes einen Knopf, der dieses Essen isst, "
+    .. "solange Ihr seinen Buff nicht habt."
+L.MACROS_FOODBUFF_LEVELING = "Nur beim Leveln"
+L.MACROS_FOODBUFF_LEVELING_DESC = "Verbirgt den Knopf auf der höchsten Stufe, wo die zusätzliche "
+    .. "Erfahrung des Buffs nichts bringt."
+L.MACROS_FOODBUFF_BUTTON = "Essensbuff-Knopf"
+L.MACROS_FOODBUFF_PICKUP = "Makro „Essensbuff“"
+L.MACROS_FOODBUFF_PICKUP_DESC = "Legt das Makro „Essensbuff“ auf Euren Mauszeiger, um es auf einer "
+    .. "Aktionsleiste abzulegen."
+-- Sleeping Bag
+L.MACROS_SLEEPINGBAG = "Schlafsack"
+L.MACROS_SLEEPINGBAG_DESC = "Zeigt außerhalb des Kampfes einen Knopf, der Euren Schlafsack ausrollt, "
+    .. "solange Ihr levelt und seine zusätzliche Erfahrung nicht habt. Ruht eine Minute im Schlafsack, "
+    .. "um sie zu bekommen."
+L.MACROS_SLEEPINGBAG_STACKS = "Bis voll ausgeruht"
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "Zeigt den Knopf weiter, bis die zusätzliche Erfahrung dreimal "
+    .. "gestapelt ist, nicht nur, solange Ihr keine habt."
+L.MACROS_SLEEPINGBAG_BUTTON = "Schlafsack-Knopf"
 
 -- Professions
 L.PROFESSIONS_DESC = "Ergänzt das Berufsfenster um Rezepte, gefärbt nach Eurer Chance auf einen "

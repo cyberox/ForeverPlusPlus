@@ -90,6 +90,15 @@ ns.Data.mountSpeedEnchants = {
     [464] = "INVTYPE_FEET", -- Mithril Spurs (item 7969, spell 9783)
 }
 
+-- Smart Macros' Sleeping Bag: the items whose use unrolls a sleeping bag to rest in for an
+-- experience bonus. Cozy Sleeping Bag (use spell Unroll Bag, 429961, which gives Well-Rested,
+-- 429959, stacking to 3) is in build 1.60.1.71139's ItemSparse and ItemXItemEffect tables
+-- (wago.tools, read 2026-12-07). It came with Season of Discovery; whether Forever players can get
+-- it is Unverified (a tester says they can).
+ns.Data.sleepingBags = {
+    [211527] = true, -- Cozy Sleeping Bag
+}
+
 -- Auto Restock and Low Reagents Warning (through Lib/Reagents.lua): the reagents each class's
 -- spells use up, by class token and item ID, each with the spells that use it. From the client's
 -- SpellReagents rows for the class spells in Lib/Generated/ClassSpells.lua, and ItemSparse for the

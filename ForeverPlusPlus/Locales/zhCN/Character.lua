@@ -287,6 +287,24 @@ L.MACROS_RESTORE_CONJURED_DESC = "战斗外先用法师制造的食物或水，�
     .. "关闭时使用恢复最多的。"
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "把“生命”宏放到你的光标上，以便拖到动作条上。"
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "把“法力”宏放到你的光标上，以便拖到动作条上。"
+-- Food Buff
+L.MACROS_FOODBUFF = "食物增益"
+L.MACROS_FOODBUFF_DESC = "保留一个宏，吃掉背包里最好的增益食物：进食10秒后获得增益效果。升级期间，该增益"
+    .. "还会提供更多经验值。"
+-- MACROS_FOODBUFF_MACRO, the macro's own name, is left to enUS (at most 16 letters).
+L.MACROS_FOODBUFF_REMINDER_DESC = "在战斗外、你没有该食物的增益时，显示一个吃掉这种食物的按钮。"
+L.MACROS_FOODBUFF_LEVELING = "仅在升级时"
+L.MACROS_FOODBUFF_LEVELING_DESC = "在最高等级时隐藏按钮，此时增益的额外经验值没有作用。"
+L.MACROS_FOODBUFF_BUTTON = "食物增益按钮"
+L.MACROS_FOODBUFF_PICKUP = "食物增益宏"
+L.MACROS_FOODBUFF_PICKUP_DESC = "把“食物增益”宏放到你的光标上，以便拖到动作条上。"
+-- Sleeping Bag
+L.MACROS_SLEEPINGBAG = "睡袋"
+L.MACROS_SLEEPINGBAG_DESC = "在战斗外、你升级期间且没有睡袋的额外经验值时，显示一个铺开睡袋的按钮。"
+    .. "在睡袋里休息一分钟即可获得。"
+L.MACROS_SLEEPINGBAG_STACKS = "直到充分休息"
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "一直显示按钮，直到额外经验值叠加到3层，而不只是在没有时显示。"
+L.MACROS_SLEEPINGBAG_BUTTON = "睡袋按钮"
 
 -- Professions
 L.PROFESSIONS_DESC = "在专业窗口中添加：按技能提升几率着色的配方、剩余的技能提升次数、显示变色等级的条、"

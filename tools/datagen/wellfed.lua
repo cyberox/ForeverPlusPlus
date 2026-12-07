@@ -1,0 +1,131 @@
+-- Lib/Generated/WellFed.lua: the food and drink that make you Well Fed, and the Well Fed auras, for
+-- Lib/Consumables.lua (Macros' Well Fed macro and reminder button).
+--
+-- An item's use spell is ItemXItemEffect -> ItemEffect (TriggerType 0, on use) -> SpellID. An item
+-- makes you Well Fed when one of its use spell's effects (SpellEffect) triggers a spell
+-- (EffectTriggerSpell) named "Well Fed": a periodic trigger aura (EffectAura 23 or 227) that fires
+-- once you've eaten for 10 seconds, or a trigger spell (Effect 64). That's the same rule
+-- restores.lua uses to leave these foods out of the plain ones. Left out: anything but Item class 0
+-- (Consumable), items ItemSparse has no row for, worn items, deprecated ones (Flags_0 0x10), and
+-- test items.
+--
+-- The auras are every spell named "Well Fed" in SpellName (enUS, the tables' default), whatever
+-- gives it, so a buff from a feast or another food counts as being Well Fed too. Forever's "Well
+-- Fed XP Boost" (1243969, more experience from kills while leveling) has another name and no food
+-- triggers it in the tables: the server gives it beside Well Fed.
+local CSV = require("csv")
+local Lua = require("luaout")
+
+local M = {
+    path = "ForeverPlusPlus/Lib/Generated/WellFed.lua",
+    tables = { "Item", "ItemSparse", "ItemEffect", "ItemXItemEffect", "SpellEffect", "SpellName" },
+}
+
+local Int = CSV.Int
+
+local ON_USE = 0 -- ItemEffect.TriggerType
+local CONSUMABLE = 0 -- Item.ClassID
+local DEPRECATED = 0x10 -- ItemSparse.Flags_0
+local WELL_FED = "Well Fed" -- SpellName.Name_lang of the aura
+
+local function test(name)
+    return name:find("^%[DNT%]") or name:find("^Deprecated") or name:find("Test") or name:find("DONOTREUSE")
+end
+
+local function has(flags, flag)
+    return math.floor(flags / flag) % 2 == 1
+end
+
+-- For summary.lua: an item's or an aura's line, keyed by its kind and ID.
+function M.Entry(line)
+    local id = line:match("^    %[(%d+)%] = {")
+    if id then
+        return "food " .. id, line
+    end
+    id = line:match("^    %[(%d+)%] = true")
+    if id then
+        return "aura " .. id, line
+    end
+end
+
+function M.Build(t, build, script)
+    local auras = {} -- spell ID -> true for each named Well Fed
+    for _, row in ipairs(CSV.Records(t.SpellName, "SpellName", { "ID", "Name_lang" })) do
+        if row.Name_lang == WELL_FED then
+            auras[Int(row.ID, "SpellName.ID")] = true
+        end
+    end
+    local feeds = {} -- spell ID -> true when an effect of it triggers a Well Fed aura
+    for _, row in ipairs(CSV.Records(t.SpellEffect, "SpellEffect", { "SpellID", "EffectTriggerSpell" })) do
+        if auras[Int(row.EffectTriggerSpell, "EffectTriggerSpell")] then
+            feeds[Int(row.SpellID, "SpellEffect.SpellID")] = true
+        end
+    end
+
+    local uses = {} -- item effect ID -> its on-use spell
+    for _, row in ipairs(CSV.Records(t.ItemEffect, "ItemEffect", { "ID", "TriggerType", "SpellID" })) do
+        if Int(row.TriggerType, "TriggerType") == ON_USE then
+            uses[Int(row.ID, "ItemEffect.ID")] = Int(row.SpellID, "ItemEffect.SpellID")
+        end
+    end
+    local fed = {} -- item ID -> true when an on-use spell of it makes you Well Fed
+    for _, row in ipairs(CSV.Records(t.ItemXItemEffect, "ItemXItemEffect", { "ItemEffectID", "ItemID" })) do
+        local spell = uses[Int(row.ItemEffectID, "ItemEffectID")]
+        if spell and feeds[spell] then
+            fed[Int(row.ItemID, "ItemID")] = true
+        end
+    end
+
+    local consumable = {} -- item ID -> true for consumables
+    for _, row in ipairs(CSV.Records(t.Item, "Item", { "ID", "ClassID" })) do
+        if Int(row.ClassID, "ClassID") == CONSUMABLE then
+            consumable[Int(row.ID, "Item.ID")] = true
+        end
+    end
+
+    local list = {}
+    for _, row in ipairs(CSV.Records(t.ItemSparse, "ItemSparse",
+        { "ID", "Display_lang", "InventoryType", "Flags_0", "RequiredLevel", "ItemLevel" })) do
+        local id = Int(row.ID, "ItemSparse.ID")
+        if fed[id] and consumable[id] and Int(row.InventoryType, "InventoryType") == 0
+            and not has(Int(row.Flags_0, "Flags_0"), DEPRECATED) and not test(row.Display_lang) then
+            list[#list + 1] = { id = id, name = row.Display_lang,
+                level = math.max(Int(row.RequiredLevel, "RequiredLevel"), 0),
+                itemLevel = math.max(Int(row.ItemLevel, "ItemLevel"), 0) }
+        end
+    end
+    table.sort(list, function(a, b)
+        return a.id < b.id
+    end)
+    local auraList = {}
+    for id in pairs(auras) do
+        auraList[#auraList + 1] = id
+    end
+    table.sort(auraList)
+
+    local out = {
+        "-- The food and drink that make you Well Fed, by item ID: { level, itemLevel }, the level the item",
+        "-- needs and its item level. And every aura named Well Fed, by spell ID. From the game's Item,",
+        "-- ItemSparse, ItemEffect, SpellEffect, and SpellName tables.",
+        "--",
+        "-- Generated by " .. script .. " from wago.tools' tables for build " .. build .. ".",
+        "-- Don't edit it by hand: run the script again after a patch.",
+        "local _, ns = ...",
+        "",
+        "ns.TableData = ns.TableData or {}",
+        "ns.TableData.wellFedFoods = {",
+    }
+    for _, entry in ipairs(list) do
+        out[#out + 1] = ("    [%d] = { %d, %d }, -- %s"):format(entry.id, entry.level, entry.itemLevel,
+            Lua.Comment(entry.name))
+    end
+    out[#out + 1] = "}"
+    out[#out + 1] = "ns.TableData.wellFedAuras = {"
+    for _, id in ipairs(auraList) do
+        out[#out + 1] = ("    [%d] = true,"):format(id)
+    end
+    out[#out + 1] = "}"
+    return table.concat(out, "\n") .. "\n"
+end
+
+return M

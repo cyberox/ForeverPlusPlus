@@ -26,6 +26,7 @@ C_UnitAuras = {
     end,
 }
 T.load("Lib/Generated/Restores")
+T.load("Lib/Generated/WellFed")
 T.load("Lib/Bags", ns)
 T.load("Lib/Consumables", ns)
 local C = ns.Consumables
@@ -180,3 +181,55 @@ auras[11196] = "secret aura"
 same(bandaged(), {}, "bandaged: a secret answer is unknown")
 auras[11196] = nil
 game.secret = nil
+
+-- Well Fed ---------------------------------------------------------------------------------------
+
+local foods, fedAuras = ns.TableData.wellFedFoods, ns.TableData.wellFedAuras
+same(foods[20452], { 45, 55 }, "well fed: Smoked Desert Dumplings")
+same(foods[249865], { 1, 5 }, "well fed: a Forever drink (Peace Tea)")
+same(foods[7806], { 1, 5 }, "well fed: Classic's candy (Lollipop)")
+eq(foods[8950], nil, "well fed: plain food left out (Homemade Cherry Pie)")
+eq(foods[13446], nil, "well fed: a potion left out")
+eq(fedAuras[1248406], true, "well fed auras: Forever's Stamina one")
+eq(fedAuras[19705], true, "well fed auras: Classic's")
+eq(fedAuras[1243969], nil, "well fed auras: the XP boost has another name")
+eq(C.WellFedInfo(20452), 45, "well fed info: the level it needs")
+eq(C.WellFedInfo(8950), nil, "well fed info: plain food isn't")
+local inBags = C.WellFedInBags()
+eq(#inBags, 1, "well fed in bags: only the Well Fed food")
+eq(inBags[1].id .. "x" .. inBags[1].count, "20452x5", "well fed in bags: its count")
+
+local function fed(id, level, itemLevel, count)
+    return { id = id, level = level, itemLevel = itemLevel, count = count or 1 }
+end
+local menu = { fed(1, 1, 10, 5), fed(2, 25, 35, 3), fed(3, 25, 35, 1), fed(4, 45, 55) }
+eq(C.BestWellFed(menu, 60).id, 4, "best well fed: the highest item level")
+eq(C.BestWellFed(menu, 30).id, 3, "best well fed: too high a level left out, then the smaller stack")
+eq(C.BestWellFed(menu, 1).id, 1, "best well fed: level 1")
+eq(C.BestWellFed({ fed(9, 5, 15), fed(8, 5, 15) }, 10).id, 8, "best well fed: a full tie goes to the lower ID")
+eq(C.BestWellFed({ fed(1, 10, 20) }, 5), nil, "best well fed: nothing usable")
+eq(C.BestWellFed({}, 60), nil, "best well fed: empty bags")
+
+-- The player's buffs, as ns.EachAura gives them.
+local buffs, listed = {}, true
+local eachAura = ns.EachAura
+ns.EachAura = function(_, _, fn)
+    for _, aura in ipairs(buffs) do
+        fn(aura)
+    end
+    return listed
+end
+eq(C.WellFed(), false, "well fed: no buffs")
+buffs = { { spellId = 1459 } }
+eq(C.WellFed(), false, "well fed: another buff")
+buffs = { { spellId = 1459 }, { spellId = 19705 } }
+eq(C.WellFed(), true, "well fed: a Well Fed aura")
+game.secret = "secret id"
+buffs = { { spellId = "secret id" } }
+eq(C.WellFed(), nil, "well fed: a secret ID is unknown")
+buffs = { { spellId = "secret id" }, { spellId = 1248406 } }
+eq(C.WellFed(), true, "well fed: one readable Well Fed aura is enough")
+game.secret = nil
+listed = false
+eq(C.WellFed(), nil, "well fed: auras that can't be listed")
+ns.EachAura = eachAura

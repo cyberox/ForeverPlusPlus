@@ -351,6 +351,29 @@ L.MACROS_RESTORE_CONJURED_DESC = "Вне боя сотворенная маго�
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "Взять макрос «Здоровье» на курсор, чтобы положить на панель "
     .. "команд."
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "Взять макрос «Мана» на курсор, чтобы положить на панель команд."
+-- Food Buff
+L.MACROS_FOODBUFF = "Сытная еда"
+L.MACROS_FOODBUFF_DESC = "Держать макрос, который ест лучшую еду из сумок, дающую эффект, если есть "
+    .. "ее 10 секунд. Пока вы повышаете уровень, этот эффект также дает больше опыта."
+-- MACROS_FOODBUFF_MACRO, the macro's own name, is left to enUS (at most 16 letters).
+L.MACROS_FOODBUFF_REMINDER_DESC = "Показывать вне боя кнопку, которая ест эту еду, пока у вас нет ее "
+    .. "эффекта."
+L.MACROS_FOODBUFF_LEVELING = "Только при повышении уровня"
+L.MACROS_FOODBUFF_LEVELING_DESC = "Скрывать кнопку на максимальном уровне, где дополнительный опыт "
+    .. "от эффекта ничего не дает."
+L.MACROS_FOODBUFF_BUTTON = "Кнопка сытной еды"
+L.MACROS_FOODBUFF_PICKUP = "Макрос «Сытная еда»"
+L.MACROS_FOODBUFF_PICKUP_DESC = "Взять макрос «Сытная еда» на курсор, чтобы положить на панель "
+    .. "команд."
+-- Sleeping Bag
+L.MACROS_SLEEPINGBAG = "Спальный мешок"
+L.MACROS_SLEEPINGBAG_DESC = "Показывать вне боя кнопку, которая расстилает ваш спальный мешок, пока "
+    .. "вы повышаете уровень и у вас нет его дополнительного опыта. Отдохните в мешке минуту, чтобы "
+    .. "получить его."
+L.MACROS_SLEEPINGBAG_STACKS = "До полного отдыха"
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "Показывать кнопку, пока дополнительный опыт не наберет 3 "
+    .. "суммирования, а не только пока его нет."
+L.MACROS_SLEEPINGBAG_BUTTON = "Кнопка спального мешка"
 
 -- Professions
 L.PROFESSIONS_DESC = "Добавить в окно профессии: цвет рецептов по шансу повысить навык, оставшиеся "

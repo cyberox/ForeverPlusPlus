@@ -311,6 +311,28 @@ L.MACROS_RESTORE_CONJURED_DESC = "전투 밖에서 마법사가 창조한 음식
     .. "씁니다. 끄면 가장 많이 회복하는 것을 씁니다."
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "생명력 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "마나 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
+-- Food Buff
+L.MACROS_FOODBUFF = "음식 강화 효과"
+L.MACROS_FOODBUFF_DESC = "10초 동안 먹으면 강화 효과를 주는 음식 중 가방에서 가장 좋은 것을 먹는 "
+    .. "매크로를 유지합니다. 레벨을 올리는 동안에는 이 효과가 경험치도 더 줍니다."
+-- MACROS_FOODBUFF_MACRO, the macro's own name, is left to enUS (at most 16 letters).
+L.MACROS_FOODBUFF_REMINDER_DESC = "그 음식의 강화 효과가 없는 동안 전투 밖에서 그 음식을 먹는 버튼을 "
+    .. "표시합니다."
+L.MACROS_FOODBUFF_LEVELING = "레벨업 중에만"
+L.MACROS_FOODBUFF_LEVELING_DESC = "강화 효과의 추가 경험치가 쓸모없는 최고 레벨에서는 버튼을 "
+    .. "숨깁니다."
+L.MACROS_FOODBUFF_BUTTON = "음식 강화 효과 버튼"
+L.MACROS_FOODBUFF_PICKUP = "음식 강화 효과 매크로"
+L.MACROS_FOODBUFF_PICKUP_DESC = "음식 강화 효과 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 "
+    .. "합니다."
+-- Sleeping Bag
+L.MACROS_SLEEPINGBAG = "침낭"
+L.MACROS_SLEEPINGBAG_DESC = "레벨을 올리는 중이고 침낭의 추가 경험치가 없는 동안 전투 밖에서 침낭을 "
+    .. "펼치는 버튼을 표시합니다. 침낭 안에서 1분 동안 쉬면 얻습니다."
+L.MACROS_SLEEPINGBAG_STACKS = "완전히 쉴 때까지"
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "추가 경험치가 없을 때만이 아니라 3번 중첩될 때까지 버튼을 계속 "
+    .. "표시합니다."
+L.MACROS_SLEEPINGBAG_BUTTON = "침낭 버튼"
 
 -- Professions
 L.PROFESSIONS_DESC = "전문 기술 창에 숙련도 상승 확률에 따른 제조법 색상, 남은 숙련도 상승 횟수, 색이 바뀌는 "
