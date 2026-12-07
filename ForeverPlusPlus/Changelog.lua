@@ -629,6 +629,9 @@ ns.changelog = {
                     .. "main hand only, never the shield, and doesn't suggest a two-hander over weapon "
                     .. "and shield. Fury Warriors and Rogues aren't offered a shield for their off-hand "
                     .. "weapon." },
+                { L.QUESTITEMBUTTON_TITLE, "Only Near Its Quest leaves out a far quest's item on "
+                    .. "the Deeprun Tram too, where the game gives no place to measure from. A "
+                    .. "Wetlands quest's item showed there. Thanks to xh43k for the report." },
                 "Alert sounds play at full volume, in Error Catcher, Durability Warning, Flight "
                     .. "Timer, Combat Alert, and every other Sound choice. Some, such as Error Buzz, "
                     .. "played at half. Thanks to xh43k for the report.",

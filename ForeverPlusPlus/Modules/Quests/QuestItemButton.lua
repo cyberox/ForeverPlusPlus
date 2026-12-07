@@ -18,7 +18,9 @@
 -- than the slider's yards, on another continent by the game's word, with every place QuestieDB
 -- lists for it on another map than your zone's, or a dungeon or raid quest while you're outside
 -- an instance. A quest nothing gives a place for stays in, and so does every quest where your
--- own place can't be read, as in a dungeon. Items With No Known Place off leaves those out as
+-- own place can't be read, as in a dungeon. Outside an instance with no place to read (the
+-- Deeprun Tram), a quest QuestieDB lists only on other maps than the one you're on, or the zone
+-- you were last on, is still far. Items With No Known Place off leaves those out as
 -- well (an item used anywhere, an item matched to no quest), but never the selected quest's, and
 -- never where your own place can't be read, where every item would have none.
 --
@@ -56,7 +58,7 @@ local CreateFrame, UIParent = CreateFrame, UIParent
 local GetBindingKey, GetBindingText = GetBindingKey, GetBindingText
 local InCombatLockdown, IsShiftKeyDown, GameTooltip = InCombatLockdown, IsShiftKeyDown, GameTooltip
 local UnitExists, UnitCanAttack = UnitExists, UnitCanAttack
-local C_QuestLog, C_Item, C_Container = C_QuestLog, C_Item, C_Container
+local C_QuestLog, C_Item, C_Container, C_Map = C_QuestLog, C_Item, C_Container, C_Map
 
 local L = ns.L
 local WorldMap, QuestieDB = ns.WorldMap, ns.QuestieDB
@@ -152,6 +154,9 @@ local points = {} -- quest ID -> its map point (WorldMap.QuestPoint), or false
 local spots = {} -- quest ID -> QuestieDB spawns on spotsMap, or false
 local elsewhere = {} -- quest ID -> true when QuestieDB lists places for it, and none on spotsMap
 local spotsMap -- the zone map spots and points were worked out on
+local lastZone -- the zone map the player was last placed on
+local away = {} -- quest ID -> true when QuestieDB lists places for it, and none on awayMap
+local awayMap -- the map away was worked out on, where no place can be read
 local recheck = ns.Frames.Timer(module)
 
 -- Items ------------------------------------------------------------------------------------------
@@ -318,8 +323,9 @@ end
 -- How far the quest is in yards, or nil when nothing says, and then true when it's known to be
 -- far all the same: on another continent, or all of it on other maps than the player's zone.
 -- `here` is where the player stands on their zone's map: { mapID, x, y, width, height }, or nil
--- where it can't be read.
-local function distance(questID, here)
+-- where it can't be read. `around`, only where it can't be read outside an instance, is the map
+-- the player is on without a place on it (the Deeprun Tram), or the zone they were last placed on.
+local function distance(questID, here, around)
     local get = C_QuestLog.GetDistanceSqToQuest
     local offContinent = false
     if get then
@@ -346,6 +352,17 @@ local function distance(questID, here)
         end
     end
     if not (here and here.width and QuestieDB.IsReady()) then
+        -- No place to measure from, but a quest QuestieDB places only on other maps is far all the
+        -- same: a Wetlands quest's item, on the tram under Ironforge.
+        if around and QuestieDB.IsReady() then
+            local gone = away[questID]
+            if gone == nil then
+                local list, other = QuestieDB.QuestSpots(questID, around)
+                gone = not list and other == true
+                away[questID] = gone
+            end
+            return nil, offContinent or gone
+        end
         return nil, offContinent
     end
     -- What QuestieDB says the quest has you go to, as spawns on the zone's map (Lib/QuestieDB.lua),
@@ -374,8 +391,27 @@ local function whereAmI()
     if not mapID then
         return nil
     end
+    lastZone = mapID
     local width, height = WorldMap.Size(mapID)
     return { mapID = mapID, x = x, y = y, width = width, height = height }
+end
+
+-- The map to judge quests by where the player has no place to read outside an instance: the
+-- Deeprun Tram is an instance of the world's own, on no zone's map, so the game gives no place and
+-- no distance there. The map the game says the player is on (as a zone, where it's in one), else
+-- the zone they were last placed on.
+local function aroundMap()
+    local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if isNumber(mapID) then
+        mapID = WorldMap.Zone(mapID) or mapID
+    else
+        mapID = lastZone
+    end
+    if mapID ~= awayMap then
+        awayMap = mapID
+        wipe(away)
+    end
+    return mapID
 end
 
 -- Whether a quest is done in a dungeon or raid: the client's tag, else QuestieDB's raid flag.
@@ -401,6 +437,7 @@ local function choose()
     local several = #candidates > 1
     local here = (several or limit) and whereAmI() or nil
     local placeless = outside and here ~= nil and not module.db.nowhere
+    local around = outside and not here and aroundMap() or nil
     local best, bestRank, bestYards
     for _, candidate in ipairs(candidates) do
         local questID = candidate.questID
@@ -410,7 +447,7 @@ local function choose()
                 far = true
             -- The selected quest's distance only matters to the limit, and a lone quest's too.
             elseif limit or (several and questID ~= selected) then
-                yards, far = distance(questID, here)
+                yards, far = distance(questID, here, around)
             end
             rank = questID == selected and 1 or (yards and 2 or 3)
         end
@@ -884,7 +921,9 @@ function module:OnDisable()
     wipe(points)
     wipe(spots)
     wipe(elsewhere)
-    spotsMap, wanted, wantedQuest, wantedFromLog, editing = nil, nil, nil, nil, false
+    wipe(away)
+    spotsMap, lastZone, awayMap = nil, nil, nil
+    wanted, wantedQuest, wantedFromLog, editing = nil, nil, nil, false
     if button then
         button:SetAlpha(0)
         button.watcher:Hide()

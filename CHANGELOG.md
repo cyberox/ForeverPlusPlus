@@ -152,6 +152,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Nameplates**: Player Nameplates and NPC Nameplates no longer turn Blizzard's friendly player and NPC nameplates back on at every login and reload: hide them with the game's keys and they stay hidden. While they're hidden, the part's options offer a Turn On button.
 - **Movable Windows**: The loot window is left at the mouse while the game's Loot Under Mouse setting is on: it no longer moves to a saved spot, and a drag isn't saved.
 - **Item Marks**: Upgrade Arrows compares a tank's one-handed weapons with the main hand only, never the shield, and doesn't suggest a two-hander over weapon and shield. Fury Warriors and Rogues aren't offered a shield for their off-hand weapon.
+- **Quest Item Button**: Only Near Its Quest leaves out a far quest's item on the Deeprun Tram too, where the game gives no place to measure from. A Wetlands quest's item showed there. Thanks to xh43k for the report.
 - Alert sounds play at full volume, in Error Catcher, Durability Warning, Flight Timer, Combat Alert, and every other Sound choice. Some, such as Error Buzz, played at half. Thanks to xh43k for the report.
 
 ## 1.10.0 (2026-11-29)
