@@ -20,7 +20,7 @@
 --       inventory = { [guid] = { name, realm, class, level, money, seen, bags, bank } },
 --                                                     -- this account's characters' gold and items,
 --                                                     -- kept by Lib/Characters.lua while a module uses it
---       seenVersion, seenModules, foldedCategories, welcome, pickPreset, changelogByModule, selfTest, ...
+--       seenVersion, seenModules, seenUnreleased, hideExamples, foldedCategories, welcome, pickPreset, changelogByModule, selfTest, ...
 --                                                     -- the core's own
 --   }
 --   ForeverPlusPlusCharDB = { version = 9, profile = id, data = { [module] = { [key] = table } } }

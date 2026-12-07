@@ -297,7 +297,8 @@ alpha.db.enabled = nil
 core.SetOption("Bags", "sort", "kind")
 core.SetOption("Bags", "junk", true)
 
--- NEW marks. 0.9.0 isn't released, so what it adds stays marked; 0.8.0 is, and is seen once.
+-- NEW marks. 0.9.0 isn't released, so what it adds is seen by what it is; 0.8.0 is, and is seen
+-- by the version.
 core.db.seenVersion = "0.7.0"
 Model.MarkNew()
 eq(Model.IsNew("Zed") and Model.ModuleNew("Zed"), true, "new: a module added since the version last seen")
@@ -310,7 +311,16 @@ eq(Model.GroupNew("items") and not Model.GroupNew("character"), true,
     "new: a group's tab is marked while a module in it is")
 eq(Model.See("Zed"), true, "new: seeing a module")
 eq(Model.IsNew("Zed"), false, "new: takes its marks away")
-eq(Model.See("Bags") and Model.IsNew("Bags"), true, "new: but not what isn't released yet")
+eq(Model.See("Bags") and Model.IsNew("Bags"), false, "new: what isn't released yet goes once seen too")
+eq(core.db.seenUnreleased.Bags, "counterBig@0.9.0", "new: saved as what of it is unreleased")
+local colorOption = Model.Option(bags, "counterColor")
+colorOption.changed = "0.9.0"
+Model.MarkNew()
+eq(tostring(Model.IsNew(colorOption)) .. tostring(Model.IsNew(Model.Option(bags, "counterBig"))), "truetrue",
+    "new: a later build's change marks the module again, all it has unreleased")
+eq(Model.IsNew(colorOption) and core.db.seenUnreleased.Bags, nil, "new: and forgets what was seen of it")
+colorOption.changed = nil
+Model.MarkNew()
 eq(Model.See("Alpha"), false, "new: nothing to see in one with no marks")
 Model.ResetSeen()
 eq(tostring(Model.IsNew("Zed")) .. tostring(next(core.db.seenModules)), "falsenil",

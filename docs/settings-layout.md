@@ -130,7 +130,7 @@ panel. Both can be open at once, and both redraw from the same data.
 | List | 250 wide |
 | Control column | 190 wide |
 | Shelf at the side | As built: 360 wide, the pane's height, for a tall preview while the options keep 400 |
-| Shelf on top | As built: as tall as its stage, the full page width, for a short preview, and it folds |
+| Shelf on top | As built: as tall as its stage, the full page width, for a short preview |
 
 - The same three pieces as the panel. What the extra width buys: every tab at full size, a rail of
   part names beside the page in place of the dropdown, and the shelf at the side, so it takes no
@@ -286,10 +286,10 @@ Forever; each is probed, with a plain drawing in its place where the client lack
 
 | Piece | Rules |
 | --- | --- |
-| Head | The module's checkbox and title (Blizzard's page title font), "on of total" for its parts, Defaults for this module, and Blizzard's divider under it. A module with a tool page has an Open Page button here, which opens it on the Tools tab. |
+| Head | The module's checkbox and title (Blizzard's page title font), "on of total" for its parts, Defaults for this module, and Blizzard's divider under it. A module with a tool page has an Open Page button here, which opens it on the Tools tab. The Examples checkbox, the same on every module's head, shows or hides every page's previews and chat examples for the account: on the title's line in the window, on the line under it at the right in the panel. |
 | Description | Four lines at most. For a merged module it names its parts. |
 | Notices | The module's own, then any part's whose part is on. Gray rows, with a button or Go To. |
-| Shelf | The whole page's preview (the module's own, or a stage several parts paint), with a tab each where there's more than one. Hold to Compare shows it with the module off. Absent when there's nothing to show. A part's own sample is in its band instead. |
+| Shelf | The whole page's preview (the module's own, or a stage every part with a preview paints), with a tab each where there's more than one. Hold to Compare shows it with the module off. Absent when there's nothing to show. A part's own sample is in its band instead. |
 | Band | A part, as Blizzard's expand bar: its checkbox, gold title, NEW, option count toward the right, the arrow in the right cap, the undo arrow after the bar. Its options under it, under the part's section headers. A part with no options is a band with its description as one line. A click on the bar (not its controls) folds everything under it and opens it again, for the session; going to a place in a folded part opens it. |
 | Options with no part | A module's own options come first, under an Options band, before the parts. |
 | Option row | Label in gold at the left, control in the control column, an undo arrow when it differs from the base. NEW after the label. A `requires` option is indented one step under what it needs. A faint white wash across it while the mouse is over it or its control. |

@@ -1088,9 +1088,9 @@ function dressReminder(reminder)
     face.spell:SetTextColor(unpack(ns.Colors.GRAY))
 end
 
--- Smart Macros' preview: Smart Buff's Reminder Button, with the buff it would cast now or a
+-- Smart Buff's preview, in its band: its Reminder Button, with the buff it would cast now or a
 -- sample one, in the look its options give it. A click on it does nothing.
-macros.preview = {
+module.preview = {
     stage = "frame",
     build = function(parent)
         local sample = CreateFrame("Frame", nil, parent)

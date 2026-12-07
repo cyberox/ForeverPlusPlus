@@ -595,10 +595,10 @@ local function dress(toggle)
     ns.Keys.Label(toggle.HotKey, 10) -- Keybind Text's size and look, or Text Style's
 end
 
--- Fishing's preview: Fishing Mode Key's button with its key, unlit as the real one is until the
+-- Fishing Mode's preview, in its band: its button with its key, unlit as the real one is until the
 -- mode is on. A click lights it and puts it out again, as a click on the real one turns the mode
 -- on and off, so the Glow choice can be seen; it changes nothing else.
-parent.preview = {
+module.preview = {
     stage = "frame",
     build = function(frame)
         ---@type table

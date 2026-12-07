@@ -8,8 +8,9 @@
 -- A module paints a stage by declaring `module.preview = { stage = "actionbar", paint = fn }`, and
 -- a part of one the same way on itself (`part.preview`): it paints with its module's others on
 -- that stage, with `on` true while the part is. A module's page shows each where it belongs
--- (`Previews.Places`): the module's own, and a stage several of its parts paint, in the page's one
--- place; a part's alone in that part's band, over its options.
+-- (`Previews.Places`): the module's own, and a stage all its parts with a preview paint, in the
+-- page's one place; a part's alone, or one only some parts paint, in a part's band, over its
+-- options.
 -- `paint(stage, on)` draws on the stage's samples with the same functions that draw on the real
 -- frames, never a copy of them, so the sample can't show what the game won't; with `on` false it
 -- takes its drawing off. Only what the module decides from the character (whether an item is
@@ -183,10 +184,12 @@ end
 ---Where each of a module's previews goes on its page, so what a shelf shows belongs to what's
 ---around it. `page` is the previews of the whole page, for its one place (on top, or the column
 ---beside the options), in order, each `{ part = key }` (nil for the module's own): the module's
----own, then a stage that more than one part of it paints (all its marks on the one bag), once
----each. `bands` is the parts whose sample is theirs alone (`[key] = true`), drawn in their band
----over their options: a stage only that part paints on this page, or a stage of its own (the
----frame stage). A part on the stage of the module's own preview has no shelf of its own.
+---own, then a stage that every part of it with a preview paints (all its marks on the one bag),
+---once each. `bands` is the parts with a sample in their band (`[key] = true`), drawn over their
+---options: a stage only that part paints on this page, a stage of its own (the frame stage), or a
+---stage some of the parts paint but not all, in the first one's band (Quest Details' quest giver
+---list, under Quest Levels; Gray Quest Icons, which paints it too, has none of its own). A part
+---on the stage of the module's own preview has no shelf of its own.
 ---`listed`, the parts that have a band on the page (`[key] = true`), leaves the others out.
 ---@param module table
 ---@param listed? table
@@ -206,6 +209,13 @@ function Previews.Places(module, listed)
             end
         end
     end
+    -- The parts with a preview: a stage every one of them paints is the whole page's.
+    local parts = 0
+    for _, entry in ipairs(entries) do
+        if entry.part ~= nil then
+            parts = parts + 1
+        end
+    end
     local page, bands, placed = {}, {}, {}
     for _, entry in ipairs(entries) do
         local stage = entry.preview.stage
@@ -215,8 +225,15 @@ function Previews.Places(module, listed)
         elseif stages[stage].def.own or painters[stage] < 2 then
             bands[entry.part] = true
         elseif not placed[stage] then
-            page[#page + 1] = { part = entry.part }
             placed[stage] = true
+            if painters[stage] >= parts then
+                page[#page + 1] = { part = entry.part }
+            else
+                -- Some of the parts paint it, not all: it's in the first one's band, which is
+                -- what it's about there (Quest Details' quest giver list, under Quest Levels),
+                -- and the others that paint it have none of their own.
+                bands[entry.part] = true
+            end
         end
     end
     return page, bands
@@ -492,9 +509,9 @@ end
 ---it's held. The stage's frame is one (one per owner for a stage of its own, the frame stage),
 ---moved to whichever shelf shows. `shelf.Refresh()` draws it again, after an option changed.
 ---
----On top of a page the box can be folded to a strip by the button in its corner, for every
----preview at once and kept for the account (`ns.db.previewFolded`), and stays at the top of the
----page while its options scroll under it. With `scrolls` (a part's own, in its band) it scrolls
+---On top of a page the box stays at the top of the page while its options scroll under it. A
+---player who doesn't want the samples turns them all off with the page head's Examples checkbox
+---(Settings/Page.lua), which builds the page without shelves. With `scrolls` (a part's own, in its band) it scrolls
 ---away with its band instead, since the bands under it aren't its part's. With `side`, the shelf
 ---is a column beside the options instead: `parent` is a frame that doesn't scroll, the box is the
 ---shelf's own and never folds, and a stage wider than the column is drawn smaller to fit it.
@@ -511,10 +528,6 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
     local def = stage.def
     -- The one stage frame is drawn at this shelf's scale while this shelf shows it.
     local scale = side and min(1, (width - 8 - 2 * PAD) / def.width) or 1
-    local FOLDED = 28 -- a folded box's height
-    local function folded()
-        return not side and ns.db ~= nil and ns.db.previewFolded == true
-    end
     -- The shelf is only the box's place in the page. The box itself is over the page, a child of
     -- a frame over the scroll frame (overlayOf) and not of anything that scrolls: it follows the
     -- shelf down to the top of the page and stays there (shelf.Place), over the rows that go on
@@ -674,20 +687,6 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         controls[#controls + 1] = compare
     end
 
-    -- The shelf and its box as tall as the stage is now (`stage.height`: a live stage grows and
-    -- shrinks to what it shows, stage.resize), with the controls under it. Returns whether the
-    -- height changed.
-    -- Folded, it's a strip with the word Preview and the button that opens it again.
-    local fold, foldLabel
-    if not side then
-        fold = CreateFrame("Button", nil, box)
-        fold:SetSize(16, 16)
-        fold:SetPoint("TOPRIGHT", -6, -6)
-        fold:SetHighlightTexture("Interface\\Buttons\\UI-PlusButton-Hilight", "ADD")
-        foldLabel = box:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-        foldLabel:SetPoint("LEFT", box, "TOPLEFT", PAD, -FOLDED / 2)
-        foldLabel:SetText(L.PREVIEW_TITLE)
-    end
     -- A column's box has a button in that corner instead, which the page makes it bigger by
     -- (shelf.Fit): `shelf.OnExpand(expanded)` is the page's, called on its click. Not on a live
     -- stage, whose tooltip sizes itself.
@@ -714,31 +713,13 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
     end
     local laidOut
     local function layout()
-        local closed = folded()
         local height = (stage.height or def.height) * scale
-        local key = closed and "folded" or height
-        if key == laidOut then
+        if height == laidOut then
             return false
         end
-        laidOut = key
-        local total = FOLDED
-        if not closed then
-            local bottom = controls[1] and flow(box, controls, PAD + height + PAD, width - 8) or PAD + height
-            total = bottom + PAD
-        end
-        for _, control in ipairs(controls) do
-            control:SetShown(not closed)
-        end
-        if stage.shelf == shelf and stage.frame then
-            stage.frame:SetShown(not closed)
-        end
-        if fold then
-            fold:SetNormalTexture(closed and "Interface\\Buttons\\UI-PlusButton-Up"
-                or "Interface\\Buttons\\UI-MinusButton-Up")
-            fold:SetPushedTexture(closed and "Interface\\Buttons\\UI-PlusButton-Down"
-                or "Interface\\Buttons\\UI-MinusButton-Down")
-            foldLabel:SetShown(closed)
-        end
+        laidOut = height
+        local bottom = controls[1] and flow(box, controls, PAD + height + PAD, width - 8) or PAD + height
+        local total = bottom + PAD
         shelf:SetSize(width, total)
         if overlay then
             box:SetSize(width - 8, total)
@@ -814,7 +795,7 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         stage.frame:ClearAllPoints()
         -- The offset is in the stage's own, scaled, units.
         stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD / scale)
-        stage.frame:SetShown(not folded())
+        stage.frame:Show()
         function stage.sync()
             for _, control in ipairs(controls) do
                 if type(control.Sync) == "function" then
@@ -838,7 +819,7 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         shelf.Place()
         box:Show()
         if stage.shelf == shelf and stage.frame then
-            -- Folded or opened from another module's page since.
+            -- A live stage may have grown or shrunk since.
             if layout() and shelf.OnResize then
                 shelf.OnResize()
             end
@@ -846,15 +827,6 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         else
             attach()
         end
-    end
-    if fold then
-        fold:SetScript("OnClick", function()
-            ns.db.previewFolded = not folded() or nil
-            if layout() and shelf.OnResize then
-                shelf.OnResize()
-            end
-            Previews.Paint(stage.name)
-        end)
     end
 
     shelf:HookScript("OnShow", attach)
