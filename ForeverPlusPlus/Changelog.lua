@@ -383,8 +383,10 @@ ns.changelog = {
                     .. "some of a stack. It starts at all of them, as before." },
                 { L.CHANGELOG_SETTINGS, "Every tool page (Stat Weights, Gathering Map, Controller "
                     .. "Mode, Console Variables, CPU Profiler, and Debug) is on a new Tools tab after "
-                    .. "the groups, two clicks from opening Settings, and a page whose module is off "
-                    .. "says so, with a button that turns it on. The search finds them by name, and "
+                    .. "the groups, two clicks from opening Settings, each filling the window. Stat "
+                    .. "Weights, Gathering Map, and Controller Mode have their checkbox there too, and "
+                    .. "say so with a button that turns them on while they're off; Console Variables, "
+                    .. "CPU Profiler, and Debug are listed while they're on. The search finds them by name, and "
                     .. "new commands open the rest: /fpp nodes, /fpp controller, and, with Debug on, "
                     .. "/fpp debug." },
                 { L.CHANGELOG_SETTINGS, "A part's preview sits in that part's section, above its "
