@@ -154,6 +154,7 @@ L.TOOLTIPS_QUEST_LINES = "퀘스트 줄"
 L.TOOLTIPS_QUEST_LINES_DESC = "플레이어와 NPC 툴팁, 그리고 상자 같은 물체에 퀘스트 줄(퀘스트 이름, \"- 처치한 "
     .. "멧돼지: 0/8\" 같은 목표, 파티에서는 누구의 것인지)을 표시하거나 숨깁니다."
 L.TOOLTIPS_QUEST_LINES_SHOW = "표시"
+L.TOOLTIPS_QUEST_LINES_GROUP = "파티원의 진행 상황 숨기기"
 L.TOOLTIPS_QUEST_LINES_UNITS = "플레이어와 NPC에서 숨기기"
 L.TOOLTIPS_QUEST_LINES_ALL = "플레이어, NPC, 물체에서 숨기기"
 

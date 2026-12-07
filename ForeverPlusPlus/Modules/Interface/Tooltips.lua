@@ -69,7 +69,8 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     hideClickHint = false, -- leave "<Right click for frame settings>" off unit frames' tooltips
     hideTabTooltip = false, -- hide the tooltip of a chat window's tab
     hideHealthBar = false, -- hide the health bar under unit tooltips
-    questLines = "show", -- "show", "units" (hidden on unit tooltips), "all" (and on objects)
+    questLines = "show", -- "show", "party" (other members' progress hidden), "units" (hidden on unit
+    -- tooltips), "all" (and on objects)
     dropChance = true, -- a quest item's drop chance after its objective line; needs QuestieDB
     nameIcon = true, -- an item's or spell's icon before its name
     classSide = true, -- a player's class and side on one row
@@ -233,9 +234,10 @@ module.options = ns.Options({
         description = L.TOOLTIPS_HIDE_TAB_TOOLTIP_DESC, section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.8.0" },
     {
         key = "questLines", name = L.TOOLTIPS_QUEST_LINES, description = L.TOOLTIPS_QUEST_LINES_DESC,
-        section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.2.1",
+        section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.2.1", changed = "2.0.0", -- Hide Group Progress
         choices = {
             { "show", L.TOOLTIPS_QUEST_LINES_SHOW },
+            { "party", L.TOOLTIPS_QUEST_LINES_GROUP },
             { "units", L.TOOLTIPS_QUEST_LINES_UNITS },
             { "all", L.TOOLTIPS_QUEST_LINES_ALL },
         },
@@ -1741,14 +1743,77 @@ end
 -- since Blizzard keys its own callback tables by it.
 local QUEST_LINES = { "QuestTitle", "QuestObjective", "QuestPlayer" }
 
-local function skipQuestLine(tooltip)
+-- Hide Group Progress: in a group, Blizzard writes each quest's lines as its title, then for each
+-- member on it (the player too) a QuestPlayer line with the name and that member's objectives;
+-- lines before any name are the player's. The player's own objectives stay, without the name
+-- over them; another member's name and objectives go, and a quest with only others' lines goes
+-- with its title. A line is told one at a time, so the tooltip's whole data is read once at its
+-- first quest line, and kept by the data table, which Blizzard makes again each time it builds the
+-- tooltip. A name that can't be read (secret) is taken as the player's, so nothing is lost.
+local othersByData = setmetatable({}, { __mode = "k" }) -- tooltip data -> { line -> true } to leave out
+
+-- Whether a QuestPlayer line names the player: the name, maybe with more after a space.
+local function namesMe(text, me)
+    return me and (text == me or sub(text, 1, #me + 1) == me .. " ")
+end
+
+local function othersLines(data)
+    local skips = othersByData[data]
+    if skips then
+        return skips
+    end
+    skips = {}
+    othersByData[data] = skips
+    local types = Enum.TooltipDataLineType
+    local me = UnitName("player")
+    if not ns.IsText(me, true) then
+        me = nil
+    end
+    local title, titleMine, named, mine = nil, false, false, true
+    local function endQuest()
+        if title and named and not titleMine then
+            skips[title] = true
+        end
+    end
+    for _, line in ipairs(type(data.lines) == "table" and data.lines or {}) do
+        local kind, text = line.type, line.leftText
+        kind = readable(kind) and kind or nil -- a line of a kind that can't be read is left as it is
+        if kind == types.QuestTitle then
+            endQuest()
+            title, titleMine, named, mine = line, false, false, true
+        elseif kind == types.QuestPlayer then
+            if ns.IsText(text, true) then
+                named = true
+                mine = namesMe(text, me) and true or false
+                skips[line] = true
+            else
+                mine = true
+            end
+        elseif kind == types.QuestObjective then
+            if mine then
+                titleMine = true
+            else
+                skips[line] = true
+            end
+        end
+    end
+    endQuest()
+    return skips
+end
+
+local function skipQuestLine(tooltip, line)
     local mode = module.db.questLines
     if mode == "show" or not tooltip.GetProcessingTooltipInfo then
         return false
     end
     local info = tooltip:GetProcessingTooltipInfo()
-    local kind = info and info.tooltipData and info.tooltipData.type
+    local data = info and info.tooltipData
+    local kind = data and data.type
     local types = Enum.TooltipDataType
+    if mode == "party" then
+        return (kind == types.Unit or kind == types.Object) and type(line) == "table"
+            and othersLines(data)[line] or false
+    end
     return kind == types.Unit or (mode == "all" and kind == types.Object)
 end
 
@@ -1840,7 +1905,7 @@ local function objectiveParts(text)
 end
 
 local function questObjectiveLine(tooltip, line)
-    if skipQuestLine(tooltip) then
+    if skipQuestLine(tooltip, line) then
         return true
     end
     local text = line and line.leftText

@@ -161,6 +161,7 @@ L.TOOLTIPS_QUEST_LINES_DESC = "Показывать или скрывать ст
     .. "например «- Убито кабанов: 0/8», а в группе – чьи они) в подсказках игроков и NPC, а также "
     .. "объектов, например сундуков."
 L.TOOLTIPS_QUEST_LINES_SHOW = "Показывать"
+L.TOOLTIPS_QUEST_LINES_GROUP = "Скрывать прогресс участников группы"
 L.TOOLTIPS_QUEST_LINES_UNITS = "Скрывать у игроков и NPC"
 L.TOOLTIPS_QUEST_LINES_ALL = "Скрывать у игроков, NPC и объектов"
 

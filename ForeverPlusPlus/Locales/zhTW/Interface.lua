@@ -140,6 +140,7 @@ L.TOOLTIPS_QUEST_LINES = "任務資訊"
 L.TOOLTIPS_QUEST_LINES_DESC = "在玩家和NPC的提示資訊，以及箱子等物件上，顯示或隱藏任務資訊"
     .. "（任務名稱、例如「- 殺死野豬：0/8」的目標，以及在隊伍中是誰的任務）。"
 L.TOOLTIPS_QUEST_LINES_SHOW = "顯示"
+L.TOOLTIPS_QUEST_LINES_GROUP = "隱藏隊友的進度"
 L.TOOLTIPS_QUEST_LINES_UNITS = "在玩家和NPC上隱藏"
 L.TOOLTIPS_QUEST_LINES_ALL = "在玩家、NPC和物件上隱藏"
 
