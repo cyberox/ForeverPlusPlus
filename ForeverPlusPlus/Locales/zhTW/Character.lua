@@ -247,6 +247,8 @@ L.MACROS_SMARTBUFF_KEY_DESC = "在按鈕的圖示上顯示放有智慧增益巨�
     .. "也會將它縮短。"
 L.MACROS_SMARTBUFF_DISMISS = "隱藏時長"
 L.MACROS_SMARTBUFF_DISMISS_DESC = "右鍵點擊按鈕後，按鈕所顯示的增益隱藏多長時間。巨集仍會施放它。"
+L.MACROS_SMARTBUFF_DISMISS_RELOAD = "直到重新載入" -- Dismiss For's last step
+L.MACROS_SMARTBUFF_DISMISS_HINT_RELOAD = "<右鍵點擊以隱藏此增益，直到重新載入介面>"
 L.MACROS_SMARTBUFF_DISMISS_HINT = { "<右鍵點擊以隱藏此增益%d分鐘>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "你"
 L.MACROS_SMARTBUFF_TARGET = "你的目標"

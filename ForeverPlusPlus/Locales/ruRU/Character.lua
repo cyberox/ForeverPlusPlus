@@ -303,6 +303,8 @@ L.MACROS_SMARTBUFF_KEY_DESC = "Показывать на значке кнопк
 L.MACROS_SMARTBUFF_DISMISS = "Скрывать на"
 L.MACROS_SMARTBUFF_DISMISS_DESC = "На сколько правый щелчок по кнопке скрывает показанное на ней "
     .. "усиление. Макрос по-прежнему его накладывает."
+L.MACROS_SMARTBUFF_DISMISS_RELOAD = "До перезагрузки" -- Dismiss For's last step
+L.MACROS_SMARTBUFF_DISMISS_HINT_RELOAD = "<Щелкните правой кнопкой мыши, чтобы скрыть это усиление до перезагрузки>"
 L.MACROS_SMARTBUFF_DISMISS_HINT = { "<Щелкните правой кнопкой мыши, чтобы скрыть это усиление на %d минуту>",
     "<Щелкните правой кнопкой мыши, чтобы скрыть это усиление на %d минуты>",
     "<Щелкните правой кнопкой мыши, чтобы скрыть это усиление на %d минут>" } -- on the button's tooltip

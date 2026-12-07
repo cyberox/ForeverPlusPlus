@@ -102,6 +102,8 @@ local module = macros:NewPart({
     smartBuffScale = 100, -- percent
 })
 
+local DISMISS_RELOAD = 31 -- Dismiss For's last step: hidden until the reload, not for 31 minutes
+
 local function playersText(value)
     return format(ns.Text.Plural(L.MACROS_SMARTBUFF_WIDE_MIN_FORMAT, value), value)
 end
@@ -212,8 +214,12 @@ module:AddOptions({
     {
         key = "smartBuffDismiss", name = L.MACROS_SMARTBUFF_DISMISS,
         description = L.MACROS_SMARTBUFF_DISMISS_DESC, requires = "smartBuffReminder",
-        min = 1, max = 30, step = 1, format = ns.Text.Minutes, section = L.MACROS_SMARTBUFF_REMINDER,
-        added = "1.10.0",
+        -- One step past 30 minutes: until the reload, as long as the session lasts.
+        min = 1, max = DISMISS_RELOAD, step = 1, section = L.MACROS_SMARTBUFF_REMINDER,
+        format = function(minutes)
+            return minutes >= DISMISS_RELOAD and L.MACROS_SMARTBUFF_DISMISS_RELOAD or ns.Text.Minutes(minutes)
+        end,
+        added = "1.10.0", changed = "2.0.0",
     },
     -- The Reminder Button's frame, last under its own Frame header: its scale (Edit Mode's
     -- slider too), its icon's look, and its box.
@@ -1025,7 +1031,8 @@ local function onReminderEnter(self)
         GameTooltip:SetText(L.MACROS_SMARTBUFF)
     end
     local minutes = module.db.smartBuffDismiss
-    GameTooltip:AddLine(format(ns.Text.Plural(L.MACROS_SMARTBUFF_DISMISS_HINT, minutes), minutes),
+    GameTooltip:AddLine(minutes >= DISMISS_RELOAD and L.MACROS_SMARTBUFF_DISMISS_HINT_RELOAD
+        or format(ns.Text.Plural(L.MACROS_SMARTBUFF_DISMISS_HINT, minutes), minutes),
         GREEN_FONT_COLOR:GetRGB())
     GameTooltip:Show()
 end
@@ -1296,7 +1303,8 @@ end
 -- in combat, by PLAYER_REGEN_ENABLED's refresh).
 local function watchHidden()
     local set, soonest = hiddenBuffs()
-    if set then
+    -- Only those hidden until the reload: nothing to wait for.
+    if set and soonest < huge then
         dismissTimer:Start(soonest + 0.1, function()
             watchHidden()
             refresh()
@@ -1312,7 +1320,8 @@ function onReminderClick(self, button, down)
     if button ~= "RightButton" or down or not shown or not reminderOn() or InCombatLockdown() then
         return
     end
-    dismissed[shown.buff] = GetTime() + module.db.smartBuffDismiss * 60
+    local minutes = module.db.smartBuffDismiss
+    dismissed[shown.buff] = minutes >= DISMISS_RELOAD and huge or GetTime() + minutes * 60
     watchHidden()
     refresh()
     -- The tooltip follows: the next buff's, or none with nothing left to show.

@@ -269,6 +269,8 @@ L.MACROS_SMARTBUFF_KEY_DESC = "스마트 강화 효과 매크로가 놓인 행�
 L.MACROS_SMARTBUFF_DISMISS = "숨기는 시간"
 L.MACROS_SMARTBUFF_DISMISS_DESC = "버튼을 오른쪽 클릭했을 때 버튼이 보여 주는 강화 효과를 숨기는 "
     .. "시간입니다. 매크로는 그 효과를 그대로 시전합니다."
+L.MACROS_SMARTBUFF_DISMISS_RELOAD = "UI 재시작까지" -- Dismiss For's last step
+L.MACROS_SMARTBUFF_DISMISS_HINT_RELOAD = "<이 강화 효과를 UI 재시작까지 숨기려면 오른쪽 클릭>"
 L.MACROS_SMARTBUFF_DISMISS_HINT = { "<이 강화 효과를 %d분 동안 숨기려면 오른쪽 클릭>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "나"
 L.MACROS_SMARTBUFF_TARGET = "대상"

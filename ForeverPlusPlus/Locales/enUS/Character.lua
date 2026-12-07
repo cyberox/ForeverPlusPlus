@@ -304,6 +304,8 @@ L.MACROS_SMARTBUFF_KEY_DESC = "Show the key of the action button that holds the 
 L.MACROS_SMARTBUFF_DISMISS = "Dismiss For"
 L.MACROS_SMARTBUFF_DISMISS_DESC = "How long a right-click on the button hides the buff it shows. The "
     .. "macro still casts it."
+L.MACROS_SMARTBUFF_DISMISS_RELOAD = "Until Reload" -- Dismiss For's last step
+L.MACROS_SMARTBUFF_DISMISS_HINT_RELOAD = "<Right click to hide this buff until you reload>" -- on the button's tooltip
 L.MACROS_SMARTBUFF_DISMISS_HINT = { "<Right click to hide this buff for %d minute>",
     "<Right click to hide this buff for %d minutes>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "You"

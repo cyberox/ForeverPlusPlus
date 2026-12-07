@@ -301,6 +301,8 @@ L.MACROS_SMARTBUFF_KEY_DESC = "Zeigt die Taste des Aktionsbuttons, auf dem das M
 L.MACROS_SMARTBUFF_DISMISS = "Ausblenden für"
 L.MACROS_SMARTBUFF_DISMISS_DESC = "Wie lange ein Rechtsklick auf den Knopf den Buff, den er zeigt, "
     .. "ausblendet. Das Makro wirkt ihn weiterhin."
+L.MACROS_SMARTBUFF_DISMISS_RELOAD = "Bis zum Neuladen" -- Dismiss For's last step
+L.MACROS_SMARTBUFF_DISMISS_HINT_RELOAD = "<Rechtsklick, um diesen Buff bis zum Neuladen auszublenden>"
 L.MACROS_SMARTBUFF_DISMISS_HINT = { "<Rechtsklick, um diesen Buff %d Minute auszublenden>",
     "<Rechtsklick, um diesen Buff %d Minuten auszublenden>" } -- on the button's tooltip
 L.MACROS_SMARTBUFF_YOU = "Ihr"
