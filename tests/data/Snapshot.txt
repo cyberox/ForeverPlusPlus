@@ -697,6 +697,7 @@ option MinimapButton.menuOrder | dropdown "groups" of groups,category,title
 option MinimapButton.menuProfiles | checkbox true
 option MinimapButton.menuSide | dropdown "auto" of auto,left,right
 option MinimapButton.menuWeights | checkbox false
+option MinimapButton.onEdge | checkbox false
 option MinimapButton.swapClicks | checkbox true
 option MinimapButton.where | dropdown "minimap" of minimap,compartment,both
 option Mounts.boots | checkbox true | part mountGear

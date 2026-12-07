@@ -237,6 +237,9 @@ ns.changelog = {
                 { L.UPGRADEARROWS_TITLE, "Your primary and secondary talents each keep their own "
                     .. "tree pick on the stat weights page, so switching talents switches the "
                     .. "weights with them. Thanks to xh43k for the idea." },
+                { L.MINIMAPBUTTON_TITLE, "Keep On Edge, off by default, keeps the button on the "
+                    .. "minimap's border: dragging it slides it around the edge instead of putting "
+                    .. "it anywhere." },
                 { L.MINIMAPBUTTON_TITLE, "Stat Weights in Menu, off by default, adds a Stat Weights "
                     .. "submenu to the quick toggles for switching the talent tree Upgrade Arrows "
                     .. "judges gear by, such as a Druid's Feral Bear. Thanks to xh43k for the idea." },

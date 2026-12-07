@@ -8,7 +8,7 @@
 local _, ns = ...
 
 local format, type, tremove, sort = string.format, type, table.remove, table.sort
-local cos, sin, rad, floor = math.cos, math.sin, math.rad, math.floor
+local cos, sin, rad, deg, atan2, floor = math.cos, math.sin, math.rad, math.deg, math.atan2, math.floor
 local abs, max = math.abs, math.max
 local ipairs, pairs, next, wipe = ipairs, pairs, next, wipe
 local CreateFrame, GetCursorPosition = CreateFrame, GetCursorPosition
@@ -29,6 +29,7 @@ local GOLD_CODE = Colors.Code(GOLD[1], GOLD[2], GOLD[3])
 local module = ns.NewModule("MinimapButton", L.MINIMAPBUTTON_DESC, {
     enabled = true,
     where = "minimap", -- minimap, compartment, or both
+    onEdge = false, -- a drag only moves the button around the minimap's edge
     swapClicks = true, -- the quick toggles on a click and settings on a right-click
     keysLeftClick = true, -- with Swap Clicks, the error keys stay on a click
     menuSide = "auto", -- the quick toggles at the cursor as Blizzard opens them, or left or right
@@ -631,13 +632,15 @@ local REACH = 40 -- how far past the minimap's edge a drag can take the button, 
 -- Where the player dragged it (`saved.x`, `saved.y`, from the minimap's middle), or until they
 -- have, around the minimap's edge at the saved angle, its middle 10 past it: on a circle, or on a
 -- square while the minimap is square (Lib/MinimapPins.lua), so it stays on the edge in a corner.
+-- With Keep On Edge, always on the edge: a spot it was dragged to before goes to the edge in its
+-- direction.
 local function place()
     local saved = module.db.saved
     local x, y
-    if saved.x and saved.y then
+    if saved.x and saved.y and not module.db.onEdge then
         x, y = saved.x, saved.y
     else
-        local angle = rad(saved.angle or 200)
+        local angle = saved.x and saved.y and atan2(saved.y, saved.x) or rad(saved.angle or 200)
         local radius = Minimap:GetWidth() / 2 + 10
         x, y = cos(angle), sin(angle)
         if ns.MinimapPins.Square() then
@@ -665,11 +668,20 @@ local function clamp(v, limit)
 end
 
 -- While dragging: the button goes wherever the cursor takes it, on or around the minimap, keeping
--- the spot it was picked up by under the cursor (like the day and night indicator's drag).
+-- the spot it was picked up by under the cursor (like the day and night indicator's drag). With
+-- Keep On Edge, it slides around the edge toward the cursor instead, and keeps only the angle.
 local function follow()
     local x, y = cursorOnMap()
-    local limit = Minimap:GetWidth() / 2 + REACH
     local saved = module.db.saved
+    if module.db.onEdge then
+        if x ~= 0 or y ~= 0 then
+            saved.x, saved.y = nil, nil
+            saved.angle = floor(deg(atan2(y, x)) + 0.5) % 360
+            place()
+        end
+        return
+    end
+    local limit = Minimap:GetWidth() / 2 + REACH
     saved.x = floor(clamp(x - grabX, limit) + 0.5)
     saved.y = floor(clamp(y - grabY, limit) + 0.5)
     place()
@@ -847,6 +859,12 @@ module.options = {
         },
     },
     {
+        key = "onEdge",
+        name = L.MINIMAPBUTTON_ON_EDGE,
+        description = L.MINIMAPBUTTON_ON_EDGE_DESC,
+        added = "2.0.0",
+    },
+    {
         key = "swapClicks",
         name = L.SWAP_CLICKS,
         description = L.MINIMAPBUTTON_SWAP_DESC,
@@ -928,7 +946,7 @@ module.actions = {
 -- Three sections: the button, its menu of quick toggles, and what it does with Error Catcher's
 -- errors. The error rows grey out while Error Catcher is off, since there's nothing to click to.
 local SECTIONS = {
-    where = L.MINIMAPBUTTON_SECTION_BUTTON, swapClicks = L.MINIMAPBUTTON_SECTION_BUTTON,
+    where = L.MINIMAPBUTTON_SECTION_BUTTON, onEdge = L.MINIMAPBUTTON_SECTION_BUTTON, swapClicks = L.MINIMAPBUTTON_SECTION_BUTTON,
     -- Nested under Swap Click and Right Click, so it stays beside it.
     keysLeftClick = L.MINIMAPBUTTON_SECTION_BUTTON,
     menuSide = L.MINIMAPBUTTON_SECTION_TOGGLES, menuOrder = L.MINIMAPBUTTON_SECTION_TOGGLES,
@@ -979,7 +997,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "where" then
+    if key == "where" or key == "onEdge" then
         update()
     end
 end

@@ -120,6 +120,9 @@ L.MINIMAPBUTTON_WHERE_DESC = "버튼을 둘 곳입니다. 미니맵, 그 아래�
 L.MINIMAPBUTTON_WHERE_MINIMAP = "미니맵"
 L.MINIMAPBUTTON_WHERE_COMPARTMENT = "애드온 보관함"
 L.MINIMAPBUTTON_WHERE_BOTH = "모두"
+L.MINIMAPBUTTON_ON_EDGE = "가장자리에 고정"
+L.MINIMAPBUTTON_ON_EDGE_DESC = "미니맵 버튼을 미니맵 테두리에 고정합니다. 끌면 아무 곳에나 놓이지 않고 "
+    .. "가장자리를 따라 움직입니다."
 L.MINIMAPBUTTON_COMPARTMENT_COUNT = "%s (%d)" -- Forever++, errors this session
 L.MINIMAPBUTTON_TIP_SESSION = "이번 접속 오류"
 L.MINIMAPBUTTON_TIP_SAVED = "저장된 오류"

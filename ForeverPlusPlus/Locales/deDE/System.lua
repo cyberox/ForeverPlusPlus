@@ -126,6 +126,9 @@ L.MINIMAPBUTTON_WHERE_DESC = "Wo der Knopf sitzt: an der Minikarte, im Addon-Fac
 L.MINIMAPBUTTON_WHERE_MINIMAP = "Minikarte"
 L.MINIMAPBUTTON_WHERE_COMPARTMENT = "Addon-Fach"
 L.MINIMAPBUTTON_WHERE_BOTH = "Beides"
+L.MINIMAPBUTTON_ON_EDGE = "Am Rand halten"
+L.MINIMAPBUTTON_ON_EDGE_DESC = "Hält den Minikartenknopf am Rahmen der Minikarte: Ziehen schiebt ihn "
+    .. "am Rand entlang, statt ihn irgendwo abzusetzen."
 L.MINIMAPBUTTON_COMPARTMENT_COUNT = "%s (%d)" -- Forever++, errors this session
 L.MINIMAPBUTTON_TIP_SESSION = "Fehler dieser Sitzung"
 L.MINIMAPBUTTON_TIP_SAVED = "Gespeicherte Fehler"

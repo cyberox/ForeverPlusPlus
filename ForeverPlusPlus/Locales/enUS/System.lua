@@ -134,6 +134,9 @@ L.MINIMAPBUTTON_WHERE_DESC = "Where the button goes: on the minimap, in the addo
 L.MINIMAPBUTTON_WHERE_MINIMAP = "Minimap"
 L.MINIMAPBUTTON_WHERE_COMPARTMENT = "Addon Compartment"
 L.MINIMAPBUTTON_WHERE_BOTH = "Both"
+L.MINIMAPBUTTON_ON_EDGE = "Keep On Edge"
+L.MINIMAPBUTTON_ON_EDGE_DESC = "Keep the minimap button on the minimap's border: dragging it slides it "
+    .. "around the edge instead of putting it anywhere."
 L.MINIMAPBUTTON_COMPARTMENT_COUNT = "%s (%d)" -- Forever++, errors this session
 L.MINIMAPBUTTON_TIP_SESSION = "Errors This Session"
 L.MINIMAPBUTTON_TIP_SAVED = "Saved Errors"

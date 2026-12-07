@@ -125,6 +125,9 @@ L.MINIMAPBUTTON_WHERE_DESC = "Где находится кнопка: у мин�
 L.MINIMAPBUTTON_WHERE_MINIMAP = "У мини-карты"
 L.MINIMAPBUTTON_WHERE_COMPARTMENT = "В отсеке модификаций"
 L.MINIMAPBUTTON_WHERE_BOTH = "И там и там"
+L.MINIMAPBUTTON_ON_EDGE = "Держать на краю"
+L.MINIMAPBUTTON_ON_EDGE_DESC = "Держать кнопку на рамке мини-карты: при перетаскивании она скользит "
+    .. "по краю, а не ставится куда угодно."
 L.MINIMAPBUTTON_COMPARTMENT_COUNT = "%s (%d)" -- Forever++, errors this session
 L.MINIMAPBUTTON_TIP_SESSION = "Ошибки этого сеанса"
 L.MINIMAPBUTTON_TIP_SAVED = "Сохраненные ошибки"
