@@ -741,8 +741,10 @@ end
 -- and part with it. A module is seen once the player has clicked it and moved on. What's saved
 -- stays small: the version everything was seen in (ns.db.seenVersion), and the version each module
 -- was seen in since (ns.db.seenModules), dropped once nothing seen can be marked. What's tagged
--- after the last release in Changelog.lua isn't released yet, so only a development copy has it: it
--- stays marked whatever was seen, so everything added since the release shows.
+-- after the last release in Changelog.lua isn't released yet, so only a development or test copy
+-- has it, whose own version is the release before: a version can't say it was seen. So a click
+-- saves what of the module is unreleased instead (ns.db.seenUnreleased), and its marks go; a
+-- later build that adds or changes something of it gives a different list, which marks it again.
 
 local marked = {} -- module name (a new module), module table (one with a marked option), or
                   -- option table -> true while it's marked
@@ -765,15 +767,41 @@ local function unreleased(version)
     return type(version) == "string" and ns.Text.NewerVersion(version, Model.LastRelease()) and true or false
 end
 
+-- What of a module isn't released yet, as one string ("" for nothing): its own `added`, else each
+-- option's `added` or `changed` by its key, the same that would mark it.
+local function unreleasedOf(module)
+    if unreleased(module.added) then
+        return "@" .. module.added
+    end
+    local list = {}
+    for _, option in ipairs(shownOptions(module)) do
+        local version = unreleased(option.added) and option.added
+            or unreleased(option.changed) and option.changed
+        if version then
+            list[#list + 1] = format("%s@%s", tostring(option.key or option.name), version)
+        end
+    end
+    sort(list)
+    return table.concat(list, ",")
+end
+
+-- The unreleased lists of the modules seen (unreleasedOf), by name.
+local function seenUnreleased()
+    if type(ns.db.seenUnreleased) ~= "table" then
+        ns.db.seenUnreleased = {}
+    end
+    return ns.db.seenUnreleased
+end
+
 -- A version after the one module `name` was last seen in, and not after this one, or one not
--- released yet.
-local function since(version, name)
+-- released yet, unless the module was seen with what it has unreleased now (`seenNow`).
+local function since(version, name, seenNow)
     local Text = ns.Text
     if type(version) ~= "string" then
         return false
     end
     if unreleased(version) then
-        return true
+        return not seenNow
     end
     local seenIn = ns.db.seenVersion
     local module = ns.db.seenModules[name]
@@ -789,8 +817,16 @@ function Model.MarkNew()
     marking = true
     wipe(marked)
     local unseen -- something marked that seeing it takes away
+    local seen = seenUnreleased()
+    -- A module's list that changed since it was seen is forgotten, and marks it again.
+    for name, list in pairs(seen) do
+        local module = ns.modules[name]
+        if not module or unreleasedOf(module) ~= list then
+            seen[name] = nil
+        end
+    end
     local function mark(key, module, version, name)
-        if since(version, name) then
+        if since(version, name, seen[name] ~= nil) then
             marked[key] = true
             if module then
                 marked[module] = true
@@ -871,6 +907,8 @@ function Model.See(name)
         return false
     end
     ns.db.seenModules[name] = ns.version
+    local list = unreleasedOf(module)
+    seenUnreleased()[name] = list ~= "" and list or nil
     Model.MarkNew()
     return true
 end
@@ -880,6 +918,7 @@ end
 function Model.ResetSeen()
     ns.db.seenVersion = Model.LastRelease(ns.version)
     wipe(ns.db.seenModules)
+    wipe(seenUnreleased())
     if marking then
         Model.MarkNew()
     end
