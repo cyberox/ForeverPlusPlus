@@ -1,6 +1,8 @@
--- Vendors' Auto Sell Junk: sells the gray items in your bags when a merchant opens, and says in
--- chat what they sold for. Hold the Skip Key (Shift by default) while opening the merchant to skip
--- it. A module of its own (AutoSellJunk) up to 1.10.0.
+-- Vendors' Auto Sell Junk: sells the gray items in your bags when a merchant opens. Hold the Skip
+-- Key (Shift by default) while opening the merchant to skip it. A module of its own (AutoSellJunk)
+-- up to 1.10.0. It says nothing of what the junk sold for: the game's own receipt
+-- (Blizzard_MoneyReceipt) says "You gained:" as the merchant closes, so ours only repeated it. It
+-- says only what the game doesn't: junk left unsold for want of room on the buyback list.
 local _, ns = ...
 
 local format = string.format
@@ -8,7 +10,6 @@ local C_Container, C_Item = C_Container, C_Item
 local GetNumBuybackItems, GetBuybackItemLink = GetNumBuybackItems, GetBuybackItemLink
 
 local L = ns.L
-local money = ns.Money
 local Plural = ns.Text.Plural
 
 local BUYBACK_SLOTS = 12 -- the merchant's buyback list holds this many; older sales fall off it
@@ -58,21 +59,18 @@ local function buybackRoom()
     return BUYBACK_SLOTS - kept
 end
 
--- The line a visit says in chat: how many were sold and for how much, and how many were left for
--- want of room on the buyback list. Nil when there was no junk.
-local function soldText(sold, total, left)
-    if sold > 0 and left > 0 then
-        return format(Plural(L.AUTOSELLJUNK_SOLD_FULL, sold), sold, money(total), left)
-    elseif sold > 0 then
-        return format(Plural(L.AUTOSELLJUNK_SOLD, sold), sold, money(total))
-    elseif left > 0 then
+-- The line a visit says in chat: how many were left for want of room on the buyback list. Nil
+-- when none were.
+local function leftText(left)
+    if left > 0 then
         return format(Plural(L.AUTOSELLJUNK_FULL, left), left)
     end
 end
 
--- The Settings page's example: made-up junk sold.
+-- The Settings page's example: made-up junk left unsold, the one thing it says (nil without Keep
+-- Everything Buyable Back, which is what leaves junk unsold).
 function module:example()
-    return soldText(7, 1385, 0)
+    return self.db.buybackOnly and leftText(3) or nil
 end
 
 local function onMerchantShow()
@@ -81,21 +79,19 @@ local function onMerchantShow()
     end
     local limit = module.db.buybackOnly and buybackRoom() or nil
     -- Past the limit, junk is counted instead of sold, so the player hears what was left.
-    local sold, left, total = 0, 0, 0
+    local sold, left = 0, 0
     ns.Bags.Each(function(bag, slot, info) -- the reagent bag too
         if info and info.quality == Enum.ItemQuality.Poor and not info.hasNoValue
             and not info.isLocked then
             if limit and sold >= limit then
                 left = left + 1
             else
-                local price = ns.Prices.Vendor(info.hyperlink) or 0
-                total = total + price * (info.stackCount or 1)
                 sold = sold + 1
                 C_Container.UseContainerItem(bag, slot)
             end
         end
     end, true)
-    local text = soldText(sold, total, left)
+    local text = leftText(left)
     if text then
         module:Print(text)
     end

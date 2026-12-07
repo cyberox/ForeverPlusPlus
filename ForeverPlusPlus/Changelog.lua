@@ -371,7 +371,7 @@ ns.changelog = {
                     .. "friends, and your guildmates. Select Mail: a checkbox on each mail, and "
                     .. "Open Selected and Return Selected, one mail action at a time as the game's "
                     .. "own Open All Mail goes, stopping when your bags are full. Mail Summary "
-                    .. "says in chat the gold and items you took once you leave the mailbox." },
+                    .. "says in chat the items you took once you leave the mailbox." },
                 { L.QUESTPINS_TITLE, "Quest Objective Areas, a new part, off by default, puts dots on the world map where "
                     .. "the quests in your log send you: the creatures to kill, the objects to use, and what "
                     .. "drops the items they ask for, one dot for each group of spawns. Finished objectives "
@@ -438,6 +438,10 @@ ns.changelog = {
                 { L.SMARTMACROS_TITLE, "Smart Buff's Dismiss For has one more step past 30 minutes, "
                     .. "Until Reload, which hides a buff you right click on the Reminder Button for the "
                     .. "rest of the session. Thanks to xh43k for the idea." },
+                { L.VENDORS_TITLE, "Auto Sell Junk no longer says in chat what your junk sold for, "
+                    .. "since the game already says \"You gained:\" as you leave the merchant. It still "
+                    .. "says when junk was left unsold because the buyback list was full. Thanks to "
+                    .. "xh43k for pointing it out." },
                 { L.WAYPOINTS_TITLE, "Dismiss For has the same last step, Until Reload: a right "
                     .. "click on the arrow hides it and the marker for the rest of the session, or "
                     .. "until you set a new map pin." },

@@ -366,10 +366,10 @@ L.MAIL_SELECT_OPEN = "Open Selected"
 L.MAIL_SELECT_RETURN = "Return Selected"
 L.MAIL_SELECT_STOP = "Stop"
 L.MAIL_SUMMARY_TITLE = "Mail Summary"
-L.MAIL_SUMMARY_DESC = "Say in chat what you took from the mail once you leave the mailbox: the gold, "
-    .. "and each item with how many."
+L.MAIL_SUMMARY_DESC = "Say in chat the items you took from the mail once you leave the mailbox, each "
+    .. "with how many. The gold the game says itself."
 L.MAIL_SUMMARY_CHAT_DESC = "Say what a visit to the mailbox took."
-L.MAIL_SUMMARY_LINE = "From the mail: %s" -- the gold and items, in a list
+L.MAIL_SUMMARY_LINE = "From the mail: %s" -- the items, in a list
 L.MAIL_SUMMARY_MORE = { "%d more item", "%d more items" }
 
 -- ItemTooltips (a part with options of its own is a section named by its title, its checkbox under

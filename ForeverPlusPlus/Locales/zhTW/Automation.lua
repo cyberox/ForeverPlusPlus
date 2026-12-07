@@ -49,19 +49,12 @@ L.AUTOOPEN_OPENED = "已打開%s。" -- one or more item links, each maybe with 
 L.AUTOOPEN_COUNT = "%s x%d" -- item link, how many
 -- AutoSellJunk
 L.AUTOSELLJUNK_TITLE = "自動出售垃圾"
-L.AUTOSELLJUNK_DESC = "與商人交談時，出售背包中的灰色物品，並在聊天中顯示賣得的金額。"
-    .. "按住略過按鍵即可略過。"
+L.AUTOSELLJUNK_DESC = "與商人交談時，出售背包中的灰色物品。按住略過按鍵即可略過。"
 L.AUTOSELLJUNK_BUYBACK = "確保賣出的物品都能買回"
 L.AUTOSELLJUNK_BUYBACK_DESC = "只出售商人買回清單在你自己賣出的物品之外還放得下的垃圾數量，"
     .. "這樣誤賣的東西仍然可以買回。"
 L.AUTOSELLJUNK_KEY_DESC = "與商人交談時按住此鍵，就不會出售垃圾。"
-L.AUTOSELLJUNK_CHAT_DESC = "在聊天中顯示賣出了幾件物品、賣得多少錢，以及因買回清單已滿而未賣出的數量。"
--- count, money; the forms go by the count
-L.AUTOSELLJUNK_SOLD = { "已賣出%d件垃圾物品，獲得%s。" }
--- count, money, how many were left; the forms go by the first count
-L.AUTOSELLJUNK_SOLD_FULL = {
-    "已賣出%d件垃圾物品，獲得%s。買回清單已滿：%d件未賣出。",
-}
+L.AUTOSELLJUNK_CHAT_DESC = "在聊天中顯示因買回清單已滿而未賣出的垃圾數量。賣得多少錢，離開商人時遊戲會自己顯示。"
 L.AUTOSELLJUNK_FULL = { -- count
     "買回清單已滿：%d件垃圾物品未賣出。",
 }

@@ -54,20 +54,14 @@ L.AUTOOPEN_OPENED = "열었습니다: %s." -- one or more item links, each maybe
 L.AUTOOPEN_COUNT = "%s x%d" -- item link, how many
 -- AutoSellJunk
 L.AUTOSELLJUNK_TITLE = "자동 잡동사니 판매"
-L.AUTOSELLJUNK_DESC = "상인과 대화하면 가방에 있는 회색 아이템을 팔고, 판매 금액을 대화창에 알립니다. "
+L.AUTOSELLJUNK_DESC = "상인과 대화하면 가방에 있는 회색 아이템을 팝니다. "
     .. "건너뛰려면 건너뛰기 키를 누르고 있으십시오."
 L.AUTOSELLJUNK_BUYBACK = "재매입 가능 수량만 판매"
 L.AUTOSELLJUNK_BUYBACK_DESC = "직접 판 아이템 외에 상인의 재매입 목록에 남은 자리만큼만 잡동사니를 팔아, 실수로 "
     .. "판 물건도 다시 살 수 있게 합니다."
 L.AUTOSELLJUNK_KEY_DESC = "상인과 대화할 때 이 키를 누르고 있으면 잡동사니를 팔지 않습니다."
-L.AUTOSELLJUNK_CHAT_DESC = "판 아이템의 개수와 판매 금액, 그리고 재매입 목록이 가득 차서 팔지 못한 개수를 "
-    .. "대화창에 알립니다."
--- count, money; the forms go by the count
-L.AUTOSELLJUNK_SOLD = { "잡동사니 %d개를 %s에 팔았습니다." }
--- count, money, how many were left; the forms go by the first count
-L.AUTOSELLJUNK_SOLD_FULL = {
-    "잡동사니 %d개를 %s에 팔았습니다. 재매입 목록이 가득 찼습니다: %d개는 팔지 않았습니다.",
-}
+L.AUTOSELLJUNK_CHAT_DESC = "재매입 목록이 가득 차서 팔지 못한 잡동사니 개수를 대화창에 알립니다. "
+    .. "판매 금액은 상인을 떠날 때 게임이 직접 알려 줍니다."
 L.AUTOSELLJUNK_FULL = { -- count
     "재매입 목록이 가득 찼습니다: 잡동사니 %d개는 팔지 않았습니다.",
 }

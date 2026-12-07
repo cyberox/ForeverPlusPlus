@@ -61,21 +61,14 @@ L.AUTOOPEN_COUNT = "%s x%d" -- item link, how many
 -- AutoSellJunk
 L.AUTOSELLJUNK_TITLE = "Plunder automatisch verkaufen"
 L.AUTOSELLJUNK_DESC = "Verkauft die grauen Gegenstände in Euren Taschen, wenn Ihr mit einem Händler "
-    .. "sprecht, und nennt den Erlös im Chat. Haltet die Taste zum Überspringen, um es auszulassen."
+    .. "sprecht. Haltet die Taste zum Überspringen, um es auszulassen."
 L.AUTOSELLJUNK_BUYBACK = "Rückkaufplätze beachten"
 L.AUTOSELLJUNK_BUYBACK_DESC = "Verkauft nur so viel Plunder, wie neben Euren eigenen Verkäufen in die "
     .. "Rückkaufliste des Händlers passt, damit Ihr versehentlich Verkauftes noch zurückkaufen könnt."
 L.AUTOSELLJUNK_KEY_DESC = "Haltet diese Taste, während Ihr mit dem Händler sprecht, um Euren Plunder "
     .. "zu behalten."
-L.AUTOSELLJUNK_CHAT_DESC = "Nennt im Chat, wie viele Gegenstände verkauft wurden und für wie viel, "
-    .. "und wie viele unverkauft blieben, weil die Rückkaufliste voll war."
--- count, money; the forms go by the count
-L.AUTOSELLJUNK_SOLD = { "%d Plunderteil für %s verkauft.", "%d Plunderteile für %s verkauft." }
--- count, money, how many were left; the forms go by the first count
-L.AUTOSELLJUNK_SOLD_FULL = {
-    "%d Plunderteil für %s verkauft. Rückkauf ist voll: %d unverkauft.",
-    "%d Plunderteile für %s verkauft. Rückkauf ist voll: %d unverkauft.",
-}
+L.AUTOSELLJUNK_CHAT_DESC = "Nennt im Chat, wie viel Plunder unverkauft blieb, weil die Rückkaufliste "
+    .. "voll war. Den Erlös nennt das Spiel selbst, wenn Ihr den Händler verlasst."
 L.AUTOSELLJUNK_FULL = { -- count
     "Rückkauf ist voll: %d Plunderteil bleibt unverkauft.",
     "Rückkauf ist voll: %d Plunderteile bleiben unverkauft.",

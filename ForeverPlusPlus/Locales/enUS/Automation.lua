@@ -80,21 +80,14 @@ L.AUTOOPEN_OPENED = "Opened %s." -- one or more item links, each maybe with a co
 L.AUTOOPEN_COUNT = "%s x%d" -- item link, how many
 -- AutoSellJunk
 L.AUTOSELLJUNK_TITLE = "Auto Sell Junk"
-L.AUTOSELLJUNK_DESC = "Sell the gray items in your bags when you talk to a merchant, and say in "
-    .. "chat what they sold for. Hold the Skip Key to skip it."
+L.AUTOSELLJUNK_DESC = "Sell the gray items in your bags when you talk to a merchant. Hold the Skip "
+    .. "Key to skip it."
 L.AUTOSELLJUNK_BUYBACK = "Keep Everything Buyable Back"
 L.AUTOSELLJUNK_BUYBACK_DESC = "Sell only as much junk as the merchant's buyback list has room for "
     .. "beside what you sold yourself, so you can still buy back anything sold by mistake."
 L.AUTOSELLJUNK_KEY_DESC = "Hold this key as you talk to the merchant to leave your junk unsold."
-L.AUTOSELLJUNK_CHAT_DESC = "Say in chat how many items were sold and what they sold for, and how "
-    .. "many were left unsold because the buyback list was full."
--- count, money; the forms go by the count
-L.AUTOSELLJUNK_SOLD = { "Sold %d junk item for %s.", "Sold %d junk items for %s." }
--- count, money, how many were left; the forms go by the first count
-L.AUTOSELLJUNK_SOLD_FULL = {
-    "Sold %d junk item for %s. Buyback is full: %d left unsold.",
-    "Sold %d junk items for %s. Buyback is full: %d left unsold.",
-}
+L.AUTOSELLJUNK_CHAT_DESC = "Say in chat how many junk items were left unsold because the buyback "
+    .. "list was full. What they sold for the game says itself as you leave the merchant."
 L.AUTOSELLJUNK_FULL = { -- count
     "Buyback is full: %d junk item left unsold.",
     "Buyback is full: %d junk items left unsold.",
