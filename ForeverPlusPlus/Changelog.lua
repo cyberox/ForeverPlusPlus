@@ -129,7 +129,9 @@ ns.changelog = {
                     .. "are collapsed. Each name has a thin line beside it, and under Zone Headers in "
                     .. "Settings you can set its size, color, outline, alignment (left, in line with "
                     .. "the quest names, or centered), the space above and below it, and a count of "
-                    .. "the zone's tracked quests after the name or at the right. The headers show while the tracker has room for all of them." },
+                    .. "the zone's tracked quests after the name or at the right. With more quests "
+                    .. "than the tracker has room for, the headers stay and the quests at the bottom "
+                    .. "that don't fit are left out, as the game leaves out quests it has no room for." },
                 { L.CHANGELOG_SETTINGS, "A Preview at the top of a module's page shows a sample of "
                     .. "what it changes, drawn as your settings are now: a sample bag for Item Levels, "
                     .. "Upgrade Arrows, Already Known, Appearance Icons, Disenchant Icons, and Unusable "
@@ -159,8 +161,9 @@ ns.changelog = {
                     .. "The preview stays at the top of the page while you scroll its options, "
                     .. "and a tall one (the quest tracker, a tooltip, the chat window, unit "
                     .. "frames, nameplates, the loot frames) sits beside the options in the "
-                    .. "Forever++ window when it's wide enough. The button in a preview's corner "
-                    .. "folds every preview away. "
+                    .. "Forever++ window when it's wide enough. The Examples checkbox at the top of "
+                    .. "a module's page shows or hides every preview and chat example at once, for "
+                    .. "your whole account. "
                     .. "A sample answers the mouse as the real thing does: icons and buttons "
                     .. "light up and show their tooltip, a sample nameplate is highlighted and "
                     .. "a click targets it, the sample chat counts your mouse as Mouse Over "
@@ -191,7 +194,10 @@ ns.changelog = {
                     .. "as you choose, with Faded Opacity for how much of a faded bar still "
                     .. "shows. Their keys still work, and a bar shows while you drag a spell to "
                     .. "it, while the spellbook is open, and while a flyout from it is open. "
-                    .. "Where Layout Visibility also sets Action Bar 1, its choice wins." },
+                    .. "Where Layout Visibility also sets Action Bar 1, its choice wins. Show All "
+                    .. "Together, off by default, shows every faded bar while the mouse is over any "
+                    .. "of them, and fades them out together once it leaves. Thanks to xh43k for "
+                    .. "the idea." },
                 { L.CATEGORY_ACTIONBARS, "Keybind Text's Hide Macro Names, off by default, takes "
                     .. "the macro names off your action buttons." },
                 { L.TOOLTIPS_TITLE, "Guild Rank, off by default, adds a player's guild rank to "
@@ -277,7 +283,7 @@ ns.changelog = {
                     .. "the level cap. Thanks to xh43k for the idea." },
                 { L.WORLDMAP_TITLE, "Points of Interest's Gray Out Undiscovered, off by default, "
                     .. "draws the flight masters you haven't discovered yet in gray, once you've "
-                    .. "talked to a flight master on their continent. Thanks to xh43k for the idea." },
+                    .. "opened a flight master's map on their continent. Thanks to xh43k for the idea." },
                 { L.COMPATIBLEADDONS_TITLE, "A new module with everything Forever++ does with the "
                     .. "other addons you have in one place, a part for each addon, so you can turn "
                     .. "any of it off: the bag addons, DungeonJournal, OpenMap, Polestar, QuestieDB, "
@@ -325,7 +331,7 @@ ns.changelog = {
                     .. "there instead, named for what it points to, and Waypoints' arrow follows it. "
                     .. "There's one waypoint at a time, each taking the map pin's place, and TomTom's "
                     .. "own arrow, waypoint list, and options aren't part of it. /way stays "
-                    .. "Waypoints'." },
+                    .. "Waypoints'. Polestar's TomTom options need TomTom itself installed." },
                 { L.CHANGELOG_SETTINGS, "Color settings show a small swatch of each color in their "
                     .. "dropdown, and a new Custom... choice opens the game's color picker to "
                     .. "choose any color." },
@@ -362,7 +368,8 @@ ns.changelog = {
                     .. "which kinds show, whether for every quest, the tracked ones, or only the selected "
                     .. "one, how far apart spawns can share a dot, the dots' size, opacity, and color, each "
                     .. "quest its own or one for all, and whether they show on continent maps and the "
-                    .. "minimap. Ctrl+click a dot to set a map pin there." },
+                    .. "minimap, where Minimap Dot Size can size them apart from the map's. Ctrl+click "
+                    .. "a dot to set a map pin there." },
                 { L.AUTOROLL_TITLE, "A new part of the Loot module, off by default, that rolls for "
                     .. "you on group loot: Greed or Pass on gear your character can't use (Greed to "
                     .. "start with), and Greed on green items that bind when equipped if you like. It "
@@ -397,7 +404,23 @@ ns.changelog = {
                     .. "whole module, so Vendors no longer shows Bulk Buy's popup over the repair and "
                     .. "junk options. Pages with two parts' previews, such as Gear Warnings and Loot, "
                     .. "show both. Delete Junk for Loot shows its button on a sample loot window, and "
-                    .. "Waypoints' sample follows Show As." },
+                    .. "Waypoints' sample follows Show As. A preview that only some of a module's "
+                    .. "parts change sits under the first of them, such as Quest Details' quest "
+                    .. "giver list under Quest Levels, and Fishing Mode's button and Smart Buff's "
+                    .. "Reminder Button sit under their own parts. Item Tooltips' sample starts on a "
+                    .. "green weapon, so its disenchant value shows, and shows Item Count's lines, "
+                    .. "another character's too, with made-up counts when you have none of the "
+                    .. "item. Upgrade Arrows' sample shows a downgrade while Show Downgrades is on. "
+                    .. "Thanks to xh43k for the ideas." },
+                { L.ITEMMARKS_TITLE, "Upgrade Arrows' Tank Damage leans a Protection Warrior's, "
+                    .. "Protection Paladin's, or Bear Druid's stat weights toward damage or survival: "
+                    .. "from 50% to 200%, it scales attack power, hit, crit, expertise, and weapon "
+                    .. "damage, and leaves Stamina, armor, Defense, dodge, parry, and block as they "
+                    .. "are. At 100%, the default, the weights are as before. It hides while Forever "
+                    .. "Leveling BiS's weights are in use. Thanks to xh43k for the idea." },
+                { L.TOOLTIPS_TITLE, "Quest Lines can Hide Group Members' Progress: your own "
+                    .. "objectives stay, and your group members' names and progress are left out. "
+                    .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Forever++ has a window of its own. /fpp and the Minimap Button "
@@ -606,6 +629,9 @@ ns.changelog = {
                     .. "main hand only, never the shield, and doesn't suggest a two-hander over weapon "
                     .. "and shield. Fury Warriors and Rogues aren't offered a shield for their off-hand "
                     .. "weapon." },
+                "Alert sounds play at full volume, in Error Catcher, Durability Warning, Flight "
+                    .. "Timer, Combat Alert, and every other Sound choice. Some, such as Error Buzz, "
+                    .. "played at half. Thanks to xh43k for the report.",
             } },
         },
     },
