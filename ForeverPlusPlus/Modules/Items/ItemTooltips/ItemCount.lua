@@ -88,6 +88,21 @@ local function countText(bags, bank, db)
     return part(bags > 0 and "bags" or "bank", total, db)
 end
 
+-- Made-up counts for the Settings page's sample tooltip (Previews.IsSample), where the character
+-- has none of the item or no other character of the realm has any: this character's, and an alt
+-- named for one of the sample's made-up players. Only ever drawn, never saved.
+local SAMPLE_HERE = { bags = 3, bank = 2 }
+local SAMPLE_SPEAKER = 1 -- which of Previews.SPEAKERS is the alt
+local SAMPLE_ALT = { bags = 1, bank = 4 }
+
+local function sampleAlt(realm)
+    local speaker = ns.Previews.SPEAKERS[SAMPLE_SPEAKER]
+    return {
+        name = speaker.name:match("^%S+") or speaker.name, class = speaker.class, realm = realm,
+        bags = SAMPLE_ALT.bags, bank = SAMPLE_ALT.bank,
+    }
+end
+
 -- "Owned: 45 (bag 30  bank 15)" in white, then with Other Characters "Thrall: 12 (...)" in gray
 -- for each other character of this realm that has some, as last counted on it.
 local function addCount(tooltip, data)
@@ -96,7 +111,11 @@ local function addCount(tooltip, data)
         return
     end
     local db = module.db
+    local sample = ns.Previews and ns.Previews.IsSample and ns.Previews.IsSample(tooltip)
     local bags, bank = Characters.Here(id)
+    if sample and bags + bank <= 0 then
+        bags, bank = SAMPLE_HERE.bags, SAMPLE_HERE.bank
+    end
     local text = countText(bags, db.bank and bank or 0, db)
     if text then
         ItemTooltip.AddInfo(tooltip, L.ITEMCOUNT_LINE, text, db.align, "white")
@@ -105,11 +124,20 @@ local function addCount(tooltip, data)
         return
     end
     local realm = Characters.Realm()
+    local shown = false
     for _, character in ipairs(Characters.Count(id)) do
         local other = not character.current and character.realm == realm
             and countText(character.bags, db.bank and character.bank or 0, db)
         if other then
             ItemTooltip.AddInfo(tooltip, Characters.Label(character, realm), other, db.align, "gray")
+            shown = true
+        end
+    end
+    if sample and not shown then
+        local alt = sampleAlt(realm)
+        local other = countText(alt.bags, db.bank and alt.bank or 0, db)
+        if other then
+            ItemTooltip.AddInfo(tooltip, Characters.Label(alt, realm), other, db.align, "gray")
         end
     end
 end

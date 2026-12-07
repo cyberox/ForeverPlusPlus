@@ -658,11 +658,19 @@ local REAGENT_BAG = ns.Bags.REAGENT
 -- An auction row's link has its random suffix ("of the Bear"), whose stats are most of what such
 -- an item gives: judged without it, an upgrade showed as a downgrade.
 local SAMPLE_UPGRADE = { upgrade = true, percent = 12 }
+local SAMPLE_DOWNGRADE = { downgrade = true, percent = -8 }
 
 local walk = ItemButtons.Walk(module, function(icon, link, place, bag)
     if place == "preview" then
-        -- A sample item (Lib/Previews.lua) says whether it's an upgrade; nothing is scored.
-        setArrow(arrows, icon, link and bag.upgrade and SAMPLE_UPGRADE or false)
+        -- A sample item (Lib/Previews.lua) says whether it's an upgrade or a downgrade; nothing
+        -- is scored. A downgrade is marked only while Show Downgrades is, as markOf has it.
+        local result = false
+        if link and bag.upgrade then
+            result = SAMPLE_UPGRADE
+        elseif link and bag.downgrade and module.db.upgradeDowngrades then
+            result = SAMPLE_DOWNGRADE
+        end
+        setArrow(arrows, icon, result)
         return
     end
     if place == "bags" and bag == REAGENT_BAG and module.db.upgradeReagentBag then

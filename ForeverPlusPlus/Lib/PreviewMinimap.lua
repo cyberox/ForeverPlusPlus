@@ -33,14 +33,20 @@ local CreateFrame, C_Map, tonumber, date = CreateFrame, C_Map, tonumber, date
 local L = ns.L
 local Frames = ns.Frames
 
-local WIDTH, HEIGHT = 400, 190
+-- Tall enough for Forever's 253 pixel ring with the header row over it, at SCALE.
+local WIDTH, HEIGHT = 400, 206
 local SCALE = 0.72 -- the minimap at this share of its size on screen
 local MAP = 198 -- Blizzard's minimap, across
-local RING_W, RING_H = 215, 226 -- its round frame, as Mainline's MinimapContainer is sized
+-- Its round frame, as Mainline's XML sizes MinimapContainer and the ring. Forever's Camelot code
+-- sizes both to the ring atlas's own size instead, centered on the map (UpdateMinimapConfig,
+-- Gethe/wow-ui-source `forever`, Blizzard_Minimap/Camelot/Minimap.lua, read 2026-12-07), and so
+-- does the sample (ringSize). Forever's art for that atlas is the Camelot one, 253 by 253 (its
+-- `-c60` member, UiTextureAtlasMember, build 1.60.1.71139, wago.tools), so drawn at Mainline's
+-- size its rim was squeezed in over the map (a tester's report, 2026-12-07).
+local RING_W, RING_H = 215, 226
 local HEADER, HEADER_GAP = 20, 4 -- the zone name's row, and the room under it
 local ZONE_W = 140
-local CLUSTER_W = RING_W + 60 -- room at the left for the buttons on the edge
-local CLUSTER_H = HEADER + HEADER_GAP + RING_H
+local CLUSTER_PAD = 60 -- room at the left for the buttons on the edge
 local RING_ATLAS = "UI-HUD-Minimap-Frame"
 -- Blizzard's round mask (Square Minimap's ROUND_MASK_ATLAS), else Mainline's, else a plain circle.
 local MASKS = { "ui-hud-minimap-frame-generic-mask", "ui-hud-minimap-frame-mask" }
@@ -152,10 +158,21 @@ local function newHeaderButton(parent, atlas, w, h)
     return button
 end
 
+-- The ring's size as Camelot's UpdateMinimapConfig gives it: the atlas's own, else Mainline's.
+local function ringSize()
+    local info = Frames.HasAtlas(RING_ATLAS) and C_Texture.GetAtlasInfo(RING_ATLAS)
+    local w, h = info and tonumber(info.width), info and tonumber(info.height)
+    if w and h and w > 0 and h > 0 then
+        return w, h
+    end
+    return RING_W, RING_H
+end
+
 local function build(stage, frame)
+    local ringW, ringH = ringSize()
     local cluster = CreateFrame("Frame", nil, frame)
     cluster:SetScale(SCALE)
-    cluster:SetSize(CLUSTER_W, CLUSTER_H)
+    cluster:SetSize(ringW + CLUSTER_PAD, HEADER + HEADER_GAP + ringH)
     cluster:SetPoint("CENTER", frame, "CENTER", 0, 0)
     local base = cluster:GetFrameLevel()
 
@@ -163,7 +180,7 @@ local function build(stage, frame)
     local map = CreateFrame("Frame", nil, cluster)
     map:SetSize(MAP, MAP)
     map:SetFrameLevel(base + 1)
-    map:SetPoint("CENTER", cluster, "TOPRIGHT", -RING_W / 2, -(HEADER + HEADER_GAP + RING_H / 2))
+    map:SetPoint("CENTER", cluster, "TOPRIGHT", -ringW / 2, -(HEADER + HEADER_GAP + ringH / 2))
     local mask = map:CreateMaskTexture()
     mask:SetAllPoints()
     local fill = map:CreateTexture(nil, "BACKGROUND")
@@ -200,7 +217,7 @@ local function build(stage, frame)
     ringFrame:SetAllPoints(cluster)
     ringFrame:SetFrameLevel(base + 3)
     local ring = ringFrame:CreateTexture(nil, "ARTWORK")
-    ring:SetSize(RING_W, RING_H)
+    ring:SetSize(ringW, ringH)
     ring:SetPoint("CENTER", map, "CENTER")
     if not art(ring, RING_ATLAS) then
         -- A plain gold rim under the map's edge instead.
@@ -219,7 +236,7 @@ local function build(stage, frame)
     local header = CreateFrame("Frame", nil, cluster)
     header:SetSize(ZONE_W, HEADER)
     header:SetFrameLevel(base + 5)
-    header:SetPoint("TOP", map, "TOP", 0, (RING_H - MAP) / 2 + HEADER_GAP + HEADER)
+    header:SetPoint("TOP", map, "TOP", 0, (ringH - MAP) / 2 + HEADER_GAP + HEADER)
     local strip = header:CreateTexture(nil, "BACKGROUND")
     strip:SetAllPoints()
     strip:SetColorTexture(0, 0, 0, 0.55)

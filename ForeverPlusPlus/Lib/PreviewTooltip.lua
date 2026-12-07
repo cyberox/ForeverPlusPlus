@@ -132,10 +132,23 @@ local function fillTooltip(stage, set, key)
     fitTooltip(stage)
 end
 
+local samples = setmetatable({}, { __mode = "k" }) -- a live stage's tooltip -> true
+
+---Whether a tooltip is a live stage's sample with our lines on it (not while compared), for a
+---tooltip line that reads the character's own data (Item Count's counts): on the sample it puts
+---made-up data in where the character has none, so the page shows what the line looks like. The
+---made-up data is the line's own, never saved.
+---@param tooltip table
+---@return boolean
+function Previews.IsSample(tooltip)
+    return samples[tooltip] and not Previews.Bare(tooltip) or false
+end
+
 local function tooltipBuilder(name)
     return function(stage, frame)
         local tooltip = CreateFrame("GameTooltip", name, frame, "GameTooltipTemplate")
         stage.tooltip = tooltip
+        samples[tooltip] = true
         frame:SetScript("OnHide", function()
             tooltip:Hide()
         end)
@@ -212,7 +225,9 @@ Previews.ITEM = {
     helm = TIP_ITEMS[2], -- Lionheart Helm
     potion = TIP_ITEMS[5], -- Major Healing Potion
     -- A green that binds when equipped, for Auto Roll's example of a chat line (in the
-    -- ForeverLevelingBiS addon's item data, 2026-12-06; Self Test checks the ID).
+    -- ForeverLevelingBiS addon's item data, 2026-12-06; Self Test checks the ID). In the list
+    -- too, and Item Tooltips' page starts on it: an Uncommon weapon's disenchant is known, where
+    -- every epic in the list is over item level 60, whose disenchants are only learned in play.
     green = Item(2018, "Skeletal Longsword"),
 }
 
@@ -230,7 +245,7 @@ function Previews.ItemLink(id)
     end
     return nil
 end
-for _, key in ipairs({ "lockbox", "herb", "crate" }) do
+for _, key in ipairs({ "green", "lockbox", "herb", "crate" }) do
     TIP_ITEMS[#TIP_ITEMS + 1] = Previews.ITEM[key]
 end
 

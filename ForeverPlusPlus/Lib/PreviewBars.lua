@@ -13,7 +13,7 @@ local hoverable = Previews.Hoverable
 -- The bag stage -----------------------------------------------------------------------------------
 -- Twelve bag slots, ten with an item. `stage.items` lists them: `icon` (the texture a mark goes
 -- on), `link`, and what a module would otherwise ask the character: `known` (a recipe you know),
--- `upgrade`, `unusable`, `appearance` (a look you haven't collected), `disenchant`. A module that
+-- `upgrade`, `downgrade`, `unusable`,`appearance` (a look you haven't collected), `disenchant`. A module that
 -- marks items through ItemButtons.Walk paints them with `walk:Preview()`.
 
 local BAG_ICON = ns.ItemButtons.BAG_ICON
@@ -34,7 +34,7 @@ local Item = ns.GameData.Item
 local BAG_ITEMS = {
     { id = Item(12784, "Arcanite Reaper"), quality = 3, upgrade = true, disenchant = true, boe = true }, -- rare on Forever
     { id = Item(12640, "Lionheart Helm"), quality = 4, unusable = true },
-    { id = Item(810, "Hammer of the Northern Wind"), quality = 4, appearance = true },
+    { id = Item(810, "Hammer of the Northern Wind"), quality = 4, appearance = true, downgrade = true },
     { id = Item(19019, "Thunderfury, Blessed Blade of the Windseeker"), quality = 5 },
     { id = Item(6325, "Recipe: Brilliant Smallfish"), quality = 1, known = true },
     { id = Item(6948, "Hearthstone"), quality = 1 },
