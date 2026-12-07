@@ -500,6 +500,29 @@ eq(ItemStats.PlayerRates().AP_STR, nil, "rates: nothing without the game's funct
 derived = ItemStats.DeriveAttributes({ AP = 0.25, BLOCKVALUE = 0.3 }, { AP_STR = 2, BLOCKVALUE_STR = 0.05 })
 near(derived.STR, 0.52, "derived: strength's block value counts, rounded")
 do
+    -- Tank Damage: threat stats scale, survival stats stay, each rounded to 0.01.
+    local tank = { STA = 1, HEALTH = 0.1, DEF = 1.5, DODGE = 8, ARMOR = 0.04, AP = 0.25, HIT = 6, CRIT = 3,
+        EXPERTISE = 4, DPS = 2, SP = 0.5, MANA = 0.03 }
+    local same = ItemStats.LeanThreat({ STA = 1, AP = 0.25, HIT = 6 }, 1)
+    eq(same.AP, 0.25, "lean: 100% changes nothing")
+    local up = ItemStats.LeanThreat(tank, 1.5)
+    eq(up, tank, "lean: in place")
+    near(up.HIT, 9, "lean: hit scales")
+    near(up.AP, 0.38, "lean: attack power scales, rounded")
+    near(up.MANA, 0.05, "lean: a paladin's mana scales, rounded")
+    near(up.DPS, 3, "lean: weapon damage scales")
+    eq(up.STA, 1, "lean: stamina stays the scale")
+    eq(up.DODGE, 8, "lean: avoidance stays")
+    eq(up.ARMOR, 0.04, "lean: armor stays")
+    local down = ItemStats.LeanThreat({ CRIT = 3, DEF = 1.5 }, 0.5)
+    near(down.CRIT, 1.5, "lean: toward survival halves threat")
+    eq(down.DEF, 1.5, "lean: defense stays")
+    eq(ItemStats.LeanThreat({ HIT = 6 }, "x").HIT, 6, "lean: a bad factor changes nothing")
+    derived = ItemStats.DeriveAttributes(ItemStats.LeanThreat({ AP = 0.25, BLOCKVALUE = 0.4 }, 2),
+        { AP_STR = 2, BLOCKVALUE_STR = 0.05 })
+    near(derived.STR, 1.02, "lean: strength follows the leaned attack power")
+end
+do
     -- The character sheet's functions answer 0 to 1 for the player's own points (stub: 25 Agility,
     -- 60 Intellect, 1% crit per 20 Agility, 1% dodge per 20, 1% spell crit per 60 Intellect).
     local saved = { UnitStat, GetCritChanceFromStat, GetDodgeChanceFromAttribute, GetSpellCritChanceFromStat,

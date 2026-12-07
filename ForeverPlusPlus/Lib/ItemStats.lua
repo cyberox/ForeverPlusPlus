@@ -557,6 +557,32 @@ function ItemStats.DeriveAttributes(weights, rates)
     return derived
 end
 
+-- The root stats a tank's weights price for threat rather than for staying alive: attack power,
+-- hit, crit, expertise, haste, weapon damage, and a Protection Paladin's spell damage, spell hit and
+-- crit, and the mana to keep casting. Stamina, health, Defense, avoidance, block, and armor are
+-- the rest. Strength, Agility, and Intellect follow from these (DeriveAttributes).
+local THREAT = { AP = true, HIT = true, CRIT = true, EXPERTISE = true, HASTE = true, DPS = true, DPS_OFF = true,
+    SP = true, SPELLHIT = true, SPELLCRIT = true, MANA = true, MP5 = true }
+ItemStats.THREAT = THREAT
+
+---Leans a tank's weights toward damage or survival: multiplies the threat stats (`THREAT`) by
+---`factor`, each rounded to 0.01, and leaves the survival stats as they are, so Stamina stays the
+---scale. A factor of 1 changes nothing. Changes `weights` in place and returns it.
+---@param weights table our key -> weight
+---@param factor number 0.5 leans toward survival, 2 toward damage
+---@return table weights
+function ItemStats.LeanThreat(weights, factor)
+    if type(factor) ~= "number" or factor == 1 or factor < 0 then
+        return weights
+    end
+    for stat, weight in pairs(weights) do
+        if THREAT[stat] then
+            weights[stat] = round(weight * factor)
+        end
+    end
+    return weights
+end
+
 -- Tooltip lines ---------------------------------------------------------------------------------
 
 -- Our key for a game key; a folded one (hit for melee and spells) gives its first.

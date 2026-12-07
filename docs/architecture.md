@@ -398,7 +398,7 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatWindow", part = "hideTabs",
 
 ### `ItemStats.lua`
 
-- `ns.ItemStats`: an item's stats in short keys from the game's stat table, with its slot and levels, a stat weight score, and which stat a tooltip line is about (`LineStat`).
+- `ns.ItemStats`: an item's stats in short keys from the game's stat table, with its slot and levels, a stat weight score, and which stat a tooltip line is about (`LineStat`). `LeanThreat(weights, factor)` multiplies a tank's threat stats (`THREAT`: attack power, hit, crit, expertise, haste, weapon damage, spell damage, spell hit and crit, mana, mana per 5) by `factor`, each rounded to 0.01, and leaves the survival stats, so Stamina stays the scale: Upgrade Arrows' Tank Damage, applied to the tank and bear templates before `DeriveAttributes`.
 
 ### `LevelingBiS.lua`
 

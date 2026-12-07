@@ -62,6 +62,10 @@ local TEMPLATES = {
         HEAL = 0.6, HIT = 5, CRIT = 5, SPELLHIT = 5, SPELLCRIT = 5, DPS = 2 },
 }
 
+-- The templates Tank Damage leans (ItemStats.LeanThreat).
+local TANK = { tank = true, bear = true }
+internal.TANK = TANK
+
 -- The attributes the game's conversions decide (derive below).
 local DERIVED = { STR = true, AGI = true, STA = true, INT = true }
 internal.DERIVED = DERIVED
@@ -243,6 +247,11 @@ function internal.Profile(class, index, bear)
     local nudge = not bear and NUDGES[class] and NUDGES[class][index]
     for stat, weight in pairs(nudge or {}) do
         defaults[stat] = weight
+    end
+    -- Tank Damage leans a tank's threat stats up or down against survival's, before the
+    -- attributes are worked out, so Strength and Agility follow. 100% is the weights as they are.
+    if TANK[template] and module.db then
+        ItemStats.LeanThreat(defaults, (module.db.upgradeTankDamage or 100) / 100)
     end
     local rates = derive(class, defaults, class == "DRUID" and index == 2 and not bear)
     for stat, weight in pairs(defaults) do
