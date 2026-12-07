@@ -93,9 +93,13 @@ function Kit.AddPageTitle(frame, text, shape)
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightHuge")
     title:SetPoint("TOPLEFT", 7, -22)
     title:SetText(text)
+    -- Across the page, from the title's left to the scroll bar's room, as the Settings page's head
+    -- divider spans its pane: a page as wide as the room it's in (a tool page in our window) keeps
+    -- it under all of it.
     local divider = frame:CreateTexture(nil, "ARTWORK")
     divider:SetAtlas(ART.divider, true)
-    divider:SetPoint("TOP", 0, -50)
+    divider:SetPoint("TOPLEFT", 7, -50)
+    divider:SetPoint("TOPRIGHT", -28, -50)
     return title
 end
 
@@ -466,7 +470,8 @@ function Kit.AddEntry(stack, frame, shown, gap)
     stack.entries[#stack.entries + 1] = { frame = frame, shown = shown, gap = gap }
 end
 
----Shows and places a stack's entries, and sizes the stack to them.
+---Shows and places a stack's entries, and sizes the stack to them. With `stack.stretch` set, each
+---entry is as wide as the stack, following it as it's resized (a tool page that fills its room).
 ---@param stack table
 function Kit.Layout(stack)
     local y, any = -stack.top, false
@@ -479,6 +484,9 @@ function Kit.Layout(stack)
             end
             entry.frame:ClearAllPoints()
             entry.frame:SetPoint("TOPLEFT", 0, y)
+            if stack.stretch then
+                entry.frame:SetPoint("TOPRIGHT", stack, "TOPRIGHT", 0, y)
+            end
             y = y - entry.frame:GetHeight()
             any = true
         end
@@ -562,9 +570,18 @@ function Kit.NewSplit(frame, listWidth, scrollBox, top, shape)
     pane:SetPoint("BOTTOMRIGHT", -paneRight, 8)
     split.pane, split.paneWidth = pane, width - paneLeft - paneRight
     if not scrollBox then
-        split.paneContent = CreateFrame("Frame", nil, pane)
-        split.paneContent:SetWidth(split.paneWidth)
-        pane:SetScrollChild(split.paneContent)
+        local content = CreateFrame("Frame", nil, pane)
+        content:SetWidth(split.paneWidth)
+        pane:SetScrollChild(content)
+        split.paneContent = content
+        -- What it scrolls is as wide as the pane, which is anchored to the page's edges: a page in
+        -- a room wider than the panel's canvas (a tool page in our window) widens it with them.
+        pane:HookScript("OnSizeChanged", function(_, w)
+            if w and w > 0 then
+                split.paneWidth = w
+                content:SetWidth(w)
+            end
+        end)
     end
     return split
 end

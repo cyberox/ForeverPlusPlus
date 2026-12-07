@@ -233,15 +233,28 @@ local function newHeader(parent, text)
     return header
 end
 
--- A group's note (NOTES), as tall as its text at the page's width.
+-- A group's note (NOTES), as tall as its text at the page's width, and again as that changes (the
+-- page fills the room it's shown in).
 local function newNote(parent, note)
     local row = CreateFrame("Frame", nil, parent)
     local text = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     text:SetPoint("TOPLEFT", 8, -2)
-    text:SetWidth(parent:GetWidth() - 16)
     text:SetJustifyH("LEFT")
     text:SetText(format(note[1], L["UPGRADEARROWS_STAT_" .. note[2]], L["UPGRADEARROWS_STAT_" .. note[3]]))
-    row:SetSize(parent:GetWidth(), (text:GetStringHeight() or 10) + 6)
+    local function fit(width)
+        text:SetWidth(width - 16)
+        row:SetHeight((text:GetStringHeight() or 10) + 6)
+    end
+    row:SetWidth(parent:GetWidth())
+    fit(parent:GetWidth())
+    row:SetScript("OnSizeChanged", function(_, w)
+        if w and w > 16 and w - 16 ~= text:GetWidth() then
+            fit(w)
+            if parent:IsVisible() then
+                Kit.Layout(parent) -- its height may have changed: the rows under it move
+            end
+        end
+    end)
     return row
 end
 
@@ -440,6 +453,7 @@ function module:BuildPage(frame)
     scroll:SetPoint("BOTTOMRIGHT", -28, 8)
     local width = 560
     ui.content = Kit.NewStack(scroll, width, 2)
+    ui.content.stretch = true -- each row as wide as the scroll, which fills the page's room
     scroll:SetScrollChild(ui.content)
     scroll:HookScript("OnSizeChanged", function(_, w)
         ui.content:SetWidth(w)
