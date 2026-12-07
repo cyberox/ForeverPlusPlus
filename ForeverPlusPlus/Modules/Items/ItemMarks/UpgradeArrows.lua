@@ -56,6 +56,7 @@ local module = ns.modules.ItemMarks:NewPart({
     upgradeTools = true, -- leave profession tools (fishing poles, the Mining Pick) unmarked
     upgradeArmorType = false, --leave armor lighter than the heaviest type the character can wear unmarked
     upgradeHitCap = false, -- hit past the character's hit cap counts for nothing
+    upgradeTankDamage = 100, -- percent of a tank's threat weights (UpgradeWeights.lua): lower leans to survival
     upgradeBags = true,
     upgradeReagentBag = true, -- leave the reagent bag unmarked: it holds profession tools, not gear to wear
     upgradeBank = true,
@@ -144,6 +145,14 @@ module:AddOptions(ns.Options({
         key = "upgradeHitCap", name = L.UPGRADEARROWS_HITCAP, description = L.UPGRADEARROWS_HITCAP_DESC,
         added = "2.0.0", available = ns.HitCap.CanRead, needs = L.SETTINGS_NEEDS_CLIENT,
     },
+    -- Shown only while a tank's own weights judge gear: Forever Leveling BiS's have a slider of
+    -- their own there.
+    ns.Frames.ScaleOption("upgradeTankDamage", {
+        name = L.UPGRADEARROWS_TANKDAMAGE, description = L.UPGRADEARROWS_TANKDAMAGE_DESC, added = "2.0.0",
+        shown = function()
+            return internal.TankWeights()
+        end,
+    }),
     {
         key = "upgradeTools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,
     },
@@ -317,6 +326,7 @@ end
 -- player's spec judge gear in place of the profile's own (`levelingBiS`), so both addons' arrows
 -- agree; the weights page still shows and saves the player's own.
 local function updateProfile()
+    local wasTank = internal.TankWeights()
     local guess
     profile, guess = internal.ResolveProfile(internal.PlayerClass(), internal.ProfileChoice())
     profile.guess = guess
@@ -324,12 +334,30 @@ local function updateProfile()
     if theirs then
         profile.weights, profile.levelingBiS = theirs, true
     end
+    -- Tank Damage's row shows only with a tank's own weights.
+    if internal.TankWeights() ~= wasTank and ns.RefreshSetting then
+        ns.RefreshSetting(module.name)
+    end
 end
 
 ---The profile in use, as internal.Profile gives it with `guess` added, for the weights page.
 ---@return table?
 function internal.CurrentProfile()
     return profile
+end
+
+---Whether a tank's own weights judge gear (Protection, or a Druid's Bear profile), not Forever
+---Leveling BiS's, for Tank Damage's row. Worked out from the tree choice while the part is off.
+---@return boolean
+function internal.TankWeights()
+    local current = profile
+    if not current then
+        if ns.LevelingBiS.Weights() then
+            return false
+        end
+        current = internal.ResolveProfile(internal.PlayerClass(), internal.ProfileChoice())
+    end
+    return internal.TANK[current.template] == true and not current.levelingBiS
 end
 
 -- Scores ----------------------------------------------------------------------------------------
@@ -1020,6 +1048,13 @@ function module:OnOptionChanged(key)
     if key == "upgradeThreshold" or key == "upgradeHigher" or key == "upgradeAhead" or key == "upgradeTools"
         or key == "upgradeArmorType" or key == "upgradeHitCap" then
         forgetScores()
+    elseif key == "upgradeTankDamage" then
+        -- A tank's default weights change: the profile is built again, and the weights page shows
+        -- them if it's open.
+        internal.WeightsChanged()
+        if internal.ProfileChanged then
+            internal.ProfileChanged()
+        end
     end
     refreshSoon()
 end

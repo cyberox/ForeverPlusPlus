@@ -585,6 +585,7 @@ option ItemMarks.upgradeReagentBag | checkbox true | part upgradeArrows
 option ItemMarks.upgradeScores | checkbox false | part upgradeArrows
 option ItemMarks.upgradeSize | slider 18 in 12..32 step 2 | part upgradeArrows
 option ItemMarks.upgradeSmooth | dropdown "global" of global,on,off | part upgradeArrows
+option ItemMarks.upgradeTankDamage | slider 100 in 50..200 step 10 | part upgradeArrows
 option ItemMarks.upgradeThreshold | slider 0 in 0..25 step 1 | part upgradeArrows
 option ItemMarks.upgradeTools | checkbox true | part upgradeArrows
 option ItemMarks.upgradeTooltip | dropdown "name" of name,line,off | part upgradeArrows

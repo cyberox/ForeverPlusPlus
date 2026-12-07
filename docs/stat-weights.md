@@ -113,6 +113,22 @@ The weights each tree starts with, with Strength, Agility, Stamina, and Intellec
 | Paladin Protection | 1 | 1.5 | 8 | 7 | 3.5 | 0.35 | 0.04 | 0.52 | 0.63 | 0.25 | 6 | 3 | 4 | 0.5 | 2 | 0.45 | 1 | 1 |
 | Druid Feral Bear | 1 | 1 | 8 |  |  |  | 0.1 | 0.4 | 0.75 | 0.2 | 5 | 3 |  |  |  |  |  |  |
 
+### Tank Damage
+
+Upgrade Arrows' Tank Damage slider (50% to 200%, 100% by default) leans the three tank profiles above toward survival or damage. It multiplies the threat stats by its percent: attack power, hit, crit, expertise, haste, weapon damage, and a Protection Paladin's spell damage, spell hit, mana, and mana per 5 (`ItemStats.THREAT`). The survival stats stay as they are: Stamina, health, Defense, dodge, parry, block, block value, and armor. So 1 Stamina is still 1, and scores stay on the same scale. Strength and Agility are worked out after the lean, so they follow the attack power, crit, dodge, and block value that make them up. At 100% the weights are exactly the table above.
+
+Examples for a Protection Warrior, with Strength and Agility at the level 60 rates above:
+
+| Tank Damage | AP | HIT | CRIT | EXPERTISE | DPS | STR | AGI | Survival stats |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 50% | 0.13 | 3 | 1.5 | 2 | 1 | 0.28 | 0.56 | unchanged |
+| 100% | 0.25 | 6 | 3 | 4 | 2 | 0.52 | 0.63 | unchanged |
+| 200% | 0.5 | 12 | 6 | 8 | 4 | 1.01 | 0.78 | unchanged |
+
+The slider shows only while a tank profile's own weights judge gear. While Compatible Addons' Forever Leveling BiS part is on, that addon's weights are used, and it has a damage and survival slider of its own.
+
+The idea came from Forever Leveling BiS's damage and survival tuner (its `Weights.lua`, read 2026-12-07). That tuner reweights a modelled survival part of each weight by a threat share from 20% to 80%. We don't have that model. Our weights already keep threat stats and survival stats apart, so ours scales the threat stats and nothing else. Neither the code nor the numbers were taken from that addon.
+
 ## Still to check in game
 
 - That `C_Item.GetItemStats` gives gear's hit as a rating: on an item whose tooltip says "+0.5% hit", `/dump C_Item.GetItemStats(link)` should show `ITEM_MOD_HIT_RATING_SHORT = 5`. If it shows 0.5, the rating conversion in `Lib/ItemStats.lua` (`RATINGS`) must go.
