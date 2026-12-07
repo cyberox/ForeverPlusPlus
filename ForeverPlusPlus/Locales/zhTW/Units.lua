@@ -365,6 +365,7 @@ L.NAMEPLATECOLORS_THREAT_DESC = "被其他玩家標記的怪物維持灰色；�
 L.NAMEPLATECOMBO_TITLE = "名條連擊點數"
 L.NAMEPLATECOMBO_DESC = "在目標的名條上顯示你的連擊點數：每一點顯示一個圓點，沒有連擊點數時不顯示。"
     .. "適用於盜賊和獵豹形態的德魯伊。"
+L.NAMEPLATECOMBO_CLASS = "此角色沒有連擊點數，因此不會顯示任何內容。"
 L.NAMEPLATECOMBO_ICON = "圖示"
 L.NAMEPLATECOMBO_ICON_DESC = "每個連擊點數的外觀。"
 L.NAMEPLATECOMBO_ICON_CLASSIC = "經典連擊點數"

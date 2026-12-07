@@ -519,6 +519,9 @@ ns.changelog = {
                 { L.COMPASSBAR_TITLE, "The selected quest shows for Classic quests too, where the "
                     .. "QuestieDB addon says it is, and All on Map adds your other quests nearby the "
                     .. "same way." },
+                { L.NAMEPLATECOMBO_TITLE, "Shows in Settings on every class, with a note on a "
+                    .. "character that has no combo points. It was left out of Settings for any "
+                    .. "class but Rogues and Druids." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.AUCTIONHOUSE_TITLE, "Recipe Shopping's buy box stays above a long list, where "

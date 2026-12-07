@@ -364,6 +364,7 @@ L.NAMEPLATECOLORS_THREAT_DESC = "被其他玩家标记的怪物保持灰色；�
 L.NAMEPLATECOMBO_TITLE = "姓名板连击点数"
 L.NAMEPLATECOMBO_DESC = "在目标的姓名板上显示你的连击点数：每一点显示一个圆点，没有连击点时不显示。"
     .. "适用于潜行者和猎豹形态的德鲁伊。"
+L.NAMEPLATECOMBO_CLASS = "该角色没有连击点数，因此不会显示任何内容。"
 L.NAMEPLATECOMBO_ICON = "图标"
 L.NAMEPLATECOMBO_ICON_DESC = "每个连击点的外观。"
 L.NAMEPLATECOMBO_ICON_CLASSIC = "经典连击点"

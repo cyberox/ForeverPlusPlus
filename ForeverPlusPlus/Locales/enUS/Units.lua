@@ -471,6 +471,7 @@ L.NAMEPLATECOLORS_PRINT_NONE = "No target."
 L.NAMEPLATECOMBO_TITLE = "Nameplate Combo Points"
 L.NAMEPLATECOMBO_DESC = "Show your combo points on your target's nameplate, one dot for each point "
     .. "and nothing with none. For Rogues, and Druids in Cat Form."
+L.NAMEPLATECOMBO_CLASS = "This character has no combo points, so nothing shows."
 L.NAMEPLATECOMBO_ICON = "Icon"
 L.NAMEPLATECOMBO_ICON_DESC = "What each point looks like."
 L.NAMEPLATECOMBO_ICON_CLASSIC = "Classic Point" -- the nameplates' older combo point art: a red point in a dark socket

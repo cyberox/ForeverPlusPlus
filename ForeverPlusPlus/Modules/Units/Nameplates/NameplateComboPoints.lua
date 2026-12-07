@@ -89,7 +89,7 @@ end
 -- through `settings` (ns.Prefixed).
 local PREFIX = "combo"
 
--- On by default: only Rogues and Druids have the part at all (IsAvailable).
+-- On by default: it draws only for Rogues and Druids, the classes with combo points here.
 local module = ns.modules.Nameplates:NewPart({
     key = "comboPoints", name = L.NAMEPLATECOMBO_TITLE, description = L.NAMEPLATECOMBO_DESC,
     section = L.NAMEPLATECOMBO_TITLE, added = "1.10.0",
@@ -123,16 +123,25 @@ module:AddOptions(ns.Prefixed.Options(PREFIX, {
         debug = true, debugSection = L.DEBUG_SECTION_PREVIEWS },
 }))
 
--- Only the classes that have combo points here. With Debug on at login it's there for any class,
--- for its preview (Debug's file loads before this one, so its settings are read by then).
 function module:IsAvailable()
-    if not (GetComboPoints and C_NamePlate) then
-        return false
-    end
-    local class = select(2, UnitClass("player"))
-    local debug = ns.modules.Debug
-    return class == "ROGUE" or class == "DRUID" or (debug and debug.db and debug.db.enabled) or false
+    return GetComboPoints ~= nil and C_NamePlate ~= nil
 end
+
+-- Whether this character has combo points: a Rogue or a Druid. On every other class the part
+-- stays in Settings, with a notice, and puts nothing on a real plate (Debug's preview aside).
+local function hasPoints()
+    local class = select(2, UnitClass("player"))
+    return class == "ROGUE" or class == "DRUID"
+end
+
+module.notice = {
+    {
+        text = L.NAMEPLATECOMBO_CLASS,
+        shown = function()
+            return not hasPoints()
+        end,
+    },
+}
 
 -- The points' own scale at 100%, with the plate's ignored. ClassNameplateBarRogueFrame's is 0.7,
 -- made for retail's bigger nameplates: beside Forever's it was too big (in game, 2026-11-27).
@@ -330,6 +339,12 @@ end
 -- screen, or a friendly plate the game forbids addons).
 local function attach()
     sampleCount = nil
+    if not (hasPoints() or settings.preview) then
+        if holder then
+            holder:Hide()
+        end
+        return
+    end
     local plate = C_NamePlate.GetNamePlateForUnit("target")
     local frame = plate and plate.UnitFrame
     local parts = frame and ns.Nameplates.Parts(frame)

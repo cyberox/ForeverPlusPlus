@@ -430,6 +430,7 @@ L.NAMEPLATECOLORS_THREAT_DESC = "Существо, отмеченное друг
 L.NAMEPLATECOMBO_TITLE = "Приемы серии на индикаторе"
 L.NAMEPLATECOMBO_DESC = "Показывать приемы серии на индикаторе здоровья вашей цели: по точке за каждый "
     .. "прием и ничего, если их нет. Для разбойников и друидов в облике кошки."
+L.NAMEPLATECOMBO_CLASS = "У этого персонажа нет приемов серии, поэтому ничего не показывается."
 L.NAMEPLATECOMBO_ICON = "Значок"
 L.NAMEPLATECOMBO_ICON_DESC = "Как выглядит каждый прием серии."
 L.NAMEPLATECOMBO_ICON_CLASSIC = "Классический прием"

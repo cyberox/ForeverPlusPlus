@@ -449,6 +449,7 @@ L.NAMEPLATECOLORS_THREAT_DESC = "Ein von einem anderen Spieler markierter Gegner
 L.NAMEPLATECOMBO_TITLE = "Combopunkte auf Namensplaketten"
 L.NAMEPLATECOMBO_DESC = "Zeigt Eure Combopunkte auf der Namensplakette Eures Ziels: ein Punkt je "
     .. "Combopunkt und nichts ohne. Für Schurken und Druiden in Katzengestalt."
+L.NAMEPLATECOMBO_CLASS = "Dieser Charakter hat keine Combopunkte, daher wird nichts angezeigt."
 L.NAMEPLATECOMBO_ICON = "Symbol"
 L.NAMEPLATECOMBO_ICON_DESC = "Wie jeder Combopunkt aussieht."
 L.NAMEPLATECOMBO_ICON_CLASSIC = "Klassischer Punkt"
