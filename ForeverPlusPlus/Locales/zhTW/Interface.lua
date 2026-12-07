@@ -303,6 +303,8 @@ L.FADEACTIONBARS_DESC = "在你需要之前淡出快捷列和寵物列：滑鼠�
     .. "鍵仍可使用。"
 L.FADEACTIONBARS_MOUSEOVER = "滑鼠指向時顯示"
 L.FADEACTIONBARS_MOUSEOVER_DESC = "滑鼠指向淡出的快捷列時顯示它，讓你可以照常點擊。"
+L.FADEACTIONBARS_TOGETHER = "一起顯示"
+L.FADEACTIONBARS_TOGETHER_DESC = "滑鼠指向任一淡出的快捷列時顯示所有淡出的快捷列，滑鼠離開後一起淡出。"
 L.FADEACTIONBARS_COMBAT = "戰鬥中顯示"
 L.FADEACTIONBARS_COMBAT_DESC = "整場戰鬥都顯示這些快捷列，戰鬥結束片刻後再次淡出。"
 L.FADEACTIONBARS_TARGET = "有目標時顯示"

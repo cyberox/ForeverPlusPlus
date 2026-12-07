@@ -20,7 +20,8 @@
 -- put on a button (ACTIONBAR_SHOWGRID); while Blizzard shows every button of the bar (its
 -- `showAllButtons`, which the spellbook sets on bars 2 to 8 while it's open, so spells can be
 -- dragged to them: PlayerSpellsFrame's OnShow, MultiActionBar_ShowAllGrids, ActionBarMixin:
--- SetShowGrid); and while a spell flyout opened from one of its buttons is open, since the flyout
+-- SetShowGrid), and every bar, Action Bar 1 and the pet bar too, while the spellbook is open
+-- (PlayerSpellsFrame shown); and while a spell flyout opened from one of its buttons is open, since the flyout
 -- is made that button's child (FlyoutPopupMixin:AttachToButton) and would fade with it. Fades take
 -- a moment each way, as Hide Unit Frames' do.
 local _, ns = ...
@@ -109,8 +110,16 @@ local function flyoutOn(frame)
     return false
 end
 
+-- Whether the spellbook and talents window is open. Blizzard sets `showAllButtons` only on bars 2
+-- to 8 for it (MultiActionBar_ShowAllGrids leaves MainActionBar out), so Action Bar 1 would stay
+-- faded while the rest showed; every bar shows for it instead.
+local function spellbookOpen()
+    local window = _G.PlayerSpellsFrame
+    return type(window) == "table" and window.IsShown ~= nil and ns.IsTrue(window:IsShown())
+end
+
 local function forced(frame)
-    return dragging or ns.EditMode.IsActive() or showsAll(frame) or flyoutOn(frame)
+    return dragging or ns.EditMode.IsActive() or showsAll(frame) or spellbookOpen() or flyoutOn(frame)
 end
 
 -- How solid a bar should be now, the least any holder wants, and whether it should take no

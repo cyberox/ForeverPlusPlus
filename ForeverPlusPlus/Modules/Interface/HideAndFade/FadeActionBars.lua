@@ -1,6 +1,7 @@
 -- Hide and Fade's Fade Action Bars: Blizzard's action bars and the pet bar faded out until they're
--- wanted, each bar by its own checkbox: while the mouse is over it, all through a fight, and while
--- there's a target, each as its option says, fading again a moment after the last of those ends.
+-- wanted, each bar by its own checkbox: while the mouse is over it (or, with Show All Together, over
+-- any of them), all through a fight, and while there's a target, each as its option says, fading
+-- again a moment after the last of those ends.
 -- Faded Opacity is how much of a faded bar still shows. Edit Mode's Visible setting has Always, In
 -- Combat, Out of Combat, and Hidden, and nothing for the mouse (Blizzard_EditMode's
 -- EditModeSettingDisplayInfo.lua, the forever branch, read 2026-12-06). The stance bar is Hide
@@ -36,6 +37,7 @@ end
 local defaults = {
     fadeActionBars = false,
     fadeMouseover = true, -- shown while the mouse is over it
+    fadeTogether = false, -- every bar shown while the mouse is over any of them
     fadeCombat = true, -- shown all through a fight
     fadeTarget = false, -- shown while there's a target
     fadeAlpha = 0, -- percent of a faded bar that still shows
@@ -60,6 +62,8 @@ end
 
 local options = {
     { key = "fadeMouseover", name = L.FADEACTIONBARS_MOUSEOVER, description = L.FADEACTIONBARS_MOUSEOVER_DESC },
+    { key = "fadeTogether", name = L.FADEACTIONBARS_TOGETHER, description = L.FADEACTIONBARS_TOGETHER_DESC,
+        requires = "fadeMouseover", added = "2.0.0" },
     { key = "fadeCombat", name = L.FADEACTIONBARS_COMBAT, description = L.FADEACTIONBARS_COMBAT_DESC },
     { key = "fadeTarget", name = L.FADEACTIONBARS_TARGET, description = L.FADEACTIONBARS_TARGET_DESC },
     ns.Frames.OpacityOption("fadeAlpha", { name = L.FADEACTIONBARS_ALPHA,
@@ -114,8 +118,26 @@ local function mouseOver(frame)
     return ns.IsTrue(frame:IsVisible()) and ns.IsTrue(frame:IsMouseOver())
 end
 
+-- Whether the mouse is over any bar this part fades, for Show All Together: looked at once per
+-- frame (GetTime holds still through one), not once for each bar the fader asks about.
+local overAt, overAny = nil, false
+local function overAnyBar(db, now)
+    if overAt ~= now then
+        overAt, overAny = now, false
+        for _, each in ipairs(Fader.BARS) do
+            local frame = db[optionKey(each)] and Fader.Frame(each)
+            if frame and mouseOver(frame) then
+                overAny = true
+                break
+            end
+        end
+    end
+    return overAny
+end
+
 -- What this part wants of a bar, for the fader: nothing while its checkbox is off; shown while
--- it's wanted and a moment after; else faded, taking no mouse without Show on Mouseover.
+-- it's wanted and a moment after; else faded, taking no mouse without Show on Mouseover. With
+-- Show All Together, the mouse over any of them counts for each, so they show and fade as one.
 local function alpha(bar)
     local db = module.db
     if not (module.enabled and db[optionKey(bar)]) then
@@ -123,8 +145,9 @@ local function alpha(bar)
     end
     local frame = Fader.Frame(bar)
     local now = GetTime()
+    local mouse = frame and (db.fadeTogether and overAnyBar(db, now) or mouseOver(frame))
     -- A target that may be there counts: the bar showing for nothing costs less than missing one.
-    if frame and shows(db, fighting, ns.IsTrueOrSecret(UnitExists("target")), mouseOver(frame)) then
+    if frame and shows(db, fighting, ns.IsTrueOrSecret(UnitExists("target")), mouse) then
         shownAt[bar] = now
     end
     if shownAt[bar] and now - shownAt[bar] < HOLD then
@@ -140,8 +163,14 @@ parent.internal.sketch.fadeActionBars = function(stage, on)
         return
     end
     local db = module.db
-    for _, key in ipairs({ "bar1", "bar2" }) do
-        if db[optionKey(Fader.Bar(key))] and not shows(db, stage.situation.combat, false, stage.Over(key)) then
+    local keys = { "bar1", "bar2" }
+    local any = false
+    for _, key in ipairs(keys) do
+        any = any or (db[optionKey(Fader.Bar(key))] and stage.Over(key) and true or false)
+    end
+    for _, key in ipairs(keys) do
+        local over = db.fadeTogether and any or stage.Over(key)
+        if db[optionKey(Fader.Bar(key))] and not shows(db, stage.situation.combat, false, over) then
             stage.Fade(key, faded())
         end
     end
@@ -171,7 +200,7 @@ end
 
 function module:OnOptionChanged()
     if self.enabled then
-        shownAt = {}
+        shownAt, overAt = {}, nil
         Fader.Update(true)
     end
 end

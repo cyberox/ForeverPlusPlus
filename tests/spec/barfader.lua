@@ -130,6 +130,15 @@ eq(bar1.alpha, 1, "fader: shown while Blizzard shows all its buttons")
 bar1.showAllButtons = 0
 Fader.Update(true)
 eq(bar1.alpha, 0, "fader: and faded again after")
+-- Blizzard leaves MainActionBar's showAllButtons alone for the spellbook: the window itself counts.
+local spellbookShown = true
+env.PlayerSpellsFrame = { IsShown = function() return spellbookShown end }
+Fader.Update(true)
+eq(bar1.alpha, 1, "fader: Action Bar 1 shown while the spellbook is open")
+spellbookShown = false
+Fader.Update(true)
+eq(bar1.alpha, 0, "fader: and faded again once it closes")
+env.PlayerSpellsFrame = nil
 
 -- Combat ----------------------------------------------------------------------------------------
 
