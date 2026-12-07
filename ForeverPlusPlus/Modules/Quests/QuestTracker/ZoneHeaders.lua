@@ -18,10 +18,12 @@
 -- item button is a plain Button on this client), and every layout of Blizzard's anchors the
 -- blocks and sizes the section again from its own fields, so nothing of ours lasts past the next
 -- update without this putting it back.
--- Blizzard decides how many quests fit from its own sums, without our headers, so the headers
--- show only while the room it has left under the section, less what the sections below take
--- (roomBelow), holds them all; otherwise there are none, and the tracker looks as Blizzard lays
--- it out. While the section slides open, Blizzard anchors its first quest itself each frame
+-- Blizzard decides how many quests fit from its own sums, without our headers, so when the room
+-- it has left under the section, less what the sections below take (roomBelow), can't hold them
+-- all, the quests at the bottom are hidden until the rest fit with their headers, as Blizzard
+-- leaves out the quests it has no room for, rather than the headers all going with a dozen quests
+-- tracked. Only when not even the first quest fits with its header
+-- are there none, and the tracker looks as Blizzard lays it out. While the section slides open, Blizzard anchors its first quest itself each frame
 -- (AdjustSlideAnchor), so the first header sits over the section's title until the slide's
 -- update. Turning the option off puts the blocks back where AnchorBlock puts them and the
 -- section's height back to what UpdateHeight sets.
@@ -387,15 +389,9 @@ function layout(available, sample)
     if used == 1 and db.zoneLone then
         starts, used = {}, 0
     end
-    if used > 0 then
-        available = available or frame.availableHeight or 0
-        if frame.hasSkippedBlocks
-            or used * room > available - (frame.contentsHeight or 0) - roomBelow(frame) then
-            starts, used = {}, 0
-        end
-    end
     -- How many quests each header stands over, for Zone Quest Count: the entries with a zone
-    -- from its start to the next.
+    -- from its start to the next. Worked out before the quests that don't fit are cut, so a zone
+    -- cut short still counts all its tracked quests.
     local counts
     if used > 0 and db.zoneCount ~= "off" then
         counts = {}
@@ -410,48 +406,98 @@ function layout(available, sample)
             end
         end
     end
+    local shutZones = used > 0 and db.zoneCollapse ~= "off" and (view.collapsed or db.zoneCollapsed) or nil
+    local between = -(frame.fromBlockOffsetY or -10)
+    -- What fits. Blizzard filled the room it gave the section without our headers, so with many
+    -- quests tracked the headers can't all fit as well. Rather than drop the headers, the quests
+    -- at the bottom are cut, as Blizzard cuts those it has no room for: `last` is the last block
+    -- shown, the most that fit with their headers in what Blizzard left under the section and the
+    -- sections below take. A collapsed zone's hidden quests give their room back first. When not
+    -- even the first block fits with its header, there are no headers, as Blizzard lays it out.
+    local last = count
+    if used > 0 then
+        available = available or frame.availableHeight or 0
+        local budget = available - (frame.contentsHeight or 0) - roomBelow(frame)
+        local heights, after = {}, 0
+        for i = 1, count do
+            heights[i] = blocks[i]:GetHeight() + between
+            after = after + heights[i]
+        end
+        local extra, shutHere, best = 0, false, nil
+        for i = 1, count do
+            local title = starts[i]
+            if title then
+                extra = extra + room
+                shutHere = shutZones and shutZones[title] and true or false
+            end
+            if shutHere then
+                extra = extra - heights[i]
+            end
+            after = after - heights[i]
+            -- The height ours adds to Blizzard's with the blocks after this one cut: a collapsed
+            -- zone at the end gives back one gap less (see `saved` below).
+            if extra + (shutHere and between or 0) - after <= budget then
+                best = i
+            end
+        end
+        if not best then
+            starts, used = {}, 0
+        else
+            last = best
+            for i = last + 1, count do
+                starts[i] = nil
+            end
+        end
+    end
     -- Each zone's first quest lower, any block moved before and not a first now put back, and a
     -- collapsed zone's blocks hidden with the next zone brought up under its header. What the
     -- next block hangs from: the block above's bottom, or a collapsed zone's first block's top,
-    -- which is where that zone's quests would have started.
-    local shutZones = used > 0 and db.zoneCollapse ~= "off" and (view.collapsed or db.zoneCollapsed) or nil
-    local between = -(frame.fromBlockOffsetY or -10)
-    local n, saved = 0, 0
+    -- which is where that zone's quests would have started. The blocks after `last` are hidden,
+    -- and the section ends above them (`cut`).
+    local n, saved, cut = 0, 0, 0
     local relative, point, base
     local shut = false
     for i = 1, count do
         local current = blocks[i]
         local title = starts[i]
-        if title then
-            anchor(frame, current, relative, point, base, room)
-            shifted[current] = true
-            n = n + 1
-            shut = shutZones and shutZones[title] and true or false
-            local text = headerText(frame, view, n) -- first: it makes the holder
-            placeHeader(view.holder, text, current, current.offsetX or frame.blockOffsetX or 20, title,
-                counts and counts[i], shut)
-            if shut then
-                relative, point, base = current, "TOP", 0
-            end
-        elseif shifted[current] then
-            anchor(frame, current, relative, point, base, 0)
+        if i > last then
+            -- Hidden, so where it hangs doesn't matter: Blizzard anchors it again at its next layout.
+            cut = cut + current:GetHeight() + between
             shifted[current] = nil
-        end
-        if shut then
-            saved = saved + current:GetHeight() + between
             current:Hide()
             hiddenBlocks[current] = true
         else
-            if hiddenBlocks[current] then
-                current:Show()
-                hiddenBlocks[current] = nil
+            if title then
+                anchor(frame, current, relative, point, base, room)
+                shifted[current] = true
+                n = n + 1
+                shut = shutZones and shutZones[title] and true or false
+                local text = headerText(frame, view, n) -- first: it makes the holder
+                placeHeader(view.holder, text, current, current.offsetX or frame.blockOffsetX or 20, title,
+                    counts and counts[i], shut)
+                if shut then
+                    relative, point, base = current, "TOP", 0
+                end
+            elseif shifted[current] then
+                anchor(frame, current, relative, point, base, 0)
+                shifted[current] = nil
             end
-            relative, point, base = current, "BOTTOM", -between
+            if shut then
+                saved = saved + current:GetHeight() + between
+                current:Hide()
+                hiddenBlocks[current] = true
+            else
+                if hiddenBlocks[current] then
+                    current:Show()
+                    hiddenBlocks[current] = nil
+                end
+                relative, point, base = current, "BOTTOM", -between
+            end
         end
         seen[current] = true
         blocks[i], zones[i] = nil, nil
     end
-    -- The last zone collapsed: nothing comes up under it, so the section ends at its header.
+    -- The last zone shown collapsed: nothing comes up under it, so the section ends at its header.
     if shut and saved > 0 then
         saved = saved - between
     end
@@ -472,7 +518,7 @@ function layout(available, sample)
         hideHeader(texts[i])
     end
     if n > 0 then
-        frame:SetHeight(blizzardHeight(frame) + n * room - saved)
+        frame:SetHeight(blizzardHeight(frame) + n * room - saved - cut)
         view.extended = true
     elseif view.extended then
         frame:SetHeight(blizzardHeight(frame))
