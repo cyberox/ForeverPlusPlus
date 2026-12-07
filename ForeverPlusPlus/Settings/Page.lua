@@ -712,11 +712,32 @@ function S.NewPage(frame, formName)
     headTitle:SetWordWrap(false)
     local headCount = head:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     headCount:SetPoint("RIGHT", head, "TOPRIGHT", -4, -(HEAD_TOP + 13))
-    -- The title's room: short of the count, and of the buttons on its line (Defaults, and in our
-    -- window Open Page too). `wide`, without the count: the panel drops it for a title that
-    -- doesn't fit beside it, since the list's row has it too.
+    -- Examples: every page's samples on or off at once (its previews, and what a module says in
+    -- chat), for the account (ns.db.hideExamples), for a player who knows what the options do.
+    -- A page is built again when it's next shown with the other choice (choose). On the title's
+    -- line in our window, before the buttons there; in the panel, which hasn't the room, at the
+    -- right of the line under it.
+    local examples = newCheckbox(head, 22, function(checked)
+        ns.db.hideExamples = not checked or nil
+        if selected then
+            choose(selected)
+        end
+    end)
+    local examplesLabel = head:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    examplesLabel:SetText(L.SETTINGS_EXAMPLES)
+    examplesLabel:SetPoint("LEFT", examples, "RIGHT", 2, 0)
+    local examplesWidth = 22 + 2 + ns.Text.Width(examplesLabel)
+    examples:SetHitRectInsets(0, -(examplesWidth - 22), 0, 0)
+    Kit.AddTooltip(examples, L.SETTINGS_EXAMPLES, L.SETTINGS_EXAMPLES_DESC)
+    if not form.window then
+        examples:SetPoint("BOTTOMRIGHT", head, "BOTTOMRIGHT", -(examplesWidth - 22 + 4), 2)
+    end
+    -- The title's room: short of the count, and of what's on its line (Defaults, and in our
+    -- window Open Page and Examples too). `wide`, without the count: the panel drops it for a
+    -- title that doesn't fit beside it, since the list's row has it too.
     local function titleRoom(wide)
-        return paneWidth - 34 - (wide and 8 or 110 + 24) - (form.window and HEAD_BUTTONS or 84 + 8)
+        return paneWidth - 34 - (wide and 8 or 110 + 24)
+            - (form.window and HEAD_BUTTONS + examplesWidth + 10 or 84 + 8)
     end
     -- An info icon after the title for a module with limits (Model.Limits), each a line of its
     -- tooltip: what it waits for or can't do, which is the same whatever is set, kept out of the
@@ -802,7 +823,14 @@ function S.NewPage(frame, formName)
         local after = (tight and headNewWide or headNew)(isNew)
         headCount:SetShown(not tight)
         headCount:ClearAllPoints()
-        headCount:SetPoint("RIGHT", (form.window and own) and openPage or defaults, "LEFT", -10, 0)
+        if form.window then
+            examples:ClearAllPoints()
+            examples:SetPoint("RIGHT", own and openPage or defaults, "LEFT", -(examplesWidth - 22 + 10), 0)
+            headCount:SetPoint("RIGHT", examples, "LEFT", -10, 0)
+        else
+            headCount:SetPoint("RIGHT", defaults, "LEFT", -10, 0)
+        end
+        examples:SetChecked(not ns.db.hideExamples)
         headInfo:SetShown(#Model.Limits(module) > 0)
         headInfo:ClearAllPoints()
         headInfo:SetPoint("LEFT", headTitle, "LEFT",
@@ -900,7 +928,7 @@ function S.NewPage(frame, formName)
         if partKey ~= nil then
             owner = module.partsByKey and module.partsByKey[partKey]
         end
-        if module.locked or not (owner and owner.example) then
+        if module.locked or ns.db.hideExamples or not (owner and owner.example) then
             return
         end
         local indent = partKey and BAND_INDENT or 0
@@ -1030,7 +1058,9 @@ function S.NewPage(frame, formName)
             listedParts[part.key] = true
         end
         local pagePreviews, bandPreviews = ns.Previews.Places(module, listedParts)
-        if module.locked then
+        -- None while the head's Examples is off, which builds the page again (choose).
+        local examplesShown = not ns.db.hideExamples
+        if module.locked or not examplesShown then
             pagePreviews, bandPreviews = {}, {}
         end
         local preview = #pagePreviews > 0
@@ -1047,6 +1077,7 @@ function S.NewPage(frame, formName)
         viewWidth = side and paneWidth - column - SIDE_GAP or paneWidth
         local view = Kit.NewView(content, viewWidth)
         view:SetPoint("TOPLEFT")
+        view.examples = examplesShown
         view.controlLeft = viewWidth - form.control - S.RESET_SIZE
         view.scroll, view.scrollContent = pane, content
         view.top = 8 -- room between the head's divider and the description
@@ -1961,9 +1992,9 @@ function S.NewPage(frame, formName)
         if toolStrip then
             toolStrip:SetShown(tools)
         end
-        -- One line, but for a search (its chips are the second) and, in the panel, a module with
-        -- a page of its own, whose Open Page button is under the title.
-        local second = searching or (not form.window and ownPage(selected and ns.modules[selected]) ~= nil)
+        -- One line, but for a search (its chips are the second) and in the panel, whose Examples
+        -- checkbox (and a module's Open Page button) is under the title.
+        local second = searching or not form.window
         placePane(second and 2 or 1)
         profile:SetAlpha((plain or form.window) and 1 or 0)
         listScroll:SetAlpha(searching and 0.4 or 1)
@@ -2024,6 +2055,14 @@ function S.NewPage(frame, formName)
         if name then
             lastIn[group] = name
             ns.db.settingsModule = name
+            -- One built with Examples the other way (the head's, here or on the other page) is
+            -- built again.
+            local view = views[name]
+            if view and view.examples ~= not ns.db.hideExamples then
+                S.unbind(name, view.Refresh)
+                view:Hide()
+                views[name] = nil
+            end
             if not views[name] then
                 views[name] = buildView(name)
             end
@@ -2193,6 +2232,11 @@ function S.NewPage(frame, formName)
     -- After /fpp or a preset changed things while the page was closed, and for notices.
     frame:HookScript("OnShow", function()
         S.refreshAll()
+        -- Examples turned the other way on the other page since this one was built.
+        local view = selected and views[selected]
+        if view and view.examples ~= not ns.db.hideExamples then
+            choose(selected)
+        end
     end)
     frame:HookScript("OnHide", function()
         look(nil)

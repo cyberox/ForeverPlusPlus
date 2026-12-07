@@ -385,6 +385,8 @@ L.SETTINGS_OPTION_COUNT = { "%d option", "%d options" } -- at the end of a part'
 L.SETTINGS_MATCH_COUNT = { "%d match", "%d matches" } -- on a module's bar in a search's results: how many of its parts and options were found
 L.SETTINGS_OPEN_PAGE = "Open Page" -- a button: opens the module's own page (CPU Profiler's, Debug's)
 L.SETTINGS_OPEN = "Open" -- a button beside the name of a part's own page
+L.SETTINGS_EXAMPLES = "Examples" -- a checkbox in a module's head: shows or hides every module's previews and chat examples
+L.SETTINGS_EXAMPLES_DESC = "Show a preview of what each module changes, and what it says in chat, on every module's page."
 -- The Settings page's tab of every module's page of its own (stat weights, Gathering Map, the
 -- developer tools), after the groups' tabs
 L.SETTINGS_TOOLS = "Tools"

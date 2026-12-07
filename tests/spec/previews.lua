@@ -38,8 +38,15 @@ eq(page, "", "previews: no page preview where each part's sample is its own")
 eq(bands, "durability lowAmmo", "previews: two parts on the frame stage each in their own band")
 
 page, bands = places("QuestDetails")
-eq(page, "questLevels", "previews: a stage several parts paint (a quest giver's list) once, for the page")
-eq(bands, "bestQuestReward foreverIcons", "previews: the parts alone on theirs in their bands")
+eq(page, "", "previews: a stage only some parts paint (a quest giver's list) isn't the page's")
+eq(bands, "bestQuestReward foreverIcons questLevels",
+    "previews: it's in the first one's band, once, and the parts alone on theirs in their bands")
+
+-- A part's own button, not the module's: Fishing Mode's, and Smart Buff's Reminder Button.
+page, bands = places("FishingKey")
+eq(page .. "|" .. bands, "|modeKey", "previews: Fishing Mode's button in its band")
+page, bands = places("Macros")
+eq(page .. "|" .. bands, "|smartBuff", "previews: Smart Buff's Reminder Button in its band")
 
 -- Item Marks: every mark paints the one bag, so it's the whole page's, and no band has its own.
 page, bands = places("ItemMarks")
