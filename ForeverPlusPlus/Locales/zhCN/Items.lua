@@ -655,6 +655,7 @@ L.UPGRADEARROWS_HITCAP_DESC = "结合你身上的装备，只把物品的命中�
 L.UPGRADEARROWS_TANKDAMAGE = "坦克伤害"
 L.UPGRADEARROWS_TANKDAMAGE_DESC = "调整坦克的威胁属性（攻击强度、命中、暴击、精准、武器伤害，以及防护圣骑士的"
     .. "法术伤害和法力值）相对于保命属性的权重。低于100%更看重生存，高于100%更看重伤害。"
+L.UPGRADEARROWS_TANKDAMAGE_NEEDS = "需要坦克的天赋树，并使用Forever++自己的属性权重。"
 L.UPGRADEARROWS_TOOLS = "忽略专业工具"
 L.UPGRADEARROWS_TOOLS_DESC = "不标记鱼竿以及矿工锄、铁匠之锤和剥皮小刀等工具，因为你携带它们是为了专业，而不是"
     .. "为了战斗。"

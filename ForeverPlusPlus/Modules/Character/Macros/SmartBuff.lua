@@ -151,7 +151,8 @@ module:AddOptions({
     },
     {
         key = "smartBuffTanks", name = L.MACROS_SMARTBUFF_TANKS,
-        description = L.MACROS_SMARTBUFF_TANKS_DESC, shown = hasTankBuffs, added = "1.10.0",
+        description = L.MACROS_SMARTBUFF_TANKS_DESC, available = hasTankBuffs, needs = L.SETTINGS_NEEDS_CLASS,
+        added = "1.10.0",
         choices = {
             { "tanksOrYou", L.MACROS_SMARTBUFF_TANKS_OR_YOU },
             { "tanksAndYou", L.MACROS_SMARTBUFF_TANKS_AND_YOU },
@@ -161,11 +162,13 @@ module:AddOptions({
     },
     {
         key = "smartBuffPet", name = L.MACROS_SMARTBUFF_PET,
-        description = L.MACROS_SMARTBUFF_PET_DESC, shown = hasPetClass, added = "2.0.0",
+        description = L.MACROS_SMARTBUFF_PET_DESC, available = hasPetClass, needs = L.SETTINGS_NEEDS_CLASS,
+        added = "2.0.0",
     },
     {
         key = "smartBuffCombat", name = L.MACROS_SMARTBUFF_COMBAT,
-        description = L.MACROS_SMARTBUFF_COMBAT_DESC, shown = hasCombatBuffs, added = "2.0.0",
+        description = L.MACROS_SMARTBUFF_COMBAT_DESC, available = hasCombatBuffs, needs = L.SETTINGS_NEEDS_CLASS,
+        added = "2.0.0",
     },
     -- Who the macro buffs besides a target, under a Group subsection (a part's section is a
     -- subsection).

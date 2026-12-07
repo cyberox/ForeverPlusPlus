@@ -75,6 +75,7 @@ L.DRUIDMANABAR_TITLE = "Druid Mana Bar"
 -- [quotes: STATUS_TEXT]
 L.DRUIDMANABAR_DESC = "Show your mana under the energy or rage bar on the player frame while in "
     .. "Cat or Bear Form. Its text follows the game's Status Text setting."
+L.DRUIDMANABAR_CLASS = "This character doesn't change form, so nothing shows."
 L.DRUIDMANABAR_EVERY_FORM = "Show in Every Form"
 L.DRUIDMANABAR_EVERY_FORM_DESC = "Show the mana bar in caster, Travel, and Aquatic Form too, where "
     .. "the player frame's own bar is already mana, so your mana is always in the same place."

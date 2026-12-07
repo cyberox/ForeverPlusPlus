@@ -57,6 +57,7 @@ L.DRUIDMANABAR_TITLE = "德魯伊法力條"
 -- [quotes: STATUS_TEXT]
 L.DRUIDMANABAR_DESC = "在獵豹形態或熊形態時，於玩家框架的能量條或怒氣條下方顯示你的法力。"
     .. "它的文字依照遊戲的「狀態數值」設定顯示。"
+L.DRUIDMANABAR_CLASS = "此角色不會變換形態，因此不會顯示任何內容。"
 L.DRUIDMANABAR_EVERY_FORM = "所有形態皆顯示"
 L.DRUIDMANABAR_EVERY_FORM_DESC = "在人形態、旅行形態和水棲形態時也顯示法力條，"
     .. "此時玩家框架本身的條已經是法力，如此一來你的法力永遠在同一個位置。"

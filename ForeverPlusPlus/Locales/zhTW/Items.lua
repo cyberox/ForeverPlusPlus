@@ -663,6 +663,7 @@ L.UPGRADEARROWS_HITCAP_DESC = "結合你身上的裝備，只把物品的命中�
 L.UPGRADEARROWS_TANKDAMAGE = "坦克傷害"
 L.UPGRADEARROWS_TANKDAMAGE_DESC = "調整坦克的威脅屬性（攻擊強度、命中、致命一擊、熟練、武器傷害，以及防護聖騎士的"
     .. "法術傷害和法力）相對於保命屬性的權重。低於100%更看重生存，高於100%更看重傷害。"
+L.UPGRADEARROWS_TANKDAMAGE_NEEDS = "需要坦克的天賦樹，並使用Forever++自己的屬性權重。"
 L.UPGRADEARROWS_TOOLS = "忽略專業工具"
 L.UPGRADEARROWS_TOOLS_DESC = "不標示釣魚竿和礦工鋤、鍛造錘、剝皮小刀等工具，因為你攜帶它們是為了專業，"
     .. "而不是為了戰鬥。"

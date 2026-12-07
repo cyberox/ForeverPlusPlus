@@ -59,7 +59,7 @@ module:AddOptions({
     { key = "openSpecial", name = L.AUTOOPEN_SPECIAL, description = L.AUTOOPEN_SPECIAL_DESC },
     {
         key = "pickLocks", name = L.AUTOOPEN_PICK_LOCKS, description = L.AUTOOPEN_PICK_LOCKS_DESC,
-        shown = rogue, added = "1.9.0",
+        available = rogue, needs = L.SETTINGS_NEEDS_CLASS, added = "1.9.0",
     },
     ns.ChatOption({ key = "autoOpenChat", description = L.AUTOOPEN_CHAT_DESC }),
 })

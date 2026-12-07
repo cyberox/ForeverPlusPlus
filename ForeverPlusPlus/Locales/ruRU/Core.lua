@@ -215,6 +215,7 @@ L.SETTINGS_NEEDS_ADDON = "Требуется модификация %s."
 L.SETTINGS_NEEDS_MODULE = "Требуется включенный модуль «%s»."
 L.SETTINGS_NEEDS_CLIENT = "В этой версии игры нет того, что для этого нужно."
 L.SETTINGS_NEEDS_LANGUAGE = "Недоступно на языке вашей игры: все его буквы есть только в собственном шрифте игры."
+L.SETTINGS_NEEDS_CLASS = "У вашего класса этого нет."
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
 L.SETTINGS_CONTROLLER_HIDDEN = "Не работает с интерфейсом контроллера."
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "Интерфейс контроллера скрывает то, что меняет этот модуль, и "

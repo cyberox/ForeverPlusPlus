@@ -145,13 +145,13 @@ module:AddOptions(ns.Options({
         key = "upgradeHitCap", name = L.UPGRADEARROWS_HITCAP, description = L.UPGRADEARROWS_HITCAP_DESC,
         added = "2.0.0", available = ns.HitCap.CanRead, needs = L.SETTINGS_NEEDS_CLIENT,
     },
-    -- Shown only while a tank's own weights judge gear: Forever Leveling BiS's have a slider of
-    -- their own there.
+    -- Greyed out but for a tank's own weights: Forever Leveling BiS's have a slider of their own.
     ns.Frames.ScaleOption("upgradeTankDamage", {
         name = L.UPGRADEARROWS_TANKDAMAGE, description = L.UPGRADEARROWS_TANKDAMAGE_DESC, added = "2.0.0",
-        shown = function()
+        available = function()
             return internal.TankWeights()
         end,
+        needs = L.UPGRADEARROWS_TANKDAMAGE_NEEDS,
     }),
     {
         key = "upgradeTools", name = L.UPGRADEARROWS_TOOLS, description = L.UPGRADEARROWS_TOOLS_DESC,

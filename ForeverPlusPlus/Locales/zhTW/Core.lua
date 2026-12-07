@@ -206,6 +206,7 @@ L.SETTINGS_NEEDS_ADDON = "需要%s插件。"
 L.SETTINGS_NEEDS_MODULE = "需要開啟「%s」模組。"
 L.SETTINGS_NEEDS_CLIENT = "這個版本的遊戲缺少它所需的功能。"
 L.SETTINGS_NEEDS_LANGUAGE = "不適用於你的遊戲語言：只有遊戲自己的字型包含它的全部文字。"
+L.SETTINGS_NEEDS_CLASS = "你的職業沒有這一項。"
 -- A notice on a module whose Blizzard frame the controller interface hides (ns.Gamepad.HidesNotice).
 L.SETTINGS_CONTROLLER_HIDDEN = "在控制器介面下無作用。"
 L.SETTINGS_CONTROLLER_HIDDEN_DESC = "控制器介面會隱藏這個模組所變更的內容，並以自己的介面取代，"

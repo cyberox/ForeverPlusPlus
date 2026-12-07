@@ -416,8 +416,9 @@ ns.changelog = {
                     .. "Protection Paladin's, or Bear Druid's stat weights toward damage or survival: "
                     .. "from 50% to 200%, it scales attack power, hit, crit, expertise, and weapon "
                     .. "damage, and leaves Stamina, armor, Defense, dodge, parry, and block as they "
-                    .. "are. At 100%, the default, the weights are as before. It hides while Forever "
-                    .. "Leveling BiS's weights are in use. Thanks to xh43k for the idea." },
+                    .. "are. At 100%, the default, the weights are as before. It's greyed out on a "
+                    .. "character that isn't a tank, and while Forever Leveling BiS's weights are in "
+                    .. "use. Thanks to xh43k for the idea." },
                 { L.TOOLTIPS_TITLE, "Quest Lines can Hide Group Members' Progress: your own "
                     .. "objectives stay, and your group members' names and progress are left out. "
                     .. "Thanks to xh43k for the idea." },
@@ -522,6 +523,13 @@ ns.changelog = {
                 { L.NAMEPLATECOMBO_TITLE, "Shows in Settings on every class, with a note on a "
                     .. "character that has no combo points. It was left out of Settings for any "
                     .. "class but Rogues and Druids." },
+                { L.UNITFRAMES_TITLE, "Druid Mana Bar shows in Settings on every class, with a "
+                    .. "note on a character that doesn't change form. It was left out of Settings "
+                    .. "for any class but Druids." },
+                { L.CHANGELOG_SETTINGS, "An option only some classes have shows greyed out on the "
+                    .. "others, its tooltip saying your class doesn't have it, where before it was "
+                    .. "left off the page: Bags' Pick Locks, and Smart Buff's Tank Buffs, Summon "
+                    .. "Your Pet, and Recast In Combat." },
             } },
             { L.CHANGELOG_FIXED, {
                 { L.AUCTIONHOUSE_TITLE, "Recipe Shopping's buy box stays above a long list, where "

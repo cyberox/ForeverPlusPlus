@@ -57,6 +57,7 @@ L.DRUIDMANABAR_TITLE = "德鲁伊法力条"
 -- [quotes: STATUS_TEXT]
 L.DRUIDMANABAR_DESC = "在猎豹形态或熊形态下，于玩家框体的能量条或怒气条下方显示你的法力值。其文字遵循游戏的"
     .. "“状态文字”设置。"
+L.DRUIDMANABAR_CLASS = "该角色不会变换形态，因此不会显示任何内容。"
 L.DRUIDMANABAR_EVERY_FORM = "在所有形态下显示"
 L.DRUIDMANABAR_EVERY_FORM_DESC = "在施法者形态、旅行形态和水栖形态下也显示法力条（此时玩家框体自己的状态条"
     .. "本来就是法力值），让你的法力值始终在同一个位置。"

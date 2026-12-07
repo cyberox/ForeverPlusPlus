@@ -44,11 +44,24 @@ local function mana()
     return UnitPower("player", Enum.PowerType.Mana), UnitPowerMax("player", Enum.PowerType.Mana)
 end
 
--- Only druids change forms; everyone else keeps it out of Settings.
 function module:IsAvailable()
-    return select(2, UnitClass("player")) == "DRUID" and Enum and Enum.PowerType
-        and Enum.PowerType.Mana ~= nil or false
+    return Enum ~= nil and Enum.PowerType ~= nil and Enum.PowerType.Mana ~= nil
 end
+
+-- Only druids change forms. On every other class the part stays in Settings, with a notice, and
+-- makes nothing: no bar, no events, no hooks.
+local function isDruid()
+    return select(2, UnitClass("player")) == "DRUID"
+end
+
+module.notice = {
+    {
+        text = L.DRUIDMANABAR_CLASS,
+        shown = function()
+            return not isDruid()
+        end,
+    },
+}
 
 -- Atlases, Forever's own first (docs/forever-api.md, "Unit frames").
 local FRAME_ART = { "ui-hud-unitframe-player-portraiton-classresource-c60",
@@ -352,6 +365,9 @@ local function onCVar(_, name)
 end
 
 function module:OnEnable()
+    if not isDruid() then
+        return
+    end
     build()
     self:OnUnit("UNIT_DISPLAYPOWER", { "player" }, updateSoon)
     self:OnUnit("UNIT_MAXPOWER", { "player" }, updateSoon)

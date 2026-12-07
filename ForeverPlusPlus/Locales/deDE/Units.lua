@@ -71,6 +71,7 @@ L.DRUIDMANABAR_TITLE = "Druiden-Manaleiste"
 -- [quotes: STATUS_TEXT]
 L.DRUIDMANABAR_DESC = "Zeigt Euer Mana in Katzen- oder Bärengestalt unter der Energie- oder "
     .. "Wutleiste im Spielerfenster an. Ihr Text folgt der Einstellung „Statustext“ des Spiels."
+L.DRUIDMANABAR_CLASS = "Dieser Charakter wechselt nicht die Gestalt, daher wird nichts angezeigt."
 L.DRUIDMANABAR_EVERY_FORM = "In jeder Gestalt"
 L.DRUIDMANABAR_EVERY_FORM_DESC = "Zeigt die Manaleiste auch in Normal-, Reise- und Wassergestalt, "
     .. "wo die eigene Leiste des Spielerfensters schon Mana ist, damit Euer Mana immer an derselben "

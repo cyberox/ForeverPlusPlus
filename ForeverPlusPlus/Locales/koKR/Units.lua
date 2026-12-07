@@ -61,6 +61,7 @@ L.CLICKCAST_PARTY_DESC = "파티 개체창에도 똑같이 적용합니다. 공�
 L.DRUIDMANABAR_TITLE = "드루이드 마나 막대"
 L.DRUIDMANABAR_DESC = "표범 변신이나 곰 변신 중에 플레이어 개체창의 기력 또는 분노 막대 아래에 마나를 "
     .. "표시합니다. 텍스트는 게임의 '상태 숫자' 설정을 따릅니다."
+L.DRUIDMANABAR_CLASS = "이 캐릭터는 변신하지 않으므로 아무것도 표시되지 않습니다."
 L.DRUIDMANABAR_EVERY_FORM = "모든 형상에서 표시"
 L.DRUIDMANABAR_EVERY_FORM_DESC = "플레이어 개체창의 기본 막대가 이미 마나인 시전자 형상, 날쌘 동물 변신, "
     .. "수중 생물 변신 중에도 마나 막대를 표시하여 마나가 항상 같은 자리에 있게 합니다."
