@@ -362,4 +362,5 @@ L.TOMTOMCOMPAT_NO_ARROW_DESC = "The map pin is still set, with the game's own ma
 L.TOMTOMCOMPAT_LIMITS = "Other addons see TomTom as installed, with one waypoint at a time."
 L.TOMTOMCOMPAT_LIMITS_DESC = "Each waypoint an addon sends takes the map pin's place. TomTom's own arrow, "
     .. "waypoint list, and options aren't here, so an addon that uses them may show an error. After "
-    .. "turning this on, /reload so addons that look for TomTom at login find it."
+    .. "turning this on, /reload so addons that look for TomTom at login find it. Polestar's TomTom "
+    .. "options work only with TomTom itself installed, so they do nothing here."

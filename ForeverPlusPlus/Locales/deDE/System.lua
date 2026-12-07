@@ -344,4 +344,5 @@ L.TOMTOMCOMPAT_LIMITS = "Andere Addons sehen TomTom als installiert, mit einem W
 L.TOMTOMCOMPAT_LIMITS_DESC = "Jeder Wegpunkt, den ein Addon sendet, ersetzt die Kartenmarkierung. TomToms "
     .. "eigener Pfeil, seine Wegpunktliste und seine Optionen gibt es hier nicht, ein Addon, das sie nutzt, "
     .. "kann daher einen Fehler anzeigen. Führt nach dem Einschalten /reload aus, damit Addons, die beim "
-    .. "Einloggen nach TomTom suchen, es finden."
+    .. "Einloggen nach TomTom suchen, es finden. Polestars TomTom-Optionen funktionieren nur, wenn TomTom "
+    .. "selbst installiert ist, und bewirken hier daher nichts."

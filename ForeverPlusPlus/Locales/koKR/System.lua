@@ -313,4 +313,5 @@ L.TOMTOMCOMPAT_NO_ARROW_DESC = "지도 핀은 그래도 놓이며, 게임 자체
 L.TOMTOMCOMPAT_LIMITS = "다른 애드온에는 TomTom이 설치된 것으로 보이며, 웨이포인트는 한 번에 하나입니다."
 L.TOMTOMCOMPAT_LIMITS_DESC = "애드온이 보내는 웨이포인트마다 지도 핀의 자리를 차지합니다. TomTom 자체의 화살표, "
     .. "웨이포인트 목록, 설정은 없으므로, 이를 사용하는 애드온은 오류를 표시할 수 있습니다. 켠 뒤에 /reload 하면 "
-    .. "접속할 때 TomTom을 찾는 애드온도 찾을 수 있습니다."
+    .. "접속할 때 TomTom을 찾는 애드온도 찾을 수 있습니다. Polestar의 TomTom 설정은 TomTom 자체가 "
+    .. "설치되어 있을 때만 작동하므로, 여기서는 아무 일도 하지 않습니다."
