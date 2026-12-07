@@ -54,3 +54,15 @@ Sounds.MuteWhisper("B", false)
 eq(calls[#calls], "unmute:567421", "whisper: unmuted when the last lets go")
 Sounds.MuteWhisper("B", false)
 eq(#calls, 4, "whisper: letting go twice does nothing")
+
+-- With PlaySoundFile, the kit's file at full volume (a kit's own volume can be half).
+PlaySoundFile = function(file, channel)
+    played[#played + 1] = "file:" .. file .. ":" .. channel
+end
+SOUNDKIT.UI_GARRISON_ARCHITECT_TABLE_BUILDING_PLACEMENT_ERROR = 47355
+Sounds.Play("buzz")
+eq(played[#played], "file:567415:Master", "file: Error Buzz's file, on the Master channel")
+local before = #played
+Sounds.Play("gm") -- not in this client's SOUNDKIT
+eq(#played, before, "file: nothing for a kit this client doesn't have")
+PlaySoundFile = nil
