@@ -171,7 +171,9 @@ Tools for finding what's wrong. 4 modules.
 - **A module's tool page** (Upgrade Arrows' Stat Weights, Gathering Map, Controller Mode, Console
   Variables, CPU Profiler, Debug) is on the Tools tab after the nine groups' (not a group of its
   own: no module's `group` is Tools), and no longer needs a sidebar entry that comes and goes with
-  the module's switch.
+  the module's switch. A Developer group page is listed there only while its module is on, so the
+  Developer tab is where those modules are turned on; the others are always listed, each with its
+  module's (or part's) checkbox a second time.
 
 ## The count
 

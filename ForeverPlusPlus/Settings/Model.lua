@@ -178,8 +178,11 @@ end
 -- list, so a page is the tab and a click away. Its pages come in the page's order (Model.All: the
 -- groups' order, then each group's), a module's own before its parts', which puts the pages
 -- players use (Upgrade Arrows' weights, Gathering Map, Controller Mode) before the Developer
--- group's. A page whose module or part is off stays listed, and says what to turn on; one of a
--- locked module or part, or one this client doesn't get, isn't listed at all.
+-- group's. A Developer group page is listed only while its module is on: its module is turned on
+-- on the Developer tab, and listing it on both made it a module twice over. Every other page
+-- stays listed while off, with a checkbox that is its module's (or its part's) own switch, and
+-- says what to turn on. One of a locked module or part, or one this client doesn't get, isn't
+-- listed at all.
 
 ---A tool page's key in the Tools tab: its module's name, and its part's after a slash.
 ---@param name string
@@ -189,22 +192,30 @@ function Model.ToolKey(name, partKey)
     return partKey and format("%s/%s", name, partKey) or name
 end
 
----Every tool page the Tools tab lists, in its order: each `{ key, name, part, owner, title,
----ownerTitle }`, with `name` its module's, `part` its part's key (nil for the module's own),
----`owner` what draws it (Model.Pages), and `ownerTitle` the module's or part's name where it
----isn't the page's title too (the weights' "Upgrade Arrows"), nil where it is.
+---Every tool page the Tools tab lists now, in its order: each `{ key, name, part, owner, title,
+---ownerTitle, developer, check }`, with `developer` true for a Developer group module's page, `name` its module's, `part` its part's key (nil for the module's
+---own), `owner` what draws it (Model.Pages), `ownerTitle` the module's or part's name where it
+---isn't the page's title too (the weights' "Upgrade Arrows"), nil where it is, and `check` true
+---where its row has a checkbox (Model.ToolOn, Model.SetToolOn): every page but a Developer
+---group one, which is listed only while on, and a dropdown part's, which needs a choice. With
+---`all`, those Developer group pages too while they're off: every page the tab can come to list.
+---@param all? boolean
 ---@return table[] tools
-function Model.Tools()
+function Model.Tools(all)
     local tools = {}
     for _, name in ipairs(Model.All()) do
         local module = ns.modules[name]
+        local developer = Kit.GroupOf(module) == "developer"
         if not module.locked then
             for _, entry in ipairs(Model.Pages(module)) do
                 local part = entry.part and module.partsByKey and module.partsByKey[entry.part]
-                if not (part and part.locked) then
+                local hidden = developer and not all and not Model.PageOpen(module, entry.part)
+                if not (part and part.locked) and not hidden then
                     local owner = part and (part.toggle.name or entry.part) or module.title or name
+                    local option = entry.part and Model.Option(module, entry.part)
                     tools[#tools + 1] = { key = Model.ToolKey(name, entry.part), name = name, part = entry.part,
-                        owner = entry.owner, title = entry.title, ownerTitle = owner ~= entry.title and owner or nil }
+                        owner = entry.owner, title = entry.title, ownerTitle = owner ~= entry.title and owner or nil,
+                        developer = developer, check = not developer and not (option and option.choices) }
                 end
             end
         end
@@ -261,8 +272,17 @@ function Model.ToolNeeds(tool)
     return format(L.SETTINGS_TOOL_NEEDS, what), not (part and part.choices)
 end
 
+---Whether a tool page's row shows its checkbox ticked: the page can open, its module on and its
+---part too.
+---@param tool table one of Model.Tools
+---@return boolean
+function Model.ToolOn(tool)
+    return Model.PageOpen(ns.modules[tool.name], tool.part)
+end
+
 ---Turns on what a tool page needs, as the module's checkbox and the part's do: the module, then
----the part where it's off. Only from the Tools tab's Turn On button, the player's click.
+---the part where it's off. From the Tools tab's Turn On button and its row's checkbox, the
+---player's click.
 ---@param tool table one of Model.Tools
 function Model.TurnOnTool(tool)
     local module = ns.modules[tool.name]
@@ -274,6 +294,24 @@ function Model.TurnOnTool(tool)
         if part and not part.choices then
             ns.SetOption(tool.name, tool.part, true)
         end
+    end
+end
+
+---A tool page's row's checkbox, clicked: ticked turns on what the page needs (Model.TurnOnTool);
+---unticked turns off the page's own owner only, the part for a part's page (Upgrade Arrows, not
+---all of Item Marks), the module for a module's own.
+---@param tool table one of Model.Tools, with `check`
+---@param on boolean
+function Model.SetToolOn(tool, on)
+    if on then
+        Model.TurnOnTool(tool)
+    elseif tool.part then
+        local part = Model.Option(ns.modules[tool.name], tool.part)
+        if part and not part.choices then
+            ns.SetOption(tool.name, tool.part, false)
+        end
+    else
+        ns.SetEnabled(tool.name, false)
     end
 end
 
@@ -966,7 +1004,8 @@ local KIND_ORDER = { module = 1, part = 2, page = 3, option = 4 }
 ---`state` ("on", "off", "changed", "new"), only what is in that state, and with no text everything
 ---that is, in the page's order: modules and parts for on and off, options too for changed and new.
 ---A page is found only by text, and never as changed or new: it has no settings of its own. A
----page's result opens it on the Tools tab, as every way to a tool page does (Model.Tools).
+---page's result opens it on the Tools tab, as every way to a tool page does, so only a page the
+---tab lists now is found (Model.Tools).
 ---@param text? string
 ---@param state? string
 ---@return table[] results
@@ -996,8 +1035,9 @@ function Model.Search(text, state)
         end
         if find and not module.locked and state ~= "changed" and state ~= "new" then
             for _, entry in ipairs(Model.Pages(module)) do
-                local part = entry.part and module.partsByKey and module.partsByKey[entry.part]
-                if not (part and part.locked) and lower(entry.title):find(find, 1, true)
+                -- Only one the Tools tab lists now, where its result opens it: not a Developer
+                -- group page whose module is off, found as the module itself instead.
+                if Model.Tool(Model.ToolKey(name, entry.part)) and lower(entry.title):find(find, 1, true)
                     and inState(state, module, entry.part) then
                     add({ kind = "page", name = name, partKey = entry.part, title = entry.title,
                         path = Model.Path(module, entry.part) })

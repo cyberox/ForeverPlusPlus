@@ -52,7 +52,8 @@ counter.pageTitle = "Counts"
 function counter:BuildPage() end
 bags:NewPart({ key = "junk", name = "Delete Junk", description = "Deletes junk.", section = "Delete Junk" },
     { junk = false })
-bags:NewPart({ key = "open", name = "Open", choices = { { "off", "Off" }, { "all", "All" } } }, { open = "all" })
+local openPart = bags:NewPart({ key = "open", name = "Open", choices = { { "off", "Off" }, { "all", "All" } } },
+    { open = "all" })
 
 -- Two that no order names, a tool, one with a category from before 2.0.0, and one with nothing.
 local zed = core.NewModule("Zed", "Zed.", { enabled = false, loud = true })
@@ -66,6 +67,10 @@ tool.alwaysOn = true
 local old = core.NewModule("Old", "Old.", { enabled = true })
 old.title, old.category = "Old", "professions"
 function old:BuildPage() end
+-- A Developer group module with a page of its own, off.
+local dev = core.NewModule("Dev", "Dev.", { enabled = false })
+dev.title, dev.group, dev.pageTitle = "Dev", "developer", "Dev Page"
+function dev:BuildPage() end
 -- One in another group, for the search's ranking.
 local look = core.NewModule("Look", "Draws text with an outline.", { enabled = true, outline = false,
     textOutline = false, glow = false })
@@ -84,7 +89,7 @@ c.Login()
 same(Model.Modules("items"), { "Bags", "Alpha", "Zed" },
     "groups: the order's modules first, then the rest by title, and no tool")
 same(Model.Modules("character"), { "Old" }, "groups: a category that's gone leads to its group")
-same(Model.All(), { "Look", "Bags", "Alpha", "Zed", "Old" },"groups: every module, in the tabs' order")
+same(Model.All(), { "Look", "Bags", "Alpha", "Zed", "Old", "Dev" },"groups: every module, in the tabs' order")
 same({ Model.GroupCount("items") }, { 2, 3 }, "groups: modules on, of modules")
 eq(Kit.GROUPS[3][2] .. ": " .. Kit.GROUPS[3][3], "Items: Bags, loot, vendors, and the auction house",
     "groups: a title and a blurb each")
@@ -154,6 +159,67 @@ do
     old.unavailable = true
     same(tools(), { "Bags/counter=Counts (Slot Counter)" }, "tools: no page of a module this client doesn't get")
     old.unavailable = nil
+end
+do
+    -- A Developer group page is listed only while its module is on, with no checkbox: its module
+    -- is turned on on the Developer tab. Every other page has one.
+    same(tools(), { "Bags/counter=Counts (Slot Counter)", "Old=Old" }, "tools: no Developer page while its module is off")
+    eq(#Model.Tools(true), 3, "tools: but every page the tab can list has it")
+    eq(Model.Tools(true)[3].key .. tostring(Model.Tools(true)[3].developer), "Devtrue", "tools: marked a Developer page")
+    eq(Model.Tool("Dev"), nil, "tools: so ns.OpenPage opens its module instead, on the Developer tab")
+    core.SetEnabled("Dev", true)
+    same(tools(), { "Bags/counter=Counts (Slot Counter)", "Old=Old", "Dev=Dev Page (Dev)" },
+        "tools: a Developer page listed while its module is on, last")
+    local checks = {}
+    for i, tool in ipairs(Model.Tools()) do
+        checks[i] = tostring(tool.check)
+    end
+    same(checks, { "true", "true", "false" }, "tools: a checkbox on every row but a Developer page's")
+    -- The search finds a page only while the tab lists it, where its result opens it.
+    local function pagesFound(text)
+        local found = {}
+        for _, result in ipairs(Model.Search(text)) do
+            if result.kind == "page" then
+                found[#found + 1] = result.title
+            end
+        end
+        return found
+    end
+    same(pagesFound("dev page"), { "Dev Page" }, "tools: the search finds a Developer page while it's listed")
+    -- Turned off while picked: the tab falls back to the first page that can open.
+    core.SetEnabled("Dev", false)
+    same(pagesFound("dev page"), {}, "tools: and not while its module is off")
+    eq(Model.ToolToOpen("Dev").key, "Bags/counter", "tools: a Developer page turned off gives way to the first")
+    dev.db.enabled = nil
+
+    -- The checkbox: ticked while the page can open; ticking turns on what it needs, unticking
+    -- turns off only the page's own owner.
+    local counterTool, oldTool = Model.Tool("Bags/counter"), Model.Tool("Old")
+    eq(Model.ToolOn(counterTool) and Model.ToolOn(oldTool), true, "tools: ticked while each page can open")
+    Model.SetToolOn(counterTool, false)
+    eq(bags.db.enabled and not bags.db.counter, true, "tools: unticking a part's page turns off the part, not its module")
+    eq(Model.ToolOn(counterTool), false, "tools: and unticks it")
+    core.SetEnabled("Bags", false)
+    Model.SetToolOn(counterTool, true)
+    eq(bags.db.enabled and bags.db.counter, true, "tools: ticking it turns on the module and the part")
+    eq(bags.db.junk, false, "tools: and nothing else")
+    Model.SetToolOn(oldTool, false)
+    eq(old.db.enabled, false, "tools: unticking a module's own page turns off the module")
+    Model.SetToolOn(oldTool, true)
+    eq(old.db.enabled, true, "tools: and ticking turns it on")
+    core.ResetOption("Bags", "counter")
+    core.SetEnabled("Bags", true)
+    bags.db.enabled, old.db.enabled = nil, nil
+
+    -- A dropdown part's page has no checkbox (it needs a choice); its module is still turned on.
+    function openPart:BuildPage() end
+    local openTool = Model.Tool("Bags/open")
+    eq(openTool.check, false, "tools: no checkbox for a dropdown part's page")
+    core.SetOption("Bags", "open", "off")
+    Model.SetToolOn(openTool, false)
+    eq(bags.db.enabled and bags.db.open, "off", "tools: unticking a dropdown part's page changes nothing")
+    core.ResetOption("Bags", "open")
+    openPart.BuildPage = nil
 end
 
 -- Rows.
