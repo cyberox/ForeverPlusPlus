@@ -1119,7 +1119,7 @@ option Waypoints.arrow | checkbox true
 option Waypoints.clearOnArrival | checkbox true
 option Waypoints.corpse | checkbox true
 option Waypoints.dismiss | checkbox false
-option Waypoints.dismissFor | slider 5 in 1..30 step 1
+option Waypoints.dismissFor | slider 5 in 1..31 step 1
 option Waypoints.dismissTooltip | checkbox true
 option Waypoints.eta | checkbox false
 option Waypoints.hideGame | checkbox true

@@ -453,6 +453,8 @@ L.WAYPOINTS_DISMISS_FOR = "Dismiss For"
 L.WAYPOINTS_DISMISS_FOR_DESC = "How long a right-click on the arrow hides it."
 L.WAYPOINTS_DISMISS_TOOLTIP = "Arrow Tooltip"
 L.WAYPOINTS_DISMISS_TOOLTIP_DESC = "Show a tooltip on the arrow that says what a right-click does."
+L.WAYPOINTS_DISMISS_RELOAD = "Until Reload" -- Dismiss For's last step
+L.WAYPOINTS_DISMISS_HINT_RELOAD = "<Right click to hide it until you reload>" -- on the arrow's tooltip
 L.WAYPOINTS_DISMISS_HINT = { "<Right click to hide it for %d minute>",
     "<Right click to hide it for %d minutes>" } -- on the arrow's tooltip
 L.WAYPOINTS_STYLE = "Show As"

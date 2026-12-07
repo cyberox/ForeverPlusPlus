@@ -438,6 +438,9 @@ ns.changelog = {
                 { L.SMARTMACROS_TITLE, "Smart Buff's Dismiss For has one more step past 30 minutes, "
                     .. "Until Reload, which hides a buff you right click on the Reminder Button for the "
                     .. "rest of the session. Thanks to xh43k for the idea." },
+                { L.WAYPOINTS_TITLE, "Dismiss For has the same last step, Until Reload: a right "
+                    .. "click on the arrow hides it and the marker for the rest of the session, or "
+                    .. "until you set a new map pin." },
                 { L.CHANGELOG_SETTINGS, "Forever++ has a window of its own. /fpp and the Minimap Button "
                     .. "open the Settings page in it, bigger than the game's options give it, and it "
                     .. "opens in combat. Drag its bottom right corner to resize it. Profiles, "

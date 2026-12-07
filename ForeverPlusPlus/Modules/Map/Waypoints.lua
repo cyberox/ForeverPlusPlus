@@ -25,7 +25,7 @@
 -- ending it ends a dismissal too, so the arrow shows at once.
 local _, ns = ...
 
-local tonumber, format, floor, min = tonumber, string.format, math.floor, math.min
+local tonumber, format, floor, min, huge = tonumber, string.format, math.floor, math.min, math.huge
 local sqrt, atan2, ipairs, type = math.sqrt, math.atan2, ipairs, type
 local tconcat = table.concat
 local CreateFrame, UIParent, WorldFrame, C_Map, C_QuestLog = CreateFrame, UIParent, WorldFrame, C_Map, C_QuestLog
@@ -51,13 +51,15 @@ local module = ns.NewModule("Waypoints", L.WAYPOINTS_DESC, {
     x = 0, -- the arrow's offset from the center of the screen
     y = 296, -- near the top, under the Compass Bar's spot
     dismiss = false, -- a right click on the arrow hides it for a while
-    dismissFor = 5, -- minutes
+    dismissFor = 5, -- minutes, or DISMISS_RELOAD for the rest of the session
     dismissTooltip = true, -- pointing at the arrow says what a right click does
     hideGame = true, -- while ours are hidden, the game's own marker too
     outline = "global", -- the distance and note's: ns.Fonts.GLOBAL, Text Style's, else their own
     smooth = "global", -- Slug text on top of the outline: ns.Fonts.GLOBAL, "on", or "off"
     hidden = {}, -- `on` while Hide Waypoints hides the arrow and the marker
 })
+
+local DISMISS_RELOAD = 31 -- Dismiss For's last step: hidden until the reload, not for 31 minutes
 module.perCharacter = { hidden = true }
 module.title = L.WAYPOINTS_TITLE
 module.presets = { developer = { options = { eta = true } } } -- Time to Arrive
@@ -144,8 +146,12 @@ module.options = ns.Options({
         requires = "arrow", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0",
         slider = "dismissFor" },
     { key = "dismissFor", name = L.WAYPOINTS_DISMISS_FOR, description = L.WAYPOINTS_DISMISS_FOR_DESC,
-        requires = "dismiss", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0",
-        min = 1, max = 30, step = 1, format = ns.Text.Minutes },
+        requires = "dismiss", section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0", changed = "2.0.0",
+        -- One step past 30 minutes: until the reload (or a new map pin), as long as the session lasts.
+        min = 1, max = DISMISS_RELOAD, step = 1,
+        format = function(minutes)
+            return minutes >= DISMISS_RELOAD and L.WAYPOINTS_DISMISS_RELOAD or ns.Text.Minutes(minutes)
+        end },
     { key = "dismissTooltip", name = L.WAYPOINTS_DISMISS_TOOLTIP,
         description = L.WAYPOINTS_DISMISS_TOOLTIP_DESC, requires = "dismiss",
         section = L.WAYPOINTS_SECTION_HIDING, added = "1.10.0" },
@@ -904,7 +910,8 @@ local function trackNewPin()
 end
 
 -- Dismissed: a right click on the arrow takes it and the marker down for Dismiss For's minutes,
--- whatever it points to, and they come back by themselves when the time is up. Kept only for the
+-- whatever it points to, and they come back by themselves when the time is up (or, at its last
+-- step, Until Reload, not until a new map pin). Kept only for the
 -- session, as Smart Buff's dismissed buffs are, and forgotten when the arrow turns off.
 local function forgetDismissed()
     dismissedUntil = 0
@@ -940,7 +947,8 @@ function onArrowEnter(self)
     local minutes = module.db.dismissFor
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
     GameTooltip_SetTitle(GameTooltip, L.WAYPOINTS_TITLE)
-    GameTooltip:AddLine(format(ns.Text.Plural(L.WAYPOINTS_DISMISS_HINT, minutes), minutes),
+    GameTooltip:AddLine(minutes >= DISMISS_RELOAD and L.WAYPOINTS_DISMISS_HINT_RELOAD
+        or format(ns.Text.Plural(L.WAYPOINTS_DISMISS_HINT, minutes), minutes),
         GREEN_FONT_COLOR:GetRGB())
     GameTooltip:Show()
 end
@@ -949,9 +957,14 @@ function onArrowClick(self, button)
     if button ~= "RightButton" or ns.EditMode.IsActive() or not dismissOn() then
         return
     end
-    local seconds = module.db.dismissFor * 60
-    dismissedUntil = GetTime() + seconds
-    dismissTimer:Start(seconds + 0.1, refresh)
+    local minutes = module.db.dismissFor
+    if minutes >= DISMISS_RELOAD then
+        dismissedUntil = huge -- until the reload, a new map pin, or the arrow turning off
+        dismissTimer:Cancel()
+    else
+        dismissedUntil = GetTime() + minutes * 60
+        dismissTimer:Start(minutes * 60 + 0.1, refresh)
+    end
     if GameTooltip:IsOwned(self) then
         GameTooltip:Hide()
     end

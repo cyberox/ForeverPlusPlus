@@ -441,6 +441,8 @@ L.WAYPOINTS_DISMISS_FOR = "Ausblenden für"
 L.WAYPOINTS_DISMISS_FOR_DESC = "Wie lange ein Rechtsklick auf den Pfeil ihn ausblendet."
 L.WAYPOINTS_DISMISS_TOOLTIP = "Tooltip des Pfeils"
 L.WAYPOINTS_DISMISS_TOOLTIP_DESC = "Zeigt am Pfeil einen Tooltip, der sagt, was ein Rechtsklick bewirkt."
+L.WAYPOINTS_DISMISS_RELOAD = "Bis zum Neuladen" -- Dismiss For's last step
+L.WAYPOINTS_DISMISS_HINT_RELOAD = "<Rechtsklick, um ihn bis zum Neuladen auszublenden>"
 L.WAYPOINTS_DISMISS_HINT = { "<Rechtsklick, um ihn %d Minute auszublenden>",
     "<Rechtsklick, um ihn %d Minuten auszublenden>" } -- on the arrow's tooltip
 L.WAYPOINTS_STYLE = "Anzeigen als"

@@ -434,6 +434,8 @@ L.WAYPOINTS_DISMISS_FOR = "Скрывать на"
 L.WAYPOINTS_DISMISS_FOR_DESC = "На сколько правый щелчок по стрелке скрывает ее."
 L.WAYPOINTS_DISMISS_TOOLTIP = "Подсказка стрелки"
 L.WAYPOINTS_DISMISS_TOOLTIP_DESC = "Показывать на стрелке подсказку о том, что делает правый щелчок."
+L.WAYPOINTS_DISMISS_RELOAD = "До перезагрузки" -- Dismiss For's last step
+L.WAYPOINTS_DISMISS_HINT_RELOAD = "<Щелкните правой кнопкой мыши, чтобы скрыть ее до перезагрузки>"
 L.WAYPOINTS_DISMISS_HINT = { "<Щелкните правой кнопкой мыши, чтобы скрыть ее на %d минуту>",
     "<Щелкните правой кнопкой мыши, чтобы скрыть ее на %d минуты>",
     "<Щелкните правой кнопкой мыши, чтобы скрыть ее на %d минут>" } -- on the arrow's tooltip
