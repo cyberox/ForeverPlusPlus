@@ -459,6 +459,7 @@ option HideAndFade.fadeCombat | checkbox true | part fadeActionBars
 option HideAndFade.fadeMouseover | checkbox true | part fadeActionBars
 option HideAndFade.fadePet | checkbox true | part fadeActionBars
 option HideAndFade.fadeTarget | checkbox false | part fadeActionBars
+option HideAndFade.fadeTogether | checkbox false | part fadeActionBars
 option HideAndFade.layoutBags | linked | part layoutVisibility
 option HideAndFade.layoutBar1 | linked | part layoutVisibility
 option HideAndFade.layoutBar2 | linked | part layoutVisibility

@@ -300,6 +300,8 @@ L.FADEACTIONBARS_DESC = "在你需要之前淡出动作条和宠物条：鼠标�
     .. "键仍然有效。"
 L.FADEACTIONBARS_MOUSEOVER = "鼠标指向时显示"
 L.FADEACTIONBARS_MOUSEOVER_DESC = "鼠标指向淡出的动作条时显示它，可以像平常一样点击。"
+L.FADEACTIONBARS_TOGETHER = "一起显示"
+L.FADEACTIONBARS_TOGETHER_DESC = "鼠标指向任意一个淡出的动作条时显示所有淡出的动作条，鼠标离开后一起淡出。"
 L.FADEACTIONBARS_COMBAT = "战斗中显示"
 L.FADEACTIONBARS_COMBAT_DESC = "整场战斗中都显示这些动作条，战斗结束片刻后再次淡出。"
 L.FADEACTIONBARS_TARGET = "有目标时显示"

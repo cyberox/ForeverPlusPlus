@@ -339,6 +339,8 @@ L.FADEACTIONBARS_DESC = "필요할 때까지 행동 단축바와 소환수 단�
     .. "설정의 키는 그대로 작동합니다."
 L.FADEACTIONBARS_MOUSEOVER = "마우스를 올리면 표시"
 L.FADEACTIONBARS_MOUSEOVER_DESC = "마우스가 흐려진 단축바 위에 있는 동안 단축바를 표시해 평소처럼 클릭할 수 있게 합니다."
+L.FADEACTIONBARS_TOGETHER = "모두 함께 표시"
+L.FADEACTIONBARS_TOGETHER_DESC = "마우스가 흐려진 단축바 중 하나 위에 있는 동안 모든 흐려진 단축바를 표시하고, 마우스가 벗어나면 함께 흐리게 합니다."
 L.FADEACTIONBARS_COMBAT = "전투 중 표시"
 L.FADEACTIONBARS_COMBAT_DESC = "전투 내내 단축바를 표시하고, 전투가 끝나고 잠시 뒤 다시 흐리게 합니다."
 L.FADEACTIONBARS_TARGET = "대상이 있으면 표시"
