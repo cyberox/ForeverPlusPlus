@@ -36,7 +36,7 @@ local module = ns.modules.Bags:NewPart({
     freeSlots = 4, -- open nothing while fewer bag slots than this are free
     openSpecial = false, -- also open the containers in KEPT
     pickLocks = false, -- a Rogue's right click on a locked lockbox casts Pick Lock on it
-    autoOpenChat = true,
+    autoOpenChat = "addon",
 })
 module.quickToggle = "loot"
 module.added = "1.5.0"

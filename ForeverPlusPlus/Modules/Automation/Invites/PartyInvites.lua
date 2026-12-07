@@ -33,7 +33,7 @@ local module = ns.modules.Invites:NewPart({
     guild = false, -- in a big guild not every invite is one to take without looking
     declineOthers = false,
     spareFriends = false,
-    partyInvitesChat = true,
+    partyInvitesChat = "addon",
 })
 module.quickToggle = "other"
 module.added = "1.10.0"

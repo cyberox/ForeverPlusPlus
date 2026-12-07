@@ -36,7 +36,7 @@ local module = ns.modules.Bags:NewPart({
     confirm = true,
     place = "corner", -- "corner" (the loot window's top left) or "below" it
     onButton = false,
-    junkDeleteChat = true,
+    junkDeleteChat = "addon",
 })
 module.presets = { developer = { enabled = true } }
 module.added = "1.10.0"

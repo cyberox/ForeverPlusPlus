@@ -31,7 +31,7 @@ local module = ns.modules.EditMode:NewPart({
 }, {
     sharedLayout = false,
     byProfile = false, -- a layout for each Forever++ profile, switched to with the profile
-    sharedLayoutChat = true,
+    sharedLayoutChat = "addon",
     -- Interface ("gamepad" or "mkb") -> the key of the layout last in use on it. Data, for the
     -- account, since the point is every character.
     shared = {},

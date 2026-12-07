@@ -37,6 +37,27 @@ function Chat.Frames(numbered)
     return frames
 end
 
+---The chat windows that show a kind of message, as the player set them up in each window's
+---settings: those whose list of message groups has `group` ("SYSTEM", "LOOT"), where the game
+---sends a line of that kind. Read from the window's own list, calling none of Blizzard's code.
+---@param group string a key of ChatTypeGroup
+---@return table[]
+function Chat.FramesFor(group)
+    local frames = {}
+    for _, frame in ipairs(Chat.Frames()) do
+        local groups = frame.messageTypeList
+        if type(groups) == "table" then
+            for _, each in ipairs(groups) do
+                if each == group then
+                    frames[#frames + 1] = frame
+                    break
+                end
+            end
+        end
+    end
+    return frames
+end
+
 local eachWindow = setmetatable({}, { __mode = "k" }) -- module -> its fn for Chat.EachWindow
 
 ---Calls `fn` with each chat window now, and again whenever windows are added or reset, while the

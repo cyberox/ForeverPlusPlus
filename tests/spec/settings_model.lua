@@ -380,8 +380,10 @@ do
     counter.chatKey = "counterBig"
     same(Model.Example(bags, "counter"), {}, "example: none while its own Chat Messages checkbox is off")
     counter.chatKey = nil
-    bags.db.chat = false
-    same(Model.Example(bags), {}, "example: none while its module's Chat Messages checkbox is off")
+    bags.db.chat = "off"
+    same(Model.Example(bags), {}, "example: none while its module's Chat Messages is Off")
+    bags.db.chat = "game"
+    eq(select(2, Model.Example(bags, "counter")), "game", "example: in the style its Chat Messages picks")
     bags.db.chat = nil
     bags.locked = true
     same(Model.Example(bags), {}, "example: none for a locked module")

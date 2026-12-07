@@ -104,7 +104,8 @@ ns.Store = Store
 -- Version 44 makes Nameplates of Player Nameplates, NPC Nameplates, Quest Nameplates, Nameplate
 -- Colors, Nameplate Combo Points, and Dungeon Nameplates, every setting under its part's prefix.
 -- Version 46 moves Item Count's bank counts into the account's list of characters (Lib/Characters.lua).
-Store.VERSION = 46
+-- Version 47 turns every module's Chat Messages checkbox into its dropdown (the end of this file).
+Store.VERSION = 47
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -994,3 +995,22 @@ function Store.Prune(db, char, known)
         end
     end
 end
+
+-- Layout 47: every module's Chat Messages, a checkbox up to 1.10.0 and now a dropdown (ns.ChatOption),
+-- found by its choices in each loaded module and part, so no list of keys can go stale. A false
+-- saved is Off, a true Forever++ Style. It runs after every merge's move, so each key is already
+-- under the module and name it has now. A plugin's Chat Messages is still a checkbox and isn't one.
+local CHAT_VALUES = { [false] = "off", [true] = "addon" }
+Store.Move(47, function(root)
+    for name, module in pairs(ns.modules or {}) do
+        local own = root.settings[name]
+        if type(own) == "table" then
+            for _, option in ipairs(module.options or {}) do
+                local value = own[option.key]
+                if type(value) == "boolean" and ns.IsChatOption and ns.IsChatOption(option) then
+                    own[option.key] = CHAT_VALUES[value]
+                end
+            end
+        end
+    end
+end)

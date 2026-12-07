@@ -65,7 +65,7 @@ local module = ns.modules.WorldMap:NewPart({
     leyLineSize = 80,
     leyLinesWorld = false,
     leyLineIcon = "portal", -- "portal" (the minimap's blue swirl) or "orb" (the purple ball)
-    chat = true, -- say so in chat when a ley line is saved
+    chat = "addon", -- say so in chat when a ley line is saved
     -- Flight points this character has seen learned at a flight master, by node ID. Data, not a
     -- setting, saved per character.
     learnedNodes = {},

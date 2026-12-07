@@ -43,6 +43,47 @@ function ns.Print(message)
     ns.PrintLine(ns.PrintText(message))
 end
 
+-- The color the game gives its own system messages (ChatTypeInfo.SYSTEM, which the player can
+-- change in the chat settings), and its id, which lets a line take a new color when they do.
+local function systemColor()
+    local info = _G.ChatTypeInfo and _G.ChatTypeInfo.SYSTEM
+    if type(info) == "table" and type(info.r) == "number" and type(info.g) == "number"
+        and type(info.b) == "number" then
+        return info.r, info.g, info.b, info.id
+    end
+    return 1, 1, 0 -- the game's default for system messages
+end
+
+---Prints a line in chat as the game prints its own system messages: in the System color, with no
+---name in front, in every chat window that shows system messages (the main one when none does),
+---and with the chat timestamp as ns.PrintLine adds it. A module's Chat Messages set to Game Style.
+---@param message string
+function ns.PrintSystem(message)
+    local r, g, b, id = systemColor()
+    local text = (ns.Chat and ns.Chat.Stamp() or "") .. message
+    local frames = ns.Chat and ns.Chat.FramesFor("SYSTEM") or {}
+    if #frames == 0 then
+        frames[1] = _G.DEFAULT_CHAT_FRAME
+    end
+    for _, frame in ipairs(frames) do
+        frame:AddMessage(text, r, g, b, id)
+    end
+end
+
+---A module's line as it shows in chat in a Chat Messages style (`"addon"` or `"game"`), for the
+---Settings page's example of it: with the addon's name in front, or in the System color.
+---@param message string
+---@param style string
+---@return string
+function ns.ChatText(message, style)
+    if style == "game" then
+        local r, g, b = systemColor()
+        return format("|cff%02x%02x%02x%s|r", floor(r * 255 + 0.5), floor(g * 255 + 0.5),
+            floor(b * 255 + 0.5), message)
+    end
+    return ns.PrintText(message)
+end
+
 ---"On" in green or "Off" in red, for a module's state.
 ---@param on boolean
 ---@return string
@@ -802,7 +843,7 @@ end
 local quietModules = false
 
 ---Keeps every module's own chat lines (`module:Print`) out of chat while `on`, whatever each
----module's Chat Messages checkbox says, and lets them through again with false. It saves nothing
+---module's Chat Messages says, and lets them through again with false. It saves nothing
 ---and changes no module's setting; replies to commands (`ns.Print`) still show. Chat Filters'
 ---Forever++ Messages option holds it.
 ---@param on boolean
@@ -810,31 +851,69 @@ function ns.QuietModules(on)
     quietModules = on and true or false
 end
 
----Prints a line in chat that the module shows by itself (not in reply to a command), unless the
----player turned its chat messages off, or all of them (`ns.QuietModules`). A module that prints
----these puts `chat = true` in its defaults and `ns.ChatOption(...)` in its options.
+---Prints a line in chat that the module shows by itself (not in reply to a command), in the style
+---its Chat Messages dropdown picks (`ChatStyle`), unless that is Off or every module is quiet
+---(`ns.QuietModules`). A module that prints these puts `chat = "addon"` in its defaults and
+---`ns.ChatOption(...)` in its options.
 ---@param message string
 function Module:Print(message)
-    if self:ChatOn() and not quietModules then
+    local style = self:ChatStyle()
+    if not style or quietModules then
+        return
+    end
+    if style == "game" then
+        ns.PrintSystem(message)
+    else
         ns.Print(message)
     end
 end
 
----Whether the module's Chat Messages checkbox is on (a part's own, `chatKey`, or its module's),
----so that `module:Print` shows its lines. The Settings page's example of a line reads it too.
----@return boolean
-function Module:ChatOn()
-    return self.db[self.chatKey or "chat"] ~= false
+---How the module's Chat Messages (a part's own, `chatKey`, or its module's) shows its lines:
+---`"addon"` (Forever++ Style, the addon's name in front), `"game"` (Game Style, as the game's own
+---system messages), or nil while it's Off. A plugin's Chat Messages is still a checkbox, true or
+---false, and a module with none at all says its lines in Forever++ Style.
+---@return string?
+function Module:ChatStyle()
+    local value = self.db[self.chatKey or "chat"]
+    if value == "game" then
+        return "game"
+    elseif value ~= "off" and value ~= false then
+        return "addon"
+    end
 end
 
----The "Chat Messages" checkbox (key `chat`) for a module that uses `module:Print`. A part with a
----checkbox of its own, apart from its module's and the other parts', gives it a `key` here and
----sets `part.chatKey` to it, with that key true in the part's defaults.
+---Whether the module's Chat Messages isn't Off, so that `module:Print` shows its lines. The
+---Settings page's example of a line reads it too.
+---@return boolean
+function Module:ChatOn()
+    return self:ChatStyle() ~= nil
+end
+
+-- The Chat Messages dropdown's choices, made by the first ns.ChatOption, once the text has loaded:
+-- one table every module's shares, so Lib/Store.lua's layout 47 finds each by it (ns.IsChatOption).
+local chatChoices
+
+---Whether `option` is a module's Chat Messages dropdown (ns.ChatOption).
+---@param option table
+---@return boolean
+function ns.IsChatOption(option)
+    return chatChoices ~= nil and option.choices == chatChoices
+end
+
+---The "Chat Messages" dropdown (key `chat`) for a module that uses `module:Print`: Off, Forever++
+---Style (`"addon"`, the default), or Game Style (`"game"`). A part with one of its own, apart from
+---its module's and the other parts', gives it a `key` here and sets `part.chatKey` to it, with that
+---key `"addon"` in the part's defaults.
 ---@param extra table its `description` (what the module says in chat), and more fields (`section`,
 ---its Settings header on a page with sections, `key` for a part's own)
 ---@return table option for `module.options`
 function ns.ChatOption(extra)
-    return ns.OptionWith({ key = "chat", name = ns.L.CHAT_MESSAGES }, extra)
+    chatChoices = chatChoices or {
+        { "off", L.CHAT_MESSAGES_OFF },
+        { "addon", L.CHAT_MESSAGES_ADDON },
+        { "game", L.CHAT_MESSAGES_GAME },
+    }
+    return ns.OptionWith({ key = "chat", name = L.CHAT_MESSAGES, choices = chatChoices }, extra)
 end
 
 ---A module's option list with its groups opened out in place: an entry with no `key` that is a

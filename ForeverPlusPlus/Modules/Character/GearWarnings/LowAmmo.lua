@@ -31,7 +31,7 @@ local module = ns.modules.GearWarnings:NewPart({
     lowAmmoAlert = true,
     keep = true, -- the count stays on screen while the ammo is low
     lowAmmoSound = "off", -- a key of ns.Sounds.CHOICES
-    lowAmmoChat = false,
+    lowAmmoChat = "off",
     scale = 100, -- percent, the kept line's
     x = 0, -- its offset from the center of the screen
     y = 200,
@@ -202,7 +202,7 @@ local function warn(level, count, quiet)
     end
     module:Print(chat) -- nothing while Chat Messages is off
     -- With Keep on Screen the kept line is the alert, so the game's red line isn't shown as well.
-    if db.lowAmmoAlert and not db.keep and not (quiet and db.lowAmmoChat) then
+    if db.lowAmmoAlert and not db.keep and not (quiet and module:ChatOn()) then
         ns.Frames.ErrorMessage(alert)
     end
     if not quiet then

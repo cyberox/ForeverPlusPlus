@@ -24,7 +24,7 @@ local L = ns.L
 
 local module = ns.NewModule("ConsoleVariables", L.CONSOLEVARIABLES_DESC, {
     enabled = false,
-    chat = true,
+    chat = "addon",
     -- Data, not settings: the starred CVars, by lowercase name, for the account.
     favorites = {},
     -- Data: the locked CVars, by lowercase name, for the account: { name, value } (Locks.lua).

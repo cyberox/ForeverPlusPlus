@@ -34,7 +34,7 @@ local module = ns.modules.Loot:NewPart({
     autoRollGreens = "off", -- "greed" or "off": green items that bind when equipped
     autoRollRaids = true, -- Not in Raids: leave every roll alone in a raid group
     autoRollSkipKey = "shift",
-    autoRollChat = true,
+    autoRollChat = "addon",
 })
 module.added = "2.0.0"
 module.quickToggle = "loot"

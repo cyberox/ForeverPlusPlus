@@ -19,7 +19,7 @@ local module = ns.modules.Vendors:NewPart({
     funds = "guildFirst", -- "guildFirst", "guild", or "own"
     minCost = "0", -- copper; repairs cheaper than this are left alone
     repairSkipKey = "shift",
-    repairChat = true,
+    repairChat = "addon",
 })
 module.quickToggle = "loot"
 module.chatKey = "repairChat"

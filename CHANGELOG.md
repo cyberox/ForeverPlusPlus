@@ -88,6 +88,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Changed
 
+- **Settings**: Every module's Chat Messages is now a choice of three: Off, Forever++ Style (the line with Forever++ in front, as before, and still the default), or Game Style, which shows the line as the game shows its own system messages: in their yellow, or the color you gave them in the chat settings, with no name in front. Chat Messages you turned off stay off. Thanks to xh43k for the idea.
 - **Smart Macros**: Smart Buff's Dismiss For has one more step past 30 minutes, Until Reload, which hides a buff you right click on the Reminder Button for the rest of the session. Thanks to xh43k for the idea.
 - **Vendors**: Auto Sell Junk no longer says in chat what your junk sold for, since the game already says "You gained:" as you leave the merchant. It still says when junk was left unsold because the buyback list was full. Thanks to xh43k for pointing it out.
 - **Waypoints**: Dismiss For has the same last step, Until Reload: a right click on the arrow hides it and the marker for the rest of the session, or until you set a new map pin.

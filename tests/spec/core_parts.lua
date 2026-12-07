@@ -18,7 +18,7 @@ shop.presets = { dev = { options = { own = 1 } } }
 
 -- A part on by default, with everything a module can declare.
 local repair = shop:NewPart({ key = "repair", name = "Repair", section = "Repair" },
-    { repairChat = true, guild = false, costs = {}, places = {} })
+    { repairChat = "addon", guild = false, costs = {}, places = {} })
 repair:AddOptions({ { key = "guild", name = "Guild" },
     core.ChatOption({ key = "repairChat", description = "Says what it cost." }) })
 repair.chatKey = "repairChat"
@@ -147,14 +147,14 @@ eq(shop:Problem(), false, "parts: not while the part is off")
 core.SetOption("Shop", "repair", true)
 eq(lone.Problem, nil, "parts: a module with no parts gets no Problem")
 
--- A part's own Chat Messages checkbox.
+-- A part's own Chat Messages dropdown.
 local function say(part, text)
     local before = #said
     part:Print(text)
     return #said > before
 end
 eq(say(repair, "12s"), true, "parts: a part says its line")
-core.SetOption("Shop", "repairChat", false)
+core.SetOption("Shop", "repairChat", "off")
 eq(say(repair, "12s"), false, "parts: its own Chat Messages off keeps it quiet")
 eq(say(sell, "sold"), true, "parts: and another part still talks")
 

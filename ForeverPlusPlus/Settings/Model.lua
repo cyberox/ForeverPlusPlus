@@ -438,22 +438,25 @@ end
 
 ---What a module, or its part `partKey`, would say in chat as its options are now: the lines its
 ---`example` gives, made with its own format strings and made-up values, without the addon's name
----in front (ns.PrintText adds it). Empty when it has no `example`, when that says nothing as
----things are set, while its Chat Messages checkbox is off (`ChatOn`), and for a locked module.
+---in front (ns.ChatText shows them in the style returned second). Empty when it has no `example`,
+---when that says nothing as things are set, while its Chat Messages is Off (`ChatStyle`), and for a
+---locked module.
 ---@param module table
 ---@param partKey? string
 ---@return string[] lines
+---@return string? style its Chat Messages' style, `"addon"` or `"game"`
 function Model.Example(module, partKey)
     local owner = module
     if partKey ~= nil then
         owner = module.partsByKey and module.partsByKey[partKey]
     end
-    if not owner or type(owner.example) ~= "function" or module.locked or not owner:ChatOn() then
+    local style = owner and owner:ChatStyle()
+    if not owner or type(owner.example) ~= "function" or module.locked or not style then
         return {}
     end
     local said = ns.Call(owner.example, owner) -- an error is reported, and shows nothing
     if type(said) == "string" then
-        return { said }
+        return { said }, style
     end
     local lines = {}
     for _, line in ipairs(type(said) == "table" and said or {}) do
@@ -461,7 +464,7 @@ function Model.Example(module, partKey)
             lines[#lines + 1] = line
         end
     end
-    return lines
+    return lines, style
 end
 
 -- The option `key` of `module`, or nil.

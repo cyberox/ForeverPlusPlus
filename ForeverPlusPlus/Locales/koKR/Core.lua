@@ -165,7 +165,10 @@ L.MODULE_STATE_ALLOWED = "%s: %s (on, off)." -- module name, on/off
 L.NO_OPTION = "%s 모듈에는 %s 옵션이 없습니다. /fpp options %s 명령어로 목록을 볼 수 있습니다." -- module, option, module
 L.OPTION_STATE = "%s %s: %s." -- module, option, value
 L.OPTION_STATE_ALLOWED = "%s %s: |cffffd100%s|r (%s)." -- module, option, value, allowed values
-L.CHAT_MESSAGES = "대화창 메시지" -- a module's checkbox for what it says in chat by itself
+L.CHAT_MESSAGES = "대화창 메시지" -- a module's dropdown for what it says in chat by itself
+L.CHAT_MESSAGES_OFF = "끄기" -- Chat Messages' choice that says nothing
+L.CHAT_MESSAGES_ADDON = "Forever++ 스타일" -- Chat Messages' choice: the line with the addon's name in front
+L.CHAT_MESSAGES_GAME = "게임 스타일" -- Chat Messages' choice: the line as the game's own system messages, yellow
 
 -- Lib/Profiles.lua: profiles, and /fpp profiles
 L.PROFILES_DEFAULT = "기본" -- the profile everyone starts with, which is always there

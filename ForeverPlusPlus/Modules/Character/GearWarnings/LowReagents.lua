@@ -30,7 +30,7 @@ local module = ns.modules.GearWarnings:NewPart({
     lowReagentsOut = true,
     lowReagentsAlert = true,
     lowReagentsSound = "off", -- a key of ns.Sounds.CHOICES
-    lowReagentsChat = false,
+    lowReagentsChat = "off",
 })
 module.added = "2.0.0"
 module.chatKey = "lowReagentsChat"
@@ -112,7 +112,7 @@ local function warn(itemID, level, count, quiet)
     local db = module.db
     local name, link = names(itemID)
     module:Print(chatText(level, link, count)) -- nothing while Chat Messages is off
-    if db.lowReagentsAlert and not (quiet and db.lowReagentsChat) then
+    if db.lowReagentsAlert and not (quiet and module:ChatOn()) then
         if level == "out" then
             ns.Frames.ErrorMessage(format(L.LOWREAGENTS_ALERT_OUT, name))
         else

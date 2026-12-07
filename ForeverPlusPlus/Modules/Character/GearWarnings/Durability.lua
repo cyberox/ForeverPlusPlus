@@ -25,7 +25,7 @@ local module = ns.modules.GearWarnings:NewPart({
     broken = true,
     durabilityAlert = true,
     durabilitySound = "off", -- a key of ns.Sounds.CHOICES
-    durabilityChat = false,
+    durabilityChat = "off",
 })
 module.added = "1.5.0"
 module.chatKey = "durabilityChat"
@@ -91,7 +91,7 @@ local function warn(level, lowest, slot, quiet)
         alert = format(L.DURABILITYWARNING_ALERT_LOW, percent)
     end
     module:Print(chat) -- nothing while Chat Messages is off
-    if db.durabilityAlert and not (quiet and db.durabilityChat) then
+    if db.durabilityAlert and not (quiet and module:ChatOn()) then
         ns.Frames.ErrorMessage(alert)
     end
     if not quiet then
@@ -172,7 +172,7 @@ module.preview = {
             text:SetFontObject(_G.ErrorFont or _G.GameFontNormalLarge)
             text:SetTextColor(1, 0.1, 0.1)
             text:SetText(format(L.DURABILITYWARNING_ALERT_LOW, db.durabilityThreshold))
-        elseif db.durabilityChat then
+        elseif module:ChatOn() then
             text:SetFontObject(_G.ChatFontNormal)
             text:SetTextColor(1, 1, 0)
             text:SetText(format(L.DURABILITYWARNING_LOW_GEAR, db.durabilityThreshold))

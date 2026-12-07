@@ -435,6 +435,12 @@ ns.changelog = {
                     .. "Thanks to xh43k for the idea." },
             } },
             { L.CHANGELOG_CHANGED, {
+                { L.CHANGELOG_SETTINGS, "Every module's Chat Messages is now a choice of three: Off, "
+                    .. "Forever++ Style (the line with Forever++ in front, as before, and still the "
+                    .. "default), or Game Style, which shows the line as the game shows its own system "
+                    .. "messages: in their yellow, or the color you gave them in the chat settings, with "
+                    .. "no name in front. Chat Messages you turned off stay off. Thanks to xh43k for the "
+                    .. "idea." },
                 { L.SMARTMACROS_TITLE, "Smart Buff's Dismiss For has one more step past 30 minutes, "
                     .. "Until Reload, which hides a buff you right click on the Reminder Button for the "
                     .. "rest of the session. Thanks to xh43k for the idea." },

@@ -21,7 +21,7 @@ local module = ns.modules.Vendors:NewPart({
     sellJunk = false,
     buybackOnly = true,
     sellJunkSkipKey = "shift",
-    sellJunkChat = true,
+    sellJunkChat = "addon",
 })
 module.presets = { developer = { enabled = true } }
 module.quickToggle = "loot"

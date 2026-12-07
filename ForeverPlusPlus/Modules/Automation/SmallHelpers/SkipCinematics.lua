@@ -18,7 +18,7 @@ local module = ns.modules.SmallHelpers:NewPart({
     skip = "seen", -- "seen" or "all"
     watchKey = "shift",
     noAsk = false, -- the key that asks to skip skips at once
-    skipCinematicsChat = true,
+    skipCinematicsChat = "addon",
     printKeys = false,
     -- What has played before, for the whole account: movies by movie ID, cinematics by where they
     -- played ("mapID:subzone"), since a cinematic has no ID. Data, not a setting.

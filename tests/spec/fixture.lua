@@ -35,6 +35,20 @@ local CHANGED = {
     ["QuestTracker.smooth"] = "on",
 }
 
+-- Every Chat Messages checkbox became a dropdown (layout 47): false reads Off, true Forever++ Style.
+local CHAT_VALUES = { [false] = "off", [true] = "addon" }
+
+-- What a setting saved as `value` must read now at the module's `key`: the same value, but for a
+-- Chat Messages dropdown, the choice the checkbox it was became.
+local function expected(name, key, value)
+    for _, option in ipairs(ns.modules[name].options or {}) do
+        if option.key == key and ns.IsChatOption(option) and type(value) == "boolean" then
+            return CHAT_VALUES[value]
+        end
+    end
+    return value
+end
+
 -- Modules whose on/off is read back differently on purpose.
 local SWITCHED = {
     -- Hide Combat Log Tab and Movable Combat Log Tab both on was a hidden tab, so the one Combat
@@ -133,7 +147,7 @@ local function check(db, id, label)
                     else
                         lost[#lost + 1] = id2
                     end
-                elseif view(newModule)[newKey] ~= value then
+                elseif view(newModule)[newKey] ~= expected(newModule, newKey, value) then
                     if CHANGED[id2] ~= nil and view(newModule)[newKey] == CHANGED[id2] then
                         used[id2] = true
                     else

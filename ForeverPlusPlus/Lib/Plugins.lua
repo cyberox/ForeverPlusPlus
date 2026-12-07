@@ -1289,7 +1289,9 @@ function Plugins.Kit()
             end,
             Chat = function(description)
                 texts("Chat(description)", description)
-                return builtOption(ns.ChatOption({ description = description }))
+                -- Still the checkbox it was when the kit came out (`chat = true`), not our modules'
+                -- dropdown: a plugin's saved true is Forever++ Style (Module:ChatStyle).
+                return builtOption({ key = "chat", name = ns.L.CHAT_MESSAGES, description = description })
             end,
             MarkCorner = function(description)
                 texts("MarkCorner(description)", description)

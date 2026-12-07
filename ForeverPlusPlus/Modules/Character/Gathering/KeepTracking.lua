@@ -46,7 +46,7 @@ local module = ns.modules.Gathering:NewPart({
     muteSwap = false, -- sound effects off for the moment of a swap
     saved = {}, -- the player's sound effects setting while a swap has it off
     announce = false, -- say in chat when Turn Back On has turned tracking back on
-    chat = true,
+    chat = "addon",
 })
 module.presets = { developer = { options = { announce = true } } }
 module.quickToggle = "gathering"

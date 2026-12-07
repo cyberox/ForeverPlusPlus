@@ -41,7 +41,7 @@ local module = ns.NewModule("RareAlert", L.RAREALERT_DESC, {
     sound = "raidwarning", -- a key of ns.Sounds.CHOICES
     warning = true,
     pin = false, -- it takes the place of the player's own pin, so they choose it
-    chat = true,
+    chat = "addon",
 })
 module.title = L.RAREALERT_TITLE
 module.group = "units"

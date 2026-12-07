@@ -26,7 +26,7 @@ local module = ns.modules.Invites:NewPart({
     from = "known",
     keyword = "", -- the player's own, besides inv and invite; set with the button
     convert = false, -- most quests don't count kills or loot in a raid group
-    whisperInviteChat = true,
+    whisperInviteChat = "addon",
 })
 module.quickToggle = "other"
 module.added = "1.10.0"

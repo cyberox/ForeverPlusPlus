@@ -27,7 +27,7 @@ local L = ns.L
 
 local module = ns.NewModule("ErrorCatcher", L.ERRORCATCHER_DESC, {
     enabled = true,
-    chat = false,
+    chat = "off",
     sound = "off", -- a key of ns.Sounds.CHOICES, played with the chat message (issue #4)
     taintLog = false, -- Blizzard's taintLog CVar (a `cvar` option), whose default is the client's
     -- Data, not settings: a table, so presets leave it alone.

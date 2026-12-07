@@ -58,7 +58,7 @@ local module = ns.NewModule("QuestPins", L.QUESTPINS_DESC, {
     hideHigh = true, -- quests highGap or more levels above the player
     highGap = 5,
     npcTooltips = true,
-    chat = true,
+    chat = "addon",
     debug = false,
     -- Quest ID -> true, for the pins the player hid with Shift+right-click. Data, for each character.
     hidden = {},

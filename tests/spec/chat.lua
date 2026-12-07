@@ -19,6 +19,15 @@ ITEM_QUALITY_COLORS = nil
 eq(Chat.Colored("|Hplayer:Bob|h[Bob]|h |TIcon:0|tx", 1, 1, 1), "|cffffffff[Bob] x|r",
     "colored drops links and textures")
 eq(Chat.Colored("a||rb", 1, 1, 1), "|cffffffffa||rb|r", "colored keeps an escaped pipe")
+-- Chat.FramesFor: the windows whose message groups have one kind
+do
+    local one, two = { messageTypeList = { "SAY", "SYSTEM" } }, { messageTypeList = { "WHISPER" } }
+    ChatFrame1, ChatFrame2, ChatFrame3 = one, two, {}
+    local frames = Chat.FramesFor("SYSTEM")
+    eq(#frames == 1 and frames[1] == one, true, "frames for: only the window that shows system lines")
+    eq(#Chat.FramesFor("LOOT"), 0, "frames for: none when no window shows that kind")
+    ChatFrame1, ChatFrame2, ChatFrame3 = nil, nil, nil
+end
 -- Chat.HasTooltip: only the kinds of link the game's tooltip shows
 eq(Chat.HasTooltip("item:6948:0:0:0:0:0:0:0:60"), true, "has tooltip: an item")
 eq(Chat.HasTooltip("spell:133"), true, "has tooltip: a spell")

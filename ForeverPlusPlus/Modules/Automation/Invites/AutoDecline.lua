@@ -20,7 +20,7 @@ local module = ns.modules.Invites:NewPart({
     duels = true,
     guildInvites = false,
     guildCharters = false,
-    autoDeclineChat = true,
+    autoDeclineChat = "addon",
 })
 module.quickToggle = "other"
 module.chatKey = "autoDeclineChat"

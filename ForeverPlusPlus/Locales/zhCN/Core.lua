@@ -163,7 +163,10 @@ L.MODULE_STATE_ALLOWED = "%s：%s（on, off）。" -- module name, on/off
 L.NO_OPTION = "%s没有选项%s。/fpp options %s可列出所有选项。" -- module, option, module
 L.OPTION_STATE = "%s %s：%s。" -- module, option, value
 L.OPTION_STATE_ALLOWED = "%s %s：|cffffd100%s|r（%s）。" -- module, option, value, allowed values
-L.CHAT_MESSAGES = "聊天信息" -- a module's checkbox for what it says in chat by itself
+L.CHAT_MESSAGES = "聊天信息" -- a module's dropdown for what it says in chat by itself
+L.CHAT_MESSAGES_OFF = "关闭" -- Chat Messages' choice that says nothing
+L.CHAT_MESSAGES_ADDON = "Forever++ 样式" -- Chat Messages' choice: the line with the addon's name in front
+L.CHAT_MESSAGES_GAME = "游戏样式" -- Chat Messages' choice: the line as the game's own system messages, yellow
 
 -- Lib/Profiles.lua: profiles, and /fpp profiles
 L.PROFILES_DEFAULT = "默认" -- the profile everyone starts with, which is always there

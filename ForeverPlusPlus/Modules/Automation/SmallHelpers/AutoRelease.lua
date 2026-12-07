@@ -16,7 +16,7 @@ local module = ns.modules.SmallHelpers:NewPart({
     autoRelease = false,
     releaseDelay = 0, -- seconds
     skipKey = "none",
-    autoReleaseChat = true,
+    autoReleaseChat = "addon",
 })
 module.presets = { developer = { enabled = true } }
 module.quickToggle = "world"

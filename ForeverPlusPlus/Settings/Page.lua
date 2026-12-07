@@ -945,10 +945,11 @@ function S.NewPage(frame, formName)
         local said = {}
         addEntry(view, row, function() return #said > 0 end, 6)
         view.updates[#view.updates + 1] = function()
-            said = Model.Example(module, partKey)
+            local style
+            said, style = Model.Example(module, partKey)
             local lines = {}
             for i, line in ipairs(said) do
-                lines[i] = ns.PrintText(line)
+                lines[i] = ns.ChatText(line, style)
             end
             text:SetText(concat(lines, "\n"))
             row:SetHeight(label:GetStringHeight() + 3 + text:GetStringHeight() + 4)
@@ -1084,7 +1085,7 @@ function S.NewPage(frame, formName)
         addDescription(view, module)
         addNotices(view, module)
         -- An example of what it says in chat goes right under its Chat Messages row, the
-        -- checkbox that turns the line off. Only one with no such row keeps the old place: the
+        -- dropdown that picks how the line shows, or turns it off. Only one with no such row keeps the old place: the
         -- module's here, a part's under its band.
         local rows = Model.Rows(module)
         local chatRows = {} -- by part key, false for the module's own

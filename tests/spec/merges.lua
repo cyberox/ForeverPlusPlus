@@ -264,7 +264,7 @@ do
     same(invites(r), { true, true, true, true, true }, "invites: both on")
     same({ r.enabled, r.autoDecline, r.allowFriends, r.duels, r.whisperInvite }, { true, true, true, false, false },
         "invites: Auto Decline keeps its own, Except Friends too, for duels")
-    same({ r.partyInvitesChat, r.autoDeclineChat, r.whisperInviteChat }, { false, true, true },
+    same({ r.partyInvitesChat, r.autoDeclineChat, r.whisperInviteChat }, { "off", "addon", "addon" },
         "invites: each part's own Chat Messages")
     gone(db, { "AutoAcceptInvites", "AutoDecline", "WhisperInvite" }, "invites")
 
@@ -299,7 +299,7 @@ do
     db = file({ WhisperInvite = { enabled = true, from = "anyone", keyword = "summon", chat = false } })
     r = read(db, "Invites")
     same({ r.whisperInvite, r.from, r.keyword, r.whisperInviteChat, r.partyInvites, r.autoDecline },
-        { true, "anyone", "summon", false, false, false }, "invites: Whisper Invite alone, with its settings")
+        { true, "anyone", "summon", "off", false, false }, "invites: Whisper Invite alone, with its settings")
 
     same(import({ AutoDecline = { enabled = true, partyInvites = true } }).Invites,
         { partyInvites = true, friends = false, declineOthers = true, autoDecline = true },
@@ -419,9 +419,9 @@ do
         AutoSellJunk = { enabled = true, buybackOnly = false, skipKey = "ctrl" }, WideVendor = { enabled = true } })
     local r = read(db, "Vendors")
     same(vendors(r), { true, true, true, true, true }, "vendors: all on")
-    same({ r.funds, r.minCost, r.repairSkipKey, r.repairChat }, { "own", "0", "alt", false },
+    same({ r.funds, r.minCost, r.repairSkipKey, r.repairChat }, { "own", "0", "alt", "off" },
         "vendors: Auto Repair's settings, its Skip Key and Chat Messages under its own keys")
-    same({ r.buybackOnly, r.sellJunkSkipKey, r.sellJunkChat }, { false, "ctrl", true },
+    same({ r.buybackOnly, r.sellJunkSkipKey, r.sellJunkChat }, { false, "ctrl", "addon" },
         "vendors: and Auto Sell Junk's under its own")
     gone(db, OLD, "vendors")
 
@@ -479,7 +479,7 @@ do
     local db = file({ AutoDismount = { unshift = true }, MountGear = { enabled = true, trinketSlot = "13", chat = false } })
     local r = read(db, "Mounts")
     same(mounts(r), { true, true, true }, "mounts: both on")
-    same({ r.dismount, r.unshift, r.trinketSlot, r.chat, r.gloves }, { true, true, "13", false, true },
+    same({ r.dismount, r.unshift, r.trinketSlot, r.chat, r.gloves }, { true, true, "13", "off", true },
         "mounts: with each one's settings")
     gone(db, { "AutoDismount", "MountGear" }, "mounts")
 
@@ -660,8 +660,8 @@ do
     local r = read(db, "GearWarnings")
     same(warnings(r), { true, true, false }, "gearwarnings: Durability Warning on is its part on")
     same({ r.durabilityThreshold, r.broken, r.durabilityAlert, r.durabilitySound, r.durabilityChat },
-        { 40, false, true, "bell", true }, "gearwarnings: with its settings under the part's names")
-    same({ r.lowAmmoThreshold, r.lowAmmoChat }, { 200, false }, "gearwarnings: and Low Ammo Warning's its own")
+        { 40, false, true, "bell", "addon" }, "gearwarnings: with its settings under the part's names")
+    same({ r.lowAmmoThreshold, r.lowAmmoChat }, { 200, "off" }, "gearwarnings: and Low Ammo Warning's its own")
     gone(db, { "DurabilityWarning" }, "gearwarnings")
 
     db = file({ DurabilityWarning = { enabled = false } })
@@ -776,7 +776,7 @@ do
         ActionBarColors = { enabled = true, resource = false } })
     local r = read(db, "ActionBars")
     same(bars(r), { true, true, true, false, false }, "actionbars: each part as its module was")
-    same({ r.rankSize, r.style, r.spellRanksChat, r.corner }, { 24, "tint", false, "TOPRIGHT" },
+    same({ r.rankSize, r.style, r.spellRanksChat, r.corner }, { 24, "tint", "off", "TOPRIGHT" },
         "actionbars: Spell Ranks' settings, the badge's size and chat under their new names")
     same({ r.range, r.resource }, { true, false }, "actionbars: Action Bar Colors' settings")
     gone(db, { "SpellRanks", "ActionBarColors", "ShortKeybinds" }, "actionbars")
@@ -839,7 +839,7 @@ do
     local r = read(db, "Windows")
     same(parts(r), { true, true, true, true, false }, "windows: each part as its module was")
     same({ r.moveKey, r.remember, r.area }, { "alt", "session", "anywhere" }, "windows: Movable Windows' settings")
-    same({ r.ungroup, r.addonsListChat, r.enabledFirst }, { true, false, true },
+    same({ r.ungroup, r.addonsListChat, r.enabledFirst }, { true, "off", true },
         "windows: AddOns List's, its Chat Messages under its new name")
     gone(db, { "MovableWindows", "AddOnsList", "LocalTime", "MacroIconSearch" }, "windows")
 
@@ -881,8 +881,8 @@ do
     local r = read(db, "SmallHelpers")
     same(parts(r), { true, true, true, true, false, false }, "helpers: each part as its module was")
     same({ r.stowDelay, r.outsideOnly }, { 12, true }, "helpers: Auto Stow's settings, its delay under its own name")
-    same({ r.releaseDelay, r.autoReleaseChat, r.skipKey }, { 3, false, "alt" }, "helpers: Auto Release's")
-    same({ r.skip, r.skipCinematicsChat, r.watchKey }, { "all", true, "shift" }, "helpers: Skip Cinematics'")
+    same({ r.releaseDelay, r.autoReleaseChat, r.skipKey }, { 3, "off", "alt" }, "helpers: Auto Release's")
+    same({ r.skip, r.skipCinematicsChat, r.watchKey }, { "all", "addon", "shift" }, "helpers: Skip Cinematics'")
     gone(db, { "AutoStow", "AutoRelease", "SkipCinematics", "KeepAudioSynced" }, "helpers")
 
     db = { version = 11, settings = {}, data = { SkipCinematics = { seen = { movies = { [5] = true }, cinematics = {} } } } }
@@ -961,8 +961,8 @@ do
     same(parts(r), { true, true, true, true, true, false, false }, "bags: each part as its module was")
     same({ r.countSpecial, r.show, r.x, r.scale }, { false, "each", 12, 130 },
         "bags: Bag Slot Counter's settings, its special under its own name")
-    same({ r.openSpecial, r.autoOpenChat, r.freeSlots }, { true, false, 2 }, "bags: Auto Open Containers'")
-    same({ r.junkDeleteChat, r.place, r.warnNoFit }, { false, "below", false }, "bags: Delete Junk's and Auto Weapon Buff's")
+    same({ r.openSpecial, r.autoOpenChat, r.freeSlots }, { true, "off", 2 }, "bags: Auto Open Containers'")
+    same({ r.junkDeleteChat, r.place, r.warnNoFit }, { "off", "below", false }, "bags: Delete Junk's and Auto Weapon Buff's")
     same({ saved(db, "Bags").special, saved(db, "Bags").chat }, {}, "bags: no key left shared")
     gone(db, { "BagSlotCounter", "AutoOpen", "EasyDelete", "JunkDelete", "AutoWeaponBuff", "ComprehendScrolls" },
         "bags")
@@ -1071,7 +1071,7 @@ do
     local r = read(db, "AuctionHouse")
     same(parts(r), { true, true, false, true, true, "below", "off" }, "auction house: each part as it was")
     same({ r.auctionColor, r.scanInterval, r.scanChat, r.postPrice, r.shopVendor },
-        { "white", 30, false, "check", false }, "auction house: every setting, renamed where it was")
+        { "white", 30, "off", "check", false }, "auction house: every setting, renamed where it was")
     same(saved(db, "ItemTooltips"), { mode = "one", sellPrice = false },
         "auction house: Item Tooltips keeps the rest of its settings")
     gone(db, { "AuctionTotals", "QuickPost", "RecipeShopping", "WaylaidCrates" }, "auction house")
