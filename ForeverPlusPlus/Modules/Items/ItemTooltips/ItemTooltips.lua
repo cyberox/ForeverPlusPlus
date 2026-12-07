@@ -18,8 +18,9 @@ local module = ns.NewModule("ItemTooltips", L.ITEMTOOLTIPS_DESC, {
 })
 module.title = L.ITEMTOOLTIPS_TITLE
 module.group = "items"
--- A real item's tooltip, which every part's lines go on as on any other (Lib/Previews.lua).
-module.preview = { stage = "itemtooltip" }
+-- A real item's tooltip, which every part's lines go on as on any other (Lib/Previews.lua),
+-- starting on a green weapon: gear, with a disenchant that's known.
+module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.green } }
 -- Quests without the ones already done.
 module.presets = { developer = { options = { questsDone = false } } }
 -- Every price line counts and sits as these two say, Auction House's too, whether this is on or
