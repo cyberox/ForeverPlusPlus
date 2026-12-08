@@ -384,7 +384,7 @@ ns.changelog = {
                     .. "older version asks nothing." },
                 { L.ITEMTOOLTIPS_TITLE, "Item Count's Other Characters, off by default, adds a "
                     .. "line for each of your other characters on the same realm that has the item, "
-                    .. "its name in its class color, with what's in its bags and bank as it left "
+                    .. "its full name in its class color, with what's in its bags and bank as it left "
                     .. "them. A character shows once it has logged in with Item Count on, and the "
                     .. "bank counts Item Count already kept come along. Forget Character drops one "
                     .. "you deleted." },

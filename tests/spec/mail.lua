@@ -7,6 +7,7 @@ local ns, eq, same = T.ns, T.eq, T.same
 
 local internal = {}
 ns.modules = { Mail = { internal = internal } }
+T.load("Lib/Characters", ns)
 T.load("Modules/Items/Mail/Rules", ns)
 
 -- A mail as Mail.lua's Header reads one: a player's, with money and two items, unless changed.
@@ -136,9 +137,10 @@ eq(internal.Ready({ actedAt = 10 }, 10 + internal.TIMEOUT, true), "timeout", "re
 
 -- Recipients ------------------------------------------------------------------------------------------
 
-eq(internal.FullName("Thorin", "Oakenshield", "-"), "Thorin-Oakenshield", "name: with a surname")
-eq(internal.FullName("Thorin", nil, "-"), "Thorin", "name: surname not known")
-eq(internal.FullName("Thorin", "", " "), "Thorin", "name: an empty surname")
+local FullName = ns.Characters.FullName
+eq(FullName("Thorin", "Oakenshield", "-"), "Thorin-Oakenshield", "name: with a surname")
+eq(FullName("Thorin", nil, "-"), "Thorin", "name: surname not known")
+eq(FullName("Thorin", "", " "), "Thorin", "name: an empty surname")
 same(internal.Remember({ "Balin", "thorin", "Dwalin" }, "Thorin", 3), { "Thorin", "Balin", "Dwalin" },
     "remember: newest first, once, whatever its case")
 same(internal.Remember({ "B", "C", "D" }, "A", 3), { "A", "B", "C" }, "remember: the oldest falls off")
@@ -149,9 +151,10 @@ local own = internal.OwnCharacters({
     { name = "Me", realm = "PvE", current = true },
     { name = "Alt", realm = "PvP" },
     { name = "bob", realm = "PvE" },
+    { name = "Xh", surname = "Ash", realm = "" }, -- a realm Forever didn't give
 }, "PvE", "-")
-same({ own[1].name, own[2].name, #own }, { "bob", "Zed-Stone", 2 },
-    "own characters: this realm's others, with surnames, by name")
+same({ own[1].name, own[2].name, own[3].name, #own }, { "bob", "Xh-Ash", "Zed-Stone", 3 },
+    "own characters: this realm's others and those of no known realm, with surnames, by name")
 same(internal.Names({ "Kili", "fili", "Kili", "Me" }, { me = true }), { "fili", "Kili" },
     "names: sorted, each once, without those skipped")
 

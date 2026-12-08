@@ -219,20 +219,6 @@ end
 
 internal.RECENT = 10 -- recent recipients kept for each realm
 
----A character's full name as the game writes one with its surname (NameUtil's
----FormatUnitNameForDisplay: first name, the separator, surname), or the first name alone when the
----surname isn't known.
----@param name string
----@param surname? string
----@param separator? string Constants.CharacterNameSeparatorConsts' separator, "-" without one
----@return string
-function internal.FullName(name, surname, separator)
-    if type(surname) == "string" and surname ~= "" then
-        return name .. (separator or "-") .. surname
-    end
-    return name
-end
-
 ---A list of names with `name` put first, any other spelling of it (case aside) taken out, and no
 ---more than `max` kept.
 ---@param list string[]?
@@ -253,16 +239,18 @@ function internal.Remember(list, name, max)
 end
 
 ---This realm's other characters as the To: menu lists them: `{ name, character }` each, `name` the
----full name to send to, by name. The character playing, and any on another realm, are left out.
+---full name to send to, by name. The character playing, and any on another realm, are left out:
+---one whose realm Forever didn't give counts as this one (Characters.SameRealm).
 ---@param characters table[] Lib/Characters.lua's List()
 ---@param realm? string this realm
 ---@param separator? string
 ---@return table[]
 function internal.OwnCharacters(characters, realm, separator)
+    local Characters = ns.Characters
     local out = {}
     for _, character in ipairs(characters or {}) do
-        if not character.current and character.name and (realm == nil or character.realm == realm) then
-            out[#out + 1] = { name = internal.FullName(character.name, character.surname, separator),
+        if not character.current and character.name and Characters.SameRealm(character.realm, realm) then
+            out[#out + 1] = { name = Characters.FullName(character.name, character.surname, separator),
                 character = character }
         end
     end

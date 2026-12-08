@@ -623,14 +623,39 @@ function Characters.Forget(key)
     return true
 end
 
----A character's name in its class's color (as Characters.List gives it), with its realm after it
----when that isn't `here`.
+---The separator the game writes between a first name and a surname (Constants'
+---CharacterNameSeparatorConsts), "-" without one.
+---@return string
+function Characters.Separator()
+    local constants = _G.Constants
+    local consts = type(constants) == "table" and rawget(constants, "CharacterNameSeparatorConsts")
+    local sep = type(consts) == "table" and consts.CHARACTERNAME_REALMNAME_SEPARATOR
+    return type(sep) == "string" and sep or "-"
+end
+
+---A character's full name as the game writes one (NameUtil's FormatUnitNameForDisplay: first
+---name, the separator, surname), or the first name alone while its surname isn't known (it's
+---learned the next time it logs in).
+---@param name string
+---@param surname? string
+---@param separator? string Characters.Separator() unless given
+---@return string
+function Characters.FullName(name, surname, separator)
+    if type(surname) == "string" and surname ~= "" then
+        return name .. (separator or Characters.Separator()) .. surname
+    end
+    return name
+end
+
+---A character's full name in its class's color (as Characters.List gives it), with its realm
+---after it when that isn't `here`.
 ---@param character CharacterInfo
 ---@param here? string a realm
 ---@return string
 local function label(character, here)
     local color = ns.Colors.ClassToken(character.class)
-    local name = color and ns.Colors.Text(color, character.name) or character.name
+    local full = Characters.FullName(character.name, character.surname)
+    local name = color and ns.Colors.Text(color, full) or full
     if not Characters.SameRealm(character.realm, here) then
         return format(L.CHARACTERS_OTHER_REALM, name, character.realm)
     end

@@ -36,14 +36,6 @@ local function realm()
     return Characters.Realm() or "?"
 end
 
--- The separator the game writes between a first name and a surname.
-local function separator()
-    local constants = _G.Constants
-    local consts = type(constants) == "table" and rawget(constants, "CharacterNameSeparatorConsts")
-    local sep = type(consts) == "table" and consts.CHARACTERNAME_REALMNAME_SEPARATOR
-    return type(sep) == "string" and sep or "-"
-end
-
 local function recent()
     local all = module.db.recentRecipients
     local list = type(all) == "table" and all[realm()]
@@ -127,13 +119,13 @@ local function addNames(root, title, names, submenu)
 end
 
 local function generate(_, root)
-    local here, sep = Characters.Realm(), separator()
+    local here, sep = Characters.Realm(), Characters.Separator()
     local me, surname = UnitName("player")
     local skip = {}
     if ns.IsText(me, true) then
         skip[me:lower()] = true
         if ns.IsText(surname, true) then
-            skip[internal.FullName(me, surname, sep):lower()] = true
+            skip[Characters.FullName(me, surname, sep):lower()] = true
         end
     end
     local any = false
