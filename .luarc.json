@@ -424,6 +424,7 @@
     "MinimalSliderWithSteppersMixin",
     "CreateMinimalSliderFormatter",
     "EditModeManagerFrame",
+    "EditModeMagnetismManager",
     "FramerateFrame",
     "FRAMERATE_LABEL",
     "MicroMenu",
