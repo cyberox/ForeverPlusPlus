@@ -39,7 +39,7 @@ local module = ns.modules.Mounts:NewPart({
     gloves = true,
     boots = true,
     instances = false,
-    chat = "addon",
+    chat = "global",
     -- What we put on, by inventory slot, for this character: { put = key of the item we put on,
     -- back = key of the item it replaced (false for an empty slot), link = that item's link }.
     -- Data, not a setting.

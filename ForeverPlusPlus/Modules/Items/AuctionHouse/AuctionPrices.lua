@@ -31,7 +31,7 @@ local module = auctionHouse:NewPart({
     scanInterval = 15, -- minutes between automatic scans (15 is what Auctionator waits)
     scanButton = false, -- a button in the auction house's title bar that scans now
     auctionator = false, -- Auctionator's prices instead of our scans, while it's loaded
-    scanChat = "addon",
+    scanChat = "global",
     -- Data, not settings: it isn't in the options.
     -- Per auction house ("Realm-Faction"): { scannedAt = time(), items = { [itemID] =
     -- ns.Prices.Pack(copper, seenAt) } }. scannedAt is the last full scan and decides when to scan

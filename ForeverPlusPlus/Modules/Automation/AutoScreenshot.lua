@@ -33,7 +33,7 @@ local module = ns.NewModule("AutoScreenshot", L.AUTOSCREENSHOT_DESC, {
     playedTime = false,
     hideOwn = false,
     noHDR = false,
-    chat = "addon",
+    chat = "global",
     saved = {}, -- the player's HDR setting while it's off for a shot (ns.CVars)
 })
 ns.CVars.Track(module)

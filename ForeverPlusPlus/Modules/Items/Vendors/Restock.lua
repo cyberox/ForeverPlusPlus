@@ -35,7 +35,7 @@ local module = ns.modules.Vendors:NewPart({
     restockStacks = 1, -- full stacks of each reagent to carry
     restockLimit = "100000", -- copper one visit may spend; "0" is no limit
     restockSkipKey = "shift",
-    restockChat = "addon",
+    restockChat = "global",
     restockLast = {}, -- data, per character: { ammo = the item ID last seen in the ammo slot }
 })
 module.added = "2.0.0"

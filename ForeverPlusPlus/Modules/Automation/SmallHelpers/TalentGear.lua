@@ -26,7 +26,7 @@ local module = ns.modules.SmallHelpers:NewPart({
     talentGear = false,
     talentGearPrimary = NONE, -- shown from talentGearSets[1]
     talentGearSecondary = NONE, -- shown from talentGearSets[2]
-    talentGearChat = "addon",
+    talentGearChat = "global",
     talentGearSets = {}, -- [1] and [2]: the set's name for the primary and the secondary talents
 })
 module.added = "2.0.0"

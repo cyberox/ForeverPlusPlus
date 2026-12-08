@@ -466,6 +466,23 @@ ns.changelog = {
                     .. "replaces them. Inspect From Farther, off by default, asks the server for them "
                     .. "even when the game says the player is out of inspect range, and gives up on a "
                     .. "player it doesn't answer for, for a minute." },
+                { L.TOOLTIPS_TITLE, "Anchor to Cursor has Side of Cursor, which puts tooltips above, "
+                    .. "below, to the left or right of the mouse, or at a corner of it, and Horizontal "
+                    .. "Offset and Vertical Offset, which move them further from it, so a tooltip "
+                    .. "doesn't cover what you point at. They start above the mouse with no offset, "
+                    .. "where tooltips show now. Thanks to the CurseForge tester who asked for it." },
+                { L.LOOTLOG_TITLE, "Attach to Chat Window, off by default, sits the log on top of the "
+                    .. "main chat window's tabs, as wide as the window, or at its right, so it moves "
+                    .. "and resizes with the chat window. Set it back to Off and the log goes back to "
+                    .. "the place you gave it in Edit Mode. Thanks to the CurseForge tester who asked "
+                    .. "for it." },
+                { L.TEXTSTYLE_TITLE, "Chat Messages Style sets how every module writes in chat at "
+                    .. "once: Forever++ Style, with Forever++ in front, or Game Style, as the game's own "
+                    .. "system messages. Each module's Chat Messages has a new choice, Global, that "
+                    .. "follows it, and is set to Global unless you picked a style for that module "
+                    .. "yourself, which it keeps. Off stays each module's own. Global is Forever++ Style "
+                    .. "until you turn Text Style on and pick Game Style, so nothing changes until you "
+                    .. "do. Thanks to the CurseForge tester who asked for it." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "

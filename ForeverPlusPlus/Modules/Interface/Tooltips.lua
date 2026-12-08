@@ -29,6 +29,7 @@ local UnitHealth, UnitHealthMax, UnitHealthPercent = UnitHealth, UnitHealthMax, 
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local CurveConstants, AbbreviateLargeNumbers = CurveConstants, AbbreviateLargeNumbers
 local AbbreviateNumbers = AbbreviateNumbers
+local GetCursorPosition, UIParent = GetCursorPosition, UIParent
 
 local L = ns.L
 local readable = ns.IsReadable
@@ -67,6 +68,9 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     healthFit = "shorten", -- when the text is wider than the bar: "shorten" it, or "widen" the tooltip
     hideInCombat = false, -- hide unit tooltips while in combat
     anchorCursor = false, -- tooltips at the mouse instead of the bottom right
+    cursorSide = "TOP", -- the side of the mouse they sit on; TOP with no offset is the game's ANCHOR_CURSOR
+    cursorX = 0, -- px right of that spot
+    cursorY = 0, -- px up from it
     hideFishing = false, -- hide the bobber's tooltip while fishing
     hideClickHint = false, -- leave "<Right click for frame settings>" off unit frames' tooltips
     hideTabTooltip = false, -- hide the tooltip of a chat window's tab
@@ -230,6 +234,26 @@ module.options = ns.Options({
         section = L.TOOLTIPS_SECTION_BEHAVIOR, added = "1.8.0" }),
     { key = "anchorCursor", name = L.TOOLTIPS_ANCHOR_CURSOR, description = L.TOOLTIPS_ANCHOR_CURSOR_DESC,
         section = L.TOOLTIPS_SECTION_BEHAVIOR },
+    {
+        key = "cursorSide", name = L.TOOLTIPS_CURSOR_SIDE, description = L.TOOLTIPS_CURSOR_SIDE_DESC,
+        section = L.TOOLTIPS_SECTION_BEHAVIOR, requires = "anchorCursor", added = "2.0.0",
+        choices = {
+            { "TOP", L.POSITION_TOP },
+            { "BOTTOM", L.POSITION_BOTTOM },
+            { "LEFT", L.POSITION_LEFT },
+            { "RIGHT", L.POSITION_RIGHT },
+            { "TOPLEFT", L.POSITION_TOPLEFT },
+            { "TOPRIGHT", L.POSITION_TOPRIGHT },
+            { "BOTTOMLEFT", L.POSITION_BOTTOMLEFT },
+            { "BOTTOMRIGHT", L.POSITION_BOTTOMRIGHT },
+        },
+    },
+    { key = "cursorX", name = L.TOOLTIPS_CURSOR_X, description = L.TOOLTIPS_CURSOR_X_DESC,
+        section = L.TOOLTIPS_SECTION_BEHAVIOR, requires = "anchorCursor", added = "2.0.0",
+        min = -100, max = 100, step = 2, format = L.ICONMARK_PIXELS },
+    { key = "cursorY", name = L.TOOLTIPS_CURSOR_Y, description = L.TOOLTIPS_CURSOR_Y_DESC,
+        section = L.TOOLTIPS_SECTION_BEHAVIOR, requires = "anchorCursor", added = "2.0.0",
+        min = -100, max = 100, step = 2, format = L.ICONMARK_PIXELS },
     { key = "hideInCombat", name = L.TOOLTIPS_HIDE_IN_COMBAT, description = L.TOOLTIPS_HIDE_IN_COMBAT_DESC,
         section = L.TOOLTIPS_SECTION_BEHAVIOR },
     { key = "hideFishing", name = L.TOOLTIPS_HIDE_FISHING, description = L.TOOLTIPS_HIDE_FISHING_DESC,
@@ -1768,12 +1792,73 @@ local function onItem(tooltip, data)
 end
 
 -- Anchor to Cursor: after Blizzard places a tooltip at its default spot (bottom right), move it
--- to the mouse instead.
-local function onDefaultAnchor(tooltip, parent)
-    -- Not with the controller interface on: there's no mouse, only wherever it was left.
-    if module.db.anchorCursor and not ns.Gamepad.On() then
-        tooltip:SetOwner(parent, "ANCHOR_CURSOR")
+-- to the mouse instead. Above the mouse with no offset is the game's own ANCHOR_CURSOR, as it always
+-- was. Any other Side of Cursor or offset follows the mouse here, a tooltip with ANCHOR_NONE moved
+-- on each of its OnUpdates, since ANCHOR_CURSOR takes no offsets and has no other side.
+
+-- The tooltip's own point that sits at the mouse, by the side of the mouse it's on (`cursorSide`).
+local CURSOR_POINTS = {
+    TOP = "BOTTOM", BOTTOM = "TOP", LEFT = "RIGHT", RIGHT = "LEFT",
+    TOPLEFT = "BOTTOMRIGHT", TOPRIGHT = "BOTTOMLEFT", BOTTOMLEFT = "TOPRIGHT", BOTTOMRIGHT = "TOPLEFT",
+}
+-- Room for the arrow, which hangs down and to the right of the spot the mouse points at, so a
+-- tooltip on those sides doesn't sit under it.
+local ARROW_RIGHT, ARROW_DOWN = 12, 20
+local following = setmetatable({}, { __mode = "k" }) -- tooltip -> true while it follows the mouse
+local followHooked = setmetatable({}, { __mode = "k" })
+
+-- Whether the tooltip goes where the game's ANCHOR_CURSOR puts it: above the mouse, no offset.
+local function gameCursorAnchor(db)
+    return (CURSOR_POINTS[db.cursorSide] or "BOTTOM") == "BOTTOM" and db.cursorX == 0 and db.cursorY == 0
+end
+
+local function followCursor(tooltip)
+    local db = module.db
+    if not (following[tooltip] and db.anchorCursor) then
+        return
     end
+    local side = CURSOR_POINTS[db.cursorSide] and db.cursorSide or "TOP"
+    local dx, dy = db.cursorX or 0, db.cursorY or 0
+    if find(side, "RIGHT", 1, true) then
+        dx = dx + ARROW_RIGHT
+    end
+    if find(side, "BOTTOM", 1, true) then
+        dy = dy - ARROW_DOWN
+    end
+    -- The cursor is in screen pixels and the offsets in UIParent's units; SetPoint's offsets are in
+    -- the tooltip's own, which Scale changes.
+    local x, y = GetCursorPosition()
+    local scale, ui = tooltip:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    tooltip:ClearAllPoints()
+    tooltip:SetPoint(CURSOR_POINTS[side], UIParent, "BOTTOMLEFT", (x + dx * ui) / scale,
+        (y + dy * ui) / scale)
+end
+
+-- Any SetOwner after ours (another anchor from Blizzard or an addon) ends the following, and so
+-- does the tooltip hiding.
+local function stopFollowing(tooltip)
+    following[tooltip] = nil
+end
+
+local function onDefaultAnchor(tooltip, parent)
+    local db = module.db
+    -- Not with the controller interface on: there's no mouse, only wherever it was left.
+    if not db.anchorCursor or ns.Gamepad.On() then
+        return
+    end
+    if gameCursorAnchor(db) then
+        tooltip:SetOwner(parent, "ANCHOR_CURSOR")
+        return
+    end
+    if not followHooked[tooltip] then
+        followHooked[tooltip] = true
+        module:Hook(tooltip, "SetOwner", stopFollowing)
+        module:HookScript(tooltip, "OnHide", stopFollowing)
+        module:HookScript(tooltip, "OnUpdate", followCursor)
+    end
+    tooltip:SetOwner(parent, "ANCHOR_NONE")
+    following[tooltip] = true
+    followCursor(tooltip)
 end
 
 -- Hide Health Bar: GameTooltip.StatusBar hangs under the tooltip and shows, hides, and fills

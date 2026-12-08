@@ -17,7 +17,7 @@ local L = ns.L
 
 local module = ns.NewModule("TaintWatcher", L.TAINTWATCHER_DESC, {
     enabled = false,
-    chat = "addon",
+    chat = "global",
     others = false, -- also what other addons wrote
 })
 module.title = L.TAINTWATCHER_TITLE
