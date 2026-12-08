@@ -14,6 +14,7 @@ local slots = { -- bag -> { { itemID, stackCount } per slot }
     [-1] = { { 2589, 20 }, { 4306, 3 } }, -- the bank's own slots
     [6] = { { 4306, 2 } }, -- a bank bag
     [13] = { { 9999, 1 } }, -- the account bank, which isn't this character's
+    [-2] = { { 4500, 1 } }, -- Forever's Characterbanktab: a bag in the bank's bag slot, not in the bank
 }
 local bankShown = false
 UnitGUID = function() return me.guid end
@@ -22,7 +23,8 @@ GetRealmName = function() return me.realm end
 UnitClass = function() return "Priest", me.class end
 UnitLevel = function() return me.level end
 GetMoney = function() return me.money end
-Enum.BagIndex = { Backpack = 0, Bank = -1, BankBag_1 = 6, AccountBankTab_1 = 13, ReagentBag = 5 }
+Enum.BagIndex = { Backpack = 0, Bank = -1, BankBag_1 = 6, AccountBankTab_1 = 13, ReagentBag = 5,
+    Characterbanktab = -2, Accountbanktab = -3 }
 C_Container = {
     GetContainerNumSlots = function(bag) return slots[bag] and #slots[bag] or 0 end,
     GetContainerItemInfo = function(bag, slot)
@@ -120,7 +122,8 @@ fire("PLAYER_LEVEL_UP", 25)
 eq(mine.level, 25, "characters: the new level from the event, before UnitLevel has it")
 bankShown = true
 fire("BANKFRAME_OPENED")
-same(mine.bank, { [2589] = 20, [4306] = 5 }, "characters: the bank and its bags, not the account bank")
+same(mine.bank, { [2589] = 20, [4306] = 5 },
+    "characters: the bank and its bags, not the account bank or the bags in the bank's bag slots")
 bags, bank = Characters.Here(2589)
 eq(bags .. "/" .. bank, "15/20", "characters: while it's open, the client's count")
 eq(mine.bankSlots, nil, "characters: the bank isn't kept by slot unless a module asks")
@@ -130,7 +133,7 @@ eq(Characters.BankSlots(me.guid), nil, "characters: so there's none to read")
 local slotOwner = {}
 Characters.Use(slotOwner, { bankSlots = true })
 local banked, seenAt = Characters.BankSlots(me.guid)
-eq(banked and #banked, 2, "characters: the bank and its bag, not the account bank")
+eq(banked and #banked, 2, "characters: the bank and its bag, not the account bank or the bank's bag slots")
 eq(banked and banked[1].bag .. "," .. banked[2].bag, "-1,6", "characters: the bank itself first")
 eq(banked and banked[1].size, 2, "characters: each with its size")
 same(banked and banked[1].items[1], { id = 2589, count = 20 }, "characters: each slot's item and count")

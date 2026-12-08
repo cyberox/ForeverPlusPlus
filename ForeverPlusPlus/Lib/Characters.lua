@@ -235,8 +235,13 @@ local function scanBags()
 end
 
 -- The bank's bag ids: every Enum.BagIndex with "Bank" in its name, except the account (warband)
--- bank, which isn't this character's. Mainline renamed these over time (Bank and BankBag_1..7,
--- then CharacterBankTab_1..6), so they're found by name instead of listed.
+-- bank, which isn't this character's, and the containers that hold the bank's bags themselves.
+-- Mainline renamed these over time (Bank and BankBag_1..7, then CharacterBankTab_1..6), so
+-- they're found by name instead of listed. Forever has CharacterBankTab_1..9 for the bank's
+-- slots and Characterbanktab (-2) for the bags in its bag slots: Blizzard's bank reads a bank
+-- bag's own item from there (BankItemButtonBagMixin:GetBagAndSlot, Blizzard_UIPanels_Game/
+-- Camelot/BankFrame.lua, wow-ui-source `forever` branch, read 2026-12-08), so counting it would
+-- count each bag as something kept in the bank. It has no Bank: -1 is the Keyring.
 local bankBags
 
 -- The bank's order: the bank itself (-1, BANK_CONTAINER) first, then its bags or tabs by id, then
@@ -256,7 +261,8 @@ local function bankBagIDs()
         local index = Enum and Enum.BagIndex
         if index then
             for name, id in pairs(index) do
-                if type(id) == "number" and strmatch(name, "[Bb]ank") and not strmatch(name, "Account") then
+                if type(id) == "number" and strmatch(name, "[Bb]ank") and not strmatch(name, "Account")
+                    and not strmatch(name, "^%u%l*banktab$") then
                     bankBags[#bankBags + 1] = id
                 end
             end
