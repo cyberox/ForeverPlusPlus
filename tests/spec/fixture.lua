@@ -50,11 +50,7 @@ local function expected(name, key, value)
 end
 
 -- Modules whose on/off is read back differently on purpose.
-local SWITCHED = {
-    -- Hide Combat Log Tab and Movable Combat Log Tab both on was a hidden tab, so the one Combat
-    -- Log Tab dropdown reads Hidden, not Movable.
-    MovableCombatLogTab = true,
-}
+local SWITCHED = {}
 
 local function copy(value)
     if type(value) ~= "table" then

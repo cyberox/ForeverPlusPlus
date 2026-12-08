@@ -256,6 +256,7 @@ option ChatWindow.borderFade | checkbox true | part chatBorder
 option ChatWindow.borderFadeOpacity | slider 40 in 0..100 step 5 | part chatBorder
 option ChatWindow.borderOpacity | slider 100 in 10..100 step 5 | part chatBorder
 option ChatWindow.borderStyle | dropdown "tooltip" of tooltip,dialog,gold | part chatBorder
+option ChatWindow.combatLogMode | dropdown "movable" of movable,hidden | part combatLog
 option ChatWindow.font | dropdown "Fonts\\FRIZQT__.TTF" of Fonts\FRIZQT__.TTF,Fonts\ARIALN.TTF,Fonts\skurri.ttf,Fonts\MORPHEUS.TTF | part chatFont
 option ChatWindow.fontInputBox | checkbox true | part chatFont
 option ChatWindow.fontOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part chatFont
@@ -1297,7 +1298,7 @@ part ChatTools.webLinks | checkbox false
 part ChatWindow.chatBorder | checkbox false
 part ChatWindow.chatFont | checkbox true
 part ChatWindow.chatToggle | checkbox false
-part ChatWindow.combatLog | dropdown "off" of off,movable,hidden
+part ChatWindow.combatLog | checkbox false
 part ChatWindow.editBoxOnTop | checkbox false
 part ChatWindow.everyTab | checkbox true
 part ChatWindow.hideButtons | checkbox false

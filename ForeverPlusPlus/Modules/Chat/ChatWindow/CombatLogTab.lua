@@ -1,6 +1,6 @@
 -- Chat Window's Combat Log Tab (two modules of their own, MovableCombatLogTab and HideCombatLogTab,
--- up to 1.10.0): the Combat Log's tab as the game has it (right after General), movable anywhere
--- among the chat tabs, or hidden.
+-- up to 1.10.0): while it's on, the Combat Log's tab movable anywhere among the chat tabs, or
+-- hidden (its Tab dropdown). Off, the tab is where the game has it, right after General.
 --
 -- Movable: Blizzard draws two kinds of docked tab (FCFDock_UpdateTabs): fixed ones, General and
 -- the Combat Log, which XML marks `isStaticDocked`, and then every other window's in a strip after
@@ -27,20 +27,22 @@ local L = ns.L
 local module = ns.modules.ChatWindow:NewPart({
     key = "combatLog", name = L.CHATTABS_COMBATLOG, description = L.CHATTABS_COMBATLOG_DESC,
     section = L.CHATTABS_TITLE,
-    choices = {
-        { "off", L.CHATTABS_COMBATLOG_OFF },
-        { "movable", L.CHATTABS_COMBATLOG_MOVABLE },
-        { "hidden", L.CHATTABS_COMBATLOG_HIDDEN },
-    },
 }, {
-    combatLog = "off", -- "off" (the game's place), "movable", or "hidden"
+    combatLog = false,
+    combatLogMode = "movable", -- "movable" or "hidden"
+})
+module:AddOptions({
+    { key = "combatLogMode", name = L.CHATTABS_COMBATLOG_MODE, description = L.CHATTABS_COMBATLOG_MODE_DESC,
+        choices = {
+            { "movable", L.CHATTABS_COMBATLOG_MOVABLE },
+            { "hidden", L.CHATTABS_COMBATLOG_HIDDEN },
+        } },
 })
 
 -- What the part does as things are set: nil, "movable", or "hidden".
 local function wanted()
-    local choice = module.enabled and module.db.combatLog
-    if choice == "movable" or choice == "hidden" then
-        return choice
+    if module.enabled then
+        return module.db.combatLogMode == "hidden" and "hidden" or "movable"
     end
 end
 
@@ -174,7 +176,7 @@ module.preview = {
     stage = "chat",
     situations = {},
     paint = function(stage, on)
-        if not (on and module.db.combatLog == "hidden") then
+        if not (on and module.db.combatLogMode == "hidden") then
             return
         end
         for _, entry in ipairs(stage.tabs) do
@@ -202,7 +204,7 @@ function module:OnDisable()
 end
 
 function module:OnOptionChanged(key)
-    if key == "combatLog" then
+    if key == "combatLogMode" then
         apply()
     end
 end

@@ -560,7 +560,7 @@ ns.changelog = {
                     .. "Price For and Alignment say." },
                 { L.CHATWINDOW_TITLE, "Chat Font, Chat Border, Keep Chat Visible, Resizable Chat Tabs "
                     .. "(now Resizable Tabs), Hide Chat Tabs (now Hide Tabs), Movable Combat Log Tab and "
-                    .. "Hide Combat Log Tab (now one Combat Log Tab dropdown: Default, Movable, or "
+                    .. "Hide Combat Log Tab (now one Combat Log Tab part, with its Tab: Movable or "
                     .. "Hidden), Chat Buttons on Every Tab, Hide Chat Buttons, Social Button, Edit Box on "
                     .. "Top, and Undimmed Edit Box are one module, Chat Window, each a part of it with "
                     .. "its own checkbox or dropdown and its own options." },

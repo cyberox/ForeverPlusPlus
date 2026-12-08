@@ -70,8 +70,11 @@ do
     local OLD = { "ChatFont", "ChatBorder", "PersistentChat", "ChatTabResize", "HideChatTabs", "HideCombatLogTab",
         "MovableCombatLogTab", "ChatButtonsEveryTab", "HideChatButtons", "SocialButton", "EditBoxOnTop",
         "UndimmedEditBox" }
+    -- Combat Log Tab, a checkbox part with its Tab dropdown since layout 48, reads as the one
+    -- dropdown it was: "off", "movable", or "hidden".
     local function parts(r)
-        return { r.enabled, r.chatFont, r.chatBorder, r.resize, r.hideTabs, r.combatLog, r.everyTab,
+        local combatLog = r.combatLog and r.combatLogMode or "off"
+        return { r.enabled, r.chatFont, r.chatBorder, r.resize, r.hideTabs, combatLog, r.everyTab,
             r.hideButtons, r.socialButton, r.editBoxOnTop, r.undimmedEditBox, r.keepVisible }
     end
 
@@ -89,7 +92,8 @@ do
     same({ r.borderColor, r.borderFade }, { "class", false }, "chat window: Chat Border's settings, under its name")
     same({ r.fontResize, r.fontSize, r.fontOutline, r.fontInputBox }, { true, 14, "OUTLINE", false },
         "chat window: Chat Font's settings, under its name")
-    same(saved(db, "ChatWindow"), { resizeSave = false, hideTabs = true, combatLog = "hidden", hideButtons = true,
+    same(saved(db, "ChatWindow"), { resizeSave = false, hideTabs = true, combatLog = true,
+        combatLogMode = "hidden", hideButtons = true,
         socialButton = false, undimmedEditBox = true, keepVisible = false, chatBorder = true,
         borderColor = "class", borderFade = false, fontResize = true, fontSize = 14, fontOutline = "OUTLINE",
         fontInputBox = false }, "chat window: nothing else written")
@@ -156,7 +160,7 @@ do
     -- A 1.10.0 export.
     same(import({ ChatTabResize = { enabled = false }, MovableCombatLogTab = { enabled = true },
         ChatBorder = { enabled = true, style = "gold" } }).ChatWindow,
-        { resize = false, combatLog = "movable", chatBorder = true, borderStyle = "gold" },
+        { resize = false, combatLog = true, chatBorder = true, borderStyle = "gold" },
         "chat window: an old export imports as it was")
     eq(import({ HideChatTabs = { enabled = true } }).HideChatTabs, nil, "chat window: with no old name left")
 
@@ -184,9 +188,18 @@ do
     eq(r.resizeSave, false, "chat window: with Save to Edit Mode")
     gone(db, OLD, "chat window, between layouts")
 
-    -- The old names lead to the parts, the combat log's two to its dropdown's values.
+    -- A file from before layout 48, with the part a dropdown: Default is the part off.
+    for choice, want in pairs({ off = "off", movable = "movable", hidden = "hidden" }) do
+        db = { version = 47, settings = { ChatWindow = { combatLog = choice } } }
+        Store.Upgrade(db, { version = 47 })
+        eq(parts(read(db, "ChatWindow"))[6], want, "chat window: Combat Log Tab's " .. choice .. " as a checkbox")
+        eq(type((saved(db, "ChatWindow") or {}).combatLog), choice == "off" and "nil" or "boolean",
+            "chat window: Combat Log Tab's " .. choice .. " saved as a checkbox")
+    end
+
+    -- The old names lead to the parts, the combat log's two to its one part.
     local to = Store.MovedModule("HideCombatLogTab")
-    same({ to.module, to.option, to.value }, { "ChatWindow", "combatLog", "hidden" }, "chat window: Hide Combat Log Tab")
+    same({ to.module, to.part }, { "ChatWindow", "combatLog" }, "chat window: Hide Combat Log Tab")
     to = Store.MovedModule("ChatTabResize")
     same({ to.module, to.part, to.options.save }, { "ChatWindow", "resize", "resizeSave" },
         "chat window: Resizable Chat Tabs and its Save to Edit Mode")

@@ -138,6 +138,25 @@ Store.Move(41, function(root, db)
         { old = "PersistentChat", part = "keepVisible" },
     }, db)
 end)
+
+-- Layout 48: Combat Log Tab, a dropdown part (Default, Movable, Hidden) since layout 12, becomes a
+-- checkbox part with its Tab dropdown (Movable, Hidden) under it. Default was the part off.
+Store.Move(48, function(root)
+    local settings = type(root.settings) == "table" and root.settings.ChatWindow
+    local choice = type(settings) == "table" and settings.combatLog
+    if type(choice) ~= "string" then
+        return
+    end
+    settings.combatLog = nil
+    if next(settings) == nil then
+        root.settings.ChatWindow = nil -- layout 41 wrote only "off": nothing the player chose
+    end
+    Store.Put(root, "ChatWindow", "combatLog", choice == "movable" or choice == "hidden")
+    if choice == "hidden" then
+        Store.Put(root, "ChatWindow", "combatLogMode", "hidden")
+    end
+end)
+
 Store.ModuleMoved("ChatFont", { module = "ChatWindow", part = "chatFont",
     title = "CHATFONT_TITLE", description = "CHATFONT_DESC",
     options = { font = "font", inputBox = "fontInputBox", size = "fontResize", fontSize = "fontSize",
@@ -154,9 +173,10 @@ Store.ModuleMoved("ChatTabResize", { module = "ChatWindow", part = "resize",
     title = "CHATTABRESIZE_TITLE", description = "CHATTABRESIZE_DESC", options = { save = "resizeSave" } })
 Store.ModuleMoved("HideChatTabs", { module = "ChatWindow", part = "hideTabs",
     title = "HIDECHATTABS_TITLE", description = "HIDECHATTABS_DESC" })
-Store.ModuleMoved("HideCombatLogTab", { module = "ChatWindow", option = "combatLog", value = "hidden",
+-- The two combat log modules both lead to the one part: on while it is, whichever its Tab says.
+Store.ModuleMoved("HideCombatLogTab", { module = "ChatWindow", part = "combatLog",
     title = "HIDECOMBATLOGTAB_TITLE", description = "HIDECOMBATLOGTAB_DESC" })
-Store.ModuleMoved("MovableCombatLogTab", { module = "ChatWindow", option = "combatLog", value = "movable",
+Store.ModuleMoved("MovableCombatLogTab", { module = "ChatWindow", part = "combatLog",
     title = "MOVABLECOMBATLOGTAB_TITLE", description = "MOVABLECOMBATLOGTAB_DESC" })
 Store.ModuleMoved("ChatButtonsEveryTab", { module = "ChatWindow", part = "everyTab",
     title = "CHATBUTTONSEVERYTAB_TITLE", description = "CHATBUTTONSEVERYTAB_DESC" })

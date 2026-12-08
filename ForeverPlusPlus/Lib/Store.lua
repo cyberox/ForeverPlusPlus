@@ -105,7 +105,7 @@ ns.Store = Store
 -- Colors, Nameplate Combo Points, and Dungeon Nameplates, every setting under its part's prefix.
 -- Version 46 moves Item Count's bank counts into the account's list of characters (Lib/Characters.lua).
 -- Version 47 turns every module's Chat Messages checkbox into its dropdown (the end of this file).
-Store.VERSION = 47
+Store.VERSION = 48
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
