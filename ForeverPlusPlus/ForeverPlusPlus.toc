@@ -360,9 +360,9 @@ Modules\Character\GearWarnings\LowReagents.lua
 Modules\Quests\QuestDetails\QuestDetails.lua
 Modules\Quests\QuestDetails\ForeverIcons.lua
 Modules\Quests\QuestDetails\QuestLevels.lua
+Modules\Quests\QuestDetails\GrayIcons.lua
 Modules\Quests\QuestDetails\BestQuestReward.lua
 Modules\Quests\QuestDetails\QuestReputation.lua
-Modules\Quests\QuestDetails\GrayIcons.lua
 Modules\Quests\QuestDetails\QuestItemSparkles.lua
 Modules\Quests\QuestTracker\QuestTracker.lua
 Modules\Quests\QuestTracker\Header.lua
