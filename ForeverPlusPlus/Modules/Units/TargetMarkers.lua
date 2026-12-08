@@ -403,6 +403,7 @@ local SAMPLE_WIDTH, SAMPLE_HEIGHT = 1.3, 1
 local SAMPLE_SCALE = 0.8 -- of the ring's own scale: smaller on the page than at the cursor
 module.preview = {
     stage = "frame",
+    side = true, -- a tall ring: beside the options where the page has the room
     build = function(parent)
         local sample = buildRing(parent, SIZE)
         sample.frame:SetSize(sample.wheel * SAMPLE_WIDTH, sample.wheel * SAMPLE_HEIGHT)

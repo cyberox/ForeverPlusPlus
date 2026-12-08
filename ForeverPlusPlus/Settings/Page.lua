@@ -121,6 +121,7 @@ local TOGGLE = 16 -- the plus and minus before a module's checkbox in the list, 
 -- A tall preview's column at the pane's right in our window, the room between it and the options,
 -- and the least width the options keep (a label, a control, and the undo arrow) for it to go there.
 local SIDE_WIDTH, SIDE_GAP, SIDE_OPTIONS = 360, 12, 400
+local BAND_COLUMN_TOP = 6 -- a part's own column, under its band's bar
 local DESCRIPTION_LINES = 4 -- a description is cut off after these, with the rest in its tooltip
 local MAX_RESULTS = 30 -- a search shows this many, and says how many more there are
 
@@ -1077,8 +1078,14 @@ function S.NewPage(frame, formName)
             pagePreviews, bandPreviews = {}, {}
         end
         local preview = #pagePreviews > 0
-        local side = preview and form.window and ns.Previews.Beside(module, pagePreviews[1].part, SIDE_WIDTH)
-            and paneWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS
+        -- Beside only when every one of them goes there: they share the one place, so a short
+        -- one would otherwise be drawn small in the column whenever its tab is picked.
+        local side = preview and form.window and paneWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS
+        for _, each in ipairs(pagePreviews) do
+            if side and not ns.Previews.Beside(module, each.part, SIDE_WIDTH) then
+                side = false
+            end
+        end
         -- The column's width: made bigger by the box's corner button, all the options can spare
         -- (they keep SIDE_OPTIONS, so everything can still be set beside the bigger sample).
         local state = previewState[name] or {}
@@ -1151,7 +1158,8 @@ function S.NewPage(frame, formName)
             previewTabs = newPreviewTabs(view, side and column or paneWidth, previews, showPreview)
         end
         ---Shows the preview a part draws on, where the page has more than one: its own, or the
-        ---one on the stage it paints. Not for a part whose sample is in its band.
+        ---one on the stage it paints, in the situations where the part changes something
+        ---(shelf.ShowPart). Not for a part whose sample is in its band.
         function view.ShowPreview(partKey)
             if bandPreviews[partKey] then
                 return
@@ -1160,6 +1168,9 @@ function S.NewPage(frame, formName)
             for at, each in ipairs(previews) do
                 if each.part == partKey or (stage and each.stage == stage) then
                     showPreview(at)
+                    if shelves[at] and shelves[at].ShowPart then
+                        shelves[at].ShowPart(partKey)
+                    end
                     return
                 end
             end
@@ -1244,9 +1255,97 @@ function S.NewPage(frame, formName)
                 byKey[option.key] = option
             end
         end
+        -- The band being made whose part has a sample of its own (`sample`): its key, its bar's
+        -- entry and its first row's, its shelf, and whether that's in a column at its right.
+        -- Its rows are made narrower for the column, as the page's are for the pane's (narrow),
+        -- and once its last row is made it's finished (endBand).
+        local sample
+        local fullWidth = viewWidth
+        local function narrow(to)
+            viewWidth = to
+            view:SetWidth(to)
+            view.controlLeft = to - controlColumn(form, to) - S.RESET_SIZE
+        end
+        local function endBand()
+            local band = sample
+            sample = nil
+            if not band then
+                return
+            end
+            local first, last = band.first, #view.entries
+            -- Where the band ends on screen: its last row that shows (an empty one ends with
+            -- its bar), for a sample held at its top to go no lower than.
+            local function bandBottom(to)
+                for i = to, band.bar, -1 do
+                    local frame = view.entries[i].frame
+                    if frame:IsShown() then
+                        return frame:GetBottom()
+                    end
+                end
+            end
+            if not band.column then
+                band.shelf.BandBottom = function()
+                    return bandBottom(last)
+                end
+                return
+            end
+            narrow(fullWidth)
+            local shelf = ns.Previews.NewShelf(view, module, SIDE_WIDTH, band.key, true)
+            shelf.OnResize = relayout
+            view.updates[#view.updates + 1] = shelf.Refresh
+            -- Room under the rows for the column where they're shorter than it, so it never
+            -- reaches the next band; and the column goes while the band is folded.
+            local spacer = CreateFrame("Frame", nil, view)
+            spacer:SetSize(1, 1)
+            addEntry(view, spacer, function()
+                local open = not bandFolded(name, band.key)
+                shelf:SetShown(open)
+                if not open then
+                    return false
+                end
+                local used = 0
+                for i = first, last do
+                    local entry = view.entries[i]
+                    if entry.frame:IsShown() then
+                        used = used + (entry.gap or view.gap) + entry.frame:GetHeight()
+                    end
+                end
+                local need = shelf:GetHeight() + BAND_COLUMN_TOP - used
+                spacer:SetHeight(max(1, need))
+                return need > 0
+            end, 0)
+            local spacerAt = #view.entries
+            -- At the band's top, under its bar; held at the pane's top (under the page's box held
+            -- there) while its rows scroll by, and pushed up with the band's end once that comes.
+            -- Each band has its own, so nothing changes size under the mouse as the page scrolls.
+            local placedY
+            shelf:SetScript("OnUpdate", function(self)
+                local viewTop, start, paneTop = view:GetTop(), view.entries[band.bar].frame:GetBottom(), pane:GetTop()
+                local tall = self:GetHeight()
+                if not (viewTop and start and paneTop and tall) then
+                    return
+                end
+                local from = viewTop - start + BAND_COLUMN_TOP
+                local held = view.shelf and view.shelf.HeldHeight and view.shelf.HeldHeight() or 0
+                local y = max(from, viewTop - paneTop + held)
+                local floor = bandBottom(spacerAt)
+                if floor then
+                    y = max(from, min(y, viewTop - floor - tall))
+                end
+                if y ~= placedY then
+                    placedY = y
+                    self:ClearAllPoints()
+                    self:SetPoint("TOPRIGHT", view, "TOPRIGHT", 0, -y)
+                end
+            end)
+            shelf:SetPoint("TOPRIGHT", view, "TOPRIGHT", 0, -1)
+        end
         for _, row in ipairs(rows) do
             local kind = row.kind
             local indent = row.partKey and BAND_INDENT or 0
+            if sample and row.partKey ~= sample.key then
+                endBand()
+            end
             local from = #view.entries -- what this row adds, after it
             -- A part's rows grey out with it.
             local live = on
@@ -1259,21 +1358,34 @@ function S.NewPage(frame, formName)
                 S.addLine(view, row.small and "GameFontHighlight" or "GameFontHighlightLarge", row.text,
                     row.small and 8 or nil, indent)
             elseif kind == "band" then
+                local partKey = row.part.key
                 addBand(view, module, row)
-                addNotices(view, module, row.part.key)
-                if not chatRows[row.part.key] then
-                    addExample(view, module, row.part.key, function()
-                        return on() and ns.PartOn(module, row.part.key)
+                -- A sample that is this part's alone (Previews.Places) goes with its band, and
+                -- goes while the band is folded, as its rows do. Its stage is drawn the first
+                -- time the band shows, and kept. A big one (Previews.Beside) is in a column at
+                -- the band's right where our window leaves its rows the room, as the page's own
+                -- is at the pane's; else it's over its options.
+                if bandPreviews[partKey] then
+                    sample = { key = partKey, bar = #view.entries }
+                    if form.window and ns.Previews.Beside(module, partKey, SIDE_WIDTH)
+                        and viewWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS then
+                        sample.column = true
+                        narrow(viewWidth - SIDE_WIDTH - SIDE_GAP)
+                    end
+                    sample.first = #view.entries + 1
+                end
+                addNotices(view, module, partKey)
+                if not chatRows[partKey] then
+                    addExample(view, module, partKey, function()
+                        return on() and ns.PartOn(module, partKey)
                     end)
                 end
-                -- A sample that is this part's alone (Previews.Places), over its options: it
-                -- scrolls away with them, and goes while the band is folded, as they do. Its
-                -- stage is drawn the first time the band shows, and kept.
-                if bandPreviews[row.part.key] then
-                    local shelf = ns.Previews.NewShelf(view, module, viewWidth, row.part.key, nil, true)
+                if sample and not sample.column then
+                    local shelf = ns.Previews.NewShelf(view, module, viewWidth, partKey, nil, true)
                     addEntry(view, shelf, nil, 8)
                     shelf.OnResize = relayout
                     view.updates[#view.updates + 1] = shelf.Refresh
+                    sample.shelf = shelf
                 end
             elseif kind == "option" then
                 S.addOptionRow(view, module, row.option, byKey, done, nil, indent)
@@ -1321,6 +1433,7 @@ function S.NewPage(frame, formName)
                 end
             end
         end
+        endBand()
         S.bind(name, view.Refresh)
         viewWidth = paneWidth
         return view

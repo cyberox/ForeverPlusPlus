@@ -49,6 +49,8 @@ local TIP_PADDING, TIP_LINE_GAP, TIP_MARGIN = 24, 2, 8
 -- How short and how tall a tooltip's stage gets: room for a name and a line, and no more of the
 -- page than leaves its options a few rows.
 local TIP_MIN, TIP_MAX = 60, 380
+-- The least a tooltip on top of a page is drawn smaller so its box stays held (Lib/Previews.lua).
+local TIP_HOLD_SCALE = 0.6
 local function linesHeight(tooltip)
     local name, count = tooltip:GetName(), tooltip:NumLines()
     if not (name and ns.IsNumber(count)) then
@@ -87,8 +89,16 @@ local function fitTooltip(stage)
         need = max(need, stage.tipNeed or 0)
         stage.tipNeed = need
         local spare = TIP_MARGIN + (def.below or 0)
-        want = min(TIP_MAX, max(TIP_MIN, ceil(need) + spare))
-        scale = min(1, (TIP_MAX - spare) / need)
+        -- On top of a page, no taller than keeps its box held while the options scroll
+        -- (`stage.holdTall`, the shelf's), where that leaves it readable: smaller still, and it
+        -- keeps TIP_MAX and scrolls away with its shelf.
+        local most = TIP_MAX
+        local hold = stage.holdTall
+        if hold and hold < most and hold >= TIP_MIN and (hold - spare) / need >= TIP_HOLD_SCALE then
+            most = hold
+        end
+        want = min(most, max(TIP_MIN, ceil(need) + spare))
+        scale = min(1, (most - spare) / need)
     end
     if ns.IsNumber(width) and width > 0 then
         scale = min(scale, def.width / width)

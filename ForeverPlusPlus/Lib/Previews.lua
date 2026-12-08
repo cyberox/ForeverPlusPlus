@@ -407,10 +407,17 @@ end
 
 local PAD = 10
 
+-- The least height of a stage that goes beside the options without saying so: a thin strip (the
+-- bag, the status bars, the buffs) is drawn smaller in the column for nothing, and reads best over
+-- the options at its own size.
+local SIDE_HEIGHT = 150
+
 ---Whether a module's preview (or its part's) can go in a column `width` wide beside the options:
----a tall one (Previews.Tall), or one whose stage fits the column at four fifths of its own size or
----more (a window, the minimap, the map), where a wide one (the action bar) would be drawn too
----small to read. Never one that says `side = false`.
+---only a big one. A preview that says so (`side = true`), a tall stage (`def.tall`), or a stage at
+---least SIDE_HEIGHT high that fits the column at four fifths of its own size or more (a window,
+---the minimap, the map, the screen), where a wide one would be drawn too small to read. A frame
+---stage (`def.own`) only with `side = true`, since its height is known only once it's drawn. Never
+---one that says `side = false`.
 ---@param module table
 ---@param part? string a part's key
 ---@param width number the column's
@@ -420,15 +427,24 @@ function Previews.Beside(module, part, width)
     if not declared or declared.side == false then
         return false
     end
-    if Previews.Tall(module, part) then
+    if declared.side then
         return true
     end
-    return (width - 8 - 2 * PAD) / stages[declared.stage].def.width >= 0.8
+    local def = stages[declared.stage].def
+    if def.own then
+        return false
+    end
+    if def.tall then
+        return true
+    end
+    return def.height >= SIDE_HEIGHT and (width - 8 - 2 * PAD) / def.width >= 0.8
 end
 
 local CHECK = 22
 -- The most of the page's height a box may take and still stay at its top (shelf.Holds).
 local HOLD_SHARE = 0.5
+-- The least a stage on top is drawn smaller to stay held: smaller, and it scrolls away at its size.
+local HOLD_MIN_SCALE = 0.6
 local HOLD_OVER = 6 -- a held box's backing reaches this far over the page's top, up to the head's buttons
 -- A situation's checkbox with its name after it, as one frame, or its dropdown.
 local function newSituation(parent, stage, situation, apply)
@@ -555,8 +571,9 @@ end
 ---
 ---On top of a page the box stays at the top of the page while its options scroll under it. A
 ---player who doesn't want the samples turns them all off with the page head's Examples checkbox
----(Settings/Page.lua), which builds the page without shelves. With `scrolls` (a part's own, in its band) it scrolls
----away with its band instead, since the bands under it aren't its part's. With `side`, the shelf
+---(Settings/Page.lua), which builds the page without shelves. With `scrolls` (a part's own, in its band) it's
+---held under that box only while its band's rows go by, and goes up with the band's end
+---(`shelf.BandBottom`), since the bands under it aren't its part's. With `side`, the shelf
 ---is a column beside the options instead: `parent` is a frame that doesn't scroll, the box is the
 ---shelf's own and never folds, and a stage wider than the column is drawn smaller to fit it.
 ---@param parent table
@@ -570,8 +587,19 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
     local owner, declared = Previews.Of(module, part)
     local stage = stageFor(declared.stage, owner)
     local def = stage.def
-    -- The one stage frame is drawn at this shelf's scale while this shelf shows it.
-    local scale = side and min(1, (width - 8 - 2 * PAD) / def.width) or 1
+    -- The one stage frame is drawn at this shelf's scale while this shelf shows it: in a column,
+    -- as big as fits its width, up to `most` times its own size, and no taller than leaves the
+    -- controls their room in `room` (shelf.Fit sets both). The stage's width is its own
+    -- (`stage.width`: a frame stage beside the options is as wide as its sample) or its def's.
+    local most, room
+    local function sideScale()
+        local scale = min(most or 1, (width - 8 - 2 * PAD) / (stage.width or def.width))
+        if room then
+            scale = max(0.5, min(scale, (room - 4 * PAD - 60) / (stage.height or def.height)))
+        end
+        return scale
+    end
+    local scale = side and sideScale() or 1
     -- The shelf is only the box's place in the page. The box itself is over the page, a child of
     -- a frame over the scroll frame (overlayOf) and not of anything that scrolls: it follows the
     -- shelf down to the top of the page and stays there (shelf.Place), over the rows that go on
@@ -597,7 +625,13 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         local cover = CreateFrame("Frame", nil, outside)
         cover:SetFrameLevel(scroll:GetFrameLevel() + 59)
         cover:SetPoint("TOPLEFT", scroll, "TOPLEFT", 0, HOLD_OVER)
-        cover:SetPoint("RIGHT", scroll, "RIGHT", 0, 0)
+        -- A part's box held in its band covers only its own rows' width: the page's own sample
+        -- may be in a column at the pane's right, which this would black out.
+        if scrolls then
+            cover:SetPoint("RIGHT", box, "RIGHT", 4, 0)
+        else
+            cover:SetPoint("RIGHT", scroll, "RIGHT", 0, 0)
+        end
         cover:SetPoint("BOTTOM", box, "BOTTOM", 0, -4)
         local black = cover:CreateTexture(nil, "BACKGROUND")
         black:SetAllPoints()
@@ -609,6 +643,10 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         backing:SetColorTexture(0, 0, 0, 1)
     end
     backing:Hide()
+    -- The shelf's layout (below): the stage's height it was last laid out at, the pane's height a
+    -- stage on top was fitted to, the box's height less the stage's (its controls and margins),
+    -- and the tallest a live stage may grow and still be held (stage.holdTall, fitTooltip's).
+    local laidOut, layout, fitRoom, extra, holdTall
     local placedX, placedY
     ---Puts the box where the shelf is, or at the top of the page once the shelf has scrolled
     ---past it. Asked every frame the shelf shows, and by Settings as the page scrolls.
@@ -620,9 +658,35 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         if not (top and left and at and x) then
             return
         end
+        -- The pane grew or shrank (our window, resized): the stage is fitted to its new height.
+        local room = overlay:GetHeight()
+        if room ~= fitRoom and laidOut then
+            laidOut = nil
+            if layout() and shelf.OnResize then
+                shelf.OnResize()
+            end
+        end
         local below = top - at -- how far under the page's top the shelf is: less than 0, past it
-        local held = below < 0 and shelf.Holds()
-        local y = held and 0 or below
+        local y, held = below, false
+        if scrolls then
+            -- A part's own, in its band: held under the page's box held at the top (where its
+            -- clip starts) while its band's rows scroll under it, and pushed up with the band's
+            -- end once that comes (`shelf.BandBottom`, the page's: where the band ends, on screen).
+            local from = clipTop[clip] or 0
+            if below < from and shelf.Holds() then
+                y, held = from, true
+                local floor = shelf.BandBottom and shelf.BandBottom()
+                local tall = box:GetHeight()
+                if floor and tall then
+                    local limit = top - floor - tall
+                    if limit < y then
+                        y = max(below, limit)
+                    end
+                end
+            end
+        elseif below < 0 and shelf.Holds() then
+            y, held = 0, true
+        end
         x = x - left + 4
         if x ~= placedX or y ~= placedY then
             placedX, placedY = x, y
@@ -635,16 +699,34 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
             holdClip(clip, box, height and height + 4 or nil)
         end
     end
-    ---Whether the box stays at the top of the page once the shelf scrolls past it. Not a box
-    ---that would take most of the page (a tall tooltip's): that one scrolls away with its shelf,
-    ---or there would be no room left for the options it shows, nor one in a part's band.
+    ---Whether the box stays at the top of the page once the shelf scrolls past it (a part's own:
+    ---at the top of what's left under the page's held box, while its band's rows go by). Not a
+    ---box that would take more than half of that: there would be no room left for the options it
+    ---shows, so it scrolls away with its shelf. A tall stage is drawn smaller so it fits, where
+    ---that keeps it readable (layout's `fitScale`).
     ---@return boolean
     function shelf.Holds()
-        if not overlay or scrolls then
+        if not overlay then
             return false
         end
         local room, height = overlay:GetHeight(), box:GetHeight()
-        return room ~= nil and height ~= nil and height <= room * HOLD_SHARE
+        if not (ns.IsNumber(room) and ns.IsNumber(height)) then
+            return false
+        end
+        if scrolls then
+            room = room - (clipTop[clip] or 0)
+        end
+        return height <= room * HOLD_SHARE + 0.5
+    end
+    ---How far down the page the box held at its top reaches (with the backing's margin), or 0
+    ---while it isn't held: for the page to hold its own samples under it (a part's band column).
+    ---@return number
+    function shelf.HeldHeight()
+        if not (overlay and not scrolls and backing:IsShown()) then
+            return 0
+        end
+        local height = box:GetHeight()
+        return ns.IsNumber(height) and height + 4 or 0
     end
     if overlay then
         box:Hide()
@@ -763,8 +845,45 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
             end
         end)
     end
-    local laidOut
-    local function layout()
+    -- The scale a stage on top is drawn at so its box stays held (shelf.Holds) while its options
+    -- scroll: as big as fits half the pane with its controls, at most its own size, and never
+    -- under HOLD_MIN_SCALE, where it's left at its own size to scroll away instead. A live stage
+    -- is fitted by its tooltip's own scale (fitTooltip, to `stage.holdTall`): its size can be
+    -- secret, so only the stage's code can scale it. The pane's whole height, not what the
+    -- page's held box leaves, so a part's box doesn't change size as that box comes and goes.
+    local function fitScale()
+        local pane = overlay:GetHeight()
+        fitRoom = pane
+        holdTall = nil
+        if not (extra and ns.IsNumber(pane) and pane > 0) then
+            return 1
+        end
+        local most = pane * HOLD_SHARE - extra
+        if def.live then
+            holdTall = most
+            return 1
+        end
+        local fit = most / (stage.height or def.height)
+        if fit >= 1 or fit < HOLD_MIN_SCALE then
+            return 1
+        end
+        return fit
+    end
+    function layout()
+        if overlay then
+            local fit = fitScale()
+            if fit ~= scale then
+                scale = fit
+                if stage.shelf == shelf and stage.frame then
+                    stage.frame:SetScale(scale)
+                    stage.frame:ClearAllPoints()
+                    stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD / scale)
+                end
+            end
+            if stage.shelf == shelf then
+                stage.holdTall = holdTall
+            end
+        end
         local height = (stage.height or def.height) * scale
         if height == laidOut then
             return false
@@ -772,6 +891,7 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         laidOut = height
         local bottom = controls[1] and flow(box, controls, PAD + height + PAD, width - 8) or PAD + height
         local total = bottom + PAD
+        extra = total - height
         shelf:SetSize(width, total)
         if overlay then
             box:SetSize(width - 8, total)
@@ -784,14 +904,11 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
     ---size (1 without it), and no taller than leaves the controls their room in `room`. For a
     ---column the page makes bigger and small again.
     ---@param to number
-    ---@param most? number
-    ---@param room? number the height there is
-    function shelf.Fit(to, most, room)
-        width = to
-        scale = min(most or 1, (width - 8 - 2 * PAD) / def.width)
-        if room then
-            scale = max(0.5, min(scale, (room - 4 * PAD - 60) / (stage.height or def.height)))
-        end
+    ---@param atMost? number
+    ---@param roomTall? number the height there is
+    function shelf.Fit(to, atMost, roomTall)
+        width, most, room = to, atMost, roomTall
+        scale = sideScale()
         laidOut = nil
         local shown = stage.shelf == shelf and stage.frame
         if shown then
@@ -809,8 +926,19 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
     local function attach()
         if not stage.frame then
             stage.frame = CreateFrame("Frame", nil, box)
-            stage.frame:SetSize(def.width, stage.height or def.height)
+            stage.frame:SetSize(stage.width or def.width, stage.height or def.height)
             def.build(stage, stage.frame)
+        end
+        -- Whether it's in a column beside the options, for a stage sized by where it shows (the
+        -- frame stage's, as wide as its sample there).
+        stage.side = side and true or nil
+        stage.holdTall = nil
+        if side then
+            scale = sideScale()
+        end
+        -- The corner button only where the page makes the column bigger by it (not a band's).
+        if expand then
+            expand:SetShown(shelf.OnExpand ~= nil)
         end
         -- A dropdown starts each page on what that page's module asks for (`preview.start`), or
         -- its own default: an item the module's lines are about.
@@ -830,11 +958,21 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         stage.apply = apply
         apply()
         -- The stage's height is the stage's, and this shelf may have last shown it at another.
-        ---Makes the stage `height` tall, and the shelf with it; `shelf.OnResize` (Settings') lays
-        ---the page out again around it.
-        function stage.resize(height)
+        ---Makes the stage `height` tall (and `wide` wide, given), and the shelf with it;
+        ---`shelf.OnResize` (Settings') lays the page out again around it. A column's stage is drawn
+        ---again at the scale that fits its new size.
+        function stage.resize(height, wide)
             stage.height = height
-            stage.frame:SetHeight(height)
+            if wide then
+                stage.width = wide
+            end
+            stage.frame:SetSize(stage.width or def.width, height)
+            if side then
+                scale = sideScale()
+                stage.frame:SetScale(scale)
+                stage.frame:ClearAllPoints()
+                stage.frame:SetPoint("TOP", box, "TOP", 0, -PAD / scale)
+            end
             if layout() and shelf.OnResize then
                 shelf.OnResize()
             end
@@ -861,6 +999,44 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
             listen(def, true)
         end
         Previews.Paint(stage.name)
+    end
+
+    ---Puts the sample in the situations a part of the page's module lists (`preview.situations`),
+    ---where that part changes something, when the player picks the part: each one on, or the value
+    ---its `preview.show` gives (`{ mouseover = false }`: Hide Tabs, whose tabs go only while the
+    ---mouse is away). Only a checkbox the page shows, on this shelf's stage. The player can tick
+    ---them again after.
+    ---@param partKey string
+    function shelf.ShowPart(partKey)
+        local _, picked = Previews.Of(module, partKey)
+        if not (picked and picked.stage == declared.stage and picked.situations) then
+            return
+        end
+        local changed = false
+        for _, situation in ipairs(def.situations or {}) do
+            local key = situation[1]
+            if shows[key] and not situation.choices then
+                for _, listedKey in ipairs(picked.situations) do
+                    if listedKey == key then
+                        local want = true
+                        if picked.show and picked.show[key] ~= nil then
+                            want = picked.show[key] and true or false
+                        end
+                        if stage.chosen[key] ~= want then
+                            stage.chosen[key] = want
+                            changed = true
+                        end
+                    end
+                end
+            end
+        end
+        if changed and stage.shelf == shelf and stage.frame then
+            apply()
+            if stage.sync then
+                stage.sync()
+            end
+            Previews.Paint(stage.name)
+        end
     end
 
     -- A shelf made while its page shows gets no OnShow, so the first refresh brings the stage.
@@ -902,10 +1078,14 @@ end
 -- alone (`def.own`): only that module paints, whether it's on or off, since what it would add is
 -- the thing to see, and there is no Hold to Compare. The sample is kept for the next time, sits in
 -- the middle of the stage in the page's strata, scaled down if it's wider than the stage, and the
--- stage is as tall as it is.
+-- stage is as tall as it is. In a column beside the options (`preview.side`) the stage is as wide
+-- and tall as the sample, up to FRAME_SIDE_WIDTH by FRAME_SIDE_MAX, and the column alone scales it
+-- down to fit: fitted to the 400 wide stage first and then to the column, a big window was drawn
+-- at about three fifths of its size.
 
 local FRAME_WIDTH, FRAME_PAD = 400, 12
 local FRAME_MIN, FRAME_MAX = 40, 260 -- the stage's least and greatest height
+local FRAME_SIDE_WIDTH, FRAME_SIDE_MAX = 720, 520 -- the stage's greatest size in a column
 
 ---The widest a frame stage's sample can be and still show at its own scale: wider, and it's
 ---scaled down to fit. For a module whose frame's width is a setting (Compass Bar), to draw its
@@ -959,16 +1139,26 @@ local function layoutFrameStage(stage)
     if not (ns.IsNumber(scale) and scale > 0) then
         scale = 1
     end
+    local wide, tall = FRAME_WIDTH, FRAME_MAX
+    if stage.side then
+        wide, tall = FRAME_SIDE_WIDTH, FRAME_SIDE_MAX
+    end
     if width > 0 then
-        scale = min(scale, (FRAME_WIDTH - 2 * FRAME_PAD) / width)
+        scale = min(scale, (wide - 2 * FRAME_PAD) / width)
     end
     if height > 0 then
-        scale = min(scale, (FRAME_MAX - 2 * FRAME_PAD) / height)
+        scale = min(scale, (tall - 2 * FRAME_PAD) / height)
     end
     sample:SetScale(scale)
     local want = max(FRAME_MIN, ceil(height * scale) + 2 * FRAME_PAD)
-    if stage.resize and want ~= stage.height then
-        stage.resize(want)
+    -- On top it's the stage's own width; in a column the sample's, which the column draws at its
+    -- own size where it fits (never bigger: the column's scale is at most 1 until made bigger).
+    local wantWidth = FRAME_WIDTH
+    if stage.side then
+        wantWidth = max(FRAME_MIN, ceil(width * scale) + 2 * FRAME_PAD)
+    end
+    if stage.resize and (want ~= stage.height or wantWidth ~= (stage.width or FRAME_WIDTH)) then
+        stage.resize(want, wantWidth)
     end
 end
 
