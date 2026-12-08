@@ -126,7 +126,8 @@ local function addCount(tooltip, data)
     local realm = Characters.Realm()
     local shown = false
     for _, character in ipairs(Characters.Count(id)) do
-        local other = not character.current and character.realm == realm
+        -- A realm the game didn't say (often, on Forever) counts as this one.
+        local other = not character.current and Characters.SameRealm(character.realm, realm)
             and countText(character.bags, db.bank and character.bank or 0, db)
         if other then
             ItemTooltip.AddInfo(tooltip, Characters.Label(character, realm), other, db.align, "gray")

@@ -46,6 +46,8 @@
 --   Characters.Count(itemID)     every character holding the item, with its bag and bank counts
 --   Characters.Here(itemID)      this character's bag and bank counts, live where the game can
 --   Characters.Current()         this character's key (its GUID), Characters.Realm() its realm
+--   Characters.SameRealm(a, b)   whether two realms match, one not known (often, on Forever)
+--                                counting as a match
 --   Characters.Label(character)  a character's name in its class color, for a line or a menu
 --   Characters.Forget(key)       drops another character
 --   Characters.OnChanged(fn)     `fn(key)` after a character's record changes
@@ -118,6 +120,24 @@ local function realmNow()
 end
 Characters.Realm = realmNow
 
+-- A realm as kept: nil for one not known, which 1.10.0's keys and Lib/Profiles.lua's records
+-- write as "".
+local function knownRealm(realm)
+    return ns.IsText(realm, true) and realm or nil
+end
+
+---Whether two realms are the same as far as anyone can tell: equal, or either one not known. On
+---Forever GetRealmName often gives "" (every live character's Profiles record has realm "", and
+---every player Lib/Players.lua saw sits under "?"), so a character's realm may be known on one
+---login and not the next, and one missing never means another realm.
+---@param a string?
+---@param b string?
+---@return boolean
+function Characters.SameRealm(a, b)
+    a, b = knownRealm(a), knownRealm(b)
+    return a == nil or b == nil or a == b
+end
+
 -- Telling callers ------------------------------------------------------------------------------
 
 local listeners = {}
@@ -155,8 +175,9 @@ local function mine(make)
     if type(entry) == "table" or not make then
         return type(entry) == "table" and entry or nil
     end
-    local name, realm = UnitName and UnitName("player"), realmNow()
-    local old = ns.IsText(name, true) and realm and oldKey(realm, name)
+    -- 1.10.0 wrote GetRealmName() as it was, "" too: "-Name".
+    local name, realm = UnitName and UnitName("player"), realmNow() or ""
+    local old = ns.IsText(name, true) and oldKey(realm, name)
     entry = old and all[old]
     if type(entry) == "table" then
         all[old] = nil
@@ -478,10 +499,10 @@ function Characters.List()
     local list, me = {}, Characters.Current()
     for key, entry in pairs(saved() or {}) do
         if type(key) == "string" and type(entry) == "table" then
-            local name, realm = entry.name, entry.realm
+            local name, realm = entry.name, knownRealm(entry.realm)
             if not ns.IsText(name, true) then
                 name, realm = Characters.OldKeyName(key)
-                realm = entry.realm or realm
+                realm = knownRealm(entry.realm) or knownRealm(realm)
             end
             if name then
                 list[#list + 1] = {
@@ -610,7 +631,7 @@ end
 local function label(character, here)
     local color = ns.Colors.ClassToken(character.class)
     local name = color and ns.Colors.Text(color, character.name) or character.name
-    if character.realm and character.realm ~= here then
+    if not Characters.SameRealm(character.realm, here) then
         return format(L.CHARACTERS_OTHER_REALM, name, character.realm)
     end
     return name
@@ -680,7 +701,7 @@ function Characters.TakeBanks(db, banks)
             end
             local entry = all[guid or key]
             if type(entry) ~= "table" then
-                entry = { name = name, realm = realm }
+                entry = { name = name, realm = knownRealm(realm) }
                 if guid then
                     entry.class = record.class
                     entry.level = record.level
