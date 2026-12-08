@@ -44,6 +44,14 @@ ns.changelog = {
                     .. "times. Buffs come first, as a moment's cast, then the food's 10 seconds, then "
                     .. "the bag's minute of rest, so nothing cuts short the one before. Thanks to "
                     .. "xh43k for the idea." },
+                { L.SMARTMACROS_TITLE, "Smart Buff's Elixirs and Stones, off by default, puts your "
+                    .. "elixirs and sharpening stones or weightstones in the Smart Buff macro and its "
+                    .. "Reminder Button, out of combat, before the food. Once nobody needs a buff from "
+                    .. "you, it drinks the best elixir in your bags for your level that raises something "
+                    .. "none of your elixirs raises now, so one still running is never wasted, and puts "
+                    .. "the best stone that fits on a weapon with no temporary buff. Warriors and Rogues "
+                    .. "skip elixirs only casters want, and Mages, Priests, and Warlocks those only "
+                    .. "fighters want. Thanks to the tester who asked." },
                 { L.BANKSNAPSHOT_TITLE, "A new part of the Bags module, off by default, that adds a "
                     .. "small bank button to the title bar of your bag window. It opens a window of "
                     .. "your bank as you last saw it, from anywhere: every slot of the bank and its "
@@ -493,6 +501,12 @@ ns.changelog = {
                     .. "fight begins, the macro casts it in combat, and the Reminder Button shows it "
                     .. "there, dimmed until you have the rage for it and after you cast it. Thanks to "
                     .. "the tester who asked." },
+                { L.SMARTMACROS_TITLE, "In combat, Smart Buff's macro now always casts a buff that "
+                    .. "costs rage, such as Battle Shout, even when it was up as the fight began, and "
+                    .. "the Reminder Button hides completely while it's up. The button comes back when "
+                    .. "the buff runs low (Recast At) or runs out in a long fight, or as soon as it's "
+                    .. "gone, if you cancel it yourself. Food, the sleeping bag, and elixirs never show "
+                    .. "on the button in combat. Thanks to the tester who reported it." },
                 { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "
                     .. "Recipes dropdown under it for gear you can wear or only your professions' "
                     .. "recipes, in place of one dropdown with Off among its choices. Your choice "

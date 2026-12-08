@@ -8,10 +8,13 @@
 -- player can't be bandaged again yet (`Bandaged`). And the food that makes you Well Fed
 -- (Lib/Generated/WellFed.lua): which items do (`WellFedInfo`), those in the bags
 -- (`WellFedInBags`), the best a level can eat (`BestWellFed`), and whether the player is Well Fed
--- now (`WellFed`).
+-- now (`WellFed`). And elixirs and weapon stones (Lib/Generated/BuffItems.lua): what each gives
+-- (`ElixirInfo`, `StoneInfo`), those in the bags (`ElixirsInBags`, `StonesInBags`), what the
+-- elixirs on the player raise (`ElixirKinds`), and the best to use (`BestElixir`, `BestStone`).
 local _, ns = ...
 
-local ipairs, type, select, sort, pcall = ipairs, type, select, table.sort, pcall
+local ipairs, pairs, type, select, sort, pcall = ipairs, pairs, type, select, table.sort, pcall
+local tostring, floor = tostring, math.floor
 local C_Item, C_UnitAuras = C_Item, C_UnitAuras
 
 local Consumables = {}
@@ -252,23 +255,22 @@ function Consumables.WellFedInfo(itemID)
     return entry[1] or 0, entry[2] or 0
 end
 
----The food in the bags that makes you Well Fed, one entry per item however many stacks:
----{ id, level, itemLevel, count }, by ID.
----@return table[]
-function Consumables.WellFedInBags()
+-- The items in the bags that `make` gives an entry for ({ level, itemLevel, ... }, or nil for an
+-- item that isn't one), one per item however many stacks, with `id`, the game's `level` once it
+-- has the item, and `count` added, by ID.
+local function inBags(make)
     local byID, list = {}, {}
     ns.Bags.Each(function(_, _, info)
         local id = info and info.itemID
         if ns.IsNumber(id) then
             local entry = byID[id]
             if entry == nil then
-                local level, itemLevel = Consumables.WellFedInfo(id)
-                entry = level and { id = id, level = levelOf(id, level), itemLevel = itemLevel, count = 0 }
-                    or false
-                byID[id] = entry
+                entry = make(id) or false
                 if entry then
+                    entry.id, entry.level, entry.count = id, levelOf(id, entry.level), 0
                     list[#list + 1] = entry
                 end
+                byID[id] = entry
             end
             if entry then
                 local count = info.stackCount
@@ -280,6 +282,35 @@ function Consumables.WellFedInBags()
     return list
 end
 
+-- The best of `items` a character of `level` can use, of those `ok(item)` allows: the highest item
+-- level, which is the stronger buff, then the smaller stack, so one runs out instead of two being
+-- kept, then the lower ID.
+local function best(items, level, ok)
+    local found
+    for _, item in ipairs(items) do
+        local count = item.count or 1
+        if (item.level or 0) <= level and count > 0 and (not ok or ok(item)) then
+            local itemLevel, bestLevel = item.itemLevel or 0, found and found.itemLevel or 0
+            if not found or itemLevel > bestLevel
+                or itemLevel == bestLevel and (count < (found.count or 1)
+                    or count == (found.count or 1) and item.id < found.id) then
+                found = item
+            end
+        end
+    end
+    return found
+end
+
+---The food in the bags that makes you Well Fed, one entry per item however many stacks:
+---{ id, level, itemLevel, count }, by ID.
+---@return table[]
+function Consumables.WellFedInBags()
+    return inBags(function(id)
+        local level, itemLevel = Consumables.WellFedInfo(id)
+        return level and { level = level, itemLevel = itemLevel } or nil
+    end)
+end
+
 ---The best of `items` (WellFedInBags' entries) a character of `level` can eat: the highest item
 ---level, which is the stronger buff, then the smaller stack, so one runs out instead of two being
 ---kept, then the lower ID.
@@ -287,19 +318,7 @@ end
 ---@param level number
 ---@return table|nil entry
 function Consumables.BestWellFed(items, level)
-    local best
-    for _, item in ipairs(items) do
-        local count = item.count or 1
-        if (item.level or 0) <= level and count > 0 then
-            local itemLevel, bestLevel = item.itemLevel or 0, best and best.itemLevel or 0
-            if not best or itemLevel > bestLevel
-                or itemLevel == bestLevel and (count < (best.count or 1)
-                    or count == (best.count or 1) and item.id < best.id) then
-                best = item
-            end
-        end
-    end
-    return best
+    return best(items, level)
 end
 
 ---Whether the player is Well Fed now, from any food: true, false, or nil while the player's auras
@@ -328,4 +347,156 @@ function Consumables.WellFed()
         return nil
     end
     return false
+end
+
+-- Elixirs and weapon stones ------------------------------------------------------------------------
+
+-- Item ID -> { level, itemLevel, spell, kinds }: the elixirs that raise a stat, armor, health, spell
+-- power, healing, or regeneration, the aura each gives (its use spell), and what that raises, as
+-- words. And item ID -> { level, itemLevel, mask }: the sharpening stones and weightstones, with
+-- the weapons each goes on. Both generated for each build (Lib/Generated/BuffItems.lua); GameData
+-- sets, so Self Test says when the client no longer has one.
+local ELIXIRS = ns.GameData.New("elixirs", ns.TableData and ns.TableData.elixirs or {},
+    { kind = "item", label = "Elixirs" })
+local WEAPON_STONES = ns.GameData.New("weaponStones", ns.TableData and ns.TableData.weaponStones or {},
+    { kind = "item", label = "Weapon stones" })
+
+-- The kinds only those who use mana want, and those only those who don't. An elixir all of whose
+-- kinds are one of these goes only to that role.
+local MANA_KINDS = { int = true, spi = true, spell = true, holy = true, fire = true, nature = true,
+    frost = true, shadow = true, arcane = true, healing = true, mp5 = true }
+local PHYSICAL_KINDS = { str = true, agi = true, ap = true, damage = true }
+
+-- An elixir entry's kinds as a set.
+local function kindSet(words)
+    local set = {}
+    for word in tostring(words or ""):gmatch("%S+") do
+        set[word] = true
+    end
+    return set
+end
+
+---What an elixir gives: the level it needs, its item level, the aura it gives you, and what that
+---raises (a set of words: "str", "agi", "int", "spell", "armor", ...); nil for an item that isn't
+---one.
+---@param itemID number
+---@return number|nil level
+---@return number itemLevel
+---@return number? spell
+---@return table? kinds
+function Consumables.ElixirInfo(itemID)
+    local entry = itemID and ELIXIRS:Get(itemID)
+    if type(entry) ~= "table" then
+        return nil, 0
+    end
+    return entry[1] or 0, entry[2] or 0, entry[3], kindSet(entry[4])
+end
+
+---The elixirs in the bags, one entry per item however many stacks: { id, level, itemLevel, spell,
+---kinds, count }, by ID.
+---@return table[]
+function Consumables.ElixirsInBags()
+    return inBags(function(id)
+        local level, itemLevel, spell, kinds = Consumables.ElixirInfo(id)
+        return level and { level = level, itemLevel = itemLevel, spell = spell, kinds = kinds } or nil
+    end)
+end
+
+-- Aura spell ID -> its elixir's kinds, made once from the generated table.
+local elixirAuras
+local function auraKinds(spellID)
+    if not elixirAuras then
+        elixirAuras = {}
+        for _, entry in pairs(ns.TableData and ns.TableData.elixirs or {}) do
+            if type(entry) == "table" and entry[3] then
+                elixirAuras[entry[3]] = kindSet(entry[4])
+            end
+        end
+    end
+    return elixirAuras[spellID]
+end
+
+---What the elixirs on the player now raise, as a set of kinds (empty with none), or nil while the
+---player's auras can't be read, or one of them can't be told apart (secret, in combat mostly).
+---@return table?
+function Consumables.ElixirKinds()
+    if not ns.AurasReadable() then
+        return nil
+    end
+    local kinds, unknown = {}, false
+    local listed = ns.EachAura("player", "HELPFUL", function(aura)
+        local id = aura.spellId
+        if not ns.IsNumber(id) then
+            unknown = true
+            return
+        end
+        for kind in pairs(auraKinds(id) or {}) do
+            kinds[kind] = true
+        end
+    end)
+    if not listed or unknown then
+        return nil
+    end
+    return kinds
+end
+
+---The best of `items` (ElixirsInBags' entries) to drink now: one a character of `level` can use
+---that raises nothing an elixir on them already raises (`active`, ElixirKinds' set: the game
+---replaces an elixir by another of the same stat), and with `role` "physical" none that only
+---those who use mana want, or with "mana" none that only those who don't want. Of those, the
+---highest item level, then the smaller stack, then the lower ID.
+---@param items table[]
+---@param level number
+---@param active table a set of kinds
+---@param role? string "physical", "mana", or nil for any
+---@return table|nil entry
+function Consumables.BestElixir(items, level, active, role)
+    local unwanted = role == "physical" and MANA_KINDS or role == "mana" and PHYSICAL_KINDS or nil
+    return best(items, level, function(item)
+        local wanted = not unwanted
+        for kind in pairs(item.kinds or {}) do
+            if active[kind] then
+                return false
+            end
+            wanted = wanted or not unwanted[kind]
+        end
+        return wanted
+    end)
+end
+
+---What a weapon stone is: the level it needs, its item level, and the weapons it goes on (a mask:
+---bit n is Enum.ItemWeaponSubclass n); nil for an item that isn't one.
+---@param itemID number
+---@return number|nil level
+---@return number itemLevel
+---@return number mask
+function Consumables.StoneInfo(itemID)
+    local entry = itemID and WEAPON_STONES:Get(itemID)
+    if type(entry) ~= "table" then
+        return nil, 0, 0
+    end
+    return entry[1] or 0, entry[2] or 0, entry[3] or 0
+end
+
+---The sharpening stones and weightstones in the bags, one entry per item however many stacks:
+---{ id, level, itemLevel, mask, count }, by ID.
+---@return table[]
+function Consumables.StonesInBags()
+    return inBags(function(id)
+        local level, itemLevel, mask = Consumables.StoneInfo(id)
+        return level and { level = level, itemLevel = itemLevel, mask = mask } or nil
+    end)
+end
+
+---The best of `items` (StonesInBags' entries) for a weapon of `subclass` (Enum.ItemWeaponSubclass)
+---that a character of `level` can use: one that goes on it, the highest item level, then the
+---smaller stack, then the lower ID.
+---@param items table[]
+---@param level number
+---@param subclass number
+---@return table|nil entry
+function Consumables.BestStone(items, level, subclass)
+    return best(items, level, function(item)
+        return floor((item.mask or 0) / 2 ^ subclass) % 2 == 1
+    end)
 end

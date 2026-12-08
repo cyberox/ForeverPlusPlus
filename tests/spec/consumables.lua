@@ -27,6 +27,7 @@ C_UnitAuras = {
 }
 T.load("Lib/Generated/Restores")
 T.load("Lib/Generated/WellFed")
+T.load("Lib/Generated/BuffItems")
 T.load("Lib/Bags", ns)
 T.load("Lib/Consumables", ns)
 local C = ns.Consumables
@@ -233,3 +234,90 @@ game.secret = nil
 listed = false
 eq(C.WellFed(), nil, "well fed: auras that can't be listed")
 ns.EachAura = eachAura
+
+-- Elixirs and weapon stones ----------------------------------------------------------------------
+
+local elixirs, stones = ns.TableData.elixirs, ns.TableData.weaponStones
+same(elixirs[9187], { 38, 48, 11334, "agi" }, "elixirs: Elixir of Greater Agility")
+same(elixirs[13447], { 38, 44, 17535, "int spi" }, "elixirs: one that raises two stats (Sages)")
+eq(elixirs[13452][4], "agi", "elixirs: a crit aura beside a stat isn't a kind of its own (Mongoose)")
+eq(elixirs[5996], nil, "elixirs: Water Breathing left out")
+eq(elixirs[6662], nil, "elixirs: Giant Growth's size left out")
+eq(elixirs[9088], nil, "elixirs: Gift of Arthas left out")
+eq(elixirs[13446], nil, "elixirs: a potion isn't one")
+same(stones[12404], { 35, 45, 33219 }, "stones: Dense Sharpening Stone")
+same(stones[12643], { 35, 45, 9264 }, "stones: Dense Weightstone")
+eq(stones[18262] ~= nil, true, "stones: Elemental Sharpening Stone")
+eq(stones[23122], nil, "stones: Consecrated (against Undead only) left out")
+eq(stones[20750], nil, "stones: an oil isn't one")
+
+local level, itemLevel, spell, kinds = C.ElixirInfo(13447)
+same({ level, itemLevel, spell, kinds }, { 38, 44, 17535, { int = true, spi = true } }, "elixir info: Sages")
+eq(C.ElixirInfo(8950), nil, "elixir info: food isn't one")
+same({ C.StoneInfo(2862) }, { 1, 5, 33219 }, "stone info: Rough Sharpening Stone")
+eq(C.StoneInfo(2892), nil, "stone info: a poison isn't one")
+
+slots[2] = { { itemID = 9187, stackCount = 2 }, { itemID = 9187, stackCount = 1 }, { itemID = 12404, stackCount = 4 },
+    { itemID = 8950 } }
+local inBagsE = C.ElixirsInBags()
+eq(#inBagsE, 1, "elixirs in bags: one entry per item")
+eq(inBagsE[1].id .. "x" .. inBagsE[1].count, "9187x3", "elixirs in bags: every stack counted")
+eq(inBagsE[1].kinds.agi, true, "elixirs in bags: its kinds")
+local inBagsS = C.StonesInBags()
+eq(#inBagsS == 1 and inBagsS[1].id, 12404, "stones in bags: the stone")
+slots[2] = nil
+
+local function elixir(id, level, itemLevel, kinds, count)
+    local set = {}
+    for word in kinds:gmatch("%S+") do
+        set[word] = true
+    end
+    return { id = id, level = level, itemLevel = itemLevel, kinds = set, count = count or 1 }
+end
+local shelf = { elixir(1, 18, 28, "agi"), elixir(2, 38, 48, "agi"), elixir(3, 37, 47, "int"),
+    elixir(4, 29, 39, "armor"), elixir(5, 38, 44, "int spi") }
+eq(C.BestElixir(shelf, 60, {}).id, 2, "best elixir: the highest item level")
+eq(C.BestElixir(shelf, 30, {}).id, 4, "best elixir: too high a level left out")
+eq(C.BestElixir(shelf, 60, { agi = true }).id, 3, "best elixir: none of a stat already raised")
+eq(C.BestElixir(shelf, 60, { agi = true, int = true }).id, 4,
+    "best elixir: one that shares any stat with an active elixir is left out")
+eq(C.BestElixir(shelf, 60, { agi = true, int = true, armor = true }), nil, "best elixir: all raised, nothing")
+eq(C.BestElixir(shelf, 60, { agi = true }, "physical").id, 4, "best elixir: a Warrior skips caster elixirs")
+eq(C.BestElixir(shelf, 60, { armor = true }, "mana").id, 3, "best elixir: a Mage skips fighter elixirs")
+eq(C.BestElixir({ elixir(6, 55, 55, "agi int") }, 60, {}, "physical").id, 6,
+    "best elixir: one with a stat the role wants is kept")
+eq(C.BestElixir({ elixir(7, 1, 5, "agi", 0) }, 60, {}), nil, "best elixir: none left")
+eq(C.BestElixir({}, 60, {}), nil, "best elixir: empty bags")
+
+local SWORD, MACE, BOW = 7, 4, 2 -- Enum.ItemWeaponSubclass
+local function stone(id, level, itemLevel, mask, count)
+    return { id = id, level = level, itemLevel = itemLevel, mask = mask, count = count or 1 }
+end
+local rack = { stone(1, 15, 25, 33219), stone(2, 35, 45, 33219), stone(3, 35, 45, 9264), stone(4, 50, 60, 42483) }
+eq(C.BestStone(rack, 60, SWORD).id, 4, "best stone: the highest item level that goes on a sword")
+eq(C.BestStone(rack, 40, SWORD).id, 2, "best stone: too high a level left out")
+eq(C.BestStone(rack, 60, MACE).id, 4, "best stone: Elemental goes on a mace too")
+eq(C.BestStone(rack, 40, MACE).id, 3, "best stone: a weightstone on a mace")
+eq(C.BestStone(rack, 60, BOW), nil, "best stone: nothing for a bow")
+
+-- What the elixirs on the player raise.
+local eachAuraE = ns.EachAura
+local buffsE, listedE = {}, true
+ns.EachAura = function(_, _, fn)
+    for _, aura in ipairs(buffsE) do
+        fn(aura)
+    end
+    return listedE
+end
+same(C.ElixirKinds(), {}, "elixir kinds: none")
+buffsE = { { spellId = 1459 }, { spellId = 11334 } }
+same(C.ElixirKinds(), { agi = true }, "elixir kinds: Greater Agility's")
+buffsE = { { spellId = 17535 }, { spellId = 17538 } }
+same(C.ElixirKinds(), { int = true, spi = true, agi = true }, "elixir kinds: two elixirs")
+game.secret = "secret id"
+buffsE = { { spellId = "secret id" }, { spellId = 11334 } }
+eq(C.ElixirKinds(), nil, "elixir kinds: a secret ID is unknown, so nothing is drunk")
+game.secret = nil
+listedE = false
+eq(C.ElixirKinds(), nil, "elixir kinds: auras that can't be listed")
+ns.EachAura = eachAuraE

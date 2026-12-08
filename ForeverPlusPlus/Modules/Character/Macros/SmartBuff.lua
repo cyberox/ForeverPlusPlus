@@ -45,20 +45,31 @@
 -- combat casts it again (SmartBuffCombat.lua's rule). Out of combat that clause does nothing.
 --
 -- A buff paid for with rage (Battle Shout: Data/Buffs.lua's `power`) is never offered out of
--- combat, where you have no rage to pay with. Missing as a fight begins, the macro holds it behind
--- [combat,@player] (SmartBuffCombat.lua's rule), Recast In Combat or not, and the Reminder Button
--- shows it there: its frame's visibility is a state driver set out of combat ("[combat] show"),
--- and in combat only its face changes, dimmed until you have the rage (UnitPowerPercent through a
--- step curve, since your power can be secret) and once you've cast it (heard from your casts, when
--- their spell IDs can be read). No macro condition reads power, so a press short of rage gets the
--- game's own error, and the button can't hide in combat, only dim.
+-- combat, where you have no rage to pay with. In combat the macro always holds it, behind
+-- [combat,@player] (SmartBuffCombat.lua's rule), Recast In Combat or not: each class has about one
+-- such buff, and the macro can't change once the fight has begun. The Reminder Button holds it
+-- there too: its frame's visibility is a state driver set out of combat ("[combat] show"), and in
+-- combat, where a secure button can't be shown or hidden, only its face's alpha changes. It's
+-- unseen (alpha 0) while the buff is up, lit once it's missing or running low as Recast At says,
+-- and dimmed while you're short of its rage (UnitPowerPercent through a step curve, since your
+-- power can be secret). Whether it's up is known from what was read before the fight (when it
+-- runs low), from your cast of it (its length then: the aura's as last read, else Data/Buffs.lua's
+-- `length`), and from your auras in combat wherever they can be read: the aura by spell ID through
+-- pcall (a secret one throws), and UNIT_AURA's removed aura instance IDs for the instance seen
+-- (read, or the one aura added as you cast it). A buff that's right-clicked off, or runs out mid-
+-- fight, shows it again. No macro condition reads power or auras, so a press short of rage gets
+-- the game's own error, and a press while it's unseen casts it again.
 --
--- With Food Buff on, once nobody needs a buff from you, the macro eats the best food in your bags
--- that makes you Well Fed while you aren't, and with Sleeping Bag on, after that it unrolls your
--- sleeping bag while you're leveling without its Well-Rested bonus (SmartBuffItems.lua says when).
--- Either is one `[nocombat] item:ID` clause after the buffs: a buff is a moment's cast, food 10
--- seconds sitting that a cast would cut short, and the bag a minute's rest anything else ends, so
--- the shortest goes first and nothing undoes the one before. The Reminder Button shows it too.
+-- With Elixirs and Stones on, once nobody needs a buff from you, the macro drinks the best elixir
+-- in your bags that raises something none of yours does now, then puts the best sharpening stone
+-- or weightstone on a weapon without a temporary buff (a second line, `/use [nocombat] 16`, puts
+-- it on). With Food Buff on, after those it eats the best food in your bags that makes you Well
+-- Fed while you aren't, and with Sleeping Bag on, after that it unrolls your sleeping bag while
+-- you're leveling without its Well-Rested bonus (SmartBuffItems.lua says when). Each is one
+-- `[nocombat] item:ID` clause after the buffs: a buff or elixir is a moment's cast, a stone a few
+-- seconds, food 10 seconds sitting that a cast would cut short, and the bag a minute's rest
+-- anything else ends, so the shortest goes first and nothing undoes the one before. The Reminder
+-- Button shows it too, never in combat.
 local _, ns = ...
 
 local ipairs, pairs, format, huge = ipairs, pairs, string.format, math.huge
@@ -98,6 +109,7 @@ local module = macros:NewPart({
     -- a Hunter has one (true, false, or nil unknown), dismissed = dismissed on purpose }.
     smartBuffPetState = {},
     smartBuffCombat = false, -- with nothing missing, a press in combat recasts a buff that drops mid-fight
+    smartBuffElixirs = false, -- after the buffs, drink elixirs and put stones on your weapons
     smartBuffFood = false, -- after the buffs, eat food that makes you Well Fed
     smartBuffFoodLeveling = true, -- only below the level cap
     smartBuffBag = false, -- after that, unroll your sleeping bag while leveling
@@ -211,7 +223,11 @@ module:AddOptions({
         description = L.MACROS_SMARTBUFF_COMBAT_DESC, available = hasCombatBuffs, needs = L.SETTINGS_NEEDS_CLASS,
         added = "2.0.0",
     },
-    -- After the buffs, in the order the macro uses them: food, then the sleeping bag.
+    -- After the buffs, in the order the macro uses them: elixirs and stones, food, the sleeping bag.
+    {
+        key = "smartBuffElixirs", name = L.MACROS_SMARTBUFF_ELIXIRS,
+        description = L.MACROS_SMARTBUFF_ELIXIRS_DESC, added = "2.0.0",
+    },
     {
         key = "smartBuffFood", name = L.MACROS_FOODBUFF, description = L.MACROS_FOODBUFF_DESC,
         added = "2.0.0",
@@ -360,8 +376,20 @@ local button -- ours, clicked by the macro (explain)
 -- nothing to show.
 local shown
 -- What it shows in combat: combatChoice's rage buff, { cast, name, id, unit, power, low, length,
--- cost, share }, or nil. Set out of combat, like everything else about the secure button.
+-- instance, spells, cost, share, castAt, hidden }, or nil. Set out of combat, like everything else
+-- about the secure button; in combat only what's known of the buff (`low`, `instance`, `castAt`)
+-- and whether the face is unseen (`hidden`) change.
 local fightShown
+-- For the fight: `on` from PLAYER_REGEN_DISABLED to PLAYER_REGEN_ENABLED (InCombatLockdown is still
+-- false while the first fires, so it alone would miss the fight's start); `lengths`, a buff's full
+-- length in seconds by its name, as last read on you out of combat, for what a cast of it in combat
+-- lasts when its aura can't be read there; and `curves`, a step curve for each rage cost, by its
+-- share of the most in hundredths.
+local fightState = { on = false, lengths = {}, curves = {} }
+
+local function inFight()
+    return fightState.on or InCombatLockdown() and true or false
+end
 
 local function classOf(unit)
     local _, class = UnitClass(unit)
@@ -500,8 +528,8 @@ local function forUnit(entry, unit, isSelf)
 end
 
 -- The unit's buffs by name: { mine = cast by you, left = seconds left or huge, length = its full
--- length or 0, rank = its rank or nil }. Nil while auras can't be read (in combat, mostly), so
--- nothing counts as there.
+-- length or 0, rank = its rank or nil, instance = its aura instance ID or nil }. Nil while auras
+-- can't be read (in combat, mostly), so nothing counts as there.
 local function aurasOf(unit)
     if not ns.AurasReadable() then
         return nil
@@ -519,6 +547,7 @@ local function aurasOf(unit)
                 mine = ns.IsText(source, true) and isTrue(UnitIsUnit(source, "player")),
                 left = left > 0 and left - now or huge,
                 length = length,
+                instance = ns.IsNumber(aura.auraInstanceID) and aura.auraInstanceID or nil,
             }
         end
     end)
@@ -893,11 +922,13 @@ local function iconSpell()
 end
 
 -- What a press in combat casts when nothing else is in the macro for it, as { cast, name, id,
--- power, low }, or nil (SmartBuffCombat.lua): your buff paid for with rage, missing or running low
--- now, or with Recast In Combat your buff that runs out mid-fight, the one with the least time
--- left. `power` is the entry's (a Reminder Button shows such a buff in combat), and `low` the
--- GetTime() it runs low at, 0 when it's missing. Your auras are read now, out of combat; unread,
--- a buff counts as up, so the button isn't lit for nothing.
+-- power, low, length, instance, spells }, or nil (SmartBuffCombat.lua): your buff paid for with
+-- rage, always, or with Recast In Combat your buff that runs out mid-fight, the one with the least
+-- time left. `power` is the entry's (a Reminder Button shows such a buff in combat), `low` the
+-- GetTime() it runs low at, 0 when it's missing, `length` how long a cast lasts (as read, else
+-- Data/Buffs.lua's), `instance` its aura instance ID, and `spells` each rank's spell ID as a set.
+-- Your auras are read now, out of combat; unread, a buff counts as up, so the button isn't lit for
+-- nothing.
 local function combatChoice()
     local recast = module.db.smartBuffCombat
     local auras = aurasOf("player")
@@ -916,31 +947,47 @@ local function combatChoice()
             elseif aura and aura.left < huge then
                 low = now + aura.left - margin
             end
+            if aura and aura.length > 0 then
+                fightState.lengths[name] = aura.length
+            end
             candidates[#candidates + 1] = { entry = entry, name = name, left = aura and aura.left or nil,
-                missing = missing, low = low, length = aura and aura.length > 0 and aura.length or nil }
+                missing = missing, low = low, instance = aura and not missing and aura.instance or nil }
         end
     end
     local chosen = internal.CombatBuff(candidates, recast)
     local cast = chosen and castText(chosen.name, "player")
-    return cast and { cast = cast, name = chosen.name, id = chosen.entry.id, power = chosen.entry.power,
-        low = chosen.low, length = chosen.length } or nil
+    if not cast then
+        return nil
+    end
+    local spells = {}
+    for _, rank in ipairs(ranks[chosen.name]) do
+        spells[rank.id] = true
+    end
+    return { cast = cast, name = chosen.name, id = chosen.entry.id, power = chosen.entry.power,
+        low = chosen.low, length = fightState.lengths[chosen.name] or chosen.entry.length,
+        instance = chosen.instance,
+        spells = spells }
 end
 
 -- The macro: the target's buff on a friendly target that can get one, else the fallback's (yours
--- on you, or with Buff Your Group one of the group's), else out of combat `item` (Food Buff's or
--- Sleeping Bag's) and in combat `combat`'s (a rage buff, or Recast In Combat's). One /cast of
--- clauses: /cast uses an item as /use does. Each press clicks our button first, which says on
--- screen why it can't buff them.
+-- on you, or with Buff Your Group one of the group's), else out of combat `item` (an elixir, a
+-- weapon stone, food, or the sleeping bag) and in combat `combat`'s (a rage buff, or Recast In
+-- Combat's). One /cast of clauses: /cast uses an item as /use does. A stone puts up a cursor for
+-- the weapon, which a second line, `/use [nocombat] <slot>`, answers; with a target clause it
+-- waits, since that line would use the weapon itself after a buff on the target. Each press clicks
+-- our button first, which says on screen why it can't buff them.
 local function body(target, fallback, item, combat)
     local clauses = {}
     if target then
         clauses[#clauses + 1] = format("[@target,help,nodead] %s", target)
     end
+    local slot
     if fallback then
         clauses[#clauses + 1] = format("[@%s] %s", fallback.unit, fallback.cast)
     else
-        if item then
+        if item and not (item.slot and target) then
             clauses[#clauses + 1] = format("[nocombat] item:%d", item.item)
+            slot = item.slot
         end
         if combat then
             clauses[#clauses + 1] = format("[combat,@player] %s", combat.cast)
@@ -954,7 +1001,8 @@ local function body(target, fallback, item, combat)
     -- With only the combat clause, its icon out of combat too, where it casts nothing.
     local tooltip = (#clauses == 1 and combat and not fallback and not item)
         and format("#showtooltip %s", combat.name) or "#showtooltip"
-    return format("%s%s\n/cast %s", tooltip, click, concat(clauses, "; "))
+    local use = slot and format("\n/use [nocombat] %d", slot) or ""
+    return format("%s%s\n/cast %s%s", tooltip, click, concat(clauses, "; "), use)
 end
 
 -- Says on screen why the macro can't buff your target (or you), when it's pressed.
@@ -1081,8 +1129,8 @@ local function itemName(item)
 end
 
 -- What the button shows for a choice: the spell's icon, whom it's for over the spell's name; for
--- food or the sleeping bag, the item's icon, you over the item's name. Only text and textures, so
--- it runs in combat too. Returns the width of the text.
+-- an item (an elixir, a stone, food, the sleeping bag), the item's icon, you over the item's name.
+-- Only text and textures, so it runs in combat too. Returns the width of the text.
 local function drawContent(frame, choice)
     local face = frame.face
     local icon
@@ -1095,7 +1143,9 @@ local function drawContent(frame, choice)
     face.who:SetText(choice and unitText(choice.unit) or L.MACROS_SMARTBUFF_YOU)
     local what
     if choice and choice.item then
-        what = itemName(choice.item) or (choice.buff == "food" and L.MACROS_FOODBUFF or L.MACROS_SLEEPINGBAG)
+        -- While the game hasn't loaded the item: the option that chose it.
+        what = itemName(choice.item) or (choice.buff == "food" and L.MACROS_FOODBUFF
+            or choice.buff == "bag" and L.MACROS_SLEEPINGBAG or L.MACROS_SMARTBUFF_ELIXIRS)
     else
         what = choice and nameOf(choice.id) or L.MACROS_SMARTBUFF
     end
@@ -1145,9 +1195,13 @@ local function previewChoice()
 end
 
 local function onReminderEnter(self)
+    local inCombat = self == reminder and inFight()
+    -- Unseen in combat, while its rage buff is up (or with none): no highlight, no tooltip.
+    if inCombat and not (fightShown and not fightShown.hidden) then
+        return
+    end
     self.face.style:SetHover(true)
-    local fighting = self == reminder and InCombatLockdown()
-    local choice = fighting and fightShown or self == reminder and shown or self ~= reminder and previewChoice()
+    local choice = inCombat and fightShown or self == reminder and shown or self ~= reminder and previewChoice()
     -- The real button, with no buff to cast (in Edit Mode), has the button's name for the spell.
     if not choice and self == reminder then
         return
@@ -1160,7 +1214,7 @@ local function onReminderEnter(self)
     else
         GameTooltip:SetText(L.MACROS_SMARTBUFF)
     end
-    if fighting then
+    if inCombat then
         GameTooltip:Show() -- a right click hides nothing in combat
         return
     end
@@ -1268,7 +1322,8 @@ end
 
 -- Puts what a press casts now on the button, out of combat: a macro of one /cast, as the Smart
 -- Buff macro's, so its ranks read the same. With a rage buff for combat, that goes first behind
--- [combat], and the button is sized for the wider of the two faces.
+-- [combat], and the button is sized for the wider of the two faces. An item is [nocombat]: the
+-- button shows nothing but the rage buff in combat. A stone's second line puts it on its weapon.
 local function syncReminder()
     ns.AfterCombat(function()
         if not reminder then
@@ -1282,11 +1337,14 @@ local function syncReminder()
             clauses[#clauses + 1] = format("[combat,@player] %s", fight.cast)
         end
         if choice and choice.item then
-            clauses[#clauses + 1] = format("item:%d", choice.item)
+            clauses[#clauses + 1] = format("[nocombat] item:%d", choice.item)
         elseif choice then
             clauses[#clauses + 1] = format("[@%s] %s", choice.unit, choice.cast)
         end
         local text = #clauses > 0 and "/cast " .. concat(clauses, "; ") or nil
+        if text and choice and choice.slot then
+            text = format("%s\n/use [nocombat] %d", text, choice.slot)
+        end
         reminder:SetAttribute("type", text and "macro" or nil)
         reminder:SetAttribute("macrotext", text)
         drawLook(reminder)
@@ -1386,9 +1444,8 @@ end
 
 -- In combat: the rage buff on the Reminder Button --------------------------------------------------
 
-local FIGHT_DIM = 0.35 -- the face's alpha while the rage buff can't be paid for or is still up
+local FIGHT_DIM = 0.35 -- the face's alpha while the rage buff can't be paid for
 local fightTimer = Frames.Timer(module)
-local fightCurves = {} -- a step curve for each cost, by its share of the most in hundredths
 
 -- What a buff costs in its power, and that as a share of the most you can have, or nil when the
 -- game doesn't say. Out of combat, where it's read for the fight.
@@ -1408,24 +1465,28 @@ local function powerCost(name, power)
     return nil
 end
 
--- The face's alpha for the rage buff now, in combat: dimmed while it's still up (as read before the
--- fight, or since you cast it), else lit once you have its cost. Your rage is compared when it can
--- be read; while it's secret, the game turns it into the alpha through a step curve
--- (UnitPowerPercent). With neither, or no cost known, it's lit, and a press short of rage gets the
--- game's own error.
+-- The face's alpha for the rage buff now, in combat: unseen (0) while it's up (until `low`: as read
+-- before the fight, since you cast it, or as read in it), and once it's missing or running low, lit
+-- when you have its cost, else dimmed. Your rage is compared when it can be read; while it's
+-- secret, the game turns it into the alpha through a step curve (UnitPowerPercent), so nothing
+-- here branches on it. With neither, or no cost known, it's lit, and a press short of rage gets the
+-- game's own error. The secure button can't hide in combat, so only its face and box fade.
 local function updateFight()
     local fight = reminder and fightShown
-    if not (fight and InCombatLockdown()) then
+    if not (fight and inFight()) then
         return
     end
     local now = GetTime()
     if now < fight.low then
-        setFaceAlpha(reminder, FIGHT_DIM)
+        fight.hidden = true
+        setFaceAlpha(reminder, 0)
         if fight.low < huge then
             fightTimer:Start(fight.low - now + 0.1, updateFight)
         end
         return
     end
+    fightTimer:Cancel()
+    fight.hidden = false
     local kind = Enum and Enum.PowerType and Enum.PowerType[fight.power]
     if not (kind and fight.cost) then
         setFaceAlpha(reminder, 1)
@@ -1437,11 +1498,12 @@ local function updateFight()
         return
     end
     local step = floor(fight.share * 100 + 0.5)
-    if fightCurves[step] == nil then
-        fightCurves[step] = ns.EmptyStepCurve(FIGHT_DIM, 1, step / 100) or false
+    local curves = fightState.curves
+    if curves[step] == nil then
+        curves[step] = ns.EmptyStepCurve(FIGHT_DIM, 1, step / 100) or false
     end
     ---@type CurveObjectBase?
-    local curve = fightCurves[step] or nil
+    local curve = curves[step] or nil
     local ok = false
     if curve and UnitPowerPercent then
         ok = pcall(function()
@@ -1455,33 +1517,59 @@ end
 
 -- Your rage changing.
 local function onFightPower()
-    if fightShown and InCombatLockdown() then
+    if fightShown and inFight() and not fightShown.hidden then
         updateFight()
     end
 end
 
--- You cast the rage buff in combat: dimmed until it runs low again, or for the rest of the fight
--- when its length wasn't read. A cast whose spell ID is secret isn't known.
-local function onFightCast(_, _, _, spellID)
+-- Your auras changed in combat: what UNIT_AURA tells (its instance removed, or added as you cast
+-- it), then whatever the aura reads as now, by spell ID (SmartBuffCombat.lua's rules). Through
+-- pcall: a table the game hands over can hold secret values, and the rules check each before
+-- comparing it.
+local function onFightAura(info)
     local fight = fightShown
-    if not (fight and InCombatLockdown() and ns.IsNumber(spellID) and nameOf(spellID) == fight.name) then
+    if not fight then
         return
     end
-    local percent = (module.db.smartBuffRecast or 0) / 100
-    fight.low = fight.length and GetTime() + fight.length * (1 - percent) or huge
+    pcall(internal.FightAuras, fight, info, GetTime())
+    internal.FightRead(fight, internal.ReadFightAura(fight, C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID),
+        module.db.smartBuffRecast or 0)
+    updateFight()
+end
+
+-- You cast the rage buff in combat: unseen until it runs low again, by its length (the aura's as
+-- last read, else Data/Buffs.lua's), or for the rest of the fight with neither. Then the aura, if
+-- it can be read, says better. A cast whose spell ID is secret isn't known.
+local function onFightCast(_, _, _, spellID)
+    local fight = fightShown
+    if not (fight and inFight() and ns.IsNumber(spellID)
+        and (fight.spells[spellID] or nameOf(spellID) == fight.name)) then
+        return
+    end
+    local percent = module.db.smartBuffRecast or 0 -- Recast At
+    internal.FightCast(fight, GetTime(), percent)
+    internal.FightRead(fight, internal.ReadFightAura(fight, C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID),
+        percent)
     updateFight()
 end
 
 -- As combat begins: the red X of "nothing to cast" comes off a macro whose [combat] clause now
 -- casts (PLAYER_REGEN_ENABLED's refresh puts it back), and the Reminder Button, holding a rage buff,
--- shows it.
+-- shows it, unseen while it's up. Without one the game hides the button; its face is cleared too,
+-- so what it showed out of combat (a buff for others, an elixir, food, the bag) never shows here.
 local function onCombatStart()
+    fightState.on = true
     if written and written.combat and not written.target and not written.self then
         internal.Mark(NAME, nil)
     end
-    if reminder and fightShown and reminderOn() then
+    if not reminder then
+        return
+    end
+    if fightShown and reminderOn() then
         drawContent(reminder, fightShown)
         updateFight()
+    else
+        setFaceAlpha(reminder, 0)
     end
 end
 
@@ -1565,7 +1653,8 @@ function refresh(targetChanged)
     if combat and combat.power then
         local cost, share = powerCost(combat.name, combat.power)
         fightShown = { cast = combat.cast, name = combat.name, id = combat.id, unit = "player",
-            power = combat.power, low = combat.low, length = combat.length, cost = cost, share = share }
+            power = combat.power, low = combat.low, length = combat.length, instance = combat.instance,
+            spells = combat.spells, cost = cost, share = share }
     end
     if reminder then
         syncReminder()
@@ -1615,6 +1704,17 @@ end
 
 local queue = Frames.Coalesce(refresh, DELAY, module)
 
+-- As combat ends: the macro and the button are written again for out of combat, the button's face
+-- back at full alpha whatever the fight left it at.
+local function onCombatEnd()
+    fightState.on = false
+    fightTimer:Cancel()
+    if reminder then
+        syncReminder()
+    end
+    queue()
+end
+
 -- Slots change in bursts (a stance, a drag), and only the button's key text cares.
 local keyChanged = Frames.Coalesce(function()
     if reminder and module.db.smartBuffKey then
@@ -1639,7 +1739,11 @@ end
 
 local AURA_UNITS = { "player", "target" }
 
-local function onAura()
+-- In combat your own auras also tell whether the rage buff on the Reminder Button is still up.
+local function onAura(_, unit, info)
+    if unit == "player" and fightShown and inFight() then
+        onFightAura(info)
+    end
     queue()
 end
 
@@ -1655,15 +1759,29 @@ local function onLevel(_, newLevel)
     onSpells()
 end
 
--- Food Buff and Sleeping Bag: what's in your bags, the bag's cooldown, and an item's name loading.
+-- Elixirs and Stones, Food Buff, and Sleeping Bag: what's in your bags, the bag's cooldown, and an
+-- item's name loading.
 local function onItems()
     queue()
 end
 
-module:OnWhile(function(db) return db.smartBuffFood or db.smartBuffBag end, {
+module:OnWhile(function(db) return db.smartBuffElixirs or db.smartBuffFood or db.smartBuffBag end, {
     BAG_UPDATE_DELAYED = onItems,
     BAG_UPDATE_COOLDOWN = onItems,
     GET_ITEM_INFO_RECEIVED = onItems,
+})
+
+-- Elixirs and Stones: a weapon put on or taken off, or its temporary buff put on or run out (which
+-- the game tells as your inventory changing).
+module:OnWhile("smartBuffElixirs", {
+    PLAYER_EQUIPMENT_CHANGED = function()
+        queue()
+    end,
+    UNIT_INVENTORY_CHANGED = function(_, unit)
+        if ns.IsText(unit) and unit == "player" then
+            queue()
+        end
+    end,
 })
 
 local function onLoaded()
@@ -1827,7 +1945,8 @@ function module:OnEnable()
     self:On("LEARNED_SPELL_IN_SKILL_LINE", onSpells)
     self:On("PLAYER_LEVEL_UP", onLevel)
     self:On("SPELL_DATA_LOAD_RESULT", onLoaded)
-    self:On("PLAYER_REGEN_ENABLED", queue)
+    fightState.on = InCombatLockdown() and true or false
+    self:On("PLAYER_REGEN_ENABLED", onCombatEnd)
     self:On("PLAYER_REGEN_DISABLED", onCombatStart)
     -- A rage buff on the Reminder Button in combat: your rage, and your casts of it.
     if hasPowerBuffs() then
@@ -1853,6 +1972,7 @@ end
 
 function module:OnDisable()
     written, ranks, lastBody, shown, fightShown = nil, nil, nil, nil, nil
+    fightState.on = false
     forgetHidden()
     internal.Delete(NAME)
     wantReminder()
@@ -1878,24 +1998,23 @@ function module:OnOptionChanged(key)
         end
     elseif key == "smartBuffRecast" or key == "smartBuffGroup" or key == "smartBuffWide"
         or key == "smartBuffWideMin" or key == "smartBuffTanks" or key == "smartBuffNPCs"
-        or key == "smartBuffPet" or key == "smartBuffCombat" or key == "smartBuffFood"
+        or key == "smartBuffPet" or key == "smartBuffCombat" or key == "smartBuffElixirs" or key == "smartBuffFood"
         or key == "smartBuffFoodLeveling" or key == "smartBuffBag" or key == "smartBuffBagStacks" then
         queue()
     end
 end
 
--- Why Summon Your Pet casts nothing, for /fpp buffs.
-local PET_WHY = {
-    off = L.MACROS_SMARTBUFF_DIAG_PET_OFF,
-    out = L.MACROS_SMARTBUFF_DIAG_PET_OUT,
-    busy = L.MACROS_SMARTBUFF_DIAG_PET_BUSY,
-    dismissed = L.MACROS_SMARTBUFF_DIAG_PET_DISMISSED,
-    none = L.MACROS_SMARTBUFF_DIAG_PET_NONE,
-    unknown = L.MACROS_SMARTBUFF_DIAG_PET_UNKNOWN,
-}
-
 -- /fpp buffs: how Smart Buff judges your friendly target (or you), to find why it picks what it does.
 ns.AddCommand("buffs", "", L.MACROS_SMARTBUFF_COMMAND, function()
+    -- Why Summon Your Pet casts nothing.
+    local PET_WHY = {
+        off = L.MACROS_SMARTBUFF_DIAG_PET_OFF,
+        out = L.MACROS_SMARTBUFF_DIAG_PET_OUT,
+        busy = L.MACROS_SMARTBUFF_DIAG_PET_BUSY,
+        dismissed = L.MACROS_SMARTBUFF_DIAG_PET_DISMISSED,
+        none = L.MACROS_SMARTBUFF_DIAG_PET_NONE,
+        unknown = L.MACROS_SMARTBUFF_DIAG_PET_UNKNOWN,
+    }
     if not (module.enabled and playerClass) then
         ns.Print(L.MACROS_SMARTBUFF_DIAG_OFF)
         return
