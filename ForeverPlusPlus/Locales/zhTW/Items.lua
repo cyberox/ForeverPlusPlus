@@ -275,7 +275,7 @@ L.VENDORS_SECTION_WINDOW = "商人視窗"
 
 -- Mail
 L.MAIL_TITLE = "郵件"
-L.MAIL_DESC = "讓郵箱更快捷：一鍵收取或退回郵件，從選單中選擇收件人，一次開啟或退回多封郵件，並在聊天中看到收取了什麼。"
+L.MAIL_DESC = "讓郵箱更快捷：一鍵收取或退回郵件，從選單中選擇收件人，一次開啟或退回多封郵件，在聊天中看到收取了什麼，並把能在拍賣場賣出的物品寄給銀行小號。"
 L.MAIL_REFUSED = "遊戲拒絕了Forever++的郵件動作，重新載入前不再進行。"
 L.MAIL_REFUSED_DESC = "遊戲不允許插件收取、退回或附加郵件。Error Catcher會顯示被拒絕的內容。"
 L.MAIL_ITEM_COUNT = "%s x%d"
@@ -309,6 +309,37 @@ L.MAIL_SUMMARY_DESC = "離開郵箱時在聊天中說出你從郵件收取的物
 L.MAIL_SUMMARY_CHAT_DESC = "說出一次造訪郵箱收取了什麼。"
 L.MAIL_SUMMARY_LINE = "來自郵件：%s"
 L.MAIL_SUMMARY_MORE = { "還有%d件物品" }
+L.MAIL_BANKALT_TITLE = "銀行小號"
+L.MAIL_BANKALT_DESC = "寫郵件時在郵箱旁顯示一個面板，依「快速上架」的判斷列出你背包中在拍賣場比賣給商人更值錢的物品，以便寄給你的銀行小號。點擊一件物品即可附加它，或點擊「發送」全部寄出，每封郵件最多12件。"
+L.MAIL_BANKALT_QUEST = "任務物品"
+L.MAIL_BANKALT_QUEST_DESC = "也列出可以在拍賣場賣出的任務物品。關閉則不列出它們，以免任務仍需要的物品被寄走。"
+L.MAIL_BANKALT_NO_PRICES_DESC = "沒有拍賣價格時，「銀行小號」無法判斷哪些物品比賣給商人更值錢，因此清單是空的。"
+L.MAIL_BANKALT_LIMITS = "每次點擊寄出一封郵件，從不寄出靈魂綁定的物品。"
+L.MAIL_BANKALT_LIMITS_DESC = "每次點擊「發送」最多寄出12件物品，並等待遊戲告知郵件已寄出。任何時候看到的價格都算數：你銀行小號的「快速上架」會在上架前檢查它們。"
+L.MAIL_BANKALT_SEND = "發送"
+L.MAIL_BANKALT_SEND_NEXT = { "將%d件物品寄給%s。" }
+L.MAIL_BANKALT_SEND_LEFT = { "之後還有%d封郵件。" }
+L.MAIL_BANKALT_ATTACH = "附加"
+L.MAIL_BANKALT_ATTACH_TIP = "將這件物品放得下的每一組都附加到你正在寫的郵件中，郵件還沒有收件人時寄給你的銀行小號。"
+L.MAIL_BANKALT_SUMMARY = { "%d件物品值得上架" }
+L.MAIL_BANKALT_MAILS = { "%d封郵件，共%s" }
+L.MAIL_BANKALT_ROW_INFO = "x%d   每個%s"
+L.MAIL_BANKALT_KEPT_INFO = "x%d   不隨「發送」寄出"
+L.MAIL_BANKALT_HINT_KEEP = "<右鍵點擊以不隨「發送」寄出>"
+L.MAIL_BANKALT_HINT_SEND = "<右鍵點擊以重新寄出>"
+L.MAIL_BANKALT_TO = "銀行小號：%s"
+L.MAIL_BANKALT_PICK = "選擇銀行小號"
+L.MAIL_BANKALT_PICK_TIP = "選擇「發送」寄往的本伺服器角色。"
+L.MAIL_BANKALT_CLEAR = "不設銀行小號"
+L.MAIL_BANKALT_NO_CHARACTERS = "開啟此功能後登入你的其他角色，即可在此列出。"
+L.MAIL_BANKALT_NO_ALT = "請先在下方選擇銀行小號。"
+L.MAIL_BANKALT_IS_SELF = "這就是你的銀行小號。"
+L.MAIL_BANKALT_BUSY = "正在等待上一封郵件寄出。"
+L.MAIL_BANKALT_FORM_USED = "你正在寫的郵件中有你自己放入的物品。請先寄出或取下它們。"
+L.MAIL_BANKALT_FULL = "你正在寫的郵件已滿。"
+L.MAIL_BANKALT_NO_POSTAGE = "沒有足夠的錢支付郵資。"
+L.MAIL_BANKALT_EMPTY = "你背包中沒有在拍賣場比賣給商人更值錢的物品。"
+L.MAIL_BANKALT_EMPTY_NO_PRICES = "還沒有拍賣價格。開啟「拍賣場」的「拍賣價格」，它會在你打開拍賣場時掃描。"
 
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and

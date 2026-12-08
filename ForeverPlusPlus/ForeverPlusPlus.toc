@@ -266,6 +266,7 @@ Modules\Items\Mail\Express.lua
 Modules\Items\Mail\Recipients.lua
 Modules\Items\Mail\Select.lua
 Modules\Items\Mail\Summary.lua
+Modules\Items\Mail\BankAlt.lua
 Modules\Items\Loot\AutoRoll.lua
 Modules\Items\Loot\AutoRollRules.lua
 Modules\Interface\Tooltips.lua

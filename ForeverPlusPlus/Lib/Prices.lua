@@ -1,15 +1,16 @@
 -- Auction prices for any module: Item Tooltips' Auction Prices scans the auction house and gives
 -- its prices here while it's on, and other modules (Waylaid Crates, Professions' Crafting Costs,
--- Quick Post) read them without reaching into it. The house's cut, and whether an item is worth
--- posting at the price seen, are here too. With no source, there are no prices. With its Use
--- Auctionator's Prices option on and Auctionator loaded, the prices come from Auctionator
--- instead, so every module that reads them here switches together.
+-- Quick Post) read them without reaching into it. The house's cut, whether an item is worth
+-- posting at the price seen, and which items in the bags are (Quick Post's list, and what Mail's
+-- Bank Alt sends) are here too. With no source, there are no prices. With its Use Auctionator's
+-- Prices option on and Auctionator loaded, the prices come from Auctionator instead, so every
+-- module that reads them here switches together.
 local _, ns = ...
 
 local C_Item = C_Item
 local floor, ceil, format, tonumber, type, pairs, ipairs = math.floor, math.ceil, string.format, tonumber, type,
     pairs, ipairs
-local pcall, time, select = pcall, time, select
+local pcall, time, select, sort, huge = pcall, time, select, table.sort, math.huge
 
 local Prices = {}
 ns.Prices = Prices
@@ -284,6 +285,103 @@ function Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed, maxAge)
         return nil
     end
     return price
+end
+
+---Whether an auction's price may hold copper: the game's answer (C_AuctionHouse.SupportsCopperValues),
+---or yes on a client that doesn't say.
+---@return boolean
+function Prices.CopperAllowed()
+    local house = _G.C_AuctionHouse
+    if house and house.SupportsCopperValues then
+        return house.SupportsCopperValues() and true or false
+    end
+    return true
+end
+
+---What one of an item is worth posting at, from the price last seen (PostPrice), and when that was
+---seen. A price too old to post at, but worth posting at as it was, is the third value instead.
+---@param itemID number
+---@param vendor number|nil what a vendor pays for one
+---@param now number time()
+---@param copperAllowed boolean
+---@return number|nil price
+---@return number|nil seenAt
+---@return number|nil stale
+function Prices.Worth(itemID, vendor, now, copperAllowed)
+    local auction, seenAt = Prices.Auction(itemID)
+    local price = Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed)
+    if price then
+        return price, seenAt, nil
+    end
+    return nil, seenAt, Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed, huge)
+end
+
+-- Most worth first (the price for one times how many), then by name.
+local function byWorth(a, b)
+    local va, vb = a.price * a.count, b.price * b.count
+    if va ~= vb then
+        return va > vb
+    end
+    return a.name < b.name
+end
+
+---Every item in the bags (the reagent bag too) worth posting at the auction house: Quick Post's list
+---and Mail's Bank Alt's, by the same rule. One entry an item, most worth first: `itemID`, `bag` and
+---`slot` of its first stack, `stacks` (`{ bag, slot, count }` each), `count` in all, `link`, `icon`,
+---`quality`, `name`, `vendor`, `price` (for one), `seenAt`, and `stale` when its price is too old
+---to post at. A bound or locked stack is left out (another of the item may count), and so is an item
+---in `options.hidden`, and a quest item unless `options.quest`. `options.price(itemID, vendor, now,
+---copperAllowed)` gives the price in Prices.Worth's place, and `options.keep(entry, bag, slot,
+---info, now)` may add to a new entry or return false to pass over that stack (one the game hasn't
+---loaded). Returns the items with a price to post at, then those whose price is too old.
+---@param options? { hidden: table?, quest: boolean?, price: function?, keep: function? }
+---@return table[] list
+---@return table[] stale
+function Prices.BagItems(options)
+    options = options or {}
+    local byItem, list, stale = {}, {}, {}
+    local hidden, worth, keep = options.hidden, options.price or Prices.Worth, options.keep
+    local now, copperAllowed = time(), Prices.CopperAllowed()
+    ns.Bags.Each(function(bag, slot, info)
+        local itemID = info and info.itemID
+        if not itemID or info.isBound or info.isLocked or byItem[itemID] == false then
+            return
+        end
+        local count = info.stackCount or 1
+        local entry = byItem[itemID]
+        if entry then
+            entry.count = entry.count + count
+            entry.stacks[#entry.stacks + 1] = { bag = bag, slot = slot, count = count }
+            return
+        end
+        local vendor = Prices.Vendor(itemID)
+        local price, seenAt, old
+        if not (hidden and hidden[itemID]) then
+            price, seenAt, old = worth(itemID, vendor, now, copperAllowed)
+        end
+        if not (price or old) or (not options.quest and ns.Bags.IsQuestItem(bag, slot, itemID)) then
+            byItem[itemID] = false
+            return
+        end
+        entry = {
+            itemID = itemID, bag = bag, slot = slot, stacks = { { bag = bag, slot = slot, count = count } },
+            link = info.hyperlink, icon = info.iconFileID, quality = info.quality, count = count,
+            price = price or old, seenAt = seenAt, stale = not price or nil, vendor = vendor,
+            name = C_Item.GetItemNameByID(itemID) or info.hyperlink or "",
+        }
+        if keep and keep(entry, bag, slot, info, now) == false then
+            return
+        end
+        byItem[itemID] = entry
+        if price then
+            list[#list + 1] = entry
+        else
+            stale[#stale + 1] = entry
+        end
+    end, true)
+    sort(list, byWorth)
+    sort(stale, byWorth)
+    return list, stale
 end
 
 ---An item's ID from its name: from the client's item cache, or else among the items with an

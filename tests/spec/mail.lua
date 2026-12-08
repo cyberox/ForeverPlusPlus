@@ -158,6 +158,56 @@ same({ own[1].name, own[2].name, own[3].name, #own }, { "bob", "Xh-Ash", "Zed-St
 same(internal.Names({ "Kili", "fili", "Kili", "Me" }, { me = true }), { "fili", "Kili" },
     "names: sorted, each once, without those skipped")
 
+-- Bank Alt ---------------------------------------------------------------------------------------------
+
+-- Prices.BagItems' entries, most worth first: Linen Cloth in two stacks, Wool Cloth in three (kept
+-- out), Copper Bar in one.
+local worthy = {
+    { itemID = 2589, stacks = { { bag = 0, slot = 1, count = 20 }, { bag = 0, slot = 4, count = 7 } } },
+    { itemID = 2592, stacks = { { bag = 1, slot = 1, count = 20 }, { bag = 1, slot = 2, count = 20 },
+        { bag = 1, slot = 3, count = 3 } } },
+    { itemID = 2840, stacks = { { bag = 2, slot = 1, count = 12 } } },
+}
+local batches = internal.Batches(worthy, { [2592] = true }, 2)
+same({ #batches, #batches[1], #batches[2] }, { 2, 2, 1 }, "batches: a mail of `perMail` stacks at a time")
+same({ batches[1][1].itemID, batches[1][2].slot, batches[2][1].itemID, batches[2][1].count }, { 2589, 4, 2840, 12 },
+    "batches: every stack in order, the kept ones left out")
+batches = internal.Batches(worthy, nil, 12)
+same({ #batches, #batches[1], batches[1][3].itemID }, { 1, 6, 2592 }, "batches: up to 12 stacks a mail")
+local many = { { itemID = 1, stacks = {} } }
+for slot = 1, 25 do
+    many[1].stacks[slot] = { bag = 0, slot = slot, count = 1 }
+end
+batches = internal.Batches(many, nil, 12)
+same({ #batches, #batches[1], #batches[2], #batches[3] }, { 3, 12, 12, 1 }, "batches: 25 stacks are three mails")
+eq(#internal.Batches({}, nil, 12), 0, "batches: none for nothing")
+
+eq(internal.IsSelf("me", "Me"), true, "self: the first name, any case")
+eq(internal.IsSelf("Me-Stone", "Me", "Stone", "-"), true, "self: the full name")
+eq(internal.IsSelf("Mel", "Me", "Stone", "-"), false, "self: not another name")
+eq(internal.IsSelf(nil, "Me"), false, "self: not no name")
+
+eq(internal.RealmKey("PvE"), "PvE", "realm key: the realm")
+eq(internal.RealmKey(""), "?", "realm key: ? for one the game didn't say")
+eq(internal.RealmKey(nil), "?", "realm key: ? for none")
+
+local characters = {
+    { key = "A", name = "Bank", surname = "Vault", realm = "PvE" },
+    { key = "B", name = "Me", realm = "PvE", current = true },
+    { key = "C", name = "Far", realm = "PvP" },
+}
+local alt, character = internal.BankAlt({ PvE = "A" }, characters, "PvE", "-")
+same({ alt, character and character.key }, { "Bank-Vault", "A" }, "bank alt: the pick for this realm, by full name")
+same({ internal.BankAlt({ ["?"] = "A" }, characters, "PvE", "-") }, { "Bank-Vault", characters[1] },
+    "bank alt: a pick made where the realm wasn't known counts")
+same({ internal.BankAlt({ ["?"] = "A" }, characters, nil, "-") }, { "Bank-Vault", characters[1] },
+    "bank alt: and while it isn't")
+same({ internal.BankAlt({ PvE = "B" }, characters, "PvE", "-") }, { nil, "self" }, "bank alt: never the character playing")
+same({ internal.BankAlt({ ["?"] = "C" }, characters, "PvE", "-") }, { nil, "realm" }, "bank alt: never another realm's")
+same({ internal.BankAlt({ PvE = "Z" }, characters, "PvE", "-") }, { nil, "none" }, "bank alt: none once forgotten")
+same({ internal.BankAlt({}, characters, "PvE", "-") }, { nil, "none" }, "bank alt: none picked")
+same({ internal.BankAlt(nil, characters, "PvE", "-") }, { nil, "none" }, "bank alt: none saved")
+
 -- What a visit took -------------------------------------------------------------------------------------
 
 local pending, have = {}, { [2589] = 3 }

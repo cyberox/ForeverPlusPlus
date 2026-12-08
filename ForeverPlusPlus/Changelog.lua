@@ -402,6 +402,15 @@ ns.changelog = {
                     .. "Open Selected and Return Selected, one mail action at a time as the game's "
                     .. "own Open All Mail goes, stopping when your bags are full. Mail Summary "
                     .. "says in chat the items you took once you leave the mailbox." },
+                { L.MAIL_TITLE, "Bank Alt, a fifth part, off by default, shows a panel beside the "
+                    .. "mailbox while you write a mail, shaped as Quick Post's, with the items in your "
+                    .. "bags that sell at auction for more than a vendor pays, by Quick Post's own "
+                    .. "rule, to mail them to a bank alt first. Pick the bank alt from your characters "
+                    .. "on the realm at the panel's bottom. Click an item to attach every stack of it "
+                    .. "that fits, or Send to mail the list, up to 12 stacks a mail, one mail a click, "
+                    .. "each waiting until the game says the last one went. Right click keeps an item "
+                    .. "out of Send. Soulbound items are never listed, and nothing goes while you play "
+                    .. "the bank alt itself. Thanks to the tester who asked for it." },
                 { L.QUESTPINS_TITLE, "Quest Objective Areas, a new part, off by default, puts dots on the world map where "
                     .. "the quests in your log send you: the creatures to kill, the objects to use, and what "
                     .. "drops the items they ask for, one dot for each group of spawns. Finished objectives "

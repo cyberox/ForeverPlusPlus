@@ -33,6 +33,8 @@ data HideAndFade.layouts | profile
 data ItemMarks.trees | character
 data ItemMarks.weights | account
 data Macros.smartBuffPetState | character
+data Mail.bankAltKept | character
+data Mail.bankAltTo | account
 data Mail.recentRecipients | account
 data Minimap.sun | account
 data MinimapButton.gameToggles | profile
@@ -690,6 +692,7 @@ option Macros.smartBuffSmooth | dropdown "global" of global,on,off | part smartB
 option Macros.smartBuffTanks | dropdown "tanksOrYou" of tanksOrYou,tanksAndYou,you,everyone | part smartBuff
 option Macros.smartBuffWide | checkbox true | part smartBuff
 option Macros.smartBuffWideMin | slider 3 in 2..10 step 1 | part smartBuff
+option Mail.bankAltQuest | checkbox false | part bankAlt
 option Mail.expressItemList | checkbox true | part expressClicks
 option Mail.summaryChat | dropdown "global" of global,off,addon,game | part summary
 option Minimap.blizzard | checkbox false | part hideButtons
@@ -1351,6 +1354,7 @@ part Loot.lootLog | checkbox false
 part Loot.lootRolls | checkbox false
 part Macros.restore | checkbox false
 part Macros.smartBuff | checkbox true
+part Mail.bankAlt | checkbox false
 part Mail.expressClicks | checkbox false
 part Mail.recipients | checkbox false
 part Mail.select | checkbox false
