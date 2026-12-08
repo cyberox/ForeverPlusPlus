@@ -161,8 +161,14 @@ end
 function LevelingBiS.Weights()
     local weights = read()
     last = weights
-    local flb = weights and api(2)
-    if flb and not listening and type(flb.OnChanged) == "function" then
+    -- Listening from the first ask while the part is on, whether it answered or not: it answers
+    -- nothing until it knows the character (its charDB, set at its own PLAYER_LOGIN or seconds
+    -- later, once the name and realm come: its Core.lua ResolveChar), which can be after Upgrade
+    -- Arrows first asks at ours. Its OnChanged is how we hear it can answer now; waiting for a
+    -- first answer to listen left the arrows on our own weights until the part was turned off
+    -- and on again.
+    local flb = not listening and ns.OtherAddons.On(KEY) and api(1)
+    if flb and type(flb.OnChanged) == "function" then
         listening = pcall(flb.OnChanged, changed)
     end
     return weights
