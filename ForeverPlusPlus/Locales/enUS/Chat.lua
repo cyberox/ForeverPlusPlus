@@ -407,4 +407,16 @@ L.WHISPERWINDOW_TEST_DESC = "Add a made-up conversation to the Whisper Window, a
 L.WHISPERWINDOW_TEST_NAME = "Testy Moonwhisper"
 L.WHISPERWINDOW_TEST_RACE = "Night Elf"
 L.WHISPERWINDOW_TEST_CLASS = "Druid"
+-- Made-up whispers, in the preview on the Settings page and the Preview Conversation. 1 to 5 go
+-- back and forth with a level 19 healer (odd ones theirs, even ones yours), 6 and 7 are another
+-- player's, unread, and 8 is a third player's, which 9 answers.
+L.WHISPERWINDOW_SAMPLE_1 = "Hey, are you still looking for a healer?"
+L.WHISPERWINDOW_SAMPLE_2 = "Yes! We have a tank and two DPS so far."
+L.WHISPERWINDOW_SAMPLE_3 = "Great, I'm level 19, is that okay?"
+L.WHISPERWINDOW_SAMPLE_4 = "Perfect, sending an invite now."
+L.WHISPERWINDOW_SAMPLE_5 = "Thanks! On my way."
+L.WHISPERWINDOW_SAMPLE_6 = "Want to quest together?"
+L.WHISPERWINDOW_SAMPLE_7 = "I'm at the inn whenever you're ready."
+L.WHISPERWINDOW_SAMPLE_8 = "Thanks for the buff!"
+L.WHISPERWINDOW_SAMPLE_9 = "You're welcome, good luck out there!"
 L.WHISPERWINDOW_BNET_OFFLINE ="This Battle.net friend isn't online."

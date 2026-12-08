@@ -25,9 +25,11 @@ local REPLY_MIN, REPLY_MAX = 24, 66 -- the reply box's height: one line, growing
 local STRIP = 28 -- the strip under the list and the conversation, for New Whisper and the reply box
 local ICON = "Interface\\ChatFrame\\UI-ChatWhisperIcon"
 
+-- The window, and the Settings page's sample of it, are each a frame of ours built by newWindow,
+-- holding their own state: `selected` (the conversation open on the right) and `list` (the
+-- conversations its list shows). The sample (`f.sample`) shows made-up conversations, and saves,
+-- sends, opens, and listens to nothing.
 local window, button, watcher
-local selected -- the conversation open on the right
-local list = {} -- the conversations the list shows
 
 ---Whether the window is open.
 ---@return boolean
@@ -39,7 +41,7 @@ end
 ---@param conversation table
 ---@return boolean
 function internal.IsReading(conversation)
-    return internal.IsShown() and selected == conversation
+    return internal.IsShown() and window.selected == conversation
 end
 
 -- Colors ----------------------------------------------------------------------------------------
@@ -88,9 +90,10 @@ local function playerName()
 end
 
 -- The line under the name: level, race, and class, then guild and zone, then friend, guildmate,
--- or offline, as far as the game and Forever++ know (internal.Details).
+-- or offline, as far as the game and Forever++ know (internal.Details). A sample conversation
+-- brings made-up ones (`details`).
 local function detailsText(conversation)
-    local d = internal.Details(conversation)
+    local d = conversation.details or internal.Details(conversation)
     local who = {}
     if d.level then
         who[#who + 1] = format(L.WHISPERWINDOW_LEVEL, d.level)
@@ -139,10 +142,9 @@ local function messageLine(conversation, message)
     return format(L.WHISPERWINDOW_LINE, when, who, message.text)
 end
 
-local function showMessages()
-    local f = window
+local function showMessages(f)
     f.messages:Clear()
-    local conversation = selected
+    local conversation = f.selected
     if not conversation then
         f.name:SetText(L.WHISPERWINDOW_NONE)
         f.details:SetText("")
@@ -165,6 +167,7 @@ end
 -- Friends, Battle.net friends, the guild roster, or the group changed: the line under the name
 -- again, after a burst.
 local refreshDetails = Frames.Coalesce(function()
+    local selected = window and window.selected
     if internal.IsShown() and selected then
         window.details:SetText(detailsText(selected))
         window.name:SetText(coloredName(selected))
@@ -184,46 +187,61 @@ end
 
 -- The list --------------------------------------------------------------------------------------
 
-local function summary()
-    local unread = internal.UnreadTotal()
+-- How many conversations the list shows, and the unread whispers in them (every one there is).
+local function summary(f)
+    local list = f.list
+    local unread = 0
+    for _, conversation in ipairs(list) do
+        unread = unread + (conversation.unread or 0)
+    end
     local count = format(ns.Text.Plural(L.WHISPERWINDOW_SUMMARY, #list), #list)
     if unread > 0 then
         count = format(L.WHISPERWINDOW_SUMMARY_UNREAD, count, unread)
     end
-    window.summary:SetText(count)
+    f.summary:SetText(count)
 end
 
-local function markRows()
-    window.scrollBox:ForEachFrame(function(row)
-        row.selected:SetShown(row.conversation == selected)
+local function markRows(f)
+    f.scrollBox:ForEachFrame(function(row)
+        row.selected:SetShown(row.conversation == f.selected)
     end)
 end
 
-local function refreshList()
-    list = internal.Sorted()
-    window.scrollBox:SetDataProvider(CreateDataProvider(list), ScrollBoxConstants.RetainScrollPosition)
-    markRows()
-    summary()
+-- The list again: the saved conversations, or the sample's own.
+local function refreshList(f)
+    if not f.sample then
+        f.list = internal.Sorted()
+    end
+    f.scrollBox:SetDataProvider(CreateDataProvider(f.list), ScrollBoxConstants.RetainScrollPosition)
+    markRows(f)
+    summary(f)
 end
 
 local drafts = setmetatable({}, { __mode = "k" }) -- conversation -> what's typed in its reply box
 
--- Opens a conversation on the right, read. `focus` puts the cursor in the reply box.
-local function pick(conversation, focus)
-    local edit = window.edit
-    if selected then
-        drafts[selected] = edit:GetText()
+-- Opens a conversation on the right, read. `focus` puts the cursor in the reply box. On the
+-- sample it only shows it: nothing is marked read, asked for, or typed in.
+local function pick(f, conversation, focus)
+    local edit = f.edit
+    if f.sample then
+        f.selected = conversation
+        markRows(f)
+        showMessages(f)
+        return
     end
-    selected = conversation
+    if f.selected then
+        drafts[f.selected] = edit:GetText()
+    end
+    f.selected = conversation
     edit:SetText(conversation and drafts[conversation] or "")
     internal.MarkRead(conversation) -- redraws the list when it was unread
-    markRows()
-    showMessages()
+    markRows(f)
+    showMessages(f)
     if conversation and not conversation.bnet then
         askForDetails()
     end
     if focus and conversation then
-        window.edit:SetFocus()
+        edit:SetFocus()
     end
 end
 
@@ -252,7 +270,9 @@ local function newRemoveButton(row)
     b:SetPoint("TOPRIGHT", -2, -1)
     b:Hide()
     b:SetScript("OnClick", function()
-        internal.Remove(row.conversation)
+        if not row.owner.sample then
+            internal.Remove(row.conversation)
+        end
     end)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -306,7 +326,8 @@ local function playerMenu(owner, link)
     return true
 end
 
-local function buildRow(row)
+local function buildRow(f, row)
+    row.owner = f -- the window, or the sample, the row is in
     row.selected = Frames.RowTexture(row, "BACKGROUND", "Options_List_Active", 1, 0.82, 0, 0.15)
     row:SetHighlightTexture(Frames.RowTexture(row, "HIGHLIGHT", "Options_List_Hover", 1, 1, 1, 0.08))
     row.name = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -326,17 +347,17 @@ local function buildRow(row)
     row.preview:SetWordWrap(false)
     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row:SetScript("OnClick", function(self, mouse)
-        if mouse == "RightButton" then
+        if mouse ~= "RightButton" then
+            pick(f, self.conversation, true)
+        elseif not f.sample then
             rowMenu(self)
-        else
-            pick(self.conversation, true)
         end
     end)
 end
 
-local function initRow(row, conversation)
+local function initRow(f, row, conversation)
     if not row.name then
-        buildRow(row)
+        buildRow(f, row)
     end
     row.conversation = conversation
     row.name:SetText(coloredName(conversation))
@@ -354,7 +375,7 @@ local function initRow(row, conversation)
         preview = format(L.WHISPERWINDOW_PREVIEW_YOU, preview)
     end
     row.preview:SetText(preview)
-    row.selected:SetShown(conversation == selected)
+    row.selected:SetShown(conversation == f.selected)
     updateHover(row) -- a recycled row may still show the X
 end
 
@@ -403,9 +424,10 @@ end
 
 -- The list at the width the player dragged it to, as far as the window's own width leaves room
 -- for the conversation beside it. A narrower window shows it narrower without forgetting it.
-local function sizeList()
-    local width = module.db.layout.listWidth or LIST_WIDTH
-    window.listInset:SetWidth(max(LIST_MIN, min(width, window:GetWidth() - DETAILS_MIN)))
+-- The sample keeps the width it's built with.
+local function sizeList(f)
+    local width = f.sample and f.listWidth or module.db.layout.listWidth or LIST_WIDTH
+    f.listInset:SetWidth(max(LIST_MIN, min(width, f:GetWidth() - DETAILS_MIN)))
 end
 
 -- The divider between the list and the conversation: dragged sideways, it sets the list's width.
@@ -426,7 +448,7 @@ local function newDivider(f, listInset)
     local function drag()
         local x = GetCursorPosition() / f:GetEffectiveScale()
         module.db.layout.listWidth = max(LIST_MIN, min(x - f:GetLeft() - 5, f:GetWidth() - DETAILS_MIN))
-        sizeList()
+        sizeList(f)
     end
     divider:SetScript("OnEnter", function()
         SetCursor("UI_RESIZE_CURSOR")
@@ -469,6 +491,7 @@ local function clearBreak(edit)
 end
 
 local function send(edit)
+    local selected = window.selected
     local text = strtrim(((edit:GetText() or ""):gsub("%s*\n%s*", " ")))
     if text == "" or not selected then
         edit:SetText(text)
@@ -522,7 +545,8 @@ local function stepSent(edit, key)
 end
 
 -- The reply box under the conversation: a line high, growing to four as it fills, then scrolling,
--- so a long whisper can be read while it's typed. `onResize` runs when its height changes.
+-- so a long whisper can be read while it's typed. `onResize` runs when its height changes. The
+-- sample's takes no typing: it only shows its gray hint.
 local function newReply(f, onResize)
     local box = Frames.Inset(f)
     box:SetHeight(REPLY_MIN)
@@ -546,10 +570,15 @@ local function newReply(f, onResize)
         local most = max(0, edit:GetHeight() - self:GetHeight())
         self:SetVerticalScroll(min(most, max(0, self:GetVerticalScroll() - delta * 14)))
     end)
-    box:EnableMouse(true)
-    box:SetScript("OnMouseDown", function()
-        edit:SetFocus()
-    end)
+    if f.sample then
+        edit:EnableMouse(false)
+        edit:EnableKeyboard(false)
+    else
+        box:EnableMouse(true)
+        box:SetScript("OnMouseDown", function()
+            edit:SetFocus()
+        end)
+    end
 
     -- The gray "Whisper Bob" (set by showMessages), only while the box is empty.
     edit.hint = box:CreateFontString(nil, "ARTWORK", "GameFontDisable")
@@ -588,13 +617,16 @@ local function newReply(f, onResize)
         fit()
     end)
     edit:SetScript("OnTextChanged", fit)
-    edit:SetScript("OnEnterPressed", send)
-    edit:SetScript("OnEscapePressed", edit.ClearFocus)
-    edit:SetScript("OnArrowPressed", stepSent)
+    if not f.sample then
+        edit:SetScript("OnEnterPressed", send)
+        edit:SetScript("OnEscapePressed", edit.ClearFocus)
+        edit:SetScript("OnArrowPressed", stepSent)
+    end
     return box, edit
 end
 
-local function newMessages(parent)
+-- The conversation's lines. A link in them shows its tooltip; on the sample a click does nothing.
+local function newMessages(f, parent)
     local messages = CreateFrame("ScrollingMessageFrame", nil, parent)
     messages:SetFontObject(ChatFontNormal)
     messages:SetJustifyH("LEFT")
@@ -610,6 +642,9 @@ local function newMessages(parent)
         end
     end)
     messages:SetScript("OnHyperlinkClick", function(self, link, text, mouse)
+        if f.sample then
+            return
+        end
         if mouse == "RightButton" and InCombatLockdown() and playerMenu(self, link) then
             return
         end
@@ -635,16 +670,10 @@ local function newMessages(parent)
     return messages
 end
 
-local function newWindow()
-    local f = Frames.PortraitWindow(WINDOW_NAME, L.WHISPERWINDOW_WINDOW_TITLE, {
-        width = WIDTH,
-        height = HEIGHT,
-        strata = "HIGH",
-        layout = function() return module.db.layout end,
-        resize = { MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT },
-    })
-    window = f
-
+-- What's in the window, built into `f`: the real window's frame, or the sample's, which has
+-- `sample` set before this and no divider to drag, since that saves its width.
+local function buildWindow(f)
+    f.list = f.list or {}
     f.summary = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.summary:SetPoint("TOPLEFT", 66, -38)
 
@@ -653,7 +682,9 @@ local function newWindow()
     listInset:SetPoint("TOPLEFT", 4, -60)
     listInset:SetPoint("BOTTOMLEFT", 4, STRIP)
     f.listInset = listInset
-    newDivider(f, listInset)
+    if not f.sample then
+        newDivider(f, listInset)
+    end
     f:HookScript("OnSizeChanged", sizeList)
 
     local scrollBox = CreateFrame("Frame", nil, listInset, "WowScrollBoxList")
@@ -664,7 +695,9 @@ local function newWindow()
     scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 6, 2)
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtent(ROW_HEIGHT)
-    view:SetElementInitializer("Button", initRow)
+    view:SetElementInitializer("Button", function(row, conversation)
+        initRow(f, row, conversation)
+    end)
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
     f.scrollBox = scrollBox
 
@@ -675,8 +708,8 @@ local function newWindow()
     details:SetPoint("BOTTOMRIGHT", -6, STRIP)
 
     f.invite = ns.Frames.Button(details, L.WHISPERWINDOW_INVITE, 110, function()
-        if selected then
-            internal.Invite(selected)
+        if f.selected and not f.sample then
+            internal.Invite(f.selected)
         end
     end)
     f.invite:SetPoint("TOPRIGHT", -8, -6)
@@ -697,12 +730,15 @@ local function newWindow()
     line:SetPoint("TOPLEFT", 8, -48)
     line:SetPoint("TOPRIGHT", -8, -48)
 
-    f.messages = newMessages(details)
+    f.messages = newMessages(f, details)
     f.messages:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 4, -4)
     f.messages:SetPoint("BOTTOMRIGHT", -10, 6)
 
     -- The strip at the bottom: New Whisper under the list, the reply box under the conversation.
     f.new = ns.Frames.Button(f, L.WHISPERWINDOW_NEW, 130, function()
+        if f.sample then
+            return
+        end
         ns.PromptName("WHISPERWINDOW_NEW", L.WHISPERWINDOW_NEW_PROMPT, "", function(name)
             internal.Open(internal.Start(name), true)
         end)
@@ -716,7 +752,19 @@ local function newWindow()
     end)
     f.reply:SetPoint("TOPLEFT", details, "BOTTOMLEFT", 0, -1)
     f.reply:SetPoint("TOPRIGHT", details, "BOTTOMRIGHT", -16, -1)
+    sizeList(f)
+end
 
+local function newWindow()
+    local f = Frames.PortraitWindow(WINDOW_NAME, L.WHISPERWINDOW_WINDOW_TITLE, {
+        width = WIDTH,
+        height = HEIGHT,
+        strata = "HIGH",
+        layout = function() return module.db.layout end,
+        resize = { MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT },
+    })
+    window = f
+    buildWindow(f)
     f:HookScript("OnShow", function()
         shownAlpha = nil
         watcher:Show()
@@ -725,7 +773,6 @@ local function newWindow()
         watcher:Hide()
         f.edit:ClearFocus()
     end)
-    sizeList()
     f:Hide()
     return f
 end
@@ -738,7 +785,7 @@ local function ensureWindow()
             -- The list's "5m ago" times move on.
             if GetTime() - ticked >= 30 then
                 ticked = GetTime()
-                refreshList()
+                refreshList(window)
             end
         end)
         newWindow()
@@ -762,8 +809,10 @@ end
 function internal.Open(conversation, focus)
     ensureWindow()
     window:Show()
-    refreshList()
-    pick(conversation or (selected and internal.Conversations()[selected.key] == selected and selected)
+    refreshList(window)
+    local selected = window.selected
+    pick(window, conversation
+        or (selected and internal.Conversations()[selected.key] == selected and selected)
         or firstToOpen(), focus)
 end
 
@@ -810,14 +859,78 @@ local function goldIcon(icon)
     end
 end
 
--- Its button in the sample window's column, with Chat Button on.
+-- The preview --------------------------------------------------------------------------------------
+-- A second window on the Settings page, built by buildWindow and filled by the window's own list
+-- and message drawing, with made-up conversations: the Preview Conversation's healer, open on the
+-- right, another player's two unread whispers, and a third's older chat. It answers the mouse as
+-- the window does, but a click only picks a row: nothing is sent, saved, or opened. Smaller than
+-- the window's least size, so the stage scales it down less.
+
+local SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLE_LIST = 520, 320, 170
+
+-- A made-up conversation, its lines a minute apart and the last `ago` seconds old.
+local function sampleConversation(key, name, class, details, lines, ago, unread)
+    local now = time()
+    local conversation = { key = key, name = name, display = name, class = class, details = details,
+        messages = {}, unread = unread or 0 }
+    for i, line in ipairs(lines) do
+        conversation.messages[i] = { kind = line[1], text = line[2], time = now - ago - (#lines - i) * 60 }
+    end
+    conversation.last = now - ago
+    return conversation
+end
+
+-- The sample's conversations, the latest first as the list sorts them.
+local function sampleConversations()
+    local speakers = ns.Previews.SPEAKERS
+    local className = ns.Players.ClassName
+    local brannoc, mirelle = speakers[2], speakers[3]
+    return {
+        sampleConversation("sample:2", brannoc.name, brannoc.class,
+            { level = brannoc.level, class = className(brannoc.class), guild = true },
+            { { "in", L.WHISPERWINDOW_SAMPLE_6 }, { "in", L.WHISPERWINDOW_SAMPLE_7 } }, 60, 2),
+        sampleConversation("sample:1", L.WHISPERWINDOW_TEST_NAME, "DRUID",
+            { level = internal.TEST_LEVEL, race = L.WHISPERWINDOW_TEST_RACE,
+                class = L.WHISPERWINDOW_TEST_CLASS, friend = true },
+            internal.TEST_LINES, 300),
+        sampleConversation("sample:3", mirelle.name, mirelle.class,
+            { level = mirelle.level, class = className(mirelle.class) },
+            { { "in", L.WHISPERWINDOW_SAMPLE_8 }, { "out", L.WHISPERWINDOW_SAMPLE_9 } }, 3600),
+    }
+end
+
 module.preview = {
-    stage = "chat",
-    situations = {},
-    paint = function(stage, on)
-        if on and module.db.chatButton then
-            goldIcon(stage.ShowButton(module.name, BUTTON_ORDER, ICON).icon)
+    stage = "frame",
+    side = true, -- a tall window: beside the options where the page has the room
+    build = function(parent)
+        local f = Frames.PortraitFrame(parent, L.WHISPERWINDOW_WINDOW_TITLE)
+        f.sample, f.listWidth = true, SAMPLE_LIST
+        f:SetSize(SAMPLE_WIDTH, SAMPLE_HEIGHT)
+        -- Only to look at: its close button closes nothing.
+        if f.CloseButton then
+            f.CloseButton:EnableMouse(false)
         end
+        buildWindow(f)
+        return f
+    end,
+    paint = function(stage)
+        local f = stage.sample
+        if not f then
+            return
+        end
+        -- Fresh each time, so the times are now's; the row picked stays picked.
+        local picked = f.selected and f.selected.key or "sample:1"
+        f.list = sampleConversations()
+        refreshList(f)
+        local open
+        for _, conversation in ipairs(f.list) do
+            if conversation.key == picked then
+                open = conversation
+            end
+        end
+        pick(f, open)
+        -- As solid as the window is while you stand still.
+        f:SetAlpha((module.db.alpha or 100) / 100)
     end,
 }
 
@@ -865,13 +978,14 @@ function internal.Changed(conversation)
         return
     end
     -- The open conversation was removed (or cleared, from Settings): close it on the right.
+    local selected = window.selected
     if selected and internal.Conversations()[selected.key] ~= selected then
-        selected = nil
-        showMessages()
+        window.selected = nil
+        showMessages(window)
     end
-    refreshList()
-    if conversation and conversation == selected then
-        showMessages()
+    refreshList(window)
+    if conversation and conversation == window.selected then
+        showMessages(window)
     end
 end
 

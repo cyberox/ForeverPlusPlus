@@ -589,13 +589,16 @@ end
 -- A made-up conversation, to see the window without anyone to whisper. Its player is a Night Elf
 -- Druid nobody can be: the key can't collide with a real name, and a reply to it goes nowhere.
 local TEST_KEY = "test:whisperwindow"
+-- Its whispers, which the Settings page's sample shows too (Window.lua).
 local TEST_LINES = {
-    { "in", "Hey, are you still looking for a healer for Deadmines?" },
-    { "out", "Yes! We have a tank and two DPS so far." },
-    { "in", "Great, I'm level 19, is that okay?" },
-    { "out", "Perfect, sending an invite now." },
-    { "in", "Thanks! Heading to Westfall." },
+    { "in", L.WHISPERWINDOW_SAMPLE_1 },
+    { "out", L.WHISPERWINDOW_SAMPLE_2 },
+    { "in", L.WHISPERWINDOW_SAMPLE_3 },
+    { "out", L.WHISPERWINDOW_SAMPLE_4 },
+    { "in", L.WHISPERWINDOW_SAMPLE_5 },
 }
+internal.TEST_LINES = TEST_LINES
+internal.TEST_LEVEL = 19
 
 local function testConversation()
     local conversations = internal.Conversations()
@@ -604,7 +607,7 @@ local function testConversation()
         L.WHISPERWINDOW_TEST_NAME)
     conversation.test = true
     conversation.class, conversation.className = "DRUID", L.WHISPERWINDOW_TEST_CLASS
-    conversation.race, conversation.level = L.WHISPERWINDOW_TEST_RACE, 19
+    conversation.race, conversation.level = L.WHISPERWINDOW_TEST_RACE, internal.TEST_LEVEL
     local start = time() - #TEST_LINES * 60
     for i, line in ipairs(TEST_LINES) do
         add(conversation, line[1], line[2])
