@@ -1006,6 +1006,8 @@ option Tooltips.anchorCursor | checkbox false
 option Tooltips.border | dropdown "class" of class,reaction,off
 option Tooltips.classColor | checkbox true
 option Tooltips.classSide | checkbox true
+option Tooltips.cursorCombat | checkbox false
+option Tooltips.cursorInstances | checkbox false
 option Tooltips.cursorSide | dropdown "TOP" of TOP,BOTTOM,LEFT,RIGHT,TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT
 option Tooltips.cursorX | slider 0 in -100..100 step 2
 option Tooltips.cursorY | slider 0 in -100..100 step 2

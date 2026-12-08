@@ -474,6 +474,11 @@ ns.changelog = {
                     .. "Offset and Vertical Offset, which move them further from it, so a tooltip "
                     .. "doesn't cover what you point at. They start above the mouse with no offset, "
                     .. "where tooltips show now. Thanks to the CurseForge tester who asked for it." },
+                { L.TOOLTIPS_TITLE, "Anchor to Cursor has Usual Spot in Combat and Usual Spot in "
+                    .. "Instances, both off by default, which show tooltips in their usual spot in "
+                    .. "the corner while you're in combat, or in dungeons, raids, and battlegrounds. "
+                    .. "A tooltip already at the mouse moves the next time it shows. Thanks to the "
+                    .. "CurseForge tester who asked for it." },
                 { L.LOOTLOG_TITLE, "Attach to Chat Window, off by default, sits the log on top of the "
                     .. "main chat window's tabs, as wide as the window, or at its right, so it moves "
                     .. "and resizes with the chat window. Set it back to Off and the log goes back to "

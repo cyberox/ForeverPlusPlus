@@ -71,6 +71,8 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     cursorSide = "TOP", -- the side of the mouse they sit on; TOP with no offset is the game's ANCHOR_CURSOR
     cursorX = 0, -- px right of that spot
     cursorY = 0, -- px up from it
+    cursorCombat = false, -- the usual spot (the corner) again while in combat
+    cursorInstances = false, -- the usual spot in dungeons, raids, and battlegrounds
     hideFishing = false, -- hide the bobber's tooltip while fishing
     hideClickHint = false, -- leave "<Right click for frame settings>" off unit frames' tooltips
     hideTabTooltip = false, -- hide the tooltip of a chat window's tab
@@ -254,6 +256,11 @@ module.options = ns.Options({
     { key = "cursorY", name = L.TOOLTIPS_CURSOR_Y, description = L.TOOLTIPS_CURSOR_Y_DESC,
         section = L.TOOLTIPS_SECTION_BEHAVIOR, requires = "anchorCursor", added = "2.0.0",
         min = -100, max = 100, step = 2, format = L.ICONMARK_PIXELS },
+    { key = "cursorCombat", name = L.TOOLTIPS_CURSOR_COMBAT, description = L.TOOLTIPS_CURSOR_COMBAT_DESC,
+        section = L.TOOLTIPS_SECTION_BEHAVIOR, requires = "anchorCursor", added = "2.0.0" },
+    { key = "cursorInstances", name = L.TOOLTIPS_CURSOR_INSTANCES,
+        description = L.TOOLTIPS_CURSOR_INSTANCES_DESC, section = L.TOOLTIPS_SECTION_BEHAVIOR,
+        requires = "anchorCursor", added = "2.0.0" },
     { key = "hideInCombat", name = L.TOOLTIPS_HIDE_IN_COMBAT, description = L.TOOLTIPS_HIDE_IN_COMBAT_DESC,
         section = L.TOOLTIPS_SECTION_BEHAVIOR },
     { key = "hideFishing", name = L.TOOLTIPS_HIDE_FISHING, description = L.TOOLTIPS_HIDE_FISHING_DESC,
@@ -1840,10 +1847,16 @@ local function stopFollowing(tooltip)
     following[tooltip] = nil
 end
 
+-- Usual Spot in Combat and Usual Spot in Instances: Blizzard's spot is left as it is. Asked as each
+-- tooltip is placed, so one already at the mouse when combat starts stays there until it next shows.
+local function usualSpot(db)
+    return (db.cursorCombat and InCombatLockdown()) or (db.cursorInstances and ns.Instances.Here() ~= nil)
+end
+
 local function onDefaultAnchor(tooltip, parent)
     local db = module.db
     -- Not with the controller interface on: there's no mouse, only wherever it was left.
-    if not db.anchorCursor or ns.Gamepad.On() then
+    if not db.anchorCursor or ns.Gamepad.On() or usualSpot(db) then
         return
     end
     if gameCursorAnchor(db) then
