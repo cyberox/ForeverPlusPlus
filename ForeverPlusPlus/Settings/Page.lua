@@ -20,7 +20,7 @@
 local _, ns = ...
 
 local ipairs, pairs, format, type = ipairs, pairs, string.format, type
-local min, max, sort, wipe, concat = math.min, math.max, table.sort, wipe, table.concat
+local min, max, floor, sort, wipe, concat = math.min, math.max, math.floor, table.sort, wipe, table.concat
 local CreateFrame = CreateFrame
 local C_Timer = C_Timer
 local L = ns.L
@@ -39,6 +39,14 @@ local FORMS = {
     window = { list = 250, control = 190, row = 24, part = 20, tabFont = "GameFontNormal", tabPad = 22,
         search = 180, window = true },
 }
+
+-- How wide the control column of a view `wide` across is: the form's, or up to CONTROL_WIDE on a
+-- wide view, so a slider has room for its value beside it ("Until Reload") and every row's control
+-- still starts at the one column. Seen in game (2026-12-07): a slider in the window's 190 was a stub.
+local CONTROL_SHARE, CONTROL_WIDE = 0.45, 330
+local function controlColumn(form, wide)
+    return max(form.control, min(CONTROL_WIDE, floor(wide * CONTROL_SHARE)))
+end
 
 -- Our window's own pages, tabs at the right end of its tab row: a key, the tab's string, and the
 -- function of ns.SettingsUI that draws the page (set by a file that loads after this one).
@@ -184,7 +192,7 @@ function S.NewPage(frame, formName)
     local resultsFolded = {} -- [module name] = true while its bar is folded; kept past a Resize
     local function newPlaces(parent, wide, resized)
         local view = Kit.NewView(parent, wide)
-        view.controlLeft = wide - form.control - S.RESET_SIZE
+        view.controlLeft = wide - controlColumn(form, wide) - S.RESET_SIZE
         view.top, view.bottom = 2, 6
         local places = { view = view }
         local at, made, bound, listed, bands = {}, {}, {}, {}, {}
@@ -1079,7 +1087,7 @@ function S.NewPage(frame, formName)
         local view = Kit.NewView(content, viewWidth)
         view:SetPoint("TOPLEFT")
         view.examples = examplesShown
-        view.controlLeft = viewWidth - form.control - S.RESET_SIZE
+        view.controlLeft = viewWidth - controlColumn(form, viewWidth) - S.RESET_SIZE
         view.scroll, view.scrollContent = pane, content
         view.top = 8 -- room between the head's divider and the description
         addDescription(view, module)

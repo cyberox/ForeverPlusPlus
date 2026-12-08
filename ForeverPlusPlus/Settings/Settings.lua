@@ -440,14 +440,15 @@ local function controlLeft(view)
 end
 
 -- A row: `text` on the left, gold while `on()` and grey otherwise, and the space after it for a
--- control. Shown only while `shown()` is true, when given.
-local function addRow(view, text, indent, on, shown)
+-- control. Shown only while `shown()` is true, when given. `left` is where the control starts, when
+-- not the view's control column.
+local function addRow(view, text, indent, on, shown, left)
     local row = CreateFrame("Frame", nil, view)
     row:EnableMouse(true)
     row:SetWidth(view:GetWidth())
     local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", 4 + indent, 0)
-    label:SetWidth(controlLeft(view) - 8 - indent)
+    label:SetWidth((left or controlLeft(view)) - 8 - indent)
     label:SetJustifyH("LEFT")
     label:SetText(text)
     row:SetHeight(max(ROW_HEIGHT, label:GetStringHeight() + 8))
@@ -481,20 +482,43 @@ local SLIDER_WIDTH = 180
 
 -- How wide a slider starting `left` into a row with `room` is: SLIDER_WIDTH, or less where its
 -- value label (drawn after it) wouldn't fit.
-local function sliderWidth(row, option, room, left)
-    local measure = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+-- The room the reset arrow takes at the end of an option's row.
+local RESET_SIZE = 20
+S.RESET_SIZE = RESET_SIZE
+
+-- How wide a slider's value label gets: the wider of its text at the slider's two ends.
+local function valueWidth(parent, option)
+    local measure = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     local widest = 0
     for _, value in ipairs({ option.min, option.max }) do
         measure:SetText(sliderText(option, value))
         widest = max(widest, ns.Text.Width(measure))
     end
     measure:Hide()
-    return max(60, min(SLIDER_WIDTH, room - 16 - left - widest - 12))
+    return widest
 end
 
--- The room the reset arrow takes at the end of an option's row.
-local RESET_SIZE = 20
-S.RESET_SIZE = RESET_SIZE
+local function sliderWidth(row, option, room, left)
+    return max(60, min(SLIDER_WIDTH, room - 16 - left - valueWidth(row, option) - 12))
+end
+
+-- The narrowest a slider is drawn before its row's controls start further left, into the name's
+-- room, and the narrowest a name is squeezed to for that (it wraps, and the row grows with it).
+-- Seen in game (2026-12-07): a checkbox's slider with a long value ("Until Reload") was left a
+-- stub of 60 in the window's control column.
+local SLIDER_MIN, NAME_MIN = 140, 120
+
+-- Where a row with a slider starts its controls: the view's control column, or further left where
+-- the slider (after `before` of the row's own, a checkbox) and its value label wouldn't fit
+-- SLIDER_MIN there.
+local function sliderLeft(view, option, left, before, indent)
+    local room = view:GetWidth() - left - RESET_SIZE
+    local need = before + SLIDER_MIN + 12 + valueWidth(view, option) + 16
+    if need <= room then
+        return left
+    end
+    return max(indent + NAME_MIN + 8, left - (need - room))
+end
 
 -- What a reset gives an option (ns.BaseValue: its preset's value, else its default) as its control
 -- shows it: a slider's text, a dropdown's choice, or checked.
@@ -594,19 +618,24 @@ local function addOptionRow(view, module, option, byKey, done, gate, base, name)
         up = up.requires and byKey[up.requires]
     end
     local indent = (base or 0) + depth * INDENT
+    local pair = option.slider and byKey[option.slider]
+    local paired = pair and ns.OptionKind(pair) == "slider"
+    local kind = ns.OptionKind(option)
     local left = controlLeft(view)
+    if paired then
+        left = sliderLeft(view, pair, left, 36, indent)
+    elseif kind == "slider" then
+        left = sliderLeft(view, option, left, 6, indent)
+    end
     -- `shown`: an option that only matters with others set a certain way is only there then.
     local shown = option.shown and function() return option.shown(module.db) and true or false end
-    local row, label = addRow(view, name or option.name, indent, on, shown)
+    local row, label = addRow(view, name or option.name, indent, on, shown, left)
     local updates = view.updates
-    local pair = option.slider and byKey[option.slider]
     -- Lit for a moment when something goes to it (S.goToOption).
     view.optionRows[option.key] = addFound(view, row)
-    local paired = pair and ns.OptionKind(pair) == "slider"
     if paired then
         view.optionRows[pair.key] = view.optionRows[option.key]
     end
-    local kind = ns.OptionKind(option)
     local box
     if paired or kind == "checkbox" then
         box = newCheckbox(row, 30, function(checked) setOption(module, option, checked) end)
