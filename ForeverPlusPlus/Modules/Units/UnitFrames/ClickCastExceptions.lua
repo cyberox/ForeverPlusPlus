@@ -165,7 +165,8 @@ local function queueApply()
 end
 
 -- The module's page: our buttons can't be seen in the game, so the sample frames that would have
--- one are outlined, by the options.
+-- one are outlined, by the options. On Unit Frames' page only: the outline is no part of how the
+-- frames look, so another page's sample (Hide and Fade's) would show a box that means nothing there.
 local SAMPLES = { clickPlayer = "player", clickTarget = "target", clickParty = "party" }
 local outlines = setmetatable({}, { __mode = "k" }) -- a sample frame -> its outline's four edges
 
@@ -200,6 +201,7 @@ module.preview = {
     stage = "unitframes",
     situations = {},
     paint = function(stage, on)
+        on = on and stage.page == ns.modules.UnitFrames
         for key, name in pairs(SAMPLES) do
             local shown = on and module.db[key] == true
             if name == "party" then

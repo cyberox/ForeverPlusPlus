@@ -299,10 +299,12 @@ local function wanted(entry, frame)
 end
 
 -- The sample player and target frames, hidden and shown as the real ones would be in the
--- sample's situations: in combat, hurt and short of mana, the mouse over one.
+-- sample's situations: in combat, hurt and short of mana, the mouse over one. Picking the part
+-- puts the sample out of combat at full health and mana, where the frames fade.
 module.preview = {
     stage = "unitframes",
     situations = { "combat", "full" },
+    show = { combat = false, full = true },
     paint = function(stage, on)
         -- On Hide and Fade's page only: another module's page keeps the frames it draws on.
         on = on and stage.page == ns.modules.HideAndFade
