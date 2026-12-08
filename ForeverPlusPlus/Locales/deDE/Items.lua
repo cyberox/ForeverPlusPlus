@@ -702,6 +702,7 @@ L.BANKSNAPSHOT_EMPTY = "Öffnet Eure Bank einmal mit eingeschaltetem Bank-Schnap
 L.BANKSNAPSHOT_HINT = "<Klicken, um Eure Bank zu sehen>"
 L.BANKSNAPSHOT_COMMAND = "zeigt Eure Bank, wie Ihr sie zuletzt gesehen habt"
 L.BANKSNAPSHOT_OFF = "Bank-Schnappschuss ist aus."
+L.BANKSNAPSHOT_BINDING = "Bank-Schnappschuss anzeigen"
 
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "Sammelfertigkeit in Tooltips" -- Profession Tooltips up to 1.4.0

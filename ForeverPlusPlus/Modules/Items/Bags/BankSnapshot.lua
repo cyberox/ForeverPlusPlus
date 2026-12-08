@@ -15,7 +15,11 @@
 -- wow-ui-source `forever` branch, read 2026-12-07). Taking room from Blizzard's search box would
 -- mean moving Blizzard's frame, so the button goes in the title row above them instead: at its
 -- right end, by the close button, or its left, by the portrait. It's a child of the bag window,
--- above the title row's own button that opens the bag's menu, and changes nothing of Blizzard's.
+-- above everything Blizzard draws in the title row, and changes nothing of Blizzard's.
+--
+-- A key in Blizzard's Key Bindings opens the window too (Bindings.xml), for a bag addon's players
+-- and anyone who'd rather not open the bags: it clicks a hidden button of ours, made the first
+-- time the part turns on.
 local _, ns = ...
 
 local _G, ipairs, format, time, ceil, max, tostring, select = _G, ipairs, string.format, time,
@@ -24,6 +28,11 @@ local CreateFrame, GameTooltip, IsModifiedClick, C_Item = CreateFrame, GameToolt
 
 local L = ns.L
 local Characters, Frames = ns.Characters, ns.Frames
+
+-- The key's button, by name, and its line in Blizzard's Key Bindings.
+local KEY_BUTTON = "ForeverPlusPlusBankSnapshotButton"
+local BINDING = "CLICK " .. KEY_BUTTON .. ":LeftButton"
+_G["BINDING_NAME_" .. BINDING] = L.BANKSNAPSHOT_BINDING
 
 local module = ns.modules.Bags:NewPart({
     key = "bankSnapshot", name = L.BANKSNAPSHOT_TITLE, description = L.BANKSNAPSHOT_DESC,
@@ -279,6 +288,23 @@ local function onButtonEnter(button)
     GameTooltip:Show()
 end
 
+-- The level that puts our button over the title row: above the window's border (NineSlice, which
+-- NineSlicePanelTemplate puts 500 levels over the window, and which draws the title bar) and the
+-- title (TitleContainer, 510 over it), both from PortraitFrameBaseTemplate (Blizzard_SharedXML/
+-- Mainline/SharedUIPanelTemplates.xml, wow-ui-source `forever` branch, read 2026-12-08). Read from
+-- the window, so a patch that moves them moves us too; the button follows the window's level
+-- from then on, as a child does.
+local function titleLevel(bagWindow)
+    local level = bagWindow:GetFrameLevel()
+    for _, key in ipairs({ "NineSlice", "TitleContainer" }) do
+        local part = bagWindow[key]
+        if part and part.GetFrameLevel then
+            level = max(level, part:GetFrameLevel())
+        end
+    end
+    return level + 1
+end
+
 -- Our button on one of Blizzard's bag windows, made the first time it's needed.
 local function buttonOn(bagWindow)
     local button = bagButtons[bagWindow]
@@ -287,8 +313,6 @@ local function buttonOn(bagWindow)
     end
     button = CreateFrame("Button", nil, bagWindow)
     button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-    -- Above the title row's own button, which covers it to open the bag's menu.
-    button:SetFrameLevel(bagWindow:GetFrameLevel() + 50)
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetAllPoints()
     Frames.SetArt(icon, BANK_ATLAS, BANK_FILE)
@@ -313,6 +337,9 @@ local function placeButtons()
                 end
             else
                 local button = buttonOn(bagWindow)
+                -- Over the title bar's art, which hid it under the border, and over the title
+                -- row's own button, which covers the row to open the bag's menu.
+                button:SetFrameLevel(titleLevel(bagWindow))
                 button:ClearAllPoints()
                 if place == "topleft" then
                     button:SetPoint("TOPLEFT", bagWindow, "TOPLEFT", 60, -2)
@@ -325,19 +352,33 @@ local function placeButtons()
     end
 end
 
--- /fpp bank: the window, from anywhere, for a bag addon's players too.
-ns.AddCommand("bank", "", L.BANKSNAPSHOT_COMMAND, function()
+-- /fpp bank and the key: the window, from anywhere, for a bag addon's players too.
+local function openFromAnywhere()
     if not module.enabled then
         ns.Print(L.BANKSNAPSHOT_OFF)
         return
     end
     toggle()
-end, "Bags")
+end
+ns.AddCommand("bank", "", L.BANKSNAPSHOT_COMMAND, openFromAnywhere, "Bags")
+
+-- The button the key clicks, made once: hidden, since a binding's click doesn't need it shown,
+-- and a plain Button, as the window it opens is ours. It stays once made; off, it says so.
+local function makeKeyButton()
+    if _G[KEY_BUTTON] then
+        return
+    end
+    local button = CreateFrame("Button", KEY_BUTTON, UIParent)
+    button:Hide()
+    button:RegisterForClicks("LeftButtonUp") -- once a press, not on both the press and the release
+    button:SetScript("OnClick", openFromAnywhere)
+end
 
 function module:OnEnable()
     -- Heard for good once added (it can't be taken back), so it checks that this is on.
     Characters.OnChanged(onCharacterChanged)
     Characters.Use(self, { bankSlots = true })
+    makeKeyButton()
     placeButtons()
 end
 

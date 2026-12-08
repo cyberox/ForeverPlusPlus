@@ -27,6 +27,7 @@ local DYNAMIC = {
     ["ForeverPlusPlus/Modules/Quests/QuestItemButton.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Modules/Automation/Fishing/ModeKey.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Modules/Character/Enchanting/QuickDisenchant.lua"] = '"BINDING_NAME_" .. BINDING',
+    ["ForeverPlusPlus/Modules/Items/Bags/BankSnapshot.lua"] = '"BINDING_NAME_" .. BINDING',
     ["ForeverPlusPlus/Lib/GameToggles.lua"] = '"BINDING_NAME_" .. BINDING',
     -- Another addon's globals, only where nothing is set (Pawn's, Auctionator's, TomTom's)
     ["ForeverPlusPlus/Lib/StandIns.lua"] = "name",

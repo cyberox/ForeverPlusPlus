@@ -14,6 +14,7 @@ local slots = { -- bag -> { { itemID, stackCount } per slot }
     [-1] = { { 2589, 20 }, { 4306, 3 } }, -- the bank's own slots
     [6] = { { 4306, 2 } }, -- a bank bag
     [13] = { { 9999, 1 } }, -- the account bank, which isn't this character's
+    [-2] = { { 4500, 1 } }, -- Forever's Characterbanktab: a bag in the bank's bag slot, not in the bank
 }
 local bankShown = false
 UnitGUID = function() return me.guid end
@@ -22,7 +23,8 @@ GetRealmName = function() return me.realm end
 UnitClass = function() return "Priest", me.class end
 UnitLevel = function() return me.level end
 GetMoney = function() return me.money end
-Enum.BagIndex = { Backpack = 0, Bank = -1, BankBag_1 = 6, AccountBankTab_1 = 13, ReagentBag = 5 }
+Enum.BagIndex = { Backpack = 0, Bank = -1, BankBag_1 = 6, AccountBankTab_1 = 13, ReagentBag = 5,
+    Characterbanktab = -2, Accountbanktab = -3 }
 C_Container = {
     GetContainerNumSlots = function(bag) return slots[bag] and #slots[bag] or 0 end,
     GetContainerItemInfo = function(bag, slot)
@@ -78,6 +80,25 @@ do
     eq(Characters.OldKeyName("Player-4618-000000AA"), nil, "characters: a GUID is no old key")
 end
 
+-- Forever's GetRealmName often gives "": 1.10.0 kept such a bank under "-Name", and Profiles
+-- records the realm as "". Taken in, the realm is unknown (nil), never "".
+do
+    local db = { characters = { ["Player-1-000000EE"] = { name = "Eve", realm = "", class = "MAGE" } } }
+    Characters.TakeBanks(db, { ["-Eve"] = { [2589] = 2 }, ["-Fay"] = { [118] = 1 } })
+    same(db.inventory["Player-1-000000EE"], { name = "Eve", class = "MAGE", bank = { [2589] = 2 } },
+        "characters: a bank kept with no realm goes to its one character, its realm unknown")
+    same(db.inventory["-Fay"], { name = "Fay", bank = { [118] = 1 } },
+        "characters: and one with no record keeps its old key, its realm unknown")
+end
+
+-- Realms: the same when equal, or when either isn't known ("" or nil), as on Forever, where a
+-- character's realm may be known on one login and not the next.
+eq(Characters.SameRealm("Stormforge", "Stormforge"), true, "realms: equal")
+eq(Characters.SameRealm("Stormforge", "Classic Beta PvE"), false, "realms: two known ones differ")
+eq(Characters.SameRealm(nil, "Stormforge"), true, "realms: not known here is the same")
+eq(Characters.SameRealm("Stormforge", ""), true, "realms: kept as \"\" is the same")
+eq(Characters.SameRealm(nil, nil), true, "realms: neither known")
+
 -- Nothing is kept before a module uses the list, and nothing before login.
 ns.db = nil
 eq(#Characters.List(), 0, "characters: nothing before login")
@@ -90,6 +111,8 @@ ns.db = { inventory = {
         bags = { [118] = 2 } },
     ["Player-4620-000000BB"] = { name = "Bo", realm = "Classic Beta PvE", class = "ROGUE", money = 300,
         bags = { [2589] = 1 } },
+    -- Taken in from 1.10.0 with the realm Forever's GetRealmName gave then: "".
+    ["Player-4618-000000CC"] = { name = "Cy", realm = "", class = "MAGE", bags = { [2589] = 2 } },
 } }
 local all = ns.db.inventory
 local heard = {}
@@ -120,7 +143,8 @@ fire("PLAYER_LEVEL_UP", 25)
 eq(mine.level, 25, "characters: the new level from the event, before UnitLevel has it")
 bankShown = true
 fire("BANKFRAME_OPENED")
-same(mine.bank, { [2589] = 20, [4306] = 5 }, "characters: the bank and its bags, not the account bank")
+same(mine.bank, { [2589] = 20, [4306] = 5 },
+    "characters: the bank and its bags, not the account bank or the bags in the bank's bag slots")
 bags, bank = Characters.Here(2589)
 eq(bags .. "/" .. bank, "15/20", "characters: while it's open, the client's count")
 eq(mine.bankSlots, nil, "characters: the bank isn't kept by slot unless a module asks")
@@ -130,7 +154,7 @@ eq(Characters.BankSlots(me.guid), nil, "characters: so there's none to read")
 local slotOwner = {}
 Characters.Use(slotOwner, { bankSlots = true })
 local banked, seenAt = Characters.BankSlots(me.guid)
-eq(banked and #banked, 2, "characters: the bank and its bag, not the account bank")
+eq(banked and #banked, 2, "characters: the bank and its bag, not the account bank or the bank's bag slots")
 eq(banked and banked[1].bag .. "," .. banked[2].bag, "-1,6", "characters: the bank itself first")
 eq(banked and banked[1].size, 2, "characters: each with its size")
 same(banked and banked[1].items[1], { id = 2589, count = 20 }, "characters: each slot's item and count")
@@ -160,21 +184,26 @@ local names = {}
 for _, character in ipairs(Characters.List()) do
     names[#names + 1] = character.name .. (character.current and "*" or "")
 end
-eq(table.concat(names, " "), "Aleth Dee* Zed Bo", "characters: this realm first, by name")
+eq(table.concat(names, " "), "Aleth Dee* Zed Cy Bo", "characters: this realm first, by name")
 eq(Characters.List()[2].money, 7000, "characters: this character's gold read live")
 eq(Characters.List()[2].surname, "Surname", "characters: this character's surname kept (UnitName's second value)")
 eq(Characters.List()[1].surname, nil, "characters: another's surname unknown until it logs in")
-local bo = Characters.List()[4]
+local cy, bo = Characters.List()[4], Characters.List()[5]
 eq(Characters.Label(bo, "Stormforge"):find("(Classic Beta PvE)", 1, true) ~= nil, true,
     "characters: another realm's character's name says its realm")
 eq(Characters.Label(bo, "Classic Beta PvE"):find("(", 1, true), nil, "characters: its own realm's doesn't")
+eq(Characters.Label(bo, nil):find("(", 1, true), nil, "characters: nor where this realm isn't known")
+eq(cy.realm, nil, "characters: a realm kept as \"\" reads as not known")
+eq(Characters.Label(cy, "Stormforge"):find("(", 1, true), nil, "characters: and its name says no realm")
+eq(Characters.SameRealm(cy.realm, "Stormforge"), true,
+    "characters: so Item Count's Other Characters shows it (a tester's alts went missing)")
 
 -- Who holds an item: everyone with any, this character as it is now.
 local holders = {}
 for _, character in ipairs(Characters.Count(2589)) do
     holders[#holders + 1] = character.name .. "=" .. character.bags .. "/" .. character.bank
 end
-eq(table.concat(holders, " "), "Aleth=3/4 Dee=15/20 Bo=1/0", "characters: each holder's bags and bank")
+eq(table.concat(holders, " "), "Aleth=3/4 Dee=15/20 Cy=2/0 Bo=1/0", "characters: each holder's bags and bank")
 eq(#Characters.Count(12345), 0, "characters: nobody holds an item nobody has")
 
 -- Forgetting: never this character; another goes, and callers hear which.
@@ -200,6 +229,24 @@ Characters.Use(owner)
 eq(all[game.secret], nil, "characters: and nothing is kept under it")
 Characters.Release(owner)
 game.secret = nil
+
+-- With GetRealmName giving "", as on Forever: this character takes the bank 1.10.0 kept under
+-- "-Name", and its realm stays unknown.
+me.guid, me.name, me.realm = "Player-4618-000000FF", "Fen", ""
+bankShown = false -- logging in away from the bank
+all["-Fen"] = { name = "Fen", realm = "", bank = { [118] = 3 } }
+Characters.Use(owner)
+eq(all["-Fen"], nil, "characters: its old key with no realm is taken")
+same(all[me.guid] and all[me.guid].bank, { [118] = 3 }, "characters: with its bank from 1.10.0")
+local fen
+for _, character in ipairs(Characters.List()) do
+    if character.current then
+        fen = character
+    end
+end
+eq(fen and fen.name, "Fen", "characters: listed as this character")
+eq(fen and fen.realm, nil, "characters: its realm not known")
+Characters.Release(owner)
 
 -- Account data, outside every profile: tidying the saved variables at logout and pruning modules
 -- that are gone leave it, and no profile's root holds it.

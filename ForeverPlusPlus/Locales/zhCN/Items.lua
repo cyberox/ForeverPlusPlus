@@ -577,6 +577,7 @@ L.BANKSNAPSHOT_EMPTY = "开启银行快照后打开一次银行，即可在此�
 L.BANKSNAPSHOT_HINT = "<点击查看你的银行>"
 L.BANKSNAPSHOT_COMMAND = "显示你上次看到的银行"
 L.BANKSNAPSHOT_OFF = "银行快照已关闭。"
+L.BANKSNAPSHOT_BINDING = "显示银行快照"
 
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "采集技能提示信息" -- Profession Tooltips up to 1.4.0

@@ -61,16 +61,26 @@ ForeverLevelingBiS_API.version = 5
 
 -- Weights only while Compatible Addons' Forever Leveling BiS is on.
 eq(LevelingBiS.Weights(), nil, "weights: none before login, where the part is off")
+eq(#heard, 0, "weights: and not listening while it's off")
 local db = { enabled = true, levelingBiS = true }
 ns.modules = { CompatibleAddons = { db = db } }
 ns.PartOn = function(module, key)
     return module.db[key]
 end
 OtherAddons.Ready()
+-- At our login it may not know the character yet, and answer nothing: we listen all the same, and
+-- hear from it once it can answer (a tester's arrows stayed on our weights until they turned the
+-- part off and on again).
+local ready = 0
+LevelingBiS.OnChanged(function() ready = ready + 1 end)
+ForeverLevelingBiS_API.GetWeights = function() return nil end
+eq(LevelingBiS.Weights(), nil, "weights: none before it knows the character")
+eq(#heard, 1, "weights: listening to its OnChanged from the first ask, answered or not")
+ForeverLevelingBiS_API.GetWeights = function() return weights end
+heard[1]()
+eq(ready, 1, "changed: told once it can answer")
 same(LevelingBiS.Weights(), { STR = 2, AP = 1 }, "weights: its weights in our keys, while the part is on")
-eq(#heard, 1, "weights: listening to its OnChanged from the first read")
-LevelingBiS.Weights()
-eq(#heard, 1, "weights: and only once")
+eq(#heard, 1, "weights: and listening only once")
 db.levelingBiS = false
 eq(LevelingBiS.Weights(), nil, "weights: none while the part is off")
 db.levelingBiS = true

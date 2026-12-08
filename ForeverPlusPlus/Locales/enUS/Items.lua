@@ -693,6 +693,7 @@ L.BANKSNAPSHOT_EMPTY = "Open your bank once with Bank Snapshot on to see it here
 L.BANKSNAPSHOT_HINT = "<Click to see your bank>"
 L.BANKSNAPSHOT_COMMAND = "show your bank as you last saw it"
 L.BANKSNAPSHOT_OFF = "Bank Snapshot is off."
+L.BANKSNAPSHOT_BINDING = "Show Bank Snapshot" -- in Blizzard's Key Bindings
 
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "Gathering Skill Tooltips" -- Profession Tooltips up to 1.4.0
