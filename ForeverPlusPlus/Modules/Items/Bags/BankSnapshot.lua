@@ -4,7 +4,10 @@
 -- a dropdown for the account's other characters whose bank was seen while this was on.
 --
 -- The bank is kept by Lib/Characters.lua (Characters.Use with `bankSlots`), which scans it each
--- time it opens and as its contents change while it's open; this part only draws it. A bag addon
+-- time it opens and as its contents change while it's open; this part only draws it. The item
+-- marks (Item Marks' item levels, upgrade arrows, the red of Unusable Items Tint, ...) are drawn
+-- by their own modules, which mark the window's slots as they mark the bank's through
+-- ItemButtons.Walk: the window only hands its slots over each time it draws them. A bag addon
 -- that replaces Blizzard's bags hides Blizzard's bag window and the button with it, so the window
 -- also opens with `/fpp bank`.
 --
@@ -22,12 +25,12 @@
 -- time the part turns on.
 local _, ns = ...
 
-local _G, ipairs, format, time, ceil, max, tostring, select = _G, ipairs, string.format, time,
-    math.ceil, math.max, tostring, select
+local _G, ipairs, format, time, ceil, max, tostring, select, type = _G, ipairs, string.format, time,
+    math.ceil, math.max, tostring, select, type
 local CreateFrame, GameTooltip, IsModifiedClick, C_Item = CreateFrame, GameTooltip, IsModifiedClick, C_Item
 
 local L = ns.L
-local Characters, Frames = ns.Characters, ns.Frames
+local Characters, Frames, ItemButtons = ns.Characters, ns.Frames, ns.ItemButtons
 
 -- The key's button, by name, and its line in Blizzard's Key Bindings.
 local KEY_BUTTON = "ForeverPlusPlusBankSnapshotButton"
@@ -70,6 +73,15 @@ local PUSHED = "Interface\\Buttons\\UI-Quickslot-Depress"
 -- The bag window's button: the banker's icon from the minimap's tracking menu.
 local BANK_ATLAS, BANK_FILE = "Banker", "Interface\\Minimap\\Tracking\\Banker"
 local BUTTON_SIZE = 18
+-- The room between it and the close button, whose red X fills its 24 pixel square: 3 pixels read
+-- as touching. Blizzard gives a button of another look beside it about 5 (Housing Cornerstone's,
+-- x -5 from the CloseButton's left); its own red buttons there (the world map's and professions'
+-- Maximize) sit flush, as they share its art. 6 here, as our icon fills its square less.
+local CLOSE_GAP = 6
+-- Where the close button's left edge is, for a window without one to anchor to: it's 24 square at
+-- TOPRIGHT (1, 0) (UIPanelCloseButtonDefaultAnchorsMixin, Blizzard_SharedXML/Mainline/
+-- SharedUIPanelTemplates.lua, wow-ui-source `forever` branch, read 2026-12-08).
+local CLOSE_LEFT = -23
 local WINDOW_NAME = "ForeverPlusPlusBankSnapshot" -- named so Escape closes it
 local WIDTH = COLUMNS * SLOT + (COLUMNS - 1) * GAP + 46
 local HEIGHT = 460
@@ -158,6 +170,19 @@ local function paintSlot(slot, item)
     slot.count:SetText(item.count and item.count > 1 and tostring(item.count) or "")
 end
 
+-- Each slot the window shows, for the marks every item mark module draws (ItemButtons.Walk): the
+-- same ones as in the bank, by the bank's Show On checkboxes, so an item you can't use is red
+-- here as it is there with Unusable Items Tint on. Nothing while the window is hidden.
+local function eachSlot(fn)
+    if not (window and window:IsShown()) then
+        return
+    end
+    for index = 1, window.used do
+        local slot = window.slots[index]
+        fn(slot.icon, slot.item)
+    end
+end
+
 -- Fills the window with the bank of the character it's showing.
 local function fill()
     if not window then
@@ -185,6 +210,8 @@ local function fill()
         window.slots[index]:Hide()
         window.slots[index].item = nil
     end
+    window.used = used
+    ItemButtons.SnapshotDrawn(eachSlot)
     window.content:SetHeight(max(1, y))
     if window.dropdown and window.dropdown.GenerateMenu then
         window.dropdown:GenerateMenu()
@@ -209,6 +236,7 @@ local function newWindow()
         layout = function() return module.db.bankSnapshotLayout end,
     })
     f.slots = {}
+    f.used = 0 -- how many of them show
 
     -- Which character's bank, in Blizzard's dropdown. Probe: Mainline's (Kit.NewDropdown).
     local dropdown = ns.SettingsKit.NewDropdown(f, 180, characterChoices, function()
@@ -341,10 +369,14 @@ local function placeButtons()
                 -- row's own button, which covers the row to open the bag's menu.
                 button:SetFrameLevel(titleLevel(bagWindow))
                 button:ClearAllPoints()
+                local close = bagWindow.CloseButton
                 if place == "topleft" then
                     button:SetPoint("TOPLEFT", bagWindow, "TOPLEFT", 60, -2)
+                elseif type(close) == "table" and close.GetObjectType then
+                    -- Level with the X, a little apart from it.
+                    button:SetPoint("RIGHT", close, "LEFT", -CLOSE_GAP, 0)
                 else
-                    button:SetPoint("TOPRIGHT", bagWindow, "TOPRIGHT", -26, -2)
+                    button:SetPoint("TOPRIGHT", bagWindow, "TOPRIGHT", CLOSE_LEFT - CLOSE_GAP, -3)
                 end
                 button:Show()
             end

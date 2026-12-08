@@ -8,10 +8,10 @@ local ns, eq, same, game = T.ns, T.eq, T.same, T.game
 -- cache these at load, so they're set first and changed through the tables.
 local me = { guid = "Player-4618-000000DD", name = "Dee", realm = "Stormforge", class = "PRIEST", level = 24,
     money = 5000 }
-local slots = { -- bag -> { { itemID, stackCount } per slot }
+local slots = { -- bag -> { { itemID, stackCount, isBound } per slot }
     [0] = { { 2589, 10 }, {}, { 2589, 5 } },
     [1] = { { 118, 1 } },
-    [-1] = { { 2589, 20 }, { 4306, 3 } }, -- the bank's own slots
+    [-1] = { { 2589, 20 }, { 4306, 3, true } }, -- the bank's own slots
     [6] = { { 4306, 2 } }, -- a bank bag
     [13] = { { 9999, 1 } }, -- the account bank, which isn't this character's
     [-2] = { { 4500, 1 } }, -- Forever's Characterbanktab: a bag in the bank's bag slot, not in the bank
@@ -30,7 +30,7 @@ C_Container = {
     GetContainerItemInfo = function(bag, slot)
         local item = slots[bag] and slots[bag][slot]
         if item and item[1] then
-            return { itemID = item[1], stackCount = item[2] }
+            return { itemID = item[1], stackCount = item[2], isBound = item[3] or false }
         end
     end,
 }
@@ -158,6 +158,8 @@ eq(banked and #banked, 2, "characters: the bank and its bag, not the account ban
 eq(banked and banked[1].bag .. "," .. banked[2].bag, "-1,6", "characters: the bank itself first")
 eq(banked and banked[1].size, 2, "characters: each with its size")
 same(banked and banked[1].items[1], { id = 2589, count = 20 }, "characters: each slot's item and count")
+same(banked and banked[1].items[2], { id = 4306, count = 3, bound = true },
+    "characters: and whether it was bound, for a mark of what can still be traded")
 eq(type(seenAt), "number", "characters: and when it was seen")
 banked[1].items[1].count = 99
 eq(Characters.BankSlots(me.guid)[1].items[1].count, 20, "characters: read back as copies")

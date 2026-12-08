@@ -1022,6 +1022,10 @@ local function newMarks(module, test, look)
         if not icon then
             return
         end
+        -- The Bank Snapshot window is the bank as last seen: `test` hears the places v1 names.
+        if where == "snapshot" then
+            where = "bank"
+        end
         local mark = marks:Set(icon, link and run(link, where))
         if mark then
             ItemButtons.PlaceMark(mark, icon, place())

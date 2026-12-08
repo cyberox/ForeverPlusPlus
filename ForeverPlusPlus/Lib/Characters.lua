@@ -25,7 +25,7 @@
 -- A module that shows the bank as it was laid out (Bags' Bank Snapshot) asks for its slots too
 -- (Characters.Use(owner, { bankSlots = true })). Then each bank scan also keeps
 --
---   bankSlots = { { bag, size, items = { [slot] = { id, count, link, icon, quality } } }, ... },
+--   bankSlots = { { bag, size, items = { [slot] = { id, count, link, icon, quality, bound } } }, ... },
 --   bankSeen = time() of that scan
 --
 -- one entry per bank container with slots, in the bank's order (the bank itself, then its bags
@@ -313,6 +313,7 @@ local function slotItem(info)
         link = ns.IsText(link, true) and link or nil,
         icon = ns.IsNumber(icon) and icon or nil,
         quality = ns.IsNumber(quality) and quality or nil,
+        bound = ns.IsTrue(info.isBound) or nil, -- for a mark of an item not yet bound (Bind Marks)
     }
 end
 
@@ -575,8 +576,9 @@ end
 
 ---A character's bank as it was laid out when last seen, kept while a module asked for it
 ---(Characters.Use's `bankSlots`): a list of the bank's containers in order, each
----`{ bag, size, items = { [slot] = { id, count, link?, icon?, quality? } } }`, as copies, and the
----time() it was seen. Nil when it never was.
+---`{ bag, size, items = { [slot] = { id, count, link?, icon?, quality?, bound? } } }`, as copies,
+---and the time() it was seen. Nil when it never was. `bound` is true for an item bound to the
+---character then (kept since 2.0.0: a bank seen before has none).
 ---@param key string a character's key (Characters.List's)
 ---@return table[]? bags
 ---@return number? seen
@@ -594,7 +596,7 @@ function Characters.BankSlots(key)
                 if type(slot) == "number" and type(item) == "table" and type(item.id) == "number" then
                     items[slot] = {
                         id = item.id, count = item.count, link = item.link, icon = item.icon,
-                        quality = item.quality,
+                        quality = item.quality, bound = item.bound,
                     }
                 end
             end
