@@ -440,6 +440,27 @@ function Previews.Beside(module, part, width)
     return def.height >= SIDE_HEIGHT and (width - 8 - 2 * PAD) / def.width >= 0.8
 end
 
+---Whether a part's sample can join a column `width` wide that the page has already (one beside the
+---options for a big sample of another part's): any size, since the column is there and its room
+---beside the rows is empty without it, but only where it's drawn at four fifths of its size or
+---more. A big one (Beside), or a frame stage (`def.own`, drawn smaller only past the column's
+---width). Never one that says `side = false`.
+---@param module table
+---@param part? string a part's key
+---@param width number the column's
+---@return boolean
+function Previews.Fits(module, part, width)
+    local _, declared = Previews.Of(module, part)
+    if not declared or declared.side == false then
+        return false
+    end
+    if Previews.Beside(module, part, width) then
+        return true
+    end
+    local def = stages[declared.stage].def
+    return def.own and true or (width - 8 - 2 * PAD) / def.width >= 0.8
+end
+
 local CHECK = 22
 -- The most of the page's height a box may take and still stay at its top (shelf.Holds).
 local HOLD_SHARE = 0.5

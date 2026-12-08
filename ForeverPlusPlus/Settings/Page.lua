@@ -1381,11 +1381,12 @@ function S.NewPage(frame, formName)
                 narrow(rowWidth)
                 -- A sample that is this part's alone (Previews.Places) goes with its band, and
                 -- goes while the band is folded, as its rows do. Its stage is drawn the first
-                -- time the band shows, and kept. A big one goes in the page's column (bandColumns);
-                -- else it's over its options.
+                -- time the band shows, and kept. Where the page has a column (bandColumns), every
+                -- band's that fits it is there (Previews.Fits: a small one too, beside rows that
+                -- would leave the room empty); else it's over its options.
                 if bandPreviews[partKey] then
                     sample = { key = partKey, bar = #view.entries }
-                    sample.column = bandColumns and ns.Previews.Beside(module, partKey, SIDE_WIDTH) or nil
+                    sample.column = bandColumns and ns.Previews.Fits(module, partKey, SIDE_WIDTH) or nil
                     sample.first = #view.entries + 1
                 end
                 addNotices(view, module, partKey)

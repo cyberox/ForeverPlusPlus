@@ -483,7 +483,9 @@ local function paintSample(stage)
     holder:SetSize(width, SAMPLE_HEIGHT + (below and SAMPLE_BELOW or 0))
 end
 
-module.preview = { stage = "frame", build = newSample, paint = paintSample }
+-- A window, beside its options where the page has the room (`side`), as a loot window's sample
+-- over them pushed them down by its whole height.
+module.preview = { stage = "frame", build = newSample, paint = paintSample, side = true }
 
 local function onLoot()
     build()

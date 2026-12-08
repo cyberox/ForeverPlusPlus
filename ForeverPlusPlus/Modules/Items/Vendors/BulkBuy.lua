@@ -312,8 +312,10 @@ end
 -- Its preview, on Settings' frame stage (Lib/Previews.lua): a popup of its own that buys nothing,
 -- 20 of an item at 25 copper each picked, of the 60 the money and bags would take.
 local SAMPLE = { bundle = 1, stack = 20, price = 25 }
+-- Beside its options where the page has the room (`side`): over them, the popup pushed them down.
 module.preview = {
     stage = "frame",
+    side = true,
     build = function(parent)
         local p = newPopup(parent, false)
         p.limit = 60
