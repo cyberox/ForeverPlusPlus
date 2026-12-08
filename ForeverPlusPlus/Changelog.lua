@@ -466,6 +466,11 @@ ns.changelog = {
                     .. "replaces them. Inspect From Farther, off by default, asks the server for them "
                     .. "even when the game says the player is out of inspect range, and gives up on a "
                     .. "player it doesn't answer for, for a minute." },
+                { L.TOOLTIPS_TITLE, "Anchor to Cursor has Side of Cursor, which puts tooltips above, "
+                    .. "below, to the left or right of the mouse, or at a corner of it, and Horizontal "
+                    .. "Offset and Vertical Offset, which move them further from it, so a tooltip "
+                    .. "doesn't cover what you point at. They start above the mouse with no offset, "
+                    .. "where tooltips show now. Thanks to the CurseForge tester who asked for it." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "
