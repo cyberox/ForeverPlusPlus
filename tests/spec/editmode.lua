@@ -118,3 +118,23 @@ same({ EditMode.FitSize(100, 20, 16, 1) }, { 108, 28 }, "editmode: fit adds the 
 same({ EditMode.FitSize(100, 20, 16, 1.5, 0) }, { 150, 30 }, "editmode: fit follows the text's scale")
 same({ EditMode.FitSize(100, 0, 16, 1, 0) }, { 100, 16 }, "editmode: a font not loaded yet is its size tall")
 same({ EditMode.FitSize(0, 0, nil, 1, 0) }, { 1, 12 }, "editmode: an empty string still has a box")
+
+-- Snapping (Magnet), by Blizzard's magnetism rules, on a 1000 by 800 screen, 8 units of reach.
+-- Rects are { left, right, bottom, top }.
+local function magnet(rect, frames, grid)
+    return { EditMode.Magnet(rect, frames or {}, 1000, 800, 8, grid) }
+end
+local chat = { 20, 420, 100, 300 }
+same(magnet({ 100, 200, 100, 200 }), { 0, 0 }, "editmode: nothing near, no snap")
+same(magnet({ 5, 105, 300, 380 }), { -5, 0, 0 }, "editmode: snaps to the screen's left edge")
+same(magnet({ 5, 105, 3, 103 }), { -5, -3, 0, 0 }, "editmode: the screen's edges snap both ways")
+same(magnet({ 445, 545, 500, 600 }), { 5, 0, 500 }, "editmode: a left edge to the screen's middle")
+same(magnet({ 425, 525, 150, 250 }, { chat }), { -5, 0, 420 }, "editmode: edge to edge beside a frame")
+same(magnet({ 425, 525, 203, 303 }, { chat }), { -5, -3, 420, 300 }, "editmode: a corner near a corner snaps to it")
+same(magnet({ 425, 525, 297, 370 }, { chat }), { -5, 0, 420 }, "editmode: but never to the opposite corner")
+same(magnet({ 423, 523, 5, 105 }, { chat }), { -3, 0, 420 },
+    "editmode: a frame and the screen: only the nearer")
+same(magnet({ 300, 400, 150, 250 }, { chat }), { 0, 0 }, "editmode: a frame it overlaps doesn't pull")
+same(magnet({ 432, 532, 150, 250 }, { chat }), { 0, 0 }, "editmode: a frame out of reach doesn't pull")
+same(magnet({ 95, 195, 500, 600 }), { 0, 0 }, "editmode: no grid, no grid line")
+same(magnet({ 95, 195, 500, 600 }, nil, { vertical = { 100 } }), { 5, 0, 100 }, "editmode: snaps to a grid line")

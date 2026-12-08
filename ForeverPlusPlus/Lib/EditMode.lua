@@ -1,11 +1,12 @@
 -- Edit Mode for our own frames, made to look and work like Blizzard's own system frames: while
 -- the player is in Blizzard's Edit Mode, a frame registered here gets the same blue selection box,
--- which turns gold when clicked. It drags with snapping to the screen's middle and edges and to
--- our other frames, and opens a small dialog and a right-click menu (scale and reset position)
--- like Blizzard's; while the dialog is up, the arrow keys nudge the frame a pixel (ten with
--- Shift). Edit Mode only places and scales a frame: every option of a module, its scale too
--- (ScaleOption), is on its Settings page, where the panel's search finds it, and the dialog's
--- slider reads and writes the same saved value. Edit Mode has no way for an addon to add a frame
+-- which turns gold when clicked. It drags and snaps as Blizzard's do while Enable Snap is checked
+-- (to Blizzard's frames, to our others, to the screen's edges and middle, and to the grid), and
+-- opens a small dialog and a right-click menu (scale and reset position) like Blizzard's; while
+-- the dialog is up, the arrow keys nudge the frame a pixel (ten with Shift). Edit Mode only places
+-- and scales a frame: every option of a module, its scale too (ScaleOption), is on its Settings
+-- page, where the panel's search finds it, and the dialog's slider reads and writes the same saved
+-- value. Edit Mode has no way for an addon to add a frame
 -- to its layouts (that needs its protected system code), so the position is the module's, not
 -- part of an Edit Mode layout.
 -- Nothing is hooked until a module registers a frame.
@@ -15,7 +16,8 @@ local pairs, ipairs, type, pcall, setmetatable = pairs, ipairs, type, pcall, set
 local abs, min, max = math.abs, math.min, math.max
 local format = string.format
 local CreateFrame, UIParent, hooksecurefunc = CreateFrame, UIParent, hooksecurefunc
-local GetCursorPosition, Screenshot, wipe = GetCursorPosition, Screenshot, wipe
+local GetCursorPosition, GetPhysicalScreenSize = GetCursorPosition, GetPhysicalScreenSize
+local Screenshot, wipe = Screenshot, wipe
 local InCombatLockdown = InCombatLockdown
 
 local L = ns.L
@@ -24,7 +26,6 @@ local call = ns.Call
 local EditMode = {}
 ns.EditMode = EditMode
 
-local SNAP = 10 -- how close, in pixels, before a frame snaps to a line
 local GOLD = { NORMAL_FONT_COLOR:GetRGB() }
 
 -- frame -> { label, onMove, onChange, scale, reset, selection, grab while dragged, and module and
@@ -118,15 +119,244 @@ local function moveTo(frame, info, cx, cy)
 end
 
 -- Snapping ------------------------------------------------------------------------------------------
+-- Our frames snap as Blizzard's own do (EditModeMagnetismManager, Blizzard_EditMode's
+-- EditModeUtil.lua): only while Edit Mode's Enable Snap is checked, the frame following the mouse
+-- freely while red lines show where it would snap, and snapping when it's let go. It snaps edge to
+-- edge against the frame beside it (Blizzard's frames and ours), to the screen's edges and middle,
+-- and to the grid's lines while the grid shows. Blizzard's frames don't snap to ours: that needs
+-- ours in the manager's own table, which would taint every frame it then moves (see
+-- docs/forever-api.md). Everything of Blizzard's here is only read.
 
-local guides -- the two lines drawn where a frame snaps: { vertical, horizontal }
+local MAGNET_RANGE = 8 -- Blizzard's magnetismRange, in the screen's pixels at UI scale 1
+local GUIDE_PIXELS = 1.5 -- the thickness of Blizzard's MagnetismPreviewLineTemplate
+
+-- The corners of a rect { left, right, bottom, top }: each as its x side and y side.
+local CORNERS = { { 1, 4 }, { 2, 4 }, { 1, 3 }, { 2, 3 } }
+
+-- The nearest of the screen's lines and the grid's on one axis to a frame from `low` to `high`: its
+-- edges to the screen's, its edges and middle to the screen's middle, and its edges and middle to
+-- a grid line. Returns how far to move and the line.
+local function screenLine(low, high, size, gridLines)
+    local mid, best, line = (low + high) / 2, nil, nil
+    local function try(from, to)
+        local off = to - from
+        if not best or abs(off) < abs(best) then
+            best, line = off, to
+        end
+    end
+    try(low, 0)
+    try(high, size)
+    try(mid, size / 2)
+    try(low, size / 2)
+    try(high, size / 2)
+    for _, at in pairs(gridLines or {}) do
+        try(low, at)
+        try(high, at)
+        try(mid, at)
+    end
+    return best, line
+end
+
+-- The nearest frame beside `rect` on one axis (1 for x, 2 for y): one that overlaps it on the
+-- other axis and not on this one. Returns how far to move to touch it, the edge touched, and the
+-- frame's rect.
+local function besideFrame(rect, frames, axis)
+    local low, high = axis == 1 and 1 or 3, axis == 1 and 2 or 4
+    local otherLow, otherHigh = axis == 1 and 3 or 1, axis == 1 and 4 or 2
+    local best, line, target
+    for _, other in ipairs(frames) do
+        if rect[otherHigh] >= other[otherLow] and rect[otherLow] <= other[otherHigh] then
+            local off, at
+            if other[high] < rect[low] then
+                off, at = other[high] - rect[low], other[high]
+            elseif other[low] > rect[high] then
+                off, at = other[low] - rect[high], other[low]
+            end
+            if off and (not best or abs(off) < abs(best)) then
+                best, line, target = off, at, other
+            end
+        end
+    end
+    return best, line, target
+end
+
+-- A corner of `rect` on a corner of `other` within reach, never the two opposite ones: the move
+-- and the target corner's x and y, and how far it is (squared).
+local function cornerOn(rect, other, range)
+    if not other then
+        return
+    end
+    local best, dx, dy, x, y
+    for _, mine in ipairs(CORNERS) do
+        for _, theirs in ipairs(CORNERS) do
+            if mine[1] == theirs[1] or mine[2] == theirs[2] then
+                local offX, offY = other[theirs[1]] - rect[mine[1]], other[theirs[2]] - rect[mine[2]]
+                local distance = offX * offX + offY * offY
+                if distance <= 2 * range * range and (not best or distance < best) then
+                    best, dx, dy, x, y = distance, offX, offY, other[theirs[1]], other[theirs[2]]
+                end
+            end
+        end
+    end
+    return dx, dy, x, y, best
+end
+
+---Where a dragged frame snaps, by Blizzard's own rules (EditModeMagnetismManager's
+---GetMagneticFrameInfos): on each axis the nearest within `range` of the screen's edges and
+---middle, the grid's lines, and the edge of a frame beside it. A corner of the frame beside it
+---within reach wins; else both axes snap when both are the screen's or the grid's lines, and
+---otherwise only the nearer one. Pure: every rect is `{ left, right, bottom, top }` in the
+---screen's units, with the screen from 0 to `width` and 0 to `height`.
+---@param rect number[] the dragged frame
+---@param frames number[][] the frames it can snap against
+---@param width number
+---@param height number
+---@param range number how near a line pulls, in the same units
+---@param grid? { vertical: number[]?, horizontal: number[]? } the grid's lines while it shows
+---@return number dx
+---@return number dy
+---@return number? lineX where to draw the vertical line, when it snaps on x
+---@return number? lineY where to draw the horizontal line, when it snaps on y
+function EditMode.Magnet(rect, frames, width, height, range, grid)
+    local screenX, screenLineX = screenLine(rect[1], rect[2], width, grid and grid.vertical)
+    local screenY, screenLineY = screenLine(rect[3], rect[4], height, grid and grid.horizontal)
+    local frameX, frameLineX, besideX = besideFrame(rect, frames, 1)
+    local frameY, frameLineY, besideY = besideFrame(rect, frames, 2)
+    if frameX and abs(frameX) > range then
+        frameX, besideX = nil, nil
+    end
+    if frameY and abs(frameY) > range then
+        frameY, besideY = nil, nil
+    end
+    -- A corner first, of the nearer of the frames beside it on each axis.
+    local cdx, cdy, cx, cy, cd = cornerOn(rect, besideX, range)
+    local vdx, vdy, vx, vy, vd = cornerOn(rect, besideY, range)
+    if vd and (not cd or vd <= cd) then
+        cdx, cdy, cx, cy = vdx, vdy, vx, vy
+    end
+    if cdx then
+        return cdx, cdy, cx, cy
+    end
+    -- The screen's lines come first and a frame takes over only when strictly nearer, as Blizzard
+    -- lists the screen first.
+    local x, lineX, onScreenX = screenX, screenLineX, true
+    if abs(x) > range then
+        x, lineX, onScreenX = nil, nil, false
+    end
+    if frameX and (not x or abs(frameX) < abs(x)) then
+        x, lineX, onScreenX = frameX, frameLineX, false
+    end
+    local y, lineY, onScreenY = screenY, screenLineY, true
+    if abs(y) > range then
+        y, lineY, onScreenY = nil, nil, false
+    end
+    if frameY and (not y or abs(frameY) < abs(y)) then
+        y, lineY, onScreenY = frameY, frameLineY, false
+    end
+    if x and y and onScreenX and onScreenY then
+        return x, y, lineX, lineY
+    elseif x and (not y or abs(x) < abs(y)) then
+        return x, 0, lineX, nil
+    elseif y then
+        return 0, y, nil, lineY
+    end
+    return 0, 0
+end
+
+-- Whether Edit Mode's Enable Snap is checked. Snapping stays on where the client has no such box.
+local function snapOn()
+    local manager = EditModeManagerFrame
+    if manager and type(manager.IsSnapEnabled) == "function" then
+        return manager:IsSnapEnabled() and true or false
+    end
+    return true
+end
+
+-- A field of Blizzard's EditModeMagnetismManager when it's there and of `kind`, read only: its
+-- systems that can be snapped to now (`magneticFrames`), its reach in pixels (`magnetismRange`),
+-- and the grid's lines while the grid shows (`magneticGridLines`, `{ vertical, horizontal }` of
+-- coordinates in UIParent's units).
+local function magnetField(key, kind)
+    local magnet = EditModeMagnetismManager
+    local value = type(magnet) == "table" and magnet[key]
+    return type(value) == kind and value or nil
+end
+
+-- A region's rect in the screen's units, or nil until it has one.
+local function rectOf(region)
+    local left, bottom, width, height = region:GetRect()
+    if not left then
+        return
+    end
+    local ratio = region:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    return { left * ratio, (left + width) * ratio, bottom * ratio, (bottom + height) * ratio }
+end
+
+-- Blizzard's system frames a frame can snap to now: the ones its magnetism manager lists (shown
+-- and highlighted in Edit Mode), else every registered one that shows, by its selection box as
+-- Blizzard measures them. Only read, never written.
+local function blizzardRects(list)
+    local systems = magnetField("magneticFrames", "table")
+    if systems then
+        for system in pairs(systems) do
+            local selection = type(system) == "table" and system.Selection
+            local ok, rect = pcall(rectOf, selection)
+            if selection and ok and rect then
+                list[#list + 1] = rect
+            end
+        end
+        return
+    end
+    local registeredSystems = EditModeManagerFrame and EditModeManagerFrame.registeredSystemFrames
+    if type(registeredSystems) ~= "table" then
+        return
+    end
+    for _, system in ipairs(registeredSystems) do
+        local selection = type(system) == "table" and system.Selection
+        if selection and system:IsVisible() and selection:IsShown() then
+            local ok, rect = pcall(rectOf, selection)
+            if ok and rect then
+                list[#list + 1] = rect
+            end
+        end
+    end
+end
+
+-- Where `frame` would snap now: the move, and the lines to draw.
+local function magnetFor(frame)
+    local cx, cy, width, height = box(frame)
+    if not cx then
+        return 0, 0
+    end
+    local frames = {}
+    blizzardRects(frames)
+    for other in pairs(registered) do
+        if other ~= frame and other:IsVisible() then
+            local ox, oy, ow, oh = box(other)
+            if ox then
+                frames[#frames + 1] = { ox - ow / 2, ox + ow / 2, oy - oh / 2, oy + oh / 2 }
+            end
+        end
+    end
+    local reach = magnetField("magnetismRange", "number") or MAGNET_RANGE
+    return EditMode.Magnet({ cx - width / 2, cx + width / 2, cy - height / 2, cy + height / 2 }, frames,
+        UIParent:GetWidth(), UIParent:GetHeight(), reach / UIParent:GetEffectiveScale(),
+        magnetField("magneticGridLines", "table"))
+end
+
+local guideLayer -- a frame of ours the lines draw in, over the frames Edit Mode moves
+local guides -- the two lines drawn where a frame would snap: { vertical, horizontal }
 
 local function guide(index)
-    guides = guides or {}
+    if not guideLayer then
+        guideLayer = CreateFrame("Frame", nil, UIParent)
+        guideLayer:SetAllPoints()
+        guideLayer:SetFrameStrata("DIALOG")
+        guides = {}
+    end
     if not guides[index] then
-        local line = UIParent:CreateTexture(nil, "OVERLAY")
-        line:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.8)
-        line:SetDrawLayer("OVERLAY", 7)
+        local line = guideLayer:CreateTexture(nil, "OVERLAY")
+        line:SetColorTexture(1, 0, 0, 1) -- Blizzard's preview line is red
         line:Hide()
         guides[index] = line
     end
@@ -141,41 +371,11 @@ local function hideGuides()
     end
 end
 
--- The lines on one axis to snap to: the screen's edges and middle, and every other frame of ours
--- that is showing. `axis` is 1 for x, 2 for y.
-local function lines(frame, axis)
-    local size = axis == 1 and UIParent:GetWidth() or UIParent:GetHeight()
-    local list = { 0, size / 2, size }
-    for other in pairs(registered) do
-        if other ~= frame and other:IsShown() then
-            local cx, cy, w, h = box(other)
-            if cx then
-                local center, length = axis == 1 and cx or cy, axis == 1 and w or h
-                list[#list + 1] = center - length / 2
-                list[#list + 1] = center
-                list[#list + 1] = center + length / 2
-            end
-        end
-    end
-    return list
-end
-
--- Where a dragged frame's center goes on one axis: pulled onto the nearest line within reach, for
--- its near edge, middle, or far edge. Second value is the line it snapped to, if any.
-local function snap(frame, center, length, axis)
-    local best, bestLine
-    for _, line in pairs(lines(frame, axis)) do
-        for _, edge in pairs({ -length / 2, 0, length / 2 }) do
-            local off = line - (center + edge)
-            if abs(off) <= SNAP and (not best or abs(off) < abs(best)) then
-                best, bestLine = off, line
-            end
-        end
-    end
-    if best then
-        return center + best, bestLine
-    end
-    return center
+-- GUIDE_PIXELS of the screen in UIParent's units.
+local function guideThickness()
+    local _, physical = GetPhysicalScreenSize()
+    local pixel = physical and physical > 0 and 768 / physical or 1
+    return GUIDE_PIXELS * pixel / UIParent:GetEffectiveScale()
 end
 
 local function showGuides(vertical, horizontal)
@@ -184,7 +384,7 @@ local function showGuides(vertical, horizontal)
         line:ClearAllPoints()
         line:SetPoint("TOP", UIParent, "BOTTOMLEFT", vertical, UIParent:GetHeight())
         line:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", vertical, 0)
-        line:SetWidth(2)
+        line:SetWidth(guideThickness())
         line:Show()
     elseif guides and guides[1] then
         guides[1]:Hide()
@@ -194,14 +394,15 @@ local function showGuides(vertical, horizontal)
         line:ClearAllPoints()
         line:SetPoint("LEFT", UIParent, "BOTTOMLEFT", 0, horizontal)
         line:SetPoint("RIGHT", UIParent, "BOTTOMRIGHT", 0, horizontal)
-        line:SetHeight(2)
+        line:SetHeight(guideThickness())
         line:Show()
     elseif guides and guides[2] then
         guides[2]:Hide()
     end
 end
 
--- The drag: follows the cursor, keeping the spot that was grabbed under it, snapping as it goes.
+-- The drag: follows the cursor, keeping the spot that was grabbed under it, with the lines it
+-- would snap to drawn as it goes.
 local function dragUpdate(selection)
     local frame = selection:GetParent()
     local info = registered[frame]
@@ -214,12 +415,14 @@ local function dragUpdate(selection)
     if not width then
         return
     end
-    local cx, vertical = snap(frame, mx / ratio + info.grab[1], width, 1)
-    local cy, horizontal = snap(frame, my / ratio + info.grab[2], height, 2)
-    cx = clamp(cx, width, UIParent:GetWidth())
-    cy = clamp(cy, height, UIParent:GetHeight())
-    moveTo(frame, info, cx, cy)
-    showGuides(vertical, horizontal)
+    moveTo(frame, info, clamp(mx / ratio + info.grab[1], width, UIParent:GetWidth()),
+        clamp(my / ratio + info.grab[2], height, UIParent:GetHeight()))
+    if snapOn() then
+        local _, _, lineX, lineY = magnetFor(frame)
+        showGuides(lineX, lineY)
+    else
+        hideGuides()
+    end
 end
 
 local function dragStart(frame, info)
@@ -233,10 +436,19 @@ local function dragStart(frame, info)
     info.selection:SetScript("OnUpdate", dragUpdate)
 end
 
+-- Let go: snaps where the lines said, as Blizzard's frames do on their OnDragStop.
 local function dragStop(frame, info)
     info.grab = nil
     info.selection:SetScript("OnUpdate", nil)
     hideGuides()
+    if snapOn() then
+        local dx, dy = magnetFor(frame)
+        local cx, cy, width, height = box(frame)
+        if cx and (dx ~= 0 or dy ~= 0) then
+            moveTo(frame, info, clamp(cx + dx, width, UIParent:GetWidth()),
+                clamp(cy + dy, height, UIParent:GetHeight()))
+        end
+    end
     EditMode.Refresh()
 end
 

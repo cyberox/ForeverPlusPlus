@@ -755,6 +755,13 @@ ns.changelog = {
                 { L.CURRENCYBAR_TITLE, "Vertical stacks your gold's coins in a column too, lined "
                     .. "up at the right, so it changes the box when it shows only your gold. It did "
                     .. "nothing until a currency showed beside the gold." },
+                "Forever++'s frames in Edit Mode snap as the game's own do: edge to edge and "
+                    .. "corner to corner with the frame beside them, the game's frames too (such as "
+                    .. "the chat window and the action bars), to the screen's edges and middle, and to "
+                    .. "the grid while it shows. Red lines show where a frame will go while you drag "
+                    .. "it, and it snaps when you let go, only while Edit Mode's Enable Snap is "
+                    .. "checked. They snapped only to each other and to the screen before. The game's "
+                    .. "frames still don't snap to ours.",
             } },
         },
     },
