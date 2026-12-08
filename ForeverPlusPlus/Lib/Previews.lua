@@ -504,6 +504,46 @@ local function overlayOf(frame)
     end
 end
 
+local clips = setmetatable({}, { __mode = "k" }) -- overlay -> our frame in it for the boxes that scroll
+local clipHeld = setmetatable({}, { __mode = "k" }) -- such a frame -> the box held at the top over it
+
+-- A frame filling `overlay` that cuts off the boxes that scroll away with their bands (a part's
+-- own, `scrolls`) where a box held at the top of the page starts: they share the overlay with it,
+-- so without this one scrolled up under the held box is drawn over it (seen in game, 2026-12-07:
+-- Auction Totals' sample over Auction House's tooltip).
+local function clipOf(overlay)
+    local clip = clips[overlay]
+    if not clip then
+        clip = CreateFrame("Frame", nil, overlay)
+        clip:SetPoint("TOPLEFT")
+        clip:SetPoint("BOTTOMRIGHT")
+        clip:SetClipsChildren(true)
+        clips[overlay] = clip
+    end
+    return clip
+end
+
+local clipTop = setmetatable({}, { __mode = "k" }) -- such a frame -> how far under the overlay's top it starts
+
+-- Starts the clip `top` under the overlay's top: under the held box while `box` is held there (`top`
+-- its height and the backing's margin), or at the top again once the box that held it no longer is.
+local function holdClip(clip, box, top)
+    if top then
+        clipHeld[clip] = box
+    elseif clipHeld[clip] == box then
+        clipHeld[clip] = nil
+        top = 0
+    else
+        return
+    end
+    if clipTop[clip] ~= top then
+        clipTop[clip] = top
+        clip:ClearAllPoints()
+        clip:SetPoint("TOPLEFT", 0, -top)
+        clip:SetPoint("BOTTOMRIGHT")
+    end
+end
+
 ---A module's preview for its Settings page: a box `width` wide with the stage it paints, the
 ---stage's situations as checkboxes under it, and a button that shows the sample without us while
 ---it's held. The stage's frame is one (one per owner for a stage of its own, the frame stage),
@@ -535,7 +575,8 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
     -- there. On a page that doesn't scroll it is the shelf's own child.
     local shelf = CreateFrame("Frame", nil, parent)
     local overlay = not side and overlayOf(parent) or nil
-    local box = Frames.StyledBox(overlay or shelf)
+    local clip = overlay and clipOf(overlay)
+    local box = Frames.StyledBox(overlay and (scrolls and clip or overlay) or shelf)
     Frames.StyleBox(box, true, 80)
     box:EnableMouse(true)
     Kit.AddTooltip(box, L.PREVIEW_TITLE, def.description or L.PREVIEW_DESC)
@@ -585,6 +626,10 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
             box:SetPoint("TOPLEFT", overlay, "TOPLEFT", x, -y)
         end
         backing:SetShown(held)
+        if not scrolls then
+            local height = held and box:GetHeight()
+            holdClip(clip, box, height and height + 4 or nil)
+        end
     end
     ---Whether the box stays at the top of the page once the shelf scrolls past it. Not a box
     ---that would take most of the page (a tall tooltip's): that one scrolls away with its shelf,
@@ -607,6 +652,9 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
         shelf:HookScript("OnHide", function()
             box:Hide()
             backing:Hide()
+            if not scrolls then
+                holdClip(clip, box, nil)
+            end
         end)
     else
         box:SetPoint("TOPLEFT", 4, 0)
