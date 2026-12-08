@@ -13,6 +13,8 @@ local module = ns.modules.ItemTooltips:NewPart({
 }, {
     newItem = false,
 })
+-- On the page's item tooltip: picking the part, or turning it on, shows an item Classic never had.
+module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.newItem } }
 
 -- One word in Blizzard's green, as the game's own tags on an item are ("Heroic").
 local function addLine(tooltip, data)

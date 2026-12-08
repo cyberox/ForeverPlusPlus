@@ -1021,7 +1021,13 @@ function S.NewPage(frame, formName)
             end
         else
             -- Smaller than the bar, with room around it: the bar's own height pressed on it.
-            box = newCheckbox(bar, 20, function(checked) S.setOption(module, option, checked) end)
+            box = newCheckbox(bar, 20, function(checked)
+                S.setOption(module, option, checked)
+                -- Turned on: the sample shows where the part changes something, as picking it does.
+                if checked and view.ShowPreview then
+                    view.ShowPreview(part.key)
+                end
+            end)
             box:SetPoint("LEFT", 7, 0)
             title:SetPoint("LEFT", box, "RIGHT", 5, 0)
             if row.count > 0 then

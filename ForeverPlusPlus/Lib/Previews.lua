@@ -1025,18 +1025,25 @@ function Previews.NewShelf(parent, module, width, part, side, scrolls)
     ---Puts the sample in the situations a part of the page's module lists (`preview.situations`),
     ---where that part changes something, when the player picks the part: each one on, or the value
     ---its `preview.show` gives (`{ mouseover = false }`: Hide Tabs, whose tabs go only while the
-    ---mouse is away). Only a checkbox the page shows, on this shelf's stage. The player can tick
+    ---mouse is away). Only a checkbox the page shows, on this shelf's stage. A dropdown goes to
+    ---what the part's `preview.start` asks for (New in Forever's item). The player can change
     ---them again after.
     ---@param partKey string
     function shelf.ShowPart(partKey)
         local _, picked = Previews.Of(module, partKey)
-        if not (picked and picked.stage == declared.stage and picked.situations) then
+        if not (picked and picked.stage == declared.stage and (picked.situations or picked.start)) then
             return
         end
         local changed = false
         for _, situation in ipairs(def.situations or {}) do
             local key = situation[1]
-            if shows[key] and not situation.choices then
+            local start = shows[key] and situation.choices and picked.start and picked.start[key]
+            if start then
+                if stage.chosen[key] ~= start then
+                    stage.chosen[key] = start
+                    changed = true
+                end
+            elseif shows[key] and not situation.choices and picked.situations then
                 for _, listedKey in ipairs(picked.situations) do
                     if listedKey == key then
                         local want = true

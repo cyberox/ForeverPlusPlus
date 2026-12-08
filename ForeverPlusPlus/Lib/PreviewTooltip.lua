@@ -240,6 +240,10 @@ Previews.ITEM = {
     -- too, and Item Tooltips' page starts on it: an Uncommon weapon's disenchant is known, where
     -- every epic in the list is over item level 60, whose disenchants are only learned in play.
     green = Item(2018, "Skeletal Longsword"),
+    -- An item Classic never had, for Item Tooltips' New in Forever, whose part picks it: the
+    -- Cozy Sleeping Bag, in Forever's item table and not Classic's (Data/Items.lua's, where it's
+    -- kept for Smart Macros' Sleeping Bag). In the list too.
+    newItem = next(ns.Data.sleepingBags),
 }
 
 ---An item's link as chat shows it, for a module's example of a chat line (`module.example`), or
@@ -256,7 +260,7 @@ function Previews.ItemLink(id)
     end
     return nil
 end
-for _, key in ipairs({ "green", "lockbox", "herb", "crate" }) do
+for _, key in ipairs({ "green", "lockbox", "herb", "crate", "newItem" }) do
     TIP_ITEMS[#TIP_ITEMS + 1] = Previews.ITEM[key]
 end
 
