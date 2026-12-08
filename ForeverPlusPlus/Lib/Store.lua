@@ -105,7 +105,7 @@ ns.Store = Store
 -- Colors, Nameplate Combo Points, and Dungeon Nameplates, every setting under its part's prefix.
 -- Version 46 moves Item Count's bank counts into the account's list of characters (Lib/Characters.lua).
 -- Version 47 turns every module's Chat Messages checkbox into its dropdown (the end of this file).
-Store.VERSION = 48
+Store.VERSION = 50
 
 ---The id of the profile every `module.db` reads, or nil for Default. Lib/Profiles.lua sets it.
 ---@type string?
@@ -702,6 +702,30 @@ function Store.Put(root, name, key, value)
     own = own or {}
     own[key] = value
     settings[name] = own
+end
+
+---For a move: a dropdown part (on while it isn't "off") becomes a checkbox part with a dropdown
+---of its other choices under it. The checkbox stays `key`, on for any choice but "off", and the
+---choice goes to `choiceKey`, saved only where it differs from what the profile reads. Nothing
+---saved at `key` (the part at its default) moves nothing. Both modules must be loaded.
+---@param root table
+---@param name string the module the part is in
+---@param key string the part's key
+---@param choiceKey string the dropdown's key
+function Store.ChoiceToCheckbox(root, name, key, choiceKey)
+    local settings = type(root.settings) == "table" and root.settings[name]
+    local choice = type(settings) == "table" and settings[key]
+    if type(choice) ~= "string" then
+        return
+    end
+    settings[key] = nil
+    if next(settings) == nil then
+        root.settings[name] = nil
+    end
+    Store.Put(root, name, key, choice ~= "off")
+    if choice ~= "off" then
+        Store.Put(root, name, choiceKey, choice)
+    end
 end
 
 -- Moved names ------------------------------------------------------------------------------------

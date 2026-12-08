@@ -24,13 +24,16 @@ local internal = ns.modules.AuctionHouse.internal.crates
 local module = ns.modules.AuctionHouse:NewPart({
     key = "crateList", name = L.WAYLAIDCRATES_LIST, description = L.WAYLAIDCRATES_LIST_DESC,
     section = L.WAYLAIDCRATES_LIST,
-    choices = {
-        { "off", L.WAYLAIDCRATES_LIST_OFF },
-        { "top", L.WAYLAIDCRATES_LIST_TOP },
-        { "bottom", L.WAYLAIDCRATES_LIST_BOTTOM },
-    },
 }, {
-    crateList = "bottom", -- the auction house entry: "off", "top" or "bottom" of the categories
+    crateListPosition = "bottom", -- the auction house entry: "top" or "bottom" of the categories
+})
+module:AddOptions({
+    { key = "crateListPosition", name = L.WAYLAIDCRATES_LIST_POSITION,
+        description = L.WAYLAIDCRATES_LIST_POSITION_DESC,
+        choices = {
+            { "top", L.WAYLAIDCRATES_LIST_TOP },
+            { "bottom", L.WAYLAIDCRATES_LIST_BOTTOM },
+        } },
 })
 module.added = "0.9.0"
 
@@ -345,7 +348,7 @@ local function place()
     restoreList(box)
     local top, bottom = listAnchors.TOPLEFT, listAnchors.BOTTOMRIGHT
     row:ClearAllPoints()
-    if module.db.crateList == "top" then
+    if module.db.crateListPosition == "top" then
         row:SetPoint("TOPLEFT", top[1], top[2], top[3] + 3, top[4])
         box:SetPoint("TOPLEFT", top[1], top[2], top[3], top[4] - ROW_HEIGHT)
     else
@@ -402,7 +405,7 @@ end
 
 -- Moving between the top and the bottom of the list.
 function module:OnOptionChanged(key)
-    if key == "crateList" then
+    if key == "crateListPosition" then
         place()
     end
 end

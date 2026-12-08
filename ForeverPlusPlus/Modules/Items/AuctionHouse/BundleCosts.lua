@@ -18,13 +18,16 @@ local internal = ns.modules.AuctionHouse.internal.crates
 local module = ns.modules.AuctionHouse:NewPart({
     key = "bundleCosts", name = L.WAYLAIDCRATES_COSTS, description = L.WAYLAIDCRATES_COSTS_DESC,
     section = L.WAYLAIDCRATES_COSTS,
-    choices = {
-        { "off", L.WAYLAIDCRATES_COSTS_OFF },
-        { "below", L.WAYLAIDCRATES_COSTS_BELOW },
-        { "beside", L.WAYLAIDCRATES_COSTS_BESIDE },
-    },
 }, {
-    bundleCosts = "beside", -- each bundle's cost: "off", "below" each bundle, or "beside" it
+    bundleCostsPosition = "beside", -- each bundle's cost: "below" each bundle, or "beside" it
+})
+module:AddOptions({
+    { key = "bundleCostsPosition", name = L.WAYLAIDCRATES_COSTS_POSITION,
+        description = L.WAYLAIDCRATES_COSTS_POSITION_DESC,
+        choices = {
+            { "below", L.WAYLAIDCRATES_COSTS_BELOW },
+            { "beside", L.WAYLAIDCRATES_COSTS_BESIDE },
+        } },
 })
 module.added = "0.9.0"
 
@@ -86,7 +89,7 @@ local function replaceBundleLine(tooltip, data, lineData)
     if not (module.enabled and Prices.Available() and internal.IsCrate(data)) then
         return
     end
-    local below = module.db.bundleCosts == "below"
+    local below = module.db.bundleCostsPosition == "below"
     local text = internal.PlainText(lineData)
     if not (text and internal.HasBundle(text) and internal.InList(data, lineData)) then
         return

@@ -466,6 +466,10 @@ ns.changelog = {
                     .. "player it doesn't answer for, for a minute." },
             } },
             { L.CHANGELOG_CHANGED, {
+                { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "
+                    .. "Recipes dropdown under it for gear you can wear or only your professions' "
+                    .. "recipes, in place of one dropdown with Off among its choices. Your choice "
+                    .. "carries over." },
                 { L.UPGRADEARROWS_TITLE, "Damage of one school (Arcane, Fire, Frost, Holy, Nature, or "
                     .. "Shadow Damage) and Spell Piercing on gear now count toward an item's score. "
                     .. "They counted for nothing before, so a Fire Mage's \"+23 Fire Damage\" robe "
@@ -555,8 +559,9 @@ ns.changelog = {
                     .. "its own options." },
                 { L.AUCTIONHOUSE_TITLE, "Item Tooltips' Auction Prices, Auction Totals, Quick Post, Recipe "
                     .. "Shopping, and Waylaid Crates' Bundle Costs and Auction House Category are one "
-                    .. "module, Auction House, each a part of it with its own checkbox or dropdown and "
-                    .. "its own options. Auction Prices' line still counts and sits as Item Tooltips' "
+                    .. "module, Auction House, each a part of it with its own checkbox and its own "
+                    .. "options (Bundle Costs' and Auction House Category's Position among them). "
+                    .. "Auction Prices' line still counts and sits as Item Tooltips' "
                     .. "Price For and Alignment say." },
                 { L.CHATWINDOW_TITLE, "Chat Font, Chat Border, Keep Chat Visible, Resizable Chat Tabs "
                     .. "(now Resizable Tabs), Hide Chat Tabs (now Hide Tabs), Movable Combat Log Tab and "

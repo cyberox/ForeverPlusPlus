@@ -254,8 +254,9 @@ do
     eq(read(db, "QuestTracker").opacity, ns.modules.QuestTracker.defaults.opacity, "0.8: which reads today's")
 
     -- Waylaid Crate Costs is Bundle Costs: Waylaid Crates' at first, Auction House's since
-    -- layout 40.
-    eq(read(db, "AuctionHouse").bundleCosts, "below", "0.8: Waylaid Crate Costs is Bundle Costs")
+    -- layout 40, and a checkbox with its Position since layout 49.
+    same({ read(db, "AuctionHouse").bundleCosts, read(db, "AuctionHouse").bundleCostsPosition },
+        { true, "below" }, "0.8: Waylaid Crate Costs is Bundle Costs")
     eq(raw(db, "ItemTooltips").crates, nil, "0.8: and has left Item Tooltips")
     eq(raw(db, "ItemTooltips").mode, "stack", "0.8: which keeps its own settings")
 

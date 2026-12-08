@@ -151,6 +151,8 @@ option ActionBars.style | dropdown "badge" of badge,tint | part spellRanks
 option ActionBars.tooltip | checkbox true | part spellRanks
 option AuctionHouse.auctionColor | dropdown "gold" of gray,white,gold,#rrggbb | part auctionPrices
 option AuctionHouse.auctionator | checkbox false | part auctionPrices
+option AuctionHouse.bundleCostsPosition | dropdown "beside" of below,beside | part bundleCosts
+option AuctionHouse.crateListPosition | dropdown "bottom" of top,bottom | part crateList
 option AuctionHouse.hideJunk | checkbox false | part auctionPrices
 option AuctionHouse.postPrice | dropdown "seen" of seen,check | part quickPost
 option AuctionHouse.postQuest | checkbox false | part quickPost
@@ -596,6 +598,7 @@ option ItemMarks.upgradeTools | checkbox true | part upgradeArrows
 option ItemMarks.upgradeTooltip | dropdown "name" of name,line,off | part upgradeArrows
 option ItemTooltips.align | dropdown "right" of right,inline
 option ItemTooltips.bank | checkbox true | part itemCount
+option ItemTooltips.craftedCompareFor | dropdown "usable" of usable,professions | part craftedCompare
 option ItemTooltips.disenchantEnchanter | checkbox false | part disenchant
 option ItemTooltips.labels | dropdown "icons" of icons,words | part itemCount
 option ItemTooltips.mode | dropdown "stack" of stack,one
@@ -1273,8 +1276,8 @@ part ActionBars.keybindText | checkbox false
 part ActionBars.spellRanks | checkbox true
 part AuctionHouse.auctionPrices | checkbox true
 part AuctionHouse.auctionTotals | checkbox true
-part AuctionHouse.bundleCosts | dropdown "beside" of off,below,beside
-part AuctionHouse.crateList | dropdown "bottom" of off,top,bottom
+part AuctionHouse.bundleCosts | checkbox true
+part AuctionHouse.crateList | checkbox true
 part AuctionHouse.quickPost | checkbox false
 part AuctionHouse.recipeShopping | checkbox false
 part Bags.autoOpen | checkbox false
@@ -1346,7 +1349,7 @@ part ItemMarks.disenchantIcons | checkbox false
 part ItemMarks.itemLevels | checkbox false
 part ItemMarks.unusableTint | checkbox true
 part ItemMarks.upgradeArrows | checkbox false
-part ItemTooltips.craftedCompare | dropdown "usable" of usable,professions,off
+part ItemTooltips.craftedCompare | checkbox true
 part ItemTooltips.disenchant | checkbox false
 part ItemTooltips.itemCount | checkbox false
 part ItemTooltips.itemQuests | checkbox true

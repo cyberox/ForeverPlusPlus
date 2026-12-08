@@ -1071,9 +1071,14 @@ end
 -- Developer's Defaults) become parts beside it, and Waylaid Crates (on) opens out into its two
 -- dropdowns.
 do
+    -- Bundle Costs and Crate List, checkbox parts with a Position dropdown since layout 49, read
+    -- as the dropdowns they were: "off", or the position.
+    local function choice(r, key)
+        return r[key] and r[key .. "Position"] or "off"
+    end
     local function parts(r)
-        return { r.enabled, r.auctionPrices, r.auctionTotals, r.quickPost, r.recipeShopping, r.bundleCosts,
-            r.crateList }
+        return { r.enabled, r.auctionPrices, r.auctionTotals, r.quickPost, r.recipeShopping,
+            choice(r, "bundleCosts"), choice(r, "crateList") }
     end
     local db = file({ ItemTooltips = { auction = true, auctionColor = "white", scanInterval = 30, chat = false,
             mode = "one", sellPrice = false },
@@ -1102,7 +1107,7 @@ do
     -- Waylaid Crates off was both of its dropdowns off, whatever they said.
     db = file({ WaylaidCrates = { enabled = false, costs = "below" } })
     r = read(db, "AuctionHouse")
-    same({ r.enabled, r.bundleCosts, r.crateList }, { true, "off", "off" },
+    same({ r.enabled, choice(r, "bundleCosts"), choice(r, "crateList") }, { true, "off", "off" },
         "auction house: Waylaid Crates off is both of its parts Off")
 
     db = file({ ItemTooltips = { enabled = false }, AuctionTotals = { enabled = false },
@@ -1139,6 +1144,17 @@ do
     eq(to.module .. "." .. to.options.list, "AuctionHouse.crateList", "auction house: Waylaid Crates answers its old name")
     same({ Store.MovedOption("ItemTooltips", "auction") }, { "AuctionHouse", "auctionPrices" },
         "auction house: and Item Tooltips' Auction Prices its own")
+end
+
+-- Layout 50: Compare Crafted Gear's dropdown is a checkbox part with its Recipes dropdown ----------
+do
+    for choice, want in pairs({ usable = { true, "usable" }, professions = { true, "professions" },
+        off = { false, "usable" } }) do
+        local db = { version = 49, settings = { ItemTooltips = { craftedCompare = choice } } }
+        Store.Upgrade(db, { version = 49 })
+        local r = read(db, "ItemTooltips")
+        same({ r.craftedCompare, r.craftedCompareFor }, want, "crafted compare: " .. choice)
+    end
 end
 
 -- Layout 42: Hide and Fade -------------------------------------------------------------------------

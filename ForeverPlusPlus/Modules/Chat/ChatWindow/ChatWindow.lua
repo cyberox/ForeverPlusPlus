@@ -142,19 +142,7 @@ end)
 -- Layout 48: Combat Log Tab, a dropdown part (Default, Movable, Hidden) since layout 12, becomes a
 -- checkbox part with its Tab dropdown (Movable, Hidden) under it. Default was the part off.
 Store.Move(48, function(root)
-    local settings = type(root.settings) == "table" and root.settings.ChatWindow
-    local choice = type(settings) == "table" and settings.combatLog
-    if type(choice) ~= "string" then
-        return
-    end
-    settings.combatLog = nil
-    if next(settings) == nil then
-        root.settings.ChatWindow = nil -- layout 41 wrote only "off": nothing the player chose
-    end
-    Store.Put(root, "ChatWindow", "combatLog", choice == "movable" or choice == "hidden")
-    if choice == "hidden" then
-        Store.Put(root, "ChatWindow", "combatLogMode", "hidden")
-    end
+    Store.ChoiceToCheckbox(root, "ChatWindow", "combatLog", "combatLogMode")
 end)
 
 Store.ModuleMoved("ChatFont", { module = "ChatWindow", part = "chatFont",

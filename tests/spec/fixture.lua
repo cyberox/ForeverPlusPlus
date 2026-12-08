@@ -33,6 +33,13 @@ local CHANGED = {
     ["CompassBar.smooth"] = "on",
     ["ItemLevels.smooth"] = "on",
     ["QuestTracker.smooth"] = "on",
+    -- Compare Crafted Gear's dropdown became a checkbox part (layout 50): "professions" reads on,
+    -- with its Recipes dropdown at Your Professions (merges spec).
+    ["ItemTooltips.craftedCompare"] = true,
+    -- Waylaid Crates' two dropdowns became Bundle Costs and Crate List, checkbox parts (layout 49):
+    -- "off" reads unticked.
+    ["WaylaidCrates.costs"] = false,
+    ["WaylaidCrates.list"] = false,
 }
 
 -- Every Chat Messages checkbox became a dropdown (layout 47): false reads Off, true Forever++ Style.

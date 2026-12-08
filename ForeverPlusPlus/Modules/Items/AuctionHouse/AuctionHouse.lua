@@ -64,6 +64,12 @@ Store.Move(40, function(root, db)
         } },
     }, db)
 end)
+-- Layout 49: Bundle Costs and Crate List, dropdown parts since layout 40, become checkbox parts
+-- with their Position dropdown under each. Off was the part off.
+Store.Move(49, function(root)
+    Store.ChoiceToCheckbox(root, "AuctionHouse", "bundleCosts", "bundleCostsPosition")
+    Store.ChoiceToCheckbox(root, "AuctionHouse", "crateList", "crateListPosition")
+end)
 -- What each character kept off Quick Post's and Recipe Shopping's lists.
 ns.MigrateCharacter(40, function(char)
     Store.MoveCharacterData(char, "QuickPost", "AuctionHouse", { postHidden = "hidden" })

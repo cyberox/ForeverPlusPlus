@@ -28,14 +28,22 @@ local Equipment, Professions = ns.Equipment, ns.Professions
 local module = ns.modules.ItemTooltips:NewPart({
     key = "craftedCompare", name = L.CRAFTEDCOMPARE_TITLE, description = L.CRAFTEDCOMPARE_DESC,
     section = L.SECTION_MORE_LINES, added = "1.1.0",
-    choices = {
-        { "usable", L.CRAFTEDCOMPARE_USABLE },
-        { "professions", L.CRAFTEDCOMPARE_PROFESSIONS },
-        { "off", L.CRAFTEDCOMPARE_OFF },
-    },
 }, {
-    craftedCompare = "usable",
+    craftedCompareFor = "usable", -- which recipes: "usable" gear, or only "professions" you have
 })
+module:AddOptions({
+    { key = "craftedCompareFor", name = L.CRAFTEDCOMPARE_WHICH, description = L.CRAFTEDCOMPARE_WHICH_DESC,
+        choices = {
+            { "usable", L.CRAFTEDCOMPARE_USABLE },
+            { "professions", L.CRAFTEDCOMPARE_PROFESSIONS },
+        } },
+})
+
+-- Layout 50: Compare Crafted Gear, a dropdown (Gear You Can Wear, Gear You Can Wear and Your
+-- Professions, Off) up to 1.10.0, becomes a checkbox part with its Recipes dropdown under it.
+ns.Store.Move(50, function(root)
+    ns.Store.ChoiceToCheckbox(root, "ItemTooltips", "craftedCompare", "craftedCompareFor")
+end)
 
 local RECIPE = Enum.ItemClass and Enum.ItemClass.Recipe or 9
 
@@ -74,7 +82,7 @@ local function craftedGear(data)
     if not Equipment.CanUse(link) then
         return nil
     end
-    if module.db.craftedCompare == "professions" and not Professions.Rank(line) then
+    if module.db.craftedCompareFor == "professions" and not Professions.Rank(line) then
         return nil
     end
     return link
