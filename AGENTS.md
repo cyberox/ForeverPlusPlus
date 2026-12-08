@@ -94,7 +94,7 @@ What `Core.lua` gives every file through `ns`:
 - **Timers:** `ns.Frames.Timer(module)` and `ns.Frames.Coalesce(fn, delay, module)` are cancelled when their module turns off.
 - **Settings:** `module.db`, `ns.Options` (a list of options with groups opened out), `ns.SetOption`, `ns.ResetOption`, `ns.BaseValue`, `ns.Migrate`, `ns.MigrateCharacter`, `ns.MoveSettings`, `ns.ChangeProfile`.
 - **Combat:** `ns.AfterCombat(fn)` runs it now or once combat ends.
-- **Chat:** `ns.Print`, `module:Print` with `ns.ChatOption` (Off, Forever++ Style, or Game Style, `ns.PrintSystem`), and `ns.QuietModules` (Chat Filters' switch that quiets every `module:Print` at once).
+- **Chat:** `ns.Print`, `module:Print` with `ns.ChatOption` (Global, Off, Forever++ Style, or Game Style, `ns.PrintSystem`; Global is Text Style's choice, `ns.ChatGlobal`), and `ns.QuietModules` (Chat Filters' switch that quiets every `module:Print` at once).
 
 ### Lib
 
@@ -387,7 +387,7 @@ Another addon's global the addon only reads is in `.luarc.json`, never in this t
 - Take the game's terms from `tests/data/GameText.lua` or the client's tables (wago.tools, `&locale=<code>`), never from memory. A new tag means running `tools/datagen/generate.lua` so `GameText.lua` has it.
 - `lua tests/locales.lua` prints what each language still has to do.
 - Player-facing text goes through `ns.Print` and stays short.
-- Anything a module says in chat by itself (not in reply to a command) goes through `module:Print`, with `chat = "addon"` in its defaults and `ns.ChatOption({ description = ... })` in `module.options`, so the player gets a Chat Messages dropdown: Off, Forever++ Style (the addon's name in front), or Game Style (as the game's own system messages).
+- Anything a module says in chat by itself (not in reply to a command) goes through `module:Print`, with `chat = "global"` (`ns.CHAT_GLOBAL`) in its defaults and `ns.ChatOption({ description = ... })` in `module.options`, so the player gets a Chat Messages dropdown: Global (Text Style's Chat Messages Style), Off, Forever++ Style (the addon's name in front), or Game Style (as the game's own system messages).
 
 ## Touching Blizzard's UI
 
@@ -505,6 +505,8 @@ Use the same units and steps for the same kind of thing.
 Pixels are for something on an icon or frame of a known size. A percent is for a size that follows something the game or the player sizes.
 
 Text a module styles takes its outline from `ns.Fonts.OutlineOption` and Slug from `ns.Fonts.SmoothOption`, both defaulting to `ns.Fonts.GLOBAL` (Text Style's choice, each text's own look while it's off), never a list of its own; `ns.Fonts.TextOptions(prefix, extra)` gives the pair, which is how a module lists them. A box of ours whose look the player sets lists `ns.Frames.BoxOptions(prefix, extra)`, both in an `ns.Options` list. It reads them through `ns.Fonts` and calls `ns.Fonts.Follow` so a Text Style change reaches it.
+
+A module's Chat Messages (`ns.ChatOption`) defaults to Global (`ns.CHAT_GLOBAL`), Text Style's Chat Messages Style, which is Forever++ Style while Text Style is off or at its default; a module that's quiet unless asked defaults to Off instead, and Off is never Global's. A choice the player saved, Forever++ Style too, beats Global, and `module:ChatStyle()` resolves it, so `module:Print` and the example rows show the style Global stands for. A plugin's Chat Messages stays a checkbox in Forever++ Style.
 
 An icon button a module draws itself takes Icon Style and Glow from `ns.IconStyle.StyleOption` and `GlowOption` and draws through `ns.IconStyle.New`, never a look of its own.
 

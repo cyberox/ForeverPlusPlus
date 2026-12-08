@@ -851,10 +851,30 @@ function ns.QuietModules(on)
     quietModules = on and true or false
 end
 
+-- Chat Messages' Global (`ns.CHAT_GLOBAL`), every module's default: the Text Style module's Chat
+-- Messages Style while it's on, else Forever++ Style, so nothing changes for a player who never
+-- set it. As Lib/Fonts.lua's Global is for Font, Outline, and Smooth Text.
+ns.CHAT_GLOBAL = "global"
+local chatGlobal -- fn() -> "addon", "game", or nil, from Text Style
+
+---Sets where Chat Messages' Global comes from: `fn()` returns `"addon"` or `"game"` (Text Style's
+---Chat Messages Style), or nil for Forever++ Style. Text Style's alone.
+---@param fn fun(): string?
+function ns.SetChatGlobal(fn)
+    chatGlobal = fn
+end
+
+---The style Chat Messages' Global stands for now: `"game"` or `"addon"`.
+---@return string
+function ns.ChatGlobal()
+    local style = chatGlobal and chatGlobal()
+    return style == "game" and "game" or "addon"
+end
+
 ---Prints a line in chat that the module shows by itself (not in reply to a command), in the style
 ---its Chat Messages dropdown picks (`ChatStyle`), unless that is Off or every module is quiet
----(`ns.QuietModules`). A module that prints these puts `chat = "addon"` in its defaults and
----`ns.ChatOption(...)` in its options.
+---(`ns.QuietModules`). A module that prints these puts `chat = "global"` (`ns.CHAT_GLOBAL`) in its
+---defaults and `ns.ChatOption(...)` in its options.
 ---@param message string
 function Module:Print(message)
     local style = self:ChatStyle()
@@ -870,16 +890,21 @@ end
 
 ---How the module's Chat Messages (a part's own, `chatKey`, or its module's) shows its lines:
 ---`"addon"` (Forever++ Style, the addon's name in front), `"game"` (Game Style, as the game's own
----system messages), or nil while it's Off. A plugin's Chat Messages is still a checkbox, true or
----false, and a module with none at all says its lines in Forever++ Style.
+---system messages), or nil while it's Off, with Global turned into the one it stands for
+---(`ns.ChatGlobal`). A plugin's Chat Messages is still a checkbox, true or false, and a module with
+---none at all says its lines in Forever++ Style: neither follows Global (docs/api.md promises a
+---plugin the addon's name in front).
 ---@return string?
 function Module:ChatStyle()
     local value = self.db[self.chatKey or "chat"]
-    if value == "game" then
+    if value == "off" or value == false then
+        return nil
+    elseif value == "game" then
         return "game"
-    elseif value ~= "off" and value ~= false then
-        return "addon"
+    elseif value == ns.CHAT_GLOBAL then
+        return ns.ChatGlobal()
     end
+    return "addon"
 end
 
 ---Whether the module's Chat Messages isn't Off, so that `module:Print` shows its lines. The
@@ -900,15 +925,17 @@ function ns.IsChatOption(option)
     return chatChoices ~= nil and option.choices == chatChoices
 end
 
----The "Chat Messages" dropdown (key `chat`) for a module that uses `module:Print`: Off, Forever++
----Style (`"addon"`, the default), or Game Style (`"game"`). A part with one of its own, apart from
----its module's and the other parts', gives it a `key` here and sets `part.chatKey` to it, with that
----key `"addon"` in the part's defaults.
+---The "Chat Messages" dropdown (key `chat`) for a module that uses `module:Print`: Global
+---(`ns.CHAT_GLOBAL`, the default: Text Style's Chat Messages Style), Off, Forever++ Style
+---(`"addon"`), or Game Style (`"game"`). A part with one of its own, apart from its module's and the
+---other parts', gives it a `key` here and sets `part.chatKey` to it, with that key `"global"` in the
+---part's defaults. A module quiet unless asked defaults to `"off"`.
 ---@param extra table its `description` (what the module says in chat), and more fields (`section`,
 ---its Settings header on a page with sections, `key` for a part's own)
 ---@return table option for `module.options`
 function ns.ChatOption(extra)
     chatChoices = chatChoices or {
+        { ns.CHAT_GLOBAL, L.CHAT_MESSAGES_GLOBAL },
         { "off", L.CHAT_MESSAGES_OFF },
         { "addon", L.CHAT_MESSAGES_ADDON },
         { "game", L.CHAT_MESSAGES_GAME },

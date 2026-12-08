@@ -582,8 +582,9 @@ L.LOOTROLLS_NAMES_MORE = { "and %d more", "and %d more" }
 
 -- TextStyle
 L.TEXTSTYLE_TITLE = "Text Style"
-L.TEXTSTYLE_DESC = "Set one font, outline, and Smooth Text for the text Forever++ draws, instead of in "
-    .. "each module. A module's Font, Outline, or Smooth Text set to Global follows these."
+L.TEXTSTYLE_DESC = "Set one font, outline, and Smooth Text for the text Forever++ draws, and one style "
+    .. "for what it says in chat, instead of in each module. A module's option set to Global follows "
+    .. "these."
 L.TEXTSTYLE_FONT = "Font"
 L.TEXTSTYLE_FONT_DESC = "The font of Forever++'s text. Default keeps each text's own. Chat Font keeps "
     .. "the font it sets."
@@ -591,3 +592,6 @@ L.TEXTSTYLE_OUTLINE_DESC = "An outline around Forever++'s text, to read it over 
     .. "keeps each text's own."
 L.TEXTSTYLE_SMOOTH_DESC = "Draw Forever++'s text with the game's Slug text renderer, as Blizzard's "
     .. "nameplates are: smoother edges, above all with an outline."
+L.TEXTSTYLE_CHAT_STYLE = "Chat Messages Style"
+L.TEXTSTYLE_CHAT_STYLE_DESC = "Choose how Forever++'s modules write in chat when their Chat Messages is "
+    .. "Global: with Forever++ in front, or as the game's own system messages."

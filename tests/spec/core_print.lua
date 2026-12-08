@@ -57,6 +57,29 @@ eq(plugged:ChatStyle(), "addon", "print: a checkbox ticked is Forever++ Style")
 eq(unplugged:ChatStyle(), nil, "print: a checkbox unticked is off")
 eq(plain:ChatStyle(), "addon", "print: a module with no Chat Messages says its lines")
 
+-- Global, every module's default: Text Style's Chat Messages Style while it gives one, else
+-- Forever++ Style, so it changes nothing until the player sets it.
+eq(talker.options[1].choices[1][1], core.CHAT_GLOBAL, "print: Global is Chat Messages' first choice")
+core.SetOption("Talker", "chat", core.CHAT_GLOBAL)
+eq(talker:ChatStyle(), "addon", "print: Global with nothing to follow is Forever++ Style")
+local globalStyle
+core.SetChatGlobal(function() return globalStyle end)
+eq(talker:ChatStyle(), "addon", "print: Global with Text Style off is Forever++ Style")
+globalStyle = "game"
+eq(talker:ChatStyle(), "game", "print: Global follows Text Style's Game Style")
+eq(select(2, say("hello")), true, "print: Global's Game Style says it as the game's system lines")
+eq(plugged:ChatStyle(), "addon", "print: a plugin's ticked checkbox stays Forever++ Style")
+eq(unplugged:ChatStyle(), nil, "print: a plugin's unticked checkbox stays off")
+eq(plain:ChatStyle(), "addon", "print: a module with no Chat Messages stays Forever++ Style")
+core.SetOption("Talker", "chat", "addon")
+eq(talker:ChatStyle(), "addon", "print: a module's own Forever++ Style beats Global")
+core.SetOption("Talker", "chat", "off")
+eq(talker:ChatStyle(), nil, "print: a module's own Off beats Global")
+globalStyle = "addon"
+core.SetOption("Talker", "chat", core.CHAT_GLOBAL)
+eq(say("hello"), true, "print: Global's Forever++ Style puts the name in front")
+core.SetChatGlobal(nil)
+
 -- The Settings page's example of a line, in each style.
 eq(core.ChatText("hi", "addon"), core.PrintText("hi"), "print: Forever++ Style's example has the name")
 eq(core.ChatText("hi", "game"):match("^|cff%x%x%x%x%x%xhi|r$") ~= nil, true,

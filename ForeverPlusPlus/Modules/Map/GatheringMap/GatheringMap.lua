@@ -61,7 +61,7 @@ local module = ns.NewModule("GatheringMap", L.GATHERINGMAP_DESC, {
     nearby = "ring",
     nearYards = 150,
     ringAlpha = 70, -- percent: those empty rings near you on the minimap
-    chat = "addon", -- say in chat when Shift+right-click forgets a node
+    chat = "global", -- say in chat when Shift+right-click forgets a node
     log = false, -- print each gather in chat (Debug)
     -- Nodes remembered, by zone map ID: a list of { name, kind, x, y, count, time, loot }, where
     -- loot is item ID -> how many it gave in all, with `names` on a spot that spawned more than

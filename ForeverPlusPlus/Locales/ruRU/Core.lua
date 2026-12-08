@@ -173,6 +173,7 @@ L.NO_OPTION = "У модуля %s нет параметра %s. Список: /f
 L.OPTION_STATE = "%s, %s: %s." -- module, option, value
 L.OPTION_STATE_ALLOWED = "%s, %s: |cffffd100%s|r (%s)." -- module, option, value, allowed values
 L.CHAT_MESSAGES = "Сообщения в чате" -- a module's dropdown for what it says in chat by itself
+L.CHAT_MESSAGES_GLOBAL = "Общий" -- Chat Messages' choice: whatever the Text Style module's Chat Messages Style sets
 L.CHAT_MESSAGES_OFF = "Откл." -- Chat Messages' choice that says nothing
 L.CHAT_MESSAGES_ADDON = "Стиль Forever++" -- Chat Messages' choice: the line with the addon's name in front
 L.CHAT_MESSAGES_GAME = "Стиль игры" -- Chat Messages' choice: the line as the game's own system messages, yellow

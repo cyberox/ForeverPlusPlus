@@ -476,6 +476,13 @@ ns.changelog = {
                     .. "and resizes with the chat window. Set it back to Off and the log goes back to "
                     .. "the place you gave it in Edit Mode. Thanks to the CurseForge tester who asked "
                     .. "for it." },
+                { L.TEXTSTYLE_TITLE, "Chat Messages Style sets how every module writes in chat at "
+                    .. "once: Forever++ Style, with Forever++ in front, or Game Style, as the game's own "
+                    .. "system messages. Each module's Chat Messages has a new choice, Global, that "
+                    .. "follows it, and is set to Global unless you picked a style for that module "
+                    .. "yourself, which it keeps. Off stays each module's own. Global is Forever++ Style "
+                    .. "until you turn Text Style on and pick Game Style, so nothing changes until you "
+                    .. "do. Thanks to the CurseForge tester who asked for it." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "

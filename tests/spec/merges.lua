@@ -277,7 +277,8 @@ do
     same(invites(r), { true, true, true, true, true }, "invites: both on")
     same({ r.enabled, r.autoDecline, r.allowFriends, r.duels, r.whisperInvite }, { true, true, true, false, false },
         "invites: Auto Decline keeps its own, Except Friends too, for duels")
-    same({ r.partyInvitesChat, r.autoDeclineChat, r.whisperInviteChat }, { "off", "addon", "addon" },
+    -- Unset, each reads its default, Global.
+    same({ r.partyInvitesChat, r.autoDeclineChat, r.whisperInviteChat }, { "off", "global", "global" },
         "invites: each part's own Chat Messages")
     gone(db, { "AutoAcceptInvites", "AutoDecline", "WhisperInvite" }, "invites")
 
@@ -434,7 +435,7 @@ do
     same(vendors(r), { true, true, true, true, true }, "vendors: all on")
     same({ r.funds, r.minCost, r.repairSkipKey, r.repairChat }, { "own", "0", "alt", "off" },
         "vendors: Auto Repair's settings, its Skip Key and Chat Messages under its own keys")
-    same({ r.buybackOnly, r.sellJunkSkipKey, r.sellJunkChat }, { false, "ctrl", "addon" },
+    same({ r.buybackOnly, r.sellJunkSkipKey, r.sellJunkChat }, { false, "ctrl", "global" },
         "vendors: and Auto Sell Junk's under its own")
     gone(db, OLD, "vendors")
 

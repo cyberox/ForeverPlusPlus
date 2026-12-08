@@ -164,6 +164,7 @@ L.NO_OPTION = "%s沒有名為%s的選項。輸入/fpp options %s可列出所有�
 L.OPTION_STATE = "%s %s：%s。" -- module, option, value
 L.OPTION_STATE_ALLOWED = "%s %s：|cffffd100%s|r（%s）。" -- module, option, value, allowed values
 L.CHAT_MESSAGES = "聊天訊息" -- a module's dropdown for what it says in chat by itself
+L.CHAT_MESSAGES_GLOBAL = "全域" -- Chat Messages' choice: whatever the Text Style module's Chat Messages Style sets
 L.CHAT_MESSAGES_OFF = "關閉" -- Chat Messages' choice that says nothing
 L.CHAT_MESSAGES_ADDON = "Forever++ 樣式" -- Chat Messages' choice: the line with the addon's name in front
 L.CHAT_MESSAGES_GAME = "遊戲樣式" -- Chat Messages' choice: the line as the game's own system messages, yellow

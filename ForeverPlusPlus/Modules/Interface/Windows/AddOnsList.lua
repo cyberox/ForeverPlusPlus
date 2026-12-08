@@ -23,7 +23,7 @@ local module = ns.modules.Windows:NewPart({
     ungroup = false, -- disabled addons leave their group and sit with the other disabled ones
     notes = true, -- the search box also looks in an addon's notes
     showSets = false, -- the Sets dropdown beside Disable All
-    addonsListChat = "addon", -- say so in chat when a set is saved, or has addons that aren't installed
+    addonsListChat = "global", -- say so in chat when a set is saved, or has addons that aren't installed
     -- Saved sets, account-wide: { [set name] = { [addon name] = true } }. By addon name, since an
     -- addon's index changes when addons are added or removed.
     sets = {},

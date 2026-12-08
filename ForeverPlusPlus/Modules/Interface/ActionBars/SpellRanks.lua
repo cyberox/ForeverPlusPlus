@@ -27,7 +27,7 @@ local module = ns.modules.ActionBars:NewPart({
     padding = 1, -- how far the badge sits in from its corner, in pixels
     tooltip = true, -- say the best known rank in spell tooltips
     replace = false, -- put the best rank on the bars when a spell is learned
-    spellRanksChat = "addon",
+    spellRanksChat = "global",
 })
 module.chatKey = "spellRanksChat"
 

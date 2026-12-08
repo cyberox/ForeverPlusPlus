@@ -21,7 +21,7 @@ local module = parent:NewPart({
     section = L.MAIL_SUMMARY_TITLE,
 }, {
     summary = false,
-    summaryChat = "addon",
+    summaryChat = "global",
 })
 module.chatKey = "summaryChat"
 

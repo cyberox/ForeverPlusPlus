@@ -211,6 +211,7 @@ L.NO_OPTION = "%s has no option %s. /fpp options %s lists them." -- module, opti
 L.OPTION_STATE = "%s %s is %s." -- module, option, value
 L.OPTION_STATE_ALLOWED = "%s %s is |cffffd100%s|r (%s)." -- module, option, value, allowed values
 L.CHAT_MESSAGES = "Chat Messages" -- a module's dropdown for what it says in chat by itself
+L.CHAT_MESSAGES_GLOBAL = "Global" -- Chat Messages' choice: whatever the Text Style module's Chat Messages Style sets
 L.CHAT_MESSAGES_OFF = "Off" -- Chat Messages' choice that says nothing
 L.CHAT_MESSAGES_ADDON = "Forever++ Style" -- Chat Messages' choice: the line with the addon's name in front
 L.CHAT_MESSAGES_GAME = "Game Style" -- Chat Messages' choice: the line as the game's own system messages, yellow
