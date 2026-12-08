@@ -88,6 +88,15 @@ L.TOOLTIPS_SPEC_TEXT_BOTH = "Name and Points"
 L.TOOLTIPS_SPEC_TEXT_NAME = "Name"
 L.TOOLTIPS_SPEC_TEXT_ICON = "Icon and Points"
 L.TOOLTIPS_SPEC_TEXT_POINTS = "Points"
+L.TOOLTIPS_INSPECT_LAST = "Remember Inspected Players"
+L.TOOLTIPS_INSPECT_LAST_DESC = "Keep showing a player's item level and specialization once they're "
+    .. "too far away to inspect, with how long ago they were read in gray, as \"(12m ago)\". "
+    .. "Remembered until you log out."
+L.TOOLTIPS_INSPECT_FAR = "Inspect From Farther"
+L.TOOLTIPS_INSPECT_FAR_DESC = "Ask for a player's item level and specialization even when the game "
+    .. "says they're too far away to inspect. The server decides whether it answers, and a player it "
+    .. "doesn't answer for isn't asked again for a minute."
+L.TOOLTIPS_INSPECT_AGE = "(%s)" -- how long ago an inspect was read: TEXT_AGO_MINUTES and the rest
 -- [quotes: STAT_AVERAGE_ITEM_LEVEL]
 L.TOOLTIPS_ITEM_LEVEL_LINE = "Item Level:"
 -- [quotes: SPECIALIZATION]

@@ -1033,6 +1033,8 @@ option Tooltips.hideFishing | checkbox false
 option Tooltips.hideHealthBar | checkbox false
 option Tooltips.hideInCombat | checkbox false
 option Tooltips.hideTabTooltip | checkbox false
+option Tooltips.inspectFar | checkbox false
+option Tooltips.inspectLast | checkbox false
 option Tooltips.itemBorder | checkbox true
 option Tooltips.itemLevel | checkbox false
 option Tooltips.itemLevelColor | checkbox true

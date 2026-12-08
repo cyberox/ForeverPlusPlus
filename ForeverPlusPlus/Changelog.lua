@@ -442,6 +442,12 @@ ns.changelog = {
                 { L.TOOLTIPS_TITLE, "Quest Lines can Hide Group Members' Progress: your own "
                     .. "objectives stay, and your group members' names and progress are left out. "
                     .. "Thanks to xh43k for the idea." },
+                { L.TOOLTIPS_TITLE, "Remember Inspected Players, off by default, keeps showing a "
+                    .. "player's item level and specialization once they're too far away to inspect, "
+                    .. "with how long ago they were read in gray, as \"(12m ago)\", until a new inspect "
+                    .. "replaces them. Inspect From Farther, off by default, asks the server for them "
+                    .. "even when the game says the player is out of inspect range, and gives up on a "
+                    .. "player it doesn't answer for, for a minute." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Every module's Chat Messages is now a choice of three: Off, "
@@ -453,6 +459,9 @@ ns.changelog = {
                 { L.SMARTMACROS_TITLE, "Smart Buff's Dismiss For has one more step past 30 minutes, "
                     .. "Until Reload, which hides a buff you right click on the Reminder Button for the "
                     .. "rest of the session. Thanks to xh43k for the idea." },
+                { L.TOOLTIPS_TITLE, "Item Level and Specialization come sooner when you point at one "
+                    .. "player after another: the player under the mouse is asked for right away, "
+                    .. "instead of after the last player's answer." },
                 { L.VENDORS_TITLE, "Auto Sell Junk no longer says in chat what your junk sold for, "
                     .. "since the game already says \"You gained:\" as you leave the merchant. It still "
                     .. "says when junk was left unsold because the buyback list was full. Thanks to "

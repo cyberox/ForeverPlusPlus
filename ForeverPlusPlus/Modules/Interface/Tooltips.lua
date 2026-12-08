@@ -57,6 +57,8 @@ local module = ns.NewModule("Tooltips", L.TOOLTIPS_DESC, {
     itemLevelColor = true, -- that number in the color of the quality most of their gear is
     spec = true, -- a player's talent tree with the most points
     specText = "both", -- the spec's value: "both" (name and points), "name", "icon" (and points), "points"
+    inspectLast = false, -- a player's last read item level and spec, with its age, when none is fresh
+    inspectFar = false, -- inspect even when the game says the player is beyond inspect range
     shortLabels = false, -- "Spec:" and "iLvl:" for "Specialization:" and "Item Level:"
     lineAlign = "right", -- our labeled lines' values: "right" (at the tooltip's edge) or "inline"
     healthText = "both", -- on the health bar: "off", "percent", "value", "both"
@@ -174,6 +176,10 @@ module.options = ns.Options({
             { "points", L.TOOLTIPS_SPEC_TEXT_POINTS },
         },
     },
+    { key = "inspectLast", name = L.TOOLTIPS_INSPECT_LAST, description = L.TOOLTIPS_INSPECT_LAST_DESC,
+        section = L.TOOLTIPS_SECTION_LINES, added = "2.0.0" },
+    { key = "inspectFar", name = L.TOOLTIPS_INSPECT_FAR, description = L.TOOLTIPS_INSPECT_FAR_DESC,
+        section = L.TOOLTIPS_SECTION_LINES, added = "2.0.0" },
     { key = "dropChance", name = L.TOOLTIPS_DROP_CHANCE, description = L.TOOLTIPS_DROP_CHANCE_DESC,
         section = L.TOOLTIPS_SECTION_LINES, added = "1.9.0",
         available = function() return QuestieDB.IsReady() end,
@@ -722,21 +728,75 @@ end
 -- are. The player's own come from the game straight away; another player's need the server's
 -- answer to an inspect (ns.Inspect), so they're added when it comes, if the tooltip still shows
 -- that player, and from the kept answer on every tooltip after. Each tab's name is the game's.
-local function addInspectLines(tooltip, entry)
-    local db = module.db
+-- With Remember Inspected Players, an answer past its time is shown with how old it is in gray
+-- until a new one comes, which is then written over those lines in place.
+local function inspectLineList(entry)
+    local db, list = module.db, {}
     if db.itemLevel and ns.IsNumber(entry.itemLevel) then
         -- In the color of the quality most of their gear is, as an item's name is colored.
         local color = ns.Colors.Quality(db.itemLevelColor and entry.quality or nil)
-        addLabeled(tooltip, db.shortLabels and L.TOOLTIPS_ITEM_LEVEL_SHORT or L.TOOLTIPS_ITEM_LEVEL_LINE,
-            tostring(entry.itemLevel), 1, 1, 1, color.r, color.g, color.b)
+        list[#list + 1] = { label = db.shortLabels and L.TOOLTIPS_ITEM_LEVEL_SHORT or L.TOOLTIPS_ITEM_LEVEL_LINE,
+            value = tostring(entry.itemLevel), r = color.r, g = color.g, b = color.b }
     end
     local best, total = nil, 0
     if db.spec and entry.tabs then
         best, total = ns.Talents.Dominant(nil, entry.tabs)
     end
     if best and total > 0 and best.name ~= "" then
-        addLabeled(tooltip, db.shortLabels and L.TOOLTIPS_SPEC_SHORT or L.TOOLTIPS_SPEC_LINE,
-            specValue(best, entry.tabs), 1, 1, 1, 1, 1, 1)
+        list[#list + 1] = { label = db.shortLabels and L.TOOLTIPS_SPEC_SHORT or L.TOOLTIPS_SPEC_LINE,
+            value = specValue(best, entry.tabs), r = 1, g = 1, b = 1 }
+    end
+    return list
+end
+
+-- Adds the lines, the first with `age` (seconds) after it in gray when given, and returns the
+-- tooltip's line number of each.
+local function addInspectLines(tooltip, entry, age)
+    local rows = {}
+    for i, line in ipairs(inspectLineList(entry)) do
+        local value = line.value
+        if age and i == 1 then
+            local gray = ns.Colors.GRAY
+            -- Its own color code after the value's, which ends first: never one inside another.
+            value = value .. "|r " .. colorCode(gray[1], gray[2], gray[3])
+                .. format(L.TOOLTIPS_INSPECT_AGE, ns.Text.Ago(age))
+        end
+        addLabeled(tooltip, line.label, value, 1, 1, 1, line.r, line.g, line.b)
+        rows[i] = tooltip:NumLines()
+    end
+    return rows
+end
+
+-- The lines of an old answer GameTooltip shows, while it shows them: { guid, rows }.
+local oldLines
+
+local function forgetOldLines()
+    oldLines = nil
+end
+
+-- A new answer written over the old one's lines on GameTooltip, in the same order. A line the new
+-- answer has no more of is emptied, and one it has more of is added.
+local function rewriteInspectLines(entry, rows)
+    local list = inspectLineList(entry)
+    local inline = module.db.lineAlign == "inline"
+    for i = 1, #rows > #list and #rows or #list do
+        local line, row = list[i], rows[i]
+        local left = row and _G["GameTooltipTextLeft" .. row]
+        local right = row and _G["GameTooltipTextRight" .. row]
+        if not line then
+            if left and right then
+                left:SetText("")
+                right:SetText("")
+            end
+        elseif not (left and right) then
+            addLabeled(GameTooltip, line.label, line.value, 1, 1, 1, line.r, line.g, line.b)
+        elseif inline then
+            left:SetText(format(L.TOOLTIPS_LINE_INLINE, colorCode(1, 1, 1) .. line.label .. "|r",
+                colorCode(line.r, line.g, line.b) .. line.value .. "|r"))
+        else
+            right:SetText(line.value)
+            right:SetTextColor(line.r, line.g, line.b)
+        end
     end
 end
 
@@ -762,7 +822,12 @@ local function onInspected(entry, guid)
     local unit = tooltipUnit(GameTooltip)
     local shown = unit and UnitGUID(unit)
     if readable(shown) and shown == guid then
-        addInspectLines(GameTooltip, entry)
+        if oldLines and oldLines.guid == guid then
+            rewriteInspectLines(entry, oldLines.rows)
+            oldLines = nil
+        else
+            addInspectLines(GameTooltip, entry)
+        end
         GameTooltip:Show() -- sizes itself again for the new lines
     end
 end
@@ -783,10 +848,18 @@ local function inspectLines(tooltip, unit)
     local guid = UnitGUID(unit)
     local entry = readable(guid) and guid and ns.Inspect.Get(guid)
     if not entry and tooltip == GameTooltip then
-        entry = ns.Inspect.Request(unit, onInspected)
+        entry = ns.Inspect.Request(unit, onInspected, module.db.inspectFar)
     end
     if entry then
         addInspectLines(tooltip, entry)
+    elseif module.db.inspectLast and readable(guid) and guid then
+        local last, age = ns.Inspect.Last(guid)
+        if last then
+            local rows = addInspectLines(tooltip, last, age)
+            if tooltip == GameTooltip then
+                oldLines = { guid = guid, rows = rows }
+            end
+        end
     end
 end
 
@@ -1982,6 +2055,7 @@ function module:OnEnable()
     self:HookScript(GameTooltip, "OnTooltipCleared", unfade)
     self:HookScript(GameTooltip, "OnHide", unfade)
     self:HookScript(GameTooltip, "OnTooltipCleared", clearHealthText)
+    self:HookScript(GameTooltip, "OnTooltipCleared", forgetOldLines)
     fadeHealthBar(self.db.hideHealthBar)
     applyScale()
 end

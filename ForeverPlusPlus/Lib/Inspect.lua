@@ -8,6 +8,14 @@
 -- combat, and none while Blizzard's inspect window has one of its own on the way or open. We never
 -- call ClearInspectPlayer, which would take the data from under that window or another addon.
 -- Nothing is registered until the first request, and INSPECT_READY only while one waits.
+--
+-- Since the server answers only the last inspect sent, a request for another player once the
+-- pause is over replaces the one waited on, rather than waiting out its time: pointing at one
+-- player after another asks for the one under the mouse. Every answer stays for the session after
+-- its time is up (Last), for a module that shows how old it is when it can't ask again (the player
+-- has gone out of range). And a request may be `far`: sent even when CheckInteractDistance says
+-- the player is beyond inspect range, for the server to answer or not. A far one with no answer
+-- isn't sent again for that player for a minute.
 local _, ns = ...
 
 local GetTime, C_Timer, C_Item, C_PaperDollInfo = GetTime, C_Timer, C_Item, C_PaperDollInfo
@@ -25,6 +33,7 @@ local KEEP = 300 -- seconds an answer stays good
 local KEEP_PARTIAL = 10 -- an answer with an item the client hadn't loaded: asked again soon
 local GAP = 1.5 -- seconds between two of our requests
 local WAIT = 4 -- seconds before a request with no answer is given up
+local FAR_RETRY = 60 -- seconds before a far request that got no answer is sent for that player again
 
 -- The slots an average counts, as Blizzard's character sheet does: every worn slot but the shirt
 -- (4) and tabard (19). The ranged slot (18) counts only with something in it, since Forever's
@@ -139,9 +148,10 @@ local function itemLevel(unit)
 end
 
 local cache = {} -- GUID -> { itemLevel, tabs, time, keep }
-local pending -- { guid, unit, time, callbacks = { fn, ... } }, while a request waits
+local pending -- { guid, unit, time, far, callbacks = { fn, ... } }, while a request waits
 local lastSent = -GAP
 local listening = false
+local unanswered = {} -- GUID -> when a far request for them was given up
 
 local function fresh(entry)
     return entry and GetTime() - entry.time < entry.keep
@@ -155,6 +165,18 @@ function Inspect.Get(guid)
     local entry = readable(guid) and guid and cache[guid]
     if fresh(entry) then
         return entry
+    end
+end
+
+---The last answer for a player's GUID however old, and how many seconds old it is: for showing
+---what was known when the player can't be asked again. Kept for the session, until Prune.
+---@param guid string
+---@return table? entry
+---@return number? age
+function Inspect.Last(guid)
+    local entry = readable(guid) and guid and cache[guid]
+    if entry then
+        return entry, GetTime() - entry.time
     end
 end
 
@@ -211,8 +233,9 @@ onReady = function(_, guid)
 end
 
 -- Whether `unit` is a player we may inspect now: not in combat, and close enough. Probe:
--- CheckInteractDistance may be restricted for addons; when it can't say, the server decides.
-local function inspectable(unit)
+-- CheckInteractDistance may be restricted for addons; when it can't say, the server decides, as
+-- it does for a `far` request unless one for this player went unanswered lately.
+local function inspectable(unit, guid, far)
     if InCombatLockdown() or not (NotifyInspect and CanInspect) then
         return false
     end
@@ -231,13 +254,23 @@ local function inspectable(unit)
     if CheckInteractDistance then
         local ok, near = pcall(CheckInteractDistance, unit, 1)
         if ok and readable(near) and near == false then
-            return false
+            local given = unanswered[guid]
+            return far and not (given and GetTime() - given < FAR_RETRY)
         end
     end
     return true
 end
 
-local queued -- { unit, guid, fn }: the request that waits out the pause, the latest one only
+-- The request waited on had no answer in time: given up, and a far one remembered as unanswered.
+local function giveUp()
+    local guid = pending.guid
+    if pending.far and readable(guid) then
+        unanswered[guid] = GetTime()
+    end
+    finish(nil)
+end
+
+local queued -- { unit, guid, fn, far }: the request that waits out the pause, the latest one only
 local timerSet = false
 
 local function addCallback(fn)
@@ -252,14 +285,16 @@ end
 ---Asks the server for `unit`'s gear and talents, and calls `fn(entry, guid)` when it answers:
 ---`entry` the same table Get returns, or nil when the answer couldn't be had. Returns the answer
 ---kept for the unit, if there is one (and then asks nothing), or nil. Asks nothing for the player,
----a unit that isn't a player, in combat, out of range, or while Blizzard's inspect window has one
----going. A request made during the pause after the last one waits for it, and goes only if it's
----still the latest and `unit` is still the same player then. The same `fn` given again for the
----same player is called once.
+---a unit that isn't a player, in combat, out of range (unless `far`), or while Blizzard's inspect
+---window has one going. A request made during the pause after the last one waits for it, and goes
+---only if it's still the latest and `unit` is still the same player then. A request for another
+---player than the one waited on replaces it, the server answering only the last one sent: the one
+---replaced gets nil. The same `fn` given again for the same player is called once.
 ---@param unit string a unit token: "mouseover", "target", ...
 ---@param fn fun(entry: table?, guid: string)
+---@param far boolean? ask even when the game says the player is beyond inspect range
 ---@return table?
-function Inspect.Request(unit, fn)
+function Inspect.Request(unit, fn, far)
     local guid = UnitGUID(unit)
     if not (readable(guid) and guid) then
         return nil
@@ -269,20 +304,18 @@ function Inspect.Request(unit, fn)
         return kept
     end
     if pending and GetTime() - pending.time > WAIT then
-        finish(nil)
+        giveUp()
     end
-    if pending then
-        if pending.guid == guid then
-            addCallback(fn)
-        end
-        return nil -- one at a time; the next hover asks again
+    if pending and pending.guid == guid then
+        addCallback(fn)
+        return nil
     end
-    if not inspectable(unit) or blizzardInspecting() then
+    if not inspectable(unit, guid, far) or blizzardInspecting() then
         return nil
     end
     local wait = lastSent + GAP - GetTime()
     if wait > 0 then
-        queued = { unit = unit, guid = guid, fn = fn }
+        queued = { unit = unit, guid = guid, fn = fn, far = far }
         if not timerSet then
             timerSet = true
             C_Timer.After(wait, function()
@@ -290,14 +323,17 @@ function Inspect.Request(unit, fn)
                 local waiting = queued
                 queued = nil
                 local now = waiting and UnitGUID(waiting.unit)
-                if waiting and not pending and readable(now) and now == waiting.guid then
-                    Inspect.Request(waiting.unit, waiting.fn)
+                if waiting and readable(now) and now == waiting.guid then
+                    Inspect.Request(waiting.unit, waiting.fn, waiting.far)
                 end
             end)
         end
         return nil
     end
-    pending = { guid = guid, unit = unit, time = GetTime(), callbacks = { fn } }
+    if pending then
+        finish(nil) -- replaced: its answer won't come now
+    end
+    pending = { guid = guid, unit = unit, time = GetTime(), far = far, callbacks = { fn } }
     lastSent = pending.time
     if not listening then
         listening = true
@@ -313,5 +349,8 @@ function Inspect.Prune()
         if not fresh(entry) then
             cache[guid] = nil
         end
+    end
+    for guid in pairs(unanswered) do
+        unanswered[guid] = nil
     end
 end

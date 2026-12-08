@@ -20,6 +20,8 @@ UnitGUID = function(unit) return units[unit] end
 UnitIsPlayer = function(unit) return units[unit] ~= nil end
 UnitIsUnit = function() return false end
 CanInspect = function() return true end
+local near = true -- whether the game says the unit is in inspect range
+CheckInteractDistance = function() return near end
 NotifyInspect = function(unit) sent[#sent + 1] = unit end
 GetInventoryItemLink = function(_, slot) return links[slot] end
 C_PaperDollInfo = { GetInspectItemLevel = function() return inspectLevel end }
@@ -129,16 +131,55 @@ Inspect.Request("focus", remember)
 eq(#sent, 2, "inspect: nothing while Blizzard's window waits for its own")
 InspectFrame = nil
 
--- An answer that never comes, and one kept too long.
+-- Another player replaces the one waited on, once the pause is over.
 Inspect.Request("focus", remember)
 eq(#sent, 3, "inspect: asked")
 units.party1 = "Player-4"
-now = now + 2
+now = now + 0.5
 Inspect.Request("party1", remember)
-eq(#sent, 3, "inspect: one at a time")
+eq(#sent, 3, "inspect: not in the pause")
+now = now + 1.5
+local before = #got
+Inspect.Request("party1", remember)
+eq(#sent, 4, "inspect: another player replaces the one waited on")
+eq(#got, before + 1, "inspect: the one replaced is told")
+eq(got[#got].guid, "Player-3", "inspect: with its GUID")
+eq(got[#got].entry, nil, "inspect: and no answer")
+handlers.INSPECT_READY("INSPECT_READY", "Player-3")
+eq(#got, before + 1, "inspect: a late answer for the one replaced is left alone")
+
+-- An answer that never comes, and one kept too long.
 now = now + 5
-Inspect.Request("party1", remember)
-eq(got[#got].entry, nil, "inspect: a request with no answer is given up")
-eq(#sent, 4, "inspect: and the next one goes")
+units.party2 = "Player-5"
+Inspect.Request("party2", remember)
+eq(got[#got].guid, "Player-4", "inspect: a request with no answer is given up")
+eq(#sent, 5, "inspect: and the next one goes")
 now = now + 400
 eq(Inspect.Get("Player-1"), nil, "inspect: an old answer isn't kept")
+local last, age = Inspect.Last("Player-1")
+eq(last, entry, "inspect: but the last answer is there for the session")
+ok(age and age > 300, "inspect: with how old it is")
+eq(Inspect.Last("Player-6"), nil, "inspect: no last answer for a player never inspected")
+
+-- Beyond range: only a far request goes, and one unanswered isn't sent again for a while.
+near = false
+units.party3 = "Player-6"
+now = now + 10
+Inspect.Request("party3", remember)
+eq(#sent, 5, "inspect: nothing beyond range")
+Inspect.Request("party3", remember, true)
+eq(#sent, 6, "inspect: a far request goes beyond range")
+now = now + 5
+units.party4 = "Player-7"
+Inspect.Request("party4", remember, true)
+eq(#sent, 7, "inspect: the far one given up, the next goes")
+now = now + 10
+Inspect.Request("party3", remember, true)
+eq(#sent, 7, "inspect: a player whose far request went unanswered isn't asked again soon")
+near = true
+Inspect.Request("party3", remember, true)
+eq(#sent, 8, "inspect: in range, they're asked")
+handlers.INSPECT_READY("INSPECT_READY", "Player-6")
+eq(Inspect.Get("Player-6") ~= nil, true, "inspect: and answered")
+Inspect.Prune()
+eq(Inspect.Last("Player-1"), nil, "inspect: Prune forgets old answers")
