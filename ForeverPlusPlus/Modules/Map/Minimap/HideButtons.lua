@@ -310,6 +310,7 @@ end
 module.preview = {
     stage = "minimap",
     situations = { "mouseover" },
+    show = { mouseover = false }, -- picking the part shows the mouse away, where the buttons fade
     paint = function(stage, on)
         if not on then
             return

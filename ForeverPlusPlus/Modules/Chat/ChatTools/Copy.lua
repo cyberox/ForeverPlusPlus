@@ -227,10 +227,11 @@ local function newButton()
     return Chat.NewButton(BUTTON_ICON, toggle, L.CHATCOPY_TOOLTIP, L.CHATCOPY_TOOLTIP_DESC)
 end
 
--- Its button in the sample window's column.
+-- Its button in the sample window's column: picking the part puts the mouse over the sample, so
+-- the button shows though Chat Window's Hide Buttons hides the column while the mouse is away.
 module.preview = {
     stage = "chat",
-    situations = {},
+    situations = { "mouseover" },
     paint = function(stage, on)
         if on then
             stage.ShowButton(KEY, BUTTON_ORDER, BUTTON_ICON)

@@ -27,10 +27,11 @@ function module:IsAvailable()
     return Chat.Anchor() ~= nil
 end
 
--- The sample window's column of buttons still there with another tab in front.
+-- The sample window's column of buttons still there with another tab in front, which picking
+-- the part puts in front.
 module.preview = {
     stage = "chat",
-    situations = {},
+    situations = { "othertab" },
     paint = function(stage, on)
         if on then
             stage.columnShown = true

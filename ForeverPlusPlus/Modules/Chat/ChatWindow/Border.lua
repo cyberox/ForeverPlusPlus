@@ -217,6 +217,7 @@ local applyBox, clearBox
 module.preview = {
     stage = "chat",
     situations = { "mouseover" },
+    show = { mouseover = false }, -- picking the part shows the mouse away, where it fades
     paint = function(stage, on)
         local window = stage.window
         if on then

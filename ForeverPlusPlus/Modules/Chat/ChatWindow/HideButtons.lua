@@ -38,6 +38,7 @@ end
 module.preview = {
     stage = "chat",
     situations = { "mouseover" },
+    show = { mouseover = false }, -- picking the part shows the mouse away, where the buttons go
     paint = function(stage, on)
         if on and not stage.situation.mouseover then
             stage.buttonAlpha = 0

@@ -62,6 +62,7 @@ end
 module.preview = {
     stage = "chat",
     situations = { "mouseover" },
+    show = { mouseover = false }, -- picking the part shows the mouse away, where the tabs go
     paint = function(stage, on)
         local hide = on and not stage.situation.mouseover
         for _, entry in ipairs(stage.tabs) do
