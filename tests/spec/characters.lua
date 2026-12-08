@@ -123,6 +123,29 @@ fire("BANKFRAME_OPENED")
 same(mine.bank, { [2589] = 20, [4306] = 5 }, "characters: the bank and its bags, not the account bank")
 bags, bank = Characters.Here(2589)
 eq(bags .. "/" .. bank, "15/20", "characters: while it's open, the client's count")
+eq(mine.bankSlots, nil, "characters: the bank isn't kept by slot unless a module asks")
+eq(Characters.BankSlots(me.guid), nil, "characters: so there's none to read")
+
+-- The bank by slot, for a module that asks: scanned at once while it's open, in the bank's order.
+local slotOwner = {}
+Characters.Use(slotOwner, { bankSlots = true })
+local banked, seenAt = Characters.BankSlots(me.guid)
+eq(banked and #banked, 2, "characters: the bank and its bag, not the account bank")
+eq(banked and banked[1].bag .. "," .. banked[2].bag, "-1,6", "characters: the bank itself first")
+eq(banked and banked[1].size, 2, "characters: each with its size")
+same(banked and banked[1].items[1], { id = 2589, count = 20 }, "characters: each slot's item and count")
+eq(type(seenAt), "number", "characters: and when it was seen")
+banked[1].items[1].count = 99
+eq(Characters.BankSlots(me.guid)[1].items[1].count, 20, "characters: read back as copies")
+local mineInList
+for _, character in ipairs(Characters.List()) do
+    if character.current then
+        mineInList = character
+    end
+end
+eq(mineInList and mineInList.bankSeen, seenAt, "characters: the list says when the bank was seen")
+Characters.Release(slotOwner)
+eq(Characters.Listening(), true, "characters: still listening for the other owner")
 fire("BANKFRAME_CLOSED")
 slots[0][2] = { 4306, 4 }
 live[4306] = 4

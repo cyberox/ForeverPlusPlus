@@ -682,6 +682,25 @@ L.BAGSLOTCOUNTER_HUD_TITLE = "Taschen" -- the controller button's tooltip title
 L.BAGSLOTCOUNTER_HUD_BAG = "Tasche %d" -- a bag the game gives no name
 L.BAGSLOTCOUNTER_HUD_FREE = "%d von %d frei"
 
+-- BankSnapshot
+L.BANKSNAPSHOT_TITLE = "Bank-Schnappschuss"
+L.BANKSNAPSHOT_DESC = "Fügt Eurem Taschenfenster einen Bankknopf hinzu, der Eure Bank von überall "
+    .. "so zeigt, wie Ihr sie zuletzt gesehen habt."
+L.BANKSNAPSHOT_NOTICE = "Eure Bank erscheint, sobald Ihr sie bei eingeschalteter Funktion einmal "
+    .. "geöffnet habt."
+L.BANKSNAPSHOT_NOTICE_DESC = "Der Knopf sitzt im Taschenfenster des Spiels. Mit einem Taschen-Addon "
+    .. "gebt stattdessen /fpp bank ein."
+L.BANKSNAPSHOT_BUTTON = "Knopf im Taschenfenster"
+L.BANKSNAPSHOT_BUTTON_DESC = "Wo der Bankknopf in der Titelleiste Eures Taschenfensters sitzt."
+L.BANKSNAPSHOT_BUTTON_OFF = "Kein Knopf"
+L.BANKSNAPSHOT_SEEN = "Zuletzt gesehen %s" -- how long ago, such as "3h ago"
+L.BANKSNAPSHOT_NEVER = "Noch nicht gesehen"
+L.BANKSNAPSHOT_EMPTY = "Öffnet Eure Bank einmal mit eingeschaltetem Bank-Schnappschuss, um sie hier "
+    .. "zu sehen."
+L.BANKSNAPSHOT_HINT = "<Klicken, um Eure Bank zu sehen>"
+L.BANKSNAPSHOT_COMMAND = "zeigt Eure Bank, wie Ihr sie zuletzt gesehen habt"
+L.BANKSNAPSHOT_OFF = "Bank-Schnappschuss ist aus."
+
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "Sammelfertigkeit in Tooltips" -- Profession Tooltips up to 1.4.0
 -- Headers over its options in Settings

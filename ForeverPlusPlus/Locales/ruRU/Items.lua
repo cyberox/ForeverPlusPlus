@@ -673,6 +673,24 @@ L.BAGSLOTCOUNTER_HUD_TITLE = "Сумки" -- the controller button's tooltip tit
 L.BAGSLOTCOUNTER_HUD_BAG = "Сумка %d" -- a bag the game gives no name
 L.BAGSLOTCOUNTER_HUD_FREE = "Свободно: %d из %d"
 
+-- BankSnapshot
+L.BANKSNAPSHOT_TITLE = "Снимок банка"
+L.BANKSNAPSHOT_DESC = "Добавить в окно сумок кнопку банка, которая откуда угодно показывает банк "
+    .. "таким, каким вы видели его в последний раз."
+L.BANKSNAPSHOT_NOTICE = "Банк появится, когда вы откроете его хотя бы раз при включенной функции."
+L.BANKSNAPSHOT_NOTICE_DESC = "Кнопка находится в окне сумок самой игры. С модификацией сумок "
+    .. "вводите /fpp bank."
+L.BANKSNAPSHOT_BUTTON = "Кнопка в окне сумок"
+L.BANKSNAPSHOT_BUTTON_DESC = "Где кнопка банка находится в заголовке окна сумок."
+L.BANKSNAPSHOT_BUTTON_OFF = "Без кнопки"
+L.BANKSNAPSHOT_SEEN = "Последний раз %s" -- how long ago, such as "3h ago"
+L.BANKSNAPSHOT_NEVER = "Еще не видели"
+L.BANKSNAPSHOT_EMPTY = "Откройте банк хотя бы раз при включенном снимке банка, чтобы увидеть его "
+    .. "здесь."
+L.BANKSNAPSHOT_HINT = "<Щелкните, чтобы увидеть банк>"
+L.BANKSNAPSHOT_COMMAND = "показать банк таким, каким вы видели его в последний раз"
+L.BANKSNAPSHOT_OFF = "Снимок банка выключен."
+
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "Подсказки навыков сбора" -- Profession Tooltips up to 1.4.0
 -- Headers over its options in Settings

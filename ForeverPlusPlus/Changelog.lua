@@ -41,6 +41,15 @@ ns.changelog = {
                     .. "bag while you're leveling and don't have its experience bonus, and with Until "
                     .. "Fully Rested, until the bonus has stacked 3 times. Both buttons show only out of "
                     .. "combat, and you place them in Edit Mode. Thanks to xh43k for the idea." },
+                { L.BANKSNAPSHOT_TITLE, "A new part of the Bags module, off by default, that adds a "
+                    .. "small bank button to the title bar of your bag window. It opens a window of "
+                    .. "your bank as you last saw it, from anywhere: every slot of the bank and its "
+                    .. "bags, with each item's tooltip, count, and quality border, and Shift click to "
+                    .. "link one. It says when the bank was last seen, and a dropdown shows the banks "
+                    .. "of your other characters that opened theirs with it on. The button can sit at "
+                    .. "the title bar's right or left, or not at all, and /fpp bank opens the window "
+                    .. "too, for players with a bag addon. Thanks to the CurseForge tester who asked "
+                    .. "for it." },
                 { L.TRAINERSPELLS_TITLE, "A new part of the Trainers module, off by default, that shows the class spells "
                     .. "your trainer teaches in a panel beside the spellbook: what you can learn now, "
                     .. "with what it costs together, what comes at each later level, and what you "

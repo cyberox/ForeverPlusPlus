@@ -562,6 +562,21 @@ L.BAGSLOTCOUNTER_HUD_TITLE = "背包" -- the controller button's tooltip title
 L.BAGSLOTCOUNTER_HUD_BAG = "背包%d" -- a bag the game gives no name
 L.BAGSLOTCOUNTER_HUD_FREE = "%d/%d空格"
 
+-- BankSnapshot
+L.BANKSNAPSHOT_TITLE = "银行快照"
+L.BANKSNAPSHOT_DESC = "在背包窗口添加一个银行按钮，随时随地显示你上次看到的银行。"
+L.BANKSNAPSHOT_NOTICE = "开启此功能后打开一次银行，银行内容才会显示。"
+L.BANKSNAPSHOT_NOTICE_DESC = "按钮位于游戏自带的背包窗口中。使用背包插件时，请改为输入 /fpp bank。"
+L.BANKSNAPSHOT_BUTTON = "背包窗口按钮"
+L.BANKSNAPSHOT_BUTTON_DESC = "银行按钮在背包窗口标题栏中的位置。"
+L.BANKSNAPSHOT_BUTTON_OFF = "不显示按钮"
+L.BANKSNAPSHOT_SEEN = "上次查看：%s" -- how long ago, such as "3h ago"
+L.BANKSNAPSHOT_NEVER = "尚未查看"
+L.BANKSNAPSHOT_EMPTY = "开启银行快照后打开一次银行，即可在此查看。"
+L.BANKSNAPSHOT_HINT = "<点击查看你的银行>"
+L.BANKSNAPSHOT_COMMAND = "显示你上次看到的银行"
+L.BANKSNAPSHOT_OFF = "银行快照已关闭。"
+
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "采集技能提示信息" -- Profession Tooltips up to 1.4.0
 -- Headers over its options in Settings

@@ -675,6 +675,23 @@ L.BAGSLOTCOUNTER_HUD_TITLE = "Bags" -- the controller button's tooltip title
 L.BAGSLOTCOUNTER_HUD_BAG = "Bag %d" -- a bag the game gives no name
 L.BAGSLOTCOUNTER_HUD_FREE = "%d of %d free"
 
+-- BankSnapshot
+L.BANKSNAPSHOT_TITLE = "Bank Snapshot"
+L.BANKSNAPSHOT_DESC = "Add a bank button to your bag window that shows your bank as you last saw it, "
+    .. "from anywhere."
+L.BANKSNAPSHOT_NOTICE = "Your bank shows once you've opened it with this on."
+L.BANKSNAPSHOT_NOTICE_DESC = "The button is in the game's own bag window. With a bag addon, type "
+    .. "/fpp bank instead."
+L.BANKSNAPSHOT_BUTTON = "Bag Window Button"
+L.BANKSNAPSHOT_BUTTON_DESC = "Where the bank button sits in your bag window's title bar."
+L.BANKSNAPSHOT_BUTTON_OFF = "No Button"
+L.BANKSNAPSHOT_SEEN = "Last seen %s" -- how long ago, such as "3h ago"
+L.BANKSNAPSHOT_NEVER = "Not seen yet"
+L.BANKSNAPSHOT_EMPTY = "Open your bank once with Bank Snapshot on to see it here."
+L.BANKSNAPSHOT_HINT = "<Click to see your bank>"
+L.BANKSNAPSHOT_COMMAND = "show your bank as you last saw it"
+L.BANKSNAPSHOT_OFF = "Bank Snapshot is off."
+
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "Gathering Skill Tooltips" -- Profession Tooltips up to 1.4.0
 -- Headers over its options in Settings

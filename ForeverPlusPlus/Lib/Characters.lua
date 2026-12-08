@@ -22,6 +22,16 @@
 -- list), `class` the class token ("MAGE"), `money` copper, `seen` time() of the last write. Only
 -- items with a count are kept; `bank` is nil until the character has opened its bank.
 --
+-- A module that shows the bank as it was laid out (Bags' Bank Snapshot) asks for its slots too
+-- (Characters.Use(owner, { bankSlots = true })). Then each bank scan also keeps
+--
+--   bankSlots = { { bag, size, items = { [slot] = { id, count, link, icon, quality } } }, ... },
+--   bankSeen = time() of that scan
+--
+-- one entry per bank container with slots, in the bank's order (the bank itself, then its bags
+-- or tabs, then the reagent bank where the client has one). Without such a module nothing is kept
+-- by slot, and what was kept stays as last seen.
+--
 -- Up to 1.10.0 Item Count kept each character's bank counts under "Realm-Name" in its own data
 -- (data.ItemTooltips.banks). Layout 46 moves them here: each under the GUID the Profiles page's
 -- record of that character has (db.characters), with its class and level, or, with none or two
@@ -29,8 +39,10 @@
 -- as its own the first time it logs in while a module uses the list.
 --
 -- What a caller gets:
---   Characters.Use(owner), Characters.Release(owner)  start and stop listening for `owner`
+--   Characters.Use(owner, opts), Characters.Release(owner)  start and stop listening for `owner`
 --   Characters.List()            every character, as copies, this one marked `current`
+--   Characters.BankSlots(key)    a character's bank by slot as last seen, and when, or nil
+--   Characters.BankOpen()        whether this character is at its bank now
 --   Characters.Count(itemID)     every character holding the item, with its bag and bank counts
 --   Characters.Here(itemID)      this character's bag and bank counts, live where the game can
 --   Characters.Current()         this character's key (its GUID), Characters.Realm() its realm
@@ -227,27 +239,58 @@ end
 -- then CharacterBankTab_1..6), so they're found by name instead of listed.
 local bankBags
 
+-- The bank's order: the bank itself (-1, BANK_CONTAINER) first, then its bags or tabs by id, then
+-- any other negative id (the reagent bank, -3, where the client has one).
+local function bankOrder(a, b)
+    local aRank = a == -1 and 0 or (a > 0 and 1 or 2)
+    local bRank = b == -1 and 0 or (b > 0 and 1 or 2)
+    if aRank ~= bRank then
+        return aRank < bRank
+    end
+    return a < b
+end
+
 local function bankBagIDs()
     if not bankBags then
         bankBags = {}
         local index = Enum and Enum.BagIndex
         if index then
             for name, id in pairs(index) do
-                if strmatch(name, "[Bb]ank") and not strmatch(name, "Account") then
+                if type(id) == "number" and strmatch(name, "[Bb]ank") and not strmatch(name, "Account") then
                     bankBags[#bankBags + 1] = id
                 end
             end
         else
             bankBags[1] = -1 -- BANK_CONTAINER
         end
+        sort(bankBags, bankOrder)
     end
     return bankBags
 end
 
 local listening = false
 local bankOpen = false
+local slotUsers = {} -- owner -> true, while it wants the bank by slot
 
--- Counts everything in the bank and keeps it, while it's open.
+-- What a slot holds, kept for Characters.BankSlots, or nil for an empty slot or a secret one.
+local function slotItem(info)
+    local id = info and info.itemID
+    if not (id and ns.IsNumber(id)) then
+        return nil
+    end
+    local count, link = info.stackCount, info.hyperlink
+    local icon, quality = info.iconFileID, info.quality
+    return {
+        id = id,
+        count = ns.IsNumber(count) and count or 1,
+        link = ns.IsText(link, true) and link or nil,
+        icon = ns.IsNumber(icon) and icon or nil,
+        quality = ns.IsNumber(quality) and quality or nil,
+    }
+end
+
+-- Counts everything in the bank and keeps it, while it's open, and slot by slot while a module
+-- wants that.
 local function scanBank()
     if not (bankOpen and C_Container and C_Container.GetContainerNumSlots) then
         return
@@ -257,14 +300,28 @@ local function scanBank()
         return
     end
     local counts = {}
+    local bySlot = next(slotUsers) ~= nil and {} or nil
     for _, bag in ipairs(bankBagIDs()) do
         local size = C_Container.GetContainerNumSlots(bag)
-        for slot = 1, ns.IsNumber(size) and size or 0 do
-            add(counts, C_Container.GetContainerItemInfo(bag, slot))
+        size = ns.IsNumber(size) and size or 0
+        local items = bySlot and size > 0 and {} or nil
+        for slot = 1, size do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            add(counts, info)
+            if items then
+                items[slot] = slotItem(info)
+            end
+        end
+        if items then
+            bySlot[#bySlot + 1] = { bag = bag, size = size, items = items }
         end
     end
     entry.bank = counts
     entry.seen = time()
+    if bySlot then
+        entry.bankSlots = bySlot
+        entry.bankSeen = entry.seen
+    end
     changed(Characters.Current())
 end
 
@@ -344,12 +401,20 @@ local function stop()
 end
 
 ---Starts keeping this character's record for `owner` (a module or part, from OnEnable). It listens
----while any owner uses it. Not before login.
+---while any owner uses it. Not before login. With `opts.bankSlots`, each bank scan keeps the bank
+---slot by slot too, for Characters.BankSlots; already at the bank, it scans again now.
 ---@param owner table
-function Characters.Use(owner)
+---@param opts? { bankSlots: boolean? }
+function Characters.Use(owner, opts)
     users[owner] = true
+    local slots = opts and opts.bankSlots and not slotUsers[owner]
+    if slots then
+        slotUsers[owner] = true
+    end
     if not listening then
         start()
+    elseif slots then
+        scanBank()
     end
 end
 
@@ -357,6 +422,7 @@ end
 ---@param owner table
 function Characters.Release(owner)
     users[owner] = nil
+    slotUsers[owner] = nil
     if listening and next(users) == nil then
         stop()
     end
@@ -368,9 +434,15 @@ function Characters.Listening()
     return listening
 end
 
+---Whether this character is at its bank now (heard while a module uses the list).
+---@return boolean
+function Characters.BankOpen()
+    return bankOpen
+end
+
 -- Reading --------------------------------------------------------------------------------------
 
----@alias CharacterInfo { key: string, name: string, surname: string?, realm: string?, class: string?, level: number?, money: number?, seen: number?, current: boolean, bags: number?, bank: number? }
+---@alias CharacterInfo { key: string, name: string, surname: string?, realm: string?, class: string?, level: number?, money: number?, seen: number?, bankSeen: number?, current: boolean, bags: number?, bank: number? }
 
 -- This realm's characters first, then each other realm's by its name; by name within a realm.
 local function byRealmAndName(here)
@@ -392,7 +464,8 @@ end
 ---Every character in the list, as copies: `key` (Characters.Forget takes it), `name`, `surname`
 ---(nil when not known), `realm`,
 ---`class` (a class token, nil when unknown), `level`, `money` (copper, nil until known), `seen`
----(time() it was last written), and `current` for this character, whose level and gold are read
+---(time() it was last written), `bankSeen` (time() its bank was last kept by slot, nil when it
+---never was), and `current` for this character, whose level and gold are read
 ---live. This realm's characters come first, then each other realm's, by name within a realm.
 ---@return CharacterInfo[]
 function Characters.List()
@@ -409,6 +482,7 @@ function Characters.List()
                     key = key, name = name, surname = entry.surname, realm = realm, class = entry.class,
                     level = entry.level,
                     money = entry.money, seen = entry.seen, current = key == me,
+                    bankSeen = type(entry.bankSlots) == "table" and entry.bankSeen or nil,
                 }
             end
         end
@@ -470,6 +544,37 @@ function Characters.Count(itemID)
         end
     end
     return found
+end
+
+---A character's bank as it was laid out when last seen, kept while a module asked for it
+---(Characters.Use's `bankSlots`): a list of the bank's containers in order, each
+---`{ bag, size, items = { [slot] = { id, count, link?, icon?, quality? } } }`, as copies, and the
+---time() it was seen. Nil when it never was.
+---@param key string a character's key (Characters.List's)
+---@return table[]? bags
+---@return number? seen
+function Characters.BankSlots(key)
+    local entry = type(key) == "string" and (saved() or {})[key]
+    local slots = type(entry) == "table" and entry.bankSlots
+    if type(slots) ~= "table" then
+        return nil
+    end
+    local bags = {}
+    for _, bag in ipairs(slots) do
+        if type(bag) == "table" and type(bag.size) == "number" and type(bag.items) == "table" then
+            local items = {}
+            for slot, item in pairs(bag.items) do
+                if type(slot) == "number" and type(item) == "table" and type(item.id) == "number" then
+                    items[slot] = {
+                        id = item.id, count = item.count, link = item.link, icon = item.icon,
+                        quality = item.quality,
+                    }
+                end
+            end
+            bags[#bags + 1] = { bag = bag.bag, size = bag.size, items = items }
+        end
+    end
+    return bags, entry.bankSeen
 end
 
 -- Forgetting -----------------------------------------------------------------------------------

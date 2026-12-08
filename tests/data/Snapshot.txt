@@ -5,6 +5,7 @@ data AuctionHouse.houses | account
 data AuctionHouse.postHidden | character
 data AuctionHouse.shopHidden | character
 data AutoScreenshot.saved | account
+data Bags.bankSnapshotLayout | account
 data ChatTools.copyLayout | account
 data ChatTools.historyLines | character
 data ChatWindow.chatHidden | character
@@ -182,6 +183,7 @@ option AutoScreenshot.pvpRank | checkbox false
 option AutoScreenshot.reputation | checkbox false
 option AutoScreenshot.title | checkbox false
 option Bags.autoOpenChat | dropdown "addon" of off,addon,game | part autoOpen
+option Bags.bankButton | dropdown "topright" of topright,topleft,off | part bankSnapshot
 option Bags.color | checkbox true | part bagSlotCounter
 option Bags.common | checkbox false | part junkDelete
 option Bags.confirm | checkbox true | part junkDelete
@@ -1277,6 +1279,7 @@ part AuctionHouse.recipeShopping | checkbox false
 part Bags.autoOpen | checkbox false
 part Bags.autoWeaponBuff | checkbox false
 part Bags.bagSlotCounter | checkbox true
+part Bags.bankSnapshot | checkbox false
 part Bags.comprehendScrolls | checkbox true
 part Bags.easyDelete | checkbox false
 part Bags.junkDelete | checkbox false

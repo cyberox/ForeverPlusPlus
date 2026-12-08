@@ -245,6 +245,7 @@ Modules\Items\Bags\JunkDelete.lua
 Modules\Items\Bags\AutoWeaponBuff.lua
 Modules\Items\Bags\EasyDelete.lua
 Modules\Items\Bags\ComprehendScrolls.lua
+Modules\Items\Bags\BankSnapshot.lua
 Modules\Items\ItemMarks\ItemMarks.lua
 Modules\Items\ItemMarks\AlreadyKnown.lua
 Modules\Items\ItemMarks\UnusableItemsTint.lua

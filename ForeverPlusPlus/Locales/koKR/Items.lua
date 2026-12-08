@@ -633,6 +633,22 @@ L.BAGSLOTCOUNTER_HUD_TITLE = "가방" -- the controller button's tooltip title
 L.BAGSLOTCOUNTER_HUD_BAG = "가방 %d" -- a bag the game gives no name
 L.BAGSLOTCOUNTER_HUD_FREE = "%d/%d칸 비어 있음"
 
+-- BankSnapshot
+L.BANKSNAPSHOT_TITLE = "은행 스냅샷"
+L.BANKSNAPSHOT_DESC = "가방 창에 은행 버튼을 추가해, 마지막으로 본 은행을 어디서든 보여줍니다."
+L.BANKSNAPSHOT_NOTICE = "이 기능을 켠 채로 은행을 한 번 열면 은행이 표시됩니다."
+L.BANKSNAPSHOT_NOTICE_DESC = "버튼은 게임 기본 가방 창에 있습니다. 가방 애드온을 쓴다면 대신 "
+    .. "/fpp bank를 입력하세요."
+L.BANKSNAPSHOT_BUTTON = "가방 창 버튼"
+L.BANKSNAPSHOT_BUTTON_DESC = "가방 창 제목 줄에서 은행 버튼이 놓일 위치입니다."
+L.BANKSNAPSHOT_BUTTON_OFF = "버튼 없음"
+L.BANKSNAPSHOT_SEEN = "마지막 확인: %s" -- how long ago, such as "3h ago"
+L.BANKSNAPSHOT_NEVER = "아직 확인 안 함"
+L.BANKSNAPSHOT_EMPTY = "은행 스냅샷을 켠 채로 은행을 한 번 열면 여기에서 볼 수 있습니다."
+L.BANKSNAPSHOT_HINT = "<클릭하면 은행을 봅니다>"
+L.BANKSNAPSHOT_COMMAND = "마지막으로 본 은행 표시"
+L.BANKSNAPSHOT_OFF = "은행 스냅샷이 꺼져 있습니다."
+
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "채집 숙련도 툴팁"
 -- Headers over its options in Settings
