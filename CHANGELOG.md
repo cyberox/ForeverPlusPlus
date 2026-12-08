@@ -91,6 +91,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Tooltips**: Quest Lines can Hide Group Members' Progress: your own objectives stay, and your group members' names and progress are left out. Thanks to xh43k for the idea.
 - **Tooltips**: Remember Inspected Players, off by default, keeps showing a player's item level and specialization once they're too far away to inspect, with how long ago they were read in gray, as "(12m ago)", until a new inspect replaces them. Inspect From Farther, off by default, asks the server for them even when the game says the player is out of inspect range, and gives up on a player it doesn't answer for, for a minute.
 - **Tooltips**: Anchor to Cursor has Side of Cursor, which puts tooltips above, below, to the left or right of the mouse, or at a corner of it, and Horizontal Offset and Vertical Offset, which move them further from it, so a tooltip doesn't cover what you point at. They start above the mouse with no offset, where tooltips show now. Thanks to the CurseForge tester who asked for it.
+- **Loot Log**: Attach to Chat Window, off by default, sits the log on top of the main chat window's tabs, as wide as the window, or at its right, so it moves and resizes with the chat window. Set it back to Off and the log goes back to the place you gave it in Edit Mode. Thanks to the CurseForge tester who asked for it.
 
 ### Changed
 

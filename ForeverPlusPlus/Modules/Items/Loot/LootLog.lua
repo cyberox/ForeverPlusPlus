@@ -12,6 +12,10 @@
 -- Reputation and Experience add lines that aren't loot: reputation from its own chat lines
 -- (CHAT_MSG_COMBAT_FACTION_CHANGE, ns.Loot too), and experience from how much the player's own
 -- changed (PLAYER_XP_UPDATE), so no chat text is read for it.
+--
+-- Attach to Chat Window anchors the log to the main chat window (ChatFrame1), on top of its tabs
+-- or at its right, so it follows the window as it moves and resizes. Meanwhile it's out of Edit
+-- Mode's frames, and its own place (logX, logY) is kept for when it's Off again.
 local _, ns = ...
 
 local ipairs, format, tremove, GetTime = ipairs, string.format, table.remove, GetTime
@@ -60,6 +64,9 @@ local module = ns.modules.Loot:NewPart({
     logScale = 100, -- percent
     logX = -450, -- the log's offset from the center of the screen: by default, above the chat window
     logY = -60,
+    -- Attach to Chat Window: "top" (above the main chat window's tabs, as wide as it) or "right"
+    -- (beside it); logX and logY are kept meanwhile and used again when it's "off".
+    chatDock = "off",
 })
 module.quickToggle = "loot"
 module.added = "1.10.0"
@@ -122,6 +129,10 @@ module:AddOptions(ns.Options({
         requires = "sound", section = L.LOOTLOG_SECTION_LINES, choices = QUALITIES, added = "2.0.0" },
     -- The frame: its scale (Edit Mode's slider too), its shape, and the box's look.
     ns.EditMode.ScaleOption("logScale", { section = L.EDITMODE_SECTION }),
+    { key = "chatDock", name = L.LOOTLOG_CHAT_DOCK, description = L.LOOTLOG_CHAT_DOCK_DESC,
+        section = L.EDITMODE_SECTION, added = "2.0.0",
+        choices = { { "off", L.LOOTLOG_CHAT_DOCK_OFF }, { "top", L.POSITION_TOP },
+            { "right", L.POSITION_RIGHT } } },
     { key = "width", name = L.COMPASSBAR_WIDTH, description = L.LOOTLOG_WIDTH_DESC,
         min = 150, max = 500, step = 10, format = L.ICONMARK_PIXELS,
         section = L.EDITMODE_SECTION, added = "2.0.0" },
@@ -223,11 +234,14 @@ local shown = {} -- the lines up, oldest first
 local pool = {}
 local hovered -- the line under the mouse, with Tooltips on: held up, unfaded, until it leaves
 
+-- The real log's width: Width, or the chat window's while it's attached along its top.
+local logWidth
+
 -- Puts a line in a box, `back` lines from the newest: up from the bottom, or down from the top
 -- with New Lines At on Top, and as wide as the box is inside.
 local function anchor(line, box, back)
     local db = module.db
-    line:SetWidth(db.width - PAD * 2)
+    line:SetWidth((box == frame and logWidth or db.width) - PAD * 2)
     line:ClearAllPoints()
     if db.logGrow == "down" then
         line:SetPoint("TOPLEFT", box, "TOPLEFT", PAD, -(PAD + back * LINE_HEIGHT))
@@ -247,8 +261,24 @@ local function boxSize()
     return module.db.width, module.db.lines * LINE_HEIGHT + PAD * 2
 end
 
+-- Attach to Chat Window: the main chat window and the side the log sits on, or nil while the log
+-- has its own place. Only our frame is anchored to it; the chat window is never touched.
+local function dockedTo()
+    local side, chat = module.db.chatDock, _G.ChatFrame1
+    if (side == "top" or side == "right") and chat then
+        return chat, side
+    end
+end
+
 local function size()
-    frame:SetSize(boxSize())
+    local width, height = boxSize()
+    local chat, side = dockedTo()
+    if side == "top" then
+        -- As wide as the chat window, its text lined up with the chat's.
+        width = chat:GetWidth() * chat:GetEffectiveScale() / frame:GetEffectiveScale() + PAD * 2
+    end
+    logWidth = width
+    frame:SetSize(width, height)
 end
 
 -- The mouse is off a line, or the line is going: our tooltip on it goes too.
@@ -615,12 +645,50 @@ local function newFrame()
     return f
 end
 
-local function place()
-    size()
+local DOCK_GAP = 4 -- between the chat window's tabs, or its right edge, and the log's box
+
+-- Puts the log on the chat window: above its tabs, its text lined up with the chat's, or at its
+-- right, the bottom lines level. The anchor follows the window as it moves and resizes by itself.
+local function dock(chat, side)
+    local ratio = chat:GetEffectiveScale() / frame:GetEffectiveScale()
+    frame:ClearAllPoints()
+    if side == "top" then
+        local tab = _G.ChatFrame1Tab
+        local above = tab and tab:GetHeight() * tab:GetEffectiveScale() / frame:GetEffectiveScale() or 0
+        frame:SetPoint("BOTTOMLEFT", chat, "TOPLEFT", -PAD, above + DOCK_GAP)
+    else
+        frame:SetPoint("BOTTOMLEFT", chat, "BOTTOMRIGHT", DOCK_GAP * ratio + PAD, -PAD)
+    end
+end
+
+-- In Edit Mode the log shows made-up loot, so it can be placed (below, with the samples).
+local editMode, place
+
+-- On its own, the log is one of Edit Mode's frames; attached, it follows the chat window, which
+-- Edit Mode moves, so it isn't one, and a drag can't write over its own place.
+local function registerEditMode()
+    if dockedTo() then
+        ns.EditMode.Unregister(frame)
+        if ns.EditMode.IsActive() then
+            editMode(true)
+        end
+    else
+        ns.EditMode.RegisterModule(module, frame, L.LOOTLOG_TITLE, place, editMode,
+            { x = "logX", y = "logY", scale = "logScale" })
+    end
+end
+
+function place()
     frame:SetScale(module.db.logScale / 100)
+    size()
     ns.Frames.StyleBox(frame, module.db.border, module.db.background, module.db.borderStyle,
         module.db.borderSize)
-    ns.EditMode.Place(frame, module.db.logX, module.db.logY)
+    local chat, side = dockedTo()
+    if chat then
+        dock(chat, side)
+    else
+        ns.EditMode.Place(frame, module.db.logX, module.db.logY)
+    end
     while #shown > module.db.lines do
         release(shown[1])
     end
@@ -819,12 +887,34 @@ module.preview = {
     end,
 }
 
--- In Edit Mode the log shows made-up loot, so it can be placed.
-local function editMode(active)
+function editMode(active)
     if active then
         showSamples()
     else
         clear()
+    end
+end
+
+-- Attached, the log shows its made-up loot while Edit Mode is open too, beside the chat window
+-- being placed.
+local function onEditModeShown()
+    if dockedTo() then
+        editMode(true)
+    end
+end
+
+local function onEditModeHidden()
+    if dockedTo() then
+        editMode(false)
+    end
+end
+
+-- A wider or narrower chat window makes the log along its top as wide.
+local function onChatSized()
+    local _, side = dockedTo()
+    if frame and side == "top" then
+        size()
+        layout()
     end
 end
 
@@ -848,8 +938,10 @@ function module:OnEnable()
         end
     end
     setChatFilter(self.db.hideInChat)
-    ns.EditMode.RegisterModule(self, frame, L.LOOTLOG_TITLE, place, editMode,
-        { x = "logX", y = "logY", scale = "logScale" })
+    self:HookScript(_G.ChatFrame1, "OnSizeChanged", onChatSized)
+    self:HookScript(_G.EditModeManagerFrame, "OnShow", onEditModeShown)
+    self:HookScript(_G.EditModeManagerFrame, "OnHide", onEditModeHidden)
+    registerEditMode()
 end
 
 function module:OnDisable()
@@ -887,5 +979,8 @@ function module:OnOptionChanged(option)
         restyle()
     elseif frame then
         place()
+        if option == "chatDock" and self.enabled then
+            registerEditMode()
+        end
     end
 end

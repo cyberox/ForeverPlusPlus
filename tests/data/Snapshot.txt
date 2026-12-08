@@ -622,6 +622,7 @@ option Loot.background | slider 0 in 0..100 step 5 | part lootLog
 option Loot.border | checkbox false | part lootLog
 option Loot.borderSize | slider 100 in 50..200 step 10 | part lootLog
 option Loot.borderStyle | dropdown "tooltip" of hud,tooltip | part lootLog
+option Loot.chatDock | dropdown "off" of off,top,right | part lootLog
 option Loot.counts | checkbox true | part lootRolls
 option Loot.currency | checkbox true | part lootLog
 option Loot.duration | slider 10 in 5..60 step 5 | part lootLog

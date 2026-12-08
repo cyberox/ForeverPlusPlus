@@ -471,6 +471,11 @@ ns.changelog = {
                     .. "Offset and Vertical Offset, which move them further from it, so a tooltip "
                     .. "doesn't cover what you point at. They start above the mouse with no offset, "
                     .. "where tooltips show now. Thanks to the CurseForge tester who asked for it." },
+                { L.LOOTLOG_TITLE, "Attach to Chat Window, off by default, sits the log on top of the "
+                    .. "main chat window's tabs, as wide as the window, or at its right, so it moves "
+                    .. "and resizes with the chat window. Set it back to Off and the log goes back to "
+                    .. "the place you gave it in Edit Mode. Thanks to the CurseForge tester who asked "
+                    .. "for it." },
             } },
             { L.CHANGELOG_CHANGED, {
                 { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "
