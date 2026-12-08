@@ -682,6 +682,9 @@ ns.changelog = {
                 "Alert sounds play at full volume, in Error Catcher, Durability Warning, Flight "
                     .. "Timer, Combat Alert, and every other Sound choice. Some, such as Error Buzz, "
                     .. "played at half. Thanks to xh43k for the report.",
+                { L.CHATTOOLS_TITLE, "Chat Copy copies the chat tab you're looking at. After you "
+                    .. "clicked a whisper tab and closed it, the window kept reading that closed tab "
+                    .. "and could open empty. Thanks to Bisonsky65995 for the report." },
             } },
         },
     },

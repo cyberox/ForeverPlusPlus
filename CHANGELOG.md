@@ -152,6 +152,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Quest Item Button**: The button shows range and use as an action button does: its key goes red while your target is out of the item's range, and the icon goes gray when you can't use the item or blue without the mana. With Action Bar Colors on, the whole icon takes that module's tints too.
 - **Quest Item Button**: An item in your bags is no longer offered once its quest is ready to hand in. Skip Finished Quests, on by default, turns that off for a quest that needs its item at the hand-in.
 - **Quest Nameplates**: The count beside the quest icon follows its Outline and Smooth Text options, and Text Style's font, as soon as you change them. It kept the look it had until a reload.
+- **Chat Tools**: Chat Copy copies the chat tab you're looking at. After you clicked a whisper tab and closed it, the window kept reading that closed tab and could open empty. Thanks to Bisonsky65995 for the report.
 - **Quest Nameplates**: The count is outlined like the name on the same nameplate while its Outline follows a Text Style left at Default. It had no outline, the one text on the plate without one.
 - **Combat Alert**: The box around the alert in Edit Mode fits its text, at any scale and in any language. It was far wider than the text. Thanks to xh43k for the report.
 - **Minimap Button**: The button no longer shows on ForeverFarmHUD's or FarmHud's map in the middle of the screen, and comes back on the minimap's edge when the HUD is turned off.

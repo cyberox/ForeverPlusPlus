@@ -960,6 +960,20 @@ function Chat.FrontTab()
     return nil
 end
 
+---The chat window the player is looking at: the tab they last clicked while it's still on screen,
+---else the docked window in front, else the main one. SELECTED_CHAT_FRAME changes only when a tab
+---is clicked (FCF_Tab_OnClick), and closing that window (FCF_Close) leaves it there, so after a
+---whisper tab is read and closed it still names that hidden window. A docked window that isn't in
+---front is hidden too, so it gives way to the dock's choice.
+---@return table? window
+function Chat.Selected()
+    local clicked, dock = _G.SELECTED_CHAT_FRAME, _G["GENERAL_CHAT_DOCK"]
+    if clicked and clicked.IsShown and clicked:IsShown() then
+        return clicked
+    end
+    return dock and dock.selected or _G.ChatFrame1
+end
+
 ---A small button in the art of Blizzard's chat menu and channel buttons, with an icon on it, for
 ---the column (Chat.AddButton). It sits in the frame that holds them, so it fades with them.
 ---@param texture string the icon's texture path

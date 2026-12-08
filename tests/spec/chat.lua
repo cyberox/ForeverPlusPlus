@@ -45,6 +45,24 @@ eq(Chat.HasTooltip(nil), false, "has tooltip: nil")
 T.game.secret = "<secret>"
 eq(Chat.HasTooltip(T.game.secret), false, "has tooltip: a secret link is left alone")
 T.game.secret = nil
+-- Chat.Selected: the window the player is looking at, never a closed one the last tab click named
+do
+    local function window(shown)
+        return { IsShown = function() return shown end }
+    end
+    local main, whisper, other = window(true), window(false), window(true)
+    local oldMain, oldClicked, oldDock = ChatFrame1, SELECTED_CHAT_FRAME, GENERAL_CHAT_DOCK
+    ChatFrame1, GENERAL_CHAT_DOCK = main, { selected = main }
+    SELECTED_CHAT_FRAME = whisper
+    eq(Chat.Selected(), main, "selected: a closed whisper tab gives way to the dock's front window")
+    GENERAL_CHAT_DOCK.selected = other
+    eq(Chat.Selected(), other, "selected: the dock's front window when it isn't the main one")
+    SELECTED_CHAT_FRAME = other
+    eq(Chat.Selected(), other, "selected: the tab last clicked while it's on screen")
+    SELECTED_CHAT_FRAME, GENERAL_CHAT_DOCK = nil, nil
+    eq(Chat.Selected(), main, "selected: the main window with nothing else to go by")
+    ChatFrame1, SELECTED_CHAT_FRAME, GENERAL_CHAT_DOCK = oldMain, oldClicked, oldDock
+end
 -- Chat.TimestampFormat and Chat.Stamp, as Blizzard's chat setting and BetterDate give them
 eq(Chat.Stamp(), "", "no stamp while chat timestamps are off")
 time, date = function() return 0 end, function(fmt) return "D(" .. fmt .. ")" end

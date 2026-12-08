@@ -56,7 +56,7 @@ local button, window
 ---holds (Blizzard's windows keep 128).
 ---@return string
 local function chatText()
-    local frame = SELECTED_CHAT_FRAME or ChatFrame1
+    local frame = Chat.Selected()
     if not (frame and frame.GetNumMessages and frame.GetMessageInfo) then
         return ""
     end
@@ -299,7 +299,7 @@ local function onStampClick(_, link, _, button, frame)
     if not id then
         return
     end
-    frame = frame or SELECTED_CHAT_FRAME or ChatFrame1
+    frame = frame or Chat.Selected()
     if not (frame and frame.GetNumMessages and frame.GetMessageInfo) then
         return
     end
