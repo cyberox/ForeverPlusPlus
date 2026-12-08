@@ -241,3 +241,66 @@ ns.StandIns.Release("Auctionator")
 Auctionator = standIn
 eq(Prices.AuctionatorLoaded(), true, "auctionator: the same table set by someone else does")
 Auctionator = nil
+
+-- What an item is worth posting at, and which items in the bags are (Quick Post's list, and Mail's
+-- Bank Alt's), by the same rule.
+local same = T.same
+T.game.clock = NOW
+local seen = {
+    [2589] = { 120, NOW - 60 }, -- Linen Cloth, worth posting
+    [2592] = { 500, NOW - 60 }, -- Wool Cloth, worth posting
+    [6948] = { 300, NOW - 3 * Prices.POST_AGE }, -- worth posting at a price too old to post at
+    [100] = { 10, NOW }, -- a vendor pays more
+    [555] = { 1000, NOW }, -- a quest item
+}
+sells[2592], sells[100], sells[555] = 50, 20, 1
+Prices.SetSource({
+    price = function(id)
+        local s = seen[id]
+        if s then
+            return s[1], s[2]
+        end
+    end,
+    itemByName = function() return nil end,
+    inline = function() return false end,
+})
+same({ Prices.Worth(2589, 13, NOW, true) }, { 120, NOW - 60 }, "worth: the price seen")
+local worth, worthSeen, worthStale = Prices.Worth(6948, 0, NOW, true)
+same({ worth == nil, worthSeen, worthStale }, { true, NOW - 3 * Prices.POST_AGE, 300 }, "worth: too old, as stale")
+worth, worthSeen, worthStale = Prices.Worth(100, 20, NOW, true)
+same({ worth == nil, worthStale == nil }, { true, true }, "worth: not when a vendor pays more")
+
+C_Item.GetItemNameByID = function(id)
+    return "Item " .. id
+end
+local bagSlots = {
+    [0] = { { itemID = 2589, stackCount = 20, hyperlink = "[Linen Cloth]" }, { itemID = 2592, stackCount = 5,
+        isBound = true }, { itemID = 2589, stackCount = 7 }, false },
+    [1] = { { itemID = 6948, stackCount = 1 }, { itemID = 100, stackCount = 3 }, { itemID = 2592, stackCount = 4 },
+        { itemID = 2592, stackCount = 1, isLocked = true }, { itemID = 555, stackCount = 1 } },
+}
+C_Container = {
+    GetContainerNumSlots = function(bag) return bagSlots[bag] and #bagSlots[bag] or 0 end,
+    GetContainerItemInfo = function(bag, slot) return bagSlots[bag][slot] or nil end,
+    GetContainerItemQuestInfo = function(bag, slot)
+        return bag == 1 and slot == 5 and { isQuestItem = true } or nil
+    end,
+}
+T.load("Lib/Bags", ns)
+local list, stale = Prices.BagItems()
+same({ #list, list[1].itemID, list[2].itemID }, { 2, 2589, 2592 }, "bag items: worth posting, most worth first")
+same({ list[1].count, #list[1].stacks, list[1].stacks[2].slot, list[1].link, list[1].name },
+    { 27, 2, 3, "[Linen Cloth]", "Item 2589" }, "bag items: every stack of an item counted together")
+same({ list[2].count, list[2].bag, list[2].slot }, { 4, 1, 3 }, "bag items: bound and locked stacks left out")
+same({ #stale, stale[1].itemID, stale[1].price, stale[1].stale }, { 1, 6948, 300, true },
+    "bag items: a price too old to post at comes apart")
+list = Prices.BagItems({ hidden = { [2589] = true }, quest = true })
+same({ #list, list[1].itemID, list[2].itemID }, { 2, 2592, 555 }, "bag items: hidden ones out, quest items in when asked")
+list = Prices.BagItems({
+    price = function(id) return id == 100 and 25 or nil, NOW end,
+    keep = function(entry, bag, slot) entry.extra = bag .. ":" .. slot end,
+})
+same({ #list, list[1].itemID, list[1].extra }, { 1, 100, "1:2" }, "bag items: a price of the caller's, and its keep")
+list = Prices.BagItems({ keep = function() return false end })
+eq(#list, 0, "bag items: keep passes a stack over")
+Prices.SetSource(nil)

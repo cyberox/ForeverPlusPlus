@@ -188,6 +188,24 @@ eq(Bags.Room(10, 20), 25, "bags: nor before the game has the item's data")
 bit = hadBit
 C_Item = hadItem
 
+-- Quest items: the game's word for the slot (an item for a quest, or one that starts one), or an
+-- item filed as a quest item.
+C_Container.GetContainerItemQuestInfo = function(bag, slot)
+    if bag == 0 and slot == 1 then
+        return { isQuestItem = true }
+    elseif bag == 0 and slot == 3 then
+        return { questID = 5 }
+    end
+    return {}
+end
+T.game.cachedItems[777] = { 777, "Quest", "", "", 0, 12 }
+T.load("Lib/Bags", ns) -- with the game's C_Item back
+Bags = ns.Bags
+eq(Bags.IsQuestItem(0, 1, 10), true, "quest item: one a quest needs")
+eq(Bags.IsQuestItem(0, 3, 12), true, "quest item: one that starts a quest")
+eq(Bags.IsQuestItem(1, 1, 777), true, "quest item: one filed as a quest item")
+eq(Bags.IsQuestItem(1, 1, 20), false, "quest item: not anything else")
+
 C_Container = nil
 T.load("Lib/Bags", ns)
 eq(ns.Bags.Each(function() return true end), nil, "bags: no walk on a client without C_Container")

@@ -271,7 +271,7 @@ L.VENDORS_SECTION_WINDOW = "商人窗口"
 
 -- Mail
 L.MAIL_TITLE = "邮件"
-L.MAIL_DESC = "让邮箱更快捷：一键收取或退回邮件，从菜单中选择收件人，一次打开或退回多封邮件，并在聊天中看到收取了什么。"
+L.MAIL_DESC = "让邮箱更快捷：一键收取或退回邮件，从菜单中选择收件人，一次打开或退回多封邮件，在聊天中看到收取了什么，并把能在拍卖行卖出的物品寄给银行小号。"
 L.MAIL_REFUSED = "游戏拒绝了Forever++的邮件操作，重新载入前不再进行。"
 L.MAIL_REFUSED_DESC = "游戏不允许插件收取、退回或附加邮件。Error Catcher会显示被拒绝的内容。"
 L.MAIL_ITEM_COUNT = "%s x%d"
@@ -305,6 +305,37 @@ L.MAIL_SUMMARY_DESC = "离开邮箱时在聊天中说出你从邮件收取的物
 L.MAIL_SUMMARY_CHAT_DESC = "说出一次访问邮箱收取了什么。"
 L.MAIL_SUMMARY_LINE = "来自邮件：%s"
 L.MAIL_SUMMARY_MORE = { "还有%d件物品" }
+L.MAIL_BANKALT_TITLE = "银行小号"
+L.MAIL_BANKALT_DESC = "写邮件时在邮箱旁显示一个面板，按“快速上架”的判断列出你背包中在拍卖行比卖给商人更值钱的物品，以便寄给你的银行小号。点击一件物品即可附加它，或点击“发送”全部寄出，每封邮件最多12件。"
+L.MAIL_BANKALT_QUEST = "任务物品"
+L.MAIL_BANKALT_QUEST_DESC = "也列出可以在拍卖行出售的任务物品。关闭则不列出它们，以免任务仍需要的物品被寄走。"
+L.MAIL_BANKALT_NO_PRICES_DESC = "没有拍卖价格，“银行小号”无法判断哪些物品比卖给商人更值钱，因此列表为空。"
+L.MAIL_BANKALT_LIMITS = "每次点击寄出一封邮件，从不寄出灵魂绑定的物品。"
+L.MAIL_BANKALT_LIMITS_DESC = "每次点击“发送”最多寄出12件物品，并等待游戏告知邮件已寄出。任何时候见到的价格都算数：你银行小号的“快速上架”会在上架前检查它们。"
+L.MAIL_BANKALT_SEND = "发送"
+L.MAIL_BANKALT_SEND_NEXT = { "将%d件物品寄给%s。" }
+L.MAIL_BANKALT_SEND_LEFT = { "之后还有%d封邮件。" }
+L.MAIL_BANKALT_ATTACH = "附加"
+L.MAIL_BANKALT_ATTACH_TIP = "将这件物品放得下的每一组都附加到你正在写的邮件中，邮件还没有收件人时寄给你的银行小号。"
+L.MAIL_BANKALT_SUMMARY = { "%d件物品值得上架" }
+L.MAIL_BANKALT_MAILS = { "%d封邮件，共%s" }
+L.MAIL_BANKALT_ROW_INFO = "x%d   每个%s"
+L.MAIL_BANKALT_KEPT_INFO = "x%d   不随“发送”寄出"
+L.MAIL_BANKALT_HINT_KEEP = "<右键点击以不随“发送”寄出>"
+L.MAIL_BANKALT_HINT_SEND = "<右键点击以重新寄出>"
+L.MAIL_BANKALT_TO = "银行小号：%s"
+L.MAIL_BANKALT_PICK = "选择银行小号"
+L.MAIL_BANKALT_PICK_TIP = "选择“发送”寄往的本服务器角色。"
+L.MAIL_BANKALT_CLEAR = "不设银行小号"
+L.MAIL_BANKALT_NO_CHARACTERS = "开启此功能后登录你的其他角色，即可在此列出。"
+L.MAIL_BANKALT_NO_ALT = "请先在下方选择银行小号。"
+L.MAIL_BANKALT_IS_SELF = "这就是你的银行小号。"
+L.MAIL_BANKALT_BUSY = "正在等待上一封邮件寄出。"
+L.MAIL_BANKALT_FORM_USED = "你正在写的邮件中有你自己放入的物品。请先寄出或取下它们。"
+L.MAIL_BANKALT_FULL = "你正在写的邮件已满。"
+L.MAIL_BANKALT_NO_POSTAGE = "没有足够的钱支付邮资。"
+L.MAIL_BANKALT_EMPTY = "你背包中没有在拍卖行比卖给商人更值钱的物品。"
+L.MAIL_BANKALT_EMPTY_NO_PRICES = "还没有拍卖价格。打开“拍卖行”的“拍卖价格”，它会在你打开拍卖行时扫描。"
 
 -- ItemTooltips (its parts' sections use SELLPRICE_TITLE, REPAIRCOST_TITLE, ITEMCOUNT_TITLE,
 -- DISENCHANT_TITLE, STATCOLORS_TITLE, SHORTSTATS_TITLE, NEWITEM_TITLE, CRAFTEDCOMPARE_TITLE, and

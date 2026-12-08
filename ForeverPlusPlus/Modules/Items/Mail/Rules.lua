@@ -1,6 +1,6 @@
 -- Mail's rules: what a mail lets be taken or returned, the order a run of selected mails goes in,
--- when the next call may go out, which mail an index still is, the names the To: menu offers, and
--- which takes reached the bags. Only the rules, with no frames and no calls to the game, so the
+-- when the next call may go out, which mail an index still is, the names the To: menu offers,
+-- which takes reached the bags, and Bank Alt's mails and whom they go to. Only the rules, with no frames and no calls to the game, so the
 -- offline tests run them; Mail.lua reads the inbox and hands it here.
 --
 -- A mail as these see it (Mail.lua's internal.Header):
@@ -274,6 +274,92 @@ function internal.Names(names, skip)
     end
     sort(out, function(a, b) return a:lower() < b:lower() end)
     return out
+end
+
+-- Bank Alt ------------------------------------------------------------------------------------------
+
+---The stacks Bank Alt's Send Mail sends, in mails of `perMail` attachments, a stack each: every
+---stack of `items` (Prices.BagItems' entries, most worth first) in that order, but the items kept
+---out (`kept`). Each mail is a list of `{ bag, slot, itemID, count }`.
+---@param items table[]
+---@param kept? table itemID -> true
+---@param perMail number ATTACHMENTS_MAX_SEND
+---@return table[] mails
+function internal.Batches(items, kept, perMail)
+    local mails, mail = {}, nil
+    perMail = perMail >= 1 and perMail or 1
+    for _, item in ipairs(items or {}) do
+        if not (kept and kept[item.itemID]) then
+            for _, stack in ipairs(item.stacks or {}) do
+                if not mail or #mail >= perMail then
+                    mail = {}
+                    mails[#mails + 1] = mail
+                end
+                mail[#mail + 1] = { bag = stack.bag, slot = stack.slot, itemID = item.itemID, count = stack.count }
+            end
+        end
+    end
+    return mails
+end
+
+---Whether a name is the character playing: its first name, or its full name with its surname, in
+---any case.
+---@param name string?
+---@param me string? UnitName("player")
+---@param surname? string its second value
+---@param separator? string
+---@return boolean
+function internal.IsSelf(name, me, surname, separator)
+    if type(name) ~= "string" or type(me) ~= "string" or me == "" then
+        return false
+    end
+    local wanted = name:lower()
+    if wanted == me:lower() then
+        return true
+    end
+    return wanted == ns.Characters.FullName(me, surname, separator):lower()
+end
+
+---Where Bank Alt keeps a realm's pick: under the realm's name, or "?" when the game didn't say it.
+---@param realm? string
+---@return string
+function internal.RealmKey(realm)
+    return type(realm) == "string" and realm ~= "" and realm or "?"
+end
+
+---The bank alt picked for this realm (`saved`: realm key -> a character's key in Lib/Characters.lua,
+---the pick under "?" counting for a realm the game names as well): its full name to send to and
+---its record, or nil and why there's none to send to: "none" (none picked, or it was forgotten),
+---"self" (it's the character playing), or "realm" (it's on another realm).
+---@param saved table?
+---@param characters table[] Lib/Characters.lua's List()
+---@param realm? string this realm
+---@param separator? string
+---@return string? name
+---@return table|string|nil characterOrWhy
+function internal.BankAlt(saved, characters, realm, separator)
+    if type(saved) ~= "table" then
+        return nil, "none"
+    end
+    local key = saved[internal.RealmKey(realm)]
+    if key == nil and realm then
+        key = saved["?"]
+    end
+    if key == nil then
+        return nil, "none"
+    end
+    for _, character in ipairs(characters or {}) do
+        if character.key == key and character.name then
+            if character.current then
+                return nil, "self"
+            end
+            if not ns.Characters.SameRealm(character.realm, realm) then
+                return nil, "realm"
+            end
+            return ns.Characters.FullName(character.name, character.surname, separator), character
+        end
+    end
+    return nil, "none"
 end
 
 -- What a visit took ----------------------------------------------------------------------------------

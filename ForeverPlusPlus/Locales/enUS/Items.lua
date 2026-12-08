@@ -327,10 +327,11 @@ L.VENDORS_DESC = "Repair your gear, sell your junk, and restock ammo and reagent
     .. "vendor, buy more than a stack at once, and see 20 items to a page."
 L.VENDORS_SECTION_WINDOW = "Vendor Window" -- the header over the parts that change the vendor's window
 
--- Mail (its parts: Express Clicks, Recipients, Select Mail, Mail Summary)
+-- Mail (its parts: Express Clicks, Recipients, Select Mail, Mail Summary, Bank Alt)
 L.MAIL_TITLE = "Mail"
 L.MAIL_DESC = "Make the mailbox quicker: take or return a mail with one click, pick whom to send to "
-    .. "from a menu, open or return many mails at once, and see in chat what you took."
+    .. "from a menu, open or return many mails at once, see in chat what you took, and send what "
+    .. "sells at auction to a bank alt."
 L.MAIL_REFUSED = "The game refused a mail action from Forever++, so it stops until you reload."
 L.MAIL_REFUSED_DESC = "The game didn't let an addon take, return, or attach mail. Error Catcher shows "
     .. "what was refused."
@@ -371,6 +372,44 @@ L.MAIL_SUMMARY_DESC = "Say in chat the items you took from the mail once you lea
 L.MAIL_SUMMARY_CHAT_DESC = "Say what a visit to the mailbox took."
 L.MAIL_SUMMARY_LINE = "From the mail: %s" -- the items, in a list
 L.MAIL_SUMMARY_MORE = { "%d more item", "%d more items" }
+L.MAIL_BANKALT_TITLE = "Bank Alt"
+L.MAIL_BANKALT_DESC = "Show a panel beside the mailbox while you write a mail, with the items in your bags "
+    .. "that sell at auction for more than a vendor pays, as Quick Post judges them, to mail them to your "
+    .. "bank alt. Click one to attach it, or Send to mail them all, up to 12 a mail."
+L.MAIL_BANKALT_QUEST = "Quest Items"
+L.MAIL_BANKALT_QUEST_DESC = "List quest items that can be sold at auction too. Off leaves them out, so one "
+    .. "a quest still needs is never mailed away."
+L.MAIL_BANKALT_NO_PRICES_DESC = "Without auction prices, Bank Alt can't tell what sells for more than a "
+    .. "vendor pays, so its list stays empty."
+L.MAIL_BANKALT_LIMITS = "Sends one mail a click, and never a soulbound item."
+L.MAIL_BANKALT_LIMITS_DESC = "Each click on Send mails up to 12 items and waits for the game to say it "
+    .. "went. Prices of any age count: your bank alt's Quick Post checks them before it posts."
+L.MAIL_BANKALT_SEND = "Send"
+L.MAIL_BANKALT_SEND_NEXT = { "Mail %d item to %s.", "Mail %d items to %s." } -- how many, the bank alt
+L.MAIL_BANKALT_SEND_LEFT = { "%d more mail after this one.", "%d more mails after this one." }
+L.MAIL_BANKALT_ATTACH = "Attach"
+L.MAIL_BANKALT_ATTACH_TIP = "Attach every stack of it that fits to the mail you're writing, addressed to "
+    .. "your bank alt when it has no recipient yet."
+L.MAIL_BANKALT_SUMMARY = { "%d item worth posting", "%d items worth posting" }
+L.MAIL_BANKALT_MAILS = { "%d mail, %s in all", "%d mails, %s in all" } -- how many mails, their worth
+L.MAIL_BANKALT_ROW_INFO = "x%d   %s each" -- how many in the bags, the price for one
+L.MAIL_BANKALT_KEPT_INFO = "x%d   kept out of Send"
+L.MAIL_BANKALT_HINT_KEEP = "<Right click to keep it out of Send>"
+L.MAIL_BANKALT_HINT_SEND = "<Right click to send it again>"
+L.MAIL_BANKALT_TO = "Bank Alt: %s" -- a character's name
+L.MAIL_BANKALT_PICK = "Pick Your Bank Alt"
+L.MAIL_BANKALT_PICK_TIP = "Pick the character on this realm that Send mails to."
+L.MAIL_BANKALT_CLEAR = "No Bank Alt"
+L.MAIL_BANKALT_NO_CHARACTERS = "Log in on your other characters with this on to list them."
+L.MAIL_BANKALT_NO_ALT = "Pick your bank alt below first."
+L.MAIL_BANKALT_IS_SELF = "This is your bank alt."
+L.MAIL_BANKALT_BUSY = "Waiting for the last mail to go."
+L.MAIL_BANKALT_FORM_USED = "The mail you're writing holds items of your own. Send or remove them first."
+L.MAIL_BANKALT_FULL = "The mail you're writing is full."
+L.MAIL_BANKALT_NO_POSTAGE = "Not enough money for the postage."
+L.MAIL_BANKALT_EMPTY = "Nothing in your bags sells at auction for more than a vendor pays."
+L.MAIL_BANKALT_EMPTY_NO_PRICES = "No auction prices yet. Turn on Auction House's Auction Prices, and it "
+    .. "scans the auction house when you open it."
 
 -- ItemTooltips (a part with options of its own is a section named by its title, its checkbox under
 -- it with the same name: SELLPRICE_TITLE, ITEMCOUNT_TITLE, DISENCHANT_TITLE, SHORTSTATS_TITLE,

@@ -31,8 +31,8 @@ local _, ns = ...
 
 local L = ns.L
 
-local ipairs, pairs, sort, format, time, tonumber, unpack, min, max, select = ipairs, pairs, table.sort,
-    string.format, time, tonumber, unpack, math.min, math.max, select
+local ipairs, pairs, sort, format, time, tonumber, unpack, min, max = ipairs, pairs, table.sort,
+    string.format, time, tonumber, unpack, math.min, math.max
 local huge = math.huge
 local C_AuctionHouse, C_Container, C_Item, C_CVar = C_AuctionHouse, C_Container, C_Item, C_CVar
 local GetMoney, GameTooltip = GetMoney, GameTooltip
@@ -142,15 +142,6 @@ end
 
 local DURATIONS = { L.QUICKPOST_DURATION_1, L.QUICKPOST_DURATION_2, L.QUICKPOST_DURATION_3 }
 
-local function isQuestItem(bag, slot, itemID)
-    local quest = C_Container.GetContainerItemQuestInfo and C_Container.GetContainerItemQuestInfo(bag, slot)
-    if quest and (quest.isQuestItem or quest.questID) then
-        return true
-    end
-    local classID = select(6, C_Item.GetItemInfoInstant(itemID))
-    return classID == (Enum.ItemClass and Enum.ItemClass.Questitem or 12)
-end
-
 local function newLocation(bag, slot)
     return _G.ItemLocation:CreateFromBagAndSlot(bag, slot)
 end
@@ -197,78 +188,43 @@ local function deposit(entry, quantity)
     return C_AuctionHouse.CalculateItemDeposit and C_AuctionHouse.CalculateItemDeposit(location, duration(), quantity)
 end
 
--- The item's price to judge and post at, when it was seen, and its fresh check: the checked price
--- while it's fresh, or else the price last seen. A check that found nobody else selling leaves the
--- price last seen, of any age, since nothing undercuts it.
+-- The item's price to judge and post at, when it was seen, and a price too old to list it at:
+-- the checked price while it's fresh, or else the price last seen (Prices.Worth). A check that
+-- found nobody else selling leaves the price last seen, of any age, since nothing undercuts it.
 local function itemPrice(itemID, vendor, now, copperAllowed)
     local check = freshCheck(itemID, now)
     if check and check.price then
-        return Prices.PostPrice(check.price, check.at, vendor, now, copperAllowed), check.at, check
+        return Prices.PostPrice(check.price, check.at, vendor, now, copperAllowed), check.at, nil
     end
-    local auction, seenAt = Prices.Auction(itemID)
-    local maxAge = check and huge or nil
-    local price = Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed, maxAge)
-    -- Too old to list, but worth posting at that price: a rescan checks it.
-    local stale = not price and Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed, huge)
-    return price, seenAt, check, stale
+    if check then
+        local auction, seenAt = Prices.Auction(itemID)
+        return Prices.PostPrice(auction, seenAt, vendor, now, copperAllowed, huge), seenAt, nil
+    end
+    return Prices.Worth(itemID, vendor, now, copperAllowed)
 end
 
--- Every item in the bags worth posting, one entry an item: where its first unlocked, unbound
--- stack is, how many there are, and the price to post at. Most worth first. Then the items whose
--- price is too old to list them, for a rescan to check.
-local function worthPosting()
-    local byItem, list, stale = {}, {}, {}
-    local copperAllowed = not C_AuctionHouse.SupportsCopperValues or C_AuctionHouse.SupportsCopperValues()
-    local now = time()
-    local hidden, listQuest = module.db.postHidden, module.db.postQuest
+-- A stack the house takes: what it is (a commodity or not) and its fresh check go on the entry. A
+-- stack whose status is Unknown is passed over: the game hasn't loaded the item, and
+-- GET_ITEM_INFO_RECEIVED draws the list again.
+local function sellable(entry, bag, slot, _, now)
     local commodity = Enum.ItemCommodityStatus
-    ns.Bags.Each(function(bag, slot, info)
-        local itemID = info and info.itemID
-        -- A bound or locked stack (one being posted) can't go up; another of the item may.
-        if not itemID or info.isBound or info.isLocked or byItem[itemID] == false then
-            return
-        end
-        local entry = byItem[itemID]
-        if entry then
-            entry.count = entry.count + (info.stackCount or 1)
-            return
-        end
-        local vendor = Prices.Vendor(itemID)
-        local price, seenAt, check, old
-        if not hidden[itemID] then
-            price, seenAt, check, old = itemPrice(itemID, vendor, now, copperAllowed)
-        end
-        if not (price or old) or (not listQuest and isQuestItem(bag, slot, itemID)) then
-            byItem[itemID] = false
-            return
-        end
-        local location = newLocation(bag, slot)
-        local status = C_AuctionHouse.GetItemCommodityStatus(location)
-        -- Unknown: the game hasn't loaded the item; GET_ITEM_INFO_RECEIVED draws the list again.
-        if status == commodity.Unknown or not C_AuctionHouse.IsSellItemValid(location, false) then
-            return
-        end
-        entry = {
-            itemID = itemID, bag = bag, slot = slot, link = info.hyperlink, icon = info.iconFileID,
-            quality = info.quality, count = info.stackCount or 1, price = price or old, seenAt = seenAt,
-            check = check, vendor = vendor, commodity = status == commodity.Commodity,
-            name = C_Item.GetItemNameByID(itemID) or info.hyperlink or "",
-        }
-        byItem[itemID] = entry
-        if price then
-            list[#list + 1] = entry
-        else
-            stale[#stale + 1] = entry
-        end
-    end, true)
-    sort(list, function(a, b)
-        local va, vb = a.price * a.count, b.price * b.count
-        if va ~= vb then
-            return va > vb
-        end
-        return a.name < b.name
-    end)
-    return list, stale
+    local location = newLocation(bag, slot)
+    local status = C_AuctionHouse.GetItemCommodityStatus(location)
+    if status == commodity.Unknown or not C_AuctionHouse.IsSellItemValid(location, false) then
+        return false
+    end
+    entry.commodity = status == commodity.Commodity
+    entry.check = freshCheck(entry.itemID, now)
+end
+
+-- Every item in the bags worth posting, by the rule Lib/Prices.lua keeps (Prices.BagItems): one
+-- entry an item, where its first unlocked, unbound stack is, how many there are, and the price to
+-- post at. Most worth first. Then the items whose price is too old to list them, for a rescan to
+-- check.
+local function worthPosting()
+    return Prices.BagItems({
+        hidden = module.db.postHidden, quest = module.db.postQuest, price = itemPrice, keep = sellable,
+    })
 end
 
 -- The hidden items, whether or not they're in the bags, by name.

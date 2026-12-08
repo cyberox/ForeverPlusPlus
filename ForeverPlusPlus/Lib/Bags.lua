@@ -113,6 +113,26 @@ local function commonJunk(bag, slot, info)
     return not (quest and (quest.isQuestItem or quest.questID))
 end
 
+---Whether a bag slot's item is for a quest: the game says so for that slot (it starts a quest or a
+---quest needs it), or the item is filed as a quest item. Quick Post and Mail's Bank Alt leave these
+---out unless asked, since one a quest still needs shouldn't be a click from gone.
+---@param bag number
+---@param slot number
+---@param itemID number
+---@return boolean
+function Bags.IsQuestItem(bag, slot, itemID)
+    local quest = C_Container and C_Container.GetContainerItemQuestInfo
+        and C_Container.GetContainerItemQuestInfo(bag, slot)
+    if quest and (quest.isQuestItem or quest.questID) then
+        return true
+    end
+    if not (C_Item and C_Item.GetItemInfoInstant) then
+        return false
+    end
+    local classID = select(6, C_Item.GetItemInfoInstant(itemID))
+    return classID == (Enum and Enum.ItemClass and Enum.ItemClass.Questitem or 12)
+end
+
 ---Whether a bag slot's item may go as junk: a gray item, or with `common` a white one the game
 ---files as junk that isn't bound, for a quest, or worn, used, opened, or read; a vendor buys it,
 ---and it isn't locked. Its price isn't asked here.
