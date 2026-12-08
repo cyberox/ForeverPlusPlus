@@ -33,13 +33,18 @@ module.added = "0.9.0"
 
 -- Without auction prices there is nothing to price, and the crate's tooltip is Blizzard's own:
 -- a gray row in Settings says why.
+-- Its costs show on the crate in Auction Prices' preview, since a page shows the item tooltip once:
+-- a gray row under the band says where.
 module.notice = {
-    text = L.WAYLAIDCRATES_NO_PRICES,
-    description = L.WAYLAIDCRATES_NO_PRICES_DESC,
-    goTo = { module = "AuctionHouse", key = "auctionPrices" },
-    shown = function()
-        return not Prices.Available()
-    end,
+    {
+        text = L.WAYLAIDCRATES_NO_PRICES,
+        description = L.WAYLAIDCRATES_NO_PRICES_DESC,
+        goTo = { module = "AuctionHouse", key = "auctionPrices" },
+        shown = function()
+            return not Prices.Available()
+        end,
+    },
+    { text = L.WAYLAIDCRATES_SAMPLE, description = L.WAYLAIDCRATES_SAMPLE_DESC },
 }
 
 local LINES = internal.LINES
