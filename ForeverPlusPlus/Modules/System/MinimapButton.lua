@@ -9,7 +9,7 @@ local _, ns = ...
 
 local format, type, tremove, sort = string.format, type, table.remove, table.sort
 local cos, sin, rad, deg, atan2, floor = math.cos, math.sin, math.rad, math.deg, math.atan2, math.floor
-local abs, max = math.abs, math.max
+local max, min, sqrt = math.max, math.min, math.sqrt
 local ipairs, pairs, next, wipe = ipairs, pairs, next, wipe
 local CreateFrame, GetCursorPosition = CreateFrame, GetCursorPosition
 
@@ -628,12 +628,22 @@ end
 -- The minimap button ----------------------------------------------------------------------------
 
 local REACH = 40 -- how far past the minimap's edge a drag can take the button, in its pixels
+local EDGE = 5 -- LibDBIcon's radius: how far past the minimap's edge its buttons' middles sit
+
+-- How far past the edge LibDBIcon puts other addons' buttons: its radius while one has loaded it
+-- (an addon can change it, as Square Minimap's shape change reads it), else its default.
+local function edgeRadius()
+    local LibStub = _G.LibStub
+    local icons = type(LibStub) == "table" and LibStub("LibDBIcon-1.0", true)
+    local radius = icons and icons.radius
+    return ns.IsNumber(radius) and radius or EDGE
+end
 
 -- Where the player dragged it (`saved.x`, `saved.y`, from the minimap's middle), or until they
--- have, around the minimap's edge at the saved angle, its middle 10 past it: on a circle, or on a
--- square while the minimap is square (Lib/MinimapPins.lua), so it stays on the edge in a corner.
--- With Keep On Edge, always on the edge: a spot it was dragged to before goes to the edge in its
--- direction.
+-- have, around the minimap's edge at the saved angle, by LibDBIcon's rule (its updatePosition),
+-- so it lines up with other addons' buttons: on a circle, or on a square while the minimap is
+-- square (Lib/MinimapPins.lua), pushed out toward the square's edge and corners. With Keep On
+-- Edge, always on the edge: a spot it was dragged to before goes to the edge in its direction.
 local function place()
     local saved = module.db.saved
     local x, y
@@ -641,13 +651,15 @@ local function place()
         x, y = saved.x, saved.y
     else
         local angle = saved.x and saved.y and atan2(saved.y, saved.x) or rad(saved.angle or 200)
-        local radius = Minimap:GetWidth() / 2 + 10
+        local radius = Minimap:GetWidth() / 2 + edgeRadius()
         x, y = cos(angle), sin(angle)
         if ns.MinimapPins.Square() then
-            local far = max(abs(x), abs(y))
-            x, y = x / far, y / far
+            local diagonal = sqrt(2 * radius * radius) - 10
+            x = max(-radius, min(x * diagonal, radius))
+            y = max(-radius, min(y * diagonal, radius))
+        else
+            x, y = x * radius, y * radius
         end
-        x, y = x * radius, y * radius
     end
     button:ClearAllPoints()
     button:SetPoint("CENTER", Minimap, "CENTER", x, y)
@@ -710,10 +722,25 @@ local function onEnter(self)
     showTooltip(self, true)
 end
 
+-- The icon's edges trimmed as LibDBIcon trims them, and whole while the button is held down, its
+-- pressed look.
+local function trimIcon(icon, pressed)
+    local inset = pressed and 0 or 0.05
+    icon:SetTexCoord(inset, 1 - inset, inset, 1 - inset)
+end
+
+local function onMouseDown(self)
+    trimIcon(self.icon, true)
+end
+
+local function onMouseUp(self)
+    trimIcon(self.icon, false)
+end
+
 -- The usual round minimap button: Blizzard's tracking border around a small icon, laid out as
--- LibDBIcon does on Mainline clients like Forever's (the Classic offsets sit up and to the left).
--- What a button is drawn with: its art and its count. The real button's, and the sample's on the
--- module's page.
+-- LibDBIcon does on clients with the addon compartment, as Forever has (the Classic offsets sit
+-- up and to the left). What a button is drawn with: its art, its pressed look, and its count. The
+-- real button's, and the sample's on the module's page.
 local function dressButton(b)
     b:SetSize(31, 31)
     b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
@@ -726,7 +753,10 @@ local function dressButton(b)
     icon:SetTexture(ns.icon)
     icon:SetSize(18, 18)
     icon:SetPoint("CENTER")
-    icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+    trimIcon(icon, false)
+    b.icon = icon
+    b:SetScript("OnMouseDown", onMouseDown)
+    b:SetScript("OnMouseUp", onMouseUp)
     local border = b:CreateTexture(nil, "OVERLAY")
     border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
     border:SetSize(50, 50)

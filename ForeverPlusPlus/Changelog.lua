@@ -723,6 +723,10 @@ ns.changelog = {
                 { L.CHATTOOLS_TITLE, "Chat Copy copies the chat tab you're looking at. After you "
                     .. "clicked a whisper tab and closed it, the window kept reading that closed tab "
                     .. "and could open empty. Thanks to Bisonsky65995 for the report." },
+                { L.MINIMAPBUTTON_TITLE, "The button sits on the minimap's edge in line with "
+                    .. "other addons' buttons, the same distance out, and on a square minimap where "
+                    .. "theirs go. It sat a little further out. Its icon shows whole while you hold "
+                    .. "the button down, as theirs do." },
             } },
         },
     },

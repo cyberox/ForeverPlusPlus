@@ -172,6 +172,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 - **Item Marks**: Upgrade Arrows compares a tank's one-handed weapons with the main hand only, never the shield, and doesn't suggest a two-hander over weapon and shield. Fury Warriors and Rogues aren't offered a shield for their off-hand weapon.
 - **Quest Item Button**: Only Near Its Quest leaves out a far quest's item on the Deeprun Tram too, where the game gives no place to measure from. A Wetlands quest's item showed there. Thanks to xh43k for the report.
 - Alert sounds play at full volume, in Error Catcher, Durability Warning, Flight Timer, Combat Alert, and every other Sound choice. Some, such as Error Buzz, played at half. Thanks to xh43k for the report.
+- **Minimap Button**: The button sits on the minimap's edge in line with other addons' buttons, the same distance out, and on a square minimap where theirs go. It sat a little further out. Its icon shows whole while you hold the button down, as theirs do.
 
 ## 1.10.0 (2026-11-29)
 
