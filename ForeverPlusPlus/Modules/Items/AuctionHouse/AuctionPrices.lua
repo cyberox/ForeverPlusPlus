@@ -46,6 +46,11 @@ auctionHouse.internal.auction = auction
 module.chatKey = "scanChat"
 -- No price on gray items in Developer's Defaults.
 module.presets = { developer = { options = { hideJunk = true } } }
+-- A stack of Linen Cloth's tooltip with this part's price line, in this part's band: the tooltip
+-- is one part of Auction House, not the whole module, so it isn't the page's preview. A crate is
+-- in its item dropdown for Bundle Costs' prices beside each bundle, since a page shows the item
+-- tooltip once.
+module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.cloth } }
 
 local unpackPrice = ns.Prices.Unpack
 

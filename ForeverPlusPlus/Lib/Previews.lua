@@ -140,7 +140,7 @@ end
 ---column beside the options and not over them: a stage that says so (`def.tall`: the quest
 ---tracker, the tooltips, the chat window, the unit frames, the nameplates), or a preview that
 ---does (`preview.side`, for a tall frame of a module's own on the `frame` stage). `side = false`
----says the opposite, for a short sample on a tall stage (Auction House's tooltip, a few lines).
+---says the opposite, for a short sample on a tall stage.
 ---@param module table
 ---@param part? string a part's key
 ---@return boolean
