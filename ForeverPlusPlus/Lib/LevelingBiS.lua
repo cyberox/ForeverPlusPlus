@@ -21,12 +21,15 @@ local GLOBAL = "ForeverLevelingBiS_API" -- by name, since wowlua-ls knows no oth
 
 -- Its stat keys (API.md, Stat keys) and ours (Lib/ItemStats.lua). Both are per point of a stat,
 -- and per 1% of a chance stat: Forever's gear has percents, which ItemStats reads ratings as. Our
--- one Hit and one Crit give melee and spell alike, as its hitPct and critPct are. What we have no
--- key for is left out: school spell power, spell penetration, feral attack power, weapon speed,
--- hit past the cap. Attack power and spell power are worked out apart (`Ours`). Bonus armor
--- (`armorbonus`) is left out: our Armor is an item's armor of either kind, weighed as base armor.
+-- one Hit and one Crit give melee and spell alike, as its hitPct and critPct are. Its spell
+-- power of one school is our damage of that school, and its spell penetration ours. What we
+-- have no key for is left out: feral attack power, weapon speed, hit past the cap. Attack power
+-- and spell power are worked out apart (`Ours`). Bonus armor (`armorbonus`) is left out: our
+-- Armor is an item's armor of either kind, weighed as base armor.
 LevelingBiS.KEYS = {
     str = "STR", agi = "AGI", sta = "STA", int = "INT", spi = "SPI",
+    arcsplpwr = "SP_ARCANE", firsplpwr = "SP_FIRE", frosplpwr = "SP_FROST", holsplpwr = "SP_HOLY",
+    natsplpwr = "SP_NATURE", shasplpwr = "SP_SHADOW", splpen = "SPELLPEN",
     defrtng = "DEF", block = "BLOCKVALUE", armor = "ARMOR",
     manargn = "MP5", healthrgn = "HP5",
     dps = "DPS", ohDps = "DPS_OFF", rangedDps = "DPS_RANGED",

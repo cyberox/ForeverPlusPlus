@@ -42,13 +42,17 @@ local TEMPLATES = {
     -- (Aimed and Multi-Shot add weapon damage); melee weapons are stat sticks.
     ranged = { AGI = 1, RAP = 0.5, AP = 0.1, HIT = 12, CRIT = 12, HASTE = 7, INT = 0.3, MANA = 0.02, MP5 = 0.3,
         STA = 0.3, HEALTH = 0.03, ARMOR = 0.01, DPS_RANGED = 7.5, DPS = 0.2 },
-    -- Casters: spell damage, then hit, then crit; a wand's damage counts while leveling.
+    -- Casters: spell damage, then hit, then crit; a wand's damage counts while leveling. Spell
+    -- penetration (Spell Piercing) is 0.8 of spell damage wherever spell damage is weighed: on
+    -- Forever it takes a creature's resistances below 0, each point 0.125% more spell damage taken
+    -- at 60 (the character sheet's tooltip), about what 1 spell damage adds. One school's damage
+    -- is set per tree (NUDGES): the share of its damage that school does.
     caster = { SP = 1, SPELLHIT = 10, SPELLCRIT = 7, HASTE = 6, INT = 0.35, MANA = 0.02, STA = 0.3,
-        HEALTH = 0.03, MP5 = 0.6, SPI = 0.15, DPS_RANGED = 1.2 },
+        HEALTH = 0.03, MP5 = 0.6, SPI = 0.15, DPS_RANGED = 1.2, SPELLPEN = 0.8 },
     -- Healers: healing, regen, and mana. Spell Power heals too (Lib/ItemStats.lua), so SP is only
     -- its damage. Spirit matters more on Forever than in Classic.
-    healer = { HEAL = 1, SP = 0.1, MP5 = 1.5, INT = 0.6, MANA = 0.04, SPI = 0.5, SPELLCRIT = 3, HASTE = 3,
-        STA = 0.2, HEALTH = 0.02, DPS_RANGED = 0.5 },
+    healer = { HEAL = 1, SP = 0.1, SPELLPEN = 0.08, MP5 = 1.5, INT = 0.6, MANA = 0.04, SPI = 0.5, SPELLCRIT = 3,
+        HASTE = 3, STA = 0.2, HEALTH = 0.02, DPS_RANGED = 0.5 },
     -- Tanks: health and defense until uncrittable, then avoidance; hit and crit for threat.
     -- 1 Defense is 0.04% each of dodge, parry, block, and being missed, and 0.04% less to be crit.
     tank = { STA = 1, HEALTH = 0.1, DEF = 1.5, DODGE = 8, PARRY = 7, BLOCK = 3, BLOCKVALUE = 0.3, ARMOR = 0.04,
@@ -168,7 +172,10 @@ end
 -- for Arms, Retribution, and Enhancement, the off hand for Fury and Combat, crit for the crit
 -- trees (Arms, Fire, Destruction, Elemental, Assassination, Marksmanship), hit for Fury,
 -- Combat, and Shadow, mana for Warlocks (Life Tap) and Arcane, Spirit for the healers who regen
--- on it, spell damage and mana for Paladins, and stamina and health for Demonology.
+-- on it, spell damage and mana for Paladins, and stamina and health for Demonology. One school's
+-- damage is the tree's spell damage weight times the share of its spell damage that school does
+-- (a Paladin's spells are all Holy, a Fire Mage's nearly all Fire), so it never beats Spell
+-- Damage, which every school takes.
 -- docs/stat-weights.md says why each number is what it is.
 local NUDGES = {
     WARRIOR = {
@@ -178,14 +185,15 @@ local NUDGES = {
     },
     PALADIN = {
         -- Holy: Illumination gives a crit's mana back; Spirit regen is poor for Paladins
-        [1] = { SPELLCRIT = 8, MP5 = 2, SPI = 0.15, INT = 0.8 },
+        [1] = { SPELLCRIT = 8, MP5 = 2, SPI = 0.15, INT = 0.8, SP_HOLY = 0.1 },
         -- Protection: Holy Shield, Consecration, and Seal of Righteousness threat from spell
         -- damage; Redoubt blocks; the mana to keep casting
-        [2] = { SP = 0.5, SPELLHIT = 2, INT = 0.5, MANA = 0.03, MP5 = 1, BLOCK = 3.5, BLOCKVALUE = 0.35, DPS = 1 },
+        [2] = { SP = 0.5, SP_HOLY = 0.5, SPELLPEN = 0.4, SPELLHIT = 2, INT = 0.5, MANA = 0.03, MP5 = 1, BLOCK = 3.5,
+            BLOCKVALUE = 0.35, DPS = 1 },
         -- Retribution: a slow two-hander (Seal of Command), Vengeance; seals and Judgement from
         -- spell damage; some mana
-        [3] = { CRIT = 11, DPS = 8, DPS_OFF = 0, SP = 0.25, SPELLCRIT = 1, SPELLHIT = 1, INT = 0.25, MANA = 0.015,
-            MP5 = 0.5 },
+        [3] = { CRIT = 11, DPS = 8, DPS_OFF = 0, SP = 0.25, SP_HOLY = 0.25, SPELLPEN = 0.2, SPELLCRIT = 1,
+            SPELLHIT = 1, INT = 0.25, MANA = 0.015, MP5 = 0.5 },
     },
     HUNTER = {
         [1] = { STA = 0.35, INT = 0.35, MANA = 0.025 }, -- Beast Mastery: mana for the pet's keeper
@@ -198,31 +206,47 @@ local NUDGES = {
         [3] = { DPS = 7.5, AGI = 1.1 }, -- Subtlety: Backstab and Ambush multiply the weapon
     },
     PRIEST = {
-        [1] = { SPI = 0.9, INT = 0.7, SP = 0.2 }, -- Discipline: Spiritual Guidance, Mental Strength; Smite
-        [2] = { SPI = 0.9, SPELLCRIT = 4, SP = 0.2 }, -- Holy: Spiritual Guidance, Inspiration; Smite
-        [3] = { SPELLHIT = 11, SPI = 0.4 }, -- Shadow
+        -- Discipline: Spiritual Guidance, Mental Strength; Smite and Holy Fire, Mind Blast and
+        -- Shadow Word: Pain
+        [1] = { SPI = 0.9, INT = 0.7, SP = 0.2, SP_HOLY = 0.1, SP_SHADOW = 0.1, SPELLPEN = 0.16 },
+        -- Holy: Spiritual Guidance, Inspiration; the same damage spells
+        [2] = { SPI = 0.9, SPELLCRIT = 4, SP = 0.2, SP_HOLY = 0.1, SP_SHADOW = 0.1, SPELLPEN = 0.16 },
+        [3] = { SPELLHIT = 11, SPI = 0.4, SP_SHADOW = 1 }, -- Shadow: every spell it casts in Shadowform
     },
     SHAMAN = {
-        [1] = { SPELLCRIT = 9 }, -- Elemental
+        -- Elemental: Lightning Bolt, Chain Lightning, Earth Shock; Flame Shock and fire totems;
+        -- Frost Shock
+        [1] = { SPELLCRIT = 9, SP_NATURE = 0.8, SP_FIRE = 0.15, SP_FROST = 0.05 },
         -- Enhancement: a slow two-hander for Windfury, Flurry; shocks from spell damage
-        [2] = { DPS = 8, DPS_OFF = 0.5, CRIT = 11, SP = 0.15, INT = 0.25, MANA = 0.01 },
-        [3] = { MP5 = 1.7, SPELLCRIT = 4 }, -- Restoration: Ancestral Healing
+        [2] = { DPS = 8, DPS_OFF = 0.5, CRIT = 11, SP = 0.15, INT = 0.25, MANA = 0.01, SP_NATURE = 0.08,
+            SP_FIRE = 0.05, SP_FROST = 0.02, SPELLPEN = 0.12 },
+        -- Restoration: Ancestral Healing; Lightning Bolt and Flame Shock
+        [3] = { MP5 = 1.7, SPELLCRIT = 4, SP_NATURE = 0.08, SP_FIRE = 0.02 },
     },
     MAGE = {
-        [1] = { INT = 0.5, MANA = 0.03, SPELLCRIT = 6 }, -- Arcane: a mana pool to burn
-        [2] = { SPELLCRIT = 9 }, -- Fire: Ignite
-        [3] = { SPELLCRIT = 8, SPI = 0.3 }, -- Frost: Ice Shards; Spirit for regen (Icy Veins)
+        -- Arcane: a mana pool to burn; Arcane Missiles and Arcane Explosion, Frostbolt and
+        -- Fireball between them
+        [1] = { INT = 0.5, MANA = 0.03, SPELLCRIT = 6, SP_ARCANE = 0.5, SP_FROST = 0.35, SP_FIRE = 0.15 },
+        -- Fire: Ignite; Fireball, Scorch, Fire Blast, Pyroblast, Flamestrike
+        [2] = { SPELLCRIT = 9, SP_FIRE = 0.9, SP_FROST = 0.05, SP_ARCANE = 0.05 },
+        -- Frost: Ice Shards; Spirit for regen (Icy Veins); Frostbolt, Blizzard, Cone of Cold,
+        -- and Fire Blast
+        [3] = { SPELLCRIT = 8, SPI = 0.3, SP_FROST = 0.85, SP_FIRE = 0.1, SP_ARCANE = 0.05 },
     },
     WARLOCK = {
-        [1] = { MP5 = 0.2, SPI = 0.25 }, -- Affliction: Life Tap, some regen
-        [2] = { MP5 = 0.2, STA = 0.4, HEALTH = 0.04 }, -- Demonology: Life Tap, stamina for the pet and the tap
-        [3] = { MP5 = 0.2, SPELLCRIT = 9 }, -- Destruction: Life Tap, crit
+        -- Affliction: Life Tap, some regen; Corruption, curses, drains, Shadow Bolt; Immolate
+        [1] = { MP5 = 0.2, SPI = 0.25, SP_SHADOW = 0.85, SP_FIRE = 0.15 },
+        -- Demonology: Life Tap, stamina for the pet and the tap; Shadow Bolt, Immolate
+        [2] = { MP5 = 0.2, STA = 0.4, HEALTH = 0.04, SP_SHADOW = 0.8, SP_FIRE = 0.2 },
+        -- Destruction: Life Tap, crit; Shadow Bolt; Immolate, Conflagrate, Searing Pain
+        [3] = { MP5 = 0.2, SPELLCRIT = 9, SP_SHADOW = 0.7, SP_FIRE = 0.3 },
     },
     DRUID = {
-        [1] = { SPELLCRIT = 8, SPI = 0.3 }, -- Balance
+        -- Balance: Starfire and Moonfire, Wrath and Insect Swarm
+        [1] = { SPELLCRIT = 8, SPI = 0.3, SP_ARCANE = 0.5, SP_NATURE = 0.5 },
         -- Feral (cat): Agility is attack power in Cat Form; a weapon's damage doesn't count in it
         [2] = { STR = 1, CRIT = 11, DPS = 0, DPS_OFF = 0 },
-        [3] = { SPI = 0.9 }, -- Restoration
+        [3] = { SPI = 0.9, SP_NATURE = 0.05, SP_ARCANE = 0.05 }, -- Restoration: Wrath and Moonfire
     },
 }
 

@@ -339,14 +339,18 @@ do
         _G[name] = text
     end
     local fire = { ITEM_MOD_FIRE_DAMAGE_DONE_SHORT = 14, ITEM_MOD_SPELL_POWER_SHORT = 9 }
-    eq(line("Equip: Increases damage done by Fire spells and effects by up to 14.", fire), "SP",
-        "line stat: school damage takes spell power's color")
-    eq(short("SP", "Increases damage done by Fire spells and effects by up to 14.", fire), "+14 Fire Damage",
+    eq(line("Equip: Increases damage done by Fire spells and effects by up to 14.", fire), "SP_FIRE",
+        "line stat: school damage is its school's")
+    eq(short("SP_FIRE", "Increases damage done by Fire spells and effects by up to 14.", fire), "+14 Fire Damage",
         "short effect: school damage by its own name")
     local pole = { ITEM_MOD_FISHING_SHORT = 5 }
     eq(line("Equip: Increased Fishing +5.", pole), "SKILL", "line stat: a skill")
     eq(short("SKILL", "Increased Fishing +5.", pole), "+5 Fishing Skill", "short effect: a skill")
     eq(ItemStats.Normalize(fire).SP, 9, "stats: school damage isn't spell power")
+    eq(ItemStats.Normalize(fire).SP_FIRE, 14, "stats: school damage is its school's own")
+    eq(ItemStats.Normalize({ ITEM_MOD_SPELL_PENETRATION_SHORT = 10 }).SPELLPEN, 10, "stats: spell penetration")
+    eq(ItemStats.LineGroup("SP_FIRE") .. " " .. ItemStats.LineGroup("SPELLPEN"), "spell spell",
+        "line group: school damage and spell penetration are spell bonuses")
     local both = "Increases healing done by up to 20 and damage done by up to 7 for all magical spells and effects."
     local healer = { ITEM_MOD_SPELL_HEALING_DONE_SHORT = 20, ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = 7 }
     eq(line("Equip: " .. both, healer), "HEAL", "line stat: healing and damage on one line")

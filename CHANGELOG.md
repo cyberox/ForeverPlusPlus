@@ -93,6 +93,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Changed
 
+- **Upgrade Arrows**: Damage of one school (Arcane, Fire, Frost, Holy, Nature, or Shadow Damage) and Spell Piercing on gear now count toward an item's score. They counted for nothing before, so a Fire Mage's "+23 Fire Damage" robe looked worse than it is. Each tree weighs a school by how much of its damage that school does, and the stat weights page has a slider for each. Weights you set yourself stay as they are. Thanks to the CurseForge commenter who asked.
 - **Settings**: Every module's Chat Messages is now a choice of three: Off, Forever++ Style (the line with Forever++ in front, as before, and still the default), or Game Style, which shows the line as the game shows its own system messages: in their yellow, or the color you gave them in the chat settings, with no name in front. Chat Messages you turned off stay off. Thanks to xh43k for the idea.
 - **Smart Macros**: Smart Buff's Dismiss For has one more step past 30 minutes, Until Reload, which hides a buff you right click on the Reminder Button for the rest of the session. Thanks to xh43k for the idea.
 - **Tooltips**: Item Level and Specialization come sooner when you point at one player after another: the player under the mouse is asked for right away, instead of after the last player's answer.

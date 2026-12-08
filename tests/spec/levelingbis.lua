@@ -17,6 +17,7 @@ eq(caster.HIT, 10, "ours: and its one hit")
 eq(caster.MP5, 0.5, "ours: mana per 5")
 eq(caster.STR .. caster.INT .. caster.SPI, "0.10.40.2", "ours: the attributes")
 eq(caster.SPELLCRIT, nil, "ours: no spell crit apart, or an item's crit would count twice")
+same({ caster.SP_FIRE, caster.SPELLPEN }, { 0.4, 0.3 }, "ours: one school's spell power, and spell penetration")
 same({ caster.firsplpwr, caster.splpen, caster.speed, caster.speedRef }, {}, "ours: nothing we have no key for")
 local healer = LevelingBiS.Ours({ splheal = 1, splpwr = 1, spldmg = 0 })
 same({ healer.SP, healer.HEAL }, { nil, 1 }, "ours: a healer's spell power is all healing")
@@ -93,7 +94,7 @@ heard[1]()
 eq(told, 1, "changed: its weights changed")
 heard[1]()
 eq(told, 1, "changed: and not again for the same weights")
-weights = { str = 2, atkpwr = 1.2, splpen = 5 }
+weights = { str = 2, atkpwr = 1.2, speed = 5 }
 heard[1]()
 eq(told, 1, "changed: not for a weight we have no key for")
 db.levelingBiS = false

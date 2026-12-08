@@ -171,6 +171,15 @@ Colors.STATS = {
     EXPERTISE = { 0.9, 0.76, 0.56 },
     ARMORPEN = { 0.86, 0.62, 0.52 },
     SP = { 0.68, 0.48, 1 },
+    -- One school's damage and spell penetration read as spell damage, as they did before they
+    -- had keys of their own.
+    SP_ARCANE = { 0.68, 0.48, 1 },
+    SP_FIRE = { 0.68, 0.48, 1 },
+    SP_FROST = { 0.68, 0.48, 1 },
+    SP_HOLY = { 0.68, 0.48, 1 },
+    SP_NATURE = { 0.68, 0.48, 1 },
+    SP_SHADOW = { 0.68, 0.48, 1 },
+    SPELLPEN = { 0.68, 0.48, 1 },
     HEAL = { 0.56, 1, 0.8 },
     SPELLHIT = { 0.36, 0.94, 0.84 },
     SPELLCRIT = { 1, 0.48, 0.72 },

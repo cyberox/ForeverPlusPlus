@@ -466,6 +466,12 @@ ns.changelog = {
                     .. "player it doesn't answer for, for a minute." },
             } },
             { L.CHANGELOG_CHANGED, {
+                { L.UPGRADEARROWS_TITLE, "Damage of one school (Arcane, Fire, Frost, Holy, Nature, or "
+                    .. "Shadow Damage) and Spell Piercing on gear now count toward an item's score. "
+                    .. "They counted for nothing before, so a Fire Mage's \"+23 Fire Damage\" robe "
+                    .. "looked worse than it is. Each tree weighs a school by how much of its damage "
+                    .. "that school does, and the stat weights page has a slider for each. Weights you "
+                    .. "set yourself stay as they are. Thanks to the CurseForge commenter who asked." },
                 { L.CHANGELOG_SETTINGS, "Every module's Chat Messages is now a choice of three: Off, "
                     .. "Forever++ Style (the line with Forever++ in front, as before, and still the "
                     .. "default), or Game Style, which shows the line as the game shows its own system "

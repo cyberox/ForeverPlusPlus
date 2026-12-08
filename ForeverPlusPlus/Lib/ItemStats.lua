@@ -26,6 +26,11 @@ ns.ItemStats = ItemStats
 -- only 20 items have Ranged Attack Power (rifles, Rhok'delar, Swift Flight Bracers), none has
 -- both, and the client names a Melee Attack Power stat apart (ItemSparse and GlobalStrings,
 -- build 71139; not seen on a Hunter's sheet yet), so it gives both of ours.
+-- Damage of one school ("Increases damage done by Fire spells and effects by up to 14") and
+-- spell penetration are stats of their own, as Classic's were: 221 items have school damage and
+-- 24 spell penetration (ItemSparse's StatModifier_bonusStat 84 to 89 and 47, build 71139, named
+-- by Blizzard's Enum.BonusStatIndex in the `forever` UI source), and the character sheet lists
+-- Spell Penetration. School damage gives only its own key: it adds nothing to another school.
 -- A key that gives more than one of ours is a list. A key not here is remembered in `unknown`
 -- for debugging.
 ItemStats.KEYS = {
@@ -41,6 +46,13 @@ ItemStats.KEYS = {
     ITEM_MOD_SPELL_POWER_SHORT = { "SP", "HEAL" },
     ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = "SP",
     ITEM_MOD_SPELL_HEALING_DONE_SHORT = "HEAL",
+    ITEM_MOD_ARCANE_DAMAGE_DONE_SHORT = "SP_ARCANE",
+    ITEM_MOD_FIRE_DAMAGE_DONE_SHORT = "SP_FIRE",
+    ITEM_MOD_FROST_DAMAGE_DONE_SHORT = "SP_FROST",
+    ITEM_MOD_HOLY_DAMAGE_DONE_SHORT = "SP_HOLY",
+    ITEM_MOD_NATURE_DAMAGE_DONE_SHORT = "SP_NATURE",
+    ITEM_MOD_SHADOW_DAMAGE_DONE_SHORT = "SP_SHADOW",
+    ITEM_MOD_SPELL_PENETRATION_SHORT = "SPELLPEN",
     ITEM_MOD_MANA_REGENERATION_SHORT = "MP5",
     ITEM_MOD_POWER_REGEN0_SHORT = "MP5",
     ITEM_MOD_HEALTH_REGEN_SHORT = "HP5",
@@ -76,17 +88,15 @@ ItemStats.KEYS = {
 
 -- Stats that only a tooltip line needs: no weight set prices them, so Normalize leaves them out.
 -- By game key, the key of ours whose color the line takes ("SKILL" has none). The names are the
--- client's ITEM_MOD_* strings (wago.tools GlobalStrings, build 70959); the item table has school
--- damage on about 220 items, spell piercing on 23, and the rest on a handful each (ItemSparse's
--- StatModifier_bonusStat, same build). That C_Item.GetItemStats names them by these keys is
--- Unverified in game: a key it doesn't use changes nothing.
+-- client's ITEM_MOD_* strings (wago.tools GlobalStrings, build 70959); the item table has each
+-- on a handful of items (ItemSparse's StatModifier_bonusStat, build 71139: one school's
+-- piercing only on test items, physical damage on 2). That C_Item.GetItemStats names them by
+-- these keys is Unverified in game: a key it doesn't use changes nothing.
 ItemStats.LINE_KEYS = {
     ITEM_MOD_FERAL_ATTACK_POWER_SHORT = "AP",
+    ITEM_MOD_PHYSICAL_DAMAGE_DONE_SHORT = "AP",
 }
-for _, school in ipairs({ "FIRE", "FROST", "SHADOW", "ARCANE", "NATURE", "HOLY" }) do
-    ItemStats.LINE_KEYS["ITEM_MOD_" .. school .. "_DAMAGE_DONE_SHORT"] = "SP"
-end
-for _, school in ipairs({ "SPELL", "FIRE", "FROST", "SHADOW", "ARCANE", "NATURE" }) do
+for _, school in ipairs({ "FIRE", "FROST", "SHADOW", "ARCANE", "NATURE" }) do
     ItemStats.LINE_KEYS["ITEM_MOD_" .. school .. "_PENETRATION_SHORT"] = "SP"
 end
 for _, kind in ipairs({ "BEAST", "DEMON", "DRAGONKIN", "ELEMENTAL", "GIANT", "HUMANOID", "MECHANICAL",
@@ -106,7 +116,8 @@ end
 ItemStats.ORDER = {
     "STR", "AGI", "STA", "INT", "SPI", "HEALTH", "MANA",
     "AP", "RAP", "HIT", "CRIT", "HASTE", "EXPERTISE", "ARMORPEN",
-    "SP", "HEAL", "SPELLHIT", "SPELLCRIT", "MP5", "HP5",
+    "SP", "SP_ARCANE", "SP_FIRE", "SP_FROST", "SP_HOLY", "SP_NATURE", "SP_SHADOW",
+    "HEAL", "SPELLHIT", "SPELLCRIT", "SPELLPEN", "MP5", "HP5",
     "ARMOR", "DEF", "DODGE", "PARRY", "BLOCK", "BLOCKVALUE",
     "DPS", "DPS_OFF", "DPS_RANGED",
     "RES_FIRE", "RES_NATURE", "RES_FROST", "RES_SHADOW", "RES_ARCANE",
@@ -359,7 +370,9 @@ local STRING_NAMES = {
     HEALTH = "Health", MANA = "Mana", AP = "Ap", RAP = "Rap", HIT = "HitRating", CRIT = "CritRating",
     HASTE = "HasteRating", EXPERTISE = "ExpertiseRating", ARMORPEN = "ArmorPenetration",
     SP = "SpellPower", HEAL = "Healing", SPELLHIT = "SpellHitRating", SPELLCRIT = "SpellCritRating",
-    MP5 = "Mp5", HP5 = "Hp5", ARMOR = "Armor", DEF = "Defense", DODGE = "DodgeRating",
+    SP_ARCANE = "ArcaneSpellDamage", SP_FIRE = "FireSpellDamage", SP_FROST = "FrostSpellDamage",
+    SP_HOLY = "HolySpellDamage", SP_NATURE = "NatureSpellDamage", SP_SHADOW = "ShadowSpellDamage",
+    SPELLPEN = "SpellPenetration", MP5 = "Mp5", HP5 = "Hp5", ARMOR = "Armor", DEF = "Defense", DODGE = "DodgeRating",
     PARRY = "ParryRating", BLOCK = "BlockRating", BLOCKVALUE = "BlockValue", DPS = "Dps",
     DPS_OFF = "OffHandDps", DPS_RANGED = "RangedDps", RES_FIRE = "FireResist",
     RES_NATURE = "NatureResist", RES_FROST = "FrostResist", RES_SHADOW = "ShadowResist",
@@ -559,10 +572,11 @@ end
 
 -- The root stats a tank's weights price for threat rather than for staying alive: attack power,
 -- hit, crit, expertise, haste, weapon damage, and a Protection Paladin's spell damage, spell hit and
--- crit, and the mana to keep casting. Stamina, health, Defense, avoidance, block, and armor are
--- the rest. Strength, Agility, and Intellect follow from these (DeriveAttributes).
+-- crit and penetration, and the mana to keep casting (its spells are Holy, so Holy damage
+-- too). Stamina, health, Defense, avoidance, block, and armor are the rest. Strength, Agility,
+-- and Intellect follow from these (DeriveAttributes).
 local THREAT = { AP = true, HIT = true, CRIT = true, EXPERTISE = true, HASTE = true, DPS = true, DPS_OFF = true,
-    SP = true, SPELLHIT = true, SPELLCRIT = true, MANA = true, MP5 = true }
+    SP = true, SP_HOLY = true, SPELLHIT = true, SPELLCRIT = true, SPELLPEN = true, MANA = true, MP5 = true }
 ItemStats.THREAT = THREAT
 
 ---Leans a tank's weights toward damage or survival: multiplies the threat stats (`THREAT`) by
@@ -600,6 +614,8 @@ local EQUIP_KEYS = {
     AP = true, RAP = true, SP = true, HEAL = true, HIT = true, CRIT = true, HASTE = true,
     SPELLHIT = true, SPELLCRIT = true, MP5 = true, HP5 = true, EXPERTISE = true, ARMORPEN = true,
     DEF = true, DODGE = true, PARRY = true, BLOCK = true, BLOCKVALUE = true, SKILL = true,
+    SP_ARCANE = true, SP_FIRE = true, SP_FROST = true, SP_HOLY = true, SP_NATURE = true, SP_SHADOW = true,
+    SPELLPEN = true,
 }
 
 -- Healing and spell damage as two stats of one item, which the client writes as one line: with
@@ -663,10 +679,10 @@ local STAT_LINES = {
     { "SPELL_DAMAGE", "SP", DAMAGE },
     { "SPELL_HEALING", "HEAL", HEALING },
     { "SPELL_HEALING_INCREASE_DAMAGE", "HEAL", HEALING, DAMAGE },
-    { "SPELL_PENETRATION", "SP", "ITEM_MOD_SPELL_PENETRATION_SHORT" },
+    { "SPELL_PENETRATION", "SPELLPEN", "ITEM_MOD_SPELL_PENETRATION_SHORT" },
 }
 for _, school in ipairs({ "FIRE", "FROST", "SHADOW", "ARCANE", "NATURE", "HOLY" }) do
-    STAT_LINES[#STAT_LINES + 1] = { school .. "_DAMAGE", "SP", "ITEM_MOD_" .. school .. "_DAMAGE_DONE_SHORT" }
+    STAT_LINES[#STAT_LINES + 1] = { school .. "_DAMAGE", "SP_" .. school, "ITEM_MOD_" .. school .. "_DAMAGE_DONE_SHORT" }
     STAT_LINES[#STAT_LINES + 1] = { school .. "_PENETRATION", "SP", "ITEM_MOD_" .. school .. "_PENETRATION_SHORT" }
 end
 for _, kind in ipairs({ "BEAST", "DEMON", "DRAGONKIN", "ELEMENTAL", "GIANT", "HUMANOID", "MECHANICAL",
@@ -858,7 +874,9 @@ local LINE_GROUPS = {
     AP = "combat", RAP = "combat", HIT = "combat", CRIT = "combat", HASTE = "combat", EXPERTISE = "combat",
     ARMORPEN = "combat", DEF = "combat", DODGE = "combat", PARRY = "combat", BLOCK = "combat",
     BLOCKVALUE = "combat",
-    SP = "spell", HEAL = "spell", SPELLHIT = "spell", SPELLCRIT = "spell",
+    SP = "spell", HEAL = "spell", SPELLHIT = "spell", SPELLCRIT = "spell", SPELLPEN = "spell",
+    SP_ARCANE = "spell", SP_FIRE = "spell", SP_FROST = "spell", SP_HOLY = "spell", SP_NATURE = "spell",
+    SP_SHADOW = "spell",
     MP5 = "regen", HP5 = "regen",
     SKILL = "skill",
 }

@@ -1,6 +1,6 @@
 # Upgrade Arrows stat weights
 
-The default weights Upgrade Arrows judges gear by, for all 27 talent trees and the Feral Bear profile, and where each number comes from. The code is `ForeverPlusPlus/Modules/Items/UpgradeArrows/Weights.lua` (templates and per-tree nudges) and `ForeverPlusPlus/Lib/ItemStats.lua` (reading gear and the game's conversions). Reviewed 2026-10-22.
+The default weights Upgrade Arrows judges gear by, for all 27 talent trees and the Feral Bear profile, and where each number comes from. The code is `ForeverPlusPlus/Modules/Items/ItemMarks/UpgradeWeights.lua` (templates and per-tree nudges) and `ForeverPlusPlus/Lib/ItemStats.lua` (reading gear and the game's conversions). Reviewed 2026-10-22; one school's damage and Spell Piercing added 2026-12-07.
 
 These are Forever++'s own numbers, worked out from Classic 1.x mechanics and Forever's own conversions. No other addon's weight table was used. Only the defaults change: weights a player set or imported are saved apart and stay as they are.
 
@@ -12,6 +12,7 @@ These are Forever++'s own numbers, worked out from Classic 1.x mechanics and For
   - Casters: 1 spell damage is 1.0. Healers: 1 healing is 1.0. Tanks: 1 Stamina is 1.0.
 - Strength, Agility, Stamina, and Intellect aren't set by hand for your own class. They're worked out from what the game says one point gives your character (attack power, crit, dodge, armor, shield block value, health, spell crit, mana) times those stats' weights, and change as you level. The tables below show them at Classic level 60 rates.
 - Two stats on gear count toward two weights each, since each gives both: Spell Power ("damage and healing") toward Spell Damage and Healing, and plain Attack Power toward Attack Power and Ranged Attack Power. So a Hunter's 0.1 for Attack Power is only its melee half, and the stat weights page says so under the Spells and Ranged headers. That plain Attack Power is ranged too is read from the item table (build 71139: Hunter mail has it, only 20 items have Ranged Attack Power, none has both), not yet seen on a Hunter's sheet.
+- Damage of one school ("Increases damage done by Fire spells and effects by up to 23") is a stat of its own for each of the six schools, and counts only toward its own weight: a tree weighs it by the share of its spell damage that school does. Spell Piercing (spell penetration) is a stat of its own too. Both are weighed from 2026-12-07; before, they counted for nothing (below).
 - Weights are linear: they don't know about caps. Hit is worth less once you reach 8% (melee) or 17% (spells) against raid bosses, and Defense less past being uncrittable.
 - Upgrade Arrows' Hit Cap option (off by default) puts the hit cap on top of the weights: an item's hit counts at its weight only up to the cap against raid bosses (the game's own Hit Chance tooltip, `Lib/HitCap.lua`), counted on top of the hit you have without the item it would replace, and the replaced item's hit is counted the same way. So with exactly 8% from two pieces, a piece that swaps one of them keeps all of its hit's worth, and a third piece's hit is worth nothing. It caps the hit the character goes by: melee's (`HIT`), ranged's for a Hunter, or spells' (`SPELLHIT`) for a caster, a Druid by the profile's tree. A dual wielder's cap is the dual wielding one (27%), since hit past 8% still lands white hits; the weights for Fury and Combat already price that (above). An item's own score (the public API's `GetItemScore`, Pawn's value) has no worn gear to count against and keeps all of its hit.
 
@@ -24,6 +25,34 @@ These are Forever++'s own numbers, worked out from Classic 1.x mechanics and For
 5. **Weapon DPS was worth too little.** 14 attack power is 1 DPS, so a main hand's DPS is worth 7 (Strength 1.0 scale) before talents that hit with the weapon. It was 3 to 5, and off hands 1.5 to 2.5.
 6. **Feral Druids counted weapon DPS**, which does nothing in Cat or Bear Form, and Cat Form's 1 attack power per Agility was missing out of form.
 7. **Strength's shield block value** wasn't counted for tanks (1 per 20 Strength).
+8. **One school's damage and Spell Piercing counted for nothing** (fixed 2026-12-07, after a CurseForge comment asked for "the stat weights added in Forever"). Upgrade Arrows read them only to color tooltip lines, so a Fire Mage's Inferno Robe (+23 Fire Damage) scored as bare cloth. See [Every stat on Forever's gear](#every-stat-on-forevers-gear) for how the missing ones were found.
+
+## Every stat on Forever's gear
+
+Which item stats build 71139's items carry, against what Upgrade Arrows reads. The count is of items in `ItemSparse` with that stat in a `StatModifier_bonusStat` column; the names are Blizzard's `Enum.BonusStatIndex` (`Blizzard_APIDocumentationGenerated/ItemConstantsDocumentation.lua`, `forever` branch), whose game keys `C_Item.GetItemStats` reports as `ITEM_MOD_<name>_SHORT`.
+
+| Stat (index) | Items | Our key | Weighed |
+| --- | --- | --- | --- |
+| Mana (0), Health (1) | 1 each (test rings) | MANA, HEALTH | yes |
+| Agility, Strength, Intellect, Spirit, Stamina (3 to 7) | 1,097 to 3,528 | STR, AGI, STA, INT, SPI | yes |
+| Defense (12), Dodge (13), Parry (14), Block (15) | 121, 68, 10, 13 | DEF, DODGE, PARRY, BLOCK | yes |
+| Hit (31), Critical Strike (32) | 191, 536 | HIT and SPELLHIT, CRIT and SPELLCRIT | yes |
+| Haste (36), Expertise (37) | 4, 8 | HASTE, EXPERTISE | yes |
+| Attack Power (38), Ranged Attack Power (39) | 285, 20 | AP and RAP, RAP | yes |
+| Spell Healing (41), Spell Damage (42), Spell Power (45) | 396, 325, 1,078 | HEAL, SP, SP and HEAL | yes |
+| Mana Regeneration (43), Health Regen (46) | 244, 32 | MP5, HP5 | yes |
+| Spell Penetration (47) | 24 | SPELLPEN | **from 2026-12-07** |
+| Block Value (48), Bonus Armor (50) | 12, 315 | BLOCKVALUE, ARMOR | yes |
+| Fire, Frost, Holy, Shadow, Nature, Arcane Resistance (51 to 56) | 107, 106, 1 (test), 76, 115, 42 | RES_* (Holy has none) | 0 by default |
+| Holy, Fire, Nature, Frost, Shadow, Arcane Damage (84 to 89) | 18, 47, 7, 75, 52, 22 | SP_HOLY, SP_FIRE, SP_NATURE, SP_FROST, SP_SHADOW, SP_ARCANE | **from 2026-12-07** |
+| Physical Damage (83) | 2 (Might of Cenarius, Molten Heart of the Mountain) | none: its line is colored as attack power | no |
+| Weapon skills (90 to 105) | 9, and 1 test item | none: its line is colored as a skill | no |
+| Profession skills (106 to 118) | 12 | none | no |
+| One school's penetration (119 to 123) | 4, all test items | none | no |
+| All resistances (124) | 4 (Staff of Protection, the Obsidian belts and shield) | none | no |
+| Attack Power and Spell Damage against a creature type (125 to 140) | 26 | none: colored as attack power or spell damage | no |
+
+Not weighed, and why: a weapon skill (on 9 items here: Death's Sting's daggers, Bladewind's two-handed swords) is worth a lot to the class that uses that weapon and nothing to the rest, which a weight per tree can't say; Physical Damage is on two items and what it does isn't known; damage against one creature type is a quest or a dungeon's gear; profession skills aren't for fighting. The six schools' damage and Spell Penetration were the stats on more than a handful of items that Upgrade Arrows didn't weigh. Forever Leveling BiS weighs the same seven (its `Equipped.lua` maps the same game keys), which agrees; its numbers weren't used.
 
 ## Mechanics used
 
@@ -39,6 +68,8 @@ These are Forever++'s own numbers, worked out from Classic 1.x mechanics and For
 | Gear ratings per 1% at 60 | hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5 | wowsims/forever PR #571; foreverdb.net/stats; NaowhForever PR #137 (in game) |
 | Hit to never miss a boss | 8% melee and ranged, 17% spells, 27% dual wield white hits | foreverdb.net/stats |
 | Hit and crit | one stat each for melee, ranged, and spells | outputlag.com (Blizzard's Forever panel); NaowhForever PR #137 |
+| Resistance and Spell Piercing | each point of a target's resistance takes 0.75 / (level x 5) of spell damage on average (0.25% at 60); Spell Piercing takes a creature's below 0, and each point below adds half that to spell damage taken (0.125% at 60) | Forever's character sheet: `PaperDollFrame_SetSpellPenetration` in `Camelot/PaperDollFrame.lua`, and `SPELL_PENETRATION_TOOLTIP` (build 71139) |
+| One school's damage | counts only for spells of that school | `ITEM_MOD_<SCHOOL>_DAMAGE_DONE` ("Increases fire damage done by up to %s"), as Classic's |
 
 ## How the root numbers were worked out
 
@@ -50,6 +81,8 @@ These are Forever++'s own numbers, worked out from Classic 1.x mechanics and For
 - **Healers.** 1 healing is 1; Spell Power heals too, and its damage part is 0.1 (0.2 for Priests, who Smite while leveling). Mana per 5 is 1.5 (Resto Shaman 1.7, Holy Paladin 2, since Spirit does little for Paladins). Holy Paladin crit 8 per 1%: Illumination gives a crit's mana back, about 6 mana a cast per 1% on Holy Light.
 - **Tanks.** 1 Stamina is 1, so 1 health is 0.1. Defense 1.5 a point (0.16% avoidance and 0.04% less crit taken), dodge 8 and parry 7 per 1%, block 3 (3.5 for Protection Paladins, with Redoubt and Holy Shield), block value 0.3, armor 0.04 (about 100 armor is 1% less damage taken at 60, worth about 4 Stamina). Threat: hit 6 and crit 3 per 1%, weapon DPS 2. Protection Paladins add spell damage 0.5 (Holy Shield, Consecration, Seal of Righteousness, and Retribution Aura threat), spell hit 2, mana 0.03 a point, and mana per 5 1. Bears weight armor 0.1, since Dire Bear Form multiplies item armor.
 - **Which hand.** The weights also say how a tree fights, and so what a hand item is compared with (`Equipment.HandStyle`): block or block value priced is a shield (Protection Warriors and Paladins), so a one-hander is weighed against the main hand only and no two-hander against weapon and shield; off-hand weapon damage priced is dual wielding (Fury, the Rogues), so a shield is never weighed against the off-hand weapon. Weights changed on the page, or Forever Leveling BiS's, say it the same way.
+- **One school's damage.** The tree's spell damage weight times the share of its spell damage that school does, so it never beats Spell Damage, which every school takes. The shares are a judgment from each tree's spells while leveling and at 60: a Paladin's damage spells are all Holy (Seal of Command, Judgement, Consecration, Holy Shield, Exorcism), a Shadow Priest's all Shadow in Shadowform, a Fire Mage's nearly all Fire (Fireball, Scorch, Fire Blast, Pyroblast, Flamestrike: Fire 0.9, Frost 0.05 for Frost Nova and Cone of Cold, Arcane 0.05 for Arcane Explosion), a Frost Mage's Frostbolt and Blizzard with Fire Blast (Frost 0.85, Fire 0.1, Arcane 0.05), an Arcane Mage's Arcane Missiles and Arcane Explosion with Frostbolt and Fireball between (Arcane 0.5, Frost 0.35, Fire 0.15), Elemental's Lightning Bolt, Chain Lightning, and Earth Shock with Flame Shock and fire totems (Nature 0.8, Fire 0.15, Frost 0.05), Balance's Starfire and Moonfire against Wrath and Insect Swarm (0.5 each), and a Warlock's Shadow Bolt, Corruption, curses, and drains against Immolate (Affliction 0.85 and 0.15, Demonology 0.8 and 0.2, Destruction 0.7 and 0.3, with Conflagrate and Searing Pain). Healers and hybrids split their small spell damage weight the same way: Discipline and Holy Priests 0.1 Holy and 0.1 Shadow (Smite and Holy Fire, Mind Blast and Shadow Word: Pain), Restoration Shamans 0.08 Nature and 0.02 Fire, Restoration Druids 0.05 each of Nature and Arcane, Enhancement 0.08 Nature, 0.05 Fire, 0.02 Frost (shocks). Hunters, Warriors, Rogues, and Feral Druids weigh none.
+- **Spell Piercing (0.8 of spell damage).** At 60 each point is 0.125% more spell damage against a creature with no resistance (Forever's own rule, above), and more against one that resists (0.25% a point until it reaches 0). One spell damage on a 3 second Frostbolt (about 535 damage, 0.814 of spell damage added) with 150 to 300 spell damage is 0.10% to 0.12% more damage. So a point of Piercing is worth about one of spell damage; 0.8, since the rule is read from the character sheet's tooltip and not yet seen in play, and it does nothing against players below 0. Every tree gets 0.8 times its spell damage weight: casters 0.8, Protection Paladins 0.4 (a threat stat, so Tank Damage leans it), Retribution 0.2, Priest healers 0.16, Enhancement 0.12, other healers 0.08.
 - **Damage dealers' Stamina and armor.** Stamina 0.3 (health 0.03) for melee and casters, and armor 0.01 for melee (100 armor is worth 1 Strength), so plate and mail count for a little while leveling.
 - **Paladin mana.** Retribution weights mana 0.015 a point (Intellect about 0.24), mana per 5 0.5, and spell damage 0.25 (Seal of Command, Judgement, Consecration); Enhancement Shamans mana 0.01 and spell damage 0.15 (shocks).
 
@@ -105,6 +138,30 @@ The weights each tree starts with, with Strength, Agility, Stamina, and Intellec
 | Druid Balance | 1 |  | 10 | 8 | 6 | 0.43 | 0.3 | 0.6 | 0.3 | 1.2 |
 | Druid Restoration | 0.1 | 1 |  | 3 | 3 | 0.65 | 0.9 | 1.5 | 0.2 | 0.5 |
 
+### One school's damage and Spell Piercing
+
+The trees that weigh any. SPELLPEN is Spell Piercing; an empty cell is 0.
+
+| Tree | ARCANE | FIRE | FROST | HOLY | NATURE | SHADOW | SPELLPEN |
+|---|---|---|---|---|---|---|---|
+| Paladin Holy |  |  |  | 0.1 |  |  | 0.08 |
+| Paladin Protection |  |  |  | 0.5 |  |  | 0.4 |
+| Paladin Retribution |  |  |  | 0.25 |  |  | 0.2 |
+| Priest Discipline |  |  |  | 0.1 |  | 0.1 | 0.16 |
+| Priest Holy |  |  |  | 0.1 |  | 0.1 | 0.16 |
+| Priest Shadow |  |  |  |  |  | 1 | 0.8 |
+| Shaman Elemental |  | 0.15 | 0.05 |  | 0.8 |  | 0.8 |
+| Shaman Enhancement |  | 0.05 | 0.02 |  | 0.08 |  | 0.12 |
+| Shaman Restoration |  | 0.02 |  |  | 0.08 |  | 0.08 |
+| Mage Arcane | 0.5 | 0.15 | 0.35 |  |  |  | 0.8 |
+| Mage Fire | 0.05 | 0.9 | 0.05 |  |  |  | 0.8 |
+| Mage Frost | 0.05 | 0.1 | 0.85 |  |  |  | 0.8 |
+| Warlock Affliction |  | 0.15 |  |  |  | 0.85 | 0.8 |
+| Warlock Demonology |  | 0.2 |  |  |  | 0.8 | 0.8 |
+| Warlock Destruction |  | 0.3 |  |  |  | 0.7 | 0.8 |
+| Druid Balance | 0.5 |  |  |  | 0.5 |  | 0.8 |
+| Druid Restoration | 0.05 |  |  |  | 0.05 |  | 0.08 |
+
 ### Tanks
 
 | Tree | STA | DEF | DODGE | PARRY | BLOCK | BLOCKVALUE | ARMOR | STR | AGI | AP | HIT | CRIT | EXPERTISE | SP | SPELLHIT | INT | MP5 | DPS |
@@ -115,7 +172,7 @@ The weights each tree starts with, with Strength, Agility, Stamina, and Intellec
 
 ### Tank Damage
 
-Upgrade Arrows' Tank Damage slider (50% to 200%, 100% by default) leans the three tank profiles above toward survival or damage. It multiplies the threat stats by its percent: attack power, hit, crit, expertise, haste, weapon damage, and a Protection Paladin's spell damage, spell hit, mana, and mana per 5 (`ItemStats.THREAT`). The survival stats stay as they are: Stamina, health, Defense, dodge, parry, block, block value, and armor. So 1 Stamina is still 1, and scores stay on the same scale. Strength and Agility are worked out after the lean, so they follow the attack power, crit, dodge, and block value that make them up. At 100% the weights are exactly the table above.
+Upgrade Arrows' Tank Damage slider (50% to 200%, 100% by default) leans the three tank profiles above toward survival or damage. It multiplies the threat stats by its percent: attack power, hit, crit, expertise, haste, weapon damage, and a Protection Paladin's spell damage, Holy damage, spell hit, Spell Piercing, mana, and mana per 5 (`ItemStats.THREAT`). The survival stats stay as they are: Stamina, health, Defense, dodge, parry, block, block value, and armor. So 1 Stamina is still 1, and scores stay on the same scale. Strength and Agility are worked out after the lean, so they follow the attack power, crit, dodge, and block value that make them up. At 100% the weights are exactly the table above.
 
 Examples for a Protection Warrior, with Strength and Agility at the level 60 rates above:
 
@@ -135,11 +192,16 @@ The idea came from Forever Leveling BiS's damage and survival tuner (its `Weight
 - What Gear Probe's new "rating rates" lines say: whether the client answers the conversion itself (`client`) or the level 60 table is used (`seed`), and whether ratings convert differently below 60.
 - That a gear Hit line raises spell hit too (`GetSpellHitModifier` or `GetCombatRatingBonus(CR_HIT_SPELL)` before and after equipping).
 - How a Forever healing item ("healing by up to 42 and damage by up to 14") splits into keys.
+- That `C_Item.GetItemStats` names one school's damage and Spell Piercing by the keys `Lib/ItemStats.lua` reads (`ITEM_MOD_FIRE_DAMAGE_DONE_SHORT`, `ITEM_MOD_SPELL_PENETRATION_SHORT`): `/dump C_Item.GetItemStats(link)` on Inferno Robe (2231) and a Field Marshal's Silk Spaulders (16444). Forever Leveling BiS reads the same keys from the same call, which suggests they are.
+- That Spell Piercing takes a creature's resistance below 0 in play, as the character sheet's tooltip says: a Mage's Frostbolt on the same mob with and without a piercing item.
 - Pawn-format strings name hit and crit "HitRating" and "CritRating"; ours write and read them per 1%, as before. A string from a sim that weighs per rating point needs its hit and crit multiplied by 10 and 14.
 
 ## Sources
 
 - Forever's character sheet: [Gethe/wow-ui-source `forever`, Blizzard_UIPanels_Game/Camelot/PaperDollFrameStats.lua](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/PaperDollFrameStats.lua) (read 2026-10-22).
+- Forever's character sheet's Spell Penetration: [Gethe/wow-ui-source `forever`, Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua) (`PaperDollFrame_SetSpellPenetration`), and its stat list, `Camelot/PaperDollFrameConstants.lua` (read 2026-12-07).
+- The item stats' names: `Enum.BonusStatIndex` in [Blizzard_APIDocumentationGenerated/ItemConstantsDocumentation.lua](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/ItemConstantsDocumentation.lua) (`forever`, read 2026-12-07); which items have each, wago.tools `ItemSparse`, build 1.60.1.71139; the stat strings, wago.tools `GlobalStrings`, same build.
+- Forever Leveling BiS 1.13.0's `Equipped.lua` and API.md (installed, read 2026-12-07): it reads the six schools' damage and spell penetration from `C_Item.GetItemStats` by the same keys. Facts only; its weights weren't used.
 - Gear Probe log, build 70425, level 20 Mage (2026-10-16): stat keys, strings, and the conversion calls' errors.
 - [foreverdb.net/stats](https://foreverdb.net/stats): Forever's ratings, attack power per stat by class, block value, Defense, hit to cap.
 - [wowsims/forever PR #571](https://github.com/wowsims/forever/pull/571): the level 60 rating table.
