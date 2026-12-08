@@ -139,7 +139,8 @@ end
 ---Whether a module's preview (or its part's) is a tall one, which a page with the room puts in a
 ---column beside the options and not over them: a stage that says so (`def.tall`: the quest
 ---tracker, the tooltips, the chat window, the unit frames, the nameplates), or a preview that
----does (`preview.side`, for a tall frame of a module's own on the `frame` stage).
+---does (`preview.side`, for a tall frame of a module's own on the `frame` stage). `side = false`
+---says the opposite, for a short sample on a tall stage (Auction House's tooltip, a few lines).
 ---@param module table
 ---@param part? string a part's key
 ---@return boolean
@@ -148,7 +149,10 @@ function Previews.Tall(module, part)
     if not declared then
         return false
     end
-    return (declared.side or stages[declared.stage].def.tall) and true or false
+    if declared.side ~= nil then
+        return declared.side and true or false
+    end
+    return stages[declared.stage].def.tall and true or false
 end
 
 ---Whether `module`, or its part `part`, has a preview on a stage there is (see Previews.Of).
@@ -406,14 +410,14 @@ local PAD = 10
 ---Whether a module's preview (or its part's) can go in a column `width` wide beside the options:
 ---a tall one (Previews.Tall), or one whose stage fits the column at four fifths of its own size or
 ---more (a window, the minimap, the map), where a wide one (the action bar) would be drawn too
----small to read.
+---small to read. Never one that says `side = false`.
 ---@param module table
 ---@param part? string a part's key
 ---@param width number the column's
 ---@return boolean
 function Previews.Beside(module, part, width)
     local _, declared = Previews.Of(module, part)
-    if not declared then
+    if not declared or declared.side == false then
         return false
     end
     if Previews.Tall(module, part) then

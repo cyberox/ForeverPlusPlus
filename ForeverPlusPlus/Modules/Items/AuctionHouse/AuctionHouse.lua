@@ -19,9 +19,10 @@ local module = ns.NewModule("AuctionHouse", L.AUCTIONHOUSE_DESC, {
 })
 module.title = L.AUCTIONHOUSE_TITLE
 module.group = "items"
--- A real crate's tooltip, for Bundle Costs' prices beside each bundle; any item's shows Auction
--- Prices' line.
-module.preview = { stage = "itemtooltip", start = { item = ns.Previews.ITEM.crate } }
+-- A stack of Linen Cloth's tooltip, for Auction Prices' line: what most of the page is about. A
+-- crate is in the item dropdown for Bundle Costs' prices beside each bundle. Only a few lines, so
+-- over the options and not in a column beside them (`side = false`).
+module.preview = { stage = "itemtooltip", side = false, start = { item = ns.Previews.ITEM.cloth } }
 -- No `added`: its parts are older than it.
 
 -- What the files of this folder share: `auction` (AuctionPrices.lua, for Scan.lua) and `crates`

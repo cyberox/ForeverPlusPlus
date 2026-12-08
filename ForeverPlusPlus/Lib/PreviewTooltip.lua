@@ -209,7 +209,7 @@ local TIP_ITEMS = {
 
 ---Items of the list that one module's lines are about, for its preview to start on
 ---(`preview.start = { item = ... }`): a locked box and a herb, for Gathering Skill Tooltips, and
----a Waylaid Crate. And a gray item (in ItemSparse, build 1.60.1.71139), not in the list, for a
+---a Waylaid Crate, in the list for Auction House's Bundle Costs. And a gray item (in ItemSparse, build 1.60.1.71139), not in the list, for a
 ---module's example of a chat line about junk (`module.example`).
 Previews.ITEM = {
     lockbox = Item(4633, "Heavy Bronze Lockbox"),
@@ -217,6 +217,7 @@ Previews.ITEM = {
     crate = Item(210771, "Waylaid Supplies: Copper Bars"),
     junk = Item(7074, "Chipped Claw"),
     -- Crafting materials, for Recipe Shopping's made-up list (in ItemSparse, build 1.60.1.71139).
+    -- Auction House's page starts on the cloth, a stack with an auction price.
     cloth = TIP_ITEMS[6], -- Linen Cloth
     bar = Item(2840, "Copper Bar"),
     thread = Item(2320, "Coarse Thread"),
