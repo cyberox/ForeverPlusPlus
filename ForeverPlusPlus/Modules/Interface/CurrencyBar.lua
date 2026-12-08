@@ -76,13 +76,14 @@ local MAX_CURRENCIES = 10 -- far more than the Backpack's three, in case Forever
 local frame
 
 -- Gold, silver, and copper as Blizzard draws them, but every coin always: 0 gold still shows.
-local function coins(amount)
+-- Each coin after `gap`: a space in a row, a new line in Vertical's column.
+local function coins(amount, gap)
     local gold = floor(amount / 10000)
     local silver = floor(amount / 100) % 100
     local copper = amount % 100
     local icon = "|TInterface/MoneyFrame/UI-%sIcon:" .. ICON .. ":" .. ICON .. ":2:0|t"
     return number(gold) .. format(icon, "Gold")
-        .. " " .. silver .. format(icon, "Silver") .. " " .. copper .. format(icon, "Copper")
+        .. gap .. silver .. format(icon, "Silver") .. gap .. copper .. format(icon, "Copper")
 end
 
 local function backpackCurrency(index)
@@ -142,11 +143,12 @@ end
 
 -- The parts --------------------------------------------------------------------------------------
 
--- What to show, in order: the gold, then each Backpack currency as its icon and amount.
+-- What to show, in order: the gold, then each Backpack currency as its icon and amount. Vertical
+-- stacks the coins too, so the box is a column even with only the gold in it.
 local function parts()
     local list = {}
     if module.db.money then
-        list[#list + 1] = coins(GetMoney())
+        list[#list + 1] = coins(GetMoney(), module.db.vertical and "\n" or " ")
     end
     if module.db.currencies then
         for index = 1, MAX_CURRENCIES do
@@ -168,9 +170,12 @@ local function draw(frame)
     if #list == 0 then
         -- Nothing to show: say how to fill it, instead of an empty box.
         text:SetWidth(HINT_WIDTH)
+        text:SetJustifyH("CENTER")
         text:SetText(Colors.Code(0.8, 0.8, 0.8) .. L.CURRENCYBAR_HINT .. "|r")
     else
         text:SetWidth(0)
+        -- A column's lines end at the right, so the icons line up under each other.
+        text:SetJustifyH(module.db.vertical and "RIGHT" or "CENTER")
         text:SetText(tconcat(list, module.db.vertical and "\n" or "   "))
     end
     local width = #list == 0 and HINT_WIDTH or text:GetStringWidth()
@@ -284,7 +289,6 @@ local function newFrame(parent)
     box.inner:SetPoint("CENTER")
     box.text = box.inner:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     box.text:SetPoint("CENTER")
-    box.text:SetJustifyH("CENTER")
     -- The default spot is far from center, so on a smaller screen the box would sit off its edge.
     box:SetClampedToScreen(true)
     box:EnableMouse(true)

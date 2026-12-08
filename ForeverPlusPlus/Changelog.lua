@@ -727,6 +727,9 @@ ns.changelog = {
                     .. "other addons' buttons, the same distance out, and on a square minimap where "
                     .. "theirs go. It sat a little further out. Its icon shows whole while you hold "
                     .. "the button down, as theirs do." },
+                { L.CURRENCYBAR_TITLE, "Vertical stacks your gold's coins in a column too, lined "
+                    .. "up at the right, so it changes the box when it shows only your gold. It did "
+                    .. "nothing until a currency showed beside the gold." },
             } },
         },
     },
