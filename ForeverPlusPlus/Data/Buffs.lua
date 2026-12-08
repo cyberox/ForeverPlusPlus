@@ -30,9 +30,13 @@ ns.Data = ns.Data or {}
 --     buffs last 10 minutes or more with no charges (Thorns goes on others).
 --   power: a buff of your own paid for with a power that only builds in combat, by its
 --     Enum.PowerType name: "Rage". Out of combat you have none to pay with, so Smart Buff never
---     offers it there; the macro casts it in combat (behind [combat]) when it was missing as the
---     fight began, and the Reminder Button shows it there, lit once you have its cost, which is
---     read from the game (C_Spell.GetSpellPowerCost). Only Battle Shout.
+--     offers it there; the macro always casts it in combat (behind [combat]), and the Reminder
+--     Button shows it there while it's missing or running low, lit once you have its cost, which
+--     is read from the game (C_Spell.GetSpellPowerCost). Only Battle Shout.
+--   length: how long such a buff lasts, in seconds, for when your cast of it in combat can't be
+--     read there (and wasn't read on you out of combat before): Battle Shout's 3 minutes
+--     (SpellMisc's DurationIndex, SpellDuration 180000, build 1.60.1.71139, as `combat` says). A
+--     talent that lengthens it makes the Reminder Button show it a little early, never late.
 ns.Data.smartBuffs = {
     PALADIN = {
         -- Kings first: 10% of every stat beats Might or Wisdom once it's learned.
@@ -63,7 +67,7 @@ ns.Data.smartBuffs = {
         { id = 687, name = "Demon Skin", who = "self", group = "armor" },
     },
     SHAMAN = { { id = 324, name = "Lightning Shield", who = "self", combat = true } },
-    WARRIOR = { { id = 6673, name = "Battle Shout", who = "self", combat = true, power = "Rage" } },
+    WARRIOR = { { id = 6673, name = "Battle Shout", who = "self", combat = true, power = "Rage", length = 180 } },
     HUNTER = { { id = 19506, name = "Trueshot Aura", who = "self" } },
 }
 

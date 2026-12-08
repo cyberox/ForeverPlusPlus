@@ -674,6 +674,7 @@ option Macros.smartBuffBorderSize | slider 100 in 50..200 step 10 | part smartBu
 option Macros.smartBuffBorderStyle | dropdown "hud" of hud,tooltip | part smartBuff
 option Macros.smartBuffCombat | checkbox false | part smartBuff
 option Macros.smartBuffDismiss | slider 5 in 1..31 step 1 | part smartBuff
+option Macros.smartBuffElixirs | checkbox false | part smartBuff
 option Macros.smartBuffFood | checkbox false | part smartBuff
 option Macros.smartBuffFoodLeveling | checkbox true | part smartBuff
 option Macros.smartBuffGlow | dropdown "none" of none,edge,alert | part smartBuff

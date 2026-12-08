@@ -26,7 +26,7 @@
 -- its click; if it does, this part goes and the bags stay.
 local _, ns = ...
 
-local C_Item, C_Container, C_PaperDollInfo = C_Item, C_Container, C_PaperDollInfo
+local C_Item, C_Container = C_Item, C_Container
 local GetInventoryItemID, GetWeaponEnchantInfo, GetTime = GetInventoryItemID, GetWeaponEnchantInfo, GetTime
 local GetActionInfo, InCombatLockdown = GetActionInfo, InCombatLockdown
 local pairs, select, setmetatable, tostring, type = pairs, select, setmetatable, tostring, type
@@ -114,39 +114,7 @@ local function fits(entry, slot)
 end
 
 -- Milliseconds left on the slot's temporary buff, or nil when it has none.
-local function buffLeft(slot)
-    local left
-    if C_Item.GetWeaponEnchantInfo then
-        -- Forever's buff frame reads it this way: a list per weapon slot, 0 for the main hand.
-        local enchants = C_Item.GetWeaponEnchantInfo(slot - MAINHAND)
-        for _, enchant in pairs(enchants or {}) do
-            -- A secret flag counts as a buff whose time we can't read.
-            if ns.IsTrueOrSecret(enchant.hasEnchant) then
-                local timeLeft = enchant.timeLeft or 0
-                if not ns.IsReadable(timeLeft) then
-                    return 0 -- there is a buff, but not how long it has
-                end
-                if not left or timeLeft < left then
-                    left = timeLeft
-                end
-            end
-        end
-    elseif C_PaperDollInfo and C_PaperDollInfo.GetTemporaryEnchantmentInfo then
-        local info = C_PaperDollInfo.GetTemporaryEnchantmentInfo(slot)
-        left = info and (info.remainingTimeMs or 0)
-    elseif GetWeaponEnchantInfo then
-        local hasMain, mainLeft, _, _, hasOff, offLeft = GetWeaponEnchantInfo()
-        if slot == MAINHAND then
-            left = hasMain and (mainLeft or 0) or nil
-        else
-            left = hasOff and (offLeft or 0) or nil
-        end
-    end
-    if left ~= nil and not ns.IsReadable(left) then
-        return 0 -- there is a buff, but not how long it has
-    end
-    return left
-end
+local buffLeft = ns.Equipment.WeaponBuffLeft
 
 -- The slot to put an item with this entry on, or nil when neither weapon can take it.
 local function pickSlot(entry)

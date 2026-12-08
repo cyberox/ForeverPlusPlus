@@ -16,6 +16,7 @@ return {
     require("weaponbuffs"),
     require("restores"),
     require("wellfed"),
+    require("buffitems"),
     require("newitems"),
     require("gametext"),
     require("gamekeys"),

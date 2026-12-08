@@ -11,7 +11,8 @@
 -- Nothing is cached: the worn links are cheap to read, and they change under us.
 local _, ns = ...
 
-local _G, ipairs, type, pcall, select, format = _G, ipairs, type, pcall, select, string.format
+local _G, ipairs, pairs, type, pcall, select, format = _G, ipairs, pairs, type, pcall, select, string.format
+local GetWeaponEnchantInfo = GetWeaponEnchantInfo
 local GetInventoryItemLink, UnitLevel = GetInventoryItemLink, UnitLevel
 local CanDualWield, GetInventoryItemID = CanDualWield, GetInventoryItemID
 local CursorHasItem, ClearCursor, PickupInventoryItem = CursorHasItem, ClearCursor, PickupInventoryItem
@@ -266,6 +267,44 @@ function Equipment.WeaponSubclass(slot)
         return nil
     end
     return subclassID
+end
+
+---Milliseconds left on the temporary buff (a sharpening stone's, an oil's, a poison's) of the
+---weapon in a slot (16 or 17), 0 for one whose time can't be read, or nil when it has none.
+---@param slot number
+---@return number?
+function Equipment.WeaponBuffLeft(slot)
+    local left
+    if C_Item.GetWeaponEnchantInfo then
+        -- Forever's buff frame reads it this way: a list per weapon slot, 0 for the main hand.
+        local enchants = C_Item.GetWeaponEnchantInfo(slot - 16)
+        for _, enchant in pairs(enchants or {}) do
+            -- A secret flag counts as a buff whose time we can't read.
+            if ns.IsTrueOrSecret(enchant.hasEnchant) then
+                local timeLeft = enchant.timeLeft or 0
+                if not ns.IsReadable(timeLeft) then
+                    return 0 -- there is a buff, but not how long it has
+                end
+                if not left or timeLeft < left then
+                    left = timeLeft
+                end
+            end
+        end
+    elseif C_PaperDollInfo and C_PaperDollInfo.GetTemporaryEnchantmentInfo then
+        local info = C_PaperDollInfo.GetTemporaryEnchantmentInfo(slot)
+        left = info and (info.remainingTimeMs or 0)
+    elseif GetWeaponEnchantInfo then
+        local hasMain, mainLeft, _, _, hasOff, offLeft = GetWeaponEnchantInfo()
+        if slot == 16 then
+            left = hasMain and (mainLeft or 0) or nil
+        else
+            left = hasOff and (offLeft or 0) or nil
+        end
+    end
+    if left ~= nil and not ns.IsReadable(left) then
+        return 0 -- there is a buff, but not how long it has
+    end
+    return left
 end
 
 ---Whether the character can dual wield now (Rogues and Hunters, Warriors and Shamans with the

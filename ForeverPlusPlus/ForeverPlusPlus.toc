@@ -140,6 +140,7 @@ Lib\Generated\ComprehendScrolls.lua
 Lib\Generated\WeaponBuffs.lua
 Lib\Generated\Restores.lua
 Lib\Generated\WellFed.lua
+Lib\Generated\BuffItems.lua
 Lib\Consumables.lua
 Lib\Generated\NewItems.lua
 Lib\Generated\ExplorableMaps.lua
