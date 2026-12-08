@@ -515,7 +515,7 @@ ns.changelog = {
                 { L.SMARTMACROS_TITLE, "Smart Buff leaves out a buff that costs rage, such as Battle "
                     .. "Shout, out of combat, where you have no rage to cast it. When it's missing as a "
                     .. "fight begins, the macro casts it in combat, and the Reminder Button shows it "
-                    .. "there, dimmed until you have the rage for it and after you cast it. Thanks to "
+                    .. "there, dimmed until you have the rage for it. Thanks to "
                     .. "the tester who asked." },
                 { L.SMARTMACROS_TITLE, "In combat, Smart Buff's macro now always casts a buff that "
                     .. "costs rage, such as Battle Shout, even when it was up as the fight began, and "
