@@ -135,6 +135,13 @@ ns.changelog = {
                     .. "each other, Fire Protection doesn't replace Frost Protection, a stronger but "
                     .. "shorter elixir replaces nothing, and favorites always show. Thanks to justggman "
                     .. "for the idea." },
+                { L.PROFESSIONS_TITLE, "Unlearned Recipes' Where to Get Them, off by default, says in "
+                    .. "an unlearned recipe's tooltip in the recipe list where it comes from: the recipe "
+                    .. "item that teaches it, or its trainer. With the QuestieDB addon, Vendors, Drops, "
+                    .. "and Quests adds the vendors that sell the recipe item, your faction's and the "
+                    .. "nearest first, each with its zone and coordinates, then what drops it and the "
+                    .. "quests that give it, three of each with how many more. Ctrl+click the recipe's "
+                    .. "Learned From line to put your map pin on the nearest vendor." },
                 { L.QUESTTRACKER_TITLE, "Zone Headers, off by default, groups your tracked quests by "
                     .. "zone, each zone under its name as the quest log shows it, so you can see which "
                     .. "quests belong where. Sort Quests orders the quests within each zone, and Current "

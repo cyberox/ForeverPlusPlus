@@ -112,6 +112,12 @@ local DATA = {
             npcFlags = 2,
             raw = { subName = "Errand Trainer" }, -- its English, under the translated subName
         },
+        -- Vendors of the pattern below: one each side, one with no side, one only in a dungeon.
+        [800005] = { name = "Hordey Seller", friendlyToFaction = "H", spawns = { [10] = { { 52, 26 } } } },
+        [800006] = { name = "Ally Seller", friendlyToFaction = "A",
+            spawns = { [10] = { { 90, 90 } }, [30] = { { 5, 5 } } } },
+        [800007] = { name = "Far Seller", friendlyToFaction = "A", spawns = { [20] = { { 10, 10 } } } },
+        [800008] = { name = "Deep Seller", spawns = { [20] = { { -1, -1 } } } },
     },
     Item = {
         [700001] = {
@@ -123,6 +129,12 @@ local DATA = {
         [700005] = { name = "Old Letter", startQuest = 900003, relatedQuests = { 900002 } },
         -- The item a quest starts from names it too.
         [700002] = { name = "Torn Note", startQuest = 900001, relatedQuests = { 900001 } },
+        -- A recipe item sold, dropped, held, and given: an unknown vendor and dropper left out.
+        [700006] = {
+            name = "Pattern: Test Cloak", vendors = { 800005, 800007, 800006, 800008, 899999 },
+            npcDrops = { 800002, 800001, 899999 }, objectDrops = { 600001 }, itemDrops = { 700001 },
+            questRewards = { 900002 },
+        },
     },
     Object = {
         [600001] = {
@@ -412,6 +424,47 @@ same(Q.Object(600001), {
     spawns = { { uiMapID = 1411, x = 0.4, y = 0.6, areaID = 10 } }, instances = {},
     questStarts = {}, questEnds = { 900001 },
 }, "questiedb: an object")
+
+-- Where an item comes from: the usable vendors first, then by name.
+local function names(list)
+    local out = {}
+    for i, entry in ipairs(list) do
+        out[i] = entry.name
+    end
+    return out
+end
+local sources = Q.ItemSources(700006, "A")
+same(names(sources.vendors), { "Ally Seller", "Deep Seller", "Far Seller", "Hordey Seller" },
+    "questiedb: an item's vendors, the player's side and no side first")
+eq(sources.vendors[1].usable and sources.vendors[2].usable and not sources.vendors[4].usable, true,
+    "questiedb: a vendor of the other side isn't usable")
+same(sources.drops, { { id = 800001, name = "Testy McTest" } }, "questiedb: the named droppers")
+eq(sources.dropCount, 3, "questiedb: every dropper counted, named or not")
+same(sources.objects, { { id = 600001, name = "Test Crate" } }, "questiedb: what holds it")
+eq(sources.objectCount, 1, "questiedb: the objects counted")
+same(sources.containers, { { id = 700001, name = "Shiny Bits" } }, "questiedb: what it comes in")
+same(sources.quests, { { id = 900002, name = "Sorted Errand" } }, "questiedb: the quests that give it")
+eq(names(Q.ItemSources(700006, "H").vendors)[1], "Deep Seller", "questiedb: the other side's vendors first")
+eq(#Q.ItemSources(700006).vendors, 4, "questiedb: no side, every vendor usable")
+eq(Q.ItemSources(123), nil, "questiedb: an item it doesn't know")
+
+-- In the order to show: on the player's map nearest first, the rest by name, the other side last.
+local vendors = Q.SortVendors(Q.ItemSources(700006, "H").vendors, 1411, 0.5, 0.25)
+same(names(vendors), { "Hordey Seller", "Deep Seller", "Ally Seller", "Far Seller" },
+    "questiedb: vendors on the player's map first, then by name, then the other side")
+eq(vendors[1].here and vendors[1].spot.x == 0.52 and not vendors[2].here and vendors[2].spot == nil, true,
+    "questiedb: a vendor's spot is its spawn here, none inside a dungeon")
+eq(vendors[4].spot.uiMapID, 1581, "questiedb: a vendor elsewhere has its first spawn")
+vendors = Q.SortVendors(Q.ItemSources(700006, "A").vendors, 1411, 0.95, 0.95)
+same(names(vendors), { "Ally Seller", "Deep Seller", "Far Seller", "Hordey Seller" },
+    "questiedb: the usable first even when another is nearer")
+vendors = Q.SortVendors(Q.ItemSources(700006, "A").vendors, 1411, 0.5, 0.25)
+eq(vendors[1].name == "Ally Seller" and vendors[1].here, true, "questiedb: the only usable one here leads")
+vendors = Q.SortVendors({ { id = 2, name = "B", usable = true, spawns = { { uiMapID = 5, x = 0.9, y = 0.5 } } },
+    { id = 1, name = "A", usable = true, spawns = { { uiMapID = 5, x = 0.1, y = 0.5 } } } }, 5, 0.6, 0.5, 100, 400)
+eq(vendors[1].name, "B", "questiedb: nearest by yards")
+vendors = Q.SortVendors(Q.ItemSources(700006, "A").vendors)
+eq(vendors[1].name == "Ally Seller" and vendors[1].spot ~= nil, true, "questiedb: without a place, spots only")
 
 -- Copies, not theirs: changing what we got doesn't change the next read.
 quest.starters.npcs[1] = 1

@@ -393,6 +393,20 @@ L.PROFESSIONS_UNLEARNED_LIMITS_DESC = "遊戲的資料表會提供配方物品�
 L.PROFESSIONS_UNLEARNED_TAUGHT = "學習來源：%s" -- the item, with what follows it
 L.PROFESSIONS_UNLEARNED_OWNED = "%s |cff20ff20（在你的背包中）|r" -- the item's name
 L.PROFESSIONS_UNLEARNED_PRICED = "%s  %s" -- the item, its auction price
+L.PROFESSIONS_UNLEARNED_TIPS = "取得方式"
+L.PROFESSIONS_UNLEARNED_TIPS_DESC = "在配方清單中未學會配方的滑鼠提示裡顯示它的來源：教導它的配方物品，或它的訓練師。"
+L.PROFESSIONS_UNLEARNED_VENDORS = "商人、掉落和任務"
+L.PROFESSIONS_UNLEARNED_VENDORS_DESC = "加上販售其配方物品的商人（你的陣營和最近的優先），附上區域和座標，"
+    .. "以及掉落它的來源和給予它的任務。按住Ctrl點擊配方的「學習來源」一行，可在最近的商人處設定地圖標記。"
+L.PROFESSIONS_SOURCE_VENDOR = "商人：%s" -- an NPC's name
+L.PROFESSIONS_SOURCE_DROP = "掉落自：%s" -- a creature's name
+L.PROFESSIONS_SOURCE_FOUND = "可見於：%s" -- an object's or a container item's name
+L.PROFESSIONS_SOURCE_QUEST = "任務：%s" -- a quest's name
+L.PROFESSIONS_SOURCE_MORE = { "以及另外%d個" } -- after the sources listed
+L.PROFESSIONS_SOURCE_PLACE = "%s (%d, %d)" -- a zone, then x and y on its map
+L.PROFESSIONS_SOURCE_TRAINER = "訓練師" -- after Learned From
+L.PROFESSIONS_SOURCE_NO_PIN_HERE = "遊戲不允許在這位商人所在的地圖上設定地圖標記。"
+L.PROFESSIONS_SOURCE_NO_PINS = "這個用戶端無法設定地圖標記。"
 -- Crafting Costs
 L.PROFESSIONS_CRAFTING = "製作成本"
 L.PROFESSIONS_CRAFTING_DESC = "為選取的配方顯示總成本、價值和扣除拍賣場手續費後的預估利潤，以及所用最舊價格的時間。"

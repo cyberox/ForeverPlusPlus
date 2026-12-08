@@ -392,6 +392,20 @@ L.PROFESSIONS_UNLEARNED_LIMITS_DESC = "游戏的数据表给出了配方物品�
 L.PROFESSIONS_UNLEARNED_TAUGHT = "学习自：%s" -- the item, with what follows it
 L.PROFESSIONS_UNLEARNED_OWNED = "%s |cff20ff20（在你的背包中）|r" -- the item's name
 L.PROFESSIONS_UNLEARNED_PRICED = "%s  %s" -- the item, its auction price
+L.PROFESSIONS_UNLEARNED_TIPS = "获取途径"
+L.PROFESSIONS_UNLEARNED_TIPS_DESC = "在配方列表中未学会配方的鼠标提示里显示它的来源：教授它的配方物品，或它的训练师。"
+L.PROFESSIONS_UNLEARNED_VENDORS = "商人、掉落和任务"
+L.PROFESSIONS_UNLEARNED_VENDORS_DESC = "加上出售其配方物品的商人（你的阵营和最近的优先），附带区域和坐标，"
+    .. "以及掉落它的来源和给予它的任务。按住Ctrl点击配方的“学习自”一行，可在最近的商人处设置地图标记。"
+L.PROFESSIONS_SOURCE_VENDOR = "商人：%s" -- an NPC's name
+L.PROFESSIONS_SOURCE_DROP = "掉落自：%s" -- a creature's name
+L.PROFESSIONS_SOURCE_FOUND = "可见于：%s" -- an object's or a container item's name
+L.PROFESSIONS_SOURCE_QUEST = "任务：%s" -- a quest's name
+L.PROFESSIONS_SOURCE_MORE = { "以及另外%d个" } -- after the sources listed
+L.PROFESSIONS_SOURCE_PLACE = "%s (%d, %d)" -- a zone, then x and y on its map
+L.PROFESSIONS_SOURCE_TRAINER = "训练师" -- after Learned From
+L.PROFESSIONS_SOURCE_NO_PIN_HERE = "游戏不允许在该商人所在的地图上设置地图标记。"
+L.PROFESSIONS_SOURCE_NO_PINS = "此客户端无法设置地图标记。"
 -- Crafting Costs
 L.PROFESSIONS_CRAFTING = "制作成本"
 L.PROFESSIONS_CRAFTING_DESC = "为所选配方显示总成本、价值和扣除拍卖行手续费后的预计利润，以及所用最旧价格的时间。"

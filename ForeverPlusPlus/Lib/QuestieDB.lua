@@ -707,6 +707,133 @@ function QuestieDB.Object(objectID)
     }
 end
 
+-- Where an item comes from --------------------------------------------------------------------
+
+local NAMED = 5 -- the drops, objects, containers, and quests ItemSources names, of each
+
+-- One field of a record alone (`Get`), far cheaper than the whole record.
+local function readField(kind, entityID, name)
+    local found = api()
+    if not found or type(entityID) ~= "number" then
+        return nil
+    end
+    return try(found[kind].Get, entityID, name)
+end
+
+-- The first NAMED of `list` as `{ id, name }`, in QuestieDB's order, those it has no name for left
+-- out.
+local function named(kind, list)
+    local out = {}
+    for _, entityID in ipairs(list) do
+        if #out >= NAMED then
+            break
+        end
+        local name = str(readField(kind, entityID, "name"))
+        if name then
+            out[#out + 1] = { id = entityID, name = name }
+        end
+    end
+    return out
+end
+
+-- By name, then ID, so the order is the same every time.
+local function byName(a, b)
+    if (a.name or "") ~= (b.name or "") then
+        return (a.name or "") < (b.name or "")
+    end
+    return a.id < b.id
+end
+
+---Where an item comes from as far as QuestieDB knows, for a player of `side` (`"A"` or `"H"`, or
+---nil): `{ vendors, drops, dropCount, objects, objectCount, containers, quests }`. `vendors` is
+---every NPC that sells it as `QuestieDB.Npc`'s record with `usable`: friendly to `side`, to both,
+---or QuestieDB doesn't say (`friendlyTo` nil); the usable first, then by name. `drops` (the
+---creatures that drop it), `objects` (what holds it), `containers` (the items it comes in), and
+---`quests` (those that give it) are the first few of each as `{ id, name }` in QuestieDB's order,
+---with `dropCount` and `objectCount` how many there are in all. Nil when QuestieDB isn't ready or
+---doesn't know the item. Each call reads it all again: keep what it gives.
+---@param itemID number
+---@param side? string
+---@return table|nil
+function QuestieDB.ItemSources(itemID, side)
+    local item = QuestieDB.Item(itemID)
+    if not item then
+        return nil
+    end
+    local vendors = {}
+    for _, npcID in ipairs(item.vendors) do
+        local npc = QuestieDB.Npc(npcID)
+        if npc then
+            local friendly = npc.friendlyTo
+            npc.usable = friendly == nil or friendly == "AH" or side == nil or friendly == side
+            vendors[#vendors + 1] = npc
+        end
+    end
+    sort(vendors, function(a, b)
+        if a.usable ~= b.usable then
+            return a.usable
+        end
+        return byName(a, b)
+    end)
+    return {
+        vendors = vendors,
+        drops = named("Npc", item.npcDrops),
+        dropCount = #item.npcDrops,
+        objects = named("Object", item.objectDrops),
+        objectCount = #item.objectDrops,
+        containers = named("Item", item.containers),
+        quests = named("Quest", item.questRewards),
+    }
+end
+
+---Puts vendors (`ItemSources`' `vendors`) in the order to show them, in place: the usable first;
+---among them, those with a spawn on `mapID` before the rest, nearest the place `x`, `y` (0 to 1)
+---first, on a map `width` by `height` yards (as wide as tall without them); then the rest by name.
+---Gives each its `spot`, the spawn to show and pin: the one on `mapID` nearest the place, else its
+---first spawn, else nil (only somewhere inside a dungeon), and `here`, whether that's on `mapID`.
+---Without a place (in an instance), only the spots are chosen and the order stays as it was.
+---@param vendors table[]
+---@param mapID? number
+---@param x? number
+---@param y? number
+---@param width? number
+---@param height? number
+---@return table[] vendors the same list
+function QuestieDB.SortVendors(vendors, mapID, x, y, width, height)
+    local place = mapID and type(x) == "number" and type(y) == "number"
+    width, height = width or 1, height or 1
+    local away = {} -- vendor -> its squared distance, for those on the map
+    for _, vendor in ipairs(vendors) do
+        vendor.spot, vendor.here = vendor.spawns and vendor.spawns[1], false
+        if place then
+            for _, spawn in ipairs(vendor.spawns or {}) do
+                if spawn.uiMapID == mapID then
+                    local east, south = (spawn.x - x) * width, (spawn.y - y) * height
+                    local squared = east * east + south * south
+                    if not away[vendor] or squared < away[vendor] then
+                        away[vendor], vendor.spot, vendor.here = squared, spawn, true
+                    end
+                end
+            end
+        end
+    end
+    if place then
+        sort(vendors, function(a, b)
+            if a.usable ~= b.usable then
+                return a.usable and true or false
+            end
+            if a.here ~= b.here then
+                return a.here
+            end
+            if a.here and away[a] ~= away[b] then
+                return away[a] < away[b]
+            end
+            return byName(a, b)
+        end)
+    end
+    return vendors
+end
+
 ---Every ID of a kind (`"Quest"`, `"Npc"`, `"Item"`, `"Object"`), ascending, as our own list; empty
 ---while QuestieDB isn't ready.
 ---@param kind string

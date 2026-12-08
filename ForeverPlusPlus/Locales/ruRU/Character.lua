@@ -478,6 +478,23 @@ L.PROFESSIONS_UNLEARNED_LIMITS_DESC = "В таблицах данных игры
 L.PROFESSIONS_UNLEARNED_TAUGHT = "Источник: %s" -- the item, with what follows it
 L.PROFESSIONS_UNLEARNED_OWNED = "%s |cff20ff20(в сумках)|r" -- the item's name
 L.PROFESSIONS_UNLEARNED_PRICED = "%s  %s" -- the item, its auction price
+L.PROFESSIONS_UNLEARNED_TIPS = "Где получить"
+L.PROFESSIONS_UNLEARNED_TIPS_DESC = "Показывать в подсказке неизученного рецепта в списке, откуда он "
+    .. "берется: предмет-рецепт, который ему учит, или наставник."
+L.PROFESSIONS_UNLEARNED_VENDORS = "Торговцы, добыча и задания"
+L.PROFESSIONS_UNLEARNED_VENDORS_DESC = "Добавлять торговцев, которые продают его предмет-рецепт, "
+    .. "сначала вашей фракции и ближайших, с зоной и координатами, а также тех, с кого он выпадает, и "
+    .. "задания, которые его дают. Ctrl+щелчок по строке «Источник» рецепта ставит метку на карте у "
+    .. "ближайшего торговца."
+L.PROFESSIONS_SOURCE_VENDOR = "Торговец: %s" -- an NPC's name
+L.PROFESSIONS_SOURCE_DROP = "Добыча с: %s" -- a creature's name
+L.PROFESSIONS_SOURCE_FOUND = "Находится в: %s" -- an object's or a container item's name
+L.PROFESSIONS_SOURCE_QUEST = "Задание: %s" -- a quest's name
+L.PROFESSIONS_SOURCE_MORE = { "и ещё %d", "и ещё %d", "и ещё %d" } -- after the sources listed
+L.PROFESSIONS_SOURCE_PLACE = "%s (%d, %d)" -- a zone, then x and y on its map
+L.PROFESSIONS_SOURCE_TRAINER = "Наставник" -- after Learned From
+L.PROFESSIONS_SOURCE_NO_PIN_HERE = "Игра не позволяет ставить метку на карте этого торговца."
+L.PROFESSIONS_SOURCE_NO_PINS = "Этот клиент не может ставить точку на карте."
 -- Crafting Costs
 L.PROFESSIONS_CRAFTING = "Стоимость изготовления"
 L.PROFESSIONS_CRAFTING_DESC = "Показывать для выбранного рецепта общую стоимость, ценность и "

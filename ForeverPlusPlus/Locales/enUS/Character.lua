@@ -534,6 +534,22 @@ L.PROFESSIONS_UNLEARNED_LIMITS_DESC = "The game's data tables give the skill a r
 L.PROFESSIONS_UNLEARNED_TAUGHT = "Learned From: %s" -- the item, with what follows it
 L.PROFESSIONS_UNLEARNED_OWNED = "%s |cff20ff20(in your bags)|r" -- the item's name
 L.PROFESSIONS_UNLEARNED_PRICED = "%s  %s" -- the item, its auction price
+L.PROFESSIONS_UNLEARNED_TIPS = "Where to Get Them"
+L.PROFESSIONS_UNLEARNED_TIPS_DESC = "Show where an unlearned recipe comes from in its tooltip in the "
+    .. "recipe list: the recipe item that teaches it, or its trainer."
+L.PROFESSIONS_UNLEARNED_VENDORS = "Vendors, Drops, and Quests"
+L.PROFESSIONS_UNLEARNED_VENDORS_DESC = "Add the vendors that sell its recipe item, your faction's and "
+    .. "the nearest first, with their zone and coordinates, and what drops it and the quests that give "
+    .. "it. Ctrl+click the recipe's Learned From line to set a map pin on the nearest vendor."
+L.PROFESSIONS_SOURCE_VENDOR = "Vendor: %s" -- an NPC's name
+L.PROFESSIONS_SOURCE_DROP = "Drops From: %s" -- a creature's name
+L.PROFESSIONS_SOURCE_FOUND = "Found In: %s" -- an object's or a container item's name
+L.PROFESSIONS_SOURCE_QUEST = "Quest: %s" -- a quest's name
+L.PROFESSIONS_SOURCE_MORE = { "and %d more", "and %d more" } -- after the sources listed
+L.PROFESSIONS_SOURCE_PLACE = "%s (%d, %d)" -- a zone, then x and y on its map
+L.PROFESSIONS_SOURCE_TRAINER = "Trainer" -- after Learned From
+L.PROFESSIONS_SOURCE_NO_PIN_HERE = "The game doesn't allow a map pin on that vendor's map."
+L.PROFESSIONS_SOURCE_NO_PINS = "This client can't set a map pin."
 -- [english]
 L.PROFESSIONS_UNLEARNED_DUMP = "Unlearned Recipe Sources"
 L.PROFESSIONS_UNLEARNED_DUMP_DESC = "With a profession window open, print what the game says about "

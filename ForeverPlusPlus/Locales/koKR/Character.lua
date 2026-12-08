@@ -430,6 +430,22 @@ L.PROFESSIONS_UNLEARNED_LIMITS_DESC = "게임의 데이터 테이블은 제조�
 L.PROFESSIONS_UNLEARNED_TAUGHT = "배우는 곳: %s" -- the item, with what follows it
 L.PROFESSIONS_UNLEARNED_OWNED = "%s |cff20ff20(가방에 있음)|r" -- the item's name
 L.PROFESSIONS_UNLEARNED_PRICED = "%s  %s" -- the item, its auction price
+L.PROFESSIONS_UNLEARNED_TIPS = "얻는 곳"
+L.PROFESSIONS_UNLEARNED_TIPS_DESC = "제조법 목록에서 배우지 않은 제조법의 툴팁에 그 출처를 표시합니다. 가르쳐 주는 "
+    .. "제조법 아이템이나 전문가입니다."
+L.PROFESSIONS_UNLEARNED_VENDORS = "상인, 전리품, 퀘스트"
+L.PROFESSIONS_UNLEARNED_VENDORS_DESC = "제조법 아이템을 파는 상인을 지역과 좌표와 함께 추가합니다. 내 진영과 "
+    .. "가장 가까운 상인이 먼저 나옵니다. 그것을 떨어뜨리는 대상과 주는 퀘스트도 추가합니다. 제조법의 '배우는 "
+    .. "곳' 줄을 Ctrl+클릭하면 가장 가까운 상인에게 지도 핀을 설정합니다."
+L.PROFESSIONS_SOURCE_VENDOR = "상인: %s" -- an NPC's name
+L.PROFESSIONS_SOURCE_DROP = "떨어뜨리는 대상: %s" -- a creature's name
+L.PROFESSIONS_SOURCE_FOUND = "발견 장소: %s" -- an object's or a container item's name
+L.PROFESSIONS_SOURCE_QUEST = "퀘스트: %s" -- a quest's name
+L.PROFESSIONS_SOURCE_MORE = { "외 %d개" } -- after the sources listed
+L.PROFESSIONS_SOURCE_PLACE = "%s (%d, %d)" -- a zone, then x and y on its map
+L.PROFESSIONS_SOURCE_TRAINER = "전문가" -- after Learned From
+L.PROFESSIONS_SOURCE_NO_PIN_HERE = "게임이 그 상인이 있는 지도에는 지도 핀을 허용하지 않습니다."
+L.PROFESSIONS_SOURCE_NO_PINS = "이 클라이언트에서는 지도 핀을 설정할 수 없습니다."
 -- Crafting Costs
 L.PROFESSIONS_CRAFTING = "제작 비용"
 L.PROFESSIONS_CRAFTING_DESC = "선택한 제조법의 총비용, 가치, 경매장 수수료를 뺀 예상 이익을 사용한 "

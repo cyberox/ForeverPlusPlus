@@ -838,7 +838,9 @@ option Professions.unlearnedNow | checkbox true | part unlearnedRecipes
 option Professions.unlearnedOthers | checkbox true | part unlearnedRecipes
 option Professions.unlearnedShow | checkbox false | part unlearnedRecipes
 option Professions.unlearnedSoon | checkbox true | part unlearnedRecipes
+option Professions.unlearnedTips | checkbox false | part unlearnedRecipes
 option Professions.unlearnedUnknown | checkbox true | part unlearnedRecipes
+option Professions.unlearnedVendors | checkbox false | part unlearnedRecipes
 option Professions.unlearnedWithin | slider 25 in 5..75 step 5 | part unlearnedRecipes
 option QuestDetails.color | dropdown "blue" of art,gold,blue,#rrggbb | part foreverIcons
 option QuestDetails.corner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part bestQuestReward

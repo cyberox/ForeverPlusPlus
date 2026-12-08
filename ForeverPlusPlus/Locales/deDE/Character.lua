@@ -480,6 +480,23 @@ L.PROFESSIONS_UNLEARNED_LIMITS_DESC = "Die Datentabellen des Spiels nennen die F
 L.PROFESSIONS_UNLEARNED_TAUGHT = "Erlernt durch: %s" -- the item, with what follows it
 L.PROFESSIONS_UNLEARNED_OWNED = "%s |cff20ff20(in Euren Taschen)|r" -- the item's name
 L.PROFESSIONS_UNLEARNED_PRICED = "%s  %s" -- the item, its auction price
+L.PROFESSIONS_UNLEARNED_TIPS = "Bezugsquellen"
+L.PROFESSIONS_UNLEARNED_TIPS_DESC = "Zeigt im Tooltip eines unerlernten Rezepts in der Rezeptliste, "
+    .. "woher es kommt: den Rezeptgegenstand, der es lehrt, oder seinen Lehrer."
+L.PROFESSIONS_UNLEARNED_VENDORS = "Händler, Beute und Quests"
+L.PROFESSIONS_UNLEARNED_VENDORS_DESC = "Fügt die Händler hinzu, die seinen Rezeptgegenstand verkaufen, "
+    .. "die Eurer Fraktion und die nächsten zuerst, mit Gebiet und Koordinaten, dazu, was ihn fallen "
+    .. "lässt, und die Quests, die ihn geben. Strg+Klick auf die Zeile „Erlernt durch“ des Rezepts "
+    .. "setzt eine Kartenmarkierung auf den nächsten Händler."
+L.PROFESSIONS_SOURCE_VENDOR = "Händler: %s" -- an NPC's name
+L.PROFESSIONS_SOURCE_DROP = "Beute von: %s" -- a creature's name
+L.PROFESSIONS_SOURCE_FOUND = "Zu finden in: %s" -- an object's or a container item's name
+L.PROFESSIONS_SOURCE_QUEST = "Quest: %s" -- a quest's name
+L.PROFESSIONS_SOURCE_MORE = { "und %d weitere", "und %d weitere" } -- after the sources listed
+L.PROFESSIONS_SOURCE_PLACE = "%s (%d, %d)" -- a zone, then x and y on its map
+L.PROFESSIONS_SOURCE_TRAINER = "Lehrer" -- after Learned From
+L.PROFESSIONS_SOURCE_NO_PIN_HERE = "Das Spiel erlaubt auf der Karte dieses Händlers keine Kartenmarkierung."
+L.PROFESSIONS_SOURCE_NO_PINS = "Dieser Client kann keine Kartenmarkierung setzen."
 -- Crafting Costs
 L.PROFESSIONS_CRAFTING = "Herstellungskosten"
 L.PROFESSIONS_CRAFTING_DESC = "Zeigt Gesamtkosten, Wert und geschätzten Gewinn des ausgewählten "

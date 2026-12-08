@@ -4,7 +4,9 @@
 -- only, or both), and a submenu of our own filters for the unlearned: where they come from, when
 -- they can be learned, and whether the item that teaches one is in the bags. Each row shows the
 -- skill it takes to learn, green now, yellow soon, red later, and the recipe page the item that
--- teaches it.
+-- teaches it. Where to Get Them puts where each comes from in its row's tooltip: the recipe item,
+-- and with the QuestieDB addon, the vendors that sell it (the player's side and nearest first),
+-- what drops or holds it, and the quests that give it.
 --
 -- Why it adds them itself: on Forever the game gives every recipe's info, learned or not
 -- (GetAllRecipeIDs and GetRecipeInfo), but its filtered list never holds an unlearned one, even with
@@ -15,11 +17,13 @@ local _, ns = ...
 
 local _G, ipairs, pairs, type, format, pcall, tostring = _G, ipairs, pairs, type, string.format, pcall, tostring
 local concat = table.concat
-local CreateFrame, GameTooltip = CreateFrame, GameTooltip
+local floor, min = math.floor, math.min
+local CreateFrame, GameTooltip, IsControlKeyDown = CreateFrame, GameTooltip, IsControlKeyDown
 local C_TradeSkillUI, C_Item = C_TradeSkillUI, C_Item
 
 local L = ns.L
 local Professions = ns.Professions -- ours; Blizzard's global of the same name is _G.Professions
+local QuestieDB, WorldMap = ns.QuestieDB, ns.WorldMap
 
 local professions = ns.modules.Professions
 local internal = professions.internal
@@ -38,6 +42,8 @@ local module = professions:NewPart({
     unlearnedLater = true, -- further off, or past the rank's most
     unlearnedUnknown = true, -- the skill to learn it isn't known
     unlearnedBags = false, -- only those whose item is in the bags
+    unlearnedTips = false, -- where an unlearned recipe comes from, in its row's tooltip
+    unlearnedVendors = false, -- and QuestieDB's vendors, drops, and quests for its item
 })
 
 -- Blizzard's own words where the client has them, so the menu reads as the modern game's.
@@ -93,6 +99,16 @@ module:AddOptions({
     {
         key = "unlearnedBags", name = L.PROFESSIONS_UNLEARNED_BAGS, description = L.PROFESSIONS_UNLEARNED_BAGS_DESC,
         requires = "unlearnedShow",
+    },
+    {
+        key = "unlearnedTips", name = L.PROFESSIONS_UNLEARNED_TIPS, description = L.PROFESSIONS_UNLEARNED_TIPS_DESC,
+        section = L.SECTION_TOOLTIPS, requires = "unlearnedShow", added = "2.0.0",
+    },
+    {
+        key = "unlearnedVendors", name = L.PROFESSIONS_UNLEARNED_VENDORS,
+        description = L.PROFESSIONS_UNLEARNED_VENDORS_DESC, requires = "unlearnedTips", added = "2.0.0",
+        available = function() return QuestieDB.IsAvailable() end,
+        needs = format(L.SETTINGS_NEEDS_ADDON, "QuestieDB"),
     },
 })
 
@@ -359,12 +375,217 @@ module.preview = internal.Preview(function(stage, on)
     end
 end)
 
-local ROW_HOOKS = { Init = rowNumber }
+-- Where to get them --------------------------------------------------------------------------------
+-- With Where to Get Them on, an unlearned row's tooltip (Blizzard's, which shows only for a name too
+-- long for its row, or one of ours) says where the recipe comes from: the recipe item that teaches
+-- it, or the game's own source text, or a trainer once one has listed it. With Vendors, Drops, and
+-- Quests, QuestieDB's sources for that item follow it as Label: value lines, as Blizzard's Sell
+-- Price is: the vendors that sell it, the player's side first, nearest first on the player's zone
+-- map, with their zone and spot; then what drops it, what holds it, and the quests that give it, a
+-- few of each with "and N more". A vendor of the other side shows, in red, only when none of the
+-- player's does.
+
+local MAX_LISTED = 3 -- of each kind of source
+local sourcesOf = {} -- item ID -> QuestieDB.ItemSources' table, or false for none; while on
+
+local function coloredName(item)
+    local name = C_Item.GetItemNameByID(item)
+    if not ns.IsText(name) then
+        return nil
+    end
+    local quality = C_Item.GetItemQualityByID(item)
+    local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+    return color and color.hex and (color.hex .. name .. "|r") or name
+end
+
+-- The game's own words for where a recipe comes from, if it has any. Probe: GetRecipeSourceText is
+-- Mainline's; whether Forever fills it is what the Debug page's dump finds out.
+local function sourceText(T, id)
+    if not T.GetRecipeSourceText then
+        return nil
+    end
+    local ok, text = pcall(T.GetRecipeSourceText, id)
+    if ok and ns.IsText(text) and text ~= "" then
+        return ns.Text.Plain((text:gsub("|n", " ")))
+    end
+end
+
+-- QuestieDB's sources for a recipe item, while Vendors, Drops, and Quests is on and it's there.
+local function itemSources(item)
+    if not (item and module.db.unlearnedVendors and QuestieDB.IsReady()) then
+        return nil
+    end
+    local found = sourcesOf[item]
+    if found == nil then
+        found = QuestieDB.ItemSources(item, WorldMap.PlayerSide()) or false
+        sourcesOf[item] = found
+    end
+    return found or nil
+end
+
+-- The vendors to list, in order: the usable ones, or every one when none is.
+local function vendorsToList(found)
+    local mapID, x, y = WorldMap.PlayerZonePosition()
+    local width, height
+    if mapID then
+        width, height = WorldMap.Size(mapID)
+    end
+    local all = QuestieDB.SortVendors(found.vendors, mapID, x, y, width, height)
+    local usable = {}
+    for _, vendor in ipairs(all) do
+        if vendor.usable and vendor.name then
+            usable[#usable + 1] = vendor
+        end
+    end
+    if #usable > 0 then
+        return usable
+    end
+    local named = {}
+    for _, vendor in ipairs(all) do
+        if vendor.name then
+            named[#named + 1] = vendor
+        end
+    end
+    return named
+end
+
+-- A spawn as its map's name and its spot in the map's own 0 to 100, or nil.
+local function placeText(uiMapID, x, y)
+    local zone = uiMapID and WorldMap.MapName(uiMapID)
+    if not zone then
+        return nil
+    end
+    if x and y then
+        return format(L.PROFESSIONS_SOURCE_PLACE, zone, floor(x * 100 + 0.5), floor(y * 100 + 0.5))
+    end
+    return zone
+end
+
+-- Where a creature or object is, by its kind's record, kept on the entry: its zone's name, or "".
+local function whereIs(kind, entry)
+    if entry.zone == nil then
+        local record = kind == "npc" and QuestieDB.Npc(entry.id) or kind == "object" and QuestieDB.Object(entry.id)
+        entry.zone = record and record.uiMapID and WorldMap.MapName(record.uiMapID) or ""
+    end
+    return entry.zone
+end
+
+local function addMore(tooltip, more)
+    if more > 0 then
+        tooltip:AddLine(format(ns.Text.Plural(L.PROFESSIONS_SOURCE_MORE, more), more), GRAY_FONT_COLOR:GetRGB())
+    end
+end
+
+-- One line each for the first few of `list` (`{ id, name }`), and "and N more" of `total`.
+local function addNamed(tooltip, label, list, total, kind)
+    local count = 0
+    for _, entry in ipairs(list) do
+        if count >= MAX_LISTED then
+            break
+        end
+        count = count + 1
+        local where = kind and whereIs(kind, entry) or ""
+        local r, g, b = GRAY_FONT_COLOR:GetRGB()
+        tooltip:AddDoubleLine(format(label, entry.name), where, 1, 1, 1, r, g, b)
+    end
+    if count > 0 then
+        addMore(tooltip, (total or #list) - count)
+    end
+end
+
+-- QuestieDB's lines for a recipe item; true when one of them is a vendor with a place to pin.
+local function addItemSources(tooltip, item)
+    local found = itemSources(item)
+    if not found then
+        return false
+    end
+    local vendors = vendorsToList(found)
+    local pinnable = false
+    local gray = GRAY_FONT_COLOR
+    for i = 1, min(#vendors, MAX_LISTED) do
+        local vendor = vendors[i]
+        local spot = vendor.spot
+        local color = vendor.usable and HIGHLIGHT_FONT_COLOR or RED_FONT_COLOR
+        local r, g, b = color:GetRGB()
+        local where = spot and placeText(spot.uiMapID, spot.x, spot.y) or ""
+        tooltip:AddDoubleLine(format(L.PROFESSIONS_SOURCE_VENDOR, vendor.name), where, r, g, b, gray:GetRGB())
+        pinnable = pinnable or (i == 1 and vendor.usable and spot ~= nil)
+    end
+    addMore(tooltip, #vendors - MAX_LISTED)
+    addNamed(tooltip, L.PROFESSIONS_SOURCE_DROP, found.drops, found.dropCount, "npc")
+    addNamed(tooltip, L.PROFESSIONS_SOURCE_FOUND, found.objects, found.objectCount, "object")
+    addNamed(tooltip, L.PROFESSIONS_SOURCE_FOUND, found.containers)
+    addNamed(tooltip, L.PROFESSIONS_SOURCE_QUEST, found.quests)
+    return pinnable
+end
+
+-- Ctrl+click on the recipe page's line: the map pin on the nearest vendor of the player's side.
+local function pinVendor(item)
+    local found = itemSources(item)
+    local vendor = found and vendorsToList(found)[1]
+    local spot = vendor and vendor.usable and vendor.spot
+    if not spot then
+        return
+    end
+    local ok, why = WorldMap.SetWaypoint(spot.uiMapID, spot.x, spot.y, vendor.name)
+    if not ok then
+        ns.Print(why == "map" and L.PROFESSIONS_SOURCE_NO_PIN_HERE or L.PROFESSIONS_SOURCE_NO_PINS)
+    end
+end
+
+-- The row's tooltip: Blizzard's when it shows one (the name cut short), else ours with the name.
+local function rowEnter(row)
+    if not (module.enabled and module.db.unlearnedTips and row and row.Label) then
+        return
+    end
+    local info = Professions.RowRecipe(row)
+    local recipe = info and not info.learned and shown[info.recipeID]
+    if not recipe then
+        return
+    end
+    -- What to say, worked out before the tooltip is touched, so a recipe with nothing to say gets
+    -- no tooltip of ours.
+    local item, taught, text = recipe.item, nil, nil
+    if item then
+        local name = coloredName(item)
+        if name then
+            taught = format(L.PROFESSIONS_UNLEARNED_TAUGHT, name)
+        else
+            C_Item.RequestLoadItemDataByID(item) -- there the next time
+        end
+    else
+        text = sourceText(C_TradeSkillUI, info.recipeID)
+        if not text and Professions.TrainerSkill(info.name) then
+            taught = format(L.PROFESSIONS_UNLEARNED_TAUGHT, L.PROFESSIONS_SOURCE_TRAINER)
+        end
+    end
+    if not (taught or text or itemSources(item)) then
+        return
+    end
+    if not GameTooltip:IsOwned(row.Label) then
+        GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(info.name, HIGHLIGHT_FONT_COLOR:GetRGB())
+    end
+    local white = HIGHLIGHT_FONT_COLOR
+    if taught then
+        GameTooltip:AddLine(taught, white:GetRGB())
+    end
+    if text then
+        GameTooltip:AddLine(text, white.r, white.g, white.b, true)
+    end
+    if item then
+        addItemSources(GameTooltip, item)
+    end
+    GameTooltip:Show()
+end
+
+local ROW_HOOKS = { Init = rowNumber, OnEnter = rowEnter }
 
 -- The recipe page ----------------------------------------------------------------------------------
 -- For an unlearned recipe an item teaches, one line under its name (internal.PlaceOnForm, where
 -- Skill Bar's bar is for known ones): the item in its quality's color, whether it's in the bags,
--- and its auction price. Hover for the item, Shift+click to link it. Nothing for a recipe no item
+-- and its auction price. Hover for the item (and with Where to Get Them, where it's sold),
+-- Shift+click to link it, Ctrl+click for the map pin on its nearest vendor. Nothing for a recipe no item
 -- teaches: Blizzard's own Unlearned Recipe line under the reagents gives its source.
 
 local FORM_ORDER = 30
@@ -372,15 +593,12 @@ local line -- our button on the form, made the first time it's needed
 local waiting -- the item whose data was asked for
 
 local function itemName(item)
-    local name = C_Item.GetItemNameByID(item)
-    if not ns.IsText(name) then
+    local name = coloredName(item)
+    if not name then
         waiting = item
         C_Item.RequestLoadItemDataByID(item)
-        return nil
     end
-    local quality = C_Item.GetItemQualityByID(item)
-    local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-    return color and color.hex and (color.hex .. name .. "|r") or name
+    return name
 end
 
 local function lineText(item)
@@ -420,6 +638,10 @@ local function buildLine(form)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetItemByID(self.item)
+        -- Where to get it, under the item's own lines, with Ctrl+click's hint for its vendor.
+        if module.db.unlearnedTips and addItemSources(GameTooltip, self.item) and WorldMap.CanWaypoint() then
+            GameTooltip:AddLine(L.MAPPINS_HINT_WAYPOINT, GREEN_FONT_COLOR:GetRGB())
+        end
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function(self)
@@ -431,6 +653,8 @@ local function buildLine(form)
         if IsModifiedClick and IsModifiedClick("CHATLINK") then
             local _, link = C_Item.GetItemInfo(self.item)
             insertLink(link)
+        elseif IsControlKeyDown() and module.db.unlearnedTips then
+            pinVendor(self.item)
         end
     end)
     return b
@@ -646,6 +870,7 @@ function module:OnDisable()
     numbers:HideAll()
     hideLine(Professions.RecipeForm())
     forget()
+    sourcesOf = {}
 end
 
 function module:OnOptionChanged()
@@ -657,16 +882,6 @@ end
 -- Debug: what the game says about where the selected unlearned recipe comes from, to learn whether
 -- Blizzard's source data (Mainline's sourceType, GetRecipeSourceText, IsAnyRecipeFromSource) works
 -- on Forever. Probe: every call is Mainline's; none is in this client's API docs but sourceType.
-
-local function sourceText(T, id)
-    if not T.GetRecipeSourceText then
-        return nil
-    end
-    local ok, text = pcall(T.GetRecipeSourceText, id)
-    if ok and ns.IsText(text) and text ~= "" then
-        return ns.Text.Plain((text:gsub("|n", " ")))
-    end
-end
 
 local function dumpSources()
     local T = C_TradeSkillUI
