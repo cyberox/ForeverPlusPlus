@@ -650,6 +650,7 @@ L.BANKSNAPSHOT_EMPTY = "은행 스냅샷을 켠 채로 은행을 한 번 열면 
 L.BANKSNAPSHOT_HINT = "<클릭하면 은행을 봅니다>"
 L.BANKSNAPSHOT_COMMAND = "마지막으로 본 은행 표시"
 L.BANKSNAPSHOT_OFF = "은행 스냅샷이 꺼져 있습니다."
+L.BANKSNAPSHOT_BINDING = "은행 스냅샷 보기"
 
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "채집 숙련도 툴팁"

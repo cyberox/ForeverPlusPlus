@@ -34,4 +34,8 @@
          under the mouse, through a secure button the module makes while it's on and points at
          that item out of combat. -->
     <Binding name="CLICK ForeverPlusPlusDisenchantButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
+    <!-- Bags' Bank Snapshot (Modules/Items/Bags/BankSnapshot.lua): shows the bank as last seen, and
+         hides it again, the same as the bag window's bank button and /fpp bank. It clicks a hidden
+         button the part makes the first time it turns on. -->
+    <Binding name="CLICK ForeverPlusPlusBankSnapshotButton:LeftButton" category="BINDING_HEADER_FOREVERPLUSPLUS"/>
 </Bindings>

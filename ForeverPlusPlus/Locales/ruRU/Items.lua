@@ -692,6 +692,7 @@ L.BANKSNAPSHOT_EMPTY = "Откройте банк хотя бы раз при в
 L.BANKSNAPSHOT_HINT = "<Щелкните, чтобы увидеть банк>"
 L.BANKSNAPSHOT_COMMAND = "показать банк таким, каким вы видели его в последний раз"
 L.BANKSNAPSHOT_OFF = "Снимок банка выключен."
+L.BANKSNAPSHOT_BINDING = "Показать снимок банка"
 
 -- ProfessionTooltips
 L.PROFTOOLTIPS_TITLE = "Подсказки навыков сбора" -- Profession Tooltips up to 1.4.0
