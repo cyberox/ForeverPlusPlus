@@ -22,8 +22,9 @@ local Frames, Previews = ns.Frames, ns.Previews
 -- Quests.LogHeaders gives the quest log's, and `stage.here` the zone the character is in.
 -- `stage.Arrange(blocks)` lays the given blocks out in that order, as the section's own layout
 -- anchors them, for a module that sorts or leaves some out. In Combat is the one situation.
--- One quest's ID is past original Classic's last, for Quest Names' Forever icon. The quests have
--- no map buttons.
+-- The first quest's ID is past original Classic's last, for Quest Details' Forever Quest Icons: in
+-- the zone the character is in and not finished, so Current Zone Only and Hide Completed Quests
+-- keep it in the sample. The quests have no map buttons.
 
 local TRACKER_WIDTH = 248 -- near the tracker's own, less the room its map buttons take
 local TRACKER_INSET = 36 -- around the section: a box's padding and border reach past it
@@ -36,9 +37,9 @@ local TRACKER_TITLE, TRACKER_TEXT, TRACKER_DONE = { 0.75, 0.61, 0 }, { 0.8, 0.8,
 -- The quests as tracked: a title, the zone it's in (1 or 2), its level against the character's,
 -- and its objectives, { text, have, need } each. One without is ready to turn in.
 local TRACKER_QUESTS = {
-    { id = -1, title = L.PREVIEW_QUEST_1, zone = 1, level = 0, objectives = {
+    { id = 100000001, title = L.PREVIEW_QUEST_1, zone = 1, level = 0, objectives = {
         { L.PREVIEW_QUEST_1_A, 3, 8 }, { L.PREVIEW_QUEST_1_B, 6, 6 } } },
-    { id = 100000001, title = L.PREVIEW_QUEST_2, zone = 2, level = 3, objectives = {
+    { id = -1, title = L.PREVIEW_QUEST_2, zone = 2, level = 3, objectives = {
         { L.PREVIEW_QUEST_2_A, 1, 5 } } },
     { id = -2, title = L.PREVIEW_QUEST_3, zone = 1, level = -4 },
     { id = -3, title = L.PREVIEW_QUEST_4, zone = 2, level = -1, objectives = {
