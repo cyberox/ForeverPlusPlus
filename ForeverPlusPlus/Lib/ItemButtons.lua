@@ -1,8 +1,8 @@
 -- Blizzard's item buttons, for modules that mark items on them: the bag windows and their buttons,
--- the bank's, the merchant's buttons, the auction house's browse list, the loot window and loot
--- rolls, quest reward choices, our own textures laid over their icons, and an item's tooltip
--- lines. Nothing is written onto Blizzard's frames: what a module lays on an icon is kept in a
--- weak table of its own.
+-- the bank's (and our Bank Snapshot window's), the merchant's buttons, the auction house's browse
+-- list, the loot window and loot rolls, quest reward choices, our own textures laid over their
+-- icons, and an item's tooltip lines. Nothing is written onto Blizzard's frames: what a module
+-- lays on an icon is kept in a weak table of its own.
 local _, ns = ...
 
 local _G, ipairs, pairs, type, setmetatable, floor = _G, ipairs, pairs, type, setmetatable, math.floor
@@ -769,6 +769,51 @@ function ItemButtons.CancelPolestar(update)
     end
 end
 
+-- Bank Snapshot ---------------------------------------------------------------------------------
+-- Bags' Bank Snapshot window shows a bank as last seen on item buttons of our own, not Blizzard's.
+-- It hands its slots here each time it draws them (`SnapshotDrawn`), and every walk marks them as
+-- it marks the bank, by the bank's Show On checkbox: the window never knows which modules mark
+-- items, and they never know the window.
+
+local snapshotSlots -- each(fn), walking the window's slots, once it has drawn them
+local snapshotUpdates = {} -- update -> the module whose walk it is
+
+---For the Bank Snapshot window, each time it draws its slots: `each(fn)` calls
+---`fn(icon, item)` for each slot it shows, with `item` the slot as kept (`Characters.BankSlots`'s
+---`{ id, count, link?, ... }`, nil for an empty one), and nothing while the window is hidden. Every
+---walk marking the bank marks them now, and again as it refreshes.
+---@param each fun(fn: fun(icon: table, item: table?))
+function ItemButtons.SnapshotDrawn(each)
+    snapshotSlots = each
+    for update, module in pairs(snapshotUpdates) do
+        if module.enabled then
+            ns.Call(update)
+        end
+    end
+end
+
+---Calls `fn(icon, item)` for each slot the Bank Snapshot window shows (`SnapshotDrawn`).
+---@param fn fun(icon: table, item: table?)
+function ItemButtons.EachSnapshotSlot(fn)
+    if snapshotSlots then
+        snapshotSlots(fn)
+    end
+end
+
+---Runs `update()` as the Bank Snapshot window draws its slots, while `module` is on, until
+---`ItemButtons.CancelSnapshot(update)`.
+---@param module table
+---@param update fun()
+function ItemButtons.HookSnapshot(module, update)
+    snapshotUpdates[update] = module
+end
+
+---Stops running `update` for the Bank Snapshot window.
+---@param update fun()
+function ItemButtons.CancelSnapshot(update)
+    snapshotUpdates[update] = nil
+end
+
 -- Loot ------------------------------------------------------------------------------------------
 
 -- A loot window row's icon, its loot slot, and the item's link.
@@ -1085,15 +1130,20 @@ end
 
 -- Every place at once ----------------------------------------------------------------------------
 
-local PLACES = { "bags", "bank", "merchant", "auction", "loot", "journal", "polestar" }
+local PLACES = { "bags", "bank", "snapshot", "merchant", "auction", "loot", "journal", "polestar" }
 -- Another addon's window: on by its part in the Compatible Addons module and the mark's checkbox
 -- there (Lib/OtherAddons.lua), never by a Show On checkbox of the mark's own.
 local ADDON_PLACES = { journal = true, polestar = true }
+-- A place with no Show On checkbox of its own, on by another's: the Bank Snapshot window is the
+-- bank as last seen, so it's marked while the bank is.
+local SHOWS_AS = { snapshot = "bank" }
 
 ---One walk over every place a module marks items in, so each module writes only what its mark
 ---is. `mark(icon, link, place, a, b)` is called for each item button as its window draws: `link`
 ---is the item's link, or false or nil for an empty slot or a place that is off (take the mark
----off), and `place` is bags (`a`, `b` the bag and slot), bank (the tab and slot), merchant (`a` the
+---off), and `place` is bags (`a`, `b` the bag and slot), bank (the tab and slot), snapshot (the
+---Bank Snapshot window's slots, a bank as last seen, on while the bank's checkbox is: `a` the slot
+---as kept, `Characters.BankSlots`'s item, with `bound` when it was bound then), merchant (`a` the
 ---merchant's item index; false too when the Buyback tab draws on the same buttons), auction (the
 ---link with the row's random suffix, `a` the item ID), or loot (`a` the loot slot, nil for a loot
 ---roll), or journal (the DungeonJournal addon's loot lists: the plain item, `a` its ID), or
@@ -1109,7 +1159,7 @@ local ADDON_PLACES = { journal = true, polestar = true }
 ---auction house. Taking the marks off then is the module's (`Overlays:HideAll`).
 ---@param module table
 ---@param mark fun(icon: table?, link: string|false|nil, place: string, a?: any, b?: any)
----@param opts? { places: string[]?, shows: (fun(place: string): any)?, addonBags: (fun(): any)?, prefix: string? } `places` for fewer than all five
+---@param opts? { places: string[]?, shows: (fun(place: string): any)?, addonBags: (fun(): any)?, prefix: string? } `places` for fewer than all of them (a list without "snapshot" leaves the Bank Snapshot window unmarked)
 ---@return table walk
 function ItemButtons.Walk(module, mark, opts)
     local has, keys = {}, {}
@@ -1125,7 +1175,7 @@ function ItemButtons.Walk(module, mark, opts)
         if ADDON_PLACES[place] then
             return ns.OtherAddons.Shows(place, prefix)
         end
-        return own(place)
+        return own(SHOWS_AS[place] or place)
     end
 
     local function updateBag(frame)
@@ -1159,6 +1209,14 @@ function ItemButtons.Walk(module, mark, opts)
                 local on = inBank and bank or bags
                 mark(icon, on and linkOf(bag, slot), place, bag, slot)
             end
+        end)
+    end
+    -- The Bank Snapshot window's slots, with the item as kept: a link when the bank gave one, so
+    -- a random suffix's stats count, else the plain item.
+    local function updateSnapshot()
+        local on = shows("snapshot")
+        ItemButtons.EachSnapshotSlot(function(icon, item)
+            mark(icon, on and item and (item.link or "item:" .. item.id), "snapshot", item)
         end)
     end
     local function updateMerchant()
@@ -1217,6 +1275,9 @@ function ItemButtons.Walk(module, mark, opts)
         if has.bags or has.bank then
             ItemButtons.HookAddonBags(module, updateAddonBags)
         end
+        if has.snapshot then
+            ItemButtons.HookSnapshot(module, updateSnapshot)
+        end
         if has.loot then
             ItemButtons.HookLoot(module, markLoot)
             ItemButtons.HookRolls(module, markRoll)
@@ -1243,6 +1304,9 @@ function ItemButtons.Walk(module, mark, opts)
         if has.bags or has.bank then
             updateAddonBags() -- nothing without a bag addon
         end
+        if has.snapshot then
+            updateSnapshot() -- nothing while the window is hidden
+        end
         if has.merchant and ItemButtons.MerchantShown() then
             updateMerchant()
         end
@@ -1265,6 +1329,7 @@ function ItemButtons.Walk(module, mark, opts)
         ItemButtons.CancelAuction(updateAuction)
         ItemButtons.CancelJournal(updateJournal)
         ItemButtons.CancelPolestar(updatePolestar)
+        ItemButtons.CancelSnapshot(updateSnapshot)
     end
 
     ---The module's `preview` on the bag stage (Lib/Previews.lua): each sample item marked by

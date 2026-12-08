@@ -52,7 +52,9 @@ ns.changelog = {
                     .. "of your other characters that opened theirs with it on. The button can sit at "
                     .. "the title bar's right or left, or not at all, and /fpp bank opens the window "
                     .. "too, for players with a bag addon, as does a key you can set in Key Bindings, "
-                    .. "under Forever++. Thanks to the CurseForge tester who asked for it." },
+                    .. "under Forever++. Item Marks' marks show on its items as they do in the bank, "
+                    .. "by each mark's Bank checkbox: item levels, upgrade arrows, the red of Unusable "
+                    .. "Items Tint, and the rest. Thanks to the CurseForge tester who asked for it." },
                 { L.TRAINERSPELLS_TITLE, "A new part of the Trainers module, off by default, that shows the class spells "
                     .. "your trainer teaches in a panel beside the spellbook: what you can learn now, "
                     .. "with what it costs together, what comes at each later level, and what you "

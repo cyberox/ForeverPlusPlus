@@ -281,6 +281,35 @@ eq(shown[iconOne] == nil and shown[iconTwo] == nil, true, "kit: none in a place 
 core.SetOption("MyThing", "bags", true)
 marks:Refresh()
 
+-- The Bank Snapshot window's slots, handed over as it draws them: marked as the bank's are, by
+-- the bank's setting, and the test hears the place as "bank", one that v1 names.
+local iconSnap, snapItem = {}, { id = 3, link = "item:3" }
+local snapshotShown = true
+-- The window calls each walk through ns.Call, which here fails the run on the broken test's error
+-- (in game it's reported and the rest go on), so that one is off first.
+broken:Disable()
+core.ItemButtons.SnapshotDrawn(function(fn)
+    if snapshotShown then
+        fn(iconSnap, snapItem)
+    end
+end)
+eq(tested[#tested], "item:3@bank", "kit: the Bank Snapshot window's items are marked, as the bank's")
+wanted["item:3"] = true
+marks:Refresh()
+eq(shown[iconSnap], true, "kit: and again on a refresh")
+real.db.bank = false
+marks:Refresh()
+eq(shown[iconSnap], nil, "kit: none there while the bank is turned off")
+real.db.bank = nil
+snapshotShown = false
+local asked = #tested
+marks:Refresh()
+local askedSnapshot = false
+for i = asked + 1, #tested do
+    askedSnapshot = askedSnapshot or tested[i]:find("^item:3@") ~= nil
+end
+eq(askedSnapshot, false, "kit: nothing asked of a hidden window")
+
 -- A frame in Edit Mode.
 eq(heard.edit and editFrames[frame].label == "My Frame", true, "kit: a frame in Edit Mode")
 editFrames[frame].apply()
