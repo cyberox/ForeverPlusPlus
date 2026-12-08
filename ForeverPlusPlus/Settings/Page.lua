@@ -1098,7 +1098,8 @@ function S.NewPage(frame, formName)
         local view = Kit.NewView(content, viewWidth)
         view:SetPoint("TOPLEFT")
         view.examples = examplesShown
-        view.controlLeft = viewWidth - controlColumn(form, viewWidth) - S.RESET_SIZE        view.scroll, view.scrollContent = pane, content
+        view.controlLeft = viewWidth - controlColumn(form, viewWidth) - S.RESET_SIZE
+        view.scroll, view.scrollContent = pane, content
         view.top = 8 -- room between the head's divider and the description
         addDescription(view, module)
         addNotices(view, module)
@@ -1257,8 +1258,7 @@ function S.NewPage(frame, formName)
         end
         -- The band being made whose part has a sample of its own (`sample`): its key, its bar's
         -- entry and its first row's, its shelf, and whether that's in a column at its right.
-        -- Its rows are made narrower for the column, as the page's are for the pane's (narrow),
-        -- and once its last row is made it's finished (endBand).
+        -- Once its last row is made it's finished (endBand).
         local sample
         local fullWidth = viewWidth
         local function narrow(to)
@@ -1266,6 +1266,22 @@ function S.NewPage(frame, formName)
             view:SetWidth(to)
             view.controlLeft = to - controlColumn(form, to) - S.RESET_SIZE
         end
+        -- A big sample of a part's alone (Previews.Beside) is in a column at its band's right where
+        -- our window leaves the rows the room, and not where the page's own sample already has the
+        -- pane's right. Then every row on the page is made that narrower, not only that band's, so
+        -- each control lines up with the ones above and below it: one column down the page's
+        -- right, each band's sample in it beside its band. Bars, headers, and the text above the
+        -- rows keep the full width.
+        local bandColumns = false
+        if form.window and not side and fullWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS then
+            for partKey in pairs(bandPreviews) do
+                if ns.Previews.Beside(module, partKey, SIDE_WIDTH) then
+                    bandColumns = true
+                end
+            end
+        end
+        local rowWidth = bandColumns and fullWidth - SIDE_WIDTH - SIDE_GAP or fullWidth
+        narrow(rowWidth)
         local function endBand()
             local band = sample
             sample = nil
@@ -1289,7 +1305,6 @@ function S.NewPage(frame, formName)
                 end
                 return
             end
-            narrow(fullWidth)
             local shelf = ns.Previews.NewShelf(view, module, SIDE_WIDTH, band.key, true)
             shelf.OnResize = relayout
             view.updates[#view.updates + 1] = shelf.Refresh
@@ -1355,23 +1370,22 @@ function S.NewPage(frame, formName)
                 end
             end
             if kind == "header" then
+                narrow(fullWidth)
                 S.addLine(view, row.small and "GameFontHighlight" or "GameFontHighlightLarge", row.text,
                     row.small and 8 or nil, indent)
+                narrow(rowWidth)
             elseif kind == "band" then
                 local partKey = row.part.key
+                narrow(fullWidth)
                 addBand(view, module, row)
+                narrow(rowWidth)
                 -- A sample that is this part's alone (Previews.Places) goes with its band, and
                 -- goes while the band is folded, as its rows do. Its stage is drawn the first
-                -- time the band shows, and kept. A big one (Previews.Beside) is in a column at
-                -- the band's right where our window leaves its rows the room, as the page's own
-                -- is at the pane's; else it's over its options.
+                -- time the band shows, and kept. A big one goes in the page's column (bandColumns);
+                -- else it's over its options.
                 if bandPreviews[partKey] then
                     sample = { key = partKey, bar = #view.entries }
-                    if form.window and ns.Previews.Beside(module, partKey, SIDE_WIDTH)
-                        and viewWidth - SIDE_WIDTH - SIDE_GAP >= SIDE_OPTIONS then
-                        sample.column = true
-                        narrow(viewWidth - SIDE_WIDTH - SIDE_GAP)
-                    end
+                    sample.column = bandColumns and ns.Previews.Beside(module, partKey, SIDE_WIDTH) or nil
                     sample.first = #view.entries + 1
                 end
                 addNotices(view, module, partKey)
@@ -1434,6 +1448,8 @@ function S.NewPage(frame, formName)
             end
         end
         endBand()
+        -- The view is as wide as the pane's room again, so each band's column is at its right.
+        narrow(fullWidth)
         S.bind(name, view.Refresh)
         viewWidth = paneWidth
         return view
