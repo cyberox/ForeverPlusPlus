@@ -43,9 +43,13 @@ local FORMS = {
 -- How wide the control column of a view `wide` across is: the form's, or up to CONTROL_WIDE on a
 -- wide view, so a slider has room for its value beside it ("Until Reload") and every row's control
 -- still starts at the one column. Seen in game (2026-12-07): a slider in the window's 190 was a stub.
-local CONTROL_SHARE, CONTROL_WIDE = 0.45, 330
+-- The control column follows only the page's width, never what a page holds, so every page at a
+-- size lines its controls up at the same place. CONTROL_SLIDER fits a checkbox's slider beside it
+-- with its value; CONTROL_NAME is the least an option's name keeps when the page is too narrow.
+local CONTROL_SHARE, CONTROL_WIDE, CONTROL_SLIDER, CONTROL_NAME = 0.45, 330, 260, 150
 local function controlColumn(form, wide)
-    return max(form.control, min(CONTROL_WIDE, floor(wide * CONTROL_SHARE)))
+    local column = max(form.control, CONTROL_SLIDER, min(CONTROL_WIDE, floor(wide * CONTROL_SHARE)))
+    return max(form.control, min(column, wide - S.RESET_SIZE - CONTROL_NAME))
 end
 
 -- Our window's own pages, tabs at the right end of its tab row: a key, the tab's string, and the
@@ -1087,8 +1091,7 @@ function S.NewPage(frame, formName)
         local view = Kit.NewView(content, viewWidth)
         view:SetPoint("TOPLEFT")
         view.examples = examplesShown
-        view.controlLeft = viewWidth - controlColumn(form, viewWidth) - S.RESET_SIZE
-        view.scroll, view.scrollContent = pane, content
+        view.controlLeft = viewWidth - controlColumn(form, viewWidth) - S.RESET_SIZE        view.scroll, view.scrollContent = pane, content
         view.top = 8 -- room between the head's divider and the description
         addDescription(view, module)
         addNotices(view, module)
