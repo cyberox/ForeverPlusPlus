@@ -56,6 +56,12 @@ ns.changelog = {
                     .. "over when combat ends, and a stone still cooling down is left out until it's "
                     .. "ready, so the potion comes first meanwhile. Thanks to Bisonsky65995 for the "
                     .. "idea." },
+                { L.SMARTMACROS_TITLE, "Health and Mana's Conjure When Out, off by default, for Mages: "
+                    .. "out of combat with nothing to eat in your bags, the Health macro casts Conjure "
+                    .. "Food at the best rank you know, and with nothing to drink the Mana macro casts "
+                    .. "Conjure Water, so the same button makes some and eats or drinks it on the next "
+                    .. "press. Food or drink you bought or cooked is still used first, and nothing "
+                    .. "changes in combat. Thanks to Bisonsky65995 for the idea." },
                 { L.FASTLOOT_TITLE, "Hide Loot Window, off by default, keeps the loot window from "
                     .. "flashing on screen while everything is taken at once. It shows as soon as "
                     .. "anything is left to loot by hand: a roll, master loot, a bind on pickup item "

@@ -391,6 +391,9 @@ L.MACROS_RESTORE_SEQUENCE_DESC = "In combat, use the Healthstone or mana gem on 
 L.MACROS_RESTORE_CONJURED ="Conjured Food First"
 L.MACROS_RESTORE_CONJURED_DESC = "Out of combat, use a Mage's conjured food or water before food or "
     .. "drink you bought or cooked. Off, whichever gives back the most."
+L.MACROS_RESTORE_CONJURE = "Conjure When Out"
+L.MACROS_RESTORE_CONJURE_DESC = "Out of combat, with nothing to eat or drink in your bags, conjure "
+    .. "food or water at the best rank you know, to eat or drink on the next press."
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "Put the Health macro on your cursor, to drop on an action bar."
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "Put the Mana macro on your cursor, to drop on an action bar."
 -- Food Buff

@@ -26,17 +26,35 @@
 -- used, so a stone still cooling down (another gem on the shared cooldown) would hold it up: a
 -- rewrite while the stone cools leaves it out, potion alone, and writes it back once it's ready.
 --
--- The macro is rewritten out of combat whenever the bags or your level change; a change in
--- combat waits for it to end. With nothing to use, its buttons show a red X. The Mana macro uses
--- nothing on a character without mana.
+-- Conjure When Out (off by default, Mages only): with nothing at all to eat (or drink) in the
+-- bags, the out-of-combat line casts the best rank of Conjure Food (or Conjure Water) you know
+-- instead, so the same button makes some and, once the bags change, eats it:
+--
+--   /use [combat] item:STONE; Conjure Water(Rank 7)
+--
+-- (/use casts a spell as /cast does.) Only when there's nothing to use: bought or cooked food in
+-- the bags is still eaten first, and the combat lines never change.
+--
+-- The macro is rewritten out of combat whenever the bags or your level change (and, with Conjure
+-- When Out, the spells you know); a change in combat waits for it to end. With nothing to use,
+-- its buttons show a red X. The Mana macro uses nothing on a character without mana.
 local _, ns = ...
 
 local ipairs, format, concat = ipairs, string.format, table.concat
-local UnitLevel, UnitPowerMax, Enum, GetTime = UnitLevel, UnitPowerMax, Enum, GetTime
-local C_Container = C_Container
+local UnitLevel, UnitPowerMax, UnitClass, Enum, GetTime = UnitLevel, UnitPowerMax, UnitClass, Enum, GetTime
+local C_Container, C_Spell = C_Container, C_Spell
 
 local L = ns.L
 local Consumables = ns.Consumables
+local Spellbook = ns.Spellbook
+
+-- Conjure When Out's spells by each macro's stat, as their first rank: Classic's IDs, which build
+-- 1.60.1.71139's SkillLineAbility keeps for a Mage (Lib/Generated/ClassSpells.lua). Every rank
+-- shares the name, so the rank you know is found in the spellbook by the name the game gives.
+local CONJURE = {
+    health = ns.GameData.Spell(587, "Conjure Food"),
+    mana = ns.GameData.Spell(5504, "Conjure Water"),
+}
 
 local macros = ns.modules.Macros
 local internal = macros.internal
@@ -50,7 +68,13 @@ local module = macros:NewPart({
     restoreStones = true, -- a healthstone or mana gem before a potion in combat
     restoreSequence = false, -- the stone on one press, the potion on the next
     restoreConjured = true, -- a Mage's food or water before any other out of combat
+    restoreConjure = false, -- a Mage with nothing to eat or drink conjures some out of combat
 })
+
+local function isMage()
+    local _, class = UnitClass("player")
+    return ns.IsText(class) and class == "MAGE"
+end
 
 module:AddOptions({
     { key = "restoreHealth", name = L.MACROS_RESTORE_HEALTH, description = L.MACROS_RESTORE_HEALTH_DESC },
@@ -63,6 +87,11 @@ module:AddOptions({
     {
         key = "restoreConjured", name = L.MACROS_RESTORE_CONJURED,
         description = L.MACROS_RESTORE_CONJURED_DESC,
+    },
+    {
+        key = "restoreConjure", name = L.MACROS_RESTORE_CONJURE,
+        description = L.MACROS_RESTORE_CONJURE_DESC, available = isMage, needs = L.SETTINGS_NEEDS_CLASS,
+        added = "2.0.0",
     },
 })
 
@@ -107,8 +136,29 @@ local function level()
     return now > levelSeen and now or levelSeen
 end
 
+-- What a line uses: an item, or Conjure When Out's spell.
 local function use(entry)
-    return "item:" .. entry.id
+    return entry.cast or "item:" .. entry.id
+end
+
+local spellsLoading = false -- the last spellbook read found spell data still loading
+
+-- Conjure When Out's spell for `stat` at the best rank you know, as `{ cast }` for the macro, or
+-- nil when you know none. `ranks` is the spellbook (Spellbook.Ranks), read once a refresh.
+local function conjure(stat, ranks)
+    local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(CONJURE[stat])
+    if not ns.IsText(name, true) then
+        spellsLoading = true
+        return nil
+    end
+    local list = ranks[name]
+    local best = list and list[#list]
+    if not best then
+        return nil
+    end
+    -- A spell without ranks is cast by its name alone, as Smart Buff does.
+    local cast = best.rank > 0 and best.subtext ~= "" and format("%s(%s)", name, best.subtext) or name
+    return { cast = cast, kind = "conjure" }
 end
 
 -- The macro's text: in combat `first` then `second` (with `sequence`, one a press), out of combat
@@ -143,6 +193,9 @@ local function refresh()
     local items = Consumables.InBags()
     local options = { stones = db.restoreStones, conjured = db.restoreConjured }
     local sequence = db.restoreStones and db.restoreSequence
+    local canConjure = db.restoreConjure and isMage() and Spellbook.Available()
+    local ranks
+    spellsLoading = false
     local soonest
     for _, macro in ipairs(MACROS) do
         if db[macro.key] then
@@ -150,6 +203,14 @@ local function refresh()
             local first, second, rest
             if macro.stat == "health" or hasMana() then
                 first, second, rest = Consumables.Plan(items, macro.stat, level(), options)
+                if not rest and canConjure then
+                    if not ranks then
+                        local complete
+                        ranks, complete = Spellbook.Ranks()
+                        spellsLoading = spellsLoading or not complete
+                    end
+                    rest = conjure(macro.stat, ranks)
+                end
             end
             -- A cooling stone would hold the sequence up: the potion alone until it's ready.
             local wait = sequence and first and first.kind == "stone" and cooldownLeft(first.id)
@@ -170,6 +231,24 @@ local function refresh()
 end
 
 local queue = ns.Frames.Coalesce(refresh, DELAY, module)
+
+-- A spell's data arrived: read again only when the last read was missing some.
+local function onSpellData()
+    if spellsLoading then
+        queue()
+    end
+end
+
+-- Conjure When Out: a new rank learned, or the spellbook changed.
+local function onSpells()
+    queue()
+end
+
+module:OnWhile("restoreConjure", {
+    SPELLS_CHANGED = onSpells,
+    LEARNED_SPELL_IN_SKILL_LINE = onSpells,
+    SPELL_DATA_LOAD_RESULT = onSpellData,
+})
 
 -- Deleted or edited by hand: made again. Our own EditMacro fires this too, and needs nothing.
 local function onMacros()

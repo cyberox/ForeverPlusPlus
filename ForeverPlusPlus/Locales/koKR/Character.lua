@@ -311,6 +311,9 @@ L.MACROS_RESTORE_SEQUENCE_DESC = "전투 중에 한 번 누르면 '생명석'이
 L.MACROS_RESTORE_CONJURED = "창조된 음식 먼저"
 L.MACROS_RESTORE_CONJURED_DESC = "전투 밖에서 마법사가 창조한 음식이나 물을 사거나 요리한 것보다 먼저 "
     .. "씁니다. 끄면 가장 많이 회복하는 것을 씁니다."
+L.MACROS_RESTORE_CONJURE = "떨어지면 창조"
+L.MACROS_RESTORE_CONJURE_DESC = "전투 밖에서 가방에 먹거나 마실 것이 없으면 아는 가장 높은 단계로 "
+    .. "음식이나 물을 창조하고, 다음 누를 때 먹거나 마십니다."
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "생명력 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "마나 매크로를 커서에 올려 행동 단축바에 놓을 수 있게 합니다."
 -- Food Buff

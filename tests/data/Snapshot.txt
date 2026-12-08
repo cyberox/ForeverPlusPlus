@@ -663,6 +663,7 @@ option Macros.foodBuffOutline | dropdown "global" of global,default,,OUTLINE,THI
 option Macros.foodBuffReminder | checkbox true | part foodBuff
 option Macros.foodBuffScale | slider 100 in 50..200 step 10 | part foodBuff
 option Macros.foodBuffSmooth | dropdown "global" of global,on,off | part foodBuff
+option Macros.restoreConjure | checkbox false | part restore
 option Macros.restoreConjured | checkbox true | part restore
 option Macros.restoreHealth | checkbox true | part restore
 option Macros.restoreMana | checkbox true | part restore

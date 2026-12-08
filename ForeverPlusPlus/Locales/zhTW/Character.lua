@@ -287,6 +287,9 @@ L.MACROS_RESTORE_SEQUENCE_DESC = "戰鬥中按一次使用「治療石」或法�
 L.MACROS_RESTORE_CONJURED = "優先魔法製造的食物"
 L.MACROS_RESTORE_CONJURED_DESC = "戰鬥外先用法師製造的食物或水，再用購買或烹飪的食物和飲料。"
     .. "關閉時使用恢復最多的。"
+L.MACROS_RESTORE_CONJURE = "用完時製造"
+L.MACROS_RESTORE_CONJURE_DESC = "戰鬥外，背包裡沒有可吃或可喝的東西時，用你會的最高等級製造食物或水，"
+    .. "下次按下時再吃或喝。"
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "將生命力巨集放到游標上，以便拖放到快捷列。"
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "將法力巨集放到游標上，以便拖放到快捷列。"
 -- Food Buff
