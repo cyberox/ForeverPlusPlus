@@ -203,7 +203,7 @@ L.MACROS_SMARTBUFF = "智能增益"
 -- The macro's name, at most 16 letters. The same in every language: the module finds its macro
 -- by this name, so another name would make a second one.
 L.MACROS_SMARTBUFF_DESC = "保留一个宏，对你的友方目标（没有目标时对你自己）施放其缺少的你的增益，"
-    .. "使用对方可以接受的最高等级。"
+    .. "使用对方可以接受的最高等级；增益之后，再使用你在下方开启的食物或睡袋。"
 L.MACROS_SMARTBUFF_SECTION_GROUP = "队伍" -- the header over Buff Your Group and Group Buffs
 L.MACROS_SMARTBUFF_RECAST = "低于此值时重新施放"
 L.MACROS_SMARTBUFF_RECAST_DESC = "剩余时间少于此比例的增益视为缺失，宏会再次施放：设为50%时，30分钟的增益会在最后"
@@ -225,6 +225,10 @@ L.MACROS_SMARTBUFF_PET_DESC = "在为你或队伍施放增益之前，先把宠�
 L.MACROS_SMARTBUFF_COMBAT = "战斗中重新施放"
 L.MACROS_SMARTBUFF_COMBAT_DESC = "如果战斗开始时没有缺少的增益，战斗中按下会重新施放你那个可能在战斗中途"
     .. "消失的增益，例如战斗怒吼。即使它还在也会施放，因为战斗中宏看不到你的增益。"
+L.MACROS_SMARTBUFF_RAGE_NOTICE = "消耗怒气的增益会等到战斗中，那时你才会积攒怒气。"
+L.MACROS_SMARTBUFF_RAGE_NOTICE_DESC = "战斗外，宏和提醒按钮会跳过消耗怒气的增益，例如战斗怒吼。如果战斗"
+    .. "开始时缺少它，宏会在战斗中施放，按钮也会在战斗中显示它，在怒气不足时和你施放之后变暗。战斗中按钮"
+    .. "无法隐藏，只能变暗。"
 L.MACROS_SMARTBUFF_GROUP = "增益你的队伍"
 L.MACROS_SMARTBUFF_GROUP_DESC = "没有可增益的友方目标时，宏会先增益你，然后增益队伍或团队中缺少你的增益"
     .. "且在施法范围内的每名成员。"
@@ -292,24 +296,17 @@ L.MACROS_RESTORE_CONJURE_DESC = "战斗外，背包里没有可吃或可喝的�
     .. "下次按下时再吃或喝。"
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "把“生命”宏放到你的光标上，以便拖到动作条上。"
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "把“法力”宏放到你的光标上，以便拖到动作条上。"
--- Food Buff
+-- Smart Buff's Food Buff and Sleeping Bag, after the buffs
 L.MACROS_FOODBUFF = "食物增益"
-L.MACROS_FOODBUFF_DESC = "保留一个宏，吃掉背包里最好的增益食物：进食10秒后获得增益效果。升级期间，该增益"
-    .. "还会提供更多经验值。"
--- MACROS_FOODBUFF_MACRO, the macro's own name, is left to enUS (at most 16 letters).
-L.MACROS_FOODBUFF_REMINDER_DESC = "在战斗外、你没有该食物的增益时，显示一个吃掉这种食物的按钮。"
+L.MACROS_FOODBUFF_DESC = "当没有人需要你的增益、且你没有该增益时，吃掉背包里最好的增益食物：进食10秒后获得"
+    .. "增益效果。升级期间，该增益还会提供更多经验值。"
 L.MACROS_FOODBUFF_LEVELING = "仅在升级时"
-L.MACROS_FOODBUFF_LEVELING_DESC = "在最高等级时隐藏按钮，此时增益的额外经验值没有作用。"
-L.MACROS_FOODBUFF_BUTTON = "食物增益按钮"
-L.MACROS_FOODBUFF_PICKUP = "食物增益宏"
-L.MACROS_FOODBUFF_PICKUP_DESC = "把“食物增益”宏放到你的光标上，以便拖到动作条上。"
--- Sleeping Bag
+L.MACROS_FOODBUFF_LEVELING_DESC = "在最高等级时不再吃这种食物，此时增益的额外经验值没有作用。"
 L.MACROS_SLEEPINGBAG = "睡袋"
-L.MACROS_SLEEPINGBAG_DESC = "在战斗外、你升级期间且没有睡袋的额外经验值时，显示一个铺开睡袋的按钮。"
+L.MACROS_SLEEPINGBAG_DESC = "在增益和食物之后，你升级期间且没有睡袋的额外经验值时铺开睡袋。"
     .. "在睡袋里休息一分钟即可获得。"
 L.MACROS_SLEEPINGBAG_STACKS = "直到充分休息"
-L.MACROS_SLEEPINGBAG_STACKS_DESC = "一直显示按钮，直到额外经验值叠加到3层，而不只是在没有时显示。"
-L.MACROS_SLEEPINGBAG_BUTTON = "睡袋按钮"
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "一直铺开睡袋，直到额外经验值叠加到3层，而不只是在没有时。"
 
 -- Professions
 L.PROFESSIONS_DESC = "在专业窗口中添加：按技能提升几率着色的配方、剩余的技能提升次数、显示变色等级的条、"

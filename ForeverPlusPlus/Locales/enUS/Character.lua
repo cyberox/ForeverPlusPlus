@@ -250,7 +250,8 @@ L.MACROS_SMARTBUFF = "Smart Buff"
 L.MACROS_SMARTBUFF_MACRO = "Buff - F++"
 -- [/english]
 L.MACROS_SMARTBUFF_DESC = "Keep a macro that casts the buff your friendly target, or you with none, "
-    .. "is missing from you, at the best rank they can take."
+    .. "is missing from you, at the best rank they can take, and after the buffs, the food or "
+    .. "sleeping bag you turn on below."
 L.MACROS_SMARTBUFF_SECTION_GROUP = "Group" -- the header over Buff Your Group and Group Buffs
 L.MACROS_SMARTBUFF_RECAST = "Recast Below"
 L.MACROS_SMARTBUFF_RECAST_DESC = "A buff with less than this much of its time left counts as "
@@ -276,6 +277,11 @@ L.MACROS_SMARTBUFF_COMBAT = "Recast In Combat"
 L.MACROS_SMARTBUFF_COMBAT_DESC = "When nothing is missing as a fight begins, a press in combat casts "
     .. "your buff that can run out mid-fight, such as Battle Shout, again. It casts it even while "
     .. "it's still up, since the macro can't see your buffs in combat."
+L.MACROS_SMARTBUFF_RAGE_NOTICE = "Buffs that cost rage wait for combat, where you build rage."
+L.MACROS_SMARTBUFF_RAGE_NOTICE_DESC = "Out of combat, the macro and the Reminder Button leave out a buff "
+    .. "that costs rage, such as Battle Shout. Missing as a fight begins, the macro casts it in combat, "
+    .. "and the button shows it there, dimmed until you have the rage and after you cast it. In combat "
+    .. "the button can only dim, not hide."
 L.MACROS_SMARTBUFF_GROUP = "Buff Your Group"
 L.MACROS_SMARTBUFF_GROUP_DESC = "With no friendly target to buff, the macro buffs you first, then "
     .. "each member of your party or raid who is missing a buff from you and is in range."
@@ -339,6 +345,7 @@ L.MACROS_SMARTBUFF_DIAG_HAS = "has %s"
 L.MACROS_SMARTBUFF_DIAG_HAS_MINE = "has %s, yours"
 L.MACROS_SMARTBUFF_DIAG_MISSING = "missing"
 L.MACROS_SMARTBUFF_DIAG_NOT_FOR = "not for them (Tank Buffs)"
+L.MACROS_SMARTBUFF_DIAG_IN_COMBAT = "only in combat (rage)"
 L.MACROS_SMARTBUFF_DIAG_FULL = "Group %s is full: they have your %s."
 L.MACROS_SMARTBUFF_DIAG_REPLACE = "Group %s has your %s, which doesn't suit them: one that does goes "
     .. "over it."
@@ -396,31 +403,20 @@ L.MACROS_RESTORE_CONJURE_DESC = "Out of combat, with nothing to eat or drink in 
     .. "food or water at the best rank you know, to eat or drink on the next press."
 L.MACROS_RESTORE_HEALTH_PICKUP_DESC = "Put the Health macro on your cursor, to drop on an action bar."
 L.MACROS_RESTORE_MANA_PICKUP_DESC = "Put the Mana macro on your cursor, to drop on an action bar."
--- Food Buff
+-- Smart Buff's Food Buff and Sleeping Bag, after the buffs
 L.MACROS_FOODBUFF = "Food Buff"
-L.MACROS_FOODBUFF_DESC = "Keep a macro that eats the best food in your bags that gives a buff when "
-    .. "you eat it for 10 seconds. While leveling, the buff also gives more experience."
--- The macro's name, at most 16 letters. The same in every language: the module finds its macro
--- by this name, so another name would make a second one.
--- [english]
-L.MACROS_FOODBUFF_MACRO = "Food - F++"
--- [/english]
-L.MACROS_FOODBUFF_REMINDER_DESC = "Show a button that eats that food while you don't have its buff, "
-    .. "out of combat."
+L.MACROS_FOODBUFF_DESC = "Eat the best food in your bags that gives a buff when you eat it for 10 "
+    .. "seconds, once nobody needs a buff from you and you don't have that one. While leveling, the "
+    .. "buff also gives more experience."
 L.MACROS_FOODBUFF_LEVELING = "Only While Leveling"
-L.MACROS_FOODBUFF_LEVELING_DESC = "Hide the button at the highest level, where the buff's extra "
+L.MACROS_FOODBUFF_LEVELING_DESC = "Leave the food out at the highest level, where the buff's extra "
     .. "experience does nothing."
-L.MACROS_FOODBUFF_BUTTON = "Food Buff Button" -- the button's name in Edit Mode
-L.MACROS_FOODBUFF_PICKUP = "Food Buff Macro"
-L.MACROS_FOODBUFF_PICKUP_DESC = "Put the Food Buff macro on your cursor, to drop on an action bar."
--- Sleeping Bag
 L.MACROS_SLEEPINGBAG = "Sleeping Bag"
-L.MACROS_SLEEPINGBAG_DESC = "Show a button that unrolls your sleeping bag while you're leveling and "
-    .. "don't have its extra experience, out of combat. Rest in the bag for a minute to get it."
+L.MACROS_SLEEPINGBAG_DESC = "Unroll your sleeping bag after the buffs and food, while you're leveling "
+    .. "and don't have its extra experience. Rest in the bag for a minute to get it."
 L.MACROS_SLEEPINGBAG_STACKS = "Until Fully Rested"
-L.MACROS_SLEEPINGBAG_STACKS_DESC = "Keep showing the button until the extra experience has stacked 3 "
+L.MACROS_SLEEPINGBAG_STACKS_DESC = "Keep unrolling the bag until the extra experience has stacked 3 "
     .. "times, not only while you have none."
-L.MACROS_SLEEPINGBAG_BUTTON = "Sleeping Bag Button" -- the button's name in Edit Mode
 
 -- Professions
 L.PROFESSIONS_TITLE = "Professions" -- [game: TRADE_SKILLS]

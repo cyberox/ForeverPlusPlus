@@ -33,14 +33,17 @@ ns.changelog = {
                     .. "Button cast: Call Pet, Revive Pet once the pet is dead, or the demon you "
                     .. "summoned last (the Imp when you have no Soul Shard). It never asks while "
                     .. "you're mounted or flying, or after you dismissed the pet yourself." },
-                { L.SMARTMACROS_TITLE, "Food Buff and Sleeping Bag, two new parts, off by default. "
-                    .. "Food Buff keeps a macro that eats the best food in your bags for your level "
-                    .. "that makes you Well Fed, and shows a button that eats it while you aren't Well "
-                    .. "Fed, for the extra experience while leveling (Only While Leveling, on, hides it "
-                    .. "at the highest level). Sleeping Bag shows a button that unrolls your sleeping "
-                    .. "bag while you're leveling and don't have its experience bonus, and with Until "
-                    .. "Fully Rested, until the bonus has stacked 3 times. Both buttons show only out of "
-                    .. "combat, and you place them in Edit Mode. Thanks to xh43k for the idea." },
+                { L.SMARTMACROS_TITLE, "Smart Buff's Food Buff and Sleeping Bag, off by default, put "
+                    .. "your food and sleeping bag in the Smart Buff macro and its Reminder Button, "
+                    .. "after the buffs, so one key does it all out of combat. Once nobody needs a buff "
+                    .. "from you, Food Buff eats the best food in your bags for your level that makes "
+                    .. "you Well Fed while you aren't, for the extra experience while leveling (Only "
+                    .. "While Leveling, on, leaves it out at the highest level). After that, Sleeping "
+                    .. "Bag unrolls your sleeping bag while you're leveling and don't have its "
+                    .. "experience bonus, and with Until Fully Rested, until the bonus has stacked 3 "
+                    .. "times. Buffs come first, as a moment's cast, then the food's 10 seconds, then "
+                    .. "the bag's minute of rest, so nothing cuts short the one before. Thanks to "
+                    .. "xh43k for the idea." },
                 { L.BANKSNAPSHOT_TITLE, "A new part of the Bags module, off by default, that adds a "
                     .. "small bank button to the title bar of your bag window. It opens a window of "
                     .. "your bank as you last saw it, from anywhere: every slot of the bank and its "
@@ -468,6 +471,11 @@ ns.changelog = {
                     .. "player it doesn't answer for, for a minute." },
             } },
             { L.CHANGELOG_CHANGED, {
+                { L.SMARTMACROS_TITLE, "Smart Buff leaves out a buff that costs rage, such as Battle "
+                    .. "Shout, out of combat, where you have no rage to cast it. When it's missing as a "
+                    .. "fight begins, the macro casts it in combat, and the Reminder Button shows it "
+                    .. "there, dimmed until you have the rage for it and after you cast it. Thanks to "
+                    .. "the tester who asked." },
                 { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "
                     .. "Recipes dropdown under it for gear you can wear or only your professions' "
                     .. "recipes, in place of one dropdown with Off among its choices. Your choice "

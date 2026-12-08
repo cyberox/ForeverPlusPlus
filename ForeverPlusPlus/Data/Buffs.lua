@@ -28,6 +28,11 @@ ns.Data = ns.Data or {}
 --     180000), Lightning Shield and Inner Fire 10 but with 3 and 20 charges that hits use up
 --     (SpellAuraOptions' ProcCharges). None has SpellMisc's "not in combat" attribute. The other
 --     buffs last 10 minutes or more with no charges (Thorns goes on others).
+--   power: a buff of your own paid for with a power that only builds in combat, by its
+--     Enum.PowerType name: "Rage". Out of combat you have none to pay with, so Smart Buff never
+--     offers it there; the macro casts it in combat (behind [combat]) when it was missing as the
+--     fight began, and the Reminder Button shows it there, lit once you have its cost, which is
+--     read from the game (C_Spell.GetSpellPowerCost). Only Battle Shout.
 ns.Data.smartBuffs = {
     PALADIN = {
         -- Kings first: 10% of every stat beats Might or Wisdom once it's learned.
@@ -58,7 +63,7 @@ ns.Data.smartBuffs = {
         { id = 687, name = "Demon Skin", who = "self", group = "armor" },
     },
     SHAMAN = { { id = 324, name = "Lightning Shield", who = "self", combat = true } },
-    WARRIOR = { { id = 6673, name = "Battle Shout", who = "self", combat = true } },
+    WARRIOR = { { id = 6673, name = "Battle Shout", who = "self", combat = true, power = "Rage" } },
     HUNTER = { { id = 19506, name = "Trueshot Aura", who = "self" } },
 }
 

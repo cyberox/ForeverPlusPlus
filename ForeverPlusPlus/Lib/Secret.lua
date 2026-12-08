@@ -110,11 +110,14 @@ end
 
 ---The same for a power that rests at empty, such as rage: a curve for
 ---`UnitPowerPercent(unit, type, false, curve)` that gives `empty` with none of it and `some` with
----any. Nil on a client without curves.
+---any, or with `from`, `empty` below that share of the most (0 to 1) and `some` from it on: what a
+---spell costs, for whether you can pay it while the power is secret. Nil on a client without
+---curves.
 ---@param empty number
 ---@param some number
+---@param from? number
 ---@return table?
-function ns.EmptyStepCurve(empty, some)
+function ns.EmptyStepCurve(empty, some, from)
     if not (C_CurveUtil and C_CurveUtil.CreateCurve and UnitHealthPercent) then
         return nil
     end
@@ -125,7 +128,13 @@ function ns.EmptyStepCurve(empty, some)
     -- Under one point of a hundred, the least a power shows; a ramp that short on a client
     -- without step curves.
     curve:AddPoint(0, empty)
-    curve:AddPoint(0.005, some)
+    if from and from > 0.005 then
+        -- Just under `from` too, so a ramp on a client without step curves is that short.
+        curve:AddPoint(from - 0.005, empty)
+        curve:AddPoint(from, some)
+    else
+        curve:AddPoint(0.005, some)
+    end
     curve:AddPoint(1, some)
     return curve
 end

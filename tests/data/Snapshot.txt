@@ -657,41 +657,22 @@ option Loot.timer | checkbox true | part lootRolls
 option Loot.total | checkbox false | part lootLog
 option Loot.value | dropdown "off" of off,vendor,auction | part lootLog
 option Loot.width | slider 300 in 150..500 step 10 | part lootLog
-option Macros.foodBuffBackground | checkbox true | part foodBuff
-option Macros.foodBuffBorder | checkbox true | part foodBuff
-option Macros.foodBuffBorderSize | slider 100 in 50..200 step 10 | part foodBuff
-option Macros.foodBuffBorderStyle | dropdown "hud" of hud,tooltip | part foodBuff
-option Macros.foodBuffGlow | dropdown "none" of none,edge,alert | part foodBuff
-option Macros.foodBuffIconStyle | dropdown "action" of action,cropped,plain | part foodBuff
-option Macros.foodBuffLeveling | checkbox true | part foodBuff
-option Macros.foodBuffOpacity | slider 80 in 0..100 step 5 | part foodBuff
-option Macros.foodBuffOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part foodBuff
-option Macros.foodBuffReminder | checkbox true | part foodBuff
-option Macros.foodBuffScale | slider 100 in 50..200 step 10 | part foodBuff
-option Macros.foodBuffSmooth | dropdown "global" of global,on,off | part foodBuff
 option Macros.restoreConjure | checkbox false | part restore
 option Macros.restoreConjured | checkbox true | part restore
 option Macros.restoreHealth | checkbox true | part restore
 option Macros.restoreMana | checkbox true | part restore
 option Macros.restoreSequence | checkbox false | part restore
 option Macros.restoreStones | checkbox true | part restore
-option Macros.sleepingBagBackground | checkbox true | part sleepingBag
-option Macros.sleepingBagBorder | checkbox true | part sleepingBag
-option Macros.sleepingBagBorderSize | slider 100 in 50..200 step 10 | part sleepingBag
-option Macros.sleepingBagBorderStyle | dropdown "hud" of hud,tooltip | part sleepingBag
-option Macros.sleepingBagGlow | dropdown "none" of none,edge,alert | part sleepingBag
-option Macros.sleepingBagIconStyle | dropdown "action" of action,cropped,plain | part sleepingBag
-option Macros.sleepingBagOpacity | slider 80 in 0..100 step 5 | part sleepingBag
-option Macros.sleepingBagOutline | dropdown "global" of global,default,,OUTLINE,THICKOUTLINE | part sleepingBag
-option Macros.sleepingBagScale | slider 100 in 50..200 step 10 | part sleepingBag
-option Macros.sleepingBagSmooth | dropdown "global" of global,on,off | part sleepingBag
-option Macros.sleepingBagStacks | checkbox false | part sleepingBag
 option Macros.smartBuffBackground | checkbox true | part smartBuff
+option Macros.smartBuffBag | checkbox false | part smartBuff
+option Macros.smartBuffBagStacks | checkbox false | part smartBuff
 option Macros.smartBuffBorder | checkbox true | part smartBuff
 option Macros.smartBuffBorderSize | slider 100 in 50..200 step 10 | part smartBuff
 option Macros.smartBuffBorderStyle | dropdown "hud" of hud,tooltip | part smartBuff
 option Macros.smartBuffCombat | checkbox false | part smartBuff
 option Macros.smartBuffDismiss | slider 5 in 1..31 step 1 | part smartBuff
+option Macros.smartBuffFood | checkbox false | part smartBuff
+option Macros.smartBuffFoodLeveling | checkbox true | part smartBuff
 option Macros.smartBuffGlow | dropdown "none" of none,edge,alert | part smartBuff
 option Macros.smartBuffGroup | checkbox false | part smartBuff
 option Macros.smartBuffIconStyle | dropdown "action" of action,cropped,plain | part smartBuff
@@ -1363,9 +1344,7 @@ part Loot.autoRoll | checkbox false
 part Loot.fastLoot | checkbox true
 part Loot.lootLog | checkbox false
 part Loot.lootRolls | checkbox false
-part Macros.foodBuff | checkbox false
 part Macros.restore | checkbox false
-part Macros.sleepingBag | checkbox false
 part Macros.smartBuff | checkbox true
 part Mail.expressClicks | checkbox false
 part Mail.recipients | checkbox false
@@ -1449,10 +1428,6 @@ setting Loot.logX | -450
 setting Loot.logY | -60
 setting Loot.rollsX | 0
 setting Loot.rollsY | -170
-setting Macros.foodBuffX | 0
-setting Macros.foodBuffY | -230
-setting Macros.sleepingBagX | 0
-setting Macros.sleepingBagY | -280
 setting Macros.smartBuffX | 0
 setting Macros.smartBuffY | -180
 setting QuestItemButton.x | 0
