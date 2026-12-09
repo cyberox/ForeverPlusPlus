@@ -50,13 +50,13 @@ Instances (Map, InstanceType 1 dungeon, 2 raid); * not in ForeverPlusPlus/Data/I
    2959 party City of Dalaran
    2970 party The Drowned City
    2974 party Blackmaw Hold
-*  2981 raid  Hyjal Summit
+   2981 raid  Hyjal Summit
    2994 party Alcaz Prison
    2998 party Excavation Site: Wetlands
    2999 party Ruins of Lordaeron
    3001 party The Shaper's Terrace
    3039 party Krol'dok Stronghold
-*  3052 raid  The Barrow Deeps
+   3052 raid  The Barrow Deeps
    3065 party The Hall of Thanes
 *  3109 party Manor Mistmantle
 

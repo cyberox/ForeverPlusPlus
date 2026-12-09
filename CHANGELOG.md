@@ -99,6 +99,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Changed
 
+- Forever's new raids, Hyjal Summit and The Barrow Deeps, are in Forever++'s list of dungeons and raids, as level 60 raids.
 - A box that shows text for you to copy, such as a chat line, a profile to share, or debug info, closes by itself once you press Ctrl+C. Thanks to xh43k for the idea.
 - **Smart Macros**: Smart Buff leaves out a buff that costs rage, such as Battle Shout, out of combat, where you have no rage to cast it. When it's missing as a fight begins, the macro casts it in combat, and the Reminder Button shows it there, dimmed until you have the rage for it. Thanks to the tester who asked.
 - **Smart Macros**: In combat, Smart Buff's macro now always casts a buff that costs rage, such as Battle Shout, even when it was up as the fight began. The Reminder Button hides completely while the buff is on you, right after you cast it in combat too, and comes back only once it's gone: when it runs out in a long fight, or as soon as you cancel it. While it shows, it's dimmed until you have the rage for it. Food, the sleeping bag, and elixirs never show on the button in combat. Thanks to the tester who reported it.

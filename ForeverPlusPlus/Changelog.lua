@@ -512,6 +512,8 @@ ns.changelog = {
                     .. "do. Thanks to the CurseForge tester who asked for it." },
             } },
             { L.CHANGELOG_CHANGED, {
+                "Forever's new raids, Hyjal Summit and The Barrow Deeps, are in Forever++'s list of "
+                    .. "dungeons and raids, as level 60 raids.",
                 "A box that shows text for you to copy, such as a chat line, a profile to share, or "
                     .. "debug info, closes by itself once you press Ctrl+C. Thanks to xh43k for the idea.",
                 { L.SMARTMACROS_TITLE, "Smart Buff leaves out a buff that costs rage, such as Battle "

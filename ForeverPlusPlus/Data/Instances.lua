@@ -36,6 +36,10 @@ ns.Data.instances = {
     blackmawHold = { 2974, "Blackmaw Hold", nil, 60 },
     -- 58 in the Group Finder in game (2026-11-07); the tables say 60.
     shapersTerrace = { 3001, "The Shaper's Terrace", 58, 60 },
+    -- Forever's first raids, open 2026-12-09: in the Map table from build 71346 with no finder
+    -- row yet, so their level is Blizzard's raid overview's (news.blizzard.com, 2026-12).
+    hyjalSummit = { 2981, "Hyjal Summit", 60, 60, true },
+    barrowDeeps = { 3052, "The Barrow Deeps", 60, 60, true },
     ruinsOfLordaeron = { 2999, "Ruins of Lordaeron", nil, 20 },
     excavationSite = { 2998, "Excavation Site: Wetlands", nil, 31 },
     dalaran = { 2959, "City of Dalaran", nil, 33 },
