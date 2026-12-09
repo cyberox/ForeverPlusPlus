@@ -37,16 +37,18 @@ local C = ns.Consumables
 local function info(id)
     return { C.Info(id) }
 end
-same(info(13446), { "potion", 1400, 0, 45 }, "restores: Major Healing Potion")
+-- Build 1.60.1.71346 raised what potions heal and what food and drink restore by a quarter;
+-- mana potions and stones stayed.
+same(info(13446), { "potion", 1750, 0, 45 }, "restores: Major Healing Potion")
 same(info(13444), { "potion", 0, 1800, 49 }, "restores: Major Mana Potion")
-same(info(18253), { "potion", 1600, 1600, 50 }, "restores: Major Rejuvenation Potion gives both")
+same(info(18253), { "potion", 2000, 1600, 50 }, "restores: Major Rejuvenation Potion gives both")
 same(info(19013), { "stone", 1440, 0, 48 }, "restores: a Major Healthstone is a stone")
 same(info(8008), { "stone", 0, 1100, 58 }, "restores: Mana Ruby is a stone")
-same(info(268883), { "potion", 320, 0, 12 }, "restores: a conjured potion is still a potion")
-same(info(8076), { "conjured", 358, 0, 45 }, "restores: Conjured Sweet Roll")
-same(info(8079), { "conjured", 0, 700, 55 }, "restores: Conjured Crystal Water")
-same(info(8950), { "food", 358, 0, 45 }, "restores: Homemade Cherry Pie")
-same(info(8766), { "food", 0, 489, 45 }, "restores: Morning Glory Dew")
+same(info(268883), { "potion", 400, 0, 12 }, "restores: a conjured potion is still a potion")
+same(info(8076), { "conjured", 448, 0, 45 }, "restores: Conjured Sweet Roll")
+same(info(8079), { "conjured", 0, 875, 55 }, "restores: Conjured Crystal Water")
+same(info(8950), { "food", 448, 0, 45 }, "restores: Homemade Cherry Pie")
+same(info(8766), { "food", 0, 611, 45 }, "restores: Morning Glory Dew")
 eq(C.Info(20452), nil, "restores: Well Fed food left out (Smoked Desert Dumplings)")
 eq(C.Info(21023), nil, "restores: Well Fed food left out (Dirge's Chimaerok Chops)")
 eq(C.Info(247240), nil, "restores: a potion with a cost left out (Discolored)")
