@@ -74,7 +74,10 @@ module:AddOptions(ns.Options({
     },
 }))
 
-local RECHECK = 10 -- seconds an answer is believed before a new look
+-- Seconds an answer is believed before a new look, only on a client without the collection's
+-- events: with them an answer stands until one fires.
+local RECHECK = 10
+local COLLECTION_EVENTS = { "TRANSMOG_COLLECTION_UPDATED", "TRANSMOG_COLLECTION_SOURCE_ADDED" }
 local WEAPON, ARMOR = 2, 4 -- Enum.ItemClass: only gear has an appearance
 
 -- Is it collected --------------------------------------------------------------------------------
@@ -121,8 +124,13 @@ local waiting = {} -- itemID -> true while the game has no tooltip for it yet
 local Profiler = ns.Profiler
 local PART_LOOKUP = Profiler.Part(module, L.APPEARANCEICONS_PART_LOOKUP)
 
--- Whether an item link is gear whose appearance isn't collected. An answer is kept, but looked at
--- again after a while or when the collection changes: wearing it collects it.
+-- Whether the client has the collection's events (read in OnEnable): then an answer is kept until
+-- one fires, not looked at again every RECHECK seconds. Looking again read the tooltip of every
+-- piece of gear in the bags each time they opened, the hitch a player saw opening them.
+local watched = false
+
+-- Whether an item link is gear whose appearance isn't collected. An answer is kept until the
+-- collection changes (wearing it collects it), or on a client without those events for RECHECK.
 local function uncollected(link)
     if not link then
         return false
@@ -133,7 +141,7 @@ local function uncollected(link)
     end
     local now = GetTime()
     local result = results[link]
-    if result ~= nil and now - (checkedAt[link] or 0) < RECHECK then
+    if result ~= nil and (watched or now - (checkedAt[link] or 0) < RECHECK) then
         return result
     end
     result = Profiler.Call(PART_LOOKUP, tooltipUncollected, link)
@@ -157,6 +165,17 @@ local function forget()
     wipe(results)
     wipe(checkedAt)
     answers = 0
+end
+
+-- Wearing gear only ever collects an appearance, so only the "not collected" answers can be wrong
+-- after it, and only those are looked at again.
+local function forgetUncollected()
+    for link, result in pairs(results) do
+        if result then
+            results[link], checkedAt[link] = nil, nil
+            answers = answers - 1
+        end
+    end
 end
 
 -- Marks -----------------------------------------------------------------------------------------
@@ -312,6 +331,11 @@ local function onCollectionChanged()
     refreshSoon()
 end
 
+local function onGearChanged()
+    forgetUncollected()
+    refreshSoon()
+end
+
 function module:OnEnable()
     hasAtlas = ns.Frames.HasAtlas(ATLAS)
     -- Probe: line pre calls are Mainline's; the line has no kind of its own, so every kind is asked.
@@ -320,10 +344,12 @@ function module:OnEnable()
     ns.Professions.WatchWindow(self, hookRecipes, refreshSoon)
     walk:Hook()
     self:On("GET_ITEM_INFO_RECEIVED", onItemInfo)
-    self:On("PLAYER_EQUIPMENT_CHANGED", onCollectionChanged)
-    for _, event in pairs({ "TRANSMOG_COLLECTION_UPDATED", "TRANSMOG_COLLECTION_SOURCE_ADDED" }) do
+    self:On("PLAYER_EQUIPMENT_CHANGED", onGearChanged)
+    watched = false
+    for _, event in pairs(COLLECTION_EVENTS) do
         if ns.HasEvent(event) then
             self:On(event, onCollectionChanged)
+            watched = true
         end
     end
     refresh()

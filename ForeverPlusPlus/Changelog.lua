@@ -661,6 +661,12 @@ ns.changelog = {
                     .. "Your Pet, and Recast In Combat." },
             } },
             { L.CHANGELOG_FIXED, {
+                { L.ITEMMARKS_TITLE, "Opening your bags no longer stutters. The marks were drawn "
+                    .. "over every slot once for each bag as the bags opened, and Appearance Icons "
+                    .. "and Already Known read the tooltip of every piece of gear and every recipe "
+                    .. "you don't know again each time. Now each bag window is marked once a frame, and an answer "
+                    .. "is kept until you wear something, collect an appearance, or learn something. "
+                    .. "Thanks to the tester who reported it." },
                 { L.AUCTIONHOUSE_TITLE, "Recipe Shopping's buy box stays above a long list, where "
                     .. "the rows under it took the click on Buy Now. Thanks to sam-sly for the "
                     .. "report." },
