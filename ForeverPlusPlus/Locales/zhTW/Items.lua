@@ -197,6 +197,15 @@ L.BINDMARKS_BAGS_DESC = "標示背包中裝備後綁定的物品。"
 L.BINDMARKS_BANK_DESC = "標示銀行中裝備後綁定的物品。"
 L.BINDMARKS_LOOT_DESC = "在拾取視窗和拾取擲骰中標示裝備後綁定的物品。"
 
+-- EquipmentSetIcons
+L.EQUIPMENTSETICONS_TITLE = "裝備設定圖示"
+L.EQUIPMENTSETICONS_DESC = "用金色盾牌標示屬於你某套裝備設定的物品，以免誤賣或誤存入銀行。"
+L.EQUIPMENTSETICONS_CORNER_DESC = "盾牌位於物品圖示的哪個角落。"
+L.EQUIPMENTSETICONS_SIZE = "盾牌大小"
+L.EQUIPMENTSETICONS_CONFLICT = "「裝備設定圖示」也會在這個角落顯示盾牌，兩者會重疊。請為其中一個選擇別的角落。"
+L.EQUIPMENTSETICONS_BAGS_DESC = "標示背包中屬於裝備設定的物品。"
+L.EQUIPMENTSETICONS_BANK_DESC = "標示銀行中屬於裝備設定的物品。"
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "無法使用物品染色"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "讀取物品提示資訊" -- its row on the Profiler page

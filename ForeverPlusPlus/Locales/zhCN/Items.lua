@@ -193,6 +193,15 @@ L.BINDMARKS_BAGS_DESC = "标记背包中装备后绑定的物品。"
 L.BINDMARKS_BANK_DESC = "标记银行中装备后绑定的物品。"
 L.BINDMARKS_LOOT_DESC = "在拾取窗口和战利品掷骰中标记装备后绑定的物品。"
 
+-- EquipmentSetIcons
+L.EQUIPMENTSETICONS_TITLE = "装备方案图标"
+L.EQUIPMENTSETICONS_DESC = "用金色盾牌标记属于你某套装备配置方案的物品，以免误卖或误存入银行。"
+L.EQUIPMENTSETICONS_CORNER_DESC = "盾牌显示在物品图标的哪个角落。"
+L.EQUIPMENTSETICONS_SIZE = "盾牌大小"
+L.EQUIPMENTSETICONS_CONFLICT = "“装备方案图标”也会在这个角落显示盾牌，两者会重叠。请为其中一个选择别的角落。"
+L.EQUIPMENTSETICONS_BAGS_DESC = "标记背包中属于装备配置方案的物品。"
+L.EQUIPMENTSETICONS_BANK_DESC = "标记银行中属于装备配置方案的物品。"
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "不可用物品着色"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "读取物品提示信息" -- its row on the Profiler page

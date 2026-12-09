@@ -239,6 +239,18 @@ L.BINDMARKS_BAGS_DESC = "Mark items in your bags that bind when equipped."
 L.BINDMARKS_BANK_DESC = "Mark items in the bank that bind when equipped."
 L.BINDMARKS_LOOT_DESC = "Mark items in the loot window and on loot rolls that bind when equipped."
 
+-- EquipmentSetIcons
+L.EQUIPMENTSETICONS_TITLE = "Equipment Set Icons"
+L.EQUIPMENTSETICONS_DESC = "Mark the items that are in one of your equipment sets with a gold "
+    .. "shield, so you don't sell or bank them by mistake."
+L.EQUIPMENTSETICONS_CORNER_DESC = "Which corner of the item's icon the shield sits in."
+L.EQUIPMENTSETICONS_SIZE = "Shield Size"
+-- On another mark's Corner while the shield is in that corner too.
+L.EQUIPMENTSETICONS_CONFLICT = "Equipment Set Icons puts its shield in this corner too, so the two "
+    .. "overlap. Pick another corner for one of them."
+L.EQUIPMENTSETICONS_BAGS_DESC = "Mark items in your bags that are in an equipment set."
+L.EQUIPMENTSETICONS_BANK_DESC = "Mark items in the bank that are in an equipment set."
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "Unusable Items Tint"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "reading item tooltips" -- its row on the Profiler page

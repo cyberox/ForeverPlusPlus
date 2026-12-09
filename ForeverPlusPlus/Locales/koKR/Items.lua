@@ -219,6 +219,17 @@ L.BINDMARKS_BAGS_DESC = "가방에 있는 착용 시 귀속 아이템을 표시�
 L.BINDMARKS_BANK_DESC = "은행에 있는 착용 시 귀속 아이템을 표시합니다."
 L.BINDMARKS_LOOT_DESC = "전리품창과 전리품 주사위 굴림에서 착용 시 귀속 아이템을 표시합니다."
 
+-- EquipmentSetIcons
+L.EQUIPMENTSETICONS_TITLE = "장비 구성 아이콘"
+L.EQUIPMENTSETICONS_DESC = "내 장비 구성에 들어 있는 아이템을 금색 방패로 표시하여, 실수로 팔거나 "
+    .. "은행에 넣지 않게 합니다."
+L.EQUIPMENTSETICONS_CORNER_DESC = "방패를 아이템 아이콘의 어느 모서리에 놓을지 정합니다."
+L.EQUIPMENTSETICONS_SIZE = "방패 크기"
+L.EQUIPMENTSETICONS_CONFLICT = "'장비 구성 아이콘'도 이 모서리에 방패를 놓으므로 둘이 겹칩니다. 둘 중 "
+    .. "하나의 모서리를 바꾸십시오."
+L.EQUIPMENTSETICONS_BAGS_DESC = "가방에 있는 장비 구성 아이템을 표시합니다."
+L.EQUIPMENTSETICONS_BANK_DESC = "은행에 있는 장비 구성 아이템을 표시합니다."
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "사용 불가 아이템 색조"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "아이템 툴팁 읽기" -- its row on the Profiler page

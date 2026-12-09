@@ -649,3 +649,70 @@ eq(Equipment.UseSet("Tank"), false, "sets: a worn set is left alone")
 eq(Equipment.UseSet("Heal"), nil, "sets: no set of that name")
 eq(#used, 1, "sets: nothing else was put on")
 C_EquipmentSet = nil
+
+-- Items in equipment sets: GetItemLocations' numbers read as places, as Blizzard's
+-- EquipmentManager_GetLocationData reads them (PLAYER 0x100000, BAGS 0x200000, BANK 0x400000, the
+-- bag shifted 8 bits, a bank tab's bag after the character's own).
+local PLAYER, BAGS, BANK = 0x100000, 0x200000, 0x400000
+eq(Equipment.UnpackLocation(-1, 5), nil, "set places: an item not found is no place")
+eq(Equipment.UnpackLocation(0, 5), nil, "set places: nor an emptied slot")
+eq(Equipment.UnpackLocation(1, 5), nil, "set places: nor an ignored one")
+eq(Equipment.UnpackLocation("x", 5), nil, "set places: nor anything but a number")
+same(Equipment.UnpackLocation(PLAYER + 16, 5), { worn = true, bank = false, slot = 16 },
+    "set places: a worn item is its inventory slot")
+same(Equipment.UnpackLocation(PLAYER + BAGS + 2 * 256 + 7, 5), { worn = false, bank = false, bag = 2, slot = 7 },
+    "set places: a bag item is its bag and slot")
+same(Equipment.UnpackLocation(PLAYER + BAGS + 0 * 256 + 1, 5), { worn = false, bank = false, bag = 0, slot = 1 },
+    "set places: the backpack is bag 0")
+same(Equipment.UnpackLocation(BANK + BAGS + 1 * 256 + 12, 5), { worn = false, bank = true, bag = 6, slot = 12 },
+    "set places: a bank tab's bag comes after the character's bags")
+same(Equipment.UnpackLocation(BANK + 30, 5), { worn = false, bank = true, slot = 30 },
+    "set places: a bank slot with no bag has no bag either")
+same(Equipment.SetSlots({
+    { [1] = PLAYER + 1, [5] = PLAYER + BAGS + 3 * 256 + 4, [6] = -1, [7] = 0 },
+    { [16] = PLAYER + BAGS + 3 * 256 + 9, [17] = BANK + BAGS + 2 * 256 + 1 },
+    {},
+}, 5), { [3] = { [4] = true, [9] = true }, [7] = { [1] = true } },
+    "set slots: every set's bag and bank items, by bag and slot, worn ones and non-places left out")
+
+-- Asked of the client: by place first, then the game's per-slot answer, then by item alone.
+local forget = {}
+ns.HasEvent = function(event) return event ~= "PLAYERBANKSLOTS_CHANGED" end
+ns.On = function(event, fn) forget[event] = fn end
+local locations = { [0] = { [5] = PLAYER + BAGS + 1 * 256 + 2 } }
+C_EquipmentSet = {
+    GetEquipmentSetIDs = function() return { 0 } end,
+    GetItemLocations = function(id) return locations[id] end,
+    GetItemIDs = function() return { [5] = 2589 } end,
+}
+eq(Equipment.InSet(1, 2, "item:2589"), true, "in set: the set's own slot")
+eq(Equipment.InSet(1, 3, "item:2589"), false, "in set: another copy of the item isn't")
+T.ok(forget.EQUIPMENT_SETS_CHANGED and forget.BAG_UPDATE_DELAYED, "in set: it listens for changes once asked")
+eq(forget.PLAYERBANKSLOTS_CHANGED, nil, "in set: but not to an event the client lacks")
+locations[0] = { [5] = PLAYER + BAGS + 1 * 256 + 3 }
+eq(Equipment.InSet(1, 2, "item:2589"), true, "in set: the answer is kept")
+forget.BAG_UPDATE_DELAYED()
+eq(Equipment.InSet(1, 2, "item:2589"), false, "in set: until the bags change")
+eq(Equipment.InSet(1, 3, "item:2589"), true, "in set: then the item's new slot is")
+C_EquipmentSet.GetItemLocations = nil
+local asked = 0
+C_Container.GetContainerItemEquipmentSetInfo = function(bag, slot)
+    asked = asked + 1
+    return bag == 4 and slot == 1, "Tank"
+end
+forget.EQUIPMENT_SETS_CHANGED()
+eq(Equipment.InSet(4, 1, "item:1"), true, "in set: the game's per-slot answer without places")
+eq(Equipment.InSet(4, 2, "item:1"), false, "in set: per slot")
+eq(Equipment.InSet(4, 1, "item:1"), true, "in set: kept too")
+eq(asked, 2, "in set: so each slot is asked once")
+C_Container.GetContainerItemEquipmentSetInfo = nil
+game.cachedItems["item:2589"] = 2589
+forget.EQUIPMENT_SETS_CHANGED()
+eq(Equipment.InSet(0, 1, "item:2589"), true, "in set: by item alone as a last resort, every copy")
+eq(Equipment.InSet(0, 1, "item:2590"), false, "in set: and not another item")
+C_EquipmentSet = { GetEquipmentSetIDs = function() return {} end }
+forget.EQUIPMENT_SETS_CHANGED()
+eq(Equipment.InSet(0, 1, "item:2589"), false, "in set: nothing without sets")
+C_EquipmentSet = nil
+forget.EQUIPMENT_SETS_CHANGED()
+eq(Equipment.InSet(0, 1, "item:2589"), false, "in set: nor without the client's API")

@@ -567,6 +567,11 @@ option ItemMarks.levelOverAddon | checkbox false | part itemLevels
 option ItemMarks.levelPadding | slider 1 in 0..10 step 1 | part itemLevels
 option ItemMarks.levelSize | slider 14 in 8..32 step 2 | part itemLevels
 option ItemMarks.levelSmooth | dropdown "global" of global,on,off | part itemLevels
+option ItemMarks.setBags | checkbox true | part equipmentSetIcons
+option ItemMarks.setBank | checkbox true | part equipmentSetIcons
+option ItemMarks.setCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part equipmentSetIcons
+option ItemMarks.setPadding | slider 1 in 0..10 step 1 | part equipmentSetIcons
+option ItemMarks.setSize | slider 14 in 8..32 step 2 | part equipmentSetIcons
 option ItemMarks.unusableAuction | checkbox false | part unusableTint
 option ItemMarks.unusableBags | checkbox true | part unusableTint
 option ItemMarks.unusableBandages | checkbox false | part unusableTint
@@ -1338,6 +1343,7 @@ part ItemMarks.alreadyKnown | checkbox true
 part ItemMarks.appearanceIcons | checkbox true
 part ItemMarks.bindMarks | checkbox false
 part ItemMarks.disenchantIcons | checkbox false
+part ItemMarks.equipmentSetIcons | checkbox false
 part ItemMarks.itemLevels | checkbox false
 part ItemMarks.unusableTint | checkbox true
 part ItemMarks.upgradeArrows | checkbox false
