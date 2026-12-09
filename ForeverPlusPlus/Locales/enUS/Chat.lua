@@ -226,7 +226,10 @@ L.CHATBORDER_FADE_OPACITY_DESC = "How solid the border is while the mouse is awa
 
 -- PersistentChat
 L.PERSISTENTCHAT_TITLE = "Keep Chat Visible" -- Persistent Chat up to 1.4.0
-L.PERSISTENTCHAT_DESC = "Keep chat text on screen instead of fading it out after a while."
+L.PERSISTENTCHAT_DESC = "Keep chat text on screen for longer than the game's two minutes, or for good."
+L.PERSISTENTCHAT_FOR = "Keep For"
+L.PERSISTENTCHAT_FOR_DESC = "How long chat text stays before it fades. At its last step, Always, it never fades."
+L.PERSISTENTCHAT_ALWAYS = "Always" -- Keep For's last step
 
 -- HideCombatLogTab
 L.HIDECOMBATLOGTAB_TITLE = "Hide Combat Log Tab"

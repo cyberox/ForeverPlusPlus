@@ -237,7 +237,10 @@ L.CHATBORDER_FADE_OPACITY_DESC = "Wie deckend der Rand ist, solange die Maus nic
 
 -- PersistentChat
 L.PERSISTENTCHAT_TITLE = "Chat sichtbar halten" -- Persistent Chat up to 1.4.0
-L.PERSISTENTCHAT_DESC = "Hält Chattext auf dem Bildschirm, statt ihn nach einer Weile auszublenden."
+L.PERSISTENTCHAT_DESC = "Hält Chattext länger als die üblichen zwei Minuten auf dem Bildschirm, oder für immer."
+L.PERSISTENTCHAT_FOR = "Anzeigen für"
+L.PERSISTENTCHAT_FOR_DESC = "Wie lange Chattext bleibt, bevor er ausgeblendet wird. Auf der letzten Stufe, Immer, wird er nie ausgeblendet."
+L.PERSISTENTCHAT_ALWAYS = "Immer" -- Keep For's last step
 
 -- HideCombatLogTab
 L.HIDECOMBATLOGTAB_TITLE = "Kampflog-Reiter ausblenden"

@@ -227,7 +227,10 @@ L.CHATBORDER_FADE_OPACITY_DESC = "Насколько плотная рамка, 
 
 -- PersistentChat
 L.PERSISTENTCHAT_TITLE = "Чат без затухания" -- Persistent Chat up to 1.4.0
-L.PERSISTENTCHAT_DESC = "Оставлять текст чата на экране, а не убирать его через некоторое время."
+L.PERSISTENTCHAT_DESC = "Оставлять текст чата на экране дольше обычных двух минут или навсегда."
+L.PERSISTENTCHAT_FOR = "Показывать"
+L.PERSISTENTCHAT_FOR_DESC = "Сколько текст чата остается на экране, прежде чем исчезнуть. На последнем шаге, «Всегда», он не исчезает."
+L.PERSISTENTCHAT_ALWAYS = "Всегда" -- Keep For's last step
 
 -- HideCombatLogTab
 L.HIDECOMBATLOGTAB_TITLE = "Скрыть вкладку журнала боя"

@@ -215,7 +215,10 @@ L.CHATBORDER_FADE_OPACITY_DESC = "마우스가 대화창에서 벗어나 있는 
 
 -- PersistentChat
 L.PERSISTENTCHAT_TITLE = "대화 항상 표시"
-L.PERSISTENTCHAT_DESC = "대화 글자를 시간이 지나도 흐려지게 하지 않고 화면에 남겨 둡니다."
+L.PERSISTENTCHAT_DESC = "대화 글자를 게임의 2분보다 오래, 또는 계속 화면에 남겨 둡니다."
+L.PERSISTENTCHAT_FOR = "표시 시간"
+L.PERSISTENTCHAT_FOR_DESC = "대화 글자가 흐려지기 전까지 남아 있는 시간입니다. 마지막 단계인 항상에서는 흐려지지 않습니다."
+L.PERSISTENTCHAT_ALWAYS = "항상" -- Keep For's last step
 
 -- HideCombatLogTab
 L.HIDECOMBATLOGTAB_TITLE = "전투 기록 탭 숨기기"

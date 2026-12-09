@@ -115,6 +115,10 @@ ns.changelog = {
                     .. "chat buttons, and a key in Key Bindings, that hides the chat windows, their tabs, "
                     .. "and the buttons beside them, and shows them again. The chat shows while you type, "
                     .. "and each character remembers." },
+                { L.CHATWINDOW_TITLE, "Keep Chat Visible's Keep For sets how long chat text stays "
+                    .. "before it fades, from 10 seconds to 10 minutes, where the game always fades it "
+                    .. "after two. Its last step, Always, keeps it on screen for good, as before, and is "
+                    .. "where it starts. Thanks to xh43k for the idea." },
                 { L.CHATTEXT_TITLE, "Mentions, a new part, off by default, colors your character's "
                     .. "name, and keywords you set with its Set Keywords button, when other players "
                     .. "write them in channels, say, yell, guild, party, raid, or instance chat, and "

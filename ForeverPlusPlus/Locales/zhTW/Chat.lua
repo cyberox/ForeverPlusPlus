@@ -197,7 +197,10 @@ L.CHATBORDER_FADE_OPACITY_DESC = "滑鼠離開聊天時邊框的不透明程度�
 
 -- PersistentChat
 L.PERSISTENTCHAT_TITLE = "聊天保持可見" -- Persistent Chat up to 1.4.0
-L.PERSISTENTCHAT_DESC = "讓聊天文字一直留在畫面上，而不是過一段時間後淡出。"
+L.PERSISTENTCHAT_DESC = "讓聊天文字在畫面上停留得比遊戲的兩分鐘更久，或一直保留。"
+L.PERSISTENTCHAT_FOR = "保留時間"
+L.PERSISTENTCHAT_FOR_DESC = "聊天文字淡出前停留多久。拉到最後一格「永遠」時永不淡出。"
+L.PERSISTENTCHAT_ALWAYS = "永遠" -- Keep For's last step
 
 -- HideCombatLogTab
 L.HIDECOMBATLOGTAB_TITLE = "隱藏戰鬥記錄分頁"

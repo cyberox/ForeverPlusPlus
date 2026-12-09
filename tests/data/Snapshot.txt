@@ -267,6 +267,7 @@ option ChatWindow.fontOutline | dropdown "global" of global,default,,OUTLINE,THI
 option ChatWindow.fontResize | checkbox false | part chatFont
 option ChatWindow.fontSize | slider 12 in 8..27 step 1 | part chatFont
 option ChatWindow.fontSmooth | dropdown "global" of global,on,off | part chatFont
+option ChatWindow.keepVisibleFor | slider 610 in 10..610 step 10 | part keepVisible
 option ChatWindow.resizeSave | checkbox true | part resize
 option CombatAlert.duration | slider 2 in 1..5 step 1
 option CombatAlert.enterSound | dropdown "raidwarning" of buzz,denied,horn,boss,raidwarning,gm,alarm,whisper,readycheck
