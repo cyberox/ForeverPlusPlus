@@ -280,7 +280,7 @@ L.MACROS_SMARTBUFF_COMBAT_DESC = "When nothing is missing as a fight begins, a p
 L.MACROS_SMARTBUFF_RAGE_NOTICE = "Buffs that cost rage wait for combat, where you build rage."
 L.MACROS_SMARTBUFF_RAGE_NOTICE_DESC = "Out of combat, the macro and the Reminder Button leave out a buff "
     .. "that costs rage, such as Battle Shout. In combat the macro always casts it, and the button shows "
-    .. "it whenever it's missing or running low, dimmed until you have the rage. While it's up the "
+    .. "it once it's gone, dimmed until you have the rage. While it's up the "
     .. "button is unseen but still there, so a click on its spot casts it again."
 L.MACROS_SMARTBUFF_GROUP = "Buff Your Group"
 L.MACROS_SMARTBUFF_GROUP_DESC = "With no friendly target to buff, the macro buffs you first, then "

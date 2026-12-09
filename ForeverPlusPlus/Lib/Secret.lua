@@ -60,6 +60,31 @@ function ns.AurasReadable()
     return not ns.IsTrueOrSecret(secret)
 end
 
+---Whether a spell's aura may be withheld from addons now, so a read of it that finds nothing
+---(`C_UnitAuras.GetPlayerAuraBySpellID` giving nil) can't be taken for "not there". False only
+---while auras read (ns.AurasReadable), or when the client plainly says this spell's aura is never
+---secret (`C_Secrets.ShouldSpellAuraBeSecret` false, else `GetSpellAuraSecrecy` NeverSecret).
+---Anything unclear (a refused, secret, or missing answer) counts as maybe withheld.
+---@param spellID number
+---@return boolean
+function ns.AuraMaybeSecret(spellID)
+    if ns.AurasReadable() then
+        return false
+    end
+    local ask = C_Secrets and C_Secrets.ShouldSpellAuraBeSecret
+    if ask then
+        local ok, secret = pcall(ask, spellID)
+        return not (ok and ns.IsReadable(secret) and secret == false)
+    end
+    ask = C_Secrets and C_Secrets.GetSpellAuraSecrecy
+    local never = Enum and Enum.SecrecyLevel and Enum.SecrecyLevel.NeverSecret
+    if ask and never ~= nil then
+        local ok, level = pcall(ask, spellID)
+        return not (ok and ns.IsReadable(level) and level == never)
+    end
+    return true
+end
+
 ---Calls `fn(aura)` for each of the unit's auras that `filter` ("HELPFUL") picks, in order. A read
 ---that throws ends the scan. Check ns.AurasReadable first, and each field with ns.IsReadable, as
 ---a field can still be secret. False when this client can't list auras.

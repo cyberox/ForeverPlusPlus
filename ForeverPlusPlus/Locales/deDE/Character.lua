@@ -277,7 +277,7 @@ L.MACROS_SMARTBUFF_COMBAT_DESC = "Fehlt zu Beginn eines Kampfes nichts, wirkt ei
 L.MACROS_SMARTBUFF_RAGE_NOTICE = "Buffs, die Wut kosten, warten auf den Kampf, in dem Ihr Wut aufbaut."
 L.MACROS_SMARTBUFF_RAGE_NOTICE_DESC = "Außerhalb des Kampfes lassen das Makro und der Erinnerungsknopf "
     .. "einen Buff weg, der Wut kostet, wie Schlachtruf. Im Kampf wirkt das Makro ihn immer, und der "
-    .. "Knopf zeigt ihn, wann immer er fehlt oder bald ausläuft, abgedunkelt, bis Ihr genug Wut habt. "
+    .. "Knopf zeigt ihn, sobald er weg ist, abgedunkelt, bis Ihr genug Wut habt. "
     .. "Solange er aktiv ist, ist der Knopf unsichtbar, aber noch da: Ein Klick auf seine Stelle wirkt "
     .. "ihn erneut."
 L.MACROS_SMARTBUFF_GROUP = "Gruppe buffen"

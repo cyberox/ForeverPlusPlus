@@ -518,11 +518,12 @@ ns.changelog = {
                     .. "there, dimmed until you have the rage for it. Thanks to "
                     .. "the tester who asked." },
                 { L.SMARTMACROS_TITLE, "In combat, Smart Buff's macro now always casts a buff that "
-                    .. "costs rage, such as Battle Shout, even when it was up as the fight began, and "
-                    .. "the Reminder Button hides completely while it's up. The button comes back when "
-                    .. "the buff runs low (Recast At) or runs out in a long fight, or as soon as it's "
-                    .. "gone, if you cancel it yourself. Food, the sleeping bag, and elixirs never show "
-                    .. "on the button in combat. Thanks to the tester who reported it." },
+                    .. "costs rage, such as Battle Shout, even when it was up as the fight began. The "
+                    .. "Reminder Button hides completely while the buff is on you, right after you cast "
+                    .. "it in combat too, and comes back only once it's gone: when it runs out in a long "
+                    .. "fight, or as soon as you cancel it. While it shows, it's dimmed until you have "
+                    .. "the rage for it. Food, the sleeping bag, and elixirs never show on the button in "
+                    .. "combat. Thanks to the tester who reported it." },
                 { L.CHANGELOG_SETTINGS, "Item Tooltips' Compare Crafted Gear is a checkbox, with a "
                     .. "Recipes dropdown under it for gear you can wear or only your professions' "
                     .. "recipes, in place of one dropdown with Off among its choices. Your choice "
