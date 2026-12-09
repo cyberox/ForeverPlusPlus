@@ -25,8 +25,8 @@
 -- time the part turns on.
 local _, ns = ...
 
-local _G, ipairs, format, time, ceil, max, tostring, select, type = _G, ipairs, string.format, time,
-    math.ceil, math.max, tostring, select, type
+local _G, ipairs, pairs, format, time, ceil, max, tostring, select, type, wipe = _G, ipairs, pairs,
+    string.format, time, math.ceil, math.max, tostring, select, type, wipe
 local CreateFrame, GameTooltip, IsModifiedClick, C_Item = CreateFrame, GameTooltip, IsModifiedClick, C_Item
 
 local L = ns.L
@@ -89,6 +89,7 @@ local HEIGHT = 460
 local window -- made the first time it opens
 local viewing -- the key of the character the window shows
 local bagButtons = {} -- our button on each of Blizzard's bag windows, by the window
+local loading = {} -- itemID -> true: an item of a kept bank whose data the game is still loading
 
 -- The window ------------------------------------------------------------------------------------
 
@@ -183,12 +184,33 @@ local function eachSlot(fn)
     end
 end
 
+-- Asks the game for the data of each item in a kept bank it doesn't have yet. A bank's items
+-- aren't loaded until something asks (the bank isn't open), and the marks need it (an item's
+-- level, its tooltip's red lines): asked for once the part turns on, this character's are in by
+-- the time the window opens, so the marks are drawn as the window draws; an item still loading
+-- then marks the window again as it arrives (onItemInfo). Probe: both are Mainline's.
+local function loadItems(bags)
+    local isCached, request = C_Item.IsItemDataCachedByID, C_Item.RequestLoadItemDataByID
+    if not (isCached and request) then
+        return
+    end
+    for _, bag in ipairs(bags or {}) do
+        for _, item in pairs(bag.items) do
+            if not loading[item.id] and not isCached(item.id) then
+                loading[item.id] = true
+                request(item.id)
+            end
+        end
+    end
+end
+
 -- Fills the window with the bank of the character it's showing.
 local function fill()
     if not window then
         return
     end
     local bags, seen = Characters.BankSlots(viewing)
+    loadItems(bags)
     window.seen:SetText(seenText(seen))
     window.empty:SetShown(not bags or #bags == 0)
     local used, y = 0, 0
@@ -273,6 +295,9 @@ local function newWindow()
     f.seen:SetPoint("BOTTOMLEFT", 14, 8)
 
     f:SetScript("OnShow", fill)
+    -- Made shown, as every frame is: hidden here, so the Show that opens it is a change and its
+    -- OnShow fills it the first time too.
+    f:Hide()
     return f
 end
 
@@ -299,6 +324,25 @@ local function onCharacterChanged(key)
             end
         end, 0.2, module)
         refill()
+    end
+end
+
+-- An item the window shows came in: mark its slots again, a moment later for a burst. The marks'
+-- modules would on their own too, but later. Made on first use.
+local remark
+
+local function onItemInfo(_, itemID)
+    if not (itemID and loading[itemID]) then
+        return
+    end
+    loading[itemID] = nil
+    if window and window:IsShown() then
+        remark = remark or Frames.Coalesce(function()
+            if window and window:IsShown() then
+                ItemButtons.SnapshotDrawn(eachSlot)
+            end
+        end, 0.05, module)
+        remark()
     end
 end
 
@@ -410,12 +454,15 @@ function module:OnEnable()
     -- Heard for good once added (it can't be taken back), so it checks that this is on.
     Characters.OnChanged(onCharacterChanged)
     Characters.Use(self, { bankSlots = true })
+    self:On("GET_ITEM_INFO_RECEIVED", onItemInfo)
+    loadItems(Characters.BankSlots(Characters.Current())) -- in before the window first opens
     makeKeyButton()
     placeButtons()
 end
 
 function module:OnDisable()
     Characters.Release(self)
+    wipe(loading)
     placeButtons()
     if window then
         window:Hide()
