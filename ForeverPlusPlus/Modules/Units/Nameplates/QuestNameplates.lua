@@ -499,6 +499,21 @@ local function levelBadge(frame)
     return shownPart(Nameplates.Parts(frame).levelDiff)
 end
 
+-- The buff row past the bar's left end while it shows, or nil. It's where the column goes, so the
+-- column sits past it and a creature's buffs never cover the quest icon (xh43k's report). Blizzard
+-- hangs it off the bar's left end, past the raid icon and the elite's dragon, each of which takes
+-- no room while hidden: 5 from them, growing left an icon per buff, two at most, and 1 wide with
+-- none (Blizzard_NamePlates.xml, RefreshList in Blizzard_NamePlateAuras.lua, and ResizeLayoutMixin,
+-- the `forever` UI source). So the column anchored to its left end moves over by itself as buffs
+-- come and go, with nothing read from the row but whether it shows. A row that's hidden keeps a
+-- size it was never laid out to, so it's no anchor then.
+local function buffRow(frame)
+    return shownPart(Nameplates.Parts(frame).buffs)
+end
+-- How far an empty buff row's left end is past what it hangs off: taken out of the spacing, so a
+-- creature with no buffs keeps the column where it was.
+local BUFF_ROW_REACH = 6
+
 -- The size the game draws a plate's name at, against its default: Blizzard shrinks a long name's
 -- font to fit its plate, so the largest size seen is the plate's. A nameplate CVar change (the
 -- nameplate size among them) measures it again.
@@ -567,9 +582,15 @@ local function place(box, frame, current, needed, kind, percent)
     if right then
         anchor = levelBadge(frame) or anchor
     else
-        local mark = eliteMark(frame)
+        local mark, row = eliteMark(frame), buffRow(frame)
         if mark then
-            anchor, pad = mark, min(pad, ELITE_PAD)
+            pad = min(pad, ELITE_PAD)
+        end
+        if row then
+            -- Past the buff row, which is already past the dragon and the raid icon.
+            anchor, pad = row, max(pad - BUFF_ROW_REACH, 0)
+        elseif mark then
+            anchor = mark
         end
     end
     local size = floor(ICON_SIZE * scale + 0.5)
@@ -674,10 +695,11 @@ local function show(frame, current, needed, kind, percent)
     end
     -- Quest events come often and mostly change nothing on a given plate: lay it out again only
     -- when what it shows changed.
-    -- Plates are pooled, so whether this one has an elite's dragon or a level badge is part of it
-    -- too. So is the plate's size, which follows the game's nameplate size.
+    -- Plates are pooled, so whether this one has an elite's dragon, a level badge, or a buff row is
+    -- part of it too. So is the plate's size, which follows the game's nameplate size.
     local shows = current .. "/" .. needed .. ":" .. tostring(kind) .. ":" .. tostring(percent)
         .. (eliteMark(frame) and ":elite" or "") .. (levelBadge(frame) and ":level" or "")
+        .. (buffRow(frame) and ":buffs" or "")
         .. ":" .. plateScale(Nameplates.Parts(frame))
     if box.shows == shows then
         return

@@ -677,6 +677,9 @@ ns.changelog = {
                     .. "Your Pet, and Recast In Combat." },
             } },
             { L.CHANGELOG_FIXED, {
+                { L.NAMEPLATES_TITLE, "Quest Nameplates' icon on the left of the bar sits past a "
+                    .. "creature's buffs, where a buff's icon covered it. Thanks to xh43k for the "
+                    .. "report." },
                 { L.ITEMMARKS_TITLE, "Opening your bags no longer stutters. The marks were drawn "
                     .. "over every slot once for each bag as the bags opened, and Appearance Icons "
                     .. "and Already Known read the tooltip of every piece of gear and every recipe "
