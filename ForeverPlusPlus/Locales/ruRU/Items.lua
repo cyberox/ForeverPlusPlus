@@ -233,6 +233,17 @@ L.BINDMARKS_BANK_DESC = "Отмечать в банке предметы, кот
 L.BINDMARKS_LOOT_DESC = "Отмечать в окне добычи и при розыгрыше добычи предметы, которые "
     .. "становятся персональными при надевании."
 
+-- EquipmentSetIcons
+L.EQUIPMENTSETICONS_TITLE = "Значки комплектов экипировки"
+L.EQUIPMENTSETICONS_DESC = "Отмечать золотым щитом предметы из ваших комплектов экипировки, чтобы "
+    .. "случайно не продать их и не положить в банк."
+L.EQUIPMENTSETICONS_CORNER_DESC = "В каком углу значка предмета стоит щит."
+L.EQUIPMENTSETICONS_SIZE = "Размер щита"
+L.EQUIPMENTSETICONS_CONFLICT = "Модуль «Значки комплектов экипировки» тоже ставит щит в этот угол, "
+    .. "и они накладываются. Выберите другой угол для одного из них."
+L.EQUIPMENTSETICONS_BAGS_DESC = "Отмечать в сумках предметы из комплектов экипировки."
+L.EQUIPMENTSETICONS_BANK_DESC = "Отмечать в банке предметы из комплектов экипировки."
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "Подсветка недоступных предметов"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "чтение подсказок предметов" -- its row on the Profiler page

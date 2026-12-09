@@ -237,6 +237,18 @@ L.BINDMARKS_BANK_DESC = "Markiert Gegenstände in der Bank, die beim Anlegen geb
 L.BINDMARKS_LOOT_DESC = "Markiert Gegenstände im Beutefenster und bei Beutewürfen, die beim Anlegen "
     .. "gebunden werden."
 
+-- EquipmentSetIcons
+L.EQUIPMENTSETICONS_TITLE = "Ausrüstungsset-Symbole"
+L.EQUIPMENTSETICONS_DESC = "Markiert die Gegenstände aus einem Eurer Ausrüstungssets mit einem "
+    .. "goldenen Schild, damit Ihr sie nicht versehentlich verkauft oder in die Bank legt."
+L.EQUIPMENTSETICONS_CORNER_DESC = "In welcher Ecke des Gegenstandssymbols der Schild sitzt."
+L.EQUIPMENTSETICONS_SIZE = "Schildgröße"
+L.EQUIPMENTSETICONS_CONFLICT = "Ausrüstungsset-Symbole setzt seinen Schild ebenfalls in diese Ecke, "
+    .. "sodass sich beide überlappen. Wählt für eine der beiden eine andere Ecke."
+L.EQUIPMENTSETICONS_BAGS_DESC = "Markiert Gegenstände in Euren Taschen, die zu einem Ausrüstungsset "
+    .. "gehören."
+L.EQUIPMENTSETICONS_BANK_DESC = "Markiert Gegenstände in der Bank, die zu einem Ausrüstungsset gehören."
+
 -- UnusableItemsTint
 L.UNUSABLEITEMSTINT_TITLE = "Unbenutzbares rot färben"
 L.UNUSABLEITEMSTINT_PART_LOOKUP = "Lesen von Gegenstands-Tooltips" -- its row on the Profiler page

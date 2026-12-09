@@ -325,6 +325,10 @@ ns.changelog = {
                     .. "items that bind when equipped and aren't bound to you yet, in your bags, the "
                     .. "bank, and the loot window, with the letters BoE or a coin. Gray and white "
                     .. "items are left out unless you turn them on. Thanks to xh43k for the idea." },
+                { L.ITEMMARKS_TITLE, "Equipment Set Icons, a new part, off by default, puts a small "
+                    .. "gold shield on the items in your bags and bank that are in one of your "
+                    .. "equipment sets, in the bottom left corner unless you pick another. Only the "
+                    .. "copy the set uses is marked, not a second one. Thanks to xh43k for the idea." },
                 { L.XPREPBARS_TITLE, "Click to Open Reputation, off by default, opens the Reputation "
                     .. "tab of your character window at the watched faction when you click the "
                     .. "reputation bar, out of combat. Thanks to xh43k for the idea." },

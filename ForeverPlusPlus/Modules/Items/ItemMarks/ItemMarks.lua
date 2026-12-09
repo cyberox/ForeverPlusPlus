@@ -1,6 +1,6 @@
 -- Item Marks: what's drawn on an item's icon to say something about the item, in parts: Already
 -- Known, Unusable Items Tint, Appearance Icons, Upgrade Arrows (with its stat weights page),
--- Disenchant Icons, and Item Levels. Each part is a file in this folder, written as the module it
+-- Disenchant Icons, Item Levels, Bind on Equip Marks, and Equipment Set Icons. Each part is a file in this folder, written as the module it
 -- was. They share this page and the bag preview, and nothing else: each walks the item buttons for
 -- itself (ItemButtons.Walk) and keeps its own answers.
 --

@@ -8,10 +8,13 @@
 -- way of fighting puts it: HandStyle, HandSlots), asked of the client's own item
 -- comparison first (C_TooltipComparison, the "Equipped" tooltips' source; it answers addon code
 -- on Forever, Gear Probe, build 70425) and worked out from the slot rules when it doesn't answer.
--- Nothing is cached: the worn links are cheap to read, and they change under us.
+-- Nothing is cached: the worn links are cheap to read, and they change under us. The one
+-- exception is which bag slots hold an equipment set's items (InSet), kept until an event says
+-- the sets or the bags changed.
 local _, ns = ...
 
 local _G, ipairs, pairs, type, pcall, select, format = _G, ipairs, pairs, type, pcall, select, string.format
+local next, floor = next, math.floor
 local GetWeaponEnchantInfo = GetWeaponEnchantInfo
 local GetInventoryItemLink, UnitLevel = GetInventoryItemLink, UnitLevel
 local CanDualWield, GetInventoryItemID = CanDualWield, GetInventoryItemID
@@ -740,4 +743,149 @@ function Equipment.UseSet(name)
         end
     end
     return nil
+end
+
+-- Items in equipment sets -------------------------------------------------------------------------
+-- Which bag and bank slots hold an item one of the character's sets uses, for a mark on it
+-- (Equipment Set Icons). By the item's place, so of two copies of an item only the set's is marked:
+-- C_EquipmentSet.GetItemLocations gives each set's items as places packed into a number, as
+-- Blizzard's EquipmentManager_GetLocationData reads them (Gethe `forever` branch,
+-- Blizzard_FrameXML/Shared/EquipmentManager.lua and Blizzard_FrameXMLBase/Constants.lua, read
+-- 2026-12-09). Read here rather than by calling Blizzard's function, so it's checked offline.
+-- Without GetItemLocations, Mainline's per-slot C_Container.GetContainerItemEquipmentSetInfo; without
+-- that too, any copy of an item a set lists (GetItemIDs). That GetItemLocations answers on Forever
+-- and how it packs a bank tab's slot are **unverified** in game, so each step probes.
+--
+-- Worked out once and kept until the sets or the items in the bags change: the events below forget
+-- it, listened to from the first question on.
+
+-- ITEM_INVENTORY_LOCATION_PLAYER, _BAGS, _BANK, and 2 ^ ITEM_INVENTORY_BAG_BIT_OFFSET (8).
+local LOCATION_PLAYER, LOCATION_BAGS, LOCATION_BANK = 0x100000, 0x200000, 0x400000
+local BAG_SHIFT = 256
+-- The bags before the first bank tab (ITEM_INVENTORY_BANK_BAG_OFFSET, the equipped bags and the
+-- reagent bag), when the client doesn't say.
+local BANK_BAG_OFFSET = 5
+local SET_EVENTS = { "EQUIPMENT_SETS_CHANGED", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED",
+    "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED" }
+
+local function hasFlag(location, flag)
+    return floor(location / flag) % 2 == 1
+end
+
+---Where a set's item is, from a number C_EquipmentSet.GetItemLocations gives: worn (`slot` its
+---inventory slot), or in a bag or bank tab (`bag` and `slot` for C_Container). Nil for a number
+---that is no place: -1 (the item wasn't found), 0 (the set empties the slot), 1 (it ignores it).
+---@param location any
+---@param bankOffset number the bags before the first bank tab
+---@return { worn: boolean, bank: boolean, bag: number?, slot: number }?
+function Equipment.UnpackLocation(location, bankOffset)
+    if not (ns.IsNumber(location) and location >= LOCATION_PLAYER) then
+        return nil
+    end
+    local bags, bank = hasFlag(location, LOCATION_BAGS), hasFlag(location, LOCATION_BANK)
+    local slot = location % LOCATION_PLAYER -- every flag is above the place
+    if not bags then
+        return { worn = not bank and hasFlag(location, LOCATION_PLAYER), bank = bank, slot = slot }
+    end
+    local bag = floor(slot / BAG_SHIFT)
+    return { worn = false, bank = bank, bag = bank and bag + bankOffset or bag, slot = slot % BAG_SHIFT }
+end
+
+---The bag and bank slots in sets, from each set's GetItemLocations table: bag -> slot -> true.
+---Worn items and numbers that are no place are left out.
+---@param lists table[] one GetItemLocations answer per set
+---@param bankOffset number
+---@return table<number, table<number, boolean>>
+function Equipment.SetSlots(lists, bankOffset)
+    local out = {}
+    for _, locations in ipairs(lists) do
+        for _, location in pairs(locations) do
+            local place = Equipment.UnpackLocation(location, bankOffset)
+            if place and place.bag then
+                local slots = out[place.bag] or {}
+                out[place.bag] = slots
+                slots[place.slot] = true
+            end
+        end
+    end
+    return out
+end
+
+local inSets -- what's in a set, worked out on the first question: { slots, perSlot?, ids? }
+local setsListening = false
+
+local function forgetSets()
+    inSets = nil
+end
+
+local function bankOffset()
+    local offset = _G.ITEM_INVENTORY_BANK_BAG_OFFSET or _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS
+    return ns.IsNumber(offset) and offset or BANK_BAG_OFFSET
+end
+
+local function readSets()
+    local out = { slots = {} }
+    local api = _G.C_EquipmentSet
+    local ids = api and api.GetEquipmentSetIDs and api.GetEquipmentSetIDs()
+    if type(ids) ~= "table" or not next(ids) then
+        return out
+    end
+    if api.GetItemLocations then
+        local lists = {}
+        for _, id in ipairs(ids) do
+            local locations = api.GetItemLocations(id)
+            lists[#lists + 1] = type(locations) == "table" and locations or {}
+        end
+        out.slots = Equipment.SetSlots(lists, bankOffset())
+    elseif _G.C_Container and _G.C_Container.GetContainerItemEquipmentSetInfo then
+        out.perSlot = {} -- "bag:slot" -> the game's answer, asked as each slot is
+    elseif api.GetItemIDs then
+        -- By item only: every copy of an item a set holds is marked.
+        out.ids = {}
+        for _, id in ipairs(ids) do
+            for _, itemID in pairs(api.GetItemIDs(id) or {}) do
+                if ns.IsNumber(itemID) and itemID > 0 then
+                    out.ids[itemID] = true
+                end
+            end
+        end
+    end
+    return out
+end
+
+---Whether the item in a bag or bank slot is in one of the character's equipment sets. Kept until
+---the sets or the bags change, so it's cheap to ask for every slot each time a bag draws.
+---@param bag number
+---@param slot number
+---@param link string? the slot's item, read only when the client can answer by item alone
+---@return boolean
+function Equipment.InSet(bag, slot, link)
+    if not setsListening then
+        setsListening = true
+        for _, event in ipairs(SET_EVENTS) do
+            if ns.HasEvent(event) then
+                ns.On(event, forgetSets)
+            end
+        end
+    end
+    inSets = inSets or readSets()
+    local slots = inSets.slots[bag]
+    if slots and slots[slot] then
+        return true
+    end
+    local perSlot = inSets.perSlot
+    if perSlot then
+        local key = bag .. ":" .. slot
+        local answer = perSlot[key]
+        if answer == nil then
+            answer = _G.C_Container.GetContainerItemEquipmentSetInfo(bag, slot) and true or false
+            perSlot[key] = answer
+        end
+        return answer
+    end
+    if inSets.ids and link then
+        local itemID = C_Item.GetItemInfoInstant(link)
+        return itemID ~= nil and inSets.ids[itemID] == true
+    end
+    return false
 end
