@@ -98,132 +98,140 @@ What `Core.lua` gives every file through `ns`:
 
 ### Lib
 
-One line here says what each file is for. [docs/architecture.md](docs/architecture.md) lists what each one offers, and the file's header comment says how it works.
+One line here says what each file is for and the `ns` name it sets. [docs/architecture.md](docs/architecture.md) lists every function each one offers: read its section before writing a helper a Lib file may already have. The file's header comment says how it works.
+
+Rules the Lib files carry, for code anywhere:
+
+- Popups go through `ns.Confirm`, `ns.ConfirmChoice`, `ns.Prompt` (`Confirm.lua`), never `StaticPopup_Show` or `StaticPopup_Hide` directly. Context menus go through `ns.Menus.Open`, and a dropdown's through `Menus.SetupDropdown`, never `MenuUtil.CreateContextMenu` or a dropdown's `SetupMenu` directly. Blizzard's, opened by an addon, break the controller's focus.
+- A chat line is taken out by emptying it (`Chat.EmptyLines`), never `RemoveMessagesByPredicate`, which taints the window. The window the player is looking at is `Chat.Selected`, never `SELECTED_CHAT_FRAME`, which can name a closed tab.
+- A color on an action button is `ActionButtons.Tints`, and on an item button `ItemButtons.Tint`, never a mark's frame.
+- Code that reads another addon asks `ns.OtherAddons` first, and a new addon we work with gets a part there. QuestieDB is read only in `QuestieDB.lua`, and Forever Leveling BiS only in `LevelingBiS.lua`.
+- `Options.lua` is the first Lib file, so every option helper can use it as it loads.
 
 **Saved data and settings**
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Options.lua` | `OptionWith`, `Prefixed`, `IsChoice` | Whether a dropdown takes a value (`IsChoice`: one of its choices, or a color option's `"#rrggbb"`). An option with a module's own fields laid over a helper's, which every option helper builds with: each takes the key (unless it's fixed), then `extra` (`section`, `requires`, `name`, `description`, ...). And a part's settings under its prefix in its module's, declared and read by their plain names (`Prefixed.Defaults`, `Options`, `View`, `Key`), for parts that were modules with the same setting names. First of the Lib files. |
-| `OtherAddons.lua` | `OtherAddons` | Whether we work with each other addon the player has, read from the Compatible Addons module's parts (`On`: `bagAddons`, `openMap`, `journal`, `polestar`, `questieDB`, `totalRP3`, `levelingBiS`), whether an item mark shows in another addon's window (`Shows`, `MarkKey`), and being told when one changes (`OnChanged`). And another addon doing the same job as one of our modules or parts, from `Data/Overlaps.lua` (`Overlap`, `Overlaps`, `OverlapOn`). Any Lib file or module that reads another addon asks here first, and a new addon we work with gets a part there. |
-| `Store.lua` | `Store` | The saved variables' layout and version, the steps that bring an old one up to date, and the `module.db` each module reads through the profile in use. A merge's or rename's move, written once for login and imports (`Move`, `ApplyMoves`, `MoveModule`, `MoveKeys`, `MergeParts`, `MoveCharacterData`, `Rekey`, and `KeyedByModule` for tables by module name; `Was`, what a gone module read, `Put`, saving only a value that differs from what the profile reads, and `ChoiceToCheckbox`, a dropdown part with an Off made a checkbox part with a dropdown under it), and where a module or option went, for the API and `/fpp` (`ModuleMoved`, `MovedModule`, `MovedOn`, `OptionMoved`, `MovedOption`), and whether the saved file has a module on, read before login (`SavedOn`). |
-| `Presets.lua` | `Presets` | Named presets on top of the defaults (today All Modules Off, `off`, which turns every module off with none naming it, and Developer's Defaults, `developer`), each module's part declared in its own `module.presets`, and the popup button that opens a menu of every preset, each with its description as a tooltip (`MenuButton`). |
-| `Profiles.lua` | `Profiles` | Profiles: made, copied, based on a preset, renamed, deleted, and switched live. |
-| `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and pasted text checked before it's imported, with the moves since its layout (`Store.ApplyMoves`). |
-| `GameData.lua` | `GameData` | Game data a patch can change: a seed the addon ships plus what play taught it, and single IDs Self Test checks. |
-| `CVars.lua` | `CVars` | Setting CVars and putting the player's values back, waiting out combat (`Set`, `Restore`, `Bind`, `Hold`, `OffNotice`), the player's own value and choice while a module holds one (`Own`, `Choose`, `SetOwn`), one a module no longer sets let go without undoing the player's choice since (`Forget`, `Release`), each holder's kept values put back at login if it's off (`Track`, with a key for a part's own table), and snapshots of many to put back (`Snapshot`, `Changes`). |
-| `FishingSound.lua` | `FishingSound` | Louder Bobber, the sound options for Fishing's two parts (`Options`), and the volumes held while either fishes, put back once none does (`Hold`). |
-| `GameToggles.lua` | `GameToggles` | Quick toggles for the game's own settings that a module declares (`New`), or a module's own option (`game = false`), listed for anything to offer (`List`, `Get`), each click waiting out combat (`Click`), a second toggle a button's right click clicks (`right`), a button's click and right click swapped by the player (`SwapClicks`, `ClickedBy`, `IsClick`), a change no event tells of (`Changed`, `OnChanged`), and each one's key in Key Bindings, on a hidden button of the Lib's made at login (`Key`). |
-| `Providers.lua` | `Providers` | What a module offers outside itself while it's on, by name, for `API.lua`. |
-| `Plugins.lua` | `Plugins` | Modules another addon adds through the public API: a checked handle, never our module table. |
-| `StandIns.lua` | `StandIns` | Standing in for an addon that isn't installed, for API Compatibility's Auctionator, Pawn, and TomTom: its globals set only where nothing is and taken away only while still ours (`Claim`, `Release`, `Owns`, `Taken`), our stat weights and an item's stats in Pawn's stat names (`PAWN_KEYS`, `PawnValues`, `PawnStats`, `PawnValue`), a price's age as Auctionator counts it (`AuctionAge`), and an event bus shaped as Auctionator's (`NewBus`). |
-| `Players.lua` | `Players` | The class, level, race, and guild of players seen, saved in `ForeverPlusPlusPlayersDB` while a module uses it, each kept by kind (friend, guild, group, other) to a limit of its own so strangers never push out friends or guildmates, a player's level from their GUID or as last seen (`Level`), and what a who result printed in chat says (`ParseWho`). |
-| `Characters.lua` | `Characters` | This account's characters, saved in `ForeverPlusPlusDB.inventory` by GUID while a module uses it (`Use`, `Release`): each one's name, realm, class, level, and gold, in order with this realm's first (`List`), how many of an item each holds in its bags and bank (`Count`, and `Here` for this character, live), its bank slot by slot as last seen, for a module that asks (`Use(owner, { bankSlots = true })`, `BankSlots`, `BankOpen`), one dropped (`Forget`, and `ForgetAction`, a module's Forget Character button), being told when one changes (`OnChanged`), and a full name with its surname (`FullName`, `Separator`) in its class color (`Label`), and whether two realms match, one Forever didn't give matching any (`SameRealm`). Took Item Count's bank counts in layout 46. |
-| `Prices.lua` | `Prices` | Auction prices and items by name, from Auction House's Auction Prices, what a vendor pays (`Vendor`), the auction house's cut (`CUT`), the price an item is worth posting at (`PostPrice`, `Worth`), the bag items worth posting, by the one rule Quick Post and Mail's Bank Alt share (`BagItems`), the lowest price in one item's search results (`LowestListing`), and keeping a price such a search found (`Learn`), and a price's age as words, to the day for Auctionator's (`AgeText`), and being told when a scan of the whole house finished (`OnScanned`). |
+| `Options.lua` | `OptionWith`, `Prefixed`, `IsChoice` | What every option helper builds on, whether a dropdown takes a value, and a part's settings under its prefix. |
+| `OtherAddons.lua` | `OtherAddons` | Whether we work with each other addon (Compatible Addons' parts), and another addon doing a module's job (`Data/Overlaps.lua`). |
+| `Store.lua` | `Store` | The saved variables' layout and version, the moves for a merge or rename, and where a module or option went. |
+| `Presets.lua` | `Presets` | Named presets on top of the defaults, and the popup's preset menu button. |
+| `Profiles.lua` | `Profiles` | Profiles: made, copied, renamed, deleted, switched live. |
+| `ProfileShare.lua` | `ProfileShare` | A profile as one line of text, and checking pasted text before importing it. |
+| `GameData.lua` | `GameData` | Game data a patch can change: a shipped seed plus what play taught it. |
+| `CVars.lua` | `CVars` | Setting CVars and putting the player's values back, waiting out combat. |
+| `FishingSound.lua` | `FishingSound` | Louder Bobber for Fishing's two parts. |
+| `GameToggles.lua` | `GameToggles` | Quick toggles for the game's settings or a module's option, with key bindings. |
+| `Providers.lua` | `Providers` | What a module offers outside itself while on, for `API.lua`. |
+| `Plugins.lua` | `Plugins` | Modules another addon adds through the public API. |
+| `StandIns.lua` | `StandIns` | Standing in for Auctionator, Pawn, and TomTom when they aren't installed. |
+| `Players.lua` | `Players` | Class, level, race, and guild of players seen, kept by kind. |
+| `Characters.lua` | `Characters` | This account's characters: gold, level, item counts in bags and bank, bank slots. |
+| `Prices.lua` | `Prices` | Auction and vendor prices, the price worth posting at, and the bag items worth posting. |
 
 **Values and text**
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Secret.lua` | `IsReadable`, `IsText`, `IsNumber`, `IsTrue`, `IsTrueOrSecret`, `AurasReadable`, `EachAura`, `HealthStepCurve`, `EmptyStepCurve` | Guards for values that may be secret, and curves that turn secret health or a secret power into a widget value, a power's at any share of its most (`EmptyStepCurve`'s `from`: whether a cost can be paid). |
-| `Colors.lua` | `Colors` | Shared colors: color codes, class, level range, a level's difficulty (`Difficulty`), faction, an NPC's reaction (`Reaction`), an item quality (`Quality`), one per stat, and how bright a color looks with a dark one brightened keeping its hue (`Luminance`, `Lift`). And the color option every color dropdown is (`Option`): its choices each with its color, a square of it before the name (`ChoiceText`, `Swatch`, a rule's in stripes: `RULE_CLASS`, `RULE_REACTION`, `RULE_DIFFICULTY`), a color of the player's own saved as `"#rrggbb"` (`ParseCustom`, `CustomValue`, `IsCustom`), the value read as r, g, b (`Read`), and Blizzard's color picker (`OpenPicker`). |
-| `Text.lua` | `Text` | Numbers, durations ("3 Seconds", "12m ago"), yards, version compare, stripping escape codes, lowercase in any language we ship (`Lower`), and the client's format strings as patterns, filled in (`Fill`), and read back from a line (`FormatArgs`). |
+| `Secret.lua` | `IsReadable`, `IsText`, `IsNumber`, `IsTrue`, `IsTrueOrSecret`, `AurasReadable`, `EachAura`, `HealthStepCurve`, `EmptyStepCurve` | Guards for values that may be secret, and curves that turn secret health or power into a widget value. |
+| `Colors.lua` | `Colors` | Shared colors (class, difficulty, reaction, quality, stats), and the color option every color dropdown is. |
+| `Text.lua` | `Text` | Numbers, durations, yards, versions, lowercase, and the client's format strings as patterns. |
 | `Money.lua` | `Money`, `MoneyShort` | Copper as coin text. |
-| `Fonts.lua` | `Fonts` | The game's fonts a font dropdown offers, and the Outline and Smooth Text (Slug) options every module's text shares (`OutlineOption`, `SmoothOption`, the pair as one group `TextOptions`), turned into `SetFont`'s flags (`Flags`, `Set`, `Apply`, `Restore`), with Global, their default, read from the Text Style module (`GLOBAL`, `Global`, `Outline`, `Smooth`, `Face`, `Follow`, and `OnGlobalChanged` for Lib code). |
-| `Keys.lua` | `Keys` | The Skip Key dropdown and whether its key is held, its keys as choices another way (`Choices`: without None, with an Off) and a key's name (`Name`), a key binding in short for a button's label (`Short`), the key labels on our own buttons sized and styled as Keybind Text, else Text Style, says (`Label`), and opening Key Bindings (`OpenBindings`). |
-| `Gamepad.lua` | `Gamepad` | The controller interface: whether it's on (`On`), the notices of a module it hides or limits, its buttons by where they sit (`BUTTON`), reading one and a press of one (`Down`, `Press`), how the player's controller labels one, and click hints written for it. |
-| `Sounds.lua` | `Sounds` | The alert sounds every Sound dropdown offers, the dropdown itself (`Option`), and playing one, and the game's own whisper sound muted while a module plays one in its place (`MuteWhisper`). |
+| `Fonts.lua` | `Fonts` | Font choices and the shared Outline and Smooth Text options, with Global read from Text Style. |
+| `Keys.lua` | `Keys` | The Skip Key dropdown, key names, and key labels on our buttons. |
+| `Gamepad.lua` | `Gamepad` | The controller interface: whether it's on, its buttons, and click hints for it. |
+| `Sounds.lua` | `Sounds` | The alert sounds and the Sound dropdown. |
 | `RealmTime.lua` | `RealmTime` | Realm time moved to the player's clock. |
 | `Slash.lua` | `Slash` | Slash commands a module adds and takes away live. |
-| `Profiler.lua` | `Profiler` | Times calls into each module's code, and counts the memory they make, while the Profiler page records. |
-| `Errors.lua` | `Errors` | Error Catcher's counts and window, for the minimap button, and an entry of another kind added to its list (`Report`). And the calls the game may refuse an addon, noted by the module that makes one just before (`Note`), for Error Catcher to name with a blocked action (`Recent`) and for the module to stop repeating one that was refused (`Refused`). |
-| `Taint.lua` | `Taint` | Which of Blizzard's stored values an addon wrote: a watcher over a list of tables that notes each one the first time it's seen (`New`, `Check`), for Error Catcher and Taint Watcher. |
-| `AddOns.lua` | `AddOns` | Waiting for a load-on-demand addon, and this character's addons as a set to save and put back (`States`, `Changes`, `Apply`). |
+| `Profiler.lua` | `Profiler` | Times and counts memory of calls into each module's code. |
+| `Errors.lua` | `Errors` | Error Catcher's counts and window, and calls the game may refuse. |
+| `Taint.lua` | `Taint` | Which of Blizzard's stored values an addon wrote. |
+| `AddOns.lua` | `AddOns` | Waiting for a load-on-demand addon, and the character's addons as a set. |
 
 **Frames and windows**
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Frames.lua` | `Frames` | Atlas and template checks, a tooltip box whose border and background the player sets (`StyledBox`, `StyleBox`, with `BorderOption` and `BackgroundOption`), its border the player frame's bronze rim on black instead (`BorderStyleOption`, `BoxBackground`) and thicker or thinner, growing out from the box (`BorderSizeOption`), all four as one group (`BoxOptions`), every percent size slider's range (`SCALE`, `ScaleOption`), every opacity slider (`OpacityOption`), Blizzard's panel button, saved anchors, our portrait windows (and the frame alone for a preview's second one, `PortraitFrame`), Escape to close, a line in the raid warning's look that never calls Blizzard's (`RaidWarning`, and `NewRaidWarning` and `SetRaidWarning` for a preview's second one), `Coalesce`, `Timer`, `Throttled`, and an alpha held on a frame whatever else sets it meanwhile (`HoldAlpha`, `ReleaseAlpha`, `HeldAlpha`). |
-| `Menus.lua` | `Menus` | A context menu at the cursor (`Open`): Blizzard's, or a list of our own while the controller interface is on (`Gamepad.On`), where Blizzard's opened by an addon breaks the controller's focus. A dropdown's menu goes through `SetupDropdown`. Never `MenuUtil.CreateContextMenu` or a dropdown's `SetupMenu` directly. |
-| `Confirm.lua` | `Confirm`, `ConfirmChoice`, `ConfirmButtons`, `Prompt`, `PromptName`, `ClosePopup` | Yes/no popups, ones with two or three choices beside a Cancel that can be named for what it keeps, and text popups: Blizzard's, or a frame of our own while the controller interface is on. `ClosePopup` closes one of Blizzard's own, and leaves it up with the controller interface on. Never `StaticPopup_Show` or `StaticPopup_Hide` directly. |
-| `EditMode.lua` | `EditMode` | Our own frames in Blizzard's Edit Mode, looking and working like Blizzard's (`RegisterModule`, and the scale slider every one shares, `Scale`, with the same value's Scale on the Settings page, `ScaleOption`), a frame of one line of text sized to hug it at its scale, so its box is no bigger than the text (`FitText`), how strongly any Edit Mode box shows (`DimBox`, `SetGlow`), a box of that look over a sample's frame (`SampleBox`), and Blizzard's own layouts (`Layouts`, `SetLayout`, `OwnLayout`), with a system's settings read from the one in use (`ActiveLayout`, `Setting`) and saved into it (`SaveSettings`), and which one a character switches to so all use the same (`ToShare`, `ToFollow`). |
-| `SettingsKit.lua` | `SettingsKit` | What a drawn Settings page is made of, for the Settings pages and a tool's `BuildPage`, the nine groups a module's `group` is one of (`GROUPS`, `GroupOf`), Blizzard's Settings panel art in one place (`ART`) with its list header, plus and minus, expand bar, and row hover wash (`NewListHeader`, `NewListToggle`, `NewExpandBar`, `AddHoverWash`), a tab of a row of them (`NewTab`), and every Blizzard slider and menu dropdown of ours (`NewSlider`, `NewMenuDropdown`, `NewDropdown`, and a color option's, with each color's square and Custom... for Blizzard's color picker, `NewColorDropdown`). |
-| `Chat.lua` | `Chat` | The chat windows, whether a link in them has a tooltip (`HasTooltip`), rewriting and filtering their lines, taking a line out by emptying it (`EmptyLines`: never `RemoveMessagesByPredicate`, which taints the window), the client's own lines by its format strings (`LinePatterns`, `MatchLine`), whole words and web addresses in what a line says, never in a link (`FindWords`, `FindURLs`, `PlainSpans`, `ReplaceSpans`), following Blizzard's fade of a window as the mouse comes and goes (`OnFade`, `FadeAmount`), and the column of buttons beside them (`NewButton`, `SetBadge`, and `OnLayout` and `IsFoldedButton` for a module that fades them), the docked tab in front (`FrontTab`), the window the player is looking at, never a closed tab `SELECTED_CHAT_FRAME` still names (`Selected`), the windows that show a kind of message (`FramesFor`: where `ns.PrintSystem` writes), and the margin Edit Mode keeps between the main window and a screen edge (`SetMargin`). |
-| `ActionButtons.lua` | `ActionButtons` | Blizzard's action buttons, what each slot holds, our marks over them, a tint over an icon in its rounded shape, under the frame, cooldown, and text (`Tints`: never a mark's frame for a color), and the buttons with a key label, each with the method that writes it (`EachLabeled`, `LabelKey`). |
-| `IconStyle.lua` | `IconStyle` | How a module's own icon button is drawn: the Icon Style dropdown (`StyleOption`: the action bar's rounded frame as the main bar has it, the icon cropped square, or as it is) and the Glow dropdown (`GlowOption`: none, the gold edge, or the spell alert), and a button's art and glow drawn and switched live (`New`, `Set`, `Glow`), with a frame for its text above both. |
-| `Previews.lua` | `Previews` | A module's preview on its Settings page: stages, each a look-alike of one of Blizzard's frames with made-up content that the modules' own code draws on (`NewStage`, each stage in a file of its own beside this one), a second one of a frame the module puts on screen itself (`frame`, with `preview.build`), or a live one, a real tooltip of ours the game fills in so the modules' tooltip hooks draw on it, left as the game drew it while compared (`Bare`), the situations a stage can be shown in, drawing one again (`Paint`), where each of a module's goes on its page (`Places`: the whole page's in its one place, a part's alone in that part's band), the box a page shows it in (`Has`, `NewShelf`), over the options or, for a tall one (`Tall`), in a column beside them, and what the stages' files share: a sample that answers the mouse (`Hoverable`, `FollowMouse`) and the made-up players (`SPEAKERS`). |
-| `PreviewBars.lua` | | The `bag`, `actionbar`, and `buffs` stages of `Previews`: a bag's item buttons, a row of action buttons that can be out of range, out of mana, and on cooldown, one of them a macro with its name, and a row of buffs counting down. |
-| `PreviewUnits.lua` | | The `nameplate` and `unitframes` stages of `Previews`: six enemy NPCs' nameplates, and the player, target, and party frames. |
-| `PreviewChat.lua` | | The `chat` stage of `Previews`: a chat window with its tabs, its column of buttons, and the box you type in. |
-| `PreviewStatus.lua` | | The `statusbar` stage of `Previews`: the reputation bar over the experience bar. |
-| `PreviewTracker.lua` | | The `questtracker` stage of `Previews`: the objective tracker's Quests section with made-up quests. |
-| `PreviewTooltip.lua` | | The live `unittooltip` and `itemtooltip` stages of `Previews`, the items a page's sample can show (`Previews.ITEM`), an item's link for a module's example of a chat line (`Previews.ItemLink`), and whether a tooltip is the sample, for a line that reads the character's own data to put made-up data on it (`Previews.IsSample`: Item Count's). |
-| `PreviewMap.lua` | | The `worldmap` stage of `Previews`: a zone's map in its own art, with the character's explored areas in its west, a player arrow, and a map our layers of icons draw on with their real fill (`stage.Pins`, through `MapPins.NewSample`). |
-| `PreviewMinimap.lua` | | The `minimap` stage of `Previews`: Blizzard's minimap in its ring with the header row, the mail icon, the zoom buttons, and buttons on its edge placed by LibDBIcon's rule for its shape, a map with `SetMaskTexture` that Square Minimap's own shape and border code draws on, and buttons by kind that Hide Minimap Buttons fades. |
-| `PreviewScreen.lua` | | The `screen` stage of `Previews`: a 16 by 9 sketch of the screen, each of Blizzard's frames drawn small where it sits by default (slots for a bar, a portrait and bars for a unit frame), named by its tooltip and placed on whole pixels, that a module fades (`stage.Fade`, multiplying), with the zone text's and the error frame's lines, for Hide and Fade's parts, and Edit Mode's box over each (`stage.EditBoxes`) for Dim Edit Mode Boxes. |
-| `PreviewWindow.lua` | | The `window` stage of `Previews`: one of Blizzard's windows with a list of rows the page's module declares (`preview.kind`, `title`, `rows`), each a frame of ours shaped as Blizzard's row of that kind where our code reads it (`recipe`, a professions window's recipe row; `gossip`, a quest in a quest giver's list; `slot`, a worn item's slot of the character frame; `inbox`, a mail in the mailbox's inbox), painted only by the page's module and its parts (`def.paged`), each on as it is, and a quest giver's made-up quests for a `gossip` list (`GiverQuests`, `GiverTitle`). |
-| `Cooldowns.lua` | `Cooldowns` | The game's own cooldown numbers, never their time: the frame a button draws them with (`Of`), their size as a percent and fit to the icon (`Scale`, `ScaleFor`), set and put back (`SetTextScale`, `ResetAll`), and a module's own button's cooldown frame, whose numbers follow Cooldown Numbers (`New`). |
-| `StatusBars.lua` | `StatusBars` | Blizzard's experience and reputation bars: the Solid Bar option that takes the divider lines off one, and a font string of ours over each bar of a kind for a module's own bar text (`Texts`, and `NewText` for one bar), and a sample bar's lines by Solid Bar (`SampleSolid`) and the sample bars made wide enough for its text (`FitSample`). |
-| `AuctionPanel.lua` | `AuctionPanel` | The one panel beside the auction house that modules share, a view each with a tab under it when more than one is on (`Add`, `Remove`, `Shows`), its reopen button, the panel's frame and title for a view's preview to build a second one (`NewShell`, `SetTitle`), and the layout the views share (`TopRow`, `List`, `BuildRow`, `SetInfo`), which Mail's Bank Alt panel beside the mailbox uses too. |
+| `Frames.lua` | `Frames` | Styled boxes and their options, size and opacity sliders, our windows, Escape to close, timers, and held alpha. |
+| `Menus.lua` | `Menus` | Context menus and dropdown menus, Blizzard's or our own with the controller on. |
+| `Confirm.lua` | `Confirm`, `ConfirmChoice`, `ConfirmButtons`, `Prompt`, `PromptName`, `ClosePopup` | Yes/no, choice, and text popups, Blizzard's or our own with the controller on. |
+| `EditMode.lua` | `EditMode` | Our frames in Blizzard's Edit Mode, the shared Scale, and Blizzard's layouts. |
+| `SettingsKit.lua` | `SettingsKit` | What a drawn Settings page is made of: groups, Blizzard's panel art, tabs, sliders, dropdowns. |
+| `Chat.lua` | `Chat` | The chat windows: rewriting and filtering lines, words and links in them, fading, and the button column. |
+| `ActionButtons.lua` | `ActionButtons` | Blizzard's action buttons, what each slot holds, our marks and tints, and key labels. |
+| `IconStyle.lua` | `IconStyle` | How a module's own icon button is drawn, with the Icon Style and Glow dropdowns. |
+| `Previews.lua` | `Previews` | A module's preview on its Settings page: stages of Blizzard look-alikes our code draws on. |
+| `PreviewBars.lua` | | The `bag`, `actionbar`, and `buffs` stages. |
+| `PreviewUnits.lua` | | The `nameplate` and `unitframes` stages. |
+| `PreviewChat.lua` | | The `chat` stage. |
+| `PreviewStatus.lua` | | The `statusbar` stage. |
+| `PreviewTracker.lua` | | The `questtracker` stage. |
+| `PreviewTooltip.lua` | | The live `unittooltip` and `itemtooltip` stages, and the sample items. |
+| `PreviewMap.lua` | | The `worldmap` stage. |
+| `PreviewMinimap.lua` | | The `minimap` stage. |
+| `PreviewScreen.lua` | | The `screen` stage: a sketch of the whole screen. |
+| `PreviewWindow.lua` | | The `window` stage: a Blizzard list window with rows a module declares. |
+| `Cooldowns.lua` | `Cooldowns` | The game's own cooldown numbers: their size, and a module's own button's cooldown. |
+| `StatusBars.lua` | `StatusBars` | Blizzard's experience and reputation bars: Solid Bar and our bar text. |
+| `AuctionPanel.lua` | `AuctionPanel` | The one panel beside the auction house that modules share, also used by Mail's Bank Alt panel. |
 
 **Items**
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `ItemTooltip.lua` | `ItemTooltip` | Our lines on item tooltips, kept together at the sell price (`OnInfo`, `OnPrices`, `AddInfo`, `AddPrice`), a color a module gives an item's tooltip border in place of its quality's (`OnBorderColor`, `BorderColor`), how every price line counts and where its coins go, from Item Tooltips, for a price line of another module's (`SetStyle`, `Style`), the choices of a price line's Color (`COLOR_CHOICES`), and the Alignment dropdown of any module's tooltip lines (`AlignOption`). |
-| `Bags.lua` | `Bags` | Walking every slot of the player's bags (`Each`), the free slots and the first of them (`FreeSlot`), how many more of an item fit (`Room`), which bag is the reagent bag, whether a slot's item is for a quest (`IsQuestItem`), whether an item may go as junk (`IsJunk`: gray, or white the game files as junk), and the junk stack worth least to a vendor (`CheapestJunk`). |
-| `ItemButtons.lua` | `ItemButtons` | The item buttons in bags (a bag addon's too), bank, merchant, auction house, loot, and rolls, and the slots of Bags' Bank Snapshot window, handed over as it draws them and marked as the bank is (`SnapshotDrawn`, `EachSnapshotSlot`, `HookSnapshot`), and the loot lists of the DungeonJournal addon (`EachJournalRow`, `HookJournal`, `HasJournal`), and the item tiles of the Polestar addon's window (`EachPolestarRow`, `HookPolestar`, `HasPolestar`), our marks on them, a tint in the icon's own shape (`Tint`, `MatchShape`), one walk over all of those for a module that marks items (`Walk`), the options every mark shares (`MarkOptions`: Corner, size, Padding), each under a part's prefix when a module has several marks (`Key`), and the rows that say two marks share a corner, made from what each mark registers (`MarkCorner`). |
-| `BagClicks.lua` | `BagClicks` | Secure overlays on bag items whose right-click uses an item or casts on it, in Blizzard's bags and a bag addon's, and which one the mouse is over (`hover`, and `Slot` at the press), for a key that acts on it. |
-| `BagAddons.lua` | `BagAddons` | The item buttons of the bag addons that replace Blizzard's bags (Baganator, GW2 UI, Bagnon, Bagnonium, BetterBags, ArkInventory), one adapter each, and when they redraw (`EachButton`, `Watch`), and the total a button stands for when it shows several stacks as one (`MergedCount`, Baganator's grouping). |
-| `ItemStats.lua` | `ItemStats` | An item's stats in short keys, and a stat weight score, with a tank's threat weights leaned toward damage or survival (`LeanThreat`). |
-| `LevelingBiS.lua` | `LevelingBiS` | The one place we read the Forever Leveling BiS addon, through its public API: its stat weights in our stat keys while Compatible Addons' part for it is on (`Weights`, `Ours`, `KEYS`), whether its own bag arrows are on (`ShowsArrows`), and being told when its weights change (`OnChanged`). |
-| `Equipment.lua` | `Equipment` | A piece of gear's level (`ItemLevel`), whether an item binds when equipped (`BindsOnEquip`), slots, what's worn, which item a link is (`ItemKey`), putting gear on from the bags and taking it off (`Swap`, `Unequip`), whether the character can use an item, an armor piece's type and the heaviest the character can wear now, by the armor proficiencies they know (`ArmorType`, `HeaviestArmor`, `IsLighterArmor`), whether it has a Use: effect (`HasUse`), the time left on a weapon's temporary buff (`WeaponBuffLeft`), what an item would replace (`Rivals`), with the hands a hand item may take by how a set of stat weights fights (`HandStyle`, `HandSlots`), and the character's equipment sets, with one put on by name (`HasSets`, `Sets`, `UseSet`). |
-| `Durability.lua` | `Durability` | How whole each equipped item is, and when a drop should warn. |
-| `Ammo.lua` | `Ammo` | Whether the ranged weapon fires ammo, how much of the ammo slot's ammo the bags hold, and when a drop should warn. |
-| `Reagents.lua` | `Reagents` | The class reagents this character's known spells use up (`Needed`, from `Data/Items.lua`), how many the bags hold (`Count`, `StackSize`), how many to buy toward a target within the bags' room, the merchant's stock, and a budget (`ToBuy`), and when a drop should warn (`Level`, `ShouldWarn`). |
-| `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their average value, and whether an item's tooltip says it can't be (`TooltipAllows`). |
-| `NewItems.lua` | `NewItems` | Which items Classic never had (`Has`). |
-| `Loot.lua` | `Loot` | Chat's loot, currency, and money lines read back into the item link, count, and whose it is, or the copper, and its reputation lines into the faction and how much (`Parse`, `Copper`), with the client's own format strings in any language. |
-| `Consumables.lua` | `Consumables` | The items that only give back health or mana (potions, healthstones and mana gems, plain and conjured food and drink), what each gives (`Info`), those in the bags (`InBags`), the strongest a level can use (`Best`), and what a health or mana macro uses in and out of combat (`Plan`). And bandages: which items are (`IsBandage`), whether a cast is one's (`IsBandageSpell`), and whether the player has Recently Bandaged (`Bandaged`). And the food that makes you Well Fed (`WellFedInfo`), that in the bags (`WellFedInBags`), the best a level can eat (`BestWellFed`), and whether the player is Well Fed (`WellFed`). And elixirs and sharpening stones and weightstones: what each gives (`ElixirInfo`, `StoneInfo`), those in the bags (`ElixirsInBags`, `StonesInBags`), what the player's elixirs raise now (`ElixirKinds`), and the best a level can use that raises nothing already raised, by role (`BestElixir`), or that fits a weapon (`BestStone`). |
-| `AuctionSearch.lua` | `AuctionSearch` | Searches of the auction house for one item, one out at a time across modules, under the throttle and never while Blizzard's own list of one item's auctions shows (`Queue`, `Hold`, `Stop`, `ListingsShown`), and what a search's results hold (`Available`, `Cost`, `Cheapest`). A row's click searching Blizzard's Buy tab for an item, or with Shift linking it in a chat box being typed in (`Browse`, `Click`). |
+| `ItemTooltip.lua` | `ItemTooltip` | Our lines on item tooltips, kept together at the sell price, and the border color. |
+| `Bags.lua` | `Bags` | Walking the bags, free slots, room for an item, quest items, and junk. |
+| `ItemButtons.lua` | `ItemButtons` | Every item button we mark (bags, bank, merchant, loot, Bank Snapshot, other addons' windows) and the mark options. |
+| `BagClicks.lua` | `BagClicks` | Secure overlays on bag items for a right click that uses or casts on one. |
+| `BagAddons.lua` | `BagAddons` | The item buttons of bag addons that replace Blizzard's bags. |
+| `ItemStats.lua` | `ItemStats` | An item's stats in short keys, and a stat weight score. |
+| `LevelingBiS.lua` | `LevelingBiS` | The Forever Leveling BiS addon's stat weights, through its public API. |
+| `Equipment.lua` | `Equipment` | Item level, slots, what's worn, swapping gear, armor types, and equipment sets. |
+| `Durability.lua` | `Durability` | How whole each equipped item is. |
+| `Ammo.lua` | `Ammo` | Ammo left for the ranged weapon. |
+| `Reagents.lua` | `Reagents` | The class reagents this character uses, how many are held, and how many to buy. |
+| `Disenchant.lua` | `Disenchant` | Which items disenchant, into what, and their value. |
+| `NewItems.lua` | `NewItems` | Which items Classic never had. |
+| `Loot.lua` | `Loot` | Chat's loot, money, and reputation lines read back into what they say. |
+| `Consumables.lua` | `Consumables` | Potions, food and drink, bandages, Well Fed food, elixirs, and stones: what each gives and the best to use. |
+| `AuctionSearch.lua` | `AuctionSearch` | Searches of the auction house for one item, queued across modules. |
 
 **Character**
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Professions.lua` | `Professions` | Profession skills, gathering nodes by name, recipe levels and their bar, a sort order for the recipe list, the recipes that do the same thing kept together and a rank a stronger known one outclasses (`RecipeKind`, `KindOrder`, `IsOutdatedRank`, from the generated `RecipeKinds.lua`), the professions window's recipe rows, and what the tracked recipes still need for as many crafts as asked (`TrackedRecipes`, `TrackedReagents`, `CraftCount`, `ForgetUntracked`, `ReagentCount`, `Missing`). |
+| `Professions.lua` | `Professions` | Profession skills, recipes and their rows, and what tracked recipes still need. |
 | `Spellbook.lua` | `Spellbook` | The spells the player knows, with every rank. |
-| `TrainerSpells.lua` | `TrainerSpells` | The class spells a trainer teaches, for the player as available, upcoming, and known (`List`), with their costs learned at a class trainer's window (`ReadTrainer`). |
-| `Talents.lua` | `Talents` | The talent tabs and the points in each, the player's or the player last inspected (`INSPECT`), the split as text (`Points`), a tab's icon (`Icon`), and which talent set is in use, primary or secondary (`Group`). |
-| `Inspect.lua` | `Inspect` | Another player's item level and talents from an inspect: throttled, one at a time, a new player replacing the one waited on, kept by GUID (`Request`, with `far` to ask past the game's inspect range, `Get`, `Average`), and the last answer however old for the session (`Last`). |
-| `HitCap.lua` | `HitCap` | The hit cap: the caps read from the game's own Hit Chance tooltip text in any language we ship (`Parse`, `Caps`), which of melee, dual wield, ranged, or spell hit a character goes by (`Kinds`), and how far a hit is from a cap (`Gap`). And for upgrade scores: the character's hit of a kind now (`Hit`, `CanRead`), the kind whose cap a score uses (`ScoreKind`, `STAT`), and the hit an item adds that still counts on top of the rest of the worn gear (`Counting`, `Excess`). |
-| `TalentPlan.lua` | `TalentPlan` | An ordered talent plan checked against the tree's rules, share strings, and build links. |
-| `Units.lua` | `Units` | Who a unit is: in my group, a friend, a recent ally, a guildmate. And whether the player is busy (`PlayerBusy`, `PlayerCasting`), for a module that acts by itself, and how a character fights, by class and a Druid's form (`WeaponStyle`). |
-| `GroupInvites.lua` | `GroupInvites` | Party invites answered by more than one module, accepters before decliners whichever turned on first (`Add`, `Remove`), who an invite is from (`FromFriend`, `FromGuildmate`), whether accepting would drop a queue (`WouldLeaveQueue`), and closing the invite popups (`Close`). And invites the player sends: whether they may (`CanInvite`), how full the group is (`Group`), the invite by name or Battle.net game account (`Invite`, `InviteGameAccount`), and making a full party a raid (`ConvertToRaid`). |
+| `TrainerSpells.lua` | `TrainerSpells` | The class spells a trainer teaches, and their costs. |
+| `Talents.lua` | `Talents` | Talent tabs and points, the player's or the last inspected. |
+| `Inspect.lua` | `Inspect` | Another player's item level and talents, throttled and kept by GUID. |
+| `HitCap.lua` | `HitCap` | The hit caps from the game's tooltip, and how far a character is from one. |
+| `TalentPlan.lua` | `TalentPlan` | An ordered talent plan, share strings, and build links. |
+| `Units.lua` | `Units` | Who a unit is (group, friend, guildmate), whether the player is busy, and how a character fights. |
+| `GroupInvites.lua` | `GroupInvites` | Party invites answered by more than one module, and invites the player sends. |
 
 **Nameplates**
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Nameplates.lua` | `Nameplates` | Plate added, removed, and cast callbacks, Forever's plate parts, and Blizzard's nameplate font family for an Outline choice (`FONTS`, `OutlineFont`), which keeps every alphabet. |
-| `PlateLabel.lua`, `FriendlyPlates.lua` | `PlateLabel`, `FriendlyPlates` | The name-only friendly plates Player Nameplates and NPC Nameplates share, and the options they share (`NameSizeOption`, `OutlineOption`, `SubtitleOptions`). |
+| `Nameplates.lua` | `Nameplates` | Plate callbacks, Forever's plate parts, and the nameplate font families. |
+| `PlateLabel.lua`, `FriendlyPlates.lua` | `PlateLabel`, `FriendlyPlates` | The name-only friendly plates Player Nameplates and NPC Nameplates share. |
 
 **Maps and the world**
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `WorldMap.lua` | `WorldMap` | The world map, the map tree, map names and sizes, Blizzard's map pin and its name, whether the pin is still on a spot (`PinAt`), where the player, a quest (`QuestPoint`: the game's spot, else QuestieDB's estimate), and the corpse are, the spot of a list nearest the player (`Nearest`), an area of a zone's map art drawn as the map draws an explored one (`DrawArea`), and our one group in its filter menu (`AddFilter`). |
+| `WorldMap.lua` | `WorldMap` | The world map, map names, the map pin, where things are, and our filter menu group. |
 | `MapTooltip.lua` | `MapTooltip` | How every tooltip over the world map looks. |
-| `MapPins.lua` | `MapPins` | Layers of our own icons on the world map, what a click on one does (Ctrl+click for the map pin, as the game's own), a layer's options as one group (`LayerOptions`: its checkbox, Icon Size, Opacity, On Continent Maps), the neighbouring zones' icons across the OpenMap addon's map, a layer's icons on a sample map of our own (`NewSample`), and points grouped for one icon per group of spots close together (`Spread`). |
-| `MinimapPins.lua` | `MinimapPins` | What the minimap shows, zone-map spots as minimap spots and yards from the player (`Yards`), a module's layer of icons near the player that take no mouse (`NewLayer`), its gold ring, its shape, its tracking menu (`EachTracking`), and whether a farming HUD holds it (`InHUD`, `OnHUDChanged`). |
-| `Instances.lua` | `Instances` | The dungeons and raids with their levels and names, and the kind of instance the player is in (`Here`). |
-| `DungeonMaps.lua` | `DungeonMaps` | A dungeon's map over the world map, drawn from the old map art the client still has, or opened in the DungeonJournal addon when it has none. |
-| `Gathering.lua` | `Gathering` | What the player gathers as they gather it, a map's remembered nodes, and nodes as shareable text. |
-| `Taxi.lua` | `Taxi` | The open flight master's flight points, and a flight's estimated time. |
-| `Arrival.lua` | `Arrival` | The time left until the player reaches something, from how fast the distance to it is closing (`New`, `Countdown`). |
-| `Quests.lua` | `Quests` | Which quest Blizzard's quest windows show, whether a quest in the log can be handed in (`IsReady`), a quest's level and tag, whether it's a group quest or a dungeon or raid one (`IsInstance`), quest text with its tokens filled in (`Text`), the quest log header each quest is under (`LogHeaders`), and where a list's zones start (`ZoneStarts`). |
-| `QuestieDB.lua` | `QuestieDB` | The one place we read the separate QuestieDB addon, at run time (`Require` for a module that needs it), with the quests an item is for (`ItemQuests`), where an item comes from, its vendors the player's side and nearest first (`ItemSources`, `SortVendors`), a quest's race and class masks (`HasRace`, `HasClass`), the experience a quest gives at a level (`QuestXP`, an estimate), and where a quest is: its objectives' spawns and its turn-in's as spots on a map (`QuestSpots`, `TurnInSpots`), with the quest log's own objective lines matched to them (`LogObjectives`) and those it says are finished (`FinishedObjectives`). |
+| `MapPins.lua` | `MapPins` | Layers of our own icons on the world map, their clicks and options. |
+| `MinimapPins.lua` | `MinimapPins` | Icons on the minimap, yards from the player, and the minimap's shape and tracking. |
+| `Instances.lua` | `Instances` | The dungeons and raids, and the kind of instance the player is in. |
+| `DungeonMaps.lua` | `DungeonMaps` | A dungeon's map over the world map. |
+| `Gathering.lua` | `Gathering` | What the player gathers, remembered nodes, and nodes as shareable text. |
+| `Taxi.lua` | `Taxi` | Flight points and a flight's estimated time. |
+| `Arrival.lua` | `Arrival` | Time left until the player reaches something. |
+| `Quests.lua` | `Quests` | Quest windows, quest levels and tags, quest text, and quest log headers. |
+| `QuestieDB.lua` | `QuestieDB` | The QuestieDB addon: item sources, quest spots, and quest XP. |
 
 **Generated**, in `Lib/Generated/` (never edit by hand): `InstanceLevels.lua`, `DisenchantBrackets.lua`, `LockboxSkills.lua`, `ComprehendScrolls.lua`, `WeaponBuffs.lua`, `Restores.lua`, `WellFed.lua`, `BuffItems.lua`, `TaxiRoutes.lua`, `NewItems.lua`, `ExplorableMaps.lua`, `ZoneCrossings.lua`, `ClassSpells.lua`, `RecipeKinds.lua`.
 
