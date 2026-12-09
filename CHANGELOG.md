@@ -145,6 +145,7 @@ What changed in each release of Forever++. The same notes show in game under Set
 
 ### Fixed
 
+- **Item Marks**: Opening your bags no longer stutters. The marks were drawn over every slot once for each bag as the bags opened, and Appearance Icons and Already Known read the tooltip of every piece of gear and every recipe you don't know again each time. Now each bag window is marked once a frame, and an answer is kept until you wear something, collect an appearance, or learn something. Thanks to the tester who reported it.
 - **Auction House**: Recipe Shopping's buy box stays above a long list, where the rows under it took the click on Buy Now. Thanks to sam-sly for the report.
 - **Whisper Window**: [Show Message] on a whisper the game held back as potentially inappropriate shows the message in the window, where the click did nothing. Thanks to sam-sly for the report.
 - **Hide and Fade**: Hide Unit Frames' Show When Hurt shows the player frame while you're hurt out of combat, such as while eating, where the game kept your health from addons and the frame stayed hidden. Thanks to Elboufda for the report.

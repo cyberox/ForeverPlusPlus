@@ -7,7 +7,7 @@ local _, ns = ...
 
 local _G, ipairs, pairs, type, setmetatable, floor = _G, ipairs, pairs, type, setmetatable, math.floor
 local next, tonumber, rawget, concat, format = next, tonumber, rawget, table.concat, string.format
-local C_TooltipInfo = C_TooltipInfo
+local C_TooltipInfo, GetTime = C_TooltipInfo, GetTime
 
 local ItemButtons = {}
 ns.ItemButtons = ItemButtons
@@ -306,13 +306,58 @@ function ItemButtons.EachBagButton(frame, fn)
     end
 end
 
----Runs `update(frame)` as each bag window draws its items (a hook through `module`, so it stops
----when the module turns off).
+---`update(frame)` at most once a frame for each bag window: the first call in a frame runs at
+---once, and any more for that window in the same frame run it once more on the next. Blizzard's
+---bags call UpdateItems once per bag, so the combined bags opening drew every slot five times
+---over in one frame, for each module that marks them: the hitch a player saw opening the bags.
+---The run on the next frame still sees what the later calls changed. Its runs are charged to
+---`module` and dropped while it's off (`Frames.Coalesce`).
+---@param module table
+---@param update fun(frame: table)
+---@return fun(frame: table) draw
+function ItemButtons.OncePerFrame(module, update)
+    local ranAt = weak() -- frame -> GetTime() of its last run, the same for the whole of a frame
+    local again = weak() -- frame -> true while it waits for the next frame
+    local flush = ns.Frames.Coalesce(function()
+        local frames = {}
+        for frame in pairs(again) do
+            frames[#frames + 1] = frame
+        end
+        for _, frame in ipairs(frames) do
+            if again[frame] then
+                again[frame] = nil
+                ranAt[frame] = GetTime()
+                update(frame)
+            end
+        end
+    end, nil, module)
+    return function(frame)
+        local now = GetTime()
+        if ranAt[frame] == now then
+            again[frame] = true
+            flush()
+            return
+        end
+        ranAt[frame], again[frame] = now, nil
+        update(frame)
+    end
+end
+
+local bagDraws = weak() -- update -> its OncePerFrame, the same one every OnEnable (module:Hook hooks
+-- once per function, and a new one would hook again each time the module turns on)
+
+---Runs `update(frame)` as each bag window draws its items, at most once a frame for each
+---(`OncePerFrame`), through a hook on `module` (so it stops when the module turns off).
 ---@param module table
 ---@param update fun(frame: table)
 function ItemButtons.HookBags(module, update)
+    local draw = bagDraws[update]
+    if not draw then
+        draw = ItemButtons.OncePerFrame(module, update)
+        bagDraws[update] = draw
+    end
     for _, frame in ipairs(ItemButtons.Frames()) do
-        module:Hook(frame, "UpdateItems", update) -- skipped on a window without it
+        module:Hook(frame, "UpdateItems", draw) -- skipped on a window without it
     end
 end
 

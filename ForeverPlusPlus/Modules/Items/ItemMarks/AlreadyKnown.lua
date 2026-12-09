@@ -12,7 +12,7 @@
 -- drawn above the tint, so it stays bright on a darkened icon.
 local _, ns = ...
 
-local _G, type, strfind = _G, type, strfind
+local _G, type, strfind, ipairs, wipe = _G, type, strfind, ipairs, wipe
 local C_Item = C_Item
 local C_ToyBox = C_ToyBox
 local GetTime = GetTime
@@ -89,7 +89,12 @@ module:AddOptions(ns.Options({
 }))
 
 local CHECK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready" -- Blizzard's ready check mark
-local RECHECK = 10 -- seconds an item that isn't known is believed before it's looked at again
+-- Seconds an item that isn't known is believed before it's looked at again, only on a client
+-- without the learning events below: with them "not known" stands until one fires.
+local RECHECK = 10
+-- Learning anything that can be known: a recipe or class book (a spell), a mount, a pet, a toy.
+local LEARN_EVENTS = { "SPELLS_CHANGED", "NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_SKILL_LINE", "NEW_MOUNT_ADDED",
+    "NEW_PET_ADDED", "NEW_TOY_ADDED", "COMPANION_LEARNED" }
 
 -- Is it known ---------------------------------------------------------------------------------
 
@@ -148,15 +153,20 @@ local waiting = {} -- itemID -> true while the game has no tooltip for it yet
 local Profiler = ns.Profiler
 local PART_LOOKUP = Profiler.Part(module, L.ALREADYKNOWN_PART_LOOKUP)
 
+-- Whether the client has the learning events (read in OnEnable): then "not known" is kept until
+-- one fires, not looked at again every RECHECK seconds, which read the tooltip of every recipe
+-- in the bags each time they opened.
+local watched = false
+
 -- Whether `test(arg)` says known, remembering it so a full bag isn't looked up on every update.
--- Not known is remembered only briefly, since learning something makes it known.
+-- Not known is remembered until something is learned, since that can make it known.
 local function check(key, test, arg)
     if known[key] then
         return true
     end
     local now = GetTime()
     local last = checked[key]
-    if last and now - last < RECHECK then
+    if last and (watched or now - last < RECHECK) then
         return false
     end
     local result = Profiler.Call(PART_LOOKUP, test, arg)
@@ -298,6 +308,13 @@ end
 
 local refreshSoon = ns.Frames.Coalesce(refresh, 0.5, module)
 
+-- Something was learned: the "not known" answers are looked at again, a moment after the event
+-- since the tooltip can still say the old thing during it, and once for a burst of events.
+local onLearned = ns.Frames.Coalesce(function()
+    wipe(checked)
+    refresh()
+end, 0.5, module)
+
 -- Item data arrives a little after a window opens; look again once it has. This fires for every
 -- item the game loads (the auction house loads hundreds), so only for an item we couldn't answer
 -- for yet, or while a merchant or the mailbox is open, whose links are missing until it loads.
@@ -319,12 +336,20 @@ function module:OnEnable()
     self:Hook(_G.InboxFrame, "Update", updateInbox)
     self:Hook(_G.OpenMailFrame, "Update", updateOpenMail)
     self:On("GET_ITEM_INFO_RECEIVED", onItemInfo)
+    watched = false
+    for _, event in ipairs(LEARN_EVENTS) do
+        if ns.HasEvent(event) then
+            self:On(event, onLearned)
+            watched = true
+        end
+    end
     walk:Hook()
     refresh()
 end
 
 function module:OnDisable()
     walk:Stop()
+    wipe(checked) -- something may be learned while it's off
     clearMarks()
 end
 
