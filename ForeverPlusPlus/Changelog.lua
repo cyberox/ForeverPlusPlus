@@ -330,8 +330,11 @@ ns.changelog = {
                     .. "bank, and the loot window, with the letters BoE or a coin. Gray and white "
                     .. "items are left out unless you turn them on. Thanks to xh43k for the idea." },
                 { L.ITEMMARKS_TITLE, "Equipment Set Icons, a new part, off by default, puts a small "
-                    .. "gold shield on the items in your bags and bank that are in one of your "
-                    .. "equipment sets, in the bottom left corner unless you pick another. Only the "
+                    .. "shield on the items in your bags and bank that are in one of your "
+                    .. "equipment sets, in the bottom left corner unless you pick another. Its Icon "
+                    .. "option swaps the shield for the Equipment Manager's helm and sword, a "
+                    .. "breastplate, a check mark, or a star, and its Color option turns the shield "
+                    .. "gold, blue, green, or red. Only the "
                     .. "copy the set uses is marked, not a second one. Thanks to xh43k for the idea." },
                 { L.XPREPBARS_TITLE, "Click to Open Reputation, off by default, opens the Reputation "
                     .. "tab of your character window at the watched faction when you click the "

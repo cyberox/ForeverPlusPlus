@@ -241,12 +241,28 @@ L.BINDMARKS_LOOT_DESC = "Mark items in the loot window and on loot rolls that bi
 
 -- EquipmentSetIcons
 L.EQUIPMENTSETICONS_TITLE = "Equipment Set Icons"
-L.EQUIPMENTSETICONS_DESC = "Mark the items that are in one of your equipment sets with a gold "
-    .. "shield, so you don't sell or bank them by mistake."
-L.EQUIPMENTSETICONS_CORNER_DESC = "Which corner of the item's icon the shield sits in."
-L.EQUIPMENTSETICONS_SIZE = "Shield Size"
--- On another mark's Corner while the shield is in that corner too.
-L.EQUIPMENTSETICONS_CONFLICT = "Equipment Set Icons puts its shield in this corner too, so the two "
+L.EQUIPMENTSETICONS_DESC = "Mark the items that are in one of your equipment sets with a small "
+    .. "shield or another icon you pick, so you don't sell or bank them by mistake."
+L.EQUIPMENTSETICONS_ICON = "Icon"
+L.EQUIPMENTSETICONS_ICON_DESC = "Which art marks an item in an equipment set."
+L.EQUIPMENTSETICONS_ICON_SHIELD = "Shield"
+-- The icon on the equipment sets tab of the character window.
+L.EQUIPMENTSETICONS_ICON_MANAGER = "Helm and Sword"
+-- The icon of the bags' Equipment category: a breastplate in a gold ring.
+L.EQUIPMENTSETICONS_ICON_BAGS = "Breastplate"
+L.EQUIPMENTSETICONS_ICON_CHECK = "Check Mark"
+L.EQUIPMENTSETICONS_ICON_STAR = "Star"
+L.EQUIPMENTSETICONS_COLOR = "Color"
+L.EQUIPMENTSETICONS_COLOR_DESC = "The color of the shield."
+L.EQUIPMENTSETICONS_COLOR_ART = "Its Own"
+L.EQUIPMENTSETICONS_COLOR_GOLD = "Gold"
+L.EQUIPMENTSETICONS_COLOR_BLUE = "Blue"
+L.EQUIPMENTSETICONS_COLOR_GREEN = "Green"
+L.EQUIPMENTSETICONS_COLOR_RED = "Red"
+L.EQUIPMENTSETICONS_CORNER_DESC = "Which corner of the item's icon the mark sits in."
+L.EQUIPMENTSETICONS_SIZE = "Icon Size"
+-- On another mark's Corner while the icon is in that corner too.
+L.EQUIPMENTSETICONS_CONFLICT = "Equipment Set Icons puts its icon in this corner too, so the two "
     .. "overlap. Pick another corner for one of them."
 L.EQUIPMENTSETICONS_BAGS_DESC = "Mark items in your bags that are in an equipment set."
 L.EQUIPMENTSETICONS_BANK_DESC = "Mark items in the bank that are in an equipment set."
