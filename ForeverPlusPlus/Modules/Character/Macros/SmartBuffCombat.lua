@@ -39,53 +39,57 @@ function internal.CombatBuff(candidates, recast)
 end
 
 -- The rage buff on the Reminder Button in combat ---------------------------------------------------
--- What's known of it there, as SmartBuff.lua's `fightShown`: `low`, the GetTime() it counts as
--- missing from (0 now, math.huge never), `length`, how long a cast lasts, `instance`, its aura
--- instance ID when known, `spells`, each rank's spell ID as a set, and `castAt`, when you last cast
--- it. These rules change only those; reading the game is SmartBuff.lua's. A value read from the
--- game can be secret, so each is checked before it's compared.
+-- What's known of it there, as SmartBuff.lua's `fightShown`: `ends`, the GetTime() it's gone at (0
+-- now, math.huge never), `length`, how long a cast lasts, `instance`, its aura instance ID when
+-- known, `spells`, each rank's spell ID as a set, and `castAt`, when you last cast it. These rules
+-- change only those; reading the game is SmartBuff.lua's.
+--
+-- In combat the game withholds your auras from addons: a read of one by spell ID throws, or finds
+-- nothing, whether it's on you or not. So, as a buff reminder has to, it's kept as a record: read
+-- before the fight, started again by your cast for its known length, and ended by the clock or by
+-- UNIT_AURA naming its instance as removed. A read is believed only where the client says it
+-- isn't withheld. A value read from the game can be secret, so each is checked before it's
+-- compared. The button shows only once the buff is gone, never while it's merely running low:
+-- recasting a shout mid-fight with time left on it would spend rage for nothing.
 
 local isNumber, isReadable = ns.IsNumber, ns.IsReadable
 
--- How long after your cast an aura added whose spell can't be read is taken for the rage buff.
+-- How long after your cast an aura added whose spell can't be read is taken for the rage buff, and
+-- a read that finds it missing is put down to the aura not having landed yet.
 local CAST_WINDOW = 1
 
----Recast At's share of a buff's length, in seconds: how long before it runs out it counts as low.
----@param length? number
----@param percent number Recast At, 0 to 100
----@return number
-function internal.FightMargin(length, percent)
-    return length and length * percent / 100 or 0
-end
-
----You cast it at `now`: it's up until it runs low by its length, or for the rest of the fight with
----no length known.
+---You cast it at `now` (or a cast of it reached you): it's up for its length, or for the rest of
+---the fight with no length known.
 ---@param fight table
 ---@param now number
----@param percent number Recast At, 0 to 100
-function internal.FightCast(fight, now, percent)
+function internal.FightCast(fight, now)
     fight.castAt = now
-    fight.low = fight.length and now + fight.length - internal.FightMargin(fight.length, percent) or huge
+    fight.ends = fight.length and now + fight.length or huge
 end
 
 ---Its aura on you, read with `get` (C_UnitAuras.GetPlayerAuraBySpellID) for each rank's spell ID:
----the aura, false when every rank reads as gone, or nil when one can't be read (or there's no
----`get`). A secret aura's read throws while our code is tainted, so each goes through pcall, and a
----result that is itself secret counts as unknown.
+---the aura, false when every rank reads as gone and `maybeSecret` (ns.AuraMaybeSecret) says none
+---of them can be withheld, or nil when that's not sure (a read refused or secret, a rank that may
+---be withheld, or no `get`). A secret aura's read throws while our code is tainted, so each goes
+---through pcall.
 ---@param fight table
 ---@param get? fun(spellID: number): table?
+---@param maybeSecret? fun(spellID: number): boolean without it, finding nothing is never "gone"
 ---@return table|false|nil
-function internal.ReadFightAura(fight, get)
+function internal.ReadFightAura(fight, get, maybeSecret)
     if not get then
         return nil
     end
-    local known = true
+    local known = maybeSecret ~= nil
     for id in pairs(fight.spells or {}) do
         local ok, aura = pcall(get, id)
         if not (ok and isReadable(aura)) then
             known = false
         elseif type(aura) == "table" then
             return aura
+        elseif known then
+            local asked, hidden = pcall(maybeSecret, id)
+            known = asked and hidden == false
         end
     end
     if known then
@@ -94,32 +98,37 @@ function internal.ReadFightAura(fight, get)
     return nil
 end
 
----What a read of its aura in combat says: `aura` false when every rank reads as gone (missing
----now), nil when it can't be read (nothing learned), or the aura, whose instance ID and end, when
----they can be read, are kept.
+---What a read of its aura says at `now`: `aura` false when it's surely gone (missing now, unless
+---you cast it a moment ago and it hasn't landed yet), nil when it can't be read (nothing learned),
+---or the aura, whose instance ID, end, and length, when they can be read, are kept.
 ---@param fight table
 ---@param aura table|false|nil
----@param percent number Recast At, 0 to 100
-function internal.FightRead(fight, aura, percent)
+---@param now number
+function internal.FightRead(fight, aura, now)
     if aura == false then
-        fight.low, fight.instance = 0, nil
+        if not (fight.castAt and now - fight.castAt <= CAST_WINDOW) then
+            fight.ends, fight.instance = 0, nil
+        end
     elseif aura then
         local instance, expires, length = aura.auraInstanceID, aura.expirationTime, aura.duration
         if isNumber(instance) then
             fight.instance = instance
         end
+        if isNumber(length) and length > 0 then
+            fight.length = length
+        end
         if isNumber(expires) and expires > 0 then
-            length = isNumber(length) and length > 0 and length or fight.length
-            fight.low = expires - internal.FightMargin(length, percent)
+            fight.ends = expires
         end
     end
 end
 
----Your auras changed in combat (UNIT_AURA's `info`): its aura instance removed (right clicked off,
----or run out) makes it missing. Its instance is the one read before the fight or in it, else one
----added now whose spell ID reads as one of its ranks, else, within a moment of your cast, the one
----aura added whose spell ID is secret but whose instance ID isn't. A full update forgets the
----instance, since every instance ID is new.
+---Your auras changed in combat (UNIT_AURA's `info`). An added aura whose spell ID reads as one of
+---its ranks is it, put on again (by you or another of your class): up for its length, with that
+---instance. Else, within a moment of your cast, the one aura added whose spell ID is secret but
+---whose instance ID isn't is taken for its instance. Its instance removed (right clicked off,
+---dispelled, or run out) makes it missing, unless the same update put it on again. A full update
+---forgets the instance, since every instance ID is new.
 ---@param fight table
 ---@param info any
 ---@param now number
@@ -130,33 +139,37 @@ function internal.FightAuras(fight, info, now)
     if ns.IsTrue(info.isFullUpdate) then
         fight.instance = nil
     end
-    local removed = fight.instance and info.removedAuraInstanceIDs
-    if isReadable(removed) and type(removed) == "table" then
-        for _, id in ipairs(removed) do
-            if isNumber(id) and id == fight.instance then
-                fight.low, fight.instance = 0, nil
-            end
-        end
-    end
-    local added = info.addedAuras
-    if not (isReadable(added) and type(added) == "table") then
-        return
-    end
-    local recent = fight.castAt and now - fight.castAt <= CAST_WINDOW
     local match, guess, guesses = nil, nil, 0
-    for _, aura in ipairs(added) do
-        if isReadable(aura) and type(aura) == "table" then
-            local id, instance = aura.spellId, aura.auraInstanceID
-            if isNumber(instance) then
-                if isNumber(id) then
-                    if fight.spells and fight.spells[id] then
-                        match = instance
+    local recent = fight.castAt and now - fight.castAt <= CAST_WINDOW
+    local added = info.addedAuras
+    if isReadable(added) and type(added) == "table" then
+        for _, aura in ipairs(added) do
+            if isReadable(aura) and type(aura) == "table" then
+                local id, instance = aura.spellId, aura.auraInstanceID
+                if isNumber(instance) then
+                    if isNumber(id) then
+                        if fight.spells and fight.spells[id] then
+                            match = instance
+                        end
+                    elseif recent then
+                        guess, guesses = instance, guesses + 1
                     end
-                elseif recent then
-                    guess, guesses = instance, guesses + 1
                 end
             end
         end
     end
-    fight.instance = match or guesses == 1 and guess or fight.instance
+    local new = match or guesses == 1 and guess or nil
+    local removed = fight.instance and info.removedAuraInstanceIDs
+    if isReadable(removed) and type(removed) == "table" then
+        for _, id in ipairs(removed) do
+            if isNumber(id) and id == fight.instance and not new then
+                fight.ends, fight.instance = 0, nil
+            end
+        end
+    end
+    -- Put on by someone else (your own cast already started the clock).
+    if match and not recent then
+        fight.ends = fight.length and now + fight.length or huge
+    end
+    fight.instance = new or fight.instance
 end

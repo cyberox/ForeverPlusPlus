@@ -133,7 +133,7 @@ Rules the Lib files carry, for code anywhere:
 
 | File | `ns` | For |
 | --- | --- | --- |
-| `Secret.lua` | `IsReadable`, `IsText`, `IsNumber`, `IsTrue`, `IsTrueOrSecret`, `AurasReadable`, `EachAura`, `HealthStepCurve`, `EmptyStepCurve` | Guards for values that may be secret, and curves that turn secret health or power into a widget value. |
+| `Secret.lua` | `IsReadable`, `IsText`, `IsNumber`, `IsTrue`, `IsTrueOrSecret`, `AurasReadable`, `AuraMaybeSecret`, `EachAura`, `HealthStepCurve`, `EmptyStepCurve` | Guards for values that may be secret, and curves that turn secret health or power into a widget value. |
 | `Colors.lua` | `Colors` | Shared colors (class, difficulty, reaction, quality, stats), and the color option every color dropdown is. |
 | `Text.lua` | `Text` | Numbers, durations, yards, versions, lowercase, and the client's format strings as patterns. |
 | `Money.lua` | `Money`, `MoneyShort` | Copper as coin text. |

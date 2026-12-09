@@ -50,15 +50,17 @@
 -- such buff, and the macro can't change once the fight has begun. The Reminder Button holds it
 -- there too: its frame's visibility is a state driver set out of combat ("[combat] show"), and in
 -- combat, where a secure button can't be shown or hidden, only its face's alpha changes. It's
--- unseen (alpha 0) while the buff is up, lit once it's missing or running low as Recast At says,
--- and dimmed while you're short of its rage (UnitPowerPercent through a step curve, since your
--- power can be secret). Whether it's up is known from what was read before the fight (when it
--- runs low), from your cast of it (its length then: the aura's as last read, else Data/Buffs.lua's
--- `length`), and from your auras in combat wherever they can be read: the aura by spell ID through
--- pcall (a secret one throws), and UNIT_AURA's removed aura instance IDs for the instance seen
--- (read, or the one aura added as you cast it). A buff that's right-clicked off, or runs out mid-
--- fight, shows it again. No macro condition reads power or auras, so a press short of rage gets
--- the game's own error, and a press while it's unseen casts it again.
+-- unseen (alpha 0) while the buff is up, lit once it's gone (not at Recast At: a recast with time
+-- left would spend rage for nothing), and while lit, dimmed while you're short of its rage
+-- (UnitPowerPercent through a step curve, since your power can be secret). The game withholds your
+-- auras from addons in combat, so whether it's up is kept as a record, as a buff reminder has to:
+-- its end as read before the fight (and again as it begins), started again by your cast of it for
+-- its length (the aura's as last read, else Data/Buffs.lua's `length`), and ended by the clock or
+-- by UNIT_AURA's removed aura instance IDs naming the instance seen (read, or the one aura added
+-- as you cast it). A read of the aura in combat is believed only where the client says it isn't
+-- withheld (ns.AuraMaybeSecret): elsewhere, finding nothing says nothing. A buff that's right-
+-- clicked off, or runs out mid-fight, shows it again. No macro condition reads power or auras, so
+-- a press short of rage gets the game's own error, and a press while it's unseen casts it again.
 --
 -- With Elixirs and Stones on, once nobody needs a buff from you, the macro drinks the best elixir
 -- in your bags that raises something none of yours does now, then puts the best sharpening stone
@@ -375,10 +377,10 @@ local button -- ours, clicked by the macro (explain)
 -- the next one that isn't hidden, or food or the sleeping bag, { item, unit, id, buff }; nil with
 -- nothing to show.
 local shown
--- What it shows in combat: combatChoice's rage buff, { cast, name, id, unit, power, low, length,
+-- What it shows in combat: combatChoice's rage buff, { cast, name, id, unit, power, ends, length,
 -- instance, spells, cost, share, castAt, hidden }, or nil. Set out of combat, like everything else
--- about the secure button; in combat only what's known of the buff (`low`, `instance`, `castAt`)
--- and whether the face is unseen (`hidden`) change.
+-- about the secure button; in combat only what's known of the buff (`ends`, `length`, `instance`,
+-- `castAt`) and whether the face is unseen (`hidden`) change.
 local fightShown
 -- For the fight: `on` from PLAYER_REGEN_DISABLED to PLAYER_REGEN_ENABLED (InCombatLockdown is still
 -- false while the first fires, so it alone would miss the fight's start); `lengths`, a buff's full
@@ -922,10 +924,10 @@ local function iconSpell()
 end
 
 -- What a press in combat casts when nothing else is in the macro for it, as { cast, name, id,
--- power, low, length, instance, spells }, or nil (SmartBuffCombat.lua): your buff paid for with
+-- power, ends, length, instance, spells }, or nil (SmartBuffCombat.lua): your buff paid for with
 -- rage, always, or with Recast In Combat your buff that runs out mid-fight, the one with the least
--- time left. `power` is the entry's (a Reminder Button shows such a buff in combat), `low` the
--- GetTime() it runs low at, 0 when it's missing, `length` how long a cast lasts (as read, else
+-- time left. `power` is the entry's (a Reminder Button shows such a buff in combat), `ends` the
+-- GetTime() it's gone at, 0 when it's missing, `length` how long a cast lasts (as read, else
 -- Data/Buffs.lua's), `instance` its aura instance ID, and `spells` each rank's spell ID as a set.
 -- Your auras are read now, out of combat; unread, a buff counts as up, so the button isn't lit for
 -- nothing.
@@ -941,17 +943,18 @@ local function combatChoice()
             local aura = auras and auras[name]
             local margin = aura and aura.length > 0 and aura.length * percent or 0
             local missing = auras ~= nil and not (aura and aura.left > margin)
-            local low = huge -- unread, or up for good
-            if missing then
-                low = 0
+            -- When it's gone, not when it runs low: in combat the button shows only once it's gone.
+            local ends = huge -- unread, or up for good
+            if auras ~= nil and not (aura and aura.left > 0) then
+                ends = 0
             elseif aura and aura.left < huge then
-                low = now + aura.left - margin
+                ends = now + aura.left
             end
             if aura and aura.length > 0 then
                 fightState.lengths[name] = aura.length
             end
             candidates[#candidates + 1] = { entry = entry, name = name, left = aura and aura.left or nil,
-                missing = missing, low = low, instance = aura and not missing and aura.instance or nil }
+                missing = missing, ends = ends, instance = ends > 0 and aura and aura.instance or nil }
         end
     end
     local chosen = internal.CombatBuff(candidates, recast)
@@ -964,7 +967,7 @@ local function combatChoice()
         spells[rank.id] = true
     end
     return { cast = cast, name = chosen.name, id = chosen.entry.id, power = chosen.entry.power,
-        low = chosen.low, length = fightState.lengths[chosen.name] or chosen.entry.length,
+        ends = chosen.ends, length = fightState.lengths[chosen.name] or chosen.entry.length,
         instance = chosen.instance,
         spells = spells }
 end
@@ -1465,9 +1468,9 @@ local function powerCost(name, power)
     return nil
 end
 
--- The face's alpha for the rage buff now, in combat: unseen (0) while it's up (until `low`: as read
--- before the fight, since you cast it, or as read in it), and once it's missing or running low, lit
--- when you have its cost, else dimmed. Your rage is compared when it can be read; while it's
+-- The face's alpha for the rage buff now, in combat: unseen (0) while it's up (until `ends`: as
+-- read before the fight, since you cast it, or as read in it), and once it's gone, lit when you
+-- have its cost, else dimmed. Your rage is compared when it can be read; while it's
 -- secret, the game turns it into the alpha through a step curve (UnitPowerPercent), so nothing
 -- here branches on it. With neither, or no cost known, it's lit, and a press short of rage gets the
 -- game's own error. The secure button can't hide in combat, so only its face and box fade.
@@ -1477,11 +1480,13 @@ local function updateFight()
         return
     end
     local now = GetTime()
-    if now < fight.low then
+    if now < fight.ends then
         fight.hidden = true
         setFaceAlpha(reminder, 0)
-        if fight.low < huge then
-            fightTimer:Start(fight.low - now + 0.1, updateFight)
+        if fight.ends < huge then
+            fightTimer:Start(fight.ends - now + 0.1, updateFight)
+        else
+            fightTimer:Cancel()
         end
         return
     end
@@ -1522,45 +1527,54 @@ local function onFightPower()
     end
 end
 
+-- Its aura read now, by spell ID (SmartBuffCombat.lua's rules): finding nothing counts as gone only
+-- where the client says it isn't withheld. On fightState, as this file is at Lua's 200 locals.
+function fightState.read(fight, now)
+    internal.FightRead(fight, internal.ReadFightAura(fight, C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID,
+        ns.AuraMaybeSecret), now)
+end
+
 -- Your auras changed in combat: what UNIT_AURA tells (its instance removed, or added as you cast
--- it), then whatever the aura reads as now, by spell ID (SmartBuffCombat.lua's rules). Through
--- pcall: a table the game hands over can hold secret values, and the rules check each before
--- comparing it.
+-- it), then whatever the aura reads as now. Through pcall: a table the game hands over can hold
+-- secret values, and the rules check each before comparing it.
 local function onFightAura(info)
     local fight = fightShown
     if not fight then
         return
     end
-    pcall(internal.FightAuras, fight, info, GetTime())
-    internal.FightRead(fight, internal.ReadFightAura(fight, C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID),
-        module.db.smartBuffRecast or 0)
+    local now = GetTime()
+    pcall(internal.FightAuras, fight, info, now)
+    fightState.read(fight, now)
     updateFight()
 end
 
--- You cast the rage buff in combat: unseen until it runs low again, by its length (the aura's as
--- last read, else Data/Buffs.lua's), or for the rest of the fight with neither. Then the aura, if
--- it can be read, says better. A cast whose spell ID is secret isn't known.
+-- You cast the rage buff: unseen until it's gone again, by its length (the aura's as last read,
+-- else Data/Buffs.lua's), or for the rest of the fight with neither. Then the aura, if it can be
+-- read, says better. Heard out of combat too, for a cast just before a pull that the refresh
+-- hasn't caught up with yet. A cast whose spell ID is secret isn't known.
 local function onFightCast(_, _, _, spellID)
     local fight = fightShown
-    if not (fight and inFight() and ns.IsNumber(spellID)
-        and (fight.spells[spellID] or nameOf(spellID) == fight.name)) then
+    if not (fight and ns.IsNumber(spellID) and (fight.spells[spellID] or nameOf(spellID) == fight.name)) then
         return
     end
-    local percent = module.db.smartBuffRecast or 0 -- Recast At
-    internal.FightCast(fight, GetTime(), percent)
-    internal.FightRead(fight, internal.ReadFightAura(fight, C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID),
-        percent)
+    local now = GetTime()
+    internal.FightCast(fight, now)
+    fightState.read(fight, now)
     updateFight()
 end
 
 -- As combat begins: the red X of "nothing to cast" comes off a macro whose [combat] clause now
 -- casts (PLAYER_REGEN_ENABLED's refresh puts it back), and the Reminder Button, holding a rage buff,
--- shows it, unseen while it's up. Without one the game hides the button; its face is cleared too,
--- so what it showed out of combat (a buff for others, an elixir, food, the bag) never shows here.
+-- shows it, unseen while it's up. Its aura is read once more first, as auras may still read in
+-- this event. Without one the game hides the button; its face is cleared too, so what it showed
+-- out of combat (a buff for others, an elixir, food, the bag) never shows here.
 local function onCombatStart()
     fightState.on = true
     if written and written.combat and not written.target and not written.self then
         internal.Mark(NAME, nil)
+    end
+    if fightShown then
+        fightState.read(fightShown, GetTime())
     end
     if not reminder then
         return
@@ -1653,7 +1667,7 @@ function refresh(targetChanged)
     if combat and combat.power then
         local cost, share = powerCost(combat.name, combat.power)
         fightShown = { cast = combat.cast, name = combat.name, id = combat.id, unit = "player",
-            power = combat.power, low = combat.low, length = combat.length, instance = combat.instance,
+            power = combat.power, ends = combat.ends, length = combat.length, instance = combat.instance,
             spells = combat.spells, cost = cost, share = share }
     end
     if reminder then
