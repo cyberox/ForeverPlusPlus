@@ -6,6 +6,7 @@ local _, ns = ...
 local StaticPopupDialogs, StaticPopup_Show, YES, NO = StaticPopupDialogs, StaticPopup_Show, YES, NO
 local CANCEL, ACCEPT, CLOSE, strtrim, error = CANCEL, ACCEPT, CLOSE, strtrim, error
 local CreateFrame, UIParent, ipairs, format, max = CreateFrame, UIParent, ipairs, string.format, math.max
+local setmetatable, IsControlKeyDown, IsMetaKeyDown = setmetatable, IsControlKeyDown, IsMetaKeyDown
 
 -- A popup of our own -------------------------------------------------------------------------------
 -- With the controller interface on, one of Blizzard's popups shown by an addon runs the
@@ -304,6 +305,35 @@ local function editBoxOf(dialog)
     return dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox
 end
 
+-- A popup that only shows text to copy closes once it's copied: Ctrl+C (Cmd+C on a Mac) in its
+-- box. It closes a frame later, after the box has done the copy. The box is Blizzard's and other
+-- popups use it too, so it's hooked once and acts only while it's showing ours.
+local copyBoxes = setmetatable({}, { __mode = "k" }) -- text box -> the frame to close while it's ours
+local hookedBoxes = setmetatable({}, { __mode = "k" })
+
+local function copyKey(key)
+    return key == "C" and (IsControlKeyDown() or (IsMetaKeyDown ~= nil and IsMetaKeyDown()))
+end
+
+local function closeAfterCopy(box, key)
+    local frame = copyBoxes[box]
+    if frame and copyKey(key) then
+        C_Timer.After(0, function()
+            if copyBoxes[box] == frame then
+                frame:Hide()
+            end
+        end)
+    end
+end
+
+local function watchCopy(box, frame)
+    if not hookedBoxes[box] then
+        hookedBoxes[box] = true
+        box:HookScript("OnKeyDown", closeAfterCopy)
+    end
+    copyBoxes[box] = frame
+end
+
 ---Asks for a line of text in Blizzard's popup, with `initial` filled in and selected, then calls
 ---`onAccept(text)`. Without `onAccept`, it shows `initial` to copy, with only a Close button. A
 ---`key` always has the same buttons, so use one key per kind of question.
@@ -317,6 +347,11 @@ function ns.Prompt(key, text, initial, onAccept, long)
         local buttons = onAccept and { { text = ACCEPT, fn = onAccept }, { text = CANCEL, fn = false } }
             or { { text = CLOSE, fn = false } }
         ask(text, buttons, { initial = initial, long = long })
+        if onAccept then
+            copyBoxes[own.box] = nil
+        else
+            watchCopy(own.box, own)
+        end
         return
     end
     if not (StaticPopupDialogs and StaticPopup_Show) then
@@ -336,6 +371,15 @@ function ns.Prompt(key, text, initial, onAccept, long)
                     box:SetText(data.initial or "")
                     box:HighlightText()
                     box:SetFocus()
+                    if not data.onAccept then
+                        watchCopy(box, dialog)
+                    end
+                end
+            end,
+            OnHide = function(dialog)
+                local box = editBoxOf(dialog)
+                if box then
+                    copyBoxes[box] = nil
                 end
             end,
             OnAccept = function(dialog, data)

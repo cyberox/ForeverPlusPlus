@@ -170,6 +170,7 @@
     "IsAltKeyDown",
     "AutoCompleteBox",
     "IsControlKeyDown",
+    "IsMetaKeyDown",
     "C_Timer",
     "C_CurrencyInfo",
     "C_AuctionHouse",

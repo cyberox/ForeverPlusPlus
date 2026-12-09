@@ -167,7 +167,7 @@ ns.Store.ModuleMoved("HideChatTabs", { module = "ChatWindow", part = "hideTabs",
 
 ### `Confirm.lua`
 
-- `ns.Confirm`: a yes/no popup before something throws data away, `ns.ConfirmChoice` and `ns.ConfirmButtons` for two or three choices beside Cancel (laid out as Blizzard's Defaults popup: the first left of Cancel, the rest right of it; Cancel can take another name, such as Recommended Defaults on the first install's popup, and it and Escape still only close it), and `ns.Prompt`: a popup that asks for a line of text or shows one to copy, `ns.PromptName` for a name.
+- `ns.Confirm`: a yes/no popup before something throws data away, `ns.ConfirmChoice` and `ns.ConfirmButtons` for two or three choices beside Cancel (laid out as Blizzard's Defaults popup: the first left of Cancel, the rest right of it; Cancel can take another name, such as Recommended Defaults on the first install's popup, and it and Escape still only close it), and `ns.Prompt`: a popup that asks for a line of text or shows one to copy (one to copy closes a frame after Ctrl+C or Cmd+C in its box, through a hook on the box that acts only while it's showing ours), `ns.PromptName` for a name.
 
 ### `Text.lua`
 

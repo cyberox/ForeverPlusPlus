@@ -512,6 +512,8 @@ ns.changelog = {
                     .. "do. Thanks to the CurseForge tester who asked for it." },
             } },
             { L.CHANGELOG_CHANGED, {
+                "A box that shows text for you to copy, such as a chat line, a profile to share, or "
+                    .. "debug info, closes by itself once you press Ctrl+C. Thanks to xh43k for the idea.",
                 { L.SMARTMACROS_TITLE, "Smart Buff leaves out a buff that costs rage, such as Battle "
                     .. "Shout, out of combat, where you have no rage to cast it. When it's missing as a "
                     .. "fight begins, the macro casts it in combat, and the Reminder Button shows it "
