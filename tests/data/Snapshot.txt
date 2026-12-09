@@ -569,9 +569,11 @@ option ItemMarks.levelSize | slider 14 in 8..32 step 2 | part itemLevels
 option ItemMarks.levelSmooth | dropdown "global" of global,on,off | part itemLevels
 option ItemMarks.setBags | checkbox true | part equipmentSetIcons
 option ItemMarks.setBank | checkbox true | part equipmentSetIcons
+option ItemMarks.setColor | dropdown "art" of art,gold,blue,green,red,#rrggbb | part equipmentSetIcons
 option ItemMarks.setCorner | dropdown "BOTTOMLEFT" of TOPLEFT,TOPRIGHT,BOTTOMLEFT,BOTTOMRIGHT | part equipmentSetIcons
+option ItemMarks.setIcon | dropdown "shield" of shield,manager,bags,check,star | part equipmentSetIcons
 option ItemMarks.setPadding | slider 1 in 0..10 step 1 | part equipmentSetIcons
-option ItemMarks.setSize | slider 14 in 8..32 step 2 | part equipmentSetIcons
+option ItemMarks.setSize | slider 16 in 8..32 step 2 | part equipmentSetIcons
 option ItemMarks.unusableAuction | checkbox false | part unusableTint
 option ItemMarks.unusableBags | checkbox true | part unusableTint
 option ItemMarks.unusableBandages | checkbox false | part unusableTint
